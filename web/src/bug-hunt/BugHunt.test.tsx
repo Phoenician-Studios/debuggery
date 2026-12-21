@@ -126,6 +126,26 @@ describe('Bug Hunt', () => {
     expect(screen.getAllByText('Best: 100/100')).toHaveLength(2);
   });
 
+  it("doesn't wipe out a score another tab saved in the meantime", async () => {
+    const user = userEvent.setup();
+    const sharedStore = memoryStore();
+    const [firstLevel, secondLevel] = [
+      required(levels[0], 'a Level'),
+      required(levels[1], 'a Level'),
+    ];
+    render(<BugHunt store={sharedStore} />);
+    // Another tab solves the first Level after this one has loaded.
+    sharedStore.setItem('debuggery.bug-hunt.best-scores', JSON.stringify({ [firstLevel.id]: 80 }));
+
+    goTo(levelHref(secondLevel.id));
+    await solveCleanly(secondLevel, user);
+
+    expect(JSON.parse(sharedStore.getItem('debuggery.bug-hunt.best-scores') ?? '{}')).toEqual({
+      [firstLevel.id]: 80,
+      [secondLevel.id]: 100,
+    });
+  });
+
   it('says so when a Level id is unknown', () => {
     render(<BugHunt store={memoryStore()} />);
     goTo('#/bug-hunt/no-such-bug');

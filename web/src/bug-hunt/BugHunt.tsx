@@ -5,6 +5,7 @@ import { LevelScreen } from './LevelScreen.tsx';
 import {
   browserStore,
   loadBestScores,
+  mergeBestScores,
   persistBestScores,
   withScore,
   type KeyValueStore,
@@ -22,7 +23,9 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
   const [bestScores, setBestScores] = useState(() => loadBestScores(store));
 
   function recordSolve(levelId: string, score: number) {
-    const updated = withScore(bestScores, levelId, score);
+    // Another tab may have saved scores since this one loaded, so fold those in first.
+    const saved = loadBestScores(store);
+    const updated = withScore(mergeBestScores(saved, bestScores), levelId, score);
     setBestScores(updated);
     persistBestScores(store, updated);
   }
