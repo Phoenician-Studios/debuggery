@@ -1,0 +1,95 @@
+// @vitest-environment jsdom
+import { act, cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it } from 'vitest';
+import { expectNoAxeViolations } from '../test/axe.ts';
+import { BugHunt } from './BugHunt.tsx';
+import { findLevel } from './catalog.ts';
+import type { KeyValueStore } from './progress.ts';
+import { levelHref } from './useHashRoute.ts';
+import { required } from '../test/required.ts';
+
+const level = required(findLevel('async-foreach-total'), 'the async-foreach-total Level');
+const correctFix = required(
+  level.fixes.find((fix) => fix.correct),
+  'a correct Fix option',
+);
+const wrongFix = required(
+  level.fixes.find((fix) => !fix.correct),
+  'a wrong Fix option',
+);
+
+function memoryStore(): KeyValueStore {
+  const values = new Map<string, string>();
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, v) => void values.set(key, v),
+  };
+}
+
+function goTo(hash: string) {
+  act(() => {
+    window.location.hash = hash;
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+}
+
+afterEach(() => {
+  cleanup();
+  goTo('');
+});
+
+describe('Bug Hunt', () => {
+  it('lists every Level and passes axe', async () => {
+    const { container } = render(<BugHunt store={memoryStore()} />);
+    expect(screen.getByRole('heading', { name: 'Bug Hunt' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: new RegExp(level.title) })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('plays a Level from bug report to share card', async () => {
+    const user = userEvent.setup();
+    const store = memoryStore();
+    const { container } = render(<BugHunt store={store} />);
+    goTo(levelHref(level.id));
+
+    expect(screen.getByRole('heading', { name: level.title })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: /Probe: total when returned/ }));
+    expect(
+      within(screen.getByRole('group', { name: /total when returned/ })).getByText('0'),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /^Line 5:/ }));
+    expect(screen.getByText(/That line is fine/)).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }),
+    );
+    expect(screen.getByRole('heading', { name: 'How would you fix it?' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: new RegExp(escape(wrongFix.summary)) }));
+    expect(screen.getByText(/still fails the hidden tests/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: new RegExp(escape(correctFix.summary)) }));
+    // 100 − one probe (10) − one wrong line (15) − one wrong fix (20)
+    expect(screen.getByRole('heading', { name: 'Solved, 55/100' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Your result')).toHaveTextContent('🔍🟥🟨🟧🟩 55/100');
+    await expectNoAxeViolations(container);
+
+    goTo('#/');
+    expect(screen.getByText('Best: 55/100')).toBeInTheDocument();
+  });
+
+  it('says so when a Level id is unknown', () => {
+    render(<BugHunt store={memoryStore()} />);
+    goTo('#/bug-hunt/no-such-bug');
+    expect(screen.getByText(/no bug called/)).toBeInTheDocument();
+  });
+});
+
+function escape(text: string): string {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}

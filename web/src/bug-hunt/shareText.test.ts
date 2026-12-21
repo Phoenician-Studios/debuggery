@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+import { levels } from './catalog.ts';
+import { buildShareText } from './shareText.ts';
+import { required } from '../test/required.ts';
+
+describe('buildShareText', () => {
+  it('shows the path the player took and the score', () => {
+    const text = buildShareText({
+      levelTitle: 'Out of stock',
+      score: 75,
+      moves: ['probe', 'wrong-line', 'right-line', 'right-fix'],
+    });
+    expect(text).toBe('Debuggery · Bug Hunt\nOut of stock\n🔍🟥🟨🟩 75/100');
+  });
+
+  it('never contains code from the Level or its fixes', () => {
+    for (const level of levels) {
+      const text = buildShareText({
+        levelTitle: level.title,
+        score: 100,
+        moves: ['right-line', 'right-fix'],
+      });
+      for (const fix of level.fixes) expect(text).not.toContain(fix.snippet);
+      const faultFile = required(
+        level.files.find((file) => file.path === level.fault.file),
+        'the file with the Fault',
+      );
+      const faultyLine = required(faultFile.lines[level.fault.line - 1], 'the faulty line');
+      expect(text).not.toContain(faultyLine.trim());
+    }
+  });
+});

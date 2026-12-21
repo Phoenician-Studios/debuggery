@@ -1,8 +1,19 @@
+import { BugHunt } from './bug-hunt/BugHunt.tsx';
+
 export function App() {
   return (
-    <main className="page">
-      <h1>Debuggery</h1>
-      <p>Short games that train reading, debugging and reviewing code. Bug Hunt is coming first.</p>
-    </main>
+    <>
+      <header className="site-header">
+        <a className="site-header__name" href="#/">
+          Debuggery
+        </a>
+        <span className="site-header__tagline">
+          Short games that train reading and debugging code
+        </span>
+      </header>
+      <main className="page">
+        <BugHunt />
+      </main>
+    </>
   );
 }

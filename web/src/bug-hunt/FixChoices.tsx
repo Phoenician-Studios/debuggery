@@ -1,0 +1,40 @@
+import type { FixOption } from '../levels/recording.ts';
+import { scoringRules } from './scoring.ts';
+
+interface FixChoicesProps {
+  fixes: readonly FixOption[];
+  rejectedFixIds: readonly string[];
+  onChoose: (fixId: string) => void;
+}
+
+export function FixChoices({ fixes, rejectedFixIds, onChoose }: FixChoicesProps) {
+  return (
+    <section className="fix-choices" aria-labelledby="fix-choices-heading">
+      <h2 id="fix-choices-heading">How would you fix it?</h2>
+      <p className="hint">
+        Every option was run against hidden tests. A wrong pick costs {scoringRules.perWrongFix}.
+      </p>
+      <ul className="fix-choices__list">
+        {fixes.map((fix) => {
+          const isRejected = rejectedFixIds.includes(fix.id);
+          return (
+            <li key={fix.id}>
+              <button
+                type="button"
+                className="fix-choice"
+                disabled={isRejected}
+                onClick={() => onChoose(fix.id)}
+              >
+                <span className="fix-choice__summary">{fix.summary}</span>
+                <pre className="fix-choice__snippet">
+                  <code>{fix.snippet}</code>
+                </pre>
+                {isRejected && <span className="fix-choice__verdict">Still fails the tests</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}

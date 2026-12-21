@@ -1,0 +1,96 @@
+import type { Recording } from '../levels/recording.ts';
+import { scoreRound } from './scoring.ts';
+
+/**
+ * A round has three stages. The player opens Probes and points at the line they think is
+ * wrong. Once they find it, they pick a fix. Once the fix is right, the Level is solved.
+ */
+export type RoundStage = 'find-the-line' | 'pick-the-fix' | 'solved';
+
+/** What the player did, in order. The share card is drawn from this. */
+export type RoundMove = 'probe' | 'wrong-line' | 'right-line' | 'wrong-fix' | 'right-fix';
+
+export interface LineRef {
+  file: string;
+  line: number;
+}
+
+export interface RoundState {
+  stage: RoundStage;
+  openedProbeIds: readonly string[];
+  wrongLines: readonly LineRef[];
+  wrongFixIds: readonly string[];
+  moves: readonly RoundMove[];
+}
+
+export type RoundAction =
+  | { type: 'open-probe'; probeId: string }
+  | { type: 'accuse-line'; line: LineRef }
+  | { type: 'choose-fix'; fixId: string };
+
+export const newRound: RoundState = {
+  stage: 'find-the-line',
+  openedProbeIds: [],
+  wrongLines: [],
+  wrongFixIds: [],
+  moves: [],
+};
+
+/** Applies one player action. Actions that make no sense at the current stage are ignored. */
+export function playMove(level: Recording, round: RoundState, action: RoundAction): RoundState {
+  switch (action.type) {
+    case 'open-probe':
+      return openProbe(round, action.probeId);
+    case 'accuse-line':
+      return accuseLine(level, round, action.line);
+    case 'choose-fix':
+      return chooseFix(level, round, action.fixId);
+  }
+}
+
+export function currentScore(round: RoundState): number {
+  return scoreRound({
+    probesOpened: round.openedProbeIds.length,
+    wrongLines: round.wrongLines.length,
+    wrongFixes: round.wrongFixIds.length,
+  });
+}
+
+export function isSameLine(a: LineRef, b: LineRef): boolean {
+  return a.file === b.file && a.line === b.line;
+}
+
+function openProbe(round: RoundState, probeId: string): RoundState {
+  if (round.stage === 'solved' || round.openedProbeIds.includes(probeId)) return round;
+  return {
+    ...round,
+    openedProbeIds: [...round.openedProbeIds, probeId],
+    moves: [...round.moves, 'probe'],
+  };
+}
+
+function accuseLine(level: Recording, round: RoundState, line: LineRef): RoundState {
+  if (round.stage !== 'find-the-line') return round;
+  if (isSameLine(line, level.fault)) {
+    return { ...round, stage: 'pick-the-fix', moves: [...round.moves, 'right-line'] };
+  }
+  if (round.wrongLines.some((wrong) => isSameLine(wrong, line))) return round;
+  return {
+    ...round,
+    wrongLines: [...round.wrongLines, line],
+    moves: [...round.moves, 'wrong-line'],
+  };
+}
+
+function chooseFix(level: Recording, round: RoundState, fixId: string): RoundState {
+  if (round.stage !== 'pick-the-fix') return round;
+  const fix = level.fixes.find((option) => option.id === fixId);
+  if (!fix) return round;
+  if (fix.correct) return { ...round, stage: 'solved', moves: [...round.moves, 'right-fix'] };
+  if (round.wrongFixIds.includes(fixId)) return round;
+  return {
+    ...round,
+    wrongFixIds: [...round.wrongFixIds, fixId],
+    moves: [...round.moves, 'wrong-fix'],
+  };
+}
