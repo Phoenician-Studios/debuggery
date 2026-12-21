@@ -14,7 +14,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Dev server                     | `pnpm dev`                                                      |
 | Typecheck, lint, format, tests | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` |
 | Build the static site          | `pnpm build` (output in `dist/`)                                |
-| Deploy to Cloudflare           | `pnpm run deploy`                                                   |
+| Deploy to Cloudflare           | `pnpm run deploy`                                               |
 
 ## Hosting
 
