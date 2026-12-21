@@ -14,7 +14,7 @@ export type RegressionTestStatus =
   | 'misses-the-bug'
   | 'no-new-tests'
   | 'only-edited-existing-tests'
-  | 'does-not-compile-against-original';
+  | 'uses-api-missing-from-original';
 
 export interface AttemptReport {
   /** The attempt with the Hidden tests added: does every test pass? */
@@ -128,9 +128,13 @@ async function replayNewTestsOnOriginal(
   await copyFiles(attemptDir, runDir, [...changes.addedTestFiles, ...changes.testSupportFiles]);
   try {
     const result = await runner.run(runDir);
-    return result.passed ? 'misses-the-bug' : 'catches-the-bug';
+    if (result.passed) return 'misses-the-bug';
+    // Failing because a function the fix added isn't there proves nothing about the bug.
+    return runner.failedOnMissingApi(result.output)
+      ? 'uses-api-missing-from-original'
+      : 'catches-the-bug';
   } catch (error) {
-    if (error instanceof RunnerError) return 'does-not-compile-against-original';
+    if (error instanceof RunnerError) return 'uses-api-missing-from-original';
     throw error;
   }
 }

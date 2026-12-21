@@ -8,8 +8,8 @@ const regressionTestNotes: Record<RegressionTestStatus, string> = {
     'You fixed it without adding a test. In an interview, a regression test that fails before the fix is what shows you understood the bug.',
   'only-edited-existing-tests':
     "You only edited the existing test file, which already fails on the buggy code, so there's no telling whether your new case catches the bug. Put it in a new test file.",
-  'does-not-compile-against-original':
-    "Your new test doesn't compile against the original code, probably because it calls something your fix added. Test the behaviour through the existing API instead.",
+  'uses-api-missing-from-original':
+    'Your new test calls something only your fix added, so on the original code it fails for that reason instead of exposing the bug. Test the behaviour through the existing API instead.',
 };
 
 /** Lines to print after a check. Pure, so the wording is tested without running anything. */

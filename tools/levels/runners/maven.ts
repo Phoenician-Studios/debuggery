@@ -22,6 +22,10 @@ export const mavenRunner: Runner = {
     }
     return { passed: code === 0, output };
   },
+  failedOnMissingApi() {
+    // A missing method or class is a compile error, which run() already throws.
+    return false;
+  },
   probeCall(id, expression) {
     // Java evaluates the argument before Probe.hit runs, so a throwing expression has to be
     // caught here. Otherwise it would escape into the Level and change what the code does.

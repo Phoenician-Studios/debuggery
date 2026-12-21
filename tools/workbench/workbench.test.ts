@@ -127,6 +127,20 @@ test('empty list from a fixture', () => {
     expect(report.changedSourceFiles).toEqual(['src/sum.js']);
   });
 
+  it('does not credit a test that only fails because it calls a function the fix added', async () => {
+    await editAttempt('src/sum.js', `${correctSum}export const emptySum = () => sum([]);\n`);
+    await editAttempt(
+      'test/empty-sum.test.js',
+      `import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as sums from '../src/sum.js';
+
+test('empty sum', () => assert.equal(sums.emptySum(), 0));
+`,
+    );
+    expect((await check()).regressionTest).toBe('uses-api-missing-from-original');
+  });
+
   it('says when the only test change is to the existing Visible test file', async () => {
     await editAttempt('src/sum.js', correctSum);
     const visibleTest = await readFile(join(folders.attempt, 'test', 'sum.test.js'), 'utf8');
