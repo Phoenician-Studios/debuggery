@@ -11,19 +11,31 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 
 /**
  * Added to a Java Level only while it is recorded. Each @probe marker becomes a call to
- * Probe.hit, which appends one Hit per line to the file named by DEBUGGERY_PROBE_FILE.
+ * Probe.hit, which appends one Hit per line to the file named by DEBUGGERY_PROBE_FILE. The
+ * call sits in a try block, and if the probe's own expression throws, Probe.threw records
+ * that instead, so watching the program never changes what it does.
  */
 public final class Probe {
   private static int step = 0;
 
   private Probe() {}
 
-  public static synchronized void hit(String id, Object value) {
+  public static void hit(String id, Object value) {
+    record(id, format(value));
+  }
+
+  /** Records that evaluating the probe's expression threw, the way the Node probe does. */
+  public static void threw(String id, RuntimeException error) {
+    String message = error.getMessage();
+    record(id, "threw " + error.getClass().getSimpleName() + (message == null ? "" : ": " + message));
+  }
+
+  private static synchronized void record(String id, String value) {
     step += 1;
     String file = System.getenv("DEBUGGERY_PROBE_FILE");
     if (file == null) return;
     String line =
-        "{\"id\":" + json(id) + ",\"step\":" + step + ",\"value\":" + json(format(value)) + "}\n";
+        "{\"id\":" + json(id) + ",\"step\":" + step + ",\"value\":" + json(value) + "}\n";
     try {
       Files.writeString(
           Path.of(file),
