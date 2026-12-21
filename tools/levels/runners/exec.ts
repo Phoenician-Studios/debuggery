@@ -5,13 +5,15 @@ export interface ExecResult {
   output: string;
 }
 
-/** Runs a command and collects stdout and stderr together. Never throws on a non-zero exit. */
-export function exec(
-  command: string,
-  args: string[],
-  cwd: string,
-  env: Record<string, string> = {},
-): Promise<ExecResult> {
+export interface ExecOptions {
+  cwd: string;
+  /** Added on top of this process's environment. */
+  env?: Record<string, string>;
+}
+
+/** Runs a command and collects stdout and stderr together. A non-zero exit isn't an error. */
+export function exec(command: string, args: string[], options: ExecOptions): Promise<ExecResult> {
+  const { cwd, env = {} } = options;
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { cwd, env: { ...process.env, ...env } });
     let output = '';

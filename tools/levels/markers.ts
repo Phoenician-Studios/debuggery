@@ -53,7 +53,7 @@ export function parseSource(source: string, file: string): ParsedSource {
     }
     lines.push(line);
     if (pending.length > 0 && line.trim() !== '') {
-      for (const p of pending) probes.push({ ...p, line: lines.length });
+      for (const marker of pending) probes.push({ ...marker, line: lines.length });
       pending.length = 0;
     }
   }
