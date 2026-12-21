@@ -23,6 +23,13 @@ export const mavenRunner: Runner = {
     return { passed: code === 0, output };
   },
   probeCall(id, expression) {
-    return `dev.debuggery.probe.Probe.hit(${JSON.stringify(id)}, ${expression});`;
+    // Java evaluates the argument before Probe.hit runs, so a throwing expression has to be
+    // caught here. Otherwise it would escape into the Level and change what the code does.
+    const quotedId = JSON.stringify(id);
+    return (
+      `try { dev.debuggery.probe.Probe.hit(${quotedId}, ${expression}); } ` +
+      `catch (RuntimeException debuggeryProbeError) { ` +
+      `dev.debuggery.probe.Probe.threw(${quotedId}, debuggeryProbeError); }`
+    );
   },
 };
