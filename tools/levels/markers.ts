@@ -25,6 +25,14 @@ export interface ParsedSource {
 const PROBE = /^\s*\/\/\s*@probe\s+([a-z0-9-]+)\s+"([^"]+)"\s*:\s*(.+?)\s*$/;
 const FAULT = /\s*\/\/\s*@fault\s*$/;
 
+/**
+ * An if, else, for, while or do header with no brace, whose body is the next statement.
+ * A Probe placed there would become that body when instrumented and push the real
+ * statement out of the loop or branch, so the recording would describe a different program.
+ */
+const UNBRACED_CONTROL_HEADER =
+  /^\s*(?:\}\s*)?(?:(?:(?:else\s+)?if|for|while)\s*\(.*\)|else|do)\s*$/;
+
 export class MarkerError extends Error {}
 
 export function isProbeLine(line: string): boolean {
@@ -42,6 +50,12 @@ export function parseSource(source: string, file: string): ParsedSource {
       const match = PROBE.exec(raw);
       if (!match) throw new MarkerError(`${file}: malformed @probe marker: ${raw.trim()}`);
       const [, id = '', label = '', expression = ''] = match;
+      const previousCode = lines.findLast((line) => line.trim() !== '');
+      if (previousCode !== undefined && UNBRACED_CONTROL_HEADER.test(previousCode)) {
+        throw new MarkerError(
+          `${file}: @probe ${id} follows "${previousCode.trim()}" without braces. Add braces so the Probe doesn't replace the body.`,
+        );
+      }
       pending.push({ id, label, expression });
       continue;
     }
