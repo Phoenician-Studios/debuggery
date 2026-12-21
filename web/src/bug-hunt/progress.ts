@@ -45,6 +45,14 @@ export function withScore(scores: BestScores, levelId: string, score: number): B
   return { ...scores, [levelId]: Math.max(score, scores[levelId] ?? 0) };
 }
 
+/** The higher score per Level across both sets, e.g. this tab's and another tab's. */
+export function mergeBestScores(first: BestScores, second: BestScores): BestScores {
+  return Object.entries(second).reduce(
+    (merged, [levelId, score]) => withScore(merged, levelId, score),
+    first,
+  );
+}
+
 /**
  * Writes the scores for next time. If storage is full or blocked the write is dropped:
  * the scores still hold for this visit, they just won't survive a reload.

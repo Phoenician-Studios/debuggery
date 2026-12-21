@@ -3,6 +3,7 @@ import {
   browserStore,
   inMemoryStore,
   loadBestScores,
+  mergeBestScores,
   persistBestScores,
   withScore,
   type KeyValueStore,
@@ -16,6 +17,11 @@ describe('best scores', () => {
   it('keeps the higher score', () => {
     const scores = withScore(withScore({}, 'pagination-gap', 70), 'pagination-gap', 40);
     expect(scores).toEqual({ 'pagination-gap': 70 });
+  });
+
+  it('merges two sets of scores, keeping the higher one per Level', () => {
+    const merged = mergeBestScores({ a: 70, b: 20 }, { b: 90, c: 40 });
+    expect(merged).toEqual({ a: 70, b: 90, c: 40 });
   });
 
   it('round-trips through storage', () => {
