@@ -109,12 +109,43 @@ describe('Bug Hunt', () => {
     },
   );
 
+  it('keeps every best score for the visit even when storage refuses to save', async () => {
+    const user = userEvent.setup();
+    const fullStore: KeyValueStore = {
+      getItem: () => null,
+      setItem: () => {
+        throw new Error('QuotaExceededError');
+      },
+    };
+    render(<BugHunt store={fullStore} />);
+    for (const each of levels.slice(0, 2)) {
+      goTo(levelHref(each.id));
+      await solveCleanly(each, user);
+    }
+    goTo('#/');
+    expect(screen.getAllByText('Best: 100/100')).toHaveLength(2);
+  });
+
   it('says so when a Level id is unknown', () => {
     render(<BugHunt store={memoryStore()} />);
     goTo('#/bug-hunt/no-such-bug');
     expect(screen.getByText(/no bug called/)).toBeInTheDocument();
   });
 });
+
+async function solveCleanly(
+  eachLevel: (typeof levels)[number],
+  user: ReturnType<typeof userEvent.setup>,
+) {
+  await user.click(
+    screen.getByRole('button', { name: new RegExp(`^Line ${eachLevel.fault.line}: `) }),
+  );
+  const rightFix = required(
+    eachLevel.fixes.find((fix) => fix.correct),
+    'a correct Fix option',
+  );
+  await user.click(screen.getByRole('button', { name: new RegExp(escape(rightFix.summary)) }));
+}
 
 async function pressEnterOn(element: HTMLElement, user: ReturnType<typeof userEvent.setup>) {
   element.focus();
