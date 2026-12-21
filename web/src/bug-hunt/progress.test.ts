@@ -1,38 +1,57 @@
-import { describe, expect, it } from 'vitest';
-import { loadBestScores, saveScore, type KeyValueStore } from './progress.ts';
-
-function memoryStore(initial: Record<string, string> = {}): KeyValueStore {
-  const values = new Map(Object.entries(initial));
-  return {
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value) => void values.set(key, value),
-  };
-}
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  browserStore,
+  inMemoryStore,
+  loadBestScores,
+  persistBestScores,
+  withScore,
+  type KeyValueStore,
+} from './progress.ts';
 
 describe('best scores', () => {
   it('starts empty', () => {
-    expect(loadBestScores(memoryStore())).toEqual({});
+    expect(loadBestScores(inMemoryStore())).toEqual({});
   });
 
   it('keeps the higher score', () => {
-    const store = memoryStore();
-    saveScore(store, 'pagination-gap', 70);
-    saveScore(store, 'pagination-gap', 40);
+    const scores = withScore(withScore({}, 'pagination-gap', 70), 'pagination-gap', 40);
+    expect(scores).toEqual({ 'pagination-gap': 70 });
+  });
+
+  it('round-trips through storage', () => {
+    const store = inMemoryStore();
+    persistBestScores(store, { 'pagination-gap': 70 });
     expect(loadBestScores(store)).toEqual({ 'pagination-gap': 70 });
   });
 
   it('treats unreadable data as no progress', () => {
-    const store = memoryStore({ 'debuggery.bug-hunt.best-scores': 'not json' });
+    const store = inMemoryStore();
+    store.setItem('debuggery.bug-hunt.best-scores', 'not json');
     expect(loadBestScores(store)).toEqual({});
   });
 
-  it('still returns the new score when storage refuses to save', () => {
-    const store: KeyValueStore = {
+  it('shrugs off a store that refuses to save', () => {
+    const fullStore: KeyValueStore = {
       getItem: () => null,
       setItem: () => {
         throw new Error('QuotaExceededError');
       },
     };
-    expect(saveScore(store, 'pagination-gap', 90)).toEqual({ 'pagination-gap': 90 });
+    expect(() => persistBestScores(fullStore, { 'pagination-gap': 90 })).not.toThrow();
+  });
+});
+
+describe('browserStore', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('falls back to memory when the browser blocks localStorage', () => {
+    vi.stubGlobal('window', {
+      get localStorage(): Storage {
+        throw new Error('SecurityError');
+      },
+    });
+    const store = browserStore();
+    store.setItem('key', 'value');
+    expect(store.getItem('key')).toBe('value');
   });
 });

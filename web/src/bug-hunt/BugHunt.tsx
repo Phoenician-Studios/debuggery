@@ -2,17 +2,30 @@ import { useState } from 'react';
 import { findLevel, levels } from './catalog.ts';
 import { LevelList } from './LevelList.tsx';
 import { LevelScreen } from './LevelScreen.tsx';
-import { loadBestScores, saveScore, type KeyValueStore } from './progress.ts';
+import {
+  browserStore,
+  loadBestScores,
+  persistBestScores,
+  withScore,
+  type KeyValueStore,
+} from './progress.ts';
 import { levelListHref, useHashRoute } from './useHashRoute.ts';
 
 interface BugHuntProps {
-  /** Where best scores are kept. The browser's localStorage unless a test passes its own. */
+  /** Where best scores are kept. The browser's storage unless a test passes its own. */
   store?: KeyValueStore;
 }
 
-export function BugHunt({ store = window.localStorage }: BugHuntProps) {
+export function BugHunt({ store: givenStore }: BugHuntProps) {
   const route = useHashRoute();
+  const [store] = useState(() => givenStore ?? browserStore());
   const [bestScores, setBestScores] = useState(() => loadBestScores(store));
+
+  function recordSolve(levelId: string, score: number) {
+    const updated = withScore(bestScores, levelId, score);
+    setBestScores(updated);
+    persistBestScores(store, updated);
+  }
 
   if (route.screen === 'level-list') {
     return <LevelList levels={levels} bestScores={bestScores} />;
@@ -31,7 +44,7 @@ export function BugHunt({ store = window.localStorage }: BugHuntProps) {
       // A fresh round whenever the player switches Level.
       key={level.id}
       level={level}
-      onSolved={(levelId, score) => setBestScores(saveScore(store, levelId, score))}
+      onSolved={recordSolve}
     />
   );
 }

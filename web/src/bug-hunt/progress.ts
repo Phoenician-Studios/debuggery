@@ -5,6 +5,26 @@ export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
 
 export type BestScores = Readonly<Record<string, number>>;
 
+/**
+ * The browser's localStorage, or a throwaway in-memory store when the browser blocks it.
+ * Some privacy settings make merely reading window.localStorage throw a SecurityError.
+ */
+export function browserStore(): KeyValueStore {
+  try {
+    return window.localStorage;
+  } catch {
+    return inMemoryStore();
+  }
+}
+
+export function inMemoryStore(): KeyValueStore {
+  const values = new Map<string, string>();
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => void values.set(key, value),
+  };
+}
+
 /** Best score per Level id. Unreadable or tampered data counts as no progress. */
 export function loadBestScores(store: KeyValueStore): BestScores {
   try {
@@ -20,15 +40,19 @@ export function loadBestScores(store: KeyValueStore): BestScores {
   }
 }
 
-/** Keeps the higher of the old and new score, and returns the updated scores. */
-export function saveScore(store: KeyValueStore, levelId: string, score: number): BestScores {
-  const scores = loadBestScores(store);
-  const best = Math.max(score, scores[levelId] ?? 0);
-  const updated = { ...scores, [levelId]: best };
+/** Keeps the higher of the old and new score for one Level. */
+export function withScore(scores: BestScores, levelId: string, score: number): BestScores {
+  return { ...scores, [levelId]: Math.max(score, scores[levelId] ?? 0) };
+}
+
+/**
+ * Writes the scores for next time. If storage is full or blocked the write is dropped:
+ * the scores still hold for this visit, they just won't survive a reload.
+ */
+export function persistBestScores(store: KeyValueStore, scores: BestScores): void {
   try {
-    store.setItem(storageKey, JSON.stringify(updated));
+    store.setItem(storageKey, JSON.stringify(scores));
   } catch {
-    // Storage can be full or blocked (private browsing). Progress just won't persist.
+    // Nothing useful to do; the in-memory scores are still correct.
   }
-  return updated;
 }
