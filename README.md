@@ -8,13 +8,25 @@ The first game is **Bug Hunt**: read a short program and a bug report, spend Pro
 
 Needs Node 22.18+ and pnpm (`corepack enable`).
 
-| Task                           | Command                                                         |
-| ------------------------------ | --------------------------------------------------------------- |
-| Install                        | `pnpm install`                                                  |
-| Dev server                     | `pnpm dev`                                                      |
-| Typecheck, lint, format, tests | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` |
-| Build the static site          | `pnpm build` (output in `dist/`)                                |
-| Deploy to Cloudflare           | `pnpm run deploy`                                               |
+| Task                              | Command                                                         |
+| --------------------------------- | --------------------------------------------------------------- |
+| Install                           | `pnpm install`                                                  |
+| Dev server                        | `pnpm dev`                                                      |
+| Typecheck, lint, format, tests    | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` |
+| Build the static site             | `pnpm build` (output in `dist/`)                                |
+| Deploy to Cloudflare              | `pnpm run deploy`                                               |
+| Record or check every Level       | `pnpm levels:record`, `pnpm levels:check`                       |
+| Practise a Level in the Workbench | `pnpm workbench list`, see below                                |
+
+## The Workbench
+
+The Workbench is the same bug as a real project, fixed in your own editor, the way a live-coding interview works. Java Levels need JDK 21 and Maven.
+
+1. `pnpm workbench start <id>` copies the Level into `.workbench/<id>/project` and starts the clock.
+2. Read the bug report, run the tests (`mvn test` or `node --test`), find the bug and fix it.
+3. Add a regression test in a new test file. It should fail without your fix.
+4. `pnpm workbench check <id>` runs your code against the Hidden tests, replays your new test on the buggy code to see if it catches the bug, and then shows the reference fix and notes.
+5. Stuck? `pnpm workbench reveal <id>`. Start over with `start <id> --fresh`.
 
 ## Hosting
 

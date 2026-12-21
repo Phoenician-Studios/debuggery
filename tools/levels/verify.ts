@@ -6,15 +6,9 @@ import { recordingSchema, type Recording } from '../../web/src/levels/recording.
 import { copyTree } from './files.ts';
 import { judgeRuns } from './judge.ts';
 import { instrument, parseSource, stripMarkers } from './markers.ts';
-import { mavenRunner } from './runners/maven.ts';
-import { nodeRunner } from './runners/node.ts';
+import { runnerFor } from './runners/index.ts';
 import type { Runner } from './runners/types.ts';
 import { levelSpecSchema, type LevelSpec } from './spec.ts';
-
-const runnersByLanguage: Record<LevelSpec['language'], Runner> = {
-  java: mavenRunner,
-  javascript: nodeRunner,
-};
 
 export class LevelError extends Error {}
 
@@ -47,7 +41,7 @@ export async function verifyLevel(
   log: (message: string) => void = () => {},
 ): Promise<Recording> {
   const spec = await readSpec(levelDir);
-  const runner = runnersByLanguage[spec.language];
+  const runner = runnerFor(spec.language);
   const scratch = await mkdtemp(join(tmpdir(), `debuggery-${spec.id}-`));
   const folders: LevelFolders = { level: levelDir, project: join(levelDir, 'project'), scratch };
 

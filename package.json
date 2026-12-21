@@ -18,7 +18,8 @@
     "test:watch": "vitest",
     "deploy": "pnpm build && wrangler deploy",
     "levels:record": "tsx tools/levels/record.ts",
-    "levels:check": "tsx tools/levels/record.ts --check"
+    "levels:check": "tsx tools/levels/record.ts --check",
+    "workbench": "tsx tools/workbench/cli.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
