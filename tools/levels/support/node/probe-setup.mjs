@@ -9,7 +9,7 @@ let step = 0;
 globalThis.__debuggeryProbe = (id, read) => {
   let value;
   try {
-    value = inspect(read(), { depth: 3, breakLength: Infinity });
+    value = inspect(read(), { depth: 3, breakLength: Infinity, compact: true });
   } catch (error) {
     value = `threw ${error instanceof Error ? error.message : String(error)}`;
   }

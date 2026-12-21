@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "id": "pagination-gap",
+  "title": "The products nobody could find",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "difficulty": "easy",
+  "topics": [
+    "off-by-one",
+    "array slicing"
+  ],
+  "bugReport": "A seller says her bestselling lamp never appears in search results, but if you search for its exact name it's there. We checked a few more: products 10, 20 and 30 in the results never show up when you page through. Every other product looks fine.",
+  "files": [
+    {
+      "path": "src/paginate.js",
+      "lines": [
+        "/**",
+        " * Splits search results into pages for the product grid.",
+        " * Pages are numbered from 1, the way they appear in the URL (?page=2).",
+        " */",
+        "export function paginate(items, page, pageSize) {",
+        "  const start = (page - 1) * pageSize;",
+        "  const end = start + pageSize - 1;",
+        "  const pageItems = items.slice(start, end);",
+        "  return {",
+        "    page,",
+        "    totalPages: Math.ceil(items.length / pageSize),",
+        "    items: pageItems,",
+        "  };",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/paginate.js",
+    "line": 7
+  },
+  "probes": [
+    {
+      "id": "range",
+      "label": "start and end",
+      "file": "src/paginate.js",
+      "line": 8,
+      "hits": [
+        {
+          "step": 1,
+          "value": "{ page: 1, start: 0, end: 9 }"
+        },
+        {
+          "step": 3,
+          "value": "{ page: 1, start: 0, end: 9 }"
+        },
+        {
+          "step": 5,
+          "value": "{ page: 2, start: 10, end: 19 }"
+        },
+        {
+          "step": 7,
+          "value": "{ page: 3, start: 20, end: 29 }"
+        }
+      ]
+    },
+    {
+      "id": "shown",
+      "label": "items on this page",
+      "file": "src/paginate.js",
+      "line": 9,
+      "hits": [
+        {
+          "step": 2,
+          "value": "[ 1, 2, 3, 4, 5, 6, 7, 8, 9 ]"
+        },
+        {
+          "step": 4,
+          "value": "[ 1, 2, 3, 4, 5, 6, 7, 8, 9 ]"
+        },
+        {
+          "step": 6,
+          "value": "[ 11, 12, 13, 14, 15, 16, 17, 18, 19 ]"
+        },
+        {
+          "step": 8,
+          "value": "[ 21, 22, 23, 24, 25, 26, 27, 28, 29 ]"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "exclusive-end",
+      "summary": "End the page at start + pageSize, because slice's end is exclusive.",
+      "snippet": "const end = start + pageSize;",
+      "correct": true
+    },
+    {
+      "id": "start-one-later",
+      "summary": "Start each page one item later, since pages are numbered from 1.",
+      "snippet": "const start = (page - 1) * pageSize + 1;",
+      "correct": false
+    },
+    {
+      "id": "zero-based-page",
+      "summary": "Compute the start from the page number directly.",
+      "snippet": "const start = page * pageSize;",
+      "correct": false
+    },
+    {
+      "id": "extra-page",
+      "summary": "Add one more page so the leftover products have somewhere to go.",
+      "snippet": "totalPages: Math.ceil(items.length / pageSize) + 1,",
+      "correct": false
+    }
+  ],
+  "explanation": "Array.prototype.slice(start, end) includes start and excludes end. The code computes end as the index of the last item it wants (start + pageSize - 1) and then passes it to slice as an exclusive bound, so every page stops one item short. With 10 per page, items 10, 20 and 30 are cut off. The probes show it: page 1 covers start 0 to end 9 and returns only 9 ids.",
+  "bestPractice": "Pick one convention for ranges and stick to it: half-open ranges [start, end) match slice, substring and most standard libraries, and make lengths simple (end - start = pageSize). Test the edges, not just a middle page: the first page, the last partial page, a page past the end, and a page size of 1. Off-by-one fixes that shift the start or add a page move the gap around instead of closing it."
+}

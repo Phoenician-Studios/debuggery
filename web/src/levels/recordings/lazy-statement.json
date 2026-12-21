@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "id": "lazy-statement",
+  "title": "The statement email that never went out",
+  "language": "java",
+  "stack": "Spring Boot 4, Spring Data JPA, Hibernate 7",
+  "difficulty": "medium",
+  "topics": [
+    "JPA",
+    "lazy loading",
+    "transactions"
+  ],
+  "bugReport": "Monthly statement emails failed for every customer last night. The job log has the same error thousands of times: \"org.hibernate.LazyInitializationException: Cannot lazily initialize collection of role 'com.example.billing.Customer.invoices' with key '4182' (no session)\". The statements worked in the old app, which used Spring MVC with the default settings.",
+  "files": [
+    {
+      "path": "src/main/java/com/example/billing/StatementService.java",
+      "lines": [
+        "package com.example.billing;",
+        "",
+        "import org.springframework.stereotype.Service;",
+        "",
+        "@Service",
+        "public class StatementService {",
+        "  private final CustomerRepository customers;",
+        "",
+        "  public StatementService(CustomerRepository customers) {",
+        "    this.customers = customers;",
+        "  }",
+        "",
+        "  /** The monthly statement emailed to each customer. */",
+        "  public String statementFor(long customerId) {",
+        "    Customer customer = customers.findById(customerId).orElseThrow();",
+        "    StringBuilder statement = new StringBuilder(\"Statement for \").append(customer.getName());",
+        "    int totalCents = 0;",
+        "    for (Invoice invoice : customer.getInvoices()) {",
+        "      statement.append('\\n').append(invoice.getNumber()).append(\": \").append(money(invoice.getAmountCents()));",
+        "      totalCents += invoice.getAmountCents();",
+        "    }",
+        "    return statement.append(\"\\nTotal due: \").append(money(totalCents)).toString();",
+        "  }",
+        "",
+        "  private static String money(int cents) {",
+        "    return String.format(\"$%d.%02d\", cents / 100, cents % 100);",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/billing/CustomerRepository.java",
+      "lines": [
+        "package com.example.billing;",
+        "",
+        "import org.springframework.data.jpa.repository.JpaRepository;",
+        "",
+        "public interface CustomerRepository extends JpaRepository<Customer, Long> {}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/main/java/com/example/billing/StatementService.java",
+    "line": 15
+  },
+  "probes": [
+    {
+      "id": "invoices-loaded",
+      "label": "invoices loaded?",
+      "file": "src/main/java/com/example/billing/StatementService.java",
+      "line": 16,
+      "hits": [
+        {
+          "step": 1,
+          "value": "false"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "entity-graph",
+      "summary": "Add a repository method that loads the customer with its invoices in one query, and use it for statements.",
+      "snippet": "@EntityGraph(attributePaths = \"invoices\")\nOptional<Customer> findWithInvoicesById(Long id);\n\n// in statementFor():\nCustomer customer = customers.findWithInvoicesById(customerId).orElseThrow();",
+      "correct": true
+    },
+    {
+      "id": "open-in-view",
+      "summary": "Turn Open Session in View back on, like the old app had it.",
+      "snippet": "spring.jpa.open-in-view=true",
+      "correct": false
+    },
+    {
+      "id": "hibernate-initialize",
+      "summary": "Initialise the invoices right after loading the customer, before building the text.",
+      "snippet": "Customer customer = customers.findById(customerId).orElseThrow();\nHibernate.initialize(customer.getInvoices());",
+      "correct": false
+    },
+    {
+      "id": "transactional-helper",
+      "summary": "Move the text building into a @Transactional(readOnly = true) method so the session stays open.",
+      "snippet": "return render(customer);\n\n@Transactional(readOnly = true)\nString render(Customer customer) { ... }",
+      "correct": false
+    }
+  ],
+  "explanation": "findById runs in its own short transaction inside the repository and returns a Customer whose invoices collection is a lazy proxy. By the time the loop reads customer.getInvoices(), that transaction and its session have closed, so Hibernate has no way to run the query and throws LazyInitializationException. The probe shows the invoices were never loaded. The old app hid this with Open Session in View, which keeps a session open for the whole web request, but a scheduled job isn't a web request.",
+  "bestPractice": "Load what a use case needs, in the query made for that use case: an @EntityGraph or fetch join on a dedicated repository method. Open Session in View only covers web requests, hides lazy loading in templates and holds a database connection for the whole request, which is why Spring Boot warns about it. Hibernate.initialize needs an open session too. A @Transactional helper called from the same class never goes through Spring's proxy, so no session opens. Making the collection EAGER would also work, but then every lookup of a customer drags in every invoice they ever had."
+}
