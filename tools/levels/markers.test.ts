@@ -33,6 +33,23 @@ describe('parseSource', () => {
     expect(() => parseSource('a; // @fault\nb; // @fault', 'f.js')).toThrow(/more than one/);
   });
 
+  it.each([
+    'for (let i = 0; i < 3; i++)',
+    '  if (ready)',
+    '} else if (count > 0)',
+    'while (queue.length > 0)',
+    '} else',
+    'do',
+  ])('rejects a Probe that would become the body of "%s"', (header) => {
+    const looped = `${header}\n  // @probe x "x": x\n  total += 1;`;
+    expect(() => parseSource(looped, 'f.js')).toThrow(/without braces/);
+  });
+
+  it('allows a Probe after a complete one-line if', () => {
+    const parsed = parseSource('if (a) return b;\n// @probe x "x": x\nc();', 'f.js');
+    expect(parsed.probes).toHaveLength(1);
+  });
+
   it('rejects a Probe with no code after it', () => {
     expect(() => parseSource('a;\n// @probe x "x": x', 'f.js')).toThrow(/no code line/);
   });
