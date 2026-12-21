@@ -22,3 +22,21 @@ The site is static files only, served as Cloudflare Workers static assets with n
 
 - **Workers Builds (recommended):** in the Cloudflare dashboard, Workers & Pages > Create > Import a repository, pick this repo, set the build command to `pnpm build` and the deploy command to `npx wrangler deploy`. Every push to `main` then deploys.
 - **From your machine:** `pnpm wrangler login`, then `pnpm deploy`.
+
+## How a Level is built
+
+Each Level lives in `levels/<id>/`:
+
+| Path              | What it is                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| `level.json`      | Title, Bug report, which files to show, the Fix options, the explanation and best-practice notes |
+| `project/`        | A small runnable project with the bug and a Visible test that reproduces it                      |
+| `fixes/<fix-id>/` | Files that replace project files to apply one Fix option                                         |
+| `hidden/`         | Hidden tests, copied in when a fix is checked                                                    |
+
+Two marker comments in `project/` sources are stripped before anyone sees the code:
+
+- `// @fault` at the end of the faulty line.
+- `// @probe <id> "<label>": <expression>` on its own line. The Probe is shown on the next code line and records the expression's value each time the program reaches it, just before that line runs.
+
+`pnpm levels:record` copies each Level to a temporary folder and runs its real tests (`node --test` or `mvn test`). It fails unless the Visible tests fail on the buggy code, the correct Fix option passes the Visible and Hidden tests, and every other Fix option still fails. Then it runs the code once more with the Probes switched on and writes `web/src/levels/recordings/<id>.json`, the only thing the site reads.

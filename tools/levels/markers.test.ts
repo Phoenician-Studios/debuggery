@@ -1,0 +1,53 @@
+import { describe, expect, it } from 'vitest';
+import { instrument, MarkerError, parseSource, stripMarkers } from './markers.ts';
+
+const source = [
+  'function add(a, b) {',
+  '  // @probe sum "a + b": a + b',
+  '  return a - b; // @fault',
+  '}',
+].join('\n');
+
+describe('parseSource', () => {
+  it('removes markers and points Probes at the next code line', () => {
+    const parsed = parseSource(source, 'add.js');
+    expect(parsed.lines).toEqual(['function add(a, b) {', '  return a - b;', '}']);
+    expect(parsed.faultLine).toBe(2);
+    expect(parsed.probes).toEqual([{ id: 'sum', label: 'a + b', expression: 'a + b', line: 2 }]);
+  });
+
+  it('skips blank lines when placing a Probe', () => {
+    const parsed = parseSource('// @probe x "x": x\n\nlet y = x;', 'f.js');
+    expect(parsed.probes[0]?.line).toBe(2);
+  });
+
+  it('has no Fault when the file has no @fault marker', () => {
+    expect(parseSource('let a = 1;', 'f.js').faultLine).toBeNull();
+  });
+
+  it('rejects a malformed Probe', () => {
+    expect(() => parseSource('// @probe Bad id: x\nx;', 'f.js')).toThrow(MarkerError);
+  });
+
+  it('rejects two Faults in one file', () => {
+    expect(() => parseSource('a; // @fault\nb; // @fault', 'f.js')).toThrow(/more than one/);
+  });
+
+  it('rejects a Probe with no code after it', () => {
+    expect(() => parseSource('a;\n// @probe x "x": x', 'f.js')).toThrow(/no code line/);
+  });
+});
+
+describe('stripMarkers', () => {
+  it('leaves only the code', () => {
+    expect(stripMarkers(source)).toBe('function add(a, b) {\n  return a - b;\n}');
+  });
+});
+
+describe('instrument', () => {
+  it('replaces Probes with recording calls and keeps indentation', () => {
+    const out = instrument(source, (id, expr) => `probe(${JSON.stringify(id)}, ${expr});`);
+    expect(out.split('\n')[1]).toBe('  probe("sum", a + b);');
+    expect(out).not.toContain('@fault');
+  });
+});

@@ -1,0 +1,36 @@
+import { z } from 'zod';
+
+/** The hand-written part of a Level: levels/<id>/level.json. */
+export const levelSpecSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    title: z.string().min(1),
+    language: z.enum(['java', 'javascript']),
+    stack: z.string().min(1),
+    difficulty: z.enum(['easy', 'medium', 'hard']),
+    topics: z.array(z.string().min(1)),
+    bugReport: z.string().min(1),
+    /** Project files shown to the player, relative to the Level's project folder. */
+    show: z.array(z.string().min(1)).min(1),
+    /** Each fix's files live in fixes/<id>/ and overlay the project. */
+    fixes: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          summary: z.string().min(1),
+          snippet: z.string().min(1),
+          correct: z.boolean(),
+        }),
+      )
+      .min(2),
+    explanation: z.string().min(1),
+    bestPractice: z.string().min(1),
+  })
+  .refine((s) => s.fixes.filter((f) => f.correct).length === 1, {
+    message: 'Exactly one Fix option must be correct',
+  })
+  .refine((s) => new Set(s.fixes.map((f) => f.id)).size === s.fixes.length, {
+    message: 'Fix option ids must be unique',
+  });
+
+export type LevelSpec = z.infer<typeof levelSpecSchema>;
