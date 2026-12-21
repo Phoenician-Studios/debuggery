@@ -6,7 +6,7 @@ import { copyFiles, copyTree, listFiles } from '../levels/files.ts';
 import { RunnerError, type Runner, type RunResult } from '../levels/runners/types.ts';
 import { findChangedFiles } from './changedFiles.ts';
 import type { SessionFolders } from './session.ts';
-import { isTestCode } from './testFiles.ts';
+import { isInTestTree, isTestCode } from './testFiles.ts';
 
 /** Whether the player's own tests fail on the original buggy code, as a regression test should. */
 export type RegressionTestStatus =
@@ -26,6 +26,18 @@ export interface AttemptReport {
   addedTestFiles: string[];
 }
 
+/** The player's changes, sorted by what they are. */
+interface ChangeSet {
+  /** Edits to the program itself. */
+  sourceFiles: string[];
+  /** New test code files, which are what the regression check replays. */
+  addedTestFiles: string[];
+  /** Edits to test code that already existed, such as the Visible test. */
+  editedTestFiles: string[];
+  /** New or edited fixtures and resources that the tests read. */
+  testSupportFiles: string[];
+}
+
 export interface CheckInput {
   folders: SessionFolders;
   /** The Level's hidden/ folder. */
@@ -38,36 +50,47 @@ export async function checkAttempt({
   hiddenTestsDir,
   runner,
 }: CheckInput): Promise<AttemptReport> {
-  const changed = await findChangedFiles(folders.original, folders.attempt);
-  const changedTestFiles = changed.filter(isTestCode);
-  const addedTestFiles = changedTestFiles.filter(
-    (path) => !existsSync(join(folders.original, path)),
+  const changes = sortChanges(
+    await findChangedFiles(folders.original, folders.attempt),
+    folders.original,
   );
-  const changedSourceFiles = changed.filter((path) => !isTestCode(path));
 
   const scratch = await mkdtemp(join(tmpdir(), 'debuggery-workbench-'));
   try {
     const fullRun = await runWithHiddenTests(folders.attempt, hiddenTestsDir, runner, scratch);
     let regressionTest: RegressionTestStatus;
-    if (changedTestFiles.length === 0) regressionTest = 'no-new-tests';
-    else if (addedTestFiles.length === 0) regressionTest = 'only-edited-existing-tests';
-    else {
+    if (changes.addedTestFiles.length > 0) {
       regressionTest = await replayNewTestsOnOriginal(
-        { originalDir: folders.original, attemptDir: folders.attempt, addedTestFiles },
+        { originalDir: folders.original, attemptDir: folders.attempt, changes },
         runner,
         scratch,
       );
+    } else if (changes.editedTestFiles.length > 0) {
+      regressionTest = 'only-edited-existing-tests';
+    } else {
+      regressionTest = 'no-new-tests';
     }
     return {
       passesAllTests: fullRun.passed,
       testOutput: fullRun.output,
       regressionTest,
-      changedSourceFiles,
-      addedTestFiles,
+      changedSourceFiles: changes.sourceFiles,
+      addedTestFiles: changes.addedTestFiles,
     };
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }
+}
+
+function sortChanges(changedFiles: string[], originalDir: string): ChangeSet {
+  const isNew = (path: string) => !existsSync(join(originalDir, path));
+  const testCode = changedFiles.filter(isTestCode);
+  return {
+    sourceFiles: changedFiles.filter((path) => !isInTestTree(path)),
+    addedTestFiles: testCode.filter(isNew),
+    editedTestFiles: testCode.filter((path) => !isNew(path)),
+    testSupportFiles: changedFiles.filter((path) => isInTestTree(path) && !isTestCode(path)),
+  };
 }
 
 async function runWithHiddenTests(
@@ -85,23 +108,24 @@ async function runWithHiddenTests(
 interface ReplayInput {
   originalDir: string;
   attemptDir: string;
-  addedTestFiles: string[];
+  changes: ChangeSet;
 }
 
 /**
- * Runs only the player's new test files against the untouched buggy code. The Level's own
- * Visible test is left out, because it fails there anyway and would hide the answer. A real
- * regression test fails on the buggy code; if the new tests all pass, they miss the bug.
+ * Runs only the player's new test files, with any fixtures they added, against the untouched
+ * buggy code. The Level's own Visible test is left out, because it fails there anyway and
+ * would hide the answer. A real regression test fails on the buggy code; if the new tests
+ * all pass, they miss the bug.
  */
 async function replayNewTestsOnOriginal(
-  { originalDir, attemptDir, addedTestFiles }: ReplayInput,
+  { originalDir, attemptDir, changes }: ReplayInput,
   runner: Runner,
   scratch: string,
 ): Promise<RegressionTestStatus> {
   const runDir = join(scratch, 'new-tests-on-original');
   const originalWithoutTests = (await listFiles(originalDir)).filter((path) => !isTestCode(path));
   await copyFiles(originalDir, runDir, originalWithoutTests);
-  await copyFiles(attemptDir, runDir, addedTestFiles);
+  await copyFiles(attemptDir, runDir, [...changes.addedTestFiles, ...changes.testSupportFiles]);
   try {
     const result = await runner.run(runDir);
     return result.passed ? 'misses-the-bug' : 'catches-the-bug';

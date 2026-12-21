@@ -108,6 +108,25 @@ describe('checkAttempt', () => {
     expect((await check()).regressionTest).toBe('misses-the-bug');
   });
 
+  it('replays a new test together with the fixture file it reads', async () => {
+    await editAttempt('src/sum.js', correctSum);
+    await editAttempt('test/fixtures/empty.json', '[]');
+    await editAttempt(
+      'test/empty-from-fixture.test.js',
+      `${testHeader}import { readFileSync } from 'node:fs';
+test('empty list from a fixture', () => {
+  const numbers = JSON.parse(readFileSync(new URL('./fixtures/empty.json', import.meta.url)));
+  assert.equal(sum(numbers), 0);
+});
+`,
+    );
+    const report = await check();
+    // An empty list sums to 0 on the buggy code too, so this test can't be a regression test.
+    // Without the fixture it would crash on the missing file and look like it caught the bug.
+    expect(report.regressionTest).toBe('misses-the-bug');
+    expect(report.changedSourceFiles).toEqual(['src/sum.js']);
+  });
+
   it('says when the only test change is to the existing Visible test file', async () => {
     await editAttempt('src/sum.js', correctSum);
     const visibleTest = await readFile(join(folders.attempt, 'test', 'sum.test.js'), 'utf8');
