@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { BugHunt } from './BugHunt.tsx';
-import { findLevel } from './catalog.ts';
+import { findLevel, levels } from './catalog.ts';
 import type { KeyValueStore } from './progress.ts';
 import { levelHref } from './useHashRoute.ts';
 import { required } from '../test/required.ts';
@@ -83,12 +83,44 @@ describe('Bug Hunt', () => {
     expect(screen.getByText('Best: 55/100')).toBeInTheDocument();
   });
 
+  it.each(levels.map((each) => [each.id, each] as const))(
+    'plays %s to the end with the keyboard alone',
+    async (_id, eachLevel) => {
+      const user = userEvent.setup();
+      render(<BugHunt store={memoryStore()} />);
+      goTo(levelHref(eachLevel.id));
+
+      await pressEnterOn(
+        screen.getByRole('button', { name: new RegExp(`^Line ${eachLevel.fault.line}: `) }),
+        user,
+      );
+      const rightFix = required(
+        eachLevel.fixes.find((fix) => fix.correct),
+        'a correct Fix option',
+      );
+      await pressEnterOn(
+        screen.getByRole('button', { name: new RegExp(escape(rightFix.summary)) }),
+        user,
+      );
+      expect(screen.getByRole('heading', { name: 'Solved, 100/100' })).toBeInTheDocument();
+
+      await pressEnterOn(screen.getByRole('button', { name: 'Copy result' }), user);
+      expect(await screen.findByText(/^Copied\./)).toBeInTheDocument();
+    },
+  );
+
   it('says so when a Level id is unknown', () => {
     render(<BugHunt store={memoryStore()} />);
     goTo('#/bug-hunt/no-such-bug');
     expect(screen.getByText(/no bug called/)).toBeInTheDocument();
   });
 });
+
+async function pressEnterOn(element: HTMLElement, user: ReturnType<typeof userEvent.setup>) {
+  element.focus();
+  expect(element).toHaveFocus();
+  await user.keyboard('{Enter}');
+}
 
 function escape(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

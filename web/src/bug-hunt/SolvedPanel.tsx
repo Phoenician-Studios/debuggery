@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { Recording } from '../levels/recording.ts';
 import { buildShareText } from './shareText.ts';
 import type { RoundMove } from './round.ts';
+import { levelHref } from './useHashRoute.ts';
 
 interface SolvedPanelProps {
   level: Recording;
@@ -12,7 +13,8 @@ interface SolvedPanelProps {
 type CopyStatus = 'idle' | 'copied' | 'failed';
 
 export function SolvedPanel({ level, score, moves }: SolvedPanelProps) {
-  const shareText = buildShareText({ levelTitle: level.title, score, moves });
+  const levelUrl = new URL(levelHref(level.id), window.location.href).href;
+  const shareText = buildShareText({ levelTitle: level.title, levelUrl, score, moves });
   const [copyStatus, setCopyStatus] = useState<CopyStatus>('idle');
 
   async function copyShareText() {

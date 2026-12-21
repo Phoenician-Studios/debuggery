@@ -14,6 +14,7 @@ interface CodeFileProps {
 /**
  * One source file. While the player is hunting, every line is a button they can accuse.
  * Lines already ruled out are marked, and once the bug is found its line is highlighted.
+ * After solving, every Probe opens so the player can see what each one would have shown.
  */
 export function CodeFile({ file, probes, round, fault, onMove }: CodeFileProps) {
   const { path, lines } = file;
@@ -42,7 +43,7 @@ export function CodeFile({ file, probes, round, fault, onMove }: CodeFileProps) 
                 <ProbeMarker
                   key={probe.id}
                   probe={probe}
-                  isOpen={round.openedProbeIds.includes(probe.id)}
+                  isOpen={round.stage === 'solved' || round.openedProbeIds.includes(probe.id)}
                   canOpen={round.stage !== 'solved'}
                   onOpen={(probeId) => onMove({ type: 'open-probe', probeId })}
                 />

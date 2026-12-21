@@ -7,16 +7,20 @@ describe('buildShareText', () => {
   it('shows the path the player took and the score', () => {
     const text = buildShareText({
       levelTitle: 'Out of stock',
+      levelUrl: 'https://example.test/#/bug-hunt/async-foreach-total',
       score: 75,
       moves: ['probe', 'wrong-line', 'right-line', 'right-fix'],
     });
-    expect(text).toBe('Debuggery · Bug Hunt\nOut of stock\n🔍🟥🟨🟩 75/100');
+    expect(text).toBe(
+      'Debuggery · Bug Hunt\nOut of stock\n🔍🟥🟨🟩 75/100\nhttps://example.test/#/bug-hunt/async-foreach-total',
+    );
   });
 
   it('never contains code from the Level or its fixes', () => {
     for (const level of levels) {
       const text = buildShareText({
         levelTitle: level.title,
+        levelUrl: `https://example.test/#/bug-hunt/${level.id}`,
         score: 100,
         moves: ['right-line', 'right-fix'],
       });
