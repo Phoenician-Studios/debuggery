@@ -1,0 +1,66 @@
+const storageKey = 'debuggery.bug-hunt.best-scores';
+
+/** The part of the browser's Storage API this needs, so tests can pass a plain object. */
+export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
+
+export type BestScores = Readonly<Record<string, number>>;
+
+/**
+ * The browser's localStorage, or a throwaway in-memory store when the browser blocks it.
+ * Some privacy settings make merely reading window.localStorage throw a SecurityError.
+ */
+export function browserStore(): KeyValueStore {
+  try {
+    return window.localStorage;
+  } catch {
+    return inMemoryStore();
+  }
+}
+
+export function inMemoryStore(): KeyValueStore {
+  const values = new Map<string, string>();
+  return {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => void values.set(key, value),
+  };
+}
+
+/** Best score per Level id. Unreadable or tampered data counts as no progress. */
+export function loadBestScores(store: KeyValueStore): BestScores {
+  try {
+    const parsed: unknown = JSON.parse(store.getItem(storageKey) ?? '{}');
+    if (typeof parsed !== 'object' || parsed === null) return {};
+    return Object.fromEntries(
+      Object.entries(parsed).filter(
+        (entry): entry is [string, number] => typeof entry[1] === 'number',
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+/** Keeps the higher of the old and new score for one Level. */
+export function withScore(scores: BestScores, levelId: string, score: number): BestScores {
+  return { ...scores, [levelId]: Math.max(score, scores[levelId] ?? 0) };
+}
+
+/** The higher score per Level across both sets, e.g. this tab's and another tab's. */
+export function mergeBestScores(first: BestScores, second: BestScores): BestScores {
+  return Object.entries(second).reduce(
+    (merged, [levelId, score]) => withScore(merged, levelId, score),
+    first,
+  );
+}
+
+/**
+ * Writes the scores for next time. If storage is full or blocked the write is dropped:
+ * the scores still hold for this visit, they just won't survive a reload.
+ */
+export function persistBestScores(store: KeyValueStore, scores: BestScores): void {
+  try {
+    store.setItem(storageKey, JSON.stringify(scores));
+  } catch {
+    // Nothing useful to do; the in-memory scores are still correct.
+  }
+}
