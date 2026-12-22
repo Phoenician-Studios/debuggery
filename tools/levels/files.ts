@@ -32,3 +32,12 @@ export async function copyTree(
     }
   }
 }
+
+/** Copies only the named files, given as paths relative to both folders. */
+export async function copyFiles(from: string, to: string, paths: readonly string[]): Promise<void> {
+  for (const path of paths) {
+    const target = join(to, path);
+    await mkdir(dirname(target), { recursive: true });
+    await cp(join(from, path), target);
+  }
+}

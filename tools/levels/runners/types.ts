@@ -11,6 +11,12 @@ export interface Runner {
   supportDir: string;
   /** The recording call that replaces a @probe marker. */
   probeCall(id: string, expression: string): string;
+  /**
+   * Whether failed test output shows the tests calling something the code doesn't have,
+   * rather than getting a wrong answer. Java catches that at compile time (RunnerError);
+   * JavaScript only finds out when the call runs.
+   */
+  failedOnMissingApi(output: string): boolean;
 }
 
 export class RunnerError extends Error {}

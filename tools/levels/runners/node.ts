@@ -15,6 +15,9 @@ export const nodeRunner: Runner = {
     }
     return { passed: code === 0, output };
   },
+  failedOnMissingApi(output) {
+    return /is not a function|is not defined|does not provide an export named/.test(output);
+  },
   probeCall(id, expression) {
     return `globalThis.__debuggeryProbe?.(${JSON.stringify(id)}, () => (${expression}));`;
   },
