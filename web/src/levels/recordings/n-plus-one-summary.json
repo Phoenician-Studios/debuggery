@@ -1,0 +1,120 @@
+{
+  "version": 1,
+  "id": "n-plus-one-summary",
+  "title": "The dashboard that got slower every week",
+  "language": "java",
+  "stack": "Spring Boot 4, Spring Data JPA, Hibernate 7",
+  "difficulty": "medium",
+  "topics": [
+    "JPA",
+    "query performance"
+  ],
+  "bugReport": "The order summary table on the warehouse dashboard took 0.3 seconds at launch and now takes over 4 seconds. Nothing in the code changed; we just have more orders. The DBA says the database is fine but this page sends it hundreds of tiny queries every time it loads.",
+  "files": [
+    {
+      "path": "src/main/java/com/example/shop/OrderSummaryService.java",
+      "lines": [
+        "package com.example.shop;",
+        "",
+        "import java.util.ArrayList;",
+        "import java.util.List;",
+        "import org.springframework.stereotype.Service;",
+        "import org.springframework.transaction.annotation.Transactional;",
+        "",
+        "@Service",
+        "public class OrderSummaryService {",
+        "  private final OrderRepository orders;",
+        "",
+        "  public OrderSummaryService(OrderRepository orders) {",
+        "    this.orders = orders;",
+        "  }",
+        "",
+        "  /** Backs GET /admin/orders/summary, the table on the warehouse dashboard. */",
+        "  @Transactional(readOnly = true)",
+        "  public List<OrderSummary> summaries() {",
+        "    List<CustomerOrder> all = orders.findAll();",
+        "    List<OrderSummary> summaries = new ArrayList<>();",
+        "    for (CustomerOrder order : all) {",
+        "      int totalCents = 0;",
+        "      for (OrderLine line : order.getLines()) {",
+        "        totalCents += line.getQuantity() * line.getPriceCents();",
+        "      }",
+        "      summaries.add(",
+        "          new OrderSummary(",
+        "              order.getId(), order.getCustomerName(), order.getLines().size(), totalCents));",
+        "    }",
+        "    return summaries;",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/shop/OrderRepository.java",
+      "lines": [
+        "package com.example.shop;",
+        "",
+        "import org.springframework.data.jpa.repository.JpaRepository;",
+        "",
+        "public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/main/java/com/example/shop/OrderSummaryService.java",
+    "line": 19
+  },
+  "probes": [
+    {
+      "id": "loaded",
+      "label": "queries so far",
+      "file": "src/main/java/com/example/shop/OrderSummaryService.java",
+      "line": 20,
+      "hits": [
+        {
+          "step": 1,
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "summarised",
+      "label": "queries so far",
+      "file": "src/main/java/com/example/shop/OrderSummaryService.java",
+      "line": 30,
+      "hits": [
+        {
+          "step": 2,
+          "value": "21"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "join-fetch",
+      "summary": "Load the orders and their lines in one query with a fetch join, and use it for the summary.",
+      "snippet": "@Query(\"select o from CustomerOrder o left join fetch o.lines\")\nList<CustomerOrder> findAllWithLines();\n\n// in summaries():\nList<CustomerOrder> all = orders.findAllWithLines();",
+      "correct": true
+    },
+    {
+      "id": "eager-fetch",
+      "summary": "Mark the lines collection as eagerly fetched so Hibernate loads it with each order.",
+      "snippet": "@OneToMany(mappedBy = \"order\", cascade = CascadeType.ALL, fetch = FetchType.EAGER)\nprivate List<OrderLine> lines = new ArrayList<>();",
+      "correct": false
+    },
+    {
+      "id": "fetch-mode-join",
+      "summary": "Tell Hibernate to fetch the lines with a SQL join.",
+      "snippet": "@Fetch(FetchMode.JOIN)\n@OneToMany(mappedBy = \"order\", cascade = CascadeType.ALL)\nprivate List<OrderLine> lines = new ArrayList<>();",
+      "correct": false
+    },
+    {
+      "id": "query-lines-per-order",
+      "summary": "Stop touching the lazy collection: ask a line repository for each order's lines directly.",
+      "snippet": "for (CustomerOrder order : all) {\n  List<OrderLine> orderLines = lines.findByOrderId(order.getId());\n  ...\n}",
+      "correct": false
+    }
+  ],
+  "explanation": "findAll() runs one query for the orders. The lines collection is lazy, so the first time the loop touches order.getLines() Hibernate runs another query for that order's lines, and again for the next order. That's 1 query for the list plus N for the lines: the N+1 problem. It grows with the number of orders, which is why the page got slower as the business grew. The probes show it: 1 query after loading the orders, 21 after summarising 20 of them.",
+  "bestPractice": "Decide what a use case needs and load it in one query: a fetch join (or an @EntityGraph) on a query made for that screen. Making the collection EAGER doesn't help here: a JPQL query like findAll() still loads eager collections one order at a time, and every other query that touches orders now pays for the lines too. @Fetch(FetchMode.JOIN) only applies when Hibernate loads an entity by id, not to queries. Querying lines per order is the same N+1 written by hand. For very large tables, page the results or select straight into a DTO with a group-by query instead of loading entities."
+}

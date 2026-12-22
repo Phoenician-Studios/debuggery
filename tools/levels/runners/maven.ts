@@ -11,8 +11,7 @@ export const mavenRunner: Runner = {
     const { code, output } = await exec(
       'mvn',
       ['-B', '-q', ...offline, 'test', '-Dsurefire.failIfNoSpecifiedTests=false'],
-      projectDir,
-      env,
+      { cwd: projectDir, env },
     );
     if (
       /COMPILATION ERROR|Could not resolve dependencies|BUILD FAILURE[\s\S]*Non-resolvable/.test(

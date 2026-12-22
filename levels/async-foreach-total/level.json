@@ -1,0 +1,38 @@
+{
+  "id": "async-foreach-total",
+  "title": "Out of stock, according to nobody",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "difficulty": "easy",
+  "topics": ["async/await", "promises"],
+  "bugReport": "Since the warehouse integration went live, every product page says \"Out of stock\". The warehouses all report plenty of stock in their own dashboards, and we can see our app calling their APIs in the logs. The calls succeed. We just never seem to use the answers.",
+  "show": ["src/stock.js"],
+  "fixes": [
+    {
+      "id": "promise-all",
+      "summary": "Start every request, wait for all of them with Promise.all, then add up the results.",
+      "snippet": "const counts = await Promise.all(warehouses.map((warehouse) => fetchCount(warehouse)));\nreturn counts.reduce((total, count) => total + count, 0);",
+      "correct": true
+    },
+    {
+      "id": "await-foreach",
+      "summary": "Await the forEach so the function waits for the loop to finish.",
+      "snippet": "await warehouses.forEach(async (warehouse) => { ... });",
+      "correct": false
+    },
+    {
+      "id": "map-without-await",
+      "summary": "Use map instead of forEach, since map works with async callbacks.",
+      "snippet": "warehouses.map(async (warehouse) => { ... });",
+      "correct": false
+    },
+    {
+      "id": "return-await",
+      "summary": "Await the total before returning it.",
+      "snippet": "return await total;",
+      "correct": false
+    }
+  ],
+  "explanation": "forEach calls the async callback for each warehouse and ignores what it returns, which is a promise. It doesn't wait for any of them. So totalStock reaches return total while every request is still in flight, and returns 0. The counts arrive afterwards and are added to a variable nobody reads any more. The probes show the order: the total is returned at step 1, before any warehouse count arrives.",
+  "bestPractice": "Never pass an async callback to forEach. When the requests don't depend on each other, start them all and await Promise.all, which is also faster than awaiting one by one and fails loudly if any request fails. When they must run in order, use a for...of loop with await inside. map with an async callback only helps if you await the array of promises it returns; awaiting forEach's return value (undefined) or the number itself changes nothing."
+}
