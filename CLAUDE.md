@@ -1,0 +1,61 @@
+# Debuggery
+
+An arcade of short games that train the parts of coding AI is wearing down: reading, debugging and reviewing code. The first game is Bug Hunt. It is also Clement's own practice tool for judgement, best practices and live-coding interviews, so realism beats cleverness. See README.md for layout and commands.
+
+## Tickets
+
+Work is tracked in the Jira project **DEB** on studioartemis.atlassian.net.
+
+Statuses: To Do > In Progress > In Review > Done.
+
+- Move the ticket to In Progress before starting, to In Review when its pull request is open, and to Done when it merges.
+- Every acceptance criterion on the ticket is met, or the pull request says which one isn't and why.
+
+## Branches, commits and pull requests
+
+- Branch: `feat/DEB-123-short-description` (use `fix/` for bug fixes).
+- Pull request title: `DEB-123: What changed`.
+- The pull request description lists the ticket's acceptance criteria as a checklist and says how each was verified.
+- `main` only changes through pull requests.
+- No `Co-Authored-By` lines in commit messages.
+
+## Words and decisions
+
+- Use the terms in GLOSSARY.md in code, copy, tickets and pull requests: Level, Probe, Hit, Recording, Fault, Fix option, Quick mode, Workbench.
+- Decisions that shape the product are recorded in docs/adr. A change that departs from one, or makes a new one of the same weight, adds a new ADR in the same pull request.
+
+## Levels
+
+- A Level's bug must be one that happens in real codebases. No trick puzzles.
+- Never hand-edit a Recording. Change the Level and run `pnpm levels:record`.
+- Every wrong Fix option must be a believable near-miss that CI proves still fails.
+- Hidden tests catch fixes that only special-case the Visible test.
+- All names and data in Levels are made up.
+
+## Quality bar
+
+**Layout**
+
+- Group code by feature (`web/src/bug-hunt/`, `tools/levels/`), not by kind of file.
+- Keep logic out of React components. Rules, scoring and parsing are plain functions with unit tests; components wire them to the screen.
+- One module, one job.
+
+**Functionality**
+
+- Every screen works at phone and desktop widths, with a keyboard alone, and with a screen reader: real buttons and labels, visible focus, WCAG AA contrast.
+- Validate data at the edge with Zod (Recordings are parsed, never trusted).
+
+**Testing**
+
+- Every pure function has unit tests covering its branches and edge cases, with small representative samples.
+- Every screen has component tests for its states, each ending with an axe check.
+- A bug fix starts with a test that fails without the fix.
+- Never skip, disable or loosen a test to get CI green.
+
+**Dependencies and security**
+
+- Add a dependency only when it saves real work, pinned through the lockfile.
+- The site is static: no server, no cookies, no third-party scripts or trackers.
+- Secrets never go in the repo.
+
+Before opening a pull request, run `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm test`.
