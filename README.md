@@ -4,6 +4,18 @@ An arcade of short games that train the parts of coding AI is wearing down: read
 
 The first game is **Bug Hunt**: read a short program and a bug report, spend Probes to see what really happened, then name the faulty line and the fix. Each Level is also a small real project you can fix in your own editor (the Workbench). See [GLOSSARY.md](GLOSSARY.md) for the terms and [docs/adr](docs/adr) for the decisions.
 
+![Bug Hunt's map: a spiral galaxy where each star is a Level, with the same Levels listed beside it](docs/images/galaxy-map.webp)
+
+## The galaxy map
+
+Levels are Stars, grouped into Constellations by the kind of problem, inside one Galaxy per language. Solving a Level lights its Star, and lighting every Star in JavaScript & TypeScript opens Java.
+
+- **Adding a Level** needs no map work. Its language and topics decide its Constellation; the rules are in `web/src/galaxy/galaxies.ts`.
+- **Opening a new Galaxy** means giving it `languages`, `constellations` and an `unlock` rule in the same file.
+- **Reviewing a locked Galaxy**: open `#/admin` and turn the admin view on. It's remembered in that browser.
+
+[ADR 0003](docs/adr/0003-levels-live-on-a-galaxy-map.md) explains why it works this way.
+
 ## Commands
 
 Needs Node 22.18+ and pnpm (`corepack enable`).

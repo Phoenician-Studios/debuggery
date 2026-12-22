@@ -1,0 +1,133 @@
+import { useEffect, useMemo, useState } from 'react';
+import type { BestScores } from '../bug-hunt/progress.ts';
+import { levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import type { Recording } from '../levels/recording.ts';
+import { useReducedMotion } from '../useMediaQuery.ts';
+import { progressIn } from './access.ts';
+import type { ChartedConstellation } from './chart.ts';
+import { findGalaxy, type ChartedGalaxy } from './galaxies.ts';
+import { GalaxyMap } from './GalaxyMap.tsx';
+import { LockedGalaxyDialog } from './LockedGalaxyDialog.tsx';
+import { nextStop } from './nextStop.ts';
+import { GalaxyIndex, UniverseIndex } from './StarIndex.tsx';
+import type { MapView } from './views.ts';
+
+interface GalaxyScreenProps {
+  chart: readonly ChartedConstellation<Recording>[];
+  openGalaxies: readonly ChartedGalaxy[];
+  bestScores: BestScores;
+  /** The galaxy in the URL, if any. A locked one shows its paywall instead. */
+  galaxyId: string | undefined;
+  /** The Level the player just left, so the camera can pull back from its star. */
+  cameFromLevelId: string | undefined;
+  isAdmin: boolean;
+}
+
+export function GalaxyScreen({
+  chart,
+  openGalaxies,
+  bestScores,
+  galaxyId,
+  cameFromLevelId,
+  isAdmin,
+}: GalaxyScreenProps) {
+  const hasMotion = !useReducedMotion();
+  const [highlightedLevelId, setHighlightedLevelId] = useState<string | null>(null);
+  const [destinationId, setDestinationId] = useState<string | null>(null);
+  const [zoomedTo, setZoomedTo] = useState<{ galaxyId: string; constellationId: string } | null>(
+    null,
+  );
+
+  const requested = findGalaxy(galaxyId);
+  const galaxy = openGalaxies.find(({ id }) => id === galaxyId);
+  const openConstellationId =
+    galaxy && zoomedTo?.galaxyId === galaxy.id ? zoomedTo.constellationId : null;
+  const openGalaxyIds = useMemo(() => openGalaxies.map(({ id }) => id), [openGalaxies]);
+
+  const view = useMemo<MapView>(() => {
+    if (destinationId) return { kind: 'star', levelId: destinationId };
+    if (!galaxy) return { kind: 'universe' };
+    return openConstellationId
+      ? { kind: 'constellation', galaxyId: galaxy.id, constellationId: openConstellationId }
+      : { kind: 'galaxy', galaxyId: galaxy.id };
+  }, [destinationId, galaxy, openConstellationId]);
+
+  useEffect(() => {
+    // Coming back from a Level puts the keyboard where the player left it.
+    if (cameFromLevelId) document.getElementById(`star-${cameFromLevelId}`)?.focus();
+  }, [cameFromLevelId]);
+
+  const next = nextStop(
+    galaxy ? chart.filter((each) => each.galaxy.id === galaxy.id) : chart,
+    openGalaxies,
+    bestScores,
+  );
+  const links = {
+    onHighlight: setHighlightedLevelId,
+    onTravel: hasMotion ? setDestinationId : null,
+  };
+  const zoomTo = (constellationId: string | null) =>
+    setZoomedTo(galaxy && constellationId ? { galaxyId: galaxy.id, constellationId } : null);
+  const destinationColor = chart.find(({ stars }) =>
+    stars.some(({ level }) => level.id === destinationId),
+  )?.constellation.color;
+
+  return (
+    <div className="galaxy-screen">
+      <GalaxyMap
+        chart={chart}
+        openGalaxyIds={openGalaxyIds}
+        bestScores={bestScores}
+        view={view}
+        startView={cameFromLevelId ? { kind: 'star', levelId: cameFromLevelId } : undefined}
+        hasMotion={hasMotion}
+        highlightedLevelId={highlightedLevelId}
+        onHighlight={setHighlightedLevelId}
+        onTravel={setDestinationId}
+        onOpenConstellation={zoomTo}
+        onArrive={(reached) => {
+          if (reached.kind === 'star') window.location.hash = levelHref(reached.levelId);
+        }}
+      />
+      <div className="star-index">
+        {galaxy ? (
+          <GalaxyIndex
+            galaxy={galaxy}
+            chart={chart}
+            bestScores={bestScores}
+            next={next}
+            links={links}
+            openConstellationId={openConstellationId}
+            onOpenConstellation={zoomTo}
+          />
+        ) : (
+          <UniverseIndex
+            chart={chart}
+            openGalaxyIds={openGalaxyIds}
+            bestScores={bestScores}
+            next={next}
+            links={links}
+            isAdmin={isAdmin}
+          />
+        )}
+      </div>
+      {destinationColor && (
+        <div className="arrival-flash" style={{ background: destinationColor }} />
+      )}
+      {requested && !galaxy && (
+        <LockedGalaxyDialog
+          key={requested.id}
+          galaxy={requested}
+          unlockProgress={
+            requested.kind === 'charted' && requested.unlock
+              ? progressIn(requested.unlock.byFinishing, chart, bestScores)
+              : null
+          }
+          onClose={() => {
+            window.location.hash = universeHref;
+          }}
+        />
+      )}
+    </div>
+  );
+}

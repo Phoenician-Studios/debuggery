@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useReducer } from 'react';
+import { useEffect, useMemo, useReducer, useRef } from 'react';
+import type { NextStop } from '../galaxy/nextStop.ts';
 import type { Recording } from '../levels/recording.ts';
 import { CodeFile } from './CodeFile.tsx';
 import { describeMove } from './feedback.ts';
@@ -6,10 +7,14 @@ import { FixChoices } from './FixChoices.tsx';
 import { shuffleFixes } from './fixOrder.ts';
 import { currentScore, newRound, playMove, type RoundAction, type RoundState } from './round.ts';
 import { SolvedPanel } from './SolvedPanel.tsx';
-import { levelListHref } from './useHashRoute.ts';
 
 interface LevelScreenProps {
   level: Recording;
+  /** The colour of this Level's star on the map. */
+  starColor: string | undefined;
+  wayBack: { name: string; href: string };
+  /** Where the solved panel sends the player, or null when nothing is left. */
+  next: NextStop<Recording> | null;
   onSolved: (levelId: string, score: number) => void;
 }
 
@@ -20,13 +25,20 @@ const stageHints: Record<RoundState['stage'], string> = {
   solved: '',
 };
 
-export function LevelScreen({ level, onSolved }: LevelScreenProps) {
+export function LevelScreen({ level, starColor, wayBack, next, onSolved }: LevelScreenProps) {
   const [round, dispatch] = useReducer(
     (state: RoundState, action: RoundAction) => playMove(level, state, action),
     newRound,
   );
   const fixes = useMemo(() => shuffleFixes(level.fixes, level.id), [level]);
   const score = currentScore(round);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    // Arriving from the map replaces the whole screen, so start at the top of the new one.
+    window.scrollTo(0, 0);
+    headingRef.current?.focus({ preventScroll: true });
+  }, []);
 
   useEffect(() => {
     if (round.stage === 'solved') onSolved(level.id, score);
@@ -35,51 +47,60 @@ export function LevelScreen({ level, onSolved }: LevelScreenProps) {
   }, [round.stage]);
 
   return (
-    <article className="level">
-      <a className="back-link" href={levelListHref}>
-        ← All bugs
-      </a>
-      <header className="level__header">
-        <h1>{level.title}</h1>
-        <p className="level__meta">
-          {level.stack} · {level.difficulty} · {level.topics.join(', ')}
+    <article className="level" style={starColor ? { '--star': starColor } : undefined}>
+      <div className="level__briefing">
+        <a className="back-link" href={wayBack.href}>
+          ← {wayBack.name}
+        </a>
+        <header className="level__header">
+          <h1 ref={headingRef} tabIndex={-1}>
+            {level.title}
+          </h1>
+          <p className="level__meta">
+            {level.stack} · {level.difficulty} · {level.topics.join(', ')}
+          </p>
+        </header>
+
+        <section className="bug-report" aria-labelledby="bug-report-heading">
+          <h2 id="bug-report-heading">Bug report</h2>
+          <blockquote>{level.bugReport}</blockquote>
+        </section>
+
+        {round.stage !== 'solved' && (
+          <div className="status-bar">
+            <p className="status-bar__score">
+              Score if you solve it now: <strong>{score}</strong>
+            </p>
+            <p className="hint">{stageHints[round.stage]}</p>
+          </div>
+        )}
+        <p role="status" className="feedback">
+          {describeMove(round.moves.at(-1))}
         </p>
-      </header>
+      </div>
 
-      <section className="bug-report" aria-labelledby="bug-report-heading">
-        <h2 id="bug-report-heading">Bug report</h2>
-        <blockquote>{level.bugReport}</blockquote>
-      </section>
-
-      {round.stage !== 'solved' && (
-        <div className="status-bar">
-          <p className="hint">{stageHints[round.stage]}</p>
-          <p className="status-bar__score">Score if you solve it now: {score}</p>
-        </div>
-      )}
-      <p role="status" className="feedback">
-        {describeMove(round.moves.at(-1))}
-      </p>
-
-      {level.files.map((file) => (
-        <CodeFile
-          key={file.path}
-          file={file}
-          probes={level.probes.filter((probe) => probe.file === file.path)}
-          round={round}
-          fault={level.fault}
-          onMove={dispatch}
-        />
-      ))}
-
-      {round.stage === 'pick-the-fix' && (
-        <FixChoices
-          fixes={fixes}
-          rejectedFixIds={round.wrongFixIds}
-          onChoose={(fixId) => dispatch({ type: 'choose-fix', fixId })}
-        />
-      )}
-      {round.stage === 'solved' && <SolvedPanel level={level} score={score} moves={round.moves} />}
+      <div className="level__work">
+        {round.stage === 'solved' && (
+          <SolvedPanel level={level} score={score} moves={round.moves} next={next} />
+        )}
+        {round.stage === 'pick-the-fix' && (
+          <FixChoices
+            fixes={fixes}
+            rejectedFixIds={round.wrongFixIds}
+            onChoose={(fixId) => dispatch({ type: 'choose-fix', fixId })}
+          />
+        )}
+        {level.files.map((file) => (
+          <CodeFile
+            key={file.path}
+            file={file}
+            probes={level.probes.filter((probe) => probe.file === file.path)}
+            round={round}
+            fault={level.fault}
+            onMove={dispatch}
+          />
+        ))}
+      </div>
     </article>
   );
 }
