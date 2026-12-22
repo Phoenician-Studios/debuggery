@@ -6,3 +6,4 @@ levels/**/hidden
 recordings
 .workbench
 **/target
+tools/levels/__fixtures__

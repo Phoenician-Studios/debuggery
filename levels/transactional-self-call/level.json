@@ -1,0 +1,38 @@
+{
+  "id": "transactional-self-call",
+  "title": "The order that wouldn't roll back",
+  "language": "java",
+  "stack": "Spring Boot 4, Spring Data JPA",
+  "difficulty": "medium",
+  "topics": ["transactions", "Spring proxies"],
+  "bugReport": "Support ticket #4471: a customer's card was declined, but the mug she tried to buy is now showing as out of stock, and the warehouse dashboard lists her order as PENDING. We've had a few of these this week. Every one of them was a declined card.",
+  "show": ["src/main/java/com/example/shop/OrderService.java"],
+  "fixes": [
+    {
+      "id": "transactional-entry-point",
+      "summary": "Put @Transactional on placeOrder, the method other beans call, and make reserveAndCharge a private helper.",
+      "snippet": "@Transactional\npublic ShopOrder placeOrder(String sku, int quantity, String cardNumber) {\n  ...\n  return reserveAndCharge(sku, quantity, cardNumber);\n}\n\nprivate ShopOrder reserveAndCharge(...) { ... }",
+      "correct": true
+    },
+    {
+      "id": "rollback-for-exception",
+      "summary": "Make the transaction roll back on every exception, not only unchecked ones.",
+      "snippet": "@Transactional(rollbackFor = Exception.class)\npublic ShopOrder reserveAndCharge(...) { ... }",
+      "correct": false
+    },
+    {
+      "id": "requires-new",
+      "summary": "Give reserveAndCharge its own new transaction so nothing outside can interfere.",
+      "snippet": "@Transactional(propagation = Propagation.REQUIRES_NEW)\npublic ShopOrder reserveAndCharge(...) { ... }",
+      "correct": false
+    },
+    {
+      "id": "charge-before-saving",
+      "summary": "Charge the card before saving the order, so a declined card never creates one.",
+      "snippet": "int totalCents = item.getPriceCents() * quantity;\npayments.charge(cardNumber, totalCents);\nShopOrder order = new ShopOrder(sku, quantity, totalCents);\norder.markPaid();\nreturn orders.save(order);",
+      "correct": false
+    }
+  ],
+  "explanation": "@Transactional works through a proxy: Spring wraps OrderService in another object, and the transaction only starts when a call goes through that wrapper. placeOrder calls reserveAndCharge on this, the real object, so the call never passes the proxy and no transaction is opened. Each repository save then commits on its own, so when the card is declined the stock reservation and the PENDING order are already in the database. The probe on the first line of reserveAndCharge shows it: no transaction is open.",
+  "bestPractice": "Put @Transactional on the public method that other beans call, the boundary of the unit of work, not on a helper called from the same class. Changing rollback rules or propagation doesn't help when no transaction starts at all. Charging first looks tidy, but it still leaves the stock reserved after a decline, and in real systems you usually want the order saved before taking money so a crash can't charge a card with no record of why."
+}

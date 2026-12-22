@@ -1,0 +1,16 @@
+{
+  "id": "sum",
+  "title": "Sum",
+  "language": "javascript",
+  "stack": "Node",
+  "difficulty": "easy",
+  "topics": ["loops"],
+  "bugReport": "The total is always too small.",
+  "show": ["src/sum.js"],
+  "fixes": [
+    { "id": "right", "summary": "Start at 0", "snippet": "for (let i = 0; ...)", "correct": true },
+    { "id": "wrong", "summary": "Use <=", "snippet": "i <= numbers.length", "correct": false }
+  ],
+  "explanation": "The loop skips the first number.",
+  "bestPractice": "Prefer for...of when you don't need the index."
+}

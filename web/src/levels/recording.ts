@@ -1,0 +1,50 @@
+import { z } from 'zod';
+
+/** One time the program passed a Probe while it was recorded. */
+export const hitSchema = z.object({
+  /** Order across all Probes in the run, starting at 1. */
+  step: z.number().int().positive(),
+  value: z.string(),
+});
+
+export const probeSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  file: z.string().min(1),
+  /** 1-based line in the displayed file. The Probe shows values just before this line runs. */
+  line: z.number().int().positive(),
+  hits: z.array(hitSchema),
+});
+
+export const fixOptionSchema = z.object({
+  id: z.string().min(1),
+  summary: z.string().min(1),
+  snippet: z.string().min(1),
+  correct: z.boolean(),
+});
+
+export const recordingSchema = z
+  .object({
+    version: z.literal(1),
+    id: z.string().regex(/^[a-z0-9-]+$/),
+    title: z.string().min(1),
+    language: z.enum(['java', 'javascript']),
+    stack: z.string().min(1),
+    difficulty: z.enum(['easy', 'medium', 'hard']),
+    topics: z.array(z.string().min(1)),
+    bugReport: z.string().min(1),
+    files: z.array(z.object({ path: z.string().min(1), lines: z.array(z.string()) })).min(1),
+    fault: z.object({ file: z.string().min(1), line: z.number().int().positive() }),
+    probes: z.array(probeSchema).min(1),
+    fixes: z.array(fixOptionSchema).min(2),
+    explanation: z.string().min(1),
+    bestPractice: z.string().min(1),
+  })
+  .refine((r) => r.fixes.filter((f) => f.correct).length === 1, {
+    message: 'Exactly one Fix option must be correct',
+  });
+
+export type Hit = z.infer<typeof hitSchema>;
+export type Probe = z.infer<typeof probeSchema>;
+export type FixOption = z.infer<typeof fixOptionSchema>;
+export type Recording = z.infer<typeof recordingSchema>;
