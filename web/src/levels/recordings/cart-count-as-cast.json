@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "id": "cart-count-as-cast",
+  "title": "You have 023 items in your cart",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "medium",
+  "topics": [
+    "type assertions",
+    "API boundaries",
+    "type coercion"
+  ],
+  "bugReport": "Since this morning's release of the new pricing service, the cart badge shows nonsense. A customer with 2 mugs and 3 boxes of tea sees \"023\" next to the cart icon. Checkout totals look wrong too. Nothing changed in the web app itself, and the TypeScript build is green.",
+  "files": [
+    {
+      "path": "src/cart.ts",
+      "lines": [
+        "export interface CartItem {",
+        "  sku: string;",
+        "  quantity: number;",
+        "  priceCents: number;",
+        "}",
+        "",
+        "export interface Cart {",
+        "  items: CartItem[];",
+        "}",
+        "",
+        "/** Calls the cart API and resolves to the parsed JSON body, typed any like Response.json(). */",
+        "export type FetchJson = (path: string) => Promise<any>;",
+        "",
+        "export async function loadCart(fetchJson: FetchJson, cartId: string): Promise<Cart> {",
+        "  const body = await fetchJson(`/carts/${cartId}`);",
+        "  return body as Cart;",
+        "}",
+        "",
+        "/** The number on the cart badge in the header. */",
+        "export function itemCount(cart: Cart): number {",
+        "  const badgeCount = cart.items.reduce((count, item) => count + item.quantity, 0);",
+        "  return badgeCount;",
+        "}",
+        "",
+        "export function subtotalCents(cart: Cart): number {",
+        "  return cart.items.reduce((total, item) => total + item.quantity * item.priceCents, 0);",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/cart.ts",
+    "line": 16
+  },
+  "probes": [
+    {
+      "id": "body",
+      "label": "the API's response body",
+      "file": "src/cart.ts",
+      "line": 16,
+      "hits": [
+        {
+          "step": 1,
+          "value": "{ items: [ { sku: 'MUG-BLUE', quantity: '2', priceCents: '1500' }, { sku: 'TEA-EARL', quantity: '3', priceCents: '800' } ] }"
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "label": "count for the badge",
+      "file": "src/cart.ts",
+      "line": 22,
+      "hits": [
+        {
+          "step": 2,
+          "value": "{ badgeCount: '023', type: 'string' }"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "parse-at-the-boundary",
+      "summary": "Treat the response as unknown and parse it into a Cart, converting and checking each number, before anything else uses it.",
+      "snippet": "const body: unknown = await fetchJson(`/carts/${cartId}`);\nreturn parseCart(body); // checks items and converts quantity and priceCents to numbers",
+      "correct": true
+    },
+    {
+      "id": "satisfies-instead-of-as",
+      "summary": "Replace the as cast with satisfies, which makes TypeScript check the value against the type.",
+      "snippet": "return body satisfies Cart;",
+      "correct": false
+    },
+    {
+      "id": "convert-in-item-count",
+      "summary": "Convert the quantity to a number where the badge adds them up.",
+      "snippet": "return cart.items.reduce((count, item) => count + Number(item.quantity), 0);",
+      "correct": false
+    },
+    {
+      "id": "annotate-the-variable",
+      "summary": "Drop the cast and give the variable an explicit Cart type annotation instead.",
+      "snippet": "const cart: Cart = await fetchJson(`/carts/${cartId}`);\nreturn cart;",
+      "correct": false
+    }
+  ],
+  "explanation": "TypeScript's types exist only while compiling. They are erased before the code runs, so body as Cart doesn't check or convert anything: it tells the compiler \"trust me\". The new pricing service sends quantity as the string \"2\" instead of the number 2. The badge adds 0 + \"2\", and adding a number to a string joins them as text, so you get \"02\", then \"023\". The body probe shows the strings arriving, and from that point on the Cart type is a lie the compiler can't see.",
+  "bestPractice": "Data that comes from outside your program (API responses, JSON files, localStorage, form fields) should be typed unknown and parsed into your types at the boundary, by hand or with a library like Zod. After that, the rest of the code can trust the types. Watch out for any: Response.json() returns it, and any switches type checking off, so satisfies and a plain type annotation both accept it without complaint. Converting at one use site fixes the badge but leaves every other consumer, like the subtotal, with strings. The no-unsafe-* rules in typescript-eslint flag code where an any value flows into typed code."
+}

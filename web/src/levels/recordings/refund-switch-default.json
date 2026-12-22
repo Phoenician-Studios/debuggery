@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "id": "refund-switch-default",
+  "title": "Refunded, then shipped anyway",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "easy",
+  "topics": [
+    "union types",
+    "switch",
+    "exhaustiveness"
+  ],
+  "bugReport": "Finance noticed we shipped three orders last week that had already been refunded, so those customers got their money back and the goods. All three were refunded within an hour of ordering. Refunds only became possible two weeks ago, when we added them to the payments integration.",
+  "files": [
+    {
+      "path": "src/fulfilment.ts",
+      "lines": [
+        "export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';",
+        "",
+        "export type FulfilmentAction = 'hold' | 'ship' | 'cancel';",
+        "",
+        "/**",
+        " * What the warehouse job should do with an order, given its payment status.",
+        " * The status comes from the payment provider's webhook. If it ever sends a",
+        " * status this code doesn't know, the job must stop and say so, not guess.",
+        " */",
+        "export function fulfilmentAction(status: PaymentStatus): FulfilmentAction {",
+        "  switch (status) {",
+        "    case 'pending':",
+        "      return 'hold';",
+        "    case 'failed':",
+        "      return 'cancel';",
+        "    default:",
+        "      return 'ship';",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/fulfilment.ts",
+    "line": 16
+  },
+  "probes": [
+    {
+      "id": "status",
+      "label": "status received",
+      "file": "src/fulfilment.ts",
+      "line": 11,
+      "hits": [
+        {
+          "step": 1,
+          "value": "'refunded'"
+        }
+      ]
+    },
+    {
+      "id": "fell-through",
+      "label": "status that reached default",
+      "file": "src/fulfilment.ts",
+      "line": 17,
+      "hits": [
+        {
+          "step": 2,
+          "value": "'refunded'"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "exhaustive-switch",
+      "summary": "Give every status its own case, and make the default an exhaustiveness check that fails to compile when a status is missing and throws if an unknown one arrives.",
+      "snippet": "case 'paid':\n  return 'ship';\ncase 'failed':\ncase 'refunded':\n  return 'cancel';\ndefault: {\n  const unexpected: never = status;\n  throw new Error(`Unknown payment status: ${String(unexpected)}`);\n}",
+      "correct": true
+    },
+    {
+      "id": "add-refunded-case",
+      "summary": "Add refunded next to failed, so refunded orders are cancelled.",
+      "snippet": "case 'failed':\ncase 'refunded':\n  return 'cancel';\ndefault:\n  return 'ship';",
+      "correct": false
+    },
+    {
+      "id": "default-to-cancel",
+      "summary": "Give paid its own case, and make the default cancel, so anything unexpected is never shipped.",
+      "snippet": "case 'paid':\n  return 'ship';\ndefault:\n  return 'cancel';",
+      "correct": false
+    }
+  ],
+  "explanation": "The switch never names paid: it ships anything that isn't pending or failed. That was right when those were the only three statuses. When refunded was added to the PaymentStatus type, it fell into the default and refunded orders went out. TypeScript didn't complain, because a default branch accepts every value, so the compiler had no reason to point at this function.",
+  "bestPractice": "When you switch over a union type, write a case for every member and use the default only as an exhaustiveness check: assign the value to a variable of type never. If someone adds a member later, that line stops compiling and points at every switch that needs a decision. At run time, throw from the same default, because data from outside (webhooks, JSON, the database) can still contain values the types don't know about. Adding just the refunded case fixes today's bug but leaves the trap for the next status. A default that quietly cancels avoids the bad shipment, but it hides the surprise instead of reporting it, and cancelling a real order is its own incident."
+}
