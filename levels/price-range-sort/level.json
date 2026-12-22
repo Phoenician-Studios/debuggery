@@ -1,0 +1,32 @@
+{
+  "id": "price-range-sort",
+  "title": "The rake that cost less than a trowel",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "difficulty": "easy",
+  "topics": ["arrays", "sorting", "type coercion"],
+  "bugReport": "The price filter on the Garden Tools page says \"$1.50 to $9.99\", but the leaf rake on that same page is $25.00. If you drag the slider up to $9.99 the rake disappears, so customers can't find it. Other categories look wrong too, but not all of them.",
+  "show": ["src/priceRange.js"],
+  "fixes": [
+    {
+      "id": "numeric-compare",
+      "summary": "Pass sort a compare function that subtracts one price from the other.",
+      "snippet": ".sort((a, b) => a - b);",
+      "correct": true
+    },
+    {
+      "id": "convert-to-numbers",
+      "summary": "Make sure every price is a number before sorting, in case some arrive as strings.",
+      "snippet": "products.map((product) => Number(product.priceCents)).sort();",
+      "correct": false
+    },
+    {
+      "id": "to-sorted",
+      "summary": "Use toSorted, which returns a new array instead of sorting in place.",
+      "snippet": "products.map((product) => product.priceCents).toSorted();",
+      "correct": false
+    }
+  ],
+  "explanation": "With no arguments, sort turns every element into a string and orders them like words in a dictionary. As text, \"2500\" comes before \"450\" because the character 2 comes before 4, so the sorted list is 150, 2500, 450, 999 and the last item, 999, looks like the highest price. The probe after sorting shows exactly that order. Categories where every price has the same number of digits sort correctly by luck, which is why only some pages are wrong.",
+  "bestPractice": "Always give sort a compare function when the items aren't strings: (a, b) => a - b for ascending numbers, b - a for descending, and a.localeCompare(b) for text people will read. The compare function must return a negative number, zero or a positive number; returning true or false only looks like it works. Converting to numbers first doesn't help, because sort converts them straight back to strings. toSorted has the same default and only avoids changing the original array. For a plain min and max, Math.min(...prices) and Math.max(...prices) skip sorting entirely."
+}

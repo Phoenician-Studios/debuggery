@@ -1,0 +1,32 @@
+{
+  "id": "free-shipping-zero",
+  "title": "Free shipping, except it isn't",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "difficulty": "easy",
+  "topics": ["truthiness", "default values", "operators"],
+  "bugReport": "For the holiday sale we set our store's free shipping threshold to $0 in the admin panel, so everything ships free. Customers are still being charged $5.99 shipping on anything under $50. The setting definitely saved: we can see freeShippingOverCents: 0 in the store's settings.",
+  "show": ["src/shipping.js"],
+  "fixes": [
+    {
+      "id": "nullish-coalescing",
+      "summary": "Use ?? instead of ||, so only null or undefined fall back to the default.",
+      "snippet": "const threshold = storeSettings.freeShippingOverCents ?? DEFAULT_FREE_SHIPPING_OVER_CENTS;",
+      "correct": true
+    },
+    {
+      "id": "check-for-undefined",
+      "summary": "Use the store's threshold whenever it isn't undefined, and the default otherwise.",
+      "snippet": "const threshold =\n  storeSettings.freeShippingOverCents !== undefined\n    ? storeSettings.freeShippingOverCents\n    : DEFAULT_FREE_SHIPPING_OVER_CENTS;",
+      "correct": false
+    },
+    {
+      "id": "check-before-use",
+      "summary": "Start from the default and only overwrite it when the store has set a threshold.",
+      "snippet": "let threshold = DEFAULT_FREE_SHIPPING_OVER_CENTS;\nif (storeSettings.freeShippingOverCents) {\n  threshold = storeSettings.freeShippingOverCents;\n}",
+      "correct": false
+    }
+  ],
+  "explanation": "a || b gives you b whenever a is falsy, not only when it's missing. JavaScript has six falsy values that matter day to day: false, 0, the empty string, null, undefined and NaN. So a threshold of 0 counts as \"not set\" and the $50 default takes over. The threshold probe shows 5000 even though the store said 0.",
+  "bestPractice": "Use ?? (nullish coalescing) for defaults. It only falls back when the value is null or undefined, so 0, false and the empty string survive. Keep || for when you really do want any falsy value replaced. An if (value) check has exactly the same problem as ||. Checking only for undefined fixes the 0 case but treats null as a real threshold, and subtotalCents >= null treats null as 0, which quietly gives every order free shipping. Settings often arrive as JSON, where null is common. The same trap catches quantity || 1, page || 1 and enabled || true."
+}

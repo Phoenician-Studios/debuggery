@@ -1,0 +1,92 @@
+{
+  "version": 1,
+  "id": "async-filter-newsletter",
+  "title": "The newsletter that ignored every unsubscribe",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "difficulty": "medium",
+  "topics": [
+    "async/await",
+    "promises",
+    "arrays"
+  ],
+  "bugReport": "A customer complained that she got this morning's newsletter even though she unsubscribed in November. We checked a few more: everyone who has ever unsubscribed got it. The mailing service shows their status as unsubscribed, and our logs show we asked the service about each of them before sending.",
+  "files": [
+    {
+      "path": "src/recipients.js",
+      "lines": [
+        "/**",
+        " * Picks who gets this week's newsletter. isSubscribed(customerId) asks the",
+        " * mailing service and resolves to true or false.",
+        " */",
+        "export async function newsletterRecipients(customers, isSubscribed) {",
+        "  const recipients = customers.filter(async (customer) => {",
+        "    const subscribed = await isSubscribed(customer.id);",
+        "    return subscribed;",
+        "  });",
+        "  return recipients;",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/recipients.js",
+    "line": 6
+  },
+  "probes": [
+    {
+      "id": "answer",
+      "label": "mailing service's answer",
+      "file": "src/recipients.js",
+      "line": 8,
+      "hits": [
+        {
+          "step": 2,
+          "value": "{ customer: 'Priya Natarajan', subscribed: true }"
+        },
+        {
+          "step": 3,
+          "value": "{ customer: 'Tomasz Wierzbicki', subscribed: false }"
+        },
+        {
+          "step": 4,
+          "value": "{ customer: 'Ada Okonkwo', subscribed: true }"
+        }
+      ]
+    },
+    {
+      "id": "kept",
+      "label": "customers kept by filter",
+      "file": "src/recipients.js",
+      "line": 10,
+      "hits": [
+        {
+          "step": 1,
+          "value": "[ 'Priya Natarajan', 'Tomasz Wierzbicki', 'Ada Okonkwo' ]"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "await-all-then-filter",
+      "summary": "Ask about every customer first and wait for all the answers with Promise.all, then filter with a normal, synchronous callback.",
+      "snippet": "const answers = await Promise.all(customers.map((customer) => isSubscribed(customer.id)));\nreturn customers.filter((customer, index) => answers[index]);",
+      "correct": true
+    },
+    {
+      "id": "await-the-filter",
+      "summary": "Await the result of filter so the function waits for the async callbacks.",
+      "snippet": "return await customers.filter(async (customer) => { ... });",
+      "correct": false
+    },
+    {
+      "id": "promise-all-filter",
+      "summary": "Wrap the filter in Promise.all so every check finishes before returning.",
+      "snippet": "return Promise.all(customers.filter(async (customer) => { ... }));",
+      "correct": false
+    }
+  ],
+  "explanation": "An async function always returns a promise, straight away, before any await inside it has finished. filter keeps an element when the callback returns something truthy, and a promise is an object, which is always truthy. So filter keeps every customer without waiting for a single answer. The answers do arrive later, but by then nobody is listening. The probes show it: filter has already kept all three customers before the mailing service answers for any of them.",
+  "bestPractice": "filter, some, every, find and sort all need an answer immediately, so never give them an async callback. Do the async work first, usually with Promise.all(items.map(...)) so the requests run at the same time, and then filter on the results by index. Awaiting the result of filter changes nothing, because filter has already returned a plain array. Wrapping that array in Promise.all only waits for promises inside it, and it holds customers, not promises. A linter rule like no-misused-promises in typescript-eslint catches this one."
+}
