@@ -1,0 +1,37 @@
+{
+  "id": "give-up-in-time",
+  "title": "Give up on work that takes too long",
+  "difficulty": "medium",
+  "concepts": ["async", "timers", "resilience"],
+  "hints": [
+    "`Promise.race` settles as soon as the first of several promises does.",
+    "Make a promise that only ever fails, after `limitMs`. Race it against the work.",
+    "Whatever happens, the timer has to be cleared at the end. `finally` is the place for that."
+  ],
+  "testHints": {
+    "returns the result of work that finishes in time": "The work and the clock start together. Which one do you listen to?",
+    "gives up when the time runs out": "Something has to fail after `limitMs`, even if the work never says a word.",
+    "tells the work to stop": "The caller has stopped waiting. How does the work find out?",
+    "work that is done in time is never aborted": "The timer doesn't know that the work has finished. Who tells it?",
+    "work that fails in time keeps its own error": "There are two reasons to fail here. Does your code mix them up?",
+    "the time limit is the reason, even if the work complains about being stopped": "Work that listens to the signal fails the moment you abort it. Which of the two errors comes first?"
+  },
+  "nearMisses": [
+    {
+      "id": "leaves-the-timer-running",
+      "why": "the timer goes off after the work is done, and aborts something that had finished"
+    },
+    {
+      "id": "lets-the-work-go-on",
+      "why": "the caller stops waiting, and the work never hears about it"
+    },
+    {
+      "id": "blames-the-clock",
+      "why": "every failure is reported as a time-out, even when the work had its own reason"
+    },
+    {
+      "id": "aborts-before-it-explains",
+      "why": "the work's complaint about being stopped arrives first and hides the real reason"
+    }
+  ]
+}

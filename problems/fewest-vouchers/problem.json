@@ -1,0 +1,34 @@
+{
+  "id": "fewest-vouchers",
+  "title": "Pay with the fewest vouchers",
+  "difficulty": "hard",
+  "concepts": ["recursion", "caching"],
+  "hints": [
+    "Taking the biggest voucher first feels right. Try it on 60 with vouchers of 1, 30 and 40.",
+    "Suppose the last voucher you hand over is worth 30. Then the rest is the same question for a smaller amount.",
+    "Work your way up from 0. If you know the best answer for every smaller amount, the next one only has to compare one option per kind of voucher."
+  ],
+  "testHints": {
+    "uses the same voucher more than once": "How many of each kind may you use?",
+    "returns undefined when it can't be paid exactly": "What does your code hold for an amount that nothing leads to? Don't hand that out.",
+    "the biggest voucher is not always part of the answer": "Pay 60 with 1, 30 and 40 on paper. Which first choice was the wrong one?",
+    "finds a way when the biggest one leads nowhere": "Taking 5 from 6 leaves 1, which nobody can pay. Is that the end?",
+    "paying nothing takes nothing": "Which amount do you know the answer for before you start?",
+    "no vouchers at all": "With nothing to choose from, what's the smallest of no options?",
+    "is quick for large amounts": "If this one never finishes, you're working out the same small amounts again and again. Where could you keep them?"
+  },
+  "nearMisses": [
+    {
+      "id": "takes-the-biggest-first",
+      "why": "it never goes back on its first choice, even when that leads to more vouchers or to nothing"
+    },
+    {
+      "id": "lets-infinity-out",
+      "why": "an amount that can't be paid comes back as `Infinity`"
+    },
+    {
+      "id": "uses-each-only-once",
+      "why": "each kind of voucher can be used a single time"
+    }
+  ]
+}

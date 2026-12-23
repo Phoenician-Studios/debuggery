@@ -1,0 +1,33 @@
+{
+  "id": "undo-and-redo",
+  "title": "Undo and redo in an editor",
+  "difficulty": "easy",
+  "concepts": ["stacks", "closures"],
+  "hints": [
+    "Keep what came before the current state in one stack, and what you've undone in another.",
+    "Undo moves the current state onto the redo stack and takes the last one from the undo stack. Redo does the opposite.",
+    "After an undo, somebody types something new. What should redo do then?"
+  ],
+  "testHints": {
+    "undo goes back and redo goes forward": "When you go back, where do you leave the state you came from, so that redo can find it?",
+    "does nothing when there is nothing to undo or redo": "What do you get when you take something off an empty stack?",
+    "a new change throws away what could be redone": "After going back and typing something else, does the old future still make sense?",
+    "an empty text and 0 are states like any other": "How do you find out that a stack is empty? A state can be falsy.",
+    "keeps only the latest steps": "Which end of the list is the oldest step?",
+    "two editors don't share a history": "Where do your stacks live: inside the function or outside?"
+  },
+  "nearMisses": [
+    {
+      "id": "still-redoes-the-old-text",
+      "why": "a new change keeps the old future, so redo brings back something that no longer fits"
+    },
+    {
+      "id": "skips-empty-states",
+      "why": "an empty text looks like \"nothing to undo\""
+    },
+    {
+      "id": "stops-recording",
+      "why": "once the limit is reached, it drops the newest step and not the oldest"
+    }
+  ]
+}
