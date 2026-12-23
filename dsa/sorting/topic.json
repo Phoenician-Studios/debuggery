@@ -1,0 +1,55 @@
+{
+  "id": "sorting",
+  "kind": "algorithm",
+  "order": 18,
+  "title": "Sorting",
+  "summary": "Three ways to put things in order, and what they trade.",
+  "minutes": 12,
+  "problems": ["popular-tags"],
+  "sizes": [
+    {
+      "letter": "n",
+      "meaning": "how many items there are"
+    },
+    {
+      "letter": "k",
+      "meaning": "how many different values they can have"
+    }
+  ],
+  "builds": [
+    {
+      "id": "merge-sort",
+      "title": "Merge sort"
+    },
+    {
+      "id": "quicksort",
+      "title": "Quicksort"
+    },
+    {
+      "id": "counting-sort",
+      "title": "Counting sort"
+    }
+  ],
+  "costs": [
+    {
+      "operation": "Usual time",
+      "costs": ["O(n log n)", "O(n log n)", "O(n + k)"],
+      "why": "The first two compare items and cut the list into halves. Counting never compares."
+    },
+    {
+      "operation": "Worst time",
+      "costs": ["O(n log n)", "O(n²)", "O(n + k)"],
+      "why": "Quicksort is slow when its pivots are bad. Picking them at random makes that very unlikely."
+    },
+    {
+      "operation": "Extra memory",
+      "costs": ["O(n)", "O(log n) on average", "O(n + k)"],
+      "why": "Quicksort swaps items inside the list and only needs room for its calls."
+    },
+    {
+      "operation": "Equal items keep their order",
+      "costs": ["Yes", "No", "Yes, if you store items by value"],
+      "why": "Quicksort swaps items over long distances, past others that are equal."
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "id": "memory",
+  "kind": "cost",
+  "order": 4,
+  "title": "Memory costs too",
+  "summary": "How much extra room code needs while it runs.",
+  "minutes": 7,
+  "problems": [],
+  "builds": [
+    { "id": "copy-or-in-place", "title": "Make a copy, or change it in place" },
+    { "id": "calls-take-room", "title": "Calls take room too" }
+  ],
+  "costs": []
+}

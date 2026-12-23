@@ -1,0 +1,2 @@
+34: looked at 15 34, found at 4
+9: looked at 15 3 8, not there

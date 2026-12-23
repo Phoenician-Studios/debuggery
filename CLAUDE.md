@@ -41,7 +41,7 @@ Statuses: To Do > In Progress > In Review > Done.
 - The output under a Lesson's example is what the code printed. Run `pnpm lessons:check`.
 - Lessons use the latest stable version of each language and framework.
 
-## Data structure pages
+## Data structure and algorithm pages
 
 - Explain the idea once, in words that fit every language. Anything about one language goes in its own section.
 - All three versions of a Build print the same thing. Run `pnpm dsa:check`.
