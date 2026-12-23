@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { goTo } from '../test/goTo.ts';
 import { BugHunt } from './BugHunt.tsx';
 import { findLevel, levels } from './catalog.ts';
-import type { KeyValueStore } from './progress.ts';
-import { levelHref } from './useHashRoute.ts';
+import { inMemoryStore, type KeyValueStore } from './progress.ts';
+import { galaxyHref, levelHref } from './useHashRoute.ts';
 import { required } from '../test/required.ts';
 
 const level = required(findLevel('async-foreach-total'), 'the async-foreach-total Level');
@@ -19,37 +20,15 @@ const wrongFix = required(
   'a wrong Fix option',
 );
 
-function memoryStore(): KeyValueStore {
-  const values = new Map<string, string>();
-  return {
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, v) => void values.set(key, v),
-  };
-}
-
-function goTo(hash: string) {
-  act(() => {
-    window.location.hash = hash;
-    window.dispatchEvent(new HashChangeEvent('hashchange'));
-  });
-}
-
 afterEach(() => {
   cleanup();
   goTo('');
 });
 
 describe('Bug Hunt', () => {
-  it('lists every Level and passes axe', async () => {
-    const { container } = render(<BugHunt store={memoryStore()} />);
-    expect(screen.getByRole('heading', { name: 'Bug Hunt' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: new RegExp(level.title) })).toBeInTheDocument();
-    await expectNoAxeViolations(container);
-  });
-
   it('plays a Level from bug report to share card', async () => {
     const user = userEvent.setup();
-    const store = memoryStore();
+    const store = inMemoryStore();
     const { container } = render(<BugHunt store={store} />);
     goTo(levelHref(level.id));
 
@@ -67,7 +46,7 @@ describe('Bug Hunt', () => {
     await user.click(
       screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }),
     );
-    expect(screen.getByRole('heading', { name: 'How would you fix it?' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'How would you fix it?' })).toHaveFocus();
     await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('button', { name: new RegExp(escape(wrongFix.summary)) }));
@@ -75,11 +54,11 @@ describe('Bug Hunt', () => {
 
     await user.click(screen.getByRole('button', { name: new RegExp(escape(correctFix.summary)) }));
     // 100 − one probe (10) − one wrong line (15) − one wrong fix (20)
-    expect(screen.getByRole('heading', { name: 'Solved, 55/100' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Solved, 55/100' })).toHaveFocus();
     expect(screen.getByLabelText('Your result')).toHaveTextContent('🔍🟥🟨🟧🟩 55/100');
     await expectNoAxeViolations(container);
 
-    goTo('#/');
+    goTo(galaxyHref('javascript'));
     expect(screen.getByText('Best: 55/100')).toBeInTheDocument();
   });
 
@@ -87,7 +66,7 @@ describe('Bug Hunt', () => {
     'plays %s to the end with the keyboard alone',
     async (_id, eachLevel) => {
       const user = userEvent.setup();
-      render(<BugHunt store={memoryStore()} />);
+      render(<BugHunt store={inMemoryStore()} />);
       goTo(levelHref(eachLevel.id));
 
       await pressEnterOn(
@@ -118,17 +97,17 @@ describe('Bug Hunt', () => {
       },
     };
     render(<BugHunt store={fullStore} />);
-    for (const each of levels.slice(0, 2)) {
+    for (const each of levels.filter(({ language }) => language === 'javascript').slice(0, 2)) {
       goTo(levelHref(each.id));
       await solveCleanly(each, user);
     }
-    goTo('#/');
+    goTo(galaxyHref('javascript'));
     expect(screen.getAllByText('Best: 100/100')).toHaveLength(2);
   });
 
   it("doesn't wipe out a score another tab saved in the meantime", async () => {
     const user = userEvent.setup();
-    const sharedStore = memoryStore();
+    const sharedStore = inMemoryStore();
     const [firstLevel, secondLevel] = [
       required(levels[0], 'a Level'),
       required(levels[1], 'a Level'),
@@ -147,7 +126,7 @@ describe('Bug Hunt', () => {
   });
 
   it('says so when a Level id is unknown', () => {
-    render(<BugHunt store={memoryStore()} />);
+    render(<BugHunt store={inMemoryStore()} />);
     goTo('#/bug-hunt/no-such-bug');
     expect(screen.getByText(/no bug called/)).toBeInTheDocument();
   });

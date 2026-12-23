@@ -1,0 +1,229 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BugHunt } from '../bug-hunt/BugHunt.tsx';
+import { levels } from '../bug-hunt/catalog.ts';
+import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
+import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { expectNoAxeViolations } from '../test/axe.ts';
+import { goTo } from '../test/goTo.ts';
+import { required } from '../test/required.ts';
+
+const homeLevels = levels.filter(({ language }) => language !== 'java');
+const javaLevel = required(
+  levels.find(({ language }) => language === 'java'),
+  'a Java Level',
+);
+
+function storeWithSolved(solved: readonly { id: string }[]) {
+  const store = inMemoryStore();
+  persistBestScores(store, Object.fromEntries(solved.map(({ id }) => [id, 80])));
+  return store;
+}
+
+function turnMotionOn() {
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) =>
+    Object.assign(new EventTarget(), {
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+    }),
+  );
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  cleanup();
+  goTo('');
+});
+
+describe('the universe', () => {
+  it('lists every galaxy, suggests a first star and passes axe', async () => {
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    expect(screen.getByRole('heading', { name: 'Bug Hunt' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /JavaScript & TypeScript\s*0 of/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Python\s*Locked/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Next unlit star/ })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('offers every link once, with the map hidden from the tab order', () => {
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const map = required(container.querySelector('.galaxy-map'), 'the map');
+    expect(map).toHaveAttribute('aria-hidden', 'true');
+    for (const control of map.querySelectorAll('a, button')) {
+      expect(control).toHaveAttribute('tabindex', '-1');
+    }
+  });
+
+  it('congratulates the player when nothing is left', () => {
+    render(<BugHunt store={storeWithSolved(levels)} />);
+    expect(screen.getByText(/Every star you can reach is lit/)).toBeInTheDocument();
+  });
+});
+
+describe('inside a galaxy', () => {
+  it('links to every Level with its difficulty and best score, and passes axe', async () => {
+    const solved = required(homeLevels[0], 'a Level');
+    const { container } = render(<BugHunt store={storeWithSolved([solved])} />);
+    goTo(galaxyHref('javascript'));
+    expect(screen.getByText(`1 of ${homeLevels.length} stars lit`)).toBeInTheDocument();
+    for (const level of homeLevels) {
+      const row = required(document.getElementById(`star-${level.id}`), `a row for ${level.id}`);
+      expect(row).toHaveAttribute('href', levelHref(level.id));
+      expect(row).toHaveTextContent(level.difficulty);
+      expect(row).toHaveTextContent(level === solved ? 'Best: 80/100' : 'Not solved yet');
+    }
+    await expectNoAxeViolations(container);
+  });
+
+  it('zooms to a constellation and back', async () => {
+    const user = userEvent.setup();
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(galaxyHref('javascript'));
+    const zoom = screen.getByRole('button', { name: 'Zoom to Async' });
+    await user.click(zoom);
+    expect(zoom).toHaveAttribute('aria-pressed', 'true');
+    await user.click(zoom);
+    expect(zoom).toHaveAttribute('aria-pressed', 'false');
+  });
+
+  it('returns the keyboard to the star the player came back from', () => {
+    const level = required(homeLevels[0], 'a Level');
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(level.id));
+    goTo(galaxyHref('javascript'));
+    expect(document.getElementById(`star-${level.id}`)).toHaveFocus();
+  });
+
+  it('flies to a star before opening it when motion is on', async () => {
+    turnMotionOn();
+    const user = userEvent.setup();
+    const level = required(homeLevels[0], 'a Level');
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(galaxyHref('javascript'));
+    await user.click(
+      required(document.getElementById(`star-${level.id}`), 'the row for the Level'),
+    );
+    expect(window.location.hash).toBe(galaxyHref('javascript'));
+    await waitFor(() => expect(window.location.hash).toBe(levelHref(level.id)), { timeout: 3000 });
+  });
+
+  it('forgets a flight when the player goes somewhere else', async () => {
+    turnMotionOn();
+    const user = userEvent.setup();
+    const level = required(homeLevels[0], 'a Level');
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const map = required(container.querySelector('.galaxy-map'), 'the map');
+    goTo(galaxyHref('javascript'));
+    await user.click(
+      required(document.getElementById(`star-${level.id}`), 'the row for the Level'),
+    );
+    expect(map).toHaveAttribute('data-view', 'star');
+    goTo(universeHref);
+    expect(map).toHaveAttribute('data-view', 'universe');
+    goTo(galaxyHref('javascript'));
+    expect(map).toHaveAttribute('data-view', 'galaxy');
+  });
+
+  it('suggests a star in the next galaxy once this one is finished', () => {
+    render(<BugHunt store={storeWithSolved(homeLevels)} />);
+    goTo(galaxyHref('javascript'));
+    const suggested = screen.getByRole('link', { name: /Next unlit star/ }).getAttribute('href');
+    const javaHrefs = levels
+      .filter(({ language }) => language === 'java')
+      .map(({ id }) => levelHref(id));
+    expect(javaHrefs).toContain(suggested);
+  });
+});
+
+describe('locked galaxies', () => {
+  it('jokes about a price, then admits there is nothing there', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    goTo(galaxyHref('python'));
+    const dialog = within(screen.getByRole('dialog', { name: 'Python Premium' }));
+    expect(dialog.getByText(/This is a joke/)).toBeInTheDocument();
+    expect(dialog.queryByRole('textbox')).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(dialog.getByRole('button', { name: 'Take my money' }));
+    expect(screen.getByRole('dialog', { name: 'Okay, you got us' })).toBeInTheDocument();
+    expect(dialog.getByText(/We haven’t built it yet/)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(dialog.getByRole('button', { name: 'Back to the stars' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('says how to open Java, and how far along the player is', async () => {
+    const user = userEvent.setup();
+    render(<BugHunt store={storeWithSolved(homeLevels.slice(0, 1))} />);
+    goTo(galaxyHref('java'));
+    await user.click(screen.getByRole('button', { name: 'Take my money' }));
+    expect(
+      screen.getByText(new RegExp(`You’ve lit 1 of ${homeLevels.length}`)),
+    ).toBeInTheDocument();
+  });
+
+  it('opens Java after the last home star and offers to travel there', async () => {
+    const user = userEvent.setup();
+    const last = required(homeLevels[0], 'a Level');
+    const store = storeWithSolved(homeLevels.slice(1));
+    render(<BugHunt store={store} />);
+    goTo(levelHref(last.id));
+    await user.click(
+      screen.getByRole('button', { name: new RegExp(`^Line ${last.fault.line}: `) }),
+    );
+    const rightFix = required(
+      last.fixes.find((fix) => fix.correct),
+      'a correct Fix option',
+    );
+    await user.click(screen.getByText(rightFix.summary));
+    expect(screen.getByRole('link', { name: /Travel to Java/ })).toHaveAttribute(
+      'href',
+      galaxyHref('java'),
+    );
+
+    // It stays open on the next visit, even if more Levels have arrived by then.
+    cleanup();
+    persistBestScores(store, {});
+    render(<BugHunt store={store} />);
+    goTo(galaxyHref('java'));
+    expect(screen.getByRole('heading', { name: 'Java' })).toBeInTheDocument();
+  });
+
+  it('still lets a shared link open a Level inside', () => {
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(javaLevel.id));
+    expect(screen.getByRole('heading', { name: javaLevel.title })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /All galaxies/ })).toBeInTheDocument();
+  });
+});
+
+describe('admin view', () => {
+  it('opens Java, is remembered, and can be turned off again', async () => {
+    const user = userEvent.setup();
+    const store = inMemoryStore();
+    const { container } = render(<BugHunt store={store} />);
+    goTo(adminHref);
+    await expectNoAxeViolations(container);
+    await user.click(screen.getByRole('button', { name: 'Turn on' }));
+    expect(screen.getByText('Admin view is on.')).toBeInTheDocument();
+
+    cleanup();
+    render(<BugHunt store={store} />);
+    goTo(galaxyHref('java'));
+    expect(document.getElementById(`star-${javaLevel.id}`)).toBeInTheDocument();
+
+    goTo(adminHref);
+    await user.click(screen.getByRole('button', { name: 'Turn off' }));
+    goTo(galaxyHref('java'));
+    expect(screen.getByRole('dialog', { name: 'Java Premium' })).toBeInTheDocument();
+  });
+});

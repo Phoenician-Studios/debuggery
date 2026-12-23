@@ -1,6 +1,17 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { earnedGalaxies, openGalaxiesFor } from '../galaxy/access.ts';
+import { AdminScreen } from '../galaxy/AdminScreen.tsx';
+import { chartGalaxies } from '../galaxy/chart.ts';
+import { chartedGalaxies } from '../galaxy/galaxies.ts';
+import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
+import { nextStop } from '../galaxy/nextStop.ts';
+import {
+  loadTravelLog,
+  persistTravelLog,
+  withUnlocked,
+  type TravelLog,
+} from '../galaxy/travelLog.ts';
 import { findLevel, levels } from './catalog.ts';
-import { LevelList } from './LevelList.tsx';
 import { LevelScreen } from './LevelScreen.tsx';
 import {
   browserStore,
@@ -10,10 +21,12 @@ import {
   withScore,
   type KeyValueStore,
 } from './progress.ts';
-import { levelListHref, useHashRoute } from './useHashRoute.ts';
+import { galaxyHref, universeHref, useHashRoute } from './useHashRoute.ts';
+
+const chart = chartGalaxies(chartedGalaxies, levels);
 
 interface BugHuntProps {
-  /** Where best scores are kept. The browser's storage unless a test passes its own. */
+  /** Where progress is kept. The browser's storage unless a test passes its own. */
   store?: KeyValueStore;
 }
 
@@ -21,32 +34,74 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
   const route = useHashRoute();
   const [store] = useState(() => givenStore ?? browserStore());
   const [bestScores, setBestScores] = useState(() => loadBestScores(store));
+  const [travelLog, setTravelLog] = useState(() => loadTravelLog(store));
+  const [lastLevelId, setLastLevelId] = useState<string>();
+  const openGalaxies = useMemo(
+    () => openGalaxiesFor(chart, bestScores, travelLog),
+    [bestScores, travelLog],
+  );
 
-  function recordSolve(levelId: string, score: number) {
-    // Another tab may have saved scores since this one loaded, so fold those in first.
-    const saved = loadBestScores(store);
-    const updated = withScore(mergeBestScores(saved, bestScores), levelId, score);
-    setBestScores(updated);
-    persistBestScores(store, updated);
+  function saveTravelLog(log: TravelLog) {
+    setTravelLog(log);
+    persistTravelLog(store, log);
   }
 
-  if (route.screen === 'level-list') {
-    return <LevelList levels={levels} bestScores={bestScores} />;
+  function recordSolve(levelId: string, score: number) {
+    // Another tab may have saved progress since this one loaded, so fold that in first.
+    const updated = withScore(mergeBestScores(loadBestScores(store), bestScores), levelId, score);
+    setBestScores(updated);
+    persistBestScores(store, updated);
+
+    const unlocked = [...loadTravelLog(store).unlockedIds, ...earnedGalaxies(chart, updated)];
+    saveTravelLog(withUnlocked(travelLog, unlocked));
+  }
+
+  if (route.screen === 'admin') {
+    return (
+      <AdminScreen
+        isAdmin={travelLog.isAdmin}
+        onChange={(isAdmin) => saveTravelLog({ ...travelLog, isAdmin })}
+      />
+    );
+  }
+
+  if (route.screen === 'map') {
+    return (
+      <GalaxyScreen
+        chart={chart}
+        openGalaxies={openGalaxies}
+        bestScores={bestScores}
+        galaxyId={route.galaxyId}
+        cameFromLevelId={lastLevelId}
+        isAdmin={travelLog.isAdmin}
+      />
+    );
   }
 
   const level = findLevel(route.levelId);
   if (!level) {
     return (
-      <p>
-        There's no bug called “{route.levelId}”. <a href={levelListHref}>See all bugs</a>.
+      <p className="notice">
+        There's no bug called “{route.levelId}”. <a href={universeHref}>See all bugs</a>.
       </p>
     );
   }
+  if (lastLevelId !== level.id) setLastLevelId(level.id);
+  const home = chart.find(({ stars }) => stars.some((star) => star.level === level));
+  // A shared link can lead into a galaxy this player hasn't opened yet.
+  const canGoHome = home && openGalaxies.includes(home.galaxy);
   return (
     <LevelScreen
       // A fresh round whenever the player switches Level.
       key={level.id}
       level={level}
+      starColor={home?.constellation.color}
+      wayBack={
+        canGoHome
+          ? { name: home.galaxy.name, href: galaxyHref(home.galaxy.id) }
+          : { name: 'All galaxies', href: universeHref }
+      }
+      next={nextStop(chart, openGalaxies, bestScores, level.id)}
       onSolved={recordSolve}
     />
   );
