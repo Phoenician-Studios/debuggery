@@ -1,6 +1,6 @@
 # 0005: Code the player writes runs in their own browser
 
-Status: Proposed (2026-12-23)
+Status: Accepted (2026-12-23)
 
 ## Context
 
@@ -17,7 +17,7 @@ Clement wants to practise writing code as well as finding bugs, in JavaScript an
 ## Consequences
 
 - There's no server to pay for or to protect, and nothing the player writes leaves their browser.
-- The code runs with the site's origin. It can't touch the page or `localStorage`, but it can make requests as the site. That's fine while players only run what they typed themselves. **Before the site can open someone else's code, from a link for example, the Runner has to move to a separate origin or a sandboxed frame.** The same goes for sign-in (DEB-29): the session has to be safe from a script on this origin.
+- The code runs with the site's origin. It can't touch the page or `localStorage`, but it can make requests as the site. That's fine while players only run what they typed themselves. **Before the site can open someone else's code, from a link for example, the Runner has to move to a separate origin or a sandboxed frame.** The same goes for sign-in (DEB-29): the session has to be safe from a script on this origin, so the Worker's script needs a policy of its own with `connect-src 'none'`. It's built as a separate file, `/assets/worker-<hash>.js`, so a header rule can target it.
 - The content security policy (DEB-17) has to allow `worker-src 'self'`, and `script-src 'self' 'unsafe-eval'` for the Worker's own script, because that's how the compiled code starts. The page doesn't need `'unsafe-eval'`. Its editor adds a style element, so the page needs `style-src 'self' 'unsafe-inline'` or a nonce.
 - Type errors don't show up yet. DEB-51 covers that.
 - A project can't import packages, and can't use Node features beyond those two modules. Of today's Levels, only `delivery-date-utc` needs more: its tests switch time zones through `process.env.TZ`, which a browser can't do. It stays with Fix options and the Workbench.

@@ -22,7 +22,7 @@ function explain(outcome: Exclude<Outcome, { kind: 'finished' }>): string {
     return outcome.place ? `Line ${outcome.place.line}: ${outcome.message}` : outcome.message;
   }
   const during = outcome.during ? ` during “${outcome.during}”` : '';
-  return `Stopped after ${outcome.seconds} seconds${during}. Look for a loop that never ends or a promise that never settles.`;
+  return `Stopped after ${outcome.seconds} seconds${during}. Look for a loop that never ends, a promise that never settles or a timer that's never cleared.`;
 }
 
 /** One sentence on how the tests went, for the status line. */

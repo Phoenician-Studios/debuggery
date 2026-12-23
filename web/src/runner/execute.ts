@@ -4,14 +4,15 @@ import { createModuleLoader } from './modules.ts';
 import { assert } from './node/assert.ts';
 import { createTestSuite } from './node/testSuite.ts';
 import type { Project, RunEvent } from './project.ts';
+import { ignoreStrayErrors, type StrayErrors } from './strayErrors.ts';
+import { createTimers } from './timers.ts';
 
 /** Enough to be useful, and few enough that a logging loop can't bury the page. */
 const maxLogs = 200;
 
 interface ExecuteOptions {
   report: (event: RunEvent) => void;
-  /** Subscribes to errors nothing caught, which only the surrounding environment can see. */
-  onStrayError?: (listener: (error: unknown) => void) => void;
+  strayErrors?: StrayErrors;
 }
 
 /**
@@ -20,11 +21,19 @@ interface ExecuteOptions {
  */
 export async function execute(
   { files, entries }: Project,
-  { report, onStrayError }: ExecuteOptions,
+  { report, strayErrors = ignoreStrayErrors }: ExecuteOptions,
 ): Promise<void> {
   const paths = Object.keys(files);
-  const { run, reportStrayError, ...nodeTest } = createTestSuite();
-  onStrayError?.(reportStrayError);
+  const { run, hasTests, reportStrayError, ...nodeTest } = createTestSuite();
+  const timers = createTimers();
+  const strayError = new Promise<never>((_, reject) => {
+    strayErrors.listen((error) => {
+      reportStrayError(error);
+      reject(error);
+    });
+  });
+  // Only a run without tests waits for this. Otherwise the error belongs to a test.
+  strayError.catch(() => undefined);
 
   const loader = createModuleLoader({
     files,
@@ -32,17 +41,20 @@ export async function execute(
       'node:test': asModule(nodeTest.test, nodeTest),
       'node:assert/strict': asModule(assert, assert),
     },
-    console: createConsole(report),
+    globals: { console: createConsole(report), ...timers.globals },
   });
 
   report({ kind: 'started' });
   try {
     for (const entry of entries) await loader.load(entry);
+    // Tests say when they're done. Anything else is done when its last timer is.
+    if (!hasTests()) await Promise.race([timers.allDone(strayErrors.caughtUp), strayError]);
   } catch (error) {
     report({ kind: 'crashed', message: describeError(error), place: placeOf(error, paths) });
     return;
   }
   await run({
+    caughtUp: strayErrors.caughtUp,
     onStart: (name) => report({ kind: 'test-started', name }),
     onFinish: (test) => report({ kind: 'test-finished', test }),
     describeFailure: (error) => {

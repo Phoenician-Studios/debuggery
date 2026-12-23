@@ -3,6 +3,8 @@ import type { TestResult } from '../project.ts';
 type Step = () => unknown;
 
 interface RunHandlers {
+  /** Waits until any stray error from the test has been reported. */
+  caughtUp: () => Promise<void>;
   onStart: (name: string) => void;
   onFinish: (result: TestResult) => void;
   describeFailure: (error: unknown) => string;
@@ -29,14 +31,13 @@ export function createTestSuite() {
     return null;
   }
 
-  async function run({ onStart, onFinish, describeFailure }: RunHandlers): Promise<void> {
+  async function run({ caughtUp, onStart, onFinish, describeFailure }: RunHandlers): Promise<void> {
     for (const { name, body } of tests) {
       onStart(name);
       strayError = null;
       const failed = await firstFailure([...beforeEachSteps, body]);
       const failedCleanup = await firstFailure(afterEachSteps);
-      // The browser reports a rejection nobody handled in a later task, so let that task run.
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await caughtUp();
 
       const failure = failed ?? failedCleanup ?? strayError;
       onFinish(
@@ -52,6 +53,7 @@ export function createTestSuite() {
     beforeEach: (step: Step) => void beforeEachSteps.push(step),
     afterEach: (step: Step) => void afterEachSteps.push(step),
     run,
+    hasTests: () => tests.length > 0,
     /** Fails the running test because of an error thrown outside it, like a lost rejection. */
     reportStrayError: (error: unknown) => {
       strayError ??= { error };

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { allPassed } from './project.ts';
+import { execute } from './execute.ts';
+import { allPassed, type RunEvent } from './project.ts';
 import { runInPlace } from './runInPlace.ts';
+import { ignoreStrayErrors } from './strayErrors.ts';
 
 const run = (source: string) => runInPlace({ files: { 'main.ts': source }, entries: ['main.ts'] });
 
@@ -91,6 +93,12 @@ describe('running a project', () => {
     expect(outcome).toMatchObject({ kind: 'crashed', message: expect.stringMatching(message) });
   });
 
+  it('runs code that only mentions an import in a comment or a string', async () => {
+    const { logs } = await run(`// require('missing')
+      console.log("require('missing')");`);
+    expect(logs).toEqual(["require('missing')"]);
+  });
+
   it('lets two files import each other', async () => {
     const { logs } = await runInPlace({
       files: {
@@ -108,6 +116,52 @@ describe('running a project', () => {
   it("doesn't mind names Node gives a meaning to", async () => {
     const { logs } = await run("const module = 'mine'; console.log(module);");
     expect(logs).toEqual(['mine']);
+  });
+
+  it('waits for work the code started without awaiting it', async () => {
+    const { logs } = await run(`
+      const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+      async function boilWater() {
+        await pause(5);
+        await pause(5);
+        console.log('water ready');
+      }
+      boilWater();
+      console.log('pouring');`);
+    expect(logs).toEqual(['pouring', 'water ready']);
+  });
+
+  it('waits for an interval until it is cleared, and never for a cancelled timer', async () => {
+    const { logs } = await run(`
+      let count = 0;
+      const ticking = setInterval((word: string) => {
+        console.log(word, (count += 1));
+        if (count === 2) clearInterval(ticking);
+      }, 1, 'tick');
+      clearTimeout(setTimeout(() => console.log('never'), 60_000));
+      clearTimeout(undefined);`);
+    expect(logs).toEqual(['tick 1', 'tick 2']);
+  });
+
+  it('reports an error nothing caught when there are no tests to blame', async () => {
+    const events: RunEvent[] = [];
+    await execute(
+      { files: { 'main.ts': 'setTimeout(() => {}, 60_000);' }, entries: ['main.ts'] },
+      {
+        report: (event) => events.push(event),
+        strayErrors: {
+          ...ignoreStrayErrors,
+          listen: (listener) => listener(new Error('Lost')),
+        },
+      },
+    );
+    expect(events.at(-1)).toMatchObject({ kind: 'crashed', message: 'Error: Lost' });
+  });
+
+  it("doesn't wait for leftover timers once the tests are done", async () => {
+    const { outcome } = await run(`${nodeTests}
+      test('leaves a timer', () => { setTimeout(() => {}, 60_000); });`);
+    expect(outcome).toEqual({ kind: 'finished' });
   });
 
   it("doesn't count a run without tests as passed", async () => {

@@ -32,6 +32,9 @@ importers:
       '@lezer/highlight':
         specifier: ^1.2.5
         version: 1.2.5
+      '@lezer/javascript':
+        specifier: ^1.5.8
+        version: 1.5.8
       marked:
         specifier: ^18.4.4
         version: 18.4.4

@@ -8,4 +8,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0002](0002-quick-mode-and-workbench.md)         | Every Level is playable in Quick mode and the Workbench              | Accepted |
 | [0003](0003-levels-live-on-a-galaxy-map.md)      | Levels live on a galaxy map                                          | Accepted |
 | [0004](0004-dev-site-and-a-production-branch.md) | `main` goes to a dev site, and a `production` branch goes to players | Accepted |
-| [0005](0005-player-code-runs-in-the-browser.md)  | Code the player writes runs in their own browser                     | Proposed |
+| [0005](0005-player-code-runs-in-the-browser.md)  | Code the player writes runs in their own browser                     | Accepted |
