@@ -30,6 +30,7 @@ it('still lets the player pick a fix when the editor fails to load', async () =>
   const onChoose = vi.fn();
   const { container } = render(
     <FixPanel
+      foundLine={null}
       fixes={level.fixes}
       rejectedFixIds={[]}
       onChoose={onChoose}

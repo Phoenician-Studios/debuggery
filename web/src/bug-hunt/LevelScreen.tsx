@@ -5,12 +5,15 @@ import type { NextStop } from '../galaxy/nextStop.ts';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
+import { BuggyLine } from './BuggyLine.tsx';
 import { CodeFile } from './CodeFile.tsx';
 import { comfortAfter, describeMove } from './feedback.ts';
 import { FixPanel } from './FixPanel.tsx';
 import type { FixTab } from './FixTabs.tsx';
 import { shuffleFixes } from './fixOrder.ts';
+import { LevelSteps } from './LevelSteps.tsx';
 import { currentScore, newRound, playMove, type RoundAction, type RoundState } from './round.ts';
+import { scoringRules } from './scoring.ts';
 import { SolvedPanel } from './SolvedPanel.tsx';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 
@@ -23,9 +26,6 @@ export interface LevelScreenProps {
   /** Tests pass a fake Runner here. */
   startRun?: StartRun | undefined;
 }
-
-const huntingHint =
-  'Read the bug report and the code, then click the line with the bug. Probes show what happened when the code ran.';
 
 export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelScreenProps) {
   const [round, dispatch] = useReducer(
@@ -73,7 +73,9 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
           <blockquote>{level.bugReport}</blockquote>
         </section>
 
-        {round.stage === 'find-the-line' && <p className="hint level__hint">{huntingHint}</p>}
+        {round.stage !== 'solved' && (
+          <LevelSteps stage={round.stage} canWriteFix={level.project !== undefined} />
+        )}
         <div className={isPlaying && !isWriting ? 'status-bar status-bar--pinned' : 'status-bar'}>
           {isPlaying && (
             <p className="status-bar__score">
@@ -95,6 +97,11 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
         {round.stage === 'solved' && <SolvedPanel level={level} round={round} next={next} />}
         {round.stage === 'pick-the-fix' && (
           <FixPanel
+            foundLine={
+              <dl className="bug-and-fix fix-panel__bug">
+                <BuggyLine level={level} />
+              </dl>
+            }
             fixes={fixes}
             rejectedFixIds={round.wrongFixIds}
             onChoose={(fixId) => dispatch({ type: 'choose-fix', fixId })}
@@ -110,6 +117,12 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
               }
             }
           />
+        )}
+        {round.stage === 'find-the-line' && (
+          <p className="level__prompt">
+            <strong>Click the line with the bug.</strong> A wrong line costs{' '}
+            {scoringRules.perWrongLine} points.
+          </p>
         )}
         {level.files.map((file) => (
           <CodeFile
