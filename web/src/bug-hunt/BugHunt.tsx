@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { earnedGalaxies, openGalaxiesFor } from '../galaxy/access.ts';
 import { AdminScreen } from '../galaxy/AdminScreen.tsx';
 import { chartGalaxies } from '../galaxy/chart.ts';
-import { chartedGalaxies } from '../galaxy/galaxies.ts';
+import { chartedGalaxies, findGalaxy } from '../galaxy/galaxies.ts';
 import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
 import { nextStop } from '../galaxy/nextStop.ts';
 import { loadTravelLog, persistTravelLog, withUnlocked } from '../galaxy/travelLog.ts';
 import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
 import { loadSolved } from '../problems/notebook.ts';
 import { findLevel, levels } from './catalog.ts';
+import { LostScreen } from '../LostScreen.tsx';
 import { LevelScreen } from './LevelScreen.tsx';
 import {
   browserStore,
@@ -104,7 +105,12 @@ export function BugHunt({
     );
   }
 
+  if (route.screen === 'lost') return <LostScreen />;
+
   if (route.screen === 'map') {
+    if (route.galaxyId && !findGalaxy(route.galaxyId)) {
+      return <LostScreen message={`There’s no galaxy called “${route.galaxyId}”.`} />;
+    }
     return (
       <GalaxyScreen
         chart={chart}
@@ -128,11 +134,7 @@ export function BugHunt({
 
   const level = findLevel(route.levelId);
   if (!level) {
-    return (
-      <p className="notice">
-        There's no bug called “{route.levelId}”. <a href={universeHref}>See all bugs</a>.
-      </p>
-    );
+    return <LostScreen message={`There’s no bug called “${route.levelId}”.`} />;
   }
   if (lastLevelId !== level.id) setLastLevelId(level.id);
   const home = chart.find(({ stars }) => stars.some((star) => star.level === level));

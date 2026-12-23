@@ -2,7 +2,10 @@ import { useSyncExternalStore } from 'react';
 
 /** The URL hash is all the routing Bug Hunt needs. */
 export type Route =
-  { screen: 'map'; galaxyId?: string } | { screen: 'level'; levelId: string } | { screen: 'admin' };
+  | { screen: 'map'; galaxyId?: string }
+  | { screen: 'level'; levelId: string }
+  | { screen: 'admin' }
+  | { screen: 'lost' };
 
 const levelPath = /^#\/bug-hunt\/([a-z0-9-]+)$/;
 const galaxyPath = /^#\/galaxy\/([a-z0-9-]+)$/;
@@ -19,13 +22,14 @@ export function levelHref(levelId: string): string {
   return `#/bug-hunt/${levelId}`;
 }
 
-/** Anything unrecognised shows the map. */
+/** An address that leads nowhere is `lost`, which has a page of its own. */
 export function parseRoute(hash: string): Route {
   if (hash === adminHref) return { screen: 'admin' };
   const levelId = levelPath.exec(hash)?.[1];
   if (levelId) return { screen: 'level', levelId };
   const galaxyId = galaxyPath.exec(hash)?.[1];
-  return galaxyId ? { screen: 'map', galaxyId } : { screen: 'map' };
+  if (galaxyId) return { screen: 'map', galaxyId };
+  return ['', '#', universeHref].includes(hash) ? { screen: 'map' } : { screen: 'lost' };
 }
 
 function subscribe(onChange: () => void): () => void {

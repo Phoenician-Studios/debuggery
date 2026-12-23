@@ -1,4 +1,4 @@
-import type { MouseEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
@@ -7,16 +7,11 @@ import { progressIn } from './access.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { DifficultyKey } from './DifficultyKey.tsx';
 import { galaxies, type ChartedGalaxy } from './galaxies.ts';
-import { isPlainClick } from './isPlainClick.ts';
 import type { NextStop } from './nextStop.ts';
 import { ResetProgress } from './ResetProgress.tsx';
 import { StarGlyph } from './StarGlyph.tsx';
-
-export interface StarLinks {
-  onHighlight: (levelId: string | null) => void;
-  /** Flies to the star before opening it. Null when motion is off and links just open. */
-  onTravel: ((levelId: string) => void) | null;
-}
+import { travelHandlers, type StarLinks } from './starLinks.ts';
+import { Welcome } from './Welcome.tsx';
 
 interface UniverseIndexProps {
   chart: readonly ChartedConstellation<Recording>[];
@@ -42,14 +37,21 @@ export function UniverseIndex({
   onReset,
   account,
 }: UniverseIndexProps) {
+  const isFirstVisit = next !== null && Object.keys(bestScores).length === 0;
   return (
     <>
-      <h1>Bug Hunt</h1>
-      <p className="star-index__intro">
-        Each star is a small program with a bug in it. Find the line that’s wrong and choose the fix
-        to light the star.
-      </p>
-      <NextUp next={next} links={links} />
+      {isFirstVisit ? (
+        <Welcome firstLevel={next.level} links={links} />
+      ) : (
+        <>
+          <h1>Bug Hunt</h1>
+          <p className="star-index__intro">
+            Each star is a small program with a bug in it. Find the line that’s wrong and choose the
+            fix to light the star.
+          </p>
+          <NextUp next={next} links={links} />
+        </>
+      )}
       <h2>Galaxies</h2>
       <ul className="galaxy-list">
         {galaxies.map((galaxy) => {
@@ -196,18 +198,4 @@ function NextUp({ next, links }: { next: NextStop<Recording> | null; links: Star
       <span className="next-up__title">{level.title}</span>
     </a>
   );
-}
-
-function travelHandlers(levelId: string, { onHighlight, onTravel }: StarLinks) {
-  return {
-    onPointerEnter: () => onHighlight(levelId),
-    onPointerLeave: () => onHighlight(null),
-    onFocus: () => onHighlight(levelId),
-    onBlur: () => onHighlight(null),
-    onClick: (event: MouseEvent) => {
-      if (!onTravel || !isPlainClick(event)) return;
-      event.preventDefault();
-      onTravel(levelId);
-    },
-  };
 }
