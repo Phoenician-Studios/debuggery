@@ -139,6 +139,22 @@ describe('Bug Hunt', () => {
     expect(loadTravelLog(store).unlockedIds).toEqual(['java']);
   });
 
+  it('replaces the reply after every move, even when the words are the same', async () => {
+    const user = userEvent.setup();
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(level.id));
+    const [firstWrong, secondWrong] = screen
+      .getAllByRole('button', { name: /^Line \d+:/ })
+      .filter((line) => !line.getAttribute('aria-label')?.startsWith(`Line ${level.fault.line}:`));
+
+    await user.click(required(firstWrong, 'a wrong line'));
+    const firstReply = screen.getByText(/That line is fine/);
+    await user.click(required(secondWrong, 'a second wrong line'));
+
+    expect(firstReply).not.toBeInTheDocument();
+    expect(within(screen.getByRole('status')).getByText(/That line is fine/)).toBeInTheDocument();
+  });
+
   it('says so when a Level id is unknown', () => {
     render(<BugHunt store={inMemoryStore()} />);
     goTo('#/bug-hunt/no-such-bug');
