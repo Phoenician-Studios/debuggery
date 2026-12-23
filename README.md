@@ -111,7 +111,7 @@ To keep your recordings somewhere safer than one clone, send them to a private r
 
 Before you push, `entire status` should say that checkpoints sync to that repo. From then on each `git push` uploads new recordings there. If the private repo can't be reached, they wait in your clone.
 
-In a Claude Code cloud session, also set `ENTIRE_CHECKPOINTS_PRIMARY=git-branch`. Those sessions can only push branches, and Entire otherwise uses another kind of git ref.
+Cloud sessions are more limited. Claude Code runs a repo's hooks only when the session was started on this repo alone, so Entire can't record a session with several repos, or a thread in a Claude project. Where it can, install Entire in the environment's setup script and set `ENTIRE_CHECKPOINTS_PRIMARY=git-branch`, because those sessions can only push branches.
 
 ## Hosting
 
