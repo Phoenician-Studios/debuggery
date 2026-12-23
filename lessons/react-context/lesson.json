@@ -1,12 +1,11 @@
 {
   "id": "react-context",
   "track": "react",
-  "order": 11,
-  "stage": "drawing-too-often",
-  "buildsOn": ["react-custom-hooks", "react-memo"],
+  "order": 7,
   "title": "Context without slow pages",
   "summary": "Sharing a value with the whole tree, and who draws again.",
   "terms": ["useContext"],
   "minutes": 5,
-  "concepts": ["state", "components"]
+  "concepts": ["state", "components"],
+  "buildsOn": ["react-custom-hooks", "react-memo"]
 }

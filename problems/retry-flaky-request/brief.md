@@ -1,6 +1,6 @@
 A weather service drops a request now and then, and asking again usually works. Write `retry`, which calls an async function until it succeeds or runs out of attempts.
 
-- `attempts` is the total number of tries, including the first. It's at least 1.
+- `attempts` is the total number of tries, including the first.
 - Wait `delayMs` before the second try, and double the wait before each one after that.
 - Return the result as soon as one try succeeds.
 - If every try fails, reject with the error from the last one, without waiting any longer.

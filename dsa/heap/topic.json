@@ -1,7 +1,6 @@
 {
   "id": "heap",
   "order": 13,
-  "depth": "everyday",
   "title": "Heaps",
   "summary": "Always know which item comes first.",
   "terms": ["priority queue"],

@@ -2,12 +2,17 @@ import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import type { Stage } from '../lessons/tracks.ts';
 
 export interface StageLessons {
-  stage: Stage;
+  /** Undefined when the track is one plain list. */
+  stage: Stage | undefined;
   lessons: readonly LessonSpec[];
 }
 
 /** Splits a track's lessons into its stages, leaving out the ones that have no lessons yet. */
-export function byStage(lessons: readonly LessonSpec[], stages: readonly Stage[]): StageLessons[] {
+export function byStage(
+  lessons: readonly LessonSpec[],
+  stages: readonly Stage[] | undefined,
+): StageLessons[] {
+  if (!stages) return [{ stage: undefined, lessons }];
   return stages
     .map((stage) => ({ stage, lessons: lessons.filter((lesson) => lesson.stage === stage.id) }))
     .filter((group) => group.lessons.length > 0);

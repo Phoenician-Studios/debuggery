@@ -1,9 +1,7 @@
 {
   "id": "java-comparing",
   "track": "java",
-  "order": 4,
-  "stage": "objects-and-collections",
-  "buildsOn": ["java-records-and-sealed-types"],
+  "order": 3,
   "title": "Sorting and comparing",
   "summary": "Comparators you can read, and the shortcuts that go wrong.",
   "terms": ["Comparator"],

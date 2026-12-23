@@ -2,7 +2,6 @@
   "id": "react-state",
   "track": "react",
   "order": 1,
-  "stage": "state-on-a-page",
   "title": "State is a snapshot",
   "summary": "Why the new value isn't there yet, and why changing an array does nothing.",
   "terms": ["useState"],

@@ -2,7 +2,6 @@
   "id": "dynamic-programming",
   "kind": "algorithm",
   "order": 22,
-  "depth": "deep",
   "title": "Dynamic programming",
   "summary": "Solve each small question once, and keep the answer.",
   "terms": ["memoization"],

@@ -1,8 +1,7 @@
 {
   "id": "db-constraints",
   "track": "databases",
-  "order": 1,
-  "stage": "rules-for-the-data",
+  "order": 3,
   "title": "Let the database refuse",
   "summary": "Rules that hold even when two requests arrive together.",
   "terms": ["unique", "foreign keys"],

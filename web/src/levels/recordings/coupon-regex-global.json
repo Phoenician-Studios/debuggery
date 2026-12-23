@@ -4,7 +4,7 @@
   "title": "Every other coupon",
   "language": "javascript",
   "stack": "Node, plain JavaScript",
-  "difficulty": "medium",
+  "difficulty": "easy",
   "topics": [
     "regular expressions",
     "shared state"

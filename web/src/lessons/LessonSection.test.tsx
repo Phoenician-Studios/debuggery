@@ -68,7 +68,7 @@ describe('Lessons', () => {
     expect(screen.getByRole('link', { name: /^Next lesson: / })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '← JavaScript and TypeScript' })).toHaveAttribute(
       'href',
-      '#/lessons/track/javascript/values-and-functions',
+      '#/lessons/track/javascript',
     );
   });
 

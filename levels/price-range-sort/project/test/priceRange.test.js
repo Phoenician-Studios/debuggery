@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { priceRange } from '../src/priceRange.js';
 
-test('the garden tools filter spans the cheapest and most expensive tool', () => {
+test('the garden tools filter spans the cheapest and dearest tool', () => {
   const gardenTools = [
     { name: 'Hand trowel', priceCents: 999 },
     { name: 'Seed packet', priceCents: 150 },

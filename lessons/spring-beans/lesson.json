@@ -2,7 +2,6 @@
   "id": "spring-beans",
   "track": "spring",
   "order": 1,
-  "stage": "a-working-api",
   "title": "Beans and dependency injection",
   "summary": "Who creates your objects, and how they find each other.",
   "terms": ["@Autowired"],

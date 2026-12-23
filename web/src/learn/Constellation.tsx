@@ -5,12 +5,10 @@ interface ConstellationProps {
   name: string;
   /** For each lesson, whether its star is lit. */
   lit: readonly boolean[];
-  /** For each lesson, whether to dim its star because it's not at the depth the reader chose. */
-  dimmed?: readonly boolean[];
 }
 
 /** A star for each lesson in a subject. Only decoration: the card gives the numbers. */
-export function Constellation({ name, lit, dimmed = [] }: ConstellationProps) {
+export function Constellation({ name, lit }: ConstellationProps) {
   const { stars, lines } = constellationFor(name, lit.length);
   return (
     <svg className="constellation" viewBox={`0 0 ${boxSize} ${boxSize}`} aria-hidden="true">
@@ -27,7 +25,6 @@ export function Constellation({ name, lit, dimmed = [] }: ConstellationProps) {
         <circle
           key={`${x},${y}`}
           className={lit[index] ? 'is-lit' : undefined}
-          opacity={dimmed[index] ? 0.3 : undefined}
           cx={x}
           cy={y}
           r={radius}

@@ -76,7 +76,6 @@ export function App() {
                 <LearnSection
                   store={store}
                   track={'track' in practiceRoute ? practiceRoute.track : undefined}
-                  stage={'track' in practiceRoute ? practiceRoute.stage : undefined}
                 />
               ) : practiceRoute?.screen === 'problems' ? (
                 <ProblemsScreen store={store} />

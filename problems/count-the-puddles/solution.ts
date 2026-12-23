@@ -11,7 +11,7 @@ export function countPuddles(floor: readonly string[]): number {
       seen.add(`${row},${column}`);
       const toVisit = [{ row, column }];
       for (let square = toVisit.pop(); square; square = toVisit.pop()) {
-        for (const next of neighborsOf(square)) {
+        for (const next of neighboursOf(square)) {
           if (!isNew(next.row, next.column)) continue;
           seen.add(`${next.row},${next.column}`);
           toVisit.push(next);
@@ -22,7 +22,7 @@ export function countPuddles(floor: readonly string[]): number {
   return puddles;
 }
 
-function neighborsOf({ row, column }: { row: number; column: number }) {
+function neighboursOf({ row, column }: { row: number; column: number }) {
   return [
     { row: row - 1, column },
     { row: row + 1, column },

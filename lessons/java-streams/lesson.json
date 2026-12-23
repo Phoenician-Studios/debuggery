@@ -1,9 +1,7 @@
 {
   "id": "java-streams",
   "track": "java",
-  "order": 6,
-  "stage": "everyday-java",
-  "buildsOn": ["java-collections"],
+  "order": 5,
   "title": "Streams",
   "summary": "Filtering, grouping and adding up, and when a loop is better.",
   "minutes": 6,

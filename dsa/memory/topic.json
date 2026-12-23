@@ -2,7 +2,6 @@
   "id": "memory",
   "kind": "cost",
   "order": 4,
-  "depth": "basics",
   "title": "Memory costs too",
   "summary": "How much extra room code needs while it runs.",
   "minutes": 7,

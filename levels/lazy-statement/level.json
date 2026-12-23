@@ -25,7 +25,7 @@
     },
     {
       "id": "hibernate-initialize",
-      "summary": "Initialize the invoices right after loading the customer, before building the text.",
+      "summary": "Initialise the invoices right after loading the customer, before building the text.",
       "snippet": "Customer customer = customers.findById(customerId).orElseThrow();\nHibernate.initialize(customer.getInvoices());",
       "correct": false
     },

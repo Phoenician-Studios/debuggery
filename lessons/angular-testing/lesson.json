@@ -1,11 +1,10 @@
 {
   "id": "angular-testing",
   "track": "angular",
-  "order": 7,
-  "stage": "real-data",
-  "buildsOn": ["angular-components", "angular-services", "angular-loading-data"],
+  "order": 9,
   "title": "Testing components and services",
   "summary": "A page to click on, your own answers from the server, and waiting for signals.",
   "minutes": 7,
-  "concepts": ["testing", "components", "http-apis"]
+  "concepts": ["testing", "components", "http-apis"],
+  "buildsOn": ["angular-components", "angular-services", "angular-loading-data"]
 }

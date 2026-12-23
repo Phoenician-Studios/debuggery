@@ -2,7 +2,6 @@
   "id": "angular-signals",
   "track": "angular",
   "order": 1,
-  "stage": "a-first-screen",
   "title": "Signals",
   "summary": "Values that know who is reading them.",
   "minutes": 6,

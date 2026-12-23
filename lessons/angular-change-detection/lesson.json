@@ -1,12 +1,11 @@
 {
   "id": "angular-change-detection",
   "track": "angular",
-  "order": 8,
-  "stage": "when-it-surprises-you",
-  "buildsOn": ["angular-signals", "angular-components"],
+  "order": 5,
   "title": "Why didn't the page update?",
   "summary": "How Angular decides which components to look at again.",
   "terms": ["OnPush"],
   "minutes": 6,
-  "concepts": ["state", "components"]
+  "concepts": ["state", "components"],
+  "buildsOn": ["angular-signals", "angular-components"]
 }
