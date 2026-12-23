@@ -81,5 +81,18 @@
     }
   ],
   "explanation": "a || b gives you b whenever a is falsy. The falsy values you'll meet are false, 0, the empty string, null, undefined and NaN. A threshold of 0 counts as no threshold, and the $50 default takes over. The threshold probe shows 5000 though the store asked for 0. An if (value) check has the same problem. Checking only for undefined fixes the 0 case but lets null through as a threshold, and subtotalCents >= null treats null as 0, so every order ships free.",
-  "bestPractice": "Use ?? for defaults; it falls back only on null or undefined, so 0, false and the empty string survive. Watch for the same trap in quantity || 1, page || 1 and enabled || true."
+  "bestPractice": "Use ?? for defaults; it falls back only on null or undefined, so 0, false and the empty string survive. Watch for the same trap in quantity || 1, page || 1 and enabled || true.",
+  "project": {
+    "files": {
+      "src/shipping.js": "const DEFAULT_FREE_SHIPPING_OVER_CENTS = 5000;\nconst FLAT_RATE_CENTS = 599;\n\n/**\n * Shipping for an order. Each store can set freeShippingOverCents in its\n * settings; stores that leave it out, or set it to null, get the default.\n */\nexport function shippingCents(subtotalCents, storeSettings) {\n  const threshold = storeSettings.freeShippingOverCents || DEFAULT_FREE_SHIPPING_OVER_CENTS;\n  const shipping = subtotalCents >= threshold ? 0 : FLAT_RATE_CENTS;\n  return shipping;\n}\n",
+      "test/shipping.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { shippingCents } from '../src/shipping.js';\n\ntest('a $0 threshold makes shipping free on every order', () => {\n  const holidaySale = { freeShippingOverCents: 0 };\n\n  assert.equal(shippingCents(1250, holidaySale), 0);\n});\n",
+      "test/shipping-hidden.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { shippingCents } from '../src/shipping.js';\n\ntest('stores without a threshold use the $50 default', () => {\n  assert.equal(shippingCents(4999, {}), 599);\n  assert.equal(shippingCents(5000, {}), 0);\n});\n\ntest('a threshold set to null also means use the default', () => {\n  assert.equal(shippingCents(4999, { freeShippingOverCents: null }), 599);\n  assert.equal(shippingCents(6000, { freeShippingOverCents: null }), 0);\n});\n\ntest('a $0 threshold makes even the smallest order ship free', () => {\n  assert.equal(shippingCents(1, { freeShippingOverCents: 0 }), 0);\n});\n\ntest('a custom threshold is respected', () => {\n  assert.equal(shippingCents(2999, { freeShippingOverCents: 3000 }), 599);\n  assert.equal(shippingCents(3000, { freeShippingOverCents: 3000 }), 0);\n});\n"
+    },
+    "visibleTests": [
+      "test/shipping.test.js"
+    ],
+    "hiddenTests": [
+      "test/shipping-hidden.test.js"
+    ]
+  }
 }

@@ -66,5 +66,18 @@
     }
   ],
   "explanation": "sort with no compare function turns everything into strings and compares them character by character. \"1.10.0\" and \"1.9.2\" match up to \"1.\", then \"1\" comes before \"9\", so 1.10.0 sorts as older. It never mattered until a part of the version reached two digits. The sorted probe shows 1.10.0 between 1.8.0 and 1.9.2. Dropping the dots works for this list but breaks once the parts have different lengths: 2.0.0 becomes 200, which is less than 1100. parseFloat reads \"1.10.0\" as 1.1, which is still less than 1.9.",
-  "bestPractice": "Versions are lists of numbers, not decimals or text, so compare them part by part. Always pass sort a compare function for anything that isn't plain text. Test with a part that has gone from one digit to two."
+  "bestPractice": "Versions are lists of numbers, not decimals or text, so compare them part by part. Always pass sort a compare function for anything that isn't plain text. Test with a part that has gone from one digit to two.",
+  "project": {
+    "files": {
+      "src/releases.ts": "/** Sorts version numbers like \"2.4.1\" from oldest to newest. */\nexport function sortVersions(versions: string[]): string[] {\n  return [...versions].sort();\n}\n\n/** The version the \"Update available\" banner offers. */\nexport function latestVersion(versions: string[]): string | undefined {\n  const sorted = sortVersions(versions);\n  return sorted.at(-1);\n}\n",
+      "test/releases.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { latestVersion } from '../src/releases.ts';\n\ntest('the banner offers 1.10.0 over 1.9.2', () => {\n  assert.equal(latestVersion(['1.8.0', '1.9.2', '1.10.0']), '1.10.0');\n});\n",
+      "test/releases-hidden.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { latestVersion, sortVersions } from '../src/releases.ts';\n\ntest('a new major version beats any minor version', () => {\n  assert.equal(latestVersion(['1.10.0', '2.0.0', '1.9.9']), '2.0.0');\n});\n\ntest('patch numbers compare as numbers too', () => {\n  assert.deepEqual(sortVersions(['3.1.10', '3.1.2', '3.1.9']), ['3.1.2', '3.1.9', '3.1.10']);\n});\n\ntest('a missing part counts as 0', () => {\n  assert.deepEqual(sortVersions(['1.2.1', '1.2', '1.1.9']), ['1.1.9', '1.2', '1.2.1']);\n});\n\ntest('the input list is left in its original order', () => {\n  const versions = ['2.0.0', '1.0.0'];\n  sortVersions(versions);\n  assert.deepEqual(versions, ['2.0.0', '1.0.0']);\n});\n\ntest('no versions means no banner', () => {\n  assert.equal(latestVersion([]), undefined);\n});\n\ntest('two-digit parts in every position sort correctly', () => {\n  assert.deepEqual(sortVersions(['10.0.0', '9.12.0', '9.2.11', '9.2.3']), [\n    '9.2.3',\n    '9.2.11',\n    '9.12.0',\n    '10.0.0',\n  ]);\n});\n"
+    },
+    "visibleTests": [
+      "test/releases.test.ts"
+    ],
+    "hiddenTests": [
+      "test/releases-hidden.test.ts"
+    ]
+  }
 }

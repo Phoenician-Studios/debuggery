@@ -1,0 +1,59 @@
+{
+  "id": "quiet-bell",
+  "title": "The bell stays quiet",
+  "language": "javascript",
+  "stack": "Node",
+  "difficulty": "easy",
+  "topics": ["boundaries"],
+  "minutes": 5,
+  "alert": {
+    "from": "Front desk",
+    "at": "2026-01-05T09:05:00Z",
+    "message": "Three people waited and the bell never rang."
+  },
+  "show": ["src/bell.js"],
+  "tables": { "visits": "Everyone who came in." },
+  "leads": [
+    {
+      "file": "src/bell.js",
+      "line": "export const limit = 3;",
+      "reply": "The limit is what we want."
+    }
+  ],
+  "deploys": [{ "id": "1", "title": "Ring sooner", "author": "Ana", "at": "2026-01-05T08:00:00Z" }],
+  "hints": ["Look at the comparison."],
+  "fixes": [
+    {
+      "id": "ring-at-limit",
+      "summary": "Ring at the limit too.",
+      "snippet": "count >= limit",
+      "correct": true,
+      "result": "It rings for the third visitor."
+    },
+    {
+      "id": "ring-early",
+      "summary": "Ring for everyone.",
+      "snippet": "count > 0",
+      "correct": false,
+      "result": "It rings too soon."
+    }
+  ],
+  "preventions": [
+    {
+      "id": "test-the-limit",
+      "summary": "Test the limit itself.",
+      "worth": "best",
+      "tradeoff": "Cheap."
+    },
+    {
+      "id": "louder-bell",
+      "summary": "Buy a louder bell.",
+      "worth": "weak",
+      "tradeoff": "It still wouldn't ring."
+    }
+  ],
+  "explanation": "The comparison leaves out the limit.",
+  "bestPractice": "Test the edges.",
+  "timeline": [{ "at": "2026-01-05T09:00:00Z", "text": "The third visitor arrives." }],
+  "lessons": []
+}
