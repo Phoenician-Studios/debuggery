@@ -429,8 +429,16 @@ button:disabled {
   transform: translateX(-50%);
 }
 
-/* Centered, its first letters would be off the edge of the smallest phones. */
-@media (max-width: 22rem) {
+/* A phone has room for one name, the next incident to try. The star index has them all. */
+@media (width < 60rem) {
+  .map-signal[data-next='false'] .map-signal__name {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* Centered, its first letters would be off the edge of a phone. */
+@media (max-width: 27rem) {
   .map-signal__name {
     transform: translateX(-1.9rem);
     text-align: left;

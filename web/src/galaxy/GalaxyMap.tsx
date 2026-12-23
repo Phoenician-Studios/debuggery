@@ -12,7 +12,7 @@ import { lightsFor } from './lights.ts';
 import { nameOffset, placeNames, type NameSlot } from './placeNames.ts';
 import { buildSky } from './sky/particles.ts';
 import { GalaxyScene } from './scene.ts';
-import { signalPosition } from './signals.ts';
+import { isTallMap, signalPosition, signalRoom } from './signals.ts';
 import { StarGlyph } from './StarGlyph.tsx';
 import { isPlainClick } from './isPlainClick.ts';
 import { poseFor, poseFromAfar, type MapView } from './views.ts';
@@ -47,6 +47,9 @@ const labelGap = 34;
 const ignitionDelay = 1.2;
 const dragThreshold = 5;
 const radiansPerPixel = 0.005;
+/** The star index lists every Incident. The map shows as many as it has room for. */
+const signaled = incidents.slice(0, signalRoom);
+
 const wideLayout = '(min-width: 60rem)';
 
 /**
@@ -68,6 +71,7 @@ export function GalaxyMap({
   onOpenConstellation,
   onArrive,
 }: GalaxyMapProps) {
+  const nextIncident = signaled.find(({ id }) => bestScores[id] === undefined);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -93,16 +97,23 @@ export function GalaxyMap({
     ];
     if (!stage || !canvas || !overlay || !clearing) return;
 
+    let isTall = false;
     const isWide = window.matchMedia(wideLayout).matches;
     const scene = new GalaxyScene({
       canvas,
       sky: buildSky(galaxies, isWide ? 1 : 0.5),
       hasMotion,
-      onFrame: overlayPlacer(overlay, chart, () => latest.current.view),
+      onFrame: overlayPlacer(
+        overlay,
+        chart,
+        () => latest.current.view,
+        () => isTall,
+      ),
     });
     const measure = () => {
       const { left, top, width, height } = stage.getBoundingClientRect();
       const free = clearing.getBoundingClientRect();
+      isTall = isTallMap(free);
       scene.resize(
         { width, height },
         { left: free.left - left, top: free.top - top, width: free.width, height: free.height },
@@ -230,7 +241,7 @@ export function GalaxyMap({
               </span>
             </a>
           ))}
-          {incidents.map(({ id, title, difficulty }) => {
+          {signaled.map(({ id, title, difficulty }) => {
             const isResolved = bestScores[id] !== undefined;
             return (
               <a
@@ -239,6 +250,7 @@ export function GalaxyMap({
                 data-signal={id}
                 data-shown={view.kind === 'universe'}
                 data-resolved={isResolved}
+                data-next={id === nextIncident?.id}
                 href={incidentHref(id)}
                 style={{ color: difficultyColors[difficulty] }}
                 tabIndex={-1}
@@ -323,6 +335,7 @@ function overlayPlacer(
   overlay: HTMLElement,
   chart: readonly ChartedConstellation<LevelSummary>[],
   currentView: () => MapView,
+  isTall: () => boolean,
 ): (lens: Lens, isFlying: boolean) => void {
   const find = (attribute: string, id: string) =>
     overlay.querySelector<HTMLElement>(`[data-${attribute}="${id}"]`);
@@ -339,8 +352,8 @@ function overlayPlacer(
     element: find('constellation', `${galaxy.id}/${constellation.id}`),
   }));
   const galaxyLinks = galaxies.map((galaxy) => ({ galaxy, element: find('galaxy', galaxy.id) }));
-  const signals = incidents.map(({ id }, index) => ({
-    position: signalPosition(index),
+  const signals = signaled.map(({ id }, index) => ({
+    index,
     element: find('signal', id),
   }));
   const lines = [...overlay.querySelectorAll<SVGLineElement>('[data-line]')].map((element) => ({
@@ -378,8 +391,9 @@ function overlayPlacer(
       element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
       element.style.setProperty('--reach', `${Math.min(900, galaxy.radius * scale).toFixed(1)}px`);
     }
-    for (const { position, element } of signals) {
-      if (!element) continue;
+    for (const { index, element } of signals) {
+      const position = signalPosition(index, isTall());
+      if (!element || !position) continue;
       const { x, y, isInFront } = project(position, lens);
       element.style.transform = `translate(${x}px, ${y}px)`;
       element.style.visibility = isInFront ? '' : 'hidden';
