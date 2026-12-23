@@ -62,6 +62,8 @@
 }
 
 .prose code {
+  /* Method names can be longer than a small phone is wide. */
+  overflow-wrap: break-word;
   padding: 0.1em 0.3em;
   border-radius: 0.25rem;
   background: var(--panel-raised);

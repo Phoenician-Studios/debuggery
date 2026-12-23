@@ -53,7 +53,7 @@ export function UniverseIndex({
         <Welcome firstLevel={next.level} links={links} onExplain={onExplain} />
       ) : (
         <>
-          <h1>Bug Hunt</h1>
+          <h1 tabIndex={-1}>Bug Hunt</h1>
           <p className="star-index__intro">
             Each star is a small program with a bug in it. Find the line that’s wrong and choose the
             fix to light the star.
@@ -132,7 +132,7 @@ export function GalaxyIndex({
       <a className="back-link" href={universeHref}>
         ← All galaxies
       </a>
-      <h1>{galaxy.name}</h1>
+      <h1 tabIndex={-1}>{galaxy.name}</h1>
       <p className="star-index__progress">
         {lit} of {total} stars lit
       </p>

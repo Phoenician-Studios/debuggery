@@ -169,6 +169,40 @@ describe('inside a galaxy', () => {
     expect(document.getElementById(`star-${level.id}`)).toHaveFocus();
   });
 
+  it('starts at the top after a first solve, where the map shows the star lighting up', async () => {
+    const level = required(homeLevels[0], 'a Level');
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(level.id));
+    await userEvent.click(
+      screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}: `) }),
+    );
+    const rightFix = required(
+      level.fixes.find((fix) => fix.correct),
+      'a correct Fix option',
+    );
+    await userEvent.click(screen.getByText(rightFix.summary));
+    goTo(galaxyHref('javascript'));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('starts at the top with the heading focused, and so does going back', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo');
+    render(<BugHunt store={storeWithSolved(homeLevels.slice(0, 1))} />);
+    for (const [href, name] of [
+      [galaxyHref('javascript'), 'JavaScript & TypeScript'],
+      [universeHref, 'Bug Hunt'],
+    ] as const) {
+      scrollTo.mockClear();
+      goTo(href);
+      expect(screen.getByRole('heading', { level: 1, name })).toHaveFocus();
+      expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    }
+    scrollTo.mockClear();
+    goTo(galaxyHref('python'));
+    goTo(universeHref);
+    expect(scrollTo).not.toHaveBeenCalled();
+  });
+
   it('flies to a star before opening it when motion is on', async () => {
     turnMotionOn();
     const user = userEvent.setup();
