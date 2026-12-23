@@ -79,7 +79,7 @@ describe('a topic', () => {
 
     await chooseLanguage(/Java/);
     const java = await codeNamed('Linked nodes, in Java');
-    expect(within(java).getByRole('textbox')).toHaveTextContent('record Node<T>');
+    expect(within(java).getByRole('group')).toHaveTextContent('record Node<T>');
     expect(within(java).queryByRole('button', { name: 'Run it' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'In Java 27' })).toBeInTheDocument();
     expect(window.location.hash).toBe('#/dsa/stack/java');

@@ -10,7 +10,8 @@
   white-space: nowrap;
 }
 
-.topic {
+/* Both classes, so it wins whichever stylesheet loads first. */
+.lesson.topic {
   /* useKeepPlace looks after this, and the two would add up. */
   overflow-anchor: none;
   position: relative;
