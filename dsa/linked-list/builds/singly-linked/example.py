@@ -63,11 +63,11 @@ class LinkedList[T]:
 stops = LinkedList[str]()
 stops.append("Park")
 stops.append("Museum")
-stops.append("Harbour")
+stops.append("Harbor")
 stops.prepend("Station")
 print(stops)
 
-stops.remove("Harbour")
+stops.remove("Harbor")
 stops.append("Market")
 print(stops)
 

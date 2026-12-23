@@ -1,5 +1,5 @@
 /**
- * Finds the cheapest and dearest product in a category, for the price filter
+ * Finds the cheapest and most expensive product in a category, for the price filter
  * at the top of each category page. Prices are whole cents.
  */
 export function priceRange(products) {
