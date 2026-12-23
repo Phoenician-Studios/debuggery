@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ProgressUpdate } from '../../shared/progress.ts';
+import { savedProgressSchema, type ProgressUpdate } from '../../shared/progress.ts';
 import worker from '../src/index.ts';
 import { startSession } from '../src/sessions.ts';
 
@@ -14,7 +14,7 @@ const catalog = {
 const assets = { fetch: async () => Response.json(catalog) } as unknown as Fetcher;
 
 const nothing: ProgressUpdate = {
-  resetCount: null,
+  lastResetId: null,
   bestScores: {},
   openedGalaxies: [],
   solvedProblems: [],
@@ -33,7 +33,7 @@ const post = (path: string, token: string, body: unknown = {}, origin = site) =>
 async function sync(token: string, update: Partial<ProgressUpdate> = {}) {
   const response = await post('/api/progress', token, { ...nothing, ...update });
   expect(response.status).toBe(200);
-  return response.json();
+  return savedProgressSchema.parse(await response.json());
 }
 
 const reset = (token: string, resetId: string = crypto.randomUUID()) =>
@@ -65,7 +65,7 @@ describe('POST /api/progress', () => {
 
     expect(await sync(mira)).toEqual({
       playerId: 1,
-      resetCount: 0,
+      lastResetId: expect.any(String),
       bestScores: { 'pagination-gap': 80 },
       openedGalaxies: ['java'],
       solvedProblems: ['every-page'],
@@ -100,7 +100,6 @@ describe('POST /api/progress', () => {
     });
     await reset(sam);
     expect(await sync(mira)).toMatchObject({
-      resetCount: 0,
       bestScores: { 'pagination-gap': 80 },
     });
   });
@@ -132,11 +131,12 @@ describe('POST /api/progress/reset', () => {
       openedGalaxies: ['java'],
       solvedProblems: ['every-page'],
     });
-    const response = await reset(mira);
+    const resetId = crypto.randomUUID();
+    const response = await reset(mira, resetId);
 
     expect(await response.json()).toEqual({
       playerId: 1,
-      resetCount: 1,
+      lastResetId: resetId,
       bestScores: {},
       openedGalaxies: [],
       solvedProblems: [],
@@ -147,7 +147,7 @@ describe('POST /api/progress/reset', () => {
     const resetId = crypto.randomUUID();
     await reset(mira, resetId);
     await sync(mira, {
-      resetCount: 1,
+      lastResetId: resetId,
       bestScores: { 'n-plus-one': 60 },
       openedGalaxies: ['java'],
       solvedProblems: ['every-page'],
@@ -155,7 +155,7 @@ describe('POST /api/progress/reset', () => {
 
     expect(await (await reset(mira, resetId)).json()).toEqual({
       playerId: 1,
-      resetCount: 1,
+      lastResetId: resetId,
       bestScores: { 'n-plus-one': 60 },
       openedGalaxies: ['java'],
       solvedProblems: ['every-page'],
@@ -170,15 +170,16 @@ describe('POST /api/progress/reset', () => {
 
   it('keeps a device that missed the reset from bringing old scores back', async () => {
     const old = { bestScores: { 'pagination-gap': 80 }, openedGalaxies: ['java'] };
-    await sync(mira, old);
-    await reset(mira);
+    const { lastResetId: before } = await sync(mira, old);
+    const lastResetId = crypto.randomUUID();
+    await reset(mira, lastResetId);
 
-    expect(await sync(mira, { ...old, resetCount: 0 })).toMatchObject({
-      resetCount: 1,
+    expect(await sync(mira, { ...old, lastResetId: before })).toMatchObject({
+      lastResetId,
       bestScores: {},
       openedGalaxies: [],
     });
-    expect(await sync(mira, { bestScores: { 'n-plus-one': 60 }, resetCount: 1 })).toMatchObject({
+    expect(await sync(mira, { bestScores: { 'n-plus-one': 60 }, lastResetId })).toMatchObject({
       bestScores: { 'n-plus-one': 60 },
     });
   });
@@ -204,6 +205,15 @@ describe('POST /api/account/delete', () => {
       const { results } = await env.DB.prepare(`SELECT github_id FROM ${table}`).all();
       expect(results, table).toEqual([{ github_id: 2 }]);
     }
+  });
+
+  it('keeps a deleted account’s progress out of a new one for the same player', async () => {
+    const old = { bestScores: { 'pagination-gap': 80 } };
+    const { lastResetId } = await sync(mira, old);
+    await post('/api/account/delete', mira);
+    const again = await startSession(env.DB, { githubId: 1, username: 'mira' }, new Date());
+
+    expect(await sync(again, { ...old, lastResetId })).toMatchObject({ bestScores: {} });
   });
 
   it('does not renew the session it just deleted', async () => {

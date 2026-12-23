@@ -27,11 +27,12 @@ export async function startSession(db: D1Database, player: Player, now: Date): P
   await db.batch([
     db
       .prepare(
-        `INSERT INTO players (github_id, username, signed_up_at, last_played_at)
-         VALUES (?1, ?2, ?3, ?3)
+        `INSERT INTO players (github_id, username, last_reset_id, signed_up_at, last_played_at)
+         VALUES (?1, ?2, ?4, ?3, ?3)
          ON CONFLICT (github_id) DO UPDATE SET username = ?2, last_played_at = ?3`,
       )
-      .bind(player.githubId, player.username, today),
+      // A browser that remembers a deleted account has another id, so its old progress stays out.
+      .bind(player.githubId, player.username, today, crypto.randomUUID()),
     db
       .prepare('DELETE FROM sessions WHERE github_id = ? AND expires_at <= ?')
       .bind(player.githubId, today),

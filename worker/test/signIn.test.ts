@@ -115,8 +115,7 @@ describe('coming back from GitHub', () => {
       {
         github_id: 42,
         username: 'mira-dev',
-        reset_count: 0,
-        last_reset_id: null,
+        last_reset_id: expect.any(String),
         signed_up_at: expect.any(String),
         last_played_at: expect.any(String),
       },

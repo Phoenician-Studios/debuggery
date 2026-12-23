@@ -30,9 +30,9 @@ export const storedData = [
     ],
   },
   {
-    what: 'How many times you’ve reset your progress, and a random id for the last time',
-    why: 'So a device that missed a reset doesn’t bring your old scores back, and no reset counts twice.',
-    columns: ['players.reset_count', 'players.last_reset_id'],
+    what: 'A random id for the last time you reset your progress',
+    why: 'So a device that missed a reset doesn’t bring your old scores back.',
+    columns: ['players.last_reset_id'],
   },
   {
     what: 'When you first signed in, and roughly when you last played',

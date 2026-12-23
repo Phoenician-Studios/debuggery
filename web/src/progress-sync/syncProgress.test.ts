@@ -11,25 +11,25 @@ const playerId = 42;
 /** An account that follows the API's rules, for any number of browsers to share. */
 function fakeAccount() {
   const store = inMemoryStore();
-  let resetCount = 0;
-  let lastResetId = '';
-  const saved = (): SavedProgress => ({ ...readProgress(store), playerId, resetCount });
+  let lastResetId = 'first';
+  let resets = 0;
+  const saved = (): SavedProgress => ({ ...readProgress(store), playerId, lastResetId });
   const api: ProgressApi = {
     catalog: async () => ({ levels: ['a', 'b'], galaxies: ['java'], problems: ['p'] }),
-    sync: async ({ resetCount: seen, ...progress }) => {
-      if (seen === null || seen >= resetCount) addProgress(store, progress);
+    sync: async ({ lastResetId: seen, ...progress }) => {
+      if (seen === null || seen === lastResetId) addProgress(store, progress);
       return saved();
     },
     reset: async (resetId) => {
       if (resetId !== lastResetId) {
-        resetCount += 1;
+        resets += 1;
         replaceProgress(store, noProgress);
       }
       lastResetId = resetId;
       return saved();
     },
   };
-  return { api, saved };
+  return { api, saved, countResets: () => resets };
 }
 
 const browserWith = (progress: Partial<Progress>): KeyValueStore => {
@@ -82,7 +82,8 @@ describe('syncProgress', () => {
     await sync(phone);
 
     expect(readProgress(phone)).toEqual(noProgress);
-    expect(account.saved()).toMatchObject({ resetCount: 1, ...noProgress });
+    expect(account.countResets()).toBe(1);
+    expect(account.saved()).toMatchObject(noProgress);
   });
 
   it('sends a reset made offline before anything solved after it', async () => {
@@ -93,7 +94,10 @@ describe('syncProgress', () => {
     await sync(store);
 
     expect(account.saved().bestScores).toEqual({ b: 30 });
-    expect(loadSyncRecord(store)).toMatchObject({ resetCount: 1, pendingResetId: null });
+    expect(loadSyncRecord(store)).toMatchObject({
+      lastResetId: account.saved().lastResetId,
+      pendingResetId: null,
+    });
   });
 
   it.each([
@@ -133,7 +137,8 @@ describe('syncProgress', () => {
     await sync(laptop);
     await sync(phone);
 
-    expect(account.saved()).toMatchObject({ resetCount: 1, bestScores: { b: 70 } });
+    expect(account.countResets()).toBe(1);
+    expect(account.saved().bestScores).toEqual({ b: 70 });
     expect(readProgress(phone).bestScores).toEqual({ b: 70 });
   });
 
@@ -152,8 +157,11 @@ describe('syncProgress', () => {
       },
     });
 
-    expect(account.saved().resetCount).toBe(2);
-    expect(loadSyncRecord(store)).toMatchObject({ resetCount: 2, pendingResetId: null });
+    expect(account.countResets()).toBe(2);
+    expect(loadSyncRecord(store)).toMatchObject({
+      lastResetId: account.saved().lastResetId,
+      pendingResetId: null,
+    });
   });
 
   it('ignores an answer from before another tab’s reset', async () => {
@@ -175,7 +183,8 @@ describe('syncProgress', () => {
     await sync(store, slowTab);
 
     expect(readProgress(store)).toEqual(noProgress);
-    expect(account.saved()).toEqual({ ...noProgress, playerId, resetCount: 1 });
+    expect(account.countResets()).toBe(1);
+    expect(account.saved()).toMatchObject(noProgress);
   });
 
   it('finishes when the browser cannot store what it did', async () => {
@@ -197,7 +206,7 @@ describe('syncProgress', () => {
     resetIn(store);
     await sync(store);
 
-    expect(account.saved().resetCount).toBe(0);
+    expect(account.countResets()).toBe(0);
     expect(loadSyncRecord(store)).toMatchObject({ playerId, pendingResetId: null });
   });
 

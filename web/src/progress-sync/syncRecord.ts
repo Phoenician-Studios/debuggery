@@ -6,10 +6,10 @@ const storageKey = 'debuggery.sync';
 const syncRecordSchema = z.object({
   playerId: z.number(),
   /**
-   * The player's reset count at the last sync, or null before the first one. When the account's
-   * is higher, another device has reset.
+   * The player's last reset at the last sync, or null before the first one. When the account has
+   * another, a different device has reset.
    */
-  resetCount: z.number().nullable(),
+  lastResetId: z.string().nullable(),
   isSignedIn: z.boolean(),
   /** Set while the player has reset here and the API hasn't confirmed it. */
   pendingResetId: z.string().nullable(),
@@ -31,7 +31,7 @@ export function isSameRecord(a: SyncRecord | null, b: SyncRecord | null): boolea
   if (!a || !b) return a === b;
   return (
     a.playerId === b.playerId &&
-    a.resetCount === b.resetCount &&
+    a.lastResetId === b.lastResetId &&
     a.isSignedIn === b.isSignedIn &&
     a.pendingResetId === b.pendingResetId
   );
@@ -56,7 +56,7 @@ export function noteReset(store: KeyValueStore, playerId: number | null): void {
   if (record && (playerId === null ? record.isSignedIn : record.playerId === playerId)) {
     saveSyncRecord(store, { ...record, ...waiting() });
   } else if (playerId !== null) {
-    saveSyncRecord(store, { playerId, resetCount: null, ...waiting() });
+    saveSyncRecord(store, { playerId, lastResetId: null, ...waiting() });
   }
 }
 

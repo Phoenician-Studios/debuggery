@@ -75,7 +75,7 @@ describe('App', () => {
       }
       // An account that takes the progress but hasn't merged it into its answer.
       sent.push(JSON.parse(String(init?.body)) as ProgressUpdate);
-      return Response.json({ ...noProgress, playerId: 42, resetCount: 0 });
+      return Response.json({ ...noProgress, playerId: 42, lastResetId: 'first' });
     });
     render(<App />);
     await screen.findByText('Your progress is saved.');

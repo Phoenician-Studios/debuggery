@@ -17,6 +17,7 @@ function fakeSite({ isSignedIn = true } = {}) {
     isSignedIn,
     isOnline: true,
     resetCount: 0,
+    lastResetId: 'first',
     calls: [] as string[],
     fetch: async (path: string, init?: RequestInit) => {
       site.calls.push(path);
@@ -33,6 +34,7 @@ function fakeSite({ isSignedIn = true } = {}) {
       }
       if (path === '/api/progress/reset') {
         site.resetCount += 1;
+        site.lastResetId = (JSON.parse(String(init?.body)) as { resetId: string }).resetId;
         replaceProgress(account, noProgress);
       } else {
         addProgress(account, JSON.parse(String(init?.body)) as ProgressUpdate);
@@ -40,7 +42,7 @@ function fakeSite({ isSignedIn = true } = {}) {
       return Response.json({
         ...readProgress(account),
         playerId: 42,
-        resetCount: site.resetCount,
+        lastResetId: site.lastResetId,
       });
     },
   };
@@ -180,6 +182,13 @@ describe('useAccount', () => {
     expect(site.calls.at(-1)).toBe('/api/account/delete');
     expect(game.current.session?.player).toBeNull();
     expect(readProgress(store).bestScores).toEqual({ a: 80 });
+
+    // Signing up again makes a new account, with an id of its own.
+    site.isSignedIn = true;
+    site.lastResetId = 'second';
+    replaceProgress(site.account, noProgress);
+    act(() => void window.dispatchEvent(new Event('online')));
+    await waitFor(() => expect(readProgress(site.account).bestScores).toEqual({ a: 80 }));
   });
 
   it('shows the player as signed out once their session has ended', async () => {

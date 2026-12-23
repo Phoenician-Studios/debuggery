@@ -4,7 +4,7 @@ import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { holdsProgress } from './browserProgress.ts';
 import { progressApi, SignedOutError } from './progressApi.ts';
 import { syncProgress } from './syncProgress.ts';
-import { noteReset, updateSyncRecord } from './syncRecord.ts';
+import { noteReset, updateSyncRecord, type SyncRecord } from './syncRecord.ts';
 
 export type SaveStatus = 'saving' | 'saved' | 'waiting';
 
@@ -88,10 +88,13 @@ export function useAccount(store: KeyValueStore): Account {
   }, [playerId, sync]);
 
   /** Shows the player as signed out once the server agrees. Their progress here stays. */
-  async function leave(request: () => Promise<boolean>): Promise<boolean> {
+  async function leave(
+    request: () => Promise<boolean>,
+    change: Partial<SyncRecord> = {},
+  ): Promise<boolean> {
     const hasLeft = await request();
     if (hasLeft) {
-      updateSyncRecord(store, { isSignedIn: false });
+      updateSyncRecord(store, { ...change, isSignedIn: false });
       setSession((current) => current && { ...current, player: null });
     }
     return hasLeft;
@@ -107,6 +110,7 @@ export function useAccount(store: KeyValueStore): Account {
       save();
     },
     signOut: () => leave(signOut),
-    deleteAccount: () => leave(deleteAccount),
+    // With no reset to compare, progress here joins a new account if the player makes one.
+    deleteAccount: () => leave(deleteAccount, { lastResetId: null, pendingResetId: null }),
   };
 }
