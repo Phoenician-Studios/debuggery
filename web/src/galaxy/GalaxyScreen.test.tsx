@@ -9,6 +9,7 @@ import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useH
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
 import { required } from '../test/required.ts';
+import { loadTravelLog, persistTravelLog } from './travelLog.ts';
 
 const homeLevels = levels.filter(({ language }) => language !== 'java');
 const javaLevel = required(
@@ -203,6 +204,52 @@ describe('locked galaxies', () => {
     goTo(levelHref(javaLevel.id));
     expect(screen.getByRole('heading', { name: javaLevel.title })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /All galaxies/ })).toBeInTheDocument();
+  });
+});
+
+describe('resetting progress', () => {
+  it('puts out every star and locks Java again, for good', async () => {
+    const user = userEvent.setup();
+    const store = storeWithSolved(homeLevels);
+    persistTravelLog(store, { unlockedIds: ['java'], isAdmin: false });
+    const { container } = render(<BugHunt store={store} />);
+    await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
+    expect(screen.getByRole('dialog', { name: 'Reset your progress?' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByText('Your progress is reset.')).toHaveFocus();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    cleanup();
+    render(<BugHunt store={store} />);
+    expect(
+      screen.getByRole('link', { name: /JavaScript & TypeScript\s*0 of/ }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Java\s*Locked/ })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reset my progress' })).not.toBeInTheDocument();
+  });
+
+  it('changes nothing when the player backs out', async () => {
+    const user = userEvent.setup();
+    render(<BugHunt store={storeWithSolved(homeLevels.slice(0, 1))} />);
+    await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
+    await user.click(screen.getByRole('button', { name: 'Keep my progress' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: /JavaScript & TypeScript\s*1 of/ }),
+    ).toBeInTheDocument();
+  });
+
+  it('leaves admin view on', async () => {
+    const user = userEvent.setup();
+    const store = storeWithSolved(homeLevels.slice(0, 1));
+    persistTravelLog(store, { unlockedIds: [], isAdmin: true });
+    render(<BugHunt store={store} />);
+    await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(loadTravelLog(store)).toEqual({ unlockedIds: [], isAdmin: true });
   });
 });
 

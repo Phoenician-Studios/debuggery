@@ -51,6 +51,13 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
     setTravelLog(withUnlocked(travelLog, unlocked));
   }
 
+  function resetProgress() {
+    setBestScores({});
+    persistBestScores(store, {});
+    // Admin view is a setting, not progress, so it stays.
+    saveTravelLog({ ...travelLog, unlockedIds: [] });
+  }
+
   if (route.screen === 'admin') {
     return (
       <AdminScreen
@@ -69,6 +76,8 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
         galaxyId={route.galaxyId}
         cameFromLevelId={lastLevelId}
         isAdmin={travelLog.isAdmin}
+        hasProgress={Object.keys(bestScores).length > 0 || travelLog.unlockedIds.length > 0}
+        onReset={resetProgress}
       />
     );
   }
