@@ -42,6 +42,14 @@ jobs:
   lessons:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 2s --health-timeout 5s --health-retries 15
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -86,3 +94,5 @@ jobs:
         run: pnpm levels:check
       - name: Check every Round's tasks, solution and near-misses
         run: pnpm rounds:check
+      - name: Run every incident's real code and check the committed Recordings
+        run: pnpm incidents:check

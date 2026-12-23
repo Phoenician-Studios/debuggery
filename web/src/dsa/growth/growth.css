@@ -1,0 +1,110 @@
+/*
+ * From cool to hot as the cost goes up. Neighbours also differ in lightness, so they can be told
+ * apart with colour blindness.
+ */
+
+.growth {
+  max-width: 44rem;
+}
+
+.growth--constant {
+  --growth-colour: #338ced;
+}
+
+.growth--logarithmic {
+  --growth-colour: #3ecfc0;
+}
+
+.growth--linear {
+  --growth-colour: #b39b00;
+}
+
+.growth--linearithmic {
+  --growth-colour: #ffd84d;
+}
+
+.growth--quadratic {
+  --growth-colour: #f57c2c;
+}
+
+.growth--exponential {
+  --growth-colour: #dd2c46;
+}
+
+.growth__formula {
+  white-space: nowrap;
+}
+
+.growth__size {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.growth__size label {
+  font-weight: 650;
+}
+
+.growth__size output {
+  font-variant-numeric: tabular-nums;
+}
+
+.growth__size input {
+  flex-basis: 100%;
+  width: 100%;
+  min-height: 1.75rem;
+  margin: 0.5rem 0;
+  accent-color: var(--starlight);
+  cursor: pointer;
+}
+
+.growth__plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0.5rem 0 1rem;
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+
+.growth__axis {
+  fill: none;
+  stroke: var(--line);
+}
+
+.growth__line {
+  fill: none;
+  stroke: var(--growth-colour);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.growth__dot {
+  fill: var(--growth-colour);
+}
+
+.growth__name {
+  fill: var(--ink);
+  font-size: 13px;
+}
+
+.growth__scale {
+  fill: var(--ink-soft);
+  font-size: 12px;
+}
+
+.growth__key {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.5rem;
+  border-radius: 50%;
+  background: var(--growth-colour);
+}
+
+.growth__note {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}

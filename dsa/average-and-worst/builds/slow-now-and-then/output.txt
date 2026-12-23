@@ -1,0 +1,2 @@
+Doubling: 1023 copied, at most 512 at once
+One more each time: 499500 copied, at most 999 at once

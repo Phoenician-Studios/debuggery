@@ -4,14 +4,19 @@ import { ProseHtml } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
-import { loadTopicContent, topics, type LoadContent } from './catalog.ts';
+import { StepPlayer } from '../steps/StepPlayer.tsx';
+import { topics } from './catalog.ts';
+import { openTopicContent, type LoadContent } from './openTopicContent.ts';
 import { Contents, sectionHeadingId } from './Contents.tsx';
 import { CostTable } from './CostTable.tsx';
 import { topicHref, topicsHref } from './dsaRoute.ts';
+import { drawings } from './drawings/drawings.ts';
+import { GrowthChart, growthChartTitle } from './growth/GrowthChart.tsx';
 import { LanguageExample } from './LanguageExample.tsx';
 import { findLanguage, type LanguageId } from './languages.ts';
 import { LanguageSwitch } from './LanguageSwitch.tsx';
-import type { TopicSpec } from './topic.ts';
+import { subjectOf } from './subjects.ts';
+import type { TopicKind, TopicSpec } from './topic.ts';
 import { useKeepPlace } from './useKeepPlace.ts';
 
 interface TopicScreenProps {
@@ -27,7 +32,7 @@ export default function TopicScreen({
   language,
   onLanguageChange,
   startRun,
-  loadContent = loadTopicContent,
+  loadContent = openTopicContent,
 }: TopicScreenProps) {
   const { overviewHtml, builds, languageNotes } = use(loadContent(topic.id));
   const headingRef = usePageHeading();
@@ -36,7 +41,10 @@ export default function TopicScreen({
   const next = topics[topics.indexOf(topic) + 1];
   const { name, version } = findLanguage(language);
   const inLanguage = `In ${name} ${version}`;
-  const buildsTitle = `${countWords[builds.length] ?? builds.length} ways to build it`;
+  const subject = subjectOf(topic.kind);
+  const buildsTitle = `${countWords[builds.length] ?? builds.length} ${buildsNoun[topic.kind]}`;
+  const drawing = drawings[topic.id];
+  const hasCosts = topic.costs.length > 0;
   const buildTitle = (id: string) => topic.builds.find((build) => build.id === id)?.title ?? id;
 
   const changeLanguage = (chosen: LanguageId) => {
@@ -46,8 +54,8 @@ export default function TopicScreen({
 
   return (
     <article className="lesson topic" ref={pageRef}>
-      <a className="back-link" href={topicsHref}>
-        ← All data structures
+      <a className="back-link" href={topicsHref(subject.id)}>
+        ← {subject.title}
       </a>
       <h1 ref={headingRef} tabIndex={-1}>
         {topic.title}
@@ -57,7 +65,9 @@ export default function TopicScreen({
       </p>
       <Contents
         sections={[
-          { id: 'costs', title: 'What it costs' },
+          ...(drawing ? [{ id: 'drawing', title: drawing.title }] : []),
+          ...(topic.chart ? [{ id: 'chart', title: growthChartTitle }] : []),
+          ...(hasCosts ? [{ id: 'costs', title: 'What it costs' }] : []),
           ...topic.builds,
           { id: 'language', title: inLanguage },
         ]}
@@ -65,12 +75,33 @@ export default function TopicScreen({
 
       <ProseHtml html={overviewHtml} />
 
-      <Section id="costs" title="What it costs">
-        <p>
-          <code>n</code> is how many items there are.
-        </p>
-        <CostTable topic={topic} />
-      </Section>
+      {drawing && (
+        <Section id="drawing" title={drawing.title}>
+          <StepPlayer walkthrough={drawing} />
+        </Section>
+      )}
+
+      {topic.chart && (
+        <Section id="chart" title={growthChartTitle}>
+          <GrowthChart />
+        </Section>
+      )}
+
+      {hasCosts && (
+        <Section id="costs" title="What it costs">
+          <ul className="cost-letters">
+            {topic.sizes.map(({ letter, meaning }) => (
+              <li key={letter}>
+                <code>{letter}</code> is {meaning}.
+              </li>
+            ))}
+          </ul>
+          <CostTable topic={topic} />
+          <p>
+            New to costs like these? <a href={readingCostsHref}>Start with Big O</a>.
+          </p>
+        </Section>
+      )}
 
       <LanguageSwitch language={language} onChange={changeLanguage} />
 
@@ -109,7 +140,7 @@ export default function TopicScreen({
 
       <RelatedProblems ids={topic.problems} />
       {next && (
-        <a className="button" href={topicHref(next.id, language)}>
+        <a className="button" href={topicHref(next, language)}>
           Next: {next.title} →
         </a>
       )}
@@ -118,6 +149,14 @@ export default function TopicScreen({
 }
 
 const countWords: Readonly<Record<number, string>> = { 2: 'Two', 3: 'Three', 4: 'Four' };
+
+const buildsNoun: Readonly<Record<TopicKind, string>> = {
+  cost: 'examples',
+  structure: 'ways to build it',
+  algorithm: 'ways to write it',
+};
+
+const readingCostsHref = topicHref({ id: 'reading-big-o', kind: 'cost' });
 
 interface SectionProps {
   id: string;

@@ -1,13 +1,15 @@
-import type { Probe } from '../levels/recording.ts';
+import type { ColoredLine } from '../code/coloredLine.ts';
+import { FileTab } from '../code/FileTab.tsx';
+import type { Probe, Recording } from '../levels/recording.ts';
 import { CodeText } from './CodeText.tsx';
 import { ProbeMarker } from './ProbeMarker.tsx';
 import { isSameLine, type LineRef, type RoundAction, type RoundState } from './round.ts';
 
 interface CodeFileProps {
-  file: { path: string; lines: readonly string[] };
+  file: Recording['files'][number];
   /** The Probes that sit in this file. */
   probes: readonly Probe[];
-  round: RoundState;
+  round: Pick<RoundState, 'stage' | 'openedProbeIds' | 'wrongLines'>;
   fault: LineRef;
   onMove: (action: RoundAction) => void;
 }
@@ -18,12 +20,14 @@ interface CodeFileProps {
  * After solving, every Probe opens so the player can see what each one would have shown.
  */
 export function CodeFile({ file, probes, round, fault, onMove }: CodeFileProps) {
-  const { path, lines } = file;
+  const { path, lines, colored } = file;
   const isHunting = round.stage === 'find-the-line';
 
   return (
     <figure className="code-file">
-      <figcaption className="code-file__path">{path}</figcaption>
+      <figcaption>
+        <FileTab name={path} />
+      </figcaption>
       <ol className="code-file__lines">
         {lines.map((text, index) => {
           const ref: LineRef = { file: path, line: index + 1 };
@@ -52,6 +56,7 @@ export function CodeFile({ file, probes, round, fault, onMove }: CodeFileProps) 
               <LineContent
                 number={ref.line}
                 text={text}
+                colored={colored?.[index]}
                 className={lineClass}
                 canAccuse={isHunting && !isRuledOut && text.trim() !== ''}
                 onAccuse={() => onMove({ type: 'accuse-line', line: ref })}
@@ -67,19 +72,20 @@ export function CodeFile({ file, probes, round, fault, onMove }: CodeFileProps) 
 interface LineContentProps {
   number: number;
   text: string;
+  colored: ColoredLine | undefined;
   className: string;
   canAccuse: boolean;
   onAccuse: () => void;
 }
 
-function LineContent({ number, text, className, canAccuse, onAccuse }: LineContentProps) {
+function LineContent({ number, text, colored, className, canAccuse, onAccuse }: LineContentProps) {
   const content = (
     <>
       <span className="code-line__number" aria-hidden="true">
         {number}
       </span>
       <code className="code-line__text">
-        <CodeText text={text} />
+        <CodeText text={text} colored={colored} />
       </code>
     </>
   );

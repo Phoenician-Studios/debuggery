@@ -1,0 +1,121 @@
+The classes in `java.util.concurrent` make a single step safe. When a rule covers several fields, you need a lock. Only one thread can hold it, and the others wait.
+
+```java
+class Wallet {
+    private int coins = 100;
+    private int notes = 0;
+
+    synchronized boolean swap() {
+        if (coins < 10) return false;
+        coins -= 10;
+        notes += 1;
+        return true;
+    }
+
+    synchronized String describe() {
+        return coins + " coins, " + notes + " notes";
+    }
+}
+
+void main() {
+    var wallet = new Wallet();
+    try (var pool = Executors.newFixedThreadPool(8)) {
+        for (int i = 0; i < 500; i++) pool.submit(wallet::swap);
+    }
+    IO.println(wallet.describe());
+}
+```
+
+```output
+0 coins, 10 notes
+```
+
+500 tasks tried, and exactly 10 succeeded. Without the lock, two of them could both see the last 10 coins, and both take them.
+
+`describe` is synchronized as well, and that part is often forgotten. A lock only works when everyone who touches the fields uses it, readers included. Without it, a reader could see the coins already gone and the note not there yet. It might even go on seeing old values, because a thread may keep its own copy of a field until something makes it look again.
+
+For a single flag, such as `private volatile boolean stopped`, `volatile` is enough: every read sees the latest write. It doesn't make `count++` safe.
+
+## Two locks, two orders
+
+Each thread holds the lock that the other one needs. The latch makes sure of it here. In real code it takes bad luck and a busy day.
+
+```java
+void main() throws Exception {
+    var kitchen = new ReentrantLock();
+    var garage = new ReentrantLock();
+    var bothInside = new CountDownLatch(2);
+    var bothTried = new CountDownLatch(2);
+
+    try (var threads = Executors.newVirtualThreadPerTaskExecutor()) {
+        var ana = threads.submit(() -> takeBoth(kitchen, garage, bothInside, bothTried));
+        var ben = threads.submit(() -> takeBoth(garage, kitchen, bothInside, bothTried));
+        IO.println("Ana got both: " + ana.get());
+        IO.println("Ben got both: " + ben.get());
+    }
+}
+
+boolean takeBoth(Lock first, Lock second, CountDownLatch bothInside, CountDownLatch bothTried)
+        throws InterruptedException {
+    first.lock();
+    try {
+        bothInside.countDown();
+        bothInside.await();
+        // With lock() in place of tryLock(), the program would stop here for good.
+        boolean gotSecond = second.tryLock();
+        bothTried.countDown();
+        bothTried.await();
+        if (gotSecond) second.unlock();
+        return gotSecond;
+    } finally {
+        first.unlock();
+    }
+}
+```
+
+```output
+Ana got both: false
+Ben got both: false
+```
+
+With `synchronized` or `lock()`, neither would ever go on. There's no error and no log line. Requests just stop being answered.
+
+The cure is an order that everyone follows. If each thread takes the lock with the lowest id first, no circle can form.
+
+```java
+record Account(int id, AtomicInteger cents) {}
+
+void move(Account from, Account to, int amount) {
+    var first = from.id() < to.id() ? from : to;
+    var second = first == from ? to : from;
+    synchronized (first) {
+        synchronized (second) {
+            from.cents().addAndGet(-amount);
+            to.cents().addAndGet(amount);
+        }
+    }
+}
+
+void main() {
+    var rent = new Account(1, new AtomicInteger(5000));
+    var food = new Account(2, new AtomicInteger(5000));
+    try (var pool = Executors.newFixedThreadPool(8)) {
+        for (int i = 0; i < 1000; i++) {
+            pool.submit(() -> move(rent, food, 3));
+            pool.submit(() -> move(food, rent, 2));
+        }
+    }
+    IO.println(rent.cents() + " " + food.cents());
+}
+```
+
+```output
+4000 6000
+```
+
+## Working with locks
+
+- **Hold one for as short a time as you can.** Never call a slow service, or code you didn't write, while you hold it.
+- **Always `unlock()` in a `finally`.** `synchronized` does that for you, so prefer it unless you need `tryLock`.
+- **A lock works in one process.** If your application runs on three servers, there are three locks. A rule about shared data belongs in the database.
+- **When something hangs**, run `jstack <pid>`. It prints what each thread is waiting for, and names deadlocks when it finds them.

@@ -1,0 +1,69 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { expectNoAxeViolations } from '../test/axe.ts';
+import { recordings } from '../test/recordings.ts';
+import { required } from '../test/required.ts';
+import { faultLine } from './faultLine.ts';
+import { newRound, type RoundState } from './round.ts';
+import { SolvedPanel } from './SolvedPanel.tsx';
+
+const level = required(recordings[0], 'a Level');
+const cleanRound: RoundState = {
+  ...newRound,
+  stage: 'solved',
+  moves: ['right-line', 'right-fix'],
+};
+
+const renderPanel = (round: RoundState = cleanRound) =>
+  render(<SolvedPanel level={level} round={round} next={null} />);
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('SolvedPanel', () => {
+  it('shows the line with the bug and the fix that worked', async () => {
+    const { container } = renderPanel();
+    const fix = required(
+      level.fixes.find(({ correct }) => correct),
+      'a correct Fix option',
+    );
+    const code = [...container.querySelectorAll('.bug-and-fix code')].map((el) => el.textContent);
+    expect(code).toEqual([faultLine(level), fix.snippet]);
+    expect(screen.getByText(fix.summary)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('says when nothing cost any points', () => {
+    renderPanel();
+    expect(screen.getByRole('heading', { name: 'Solved, 100/100' })).toHaveFocus();
+    expect(screen.getByText('No Probes and no wrong guesses.')).toBeInTheDocument();
+  });
+
+  it('explains a score that would have been lower than the least a solve is worth', () => {
+    renderPanel({ ...cleanRound, wrongFixIds: ['a', 'b', 'c', 'd', 'e'] });
+    expect(screen.getByRole('heading', { name: 'Solved, 10/100' })).toBeInTheDocument();
+    expect(
+      screen.getByText('5 wrong fixes −100 · Solving it is always worth 10'),
+    ).toBeInTheDocument();
+  });
+
+  it('copies the whole share text, and shows it when copying fails', async () => {
+    const user = userEvent.setup();
+    const copy = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValueOnce();
+    renderPanel();
+    const result = screen.getByLabelText('Your result');
+    expect(result.textContent).toBe('🟨🟩 100/100');
+
+    await user.click(screen.getByRole('button', { name: 'Copy result' }));
+    expect(copy).toHaveBeenCalledWith(expect.stringContaining(level.title));
+    expect(within(document.body).getByText(/^Copied\./)).toBeInTheDocument();
+
+    copy.mockRejectedValueOnce(new Error('Not allowed'));
+    await user.click(screen.getByRole('button', { name: 'Copy result' }));
+    expect(result).toHaveTextContent(level.title);
+  });
+});

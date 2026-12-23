@@ -24,11 +24,13 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Hit**: one time the program passed a Probe while it was recorded. A Probe can have zero, one or many Hits, each with a step number so their order is visible.
 
-**Recording**: the file CI writes for each Level after running its real code: the code to show, every Probe's Hits and the Fix options. The game only ever plays back Recordings. _Avoid:_ snapshot, fixture.
+**Recording**: the file CI writes for each Level after running its real code: the code to show, every Probe's Hits and the Fix options, plus the project and its tests on Levels that run in the browser. The game only ever plays back Recordings. _Avoid:_ snapshot, fixture.
 
 **Fault**: the line where the bug is. The player names it before choosing a fix.
 
 **Fix option**: one of the fixes offered in Quick mode. Exactly one is correct. The others are near-misses that CI has proven still fail.
+
+**Written fix**: the faulty file as the player rewrote it in Quick mode, on JavaScript and TypeScript Levels. It solves the Level when it passes the Visible and Hidden tests in the browser. _Avoid:_ custom fix, own fix, submission.
 
 **Visible test**: the test a Level ships with. It reproduces the Bug report and fails until the bug is fixed.
 
@@ -46,9 +48,13 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Stage**: a step in a Track that gets harder as it goes, with a line on what the reader can do after it. Nothing is locked. _Avoid:_ level, chapter, unit.
 
-**Data structure page**: a page under `#/dsa` that explains one data structure once and shows its code in TypeScript, Java or Python. In code it's a `Topic`. _Avoid:_ lesson (a Lesson has one language).
+**Data structure page**: a page under `#/dsa` that explains one data structure or algorithm once and shows its code in TypeScript, Java or Python. In code it's a `Topic`. _Avoid:_ lesson (a Lesson has one language).
 
-**Build**: one way to make a data structure yourself, such as a queue made of two stacks. Every data structure page has at least two.
+**Big O page**: a page under `#/big-o` about working out and comparing what code costs. It's a `Topic` of the kind `cost`, with examples where a data structure page has ways to build it. _Avoid:_ complexity page.
+
+**Build**: one way to make a data structure or write an algorithm yourself, such as a queue made of two stacks. Every data structure page has at least two.
+
+**Walkthrough**: a drawing that changes one step at a time, with a sentence for each step and Back and Next buttons. It lives in `web/src/steps/` and any page can show one. _Avoid:_ animation, slideshow.
 
 **Language switch**: the bar on a data structure page that changes the language of its code. _Avoid:_ tabs, slider.
 
@@ -56,11 +62,21 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Runner**: the part of the site that runs the player's code and its tests in their own browser.
 
-**Quick mode**: playing a Level in the browser with Probes and Fix options. Trains diagnosis.
+**Quick mode**: playing a Level in the browser with Probes, then a Fix option or a Written fix. Trains diagnosis.
 
 **Workbench**: playing a Level in your own editor: you write the fix and a regression test, then check it against the Hidden tests. Trains the live-coding loop.
 
 **Round**: a small app played in the Workbench like a technical interview on a real codebase: a brief with several Bug reports and a feature to build, an hour on the clock, and Hidden tests for each task. Not a Level, and not on the map. _Avoid:_ challenge, take-home, kata.
+
+**Incident**: something going wrong on a live service, played from its alert. The player reads the Evidence, finds the Fault, picks a fix and picks a Prevention. Not a Level, and it opens no Galaxy. _Avoid:_ outage, scenario (that's the script that records one).
+
+**Evidence**: what an Incident gives the player to look through: logs, database tables, recent deploys and code. Reading it is free. CI records the logs and tables by running the code.
+
+**Lead**: a wrong line in an Incident that a good engineer might well suspect. It gets a reply of its own and costs less than other wrong lines.
+
+**Pin**: a log line, row or deploy the player keeps beside the steps. Pins are never scored.
+
+**Prevention**: a change that would stop an Incident happening again, or catch it sooner. Several can be worth doing, so each one explains its trade-off.
 
 **Reference fix**: the correct Fix option, shown with the best-practice notes after a Level is solved.
 

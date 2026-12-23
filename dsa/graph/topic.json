@@ -1,0 +1,59 @@
+{
+  "id": "graph",
+  "order": 15,
+  "title": "Graphs",
+  "summary": "Things, and the connections between them.",
+  "minutes": 11,
+  "problems": ["fewest-stops", "plan-the-work"],
+  "sizes": [
+    {
+      "letter": "V",
+      "meaning": "how many nodes there are"
+    },
+    {
+      "letter": "E",
+      "meaning": "how many connections there are"
+    },
+    {
+      "letter": "d",
+      "meaning": "how many neighbours one node has"
+    }
+  ],
+  "builds": [
+    {
+      "id": "neighbour-lists",
+      "title": "A list of neighbours for each node"
+    },
+    {
+      "id": "grid",
+      "title": "A grid of every pair"
+    }
+  ],
+  "costs": [
+    {
+      "operation": "Connect two nodes",
+      "costs": ["O(1)", "O(1)"],
+      "why": "Add to two lists, or fill in two cells."
+    },
+    {
+      "operation": "Are these two connected?",
+      "costs": ["O(d)", "O(1)"],
+      "why": "A list has to be searched. The grid has one cell for exactly that question."
+    },
+    {
+      "operation": "Go through one node's neighbours",
+      "costs": ["O(d)", "O(V)"],
+      "why": "In the grid you read the whole row, including everything that isn't connected."
+    },
+    {
+      "operation": "Visit the whole graph",
+      "costs": ["O(V + E)", "O(V²)"],
+      "why": "You go through every node's neighbours once."
+    },
+    {
+      "operation": "Memory",
+      "costs": ["O(V + E)", "O(V²)"],
+      "why": "The grid has a cell for every pair, connected or not."
+    }
+  ]
+}

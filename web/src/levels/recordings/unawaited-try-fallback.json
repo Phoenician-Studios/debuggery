@@ -77,5 +77,18 @@
     }
   ],
   "explanation": "fetchProfile doesn't throw. It returns a promise immediately, and that promise rejects a few milliseconds later. return fetchProfile(userId) passes the promise to the caller and leaves the try block, so when the rejection arrives the catch is no longer in play and the error goes to whoever called loadProfile. The probes show the request going out and the catch never running. The old test passed because its mock threw synchronously, which the try does catch. Putting the promise in a variable or wrapping it in Promise.resolve doesn't wait for it either.",
-  "bestPractice": "Inside a try block, write return await when you return a promise, so a rejection is thrown inside the try. When you mock a failing async call, make it reject (mockRejectedValue, or an async function that throws) so the test follows the real path."
+  "bestPractice": "Inside a try block, write return await when you return a promise, so a rejection is thrown inside the try. When you mock a failing async call, make it reject (mockRejectedValue, or an async function that throws) so the test follows the real path.",
+  "project": {
+    "files": {
+      "src/profile.js": "export const GUEST_PROFILE = { name: 'Guest', recommendations: [] };\n\n/**\n * Loads the profile for the account page. If the profile service is down,\n * the page should still render, with the guest profile.\n */\nexport async function loadProfile(userId, fetchProfile) {\n  try {\n    return fetchProfile(userId);\n  } catch (error) {\n    return GUEST_PROFILE;\n  }\n}\n",
+      "test/profile.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { GUEST_PROFILE, loadProfile } from '../src/profile.js';\n\ntest('the account page falls back to the guest profile when the service is down', async () => {\n  const serviceDown = () =>\n    new Promise((resolve, reject) =>\n      setTimeout(() => reject(new Error('profile service unavailable')), 5),\n    );\n\n  assert.deepEqual(await loadProfile('u-1042', serviceDown), GUEST_PROFILE);\n});\n",
+      "test/profile-hidden.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { GUEST_PROFILE, loadProfile } from '../src/profile.js';\n\ntest('a working service returns the real profile', async () => {\n  const profile = { name: 'Marisol Quintero', recommendations: ['tea'] };\n  assert.deepEqual(await loadProfile('u-7', async () => profile), profile);\n});\n\ntest('any rejected request falls back, whatever the error says', async () => {\n  const timeout = () => Promise.reject(new Error('request timed out after 3000ms'));\n  assert.deepEqual(await loadProfile('u-8', timeout), GUEST_PROFILE);\n});\n\ntest('a client that throws before making the request also falls back', async () => {\n  const misconfigured = () => {\n    throw new Error('PROFILE_URL is not set');\n  };\n  assert.deepEqual(await loadProfile('u-9', misconfigured), GUEST_PROFILE);\n});\n"
+    },
+    "visibleTests": [
+      "test/profile.test.js"
+    ],
+    "hiddenTests": [
+      "test/profile-hidden.test.js"
+    ]
+  }
 }

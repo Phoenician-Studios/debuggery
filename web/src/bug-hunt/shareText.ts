@@ -21,6 +21,10 @@ export interface ShareCardInput {
  * guesses it took, never which line or which fix, so it can't spoil the Level.
  */
 export function buildShareText({ levelTitle, levelUrl, score, moves }: ShareCardInput): string {
-  const trail = moves.map((move) => moveSymbols[move]).join('');
-  return [`Debuggery · Bug Hunt`, levelTitle, `${trail} ${score}/100`, levelUrl].join('\n');
+  return [`Debuggery · Bug Hunt`, levelTitle, resultLine(moves, score), levelUrl].join('\n');
+}
+
+/** The round in one line: a symbol for each move, then the score. */
+export function resultLine(moves: readonly RoundMove[], score: number): string {
+  return `${moves.map((move) => moveSymbols[move]).join('')} ${score}/100`;
 }

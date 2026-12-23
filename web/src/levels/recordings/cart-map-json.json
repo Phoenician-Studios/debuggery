@@ -79,5 +79,18 @@
     }
   ],
   "explanation": "JSON.stringify only writes an object's own enumerable properties. A Map keeps its entries somewhere else, so stringify sees an object with no properties and writes {}. loadCart reads {} back and builds an empty Map from it. The saved probe shows the {} that went into storage. The replacer and spacing arguments change how the output is laid out; the Map still comes out as {}. Casting the parsed JSON to Cart tells TypeScript it's a Map, but at run time it's a plain object with no get or size.",
-  "bestPractice": "Before saving a Map or Set as JSON, convert it to something JSON understands, like Object.fromEntries(map) or [...map], and convert it back when you load. Check what was written with a quick look at storage or a round-trip test."
+  "bestPractice": "Before saving a Map or Set as JSON, convert it to something JSON understands, like Object.fromEntries(map) or [...map], and convert it back when you load. Check what was written with a quick look at storage or a round-trip test.",
+  "project": {
+    "files": {
+      "src/cartStorage.ts": "/** Quantity of each product in the cart, keyed by SKU. */\nexport type Cart = Map<string, number>;\n\n/** The bits of localStorage the cart needs, so tests can pass in a fake. */\nexport interface Storage {\n  getItem(key: string): string | null;\n  setItem(key: string, value: string): void;\n}\n\nconst CART_KEY = 'cart';\n\n/** Saves the cart so it survives a page reload. */\nexport function saveCart(storage: Storage, cart: Cart): void {\n  const json = JSON.stringify(cart);\n  storage.setItem(CART_KEY, json);\n}\n\nexport function loadCart(storage: Storage): Cart {\n  const saved = storage.getItem(CART_KEY);\n  if (saved === null) return new Map();\n  return new Map(Object.entries(JSON.parse(saved) as Record<string, number>));\n}\n",
+      "test/cartStorage.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { loadCart, saveCart, type Storage } from '../src/cartStorage.ts';\n\nfunction memoryStorage(): Storage {\n  const values = new Map<string, string>();\n  return {\n    getItem: (key) => values.get(key) ?? null,\n    setItem: (key, value) => void values.set(key, value),\n  };\n}\n\ntest('the cart is still there after a reload', () => {\n  const storage = memoryStorage();\n  const cart = new Map([\n    ['MUG-BLUE', 2],\n    ['TEA-EARL', 1],\n  ]);\n\n  saveCart(storage, cart);\n\n  assert.deepEqual(loadCart(storage), cart);\n});\n",
+      "test/cartStorage-hidden.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { loadCart, saveCart, type Storage } from '../src/cartStorage.ts';\n\nfunction memoryStorage(): Storage {\n  const values = new Map<string, string>();\n  return {\n    getItem: (key) => values.get(key) ?? null,\n    setItem: (key, value) => void values.set(key, value),\n  };\n}\n\ntest('a loaded cart is a real Map that the rest of the app can use', () => {\n  const storage = memoryStorage();\n  saveCart(storage, new Map([['SPOON', 4]]));\n  const cart = loadCart(storage);\n  assert.ok(cart instanceof Map);\n  assert.equal(cart.get('SPOON'), 4);\n});\n\ntest('an empty cart round-trips as empty', () => {\n  const storage = memoryStorage();\n  saveCart(storage, new Map());\n  assert.equal(loadCart(storage).size, 0);\n});\n\ntest('a first visit with nothing saved starts with an empty cart', () => {\n  assert.equal(loadCart(memoryStorage()).size, 0);\n});\n\ntest('saving again replaces the old cart', () => {\n  const storage = memoryStorage();\n  saveCart(storage, new Map([['PLATE', 1]]));\n  saveCart(storage, new Map([['BOWL', 3]]));\n  assert.deepEqual([...loadCart(storage)], [['BOWL', 3]]);\n});\n"
+    },
+    "visibleTests": [
+      "test/cartStorage.test.ts"
+    ],
+    "hiddenTests": [
+      "test/cartStorage-hidden.test.ts"
+    ]
+  }
 }

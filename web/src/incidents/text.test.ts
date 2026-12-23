@@ -1,0 +1,65 @@
+import { describe, expect, it } from 'vitest';
+import { describeLatest } from './feedback.ts';
+import { fieldsText, filterLogs } from './logLines.ts';
+import { clockTime, dayAndTime, preciseTime } from './moments.ts';
+import type { LogLine } from './recording.ts';
+import { buildShareText } from './shareText.ts';
+
+const line = (message: string, fields: LogLine['fields']): LogLine => ({
+  at: '2026-11-12T18:37:33.640Z',
+  level: 'info',
+  message,
+  fields,
+});
+
+describe('log lines', () => {
+  const logs = [
+    line('order placed', { order: 'F-1' }),
+    line('order not paid', { order: 'F-2', reason: 'card declined' }),
+  ];
+
+  it('shows fields as name=value, with quotes around values that have spaces', () => {
+    expect(logs.map(fieldsText)).toEqual(['order=F-1', 'order=F-2 reason="card declined"']);
+  });
+
+  it('keeps the lines with every word, in any case and order', () => {
+    expect(filterLogs(logs, ' f-2  PAID ')).toEqual([logs[1]]);
+    expect(filterLogs(logs, 'order')).toEqual(logs);
+    expect(filterLogs(logs, '')).toEqual(logs);
+    expect(filterLogs(logs, 'refund')).toEqual([]);
+  });
+});
+
+it('shows times in UTC, wherever the player is', () => {
+  const at = '2026-11-12T18:37:33.640Z';
+  expect(clockTime(at)).toBe('18:37:33');
+  expect(preciseTime(at)).toBe('18:37:33.640');
+  expect(dayAndTime(at)).toBe('Thu, Nov 12, 18:37');
+});
+
+describe('describeLatest', () => {
+  it('says nothing before the first move', () => {
+    expect(describeLatest({ moves: [], reply: null })).toBe('');
+  });
+
+  it('gives the verdict, the cost and the reply', () => {
+    expect(describeLatest({ moves: ['lead'], reply: 'Look again.' })).toBe(
+      'Not quite. −5. Look again.',
+    );
+    expect(describeLatest({ moves: ['lead', 'right-line'], reply: null })).toBe(
+      'That’s the cause. Now pick a fix.',
+    );
+  });
+});
+
+it('shares the path and the score, never the answer', () => {
+  const text = buildShareText({
+    title: 'A customer gets charged twice',
+    url: 'https://example.test/#/incidents/charged-twice',
+    score: 90,
+    moves: ['hint', 'lead', 'right-line', 'right-fix', 'prevention-helps'],
+  });
+  expect(text).toBe(
+    'Debuggery · Production incident\nA customer gets charged twice\n💡🟧🟩🟩🟨 90/100\nhttps://example.test/#/incidents/charged-twice',
+  );
+});

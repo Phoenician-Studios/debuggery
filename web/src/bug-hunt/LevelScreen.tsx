@@ -1,15 +1,18 @@
-import { useEffect, useMemo, useReducer, useRef } from 'react';
+import { useEffect, useMemo, useReducer, useState } from 'react';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
+import { usePageHeading } from '../practice/usePageHeading.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { CodeFile } from './CodeFile.tsx';
 import { comfortAfter, describeMove } from './feedback.ts';
-import { FixChoices } from './FixChoices.tsx';
+import { FixPanel } from './FixPanel.tsx';
+import type { FixTab } from './FixTabs.tsx';
 import { shuffleFixes } from './fixOrder.ts';
 import { currentScore, newRound, playMove, type RoundAction, type RoundState } from './round.ts';
 import { SolvedPanel } from './SolvedPanel.tsx';
+import type { StartRun } from '../runner/useProjectRunner.ts';
 
 export interface LevelScreenProps {
   level: Recording;
@@ -17,12 +20,14 @@ export interface LevelScreenProps {
   /** Where the solved panel sends the player, or null when nothing is left. */
   next: NextStop<LevelSummary> | null;
   onSolved: (levelId: string, score: number) => void;
+  /** Tests pass a fake Runner here. */
+  startRun?: StartRun | undefined;
 }
 
 const huntingHint =
   'Read the bug report and the code, then click the line with the bug. Probes show what happened when the code ran.';
 
-export function LevelScreen({ level, wayBack, next, onSolved }: LevelScreenProps) {
+export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelScreenProps) {
   const [round, dispatch] = useReducer(
     (state: RoundState, action: RoundAction) => playMove(level, state, action),
     newRound,
@@ -33,13 +38,13 @@ export function LevelScreen({ level, wayBack, next, onSolved }: LevelScreenProps
     hasUnopenedProbes: round.openedProbeIds.length < level.probes.length,
   });
   const isPlaying = round.stage !== 'solved';
-  const headingRef = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    // Arriving from the map replaces the whole screen, so start at the top of the new one.
-    window.scrollTo(0, 0);
-    headingRef.current?.focus({ preventScroll: true });
-  }, []);
+  // A beginner meets the choices before an editor.
+  const startOn = level.difficulty === 'easy' ? 'pick' : 'write';
+  const [fixTab, setFixTab] = useState<FixTab>(startOn);
+  // On a phone the pinned bar would cover the line being typed, with the keyboard taking the rest.
+  const isWriting =
+    round.stage === 'pick-the-fix' && level.project !== undefined && fixTab === 'write';
+  const headingRef = usePageHeading();
 
   useEffect(() => {
     if (round.stage === 'solved') onSolved(level.id, score);
@@ -69,7 +74,7 @@ export function LevelScreen({ level, wayBack, next, onSolved }: LevelScreenProps
         </section>
 
         {round.stage === 'find-the-line' && <p className="hint level__hint">{huntingHint}</p>}
-        <div className={isPlaying ? 'status-bar status-bar--pinned' : 'status-bar'}>
+        <div className={isPlaying && !isWriting ? 'status-bar status-bar--pinned' : 'status-bar'}>
           {isPlaying && (
             <p className="status-bar__score">
               Score if you solve it now: <strong>{score}</strong>
@@ -87,14 +92,23 @@ export function LevelScreen({ level, wayBack, next, onSolved }: LevelScreenProps
       </div>
 
       <div className="level__work">
-        {round.stage === 'solved' && (
-          <SolvedPanel level={level} score={score} moves={round.moves} next={next} />
-        )}
+        {round.stage === 'solved' && <SolvedPanel level={level} round={round} next={next} />}
         {round.stage === 'pick-the-fix' && (
-          <FixChoices
+          <FixPanel
             fixes={fixes}
             rejectedFixIds={round.wrongFixIds}
             onChoose={(fixId) => dispatch({ type: 'choose-fix', fixId })}
+            writing={
+              level.project && {
+                project: level.project,
+                file: level.fault.file,
+                faultLine: level.fault.line,
+                startOn,
+                onTabChange: setFixTab,
+                onTested: (code, verdict) => dispatch({ type: 'test-written-fix', code, verdict }),
+                startRun,
+              }
+            }
           />
         )}
         {level.files.map((file) => (

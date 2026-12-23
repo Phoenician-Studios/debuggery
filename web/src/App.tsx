@@ -4,15 +4,21 @@ import { BugHunt } from './bug-hunt/BugHunt.tsx';
 import { browserStore } from './bug-hunt/progress.ts';
 import { privacyHref, universeHref, useHash } from './bug-hunt/useHashRoute.ts';
 import { parseDsaRoute } from './dsa/dsaRoute.ts';
+import { loadPageFile } from './loadPageFile.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { learnHref, parsePracticeRoute, problemsHref } from './practice/practiceRoute.ts';
 import { PrivacyScreen } from './privacy/PrivacyScreen.tsx';
 import { useAccount } from './progress-sync/useAccount.ts';
 
-// The editor is the biggest thing on the site, and only the pages in PracticeSection use it.
-const PracticeSection = lazy(() => import('./practice/PracticeSection.tsx'));
-const DsaSection = lazy(() => import('./dsa/DsaSection.tsx'));
-const LearnSection = lazy(() => import('./learn/LearnSection.tsx'));
+// The editor is the biggest thing on the site, and only the page in PracticeSection uses it.
+const PracticeSection = lazy(() =>
+  loadPageFile('practice', () => import('./practice/PracticeSection.tsx')),
+);
+const ProblemsScreen = lazy(() =>
+  loadPageFile('problems', () => import('./problems/ProblemsScreen.tsx')),
+);
+const DsaSection = lazy(() => loadPageFile('dsa', () => import('./dsa/DsaSection.tsx')));
+const LearnSection = lazy(() => loadPageFile('learn', () => import('./learn/LearnSection.tsx')));
 
 export function App() {
   const [store] = useState(browserStore);
@@ -52,7 +58,12 @@ export function App() {
               {dsaRoute ? (
                 <DsaSection route={dsaRoute} store={store} />
               ) : practiceRoute?.screen === 'learn' || practiceRoute?.screen === 'track' ? (
-                <LearnSection track={'track' in practiceRoute ? practiceRoute.track : undefined} />
+                <LearnSection
+                  store={store}
+                  track={'track' in practiceRoute ? practiceRoute.track : undefined}
+                />
+              ) : practiceRoute?.screen === 'problems' ? (
+                <ProblemsScreen store={store} />
               ) : (
                 practiceRoute && (
                   <PracticeSection route={practiceRoute} store={store} onProgress={account.save} />

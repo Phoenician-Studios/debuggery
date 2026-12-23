@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { earnedGalaxies, openGalaxiesFor } from '../galaxy/access.ts';
 import { AdminScreen } from '../galaxy/AdminScreen.tsx';
 import { chartGalaxies } from '../galaxy/chart.ts';
@@ -7,7 +7,10 @@ import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
 import { nextStop } from '../galaxy/nextStop.ts';
 import { loadTravelLog, persistTravelLog, withUnlocked } from '../galaxy/travelLog.ts';
 import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
+import { forgetRead, loadRead } from '../lessons/readLessons.ts';
 import { loadSolved } from '../problems/notebook.ts';
+import { findIncident } from '../incidents/catalog.ts';
+import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { findLevel, levels } from './catalog.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { LevelPage } from './LevelPage.tsx';
@@ -19,7 +22,9 @@ import {
   withScore,
   type KeyValueStore,
 } from './progress.ts';
-import { galaxyHref, universeHref, useHashRoute } from './useHashRoute.ts';
+import { galaxyHref, levelHref, universeHref, useHashRoute } from './useHashRoute.ts';
+
+const IncidentPage = lazy(() => import('../incidents/IncidentPage.tsx'));
 
 const chart = chartGalaxies(chartedGalaxies, levels);
 
@@ -73,12 +78,24 @@ export function BugHunt({
 
   useEffect(() => persistTravelLog(store, travelLog), [store, travelLog]);
 
-  function recordSolve(levelId: string, score: number) {
+  /** Saves a Level's or an incident's score if it's the best yet, and returns all of them. */
+  function saveScore(id: string, score: number) {
     // Another tab may have saved progress since this one loaded, so fold that in first.
-    const updated = withScore(mergeBestScores(loadBestScores(store), bestScores), levelId, score);
+    const updated = withScore(mergeBestScores(loadBestScores(store), bestScores), id, score);
     setBestScores(updated);
-    if (bestScores[levelId] === undefined) setNewlyLitLevelId(levelId);
     persistBestScores(store, updated);
+    return updated;
+  }
+
+  /** An incident isn't a Star, so it lights nothing and opens no galaxy. */
+  function recordResolved(incidentId: string, score: number) {
+    saveScore(incidentId, score);
+    onProgress?.();
+  }
+
+  function recordSolve(levelId: string, score: number) {
+    if (bestScores[levelId] === undefined) setNewlyLitLevelId(levelId);
+    const updated = saveScore(levelId, score);
 
     const unlocked = [...loadTravelLog(store).unlockedIds, ...earnedGalaxies(chart, updated)];
     const updatedLog = withUnlocked(travelLog, unlocked);
@@ -89,6 +106,7 @@ export function BugHunt({
 
   function resetProgress() {
     replaceProgress(store, noProgress);
+    forgetRead(store);
     setBestScores({});
     // Admin view is a setting, not progress, so it stays.
     setTravelLog({ ...travelLog, unlockedIds: [] });
@@ -124,11 +142,35 @@ export function BugHunt({
         hasProgress={
           Object.keys(bestScores).length > 0 ||
           travelLog.unlockedIds.length > 0 ||
-          loadSolved(store).length > 0
+          loadSolved(store).length > 0 ||
+          loadRead(store).length > 0
         }
         onReset={resetProgress}
         account={account}
       />
+    );
+  }
+
+  if (route.screen === 'incident') {
+    const incident = findIncident(route.incidentId);
+    if (!incident) {
+      return <LostScreen message={`There’s no incident called “${route.incidentId}”.`} />;
+    }
+    const easierBug = levels.find(
+      ({ id, difficulty }) => difficulty === 'easy' && bestScores[id] === undefined,
+    );
+    return (
+      <LoadBoundary>
+        <Suspense fallback={<p className="notice">Loading…</p>}>
+          <IncidentPage
+            key={incident.id}
+            incidentId={incident.id}
+            wayBack={{ name: 'All galaxies', href: universeHref }}
+            easierBug={easierBug ? { href: levelHref(easierBug.id) } : null}
+            onResolved={recordResolved}
+          />
+        </Suspense>
+      </LoadBoundary>
     );
   }
 
