@@ -1,14 +1,17 @@
-import type { RoundMove } from './round.ts';
+import type { RoundMove, RoundState } from './round.ts';
 import { getsThePhrase } from '../miss/miss.ts';
 import { scoringRules } from './scoring.ts';
 
 /** What the game says out loud (and to screen readers) after the player's latest move. */
-export function describeMove(move: RoundMove | undefined): string {
+export function describeLatest({ moves, reply }: Pick<RoundState, 'moves' | 'reply'>): string {
+  const move = moves.at(-1);
   switch (move) {
     case undefined:
       return '';
     case 'probe':
       return `Probe opened, −${scoringRules.perProbe}.`;
+    case 'lead':
+      return `Not quite. −${scoringRules.perLead}. ${reply ?? ''}`.trim();
     case 'wrong-line':
       return `That line is fine. −${scoringRules.perWrongLine}.`;
     case 'right-line':
@@ -22,7 +25,8 @@ export function describeMove(move: RoundMove | undefined): string {
 
 /**
  * Something kind for the miss that gets the phrase, or null for every other move. It only
- * suggests what the player can still do, since the game can't tell how close they are.
+ * suggests what the player can still do, since the game can't tell how close they are. A lead
+ * isn't a miss here, because its own reply already says something helpful.
  */
 export function comfortAfter(
   moves: readonly RoundMove[],

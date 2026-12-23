@@ -1,4 +1,4 @@
-import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -59,6 +59,26 @@ describe('verifyLevel (JavaScript)', () => {
     const dir = await copyFixture();
     await writeFile(join(dir, 'fixes/wrong/src/sum.js'), right);
     await expect(verifyLevel(dir)).rejects.toThrow(/"wrong" passes the tests/);
+  });
+
+  it('records where a lead is, and refuses one whose line is gone', async () => {
+    const dir = await copyFixture();
+    const file = join(dir, 'level.json');
+    const spec: object = JSON.parse(await readFile(file, 'utf8')) as object;
+    const withLead = (line: string) =>
+      writeFile(
+        file,
+        JSON.stringify({
+          ...spec,
+          leads: [{ file: 'src/sum.js', line, reply: 'It starts at 0.' }],
+        }),
+      );
+    await withLead('let total = 0;');
+    expect((await verifyLevel(dir)).leads).toEqual([
+      { file: 'src/sum.js', line: 2, reply: 'It starts at 0.' },
+    ]);
+    await withLead('gone();');
+    await expect(verifyLevel(dir)).rejects.toThrow('has it 0 times: gone();');
   });
 
   it('runs the Hidden tests against each fix', async () => {

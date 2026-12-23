@@ -14,6 +14,12 @@ const nearMissCode = import.meta.glob<string>('../../../problems/*/near-misses/*
   import: 'default',
 });
 
+/**
+ * Some of these wait on real timers, over and over: once for the solution and once for each
+ * near-miss. On a busy machine that takes longer than the five seconds a test normally gets.
+ */
+const timeLimit = 30_000;
+
 describe('the coding problems in the browser runner', () => {
   it.concurrent.each(wholeProblems.map((problem) => [problem.id, problem] as const))(
     'accepts the solution to %s and nothing else',
@@ -32,6 +38,7 @@ describe('the coding problems in the browser runner', () => {
         expect(tests.some((test) => !test.passed)).toBe(true);
       }
     },
+    timeLimit,
   );
 });
 

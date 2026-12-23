@@ -27,7 +27,7 @@ import type { PinBoard } from './pins.ts';
 import type { IncidentRecording } from './recording.ts';
 import { costs } from './scoring.ts';
 import { Steps } from './Steps.tsx';
-import { Tabs, type Tab } from './Tabs.tsx';
+import { Tabs, type Tab } from '../evidence/Tabs.tsx';
 import './incidents.css';
 
 export interface IncidentScreenProps {

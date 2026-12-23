@@ -76,11 +76,15 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Evidence**: what an Incident gives the player to look through: logs, database tables, recent deploys and code. Reading it is free. CI records the logs and tables by running the code.
 
-**Lead**: a wrong line in an Incident that a good engineer might well suspect. It gets a reply of its own and costs less than other wrong lines.
+**Lead**: a wrong line in a Level or an Incident that a good engineer might well suspect. It gets a reply of its own and costs less than other wrong lines.
 
 **Pin**: a log line, row or deploy the player keeps beside the steps. Pins are never scored.
 
 **Prevention**: a change that would stop an Incident happening again, or catch it sooner. Several can be worth doing, so each one explains its trade-off.
+
+**Blueprint**: a system design problem you can run. The player repairs a weak design, a simulation plays a busy evening against it, and the results show what broke. Not a Level, not scored, and it opens no Galaxy. _Avoid:_ diagram, simulation (that's the part that plays the evening), Problem (those are code).
+
+**Target**: something a Blueprint's design has to manage, such as answering 99 of 100 requests within 2 seconds. A Blueprint is solved when one design meets every Target on both nights.
 
 **Reference fix**: the correct Fix option, shown with the best-practice notes after a Level is solved.
 

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { leadSpecSchema } from '../leads.ts';
 
 /** The hand-written part of a Level: levels/<id>/level.json. */
 export const levelSpecSchema = z
@@ -12,6 +13,7 @@ export const levelSpecSchema = z
     bugReport: z.string().min(1),
     /** Project files shown to the player, relative to the Level's project folder. */
     show: z.array(z.string().min(1)).min(1),
+    leads: z.array(leadSpecSchema).optional(),
     /** Each fix's files live in fixes/<id>/ and overlay the project. */
     fixes: z
       .array(

@@ -1,12 +1,25 @@
 import { expect, it } from 'vitest';
-import { comfortAfter } from './feedback.ts';
+import { comfortAfter, describeLatest } from './feedback.ts';
 
 const withProbes = { hasUnopenedProbes: true };
+
+it('says what a lead costs and why the line is fine', () => {
+  expect(describeLatest({ moves: ['lead'], reply: 'It has to ship.' })).toBe(
+    'Not quite. −5. It has to ship.',
+  );
+  expect(describeLatest({ moves: ['wrong-line'], reply: null })).toBe('That line is fine. −15.');
+  expect(describeLatest({ moves: [], reply: null })).toBe('');
+});
 
 it('is kind on the second miss only, whatever came in between', () => {
   expect(comfortAfter(['wrong-line'], withProbes)).toBeNull();
   expect(comfortAfter(['wrong-line', 'probe', 'wrong-line'], withProbes)).toMatch(/everyone/);
   expect(comfortAfter(['wrong-line', 'wrong-line', 'wrong-line'], withProbes)).toBeNull();
+});
+
+it('leaves a lead to its own reply', () => {
+  expect(comfortAfter(['wrong-line', 'lead'], withProbes)).toBeNull();
+  expect(comfortAfter(['lead', 'wrong-line'], withProbes)).toBeNull();
 });
 
 it('stays quiet when the latest move was not a miss', () => {

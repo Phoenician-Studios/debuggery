@@ -1,0 +1,84 @@
+import type { Design } from './design.ts';
+import { budget, seatsToSell, sellWithinMinutes, type TargetId } from './targets.ts';
+import type { WeakSpotId } from './weakSpots.ts';
+import { count, percent } from './words.ts';
+
+export const targetWording: Record<TargetId, { goal: string; actual: (value: number) => string }> =
+  {
+    'one-ticket-per-seat': {
+      goal: 'No seat is sold twice',
+      actual: (seats) => (seats === 1 ? '1 seat sold twice' : `${count(seats)} seats sold twice`),
+    },
+    'keeps-paid-seats': {
+      goal: 'Nobody pays for a seat they’ve lost',
+      actual: (people) =>
+        people === 1
+          ? '1 person paid for a lost seat'
+          : `${count(people)} people paid for a lost seat`,
+    },
+    answers: {
+      goal: '99 of 100 requests get an answer within 2 seconds',
+      actual: (share) => `${percent(share)} slow or failed`,
+    },
+    sells: {
+      goal: `${count(seatsToSell)} seats are sold within ${sellWithinMinutes} minutes`,
+      actual: (seats) => `${count(seats)} sold`,
+    },
+    budget: {
+      goal: `The evening costs $${budget} or less`,
+      actual: (dollars) => `$${count(dollars)}`,
+    },
+  };
+
+interface WeakSpotWording {
+  /** Short, for picking a guess. */
+  name: string;
+  /** What went wrong, without saying how to fix it. */
+  finding: string;
+  lesson: { id: string; name: string };
+}
+
+export const weakSpotWording: Record<WeakSpotId, WeakSpotWording> = {
+  servers: {
+    name: 'The servers',
+    finding:
+      'More requests came in than the servers could work on. When people gave up on a slow one, the servers didn’t know, and did the work anyway.',
+    lesson: { id: 'system-load-balancing', name: 'load balancing' },
+  },
+  database: {
+    name: 'The database',
+    finding:
+      'The database had more to do than time to do it. Every server place waiting for it was a place nobody else could use, so the servers filled up too.',
+    lesson: { id: 'system-caching', name: 'caching' },
+  },
+  claims: {
+    name: 'Two people get one seat',
+    finding:
+      'One seat has two tickets. Follow the two customers who bought it, and compare when each of them got the seat and paid.',
+    lesson: { id: 'db-lost-updates', name: 'lost updates' },
+  },
+  'claim line': {
+    name: 'The line to claim a seat',
+    finding:
+      'Claims went one at a time, for the whole hall. The line for the lock grew faster than it moved, and every request in it kept a server busy.',
+    lesson: { id: 'math-queues', name: 'waiting in line' },
+  },
+  'hold time': {
+    name: 'How long seats are kept',
+    finding:
+      'Look at who holds the seats in the database, and since when. Then follow someone who never paid, or who paid too late.',
+    lesson: { id: 'system-estimating', name: 'estimating' },
+  },
+  'waiting room': {
+    name: 'The waiting room is too slow',
+    finding:
+      'Seats were free and buyers were outside. The site was calm because hardly anyone was let in.',
+    lesson: { id: 'system-rate-limits', name: 'rate limits' },
+  },
+};
+
+export const claimWording: Record<Design['claim'], string> = {
+  'check-then-save': 'Read the seat, then save it',
+  'save-if-free': 'Save it on condition that it’s free',
+  'one-at-a-time': 'Lock the hall while one person claims',
+};

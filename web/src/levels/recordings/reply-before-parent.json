@@ -50,6 +50,18 @@
     "file": "src/threads.ts",
     "line": 24
   },
+  "leads": [
+    {
+      "file": "src/threads.ts",
+      "line": 20,
+      "reply": "Every comment is stored here under its own id, and that part works. Think about when it happens for each comment."
+    },
+    {
+      "file": "src/threads.ts",
+      "line": 25,
+      "reply": "When there's a parent, this puts the reply in the right place. The question mark means that nothing happens when there isn't one."
+    }
+  ],
   "probes": [
     {
       "id": "parent",

@@ -7,6 +7,18 @@
   "topics": ["trees", "API data"],
   "bugReport": "People say their replies on product reviews disappear. The reply is saved, it comes back from the comments API, and the reply count on the review is right, but the reply isn't on the page. It happens more on reviews that were edited after someone replied. The API team says the list is sorted by last updated, newest first.",
   "show": ["src/threads.ts"],
+  "leads": [
+    {
+      "file": "src/threads.ts",
+      "line": "byId.set(comment.id, node);",
+      "reply": "Every comment is stored here under its own id, and that part works. Think about when it happens for each comment."
+    },
+    {
+      "file": "src/threads.ts",
+      "line": "parent?.replies.push(node);",
+      "reply": "When there's a parent, this puts the reply in the right place. The question mark means that nothing happens when there isn't one."
+    }
+  ],
   "fixes": [
     {
       "id": "two-passes",

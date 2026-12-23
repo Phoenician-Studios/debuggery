@@ -7,6 +7,18 @@
   "topics": ["this", "event listeners", "memory leaks"],
   "bugReport": "Traders who leave the dashboard open all day say it gets slower by the afternoon until typing in the order box lags. A heap snapshot from one of them has 4,812 PriceTicker objects, though the dashboard never shows more than a dozen at once. Each time someone closes and reopens the watchlist panel, the count goes up by the number of tickers on it.",
   "show": ["src/price-ticker.ts", "src/price-feed.ts"],
+  "leads": [
+    {
+      "file": "src/price-ticker.ts",
+      "line": "this.feed.on(this.handlePrice.bind(this));",
+      "reply": "A ticker has to listen while it's on screen, and without bind the handler would lose track of its ticker. One new listener for each mount is right."
+    },
+    {
+      "file": "src/price-feed.ts",
+      "line": "this.listeners.delete(listener);",
+      "reply": "This removes the function it's given, as long as that function is in the set. If it isn't, nothing happens and nobody is told."
+    }
+  ],
   "fixes": [
     {
       "id": "bind-once-in-constructor",
