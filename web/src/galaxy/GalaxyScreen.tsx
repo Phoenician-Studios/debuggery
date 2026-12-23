@@ -3,6 +3,7 @@ import type { BestScores } from '../bug-hunt/progress.ts';
 import { levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import type { LevelSummary } from '../levels/recording.ts';
+import { usePageTitle } from '../pageTitle.ts';
 import { useReducedMotion } from '../useMediaQuery.ts';
 import { progressIn } from './access.ts';
 import type { ChartedConstellation } from './chart.ts';
@@ -69,6 +70,7 @@ export function GalaxyScreen({
   }, [upcomingLevelId]);
 
   const requested = findGalaxy(galaxyId);
+  usePageTitle(requested?.name);
   const galaxy = openGalaxies.find(({ id }) => id === galaxyId);
   const openConstellationId =
     galaxy && zoomedTo?.galaxyId === galaxy.id ? zoomedTo.constellationId : null;

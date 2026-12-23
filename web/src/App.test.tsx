@@ -47,6 +47,28 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
   });
 
+  it('names the tab after the screen, on the way back too', async () => {
+    render(<App />);
+    expect(document.title).toBe('Debuggery');
+
+    const [level, otherLevel] = recordings;
+    goTo(levelHref(otherLevel?.id ?? ''));
+    expect(document.title).toBe(`${otherLevel?.title} · Debuggery`);
+    goTo(levelHref(level?.id ?? ''));
+    expect(document.title).toBe(`${level?.title} · Debuggery`);
+    goTo(galaxyHref('java'));
+    expect(document.title).toBe('Java · Debuggery');
+    goTo('#/learn');
+    await screen.findByRole('heading', { name: 'Learn' });
+    expect(document.title).toBe('Learn · Debuggery');
+    goTo('#/admin');
+    expect(document.title).toBe('Admin view · Debuggery');
+    goTo('#/nowhere');
+    expect(document.title).toBe('No star here · Debuggery');
+    goTo('');
+    expect(document.title).toBe('Debuggery');
+  });
+
   it('forgets scores that another tab reset, so solving a Level does not bring them back', async () => {
     const [first, second] = recordings;
     if (!first || !second) throw new Error('Test setup: needs two Levels');
