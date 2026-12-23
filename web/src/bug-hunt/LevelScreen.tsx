@@ -87,9 +87,7 @@ export function LevelScreen({ level, wayBack, next, onSolved }: LevelScreenProps
       </div>
 
       <div className="level__work">
-        {round.stage === 'solved' && (
-          <SolvedPanel level={level} score={score} moves={round.moves} next={next} />
-        )}
+        {round.stage === 'solved' && <SolvedPanel level={level} round={round} next={next} />}
         {round.stage === 'pick-the-fix' && (
           <FixChoices
             fixes={fixes}

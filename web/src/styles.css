@@ -1276,6 +1276,7 @@ button:disabled {
 /* Solved */
 
 .solved {
+  scroll-margin-top: 5rem;
   margin-bottom: 1.75rem;
   padding: 1.5rem;
   border-radius: 1.25rem;
@@ -1287,10 +1288,112 @@ button:disabled {
   margin-top: 0;
 }
 
+.solved__header {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 1rem;
+  align-items: center;
+}
+
+.solved__header > p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
 .solved h2 {
   margin-bottom: 0;
   color: var(--good);
   font-size: 1.4rem;
+}
+
+.solved__star {
+  position: relative;
+  grid-row: span 2;
+}
+
+.solved__star .star-glyph {
+  width: 3rem;
+  animation: star-ignite 0.9s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+/* The flash that leaves the star behind. */
+.solved__star::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 8rem;
+  height: 8rem;
+  margin: -4rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--star), transparent 65%);
+  opacity: 0;
+  pointer-events: none;
+  animation: star-flash 1.4s ease-out;
+}
+
+@keyframes star-ignite {
+  from {
+    transform: scale(0) rotate(-45deg);
+  }
+
+  55% {
+    transform: scale(1.35);
+  }
+}
+
+@keyframes star-flash {
+  from {
+    transform: scale(0.1);
+    opacity: 0.9;
+  }
+
+  to {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+
+.bug-and-fix {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.25rem 0 0;
+}
+
+.bug-and-fix__part {
+  --side: var(--bad);
+  min-width: 0;
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--side);
+  border-radius: 0.25rem 0.75rem 0.75rem 0.25rem;
+  background: var(--code-bg);
+}
+
+.bug-and-fix__part[data-kind='fix'] {
+  --side: var(--good);
+}
+
+.bug-and-fix dt {
+  color: var(--side);
+  font-weight: 650;
+}
+
+.bug-and-fix dd,
+.bug-and-fix p {
+  margin: 0;
+}
+
+/* Wrapped, so there's nothing to scroll sideways that a keyboard can't reach. */
+.bug-and-fix pre {
+  margin: 0.4rem 0 0;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.solved__next {
+  margin-top: 0.5rem;
 }
 
 .copyable {
@@ -1298,14 +1401,10 @@ button:disabled {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
-  margin: 1.5rem 0;
-  padding: 1rem;
-  border-radius: 0.75rem;
-  background: var(--code-bg);
+  margin: 1.5rem 0 0;
 }
 
 .copyable__text {
-  flex-basis: 100%;
   min-width: 0;
   margin: 0;
   font-family: var(--mono);
