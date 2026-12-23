@@ -25,10 +25,8 @@ async function openIncident() {
 }
 
 describe('an incident', () => {
-  it('lets the player look through the evidence and pin it', async () => {
-    const { user, container } = await openIncident();
-    await expectNoAxeViolations(container);
-
+  it('keeps pinned evidence in one list', async () => {
+    const { user } = await openIncident();
     await user.type(screen.getByLabelText('Show lines with'), 'F-2046');
     await user.click(screen.getByRole('button', { name: /^Pin no answer from payment provider/ }));
     const pins = screen.getByRole('region', { name: 'Pinned' });
@@ -37,8 +35,23 @@ describe('an incident', () => {
     await user.click(screen.getByRole('tab', { name: 'Database' }));
     await user.click(screen.getByRole('button', { name: 'Pin charges row ch_707' }));
     expect(within(pins).getAllByRole('listitem')).toHaveLength(2);
-    await expectNoAxeViolations(container);
+  });
 
+  // One test each, because an axe check of this much evidence is slow.
+  it('has accessible logs', async () => {
+    const { container } = await openIncident();
+    await expectNoAxeViolations(container);
+  });
+
+  it('has accessible tables, with a row pinned', async () => {
+    const { user, container } = await openIncident();
+    await user.click(screen.getByRole('tab', { name: 'Database' }));
+    await user.click(screen.getByLabelText('Pin charges row ch_707'));
+    await expectNoAxeViolations(container);
+  });
+
+  it('has accessible deploys, with one open', async () => {
+    const { user, container } = await openIncident();
     await user.click(screen.getByRole('tab', { name: 'Deploys' }));
     await user.click(screen.getByText('Stop customers waiting so long when payments are slow'));
     await expectNoAxeViolations(container);
