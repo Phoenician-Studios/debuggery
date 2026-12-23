@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Plugin } from 'vite';
@@ -13,6 +14,10 @@ export function topicContent(): Plugin {
   return {
     name: 'topic-content',
     enforce: 'pre',
+    configureVitest({ defineCacheKeyGenerator }) {
+      // Vitest only looks at topic.json, so it would keep an old copy when another file changes.
+      defineCacheKeyGenerator(({ id }) => (id.endsWith(request) ? false : undefined));
+    },
     load(id) {
       if (!id.endsWith(request)) return undefined;
       const topicDir = dirname(id);

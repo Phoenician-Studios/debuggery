@@ -1,0 +1,5 @@
+car: true
+ca: false
+Starting with car: car card care
+Nodes: 10, slots: 260
+"Car" isn't in a to z

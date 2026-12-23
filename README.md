@@ -39,15 +39,15 @@ Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every co
 
 A Track that gets harder as it goes has `stages` in `web/src/lessons/tracks.ts`, and each of its Lessons names its `stage`. `buildsOn` lists the Lessons whose ideas it uses.
 
-## Data structures
+## Data structures and algorithms
 
-Each page at `#/dsa` explains one data structure, shows how to build it in more than one way, and can switch between TypeScript, Java and Python. [ADR 0010](docs/adr/0010-one-page-per-structure-three-languages.md) explains the choices behind it.
+Each page at `#/dsa` explains one data structure or algorithm, shows how to write it in more than one way, and can switch between TypeScript, Java and Python. [ADR 0010](docs/adr/0010-one-page-per-structure-three-languages.md) explains the choices behind it. The pages about Big O at `#/big-o` use the same format, and come first.
 
 A page lives in `dsa/<id>/`:
 
 | Path                                              | What it is                                                          |
 | ------------------------------------------------- | ------------------------------------------------------------------- |
-| `topic.json`                                      | Title, summary, the Builds in order, what each operation costs      |
+| `topic.json`                                      | Structure or algorithm, title, the Builds in order, and their costs |
 | `overview.md`                                     | What it is and what matters most, in no particular language         |
 | `builds/<build>/notes.md`                         | How this Build works and what it gives up                           |
 | `builds/<build>/example.ts`, `.java` and `.py`    | The same program three times                                        |

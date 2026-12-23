@@ -1,0 +1,3 @@
+5: 25 pairs, 32 combinations
+10: 100 pairs, 1024 combinations
+20: 400 pairs, 1048576 combinations

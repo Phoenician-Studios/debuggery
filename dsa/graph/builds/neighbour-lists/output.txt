@@ -1,0 +1,5 @@
+Next to Ashford: Brook Clay
+Brook to Clay: false
+Clay to Ashford: true
+Next to Elm: nothing
+Entries stored: 6

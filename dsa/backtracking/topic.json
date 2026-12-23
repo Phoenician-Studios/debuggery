@@ -1,0 +1,47 @@
+{
+  "id": "backtracking",
+  "kind": "algorithm",
+  "order": 21,
+  "title": "Backtracking",
+  "summary": "Try a choice, see where it leads, and take it back.",
+  "minutes": 10,
+  "problems": [],
+  "sizes": [
+    {
+      "letter": "n",
+      "meaning": "how many items you can choose from"
+    }
+  ],
+  "builds": [
+    {
+      "id": "choose-and-undo",
+      "title": "Change one list, then undo it"
+    },
+    {
+      "id": "return-the-answers",
+      "title": "Each call returns its answers"
+    }
+  ],
+  "costs": [
+    {
+      "operation": "Go through every combination",
+      "costs": ["O(2ⁿ)", "O(2ⁿ)"],
+      "why": "Each item is in or out. Ten items make about a thousand combinations, and thirty make a billion."
+    },
+    {
+      "operation": "Take one step",
+      "costs": ["O(1)", "O(n), or O(1) with a position"],
+      "why": "The second makes a shorter list for each call. Passing a position avoids that."
+    },
+    {
+      "operation": "Hand over one answer",
+      "costs": ["O(n), one copy", "O(n²), a copy at each level"],
+      "why": "The first copies the list when it's complete. The second builds a longer list on every call on the way back."
+    },
+    {
+      "operation": "Extra memory, without the answers",
+      "costs": ["O(n)", "O(n²), or O(n) with a position"],
+      "why": "The calls go at most n levels deep, and the second keeps a list at each one."
+    }
+  ]
+}
