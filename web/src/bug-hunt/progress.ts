@@ -11,10 +11,33 @@ export type BestScores = Readonly<Record<string, number>>;
  */
 export function browserStore(): KeyValueStore {
   try {
-    return window.localStorage;
+    return keepingFailedWrites(window.localStorage);
   } catch {
     return inMemoryStore();
   }
+}
+
+/**
+ * Remembers what the browser had no room to store until the page closes, so that reading it back
+ * gives the new value. Once another tab changes the stored value, that one counts again.
+ */
+export function keepingFailedWrites(storage: KeyValueStore): KeyValueStore {
+  const failed = new Map<string, { value: string; storedInstead: string | null }>();
+  return {
+    getItem: (key) => {
+      const stored = storage.getItem(key);
+      const write = failed.get(key);
+      return write && write.storedInstead === stored ? write.value : stored;
+    },
+    setItem: (key, value) => {
+      try {
+        storage.setItem(key, value);
+        failed.delete(key);
+      } catch {
+        failed.set(key, { value, storedInstead: storage.getItem(key) });
+      }
+    },
+  };
 }
 
 export function inMemoryStore(): KeyValueStore {

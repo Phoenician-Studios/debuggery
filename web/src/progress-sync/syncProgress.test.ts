@@ -113,6 +113,41 @@ describe('syncProgress', () => {
     expect(account.saved().bestScores).toEqual({});
   });
 
+  it('ignores an answer from before another tab’s reset', async () => {
+    const store = browserWith({ bestScores: { a: 90 } });
+    await sync(store);
+    let isFirst = true;
+    const slowTab: ProgressApi = {
+      ...account.api,
+      sync: async (update) => {
+        const answer = await account.api.sync(update);
+        if (isFirst) {
+          isFirst = false;
+          resetIn(store);
+          await sync(store);
+        }
+        return answer;
+      },
+    };
+    await sync(store, slowTab);
+
+    expect(readProgress(store)).toEqual(noProgress);
+    expect(account.saved()).toEqual({ ...noProgress, playerId, resetCount: 1 });
+  });
+
+  it('finishes when the browser cannot store what it did', async () => {
+    const store = browserWith({ bestScores: { a: 90 } });
+    resetIn(store);
+    const readOnly: KeyValueStore = {
+      getItem: (key) => store.getItem(key),
+      setItem: () => {
+        throw new DOMException('Full', 'QuotaExceededError');
+      },
+    };
+    await sync(readOnly);
+    expect(account.saved().playerId).toBe(playerId);
+  });
+
   it('leaves a new player’s account alone when the last one had a reset waiting', async () => {
     const store = browserWith({});
     await syncProgress(store, account.api, 7);

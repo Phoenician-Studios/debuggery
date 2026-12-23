@@ -1,7 +1,7 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { addProgress, onlyKnown, readProgress, replaceProgress } from './browserProgress.ts';
 import type { ProgressApi } from './progressApi.ts';
-import { loadSyncRecord, saveSyncRecord } from './syncRecord.ts';
+import { isSameRecord, loadSyncRecord, saveSyncRecord } from './syncRecord.ts';
 
 /**
  * Brings this browser and the player's account to the same progress. For each Level the higher
@@ -15,10 +15,14 @@ export async function syncProgress(
   const catalog = await api.catalog();
   const resetCount = await sendPendingReset(store, api, playerId);
 
+  const recordBefore = loadSyncRecord(store);
   const saved = await api.sync({ ...onlyKnown(readProgress(store), catalog), resetCount });
 
-  // The player may have reset while that was on its way, which makes the answer out of date.
-  if (loadSyncRecord(store)?.isResetPending) return syncProgress(store, api, playerId);
+  // A changed record means this or another tab has reset, synced or signed out since the request
+  // went off. The answer may hold scores from before a reset, so ask again.
+  if (!isSameRecord(recordBefore, loadSyncRecord(store))) {
+    return syncProgress(store, api, playerId);
+  }
 
   if (resetCount !== null && saved.resetCount > resetCount) replaceProgress(store, saved);
   else addProgress(store, saved);

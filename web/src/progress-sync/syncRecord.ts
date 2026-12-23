@@ -27,6 +27,16 @@ export function loadSyncRecord(store: KeyValueStore): SyncRecord | null {
   }
 }
 
+export function isSameRecord(a: SyncRecord | null, b: SyncRecord | null): boolean {
+  if (!a || !b) return a === b;
+  return (
+    a.playerId === b.playerId &&
+    a.resetCount === b.resetCount &&
+    a.isSignedIn === b.isSignedIn &&
+    a.isResetPending === b.isResetPending
+  );
+}
+
 export function saveSyncRecord(store: KeyValueStore, record: SyncRecord): void {
   try {
     store.setItem(storageKey, JSON.stringify(record));
