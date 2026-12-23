@@ -1,6 +1,6 @@
 {
   "id": "dynamic-array",
-  "order": 1,
+  "order": 7,
   "title": "Dynamic arrays",
   "summary": "Items side by side in memory, with room to grow.",
   "minutes": 8,

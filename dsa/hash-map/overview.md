@@ -1,6 +1,6 @@
 A hash map stores values under keys and finds them again without looking through the rest. It does that by turning the key into a number, called its hash, and using the number to pick a slot in an array. To look the key up, do the same sum and go to the same slot.
 
-Two keys can end up in the same slot. That's called a collision, and it's normal: there are far more possible keys than slots. The builds below differ in what they do about it.
+Two keys can end up in the same slot. That's called a collision, and it's normal: there are far more possible keys than slots. It also happens [much sooner than you'd expect](#/lessons/math-collisions). The builds below differ in what they do about it.
 
 ## What matters most
 
