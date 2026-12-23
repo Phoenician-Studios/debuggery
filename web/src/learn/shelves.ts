@@ -1,9 +1,10 @@
 import { topics } from '../dsa/catalog.ts';
 import { topicHref, topicsHref } from '../dsa/dsaRoute.ts';
-import type { TopicSpec } from '../dsa/topic.ts';
+import type { TopicKind, TopicSpec } from '../dsa/topic.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
+import { subjectOf } from '../dsa/subjects.ts';
 import { conceptName } from '../concepts/concepts.ts';
-import { findTrack, type TrackId } from '../lessons/tracks.ts';
+import { findTrack, type Depth, type TrackId } from '../lessons/tracks.ts';
 import { lessonHref, trackHref } from '../practice/practiceRoute.ts';
 
 /** A lesson or another page, as the Learn page lists it. */
@@ -13,6 +14,9 @@ export interface SubjectPage {
   summary: string;
   minutes: number;
   href: string;
+  /** Where its subject's own page lists it. */
+  listedAt: string;
+  depth: Depth;
   /** Other names it can be found by. */
   terms: readonly string[];
 }
@@ -26,24 +30,45 @@ export interface Subject {
   /** What its pages are called. */
   unit: 'lessons' | 'pages';
   pages: readonly SubjectPage[];
+  /** The name of the subject to read first, when this one leans on it. */
+  after?: string | undefined;
 }
 
-const trackSubject = (id: TrackId): Subject => ({
-  id,
-  name: findTrack(id).name,
-  about: findTrack(id).about,
-  href: trackHref(id),
-  unit: 'lessons',
-  pages: lessonsIn(id).map((lesson) => ({
-    ...lesson,
-    href: lessonHref(lesson.id),
-    terms: [...lesson.terms, ...lesson.concepts.map(conceptName)],
-  })),
-});
+export interface Shelf {
+  name: string;
+  subjects: readonly Subject[];
+}
+
+function trackSubject(id: TrackId): Subject {
+  const { name, about, after, stages } = findTrack(id);
+  return {
+    id,
+    name,
+    about,
+    after: after && findTrack(after as TrackId).name,
+    href: trackHref(id),
+    unit: 'lessons',
+    pages: lessonsIn(id).map((lesson) => ({
+      ...lesson,
+      href: lessonHref(lesson.id),
+      listedAt: trackHref(id, lesson.stage),
+      depth: stages?.find((stage) => stage.id === lesson.stage)?.depth ?? 'basics',
+      terms: [...lesson.terms, ...lesson.concepts.map(conceptName)],
+    })),
+  };
+}
+
+const topicDepths: Readonly<Record<TopicKind, Depth>> = {
+  cost: 'basics',
+  structure: 'everyday',
+  algorithm: 'deep',
+};
 
 const topicPage = (topic: TopicSpec): SubjectPage => ({
   ...topic,
   href: topicHref(topic),
+  listedAt: topicsHref(subjectOf(topic.kind).id),
+  depth: topicDepths[topic.kind],
   terms: [...topic.terms, ...topic.builds.map(({ title }) => title)],
 });
 
@@ -66,7 +91,7 @@ const dataStructures: Subject = {
 };
 
 /** How the Learn page groups its subjects. */
-export const shelves: readonly { name: string; subjects: readonly Subject[] }[] = [
+export const shelves: readonly Shelf[] = [
   {
     name: 'Languages and frameworks',
     subjects: (['javascript', 'java', 'spring', 'react', 'angular'] as const).map(trackSubject),

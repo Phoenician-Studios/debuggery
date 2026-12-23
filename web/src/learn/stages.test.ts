@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
+import type { Stage } from '../lessons/tracks.ts';
 import { byStage, readingTime } from './stages.ts';
 
 const lesson = (id: string, minutes: number, stage?: string): LessonSpec => ({
@@ -15,7 +16,7 @@ const lesson = (id: string, minutes: number, stage?: string): LessonSpec => ({
   concepts: ['logic'],
 });
 
-const stage = (id: string) => ({ id, name: id, goal: id });
+const stage = (id: string): Stage => ({ id, name: id, goal: id, depth: 'basics' });
 
 describe('byStage', () => {
   it('keeps a track without stages as one list', () => {
