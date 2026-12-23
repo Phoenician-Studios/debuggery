@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useState } from 'react';
+import { ModalDialog } from '../ModalDialog.tsx';
 import type { GalaxyProgress } from './access.ts';
 import { findGalaxy, type Galaxy } from './galaxies.ts';
 
@@ -11,32 +12,12 @@ interface LockedGalaxyDialogProps {
 
 /** A paywall that takes no money, because there's nothing for sale. */
 export function LockedGalaxyDialog({ galaxy, unlockProgress, onClose }: LockedGalaxyDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [hasTriedToPay, setHasTriedToPay] = useState(false);
   const joke = galaxy.kind === 'uncharted' ? galaxy.joke : galaxy.unlock?.joke;
 
-  useLayoutEffect(() => {
-    const dialog = dialogRef.current;
-    dialog?.showModal();
-    // Closing it, rather than only removing it, gives focus back to the link that opened it.
-    return () => dialog?.close();
-  }, []);
-
   return (
-    <dialog
-      ref={dialogRef}
-      className="paywall"
-      aria-labelledby="paywall-heading"
-      onCancel={(event) => {
-        event.preventDefault();
-        onClose();
-      }}
-      onClick={(event) => {
-        // The dialog's content fills it, so a click on the element itself is on the backdrop.
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div className="paywall__content" aria-live="polite">
+    <ModalDialog labelledBy="paywall-heading" className="paywall" onClose={onClose}>
+      <div className="modal__content" aria-live="polite">
         {hasTriedToPay ? (
           <Confession galaxy={galaxy} unlockProgress={unlockProgress} />
         ) : (
@@ -51,7 +32,7 @@ export function LockedGalaxyDialog({ galaxy, unlockProgress, onClose }: LockedGa
             </ul>
           </>
         )}
-        <div className="paywall__actions">
+        <div className="modal__actions">
           {!hasTriedToPay && (
             <button type="button" className="button" onClick={() => setHasTriedToPay(true)}>
               Take my money
@@ -65,7 +46,7 @@ export function LockedGalaxyDialog({ galaxy, unlockProgress, onClose }: LockedGa
           <p className="paywall__small-print">This is a joke. Nothing is for sale.</p>
         )}
       </div>
-    </dialog>
+    </ModalDialog>
   );
 }
 
