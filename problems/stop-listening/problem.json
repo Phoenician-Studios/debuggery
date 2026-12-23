@@ -1,0 +1,25 @@
+{
+  "id": "stop-listening",
+  "title": "Let listeners come and go",
+  "difficulty": "medium",
+  "concepts": ["closures", "references"],
+  "hints": [
+    "`listen` can return a small function that remembers which listener it belongs to.",
+    "What happens to a `for` loop over an array when an item is removed halfway through?",
+    "The same function can be added twice. Wrapping each one in an object of its own, `{ listener }`, makes every entry different."
+  ],
+  "nearMisses": [
+    {
+      "id": "skips-the-next-one",
+      "why": "removing an item from the list while looping over it makes the loop miss a listener"
+    },
+    {
+      "id": "removes-somebody-else",
+      "why": "the second call finds nothing, and `splice(-1, 1)` removes the last listener instead"
+    },
+    {
+      "id": "removes-both-copies",
+      "why": "it compares functions, so stopping one also stops the other copy"
+    }
+  ]
+}

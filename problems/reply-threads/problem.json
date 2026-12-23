@@ -1,0 +1,25 @@
+{
+  "id": "reply-threads",
+  "title": "Turn a flat list of posts into threads",
+  "difficulty": "medium",
+  "concepts": ["maps-and-sets", "references"],
+  "hints": [
+    "Make a new object with an empty `replies` list for every post first. Connect them in a second pass.",
+    "A `Map` from id to that new object finds a post's parent without searching the list.",
+    "Push the same object into its parent's `replies` that you keep in the Map. Replies added to it later will show up in both places."
+  ],
+  "nearMisses": [
+    {
+      "id": "expects-parents-first",
+      "why": "a reply that's listed before the post it answers ends up at the top"
+    },
+    {
+      "id": "loses-orphans",
+      "why": "replies to a deleted post disappear from the page"
+    },
+    {
+      "id": "writes-on-the-posts",
+      "why": "it adds `replies` to the caller's own objects"
+    }
+  ]
+}
