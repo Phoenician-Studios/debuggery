@@ -1,5 +1,5 @@
 import type { Recording } from '../levels/recording.ts';
-import { scoreRound } from './scoring.ts';
+import { scoreRound, type RoundCosts } from './scoring.ts';
 
 /**
  * A round has three stages. The player opens Probes and points at the line they think is
@@ -48,12 +48,17 @@ export function playMove(level: Recording, round: RoundState, action: RoundActio
   }
 }
 
-export function currentScore(round: RoundState): number {
-  return scoreRound({
+export function costsOf(round: RoundState): RoundCosts {
+  return {
     probesOpened: round.openedProbeIds.length,
     wrongLines: round.wrongLines.length,
     wrongFixes: round.wrongFixIds.length,
-  });
+  };
+}
+
+/** What the round is worth if the player solves it now. */
+export function currentScore(round: RoundState): number {
+  return scoreRound(costsOf(round));
 }
 
 export function isSameLine(a: LineRef, b: LineRef): boolean {

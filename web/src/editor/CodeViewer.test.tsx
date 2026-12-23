@@ -10,7 +10,7 @@ describe('CodeViewer', () => {
   it.each([
     ['java', 'class Lamp {\n\n    // off at first\n    boolean on;\n}'],
     ['typescript', 'const lamp = <Lamp on />;\n\nexport { lamp };'],
-  ] as const)('shows all of some %s, coloured', async (language, code) => {
+  ] as const)('shows all of some %s, colored', async (language, code) => {
     const { container } = render(<CodeViewer label="Lamp" code={code} language={language} />);
     const viewer = screen.getByRole('group', { name: 'Lamp' });
     expect(viewer.textContent).toBe(`${code}\n`);

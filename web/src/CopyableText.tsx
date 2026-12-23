@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 interface CopyableTextProps {
   text: string;
+  /** A shorter version to show. The full text appears if it can't be copied. */
+  preview?: string;
   /** Names the text for screen readers. */
   label: string;
   buttonName?: string;
@@ -10,9 +12,10 @@ interface CopyableTextProps {
 
 type CopyStatus = 'idle' | 'copied' | 'failed';
 
-/** Text shown exactly as it will be pasted, with a button that copies it. */
+/** Text with a button that copies it. */
 export function CopyableText({
   text,
+  preview = text,
   label,
   buttonName = 'Copy result',
   copiedMessage = 'Copied.',
@@ -31,7 +34,7 @@ export function CopyableText({
   return (
     <div className="copyable">
       <pre className="copyable__text" aria-label={label}>
-        {text}
+        {status === 'failed' ? text : preview}
       </pre>
       <button type="button" className="button button--quiet" onClick={() => void copy()}>
         {buttonName}

@@ -1,5 +1,6 @@
 import { universeHref } from '../bug-hunt/useHashRoute.ts';
 import type { LevelSummary } from '../levels/recording.ts';
+import { usePageTitle } from '../pageTitle.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { SmoothnessTest } from './SmoothnessTest.tsx';
 
@@ -11,6 +12,7 @@ interface AdminScreenProps {
 
 /** Reached by typing #/admin. Opens locked galaxies so their Levels can be reviewed. */
 export function AdminScreen({ chart, isAdmin, onChange }: AdminScreenProps) {
+  usePageTitle('Admin view');
   return (
     <section className="notice" aria-labelledby="admin-heading">
       <h1 id="admin-heading">Admin view</h1>

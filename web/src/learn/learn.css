@@ -1,5 +1,7 @@
 .learn,
 .track {
+  /** A star whose lesson hasn't been read. */
+  --unread: #767a94;
   margin: 0 auto;
   padding: 1.5rem 1.5rem 4rem;
 }
@@ -20,7 +22,7 @@
 .learn h2,
 .track h2 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.45rem;
 }
 
 .learn__subjects {
@@ -52,8 +54,7 @@
 }
 
 .subject-card__name {
-  font-family: var(--display);
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   font-weight: 650;
 }
 
@@ -80,7 +81,12 @@
 }
 
 .constellation circle {
+  fill: var(--unread);
+}
+
+.constellation .is-lit {
   fill: var(--starlight);
+  filter: drop-shadow(0 0 1.5px var(--starlight));
 }
 
 .subject-card:hover line,
@@ -108,7 +114,17 @@
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
+  background: var(--unread);
+}
+
+.track__lessons .is-read::before {
   background: var(--starlight);
+  box-shadow: 0 0 0.6rem var(--starlight);
+}
+
+.lesson-link__read {
+  color: var(--good);
+  font-weight: 650;
 }
 
 .track__lessons li:not(:last-child)::after {

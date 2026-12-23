@@ -4,15 +4,14 @@ import { findLesson } from '../lessons/catalog.ts';
 import { LessonPage } from '../lessons/LessonPage.tsx';
 import { LostScreen } from '../LostScreen.tsx';
 import { findProblem } from '../problems/catalog.ts';
-import { ProblemScreen } from '../problems/ProblemScreen.tsx';
-import { ProblemsScreen } from '../problems/ProblemsScreen.tsx';
+import { ProblemPage } from '../problems/ProblemPage.tsx';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { StartTypeChecker } from '../typecheck/useTypeErrors.ts';
 import { learnHref, problemsHref, type PracticeRoute } from './practiceRoute.ts';
 import './practice.css';
 
 interface PracticeSectionProps {
-  route: Extract<PracticeRoute, { screen: 'problems' | 'problem' | 'lesson' }>;
+  route: Extract<PracticeRoute, { screen: 'problem' | 'lesson' }>;
   /** Where drafts and solved problems are kept. The browser's storage unless a test says so. */
   store?: KeyValueStore;
   /** Called once a newly solved problem is in the store. */
@@ -21,6 +20,7 @@ interface PracticeSectionProps {
   startTypeChecker?: StartTypeChecker;
 }
 
+/** One Problem or one lesson: the pages with a code editor. */
 export default function PracticeSection({
   route,
   store: givenStore,
@@ -29,8 +29,6 @@ export default function PracticeSection({
   startTypeChecker,
 }: PracticeSectionProps) {
   const [store] = useState(() => givenStore ?? browserStore());
-
-  if (route.screen === 'problems') return <ProblemsScreen store={store} />;
 
   if (route.screen === 'problem') {
     const problem = findProblem(route.problemId);
@@ -43,9 +41,9 @@ export default function PracticeSection({
       );
     }
     return (
-      <ProblemScreen
+      <ProblemPage
         key={problem.id}
-        problem={problem}
+        problemId={problem.id}
         store={store}
         onSolved={onProgress}
         startRun={startRun}
@@ -63,5 +61,5 @@ export default function PracticeSection({
       />
     );
   }
-  return <LessonPage key={lesson.id} lesson={lesson} startRun={startRun} />;
+  return <LessonPage key={lesson.id} lesson={lesson} store={store} startRun={startRun} />;
 }

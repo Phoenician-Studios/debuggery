@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import libraries from 'virtual:typescript-libs';
-import { problems } from '../problems/catalog.ts';
+import { wholeProblems } from '../test/problems.ts';
 import { createTypeChecker } from './createTypeChecker.ts';
 
 const checkTypes = createTypeChecker(libraries);
@@ -34,7 +34,7 @@ describe('checking types', () => {
     expect(checkTypes(code)).toEqual([]);
   });
 
-  it.each(problems)('has no complaints about the code we give out for $id', (problem) => {
+  it.each(wholeProblems)('has no complaints about the code we give out for $id', (problem) => {
     expect(checkTypes(problem.starter)).toEqual([]);
     expect(checkTypes(problem.solution)).toEqual([]);
   });
