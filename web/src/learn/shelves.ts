@@ -7,4 +7,5 @@ export const shelves: readonly { name: string; tracks: readonly TrackId[] }[] = 
     tracks: ['javascript', 'java', 'spring', 'react', 'angular'],
   },
   { name: 'Foundations', tracks: ['math'] },
+  { name: 'Designing systems', tracks: ['system-design'] },
 ];
