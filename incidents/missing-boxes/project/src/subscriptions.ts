@@ -7,7 +7,7 @@ export interface Subscription {
   neighborhood: string;
   /** The weekday it's delivered on: Mon, Tue, Wed and so on. */
   weekday: string;
-  /** The first day the customer wants boxes again, if they're having a break. */
+  /** The first day the customer wants boxes again, if they've paused their boxes. */
   pausedUntil: string | null;
 }
 
@@ -34,7 +34,7 @@ export class Subscriptions {
       .run(id, customer, box, neighborhood, weekday, pausedUntil);
   }
 
-  /** Every subscription for a weekday, including the ones on a break. */
+  /** Every subscription for a weekday, including the paused ones. */
   forWeekday(weekday: string): Subscription[] {
     return this.db
       .prepare(

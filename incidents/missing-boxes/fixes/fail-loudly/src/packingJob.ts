@@ -22,7 +22,7 @@ export function makePackingList(day: string, deps: PackingJobDeps): void {
 
   for (const { id, neighborhood, box, pausedUntil } of subscriptions.forWeekday(weekday)) {
     if (pausedUntil !== null && pausedUntil > day) {
-      log.info('customer on a break', { subscription: id, until: pausedUntil });
+      log.info('customer is paused', { subscription: id, until: pausedUntil });
       continue;
     }
 

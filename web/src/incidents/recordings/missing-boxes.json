@@ -58,7 +58,7 @@
       "id": "count-the-boxes",
       "summary": "At the end of the job, compare the boxes packed with the customers due, and send an alert if some are unaccounted for.",
       "worth": "best",
-      "tradeoff": "The job said \"packing list ready\" and nobody had a reason to doubt it. This would have told you at 2:00 instead of 6:05, and it works whatever the cause is. The cost is one more thing to keep right: customers on a break or with an office note have to count as accounted for."
+      "tradeoff": "The job said \"packing list ready\" and nobody had a reason to doubt it. This would have told you at 2:00 instead of 6:05, and it works whatever the cause is. The cost is one more thing to keep right: customers who are paused or have an office note have to count as accounted for."
     },
     {
       "id": "test-the-middle",
@@ -84,7 +84,7 @@
   "timeline": [
     {
       "at": "2026-10-07T02:00:00Z",
-      "text": "Wednesday's list is complete: six boxes, and one customer on a break."
+      "text": "Wednesday's list is complete: six boxes, and one paused customer."
     },
     {
       "at": "2026-10-07T16:40:00Z",
@@ -135,7 +135,7 @@
         "",
         "  for (const { id, neighborhood, box, pausedUntil } of subscriptions.forWeekday(weekday)) {",
         "    if (pausedUntil !== null && pausedUntil > day) {",
-        "      log.info('customer on a break', { subscription: id, until: pausedUntil });",
+        "      log.info('customer is paused', { subscription: id, until: pausedUntil });",
         "      continue;",
         "    }",
         "",
@@ -167,7 +167,7 @@
         "  neighborhood: string;",
         "  /** The weekday it's delivered on: Mon, Tue, Wed and so on. */",
         "  weekday: string;",
-        "  /** The first day the customer wants boxes again, if they're having a break. */",
+        "  /** The first day the customer wants boxes again, if they've paused their boxes. */",
         "  pausedUntil: string | null;",
         "}",
         "",
@@ -194,7 +194,7 @@
         "      .run(id, customer, box, neighborhood, weekday, pausedUntil);",
         "  }",
         "",
-        "  /** Every subscription for a weekday, including the ones on a break. */",
+        "  /** Every subscription for a weekday, including the paused ones. */",
         "  forWeekday(weekday: string): Subscription[] {",
         "    return this.db",
         "      .prepare(",
@@ -274,7 +274,7 @@
     {
       "file": "src/packingJob.ts",
       "line": 26,
-      "reply": "This skips one customer on a break and carries on with the next. S-106 is on a break, and the job packed S-107 right after."
+      "reply": "This skips one paused customer and carries on with the next. S-106 is paused, and the job packed S-107 right after."
     },
     {
       "file": "src/deliveryZones.ts",
@@ -326,7 +326,7 @@
     {
       "at": "2026-10-07T02:00:00.160Z",
       "level": "info",
-      "message": "customer on a break",
+      "message": "customer is paused",
       "fields": {
         "subscription": "S-108",
         "until": "2026-10-14"
@@ -406,7 +406,7 @@
     {
       "at": "2026-10-08T02:00:00.120Z",
       "level": "info",
-      "message": "customer on a break",
+      "message": "customer is paused",
       "fields": {
         "subscription": "S-106",
         "until": "2026-10-22"
@@ -649,7 +649,7 @@
           null
         ]
       ],
-      "about": "Everyone who gets a box, and the day it's delivered. If paused_until is filled in, the customer is on a break until then."
+      "about": "Everyone who gets a box, and the day it's delivered. If paused_until is filled in, the customer is paused until then."
     },
     {
       "name": "packing_list",
@@ -749,7 +749,7 @@
   "deploys": [
     {
       "id": "86",
-      "title": "Let customers take a break",
+      "title": "Let customers pause their boxes",
       "author": "Marta",
       "at": "2026-09-28T13:10:00Z",
       "changes": [
@@ -763,7 +763,7 @@
             "-  for (const { id, neighborhood, box } of subscriptions.forWeekday(weekday)) {",
             "+  for (const { id, neighborhood, box, pausedUntil } of subscriptions.forWeekday(weekday)) {",
             "+    if (pausedUntil !== null && pausedUntil > day) {",
-            "+      log.info('customer on a break', { subscription: id, until: pausedUntil });",
+            "+      log.info('customer is paused', { subscription: id, until: pausedUntil });",
             "+      continue;",
             "+    }",
             "+",

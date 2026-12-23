@@ -25,7 +25,7 @@ test('only packs the boxes for that day', () => {
   assert.deepEqual(packingList.forDay(thursday), []);
 });
 
-test('skips a customer who is on a break, and packs the next one', () => {
+test('skips a paused customer, and packs the next one', () => {
   const { makeList, packingList } = openTestDepot([
     subscriber('S-1', { pausedUntil: '2026-10-15' }),
     subscriber('S-2', { pausedUntil: '2026-10-08' }),
