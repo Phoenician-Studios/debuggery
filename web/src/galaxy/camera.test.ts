@@ -66,8 +66,11 @@ describe('poseAlongFlight', () => {
 
   it('turns the short way round', () => {
     const from = { ...pose, yaw: 0.2 };
-    const halfway = poseAlongFlight(from, { ...to, yaw: Math.PI * 2 - 0.2 }, 0.5);
-    expect(halfway.yaw).toBeCloseTo(0);
+    const yaws = [0.25, 0.5, 0.75, 1].map(
+      (t) => poseAlongFlight(from, { ...to, yaw: Math.PI * 2 - 0.2 }, t).yaw,
+    );
+    expect(yaws.every((yaw) => Math.abs(yaw) < 0.2001)).toBe(true);
+    expect(yaws.at(-1)).toBeCloseTo(-0.2);
   });
 
   it('pulls back in the middle of a long trip', () => {

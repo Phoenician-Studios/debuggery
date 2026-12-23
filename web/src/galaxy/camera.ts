@@ -91,7 +91,8 @@ export function clampPitch(pitch: number): number {
  * the middle, so you see where you're going instead of skimming through the stars.
  */
 export function poseAlongFlight(from: Pose, to: Pose, t: number): Pose {
-  const eased = t * t * t * (t * (6 * t - 15) + 10);
+  // Leaves quickly and settles slowly, so arriving feels like coming to rest.
+  const eased = 1 - (1 - t * t * (3 - 2 * t)) ** 2.2;
   const trip = distance(from.target, to.target);
   const pullBack = Math.sin(Math.PI * eased) * trip * 0.3;
   return {
