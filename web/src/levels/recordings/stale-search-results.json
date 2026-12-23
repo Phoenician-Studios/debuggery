@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "id": "stale-search-results",
+  "title": "Searched for cat, got candles",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "medium",
+  "topics": [
+    "promises",
+    "async/await",
+    "race conditions"
+  ],
+  "bugReport": "The search dropdown in the header sometimes shows results for something you didn't type. I typed \"cat\" quickly and got candles and a copper kettle, which looks like the results for just \"c\". If I type slowly it's fine. It happens more on mobile and on slow connections.",
+  "files": [
+    {
+      "path": "src/searchBox.ts",
+      "lines": [
+        "export interface Product {",
+        "  name: string;",
+        "}",
+        "",
+        "/** Asks the search API for products matching a query. */",
+        "export type SearchApi = (query: string) => Promise<Product[]>;",
+        "",
+        "/**",
+        " * The search box in the site header. onInput runs on every keystroke and",
+        " * the dropdown shows whatever is in results.",
+        " */",
+        "export class SearchBox {",
+        "  results: Product[] = [];",
+        "  private readonly searchApi: SearchApi;",
+        "",
+        "  constructor(searchApi: SearchApi) {",
+        "    this.searchApi = searchApi;",
+        "  }",
+        "",
+        "  async onInput(query: string): Promise<void> {",
+        "    const found = await this.searchApi(query);",
+        "    this.results = found;",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/searchBox.ts",
+    "line": 22
+  },
+  "probes": [
+    {
+      "id": "arrived",
+      "label": "response that just arrived",
+      "file": "src/searchBox.ts",
+      "line": 22,
+      "hits": [
+        {
+          "step": 1,
+          "value": "{ query: 'cat', found: [ 'Cat bed', 'Cat flap' ] }"
+        },
+        {
+          "step": 2,
+          "value": "{ query: 'ca', found: [ 'Candle', 'Cat bed', 'Cat flap' ] }"
+        },
+        {
+          "step": 3,
+          "value": "{ query: 'c', found: [ 'Candle', 'Cat bed', 'Cat flap', 'Copper kettle' ] }"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "ignore-stale-responses",
+      "summary": "Remember the latest query, and when a response arrives, drop it unless it's for that query.",
+      "snippet": "this.latestQuery = query;\nconst found = await this.searchApi(query);\nif (query !== this.latestQuery) return;\nthis.results = found;",
+      "correct": true
+    },
+    {
+      "id": "debounce-input",
+      "summary": "Debounce the input by 20ms so only the last keystroke in a burst sends a request.",
+      "snippet": "clearTimeout(this.timer);\nthis.timer = setTimeout(async () => {\n  this.results = await this.searchApi(query);\n}, 20);",
+      "correct": false
+    },
+    {
+      "id": "keep-longest-query",
+      "summary": "Only show a response if its query is at least as long as the one currently shown, since a longer query is the newer one.",
+      "snippet": "const found = await this.searchApi(query);\nif (query.length < this.shownQuery.length) return;\nthis.shownQuery = query;\nthis.results = found;",
+      "correct": false
+    }
+  ],
+  "explanation": "Each keystroke starts its own request, and the responses don't come back in the order the requests went out. A one-letter query matches more products, so \"c\" takes the longest. \"ca\" and \"cat\" answer first and fill the dropdown correctly, then the \"c\" response arrives last and overwrites them. The arrived probe shows the order the responses came in. Debouncing cuts down the requests, but a request started before a pause in typing can still arrive after a later one. Comparing query lengths breaks as soon as someone deletes a letter.",
+  "bestPractice": "When several requests for the same thing can be in flight, only apply a response if it's still the latest one: check it against the newest query or a request id, or cancel the old request with an AbortController. Debounce on top of that if you want fewer requests."
+}

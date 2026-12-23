@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "id": "week-fill-shared",
+  "title": "Spin class, every day of the week",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "difficulty": "easy",
+  "topics": [
+    "arrays",
+    "references"
+  ],
+  "bugReport": "The new timetable screen at the gym lists every class on every day. Monday shows Monday's yoga plus Wednesday's spin, and so does every other day, even Saturday when nothing is booked. The bookings themselves have the right days in the database.",
+  "files": [
+    {
+      "path": "src/timetable.js",
+      "lines": [
+        "const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];",
+        "",
+        "/**",
+        " * Groups a week's class bookings by day for the studio's timetable screen.",
+        " * Each booking has a dayIndex from 0 (Monday) to 6 (Sunday).",
+        " */",
+        "export function bookingsByDay(bookings) {",
+        "  const week = new Array(7).fill([]);",
+        "  for (const booking of bookings) {",
+        "    week[booking.dayIndex].push(booking.className);",
+        "  }",
+        "  return DAYS.map((day, index) => ({ day, classes: week[index] }));",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/timetable.js",
+    "line": 8
+  },
+  "probes": [
+    {
+      "id": "pushed",
+      "label": "Monday's list after this booking",
+      "file": "src/timetable.js",
+      "line": 11,
+      "hits": [
+        {
+          "step": 1,
+          "value": "[ 'Morning yoga' ]"
+        },
+        {
+          "step": 2,
+          "value": "[ 'Morning yoga', 'Spin' ]"
+        }
+      ]
+    },
+    {
+      "id": "same-list",
+      "label": "Monday and Sunday share one array?",
+      "file": "src/timetable.js",
+      "line": 12,
+      "hits": [
+        {
+          "step": 3,
+          "value": "true"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "array-from",
+      "summary": "Build the week with Array.from and a function that returns a new empty array for each day.",
+      "snippet": "const week = Array.from({ length: 7 }, () => []);",
+      "correct": true
+    },
+    {
+      "id": "spread-then-fill",
+      "summary": "Spread the new array first so its slots exist, then fill it.",
+      "snippet": "const week = [...new Array(7)].fill([]);",
+      "correct": false
+    },
+    {
+      "id": "fill-with-copy",
+      "summary": "Fill the week with a copy of an empty array, made with slice, so it isn't a shared literal.",
+      "snippet": "const week = new Array(7).fill([].slice());",
+      "correct": false
+    }
+  ],
+  "explanation": "fill takes one value and puts that same value in every slot. When the value is an array, all seven slots hold the same array. Pushing Monday's yoga into week[0] pushes it into the one array every day shares, so each day shows every class. The probes show Monday's list growing with every booking, whatever its day, and week[0] === week[6] is true. Spreading first doesn't change what fill does. [].slice() makes one copy before fill runs, and fill then shares that copy across all seven days.",
+  "bestPractice": "To fill an array with objects or arrays, use Array.from({ length: n }, () => []) so the function runs once per slot. Keep fill for numbers, strings and other values that can't be changed in place."
+}
