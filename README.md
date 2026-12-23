@@ -66,7 +66,7 @@ To set them up from nothing, sign in to the debuggery Cloudflare account, open W
 
 The branch settings are under Settings > Build > Branch control. The names have to match `wrangler.jsonc`. Neither site needs variables or secrets, and the Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
 
-The deploy commands apply any new database migrations first, so the build's API token needs the D1 Edit permission as well as the ones Cloudflare gives it.
+The deploy commands apply any new database migrations first. That needs D1 Edit on the build's API token, which the token Cloudflare creates already has.
 
 To deploy production from your own machine instead, run `pnpm wrangler login`, then `pnpm build` and `pnpm run deploy:production`.
 
