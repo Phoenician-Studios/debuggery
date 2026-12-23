@@ -4,6 +4,9 @@
   "name": "debuggery",
   "main": "worker/src/index.ts",
   "compatibility_date": "2026-12-01",
+  // Each site answers only at its own domain. These would serve copies at workers.dev addresses.
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
     // Lets the API read progress-catalog.json, which lists every Level, Galaxy and Problem.
