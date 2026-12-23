@@ -221,3 +221,8 @@
     font-size: 0.8125rem;
   }
 }
+
+.cost-letters {
+  padding: 0;
+  list-style: none;
+}

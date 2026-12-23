@@ -1,0 +1,54 @@
+class Graph {
+    private final List<String> nodes;
+    private final Map<String, Integer> numbers = new HashMap<>();
+    private final boolean[][] cells;
+
+    Graph(List<String> nodes) {
+        this.nodes = List.copyOf(nodes);
+        for (var node : nodes) numbers.put(node, numbers.size());
+        cells = new boolean[nodes.size()][nodes.size()];
+    }
+
+    void connect(String a, String b) {
+        cells[numberOf(a)][numberOf(b)] = true;
+        cells[numberOf(b)][numberOf(a)] = true;
+    }
+
+    boolean isConnected(String a, String b) {
+        return cells[numberOf(a)][numberOf(b)];
+    }
+
+    List<String> neighbours(String node) {
+        var row = cells[numberOf(node)];
+        return nodes.stream().filter(other -> row[numberOf(other)]).toList();
+    }
+
+    @Override
+    public String toString() {
+        var lines = new StringJoiner("\n");
+        for (var row : cells) {
+            var line = new StringBuilder();
+            for (var connected : row) line.append(connected ? '#' : '.');
+            lines.add(line);
+        }
+        return lines.toString();
+    }
+
+    private int numberOf(String node) {
+        var number = numbers.get(node);
+        if (number == null) throw new NoSuchElementException("There's no " + node);
+        return number;
+    }
+}
+
+void main() {
+    var roads = new Graph(List.of("Ashford", "Brook", "Clay", "Dunmore", "Elm"));
+    roads.connect("Ashford", "Brook");
+    roads.connect("Ashford", "Clay");
+    roads.connect("Clay", "Dunmore");
+
+    IO.println("Next to Ashford: " + String.join(" ", roads.neighbours("Ashford")));
+    IO.println("Brook to Clay: " + roads.isConnected("Brook", "Clay"));
+    IO.println("Clay to Ashford: " + roads.isConnected("Clay", "Ashford"));
+    IO.println(roads);
+}

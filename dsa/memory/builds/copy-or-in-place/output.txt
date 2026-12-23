@@ -1,0 +1,2 @@
+New list: d c b a, kept 4 extra
+In place: d c b a, kept 1 extra

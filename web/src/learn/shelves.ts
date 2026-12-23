@@ -24,13 +24,22 @@ const trackSubject = (id: TrackId): Subject => ({
   pages: lessonsIn(id),
 });
 
+const bigO: Subject = {
+  id: 'big-o',
+  name: 'Big O',
+  about: 'How to work out what code costs in time and memory, in TypeScript, Java or Python.',
+  href: topicsHref('big-o'),
+  unit: 'pages',
+  pages: topics.filter(({ kind }) => kind === 'cost'),
+};
+
 const dataStructures: Subject = {
   id: 'dsa',
-  name: 'Data structures',
-  about: 'How each one works and how to build it yourself, in TypeScript, Java or Python.',
-  href: topicsHref,
+  name: 'Data structures and algorithms',
+  about: 'How each one works and how to write it yourself, in TypeScript, Java or Python.',
+  href: topicsHref('dsa'),
   unit: 'pages',
-  pages: topics,
+  pages: topics.filter(({ kind }) => kind !== 'cost'),
 };
 
 /** How the Learn page groups its subjects. */
@@ -39,5 +48,5 @@ export const shelves: readonly { name: string; subjects: readonly Subject[] }[] 
     name: 'Languages and frameworks',
     subjects: (['javascript', 'java', 'spring', 'react', 'angular'] as const).map(trackSubject),
   },
-  { name: 'Foundations', subjects: [trackSubject('math'), dataStructures] },
+  { name: 'Foundations', subjects: [bigO, trackSubject('math'), dataStructures] },
 ];

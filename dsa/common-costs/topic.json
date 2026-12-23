@@ -1,0 +1,16 @@
+{
+  "id": "common-costs",
+  "kind": "cost",
+  "order": 2,
+  "title": "The costs you will meet",
+  "summary": "Six of them cover nearly everything.",
+  "minutes": 9,
+  "chart": "growth",
+  "problems": [],
+  "builds": [
+    { "id": "barely-growing", "title": "O(1) and O(log n)" },
+    { "id": "in-step", "title": "O(n) and O(n log n)" },
+    { "id": "running-away", "title": "O(n²) and O(2ⁿ)" }
+  ],
+  "costs": []
+}

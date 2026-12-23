@@ -1,0 +1,14 @@
+{
+  "id": "what-one-line-costs",
+  "kind": "cost",
+  "order": 6,
+  "title": "What one line costs",
+  "summary": "The price of the methods you use every day.",
+  "minutes": 9,
+  "problems": [],
+  "builds": [
+    { "id": "take-from-the-front", "title": "Take from the front, or move a marker" },
+    { "id": "join-text", "title": "Join text bit by bit, or once" }
+  ],
+  "costs": []
+}
