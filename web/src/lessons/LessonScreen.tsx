@@ -20,8 +20,8 @@ interface LessonScreenProps {
 }
 
 export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenProps) {
-  const headingRef = usePageHeading();
   const track = findTrack(lesson.track);
+  const headingRef = usePageHeading(track.name);
   const exampleNumber = (index: number) =>
     parts.slice(0, index + 1).filter((part) => part.kind === 'example').length;
 
