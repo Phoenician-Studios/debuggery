@@ -1,0 +1,10 @@
+{
+  "id": "db-isolation",
+  "track": "databases",
+  "order": 5,
+  "title": "Isolation levels",
+  "summary": "What a transaction sees while others are writing.",
+  "minutes": 7,
+  "concepts": ["transactions", "concurrency"],
+  "buildsOn": ["db-lost-updates"]
+}

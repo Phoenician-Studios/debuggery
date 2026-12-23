@@ -1,0 +1,10 @@
+{
+  "id": "spring-security",
+  "track": "spring",
+  "order": 12,
+  "title": "Who may do what",
+  "summary": "Signing in, roles, and the check that Spring can't do for you.",
+  "minutes": 7,
+  "concepts": ["security", "http-apis"],
+  "buildsOn": ["spring-rest"]
+}

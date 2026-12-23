@@ -15,4 +15,5 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0009](0009-codebase-rounds-in-the-workbench.md)         | Codebase rounds live in the Workbench                                            | Proposed |
 | [0010](0010-one-page-per-structure-three-languages.md)   | One page per data structure, with the code in three languages                    | Accepted |
 | [0011](0011-cloudflare-counts-visits.md)                 | Cloudflare counts visits                                                         | Accepted |
+| [0012](0012-players-write-their-own-fix.md)              | Players write their own fix on JavaScript and TypeScript Levels                  | Proposed |
 | [0013](0013-production-incidents.md)                     | Production incidents are recorded like Levels, and stay off the path to a Galaxy | Proposed |
