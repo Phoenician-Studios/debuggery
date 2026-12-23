@@ -1,0 +1,9 @@
+{
+  "id": "react-custom-hooks",
+  "track": "react",
+  "order": 5,
+  "title": "Your own hooks",
+  "summary": "Sharing behaviour between components, and the rules hooks depend on.",
+  "minutes": 6,
+  "concepts": ["state", "effects"]
+}

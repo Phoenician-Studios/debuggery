@@ -1,0 +1,124 @@
+A promise gives you one answer. An observable can give you many over time, and does nothing until someone subscribes. Angular uses them for HTTP requests, route changes and form values.
+
+```ts
+import { Observable } from 'rxjs';
+
+const countdown = new Observable<number>((subscriber) => {
+  console.log('started');
+  subscriber.next(2);
+  subscriber.next(1);
+  subscriber.complete();
+});
+
+console.log('nothing yet');
+countdown.subscribe((n) => console.log(`first: ${n}`));
+countdown.subscribe({
+  next: (n) => console.log(`second: ${n}`),
+  complete: () => console.log('done'),
+});
+```
+
+```output
+nothing yet
+started
+first: 2
+first: 1
+started
+second: 2
+second: 1
+done
+```
+
+It started twice, once for each subscriber. With `HttpClient` that means two requests. If a page asks the server for the same thing twice, look for two subscriptions, often two `async` pipes in one template.
+
+## Search as you type
+
+This is the classic interview question, and the reason many people like RxJS. Wait until the typing stops, skip a repeat, and forget the old request when a new one starts.
+
+```ts
+import { debounceTime, delay, distinctUntilChanged, of, Subject, switchMap, tap } from 'rxjs';
+
+const waits: Record<string, number> = { par: 300, paris: 50 };
+const search = (term: string) => {
+  console.log(`ask the server for ${term}`);
+  return of(`results for ${term}`).pipe(delay(waits[term] ?? 0));
+};
+const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const typed = new Subject<string>();
+typed
+  .pipe(debounceTime(100), distinctUntilChanged(), switchMap(search))
+  .subscribe((results) => console.log(results));
+
+typed.next('p');
+typed.next('pa');
+typed.next('par');
+await pause(200);
+typed.next('paris');
+await pause(500);
+```
+
+```output
+ask the server for par
+ask the server for paris
+results for paris
+```
+
+The answer for "par" was slow, and it never arrived. `switchMap` dropped it when "paris" came along. Its relatives differ in what they do when a new value comes while the last one is still busy:
+
+| Operator     | A new value arrives while one is busy | Good for                   |
+| ------------ | ------------------------------------- | -------------------------- |
+| `switchMap`  | Drop the old one                      | Searching, changing page   |
+| `concatMap`  | Wait in line                          | Saving changes in order    |
+| `mergeMap`   | Run both                              | Independent work           |
+| `exhaustMap` | Ignore the new one                    | A pay button pressed twice |
+
+Don't use `switchMap` for saving. A dropped answer doesn't mean the server didn't do the work.
+
+Put `catchError` inside the function you give `switchMap`. An error that reaches the outer stream ends it, and the search box stops working until the page is reloaded.
+
+## Stop when the component goes
+
+A subscription to something that never ends keeps running after the component is gone, and keeps the component in memory. `takeUntilDestroyed` ends it for you.
+
+```ts
+import { Component } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TestBed } from '@angular/core/testing';
+import { Subject } from 'rxjs';
+
+const messages = new Subject<string>();
+
+@Component({ selector: 'app-careless', template: `` })
+class Careless {
+  constructor() {
+    messages.subscribe((text) => console.log(`careless got ${text}`));
+  }
+}
+
+@Component({ selector: 'app-tidy', template: `` })
+class Tidy {
+  constructor() {
+    messages.pipe(takeUntilDestroyed()).subscribe((text) => console.log(`tidy got ${text}`));
+  }
+}
+
+const careless = TestBed.createComponent(Careless);
+const tidy = TestBed.createComponent(Tidy);
+messages.next('one');
+careless.destroy();
+tidy.destroy();
+messages.next('two');
+```
+
+```output
+careless got one
+tidy got one
+careless got two
+```
+
+A request from `HttpClient` ends by itself after one answer. Streams such as `valueChanges`, `interval` and your own subjects don't.
+
+## Observable or signal?
+
+Use a signal for a value that always exists, such as the selected tab or the list on the screen. Use an observable for events over time, when you need to wait, combine or cancel. `toSignal` turns the end of a stream into a signal for your template, and it unsubscribes for you too.

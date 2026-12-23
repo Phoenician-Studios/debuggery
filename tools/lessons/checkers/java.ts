@@ -3,13 +3,17 @@ import { delimiter, join } from 'node:path';
 import { exec, type ExecResult } from '../../levels/runners/exec.ts';
 import { difference, type Checker, type Example } from '../example.ts';
 
-/** Runs each example as a program of its own. The first class in it has the main method. */
+/**
+ * Runs each example as a program of its own. Java names the class around a bare `void main()`
+ * after the file, so the file needs a name that a class could have.
+ */
 export const checkJava: Checker = async (examples, scratchDir) => {
   const mistakes: string[] = [];
-  for (const { name, code, output } of examples) {
-    const file = join(scratchDir, `${name}.java`);
-    await writeFile(file, code);
-    mistakes.push(...difference(name, printedBy(await runJava([file], scratchDir)), output));
+  for (const example of examples) {
+    const file = join(scratchDir, `${identifierFor(example)}.java`);
+    await writeFile(file, example.code);
+    const run = await runJava([file], scratchDir);
+    mistakes.push(...difference(example.name, printedBy(run), example.output));
   }
   return mistakes;
 };
@@ -24,9 +28,9 @@ export const checkSpring: Checker = async (examples, scratchDir) => {
   await copyFile(join(supportDir, 'application.properties'), join(resources, 'application.properties')); // prettier-ignore
   for (const example of examples) {
     // A package each, because Spring picks up everything in the application's package.
-    const folder = join(scratchDir, 'src/main/java', packageFor(example));
+    const folder = join(scratchDir, 'src/main/java', identifierFor(example));
     await mkdir(folder, { recursive: true });
-    const source = `package ${packageFor(example)};\n\n${example.code}\n`;
+    const source = `package ${identifierFor(example)};\n\n${example.code}\n`;
     await writeFile(join(folder, 'Example.java'), source);
   }
 
@@ -41,17 +45,18 @@ export const checkSpring: Checker = async (examples, scratchDir) => {
   const classpath = [join(scratchDir, 'target/classes'), libraries].join(delimiter);
   const mistakes: string[] = [];
   for (const example of examples) {
-    const args = ['-cp', classpath, `${packageFor(example)}.${mainClassOf(example)}`];
+    const args = ['-cp', classpath, `${identifierFor(example)}.${mainClassOf(example)}`];
     const run = await runJava(args, scratchDir);
     mistakes.push(...difference(example.name, printedBy(run), example.output));
   }
   return mistakes;
 };
 
-const packageFor = ({ name }: Example) => name.replaceAll('-', '_');
+/** `java-streams-1` can't name a class or a package, and `java_streams_1` can. */
+const identifierFor = ({ name }: Example) => name.replaceAll('-', '_');
 
 function mainClassOf({ name, code }: Example): string {
-  const [, mainClass] = /@SpringBootApplication\s+class (\w+)/.exec(code) ?? [];
+  const [, mainClass] = /@SpringBootApplication\s(?:@\w+\s)*class (\w+)/.exec(code) ?? [];
   if (!mainClass) throw new Error(`${name} has no @SpringBootApplication class`);
   return mainClass;
 }

@@ -1,5 +1,5 @@
 import { relatedBy } from '../concepts/concepts.ts';
-import { lessonHref, lessonsHref, problemHref } from '../practice/practiceRoute.ts';
+import { lessonHref, trackHref, problemHref } from '../practice/practiceRoute.ts';
 import { ProseHtml } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
@@ -24,8 +24,8 @@ export function LessonScreen({ lesson, startRun }: LessonScreenProps) {
 
   return (
     <article className="lesson">
-      <a className="back-link" href={lessonsHref}>
-        ← All lessons
+      <a className="back-link" href={trackHref(lesson.track)}>
+        ← {track.name} lessons
       </a>
       <h1 ref={headingRef} tabIndex={-1}>
         {lesson.title}

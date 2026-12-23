@@ -1,0 +1,9 @@
+{
+  "id": "spring-beans",
+  "track": "spring",
+  "order": 1,
+  "title": "Beans and dependency injection",
+  "summary": "Who creates your objects, and how they find each other.",
+  "minutes": 6,
+  "concepts": ["dependency-injection"]
+}

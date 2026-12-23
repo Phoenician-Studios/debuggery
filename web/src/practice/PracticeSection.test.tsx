@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { act, cleanup, configure, render, screen, within } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
-import { lessons } from '../lessons/catalog.ts';
+import { lessons, lessonsIn } from '../lessons/catalog.ts';
+import { findTrack, trackIds } from '../lessons/tracks.ts';
 import { problems } from '../problems/catalog.ts';
 import type { RunResult } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
@@ -102,7 +103,10 @@ describe('Problems', () => {
     type('wrong');
     expect(await types.findByText(/^TypeScript found 1 error\./)).toBeInTheDocument();
     expect(types.getByRole('listitem')).toHaveTextContent(`Line 1 ${error.message}`);
-    expect(container.querySelector('.cm-lintRange-error')).toHaveTextContent('wrong');
+    // The editor underlines it in an effect, which can come just after the list appears.
+    await waitFor(() =>
+      expect(container.querySelector('.cm-lintRange-error')).toHaveTextContent('wrong'),
+    );
     expect(check).not.toHaveBeenCalledWith('wron');
     await expectNoAxeViolations(container);
 
@@ -209,8 +213,51 @@ describe('Problems', () => {
 describe('Lessons', () => {
   it('lists every lesson', async () => {
     const { container } = render(<PracticeSection route={{ screen: 'lessons' }} />);
-    expect(screen.getAllByRole('listitem')).toHaveLength(lessons.length);
+    for (const { title } of lessons) {
+      expect(screen.getByRole('link', { name: new RegExp(`^${title}`) })).toBeInTheDocument();
+    }
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(
+      trackIds.map((id) => findTrack(id).name),
+    );
     await expectNoAxeViolations(container);
+  });
+
+  it("lists one track's lessons at its own address", async () => {
+    const { container } = render(<PracticeSection route={{ screen: 'lessons', track: 'java' }} />);
+    const java = screen.getByRole('region', { name: 'Java' });
+    expect(within(java).getAllByRole('listitem')).toHaveLength(lessonsIn('java').length);
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Java' })).toHaveAttribute('aria-current', 'page');
+    await expectNoAxeViolations(container);
+  });
+
+  it.each(trackIds.filter((id) => !findTrack(id).runsInBrowser))(
+    'shows %s examples to read, with nothing to run',
+    async (track) => {
+      const [first, second] = lessonsIn(track);
+      const { container } = render(
+        <PracticeSection
+          route={{ screen: 'lesson', lessonId: required(first, 'a lesson').id }}
+          startRun={startRun}
+        />,
+      );
+      const example = within(screen.getByRole('region', { name: 'Example 1' }));
+      expect(example.getByText('Prints')).toBeInTheDocument();
+      expect(example.getByRole('group', { name: 'Example 1, code' })).toBeInTheDocument();
+      expect(example.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Run it' })).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /^Next lesson: / })).toHaveAttribute(
+        'href',
+        `#/lessons/${required(second, 'a second lesson').id}`,
+      );
+      await expectNoAxeViolations(container);
+    },
+  );
+
+  it('ends each track without a next lesson', () => {
+    const last = required(lessonsIn('javascript').at(-1), 'a lesson');
+    render(<PracticeSection route={{ screen: 'lesson', lessonId: last.id }} />);
+    expect(screen.queryByRole('link', { name: /^Next lesson: / })).not.toBeInTheDocument();
   });
 
   it('shows what an example prints, and what it prints after a run', async () => {

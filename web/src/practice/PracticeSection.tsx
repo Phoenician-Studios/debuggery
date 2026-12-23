@@ -28,7 +28,7 @@ export default function PracticeSection({
   const [store] = useState(() => givenStore ?? browserStore());
 
   if (route.screen === 'problems') return <ProblemsScreen store={store} />;
-  if (route.screen === 'lessons') return <LessonsScreen />;
+  if (route.screen === 'lessons') return <LessonsScreen track={route.track} />;
 
   if (route.screen === 'problem') {
     const problem = findProblem(route.problemId);

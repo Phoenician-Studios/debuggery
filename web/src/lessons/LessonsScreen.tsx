@@ -1,9 +1,10 @@
-import { lessonHref, problemsHref } from '../practice/practiceRoute.ts';
+import { lessonHref, lessonsHref, problemsHref, trackHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { lessonsIn } from './catalog.ts';
 import { findTrack, trackIds, type TrackId } from './tracks.ts';
 
-export function LessonsScreen() {
+/** Every lesson, or only one track's when the address names it. */
+export function LessonsScreen({ track }: { track?: TrackId | undefined }) {
   const headingRef = usePageHeading();
   return (
     <div className="practice-list">
@@ -16,16 +17,29 @@ export function LessonsScreen() {
       </p>
       <nav aria-label="Subjects">
         <ul className="lesson-tracks">
+          <li>
+            <a
+              className="button button--quiet"
+              href={lessonsHref}
+              aria-current={track ? undefined : 'page'}
+            >
+              All
+            </a>
+          </li>
           {trackIds.map((id) => (
             <li key={id}>
-              <button type="button" className="button button--quiet" onClick={() => goTo(id)}>
+              <a
+                className="button button--quiet"
+                href={trackHref(id)}
+                aria-current={id === track ? 'page' : undefined}
+              >
                 {findTrack(id).name}
-              </button>
+              </a>
             </li>
           ))}
         </ul>
       </nav>
-      {trackIds.map((id) => (
+      {(track ? [track] : trackIds).map((id) => (
         <TrackLessons key={id} track={id} />
       ))}
     </div>
@@ -34,20 +48,11 @@ export function LessonsScreen() {
 
 const headingId = (track: TrackId) => `lessons-${track}`;
 
-/** A button instead of a link, because the address after the # says which page is open. */
-function goTo(track: TrackId): void {
-  const heading = document.getElementById(headingId(track));
-  heading?.scrollIntoView();
-  heading?.focus({ preventScroll: true });
-}
-
 function TrackLessons({ track }: { track: TrackId }) {
   const { name, about } = findTrack(track);
   return (
     <section aria-labelledby={headingId(track)}>
-      <h2 id={headingId(track)} tabIndex={-1}>
-        {name}
-      </h2>
+      <h2 id={headingId(track)}>{name}</h2>
       <p>{about}</p>
       <ol className="practice-list__items">
         {lessonsIn(track).map(({ id, title, summary, minutes }) => (
