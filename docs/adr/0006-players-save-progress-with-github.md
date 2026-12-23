@@ -14,7 +14,7 @@ We compared three ways:
 | A private save code     | No account and nothing personal stored                     | Anyone who loses the code loses their progress     |
 | A file to save and load | No server                                                  | Moving between devices is a manual step every time |
 
-Clement chose GitHub.
+We chose GitHub.
 
 ## Decision
 
@@ -41,7 +41,7 @@ We don't store an email address, a photo, an IP address or any code they write.
 
 **Dev and production.** Each site has its own database, its own GitHub OAuth app and its own secrets. The session cookie belongs to one address only, so signing in to dev does nothing on debuggery.io.
 
-**What it costs.** Nothing at first. In December 2026 the free plans allow 100,000 Worker requests and 100,000 written rows a day, and 5 GB of storage. If we reach a daily limit, saving stops until midnight UTC while the game carries on in the browser. Paid Workers start at $5 a month, and moving to them is Clement's decision.
+**What it costs.** Nothing at first. In December 2026 the free plans allow 100,000 Worker requests and 100,000 written rows a day, and 5 GB of storage. If we reach a daily limit, saving stops until midnight UTC while the game carries on in the browser. Paid Workers start at $5 a month, and moving to them would be a separate decision.
 
 ## Consequences
 

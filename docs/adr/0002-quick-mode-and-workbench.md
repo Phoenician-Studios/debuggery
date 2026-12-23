@@ -4,7 +4,7 @@ Status: Accepted (2026-12-21)
 
 ## Context
 
-Debuggery has to be useful to Clement himself: practising judgement, best practices and a language, and preparing for live-coding interviews where you are handed a real codebase, asked to find bugs and add a feature. Picking a fix from options (0001) trains diagnosis but not writing the fix.
+Debuggery has to be useful to working developers: for practising judgement, best practices and a language, and for preparing for live-coding interviews, where you are handed a real codebase, asked to find bugs and add a feature. Picking a fix from options (0001) trains diagnosis but not writing the fix.
 
 ## Decision
 

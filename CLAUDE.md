@@ -1,6 +1,6 @@
 # Debuggery
 
-An arcade of short games that train the parts of coding AI is wearing down: reading, debugging and reviewing code. The first game is Bug Hunt. It is also Clement's own practice tool for judgement, best practices and live-coding interviews, so realism beats cleverness. See README.md for layout and commands.
+An arcade of short games that train the parts of coding AI is wearing down: reading, debugging and reviewing code. The first game is Bug Hunt. It's also a practice tool for judgement, best practices and live-coding interviews, so realism beats cleverness. See README.md for layout and commands.
 
 ## Tickets
 
@@ -18,6 +18,7 @@ Statuses: To Do > In Progress > In Review > Done.
 - The pull request description lists the ticket's acceptance criteria as a checklist and says how each was verified.
 - `main` only changes through pull requests.
 - No `Co-Authored-By` lines in commit messages.
+- This repo is public. Files, commit messages and pull requests never name the person behind a decision or quote a private conversation. Write down the decision and its reason. Personal notes go in the private debuggery-sessions repo.
 
 ## Words and decisions
 
