@@ -1,0 +1,3 @@
+Each node also links back to the one before it. Now a node can take itself out of the list, because it knows both of its neighbours. That's worth the extra link when something else holds on to nodes. A cache keeps a hash map from key to node, and moves a node to the front each time it's read.
+
+This version closes the list into a ring with one extra node that holds no item, called a sentinel. Its `next` is the first node and its `previous` is the last. Every real node then always has a neighbour on both sides, so there are no special cases for an empty list or for the ends. Compare `remove` here with the one above.
