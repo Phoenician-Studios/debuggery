@@ -6,6 +6,7 @@ import { BugHunt } from '../bug-hunt/BugHunt.tsx';
 import { levels } from '../bug-hunt/catalog.ts';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { loadSolved, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
 import { required } from '../test/required.ts';
@@ -242,6 +243,17 @@ describe('resetting progress', () => {
     ).toBeInTheDocument();
   });
 
+  it('marks problems as unsolved and tells the page, even when no star is lit', async () => {
+    const user = userEvent.setup();
+    const store = inMemoryStore();
+    saveSolved(store, 'every-page');
+    const onReset = vi.fn(() => expect(loadSolved(store)).toEqual([]));
+    render(<BugHunt store={store} onReset={onReset} />);
+    await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(onReset).toHaveBeenCalledOnce();
+  });
+
   it('leaves admin view on', async () => {
     const user = userEvent.setup();
     const store = storeWithSolved(homeLevels.slice(0, 1));
@@ -272,5 +284,17 @@ describe('admin view', () => {
     await user.click(screen.getByRole('button', { name: 'Turn off' }));
     goTo(galaxyHref('java'));
     expect(screen.getByRole('dialog', { name: 'Java Premium' })).toBeInTheDocument();
+  });
+});
+
+describe('progress from the player’s account', () => {
+  it('lights stars and opens galaxies once it is in the store', () => {
+    const store = inMemoryStore();
+    const { rerender } = render(<BugHunt store={store} storeVersion={0} />);
+    expect(screen.getByRole('link', { name: /Java\s*Locked/ })).toBeInTheDocument();
+
+    persistBestScores(store, Object.fromEntries(homeLevels.map(({ id }) => [id, 80])));
+    rerender(<BugHunt store={store} storeVersion={1} />);
+    expect(screen.getByRole('link', { name: /Java\s*0 of/ })).toBeInTheDocument();
   });
 });

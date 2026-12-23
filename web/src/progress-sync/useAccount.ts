@@ -1,0 +1,97 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { fetchSession, signOut, type Session } from '../account/session.ts';
+import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import { progressApi, SignedOutError } from './progressApi.ts';
+import { syncProgress } from './syncProgress.ts';
+import { loadSyncRecord, updateSyncRecord } from './syncRecord.ts';
+
+export type SaveStatus = 'saving' | 'saved' | 'waiting';
+
+export interface Account {
+  /** Null until the API answers, and for as long as it can't be reached. */
+  session: Session | null;
+  saveStatus: SaveStatus;
+  /** Goes up each time progress from the account has been written to the store. */
+  storeVersion: number;
+  /** Saves what's in the store. Safe to call often, and when nobody is signed in. */
+  save: () => void;
+  /** Clears the account as well, now or once it can be reached. */
+  reset: () => void;
+  /** Resolves to whether the session ended. */
+  signOut: () => Promise<boolean>;
+}
+
+/** Who is signed in, and keeping their progress the same here as in their account. */
+export function useAccount(store: KeyValueStore): Account {
+  const [session, setSession] = useState<Session | null>(null);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('saving');
+  const [storeVersion, setStoreVersion] = useState(0);
+  /** One sync at a time. Anything that comes up during one is left for a second. */
+  const work = useRef({ isRunning: false, isWaiting: false });
+
+  const sync = useCallback(
+    async (playerId: number) => {
+      if (work.current.isRunning) {
+        work.current.isWaiting = true;
+        return;
+      }
+      work.current.isRunning = true;
+      setSaveStatus('saving');
+      try {
+        do {
+          work.current.isWaiting = false;
+          await syncProgress(store, progressApi, playerId);
+        } while (work.current.isWaiting);
+        setSaveStatus('saved');
+        setStoreVersion((version) => version + 1);
+      } catch (error) {
+        setSaveStatus('waiting');
+        if (error instanceof SignedOutError) {
+          updateSyncRecord(store, { isSignedIn: false });
+          setSession((current) => current && { ...current, player: null });
+        }
+      } finally {
+        work.current.isRunning = false;
+      }
+    },
+    [store],
+  );
+
+  useEffect(() => {
+    const catchUp = () =>
+      void fetchSession().then((found) => {
+        if (!found) return;
+        setSession(found);
+        if (found.player) void sync(found.player.id);
+        else updateSyncRecord(store, { isSignedIn: false });
+      });
+    catchUp();
+    window.addEventListener('online', catchUp);
+    return () => window.removeEventListener('online', catchUp);
+  }, [store, sync]);
+
+  const playerId = session?.player?.id;
+  const save = useCallback(() => {
+    if (playerId !== undefined) void sync(playerId);
+  }, [playerId, sync]);
+
+  return {
+    session,
+    saveStatus,
+    storeVersion,
+    save,
+    reset: () => {
+      // After signing out, resetting is about this browser only.
+      if (loadSyncRecord(store)?.isSignedIn) updateSyncRecord(store, { isResetPending: true });
+      save();
+    },
+    signOut: async () => {
+      const isSignedOut = await signOut();
+      if (isSignedOut) {
+        updateSyncRecord(store, { isSignedIn: false });
+        setSession((current) => current && { ...current, player: null });
+      }
+      return isSignedOut;
+    },
+  };
+}

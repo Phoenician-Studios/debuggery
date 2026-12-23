@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import type { Recording } from '../levels/recording.ts';
@@ -30,6 +30,8 @@ interface GalaxyScreenProps {
   isAdmin: boolean;
   hasProgress: boolean;
   onReset: () => void;
+  /** Signing in and out, if the page offers it. */
+  account?: ReactNode;
 }
 
 export function GalaxyScreen({
@@ -43,6 +45,7 @@ export function GalaxyScreen({
   isAdmin,
   hasProgress,
   onReset,
+  account,
 }: GalaxyScreenProps) {
   const hasMotion = !useReducedMotion();
   const [highlightedLevelId, setHighlightedLevelId] = useState<string | null>(null);
@@ -146,6 +149,7 @@ export function GalaxyScreen({
             isAdmin={isAdmin}
             hasProgress={hasProgress}
             onReset={onReset}
+            account={account}
           />
         )}
       </div>

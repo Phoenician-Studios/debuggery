@@ -551,6 +551,11 @@ button:disabled {
   margin: 0;
 }
 
+.account__note {
+  margin: 0.5rem 0 0;
+  color: var(--ink-soft);
+}
+
 .account__player {
   display: flex;
   flex-wrap: wrap;

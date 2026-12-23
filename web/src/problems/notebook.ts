@@ -21,6 +21,11 @@ export function saveSolved(store: KeyValueStore, problemId: string): void {
   save(store, solvedKey, JSON.stringify([...solved]));
 }
 
+/** Sets which problems are solved, when they come from the player's account or were reset. */
+export function replaceSolved(store: KeyValueStore, problemIds: readonly string[]): void {
+  save(store, solvedKey, JSON.stringify(problemIds));
+}
+
 /** The code the player last had in the editor, or null if they haven't changed any. */
 export function loadDraft(store: KeyValueStore, problemId: string): string | null {
   try {

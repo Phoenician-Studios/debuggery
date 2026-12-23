@@ -21,11 +21,18 @@ import { TestResults } from './TestResults.tsx';
 interface ProblemScreenProps {
   problem: Problem;
   store: KeyValueStore;
+  onSolved?: (() => void) | undefined;
   startRun?: StartRun | undefined;
   startTypeChecker?: StartTypeChecker | undefined;
 }
 
-export function ProblemScreen({ problem, store, startRun, startTypeChecker }: ProblemScreenProps) {
+export function ProblemScreen({
+  problem,
+  store,
+  onSolved,
+  startRun,
+  startTypeChecker,
+}: ProblemScreenProps) {
   const headingRef = usePageHeading();
   const [code, setCode] = useState(() => loadDraft(store, problem.id) ?? problem.starter);
   /** Counts the times the player started over, to give the editor a fresh copy. */
@@ -40,7 +47,9 @@ export function ProblemScreen({ problem, store, startRun, startTypeChecker }: Pr
   }
 
   async function runTests() {
-    if (allPassed(await run(projectFor(problem, code)))) saveSolved(store, problem.id);
+    if (!allPassed(await run(projectFor(problem, code)))) return;
+    saveSolved(store, problem.id);
+    onSolved?.();
   }
 
   function startOver() {

@@ -1,0 +1,42 @@
+import { z } from 'zod';
+import type { KeyValueStore } from '../bug-hunt/progress.ts';
+
+const storageKey = 'debuggery.sync';
+
+const syncRecordSchema = z.object({
+  playerId: z.number(),
+  /**
+   * The player's reset count at the last sync, or null before the first one. When the account's
+   * is higher, another device has reset.
+   */
+  resetCount: z.number().nullable(),
+  isSignedIn: z.boolean(),
+  /** The player reset here and the API hasn't heard about it yet. */
+  isResetPending: z.boolean(),
+});
+
+/** What this browser remembers about the account it last synced with. */
+export type SyncRecord = Readonly<z.infer<typeof syncRecordSchema>>;
+
+export function loadSyncRecord(store: KeyValueStore): SyncRecord | null {
+  try {
+    const parsed = syncRecordSchema.safeParse(JSON.parse(store.getItem(storageKey) ?? 'null'));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveSyncRecord(store: KeyValueStore, record: SyncRecord): void {
+  try {
+    store.setItem(storageKey, JSON.stringify(record));
+  } catch {
+    // Without a record the next sync only adds progress, which is safe.
+  }
+}
+
+/** Changes the record if there is one. */
+export function updateSyncRecord(store: KeyValueStore, change: Partial<SyncRecord>): void {
+  const record = loadSyncRecord(store);
+  if (record) saveSyncRecord(store, { ...record, ...change });
+}

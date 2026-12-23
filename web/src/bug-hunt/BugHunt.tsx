@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { earnedGalaxies, openGalaxiesFor } from '../galaxy/access.ts';
 import { AdminScreen } from '../galaxy/AdminScreen.tsx';
 import { chartGalaxies } from '../galaxy/chart.ts';
@@ -6,6 +6,8 @@ import { chartedGalaxies } from '../galaxy/galaxies.ts';
 import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
 import { nextStop } from '../galaxy/nextStop.ts';
 import { loadTravelLog, persistTravelLog, withUnlocked } from '../galaxy/travelLog.ts';
+import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
+import { loadSolved } from '../problems/notebook.ts';
 import { findLevel, levels } from './catalog.ts';
 import { LevelScreen } from './LevelScreen.tsx';
 import {
@@ -23,16 +25,43 @@ const chart = chartGalaxies(chartedGalaxies, levels);
 interface BugHuntProps {
   /** Where progress is kept. The browser's storage unless a test passes its own. */
   store?: KeyValueStore;
+  /** Goes up whenever progress from the player's account was written to the store. */
+  storeVersion?: number;
+  /** Called once new progress is in the store. */
+  onProgress?: () => void;
+  /** Called once the player's progress is cleared from the store. */
+  onReset?: () => void;
+  /** Signing in and out, shown under the list of galaxies. */
+  account?: ReactNode;
 }
 
-export function BugHunt({ store: givenStore }: BugHuntProps) {
+function loadProgress(store: KeyValueStore) {
+  const bestScores = loadBestScores(store);
+  return {
+    bestScores,
+    // Scores from before the map existed can already have earned a galaxy.
+    travelLog: withUnlocked(loadTravelLog(store), earnedGalaxies(chart, bestScores)),
+  };
+}
+
+export function BugHunt({
+  store: givenStore,
+  storeVersion = 0,
+  onProgress,
+  onReset,
+  account,
+}: BugHuntProps) {
   const route = useHashRoute();
   const [store] = useState(() => givenStore ?? browserStore());
-  const [bestScores, setBestScores] = useState(() => loadBestScores(store));
-  const [travelLog, setTravelLog] = useState(() =>
-    // Scores from before the map existed can already have earned a galaxy.
-    withUnlocked(loadTravelLog(store), earnedGalaxies(chart, bestScores)),
-  );
+  const [bestScores, setBestScores] = useState(() => loadProgress(store).bestScores);
+  const [travelLog, setTravelLog] = useState(() => loadProgress(store).travelLog);
+  const [shownVersion, setShownVersion] = useState(storeVersion);
+  if (shownVersion !== storeVersion) {
+    const loaded = loadProgress(store);
+    setShownVersion(storeVersion);
+    setBestScores(loaded.bestScores);
+    setTravelLog(loaded.travelLog);
+  }
   const [lastLevelId, setLastLevelId] = useState<string>();
   /** A star lit for the first time, until the map has shown it going off. */
   const [newlyLitLevelId, setNewlyLitLevelId] = useState<string>();
@@ -51,14 +80,18 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
     persistBestScores(store, updated);
 
     const unlocked = [...loadTravelLog(store).unlockedIds, ...earnedGalaxies(chart, updated)];
-    setTravelLog(withUnlocked(travelLog, unlocked));
+    const updatedLog = withUnlocked(travelLog, unlocked);
+    setTravelLog(updatedLog);
+    persistTravelLog(store, updatedLog);
+    onProgress?.();
   }
 
   function resetProgress() {
+    replaceProgress(store, noProgress);
     setBestScores({});
-    persistBestScores(store, {});
     // Admin view is a setting, not progress, so it stays.
     setTravelLog({ ...travelLog, unlockedIds: [] });
+    onReset?.();
   }
 
   if (route.screen === 'admin') {
@@ -81,8 +114,13 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
         newlyLitLevelId={newlyLitLevelId}
         onIgnite={() => setNewlyLitLevelId(undefined)}
         isAdmin={travelLog.isAdmin}
-        hasProgress={Object.keys(bestScores).length > 0 || travelLog.unlockedIds.length > 0}
+        hasProgress={
+          Object.keys(bestScores).length > 0 ||
+          travelLog.unlockedIds.length > 0 ||
+          loadSolved(store).length > 0
+        }
         onReset={resetProgress}
+        account={account}
       />
     );
   }
