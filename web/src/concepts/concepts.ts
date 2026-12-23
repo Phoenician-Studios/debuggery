@@ -54,6 +54,12 @@ const concepts = {
   security: { name: 'Security', about: 'Who may do what.' },
   forms: { name: 'Forms', about: 'Taking in what people type.' },
   queries: { name: 'Queries', about: 'How a database finds your rows.' },
+  retries: { name: 'Retries', about: 'Trying again without making it worse.' },
+  idempotency: { name: 'Idempotency', about: 'Doing it twice changes nothing more.' },
+  caching: { name: 'Caching', about: 'Keeping an answer to use again.' },
+  'rate-limiting': { name: 'Rate limiting', about: 'How much each caller may ask for.' },
+  'message-queues': { name: 'Message queues', about: 'Work that waits for its turn.' },
+  replication: { name: 'Replication', about: 'The same data in several places.' },
   observables: { name: 'Observables', about: 'Values that arrive over time.' },
 } as const satisfies Record<string, { name: string; about: string }>;
 
