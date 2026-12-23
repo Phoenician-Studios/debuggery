@@ -4,11 +4,13 @@ import { ProseHtml } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
+import { StepPlayer } from '../steps/StepPlayer.tsx';
 import { topics } from './catalog.ts';
 import { openTopicContent, type LoadContent } from './openTopicContent.ts';
 import { Contents, sectionHeadingId } from './Contents.tsx';
 import { CostTable } from './CostTable.tsx';
 import { topicHref, topicsHref } from './dsaRoute.ts';
+import { drawings } from './drawings/drawings.ts';
 import { GrowthChart, growthChartTitle } from './growth/GrowthChart.tsx';
 import { LanguageExample } from './LanguageExample.tsx';
 import { findLanguage, type LanguageId } from './languages.ts';
@@ -41,6 +43,7 @@ export default function TopicScreen({
   const inLanguage = `In ${name} ${version}`;
   const subject = subjectOf(topic.kind);
   const buildsTitle = `${countWords[builds.length] ?? builds.length} ${buildsNoun[topic.kind]}`;
+  const drawing = drawings[topic.id];
   const hasCosts = topic.costs.length > 0;
   const buildTitle = (id: string) => topic.builds.find((build) => build.id === id)?.title ?? id;
 
@@ -62,6 +65,7 @@ export default function TopicScreen({
       </p>
       <Contents
         sections={[
+          ...(drawing ? [{ id: 'drawing', title: drawing.title }] : []),
           ...(topic.chart ? [{ id: 'chart', title: growthChartTitle }] : []),
           ...(hasCosts ? [{ id: 'costs', title: 'What it costs' }] : []),
           ...topic.builds,
@@ -70,6 +74,12 @@ export default function TopicScreen({
       />
 
       <ProseHtml html={overviewHtml} />
+
+      {drawing && (
+        <Section id="drawing" title={drawing.title}>
+          <StepPlayer walkthrough={drawing} />
+        </Section>
+      )}
 
       {topic.chart && (
         <Section id="chart" title={growthChartTitle}>

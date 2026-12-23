@@ -62,8 +62,8 @@
 }
 
 .prose code {
-  /* Method names can be longer than a small phone is wide. */
-  overflow-wrap: break-word;
+  /* A long name would push the page wider than a phone. */
+  overflow-wrap: anywhere;
   padding: 0.1em 0.3em;
   border-radius: 0.25rem;
   background: var(--panel-raised);

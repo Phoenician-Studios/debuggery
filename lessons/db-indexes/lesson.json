@@ -1,0 +1,9 @@
+{
+  "id": "db-indexes",
+  "track": "databases",
+  "order": 1,
+  "title": "Indexes",
+  "summary": "Finding one row without reading them all, and when an index is no help.",
+  "minutes": 6,
+  "concepts": ["queries"]
+}

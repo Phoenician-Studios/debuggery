@@ -1,0 +1,9 @@
+{
+  "id": "this",
+  "track": "javascript",
+  "order": 12,
+  "title": "What is this?",
+  "summary": "Four ways to call a function, and the callback that forgets its object.",
+  "minutes": 5,
+  "concepts": ["closures", "references"]
+}

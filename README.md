@@ -19,7 +19,7 @@ Levels are Stars, grouped into Constellations by the kind of problem, inside one
 
 ## Problems and Learn
 
-On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas behind them, with examples you can change and run. The Math and System design ones work the same way. There are also Lessons on Java, Spring Boot, React and Angular, whose examples are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
+On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas behind them, with examples you can change and run. The Math and System design ones work the same way. There are also Lessons on Java, Spring Boot, React, Angular and databases, whose examples are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
 
 While you type, `web/src/typecheck/` checks a Problem's code with TypeScript's own compiler, in a Worker that loads only when a Problem is open. `tools/typescript-libs/` packs the library declarations it needs, without their comments.
 
@@ -33,9 +33,9 @@ Each Problem lives in `problems/<id>/`:
 | `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people                       |
 | `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                                               |
 
-Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. The Lesson's `track` decides the language: `ts` for JavaScript, Math, System design and Angular, `tsx` for React and `java` for Java and Spring Boot.
+Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. The Lesson's `track` decides the language: `ts` for JavaScript, Math, System design and Angular, `tsx` for React, `java` for Java and Spring Boot, and `sql` for databases.
 
-`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27, and Spring Boot needs Maven too. Neither needs anything generated, so adding a folder is enough to put it on the site.
+`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27, and Spring Boot needs Maven too. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. Neither needs anything generated, so adding a folder is enough to put it on the site.
 
 A Track that gets harder as it goes has `stages` in `web/src/lessons/tracks.ts`, and each of its Lessons names its `stage`. `buildsOn` lists the Lessons whose ideas it uses.
 
@@ -55,6 +55,8 @@ A page lives in `dsa/<id>/`:
 | `languages/typescript.md`, `java.md`, `python.md` | What the language already has, with examples like those in a Lesson |
 
 Adding a folder is enough to put it on the site. `pnpm dsa:check` runs every example, and `pnpm dsa:check python` only runs one language. It needs the exact versions in `web/src/dsa/languages.ts`, with `java` and `python3` on your path.
+
+A page can also have a Walkthrough, a drawing with Back and Next buttons. Write its steps in `web/src/dsa/drawings/` and add it to `drawings.ts` under the page's id. A step is a sentence and a scene: boxes in columns and rows, the links between them, and the names pointing at them. Keep to one idea per step, and give a box the same `id` in every step so it glides to its new place. The player in `web/src/steps/` works out the layout, the description for screen readers and the keyboard, so other parts of the site can use it too.
 
 ## Commands
 

@@ -1,0 +1,10 @@
+{
+  "id": "spring-calling-others",
+  "track": "spring",
+  "order": 11,
+  "title": "Calling another service",
+  "summary": "Set a time limit, try again with care, and stay up when it is down.",
+  "minutes": 6,
+  "concepts": ["http-apis", "resilience"],
+  "buildsOn": ["spring-rest", "spring-proxies"]
+}
