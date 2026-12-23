@@ -3,20 +3,20 @@ import { test } from 'node:test';
 import { findRoute } from './solution.ts';
 
 const loop = [
-  ['Harbor', 'Market'],
+  ['Harbour', 'Market'],
   ['Market', 'Museum'],
   ['Museum', 'Park'],
   ['Park', 'Airport'],
-  ['Airport', 'Harbor'],
+  ['Airport', 'Harbour'],
 ] as const;
 
 test('prefers the shorter way round, even when it is listed last', () => {
-  assert.deepEqual(findRoute(loop, 'Harbor', 'Airport'), ['Harbor', 'Airport']);
-  assert.deepEqual(findRoute(loop, 'Harbor', 'Park'), ['Harbor', 'Airport', 'Park']);
+  assert.deepEqual(findRoute(loop, 'Harbour', 'Airport'), ['Harbour', 'Airport']);
+  assert.deepEqual(findRoute(loop, 'Harbour', 'Park'), ['Harbour', 'Airport', 'Park']);
 });
 
 test('trains also run in the other direction', () => {
-  assert.deepEqual(findRoute([['Harbor', 'Market']], 'Market', 'Harbor'), ['Market', 'Harbor']);
+  assert.deepEqual(findRoute([['Harbour', 'Market']], 'Market', 'Harbour'), ['Market', 'Harbour']);
 });
 
 test("when you're already there, the route is one station", () => {
@@ -24,5 +24,5 @@ test("when you're already there, the route is one station", () => {
 });
 
 test("a loop in the map doesn't keep it searching forever", () => {
-  assert.equal(findRoute(loop, 'Harbor', 'Stadium'), null);
+  assert.equal(findRoute(loop, 'Harbour', 'Stadium'), null);
 });

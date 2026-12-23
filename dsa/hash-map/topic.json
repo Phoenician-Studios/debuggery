@@ -1,7 +1,6 @@
 {
   "id": "hash-map",
   "order": 11,
-  "depth": "basics",
   "title": "Hash maps",
   "summary": "Look something up by its key, without searching.",
   "minutes": 12,

@@ -2,7 +2,6 @@
   "id": "spring-transactions",
   "track": "spring",
   "order": 6,
-  "stage": "ready-for-users",
   "title": "Transactions",
   "summary": "What rolls back, what doesn't, and where to put the line.",
   "terms": ["@Transactional", "rollback"],

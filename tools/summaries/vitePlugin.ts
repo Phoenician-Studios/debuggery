@@ -1,19 +1,16 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { z } from 'zod/mini';
+import type { z } from 'zod/mini';
 import { incidentSummarySchema } from '../../web/src/incidents/recording.ts';
 import { levelSummarySchema } from '../../web/src/levels/recording.ts';
 import { problemSummarySchema } from '../../web/src/problems/problem.ts';
-import { inOrder } from './inOrder.ts';
 
 interface SummaryList {
   /** What the site imports to get the list. */
   moduleId: string;
   listFiles: () => string[];
-  schema: z.ZodMiniType<{ id: string }>;
-  /** A JSON list of every id, gentlest first. Without one, the list follows the file names. */
-  orderFile?: string;
+  schema: z.ZodMiniType;
 }
 
 /** Gives the map every Level's title and topics without the rest of its Recording. */
@@ -22,7 +19,6 @@ export function levelSummaries(repoRoot: string): Plugin {
     moduleId: 'virtual:level-summaries',
     listFiles: () => jsonFilesIn(path.join(repoRoot, 'web/src/levels/recordings')),
     schema: levelSummarySchema,
-    orderFile: path.join(repoRoot, 'levels/order.json'),
   });
 }
 
@@ -45,7 +41,6 @@ export function problemSummaries(repoRoot: string): Plugin {
         .filter((entry) => entry.isDirectory())
         .map(({ name }) => path.join(folder, name, 'problem.json')),
     schema: problemSummarySchema,
-    orderFile: path.join(folder, 'order.json'),
   });
 }
 
@@ -55,25 +50,17 @@ function jsonFilesIn(folder: string): string[] {
     .map((name) => path.join(folder, name));
 }
 
-function summaries({ moduleId, listFiles, schema, orderFile }: SummaryList): Plugin {
+function summaries({ moduleId, listFiles, schema }: SummaryList): Plugin {
   const resolvedId = `\0${moduleId}`;
   return {
     name: moduleId.replace('virtual:', ''),
     resolveId: (id) => (id === moduleId ? resolvedId : undefined),
     load(id) {
       if (id !== resolvedId) return undefined;
-      const readJson = (file: string): unknown => {
+      const list = listFiles().map((file) => {
         this.addWatchFile(file);
-        return JSON.parse(readFileSync(file, 'utf8'));
-      };
-      const found = listFiles().map((file) => schema.parse(readJson(file)));
-      const list = orderFile
-        ? inOrder(
-            found,
-            z.array(z.string()).parse(readJson(orderFile)),
-            path.basename(path.dirname(orderFile)),
-          )
-        : found;
+        return schema.parse(JSON.parse(readFileSync(file, 'utf8')));
+      });
       return `export default ${JSON.stringify(list)};`;
     },
   };

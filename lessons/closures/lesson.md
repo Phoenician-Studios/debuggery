@@ -68,7 +68,7 @@ call 2
 7
 ```
 
-`Args` and `Result` are type parameters. TypeScript fills them in from the function you pass, so `add` still takes two numbers and still returns one. You can use the shape without following every angle bracket. [The lesson on generics](#/lessons/generics) explains them.
+`Args` and `Result` are type parameters. TypeScript fills them in from the function you pass, so `add` still takes two numbers and still returns one.
 
 ## It's the variable that's remembered
 

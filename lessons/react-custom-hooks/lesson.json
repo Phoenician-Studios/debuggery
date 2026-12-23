@@ -1,9 +1,7 @@
 {
   "id": "react-custom-hooks",
   "track": "react",
-  "order": 7,
-  "stage": "real-screens",
-  "buildsOn": ["react-effects"],
+  "order": 5,
   "title": "Your own hooks",
   "summary": "Sharing behavior between components, and the rules hooks depend on.",
   "terms": ["custom hooks"],

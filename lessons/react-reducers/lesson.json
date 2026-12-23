@@ -1,12 +1,11 @@
 {
   "id": "react-reducers",
   "track": "react",
-  "order": 4,
-  "stage": "real-screens",
-  "buildsOn": ["react-state"],
+  "order": 8,
   "title": "Reducers and impossible states",
   "summary": "Four booleans allow sixteen situations. You wanted four.",
   "terms": ["useReducer"],
   "minutes": 5,
-  "concepts": ["state", "narrowing"]
+  "concepts": ["state", "narrowing"],
+  "buildsOn": ["react-state"]
 }

@@ -45,8 +45,6 @@ export const incidentTextShape = z.object({
   /** Roughly how long it takes. */
   minutes: positiveInt,
   alert: z.object({ from: filledText, at: momentSchema, message: filledText }),
-  /** How to read this incident's evidence, for someone who has never looked at any. */
-  guide: z.object({ logs: filledText, filterExample: filledText, database: filledText }),
   /** Opened one at a time, from where to look to what's wrong. */
   hints: z.array(filledText).check(z.minLength(1)),
   fixes: z
@@ -108,7 +106,6 @@ export const incidentRecordingSchema = recordingShape;
 
 export type IncidentRecording = z.infer<typeof incidentRecordingSchema>;
 export type Evidence = z.infer<typeof evidenceSchema>;
-export type EvidenceGuide = IncidentRecording['guide'];
 export type LogLine = IncidentRecording['logs'][number];
 export type EvidenceTable = IncidentRecording['tables'][number];
 export type Deploy = IncidentRecording['deploys'][number];

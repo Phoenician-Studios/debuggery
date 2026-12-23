@@ -2,7 +2,6 @@
   "id": "sorting",
   "kind": "algorithm",
   "order": 18,
-  "depth": "basics",
   "title": "Sorting",
   "summary": "Three ways to put things in order, and what they trade.",
   "minutes": 12,

@@ -13,18 +13,18 @@
   "bugReport": "Finance found three orders we shipped last week after they'd already been refunded, so those customers got their money back and kept the goods. All three were refunded within an hour of being placed. We only added refunds to the payments integration two weeks ago.",
   "files": [
     {
-      "path": "src/fulfillment.ts",
+      "path": "src/fulfilment.ts",
       "lines": [
         "export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';",
         "",
-        "export type FulfillmentAction = 'hold' | 'ship' | 'cancel';",
+        "export type FulfilmentAction = 'hold' | 'ship' | 'cancel';",
         "",
         "/**",
         " * What the warehouse job should do with an order, given its payment status.",
         " * The status comes from the payment provider's webhook. If it ever sends a",
         " * status this code doesn't know, the job must stop and say so, not guess.",
         " */",
-        "export function fulfillmentAction(status: PaymentStatus): FulfillmentAction {",
+        "export function fulfilmentAction(status: PaymentStatus): FulfilmentAction {",
         "  switch (status) {",
         "    case 'pending':",
         "      return 'hold';",
@@ -38,14 +38,14 @@
     }
   ],
   "fault": {
-    "file": "src/fulfillment.ts",
+    "file": "src/fulfilment.ts",
     "line": 16
   },
   "probes": [
     {
       "id": "status",
       "label": "status received",
-      "file": "src/fulfillment.ts",
+      "file": "src/fulfilment.ts",
       "line": 11,
       "hits": [
         {
@@ -57,7 +57,7 @@
     {
       "id": "fell-through",
       "label": "status that reached default",
-      "file": "src/fulfillment.ts",
+      "file": "src/fulfilment.ts",
       "line": 17,
       "hits": [
         {
@@ -91,15 +91,15 @@
   "bestPractice": "Give every member of a union its own case, and use the default only to assign the value to a variable of type never, so a new member breaks the build. Throw from that default too, because webhooks and JSON can still send values your types don't know.",
   "project": {
     "files": {
-      "src/fulfillment.ts": "export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';\n\nexport type FulfillmentAction = 'hold' | 'ship' | 'cancel';\n\n/**\n * What the warehouse job should do with an order, given its payment status.\n * The status comes from the payment provider's webhook. If it ever sends a\n * status this code doesn't know, the job must stop and say so, not guess.\n */\nexport function fulfillmentAction(status: PaymentStatus): FulfillmentAction {\n  switch (status) {\n    case 'pending':\n      return 'hold';\n    case 'failed':\n      return 'cancel';\n    default:\n      return 'ship';\n  }\n}\n",
-      "test/fulfillment.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { fulfillmentAction } from '../src/fulfillment.ts';\n\ntest('a refunded order is cancelled, not shipped', () => {\n  assert.equal(fulfillmentAction('refunded'), 'cancel');\n});\n",
-      "test/fulfillment-hidden.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { fulfillmentAction, type PaymentStatus } from '../src/fulfillment.ts';\n\ntest('every known status gets the right action', () => {\n  assert.equal(fulfillmentAction('pending'), 'hold');\n  assert.equal(fulfillmentAction('paid'), 'ship');\n  assert.equal(fulfillmentAction('failed'), 'cancel');\n  assert.equal(fulfillmentAction('refunded'), 'cancel');\n});\n\ntest('a status the code has never seen stops the job instead of guessing', () => {\n  // The webhook is JSON, so nothing stops the provider sending a brand new status.\n  const fromWebhook = JSON.parse('\"disputed\"') as PaymentStatus;\n  assert.throws(() => fulfillmentAction(fromWebhook), /disputed/);\n});\n"
+      "src/fulfilment.ts": "export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';\n\nexport type FulfilmentAction = 'hold' | 'ship' | 'cancel';\n\n/**\n * What the warehouse job should do with an order, given its payment status.\n * The status comes from the payment provider's webhook. If it ever sends a\n * status this code doesn't know, the job must stop and say so, not guess.\n */\nexport function fulfilmentAction(status: PaymentStatus): FulfilmentAction {\n  switch (status) {\n    case 'pending':\n      return 'hold';\n    case 'failed':\n      return 'cancel';\n    default:\n      return 'ship';\n  }\n}\n",
+      "test/fulfilment.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { fulfilmentAction } from '../src/fulfilment.ts';\n\ntest('a refunded order is cancelled, not shipped', () => {\n  assert.equal(fulfilmentAction('refunded'), 'cancel');\n});\n",
+      "test/fulfilment-hidden.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { fulfilmentAction, type PaymentStatus } from '../src/fulfilment.ts';\n\ntest('every known status gets the right action', () => {\n  assert.equal(fulfilmentAction('pending'), 'hold');\n  assert.equal(fulfilmentAction('paid'), 'ship');\n  assert.equal(fulfilmentAction('failed'), 'cancel');\n  assert.equal(fulfilmentAction('refunded'), 'cancel');\n});\n\ntest('a status the code has never seen stops the job instead of guessing', () => {\n  // The webhook is JSON, so nothing stops the provider sending a brand new status.\n  const fromWebhook = JSON.parse('\"disputed\"') as PaymentStatus;\n  assert.throws(() => fulfilmentAction(fromWebhook), /disputed/);\n});\n"
     },
     "visibleTests": [
-      "test/fulfillment.test.ts"
+      "test/fulfilment.test.ts"
     ],
     "hiddenTests": [
-      "test/fulfillment-hidden.test.ts"
+      "test/fulfilment-hidden.test.ts"
     ]
   }
 }

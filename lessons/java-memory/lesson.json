@@ -1,12 +1,11 @@
 {
   "id": "java-memory",
   "track": "java",
-  "order": 12,
-  "stage": "threads-and-memory",
-  "buildsOn": ["java-equality", "java-threads"],
+  "order": 11,
   "title": "Memory that never comes back",
   "summary": "What keeps an object alive, and three ways to do it by accident.",
   "terms": ["ThreadLocal", "garbage collection"],
   "minutes": 6,
-  "concepts": ["memory", "concurrency"]
+  "concepts": ["memory", "concurrency"],
+  "buildsOn": ["java-equality", "java-threads"]
 }

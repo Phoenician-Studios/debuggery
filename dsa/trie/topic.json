@@ -1,7 +1,6 @@
 {
   "id": "trie",
   "order": 14,
-  "depth": "everyday",
   "title": "Tries",
   "summary": "Find every word that starts the same way.",
   "minutes": 9,

@@ -66,18 +66,12 @@ export function IncidentScreen({ incident, wayBack, easierBug, onResolved }: Inc
     {
       id: 'logs',
       name: 'Logs',
-      content: <LogsEvidence guide={incident.guide} logs={incident.logs} pinBoard={pinBoard} />,
+      content: <LogsEvidence logs={incident.logs} pinBoard={pinBoard} />,
     },
     {
       id: 'database',
       name: 'Database',
-      content: (
-        <DatabaseEvidence
-          about={incident.guide.database}
-          tables={incident.tables}
-          pinBoard={pinBoard}
-        />
-      ),
+      content: <DatabaseEvidence tables={incident.tables} pinBoard={pinBoard} />,
     },
     {
       id: 'deploys',

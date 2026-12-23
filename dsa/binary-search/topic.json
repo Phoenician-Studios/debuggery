@@ -2,7 +2,6 @@
   "id": "binary-search",
   "kind": "algorithm",
   "order": 17,
-  "depth": "basics",
   "title": "Binary search",
   "summary": "Throw away half of what's left at every step.",
   "minutes": 10,

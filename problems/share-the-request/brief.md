@@ -1,4 +1,4 @@
-The name, the picture and the menu on a page all need the signed-in user, and each asks for it on its own. That's three requests for the same thing at the same moment. Write `shareRequests`, which wraps a loading function so that callers who ask for the same key at the same time share one request.
+The name, the picture and the menu on a page all need the signed-in user, and each asks for it by itself. That's three requests for the same thing at the same moment. Write `shareRequests`, which wraps a loading function so that callers who ask for the same key at the same time share one request.
 
 - While a request for a key is under way, everyone who asks for that key gets its result.
 - Different keys have nothing to do with each other.

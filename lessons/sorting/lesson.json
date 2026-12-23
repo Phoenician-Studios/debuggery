@@ -2,7 +2,6 @@
   "id": "sorting",
   "track": "javascript",
   "order": 3,
-  "stage": "values-and-functions",
   "title": "Sorting with a comparator",
   "summary": "What sort does without help, and how to tell it what you mean.",
   "minutes": 4,

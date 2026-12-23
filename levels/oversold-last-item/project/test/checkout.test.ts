@@ -4,14 +4,14 @@ import { Checkout } from '../src/checkout.ts';
 
 test('two shoppers racing for the last print: one gets it, one is told it sold out', async () => {
   const charged: string[] = [];
-  const checkout = new Checkout(new Map([['print-harbor-a3', 1]]), async (customerId) => {
+  const checkout = new Checkout(new Map([['print-harbour-a3', 1]]), async (customerId) => {
     await new Promise((resolve) => setTimeout(resolve, 5));
     charged.push(customerId);
   });
 
   const results = await Promise.allSettled([
-    checkout.buy('cus-ida', 'print-harbor-a3', 4500),
-    checkout.buy('cus-tom', 'print-harbor-a3', 4500),
+    checkout.buy('cus-ida', 'print-harbour-a3', 4500),
+    checkout.buy('cus-tom', 'print-harbour-a3', 4500),
   ]);
 
   assert.deepEqual(
@@ -19,5 +19,5 @@ test('two shoppers racing for the last print: one gets it, one is told it sold o
     ['fulfilled', 'rejected'],
   );
   assert.deepEqual(charged, ['cus-ida']);
-  assert.equal(checkout.remaining('print-harbor-a3'), 0);
+  assert.equal(checkout.remaining('print-harbour-a3'), 0);
 });

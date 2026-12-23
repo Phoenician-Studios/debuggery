@@ -1,7 +1,6 @@
 {
   "id": "binary-search-tree",
   "order": 12,
-  "depth": "everyday",
   "title": "Binary search trees",
   "summary": "Sorted data you can keep adding to.",
   "terms": ["BST"],

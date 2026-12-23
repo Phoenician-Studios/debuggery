@@ -1,22 +1,5 @@
 import { z } from 'zod/mini';
 import type { CodeLanguage } from '../editor/languages.ts';
-import type { Depth } from '../learn/depth.ts';
-
-/** The subjects lessons are grouped by, in the order they're listed. */
-export const trackIds = [
-  'javascript',
-  'math',
-  'system-design',
-  'java',
-  'spring',
-  'react',
-  'angular',
-  'databases',
-] as const;
-
-export type TrackId = (typeof trackIds)[number];
-
-export const trackIdSchema = z.enum(trackIds);
 
 /** A step in a track that gets harder as it goes. */
 export interface Stage {
@@ -24,63 +7,29 @@ export interface Stage {
   name: string;
   /** What the reader can do after it. */
   goal: string;
-  depth: Depth;
 }
 
-/** A subject: what it's about, how its examples are written, and the stages it's read in. */
+/** How a track's examples are written, and whether the player can change and run them. */
 interface Track {
   name: string;
   about: string;
-  /** The track to read first, for somebody new to both. */
-  after?: TrackId;
   /** What a lesson's code blocks are marked with. */
   codeBlock: 'ts' | 'tsx' | 'java' | 'sql';
   language: CodeLanguage;
   /** Only the browser's own language runs on the site. CI runs the rest. */
   runsInBrowser: boolean;
-  /** In reading order. The first one covers the basics, and none is easier than the one before. */
-  stages: readonly Stage[];
+  /** In reading order. Left out when a track is one plain list. */
+  stages?: readonly Stage[];
 }
 
-const tracks: Readonly<Record<TrackId, Track>> = {
+/** The subjects lessons are grouped by, in the order they're listed. */
+const trackList = {
   javascript: {
     name: 'JavaScript and TypeScript',
     about: 'Change any example and run it to see what happens.',
     codeBlock: 'ts',
     language: 'typescript',
     runsInBrowser: true,
-    stages: [
-      {
-        id: 'values-and-functions',
-        name: 'Values and functions',
-        goal: 'Follow what a value is, who else can change it, and when a result arrives.',
-        depth: 'basics',
-      },
-      {
-        id: 'typescript',
-        name: 'TypeScript and this',
-        goal: 'Let the compiler catch mistakes before the code runs, and say what this will be.',
-        depth: 'everyday',
-      },
-      {
-        id: 'patterns',
-        name: 'Patterns for coding problems',
-        goal: 'See which of four shapes a new problem has, and start from there.',
-        depth: 'everyday',
-      },
-      {
-        id: 'tests',
-        name: 'Tests',
-        goal: 'Write tests that fail when the code is wrong, and only then.',
-        depth: 'everyday',
-      },
-      {
-        id: 'busy-code',
-        name: 'When a lot happens at once',
-        goal: 'Explain what runs first, how many requests to send, and why memory keeps growing.',
-        depth: 'deep',
-      },
-    ],
   },
   math: {
     name: 'Math',
@@ -93,25 +42,21 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         id: 'everyday-numbers',
         name: 'Everyday numbers',
         goal: 'Spot the number and condition bugs that show up in ordinary code.',
-        depth: 'basics',
       },
       {
         id: 'measuring',
         name: 'Measuring',
         goal: 'Say how slow something is, and what more data will do to it.',
-        depth: 'everyday',
       },
       {
         id: 'chance',
         name: 'Chance',
         goal: 'Work out how likely something is before it happens in production.',
-        depth: 'everyday',
       },
       {
         id: 'systems-and-models',
         name: 'Systems and models',
         goal: 'Follow the math behind load, experiments, encryption and AI.',
-        depth: 'deep',
       },
     ],
   },
@@ -126,25 +71,21 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         id: 'when-a-call-fails',
         name: 'When a call fails',
         goal: 'Keep one broken service from taking the others down with it.',
-        depth: 'basics',
       },
       {
         id: 'when-traffic-grows',
         name: 'When traffic grows',
         goal: 'Choose what to answer now, what to put off and what to turn away.',
-        depth: 'everyday',
       },
       {
         id: 'when-data-is-in-two-places',
         name: 'When data is in two places',
         goal: 'Say which copy can be wrong, for how long, and who will notice.',
-        depth: 'deep',
       },
       {
         id: 'putting-it-together',
         name: 'Putting a design together',
         goal: 'Size a system before you build it, and know whether it works once people use it.',
-        depth: 'deep',
       },
     ],
   },
@@ -154,116 +95,27 @@ const tracks: Readonly<Record<TrackId, Track>> = {
     codeBlock: 'java',
     language: 'java',
     runsInBrowser: false,
-    stages: [
-      {
-        id: 'objects-and-collections',
-        name: 'Objects and collections',
-        goal: 'Compare objects properly, and pick a collection that fits.',
-        depth: 'basics',
-      },
-      {
-        id: 'everyday-java',
-        name: 'Everyday Java',
-        goal: 'Read and write the Java in a modern codebase, with its tests.',
-        depth: 'everyday',
-      },
-      {
-        id: 'threads-and-memory',
-        name: 'Threads and memory',
-        goal: 'Share data between threads safely, and find what keeps memory from coming back.',
-        depth: 'deep',
-      },
-    ],
   },
   spring: {
     name: 'Spring Boot',
-    about: 'Building a backend with Spring Boot 4.',
-    after: 'java',
+    about: 'Building a backend with Spring Boot 4. Start with the Java lessons if Java is new.',
     codeBlock: 'java',
     language: 'java',
     runsInBrowser: false,
-    stages: [
-      {
-        id: 'a-working-api',
-        name: 'A working API',
-        goal: 'Build an API that checks what comes in and saves it.',
-        depth: 'basics',
-      },
-      {
-        id: 'ready-for-users',
-        name: 'Ready for users',
-        goal: 'Keep data consistent, pages quick and strangers out, and test all of it.',
-        depth: 'everyday',
-      },
-      {
-        id: 'behind-the-annotations',
-        name: 'Behind the annotations',
-        goal: 'Explain what an annotation really does, and what happens when a pool runs dry.',
-        depth: 'deep',
-      },
-      {
-        id: 'webflux',
-        name: 'WebFlux',
-        goal: 'Decide whether you need WebFlux, and avoid its quiet mistakes.',
-        depth: 'deep',
-      },
-    ],
   },
   react: {
     name: 'React',
     about: 'How React 19 decides what to draw, and when.',
-    after: 'javascript',
     codeBlock: 'tsx',
     language: 'typescript',
     runsInBrowser: false,
-    stages: [
-      {
-        id: 'state-on-a-page',
-        name: 'State on a page',
-        goal: 'Predict what a component shows after a click, and why.',
-        depth: 'basics',
-      },
-      {
-        id: 'real-screens',
-        name: 'Real screens',
-        goal: 'Build a screen that saves, loads, fails politely and has tests.',
-        depth: 'everyday',
-      },
-      {
-        id: 'drawing-too-often',
-        name: 'When it draws too often',
-        goal: 'Find out why a component draws again, and stop an effect that never ends.',
-        depth: 'deep',
-      },
-    ],
   },
   angular: {
     name: 'Angular',
     about: 'Angular 22: signals, standalone components and inject().',
-    after: 'javascript',
     codeBlock: 'ts',
     language: 'typescript',
     runsInBrowser: false,
-    stages: [
-      {
-        id: 'a-first-screen',
-        name: 'A first screen',
-        goal: 'Build a screen from components, with its data in a service.',
-        depth: 'basics',
-      },
-      {
-        id: 'real-data',
-        name: 'Real data',
-        goal: 'Load, change and save data, and test the screen that does it.',
-        depth: 'everyday',
-      },
-      {
-        id: 'when-it-surprises-you',
-        name: 'When it surprises you',
-        goal: "Work out why a page doesn't update, or why Angular won't start.",
-        depth: 'deep',
-      },
-    ],
   },
   databases: {
     name: 'Databases',
@@ -271,29 +123,14 @@ const tracks: Readonly<Record<TrackId, Track>> = {
     codeBlock: 'sql',
     language: 'sql',
     runsInBrowser: false,
-    stages: [
-      {
-        id: 'rules-for-the-data',
-        name: 'Rules for the data',
-        goal: 'Have the database refuse what should never be saved.',
-        depth: 'basics',
-      },
-      {
-        id: 'finding-rows-fast',
-        name: 'Finding rows fast',
-        goal: 'Read a query plan and know which index would help.',
-        depth: 'everyday',
-      },
-      {
-        id: 'two-people-at-once',
-        name: 'Two people at once',
-        goal: 'Say what goes wrong when two people change the same row, and prevent it.',
-        depth: 'deep',
-      },
-    ],
   },
-};
+} as const satisfies Record<string, Track>;
+
+export type TrackId = keyof typeof trackList;
+
+export const trackIds = Object.keys(trackList) as TrackId[];
+export const trackIdSchema = z.enum(trackIds);
 
 export function findTrack(id: TrackId): Track {
-  return tracks[id];
+  return trackList[id];
 }

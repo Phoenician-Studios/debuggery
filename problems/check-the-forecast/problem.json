@@ -10,13 +10,13 @@
   ],
   "testHints": {
     "returns a good forecast": "Build the result from the fields you've checked.",
-    "says which field is wrong": "You're going through an array. How does the error know which day it was?",
+    "says which field is wrong": "You're going through a list. How does the error know which day it was?",
     "0 degrees is a fine temperature": "Do you ask whether there's a number, or whether it's truthy?",
     "rain may be missing, and is a number when it is there": "What's the difference between \"not there\" and \"there, and wrong\"?",
     "refuses an answer that isn't an object": "`typeof null` and `typeof []` are both 'object'. Does your check know?",
-    "refuses days that aren't an array, or a day that isn't an object": "Check what something is before you look inside it.",
+    "refuses days that aren't a list, or a day that isn't an object": "Check what something is before you look inside it.",
     "leaves out fields nobody asked for": "If you return what came in, everything else in it comes along.",
-    "an empty array of days is fine": "Nothing in the brief says there has to be a day."
+    "an empty list of days is fine": "Nothing in the brief says there has to be a day."
   },
   "nearMisses": [
     {

@@ -3,15 +3,16 @@ import { cellText, rowPin, type PinBoard } from './pins.ts';
 import type { EvidenceTable } from './recording.ts';
 
 interface DatabaseEvidenceProps {
-  about: string;
   tables: readonly EvidenceTable[];
   pinBoard: PinBoard;
 }
 
-export function DatabaseEvidence({ about, tables, pinBoard }: DatabaseEvidenceProps) {
+export function DatabaseEvidence({ tables, pinBoard }: DatabaseEvidenceProps) {
   return (
     <>
-      <p className="evidence__about">{about}</p>
+      <p className="evidence__about">
+        What was saved. Numbers like F-2041 connect a row in one table to rows in the others.
+      </p>
       {tables.map((table) => (
         <section key={table.name} className="data-table">
           <h3 id={`table-${table.name}`}>{table.name}</h3>

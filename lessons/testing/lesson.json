@@ -1,8 +1,7 @@
 {
   "id": "testing",
   "track": "javascript",
-  "order": 13,
-  "stage": "tests",
+  "order": 16,
   "title": "Tests that find bugs",
   "summary": "Which cases to try, and how to tell whether a test is any good.",
   "terms": ["unit tests", "coverage"],

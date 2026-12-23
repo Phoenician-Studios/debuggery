@@ -12,7 +12,7 @@ import { lightsFor } from './lights.ts';
 import { nameOffset, placeNames, type NameSlot } from './placeNames.ts';
 import { buildSky } from './sky/particles.ts';
 import { GalaxyScene } from './scene.ts';
-import { isTallMap, nameNudge, signalPosition, signalRoom } from './signals.ts';
+import { signalPosition } from './signals.ts';
 import { StarGlyph } from './StarGlyph.tsx';
 import { isPlainClick } from './isPlainClick.ts';
 import { poseFor, poseFromAfar, type MapView } from './views.ts';
@@ -47,9 +47,6 @@ const labelGap = 34;
 const ignitionDelay = 1.2;
 const dragThreshold = 5;
 const radiansPerPixel = 0.005;
-/** The star index lists every Incident. The map shows as many as it has room for. */
-const signaled = incidents.slice(0, signalRoom);
-
 const wideLayout = '(min-width: 60rem)';
 
 /**
@@ -71,7 +68,6 @@ export function GalaxyMap({
   onOpenConstellation,
   onArrive,
 }: GalaxyMapProps) {
-  const nextIncident = signaled.find(({ id }) => bestScores[id] === undefined);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
@@ -97,19 +93,16 @@ export function GalaxyMap({
     ];
     if (!stage || !canvas || !overlay || !clearing) return;
 
-    const map: MapShape = { width: 0, isTall: false };
     const isWide = window.matchMedia(wideLayout).matches;
     const scene = new GalaxyScene({
       canvas,
       sky: buildSky(galaxies, isWide ? 1 : 0.5),
       hasMotion,
-      onFrame: overlayPlacer(overlay, chart, () => latest.current.view, map),
+      onFrame: overlayPlacer(overlay, chart, () => latest.current.view),
     });
     const measure = () => {
       const { left, top, width, height } = stage.getBoundingClientRect();
       const free = clearing.getBoundingClientRect();
-      map.width = width;
-      map.isTall = isTallMap(free);
       scene.resize(
         { width, height },
         { left: free.left - left, top: free.top - top, width: free.width, height: free.height },
@@ -237,7 +230,7 @@ export function GalaxyMap({
               </span>
             </a>
           ))}
-          {signaled.map(({ id, title, difficulty }) => {
+          {incidents.map(({ id, title, difficulty }) => {
             const isResolved = bestScores[id] !== undefined;
             return (
               <a
@@ -246,7 +239,6 @@ export function GalaxyMap({
                 data-signal={id}
                 data-shown={view.kind === 'universe'}
                 data-resolved={isResolved}
-                data-next={id === nextIncident?.id}
                 href={incidentHref(id)}
                 style={{ color: difficultyColors[difficulty] }}
                 tabIndex={-1}
@@ -323,12 +315,6 @@ function focusedGalaxy(
   return chart.find(({ stars }) => stars.some(({ level }) => level.id === view.levelId))?.galaxy.id;
 }
 
-/** Measured again when the page changes size, and read on every frame. */
-interface MapShape {
-  width: number;
-  isTall: boolean;
-}
-
 /**
  * Keeps the links over their stars. This runs every frame, so it writes to the elements
  * directly instead of going through React.
@@ -337,7 +323,6 @@ function overlayPlacer(
   overlay: HTMLElement,
   chart: readonly ChartedConstellation<LevelSummary>[],
   currentView: () => MapView,
-  map: Readonly<MapShape>,
 ): (lens: Lens, isFlying: boolean) => void {
   const find = (attribute: string, id: string) =>
     overlay.querySelector<HTMLElement>(`[data-${attribute}="${id}"]`);
@@ -354,8 +339,8 @@ function overlayPlacer(
     element: find('constellation', `${galaxy.id}/${constellation.id}`),
   }));
   const galaxyLinks = galaxies.map((galaxy) => ({ galaxy, element: find('galaxy', galaxy.id) }));
-  const signals = signaled.map(({ id }, index) => ({
-    index,
+  const signals = incidents.map(({ id }, index) => ({
+    position: signalPosition(index),
     element: find('signal', id),
   }));
   const lines = [...overlay.querySelectorAll<SVGLineElement>('[data-line]')].map((element) => ({
@@ -393,12 +378,10 @@ function overlayPlacer(
       element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
       element.style.setProperty('--reach', `${Math.min(900, galaxy.radius * scale).toFixed(1)}px`);
     }
-    for (const { index, element } of signals) {
-      const position = signalPosition(index, map.isTall);
-      if (!element || !position) continue;
+    for (const { position, element } of signals) {
+      if (!element) continue;
       const { x, y, isInFront } = project(position, lens);
       element.style.transform = `translate(${x}px, ${y}px)`;
-      element.style.setProperty('--nudge', `${nameNudge(x, map.width).toFixed(1)}px`);
       element.style.visibility = isInFront ? '' : 'hidden';
     }
     for (const { element, ends } of lines) {

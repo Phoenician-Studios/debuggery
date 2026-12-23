@@ -16,7 +16,7 @@
       "path": "src/priceRange.js",
       "lines": [
         "/**",
-        " * Finds the cheapest and most expensive product in a category, for the price filter",
+        " * Finds the cheapest and dearest product in a category, for the price filter",
         " * at the top of each category page. Prices are whole cents.",
         " */",
         "export function priceRange(products) {",
@@ -81,8 +81,8 @@
   "bestPractice": "Give sort a compare function whenever the items aren't strings: (a, b) => a - b for numbers, a.localeCompare(b) for text. For a lowest and highest value, Math.min(...prices) and Math.max(...prices) skip the sort.",
   "project": {
     "files": {
-      "src/priceRange.js": "/**\n * Finds the cheapest and most expensive product in a category, for the price filter\n * at the top of each category page. Prices are whole cents.\n */\nexport function priceRange(products) {\n  const prices = products.map((product) => product.priceCents).sort();\n  const range = { lowestCents: prices[0], highestCents: prices[prices.length - 1] };\n  return range;\n}\n",
-      "test/priceRange.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { priceRange } from '../src/priceRange.js';\n\ntest('the garden tools filter spans the cheapest and most expensive tool', () => {\n  const gardenTools = [\n    { name: 'Hand trowel', priceCents: 999 },\n    { name: 'Seed packet', priceCents: 150 },\n    { name: 'Leaf rake', priceCents: 2500 },\n    { name: 'Twine', priceCents: 450 },\n  ];\n\n  assert.deepEqual(priceRange(gardenTools), { lowestCents: 150, highestCents: 2500 });\n});\n",
+      "src/priceRange.js": "/**\n * Finds the cheapest and dearest product in a category, for the price filter\n * at the top of each category page. Prices are whole cents.\n */\nexport function priceRange(products) {\n  const prices = products.map((product) => product.priceCents).sort();\n  const range = { lowestCents: prices[0], highestCents: prices[prices.length - 1] };\n  return range;\n}\n",
+      "test/priceRange.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { priceRange } from '../src/priceRange.js';\n\ntest('the garden tools filter spans the cheapest and dearest tool', () => {\n  const gardenTools = [\n    { name: 'Hand trowel', priceCents: 999 },\n    { name: 'Seed packet', priceCents: 150 },\n    { name: 'Leaf rake', priceCents: 2500 },\n    { name: 'Twine', priceCents: 450 },\n  ];\n\n  assert.deepEqual(priceRange(gardenTools), { lowestCents: 150, highestCents: 2500 });\n});\n",
       "test/priceRange-hidden.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { priceRange } from '../src/priceRange.js';\n\nconst products = (...prices) => prices.map((priceCents, i) => ({ name: `Item ${i}`, priceCents }));\n\ntest('prices with different numbers of digits are compared as numbers', () => {\n  assert.deepEqual(priceRange(products(5, 40, 300, 2000)), { lowestCents: 5, highestCents: 2000 });\n  assert.deepEqual(priceRange(products(12000, 899, 75)), { lowestCents: 75, highestCents: 12000 });\n});\n\ntest('a category with one product has the same lowest and highest price', () => {\n  assert.deepEqual(priceRange(products(1999)), { lowestCents: 1999, highestCents: 1999 });\n});\n\ntest('the order of the products does not matter', () => {\n  assert.deepEqual(priceRange(products(100, 9, 10, 1000, 99)), { lowestCents: 9, highestCents: 1000 });\n});\n\ntest('the products array is left in its original order', () => {\n  const list = products(300, 20, 1);\n  priceRange(list);\n  assert.deepEqual(list.map((p) => p.priceCents), [300, 20, 1]);\n});\n"
     },
     "visibleTests": [

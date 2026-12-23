@@ -16,7 +16,7 @@
     },
     {
       "id": "strip-quotes",
-      "summary": "Sanitize the input by removing apostrophes before building the query.",
+      "summary": "Sanitise the input by removing apostrophes before building the query.",
       "snippet": "String safeSurname = surname.replace(\"'\", \"\");\nString sql = SELECT_CUSTOMERS + \" WHERE surname = '\" + safeSurname + \"' ORDER BY first_name\";",
       "correct": false
     },

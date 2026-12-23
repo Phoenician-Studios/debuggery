@@ -1,11 +1,10 @@
 {
   "id": "react-testing",
   "track": "react",
-  "order": 8,
-  "stage": "real-screens",
-  "buildsOn": ["react-state", "react-effects"],
+  "order": 11,
   "title": "Testing components",
   "summary": "Find things the way people do, and wait for what comes later.",
   "minutes": 7,
-  "concepts": ["testing", "components", "async"]
+  "concepts": ["testing", "components", "async"],
+  "buildsOn": ["react-state", "react-effects"]
 }

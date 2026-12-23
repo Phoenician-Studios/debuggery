@@ -22,10 +22,10 @@ test("refuses an answer that isn't an object", () => {
   }
 });
 
-test("refuses days that aren't an array, or a day that isn't an object", () => {
+test("refuses days that aren't a list, or a day that isn't an object", () => {
   for (const days of [undefined, null, {}, 'Monday']) {
     assert.throws(() => readForecast({ city: 'Porto', days }), {
-      message: 'days should be an array',
+      message: 'days should be a list',
     });
   }
   assert.throws(() => readForecast({ city: 'Porto', days: [null] }), {
@@ -41,6 +41,6 @@ test('leaves out fields nobody asked for', () => {
   });
 });
 
-test('an empty array of days is fine', () => {
+test('an empty list of days is fine', () => {
   assert.deepEqual(readForecast({ city: 'Porto', days: [] }), { city: 'Porto', days: [] });
 });

@@ -1,4 +1,4 @@
-A warehouse has sensors in the floor. Each row of the plan is a string with `~` for a wet square and `.` for a dry one. Write `countPuddles`, which returns how many separate puddles there are.
+A warehouse has sensors in the floor. Each row of the plan is a text with `~` for a wet square and `.` for a dry one. Write `countPuddles`, which returns how many separate puddles there are.
 
 - Wet squares belong to the same puddle when they touch on a side. Touching at a corner isn't enough.
 - All rows are equally long. The plan can be empty.

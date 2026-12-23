@@ -2,7 +2,6 @@
   "id": "angular-rxjs",
   "track": "angular",
   "order": 4,
-  "stage": "real-data",
   "title": "RxJS where it helps",
   "summary": "Observables, searching as you type, and not leaving things running.",
   "minutes": 8,

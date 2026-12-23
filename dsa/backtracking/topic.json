@@ -2,7 +2,6 @@
   "id": "backtracking",
   "kind": "algorithm",
   "order": 21,
-  "depth": "deep",
   "title": "Backtracking",
   "summary": "Try a choice, see where it leads, and take it back.",
   "minutes": 10,

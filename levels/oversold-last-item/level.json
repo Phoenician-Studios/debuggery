@@ -5,7 +5,7 @@
   "stack": "Node, TypeScript",
   "difficulty": "hard",
   "topics": ["race conditions", "async/await", "payments"],
-  "bugReport": "We sold a limited run of 40 harbor prints and took 43 payments. The stock page shows -3, and three customers have emailed asking where their order is. It only happened in the first minute after the newsletter went out. The shop has never oversold anything at normal traffic, and the code checks stock before it charges.",
+  "bugReport": "We sold a limited run of 40 harbour prints and took 43 payments. The stock page shows -3, and three customers have emailed asking where their order is. It only happened in the first minute after the newsletter went out. The shop has never oversold anything at normal traffic, and the code checks stock before it charges.",
   "show": ["src/checkout.ts"],
   "fixes": [
     {

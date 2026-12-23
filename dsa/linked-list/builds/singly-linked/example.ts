@@ -58,11 +58,11 @@ class LinkedList<T> {
 const stops = new LinkedList<string>();
 stops.append('Park');
 stops.append('Museum');
-stops.append('Harbor');
+stops.append('Harbour');
 stops.prepend('Station');
 console.log(stops.toString());
 
-stops.remove('Harbor');
+stops.remove('Harbour');
 stops.append('Market');
 console.log(stops.toString());
 

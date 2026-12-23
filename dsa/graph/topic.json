@@ -1,7 +1,6 @@
 {
   "id": "graph",
   "order": 15,
-  "depth": "everyday",
   "title": "Graphs",
   "summary": "Things, and the connections between them.",
   "terms": ["adjacency list"],

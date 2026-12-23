@@ -1,7 +1,6 @@
 {
   "id": "queue",
   "order": 10,
-  "depth": "basics",
   "title": "Queues",
   "summary": "First come, first served.",
   "minutes": 9,

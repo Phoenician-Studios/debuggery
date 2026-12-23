@@ -1,20 +1,19 @@
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
 
-export type FulfillmentAction = 'hold' | 'ship' | 'cancel';
+export type FulfilmentAction = 'hold' | 'ship' | 'cancel';
 
 /**
  * What the warehouse job should do with an order, given its payment status.
  * The status comes from the payment provider's webhook. If it ever sends a
  * status this code doesn't know, the job must stop and say so, not guess.
  */
-export function fulfillmentAction(status: PaymentStatus): FulfillmentAction {
+export function fulfilmentAction(status: PaymentStatus): FulfilmentAction {
   switch (status) {
     case 'pending':
       return 'hold';
-    case 'failed':
-    case 'refunded':
-      return 'cancel';
-    default:
+    case 'paid':
       return 'ship';
+    default:
+      return 'cancel';
   }
 }

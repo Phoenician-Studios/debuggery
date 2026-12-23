@@ -1,12 +1,11 @@
 {
   "id": "testing-fakes",
   "track": "javascript",
-  "order": 14,
-  "stage": "tests",
-  "buildsOn": ["async", "testing"],
+  "order": 17,
   "title": "Replacing the clock and the server",
   "summary": "Testing code that depends on the time, chance or somebody else's service.",
   "terms": ["mocks", "stubs"],
   "minutes": 6,
-  "concepts": ["testing", "async"]
+  "concepts": ["testing", "async"],
+  "buildsOn": ["async", "testing"]
 }
