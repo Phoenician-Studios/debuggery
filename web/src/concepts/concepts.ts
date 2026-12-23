@@ -46,6 +46,12 @@ const concepts = {
   state: { name: 'State', about: 'What a screen remembers.' },
   effects: { name: 'Effects', about: 'Keeping up with something outside.' },
   components: { name: 'Components', about: 'Pieces of a screen, and what they pass along.' },
+  retries: { name: 'Retries', about: 'Trying again without making it worse.' },
+  idempotency: { name: 'Idempotency', about: 'Doing it twice changes nothing more.' },
+  caching: { name: 'Caching', about: 'Keeping an answer to use again.' },
+  'rate-limiting': { name: 'Rate limiting', about: 'How much each caller may ask for.' },
+  'message-queues': { name: 'Message queues', about: 'Work that waits for its turn.' },
+  replication: { name: 'Replication', about: 'The same data in several places.' },
   observables: { name: 'Observables', about: 'Values that arrive over time.' },
 } as const satisfies Record<string, { name: string; about: string }>;
 
