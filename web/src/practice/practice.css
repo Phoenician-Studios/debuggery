@@ -7,6 +7,40 @@
   padding: 1.5rem 1.5rem 4rem;
 }
 
+.practice-list--wide {
+  max-width: 64rem;
+}
+
+.practice-list--wide h2 {
+  margin-top: 2.5rem;
+}
+
+.practice-list--wide > p {
+  max-width: 40rem;
+}
+
+.practice-list__next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin: 1.5rem 0 2.5rem;
+}
+
+.practice-list--wide > .practice-list__next {
+  max-width: none;
+}
+
+.practice-list__group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.practice-list__group h3 {
+  margin: 0;
+}
+
 .practice-list__count {
   color: var(--ink-soft);
 }
@@ -17,6 +51,15 @@
   margin: 1.5rem 0 0;
   padding: 0;
   list-style: none;
+}
+
+.practice-list--wide .practice-list__items {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  margin-top: 1rem;
+}
+
+.practice-list--wide .practice-card {
+  height: 100%;
 }
 
 .practice-card {
@@ -53,12 +96,20 @@
   text-transform: uppercase;
 }
 
-.practice-card .practice-card__done {
+.practice-card .practice-card__done,
+.practice-card .practice-card__started {
   grid-column: 2;
   grid-row: 1 / span 2;
   align-self: center;
-  color: var(--good);
   font-weight: 650;
+}
+
+.practice-card__done {
+  color: var(--good);
+}
+
+.practice-card__started {
+  color: var(--starlight);
 }
 
 .prose code {

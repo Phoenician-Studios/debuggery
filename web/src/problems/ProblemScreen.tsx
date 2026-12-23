@@ -23,6 +23,7 @@ import { nextStep } from './nextStep.ts';
 import { projectFor, solutionPath, type Problem } from './problem.ts';
 import { Solution } from './Solution.tsx';
 import { TestResults } from './TestResults.tsx';
+import { whereToGo } from './whereToGo.ts';
 
 export interface ProblemScreenProps {
   problem: Problem;
@@ -169,7 +170,7 @@ function RelatedLessons({ problem }: { problem: Problem }) {
 }
 
 function NextProblem({ currentId, solved }: { currentId: string; solved: readonly string[] }) {
-  const next = problems.find(({ id }) => id !== currentId && !solved.includes(id));
+  const next = whereToGo(problems, [...solved, currentId], currentId);
   if (!next) return <p>That was the last one. You’ve solved every problem.</p>;
   return (
     <a className="button" href={problemHref(next.id)}>
