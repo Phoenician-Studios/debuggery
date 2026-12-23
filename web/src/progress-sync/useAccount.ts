@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchSession, signOut, type Session } from '../account/session.ts';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import { holdsProgress } from './browserProgress.ts';
 import { progressApi, SignedOutError } from './progressApi.ts';
 import { syncProgress } from './syncProgress.ts';
-import { loadSyncRecord, updateSyncRecord } from './syncRecord.ts';
+import { noteReset, updateSyncRecord } from './syncRecord.ts';
 
 export type SaveStatus = 'saving' | 'saved' | 'waiting';
 
@@ -11,7 +12,7 @@ export interface Account {
   /** Null until the API answers, and for as long as it can't be reached. */
   session: Session | null;
   saveStatus: SaveStatus;
-  /** Goes up each time progress from the account has been written to the store. */
+  /** Goes up each time the account or another tab has changed the progress in the store. */
   storeVersion: number;
   /** Saves what's in the store. Safe to call often, and when nobody is signed in. */
   save: () => void;
@@ -70,6 +71,15 @@ export function useAccount(store: KeyValueStore): Account {
     return () => window.removeEventListener('online', catchUp);
   }, [store, sync]);
 
+  useEffect(() => {
+    // A tab that kept showing old scores would save them again after a reset in another one.
+    const followOtherTabs = ({ key }: StorageEvent) => {
+      if (holdsProgress(key)) setStoreVersion((version) => version + 1);
+    };
+    window.addEventListener('storage', followOtherTabs);
+    return () => window.removeEventListener('storage', followOtherTabs);
+  }, []);
+
   const playerId = session?.player?.id;
   const save = useCallback(() => {
     if (playerId !== undefined) void sync(playerId);
@@ -81,8 +91,7 @@ export function useAccount(store: KeyValueStore): Account {
     storeVersion,
     save,
     reset: () => {
-      // After signing out, resetting is about this browser only.
-      if (loadSyncRecord(store)?.isSignedIn) updateSyncRecord(store, { isResetPending: true });
+      noteReset(store, playerId ?? null);
       save();
     },
     signOut: async () => {

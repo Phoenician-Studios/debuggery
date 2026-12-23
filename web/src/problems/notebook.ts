@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 
-const solvedKey = 'debuggery.problems.solved';
+export const solvedKey = 'debuggery.problems.solved';
 const draftKey = (problemId: string) => `debuggery.problems.draft.${problemId}`;
 const solvedSchema = z.array(z.string());
 

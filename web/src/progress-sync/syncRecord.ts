@@ -35,6 +35,20 @@ export function saveSyncRecord(store: KeyValueStore, record: SyncRecord): void {
   }
 }
 
+/**
+ * Notes that the player reset here, so their account is cleared at the next sync. The player is
+ * null while the API hasn't said who is signed in. Then it goes by the last sync, and does
+ * nothing after a sign-out, when a reset is about this browser only.
+ */
+export function noteReset(store: KeyValueStore, playerId: number | null): void {
+  const record = loadSyncRecord(store);
+  if (record && (playerId === null ? record.isSignedIn : record.playerId === playerId)) {
+    saveSyncRecord(store, { ...record, isSignedIn: true, isResetPending: true });
+  } else if (playerId !== null) {
+    saveSyncRecord(store, { playerId, resetCount: null, isSignedIn: true, isResetPending: true });
+  }
+}
+
 /** Changes the record if there is one. */
 export function updateSyncRecord(store: KeyValueStore, change: Partial<SyncRecord>): void {
   const record = loadSyncRecord(store);

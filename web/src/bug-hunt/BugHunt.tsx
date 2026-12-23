@@ -25,7 +25,7 @@ const chart = chartGalaxies(chartedGalaxies, levels);
 interface BugHuntProps {
   /** Where progress is kept. The browser's storage unless a test passes its own. */
   store?: KeyValueStore;
-  /** Goes up whenever progress from the player's account was written to the store. */
+  /** Goes up whenever the player's account or another tab changed the progress in the store. */
   storeVersion?: number;
   /** Called once new progress is in the store. */
   onProgress?: () => void;

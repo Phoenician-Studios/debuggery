@@ -1,4 +1,4 @@
-const storageKey = 'debuggery.bug-hunt.best-scores';
+export const bestScoresKey = 'debuggery.bug-hunt.best-scores';
 
 /** The part of the browser's Storage API this needs, so tests can pass a plain object. */
 export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
@@ -28,7 +28,7 @@ export function inMemoryStore(): KeyValueStore {
 /** Best score per Level id. Unreadable or tampered data counts as no progress. */
 export function loadBestScores(store: KeyValueStore): BestScores {
   try {
-    const parsed: unknown = JSON.parse(store.getItem(storageKey) ?? '{}');
+    const parsed: unknown = JSON.parse(store.getItem(bestScoresKey) ?? '{}');
     if (typeof parsed !== 'object' || parsed === null) return {};
     return Object.fromEntries(
       Object.entries(parsed).filter(
@@ -59,7 +59,7 @@ export function mergeBestScores(first: BestScores, second: BestScores): BestScor
  */
 export function persistBestScores(store: KeyValueStore, scores: BestScores): void {
   try {
-    store.setItem(storageKey, JSON.stringify(scores));
+    store.setItem(bestScoresKey, JSON.stringify(scores));
   } catch {
     // Nothing useful to do; the in-memory scores are still correct.
   }

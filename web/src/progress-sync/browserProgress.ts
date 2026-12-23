@@ -1,12 +1,25 @@
 import type { Progress, ProgressCatalog } from '../../../shared/progress.ts';
 import {
+  bestScoresKey,
   loadBestScores,
   mergeBestScores,
   persistBestScores,
   type KeyValueStore,
 } from '../bug-hunt/progress.ts';
-import { loadTravelLog, persistTravelLog, withUnlocked } from '../galaxy/travelLog.ts';
-import { loadSolved, replaceSolved } from '../problems/notebook.ts';
+import {
+  loadTravelLog,
+  persistTravelLog,
+  travelLogKey,
+  withUnlocked,
+} from '../galaxy/travelLog.ts';
+import { loadSolved, replaceSolved, solvedKey } from '../problems/notebook.ts';
+
+const progressKeys = [bestScoresKey, travelLogKey, solvedKey];
+
+/** Whether a change to this storage key changes progress. Null means everything was cleared. */
+export function holdsProgress(storageKey: string | null): boolean {
+  return storageKey === null || progressKeys.includes(storageKey);
+}
 
 export const noProgress: Progress = { bestScores: {}, openedGalaxies: [], solvedProblems: [] };
 

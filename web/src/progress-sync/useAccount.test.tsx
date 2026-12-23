@@ -126,6 +126,39 @@ describe('useAccount', () => {
     expect(readProgress(site.account)).toEqual(noProgress);
   });
 
+  it('clears the account when the player resets before the first sync gets going', async () => {
+    const site = fakeSite();
+    solve(site.account, 'a', 80);
+    const { result } = renderHook(() => useAccount(store));
+    const answer = site.fetch;
+    let sendCatalog = () => undefined as void;
+    const catalogHeld = new Promise<void>((resolve) => (sendCatalog = resolve));
+    vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
+      if (path === '/progress-catalog.json') await catalogHeld;
+      return answer(path, init);
+    });
+    await waitFor(() => expect(result.current.session).not.toBeNull());
+    act(() => result.current.reset());
+    sendCatalog();
+
+    await waitFor(() => expect(result.current.saveStatus).toBe('saved'));
+    expect(readProgress(site.account)).toEqual(noProgress);
+    expect(readProgress(store)).toEqual(noProgress);
+  });
+
+  it('notices when another tab changes progress, but not a draft', async () => {
+    fakeSite();
+    const game = await openGame();
+    const before = game.current.storeVersion;
+    const changeInOtherTab = (key: string) =>
+      act(() => void window.dispatchEvent(new StorageEvent('storage', { key })));
+
+    changeInOtherTab('debuggery.problems.draft.p');
+    expect(game.current.storeVersion).toBe(before);
+    changeInOtherTab('debuggery.bug-hunt.best-scores');
+    expect(game.current.storeVersion).toBe(before + 1);
+  });
+
   it('leaves the account alone when the player resets after signing out', async () => {
     const site = fakeSite();
     solve(site.account, 'a', 80);
