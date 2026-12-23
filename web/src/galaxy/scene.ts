@@ -24,7 +24,8 @@ export type Framing = (area: FreeArea) => Pose;
 interface Flight {
   from: Pose;
   to: Pose;
-  startedAt: number;
+  /** The time of its first frame, once there has been one. */
+  startedAt: number | null;
   milliseconds: number;
   onArrive: () => void;
 }
@@ -99,7 +100,7 @@ export class GalaxyScene {
     this.#flight = {
       from: this.#pose,
       to: framing(this.#area),
-      startedAt: performance.now(),
+      startedAt: null,
       milliseconds,
       onArrive,
     };
@@ -164,7 +165,8 @@ export class GalaxyScene {
   #advanceFlight(now: number): (() => void) | null {
     const flight = this.#flight;
     if (!flight) return null;
-    const progress = Math.min(1, Math.max(0, (now - flight.startedAt) / flight.milliseconds));
+    flight.startedAt ??= now;
+    const progress = Math.min(1, (now - flight.startedAt) / flight.milliseconds);
     this.#pose = poseAlongFlight(flight.from, flight.to, progress);
     if (progress < 1) return null;
     this.#flight = null;

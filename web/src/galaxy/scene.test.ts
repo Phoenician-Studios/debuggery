@@ -44,6 +44,18 @@ describe('GalaxyScene', () => {
     scene.destroy();
   });
 
+  it('times a flight from its first frame, however late that frame comes', () => {
+    const { scene, eyeX } = openScene(true);
+    vi.advanceTimersByTime(50);
+    // Frames are stamped by their own clock, which needn't agree with performance.now().
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1_000_000);
+    scene.flyTo(() => elsewhere, 1000);
+    now.mockRestore();
+    vi.advanceTimersByTime(1100);
+    expect(eyeX()).toBeCloseTo(50);
+    scene.destroy();
+  });
+
   it('cuts straight there with motion off', () => {
     const { scene, eyeX } = openScene(false);
     const onArrive = vi.fn();
