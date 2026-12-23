@@ -55,7 +55,7 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
     setBestScores({});
     persistBestScores(store, {});
     // Admin view is a setting, not progress, so it stays.
-    saveTravelLog({ ...travelLog, unlockedIds: [] });
+    setTravelLog({ ...travelLog, unlockedIds: [] });
   }
 
   if (route.screen === 'admin') {
