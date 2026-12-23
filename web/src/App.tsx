@@ -1,13 +1,18 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useState } from 'react';
+import { AccountPanel } from './account/AccountPanel.tsx';
 import { BugHunt } from './bug-hunt/BugHunt.tsx';
+import { browserStore } from './bug-hunt/progress.ts';
 import { universeHref, useHash } from './bug-hunt/useHashRoute.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { lessonsHref, parsePracticeRoute, problemsHref } from './practice/practiceRoute.ts';
+import { useAccount } from './progress-sync/useAccount.ts';
 
 // The editor is the biggest thing on the site, and Bug Hunt has no use for it.
 const PracticeSection = lazy(() => import('./practice/PracticeSection.tsx'));
 
 export function App() {
+  const [store] = useState(browserStore);
+  const account = useAccount(store);
   const hash = useHash();
   const practiceRoute = parsePracticeRoute(hash);
   const links = [
@@ -34,11 +39,17 @@ export function App() {
         {practiceRoute ? (
           <LoadBoundary>
             <Suspense fallback={<p className="notice">Loading…</p>}>
-              <PracticeSection route={practiceRoute} />
+              <PracticeSection route={practiceRoute} store={store} onProgress={account.save} />
             </Suspense>
           </LoadBoundary>
         ) : (
-          <BugHunt />
+          <BugHunt
+            store={store}
+            storeVersion={account.storeVersion}
+            onProgress={account.save}
+            onReset={account.reset}
+            account={<AccountPanel account={account} />}
+          />
         )}
       </main>
     </>
