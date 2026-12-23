@@ -74,6 +74,21 @@ describe('describeFailedTask', () => {
     expect(describeFailedTask(output)).toEqual(['  - a penny is not lost', '  - nested case']);
   });
 
+  it("reads the spec reporter's output and lists each failure once", () => {
+    const output = [
+      '✔ totals add up (0.4ms)',
+      '✖ a penny is not lost (1.2ms)',
+      '✖ /tmp/x/test/round-totals.test.ts (30ms)',
+      'ℹ tests 2',
+      '✖ failing tests:',
+      '',
+      'test at test/round-totals.test.ts:4:1',
+      '✖ a penny is not lost (1.2ms)',
+      '  AssertionError: 1 !== 2',
+    ].join('\n');
+    expect(describeFailedTask(output)).toEqual(['  - a penny is not lost']);
+  });
+
   it('leaves out the line for a whole test file', () => {
     const output = 'not ok 1 - /tmp/x/test/round-totals.test.ts\nnot ok 2 - rounding';
     expect(describeFailedTask(output)).toEqual(['  - rounding']);

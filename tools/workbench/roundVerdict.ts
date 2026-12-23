@@ -50,8 +50,22 @@ export function describeRoundCheck({ spec, tasks, newTests, elapsedMs }: RoundCh
  * ran, such as when the code doesn't load, the start of the output says why.
  */
 export function describeFailedTask(output: string): string[] {
-  const names = [...output.matchAll(/^\s*not ok \d+ - (.+)$/gm)].map((match) => match[1] ?? '');
-  const testNames = names.filter((name) => !/\.test\.[cm]?[jt]s$/.test(name));
+  const testNames = [...new Set(failingTestNames(output))].filter(
+    (name) => !/\.test\.[cm]?[jt]s$/.test(name),
+  );
   if (testNames.length > 0) return testNames.map((name) => `  - ${name}`);
   return output.trim().split('\n').slice(0, 20);
+}
+
+/**
+ * Node's test runner writes TAP when its output isn't a terminal on older versions
+ * ("not ok 3 - name") and its spec reporter on newer ones ("✖ name (1.2ms)"), which
+ * also repeats each failure in a summary at the end.
+ */
+function failingTestNames(output: string): string[] {
+  const tap = [...output.matchAll(/^\s*not ok \d+ - (.+)$/gm)];
+  const spec = [...output.matchAll(/^\s*✖ (.+?)(?: \([\d.]+m?s\))?$/gm)];
+  return [...tap, ...spec]
+    .map((match) => match[1] ?? '')
+    .filter((name) => !/^failing tests:?$/.test(name));
 }
