@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import type { Recording } from '../levels/recording.ts';
 import { changedLines, withoutSharedIndent } from './changedLines.ts';
 import { CodeSnippet } from './CodeSnippet.tsx';
+import { FallbackBoundary } from './FallbackBoundary.tsx';
 import { coloredFaultLine, faultLine } from './faultLine.ts';
 
 const ColoredSnippet = lazy(() => import('./ColoredSnippet.tsx'));
@@ -63,11 +64,14 @@ export function BugAndFix({ level, writtenFix }: BugAndFixProps) {
   );
 }
 
-/** Plain until the colors arrive. */
+/** Plain until the colors arrive, and plain for good if they can't be downloaded. */
 function YourCode({ code }: { code: string }) {
+  const plain = <CodeSnippet code={code} />;
   return (
-    <Suspense fallback={<CodeSnippet code={code} />}>
-      <ColoredSnippet code={code} />
-    </Suspense>
+    <FallbackBoundary fallback={plain}>
+      <Suspense fallback={plain}>
+        <ColoredSnippet code={code} />
+      </Suspense>
+    </FallbackBoundary>
   );
 }

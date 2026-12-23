@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { FixOption, LevelProject } from '../levels/recording.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
-import { EditorBoundary } from './EditorBoundary.tsx';
+import { FallbackBoundary } from './FallbackBoundary.tsx';
 import { FixChoices } from './FixChoices.tsx';
 import { FixTabs, type FixTab } from './FixTabs.tsx';
 import type { WrittenFixVerdict } from './writtenFix.ts';
@@ -69,9 +69,15 @@ export function FixPanel({ fixes, rejectedFixIds, onChoose, writing }: FixPanelP
 
 function EditorLoader({ children }: { children: ReactNode }) {
   return (
-    <EditorBoundary>
+    <FallbackBoundary
+      fallback={
+        <p className="notice" role="alert">
+          The editor didn’t load, so this Level can only be fixed by picking a fix for now.
+        </p>
+      }
+    >
       <Suspense fallback={<LoadingEditor />}>{children}</Suspense>
-    </EditorBoundary>
+    </FallbackBoundary>
   );
 }
 
