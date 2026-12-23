@@ -426,14 +426,22 @@ button:disabled {
   font-size: 0.875rem;
   line-height: 1.25;
   text-align: center;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--nudge, 0px)));
 }
 
-/* Centered, its first letters would be off the edge of the smallest phones. */
+/* A phone has room for one name, the next incident to try. The star index has them all. */
+@media (width < 60rem) {
+  .map-signal[data-next='false'] .map-signal__name {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+/* The smallest ones don't have room for that name either. */
 @media (max-width: 22rem) {
-  .map-signal__name {
-    transform: translateX(-1.9rem);
-    text-align: left;
+  .map-signal .map-signal__name {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 

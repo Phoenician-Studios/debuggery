@@ -1,3 +1,4 @@
+import { isTallMap } from './signals.ts';
 import { distanceToFit, type FreeArea, type Pose } from './camera.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { findChartedGalaxy } from './galaxies.ts';
@@ -65,7 +66,7 @@ export function poseFor(
 
 function universePose(area: FreeArea): Pose {
   // A tall, narrow screen looks down more steeply, so the galaxies spread over its height.
-  const pitch = area.height > area.width ? 1.0 : 0.5;
+  const pitch = isTallMap(area) ? 1.0 : 0.5;
   return {
     target: universe.target,
     yaw: 0,
