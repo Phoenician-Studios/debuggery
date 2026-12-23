@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 
-const solvedKey = 'debuggery.problems.solved';
+export const solvedKey = 'debuggery.problems.solved';
 const draftKey = (problemId: string) => `debuggery.problems.draft.${problemId}`;
 const solvedSchema = z.array(z.string());
 
@@ -19,6 +19,11 @@ export function saveSolved(store: KeyValueStore, problemId: string): void {
   // Read again first, because another tab may have solved something since.
   const solved = new Set(loadSolved(store)).add(problemId);
   save(store, solvedKey, JSON.stringify([...solved]));
+}
+
+/** Sets which problems are solved, when they come from the player's account or were reset. */
+export function replaceSolved(store: KeyValueStore, problemIds: readonly string[]): void {
+  save(store, solvedKey, JSON.stringify(problemIds));
 }
 
 /** The code the player last had in the editor, or null if they haven't changed any. */

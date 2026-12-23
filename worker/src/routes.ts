@@ -1,6 +1,7 @@
 import { beginSignIn, callbackPath, finishSignIn, showSession, signOut } from './account.ts';
 import type { Env } from './env.ts';
 import { health } from './health.ts';
+import { clearProgress, syncProgress } from './progress.ts';
 
 export type Handler = (request: Request, env: Env) => Promise<Response>;
 
@@ -16,6 +17,8 @@ const routes: Route[] = [
   { method: 'POST', path: '/api/sign-in', handle: beginSignIn },
   { method: 'GET', path: callbackPath, handle: finishSignIn },
   { method: 'POST', path: '/api/sign-out', handle: signOut },
+  { method: 'POST', path: '/api/progress', handle: syncProgress },
+  { method: 'POST', path: '/api/progress/reset', handle: clearProgress },
 ];
 
 export type Match =

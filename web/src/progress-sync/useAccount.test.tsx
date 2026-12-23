@@ -1,0 +1,182 @@
+// @vitest-environment jsdom
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { ProgressUpdate } from '../../../shared/progress.ts';
+import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { addProgress, noProgress, readProgress, replaceProgress } from './browserProgress.ts';
+import { loadSyncRecord } from './syncRecord.ts';
+import { useAccount } from './useAccount.ts';
+
+const catalog = { levels: ['a', 'b'], galaxies: ['java'], problems: ['p'] };
+
+/** Answers the way the API does, for one player. */
+function fakeSite({ isSignedIn = true } = {}) {
+  const account = inMemoryStore();
+  const site = {
+    account,
+    isSignedIn,
+    isOnline: true,
+    resetCount: 0,
+    calls: [] as string[],
+    fetch: async (path: string, init?: RequestInit) => {
+      site.calls.push(path);
+      if (!site.isOnline) throw new Error('offline');
+      if (path === '/progress-catalog.json') return Response.json(catalog);
+      if (path === '/api/session') {
+        const player = site.isSignedIn ? { id: 42, username: 'mira-dev' } : null;
+        return Response.json({ signInAvailable: true, player });
+      }
+      if (!site.isSignedIn) return new Response('', { status: 401 });
+      if (path === '/api/sign-out') {
+        site.isSignedIn = false;
+        return new Response(null, { status: 204 });
+      }
+      if (path === '/api/progress/reset') {
+        site.resetCount += 1;
+        replaceProgress(account, noProgress);
+      } else {
+        addProgress(account, JSON.parse(String(init?.body)) as ProgressUpdate);
+      }
+      return Response.json({
+        ...readProgress(account),
+        playerId: 42,
+        resetCount: site.resetCount,
+      });
+    },
+  };
+  vi.stubGlobal('fetch', site.fetch);
+  return site;
+}
+
+const solve = (store: KeyValueStore, levelId: string, score: number) =>
+  addProgress(store, { ...noProgress, bestScores: { [levelId]: score } });
+
+let store: KeyValueStore;
+
+beforeEach(() => {
+  store = inMemoryStore();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+async function openGame() {
+  const { result } = renderHook(() => useAccount(store));
+  await waitFor(() => expect(result.current.saveStatus).toBe('saved'));
+  return result;
+}
+
+describe('useAccount', () => {
+  it('loads saved progress when the game opens, and says the store changed', async () => {
+    const site = fakeSite();
+    solve(site.account, 'a', 80);
+    const game = await openGame();
+
+    expect(readProgress(store).bestScores).toEqual({ a: 80 });
+    expect(game.current.storeVersion).toBe(1);
+  });
+
+  it('sends nothing for someone who is not signed in', async () => {
+    const site = fakeSite({ isSignedIn: false });
+    const { result } = renderHook(() => useAccount(store));
+    await waitFor(() => expect(result.current.session).not.toBeNull());
+    act(() => {
+      result.current.save();
+      result.current.reset();
+    });
+
+    expect(site.calls).toEqual(['/api/session']);
+  });
+
+  it('saves again for something solved while a save was on its way', async () => {
+    const site = fakeSite();
+    const game = await openGame();
+    solve(store, 'a', 60);
+    act(() => game.current.save());
+    solve(store, 'b', 70);
+    act(() => game.current.save());
+
+    await waitFor(() => expect(readProgress(site.account).bestScores).toEqual({ a: 60, b: 70 }));
+  });
+
+  it('catches up when the connection comes back', async () => {
+    const site = fakeSite();
+    const game = await openGame();
+    site.isOnline = false;
+    solve(store, 'a', 60);
+    act(() => game.current.save());
+    await waitFor(() => expect(game.current.saveStatus).toBe('waiting'));
+
+    site.isOnline = true;
+    act(() => void window.dispatchEvent(new Event('online')));
+    await waitFor(() => expect(readProgress(site.account).bestScores).toEqual({ a: 60 }));
+    expect(game.current.saveStatus).toBe('saved');
+  });
+
+  it('clears the account too when the player resets', async () => {
+    const site = fakeSite();
+    solve(site.account, 'a', 80);
+    const game = await openGame();
+    replaceProgress(store, noProgress);
+    act(() => game.current.reset());
+
+    await waitFor(() => expect(site.resetCount).toBe(1));
+    expect(readProgress(site.account)).toEqual(noProgress);
+  });
+
+  it('clears the account when the player resets before the first sync gets going', async () => {
+    const site = fakeSite();
+    solve(site.account, 'a', 80);
+    const { result } = renderHook(() => useAccount(store));
+    const answer = site.fetch;
+    let sendCatalog: () => void = () => undefined;
+    const catalogHeld = new Promise<void>((resolve) => (sendCatalog = resolve));
+    vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
+      if (path === '/progress-catalog.json') await catalogHeld;
+      return answer(path, init);
+    });
+    await waitFor(() => expect(result.current.session).not.toBeNull());
+    act(() => result.current.reset());
+    sendCatalog();
+
+    await waitFor(() => expect(result.current.saveStatus).toBe('saved'));
+    expect(readProgress(site.account)).toEqual(noProgress);
+    expect(readProgress(store)).toEqual(noProgress);
+  });
+
+  it('notices when another tab changes progress, but not a draft', async () => {
+    fakeSite();
+    const game = await openGame();
+    const before = game.current.storeVersion;
+    const changeInOtherTab = (key: string) =>
+      act(() => void window.dispatchEvent(new StorageEvent('storage', { key })));
+
+    changeInOtherTab('debuggery.problems.draft.p');
+    expect(game.current.storeVersion).toBe(before);
+    changeInOtherTab('debuggery.bug-hunt.best-scores');
+    expect(game.current.storeVersion).toBe(before + 1);
+  });
+
+  it('leaves the account alone when the player resets after signing out', async () => {
+    const site = fakeSite();
+    solve(site.account, 'a', 80);
+    const game = await openGame();
+    await act(async () => void (await game.current.signOut()));
+    replaceProgress(store, noProgress);
+    act(() => game.current.reset());
+
+    expect(game.current.session?.player).toBeNull();
+    expect(loadSyncRecord(store)).toMatchObject({ isSignedIn: false, pendingResetId: null });
+  });
+
+  it('shows the player as signed out once their session has ended', async () => {
+    const site = fakeSite();
+    const game = await openGame();
+    site.isSignedIn = false;
+    act(() => game.current.save());
+
+    await waitFor(() => expect(game.current.session?.player).toBeNull());
+  });
+});
