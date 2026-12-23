@@ -67,7 +67,9 @@ If the object comes in as a prop, take out the parts you need first: `const { ci
 
 ## An effect that feeds itself
 
-The other loop is an effect that reads and sets the same state.
+The other loop is an effect that sets the state it depends on. `useEffect(() => setSeconds(seconds + 1), [seconds])` never stops: each run changes `seconds`, and that starts the next one.
+
+Here is a clock done right. It changes the state only when a tick comes in, and it never reads `seconds`.
 
 ```tsx
 import { act, render, screen } from '@testing-library/react';
@@ -98,7 +100,7 @@ start listening
 2 s
 ```
 
-With `setSeconds(seconds + 1)`, `seconds` would belong in the array, and the effect would stop and start again on every tick. The version with a function doesn't read `seconds`, so it starts once.
+It started listening once. With `setSeconds(seconds + 1)` inside `tick`, `seconds` would belong in the array. That wouldn't loop, but the effect would stop and start again on every tick.
 
 (`EventTarget` stands in for a timer here, and `act` makes React finish drawing before the example goes on.)
 
