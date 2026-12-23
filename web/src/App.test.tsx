@@ -45,6 +45,23 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Learn' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
+
+    goTo('#/dsa');
+    expect(await screen.findByRole('heading', { name: 'Data structures' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('links to the privacy page from the map, even when nobody can sign in', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(Response.json({ signInAvailable: false, player: null })),
+    );
+    render(<App />);
+    expect(await screen.findByRole('link', { name: 'Privacy' })).toHaveAttribute(
+      'href',
+      '#/privacy',
+    );
+    expect(screen.queryByRole('button', { name: /Sign in/ })).not.toBeInTheDocument();
   });
 
   it('forgets scores that another tab reset, so solving a Level does not bring them back', async () => {

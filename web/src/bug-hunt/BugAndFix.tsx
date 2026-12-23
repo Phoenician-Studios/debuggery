@@ -1,8 +1,10 @@
 import type { Recording } from '../levels/recording.ts';
-import { faultLine } from './faultLine.ts';
+import { CodeSnippet } from './CodeSnippet.tsx';
+import { coloredFaultLine, faultLine } from './faultLine.ts';
 
 /** The line with the bug, and the fix that worked, one above the other. */
 export function BugAndFix({ level }: { level: Recording }) {
+  const coloredFault = coloredFaultLine(level);
   const fix = level.fixes.find(({ correct }) => correct);
   return (
     <dl className="bug-and-fix">
@@ -13,7 +15,7 @@ export function BugAndFix({ level }: { level: Recording }) {
         </dt>
         <dd>
           <pre>
-            <code>{faultLine(level)}</code>
+            <CodeSnippet code={faultLine(level)} colored={coloredFault && [coloredFault]} />
           </pre>
         </dd>
       </div>
@@ -23,7 +25,7 @@ export function BugAndFix({ level }: { level: Recording }) {
           <dd>
             <p>{fix.summary}</p>
             <pre>
-              <code>{fix.snippet}</code>
+              <CodeSnippet code={fix.snippet} colored={fix.colored} />
             </pre>
           </dd>
         </div>

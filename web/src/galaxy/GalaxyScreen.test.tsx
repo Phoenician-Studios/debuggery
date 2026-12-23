@@ -54,6 +54,51 @@ describe('the universe', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('explains the game to a newcomer below the map, and moves there on request', async () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    const user = userEvent.setup();
+    render(<BugHunt store={inMemoryStore()} />);
+    await user.click(screen.getByRole('button', { name: 'See how it works' }));
+    expect(screen.getByRole('heading', { name: 'How it works' })).toHaveFocus();
+    expect(scrollIntoView).toHaveBeenCalledOnce();
+    expect(screen.getByRole('link', { name: /Try the first one/ })).toHaveAttribute(
+      'href',
+      screen.getByRole('link', { name: /Start with an easy one/ }).getAttribute('href'),
+    );
+  });
+
+  it('drops the explanation after the first solved Level, and inside a galaxy', () => {
+    const { unmount } = render(<BugHunt store={storeWithSolved(homeLevels.slice(0, 1))} />);
+    expect(screen.queryByRole('heading', { name: 'How it works' })).not.toBeInTheDocument();
+    unmount();
+    goTo(galaxyHref('javascript'));
+    render(<BugHunt store={inMemoryStore()} />);
+    expect(screen.queryByRole('heading', { name: 'How it works' })).not.toBeInTheDocument();
+  });
+
+  it('lets the wheel scroll the page for a newcomer, and zoom the map for anyone else', () => {
+    const wheelOver = (store: ReturnType<typeof inMemoryStore>, init?: WheelEventInit) => {
+      const { container, unmount } = render(<BugHunt store={store} />);
+      const wheel = new WheelEvent('wheel', { deltaY: 100, cancelable: true, ...init });
+      required(container.querySelector('.galaxy-map'), 'the map').dispatchEvent(wheel);
+      unmount();
+      return wheel.defaultPrevented ? 'zooms' : 'scrolls';
+    };
+    vi.spyOn(window, 'matchMedia').mockImplementation((query) =>
+      Object.assign(new EventTarget(), {
+        matches: true,
+        media: query,
+        onchange: null,
+        addListener: () => undefined,
+        removeListener: () => undefined,
+      }),
+    );
+    expect(wheelOver(inMemoryStore())).toBe('scrolls');
+    expect(wheelOver(inMemoryStore(), { ctrlKey: true })).toBe('zooms');
+    expect(wheelOver(storeWithSolved(homeLevels.slice(0, 1)))).toBe('zooms');
+  });
+
   it('lists every galaxy, suggests the next star and passes axe', async () => {
     const solved = homeLevels.slice(0, 1);
     const { container } = render(<BugHunt store={storeWithSolved(solved)} />);

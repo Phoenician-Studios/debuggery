@@ -22,7 +22,7 @@
 .learn h2,
 .track h2 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.45rem;
 }
 
 .learn__subjects {
@@ -54,8 +54,7 @@
 }
 
 .subject-card__name {
-  font-family: var(--display);
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   font-weight: 650;
 }
 

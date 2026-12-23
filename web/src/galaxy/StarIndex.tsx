@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
-import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import {
+  adminHref,
+  galaxyHref,
+  levelHref,
+  privacyHref,
+  universeHref,
+} from '../bug-hunt/useHashRoute.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { LevelSummary } from '../levels/recording.ts';
 import { progressIn } from './access.ts';
@@ -23,6 +29,8 @@ interface UniverseIndexProps {
   hasProgress: boolean;
   onReset: () => void;
   account: ReactNode;
+  /** Shows a newcomer how a Level works. */
+  onExplain: () => void;
 }
 
 /** The list beside the map when every galaxy is in view. */
@@ -36,12 +44,13 @@ export function UniverseIndex({
   hasProgress,
   onReset,
   account,
+  onExplain,
 }: UniverseIndexProps) {
   const isFirstVisit = next !== null && Object.keys(bestScores).length === 0;
   return (
     <>
       {isFirstVisit ? (
-        <Welcome firstLevel={next.level} links={links} />
+        <Welcome firstLevel={next.level} links={links} onExplain={onExplain} />
       ) : (
         <>
           <h1>Bug Hunt</h1>
@@ -88,6 +97,9 @@ export function UniverseIndex({
       )}
       {account}
       <ResetProgress hasProgress={hasProgress} onReset={onReset} />
+      <p className="star-index__privacy">
+        <a href={privacyHref}>Privacy</a>
+      </p>
     </>
   );
 }

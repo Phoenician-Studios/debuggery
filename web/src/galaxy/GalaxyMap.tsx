@@ -3,10 +3,11 @@ import type { BestScores } from '../bug-hunt/progress.ts';
 import { galaxyHref, levelHref } from '../bug-hunt/useHashRoute.ts';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import type { LevelSummary } from '../levels/recording.ts';
-import { project, type Lens } from './camera.ts';
+import { project, type Lens, type ScreenPoint } from './camera.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { galaxies } from './galaxies.ts';
 import { lightsFor } from './lights.ts';
+import { nameOffset, placeNames, type NameSlot } from './placeNames.ts';
 import { buildSky } from './sky/particles.ts';
 import { GalaxyScene } from './scene.ts';
 import { StarGlyph } from './StarGlyph.tsx';
@@ -29,6 +30,8 @@ interface GalaxyMapProps {
   onTravel: (levelId: string) => void;
   onOpenConstellation: (constellationId: string) => void;
   onArrive: (view: MapView) => void;
+  /** On a wide screen the wheel zooms the map, unless there's more of the page to scroll to. */
+  letsPageScroll?: boolean;
 }
 
 const flightTimes: Record<MapView['kind'], number> = {
@@ -63,6 +66,7 @@ export function GalaxyMap({
   onTravel,
   onOpenConstellation,
   onArrive,
+  letsPageScroll = false,
 }: GalaxyMapProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -73,11 +77,11 @@ export function GalaxyMap({
     () => lightsFor(chart, openGalaxyIds, bestScores),
     [chart, openGalaxyIds, bestScores],
   );
-  const latest = useRef({ startView, newlyLitLevelId, onIgnite, onArrive });
+  const latest = useRef({ view, startView, newlyLitLevelId, onIgnite, onArrive, letsPageScroll });
   const drag = useRef({ isDown: false, hasMoved: false, x: 0, y: 0 });
 
   useEffect(() => {
-    latest.current = { startView, newlyLitLevelId, onIgnite, onArrive };
+    latest.current = { view, startView, newlyLitLevelId, onIgnite, onArrive, letsPageScroll };
   });
 
   useEffect(() => {
@@ -94,7 +98,7 @@ export function GalaxyMap({
       canvas,
       sky: buildSky(galaxies, isWide ? 1 : 0.5),
       hasMotion,
-      onFrame: overlayPlacer(overlay, chart),
+      onFrame: overlayPlacer(overlay, chart, () => latest.current.view),
     });
     const measure = () => {
       const { left, top, width, height } = stage.getBoundingClientRect();
@@ -107,6 +111,8 @@ export function GalaxyMap({
     const zoomWithWheel = (event: WheelEvent) => {
       // On narrow screens the page scrolls, and the wheel should keep doing that.
       if (!window.matchMedia(wideLayout).matches) return;
+      // A pinch on a trackpad arrives as a wheel with ctrlKey, and that always means zoom.
+      if (latest.current.letsPageScroll && !event.ctrlKey) return;
       event.preventDefault();
       scene.zoom(Math.exp(event.deltaY * 0.0012));
     };
@@ -239,19 +245,14 @@ export function GalaxyMap({
               {constellation.name}
             </button>
           ))}
-          {chart.flatMap(({ galaxy, constellation, stars }) =>
-            stars.map(({ level }, index) => (
+          {chart.flatMap(({ galaxy, stars }) =>
+            stars.map(({ level }) => (
               <a
                 key={level.id}
                 className="map-star"
                 data-star={level.id}
                 data-shown={galaxy.id === focusedGalaxyId}
-                data-named={
-                  highlightedLevelId === level.id ||
-                  (view.kind === 'constellation' && view.constellationId === constellation.id)
-                }
                 data-highlighted={highlightedLevelId === level.id}
-                data-label={index % 2 === 0 ? 'below' : 'above'}
                 href={levelHref(level.id)}
                 style={{ color: difficultyColors[level.difficulty] }}
                 tabIndex={-1}
@@ -304,7 +305,8 @@ function focusedGalaxy(
 function overlayPlacer(
   overlay: HTMLElement,
   chart: readonly ChartedConstellation<LevelSummary>[],
-): (lens: Lens) => void {
+  currentView: () => MapView,
+): (lens: Lens, isFlying: boolean) => void {
   const find = (attribute: string, id: string) =>
     overlay.querySelector<HTMLElement>(`[data-${attribute}="${id}"]`);
   const stars = chart.flatMap(({ stars }) =>
@@ -325,7 +327,9 @@ function overlayPlacer(
     ends: (element.dataset.line ?? '').split(' '),
   }));
 
-  return (lens) => {
+  const placeStarNames = starNamePlacer(overlay, chart);
+
+  return (lens, isFlying) => {
     const points = new Map(stars.map(({ id, position }) => [id, project(position, lens)]));
     for (const { id, element } of stars) {
       const point = points.get(id);
@@ -361,5 +365,64 @@ function overlayPlacer(
       element.setAttribute('x2', String(to.x));
       element.setAttribute('y2', String(to.y));
     }
+    placeStarNames(points, isFlying ? null : currentView());
   };
+}
+
+/** Names the stars of the open constellation once the camera has come to rest. */
+function starNamePlacer(
+  overlay: HTMLElement,
+  chart: readonly ChartedConstellation<LevelSummary>[],
+): (points: ReadonlyMap<string, ScreenPoint>, view: MapView | null) => void {
+  const constellations = chart.map(({ galaxy, constellation, stars }) => ({
+    galaxyId: galaxy.id,
+    constellationId: constellation.id,
+    names: stars.flatMap(({ level }, index) => {
+      const star = overlay.querySelector<HTMLElement>(`[data-star="${level.id}"]`);
+      const name = star?.querySelector<HTMLElement>('.map-star__name');
+      const side: NameSlot['side'] = index % 2 === 0 ? 'below' : 'above';
+      return star && name ? [{ id: level.id, star, name, side }] : [];
+    }),
+  }));
+  let slots = new Map<string, NameSlot>();
+  let areFitted = false;
+  // Names measured before the font arrived have to be measured again.
+  void document.fonts?.ready.then(() => (areFitted = false));
+
+  return (points, view) => {
+    if (!areFitted) {
+      for (const { name } of constellations.flatMap(({ names }) => names)) fitToText(name);
+      areFitted = true;
+    }
+    const open = constellations.find(
+      ({ galaxyId, constellationId }) =>
+        view?.kind === 'constellation' &&
+        view.galaxyId === galaxyId &&
+        view.constellationId === constellationId,
+    );
+    const named = (open?.names ?? []).flatMap(({ id, name, side }) => {
+      const point = points.get(id);
+      if (!point?.isInFront) return [];
+      const { offsetWidth: width, offsetHeight: height } = name;
+      return [{ id, x: point.x, y: point.y, width, height, side }];
+    });
+    slots = placeNames(named, slots);
+    for (const { id, star, name } of constellations.flatMap(({ names }) => names)) {
+      const slot = slots.get(id);
+      star.dataset.named = String(slot !== undefined);
+      // A name that's fading out stays where it was.
+      if (!slot) continue;
+      name.dataset.side = slot.side;
+      name.style.setProperty('--offset', `${nameOffset(slot, name.offsetHeight)}px`);
+    }
+  };
+}
+
+/** A wrapped name is as wide as its longest line could be. This trims it to the text it holds. */
+function fitToText(name: HTMLElement) {
+  name.style.removeProperty('width');
+  const text = document.createRange();
+  text.selectNodeContents(name);
+  const width = text.getBoundingClientRect?.().width ?? 0;
+  if (width > 0) name.style.width = `${Math.ceil(width) + 1}px`;
 }

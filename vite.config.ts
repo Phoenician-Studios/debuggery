@@ -1,5 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { levelColors } from './tools/level-colors/vitePlugin.ts';
+import { topicContent } from './tools/dsa/vitePlugin.ts';
 import { progressCatalogFile } from './tools/progress-catalog/vitePlugin.ts';
 import { levelSummaries, problemSummaries } from './tools/summaries/vitePlugin.ts';
 import { typescriptLibs } from './tools/typescript-libs/vitePlugin.ts';
@@ -12,6 +14,8 @@ export default defineConfig({
   plugins: [
     react(),
     libraries(),
+    levelColors(),
+    topicContent(),
     levelSummaries(import.meta.dirname),
     problemSummaries(import.meta.dirname),
     wholeProblems(),
@@ -23,6 +27,8 @@ export default defineConfig({
   build: {
     outDir: '../dist',
     emptyOutDir: true,
+    // Small font files would go inside the stylesheet, and be downloaded even when nothing uses them.
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
   },
   test: {
     root: '.',

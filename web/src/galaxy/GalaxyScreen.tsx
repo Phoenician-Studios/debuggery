@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { difficultyColors } from '../difficulty/difficulty.ts';
@@ -13,6 +13,7 @@ import { loadRecording } from '../levels/loadRecording.ts';
 import { nextStop } from './nextStop.ts';
 import { GalaxyIndex, UniverseIndex } from './StarIndex.tsx';
 import type { MapView } from './views.ts';
+import { HowItWorks } from '../welcome/HowItWorks.tsx';
 
 /** Long enough to fly in, watch the star go off and take it in. */
 const showcaseMilliseconds = 3800;
@@ -50,6 +51,7 @@ export function GalaxyScreen({
   account,
 }: GalaxyScreenProps) {
   const hasMotion = !useReducedMotion();
+  const explanationRef = useRef<HTMLHeadingElement>(null);
   const [highlightedLevelId, setHighlightedLevelId] = useState<string | null>(null);
   const [flight, setFlight] = useState<{ levelId: string; from: string | undefined } | null>(null);
   const [zoomedTo, setZoomedTo] = useState<{ galaxyId: string; constellationId: string } | null>(
@@ -118,70 +120,82 @@ export function GalaxyScreen({
     .flatMap(({ stars }) => stars)
     .find(({ level }) => level.id === destinationId)?.level;
 
+  const newcomersLevel = !galaxy && Object.keys(bestScores).length === 0 ? next?.level : undefined;
+  const explain = () => {
+    const heading = explanationRef.current;
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ behavior: hasMotion ? 'smooth' : 'auto' });
+  };
+
   return (
-    <div className="galaxy-screen">
-      <GalaxyMap
-        chart={chart}
-        openGalaxyIds={openGalaxyIds}
-        bestScores={bestScores}
-        view={view}
-        startView={cameFromLevelId ? { kind: 'star', levelId: cameFromLevelId } : undefined}
-        newlyLitLevelId={newlyLitLevelId}
-        onIgnite={onIgnite}
-        hasMotion={hasMotion}
-        highlightedLevelId={highlightedLevelId}
-        onHighlight={setHighlightedLevelId}
-        onTravel={travelTo}
-        onOpenConstellation={zoomTo}
-        onArrive={(reached) => {
-          if (reached.kind === 'star') window.location.hash = levelHref(reached.levelId);
-        }}
-      />
-      <div className="star-index">
-        {galaxy ? (
-          <GalaxyIndex
-            galaxy={galaxy}
-            chart={chart}
-            bestScores={bestScores}
-            next={next}
-            links={links}
-            openConstellationId={openConstellationId}
-            onOpenConstellation={zoomTo}
+    <>
+      <div className="galaxy-screen">
+        <GalaxyMap
+          chart={chart}
+          openGalaxyIds={openGalaxyIds}
+          bestScores={bestScores}
+          view={view}
+          startView={cameFromLevelId ? { kind: 'star', levelId: cameFromLevelId } : undefined}
+          newlyLitLevelId={newlyLitLevelId}
+          onIgnite={onIgnite}
+          hasMotion={hasMotion}
+          highlightedLevelId={highlightedLevelId}
+          onHighlight={setHighlightedLevelId}
+          onTravel={travelTo}
+          onOpenConstellation={zoomTo}
+          letsPageScroll={newcomersLevel !== undefined}
+          onArrive={(reached) => {
+            if (reached.kind === 'star') window.location.hash = levelHref(reached.levelId);
+          }}
+        />
+        <div className="star-index">
+          {galaxy ? (
+            <GalaxyIndex
+              galaxy={galaxy}
+              chart={chart}
+              bestScores={bestScores}
+              next={next}
+              links={links}
+              openConstellationId={openConstellationId}
+              onOpenConstellation={zoomTo}
+            />
+          ) : (
+            <UniverseIndex
+              chart={chart}
+              openGalaxyIds={openGalaxyIds}
+              bestScores={bestScores}
+              next={next}
+              links={links}
+              isAdmin={isAdmin}
+              hasProgress={hasProgress}
+              onReset={onReset}
+              account={account}
+              onExplain={explain}
+            />
+          )}
+        </div>
+        {destination && (
+          <div
+            className="arrival-flash"
+            style={{ background: difficultyColors[destination.difficulty] }}
           />
-        ) : (
-          <UniverseIndex
-            chart={chart}
-            openGalaxyIds={openGalaxyIds}
-            bestScores={bestScores}
-            next={next}
-            links={links}
-            isAdmin={isAdmin}
-            hasProgress={hasProgress}
-            onReset={onReset}
-            account={account}
+        )}
+        {requested && !galaxy && (
+          <LockedGalaxyDialog
+            key={requested.id}
+            galaxy={requested}
+            unlockProgress={
+              requested.kind === 'charted' && requested.unlock
+                ? progressIn(requested.unlock.byFinishing, chart, bestScores)
+                : null
+            }
+            onClose={() => {
+              window.location.hash = universeHref;
+            }}
           />
         )}
       </div>
-      {destination && (
-        <div
-          className="arrival-flash"
-          style={{ background: difficultyColors[destination.difficulty] }}
-        />
-      )}
-      {requested && !galaxy && (
-        <LockedGalaxyDialog
-          key={requested.id}
-          galaxy={requested}
-          unlockProgress={
-            requested.kind === 'charted' && requested.unlock
-              ? progressIn(requested.unlock.byFinishing, chart, bestScores)
-              : null
-          }
-          onClose={() => {
-            window.location.hash = universeHref;
-          }}
-        />
-      )}
-    </div>
+      {newcomersLevel && <HowItWorks firstLevel={newcomersLevel} headingRef={explanationRef} />}
+    </>
   );
 }

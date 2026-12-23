@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import type { FixOption } from '../levels/recording.ts';
 import { scoringRules } from './scoring.ts';
+import { CodeSnippet } from './CodeSnippet.tsx';
 
 interface FixChoicesProps {
   fixes: readonly FixOption[];
@@ -38,7 +39,7 @@ export function FixChoices({ fixes, rejectedFixIds, onChoose }: FixChoicesProps)
               >
                 <span className="fix-choice__summary">{fix.summary}</span>
                 <pre className="fix-choice__snippet">
-                  <code>{fix.snippet}</code>
+                  <CodeSnippet code={fix.snippet} colored={fix.colored} />
                 </pre>
                 {isRejected && <span className="fix-choice__verdict">Still fails the tests</span>}
               </button>

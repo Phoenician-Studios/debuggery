@@ -1,0 +1,40 @@
+{
+  "id": "stack",
+  "order": 3,
+  "title": "Stacks",
+  "summary": "The last thing in is the first thing out.",
+  "minutes": 7,
+  "problems": ["unclosed-bracket"],
+  "builds": [
+    {
+      "id": "on-an-array",
+      "title": "On top of an array"
+    },
+    {
+      "id": "linked-nodes",
+      "title": "Linked nodes"
+    }
+  ],
+  "costs": [
+    {
+      "operation": "Push",
+      "costs": ["O(1) on average", "O(1)"],
+      "why": "The array has to grow now and then. A new node never moves the others."
+    },
+    {
+      "operation": "Pop",
+      "costs": ["O(1)", "O(1)"],
+      "why": "Only the top changes."
+    },
+    {
+      "operation": "Look at the top",
+      "costs": ["O(1)", "O(1)"],
+      "why": "Both versions always know where the top is."
+    },
+    {
+      "operation": "Find something further down",
+      "costs": ["O(n)", "O(n)"],
+      "why": "A stack isn't made for this. If you need it often, use something else."
+    }
+  ]
+}

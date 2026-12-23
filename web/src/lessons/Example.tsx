@@ -23,6 +23,7 @@ export function Example({ label, code: originalCode, output, startRun }: Example
     <section className="example" aria-label={label}>
       <CodeEditor
         label={`${label}, code`}
+        fileName={examplePath}
         initialCode={code}
         onChange={setCode}
         onRun={runExample}

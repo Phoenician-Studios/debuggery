@@ -1,0 +1,39 @@
+{
+  "id": "queue",
+  "order": 4,
+  "title": "Queues",
+  "summary": "First come, first served.",
+  "minutes": 9,
+  "problems": ["fewest-stops", "upload-a-few"],
+  "builds": [
+    {
+      "id": "ring-buffer",
+      "title": "A block that wraps around"
+    },
+    {
+      "id": "two-stacks",
+      "title": "Two stacks"
+    },
+    {
+      "id": "linked-nodes",
+      "title": "Linked nodes"
+    }
+  ],
+  "costs": [
+    {
+      "operation": "Add at the back",
+      "costs": ["O(1) on average", "O(1) on average", "O(1)"],
+      "why": "The first two sit on arrays that have to grow now and then."
+    },
+    {
+      "operation": "Take from the front",
+      "costs": ["O(1)", "O(1) on average", "O(1)"],
+      "why": "Two stacks sometimes have to turn a whole pile over first."
+    },
+    {
+      "operation": "Look at the front",
+      "costs": ["O(1)", "O(1) on average", "O(1)"],
+      "why": "The same as taking, without removing it."
+    }
+  ]
+}
