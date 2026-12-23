@@ -16,7 +16,7 @@ interface SceneOptions {
   /** With motion off, flights become cuts and nothing twinkles. */
   hasMotion: boolean;
   /** Called after each frame, so elements can be placed over the canvas. */
-  onFrame: (lens: Lens) => void;
+  onFrame: (lens: Lens, isFlying: boolean) => void;
 }
 
 /** Works out a pose for whatever room the canvas has, so a resize can frame it again. */
@@ -45,7 +45,7 @@ export class GalaxyScene {
   readonly #canvas: HTMLCanvasElement;
   readonly #hasMotion: boolean;
   readonly #sky: Sky;
-  readonly #onFrame: (lens: Lens) => void;
+  readonly #onFrame: SceneOptions['onFrame'];
   #renderer: SkyRenderer | null;
   #area: FreeArea = { left: 0, top: 0, width: 1, height: 1 };
   #size = { width: 1, height: 1 };
@@ -206,7 +206,7 @@ export class GalaxyScene {
         ignition: this.#ignitionAt(now),
       });
       this.#lastLens = lens;
-      this.#onFrame(lens);
+      this.#onFrame(lens, this.#flight !== null);
     }
     if (this.#hasMotion) this.#requestFrame();
     arrived?.();
