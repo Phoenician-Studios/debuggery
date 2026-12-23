@@ -21,6 +21,13 @@ const trackList = {
     language: 'typescript',
     runsInBrowser: true,
   },
+  math: {
+    name: 'Math',
+    about: 'The math behind everyday code, easiest first. The examples are TypeScript you can run.',
+    codeBlock: 'ts',
+    language: 'typescript',
+    runsInBrowser: true,
+  },
   java: {
     name: 'Java',
     about: 'The language itself. Every example is a whole program for Java 27.',
