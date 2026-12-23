@@ -7,6 +7,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Recording } from '../levels/recording.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
+import type { RunResult } from '../runner/project.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { recordings } from '../test/recordings.ts';
@@ -144,6 +145,50 @@ describe('Writing your own fix', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Undo start over' }));
     expect(await editorText()).toBe('// my attempt');
     expect(screen.getByRole('button', { name: 'Start over' })).toBeEnabled();
+  });
+
+  it('stops a run when the player starts over, so the code they threw away can’t solve it', async () => {
+    const stop = vi.fn();
+    // Every run passes, but only once the test says so, and even after it was stopped.
+    const pending: ((result: RunResult) => void)[] = [];
+    const passing: RunResult = {
+      tests: [{ name: 'passes', passed: true }],
+      logs: [],
+      outcome: { kind: 'finished' },
+    };
+    const finish = async () => {
+      while (pending.length > 0) {
+        act(() => pending.shift()?.(passing));
+        await new Promise((settle) => setTimeout(settle, 0));
+      }
+    };
+    const slowRun: StartRun = () => ({
+      result: new Promise((resolve) => pending.push(resolve)),
+      stop,
+    });
+    const onSolved = vi.fn();
+    render(
+      <LevelScreen
+        level={level}
+        wayBack={{ name: 'Map', href: '#/' }}
+        next={null}
+        onSolved={onSolved}
+        startRun={slowRun}
+      />,
+    );
+    await userEvent.click(
+      screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}: `) }),
+    );
+    await type(fixOption('move-on-read'));
+    await userEvent.click(screen.getByRole('button', { name: 'Run the tests' }));
+    expect(screen.getByText('Running…')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    expect(stop).toHaveBeenCalled();
+    expect(screen.queryByText('Running…')).not.toBeInTheDocument();
+    await finish();
+    expect(onSolved).not.toHaveBeenCalled();
+    expect(await editorText()).toContain('return this.entries.get(key);');
   });
 
   it('moves between the tabs with the arrow keys, Home and End', async () => {

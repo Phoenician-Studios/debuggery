@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { CodeEditor } from '../editor/CodeEditor.tsx';
 import type { LevelProject } from '../levels/recording.ts';
 import '../practice/practice.css';
@@ -44,14 +44,21 @@ export default function WrittenFixEditor({
   const [editorKey, setEditorKey] = useState(0);
   const [testRun, setTestRun] = useState<TestRun | null>(null);
   const [isTesting, setIsTesting] = useState(false);
-  const { run } = useProjectRunner(startRun);
+  const { run, clear } = useProjectRunner(startRun);
+  /** Counts runs, so one that was overtaken or thrown away doesn't report. */
+  const latestRun = useRef(0);
 
   function edit(newCode: string) {
     setCode(newCode);
     setDiscarded(null);
   }
 
+  /** A run of the code being replaced would report on code that's gone, so it's stopped. */
   function replaceCode(newCode: string) {
+    latestRun.current++;
+    clear();
+    setIsTesting(false);
+    setTestRun(null);
     setCode(newCode);
     setEditorKey((key) => key + 1);
   }
@@ -68,11 +75,15 @@ export default function WrittenFixEditor({
   }
 
   async function runTests() {
+    const thisRun = ++latestRun.current;
+    const isStale = () => thisRun !== latestRun.current;
     const tested = code;
     const fix = { project, file, code: tested };
     setIsTesting(true);
     const visible = await run(visibleTestsFor(fix));
+    if (isStale()) return;
     const hidden = allPassed(visible) ? await run(hiddenTestsFor(fix)) : null;
+    if (isStale()) return;
     setTestRun({ visible, hidden });
     setIsTesting(false);
     onTested(tested, judgeWrittenFix(visible, hidden));
