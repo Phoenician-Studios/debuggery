@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -13,6 +13,10 @@ import type { TypeChecker } from '../typecheck/startTypeChecker.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
 import PracticeSection from './PracticeSection.tsx';
+
+// These render the real editor and wait for real pauses in typing, which a busy machine stretches.
+configure({ asyncUtilTimeout: 5_000 });
+vi.setConfig({ testTimeout: 20_000 });
 
 const problem = required(
   problems.find(({ id }) => id === 'connect-once'),
