@@ -8,7 +8,7 @@ interface ContentsProps {
 
 /** Links to the page's sections: beside the text when there's room, folded away when there isn't. */
 export function Contents({ sections }: ContentsProps) {
-  const hasRoomBeside = useMediaQuery('(min-width: 80rem)');
+  const hasRoomBeside = useMediaQuery('(min-width: 88rem)');
   const list = (
     <ul>
       {sections.map(({ id, title }) => (

@@ -59,7 +59,7 @@
   text-align: left;
 }
 
-@media (min-width: 80rem) {
+@media (min-width: 88rem) {
   /* In the margin, for as long as the page scrolls. Taking no height keeps the text where it is. */
   .topic__contents {
     position: sticky;
