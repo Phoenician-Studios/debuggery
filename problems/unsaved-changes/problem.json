@@ -1,0 +1,39 @@
+{
+  "id": "unsaved-changes",
+  "title": "Tell whether a form has unsaved changes",
+  "difficulty": "medium",
+  "concepts": ["recursion", "references"],
+  "hints": [
+    "`===` on two objects asks whether they're the same object. You want to know whether they say the same.",
+    "Two groups are the same when every key has the same value on both sides. Checking a value inside a group is the same job again.",
+    "Which keys do you go through? If you only take those of one side, you miss what was added or removed on the other."
+  ],
+  "testHints": {
+    "the same values in another object are no change": "`===` compares which object it is. How do you compare what's inside?",
+    "sees a change deep inside": "When the value under a key is an object itself, comparing it is the same job again.",
+    "the order of keys doesn't matter and the order of a list does": "If you turn both into text, what decides the order of the keys?",
+    "notices what was added and what was removed": "Whose keys do you loop over? Something may be there on one side only.",
+    "a key set to undefined counts as not being there": "What do you get when you read a key that an object doesn't have?",
+    "dates are compared by the moment they stand for": "Print `Object.keys(new Date())`. What does your code compare when it gets two dates?",
+    "null, an empty list and an empty object are three different things": "`typeof` says 'object' for all three. What tells them apart?",
+    "values that only look alike are different": "`'1'` and `1` look the same in a form. Should they be the same here?"
+  },
+  "nearMisses": [
+    {
+      "id": "compares-the-text",
+      "why": "the same keys in another order look like a change"
+    },
+    {
+      "id": "only-knows-the-old-keys",
+      "why": "something that was added to the form goes unnoticed"
+    },
+    {
+      "id": "all-dates-look-alike",
+      "why": "a date has no keys of its own, so any two of them seem equal"
+    },
+    {
+      "id": "forgets-about-null",
+      "why": "`typeof null` is 'object' too, so a missing value is taken for a group and the check crashes"
+    }
+  ]
+}

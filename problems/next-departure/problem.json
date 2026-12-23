@@ -1,0 +1,33 @@
+{
+  "id": "next-departure",
+  "title": "Find the next departure in a huge timetable",
+  "difficulty": "medium",
+  "concepts": ["arrays", "logarithms"],
+  "hints": [
+    "The list is sorted. If you look at the one in the middle, what do you know about everything to its left?",
+    "Keep two positions, and hold on to one promise: the answer is somewhere between them. Each look halves the distance.",
+    "Let the upper position start at the length of the list, one past the end. If that's where you finish, no departure is left."
+  ],
+  "testHints": {
+    "finds the first one after a moment in between": "Compare the middle departure with the minute. Which half can you forget about?",
+    "returns undefined when nothing leaves any more": "Where do your two positions end up when every departure is too early?",
+    "a departure at that very minute counts": "\"At or after\" includes the minute itself. What does your comparison do when both are equal?",
+    "works for an empty list and a list of one": "Does your loop end when there's nothing to look at, or only one thing?",
+    "finds every departure, wherever it is in the list": "Try your code by hand on a list of two or three. Does every place get its turn?",
+    "looks at only a few departures": "The test counts how often you read from the list. Every look should rule out half of what's left."
+  },
+  "nearMisses": [
+    {
+      "id": "skips-this-minute",
+      "why": "a departure at the very minute you ask about is treated as gone"
+    },
+    {
+      "id": "starts-at-the-last-one",
+      "why": "the upper end starts at the last departure, so it's returned even when it has gone"
+    },
+    {
+      "id": "reads-from-the-start",
+      "why": "every answer is right, and a late departure means reading nearly the whole list"
+    }
+  ]
+}
