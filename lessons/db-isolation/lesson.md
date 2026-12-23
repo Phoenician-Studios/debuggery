@@ -1,6 +1,8 @@
+A transaction groups steps, so that they all happen or none do. It starts with `begin`. `commit` makes its changes final and shows them to everyone, and `rollback` throws them away.
+
 Your transaction isn't alone. The isolation level decides how much it notices of what others do while it runs. PostgreSQL starts you on the most relaxed one it has, `read committed`, and so do many other databases.
 
-There, every statement sees whatever has been committed when that statement starts. Ask the same thing twice and you can get two answers.
+There, every statement sees whatever has been committed when that statement starts. Ask the same thing twice and you can get two answers. In the example, somebody makes a report while the front desk takes a new booking.
 
 ```sql
 create table booking (room text, guest text);

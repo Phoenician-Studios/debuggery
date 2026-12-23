@@ -60,6 +60,8 @@ const concepts = {
   'rate-limiting': { name: 'Rate limiting', about: 'How much each caller may ask for.' },
   'message-queues': { name: 'Message queues', about: 'Work that waits for its turn.' },
   replication: { name: 'Replication', about: 'The same data in several places.' },
+  testing: { name: 'Testing', about: 'Finding out before your users do.' },
+  reactive: { name: 'Reactive code', about: 'Describing work that runs once somebody asks.' },
   observables: { name: 'Observables', about: 'Values that arrive over time.' },
 } as const satisfies Record<string, { name: string; about: string }>;
 

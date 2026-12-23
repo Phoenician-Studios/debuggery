@@ -2,6 +2,8 @@ A pool is a number of threads and a queue. You hand it tasks. A free thread take
 
 What people forget is the queue. `Executors.newFixedThreadPool(2)` has one without an end. If tasks come in faster than they're done, it grows until the memory is full, and every task waits longer than the one before. So say how much may wait.
 
+This pool has 2 threads and room for 3 more tasks. The tasks don't finish until the latch lets them go, so you can see it fill up.
+
 ```java
 void main() throws InterruptedException {
     var release = new CountDownLatch(1);
@@ -35,14 +37,14 @@ task 6: no, try again later
 task 7: no, try again later
 ```
 
-Being refused right away is better than waiting a minute for an answer nobody is there to read. A web server would turn it into a 503. With `CallerRunsPolicy`, the thread that handed in the task does the work itself, which slows down whoever is sending too much.
+Being refused right away is better than waiting a minute for an answer nobody is there to read. A web server would turn it into a 503, the status for "too busy, come back later". With `CallerRunsPolicy`, the thread that handed in the task does the work itself, which slows down whoever is sending too much.
 
 ## How big?
 
 - **Work that computes**: about as many threads as there are processors. More only take turns.
 - **Work that waits**, for a database or another service: use virtual threads. They're cheap, so you don't need a pool of them.
 
-What you still need is a limit on the thing you're calling. A thousand virtual threads can all wait at once, and the small service behind them can't take a thousand requests.
+What you still need is a limit on the thing you're calling. A thousand virtual threads can all wait at once, and the small service behind them can't take a thousand requests. A `Semaphore` hands out a fixed number of permits. Whoever wants one when they're all out has to wait.
 
 ```java
 void main() {
@@ -100,4 +102,4 @@ Without the time limit it would hang forever. With ten threads it works in every
 
 ## Don't lose the error
 
-`submit` keeps an exception inside the `Future`. If you never call `get()`, nobody finds out. Call it, or catch and log inside the task. Then name your threads, so a log line or a thread dump tells you whose they are.
+`submit` gives you a `Future`, which will hold the result. If the task fails, it holds the exception instead. If you never call `get()`, nobody finds out. Call it, or catch and log inside the task. Then name your threads, so a log line or a thread dump tells you whose they are.

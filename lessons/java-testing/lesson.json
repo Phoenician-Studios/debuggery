@@ -1,0 +1,10 @@
+{
+  "id": "java-testing",
+  "track": "java",
+  "order": 12,
+  "title": "Testing with JUnit",
+  "summary": "Tests, tables of cases, and what is shared between tests by accident.",
+  "minutes": 6,
+  "concepts": ["testing"],
+  "buildsOn": ["java-exceptions"]
+}

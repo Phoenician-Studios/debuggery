@@ -24,7 +24,7 @@ PLUM
 
 ## A list of Integer isn't a list of Number
 
-An `Integer` is a `Number`, so this rule surprises people. If Java allowed it, you could put a `Double` into someone's list of integers. A wildcard says which direction you need.
+An `Integer` is a `Number`, so this rule surprises people. If Java allowed it, you could put a `Double` into someone's list of integers. A wildcard, written `?`, says which direction you need.
 
 ```java
 double sum(List<? extends Number> numbers) {
@@ -85,6 +85,6 @@ nothing has complained yet
 now it has
 ```
 
-That's why you can't write `new T()` or `item instanceof List<String>`, and why JSON libraries want a `TypeReference` when you ask for a list.
+That's why you can't write `new T()` or `item instanceof List<String>`, and why a library that turns JSON into objects wants a `TypeReference` when you ask for a list.
 
 It's also what an "unchecked" warning is about. The compiler can't promise the type any more, and the error will come later, in a line that did nothing wrong. Read those warnings before you silence them.

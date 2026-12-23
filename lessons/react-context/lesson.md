@@ -1,6 +1,8 @@
-Context hands a value to every component below, without passing it through all the ones in between. It suits things many places need and that seldom change: the theme, the language, who is signed in.
+Context hands a value to every component below, without passing it through all the ones in between. You make one with `createContext`, put `<Theme value={...}>` around part of the page, and read it anywhere inside with `use(Theme)`. The part that gives the value is called the provider. It suits things many places need and that seldom change: the theme, the language, who is signed in.
 
 When the value changes, every component that reads it draws again, even if it's wrapped in `memo`. And "changes" means a different object.
+
+The example has two contexts with the same name in them. `Loose` gets a new object on each draw, and `Steady` keeps the same one with `useMemo`.
 
 ```tsx
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -51,7 +53,7 @@ after a click that changes neither
   loose: Ines
 ```
 
-The name never changed. `Loose` got a new object on each draw all the same, so everyone who reads it had to draw. `use(Context)` is the newer way to write `useContext(Context)`, and can also be called inside an `if`.
+The name never changed, and still everyone who reads `Loose` had to draw. `use(Context)` is the newer way to write `useContext(Context)`, and can also be called inside an `if`.
 
 ## Split what changes from what doesn't
 

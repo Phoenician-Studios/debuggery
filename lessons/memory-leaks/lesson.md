@@ -1,4 +1,4 @@
-You never free memory in JavaScript. The garbage collector removes whatever your running code can no longer reach. A leak is something you're done with that can still be reached, because something forgot to let go.
+You never free memory in JavaScript. The garbage collector, a part of the engine that runs now and then, removes whatever your running code can no longer reach. A leak is something you're done with that can still be reached, because something forgot to let go.
 
 The usual sign is a page or a server that gets slower over hours, and is fine again after a restart.
 
@@ -110,7 +110,7 @@ You can't loop over a `WeakMap` or ask for its size, because what's in it depend
 
 ## Finding one
 
-1. Open the Memory panel in the browser's developer tools and take a heap snapshot.
+1. Open the Memory panel in the browser's developer tools and take a heap snapshot, which is a list of everything in memory.
 2. Do the thing you suspect ten times, such as opening and closing a dialog. Take another.
 3. Compare the two, and look for something there are ten more of.
 4. Select one. The retainers list shows what's holding it, up to something that never goes away. The leak is one of the links in that chain.

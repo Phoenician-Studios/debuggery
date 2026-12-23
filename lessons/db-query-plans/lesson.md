@@ -68,11 +68,11 @@ INSERT 20000
                Index Searches: 1
 ```
 
-Now it finds the author, then that author's books, and touches 21 rows in place of 21,000. A `Nested Loop` runs its second step once for each row of the first. That's ideal for one author. For 100,000 of them a hash join is better, so neither is good or bad by itself. `loops=` tells you how often a step ran, and `rows=` is the average for each run.
+Now it finds the author, then that author's books, and touches 21 rows in place of 21,000. The two `Bitmap` steps belong together: the lower one collects from the index where the matching rows are, and the upper one fetches them. A `Nested Loop` runs its second step once for each row of the first. That's ideal for one author. For 100,000 of them a hash join is better, so neither is good or bad by itself. `loops=` tells you how often a step ran, and `rows=` is the average for each run.
 
 ## When the guess is wrong
 
-Before running anything, the planner guesses how many rows each step will give, from statistics it keeps about every table. Plain `explain analyze` shows both numbers, so you can compare them. If it expected 10 rows and got 400,000, it picked its plan for a different situation.
+The planner is the part of PostgreSQL that chooses the steps. Before anything runs, it guesses how many rows each step will give, from statistics it keeps about every table. Plain `explain analyze` shows both numbers, so you can compare them. If it expected 10 rows and got 400,000, it picked its plan for a different situation.
 
 - **The statistics are old**, often after a big import. Run `analyze` on the table.
 - **Two columns go together**, such as city and country. The planner treats them as unrelated and guesses too low.

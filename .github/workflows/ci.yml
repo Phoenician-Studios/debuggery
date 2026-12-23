@@ -63,7 +63,7 @@ jobs:
           distribution: temurin
           java-version: '27'
           cache: maven
-          cache-dependency-path: tools/lessons/support/spring/pom.xml
+          cache-dependency-path: tools/lessons/support/*/pom.xml
       # The version in web/src/dsa/languages.ts.
       - uses: actions/setup-python@v5
         with:
