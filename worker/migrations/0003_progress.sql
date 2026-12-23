@@ -1,3 +1,6 @@
+-- Names the last reset, so that sending it twice clears things once.
+ALTER TABLE players ADD COLUMN last_reset_id TEXT;
+
 -- What each player has done. ADR 0006 says why each field is kept.
 CREATE TABLE best_scores (
   github_id INTEGER NOT NULL REFERENCES players (github_id) ON DELETE CASCADE,

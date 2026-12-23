@@ -21,6 +21,12 @@ export const progressUpdateSchema = progressSchema.extend({
 
 export type ProgressUpdate = z.infer<typeof progressUpdateSchema>;
 
+/** What a browser sends to `POST /api/progress/reset`. */
+export const progressResetSchema = z.object({
+  /** Made up when the player resets, and sent again if the answer never came. */
+  resetId: z.uuid(),
+});
+
 /** What the API answers with: everything it has saved for the player. */
 export const savedProgressSchema = progressSchema.extend({
   playerId: z.number().int(),

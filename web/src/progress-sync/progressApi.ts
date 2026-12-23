@@ -14,7 +14,7 @@ export class SignedOutError extends Error {
 export interface ProgressApi {
   catalog: () => Promise<ProgressCatalog>;
   sync: (update: ProgressUpdate) => Promise<SavedProgress>;
-  reset: () => Promise<SavedProgress>;
+  reset: (resetId: string) => Promise<SavedProgress>;
 }
 
 export const progressApi: ProgressApi = {
@@ -23,8 +23,10 @@ export const progressApi: ProgressApi = {
     savedProgressSchema.parse(
       await readJson('/api/progress', { method: 'POST', body: JSON.stringify(update) }),
     ),
-  reset: async () =>
-    savedProgressSchema.parse(await readJson('/api/progress/reset', { method: 'POST' })),
+  reset: async (resetId) =>
+    savedProgressSchema.parse(
+      await readJson('/api/progress/reset', { method: 'POST', body: JSON.stringify({ resetId }) }),
+    ),
 };
 
 async function readJson(path: string, init?: RequestInit): Promise<unknown> {

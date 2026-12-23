@@ -39,14 +39,27 @@ export async function mergeProgress(
   return toSavedProgress(playerId, results.slice(3));
 }
 
-/** Clears everything saved, and counts the reset so other browsers know to do the same. */
-export async function resetProgress(db: D1Database, playerId: number): Promise<SavedProgress> {
-  const change = (sql: string) => db.prepare(sql).bind(playerId);
+/**
+ * Clears everything saved, and counts the reset so other browsers know to do the same. A browser
+ * that never got the answer sends the same id again. That changes nothing, so whatever the player
+ * has done since on another device is safe.
+ */
+export async function resetProgress(
+  db: D1Database,
+  playerId: number,
+  resetId: string,
+): Promise<SavedProgress> {
+  const change = (sql: string) => db.prepare(sql).bind(playerId, resetId);
+  const isNew = 'EXISTS (SELECT 1 FROM players WHERE github_id = ?1 AND last_reset_id IS NOT ?2)';
   const results = await db.batch([
-    change('UPDATE players SET reset_count = reset_count + 1 WHERE github_id = ?'),
-    change('DELETE FROM best_scores WHERE github_id = ?'),
-    change('DELETE FROM opened_galaxies WHERE github_id = ?'),
-    change('DELETE FROM solved_problems WHERE github_id = ?'),
+    change(`DELETE FROM best_scores WHERE github_id = ?1 AND ${isNew}`),
+    change(`DELETE FROM opened_galaxies WHERE github_id = ?1 AND ${isNew}`),
+    change(`DELETE FROM solved_problems WHERE github_id = ?1 AND ${isNew}`),
+    // Last, because it's what stops the reset from being new.
+    change(
+      `UPDATE players SET reset_count = reset_count + 1, last_reset_id = ?2
+       WHERE github_id = ?1 AND last_reset_id IS NOT ?2`,
+    ),
     ...selectProgress(db, playerId),
   ]);
   return toSavedProgress(playerId, results.slice(4));

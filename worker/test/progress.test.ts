@@ -36,6 +36,9 @@ async function sync(token: string, update: Partial<ProgressUpdate> = {}) {
   return response.json();
 }
 
+const reset = (token: string, resetId: string = crypto.randomUUID()) =>
+  post('/api/progress/reset', token, { resetId });
+
 let mira: string;
 let sam: string;
 
@@ -48,6 +51,7 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.restoreAllMocks();
 });
 
@@ -94,7 +98,7 @@ describe('POST /api/progress', () => {
       playerId: 2,
       bestScores: { 'pagination-gap': 30 },
     });
-    await post('/api/progress/reset', sam);
+    await reset(sam);
     expect(await sync(mira)).toMatchObject({
       resetCount: 0,
       bestScores: { 'pagination-gap': 80 },
@@ -128,7 +132,7 @@ describe('POST /api/progress/reset', () => {
       openedGalaxies: ['java'],
       solvedProblems: ['every-page'],
     });
-    const response = await post('/api/progress/reset', mira);
+    const response = await reset(mira);
 
     expect(await response.json()).toEqual({
       playerId: 1,
@@ -139,10 +143,35 @@ describe('POST /api/progress/reset', () => {
     });
   });
 
+  it('clears nothing the second time the same reset arrives', async () => {
+    const resetId = crypto.randomUUID();
+    await reset(mira, resetId);
+    await sync(mira, {
+      resetCount: 1,
+      bestScores: { 'n-plus-one': 60 },
+      openedGalaxies: ['java'],
+      solvedProblems: ['every-page'],
+    });
+
+    expect(await (await reset(mira, resetId)).json()).toEqual({
+      playerId: 1,
+      resetCount: 1,
+      bestScores: { 'n-plus-one': 60 },
+      openedGalaxies: ['java'],
+      solvedProblems: ['every-page'],
+    });
+  });
+
+  it('refuses a reset without an id', async () => {
+    await sync(mira, { bestScores: { 'pagination-gap': 80 } });
+    expect((await post('/api/progress/reset', mira)).status).toBe(400);
+    expect(await sync(mira)).toMatchObject({ bestScores: { 'pagination-gap': 80 } });
+  });
+
   it('keeps a device that missed the reset from bringing old scores back', async () => {
     const old = { bestScores: { 'pagination-gap': 80 }, openedGalaxies: ['java'] };
     await sync(mira, old);
-    await post('/api/progress/reset', mira);
+    await reset(mira);
 
     expect(await sync(mira, { ...old, resetCount: 0 })).toMatchObject({
       resetCount: 1,
@@ -156,6 +185,17 @@ describe('POST /api/progress/reset', () => {
 });
 
 describe.each(['/api/progress', '/api/progress/reset'])('who may use %s', (path) => {
+  const body = { ...nothing, resetId: crypto.randomUUID() };
+
+  it('renews the cookie along with the session, once a day', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 2 * 24 * 60 * 60 * 1000 });
+    const renewed = await post(path, mira, body);
+    expect(renewed.status).toBe(200);
+    expect(renewed.headers.get('Set-Cookie')).toContain(`__Host-session=${mira};`);
+
+    expect((await post(path, mira, body)).headers.has('Set-Cookie')).toBe(false);
+  });
+
   it('refuses a request without a live session', async () => {
     expect((await post(path, 'made-up', nothing)).status).toBe(401);
     expect((await post(path, '', nothing)).status).toBe(401);

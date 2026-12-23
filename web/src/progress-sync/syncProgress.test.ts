@@ -12,6 +12,7 @@ const playerId = 42;
 function fakeAccount() {
   const store = inMemoryStore();
   let resetCount = 0;
+  let lastResetId = '';
   const saved = (): SavedProgress => ({ ...readProgress(store), playerId, resetCount });
   const api: ProgressApi = {
     catalog: async () => ({ levels: ['a', 'b'], galaxies: ['java'], problems: ['p'] }),
@@ -19,9 +20,12 @@ function fakeAccount() {
       if (seen === null || seen >= resetCount) addProgress(store, progress);
       return saved();
     },
-    reset: async () => {
-      resetCount += 1;
-      replaceProgress(store, noProgress);
+    reset: async (resetId) => {
+      if (resetId !== lastResetId) {
+        resetCount += 1;
+        replaceProgress(store, noProgress);
+      }
+      lastResetId = resetId;
       return saved();
     },
   };
@@ -37,7 +41,7 @@ const browserWith = (progress: Partial<Progress>): KeyValueStore => {
 /** What the reset button does while the player is signed in. */
 function resetIn(store: KeyValueStore) {
   replaceProgress(store, noProgress);
-  updateSyncRecord(store, { isResetPending: true });
+  updateSyncRecord(store, { pendingResetId: crypto.randomUUID() });
 }
 
 let account: ReturnType<typeof fakeAccount>;
@@ -89,7 +93,7 @@ describe('syncProgress', () => {
     await sync(store);
 
     expect(account.saved().bestScores).toEqual({ b: 30 });
-    expect(loadSyncRecord(store)).toMatchObject({ resetCount: 1, isResetPending: false });
+    expect(loadSyncRecord(store)).toMatchObject({ resetCount: 1, pendingResetId: null });
   });
 
   it.each([
@@ -111,6 +115,45 @@ describe('syncProgress', () => {
 
     expect(readProgress(store)).toEqual(noProgress);
     expect(account.saved().bestScores).toEqual({});
+  });
+
+  it('keeps what another device did after a reset whose answer was lost', async () => {
+    const [phone, laptop] = [browserWith({ bestScores: { a: 90 } }), browserWith({})];
+    await sync(phone);
+    resetIn(phone);
+    const lostAnswer: ProgressApi = {
+      ...account.api,
+      reset: async (resetId) => {
+        await account.api.reset(resetId);
+        throw new Error('offline');
+      },
+    };
+    await expect(sync(phone, lostAnswer)).rejects.toThrow('offline');
+    addProgress(laptop, { ...noProgress, bestScores: { b: 70 } });
+    await sync(laptop);
+    await sync(phone);
+
+    expect(account.saved()).toMatchObject({ resetCount: 1, bestScores: { b: 70 } });
+    expect(readProgress(phone).bestScores).toEqual({ b: 70 });
+  });
+
+  it('sends a second reset made while the first was on its way', async () => {
+    const store = browserWith({ bestScores: { a: 90 } });
+    await sync(store);
+    resetIn(store);
+    let isFirst = true;
+    await sync(store, {
+      ...account.api,
+      reset: async (resetId) => {
+        const answer = await account.api.reset(resetId);
+        if (isFirst) resetIn(store);
+        isFirst = false;
+        return answer;
+      },
+    });
+
+    expect(account.saved().resetCount).toBe(2);
+    expect(loadSyncRecord(store)).toMatchObject({ resetCount: 2, pendingResetId: null });
   });
 
   it('ignores an answer from before another tab’s reset', async () => {
@@ -155,7 +198,7 @@ describe('syncProgress', () => {
     await sync(store);
 
     expect(account.saved().resetCount).toBe(0);
-    expect(loadSyncRecord(store)).toMatchObject({ playerId, isResetPending: false });
+    expect(loadSyncRecord(store)).toMatchObject({ playerId, pendingResetId: null });
   });
 
   it('leaves out what the API would refuse, without deleting it here', async () => {

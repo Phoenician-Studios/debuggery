@@ -2,6 +2,7 @@ import { clearCookie, cookieNames, readCookie, setCookie } from './cookies.ts';
 import type { Env } from './env.ts';
 import { authorizeUrl, fetchPlayer, type OAuthApp } from './github.ts';
 import { HandledError } from './handledError.ts';
+import { renew } from './playerRoute.ts';
 import { requireSameOrigin } from './sameOrigin.ts';
 import { endSession, findSession, sessionSeconds, startSession } from './sessions.ts';
 import { randomToken } from './tokens.ts';
@@ -20,8 +21,8 @@ export async function showSession(request: Request, env: Env): Promise<Response>
   });
   if (token && !session) {
     response.headers.append('Set-Cookie', clearCookie(cookieNames.session));
-  } else if (token && session?.renewed) {
-    response.headers.append('Set-Cookie', setCookie(cookieNames.session, token, sessionSeconds));
+  } else if (token && session?.isDueRenewal) {
+    await renew(env, token, response);
   }
   return response;
 }

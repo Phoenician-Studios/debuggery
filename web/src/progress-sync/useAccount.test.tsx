@@ -168,7 +168,7 @@ describe('useAccount', () => {
     act(() => game.current.reset());
 
     expect(game.current.session?.player).toBeNull();
-    expect(loadSyncRecord(store)).toMatchObject({ isSignedIn: false, isResetPending: false });
+    expect(loadSyncRecord(store)).toMatchObject({ isSignedIn: false, pendingResetId: null });
   });
 
   it('shows the player as signed out once their session has ended', async () => {

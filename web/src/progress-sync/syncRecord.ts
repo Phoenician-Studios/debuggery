@@ -11,8 +11,8 @@ const syncRecordSchema = z.object({
    */
   resetCount: z.number().nullable(),
   isSignedIn: z.boolean(),
-  /** The player reset here and the API hasn't heard about it yet. */
-  isResetPending: z.boolean(),
+  /** Set while the player has reset here and the API hasn't confirmed it. */
+  pendingResetId: z.string().nullable(),
 });
 
 /** What this browser remembers about the account it last synced with. */
@@ -33,7 +33,7 @@ export function isSameRecord(a: SyncRecord | null, b: SyncRecord | null): boolea
     a.playerId === b.playerId &&
     a.resetCount === b.resetCount &&
     a.isSignedIn === b.isSignedIn &&
-    a.isResetPending === b.isResetPending
+    a.pendingResetId === b.pendingResetId
   );
 }
 
@@ -52,10 +52,11 @@ export function saveSyncRecord(store: KeyValueStore, record: SyncRecord): void {
  */
 export function noteReset(store: KeyValueStore, playerId: number | null): void {
   const record = loadSyncRecord(store);
+  const waiting = () => ({ isSignedIn: true, pendingResetId: crypto.randomUUID() });
   if (record && (playerId === null ? record.isSignedIn : record.playerId === playerId)) {
-    saveSyncRecord(store, { ...record, isSignedIn: true, isResetPending: true });
+    saveSyncRecord(store, { ...record, ...waiting() });
   } else if (playerId !== null) {
-    saveSyncRecord(store, { playerId, resetCount: null, isSignedIn: true, isResetPending: true });
+    saveSyncRecord(store, { playerId, resetCount: null, ...waiting() });
   }
 }
 

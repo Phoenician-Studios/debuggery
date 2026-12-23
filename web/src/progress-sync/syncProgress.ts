@@ -41,12 +41,16 @@ async function sendPendingReset(
     rememberPlayer(store, playerId, null);
     return null;
   }
-  if (!record.isResetPending) return record.resetCount;
-  const { resetCount } = await api.reset();
+  if (record.pendingResetId === null) return record.resetCount;
+  const { resetCount } = await api.reset(record.pendingResetId);
+  // The player may have reset again in the meantime.
+  if (loadSyncRecord(store)?.pendingResetId !== record.pendingResetId) {
+    return sendPendingReset(store, api, playerId);
+  }
   rememberPlayer(store, playerId, resetCount);
   return resetCount;
 }
 
 function rememberPlayer(store: KeyValueStore, playerId: number, resetCount: number | null) {
-  saveSyncRecord(store, { playerId, resetCount, isSignedIn: true, isResetPending: false });
+  saveSyncRecord(store, { playerId, resetCount, isSignedIn: true, pendingResetId: null });
 }
