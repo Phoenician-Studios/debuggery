@@ -1,0 +1,9 @@
+{
+  "id": "narrowing",
+  "track": "javascript",
+  "order": 7,
+  "title": "Narrowing types",
+  "summary": "How a check in your code tells TypeScript what a value can be.",
+  "minutes": 6,
+  "concepts": ["narrowing"]
+}

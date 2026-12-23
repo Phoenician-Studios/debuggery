@@ -1,0 +1,56 @@
+import { env } from 'cloudflare:workers';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import worker from '../src/index.ts';
+import { startSession } from '../src/sessions.ts';
+
+const now = new Date('2029-03-10T04:00:00Z');
+const signIn = (githubId: number, date: string) =>
+  startSession(env.DB, { githubId, username: `player-${githubId}` }, new Date(date));
+
+const ids = async (table: 'players' | 'sessions' | 'best_scores') => {
+  const { results } = await env.DB.prepare(`SELECT github_id FROM ${table} ORDER BY 1`).all();
+  return results.map(({ github_id }) => github_id);
+};
+
+let log: ReturnType<typeof vi.spyOn>;
+
+beforeEach(async () => {
+  log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
+  await env.DB.prepare('DELETE FROM players').run();
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+const runCleanUp = () =>
+  worker.scheduled({ scheduledTime: now.getTime(), cron: '', noRetry: () => undefined }, env);
+
+it('deletes players unused for two years, with their progress, and old sessions', async () => {
+  await signIn(1, '2027-03-10T03:59:00Z');
+  await signIn(2, '2027-03-10T04:01:00Z');
+  await signIn(3, '2029-03-09T00:00:00Z');
+  await env.DB.exec("INSERT INTO best_scores VALUES (1, 'a', 90), (2, 'a', 90)");
+  await runCleanUp();
+
+  expect(await ids('players')).toEqual([2, 3]);
+  expect(await ids('best_scores')).toEqual([2]);
+  expect(await ids('sessions')).toEqual([3]);
+  expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toEqual({
+    event: 'clean-up',
+    deletedPlayers: 1,
+    deletedSessions: 2,
+    durationMs: expect.any(Number),
+  });
+});
+
+it('logs the failure and lets Cloudflare see it when the database is broken', async () => {
+  const errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  await env.DB.exec('ALTER TABLE sessions RENAME TO sessions_away');
+  try {
+    await expect(runCleanUp()).rejects.toThrow('no such table');
+    expect(String(errors.mock.calls[0]?.[0])).toContain('"event":"clean-up"');
+  } finally {
+    await env.DB.exec('ALTER TABLE sessions_away RENAME TO sessions');
+  }
+});

@@ -1,0 +1,9 @@
+{
+  "id": "stacks",
+  "track": "javascript",
+  "order": 4,
+  "title": "Stacks: last in, first out",
+  "summary": "The small structure behind undo, nesting and matching pairs.",
+  "minutes": 3,
+  "concepts": ["stacks", "arrays"]
+}

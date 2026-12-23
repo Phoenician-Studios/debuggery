@@ -1,0 +1,30 @@
+import { cookieNames, readCookie, setCookie } from './cookies.ts';
+import type { Env } from './env.ts';
+import { refusal } from './handledError.ts';
+import type { Handler } from './routes.ts';
+import { requireSameOrigin } from './sameOrigin.ts';
+import { findSession, renewSession, sessionSeconds, type Player } from './sessions.ts';
+
+type PlayerHandler = (request: Request, env: Env, player: Player) => Promise<Response>;
+
+/** A route for signed-in players only, going by their session cookie alone. */
+export function playerRoute(handle: PlayerHandler): Handler {
+  return async (request, env) => {
+    requireSameOrigin(request);
+    const token = readCookie(request, cookieNames.session);
+    const session = token ? await findSession(env.DB, token, new Date()) : null;
+    if (!token || !session) {
+      throw refusal(401, 'signed-out', 'The request had no live session');
+    }
+    const response = await handle(request, env, session.player);
+    if (session.isDueRenewal) await renew(env, token, response);
+    return response;
+  };
+}
+
+/** Moves the session's expiry, and the cookie's with it so that neither runs out first. */
+export async function renew(env: Env, token: string, response: Response): Promise<void> {
+  if (await renewSession(env.DB, token, new Date())) {
+    response.headers.append('Set-Cookie', setCookie(cookieNames.session, token, sessionSeconds));
+  }
+}

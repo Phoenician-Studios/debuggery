@@ -1,0 +1,22 @@
+{
+  "id": "duplicate-contacts",
+  "title": "Remove duplicate contacts",
+  "difficulty": "easy",
+  "concepts": ["maps-and-sets"],
+  "hints": [
+    "Keep a `Set` of the emails you've already seen.",
+    "Decide what makes two emails the same before you compare them, and compare that version.",
+    "`filter` can keep a contact and record it in the Set in the same step."
+  ],
+  "nearMisses": [
+    {
+      "id": "keeps-the-last",
+      "why": "a Map keyed by email keeps the newest contact, and the brief asks for the first"
+    },
+    {
+      "id": "compares-exact-text",
+      "why": "Ana@Example.com and ana@example.com are the same inbox"
+    },
+    { "id": "changes-the-contact", "why": "the cleaned-up email ends up in the result" }
+  ]
+}

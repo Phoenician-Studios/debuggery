@@ -1,0 +1,17 @@
+{
+  "id": "tally",
+  "title": "Tally",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "minutes": 10,
+  "tasks": [
+    {
+      "id": "count",
+      "kind": "bug",
+      "title": "The count includes the threshold",
+      "debrief": "Use >."
+    },
+    { "id": "reset", "kind": "feature", "title": "Add reset", "debrief": "Return 0." }
+  ],
+  "nearMisses": [{ "id": "only-small-lists", "task": "count", "summary": "Fix short lists only." }]
+}

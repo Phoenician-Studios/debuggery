@@ -1,0 +1,100 @@
+// @vitest-environment jsdom
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import type { ProgressUpdate } from '../../shared/progress.ts';
+import { levels } from './bug-hunt/catalog.ts';
+import { bestScoresKey, loadBestScores, persistBestScores } from './bug-hunt/progress.ts';
+import { galaxyHref, levelHref } from './bug-hunt/useHashRoute.ts';
+import { noProgress } from './progress-sync/browserProgress.ts';
+import { App } from './App.tsx';
+import { expectNoAxeViolations } from './test/axe.ts';
+import { goTo } from './test/goTo.ts';
+
+// Loading the editor for the first time can outlast the wait for a heading on a busy machine.
+beforeAll(async () => {
+  await import('./practice/PracticeSection.tsx');
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  window.localStorage.clear();
+  goTo('');
+});
+
+async function solve(level: (typeof levels)[number]) {
+  const user = userEvent.setup();
+  goTo(levelHref(level.id));
+  await user.click(screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }));
+  await user.click(screen.getByText(level.fixes.find((fix) => fix.correct)?.summary ?? ''));
+}
+
+describe('App', () => {
+  it('moves between Bug Hunt, Problems and Lessons', async () => {
+    const { container } = render(<App />);
+    expect(screen.getByRole('link', { name: 'Bug Hunt' })).toHaveAttribute('aria-current');
+
+    goTo('#/problems');
+    expect(await screen.findByRole('heading', { name: 'Problems' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Problems' })).toHaveAttribute('aria-current');
+    await expectNoAxeViolations(container);
+
+    goTo('#/lessons');
+    expect(await screen.findByRole('heading', { name: 'Lessons' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('forgets scores that another tab reset, so solving a Level does not bring them back', async () => {
+    const [first, second] = levels;
+    if (!first || !second) throw new Error('Test setup: needs two Levels');
+    persistBestScores(window.localStorage, { [first.id]: 80 });
+    render(<App />);
+
+    persistBestScores(window.localStorage, {});
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: bestScoresKey })));
+    await solve(second);
+
+    expect(Object.keys(loadBestScores(window.localStorage))).toEqual([second.id]);
+  });
+
+  it('keeps a new score on screen after a sync when the browser has no room for it', async () => {
+    const level = levels.find(({ language }) => language === 'javascript');
+    if (!level) throw new Error('Test setup: needs a Level');
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    const sent: ProgressUpdate[] = [];
+    vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
+      if (path === '/api/session') {
+        return Response.json({
+          signInAvailable: true,
+          player: { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' },
+        });
+      }
+      if (path !== '/api/progress') {
+        return Response.json({ levels: levels.map(({ id }) => id), galaxies: [], problems: [] });
+      }
+      // An account that takes the progress but hasn't merged it into its answer.
+      sent.push(JSON.parse(String(init?.body)) as ProgressUpdate);
+      return Response.json({ ...noProgress, playerId: 42, lastResetId: 'first' });
+    });
+    render(<App />);
+    await screen.findByText('Your progress is saved.');
+
+    await solve(level);
+    await waitFor(() => expect(sent.at(-1)?.bestScores).toHaveProperty(level.id));
+    // Let the screen catch up with the finished sync.
+    await act(async () => {});
+    goTo(galaxyHref('javascript'));
+    expect(screen.getByText(/^Best: \d+\/100$/)).toBeInTheDocument();
+  });
+
+  it('opens the privacy page', () => {
+    render(<App />);
+    goTo('#/privacy');
+    expect(screen.getByRole('heading', { name: 'Privacy' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
+  });
+});

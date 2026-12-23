@@ -1,0 +1,21 @@
+{
+  "id": "fewest-stops",
+  "title": "Find the route with the fewest stops",
+  "difficulty": "medium",
+  "concepts": ["graphs"],
+  "hints": [
+    "Turn the list of connections into a `Map` from each station to its neighbours. Trains run both ways.",
+    "Look at every station one stop away, then every station two stops away, and so on. The first time you reach the destination, no shorter route can exist.",
+    "Remember which station you came from when you first reach each one. At the end, follow those back to the start."
+  ],
+  "nearMisses": [
+    {
+      "id": "takes-the-first-route",
+      "why": "going as deep as possible first finds a route, but not always the shortest"
+    },
+    {
+      "id": "runs-one-way",
+      "why": "it only follows a connection in the direction it was written down"
+    }
+  ]
+}

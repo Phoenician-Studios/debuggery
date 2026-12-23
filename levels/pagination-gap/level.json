@@ -5,7 +5,7 @@
   "stack": "Node, plain JavaScript",
   "difficulty": "easy",
   "topics": ["off-by-one", "array slicing"],
-  "bugReport": "A seller says her bestselling lamp never appears in search results, but if you search for its exact name it's there. We checked a few more: products 10, 20 and 30 in the results never show up when you page through. Every other product looks fine.",
+  "bugReport": "A seller says her bestselling lamp never shows up when customers browse, but it's there if you search for its exact name. We checked a few more. Products 10, 20 and 30 in the results never appear when you page through. Everything else looks fine.",
   "show": ["src/paginate.js"],
   "fixes": [
     {
@@ -33,6 +33,6 @@
       "correct": false
     }
   ],
-  "explanation": "Array.prototype.slice(start, end) includes start and excludes end. The code computes end as the index of the last item it wants (start + pageSize - 1) and then passes it to slice as an exclusive bound, so every page stops one item short. With 10 per page, items 10, 20 and 30 are cut off. The probes show it: page 1 covers start 0 to end 9 and returns only 9 ids.",
-  "bestPractice": "Pick one convention for ranges and stick to it: half-open ranges [start, end) match slice, substring and most standard libraries, and make lengths simple (end - start = pageSize). Test the edges, not just a middle page: the first page, the last partial page, a page past the end, and a page size of 1. Off-by-one fixes that shift the start or add a page move the gap around instead of closing it."
+  "explanation": "slice(start, end) includes the item at start and stops before end. The code works out end as the index of the last item it wants, start + pageSize - 1, then passes that to slice, which leaves it out. Every page comes back one item short, and with 10 per page that's items 10, 20 and 30. The probes for page 1 show start 0, end 9 and 9 ids returned. Shifting the start or adding an extra page moves the gap somewhere else.",
+  "bestPractice": "Pick one way of writing ranges and use it everywhere; slice and most libraries treat the end as exclusive, so end minus start is the page size. Test the first page, a part-full last page, a page past the end and a page size of 1."
 }

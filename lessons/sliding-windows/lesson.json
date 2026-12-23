@@ -1,0 +1,9 @@
+{
+  "id": "sliding-windows",
+  "track": "javascript",
+  "order": 9,
+  "title": "Sliding windows",
+  "summary": "Find the best stretch of a list without checking every stretch.",
+  "minutes": 5,
+  "concepts": ["sliding-window", "arrays"]
+}

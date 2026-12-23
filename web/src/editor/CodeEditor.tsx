@@ -1,0 +1,104 @@
+import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
+import { javascript } from '@codemirror/lang-javascript';
+import { bracketMatching, indentOnInput, indentUnit } from '@codemirror/language';
+import { setDiagnostics } from '@codemirror/lint';
+import { EditorState } from '@codemirror/state';
+import {
+  drawSelection,
+  EditorView,
+  highlightActiveLine,
+  keymap,
+  lineNumbers,
+} from '@codemirror/view';
+import { useEffect, useId, useRef } from 'react';
+import { editorTheme } from './theme.ts';
+
+/** A stretch of code to underline, with what's wrong there. */
+export interface CodeMark {
+  from: number;
+  to: number;
+  message: string;
+}
+
+interface CodeEditorProps {
+  label: string;
+  /** The code to start with. Give the editor a new `key` to replace what's in it. */
+  initialCode: string;
+  onChange: (code: string) => void;
+  /** Called on Ctrl+Enter, or Cmd+Enter on a Mac. */
+  onRun: () => void;
+  /** Leave it out while the marks for the current code aren't known. The old ones stay put. */
+  marks?: readonly CodeMark[] | undefined;
+}
+
+/**
+ * A TypeScript editor. It has no autocomplete, on purpose: this is practice for writing code
+ * yourself. Tab indents, and Escape then Tab moves on, which the note underneath explains.
+ */
+export function CodeEditor({ label, initialCode, onChange, onRun, marks }: CodeEditorProps) {
+  const hostRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
+  const noteId = useId();
+  const initial = useRef({ code: initialCode, label });
+  const handlers = useRef({ onChange, onRun });
+
+  useEffect(() => {
+    handlers.current = { onChange, onRun };
+  });
+
+  useEffect(() => {
+    if (!hostRef.current) return;
+    const runKey = {
+      key: 'Mod-Enter',
+      run: () => {
+        handlers.current.onRun();
+        return true;
+      },
+    };
+    const view = new EditorView({
+      parent: hostRef.current,
+      state: EditorState.create({
+        doc: initial.current.code,
+        extensions: [
+          keymap.of([runKey, indentWithTab, ...defaultKeymap, ...historyKeymap]),
+          history(),
+          lineNumbers(),
+          drawSelection(),
+          highlightActiveLine(),
+          bracketMatching(),
+          indentOnInput(),
+          indentUnit.of('  '),
+          javascript({ typescript: true }),
+          editorTheme,
+          EditorView.contentAttributes.of({
+            'aria-label': initial.current.label,
+            // Focusable already, but checkers such as axe don't count contenteditable.
+            tabindex: '0',
+            'aria-describedby': noteId,
+          }),
+          EditorView.updateListener.of((update) => {
+            if (update.docChanged) handlers.current.onChange(update.state.doc.toString());
+          }),
+        ],
+      }),
+    });
+    viewRef.current = view;
+    return () => view.destroy();
+  }, [noteId]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !marks) return;
+    const diagnostics = marks.map((mark) => ({ ...mark, severity: 'error' as const }));
+    view.dispatch(setDiagnostics(view.state, diagnostics));
+  }, [marks]);
+
+  return (
+    <div className="editor">
+      <div ref={hostRef} className="editor__code" />
+      <p id={noteId} className="editor__note">
+        Ctrl+Enter or ⌘+Enter runs it. Press Escape, then Tab, to leave the editor.
+      </p>
+    </div>
+  );
+}

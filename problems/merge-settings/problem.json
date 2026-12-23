@@ -1,0 +1,29 @@
+{
+  "id": "merge-settings",
+  "title": "Merge saved settings into the defaults",
+  "difficulty": "hard",
+  "concepts": ["recursion", "references"],
+  "hints": [
+    "When both sides have a group under the same key, merging those two groups is the same job again. Let the function call itself.",
+    "`typeof` says 'object' for groups, lists and `null`. Only groups get merged.",
+    "`JSON.parse` can give you an object with its own key called `__proto__`. Reading or assigning that key on an ordinary object reaches the prototype instead."
+  ],
+  "nearMisses": [
+    {
+      "id": "replaces-whole-groups",
+      "why": "changing one setting in a group throws away the rest of the group"
+    },
+    {
+      "id": "writes-into-the-defaults",
+      "why": "the defaults change for everyone who uses them later"
+    },
+    {
+      "id": "merges-lists",
+      "why": "lists are objects too, so a shorter list keeps the end of the old one"
+    },
+    {
+      "id": "lets-the-prototype-in",
+      "why": "a `__proto__` key in the file adds settings that nobody can see in the result"
+    }
+  ]
+}

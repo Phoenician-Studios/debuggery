@@ -5,7 +5,7 @@
   "stack": "Node, TypeScript",
   "difficulty": "easy",
   "topics": ["union types", "switch", "exhaustiveness"],
-  "bugReport": "Finance noticed we shipped three orders last week that had already been refunded, so those customers got their money back and the goods. All three were refunded within an hour of ordering. Refunds only became possible two weeks ago, when we added them to the payments integration.",
+  "bugReport": "Finance found three orders we shipped last week after they'd already been refunded, so those customers got their money back and kept the goods. All three were refunded within an hour of being placed. We only added refunds to the payments integration two weeks ago.",
   "show": ["src/fulfilment.ts"],
   "fixes": [
     {
@@ -27,6 +27,6 @@
       "correct": false
     }
   ],
-  "explanation": "The switch never names paid: it ships anything that isn't pending or failed. That was right when those were the only three statuses. When refunded was added to the PaymentStatus type, it fell into the default and refunded orders went out. TypeScript didn't complain, because a default branch accepts every value, so the compiler had no reason to point at this function.",
-  "bestPractice": "When you switch over a union type, write a case for every member and use the default only as an exhaustiveness check: assign the value to a variable of type never. If someone adds a member later, that line stops compiling and points at every switch that needs a decision. At run time, throw from the same default, because data from outside (webhooks, JSON, the database) can still contain values the types don't know about. Adding just the refunded case fixes today's bug but leaves the trap for the next status. A default that quietly cancels avoids the bad shipment, but it hides the surprise instead of reporting it, and cancelling a real order is its own incident."
+  "explanation": "The switch never mentions paid. It ships anything that isn't pending or failed, which was right while those were the only three statuses. When refunded was added to PaymentStatus, it fell into the default branch, and refunded orders shipped. TypeScript had nothing to report, because a default branch accepts any value. Adding the refunded case fixes today's bug and leaves the same trap for the next status. A default that cancels avoids the bad shipment, but it hides the unknown status instead of reporting it, and cancelling a real order is a problem of its own.",
+  "bestPractice": "Give every member of a union its own case, and use the default only to assign the value to a variable of type never, so a new member breaks the build. Throw from that default too, because webhooks and JSON can still send values your types don't know."
 }

@@ -91,6 +91,16 @@ button:disabled {
   background: none;
 }
 
+.difficulty-label {
+  /* ::first-letter needs a box of its own. */
+  display: inline-block;
+  font-weight: 600;
+}
+
+.difficulty-label::first-letter {
+  text-transform: uppercase;
+}
+
 .lock-mark {
   display: inline-block;
   position: relative;
@@ -134,6 +144,45 @@ button:disabled {
   pointer-events: auto;
 }
 
+.site-header__nav {
+  display: flex;
+  gap: 1.25rem;
+  margin-left: auto;
+  pointer-events: auto;
+}
+
+.site-header__nav a {
+  padding: 0.5rem 0;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-header__nav a:hover,
+.site-header__nav a[aria-current] {
+  color: var(--ink);
+}
+
+.site-header__nav a[aria-current] {
+  box-shadow: 0 2px 0 var(--starlight);
+}
+
+@media (max-width: 30rem) {
+  .site-header {
+    gap: 0.75rem;
+    padding: 0 1rem;
+  }
+
+  .site-header__name {
+    font-size: 0.95rem;
+  }
+
+  .site-header__nav {
+    gap: 0.85rem;
+    font-size: 0.9rem;
+  }
+}
+
 .back-link {
   display: inline-block;
   padding: 0.25rem 0;
@@ -157,6 +206,48 @@ button:disabled {
   flex-wrap: wrap;
   align-items: center;
   gap: 1.5rem;
+}
+
+.lost {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 14svh 1.5rem 4rem;
+}
+
+/* A star that has gone out, alone in the dark. */
+.lost__star {
+  display: block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin: 0 0 3rem 30%;
+  border-radius: 50%;
+  background: var(--starlight);
+  box-shadow:
+    0 0 1.5rem 0.4rem rgb(255 233 194 / 0.35),
+    0 0 6rem 3rem rgb(255 233 194 / 0.08);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lost__star {
+    animation: gutter 5s ease-in-out infinite;
+  }
+}
+
+@keyframes gutter {
+  0%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.25;
+  }
+  76% {
+    opacity: 0.8;
+  }
+  84% {
+    opacity: 0.35;
+  }
 }
 
 /* Galaxy map: under a scrolling list on phones, behind a side panel on wide screens */
@@ -190,19 +281,25 @@ button:disabled {
   height: 100%;
 }
 
+.galaxy-map__sky {
+  /* On a phone the map ends partway down the page, so it fades out instead of stopping. */
+  mask-image: linear-gradient(#000 78%, transparent);
+}
+
 .galaxy-map__clearing {
   position: absolute;
   inset: var(--header-height) 0 1rem;
 }
 
 .galaxy-map__lines line {
+  stroke: var(--starlight);
   stroke-width: 1;
   stroke-opacity: 0;
   transition: stroke-opacity 0.6s;
 }
 
 .galaxy-map__lines line[data-shown='true'] {
-  stroke-opacity: 0.45;
+  stroke-opacity: 0.3;
 }
 
 .map-galaxy,
@@ -240,9 +337,8 @@ button:disabled {
   left: 50%;
   padding: 0.3rem 0.8rem;
   border-radius: 2rem;
-  background: rgb(9 10 18 / 0.72);
   font-family: var(--display);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   white-space: nowrap;
   transform: translate(-50%, 60%);
 }
@@ -261,6 +357,7 @@ button:disabled {
 }
 
 .map-constellation {
+  color: var(--ink);
   padding: 0.4rem 0.75rem;
   border: 0;
   background: none;
@@ -295,24 +392,16 @@ button:disabled {
   pointer-events: none;
 }
 
-/* The glow is much stronger once a star is lit. */
-.map-star__body::before {
-  content: '';
-  position: absolute;
-  inset: -0.75rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, currentColor, transparent 65%);
-  opacity: 0.2;
-}
-
-.map-star__body:has([data-lit='true'])::before {
-  inset: -2rem;
-  opacity: 0.6;
-}
-
 .map-star .star-glyph {
   position: relative;
-  width: 2rem;
+  width: 1.4rem;
+  fill: rgb(9 10 18 / 0.35);
+}
+
+/* Close up, the light in the sky takes over from the symbol. */
+.galaxy-map[data-view='star'] .map-star {
+  opacity: 0;
+  transition-duration: 0.2s;
 }
 
 .map-star::after {
@@ -379,7 +468,8 @@ button:disabled {
 
 .map-controls {
   position: absolute;
-  top: calc(var(--header-height) + 0.25rem);
+  /* The map's own bottom corner: it's 62svh tall here, and at least 20rem. */
+  top: calc(max(62svh, 20rem) - 6.75rem);
   right: 1rem;
   display: grid;
   gap: 0.5rem;
@@ -398,6 +488,14 @@ button:disabled {
 
 .map-controls button:hover {
   border-color: var(--starlight);
+}
+
+.test-flight {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  width: 100vw;
+  height: 100svh;
 }
 
 .arrival-flash {
@@ -430,7 +528,8 @@ button:disabled {
   stroke-linejoin: round;
 }
 
-.star-glyph[data-lit='true'] {
+.star-glyph[data-lit='true'],
+.map-star .star-glyph[data-lit='true'] {
   fill: currentColor;
 }
 
@@ -466,18 +565,35 @@ button:disabled {
   color: var(--ink-soft);
 }
 
+.welcome__start {
+  display: block;
+  padding: 0.95rem 1.25rem;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.welcome__others {
+  margin: 1.1rem 0 0;
+  color: var(--ink-soft);
+}
+
 .next-up {
   display: grid;
   gap: 0.15rem;
   padding: 0.9rem 1.1rem;
   border-radius: 0.9rem;
-  background: var(--starlight);
-  color: #1b1408;
+  border: 1px solid rgb(255 233 194 / 0.38);
+  background: rgb(255 233 194 / 0.09);
+  color: var(--starlight);
   text-decoration: none;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
 }
 
 .next-up:hover {
-  background: #fff;
+  border-color: var(--starlight);
+  background: rgb(255 233 194 / 0.17);
 }
 
 .next-up__label {
@@ -496,8 +612,54 @@ button:disabled {
   font-size: 0.9rem;
 }
 
+.account {
+  margin: 1.5rem 0 0;
+  font-size: 0.9rem;
+}
+
+.account__message {
+  margin: 0 0 0.75rem;
+}
+
+.account__message:empty {
+  margin: 0;
+}
+
+.account__note {
+  margin: 0.5rem 0 0;
+  color: var(--ink-soft);
+}
+
+.account__player {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.star-index__reset {
+  margin: 1.5rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.text-button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  text-decoration: underline;
+}
+
+.text-button:hover {
+  color: var(--ink);
+}
+
 .next-up--done {
   margin: 0;
+  border-color: transparent;
   background: var(--panel-raised);
   color: var(--ink);
 }
@@ -551,7 +713,7 @@ button:disabled {
   padding: 0.25rem 0;
   border: 0;
   background: none;
-  color: var(--star);
+  color: var(--ink);
   font: inherit;
   text-align: left;
 }
@@ -574,7 +736,6 @@ button:disabled {
 
 .star-row .star-glyph {
   grid-row: span 2;
-  color: var(--star);
 }
 
 .star-row__title {
@@ -589,12 +750,31 @@ button:disabled {
   font-size: 0.875rem;
 }
 
-.star-row__difficulty::first-letter {
-  text-transform: uppercase;
+.difficulty-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
 }
 
-.star-row__difficulty {
-  display: inline-block;
+.star-index .difficulty-key {
+  margin-bottom: 1.25rem;
+}
+
+.difficulty-key li {
+  display: grid;
+  grid-template-columns: 1.75rem auto;
+  align-items: center;
+  column-gap: 0.6rem;
+  line-height: 1.3;
+}
+
+.difficulty-key .star-glyph {
+  grid-row: span 2;
+}
+
+.difficulty-key__count {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
 }
 
 @media (min-width: 60rem) {
@@ -612,17 +792,38 @@ button:disabled {
     inset: 3.5rem 1.5rem 3.5rem 26rem;
   }
 
+  .galaxy-map__sky {
+    mask-image: none;
+  }
+
+  /* Stars that slide under the list leave with it, instead of crossing the text. */
+  .galaxy-map__overlay {
+    mask-image: linear-gradient(90deg, transparent 23rem, #000 28rem);
+  }
+
+  /* The list floats on the sky, which darkens behind it instead of being boxed off. */
+  .galaxy-map::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 34rem;
+    background: linear-gradient(
+      90deg,
+      rgb(9 10 18 / 0.94) 50%,
+      rgb(9 10 18 / 0.6) 75%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
   .star-index {
     position: absolute;
     top: var(--header-height);
-    left: 1.25rem;
+    left: 0.75rem;
     width: 23.5rem;
-    max-height: calc(100svh - var(--header-height) - 1.25rem);
-    padding: 1.25rem 1.5rem;
+    max-height: calc(100svh - var(--header-height));
+    padding: 1.25rem 0.75rem 3rem;
     overflow-y: auto;
-    border: 1px solid var(--line);
-    border-radius: 1.25rem;
-    background: rgb(16 17 28 / 0.9);
     scrollbar-color: var(--line) transparent;
   }
 
@@ -635,7 +836,7 @@ button:disabled {
 
 /* Paywall joke */
 
-.paywall {
+.modal {
   width: min(27rem, calc(100vw - 2rem));
   padding: 0;
   border: 1px solid var(--line);
@@ -644,15 +845,15 @@ button:disabled {
   color: var(--ink);
 }
 
-.paywall::backdrop {
+.modal::backdrop {
   background: rgb(5 6 11 / 0.72);
 }
 
-.paywall__content {
+.modal__content {
   padding: 1.75rem;
 }
 
-.paywall h2 {
+.modal h2 {
   margin: 0;
   font-size: 1.3rem;
 }
@@ -666,7 +867,7 @@ button:disabled {
   overflow-wrap: anywhere;
 }
 
-.paywall p {
+.modal p {
   text-wrap: pretty;
 }
 
@@ -675,7 +876,7 @@ button:disabled {
   color: var(--ink-soft);
 }
 
-.paywall__actions {
+.modal__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
@@ -762,14 +963,18 @@ button:disabled {
   color: var(--ink-soft);
 }
 
+.level__hint {
+  margin: 1.25rem 0 0;
+}
+
 .status-bar {
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
 }
 
 .status-bar p {
-  margin: 0 0 0.5rem;
+  margin: 0;
 }
 
 .status-bar__score strong {
@@ -782,8 +987,60 @@ button:disabled {
 
 .feedback {
   min-height: 1.5em;
-  margin: 0.5rem 0;
   font-weight: 650;
+}
+
+.miss-phrase {
+  display: block;
+  color: var(--starlight);
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin-bottom: 0.2rem;
+}
+
+.feedback__comfort,
+.problem__next-step {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.feedback__message {
+  display: inline-block;
+  animation: feedback-in 0.25s ease-out;
+}
+
+@keyframes feedback-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+@media (width < 64rem) {
+  /* Lets the score bar stick for the whole Level, not only while the briefing is on screen. */
+  .level__briefing {
+    display: contents;
+  }
+
+  .status-bar--pinned {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin-inline: -1.25rem;
+    padding: 0.5rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--space);
+  }
+
+  .level__work {
+    margin-top: 1.25rem;
+  }
+
+  /* Keeps whatever takes focus clear of the pinned score bar. */
+  .level__work :is(button, a, h2) {
+    scroll-margin-top: 6rem;
+  }
 }
 
 @media (min-width: 64rem) {
@@ -811,6 +1068,7 @@ button:disabled {
   border-radius: 0.9rem;
   overflow: hidden;
   background: var(--code-bg);
+  container-type: inline-size;
 }
 
 .code-file__path {
@@ -885,10 +1143,15 @@ button:disabled {
 
 /* Probes */
 
+/* Probes wrap to fit the code box and stay put when the code scrolls sideways. */
 .probe {
+  --indent: 3.25rem;
   display: block;
+  position: sticky;
+  left: var(--indent);
   width: fit-content;
-  margin: 0.3rem 1rem 0.3rem 3.25rem;
+  max-width: calc(100cqi - var(--indent) - 1rem);
+  margin: 0.3rem 1rem 0.3rem var(--indent);
   padding: 0.3rem 0.75rem;
   border: 1px solid transparent;
   border-radius: 0.5rem;
@@ -896,6 +1159,7 @@ button:disabled {
   color: var(--probe-ink);
   font-family: var(--mono);
   font-size: 0.8125rem;
+  overflow-wrap: anywhere;
 }
 
 .probe--closed {
@@ -928,6 +1192,23 @@ button:disabled {
   display: inline-block;
   min-width: 4.5rem;
   color: var(--ink-soft);
+}
+
+@media (width < 40rem) {
+  .probe {
+    --indent: 1rem;
+  }
+}
+
+/* A mistaken tap costs points, so give fingers more room than a mouse needs. */
+@media (pointer: coarse) {
+  .code-line {
+    min-height: 2.25rem;
+  }
+
+  .probe--closed {
+    min-height: 2.75rem;
+  }
 }
 
 /* Fix choices */
@@ -1012,7 +1293,7 @@ button:disabled {
   font-size: 1.4rem;
 }
 
-.share-card {
+.copyable {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1023,7 +1304,7 @@ button:disabled {
   background: var(--code-bg);
 }
 
-.share-card__text {
+.copyable__text {
   flex-basis: 100%;
   min-width: 0;
   margin: 0;

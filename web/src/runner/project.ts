@@ -1,0 +1,51 @@
+import { z } from 'zod';
+
+/** A small program to run: every file it has, and which of them to start from. */
+export interface Project {
+  /** Source by path, such as `src/cart.ts`. Imports between files are relative. */
+  files: Readonly<Record<string, string>>;
+  /** The files to run, in order. For a tested project these are the test files. */
+  entries: readonly string[];
+}
+
+export const testResultSchema = z.object({
+  name: z.string(),
+  passed: z.boolean(),
+  /** Why it failed. */
+  message: z.string().optional(),
+});
+
+/** Where a problem was found, when it can be pinned to a line the player can see. */
+const placeSchema = z.object({ path: z.string(), line: z.number().int().positive() });
+
+/** What a running project reports, in the order it happens. */
+export const runEventSchema = z.discriminatedUnion('kind', [
+  z.object({ kind: z.literal('started') }),
+  z.object({ kind: z.literal('logged'), text: z.string() }),
+  z.object({ kind: z.literal('test-started'), name: z.string() }),
+  z.object({ kind: z.literal('test-finished'), test: testResultSchema }),
+  /** The code never got as far as its tests: it doesn't parse, or it threw while loading. */
+  z.object({ kind: z.literal('crashed'), message: z.string(), place: placeSchema.optional() }),
+  z.object({ kind: z.literal('finished') }),
+]);
+
+export type TestResult = z.infer<typeof testResultSchema>;
+export type Place = z.infer<typeof placeSchema>;
+export type RunEvent = z.infer<typeof runEventSchema>;
+
+export type Outcome =
+  | { kind: 'finished' }
+  | { kind: 'crashed'; message: string; place?: Place | undefined }
+  /** `during` names the test that was running, if it had got that far. */
+  | { kind: 'timed-out'; seconds: number; during?: string | undefined };
+
+export interface RunResult {
+  logs: readonly string[];
+  tests: readonly TestResult[];
+  outcome: Outcome;
+}
+
+/** Whether every test ran and passed. A run without tests hasn't proved anything. */
+export function allPassed({ tests, outcome }: RunResult): boolean {
+  return outcome.kind === 'finished' && tests.length > 0 && tests.every((test) => test.passed);
+}

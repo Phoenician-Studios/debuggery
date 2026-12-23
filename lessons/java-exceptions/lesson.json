@@ -1,0 +1,9 @@
+{
+  "id": "java-exceptions",
+  "track": "java",
+  "order": 6,
+  "title": "Exceptions",
+  "summary": "Checked or unchecked, closing things properly, and not hiding the cause.",
+  "minutes": 5,
+  "concepts": ["exceptions"]
+}

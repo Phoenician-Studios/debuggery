@@ -1,0 +1,25 @@
+import { describe, expect, it } from 'vitest';
+import {
+  lessonHref,
+  lessonsHref,
+  parsePracticeRoute,
+  problemHref,
+  problemsHref,
+  trackHref,
+} from './practiceRoute.ts';
+
+describe('parsePracticeRoute', () => {
+  it.each([
+    [problemsHref, { screen: 'problems' }],
+    [problemHref('two-things'), { screen: 'problem', problemId: 'two-things' }],
+    [lessonsHref, { screen: 'lessons' }],
+    [lessonHref('sorting'), { screen: 'lesson', lessonId: 'sorting' }],
+    [trackHref('java'), { screen: 'lessons', track: 'java' }],
+    ['#/lessons/track/cobol', null],
+    ['#/', null],
+    ['#/bug-hunt/problems', null],
+    ['#/problems/Not Valid', null],
+  ])('reads %s', (hash, route) => {
+    expect(parsePracticeRoute(hash)).toEqual(route);
+  });
+});

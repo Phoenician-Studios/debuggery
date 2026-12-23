@@ -1,0 +1,32 @@
+{
+  "id": "paid-in-full-floats",
+  "title": "Paid in full, still overdue",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "difficulty": "easy",
+  "topics": ["numbers", "floating point", "money"],
+  "bugReport": "A customer split a $30.60 bill across three cards, $10.10, $10.20 and $10.30, and we sent her an overdue reminder the next morning. The payments all went through and the account page shows $30.60 paid. Finance says it happens now and then on split payments, never when someone pays with one card.",
+  "show": ["src/invoice.js"],
+  "fixes": [
+    {
+      "id": "whole-cents",
+      "summary": "Convert every amount to whole cents with Math.round(dollars * 100) and compare the cents.",
+      "snippet": "const toCents = (dollars) => Math.round(dollars * 100);\nconst paidCents = paymentsInDollars.reduce((sum, amount) => sum + toCents(amount), 0);\nreturn paidCents >= toCents(invoiceTotalInDollars);",
+      "correct": true
+    },
+    {
+      "id": "epsilon-compare",
+      "summary": "Treat the totals as equal when they're within Number.EPSILON of each other.",
+      "snippet": "return paid >= invoiceTotalInDollars || Math.abs(paid - invoiceTotalInDollars) < Number.EPSILON;",
+      "correct": false
+    },
+    {
+      "id": "round-to-dollars",
+      "summary": "Round both totals with Math.round before comparing them.",
+      "snippet": "return Math.round(paid) >= Math.round(invoiceTotalInDollars);",
+      "correct": false
+    }
+  ],
+  "explanation": "JavaScript numbers are binary floating point, and most decimal amounts like 10.10 can't be stored exactly. Each one is off by a tiny amount, and adding them adds the errors. 10.1 + 10.2 + 10.3 comes out as 30.599999999999998, which is less than 30.6, so the invoice looks unpaid. The paid probe shows the total that was compared. Number.EPSILON is the gap between 1 and the next number up, so it's far too small once amounts get into the hundreds or thousands. Math.round rounds to whole dollars, so a payment a cent short passes.",
+  "bestPractice": "Keep money in whole cents, as integers, and convert at the edges when amounts come in or go out. If you have to take dollars from an API, turn them into cents once with Math.round(dollars * 100) before doing any arithmetic."
+}

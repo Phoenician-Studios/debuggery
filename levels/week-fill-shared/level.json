@@ -1,0 +1,32 @@
+{
+  "id": "week-fill-shared",
+  "title": "Spin class, every day of the week",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "difficulty": "easy",
+  "topics": ["arrays", "references"],
+  "bugReport": "The new timetable screen at the gym lists every class on every day. Monday shows Monday's yoga plus Wednesday's spin, and so does every other day, even Saturday when nothing is booked. The bookings themselves have the right days in the database.",
+  "show": ["src/timetable.js"],
+  "fixes": [
+    {
+      "id": "array-from",
+      "summary": "Build the week with Array.from and a function that returns a new empty array for each day.",
+      "snippet": "const week = Array.from({ length: 7 }, () => []);",
+      "correct": true
+    },
+    {
+      "id": "spread-then-fill",
+      "summary": "Spread the new array first so its slots exist, then fill it.",
+      "snippet": "const week = [...new Array(7)].fill([]);",
+      "correct": false
+    },
+    {
+      "id": "fill-with-copy",
+      "summary": "Fill the week with a copy of an empty array, made with slice, so it isn't a shared literal.",
+      "snippet": "const week = new Array(7).fill([].slice());",
+      "correct": false
+    }
+  ],
+  "explanation": "fill takes one value and puts that same value in every slot. When the value is an array, all seven slots hold the same array. Pushing Monday's yoga into week[0] pushes it into the one array every day shares, so each day shows every class. The probes show Monday's list growing with every booking, whatever its day, and week[0] === week[6] is true. Spreading first doesn't change what fill does. [].slice() makes one copy before fill runs, and fill then shares that copy across all seven days.",
+  "bestPractice": "To fill an array with objects or arrays, use Array.from({ length: n }, () => []) so the function runs once per slot. Keep fill for numbers, strings and other values that can't be changed in place."
+}

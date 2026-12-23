@@ -1,4 +1,5 @@
 import type { RoundMove } from './round.ts';
+import { getsThePhrase } from '../miss/miss.ts';
 import { scoringRules } from './scoring.ts';
 
 /** What the game says out loud (and to screen readers) after the player's latest move. */
@@ -11,10 +12,29 @@ export function describeMove(move: RoundMove | undefined): string {
     case 'wrong-line':
       return `That line is fine. −${scoringRules.perWrongLine}.`;
     case 'right-line':
-      return 'Found it. Now pick the fix.';
+      return 'That’s the line. Now pick a fix.';
     case 'wrong-fix':
       return `That fix still fails the hidden tests. −${scoringRules.perWrongFix}.`;
     case 'right-fix':
-      return 'Fixed. Every test passes.';
+      return 'Fixed. All the tests pass.';
   }
+}
+
+/**
+ * Something kind for the miss that gets the phrase, or null for every other move. It only
+ * suggests what the player can still do, since the game can't tell how close they are.
+ */
+export function comfortAfter(
+  moves: readonly RoundMove[],
+  { hasUnopenedProbes }: { hasUnopenedProbes: boolean },
+): string | null {
+  const isMiss = (move: RoundMove | undefined) => move === 'wrong-line' || move === 'wrong-fix';
+  const latest = moves.at(-1);
+  if (!isMiss(latest) || !getsThePhrase(moves.filter(isMiss).length)) return null;
+  if (latest === 'wrong-fix') {
+    return 'Wrong fixes often look right. Check the ones left against the bug report.';
+  }
+  return hasUnopenedProbes
+    ? 'It happens to everyone. A probe shows what the code really did.'
+    : 'It happens to everyone. Check what the probes show against the bug report.';
 }

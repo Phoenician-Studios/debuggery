@@ -18,5 +18,12 @@
     "noEmit": true,
     "types": ["node", "vite/client", "@testing-library/jest-dom/vitest"]
   },
-  "include": ["web", "tools", "vite.config.ts", "eslint.config.js"]
+  "include": [
+    "web",
+    "tools",
+    "shared",
+    "vite.config.ts",
+    "worker/vitest.config.ts",
+    "eslint.config.js"
+  ]
 }

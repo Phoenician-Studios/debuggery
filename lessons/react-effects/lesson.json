@@ -1,0 +1,9 @@
+{
+  "id": "react-effects",
+  "track": "react",
+  "order": 2,
+  "title": "Effects",
+  "summary": "When they run, how to clean up, and when you don't need one.",
+  "minutes": 8,
+  "concepts": ["effects", "async"]
+}

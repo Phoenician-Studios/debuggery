@@ -1,0 +1,15 @@
+{
+  "id": "payment-totals",
+  "title": "Add up a day of payments",
+  "difficulty": "easy",
+  "concepts": ["narrowing"],
+  "hints": [
+    "Each event has a `type` that says which other fields it has. Inside `case 'charge':`, TypeScript knows you're looking at a charge.",
+    "Handle each type separately, even the one you ignore. It shows you thought about it.",
+    "In the `default` branch, assign the event to a variable of type `never`. If someone adds a type later, that line stops compiling."
+  ],
+  "nearMisses": [
+    { "id": "adds-every-amount", "why": "failed charges and refunds have amounts too" },
+    { "id": "refunds-the-whole-charge", "why": "a refund can be for part of the charge" }
+  ]
+}

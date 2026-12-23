@@ -7,9 +7,12 @@ export default tseslint.config(
   {
     ignores: [
       'dist',
+      '.wrangler',
       'levels/**/project',
       'levels/**/fixes',
       'levels/**/hidden',
+      'problems/*/starter.ts',
+      'problems/*/near-misses',
       '.workbench',
       '**/target',
     ],

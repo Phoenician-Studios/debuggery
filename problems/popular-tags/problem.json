@@ -1,0 +1,21 @@
+{
+  "id": "popular-tags",
+  "title": "List the most used tags",
+  "difficulty": "easy",
+  "concepts": ["maps-and-sets", "sorting"],
+  "hints": [
+    "Count first, then sort the counts. They're two separate steps.",
+    "People can type anything as a tag. Which container is safe with a key like `constructor`?",
+    "A comparator can fall back to a second rule when the first one is a tie: `b.count - a.count || ...`"
+  ],
+  "nearMisses": [
+    {
+      "id": "counts-in-an-object",
+      "why": "a plain object already has a `constructor`, so that tag's count starts out wrong"
+    },
+    {
+      "id": "leaves-ties-alone",
+      "why": "tags with the same count come out in whatever order they were first used"
+    }
+  ]
+}

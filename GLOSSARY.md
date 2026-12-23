@@ -14,7 +14,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Constellation**: the Levels in a Galaxy that are about the same kind of problem, such as Async. _Avoid:_ category, chapter.
 
-**Star**: a Level's place on the map. It's _lit_ once the Level is solved.
+**Star**: a Level's place on the map. It's _lit_ once the Level is solved. Its colour, size and rays show the Level's difficulty: green for easy, yellow for medium, red for hard.
 
 **Star index**: the list beside the map, with every link the map has. _Avoid:_ sidebar, menu.
 
@@ -32,10 +32,30 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Visible test**: the test a Level ships with. It reproduces the Bug report and fails until the bug is fixed.
 
-**Hidden test**: a test the player doesn't see, used to check that a fix is right and not only that it makes the Visible test pass.
+**Hidden test**: a test whose code the player doesn't see, used to check that a fix or a solution is right and not only that it makes the Visible test pass. In a Problem its name is shown, so a failure says what to think about.
+
+**Problem**: a function to write yourself, with a short brief, starter code and tests. Bug Hunt has Levels; the Problems page has Problems. _Avoid:_ challenge, kata, exercise.
+
+**Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
+
+**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the JavaScript, TypeScript and Math ones. It never uses or names a Level. _Avoid:_ tutorial, course, post.
+
+**Track**: the subject a Lesson belongs to, such as Java, React or Math. The list is in `web/src/lessons/tracks.ts`. _Avoid:_ category, course, section.
+
+**Learn**: the section of the site for reading. It lists every Track. _Avoid:_ Resources, academy.
+
+**Track**: the Lessons or other pages about one subject, such as Java or data structures, in the order to read them. _Avoid:_ course, module.
+
+**Concept**: an idea that Lessons and Problems are tagged with, such as Closures. The list is in `web/src/concepts/concepts.ts`. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
+
+**Runner**: the part of the site that runs the player's code and its tests in their own browser.
 
 **Quick mode**: playing a Level in the browser with Probes and Fix options. Trains diagnosis.
 
 **Workbench**: playing a Level in your own editor: you write the fix and a regression test, then check it against the Hidden tests. Trains the live-coding loop.
 
+**Round**: a small app played in the Workbench like a technical interview on a real codebase: a brief with several Bug reports and a feature to build, an hour on the clock, and Hidden tests for each task. Not a Level, and not on the map. _Avoid:_ challenge, take-home, kata.
+
 **Reference fix**: the correct Fix option, shown with the best-practice notes after a Level is solved.
+
+**Reference solution**: a Round's own answer, shown as a diff with a note on each task once every task passes or the player gives up.

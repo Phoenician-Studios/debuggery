@@ -1,0 +1,44 @@
+import {
+  beginSignIn,
+  callbackPath,
+  deleteAccount,
+  finishSignIn,
+  showSession,
+  signOut,
+} from './account.ts';
+import type { Env } from './env.ts';
+import { health } from './health.ts';
+import { clearProgress, syncProgress } from './progress.ts';
+
+export type Handler = (request: Request, env: Env) => Promise<Response>;
+
+interface Route {
+  method: string;
+  path: string;
+  handle: Handler;
+}
+
+const routes: Route[] = [
+  { method: 'GET', path: '/api/health', handle: health },
+  { method: 'GET', path: '/api/session', handle: showSession },
+  { method: 'POST', path: '/api/sign-in', handle: beginSignIn },
+  { method: 'GET', path: callbackPath, handle: finishSignIn },
+  { method: 'POST', path: '/api/sign-out', handle: signOut },
+  { method: 'POST', path: '/api/account/delete', handle: deleteAccount },
+  { method: 'POST', path: '/api/progress', handle: syncProgress },
+  { method: 'POST', path: '/api/progress/reset', handle: clearProgress },
+];
+
+export type Match =
+  | { kind: 'found'; route: Route }
+  | { kind: 'wrong-method'; path: string; allowed: string[] }
+  | { kind: 'unknown' };
+
+export function matchRoute(method: string, path: string): Match {
+  const onPath = routes.filter((route) => route.path === path);
+  if (onPath.length === 0) return { kind: 'unknown' };
+
+  const route = onPath.find((candidate) => candidate.method === method);
+  if (route) return { kind: 'found', route };
+  return { kind: 'wrong-method', path, allowed: onPath.map((candidate) => candidate.method) };
+}

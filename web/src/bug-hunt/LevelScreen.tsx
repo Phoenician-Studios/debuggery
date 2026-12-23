@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useReducer, useRef } from 'react';
+import { difficultyColors } from '../difficulty/difficulty.ts';
+import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
 import type { Recording } from '../levels/recording.ts';
+import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { CodeFile } from './CodeFile.tsx';
-import { describeMove } from './feedback.ts';
+import { comfortAfter, describeMove } from './feedback.ts';
 import { FixChoices } from './FixChoices.tsx';
 import { shuffleFixes } from './fixOrder.ts';
 import { currentScore, newRound, playMove, type RoundAction, type RoundState } from './round.ts';
@@ -10,28 +13,26 @@ import { SolvedPanel } from './SolvedPanel.tsx';
 
 interface LevelScreenProps {
   level: Recording;
-  /** The colour of this Level's star on the map. */
-  starColor: string | undefined;
   wayBack: { name: string; href: string };
   /** Where the solved panel sends the player, or null when nothing is left. */
   next: NextStop<Recording> | null;
   onSolved: (levelId: string, score: number) => void;
 }
 
-const stageHints: Record<RoundState['stage'], string> = {
-  'find-the-line':
-    'Read the bug report and the code. Open Probes to see what the code really did, then click the line you think is wrong.',
-  'pick-the-fix': 'You found the line. Pick the fix that actually solves it.',
-  solved: '',
-};
+const huntingHint =
+  'Read the bug report and the code, then click the line with the bug. Probes show what happened when the code ran.';
 
-export function LevelScreen({ level, starColor, wayBack, next, onSolved }: LevelScreenProps) {
+export function LevelScreen({ level, wayBack, next, onSolved }: LevelScreenProps) {
   const [round, dispatch] = useReducer(
     (state: RoundState, action: RoundAction) => playMove(level, state, action),
     newRound,
   );
   const fixes = useMemo(() => shuffleFixes(level.fixes, level.id), [level]);
   const score = currentScore(round);
+  const comfort = comfortAfter(round.moves, {
+    hasUnopenedProbes: round.openedProbeIds.length < level.probes.length,
+  });
+  const isPlaying = round.stage !== 'solved';
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -47,7 +48,7 @@ export function LevelScreen({ level, starColor, wayBack, next, onSolved }: Level
   }, [round.stage]);
 
   return (
-    <article className="level" style={starColor ? { '--star': starColor } : undefined}>
+    <article className="level" style={{ '--star': difficultyColors[level.difficulty] }}>
       <div className="level__briefing">
         <a className="back-link" href={wayBack.href}>
           ← {wayBack.name}
@@ -57,7 +58,8 @@ export function LevelScreen({ level, starColor, wayBack, next, onSolved }: Level
             {level.title}
           </h1>
           <p className="level__meta">
-            {level.stack} · {level.difficulty} · {level.topics.join(', ')}
+            {level.stack} · <DifficultyLabel difficulty={level.difficulty} /> ·{' '}
+            {level.topics.join(', ')}
           </p>
         </header>
 
@@ -66,17 +68,22 @@ export function LevelScreen({ level, starColor, wayBack, next, onSolved }: Level
           <blockquote>{level.bugReport}</blockquote>
         </section>
 
-        {round.stage !== 'solved' && (
-          <div className="status-bar">
+        {round.stage === 'find-the-line' && <p className="hint level__hint">{huntingHint}</p>}
+        <div className={isPlaying ? 'status-bar status-bar--pinned' : 'status-bar'}>
+          {isPlaying && (
             <p className="status-bar__score">
               Score if you solve it now: <strong>{score}</strong>
             </p>
-            <p className="hint">{stageHints[round.stage]}</p>
-          </div>
-        )}
-        <p role="status" className="feedback">
-          {describeMove(round.moves.at(-1))}
-        </p>
+          )}
+          <p role="status" className="feedback">
+            {/* A new element per move, so two wrong lines in a row are shown and announced twice. */}
+            <span key={round.moves.length} className="feedback__message">
+              {comfort && <MissPhrase />}
+              {describeMove(round.moves.at(-1))}
+              {comfort && <span className="feedback__comfort"> {comfort}</span>}
+            </span>
+          </p>
+        </div>
       </div>
 
       <div className="level__work">

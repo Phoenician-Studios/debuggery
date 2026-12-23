@@ -5,7 +5,7 @@
   "stack": "Spring Boot 4, JdbcTemplate",
   "difficulty": "easy",
   "topics": ["security", "SQL injection", "JDBC"],
-  "bugReport": "Support can't find Siobhan O'Malley's account. Typing O'Malley into the Find a customer box gives \"Something went wrong, please try again\" every time. Searching for any other surname works. The error log has \"BadSqlGrammarException\" with a syntax error near \"Malley\".",
+  "bugReport": "Support can't pull up Siobhan O'Malley's account. Typing O'Malley into the Find a customer box gives \"Something went wrong, please try again\" every time. Any other surname works. The error log shows a BadSqlGrammarException with a syntax error near \"Malley\".",
   "show": ["src/main/java/com/example/crm/CustomerSearch.java"],
   "fixes": [
     {
@@ -33,6 +33,6 @@
       "correct": false
     }
   ],
-  "explanation": "The query is built by gluing the surname into the SQL text, so the database can't tell where the code ends and the data begins. O'Malley's apostrophe closes the string early, leaving Malley' ORDER BY ... as broken SQL, hence the syntax error. That same gap is a SQL injection hole: someone typing x' OR '1'='1 into the box gets every customer back, and worse payloads can change or delete data. The sql probe shows the statement the database actually received.",
-  "bestPractice": "Never build SQL by concatenating input. Use placeholders (? in JDBC, :name in NamedParameterJdbcTemplate and JPQL) and pass the values separately. The driver sends them as data, so no value can ever change the shape of the statement, and names like O'Malley just work. A PreparedStatement only protects you when the values go through its parameters; preparing a string you've already concatenated is no safer than the original. Removing or escaping quotes by hand is not the fix either: stripping them breaks real names, and escaping depends on the database's exact quoting rules (backslashes, character sets, other quote types), which is precisely the job parameters do for you. Validating input is a good extra layer, but it isn't a defence on its own: an apostrophe-friendly pattern still lets x' OR 'a'='a through. Column names and ORDER BY directions can't be parameters, so pick those from a fixed list."
+  "explanation": "The query pastes the surname into the SQL text, so the database can't tell where the SQL stops and the name starts. The apostrophe in O'Malley closes the quoted string early, and Malley' ORDER BY ... is left over as broken SQL, which is the syntax error in the log. The same gap is a SQL injection: typing x' OR '1'='1 into the box returns every customer, and worse input can change or delete data. The sql probe shows what the database received. Preparing a string you've already concatenated is as unsafe as before; a PreparedStatement protects you only when values go in through its parameters. Stripping apostrophes breaks real names. Escaping them by hand depends on each database's quoting rules (backslashes, character sets, other quote types), which is the job parameters already do. Checking the input against a pattern doesn't stop it either, since a pattern that allows apostrophes lets x' OR 'a'='a through.",
+  "bestPractice": "Use placeholders (? in JDBC, :name in NamedParameterJdbcTemplate and JPQL) and pass values separately, so no value can change what the statement does. Column names and sort directions can't be parameters, so pick those from a fixed list."
 }

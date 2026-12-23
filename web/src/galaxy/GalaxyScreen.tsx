@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { difficultyColors } from '../difficulty/difficulty.ts';
 import type { Recording } from '../levels/recording.ts';
 import { useReducedMotion } from '../useMediaQuery.ts';
 import { progressIn } from './access.ts';
@@ -12,6 +13,9 @@ import { nextStop } from './nextStop.ts';
 import { GalaxyIndex, UniverseIndex } from './StarIndex.tsx';
 import type { MapView } from './views.ts';
 
+/** Long enough to fly in, watch the star go off and take it in. */
+const showcaseMilliseconds = 3800;
+
 interface GalaxyScreenProps {
   chart: readonly ChartedConstellation<Recording>[];
   openGalaxies: readonly ChartedGalaxy[];
@@ -20,7 +24,15 @@ interface GalaxyScreenProps {
   galaxyId: string | undefined;
   /** The Level the player just left, so the camera can pull back from its star. */
   cameFromLevelId: string | undefined;
+  /** The star that visit lit for the first time, if it did. */
+  newlyLitLevelId: string | undefined;
+  /** Called once that star has been set off, so it only happens once. */
+  onIgnite: () => void;
   isAdmin: boolean;
+  hasProgress: boolean;
+  onReset: () => void;
+  /** Signing in and out, if the page offers it. */
+  account?: ReactNode;
 }
 
 export function GalaxyScreen({
@@ -29,7 +41,12 @@ export function GalaxyScreen({
   bestScores,
   galaxyId,
   cameFromLevelId,
+  newlyLitLevelId,
+  onIgnite,
   isAdmin,
+  hasProgress,
+  onReset,
+  account,
 }: GalaxyScreenProps) {
   const hasMotion = !useReducedMotion();
   const [highlightedLevelId, setHighlightedLevelId] = useState<string | null>(null);
@@ -49,13 +66,26 @@ export function GalaxyScreen({
     galaxy && zoomedTo?.galaxyId === galaxy.id ? zoomedTo.constellationId : null;
   const openGalaxyIds = useMemo(() => openGalaxies.map(({ id }) => id), [openGalaxies]);
 
+  // A newly lit star goes off up close, and then the camera pulls back to the whole galaxy.
+  const [showcaseLevelId, setShowcaseLevelId] = useState(hasMotion ? newlyLitLevelId : undefined);
+  useEffect(() => {
+    if (!showcaseLevelId) return;
+    const timer = setTimeout(() => setShowcaseLevelId(undefined), showcaseMilliseconds);
+    return () => clearTimeout(timer);
+  }, [showcaseLevelId]);
+  const showcase = chart.find(
+    (each) =>
+      each.galaxy.id === galaxy?.id && each.stars.some(({ level }) => level.id === showcaseLevelId),
+  );
+  const closeUpId = openConstellationId ?? showcase?.constellation.id;
+
   const view = useMemo<MapView>(() => {
     if (destinationId) return { kind: 'star', levelId: destinationId };
     if (!galaxy) return { kind: 'universe' };
-    return openConstellationId
-      ? { kind: 'constellation', galaxyId: galaxy.id, constellationId: openConstellationId }
+    return closeUpId
+      ? { kind: 'constellation', galaxyId: galaxy.id, constellationId: closeUpId }
       : { kind: 'galaxy', galaxyId: galaxy.id };
-  }, [destinationId, galaxy, openConstellationId]);
+  }, [destinationId, galaxy, closeUpId]);
 
   useEffect(() => {
     // Coming back from a Level puts the keyboard where the player left it.
@@ -76,9 +106,9 @@ export function GalaxyScreen({
   };
   const zoomTo = (constellationId: string | null) =>
     setZoomedTo(galaxy && constellationId ? { galaxyId: galaxy.id, constellationId } : null);
-  const destinationColor = chart.find(({ stars }) =>
-    stars.some(({ level }) => level.id === destinationId),
-  )?.constellation.color;
+  const destination = chart
+    .flatMap(({ stars }) => stars)
+    .find(({ level }) => level.id === destinationId)?.level;
 
   return (
     <div className="galaxy-screen">
@@ -88,6 +118,8 @@ export function GalaxyScreen({
         bestScores={bestScores}
         view={view}
         startView={cameFromLevelId ? { kind: 'star', levelId: cameFromLevelId } : undefined}
+        newlyLitLevelId={newlyLitLevelId}
+        onIgnite={onIgnite}
         hasMotion={hasMotion}
         highlightedLevelId={highlightedLevelId}
         onHighlight={setHighlightedLevelId}
@@ -116,11 +148,17 @@ export function GalaxyScreen({
             next={next}
             links={links}
             isAdmin={isAdmin}
+            hasProgress={hasProgress}
+            onReset={onReset}
+            account={account}
           />
         )}
       </div>
-      {destinationColor && (
-        <div className="arrival-flash" style={{ background: destinationColor }} />
+      {destination && (
+        <div
+          className="arrival-flash"
+          style={{ background: difficultyColors[destination.difficulty] }}
+        />
       )}
       {requested && !galaxy && (
         <LockedGalaxyDialog

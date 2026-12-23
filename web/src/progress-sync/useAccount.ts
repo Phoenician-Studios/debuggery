@@ -1,0 +1,122 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  deleteAccount,
+  fetchSession,
+  signOut,
+  type Player,
+  type Session,
+} from '../account/session.ts';
+import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import { holdsProgress } from './browserProgress.ts';
+import { progressApi, SignedOutError } from './progressApi.ts';
+import { syncProgress } from './syncProgress.ts';
+import { noteReset, updateSyncRecord, type SyncRecord } from './syncRecord.ts';
+
+export type SaveStatus = 'saving' | 'saved' | 'waiting';
+
+export interface Account {
+  /** Null until the API answers, and for as long as it can't be reached. */
+  session: Session | null;
+  saveStatus: SaveStatus;
+  /** Goes up each time the account or another tab has changed the progress in the store. */
+  storeVersion: number;
+  /** Saves what's in the store. Safe to call often, and when nobody is signed in. */
+  save: () => void;
+  /** Clears the account as well, now or once it can be reached. */
+  reset: () => void;
+  /** Resolves to whether the session ended. */
+  signOut: () => Promise<boolean>;
+  /** Deletes the account and everything in it. Resolves to whether it's gone. */
+  deleteAccount: () => Promise<boolean>;
+}
+
+/** Who is signed in, and keeping their progress the same here as in their account. */
+export function useAccount(store: KeyValueStore): Account {
+  const [session, setSession] = useState<Session | null>(null);
+  const [saveStatus, setSaveStatus] = useState<SaveStatus>('saving');
+  const [storeVersion, setStoreVersion] = useState(0);
+  /** One sync at a time. Anything that comes up during one is left for a second. */
+  const work = useRef({ isRunning: false, isWaiting: false });
+
+  const sync = useCallback(
+    async (player: Player) => {
+      if (work.current.isRunning) {
+        work.current.isWaiting = true;
+        return;
+      }
+      work.current.isRunning = true;
+      setSaveStatus('saving');
+      try {
+        do {
+          work.current.isWaiting = false;
+          await syncProgress(store, progressApi, player);
+        } while (work.current.isWaiting);
+        setSaveStatus('saved');
+        setStoreVersion((version) => version + 1);
+      } catch (error) {
+        setSaveStatus('waiting');
+        if (error instanceof SignedOutError) {
+          updateSyncRecord(store, { isSignedIn: false });
+          setSession((current) => current && { ...current, player: null });
+        }
+      } finally {
+        work.current.isRunning = false;
+      }
+    },
+    [store],
+  );
+
+  useEffect(() => {
+    const catchUp = () =>
+      void fetchSession().then((found) => {
+        if (!found) return;
+        setSession(found);
+        if (found.player) void sync(found.player);
+        else updateSyncRecord(store, { isSignedIn: false });
+      });
+    catchUp();
+    window.addEventListener('online', catchUp);
+    return () => window.removeEventListener('online', catchUp);
+  }, [store, sync]);
+
+  useEffect(() => {
+    // A tab that kept showing old scores would save them again after a reset in another one.
+    const followOtherTabs = ({ key }: StorageEvent) => {
+      if (holdsProgress(key)) setStoreVersion((version) => version + 1);
+    };
+    window.addEventListener('storage', followOtherTabs);
+    return () => window.removeEventListener('storage', followOtherTabs);
+  }, []);
+
+  const player = session?.player ?? null;
+  const save = useCallback(() => {
+    if (player) void sync(player);
+  }, [player, sync]);
+
+  /** Shows the player as signed out once the server agrees. Their progress here stays. */
+  async function leave(
+    request: () => Promise<boolean>,
+    change: Partial<SyncRecord> = {},
+  ): Promise<boolean> {
+    const hasLeft = await request();
+    if (hasLeft) {
+      updateSyncRecord(store, { ...change, isSignedIn: false });
+      setSession((current) => current && { ...current, player: null });
+    }
+    return hasLeft;
+  }
+
+  return {
+    session,
+    saveStatus,
+    storeVersion,
+    save,
+    reset: () => {
+      noteReset(store, player);
+      save();
+    },
+    signOut: () => leave(signOut),
+    // With no reset to compare, progress here joins a new account if the player makes one.
+    deleteAccount: () => leave(deleteAccount, { lastResetId: null, pendingResetId: null }),
+  };
+}

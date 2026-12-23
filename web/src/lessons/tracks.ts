@@ -1,0 +1,68 @@
+import { z } from 'zod';
+import type { CodeLanguage } from '../editor/languages.ts';
+
+/** How a track's examples are written, and whether the player can change and run them. */
+interface Track {
+  name: string;
+  about: string;
+  /** What a lesson's code blocks are marked with. */
+  codeBlock: 'ts' | 'tsx' | 'java';
+  language: CodeLanguage;
+  /** Only the browser's own language runs on the site. CI runs the rest. */
+  runsInBrowser: boolean;
+}
+
+/** The subjects lessons are grouped by, in the order the Lessons page shows them. */
+const trackList = {
+  javascript: {
+    name: 'JavaScript and TypeScript',
+    about: 'Change any example and run it to see what happens.',
+    codeBlock: 'ts',
+    language: 'typescript',
+    runsInBrowser: true,
+  },
+  math: {
+    name: 'Math',
+    about: 'The math behind everyday code, easiest first. The examples are TypeScript you can run.',
+    codeBlock: 'ts',
+    language: 'typescript',
+    runsInBrowser: true,
+  },
+  java: {
+    name: 'Java',
+    about: 'The language itself. Every example is a whole program for Java 27.',
+    codeBlock: 'java',
+    language: 'java',
+    runsInBrowser: false,
+  },
+  spring: {
+    name: 'Spring Boot',
+    about: 'Building a backend with Spring Boot 4. Start with the Java lessons if Java is new.',
+    codeBlock: 'java',
+    language: 'java',
+    runsInBrowser: false,
+  },
+  react: {
+    name: 'React',
+    about: 'How React 19 decides what to draw, and when.',
+    codeBlock: 'tsx',
+    language: 'typescript',
+    runsInBrowser: false,
+  },
+  angular: {
+    name: 'Angular',
+    about: 'Angular 22: signals, standalone components and inject().',
+    codeBlock: 'ts',
+    language: 'typescript',
+    runsInBrowser: false,
+  },
+} as const satisfies Record<string, Track>;
+
+export type TrackId = keyof typeof trackList;
+
+export const trackIds = Object.keys(trackList) as TrackId[];
+export const trackIdSchema = z.enum(trackIds);
+
+export function findTrack(id: TrackId): Track {
+  return trackList[id];
+}

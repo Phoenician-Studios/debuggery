@@ -11,7 +11,6 @@ export interface Constellation {
   id: string;
   name: string;
   about: string;
-  color: string;
   /** Direction from the galaxy's core, in radians. 0 points at the viewer. */
   angle: number;
   holds: (level: Chartable) => boolean;
@@ -93,32 +92,28 @@ const javascript: ChartedGalaxy = {
     {
       id: 'security',
       name: 'Security',
-      about: 'Holes an attacker could walk through',
-      color: '#ff8a78',
+      about: 'Injection, leaks and missing checks',
       angle: Math.PI * 0.82,
       holds: isAbout('security'),
     },
     {
       id: 'types',
       name: 'Types',
-      about: 'TypeScript that promises more than it checks',
-      color: '#7fe3dc',
+      about: 'Where the types and the running code disagree',
       angle: Math.PI * 1.3,
       holds: (level) => level.language === 'typescript',
     },
     {
       id: 'async',
       name: 'Async',
-      about: 'Promises, awaiting and things happening out of order',
-      color: '#a4c4ff',
+      about: 'Promises, await and work finishing in the wrong order',
       angle: Math.PI * 0.32,
       holds: isAbout('async/await', 'promises'),
     },
     {
       id: 'pitfalls',
       name: 'Language pitfalls',
-      about: 'JavaScript doing what you wrote, not what you meant',
-      color: '#ffd97a',
+      about: 'Everyday JavaScript that trips people up',
       angle: Math.PI * 1.85,
       holds: everythingElse,
     },
@@ -134,10 +129,10 @@ const java: ChartedGalaxy = {
     byFinishing: 'javascript',
     joke: {
       price: '3 FactoryBeans',
-      pitch: 'Billed yearly, in one very long transaction.',
+      pitch: 'Billed yearly, in a single transaction.',
     },
   },
-  center: [23, 4, -13],
+  center: [17.5, 3, -10],
   radius: 7.5,
   tilt: [0.18, -0.22],
   look: {
@@ -152,24 +147,21 @@ const java: ChartedGalaxy = {
     {
       id: 'security',
       name: 'Security',
-      about: 'Holes an attacker could walk through',
-      color: '#ff8a78',
+      about: 'Injection, leaks and missing checks',
       angle: Math.PI,
       holds: isAbout('security'),
     },
     {
       id: 'persistence',
       name: 'Persistence',
-      about: 'JPA, Hibernate and the queries they really send',
-      color: '#ffc58f',
+      about: 'JPA, Hibernate and the SQL they generate',
       angle: Math.PI * 0.28,
       holds: isAbout('JPA'),
     },
     {
       id: 'spring',
       name: 'Spring',
-      about: 'Proxies, transactions and other framework magic',
-      color: '#a8e6b0',
+      about: 'Proxies, transactions and how Spring wires them up',
       angle: Math.PI * 1.7,
       holds: everythingElse,
     },
@@ -184,7 +176,7 @@ export const galaxies: readonly Galaxy[] = [
     name: 'Python',
     kind: 'uncharted',
     joke: { price: '$4.99 per indent', pitch: 'Tabs cost extra.' },
-    center: [-25, 3, -12],
+    center: [-18, 2.5, -9],
     radius: 6.5,
     tilt: [0.3, 0.35],
     look: {
@@ -200,8 +192,8 @@ export const galaxies: readonly Galaxy[] = [
     id: 'rust',
     name: 'Rust',
     kind: 'uncharted',
-    joke: { price: '$899 a month', pitch: 'You may borrow this galaxy, but never own it.' },
-    center: [-12, 7, -32],
+    joke: { price: '$899 a month', pitch: 'You can borrow it, but you can’t own it.' },
+    center: [-9, 6, -27],
     radius: 6,
     tilt: [0.5, -0.4],
     look: {
@@ -217,8 +209,8 @@ export const galaxies: readonly Galaxy[] = [
     id: 'go',
     name: 'Go',
     kind: 'uncharted',
-    joke: { price: '$12, err', pitch: 'You must check whether the payment failed. Every time.' },
-    center: [12, 8, -36],
+    joke: { price: '$12, err', pitch: 'You have to check for an error after every payment.' },
+    center: [9, 7, -28],
     radius: 5,
     tilt: [-0.2, 0.5],
     look: {

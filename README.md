@@ -11,10 +11,31 @@ The first game is **Bug Hunt**: read a short program and a bug report, spend Pro
 Levels are Stars, grouped into Constellations by the kind of problem, inside one Galaxy per language. Solving a Level lights its Star, and lighting every Star in JavaScript & TypeScript opens Java.
 
 - **Adding a Level** needs no map work. Its language and topics decide its Constellation; the rules are in `web/src/galaxy/galaxies.ts`.
+- **How the sky is drawn**: `web/src/galaxy/sky/` has one file per layer, and `skyRenderer.ts` puts them together. Progress becomes light in `lights.ts`.
 - **Opening a new Galaxy** means giving it `languages`, `constellations` and an `unlock` rule in the same file.
 - **Reviewing a locked Galaxy**: open `#/admin` and turn the admin view on. It's remembered in that browser.
 
 [ADR 0003](docs/adr/0003-levels-live-on-a-galaxy-map.md) explains why it works this way.
+
+## Problems and Lessons
+
+On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas behind them, with examples you can change and run. The Math ones work the same way. There are also Lessons on Java, Spring Boot, React and Angular, whose examples are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
+
+While you type, `web/src/typecheck/` checks a Problem's code with TypeScript's own compiler, in a Worker that loads only when a Problem is open. `tools/typescript-libs/` packs the library declarations it needs, without their comments.
+
+Each Problem lives in `problems/<id>/`:
+
+| Path                                | What it is                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------ |
+| `problem.json`                      | Title, difficulty, Concepts, hints and what each Near-miss gets wrong    |
+| `brief.md`, `approach.md`           | What to write, and the notes shown with the solution                     |
+| `starter.ts`, `solution.ts`         | The code the player starts from, and one good answer                     |
+| `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people |
+| `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                         |
+
+Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. The Lesson's `track` decides the language: `ts` for JavaScript, Math and Angular, `tsx` for React and `java` for Java and Spring Boot.
+
+`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27, and Spring Boot needs Maven too. Neither needs anything generated, so adding a folder is enough to put it on the site.
 
 ## Commands
 
@@ -26,9 +47,12 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Dev server                        | `pnpm dev`                                                      |
 | Typecheck, lint, format, tests    | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` |
 | Build the static site             | `pnpm build` (output in `dist/`)                                |
-| Deploy to Cloudflare              | `pnpm run deploy`                                               |
+| Try the built site with its API   | `pnpm build`, then `pnpm preview:api`                           |
+| Deploy to Cloudflare              | `pnpm run deploy:dev`, `pnpm run deploy:production`             |
 | Record or check every Level       | `pnpm levels:record`, `pnpm levels:check`                       |
+| Check every Problem and Lesson    | `pnpm problems:check`, `pnpm lessons:check`                     |
 | Practise a Level in the Workbench | `pnpm workbench list`, see below                                |
+| Check every Round                 | `pnpm rounds:check`                                             |
 
 ## The Workbench
 
@@ -40,29 +64,72 @@ The Workbench is the same bug as a real project, fixed in your own editor, the w
 4. `pnpm workbench check <id>` runs your code against the Hidden tests, replays your new test on the buggy code to see if it catches the bug, and then shows the reference fix and notes.
 5. Stuck? `pnpm workbench reveal <id>`. Start over with `start <id> --fresh`.
 
+### Rounds
+
+A Round is a longer Workbench session, closer to an interview on a real codebase: a small app, a `BRIEF.md` with a few Bug reports and a feature to build, and about an hour. Start one the same way, `pnpm workbench start season-planner`, and run `pnpm workbench check season-planner` whenever you want to see which tasks are done. When everything passes, or you run `reveal`, it shows the reference solution with a note on each task.
+
+To write one, see [0009](docs/adr/0009-codebase-rounds-in-the-workbench.md) for the layout. `pnpm rounds:check` proves the shipped code fails every task, the reference solution passes them all, and each near-miss fails the task it's for.
+
 ## Hosting
 
-The site is static files only, served as Cloudflare Workers static assets with no Worker code, so it stays on the free plan. Cloudflare builds two copies from GitHub:
+The pages are static files, served as Cloudflare Workers static assets, which cost nothing. Cloudflare builds two copies from GitHub:
 
 - **Dev**, at [dev.debuggery.io](https://dev.debuggery.io), updates whenever something merges to `main`.
 - **Production**, at [debuggery.io](https://debuggery.io), updates when `main` is merged into `production`. To release, open a pull request from `main` to `production` and merge it.
 
 [0004](docs/adr/0004-dev-site-and-a-production-branch.md) explains why.
 
+Each site also has a small API under `/api`, with a D1 database of its own, for saving players' progress. Only `/api` runs code, and it's on the free plan too. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs. The browser always keeps its own copy of the progress, and the two are brought together when the game opens, when something is solved and when the connection comes back (`web/src/progress-sync/`). The API only accepts ids it finds in `progress-catalog.json`, which `pnpm build` writes, so a new Level or Problem needs no extra step.
+
 To set them up from nothing, sign in to the debuggery Cloudflare account, open Workers & Pages, choose Create, then Import a repository. Do it once for each site:
 
-| Setting               | Production            | Dev                             |
-| --------------------- | --------------------- | ------------------------------- |
-| Worker name           | `debuggery`           | `debuggery-dev`                 |
-| Production branch     | `production`          | `main`                          |
-| Build command         | `pnpm build`          | `pnpm build`                    |
-| Deploy command        | `npx wrangler deploy` | `npx wrangler deploy --env dev` |
-| Custom domain         | `debuggery.io`        | `dev.debuggery.io`              |
-| Enable Preview Builds | Off                   | Off                             |
+| Setting               | Production                   | Dev                   |
+| --------------------- | ---------------------------- | --------------------- |
+| Worker name           | `debuggery`                  | `debuggery-dev`       |
+| Production branch     | `production`                 | `main`                |
+| Build command         | `pnpm build`                 | `pnpm build`          |
+| Deploy command        | `pnpm run deploy:production` | `pnpm run deploy:dev` |
+| Custom domain         | `debuggery.io`               | `dev.debuggery.io`    |
+| Enable Preview Builds | Off                          | Off                   |
 
-The branch settings are under Settings > Build > Branch control. The names have to match `wrangler.jsonc`. Neither site needs variables or secrets, and the Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
+The branch settings are under Settings > Build > Branch control. The names have to match `wrangler.jsonc`. Signing in needs two secrets, covered below. The Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
 
-To deploy production from your own machine instead, run `pnpm wrangler login`, then `pnpm run deploy`.
+The deploy commands apply any new database migrations first. That needs D1 Edit on the build's API token, which the token Cloudflare creates already has.
+
+To deploy production from your own machine instead, run `pnpm wrangler login`, then `pnpm build` and `pnpm run deploy:production`.
+
+### Signing in with GitHub
+
+Each site has a GitHub OAuth app of its own. Until a site has both secrets, its sign-in button stays hidden and everything else works.
+
+1. On GitHub, open the organization's Settings > Developer settings > OAuth Apps and choose New OAuth app.
+2. Set the homepage to the site's address, and the callback URL to that address followed by `/api/sign-in/callback`.
+3. In Cloudflare, open that site's Worker, then Settings > Variables and Secrets. Add the app's client id as the secret `GITHUB_CLIENT_ID` and a client secret as `GITHUB_CLIENT_SECRET`. Use type Secret for both, because a deploy removes plain variables that aren't in `wrangler.jsonc`.
+
+To try it on your own machine, make a third app for `http://localhost:8787`, put the same two names in `.dev.vars` (never committed), then run `pnpm build` and `pnpm preview:api`.
+
+The code players write runs on the site's origin, so `web/public/_headers` stops that script from making requests. `pnpm build` fails if that rule stops matching.
+
+### The daily clean-up
+
+Once a day each site deletes accounts that nobody has used for two years, and sessions that have run out. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
+
+### Logs
+
+The Worker writes one JSON line for each API request: the route, the status, how long it took and a request id. Find them under Observability on the Worker in Cloudflare. Cloudflare's own request logs are switched off (`invocation_logs` in `wrangler.jsonc`) because they keep request headers, IP addresses included, and the privacy page says we don't store those.
+
+### Database migrations
+
+Migrations are the numbered SQL files in `worker/migrations`. One that merges to `main` runs on the dev database, and it reaches production with the next release. Never edit one that has merged. Add another.
+
+The old code keeps running for a moment after a migration, and comes back if a release is rolled back. So each migration has to work with the release before it: add a column in one release, and remove the old one in a later release.
+
+### Rolling back a release
+
+1. In Cloudflare, open the Worker, then Deployments, and roll back to the version before.
+2. Revert the change on `main` and release that, or the next release brings the problem back.
+
+Rolling back doesn't undo a migration. If one damaged data, D1's Time Travel can restore the database to any minute in the last seven days (`pnpm wrangler d1 time-travel restore`), which also loses everything players saved since then.
 
 ## How a Level is built
 

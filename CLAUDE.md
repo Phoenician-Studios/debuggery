@@ -21,7 +21,7 @@ Statuses: To Do > In Progress > In Review > Done.
 
 ## Words and decisions
 
-- Use the terms in GLOSSARY.md in code, copy, tickets and pull requests: Level, Probe, Hit, Recording, Fault, Fix option, Quick mode, Workbench.
+- Use the terms in GLOSSARY.md in code, copy, tickets and pull requests: Level, Probe, Hit, Recording, Fault, Fix option, Quick mode, Workbench, Problem, Near-miss, Lesson, Track, Concept.
 - Decisions that shape the product are recorded in docs/adr. A change that departs from one, or makes a new one of the same weight, adds a new ADR in the same pull request.
 
 ## Levels
@@ -31,6 +31,14 @@ Statuses: To Do > In Progress > In Review > Done.
 - Every wrong Fix option must be a believable near-miss that CI proves still fails.
 - Hidden tests catch fixes that only special-case the Visible test.
 - All names and data in Levels are made up.
+
+## Problems and Lessons
+
+- Every Problem needs at least one Near-miss that its tests catch. Run `pnpm problems:check`.
+- Write briefs, code and tests from scratch. Never copy them from a course, book, site or employer.
+- A Lesson never uses a Level's code, story or numbers, and never names a Level.
+- The output under a Lesson's example is what the code printed. Run `pnpm lessons:check`.
+- Lessons use the latest stable version of each language and framework.
 
 ## Quality bar
 
@@ -55,7 +63,8 @@ Statuses: To Do > In Progress > In Review > Done.
 **Dependencies and security**
 
 - Add a dependency only when it saves real work, pinned through the lockfile.
-- The site is static: no server, no cookies, no third-party scripts or trackers.
+- The site is static, with one exception: a small API under `/api` that saves progress for players who sign in ([0006](docs/adr/0006-players-save-progress-with-github.md)). Everything has to work without it, and nobody gets a cookie unless they choose to sign in.
+- No third-party scripts or trackers.
 - Secrets never go in the repo.
 
 Before opening a pull request, run `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm test`.

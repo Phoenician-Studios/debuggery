@@ -1,8 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { missPhrase } from '../miss/miss.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { loadTravelLog } from '../galaxy/travelLog.ts';
 import { goTo } from '../test/goTo.ts';
 import { BugHunt } from './BugHunt.tsx';
 import { findLevel, levels } from './catalog.ts';
@@ -69,8 +71,15 @@ describe('Bug Hunt', () => {
       render(<BugHunt store={inMemoryStore()} />);
       goTo(levelHref(eachLevel.id));
 
+      // Line numbers repeat across files, so look only inside the file with the bug.
+      const faultFile = required(
+        screen.getByText(eachLevel.fault.file, { selector: 'figcaption' }).closest('figure'),
+        'the faulty file',
+      );
       await pressEnterOn(
-        screen.getByRole('button', { name: new RegExp(`^Line ${eachLevel.fault.line}: `) }),
+        within(faultFile).getByRole('button', {
+          name: new RegExp(`^Line ${eachLevel.fault.line}: `),
+        }),
         user,
       );
       const rightFix = required(
@@ -125,10 +134,91 @@ describe('Bug Hunt', () => {
     });
   });
 
+  it('saves a galaxy that scores from an earlier visit had already earned', () => {
+    const store = inMemoryStore();
+    const finished = levels.filter(({ language }) => language !== 'java');
+    store.setItem(
+      'debuggery.bug-hunt.best-scores',
+      JSON.stringify(Object.fromEntries(finished.map(({ id }) => [id, 80]))),
+    );
+
+    render(<BugHunt store={store} />);
+
+    expect(loadTravelLog(store).unlockedIds).toEqual(['java']);
+  });
+
+  it('replaces the reply after every move, even when the words are the same', async () => {
+    const user = userEvent.setup();
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(level.id));
+    const [firstWrong, secondWrong] = screen
+      .getAllByRole('button', { name: /^Line \d+:/ })
+      .filter((line) => !line.getAttribute('aria-label')?.startsWith(`Line ${level.fault.line}:`));
+
+    await user.click(required(firstWrong, 'a wrong line'));
+    const firstReply = screen.getByText(/That line is fine/);
+    await user.click(required(secondWrong, 'a second wrong line'));
+
+    expect(firstReply).not.toBeInTheDocument();
+    expect(within(screen.getByRole('status')).getByText(/That line is fine/)).toBeInTheDocument();
+  });
+
+  it('asks what the debuggery this is on the second miss, then says something kind', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(level.id));
+    const wrongLines = screen
+      .getAllByRole('button', { name: /^Line \d+:/ })
+      .filter((line) => !line.getAttribute('aria-label')?.startsWith(`Line ${level.fault.line}:`));
+    const reply = screen.getByRole('status');
+
+    await user.click(required(wrongLines[0], 'a wrong line'));
+    expect(reply).not.toHaveTextContent(missPhrase);
+    await user.click(required(wrongLines[1], 'a second wrong line'));
+    expect(reply).toHaveTextContent(missPhrase);
+    expect(reply).toHaveTextContent('It happens to everyone.');
+    await expectNoAxeViolations(container);
+    await user.click(required(wrongLines[2], 'a third wrong line'));
+    expect(reply).not.toHaveTextContent(missPhrase);
+  });
+
+  it('shows a newly lit star up close once, then the whole galaxy', () => {
+    vi.useFakeTimers();
+    const matchMedia = vi
+      .spyOn(window, 'matchMedia')
+      .mockImplementation(
+        (media) => Object.assign(new EventTarget(), { media, matches: false }) as MediaQueryList,
+      );
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const shownView = () => container.querySelector('.galaxy-map')?.getAttribute('data-view');
+    goTo(levelHref(level.id));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(escape(correctFix.summary)) }));
+
+    goTo(galaxyHref('javascript'));
+    expect(shownView()).toBe('constellation');
+    act(() => void vi.advanceTimersByTime(5000));
+    expect(shownView()).toBe('galaxy');
+
+    goTo(levelHref(level.id));
+    goTo(galaxyHref('javascript'));
+    expect(shownView()).toBe('galaxy');
+    matchMedia.mockRestore();
+    vi.useRealTimers();
+  });
+
   it('says so when a Level id is unknown', () => {
     render(<BugHunt store={inMemoryStore()} />);
     goTo('#/bug-hunt/no-such-bug');
     expect(screen.getByText(/no bug called/)).toBeInTheDocument();
+  });
+
+  it.each(['#/nowhere', '#/galaxy/no-such-galaxy'])('has a way back from %s', async (hash) => {
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    goTo(hash);
+    expect(screen.getByRole('heading', { name: 'No star here' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Go to the map' })).toHaveAttribute('href', '#/');
+    await expectNoAxeViolations(container);
   });
 });
 

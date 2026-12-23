@@ -1,17 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { earnedGalaxies, openGalaxiesFor } from '../galaxy/access.ts';
 import { AdminScreen } from '../galaxy/AdminScreen.tsx';
 import { chartGalaxies } from '../galaxy/chart.ts';
-import { chartedGalaxies } from '../galaxy/galaxies.ts';
+import { chartedGalaxies, findGalaxy } from '../galaxy/galaxies.ts';
 import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
 import { nextStop } from '../galaxy/nextStop.ts';
-import {
-  loadTravelLog,
-  persistTravelLog,
-  withUnlocked,
-  type TravelLog,
-} from '../galaxy/travelLog.ts';
+import { loadTravelLog, persistTravelLog, withUnlocked } from '../galaxy/travelLog.ts';
+import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
+import { loadSolved } from '../problems/notebook.ts';
 import { findLevel, levels } from './catalog.ts';
+import { LostScreen } from '../LostScreen.tsx';
 import { LevelScreen } from './LevelScreen.tsx';
 import {
   browserStore,
@@ -28,44 +26,91 @@ const chart = chartGalaxies(chartedGalaxies, levels);
 interface BugHuntProps {
   /** Where progress is kept. The browser's storage unless a test passes its own. */
   store?: KeyValueStore;
+  /** Goes up whenever the player's account or another tab changed the progress in the store. */
+  storeVersion?: number;
+  /** Called once new progress is in the store. */
+  onProgress?: () => void;
+  /** Called once the player's progress is cleared from the store. */
+  onReset?: () => void;
+  /** Signing in and out, shown under the list of galaxies. */
+  account?: ReactNode;
 }
 
-export function BugHunt({ store: givenStore }: BugHuntProps) {
+function loadProgress(store: KeyValueStore) {
+  const bestScores = loadBestScores(store);
+  return {
+    bestScores,
+    // Scores from before the map existed can already have earned a galaxy.
+    travelLog: withUnlocked(loadTravelLog(store), earnedGalaxies(chart, bestScores)),
+  };
+}
+
+export function BugHunt({
+  store: givenStore,
+  storeVersion = 0,
+  onProgress,
+  onReset,
+  account,
+}: BugHuntProps) {
   const route = useHashRoute();
   const [store] = useState(() => givenStore ?? browserStore());
-  const [bestScores, setBestScores] = useState(() => loadBestScores(store));
-  const [travelLog, setTravelLog] = useState(() => loadTravelLog(store));
+  const [bestScores, setBestScores] = useState(() => loadProgress(store).bestScores);
+  const [travelLog, setTravelLog] = useState(() => loadProgress(store).travelLog);
+  const [shownVersion, setShownVersion] = useState(storeVersion);
+  if (shownVersion !== storeVersion) {
+    const loaded = loadProgress(store);
+    setShownVersion(storeVersion);
+    setBestScores(loaded.bestScores);
+    setTravelLog(loaded.travelLog);
+  }
   const [lastLevelId, setLastLevelId] = useState<string>();
+  /** A star lit for the first time, until the map has shown it going off. */
+  const [newlyLitLevelId, setNewlyLitLevelId] = useState<string>();
   const openGalaxies = useMemo(
     () => openGalaxiesFor(chart, bestScores, travelLog),
     [bestScores, travelLog],
   );
 
-  function saveTravelLog(log: TravelLog) {
-    setTravelLog(log);
-    persistTravelLog(store, log);
-  }
+  useEffect(() => persistTravelLog(store, travelLog), [store, travelLog]);
 
   function recordSolve(levelId: string, score: number) {
     // Another tab may have saved progress since this one loaded, so fold that in first.
     const updated = withScore(mergeBestScores(loadBestScores(store), bestScores), levelId, score);
     setBestScores(updated);
+    if (bestScores[levelId] === undefined) setNewlyLitLevelId(levelId);
     persistBestScores(store, updated);
 
     const unlocked = [...loadTravelLog(store).unlockedIds, ...earnedGalaxies(chart, updated)];
-    saveTravelLog(withUnlocked(travelLog, unlocked));
+    const updatedLog = withUnlocked(travelLog, unlocked);
+    setTravelLog(updatedLog);
+    persistTravelLog(store, updatedLog);
+    onProgress?.();
+  }
+
+  function resetProgress() {
+    replaceProgress(store, noProgress);
+    setBestScores({});
+    // Admin view is a setting, not progress, so it stays.
+    setTravelLog({ ...travelLog, unlockedIds: [] });
+    onReset?.();
   }
 
   if (route.screen === 'admin') {
     return (
       <AdminScreen
+        chart={chart}
         isAdmin={travelLog.isAdmin}
-        onChange={(isAdmin) => saveTravelLog({ ...travelLog, isAdmin })}
+        onChange={(isAdmin) => setTravelLog({ ...travelLog, isAdmin })}
       />
     );
   }
 
+  if (route.screen === 'lost') return <LostScreen />;
+
   if (route.screen === 'map') {
+    if (route.galaxyId && !findGalaxy(route.galaxyId)) {
+      return <LostScreen message={`There’s no galaxy called “${route.galaxyId}”.`} />;
+    }
     return (
       <GalaxyScreen
         chart={chart}
@@ -73,18 +118,23 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
         bestScores={bestScores}
         galaxyId={route.galaxyId}
         cameFromLevelId={lastLevelId}
+        newlyLitLevelId={newlyLitLevelId}
+        onIgnite={() => setNewlyLitLevelId(undefined)}
         isAdmin={travelLog.isAdmin}
+        hasProgress={
+          Object.keys(bestScores).length > 0 ||
+          travelLog.unlockedIds.length > 0 ||
+          loadSolved(store).length > 0
+        }
+        onReset={resetProgress}
+        account={account}
       />
     );
   }
 
   const level = findLevel(route.levelId);
   if (!level) {
-    return (
-      <p className="notice">
-        There's no bug called “{route.levelId}”. <a href={universeHref}>See all bugs</a>.
-      </p>
-    );
+    return <LostScreen message={`There’s no bug called “${route.levelId}”.`} />;
   }
   if (lastLevelId !== level.id) setLastLevelId(level.id);
   const home = chart.find(({ stars }) => stars.some((star) => star.level === level));
@@ -95,7 +145,6 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
       // A fresh round whenever the player switches Level.
       key={level.id}
       level={level}
-      starColor={home?.constellation.color}
       wayBack={
         canGoHome
           ? { name: home.galaxy.name, href: galaxyHref(home.galaxy.id) }
