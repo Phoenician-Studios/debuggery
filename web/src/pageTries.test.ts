@@ -12,13 +12,16 @@ const inlineScript = required(
 
 const reload = vi.fn();
 
+const mainScript = 'https://debuggery.test/assets/index-a1b2c3.js';
+
 /** Runs index.html's own script, then says that a file of the page is missing. */
-function openPageMissing(kind: 'module' | 'image') {
+function openPageMissing(kind: 'module' | 'image', src = mainScript) {
   document.body.innerHTML = '<div id="root"></div>';
   // jsdom's own location can't be replaced, so the script gets one that only counts.
-  new Function('location', inlineScript)({ reload });
+  new Function('location', inlineScript)({ reload, origin: 'https://debuggery.test' });
   const missing = document.createElement(kind === 'module' ? 'script' : 'img');
   if (missing instanceof HTMLScriptElement) missing.type = 'module';
+  missing.src = src;
   document.body.append(missing);
   missing.dispatchEvent(new Event('error'));
 }
@@ -68,8 +71,12 @@ describe('a page without its main script', () => {
   });
 });
 
-it('ignores a missing picture', () => {
-  openPageMissing('image');
+// Cloudflare adds its analytics as a module script, and ad blockers stop it.
+it.each([
+  ['a picture', 'image', 'https://debuggery.test/assets/star.png'],
+  ['a script from another site', 'module', 'https://static.cloudflareinsights.com/beacon.min.js'],
+] as const)('ignores %s that is missing', (_, kind, src) => {
+  openPageMissing(kind, src);
   vi.runAllTimers();
   expect(reload).not.toHaveBeenCalled();
   expect(document.body).toHaveTextContent('');
