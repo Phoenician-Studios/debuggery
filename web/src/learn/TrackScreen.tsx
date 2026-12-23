@@ -11,7 +11,7 @@ interface TrackScreenProps {
   readIds: readonly string[];
 }
 
-/** One subject's lessons in reading order, split into stages if it gets harder as it goes. */
+/** One subject's lessons in reading order, split into the stages it gets harder in. */
 export function TrackScreen({ track, readIds }: TrackScreenProps) {
   const headingRef = usePageHeading();
   const { name, about, stages } = findTrack(track);
@@ -36,7 +36,7 @@ export function TrackScreen({ track, readIds }: TrackScreenProps) {
         </a>
       )}
       {byStage(lessons, stages).map((group) => (
-        <StageSection key={group.stage?.id ?? 'all'} {...group} readIds={readIds} />
+        <StageSection key={group.stage.id} {...group} readIds={readIds} />
       ))}
       {track === 'javascript' && (
         <p>
@@ -50,24 +50,20 @@ export function TrackScreen({ track, readIds }: TrackScreenProps) {
 type StageSectionProps = StageLessons & { readIds: readonly string[] };
 
 function StageSection({ stage, lessons, readIds }: StageSectionProps) {
-  const list = (
-    <ol className="track__lessons">
-      {lessons.map((lesson) => {
-        const isRead = readIds.includes(lesson.id);
-        return (
-          <li key={lesson.id} className={isRead ? 'is-read' : undefined}>
-            <LessonLink lesson={lesson} isRead={isRead} />
-          </li>
-        );
-      })}
-    </ol>
-  );
-  if (!stage) return list;
   return (
     <section aria-labelledby={`stage-${stage.id}`}>
       <h2 id={`stage-${stage.id}`}>{stage.name}</h2>
       <p>{stage.goal}</p>
-      {list}
+      <ol className="track__lessons">
+        {lessons.map((lesson) => {
+          const isRead = readIds.includes(lesson.id);
+          return (
+            <li key={lesson.id} className={isRead ? 'is-read' : undefined}>
+              <LessonLink lesson={lesson} isRead={isRead} />
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }

@@ -2,6 +2,8 @@
   "id": "angular-services",
   "track": "angular",
   "order": 3,
+  "stage": "a-first-screen",
+  "buildsOn": ["angular-signals"],
   "title": "Services and inject()",
   "summary": "Sharing data and work between components.",
   "minutes": 6,

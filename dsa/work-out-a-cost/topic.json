@@ -2,6 +2,7 @@
   "id": "work-out-a-cost",
   "kind": "cost",
   "order": 3,
+  "depth": "basics",
   "title": "Work out the cost of code",
   "summary": "A few rules that cover most functions.",
   "minutes": 11,

@@ -2,6 +2,7 @@
   "id": "shortest-path",
   "kind": "algorithm",
   "order": 20,
+  "depth": "everyday",
   "title": "Shortest paths",
   "summary": "The cheapest way there, when steps have different costs.",
   "terms": ["Dijkstra"],

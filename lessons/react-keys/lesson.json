@@ -2,6 +2,8 @@
   "id": "react-keys",
   "track": "react",
   "order": 3,
+  "stage": "state-on-a-page",
+  "buildsOn": ["react-state"],
   "title": "Lists and keys",
   "summary": "How React decides which row is which.",
   "minutes": 5,

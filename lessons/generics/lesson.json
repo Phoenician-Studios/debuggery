@@ -1,10 +1,11 @@
 {
   "id": "generics",
   "track": "javascript",
-  "order": 14,
+  "order": 7,
+  "stage": "typescript",
+  "buildsOn": ["narrowing"],
   "title": "Generics",
   "summary": "Functions that work for many types and forget none of them.",
   "minutes": 6,
-  "concepts": ["generics", "narrowing"],
-  "buildsOn": ["narrowing"]
+  "concepts": ["generics", "narrowing"]
 }
