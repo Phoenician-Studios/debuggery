@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "id": "customer-search-injection",
+  "title": "Nobody called O'Malley",
+  "language": "java",
+  "stack": "Spring Boot 4, JdbcTemplate",
+  "difficulty": "easy",
+  "topics": [
+    "security",
+    "SQL injection",
+    "JDBC"
+  ],
+  "bugReport": "Support can't find Siobhan O'Malley's account. Typing O'Malley into the Find a customer box gives \"Something went wrong, please try again\" every time. Searching for any other surname works. The error log has \"BadSqlGrammarException\" with a syntax error near \"Malley\".",
+  "files": [
+    {
+      "path": "src/main/java/com/example/crm/CustomerSearch.java",
+      "lines": [
+        "package com.example.crm;",
+        "",
+        "import java.util.List;",
+        "import org.springframework.jdbc.core.JdbcTemplate;",
+        "import org.springframework.jdbc.core.RowMapper;",
+        "import org.springframework.stereotype.Repository;",
+        "",
+        "@Repository",
+        "public class CustomerSearch {",
+        "  private static final String SELECT_CUSTOMERS =",
+        "      \"SELECT id, first_name, surname, email FROM customer\";",
+        "",
+        "  private static final RowMapper<Customer> CUSTOMER =",
+        "      (row, rowNumber) ->",
+        "          new Customer(",
+        "              row.getLong(\"id\"),",
+        "              row.getString(\"first_name\"),",
+        "              row.getString(\"surname\"),",
+        "              row.getString(\"email\"));",
+        "",
+        "  private final JdbcTemplate jdbc;",
+        "",
+        "  public CustomerSearch(JdbcTemplate jdbc) {",
+        "    this.jdbc = jdbc;",
+        "  }",
+        "",
+        "  /** Backs the \"Find a customer\" box on the support dashboard: an exact surname match. */",
+        "  public List<Customer> bySurname(String surname) {",
+        "    String sql = SELECT_CUSTOMERS + \" WHERE surname = '\" + surname + \"' ORDER BY first_name\";",
+        "    List<Customer> found = jdbc.query(sql, CUSTOMER);",
+        "    return found;",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/main/java/com/example/crm/CustomerSearch.java",
+    "line": 29
+  },
+  "probes": [
+    {
+      "id": "sql",
+      "label": "SQL sent to the database",
+      "file": "src/main/java/com/example/crm/CustomerSearch.java",
+      "line": 30,
+      "hits": [
+        {
+          "step": 1,
+          "value": "\"SELECT id, first_name, surname, email FROM customer WHERE surname = 'O'Malley' ORDER BY first_name\""
+        }
+      ]
+    },
+    {
+      "id": "found",
+      "label": "customers found",
+      "file": "src/main/java/com/example/crm/CustomerSearch.java",
+      "line": 31,
+      "hits": []
+    }
+  ],
+  "fixes": [
+    {
+      "id": "bind-parameter",
+      "summary": "Put a ? placeholder in the SQL and pass the surname to jdbc.query as a parameter.",
+      "snippet": "return jdbc.query(\n    SELECT_CUSTOMERS + \" WHERE surname = ? ORDER BY first_name\", CUSTOMER, surname);",
+      "correct": true
+    },
+    {
+      "id": "strip-quotes",
+      "summary": "Sanitise the input by removing apostrophes before building the query.",
+      "snippet": "String safeSurname = surname.replace(\"'\", \"\");\nString sql = SELECT_CUSTOMERS + \" WHERE surname = '\" + safeSurname + \"' ORDER BY first_name\";",
+      "correct": false
+    },
+    {
+      "id": "prepared-statement-concatenated",
+      "summary": "Run the query through a PreparedStatement, which is the safe way to send SQL.",
+      "snippet": "String sql = SELECT_CUSTOMERS + \" WHERE surname = '\" + surname + \"' ORDER BY first_name\";\nreturn jdbc.query(connection -> connection.prepareStatement(sql), CUSTOMER);",
+      "correct": false
+    },
+    {
+      "id": "validate-then-concatenate",
+      "summary": "Check that the surname only contains letters, spaces, hyphens and apostrophes before using it.",
+      "snippet": "if (!surname.matches(\"[\\\\p{L}' -]{1,100}\")) {\n  throw new IllegalArgumentException(\"Not a valid surname: \" + surname);\n}\nString sql = SELECT_CUSTOMERS + \" WHERE surname = '\" + surname + \"' ORDER BY first_name\";",
+      "correct": false
+    }
+  ],
+  "explanation": "The query is built by gluing the surname into the SQL text, so the database can't tell where the code ends and the data begins. O'Malley's apostrophe closes the string early, leaving Malley' ORDER BY ... as broken SQL, hence the syntax error. That same gap is a SQL injection hole: someone typing x' OR '1'='1 into the box gets every customer back, and worse payloads can change or delete data. The sql probe shows the statement the database actually received.",
+  "bestPractice": "Never build SQL by concatenating input. Use placeholders (? in JDBC, :name in NamedParameterJdbcTemplate and JPQL) and pass the values separately. The driver sends them as data, so no value can ever change the shape of the statement, and names like O'Malley just work. A PreparedStatement only protects you when the values go through its parameters; preparing a string you've already concatenated is no safer than the original. Removing or escaping quotes by hand is not the fix either: stripping them breaks real names, and escaping depends on the database's exact quoting rules (backslashes, character sets, other quote types), which is precisely the job parameters do for you. Validating input is a good extra layer, but it isn't a defence on its own: an apostrophe-friendly pattern still lets x' OR 'a'='a through. Column names and ORDER BY directions can't be parameters, so pick those from a fixed list."
+}

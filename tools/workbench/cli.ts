@@ -20,6 +20,7 @@ const workbenchDir = join(process.cwd(), '.workbench');
 const testCommands: Record<LevelSpec['language'], string> = {
   java: 'mvn test',
   javascript: 'node --test',
+  typescript: 'node --test',
 };
 
 async function list(): Promise<void> {

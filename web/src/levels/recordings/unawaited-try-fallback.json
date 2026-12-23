@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "id": "unawaited-try-fallback",
+  "title": "The fallback that never fell back",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "difficulty": "medium",
+  "topics": [
+    "async/await",
+    "promises",
+    "error handling"
+  ],
+  "bugReport": "The profile service had a 20 minute outage this afternoon, and the account page went down with it: every visit was a 500 with \"Error: profile service unavailable\" in the logs. The page is meant to fall back to the guest view when that service is down. There's a try/catch around the call for exactly this, and it has a test... that mocks the service throwing.",
+  "files": [
+    {
+      "path": "src/profile.js",
+      "lines": [
+        "export const GUEST_PROFILE = { name: 'Guest', recommendations: [] };",
+        "",
+        "/**",
+        " * Loads the profile for the account page. If the profile service is down,",
+        " * the page should still render, with the guest profile.",
+        " */",
+        "export async function loadProfile(userId, fetchProfile) {",
+        "  try {",
+        "    return fetchProfile(userId);",
+        "  } catch (error) {",
+        "    return GUEST_PROFILE;",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/profile.js",
+    "line": 9
+  },
+  "probes": [
+    {
+      "id": "calling",
+      "label": "user id requested",
+      "file": "src/profile.js",
+      "line": 9,
+      "hits": [
+        {
+          "step": 1,
+          "value": "'u-1042'"
+        }
+      ]
+    },
+    {
+      "id": "caught",
+      "label": "error caught",
+      "file": "src/profile.js",
+      "line": 11,
+      "hits": []
+    }
+  ],
+  "fixes": [
+    {
+      "id": "return-await",
+      "summary": "Await the request inside the try, so a rejection is thrown where the catch can see it.",
+      "snippet": "return await fetchProfile(userId);",
+      "correct": true
+    },
+    {
+      "id": "store-then-return",
+      "summary": "Put the result in a variable first and return that, so the call clearly finishes inside the try.",
+      "snippet": "const profile = fetchProfile(userId);\nreturn profile;",
+      "correct": false
+    },
+    {
+      "id": "promise-resolve",
+      "summary": "Wrap the call in Promise.resolve so it is always a proper promise the async function can handle.",
+      "snippet": "return Promise.resolve(fetchProfile(userId));",
+      "correct": false
+    }
+  ],
+  "explanation": "fetchProfile doesn't throw. It returns a promise straight away, and that promise fails (rejects) a few milliseconds later. return fetchProfile(userId) hands the promise back to the caller and leaves the try block immediately, so by the time it rejects, the catch is no longer in the picture and the error goes up to whoever called loadProfile. The probes show it: the request is made, but the catch never runs. The old test passed because its mock threw synchronously, which the try does catch.",
+  "bestPractice": "Inside try, write return await, not just return, whenever you're returning a promise. await turns a rejection into a thrown error at that line, inside the try. Outside a try block, return await and return behave the same, so a common rule is: await anything you return from inside try. Storing the promise in a variable or wrapping it in Promise.resolve doesn't wait for anything. When you mock a failing async call in a test, reject a promise (mockRejectedValue, or an async function that throws) rather than throwing directly, or the test checks a path real code never takes."
+}
