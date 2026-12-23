@@ -8,6 +8,45 @@
       content="Practice finding and fixing the kind of bugs you meet at work. Free, with no account needed."
     />
     <title>Debuggery</title>
+    <script>
+      // For a moment after a release, this page can be answered before its new files are everywhere.
+      // Without the main script nothing else runs, so this waits and loads the page again. It's here
+      // because a file of its own could be missing too. main.tsx forgets the tries once it runs.
+      (() => {
+        const key = 'debuggery.page-tries';
+        const waits = [1000, 3000, 10000];
+        const nextWait = () => {
+          try {
+            const tries = Number(sessionStorage.getItem(key));
+            sessionStorage.setItem(key, String(tries + 1));
+            return waits[tries];
+          } catch {
+            // Without storage there's no way to count, and it could go on forever.
+            return undefined;
+          }
+        };
+        const say = (text) => {
+          const notice = document.createElement('p');
+          notice.className = 'notice';
+          notice.setAttribute('role', 'status');
+          notice.textContent = text;
+          document.getElementById('root').append(notice);
+        };
+        const onMissing = (event) => {
+          if (event.target.type !== 'module') return;
+          removeEventListener('error', onMissing, true);
+          const wait = nextWait();
+          if (wait === undefined) {
+            say('Debuggery didn’t load. Check your connection, then reload the page.');
+          } else {
+            say('Still loading…');
+            setTimeout(() => location.reload(), wait);
+          }
+        };
+        // A file that didn't arrive only tells its own element, on the way down.
+        addEventListener('error', onMissing, true);
+      })();
+    </script>
   </head>
   <body>
     <div id="root">
