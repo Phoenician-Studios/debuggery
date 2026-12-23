@@ -32,8 +32,10 @@ jobs:
       - run: pnpm format:check
       - run: pnpm test
       - run: pnpm build
-      - name: Check the Cloudflare deploy bundle (no upload)
-        run: pnpm exec wrangler deploy --dry-run
+      - name: Check the Cloudflare deploy bundles (no upload)
+        run: |
+          pnpm exec wrangler deploy --dry-run --env=""
+          pnpm exec wrangler deploy --dry-run --env dev
 
   levels:
     runs-on: ubuntu-latest
