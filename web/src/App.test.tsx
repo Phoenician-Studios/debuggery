@@ -45,6 +45,11 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Learn' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
+
+    goTo('#/dsa');
+    expect(await screen.findByRole('heading', { name: 'Data structures' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
   });
 
   it('forgets scores that another tab reset, so solving a Level does not bring them back', async () => {
