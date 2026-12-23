@@ -2,7 +2,7 @@
 
 An arcade of short games that train the parts of coding AI is wearing down: reading, debugging and reviewing code.
 
-The first game is **Bug Hunt**: read a short program and a bug report, spend Probes to see what really happened, then name the faulty line and the fix. Each Level is also a small real project you can fix in your own editor (the Workbench). See [GLOSSARY.md](GLOSSARY.md) for the terms and [docs/adr](docs/adr) for the decisions.
+The first game is **Bug Hunt**: read a short program and a bug report, spend Probes to see what really happened, then name the faulty line and fix it, by writing the fix on JavaScript and TypeScript Levels or picking one. Each Level is also a small real project you can fix in your own editor (the Workbench). See [GLOSSARY.md](GLOSSARY.md) for the terms and [docs/adr](docs/adr) for the decisions.
 
 ![Bug Hunt's map: a spiral galaxy where each star is a Level, with the same Levels listed beside it](docs/images/galaxy-map.webp)
 

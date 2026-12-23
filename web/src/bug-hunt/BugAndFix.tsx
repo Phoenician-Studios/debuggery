@@ -1,11 +1,20 @@
 import type { Recording } from '../levels/recording.ts';
+import { changedLines, withoutSharedIndent } from './changedLines.ts';
 import { CodeSnippet } from './CodeSnippet.tsx';
 import { coloredFaultLine, faultLine } from './faultLine.ts';
 
+interface BugAndFixProps {
+  level: Recording;
+  /** The faulty file as the player rewrote it, when they wrote the fix themselves. */
+  writtenFix?: string | null | undefined;
+}
+
 /** The line with the bug, and the fix that worked, one above the other. */
-export function BugAndFix({ level }: { level: Recording }) {
+export function BugAndFix({ level, writtenFix }: BugAndFixProps) {
   const coloredFault = coloredFaultLine(level);
   const fix = level.fixes.find(({ correct }) => correct);
+  const original = level.project?.files[level.fault.file];
+  const yours = writtenFix && original !== undefined ? changedLines(original, writtenFix) : null;
   return (
     <dl className="bug-and-fix">
       <div className="bug-and-fix__part" data-kind="bug">
@@ -19,9 +28,26 @@ export function BugAndFix({ level }: { level: Recording }) {
           </pre>
         </dd>
       </div>
+      {yours && (
+        <div className="bug-and-fix__part" data-kind="fix">
+          <dt>
+            Your fix
+            {yours.lines.length > 0
+              ? `, from line ${yours.firstLine}`
+              : `: lines removed at line ${yours.firstLine}`}
+          </dt>
+          {yours.lines.length > 0 && (
+            <dd>
+              <pre>
+                <CodeSnippet code={withoutSharedIndent(yours.lines).join('\n')} />
+              </pre>
+            </dd>
+          )}
+        </div>
+      )}
       {fix && (
         <div className="bug-and-fix__part" data-kind="fix">
-          <dt>The fix</dt>
+          <dt>{yours ? 'Our fix' : 'The fix'}</dt>
           <dd>
             <p>{fix.summary}</p>
             <pre>

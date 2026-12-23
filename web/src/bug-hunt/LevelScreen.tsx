@@ -7,10 +7,11 @@ import { usePageHeading } from '../practice/usePageHeading.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { CodeFile } from './CodeFile.tsx';
 import { comfortAfter, describeMove } from './feedback.ts';
-import { FixChoices } from './FixChoices.tsx';
+import { FixPanel } from './FixPanel.tsx';
 import { shuffleFixes } from './fixOrder.ts';
 import { currentScore, newRound, playMove, type RoundAction, type RoundState } from './round.ts';
 import { SolvedPanel } from './SolvedPanel.tsx';
+import type { StartRun } from '../runner/useProjectRunner.ts';
 
 export interface LevelScreenProps {
   level: Recording;
@@ -18,12 +19,14 @@ export interface LevelScreenProps {
   /** Where the solved panel sends the player, or null when nothing is left. */
   next: NextStop<LevelSummary> | null;
   onSolved: (levelId: string, score: number) => void;
+  /** Tests pass a fake Runner here. */
+  startRun?: StartRun | undefined;
 }
 
 const huntingHint =
   'Read the bug report and the code, then click the line with the bug. Probes show what happened when the code ran.';
 
-export function LevelScreen({ level, wayBack, next, onSolved }: LevelScreenProps) {
+export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelScreenProps) {
   const [round, dispatch] = useReducer(
     (state: RoundState, action: RoundAction) => playMove(level, state, action),
     newRound,
@@ -84,10 +87,20 @@ export function LevelScreen({ level, wayBack, next, onSolved }: LevelScreenProps
       <div className="level__work">
         {round.stage === 'solved' && <SolvedPanel level={level} round={round} next={next} />}
         {round.stage === 'pick-the-fix' && (
-          <FixChoices
+          <FixPanel
             fixes={fixes}
             rejectedFixIds={round.wrongFixIds}
             onChoose={(fixId) => dispatch({ type: 'choose-fix', fixId })}
+            writing={
+              level.project && {
+                project: level.project,
+                file: level.fault.file,
+                // A beginner meets the choices before an editor.
+                startOn: level.difficulty === 'easy' ? 'pick' : 'write',
+                onTested: (code, verdict) => dispatch({ type: 'test-written-fix', code, verdict }),
+                startRun,
+              }
+            }
           />
         )}
         {level.files.map((file) => (
