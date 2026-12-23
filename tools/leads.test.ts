@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { locateLead } from './leads.ts';
+
+const code = {
+  files: [{ path: 'bell.js', lines: ['count += 1;', '  ring();', 'count += 1;', 'stop();'] }],
+  fault: { file: 'bell.js', line: 4 },
+};
+const lead = (line: string, file = 'bell.js') => ({ file, line, reply: 'It rings.' });
+
+describe('locateLead', () => {
+  it('finds the line, whatever its indentation', () => {
+    expect(locateLead(lead('ring();'), code)).toEqual({
+      file: 'bell.js',
+      line: 2,
+      reply: 'It rings.',
+    });
+  });
+
+  it('refuses a line that is missing, repeated or in a file that is not shown', () => {
+    expect(() => locateLead(lead('gone();'), code)).toThrow('has it 0 times: gone();');
+    expect(() => locateLead(lead('count += 1;'), code)).toThrow('has it 2 times');
+    expect(() => locateLead(lead('ring();', 'door.js'), code)).toThrow('has it 0 times');
+  });
+
+  it('refuses the faulty line', () => {
+    expect(() => locateLead(lead('stop();'), code)).toThrow("a lead can't be the faulty line");
+  });
+});

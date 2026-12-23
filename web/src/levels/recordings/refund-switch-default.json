@@ -41,6 +41,13 @@
     "file": "src/fulfillment.ts",
     "line": 16
   },
+  "leads": [
+    {
+      "file": "src/fulfillment.ts",
+      "line": 17,
+      "reply": "Paid orders have to ship, and this is the line that ships them. Ask which other orders can get here."
+    }
+  ],
   "probes": [
     {
       "id": "status",

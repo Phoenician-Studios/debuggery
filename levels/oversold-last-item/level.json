@@ -7,6 +7,18 @@
   "topics": ["race conditions", "async/await", "payments"],
   "bugReport": "We sold a limited run of 40 harbor prints and took 43 payments. The stock page shows -3, and three customers have emailed asking where their order is. It only happened in the first minute after the newsletter went out. The shop has never oversold anything at normal traffic, and the code checks stock before it charges.",
   "show": ["src/checkout.ts"],
+  "leads": [
+    {
+      "file": "src/checkout.ts",
+      "line": "if (this.remaining(sku) < 1) throw new OutOfStockError(sku);",
+      "reply": "This check is right at the moment it runs, and it does turn people away once the stock is gone. Think about how long its answer stays true."
+    },
+    {
+      "file": "src/checkout.ts",
+      "line": "await this.chargeCard(customerId, priceInCents);",
+      "reply": "Every buyer has to be charged, and a payment always takes a moment. Think about what else the server can do in that moment."
+    }
+  ],
   "fixes": [
     {
       "id": "reserve-before-charging",

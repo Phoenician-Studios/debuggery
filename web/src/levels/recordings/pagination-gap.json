@@ -35,6 +35,18 @@
     "file": "src/paginate.js",
     "line": 7
   },
+  "leads": [
+    {
+      "file": "src/paginate.js",
+      "line": 6,
+      "reply": "Page 1 starts at position 0 and page 2 at position 10. That's where they should start."
+    },
+    {
+      "file": "src/paginate.js",
+      "line": 8,
+      "reply": "slice does what it promises: it takes the item at start and stops just before end. Check whether the numbers it gets fit that."
+    }
+  ],
   "probes": [
     {
       "id": "range",

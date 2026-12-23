@@ -44,6 +44,23 @@ describe('playMove', () => {
     expect(round.stage).toBe('find-the-line');
   });
 
+  it('answers a lead with its reply, at a lower cost than another wrong line', () => {
+    const line = { file: level.fault.file, line: 1 };
+    const withLead = { ...level, leads: [{ ...line, reply: 'It only names the function.' }] };
+    const onLead = playMove(withLead, newRound, { type: 'accuse-line', line });
+    expect(onLead).toMatchObject({
+      moves: ['lead'],
+      wrongLines: [line],
+      reply: 'It only names the function.',
+    });
+    expect(currentScore(onLead)).toBe(95);
+    expect(playMove(withLead, onLead, { type: 'accuse-line', line })).toBe(onLead);
+
+    const next = playMove(withLead, onLead, { type: 'accuse-line', line: { ...line, line: 2 } });
+    expect(next).toMatchObject({ moves: ['lead', 'wrong-line'], reply: null });
+    expect(currentScore(next)).toBe(80);
+  });
+
   it('charges for a probe only the first time it is opened', () => {
     const probeId = firstProbeId;
     const round = play({ type: 'open-probe', probeId }, { type: 'open-probe', probeId });
