@@ -1,0 +1,181 @@
+{
+  "id": "frozen-bookings",
+  "title": "The booking page keeps freezing",
+  "language": "typescript",
+  "stack": "Node, TypeScript, SQL",
+  "difficulty": "hard",
+  "topics": ["connection pools", "early returns"],
+  "minutes": 20,
+  "alert": {
+    "from": "Maud, sports hall",
+    "at": "2026-12-14T11:50:00Z",
+    "message": "The booking page has frozen most afternoons since Thursday, and today it did it before lunch. It just keeps loading. We restart the server and it's fine again. We sent out a newsletter on Thursday, so maybe it's too many visitors? Can we get a bigger server?"
+  },
+  "guide": {
+    "logs": "What the server wrote down over eight days, oldest first. Pages that loaded without trouble aren't here. A connection is the server's line to the database. It has a few of them and shares them out, and free_connections says how many weren't in use at that moment.",
+    "filterExample": "free_connections=0, or a name",
+    "database": "What was saved. Look here to see how busy each day was."
+  },
+  "show": [
+    "src/bookings.ts",
+    "src/connectionPool.ts",
+    "src/courtCalendar.ts",
+    "src/deskReport.ts",
+    "src/server.ts"
+  ],
+  "tables": {
+    "daily_visits": "How many times the booking page was opened each day. December 10 is the Thursday of the newsletter, and the 14th is today, until the server was restarted.",
+    "bookings": "Every court that was booked. Attempts to book a slot somebody else had aren't saved, but they are in the logs."
+  },
+  "leads": [
+    {
+      "file": "src/bookings.ts",
+      "line": "const connection = await this.pool.take();",
+      "reply": "You're in the right method. A connection is taken here, and that's fine. Now follow every way out of this method, and check that each one gives it back."
+    },
+    {
+      "file": "src/bookings.ts",
+      "line": "this.pool.giveBack(connection);",
+      "reply": "Very close. This gives the connection back, and it's right. When does the code never get this far?"
+    },
+    {
+      "file": "src/connectionPool.ts",
+      "line": "const given = await next;",
+      "reply": "This is where the page hangs: it waits for a connection, and none ever comes. But who has them all? Look at what happened just before free_connections reached 0."
+    },
+    {
+      "file": "src/connectionPool.ts",
+      "line": "constructor({ connect, clock, log, size = 5 }: PoolDeps) {",
+      "reply": "It got worse when this went from 10 to 5. But the server also froze on Wednesday the 9th, when it still had 10. It just took three days to get there."
+    },
+    {
+      "file": "src/connectionPool.ts",
+      "line": "else this.unused.push(connection);",
+      "reply": "This works. Every connection that's given back can be used again. The ones that are missing were never given back."
+    },
+    {
+      "file": "src/courtCalendar.ts",
+      "line": "const rows = await connection.query('SELECT slot FROM bookings WHERE court = ?', court);",
+      "reply": "This page is the one that freezes, but it only suffers from the problem. It gives its connection back in a finally, whatever happens. On Saturday it ran more often than on any other day, and the freeze still only came after the fifth refused booking."
+    },
+    {
+      "file": "src/deskReport.ts",
+      "line": "return await connection.query(",
+      "reply": "The report is slow, 41 seconds, and it runs just before some of the freezes. But it gives its connection back, and there was no freeze after it on Sunday."
+    }
+  ],
+  "deploys": [
+    {
+      "id": "211",
+      "title": "Tell people right away when a slot is taken",
+      "author": "Teun",
+      "at": "2026-12-07T05:58:00Z"
+    },
+    {
+      "id": "212",
+      "title": "Use 5 database connections instead of 10",
+      "author": "Sanne",
+      "at": "2026-12-10T06:08:00Z"
+    },
+    {
+      "id": "213",
+      "title": "Add a report for the front desk",
+      "author": "Teun",
+      "at": "2026-12-11T06:03:00Z"
+    }
+  ],
+  "hints": [
+    "Compare Saturday, Sunday and today. Which day had the most visitors, and which days froze? Then follow free_connections from one restart to the next.",
+    "free_connections goes down by one now and then, and never comes back up until a restart. What is the message on the lines where it goes down?",
+    "Open src/bookings.ts. The method has more than one way out. Which one skips giveBack?"
+  ],
+  "fixes": [
+    {
+      "id": "always-give-back",
+      "summary": "Give the connection back in a finally, however the method ends.",
+      "snippet": "const connection = await this.pool.take();\ntry {\n  // ... look for the booking, then insert it\n} finally {\n  this.pool.giveBack(connection);\n}",
+      "correct": true,
+      "result": "free_connections stays at 5 all week. It covers all three ways out: the slot was taken, the court got booked, or the database gave an error."
+    },
+    {
+      "id": "bigger-pool",
+      "summary": "Go to 50 connections, so there's always one free.",
+      "snippet": "size = 50",
+      "correct": false,
+      "result": "Every refused booking would still cost a connection, so the page would freeze after 50 of them instead of 5. That's a week or two, which is long enough for everyone to forget about this one."
+    },
+    {
+      "id": "stop-waiting",
+      "summary": "Stop waiting for a connection after 5 seconds, and show an error.",
+      "snippet": "clock.sleep(5_000).then(() => {\n  reject(new Error('No free connection after 5 seconds'));\n});",
+      "correct": false,
+      "result": "People would get an error instead of a page that keeps loading, which is kinder. But after five refused bookings, every page would be that error until somebody restarts the server."
+    },
+    {
+      "id": "only-on-error",
+      "summary": "Give the connection back in a catch, in case something goes wrong.",
+      "snippet": "try {\n  // ... same code, with the early return\n} catch (error) {\n  this.pool.giveBack(connection);\n  throw error;\n}",
+      "correct": false,
+      "result": "It's a real improvement when the database gives an error. But a slot that's taken isn't an error. The method simply returns, the catch never runs, and the connection is still gone."
+    }
+  ],
+  "preventions": [
+    {
+      "id": "with-connection",
+      "summary": "Add a withConnection helper that takes a connection, runs your code and always gives it back, and use it everywhere.",
+      "worth": "best",
+      "tradeoff": "Three places take a connection, and each has to remember to give it back. With the helper nobody has to, including whoever writes the fourth. It takes a small change in every place that uses the database, and a review rule that nobody calls take directly."
+    },
+    {
+      "id": "alert-free",
+      "summary": "Send an alert when hardly any connections have been free for ten minutes.",
+      "worth": "helps",
+      "tradeoff": "On Wednesday there was one connection left for two hours before the page froze, so somebody would have had time. It also catches leaks in code nobody has written yet. But it tells you that something is wrong, not what, and somebody still has to be there to act."
+    },
+    {
+      "id": "nightly-restart",
+      "summary": "Restart the server every night.",
+      "worth": "weak",
+      "tradeoff": "It gives you all the connections back once a day. But on Thursday and Friday the server was restarted in the morning and froze the same afternoon. It would also hide the leak on quiet days."
+    },
+    {
+      "id": "bigger-server",
+      "summary": "Get a bigger server before the next newsletter.",
+      "worth": "weak",
+      "tradeoff": "The server was never busy. Sunday had more visitors than Friday, and only Friday froze. It would cost money every month and the page would still freeze."
+    }
+  ],
+  "explanation": "The server shares five connections to the database. Booking a court takes one and gives it back at the end. Deploy 211 added a check at the top: if somebody already has the slot, return right away. That return skips the line that gives the connection back, so each refused booking cost one connection until the next restart. After five of them there were none left, and every page waited forever. It looked like an afternoon problem because on a busy day about five people wanted a slot that was taken, and the fifth came after lunch. Deploy 212 made it happen sooner, and the newsletter brought more people who wanted the same slots.",
+  "bestPractice": "Whatever you take, such as a connection, a file or a lock, decide on the same line how it gets given back. A finally block or a helper does that for every way out, including the one somebody adds next year. And when a restart fixes something, ask what the server was slowly running out of.",
+  "timeline": [
+    {
+      "at": "2026-12-07T05:58:00Z",
+      "text": "Deploy 211 returns early when a slot is taken. The server has 10 connections."
+    },
+    {
+      "at": "2026-12-09T18:31:12Z",
+      "text": "The tenth refused booking takes the last connection. The page freezes until a restart at 19:05."
+    },
+    {
+      "at": "2026-12-10T06:08:00Z",
+      "text": "Deploy 212 goes down to 5 connections. The newsletter goes out the same day."
+    },
+    {
+      "at": "2026-12-10T14:49:06Z",
+      "text": "The fifth refused booking since the restart. The page freezes, and does it again around the same time on Friday and Saturday."
+    },
+    {
+      "at": "2026-12-13T14:35:52Z",
+      "text": "Sunday has more visitors than Friday, but only one refused booking. Nothing freezes, and three connections are left."
+    },
+    {
+      "at": "2026-12-14T11:12:48Z",
+      "text": "The third refused booking of the morning takes the last one, so today it freezes before lunch."
+    },
+    {
+      "at": "2026-12-14T11:50:00Z",
+      "text": "Maud asks for a bigger server."
+    }
+  ],
+  "lessons": ["system-health", "spring-connection-pools"]
+}
