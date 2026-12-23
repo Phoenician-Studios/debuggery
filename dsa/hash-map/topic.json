@@ -1,6 +1,6 @@
 {
   "id": "hash-map",
-  "order": 5,
+  "order": 11,
   "title": "Hash maps",
   "summary": "Look something up by its key, without searching.",
   "minutes": 12,

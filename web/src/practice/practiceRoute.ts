@@ -25,7 +25,7 @@ export function trackHref(track: TrackId): string {
   return `${lessonsPath}/track/${track}`;
 }
 
-const trackPath = /^#\/lessons\/track\/([a-z]+)\/?$/;
+const trackPath = /^#\/lessons\/track\/([a-z-]+)\/?$/;
 const learnPath = /^#\/(learn|lessons)\/?$/;
 const practicePath = /^#\/(problems|lessons)(?:\/([a-z0-9-]+))?\/?$/;
 

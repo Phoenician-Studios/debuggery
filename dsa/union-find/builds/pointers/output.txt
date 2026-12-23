@@ -1,0 +1,6 @@
+0 and 3 together: false
+Joined 1 and 3: true
+0 and 3 together: true
+Joined 0 and 2: false
+Groups: 3
+Size of 3's group: 4

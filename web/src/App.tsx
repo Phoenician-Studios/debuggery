@@ -4,6 +4,7 @@ import { BugHunt } from './bug-hunt/BugHunt.tsx';
 import { browserStore } from './bug-hunt/progress.ts';
 import { privacyHref, universeHref, useHash } from './bug-hunt/useHashRoute.ts';
 import { parseDsaRoute } from './dsa/dsaRoute.ts';
+import { loadPageFile } from './loadPageFile.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { learnHref, parsePracticeRoute, problemsHref } from './practice/practiceRoute.ts';
 import { PrivacyScreen } from './privacy/PrivacyScreen.tsx';
@@ -11,11 +12,17 @@ import { useAccount } from './progress-sync/useAccount.ts';
 
 // The editor is the biggest thing on the site. A Problem needs it at once, and a lesson can start
 // without it.
-const ProblemSection = lazy(() => import('./problems/ProblemSection.tsx'));
-const LessonSection = lazy(() => import('./lessons/LessonSection.tsx'));
-const ProblemsScreen = lazy(() => import('./problems/ProblemsScreen.tsx'));
-const DsaSection = lazy(() => import('./dsa/DsaSection.tsx'));
-const LearnSection = lazy(() => import('./learn/LearnSection.tsx'));
+const ProblemSection = lazy(() =>
+  loadPageFile('problem', () => import('./problems/ProblemSection.tsx')),
+);
+const LessonSection = lazy(() =>
+  loadPageFile('lesson', () => import('./lessons/LessonSection.tsx')),
+);
+const ProblemsScreen = lazy(() =>
+  loadPageFile('problems', () => import('./problems/ProblemsScreen.tsx')),
+);
+const DsaSection = lazy(() => loadPageFile('dsa', () => import('./dsa/DsaSection.tsx')));
+const LearnSection = lazy(() => loadPageFile('learn', () => import('./learn/LearnSection.tsx')));
 
 export function App() {
   const [store] = useState(browserStore);

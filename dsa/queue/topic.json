@@ -1,6 +1,6 @@
 {
   "id": "queue",
-  "order": 4,
+  "order": 10,
   "title": "Queues",
   "summary": "First come, first served.",
   "minutes": 9,

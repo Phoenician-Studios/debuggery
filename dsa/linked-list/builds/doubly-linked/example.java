@@ -31,7 +31,9 @@ class DoublyLinkedList<T> {
     @Override
     public String toString() {
         var text = new StringJoiner(" <-> ");
-        for (var node = ends.next; node != ends; node = node.next) text.add(node.value.toString());
+        for (var node = ends.next; node != ends; node = node.next) {
+            text.add(node.value.toString());
+        }
         return text.toString();
     }
 }

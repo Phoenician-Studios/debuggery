@@ -1,0 +1,15 @@
+{
+  "id": "work-out-a-cost",
+  "kind": "cost",
+  "order": 3,
+  "title": "Work out the cost of code",
+  "summary": "A few rules that cover most functions.",
+  "minutes": 11,
+  "problems": [],
+  "builds": [
+    { "id": "loops", "title": "Loops after each other, and inside each other" },
+    { "id": "two-inputs", "title": "Two inputs, two letters" },
+    { "id": "recursion", "title": "Recursion: how many calls, and how much in each" }
+  ],
+  "costs": []
+}
