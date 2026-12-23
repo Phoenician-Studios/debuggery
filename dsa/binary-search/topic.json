@@ -1,0 +1,35 @@
+{
+  "id": "binary-search",
+  "kind": "algorithm",
+  "order": 11,
+  "title": "Binary search",
+  "summary": "Throw away half of what's left at every step.",
+  "minutes": 10,
+  "problems": [],
+  "builds": [
+    { "id": "exact-match", "title": "Look for an exact match" },
+    { "id": "first-that-fits", "title": "Look for the first that fits" }
+  ],
+  "costs": [
+    {
+      "operation": "Find an item",
+      "costs": ["O(log n)", "O(log n)"],
+      "why": "A million items take about 20 steps, because each one halves what's left."
+    },
+    {
+      "operation": "Find the first of several equal items",
+      "costs": ["O(n) if you walk back to it", "O(log n)"],
+      "why": "An exact match can land on any of them."
+    },
+    {
+      "operation": "Extra memory",
+      "costs": ["O(1)", "O(1)"],
+      "why": "Two positions are all you keep."
+    },
+    {
+      "operation": "Sort the list first, if you have to",
+      "costs": ["O(n log n)", "O(n log n)"],
+      "why": "For one search, going through the list is cheaper."
+    }
+  ]
+}

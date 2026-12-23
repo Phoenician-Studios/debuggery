@@ -1,0 +1,39 @@
+{
+  "id": "dynamic-programming",
+  "kind": "algorithm",
+  "order": 16,
+  "title": "Dynamic programming",
+  "summary": "Solve each small question once, and keep the answer.",
+  "minutes": 12,
+  "problems": [],
+  "sizes": [
+    { "letter": "n", "meaning": "the postage you have to reach" },
+    { "letter": "k", "meaning": "how many kinds of stamps there are" }
+  ],
+  "builds": [
+    { "id": "remember", "title": "Recursion that remembers" },
+    { "id": "fill-a-table", "title": "A table, from small to large" }
+  ],
+  "costs": [
+    {
+      "operation": "Fewest stamps for one amount",
+      "costs": ["O(n × k)", "O(n × k)"],
+      "why": "At most n amounts, and k stamps to try for each."
+    },
+    {
+      "operation": "The same without keeping answers",
+      "costs": ["Up to O(kⁿ)", "Doesn't apply"],
+      "why": "Plain recursion works out the same amounts over and over. A table keeps them by design."
+    },
+    {
+      "operation": "Amounts it works out",
+      "costs": ["Only the ones it needs", "All of them up to n"],
+      "why": "Recursion starts from the question. A table can't know which amounts will matter."
+    },
+    {
+      "operation": "Extra memory",
+      "costs": ["O(n), and up to n calls deep", "O(n)"],
+      "why": "One answer for each amount."
+    }
+  ]
+}

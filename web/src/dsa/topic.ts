@@ -8,6 +8,7 @@ const idSchema = z.string().regex(/^[a-z0-9-]+$/);
 export const topicSpecSchema = z
   .object({
     id: idSchema,
+    kind: z.enum(['structure', 'algorithm']).default('structure'),
     /** Where it comes in the list. */
     order: z.number().int().positive(),
     title: z.string().min(1),
@@ -15,6 +16,12 @@ export const topicSpecSchema = z
     minutes: z.number().int().positive(),
     /** Coding problems that use the idea. */
     problems: z.array(idSchema),
+    /** What the letters in the costs stand for. */
+    sizes: z
+      .array(z.object({ letter: z.string().length(1), meaning: z.string().min(1) }))
+      .min(1)
+      .default([{ letter: 'n', meaning: 'how many items there are' }]),
+    /** The ways to build a structure, or to write an algorithm. */
     builds: z.array(z.object({ id: idSchema, title: z.string().min(1) })).min(2),
     costs: z
       .array(

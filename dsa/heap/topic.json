@@ -1,0 +1,39 @@
+{
+  "id": "heap",
+  "order": 7,
+  "title": "Heaps",
+  "summary": "Always know which item comes first.",
+  "minutes": 10,
+  "problems": ["popular-tags"],
+  "builds": [
+    { "id": "in-an-array", "title": "A tree inside an array" },
+    { "id": "merging-trees", "title": "Two trees that merge" }
+  ],
+  "costs": [
+    {
+      "operation": "Look at the smallest",
+      "costs": ["O(1)", "O(1)"],
+      "why": "It's always at the top."
+    },
+    {
+      "operation": "Add an item",
+      "costs": ["O(log n)", "O(log n) on average"],
+      "why": "It climbs past the larger ones above it, one level at a time."
+    },
+    {
+      "operation": "Take the smallest",
+      "costs": ["O(log n)", "O(log n) on average"],
+      "why": "Something has to fill the gap at the top."
+    },
+    {
+      "operation": "Make one from n items",
+      "costs": ["O(n)", "O(n log n) if you add them one by one"],
+      "why": "In an array you can fix the order from the bottom up, and most items hardly move."
+    },
+    {
+      "operation": "Merge two heaps",
+      "costs": ["O(n)", "O(log n) on average"],
+      "why": "Arrays have to be copied together. Trees only change some links."
+    }
+  ]
+}

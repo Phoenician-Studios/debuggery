@@ -34,7 +34,7 @@ export default function DsaSection({
   if (!topic) {
     return (
       <p className="notice">
-        There’s no data structure called “{route.topicId}”. <a href={topicsHref}>See them all</a>.
+        There’s no page called “{route.topicId}”. <a href={topicsHref}>See them all</a>.
       </p>
     );
   }

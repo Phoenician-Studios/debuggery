@@ -47,7 +47,9 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
 
     goTo('#/dsa');
-    expect(await screen.findByRole('heading', { name: 'Data structures' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Data structures and algorithms' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
   });

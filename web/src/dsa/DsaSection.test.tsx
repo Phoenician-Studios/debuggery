@@ -52,7 +52,9 @@ afterEach(cleanup);
 describe('the list', () => {
   it('links to every topic', async () => {
     const { container } = render(<TopicsScreen />);
-    expect(screen.getByRole('heading', { name: 'Data structures' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Data structures and algorithms' })).toHaveFocus();
+    const algorithms = within(screen.getByRole('region', { name: 'Algorithms' }));
+    expect(algorithms.getByRole('link', { name: /Binary search/ })).toBeInTheDocument();
     expect(screen.getAllByRole('listitem')).toHaveLength(topics.length);
     await expectNoAxeViolations(container);
   });
@@ -121,7 +123,7 @@ describe('a topic', () => {
 
   it('says so when there is no such topic', async () => {
     const { container } = await open('#/dsa/pancake');
-    expect(screen.getByText(/no data structure called “pancake”/)).toBeInTheDocument();
+    expect(screen.getByText(/no page called “pancake”/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 

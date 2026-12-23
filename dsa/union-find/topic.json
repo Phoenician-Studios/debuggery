@@ -1,0 +1,34 @@
+{
+  "id": "union-find",
+  "order": 10,
+  "title": "Union-find",
+  "summary": "Join groups together, and ask who's in the same one.",
+  "minutes": 9,
+  "problems": [],
+  "builds": [
+    { "id": "group-labels", "title": "A label for each item" },
+    { "id": "pointers", "title": "Pointers to a leader" }
+  ],
+  "costs": [
+    {
+      "operation": "Are these two together?",
+      "costs": ["O(1)", "Almost O(1) on average"],
+      "why": "Compare two labels, or follow each item to its leader. The paths stay very short."
+    },
+    {
+      "operation": "Join two groups",
+      "costs": ["O(n)", "Almost O(1) on average"],
+      "why": "With labels you go through every item. With pointers you change one, once you've found the leaders."
+    },
+    {
+      "operation": "Join everything into one group",
+      "costs": ["O(n²)", "Almost O(n)"],
+      "why": "That takes n - 1 joins."
+    },
+    {
+      "operation": "Split a group",
+      "costs": ["Not possible", "Not possible"],
+      "why": "Neither one remembers which joins made the group."
+    }
+  ]
+}

@@ -23,6 +23,14 @@ describe('topicSpecSchema', () => {
     expect(topicSpecSchema.safeParse(spec).success).toBe(true);
   });
 
+  it('says what n is, unless the topic has letters of its own', () => {
+    const sizes = [{ letter: 'k', meaning: 'how long the word is' }];
+    expect(topicSpecSchema.parse(spec).sizes).toEqual([
+      { letter: 'n', meaning: 'how many items there are' },
+    ]);
+    expect(topicSpecSchema.parse({ ...spec, sizes }).sizes).toEqual(sizes);
+  });
+
   it.each([
     ['a missing cost', { ...spec, costs: [{ ...spec.costs[0], costs: ['O(1)'] }] }],
     ['only one way to build it', { ...spec, builds: spec.builds.slice(0, 1) }],

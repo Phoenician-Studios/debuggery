@@ -26,8 +26,8 @@ const trackSubject = (id: TrackId): Subject => ({
 
 const dataStructures: Subject = {
   id: 'dsa',
-  name: 'Data structures',
-  about: 'How each one works and how to build it yourself, in TypeScript, Java or Python.',
+  name: 'Data structures and algorithms',
+  about: 'How each one works and how to write it yourself, in TypeScript, Java or Python.',
   href: topicsHref,
   unit: 'pages',
   pages: topics,

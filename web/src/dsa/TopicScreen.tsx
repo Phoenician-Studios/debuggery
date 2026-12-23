@@ -36,7 +36,7 @@ export default function TopicScreen({
   const next = topics[topics.indexOf(topic) + 1];
   const { name, version } = findLanguage(language);
   const inLanguage = `In ${name} ${version}`;
-  const buildsTitle = `${countWords[builds.length] ?? builds.length} ways to build it`;
+  const buildsTitle = `${countWords[builds.length] ?? builds.length} ways to ${topic.kind === 'algorithm' ? 'write' : 'build'} it`;
   const buildTitle = (id: string) => topic.builds.find((build) => build.id === id)?.title ?? id;
 
   const changeLanguage = (chosen: LanguageId) => {
@@ -47,7 +47,7 @@ export default function TopicScreen({
   return (
     <article className="lesson topic" ref={pageRef}>
       <a className="back-link" href={topicsHref}>
-        ← All data structures
+        ← All data structures and algorithms
       </a>
       <h1 ref={headingRef} tabIndex={-1}>
         {topic.title}
@@ -66,9 +66,13 @@ export default function TopicScreen({
       <ProseHtml html={overviewHtml} />
 
       <Section id="costs" title="What it costs">
-        <p>
-          <code>n</code> is how many items there are.
-        </p>
+        <ul className="cost-letters">
+          {topic.sizes.map(({ letter, meaning }) => (
+            <li key={letter}>
+              <code>{letter}</code> is {meaning}.
+            </li>
+          ))}
+        </ul>
         <CostTable topic={topic} />
       </Section>
 
