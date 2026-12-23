@@ -1,0 +1,4 @@
+# The code players write runs in this script, on the site's own origin. It may not make requests,
+# or it could change a signed-in player's saved progress. See docs/adr/0006.
+/assets/worker-*
+  Content-Security-Policy: connect-src 'none'

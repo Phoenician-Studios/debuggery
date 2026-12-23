@@ -1,3 +1,4 @@
+import { beginSignIn, callbackPath, finishSignIn, showSession, signOut } from './account.ts';
 import type { Env } from './env.ts';
 import { health } from './health.ts';
 
@@ -9,7 +10,13 @@ interface Route {
   handle: Handler;
 }
 
-const routes: Route[] = [{ method: 'GET', path: '/api/health', handle: health }];
+const routes: Route[] = [
+  { method: 'GET', path: '/api/health', handle: health },
+  { method: 'GET', path: '/api/session', handle: showSession },
+  { method: 'POST', path: '/api/sign-in', handle: beginSignIn },
+  { method: 'GET', path: callbackPath, handle: finishSignIn },
+  { method: 'POST', path: '/api/sign-out', handle: signOut },
+];
 
 export type Match =
   | { kind: 'found'; route: Route }
