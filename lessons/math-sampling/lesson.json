@@ -1,0 +1,11 @@
+{
+  "id": "math-sampling",
+  "track": "math",
+  "order": 13,
+  "stage": "systems-and-models",
+  "buildsOn": ["math-percentiles", "math-probability"],
+  "title": "Is the new version better?",
+  "summary": "How to tell a real difference in an A/B test from luck.",
+  "minutes": 7,
+  "concepts": ["sampling"]
+}

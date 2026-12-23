@@ -1,5 +1,9 @@
 A transaction keeps every row it has changed locked until it ends. Now let two of them want the same two rows, in opposite order.
 
+```walkthrough
+deadlock
+```
+
 ```sql
 create table seat (number int primary key, guest text);
 insert into seat values (1, 'Ana'), (2, 'Ben');

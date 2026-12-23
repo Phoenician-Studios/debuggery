@@ -5,12 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Short games for practising reading, debugging and reviewing code."
+      content="Short games for practicing reading, debugging and reviewing code."
     />
     <title>Debuggery</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Shown until the app is ready, and then replaced by the same header. App.test.tsx checks they match. -->
+      <header class="site-header site-header--waiting">
+        <a class="site-header__name" href="#/">Debuggery</a>
+        <nav class="site-header__nav" aria-label="Main">
+          <a href="#/">Bug Hunt</a>
+          <a href="#/problems">Problems</a>
+          <a href="#/learn">Learn</a>
+        </nav>
+      </header>
+      <noscript><p class="notice">Debuggery needs JavaScript to run.</p></noscript>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

@@ -3,8 +3,8 @@
  *                             other than what the lesson shows
  * pnpm lessons:check react    checks only that track
  *
- * The Java and Spring Boot examples need JDK 27, and Spring Boot needs Maven as well. The
- * database ones need PostgreSQL 19, at LESSONS_DATABASE_URL or on localhost.
+ * The Java and Spring Boot examples need JDK 27 and Maven. The database ones need
+ * PostgreSQL 19, at LESSONS_DATABASE_URL or on localhost.
  */
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -35,7 +35,7 @@ async function readLesson(lessonId: string): Promise<{ track: TrackId; examples:
   const read = (name: string) => readFile(join(lessonsDir, lessonId, name), 'utf8');
   const { id, track } = lessonSpecSchema.parse(JSON.parse(await read('lesson.json')));
   if (id !== lessonId) throw new Error(`lessons/${lessonId} says its id is ${id}`);
-  const examples = parseLesson(await read('lesson.md'), findTrack(track).codeBlock)
+  const examples = parseLesson(await read('lesson.md'), findTrack(track))
     .filter((part) => part.kind === 'example')
     .map(({ code, output }, index) => ({ name: `${lessonId}-${index + 1}`, code, output }));
   return { track, examples };

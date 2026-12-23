@@ -1,10 +1,11 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
+import { positiveInt } from '../schemas.ts';
 
 const codeErrorSchema = z.object({
   /** Where it is in the code, counted in characters from the start. */
-  from: z.number().int().nonnegative(),
-  to: z.number().int().nonnegative(),
-  line: z.number().int().positive(),
+  from: z.int().check(z.nonnegative()),
+  to: z.int().check(z.nonnegative()),
+  line: positiveInt,
   message: z.string(),
 });
 

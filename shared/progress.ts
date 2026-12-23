@@ -1,8 +1,8 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 
 /** What a player has done. The browser and the API send each other this shape. */
 export const progressSchema = z.object({
-  bestScores: z.record(z.string(), z.number().int().min(0).max(100)),
+  bestScores: z.record(z.string(), z.int().check(z.gte(0), z.lte(100))),
   /** Galaxies the player has earned a way into. */
   openedGalaxies: z.array(z.string()),
   solvedProblems: z.array(z.string()),
@@ -11,12 +11,12 @@ export const progressSchema = z.object({
 export type Progress = z.infer<typeof progressSchema>;
 
 /** What a browser sends to `POST /api/progress`. */
-export const progressUpdateSchema = progressSchema.extend({
+export const progressUpdateSchema = z.extend(progressSchema, {
   /**
    * The player's last reset when this browser last synced, or null if it never has. Once that's
    * out of date, what the browser sends is dropped.
    */
-  lastResetId: z.string().nullable(),
+  lastResetId: z.nullable(z.string()),
 });
 
 export type ProgressUpdate = z.infer<typeof progressUpdateSchema>;
@@ -28,8 +28,8 @@ export const progressResetSchema = z.object({
 });
 
 /** What the API answers with: everything it has saved for the player. */
-export const savedProgressSchema = progressSchema.extend({
-  playerId: z.number().int(),
+export const savedProgressSchema = z.extend(progressSchema, {
+  playerId: z.int(),
   /** Changes with each reset. A new account starts with one of its own. */
   lastResetId: z.string(),
 });

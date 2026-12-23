@@ -2,8 +2,9 @@ import { useState } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { conceptName, relatedBy } from '../concepts/concepts.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
+import { CodeViewer } from '../code/CodeViewer.tsx';
 import { CodeEditor } from '../editor/CodeEditor.tsx';
-import { CodeViewer } from '../editor/CodeViewer.tsx';
+import { colorCode } from '../editor/colorCode.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
 import { getsThePhrase } from '../miss/miss.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
@@ -141,7 +142,7 @@ function VisibleTests({ code }: { code: string }) {
   return (
     <details>
       <summary>Read the visible tests</summary>
-      <CodeViewer label="Visible tests" code={code} language="typescript" />
+      <CodeViewer label="Visible tests" lines={colorCode(code.trimEnd(), 'typescript')} />
     </details>
   );
 }

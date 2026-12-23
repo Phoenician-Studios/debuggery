@@ -42,12 +42,12 @@ describe('describeScene with items in slots', () => {
 });
 
 describe('describeScene with text on a link', () => {
-  it('says what the link costs', () => {
+  it('reads the text with the link', () => {
     const scene = {
       boxes: [box('a', 0, 0), box('b', 1, 0)],
       links: [{ from: 'a', to: 'b', text: '5' }],
     };
-    expect(describeScene(scene)).toBe('a (leads to b for 5), b.');
+    expect(describeScene(scene)).toBe('a (leads to b marked 5), b.');
   });
 });
 

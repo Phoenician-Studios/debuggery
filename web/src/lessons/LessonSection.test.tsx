@@ -1,0 +1,104 @@
+// @vitest-environment jsdom
+import { cleanup, configure, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { runInPlace } from '../runner/runInPlace.ts';
+import type { StartRun } from '../runner/useProjectRunner.ts';
+import { expectNoAxeViolations } from '../test/axe.ts';
+import { required } from '../test/required.ts';
+import { lessons, lessonsIn } from './catalog.ts';
+import LessonSection from './LessonSection.tsx';
+import { loadRead } from './readLessons.ts';
+import { findTrack, trackIds } from './tracks.ts';
+
+// These render the real editor, which a busy machine takes a while to load.
+configure({ asyncUtilTimeout: 5_000 });
+vi.setConfig({ testTimeout: 20_000 });
+
+const lesson = required(lessons[0], 'a lesson');
+
+/** jsdom has no Workers, so these tests run the code right here. */
+const startRun: StartRun = (project) => ({ result: runInPlace(project), stop: () => undefined });
+
+afterEach(cleanup);
+
+describe('Lessons', () => {
+  it.each(trackIds.filter((id) => !findTrack(id).runsInBrowser))(
+    'shows %s examples to read, with nothing to run',
+    async (track) => {
+      const [first, second] = lessonsIn(track);
+      const { container } = render(
+        <LessonSection lessonId={required(first, 'a lesson').id} startRun={startRun} />,
+      );
+      const example = within(await screen.findByRole('region', { name: 'Example 1' }));
+      expect(example.getByText('Prints')).toBeInTheDocument();
+      expect(example.getByRole('group', { name: 'Example 1, code' })).toBeInTheDocument();
+      expect(example.queryByRole('textbox')).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Run it' })).not.toBeInTheDocument();
+      expect(screen.getByRole('link', { name: /^Next lesson: / })).toHaveAttribute(
+        'href',
+        `#/lessons/${required(second, 'a second lesson').id}`,
+      );
+      await expectNoAxeViolations(container);
+    },
+  );
+
+  it('ends each track without a next lesson', async () => {
+    const last = required(lessonsIn('javascript').at(-1), 'a lesson');
+    render(<LessonSection lessonId={last.id} />);
+    await screen.findByRole('heading', { name: last.title });
+    expect(screen.queryByRole('link', { name: /^Next lesson: / })).not.toBeInTheDocument();
+  });
+
+  it('shows what an example prints, and what it prints after a run', async () => {
+    const { container } = render(<LessonSection lessonId={lesson.id} startRun={startRun} />);
+    const example = await screen.findByRole('region', { name: 'Example 1' });
+    expect(within(example).getByText('Prints')).toBeInTheDocument();
+    await userEvent.click(within(example).getByRole('button', { name: 'Run it' }));
+    expect(await within(example).findByText('Your run prints')).toBeInTheDocument();
+    expect(within(example).getByText("[ 'Mon', 'Wed', 'Fri' ]")).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('leads back to its subject, on to problems and to the next lesson', async () => {
+    render(<LessonSection lessonId={lesson.id} />);
+    expect(screen.getByText('Loading…')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Try it yourself' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Next lesson: / })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '← JavaScript and TypeScript' })).toHaveAttribute(
+      'href',
+      '#/lessons/track/javascript',
+    );
+  });
+
+  it('remembers that a lesson is read, until told otherwise', async () => {
+    const store = inMemoryStore();
+    const { container } = render(<LessonSection lessonId={lesson.id} store={store} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Mark as read' }));
+    expect(screen.getByText('You’ve read this one.')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    expect(loadRead(store)).toEqual([lesson.id]);
+
+    cleanup();
+    render(<LessonSection lessonId={lesson.id} store={store} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Mark as unread' }));
+    expect(loadRead(store)).toEqual([]);
+
+    await userEvent.click(screen.getByRole('link', { name: /^Next lesson: / }));
+    expect(loadRead(store)).toEqual([lesson.id]);
+  });
+
+  it('shows a drawing where the lesson asks for one', async () => {
+    const { container } = render(<LessonSection lessonId="db-deadlocks" />);
+    const drawing = await screen.findByRole('group', { name: /same two seats/ });
+    await userEvent.click(within(drawing).getByRole('button', { name: 'Next' }));
+    expect(within(drawing).getByRole('img')).toHaveAccessibleName(/leads to Seat 1 marked has/);
+    await expectNoAxeViolations(container);
+  });
+
+  it('says so when a lesson is unknown', () => {
+    render(<LessonSection lessonId="nope" />);
+    expect(screen.getByText(/no lesson called “nope”/)).toBeInTheDocument();
+  });
+});

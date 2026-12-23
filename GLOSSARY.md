@@ -16,6 +16,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Star**: a Level's place on the map. It's _lit_ once the Level is solved. Its colour, size and rays show the Level's difficulty: blue-white for easy, gold for medium, red for hard.
 
+**Signal**: an Incident's place on the map, outside every Galaxy. It sends out rings until the Incident is resolved. _Avoid:_ star, alert (that's the message an Incident opens with).
+
 **Star index**: the list beside the map, with every link the map has. _Avoid:_ sidebar, menu.
 
 **Bug report**: what a user or teammate saw go wrong, written the way they would file it. It describes symptoms, never the cause.
@@ -67,6 +69,16 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 **Workbench**: playing a Level in your own editor: you write the fix and a regression test, then check it against the Hidden tests. Trains the live-coding loop.
 
 **Round**: a small app played in the Workbench like a technical interview on a real codebase: a brief with several Bug reports and a feature to build, an hour on the clock, and Hidden tests for each task. Not a Level, and not on the map. _Avoid:_ challenge, take-home, kata.
+
+**Incident**: something going wrong on a live service, played from its alert. The player reads the Evidence, finds the Fault, picks a fix and picks a Prevention. Not a Level, and it opens no Galaxy. _Avoid:_ outage, scenario (that's the script that records one).
+
+**Evidence**: what an Incident gives the player to look through: logs, database tables, recent deploys and code. Reading it is free. CI records the logs and tables by running the code.
+
+**Lead**: a wrong line in an Incident that a good engineer might well suspect. It gets a reply of its own and costs less than other wrong lines.
+
+**Pin**: a log line, row or deploy the player keeps beside the steps. Pins are never scored.
+
+**Prevention**: a change that would stop an Incident happening again, or catch it sooner. Several can be worth doing, so each one explains its trade-off.
 
 **Reference fix**: the correct Fix option, shown with the best-practice notes after a Level is solved.
 

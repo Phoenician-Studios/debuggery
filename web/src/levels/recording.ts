@@ -1,20 +1,21 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import { coloredLineSchema } from '../code/coloredLine.ts';
 import { difficultySchema } from '../difficulty/difficulty.ts';
+import { filledText, positiveInt, slug } from '../schemas.ts';
 
 /** One time the program passed a Probe while it was recorded. */
 export const hitSchema = z.object({
   /** Order across all Probes in the run, starting at 1. */
-  step: z.number().int().positive(),
+  step: positiveInt,
   value: z.string(),
 });
 
 export const probeSchema = z.object({
-  id: z.string().min(1),
-  label: z.string().min(1),
-  file: z.string().min(1),
+  id: filledText,
+  label: filledText,
+  file: filledText,
   /** 1-based line in the displayed file. The Probe shows values just before this line runs. */
-  line: z.number().int().positive(),
+  line: positiveInt,
   hits: z.array(hitSchema),
 });
 
@@ -22,12 +23,12 @@ export const probeSchema = z.object({
  * The same code with its syntax colored. The build adds it (tools/level-colors), so it's never in
  * the file on disk.
  */
-const coloredSchema = z.array(coloredLineSchema).optional();
+const coloredSchema = z.optional(z.array(coloredLineSchema));
 
 export const fixOptionSchema = z.object({
-  id: z.string().min(1),
-  summary: z.string().min(1),
-  snippet: z.string().min(1),
+  id: filledText,
+  summary: filledText,
+  snippet: filledText,
   correct: z.boolean(),
   colored: coloredSchema,
 });
@@ -35,43 +36,42 @@ export const fixOptionSchema = z.object({
 /** A Level's code and tests, ready for the Runner, so the player can test a fix they wrote. */
 export const levelProjectSchema = z.object({
   /** Source by path, without markers. */
-  files: z.record(z.string().min(1), z.string()),
-  visibleTests: z.array(z.string().min(1)).min(1),
-  hiddenTests: z.array(z.string().min(1)).min(1),
+  files: z.record(filledText, z.string()),
+  visibleTests: z.array(filledText).check(z.minLength(1)),
+  hiddenTests: z.array(filledText).check(z.minLength(1)),
 });
 
 const recordingShape = z.object({
   version: z.literal(1),
-  id: z.string().regex(/^[a-z0-9-]+$/),
-  title: z.string().min(1),
+  id: slug,
+  title: filledText,
   language: z.enum(['java', 'javascript', 'typescript']),
-  stack: z.string().min(1),
+  stack: filledText,
   difficulty: difficultySchema,
-  topics: z.array(z.string().min(1)),
-  bugReport: z.string().min(1),
+  topics: z.array(filledText),
+  bugReport: filledText,
   files: z
     .array(
       z.object({
-        path: z.string().min(1),
+        path: filledText,
         lines: z.array(z.string()),
         colored: coloredSchema,
       }),
     )
-    .min(1),
-  fault: z.object({ file: z.string().min(1), line: z.number().int().positive() }),
-  probes: z.array(probeSchema).min(1),
-  fixes: z.array(fixOptionSchema).min(2),
-  explanation: z.string().min(1),
-  bestPractice: z.string().min(1),
+    .check(z.minLength(1)),
+  fault: z.object({ file: filledText, line: positiveInt }),
+  probes: z.array(probeSchema).check(z.minLength(1)),
+  fixes: z.array(fixOptionSchema).check(z.minLength(2)),
+  explanation: filledText,
+  bestPractice: filledText,
   /** Only on JavaScript and TypeScript Levels whose tests run in the browser. */
-  project: levelProjectSchema.optional(),
+  project: z.optional(levelProjectSchema),
 });
 
-export const recordingSchema = recordingShape.refine(
-  (r) => r.fixes.filter((f) => f.correct).length === 1,
-  {
+export const recordingSchema = recordingShape.check(
+  z.refine((r) => r.fixes.filter((f) => f.correct).length === 1, {
     message: 'Exactly one Fix option must be correct',
-  },
+  }),
 );
 
 export type Hit = z.infer<typeof hitSchema>;
@@ -81,7 +81,7 @@ export type Recording = z.infer<typeof recordingSchema>;
 export type LevelProject = z.infer<typeof levelProjectSchema>;
 
 /** The parts of a Recording that the map and the lists show. */
-export const levelSummarySchema = recordingShape.pick({
+export const levelSummarySchema = z.pick(recordingShape, {
   id: true,
   title: true,
   language: true,

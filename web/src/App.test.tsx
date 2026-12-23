@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
@@ -11,9 +12,15 @@ import { App } from './App.tsx';
 import { expectNoAxeViolations } from './test/axe.ts';
 import { goTo } from './test/goTo.ts';
 
-// Loading the editor for the first time can outlast the wait for a heading on a busy machine.
+// Loading a page for the first time can outlast the wait for its heading on a busy machine.
 beforeAll(async () => {
-  await import('./practice/PracticeSection.tsx');
+  await Promise.all([
+    import('./problems/ProblemSection.tsx'),
+    import('./problems/ProblemsScreen.tsx'),
+    import('./lessons/LessonSection.tsx'),
+    import('./learn/LearnSection.tsx'),
+    import('./dsa/DsaSection.tsx'),
+  ]);
 });
 
 afterEach(() => {
@@ -32,6 +39,18 @@ async function solve(level: (typeof recordings)[number]) {
 }
 
 describe('App', () => {
+  it('has the same header as the page shown while it loads', () => {
+    const html = readFileSync('web/index.html', 'utf8');
+    const links = (page: Document) =>
+      [...page.querySelectorAll('.site-header a')].map((link) => [
+        link.textContent.trim(),
+        link.getAttribute('href'),
+        link.className,
+      ]);
+    render(<App />);
+    expect(links(new DOMParser().parseFromString(html, 'text/html'))).toEqual(links(document));
+  });
+
   it('moves between Bug Hunt, Problems and Learn', async () => {
     const { container } = render(<App />);
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).toHaveAttribute('aria-current');

@@ -2,6 +2,8 @@ Angular has had two ways to build forms for years: `ngModel` in the template, an
 
 You keep your data in an ordinary signal. `form` puts a tree of fields around it, with the rules.
 
+The second argument lists those rules. `path.email` points at a field, and each rule says what to check there and what to tell the person. (`runInInjectionContext` is only needed because this example has no component around it.)
+
 ```ts
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';

@@ -1,6 +1,8 @@
 There are two questions. Who are you? That's authentication, and getting it wrong is a 401. Are you allowed to do this? That's authorization, and the answer is a 403.
 
-Spring Security puts a chain of filters in front of your controllers. You describe the rules in one place. Rules are read from top to bottom, and the first one that fits decides.
+Spring Security puts a chain of filters in front of your controllers. A filter sees each request first and can refuse it. You describe the rules in one place. Rules are read from top to bottom, and the first one that fits decides.
+
+The rules are in `SecurityRules`. The rest of the example makes two users and tries every address as nobody, as a reader and as a keeper.
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -88,7 +90,7 @@ class LibraryController {
 
 End with `anyRequest().authenticated()` or `denyAll()`. A new address that nobody wrote a rule for is then closed, and someone notices. The other way round, it's open, and nobody does.
 
-In a real project you add `spring-boot-starter-security`. From then on everything needs a login until you say otherwise. Store passwords with `PasswordEncoderFactories.createDelegatingPasswordEncoder()`, or leave signing in to an identity provider through `oauth2Login()`.
+In a real project you add `spring-boot-starter-security`. From then on everything needs a login until you say otherwise. Store passwords with `PasswordEncoderFactories.createDelegatingPasswordEncoder()`, which hashes them, or let people sign in with an account they have elsewhere through `oauth2Login()`.
 
 ## Is it yours?
 
@@ -150,7 +152,7 @@ Put the owner in the query. Then there's no way to forget the check after loadin
 
 ## About CSRF
 
-Spring Security refuses a `POST` without a CSRF token, and many people's first move is to switch that off. Think about how your users prove who they are. If the browser sends a cookie by itself, another website can make it send one, and you need the protection. If your client adds an `Authorization` header to every request, another site can't, and `csrf(csrf -> csrf.disable())` is fine.
+CSRF stands for cross-site request forgery: another website makes your user's browser send a request to yours, and the browser adds the user's cookie to it. To stop that, Spring Security refuses a `POST` without a secret token that only your own pages have. Many people's first move is to switch that off. Think about how your users prove who they are. If it's a cookie, you need the protection. If your client adds an `Authorization` header to every request, another site can't, and `csrf(csrf -> csrf.disable())` is fine.
 
 ## Test it
 
