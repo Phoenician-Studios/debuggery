@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer } from 'react';
+import { useEffect, useMemo, useReducer, useState } from 'react';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
@@ -8,6 +8,7 @@ import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { CodeFile } from './CodeFile.tsx';
 import { comfortAfter, describeMove } from './feedback.ts';
 import { FixPanel } from './FixPanel.tsx';
+import type { FixTab } from './FixTabs.tsx';
 import { shuffleFixes } from './fixOrder.ts';
 import { currentScore, newRound, playMove, type RoundAction, type RoundState } from './round.ts';
 import { SolvedPanel } from './SolvedPanel.tsx';
@@ -37,6 +38,12 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
     hasUnopenedProbes: round.openedProbeIds.length < level.probes.length,
   });
   const isPlaying = round.stage !== 'solved';
+  // A beginner meets the choices before an editor.
+  const startOn = level.difficulty === 'easy' ? 'pick' : 'write';
+  const [fixTab, setFixTab] = useState<FixTab>(startOn);
+  // On a phone the pinned bar would cover the line being typed, with the keyboard taking the rest.
+  const isWriting =
+    round.stage === 'pick-the-fix' && level.project !== undefined && fixTab === 'write';
   const headingRef = usePageHeading();
 
   useEffect(() => {
@@ -67,7 +74,7 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
         </section>
 
         {round.stage === 'find-the-line' && <p className="hint level__hint">{huntingHint}</p>}
-        <div className={isPlaying ? 'status-bar status-bar--pinned' : 'status-bar'}>
+        <div className={isPlaying && !isWriting ? 'status-bar status-bar--pinned' : 'status-bar'}>
           {isPlaying && (
             <p className="status-bar__score">
               Score if you solve it now: <strong>{score}</strong>
@@ -96,8 +103,8 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
                 project: level.project,
                 file: level.fault.file,
                 faultLine: level.fault.line,
-                // A beginner meets the choices before an editor.
-                startOn: level.difficulty === 'easy' ? 'pick' : 'write',
+                startOn,
+                onTabChange: setFixTab,
                 onTested: (code, verdict) => dispatch({ type: 'test-written-fix', code, verdict }),
                 startRun,
               }

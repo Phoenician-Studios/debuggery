@@ -8,6 +8,7 @@ export type FixTab = (typeof tabs)[number]['key'];
 
 interface FixTabsProps extends Record<FixTab, ReactNode> {
   initial: FixTab;
+  onSelect: (tab: FixTab) => void;
 }
 
 /**
@@ -15,8 +16,12 @@ interface FixTabsProps extends Record<FixTab, ReactNode> {
  * Home and End move between them. Both panels stay mounted, so code written in one survives a
  * look at the other.
  */
-export function FixTabs({ initial, ...panels }: FixTabsProps) {
-  const [selected, setSelected] = useState<FixTab>(initial);
+export function FixTabs({ initial, onSelect, ...panels }: FixTabsProps) {
+  const [selected, setSelectedTab] = useState<FixTab>(initial);
+  const setSelected = (tab: FixTab) => {
+    setSelectedTab(tab);
+    onSelect(tab);
+  };
   const tabRefs = useRef<Partial<Record<FixTab, HTMLButtonElement | null>>>({});
   const id = useId();
 

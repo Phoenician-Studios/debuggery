@@ -119,6 +119,14 @@ describe('Writing your own fix', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('lets the score bar scroll away while the player writes, so it never covers their code', async () => {
+    const { container } = await findTheBug();
+    const bar = () => required(container.querySelector('.status-bar'), 'the score bar');
+    expect(bar()).not.toHaveClass('status-bar--pinned');
+    await userEvent.click(screen.getByRole('tab', { name: 'Pick a fix' }));
+    expect(bar()).toHaveClass('status-bar--pinned');
+  });
+
   it('keeps the code while the player looks at the Fix options', async () => {
     await findTheBug();
     await type('// my attempt');

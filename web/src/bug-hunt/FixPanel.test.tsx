@@ -35,6 +35,7 @@ it('still lets the player pick a fix when the editor fails to load', async () =>
       onChoose={onChoose}
       writing={{
         startOn: 'write',
+        onTabChange: vi.fn(),
         project,
         file: level.fault.file,
         faultLine: level.fault.line,

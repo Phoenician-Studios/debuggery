@@ -20,6 +20,7 @@ interface FixPanelProps {
 interface WritingSetup {
   /** The tab that's open at first. */
   startOn: FixTab;
+  onTabChange: (tab: FixTab) => void;
   project: LevelProject;
   file: string;
   faultLine: number;
@@ -45,6 +46,7 @@ export function FixPanel({ fixes, rejectedFixIds, onChoose, writing }: FixPanelP
       {writing ? (
         <FixTabs
           initial={writing.startOn}
+          onSelect={writing.onTabChange}
           write={
             <EditorLoader>
               <WrittenFixEditor
