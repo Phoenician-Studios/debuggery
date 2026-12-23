@@ -9,6 +9,11 @@
     "JPA",
     "query performance"
   ],
+  "concepts": [
+    "queries",
+    "persistence"
+  ],
+  "minutes": 8,
   "bugReport": "The order summary table on the warehouse dashboard used to load in 0.3 seconds. Now it takes over 4. Nobody has touched the code. We just have more orders than we did. The DBA says the database is healthy, but this page hits it with hundreds of tiny queries every time it opens.",
   "files": [
     {

@@ -5,6 +5,8 @@
   "stack": "Node",
   "difficulty": "easy",
   "topics": ["loops"],
+  "concepts": ["arrays"],
+  "minutes": 4,
   "bugReport": "The total is always too small.",
   "show": ["src/sum.js"],
   "fixes": [

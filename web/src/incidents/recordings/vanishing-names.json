@@ -7,6 +7,10 @@
     "databases",
     "two people at once"
   ],
+  "concepts": [
+    "transactions",
+    "concurrency"
+  ],
   "minutes": 15,
   "alert": {
     "from": "Lucia, community kitchen",

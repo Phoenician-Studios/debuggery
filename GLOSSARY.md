@@ -62,7 +62,9 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Language switch**: the bar on a data structure page that changes the language of its code. _Avoid:_ tabs, slider.
 
-**Concept**: an idea that Lessons and Problems are tagged with, such as Closures. The list is in `web/src/concepts/concepts.ts`. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
+**Concept**: an idea that Lessons, Problems, Levels and Incidents are tagged with, the main one first, such as Closures. The list is in `web/src/concepts/concepts.ts`. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
+
+**Skill**: one of the areas an engineer gets better at, such as Databases. Every Concept belongs to one, and an item trains the Skill of its first Concept. The list is in `web/src/concepts/skills.ts`. _Avoid:_ category, competency.
 
 **Runner**: the part of the site that runs the player's code and its tests in their own browser.
 

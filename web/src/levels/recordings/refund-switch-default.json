@@ -10,6 +10,10 @@
     "switch",
     "exhaustiveness"
   ],
+  "concepts": [
+    "narrowing"
+  ],
+  "minutes": 5,
   "bugReport": "Finance found three orders we shipped last week after they'd already been refunded, so those customers got their money back and kept the goods. All three were refunded within an hour of being placed. We only added refunds to the payments integration two weeks ago.",
   "files": [
     {

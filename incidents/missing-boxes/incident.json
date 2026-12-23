@@ -5,6 +5,7 @@
   "stack": "Node, TypeScript, SQLite",
   "difficulty": "easy",
   "topics": ["scheduled jobs", "loops"],
+  "concepts": ["monitoring", "exceptions"],
   "minutes": 10,
   "alert": {
     "from": "Dele, depot",

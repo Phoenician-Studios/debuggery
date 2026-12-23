@@ -7,6 +7,10 @@
     "scheduled jobs",
     "loops"
   ],
+  "concepts": [
+    "monitoring",
+    "exceptions"
+  ],
   "minutes": 10,
   "alert": {
     "from": "Dele, depot",

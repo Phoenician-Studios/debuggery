@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { conceptIdSchema } from '../../web/src/concepts/concepts.ts';
 import { leadSpecSchema } from '../leads.ts';
 
 /** The hand-written part of a Level: levels/<id>/level.json. */
@@ -10,6 +11,10 @@ export const levelSpecSchema = z
     stack: z.string().min(1),
     difficulty: z.enum(['easy', 'medium', 'hard']),
     topics: z.array(z.string().min(1)),
+    /** What it trains, the main one first. */
+    concepts: z.array(conceptIdSchema).min(1),
+    /** Roughly how long it takes. */
+    minutes: z.int().positive(),
     bugReport: z.string().min(1),
     /** Project files shown to the player, relative to the Level's project folder. */
     show: z.array(z.string().min(1)).min(1),

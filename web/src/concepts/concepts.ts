@@ -1,8 +1,9 @@
 import { z } from 'zod/mini';
 
 /**
- * The ideas that lessons and coding problems teach. Both are tagged from this list, which is
- * how a problem finds the lesson to read first and a lesson finds the problems to try next.
+ * The ideas that lessons teach, and that Problems, Levels and Incidents practice. They're all
+ * tagged from this list, the main idea first. It's how a Problem finds the lesson to read first
+ * and a lesson finds the Problems to try next.
  */
 const concepts = {
   arrays: { name: 'Arrays', about: 'Walking, slicing and building lists.' },
@@ -17,6 +18,8 @@ const concepts = {
   'sliding-window': { name: 'Sliding windows', about: 'Following a stretch along a list.' },
   graphs: { name: 'Graphs', about: 'Things that point at each other.' },
   narrowing: { name: 'Narrowing', about: 'Ruling types out, one check at a time.' },
+  conversions: { name: 'Conversions', about: 'Turning a value into another type.' },
+  dates: { name: 'Dates', about: 'Days, months and time zones.' },
   remainders: { name: 'Remainders', about: 'What is left over after dividing.' },
   logic: { name: 'Logic', about: 'Combining conditions, and undoing them.' },
   binary: { name: 'Binary', about: 'Numbers as ones and zeros.' },

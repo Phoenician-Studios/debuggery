@@ -8,6 +8,10 @@
     "retries",
     "timeouts"
   ],
+  "concepts": [
+    "idempotency",
+    "retries"
+  ],
   "minutes": 20,
   "alert": {
     "from": "Bea, support",

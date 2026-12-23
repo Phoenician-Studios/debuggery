@@ -5,6 +5,7 @@
   "stack": "Node, TypeScript, SQL",
   "difficulty": "hard",
   "topics": ["connection pools", "early returns"],
+  "concepts": ["resilience", "exceptions"],
   "minutes": 20,
   "alert": {
     "from": "Maud, sports hall",

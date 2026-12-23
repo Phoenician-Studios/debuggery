@@ -200,12 +200,12 @@ Rolling back doesn't undo a migration. If one damaged data, D1's Time Travel can
 
 Each Level lives in `levels/<id>/`:
 
-| Path              | What it is                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------ |
-| `level.json`      | Title, Bug report, which files to show, the Fix options, the explanation and best-practice notes |
-| `project/`        | A small runnable project with the bug and a Visible test that reproduces it                      |
-| `fixes/<fix-id>/` | Files that replace project files to apply one Fix option                                         |
-| `hidden/`         | Hidden tests, copied in when a fix is checked                                                    |
+| Path              | What it is                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `level.json`      | Title, Concepts, minutes, Bug report, which files to show, the Fix options, the explanation and best-practice notes |
+| `project/`        | A small runnable project with the bug and a Visible test that reproduces it                                         |
+| `fixes/<fix-id>/` | Files that replace project files to apply one Fix option                                                            |
+| `hidden/`         | Hidden tests, copied in when a fix is checked                                                                       |
 
 Two marker comments in `project/` sources are stripped before anyone sees the code:
 

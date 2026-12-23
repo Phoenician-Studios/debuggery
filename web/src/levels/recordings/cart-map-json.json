@@ -10,6 +10,11 @@
     "Map",
     "serialization"
   ],
+  "concepts": [
+    "maps-and-sets",
+    "conversions"
+  ],
+  "minutes": 5,
   "bugReport": "Customers say their cart empties whenever they refresh the page. You add a mug, reload, and the cart icon says 0. It started after last week's refactor, when the cart moved from a plain object to a Map. No errors in the console.",
   "files": [
     {
