@@ -464,6 +464,11 @@
   font-size: 0.8125rem;
 }
 
+/* Keeps whatever has the focus from ending up behind the bar. */
+html:has(.run-bar) {
+  scroll-padding-bottom: 6rem;
+}
+
 /* Always in reach, so trying a change never means scrolling back. */
 .run-bar {
   position: sticky;
