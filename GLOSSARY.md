@@ -80,6 +80,10 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Prevention**: a change that would stop an Incident happening again, or catch it sooner. Several can be worth doing, so each one explains its trade-off.
 
+**Blueprint**: a system design problem you can run. The player repairs a weak design, a simulation plays a busy evening against it, and the results show what broke. Not a Level, not scored, and it opens no Galaxy. _Avoid:_ diagram, simulation (that's the part that plays the evening), Problem (those are code).
+
+**Target**: something a Blueprint's design has to manage, such as answering 99 of 100 requests within 2 seconds. A Blueprint is solved when one design meets every Target on both nights.
+
 **Reference fix**: the correct Fix option, shown with the best-practice notes after a Level is solved.
 
 **Reference solution**: a Round's own answer, shown as a diff with a note on each task once every task passes or the player gives up.

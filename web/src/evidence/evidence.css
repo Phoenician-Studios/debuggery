@@ -1,0 +1,170 @@
+/* What a system leaves behind: logs and tables, in tabs. Incidents and Blueprints show them. */
+
+.tabs {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1.1rem;
+  background: var(--code-bg);
+}
+
+.tabs__list {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.tabs__list button {
+  flex: 1;
+  min-height: 3rem;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.tabs__list button:hover {
+  color: var(--ink);
+}
+
+.tabs__list button:focus-visible {
+  outline-offset: -3px;
+}
+
+.tabs__list button[aria-selected='true'] {
+  box-shadow: inset 0 -3px var(--star);
+  color: var(--ink);
+}
+
+.tabs__panel {
+  --inset: 1.25rem;
+}
+
+.tabs__panel > :not(.log-lines, .code-file) {
+  margin-inline: var(--inset);
+}
+
+.evidence__about {
+  max-width: 72ch;
+  margin: 1rem 0;
+  color: var(--ink-soft);
+}
+
+.log-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.log-filter label {
+  font-weight: 600;
+}
+
+.log-filter input {
+  flex: 0 1 20rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--code-muted);
+  border-radius: 0.6rem;
+  background: var(--code-bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.log-filter span {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.log-lines {
+  max-height: 75svh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-color: var(--line) transparent;
+}
+
+.log-line {
+  display: grid;
+  grid-template-columns: 9.5rem 1fr auto;
+  column-gap: 1rem;
+  align-items: center;
+  padding: 0.35rem var(--inset);
+  border-top: 1px solid var(--line);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.35rem;
+}
+
+.log-line__when,
+.log-line__fields {
+  color: var(--ink-soft);
+}
+
+.log-line[data-level='warn'] .log-line__level {
+  color: var(--probe-ink);
+}
+
+.log-line[data-level='error'] .log-line__level {
+  color: var(--bad);
+}
+
+.log-line__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.data-table {
+  margin-bottom: 1.75rem;
+}
+
+.data-table h3 {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 1rem;
+}
+
+.data-table > p {
+  margin: 0.2rem 0 0.6rem;
+  color: var(--ink-soft);
+}
+
+.data-table__scroll {
+  overflow-x: auto;
+}
+
+.data-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.data-table :is(th, td) {
+  padding: 0.3rem 1.1rem 0.3rem 0;
+  text-align: left;
+}
+
+.data-table th {
+  padding-block: 0.6rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.data-table td[data-empty='true'] {
+  color: var(--code-muted);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

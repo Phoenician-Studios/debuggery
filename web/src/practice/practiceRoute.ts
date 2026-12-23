@@ -4,6 +4,7 @@ import { trackIdSchema, type TrackId } from '../lessons/tracks.ts';
 export type PracticeRoute =
   | { screen: 'problems' }
   | { screen: 'problem'; problemId: string }
+  | { screen: 'blueprint'; blueprintId: string }
   | { screen: 'learn' }
   | { screen: 'track'; track: TrackId }
   | { screen: 'lesson'; lessonId: string };
@@ -25,6 +26,11 @@ export function trackHref(track: TrackId): string {
   return `${lessonsPath}/track/${track}`;
 }
 
+export function blueprintHref(blueprintId: string): string {
+  return `#/blueprints/${blueprintId}`;
+}
+
+const blueprintPath = /^#\/blueprints\/([a-z0-9-]+)\/?$/;
 const trackPath = /^#\/lessons\/track\/([a-z-]+)\/?$/;
 const learnPath = /^#\/(learn|lessons)\/?$/;
 const practicePath = /^#\/(problems|lessons)(?:\/([a-z0-9-]+))?\/?$/;
@@ -35,6 +41,8 @@ export function parsePracticeRoute(hash: string): PracticeRoute | null {
   if (track.success) return { screen: 'track', track: track.data };
   // Lessons had a page of their own before Learn, and links to it are still around.
   if (learnPath.test(hash)) return { screen: 'learn' };
+  const blueprintId = blueprintPath.exec(hash)?.[1];
+  if (blueprintId) return { screen: 'blueprint', blueprintId };
   const [, section, id] = practicePath.exec(hash) ?? [];
   if (section === 'problems')
     return id ? { screen: 'problem', problemId: id } : { screen: section };

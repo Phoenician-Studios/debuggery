@@ -1,5 +1,4 @@
 import { costOf, type Design } from './design.ts';
-import { seatCount } from './evening.ts';
 import type { Outcome } from './simulate.ts';
 
 export const budget = 300;
@@ -17,7 +16,7 @@ export interface TargetResult {
 }
 
 export function seatsSoldTwice({ seats }: Outcome): number[] {
-  return Array.from({ length: seatCount }, (_, seat) => seat).filter(
+  return Array.from({ length: seats.count }, (_, seat) => seat).filter(
     (seat) => seats.ticketsFor(seat).length > 1,
   );
 }

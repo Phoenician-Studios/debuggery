@@ -17,6 +17,10 @@ export class Seats {
     this.#tickets = Array.from({ length: count }, () => []);
   }
 
+  get count(): number {
+    return this.#tickets.length;
+  }
+
   /** How many different seats have a ticket. */
   get sold(): number {
     return this.#sold;

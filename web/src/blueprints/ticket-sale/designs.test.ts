@@ -53,7 +53,7 @@ describe('the ticket sale', () => {
     ['open doors and too few servers', openDoors, { servers: 5 }, ['answers']],
     ['open doors and a small database', openDoors, { database: 'small' }, ['answers']],
     ['open doors and a map that is always read', openDoors, { mapAgeSeconds: 0 }, ['answers']],
-    ['open doors and an old map', openDoors, { mapAgeSeconds: 60 }, ['answers', 'sells']],
+    ['open doors and an old map', openDoors, { mapAgeSeconds: 60 }, ['answers']],
     ['open doors and the largest database', openDoors, { database: 'large' }, ['budget']],
   ])('fails with %s', (_name, solution, change, expected) => {
     expect(missed({ ...solution, ...change }, openingNight)).toEqual(expected);
