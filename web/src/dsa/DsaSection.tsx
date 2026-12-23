@@ -1,0 +1,60 @@
+import { lazy, Suspense, useState } from 'react';
+import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { replaceHash } from '../bug-hunt/useHashRoute.ts';
+import type { StartRun } from '../runner/useProjectRunner.ts';
+import { findTopic, type LoadContent } from './catalog.ts';
+import { topicHref, topicsHref, type DsaRoute } from './dsaRoute.ts';
+import type { LanguageId } from './languages.ts';
+import { readSavedLanguage, saveLanguage } from './savedLanguage.ts';
+import { TopicsScreen } from './TopicsScreen.tsx';
+import '../practice/practice.css';
+import './dsa.css';
+
+// The list has no code on it, so it doesn't wait for the editor.
+const TopicScreen = lazy(() => import('./TopicScreen.tsx'));
+
+interface DsaSectionProps {
+  route: DsaRoute;
+  /** Where the chosen language is kept. The browser's storage unless a test says so. */
+  store?: KeyValueStore;
+  startRun?: StartRun;
+  loadContent?: LoadContent;
+}
+
+export default function DsaSection({
+  route,
+  store: givenStore,
+  startRun,
+  loadContent,
+}: DsaSectionProps) {
+  const [store] = useState(() => givenStore ?? browserStore());
+  if (route.screen === 'topics') return <TopicsScreen />;
+
+  const topic = findTopic(route.topicId);
+  if (!topic) {
+    return (
+      <p className="notice">
+        There’s no data structure called “{route.topicId}”. <a href={topicsHref}>See them all</a>.
+      </p>
+    );
+  }
+
+  const changeLanguage = (language: LanguageId) => {
+    saveLanguage(store, language);
+    // Replaces the address, so Back leaves the page instead of going through every language.
+    replaceHash(topicHref(topic.id, language));
+  };
+
+  return (
+    <Suspense fallback={<p className="notice">Loading…</p>}>
+      <TopicScreen
+        key={topic.id}
+        topic={topic}
+        language={route.language ?? readSavedLanguage(store)}
+        onLanguageChange={changeLanguage}
+        startRun={startRun}
+        loadContent={loadContent}
+      />
+    </Suspense>
+  );
+}
