@@ -1,0 +1,25 @@
+{
+  "id": "plan-the-work",
+  "title": "Put tasks in an order that works",
+  "difficulty": "medium",
+  "concepts": ["graphs", "recursion"],
+  "hints": [
+    "To place a task, first place everything it waits for. That's the same job again, on a smaller piece.",
+    "Two tasks can wait for the same third one. Skip a task you've already placed.",
+    "To spot a circle, tell apart a task you've finished placing and one you're still in the middle of. Meeting the second kind again means you've gone round."
+  ],
+  "nearMisses": [
+    {
+      "id": "misses-circles",
+      "why": "tasks in a circle come out in some order, as if nothing were wrong"
+    },
+    {
+      "id": "calls-sharing-a-circle",
+      "why": "two tasks that wait for the same one are reported as a circle"
+    },
+    {
+      "id": "sorts-by-how-many",
+      "why": "waiting for fewer tasks doesn't mean a task can go sooner"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "busiest-stretch",
+  "title": "Find the busiest stretch of the day",
+  "difficulty": "medium",
+  "concepts": ["sliding-window", "sorting"],
+  "hints": [
+    "Put the visits in order first. Then every busy stretch is a run of neighbours in the list.",
+    "Move one end along the sorted visits. The other end follows whenever the two are too far apart.",
+    "A visit exactly `minutes` after the first one belongs to the next stretch. Is your comparison `<` or `<=`?"
+  ],
+  "nearMisses": [
+    {
+      "id": "uses-fixed-blocks",
+      "why": "a rush that crosses from one hour into the next gets split in two"
+    },
+    {
+      "id": "sorts-as-text",
+      "why": "without a comparator, `sort` compares numbers as text and puts 100 before 20"
+    },
+    {
+      "id": "includes-the-far-edge",
+      "why": "a visit exactly `minutes` later is counted too, which makes the stretch too long"
+    }
+  ]
+}

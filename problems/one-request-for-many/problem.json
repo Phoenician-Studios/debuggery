@@ -1,0 +1,29 @@
+{
+  "id": "one-request-for-many",
+  "title": "Turn many lookups into one request",
+  "difficulty": "hard",
+  "concepts": ["async", "closures"],
+  "hints": [
+    "The first call can't send the request yet, because more calls may follow right behind it. Collect ids first and send them a moment later.",
+    "`Promise.resolve().then(...)` runs its function once the code that's running now has finished. That's a good moment to send.",
+    "All the calls in one group can wait for the same promise. Each then picks its own answer out of it."
+  ],
+  "nearMisses": [
+    {
+      "id": "one-request-each",
+      "why": "every lookup sends its own request, which is the problem we started with"
+    },
+    {
+      "id": "sends-an-id-twice",
+      "why": "two parts of the page that need the same person put the id in the request twice"
+    },
+    {
+      "id": "joins-a-sent-request",
+      "why": "the group is never closed, so later lookups join a request that has already gone"
+    },
+    {
+      "id": "one-missing-fails-all",
+      "why": "one unknown id takes down every other lookup in the group"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "recursion",
+  "order": 8,
+  "title": "Recursion: functions that call themselves",
+  "summary": "How to handle things inside things, however deep they go.",
+  "minutes": 6,
+  "concepts": ["recursion"]
+}
