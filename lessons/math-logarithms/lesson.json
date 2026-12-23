@@ -1,0 +1,11 @@
+{
+  "id": "math-logarithms",
+  "track": "math",
+  "order": 6,
+  "stage": "measuring",
+  "title": "Logarithms",
+  "summary": "How many times you can halve something, and why the answer stays small.",
+  "minutes": 6,
+  "concepts": ["logarithms"],
+  "buildsOn": ["math-binary"]
+}

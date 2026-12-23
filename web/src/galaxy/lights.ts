@@ -9,7 +9,7 @@ import type { SkyLights } from './sky/skyRenderer.ts';
 /** Harder stars are bigger, so they stand out without their colour too. */
 const magnitudes: Record<Difficulty, number> = { easy: 0.85, medium: 1.05, hard: 1.35 };
 
-const locked = 0.55;
+const locked = 0.75;
 const open = 0.9;
 const finished = 1.25;
 
