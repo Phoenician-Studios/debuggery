@@ -928,6 +928,21 @@ button:disabled {
   font-weight: 650;
 }
 
+.miss-phrase {
+  display: block;
+  color: var(--starlight);
+  font-family: var(--display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  margin-bottom: 0.2rem;
+}
+
+.feedback__comfort,
+.problem__next-step {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
 .feedback__message {
   display: inline-block;
   animation: feedback-in 0.25s ease-out;
