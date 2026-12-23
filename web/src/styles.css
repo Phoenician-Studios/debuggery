@@ -208,6 +208,48 @@ button:disabled {
   gap: 1.5rem;
 }
 
+.lost {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 14svh 1.5rem 4rem;
+}
+
+/* A star that has gone out, alone in the dark. */
+.lost__star {
+  display: block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin: 0 0 3rem 30%;
+  border-radius: 50%;
+  background: var(--starlight);
+  box-shadow:
+    0 0 1.5rem 0.4rem rgb(255 233 194 / 0.35),
+    0 0 6rem 3rem rgb(255 233 194 / 0.08);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lost__star {
+    animation: gutter 5s ease-in-out infinite;
+  }
+}
+
+@keyframes gutter {
+  0%,
+  60%,
+  100% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 0.25;
+  }
+  76% {
+    opacity: 0.8;
+  }
+  84% {
+    opacity: 0.35;
+  }
+}
+
 /* Galaxy map: under a scrolling list on phones, behind a side panel on wide screens */
 
 .galaxy-screen {
@@ -512,6 +554,18 @@ button:disabled {
 .star-index__intro,
 .star-index__progress {
   margin: 0 0 1.25rem;
+  color: var(--ink-soft);
+}
+
+.welcome__start {
+  display: block;
+  padding: 0.95rem 1.25rem;
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.welcome__others {
+  margin: 1.1rem 0 0;
   color: var(--ink-soft);
 }
 

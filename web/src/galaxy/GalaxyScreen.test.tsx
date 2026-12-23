@@ -43,11 +43,22 @@ afterEach(() => {
 });
 
 describe('the universe', () => {
-  it('lists every galaxy, suggests a first star and passes axe', async () => {
+  it('tells a first-time visitor what this is and opens an easy Level', async () => {
     const { container } = render(<BugHunt store={inMemoryStore()} />);
+    expect(screen.getByRole('heading', { name: 'Find the bug' })).toBeInTheDocument();
+    const start = screen.getByRole('link', { name: /Start with an easy one/ });
+    const easy = homeLevels.filter(({ difficulty }) => difficulty === 'easy');
+    expect(easy.map(({ id }) => levelHref(id))).toContain(start.getAttribute('href'));
+    expect(screen.queryByRole('link', { name: /Next up/ })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('lists every galaxy, suggests the next star and passes axe', async () => {
+    const solved = homeLevels.slice(0, 1);
+    const { container } = render(<BugHunt store={storeWithSolved(solved)} />);
     expect(screen.getByRole('heading', { name: 'Bug Hunt' })).toBeInTheDocument();
     expect(
-      screen.getByRole('link', { name: /JavaScript & TypeScript\s*0 of/ }),
+      screen.getByRole('link', { name: /JavaScript & TypeScript\s*1 of/ }),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Python\s*Locked/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Next up/ })).toBeInTheDocument();

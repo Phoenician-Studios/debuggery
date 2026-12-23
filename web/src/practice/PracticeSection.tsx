@@ -3,6 +3,7 @@ import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { findLesson } from '../lessons/catalog.ts';
 import { LessonScreen } from '../lessons/LessonScreen.tsx';
 import { LessonsScreen } from '../lessons/LessonsScreen.tsx';
+import { LostScreen } from '../LostScreen.tsx';
 import { findProblem } from '../problems/catalog.ts';
 import { ProblemScreen } from '../problems/ProblemScreen.tsx';
 import { ProblemsScreen } from '../problems/ProblemsScreen.tsx';
@@ -37,10 +38,10 @@ export default function PracticeSection({
     const problem = findProblem(route.problemId);
     if (!problem) {
       return (
-        <p className="notice">
-          There’s no problem called “{route.problemId}”. <a href={problemsHref}>See all problems</a>
-          .
-        </p>
+        <LostScreen
+          message={`There’s no problem called “${route.problemId}”.`}
+          nearby={{ name: 'All problems', href: problemsHref }}
+        />
       );
     }
     return (
@@ -58,9 +59,10 @@ export default function PracticeSection({
   const lesson = findLesson(route.lessonId);
   if (!lesson) {
     return (
-      <p className="notice">
-        There’s no lesson called “{route.lessonId}”. <a href={lessonsHref}>See all lessons</a>.
-      </p>
+      <LostScreen
+        message={`There’s no lesson called “${route.lessonId}”.`}
+        nearby={{ name: 'All lessons', href: lessonsHref }}
+      />
     );
   }
   return <LessonScreen key={lesson.id} lesson={lesson} startRun={startRun} />;

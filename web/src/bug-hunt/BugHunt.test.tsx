@@ -205,6 +205,14 @@ describe('Bug Hunt', () => {
     goTo('#/bug-hunt/no-such-bug');
     expect(screen.getByText(/no bug called/)).toBeInTheDocument();
   });
+
+  it.each(['#/nowhere', '#/galaxy/no-such-galaxy'])('has a way back from %s', async (hash) => {
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    goTo(hash);
+    expect(screen.getByRole('heading', { name: 'No star here' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Go to the map' })).toHaveAttribute('href', '#/');
+    await expectNoAxeViolations(container);
+  });
 });
 
 async function solveCleanly(
