@@ -21,6 +21,21 @@ const surface = EditorView.theme(
       backgroundColor: 'transparent',
       outline: '1px solid var(--starlight)',
     },
+    // Drawn with text-decoration, because the default is an image in a colour of its own.
+    '.cm-lintRange-error': {
+      backgroundImage: 'none',
+      textDecoration: 'underline wavy var(--bad)',
+      textDecorationSkipInk: 'none',
+      textUnderlineOffset: '3px',
+    },
+    '.cm-tooltip': {
+      maxWidth: 'min(36rem, 90vw)',
+      border: '1px solid var(--line)',
+      backgroundColor: 'var(--panel-raised)',
+      color: 'var(--ink)',
+    },
+    '.cm-diagnostic-error': { borderLeftColor: 'var(--bad)' },
+    '.cm-diagnosticText': { whiteSpace: 'pre-wrap' },
   },
   { dark: true },
 );
