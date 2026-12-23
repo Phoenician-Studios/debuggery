@@ -10,6 +10,8 @@ export default tseslint.config(
       'levels/**/project',
       'levels/**/fixes',
       'levels/**/hidden',
+      'problems/*/starter.ts',
+      'problems/*/near-misses',
       '.workbench',
       '**/target',
     ],

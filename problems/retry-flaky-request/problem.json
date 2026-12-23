@@ -1,0 +1,23 @@
+{
+  "id": "retry-flaky-request",
+  "title": "Retry a request that sometimes fails",
+  "difficulty": "medium",
+  "concepts": ["async", "timers"],
+  "hints": [
+    "A `for` loop with `await` inside waits for each attempt before starting the next one.",
+    "`return send()` hands back a promise without waiting for it, so a `catch` around it never sees the failure.",
+    "The last attempt is different from the others: there's nothing left to wait for."
+  ],
+  "nearMisses": [
+    {
+      "id": "returns-without-await",
+      "why": "the promise rejects after the function has already returned"
+    },
+    {
+      "id": "swallows-the-error",
+      "why": "after the last attempt it resolves with undefined, and the caller never hears about the failure"
+    },
+    { "id": "waits-after-the-last-try", "why": "the caller waits for a retry that never comes" },
+    { "id": "one-attempt-too-many", "why": "`attempts` counts every try, including the first" }
+  ]
+}

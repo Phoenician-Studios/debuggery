@@ -1,0 +1,23 @@
+{
+  "id": "busy-times",
+  "title": "Merge busy times in a calendar",
+  "difficulty": "medium",
+  "concepts": ["sorting", "references"],
+  "hints": [
+    "Sort by start time first. After that, a meeting can only overlap the block you're building right now.",
+    "A short meeting can sit entirely inside a long one. What should the block's end be then?",
+    "`sort` changes the array it's called on, and changing a block changes the meeting it came from if they're the same object."
+  ],
+  "nearMisses": [
+    {
+      "id": "takes-the-later-meetings-end",
+      "why": "a meeting inside a longer one makes the block shorter"
+    },
+    {
+      "id": "splits-touching-meetings",
+      "why": "meetings that meet at the same minute should join"
+    },
+    { "id": "edits-the-meetings", "why": "the caller's meetings get new end times" },
+    { "id": "trusts-the-order", "why": "meetings don't arrive sorted" }
+  ]
+}

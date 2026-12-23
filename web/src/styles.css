@@ -134,6 +134,45 @@ button:disabled {
   pointer-events: auto;
 }
 
+.site-header__nav {
+  display: flex;
+  gap: 1.25rem;
+  margin-left: auto;
+  pointer-events: auto;
+}
+
+.site-header__nav a {
+  padding: 0.5rem 0;
+  color: var(--ink-soft);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-header__nav a:hover,
+.site-header__nav a[aria-current] {
+  color: var(--ink);
+}
+
+.site-header__nav a[aria-current] {
+  box-shadow: 0 2px 0 var(--starlight);
+}
+
+@media (max-width: 30rem) {
+  .site-header {
+    gap: 0.75rem;
+    padding: 0 1rem;
+  }
+
+  .site-header__name {
+    font-size: 0.95rem;
+  }
+
+  .site-header__nav {
+    gap: 0.85rem;
+    font-size: 0.9rem;
+  }
+}
+
 .back-link {
   display: inline-block;
   padding: 0.25rem 0;

@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { conceptIds, relatedBy } from '../concepts/concepts.ts';
+import { lessons } from '../lessons/catalog.ts';
+import { allPassed } from '../runner/project.ts';
+import { runInPlace } from '../runner/runInPlace.ts';
+import { problems } from './catalog.ts';
+import { projectFor } from './problem.ts';
+
+/** Only the tests need these, so the site never downloads them. */
+const nearMissCode = import.meta.glob<string>('../../../problems/*/near-misses/*.ts', {
+  eager: true,
+  query: '?raw',
+  import: 'default',
+});
+
+describe('the coding problems in the browser runner', () => {
+  it.concurrent.each(problems.map((problem) => [problem.id, problem] as const))(
+    'accepts the solution to %s and nothing else',
+    async (id, problem) => {
+      const solved = await runInPlace(projectFor(problem, problem.solution));
+      expect(solved.tests.filter((test) => !test.passed)).toEqual([]);
+      expect(allPassed(solved)).toBe(true);
+
+      expect(allPassed(await runInPlace(projectFor(problem, problem.starter)))).toBe(false);
+      for (const nearMiss of problem.nearMisses) {
+        const code = nearMissCode[`../../../problems/${id}/near-misses/${nearMiss.id}.ts`];
+        const { tests } = await runInPlace(projectFor(problem, code ?? ''));
+        expect(tests.some((test) => !test.passed)).toBe(true);
+      }
+    },
+  );
+});
+
+describe('concepts', () => {
+  it('each have a lesson, a problem or both', () => {
+    const unused = conceptIds.filter((id) => relatedBy([id], [...lessons, ...problems]).length < 1);
+    expect(unused).toEqual([]);
+  });
+});

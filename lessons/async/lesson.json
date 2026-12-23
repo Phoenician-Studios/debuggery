@@ -1,0 +1,8 @@
+{
+  "id": "async",
+  "order": 6,
+  "title": "Waiting for things",
+  "summary": "What await does, when to run things together, and where errors go.",
+  "minutes": 6,
+  "concepts": ["async", "timers"]
+}

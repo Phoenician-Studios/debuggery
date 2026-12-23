@@ -1,0 +1,88 @@
+A type such as `string | null` says a value could be either one. Before you can use it as a string, you have to rule out the `null`. When you write that check, TypeScript follows along and narrows the type.
+
+```ts
+function initials(name: string | null): string {
+  if (name === null) return '?';
+  return name
+    .split(' ')
+    .map((word) => word.charAt(0))
+    .join('');
+}
+
+console.log(initials('Ana Moreno'), initials(null));
+```
+
+```output
+AM ?
+```
+
+After the first line, `name` can only be a string, so `name.split` is allowed. Take that line out and TypeScript complains before the code ever runs.
+
+`typeof`, `Array.isArray`, `instanceof` and the `in` operator all narrow types in the same way.
+
+## Give each case a label
+
+Real data often comes in several shapes. If every shape has a field that says which one it is, checking that field narrows everything else. This is called a discriminated union.
+
+```ts
+type Shape = { kind: 'circle'; radius: number } | { kind: 'box'; width: number; height: number };
+
+function area(shape: Shape): number {
+  switch (shape.kind) {
+    case 'circle':
+      return Math.PI * shape.radius ** 2;
+    case 'box':
+      return shape.width * shape.height;
+  }
+}
+
+console.log(area({ kind: 'box', width: 3, height: 4 }));
+console.log(area({ kind: 'circle', radius: 1 }).toFixed(2));
+```
+
+```output
+12
+3.14
+```
+
+Inside `case 'circle'` there's no `width`, and asking for it is an error. You can't mix the shapes up by accident.
+
+## Let the compiler find what you missed
+
+`never` is the type with no possible values. Once every case is handled, that's the type that's left, so you can assign the value to a `never` variable. If a new case is added later, the assignment stops compiling.
+
+```ts
+type Light = 'red' | 'amber' | 'green';
+
+function action(light: Light): string {
+  if (light === 'red') return 'stop';
+  if (light === 'green') return 'go';
+  // @ts-expect-error 'amber' is still possible here, and never can't hold it.
+  const unhandled: never = light;
+  return `no rule for ${unhandled}`;
+}
+
+console.log(action('amber'));
+```
+
+```output
+no rule for amber
+```
+
+`@ts-expect-error` is there so this example can run. In your own code, that error is what you want to see.
+
+## Types are gone when the code runs
+
+TypeScript checks your code and then removes the types. `as` doesn't convert or check anything. It tells the compiler to take your word for it.
+
+```ts
+const saved = '{ "volume": "7" }';
+const settings = JSON.parse(saved) as { volume: number };
+console.log(settings.volume + 1);
+```
+
+```output
+71
+```
+
+The type says number and the value is a string, so `+` joined them. Data from outside your program needs a check that runs, such as `typeof`, `Number(...)` or a library like Zod.

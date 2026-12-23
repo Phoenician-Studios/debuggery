@@ -4,6 +4,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   root: 'web',
   plugins: [react()],
+  // Problems and lessons live beside web/, and the dev server only reads its root by default.
+  server: { fs: { allow: ['..'] } },
+  worker: { format: 'es' },
   build: {
     outDir: '../dist',
     emptyOutDir: true,

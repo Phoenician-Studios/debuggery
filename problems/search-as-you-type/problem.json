@@ -1,0 +1,22 @@
+{
+  "id": "search-as-you-type",
+  "title": "Wait until the typing stops",
+  "difficulty": "medium",
+  "concepts": ["closures", "timers"],
+  "hints": [
+    "`setTimeout` returns something you can pass to `clearTimeout`. Keep it where the next call can reach it.",
+    "Every call does the same two things: cancel the timer that's waiting, then start a new one.",
+    "In JavaScript a function can carry a method: `Object.assign(fn, { cancel() { ... } })`."
+  ],
+  "nearMisses": [
+    {
+      "id": "never-restarts",
+      "why": "it ignores calls while a timer is waiting, so it runs too early with old text"
+    },
+    {
+      "id": "runs-every-call",
+      "why": "each call sets a timer and nothing cancels the earlier ones"
+    },
+    { "id": "shares-one-timer", "why": "two debounced functions cancel each other" }
+  ]
+}
