@@ -9,6 +9,7 @@ import { problems } from '../problems/catalog.ts';
 import type { RunResult } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
+import type { TypeChecker } from '../typecheck/startTypeChecker.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
 import PracticeSection from './PracticeSection.tsx';
@@ -75,6 +76,54 @@ describe('Problems', () => {
     cleanup();
     render(<PracticeSection route={{ screen: 'problems' }} store={store} />);
     expect(screen.getByText('Solved')).toBeInTheDocument();
+  });
+
+  it('shows type errors without getting in the way of the tests', async () => {
+    const error = { from: 0, to: 5, line: 1, message: "Type 'string' is not assignable." };
+    const check = vi.fn<TypeChecker['check']>(async (code) => (code === 'wrong' ? [error] : []));
+    const stop = vi.fn();
+    const { container, unmount } = render(
+      <PracticeSection
+        route={{ screen: 'problem', problemId: problem.id }}
+        store={inMemoryStore()}
+        startRun={startRun}
+        startTypeChecker={() => ({ check, stop })}
+      />,
+    );
+    const types = within(screen.getByRole('region', { name: 'Type errors' }));
+    expect(types.getByText('Loading the type checker…')).toBeInTheDocument();
+    expect(await types.findByText('No type errors.')).toBeInTheDocument();
+
+    type('wron');
+    type('wrong');
+    expect(await types.findByText(/^TypeScript found 1 error\./)).toBeInTheDocument();
+    expect(types.getByRole('listitem')).toHaveTextContent(`Line 1 ${error.message}`);
+    expect(container.querySelector('.cm-lintRange-error')).toHaveTextContent('wrong');
+    expect(check).not.toHaveBeenCalledWith('wron');
+    await expectNoAxeViolations(container);
+
+    await runTests();
+    expect(await screen.findByText("Your code didn't run.")).toBeInTheDocument();
+    unmount();
+    expect(stop).toHaveBeenCalled();
+  });
+
+  it("says so when the type checker doesn't load, and still runs the tests", async () => {
+    const { container } = render(
+      <PracticeSection
+        route={{ screen: 'problem', problemId: problem.id }}
+        store={inMemoryStore()}
+        startRun={startRun}
+        startTypeChecker={() => ({
+          check: () => Promise.reject(new Error('Offline')),
+          stop: () => undefined,
+        })}
+      />,
+    );
+    expect(await screen.findByText(/^The type checker didn’t load\./)).toBeInTheDocument();
+    await runTests();
+    expect(await screen.findByText(/^\d of \d tests fail\.$/)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
   });
 
   it('puts the starter code back on request', async () => {

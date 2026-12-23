@@ -1,12 +1,15 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { typescriptLibs } from './tools/typescript-libs/vitePlugin.ts';
+
+const libraries = () => typescriptLibs(['es2023', 'dom']);
 
 export default defineConfig({
   root: 'web',
-  plugins: [react()],
+  plugins: [react(), libraries()],
   // Problems and lessons live beside web/, and the dev server only reads its root by default.
   server: { fs: { allow: ['..'] } },
-  worker: { format: 'es' },
+  worker: { format: 'es', plugins: () => [libraries()] },
   build: {
     outDir: '../dist',
     emptyOutDir: true,

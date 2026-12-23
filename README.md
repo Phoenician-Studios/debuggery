@@ -21,6 +21,8 @@ Levels are Stars, grouped into Constellations by the kind of problem, inside one
 
 On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas behind them, with examples you can change and run. [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
 
+While you type, `web/src/typecheck/` checks a Problem's code with TypeScript's own compiler, in a Worker that loads only when a Problem is open. `tools/typescript-libs/` packs the library declarations it needs, without their comments.
+
 Each Problem lives in `problems/<id>/`:
 
 | Path                                | What it is                                                               |

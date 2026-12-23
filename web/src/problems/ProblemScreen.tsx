@@ -9,6 +9,8 @@ import { usePageHeading } from '../practice/usePageHeading.ts';
 import { allPassed } from '../runner/project.ts';
 import { ConsoleOutput, StoppedEarly, summarize } from '../runner/RunReport.tsx';
 import { useProjectRunner, type StartRun } from '../runner/useProjectRunner.ts';
+import { TypeErrors } from '../typecheck/TypeErrors.tsx';
+import { useTypeErrors, type StartTypeChecker } from '../typecheck/useTypeErrors.ts';
 import { problems } from './catalog.ts';
 import { Hints } from './Hints.tsx';
 import { loadDraft, loadSolved, saveDraft, saveSolved } from './notebook.ts';
@@ -20,14 +22,16 @@ interface ProblemScreenProps {
   problem: Problem;
   store: KeyValueStore;
   startRun?: StartRun | undefined;
+  startTypeChecker?: StartTypeChecker | undefined;
 }
 
-export function ProblemScreen({ problem, store, startRun }: ProblemScreenProps) {
+export function ProblemScreen({ problem, store, startRun, startTypeChecker }: ProblemScreenProps) {
   const headingRef = usePageHeading();
   const [code, setCode] = useState(() => loadDraft(store, problem.id) ?? problem.starter);
   /** Counts the times the player started over, to give the editor a fresh copy. */
   const [restarts, setRestarts] = useState(0);
   const { result, isRunning, run, clear } = useProjectRunner(startRun);
+  const types = useTypeErrors(code, startTypeChecker);
   const isSolved = result !== null && !isRunning && allPassed(result);
 
   function edit(newCode: string) {
@@ -69,7 +73,9 @@ export function ProblemScreen({ problem, store, startRun }: ProblemScreenProps) 
           initialCode={code}
           onChange={edit}
           onRun={() => void runTests()}
+          marks={types.status === 'checked' && types.code === code ? types.errors : undefined}
         />
+        <TypeErrors report={types} />
         <div className="problem__actions">
           <button type="button" className="button" onClick={() => void runTests()}>
             Run the tests
