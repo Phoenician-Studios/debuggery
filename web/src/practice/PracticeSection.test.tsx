@@ -329,6 +329,16 @@ describe('Lessons', () => {
     expect(loadRead(store)).toEqual([lesson.id]);
   });
 
+  it('shows a drawing where the lesson asks for one', async () => {
+    const { container } = render(
+      <PracticeSection route={{ screen: 'lesson', lessonId: 'db-deadlocks' }} />,
+    );
+    const drawing = await screen.findByRole('group', { name: /same two seats/ });
+    await userEvent.click(within(drawing).getByRole('button', { name: 'Next' }));
+    expect(within(drawing).getByRole('img')).toHaveAccessibleName(/leads to Seat 1 marked has/);
+    await expectNoAxeViolations(container);
+  });
+
   it('says so when a lesson is unknown', () => {
     render(<PracticeSection route={{ screen: 'lesson', lessonId: 'nope' }} />);
     expect(screen.getByText(/no lesson called “nope”/)).toBeInTheDocument();

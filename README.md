@@ -33,7 +33,7 @@ Each Problem lives in `problems/<id>/`:
 | `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people                       |
 | `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                                               |
 
-Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. The Lesson's `track` decides the language: `ts` for JavaScript, Math, System design and Angular, `tsx` for React, `java` for Java and Spring Boot, and `sql` for databases.
+Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`. The Lesson's `track` decides the language: `ts` for JavaScript, Math, System design and Angular, `tsx` for React, `java` for Java and Spring Boot, and `sql` for databases.
 
 `pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27, and Spring Boot needs Maven too. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. Neither needs anything generated, so adding a folder is enough to put it on the site.
 

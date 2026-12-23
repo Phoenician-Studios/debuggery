@@ -5,6 +5,8 @@ import { ProseHtml } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
+import { StepPlayer } from '../steps/StepPlayer.tsx';
+import { findDrawing } from './drawings/drawings.ts';
 import { Example } from './Example.tsx';
 import type { LessonPart } from './lesson.ts';
 import { LessonEnd } from './LessonEnd.tsx';
@@ -40,6 +42,8 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
       {parts.map((part, index) =>
         part.kind === 'prose' ? (
           <ProseHtml key={index} html={part.html} />
+        ) : part.kind === 'walkthrough' ? (
+          <LessonDrawing key={index} name={part.name} />
         ) : !track.runsInBrowser ? (
           <ReadOnlyExample
             key={index}
@@ -62,6 +66,16 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
       {track.runsInBrowser && <PracticeLinks lesson={lesson} />}
       <LessonEnd lesson={lesson} store={store} />
     </article>
+  );
+}
+
+function LessonDrawing({ name }: { name: string }) {
+  const drawing = findDrawing(name);
+  return (
+    <figure className="lesson__drawing">
+      <figcaption>{drawing.title}</figcaption>
+      <StepPlayer walkthrough={drawing} />
+    </figure>
   );
 }
 

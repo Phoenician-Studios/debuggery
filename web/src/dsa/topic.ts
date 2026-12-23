@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import type { LessonPart } from '../lessons/lesson.ts';
+import type { TextPart } from '../lessons/lesson.ts';
 import type { LanguageId } from './languages.ts';
 
 const idSchema = z.string().regex(/^[a-z0-9-]+$/);
@@ -59,5 +59,5 @@ export interface BuildContent {
 export interface TopicContent {
   overviewHtml: string;
   builds: readonly BuildContent[];
-  languageNotes: Readonly<Record<LanguageId, readonly LessonPart[]>>;
+  languageNotes: Readonly<Record<LanguageId, readonly TextPart[]>>;
 }

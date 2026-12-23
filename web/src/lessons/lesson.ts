@@ -1,9 +1,11 @@
 import { marked, type Token, type Tokens } from 'marked';
 
-export type LessonPart =
+export type TextPart =
   | { kind: 'prose'; html: string }
   /** `output` is what the code prints. CI runs it to make sure. */
   | { kind: 'example'; code: string; output: string };
+
+export type LessonPart = TextPart | { kind: 'walkthrough'; name: string };
 
 const isCode = (token: Token | undefined, language: string): token is Tokens.Code =>
   token?.type === 'code' && (token as Tokens.Code).lang === language;
@@ -11,7 +13,7 @@ const isCode = (token: Token | undefined, language: string): token is Tokens.Cod
 /**
  * Splits a lesson's Markdown into prose and examples. An example is a block in the track's
  * language followed by an `output` block, and code in any other form is refused, so a lesson
- * can't show code that nobody has run.
+ * can't show code that nobody has run. A `walkthrough` block holds the name of a drawing.
  */
 export function parseLesson(markdown: string, codeBlock: string): LessonPart[] {
   const parts: LessonPart[] = [];
@@ -27,6 +29,11 @@ export function parseLesson(markdown: string, codeBlock: string): LessonPart[] {
     if (!token) continue;
     if (token.type !== 'code') {
       prose.push(token);
+      continue;
+    }
+    if (isCode(token, 'walkthrough')) {
+      endProse();
+      parts.push({ kind: 'walkthrough', name: token.text });
       continue;
     }
     const output = tokens[index + 1];
