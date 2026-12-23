@@ -119,7 +119,7 @@ The pages are static files, served as Cloudflare Workers static assets, which co
 - **Dev**, at [dev.debuggery.io](https://dev.debuggery.io), updates whenever something merges to `main`.
 - **Production**, at [debuggery.io](https://debuggery.io), updates when `main` is merged into `production`. To release, open a pull request from `main` to `production` and merge it.
 
-[0004](docs/adr/0004-dev-site-and-a-production-branch.md) explains why.
+`main` and `production` are protected: every change needs a pull request with `web`, `lessons` and `levels` passing. [0004](docs/adr/0004-dev-site-and-a-production-branch.md) explains why there are two sites.
 
 Each site also has a small API under `/api`, with a D1 database of its own, for saving players' progress. Only `/api` runs code, and it's on the free plan too. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs. The browser always keeps its own copy of the progress, and the two are brought together when the game opens, when something is solved and when the connection comes back (`web/src/progress-sync/`). The API only accepts ids it finds in `progress-catalog.json`, which `pnpm build` writes, so a new Level or Problem needs no extra step.
 
@@ -172,8 +172,15 @@ The old code keeps running for a moment after a migration, and comes back if a r
 
 ### Rolling back a release
 
-1. In Cloudflare, open the Worker, then Deployments, and roll back to the version before.
-2. Revert the change on `main` and release that, or the next release brings the problem back.
+1. In Cloudflare, open Workers & Pages, then the site's Worker, then Deployments. On the version before the broken one, choose the three dots, then Rollback. Check the two version ids and confirm. The old build is live within seconds.
+2. Load the site. The script name in the page's source should have changed, and `/api/health` should answer.
+3. Revert the change on `main` and release that, or the next release brings the problem back.
+
+To undo the rollback itself, choose Promote version on the newer one.
+
+Rolling back needs someone signed in to the debuggery Cloudflare account. An agent working in the cloud can only do it through the browser in the Claude desktop app, on a computer that's switched on. If nobody can get to Cloudflare, open a pull request into `production` that reverts the release, then make the same change on `main`. It has to pass CI first, so expect it to take around five minutes.
+
+The Cloudflare route was practiced on dev on 2026-12-23. The revert route hasn't been tried.
 
 Rolling back doesn't undo a migration. If one damaged data, D1's Time Travel can restore the database to any minute in the last seven days (`pnpm wrangler d1 time-travel restore`), which also loses everything players saved since then.
 
