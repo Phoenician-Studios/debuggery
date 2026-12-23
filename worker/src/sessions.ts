@@ -13,6 +13,7 @@ export interface Player {
 
 export interface Session {
   player: Player;
+  signedUpAt: string;
   /** True once the session has been used on a new day. */
   isDueRenewal: boolean;
 }
@@ -50,16 +51,17 @@ export async function findSession(
 ): Promise<Session | null> {
   const row = await db
     .prepare(
-      `SELECT players.github_id, players.username, sessions.expires_at
+      `SELECT players.github_id, players.username, players.signed_up_at, sessions.expires_at
        FROM sessions JOIN players USING (github_id)
        WHERE sessions.token_hash = ? AND sessions.expires_at > ?`,
     )
     .bind(await sha256(token), now.toISOString())
-    .first<{ github_id: number; username: string; expires_at: string }>();
+    .first<{ github_id: number; username: string; signed_up_at: string; expires_at: string }>();
   if (!row) return null;
 
   return {
     player: { githubId: row.github_id, username: row.username },
+    signedUpAt: row.signed_up_at,
     isDueRenewal: row.expires_at < secondsAfter(now, sessionSeconds - renewAfterSeconds),
   };
 }

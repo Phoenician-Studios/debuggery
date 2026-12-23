@@ -18,13 +18,16 @@ function fakeSite({ isSignedIn = true } = {}) {
     isOnline: true,
     resetCount: 0,
     lastResetId: 'first',
+    signedUpAt: '2026-12-01',
     calls: [] as string[],
     fetch: async (path: string, init?: RequestInit) => {
       site.calls.push(path);
       if (!site.isOnline) throw new Error('offline');
       if (path === '/progress-catalog.json') return Response.json(catalog);
       if (path === '/api/session') {
-        const player = site.isSignedIn ? { id: 42, username: 'mira-dev' } : null;
+        const player = site.isSignedIn
+          ? { id: 42, username: 'mira-dev', signedUpAt: site.signedUpAt }
+          : null;
         return Response.json({ signInAvailable: true, player });
       }
       if (!site.isSignedIn) return new Response('', { status: 401 });
@@ -189,6 +192,7 @@ describe('useAccount', () => {
     // Signing up again makes a new account, with an id of its own.
     site.isSignedIn = true;
     site.lastResetId = 'second';
+    site.signedUpAt = '2026-12-02';
     replaceProgress(site.account, noProgress);
     act(() => void window.dispatchEvent(new Event('online')));
     await waitFor(() => expect(readProgress(site.account).bestScores).toEqual({ a: 80 }));

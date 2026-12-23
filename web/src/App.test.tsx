@@ -68,7 +68,10 @@ describe('App', () => {
     const sent: ProgressUpdate[] = [];
     vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
       if (path === '/api/session') {
-        return Response.json({ signInAvailable: true, player: { id: 42, username: 'mira-dev' } });
+        return Response.json({
+          signInAvailable: true,
+          player: { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' },
+        });
       }
       if (path !== '/api/progress') {
         return Response.json({ levels: levels.map(({ id }) => id), galaxies: [], problems: [] });

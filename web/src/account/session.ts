@@ -1,10 +1,18 @@
 import { z } from 'zod';
 
-const sessionSchema = z.object({
-  signInAvailable: z.boolean(),
-  player: z.object({ id: z.number(), username: z.string() }).nullable(),
+const playerSchema = z.object({
+  id: z.number(),
+  username: z.string(),
+  /** Tells a new account from one the same player has deleted. */
+  signedUpAt: z.string(),
 });
 
+const sessionSchema = z.object({
+  signInAvailable: z.boolean(),
+  player: playerSchema.nullable(),
+});
+
+export type Player = z.infer<typeof playerSchema>;
 export type Session = z.infer<typeof sessionSchema>;
 
 /** Null when the API can't be reached, which says nothing about who is signed in. */

@@ -17,7 +17,11 @@ export async function showSession(request: Request, env: Env): Promise<Response>
   const session = token ? await findSession(env.DB, token, new Date()) : null;
   const response = Response.json({
     signInAvailable: oauthApp(request, env) !== null,
-    player: session && { id: session.player.githubId, username: session.player.username },
+    player: session && {
+      id: session.player.githubId,
+      username: session.player.username,
+      signedUpAt: session.signedUpAt,
+    },
   });
   if (token && !session) {
     response.headers.append('Set-Cookie', clearCookie(cookieNames.session));

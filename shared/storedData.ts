@@ -36,7 +36,7 @@ export const storedData = [
   },
   {
     what: 'When you first signed in, and roughly when you last played',
-    why: 'To delete accounts nobody uses any more.',
+    why: 'To delete accounts nobody uses any more, and to tell a new account from one you deleted.',
     columns: ['players.signed_up_at', 'players.last_played_at'],
   },
   {

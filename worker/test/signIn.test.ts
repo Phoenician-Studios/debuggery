@@ -108,7 +108,7 @@ describe('coming back from GitHub', () => {
 
     expect(await (await sessionFor(token)).json()).toEqual({
       signInAvailable: true,
-      player: { id: 42, username: 'mira-dev' },
+      player: { id: 42, username: 'mira-dev', signedUpAt: expect.any(String) },
     });
     const { results } = await env.DB.prepare('SELECT * FROM players').all();
     expect(results).toEqual([

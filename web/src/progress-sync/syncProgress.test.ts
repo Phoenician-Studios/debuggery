@@ -7,6 +7,7 @@ import { syncProgress } from './syncProgress.ts';
 import { loadSyncRecord, updateSyncRecord } from './syncRecord.ts';
 
 const playerId = 42;
+const player = { id: playerId, signedUpAt: '2026-12-01' };
 
 /** An account that follows the API's rules, for any number of browsers to share. */
 function fakeAccount() {
@@ -45,7 +46,7 @@ function resetIn(store: KeyValueStore) {
 }
 
 let account: ReturnType<typeof fakeAccount>;
-const sync = (store: KeyValueStore, api = account.api) => syncProgress(store, api, playerId);
+const sync = (store: KeyValueStore, api = account.api) => syncProgress(store, api, player);
 
 beforeEach(() => {
   account = fakeAccount();
@@ -202,12 +203,32 @@ describe('syncProgress', () => {
 
   it('leaves a new player’s account alone when the last one had a reset waiting', async () => {
     const store = browserWith({});
-    await syncProgress(store, account.api, 7);
+    await syncProgress(store, account.api, { ...player, id: 7 });
     resetIn(store);
     await sync(store);
 
     expect(account.countResets()).toBe(0);
     expect(loadSyncRecord(store)).toMatchObject({ playerId, pendingResetId: null });
+  });
+
+  it('drops what it knew of an account the player has deleted and made again', async () => {
+    const store = browserWith({ bestScores: { a: 90 } });
+    await sync(store);
+    addProgress(store, { ...noProgress, bestScores: { b: 20 } });
+    updateSyncRecord(store, { pendingResetId: crypto.randomUUID() });
+
+    account = fakeAccount();
+    await account.api.reset('the new account’s own id');
+    await sync(browserWith({ bestScores: { b: 70 } }));
+    const signedUpAgain = { ...player, signedUpAt: '2026-12-02' };
+    await syncProgress(store, account.api, signedUpAgain);
+
+    expect(account.saved().bestScores).toEqual({ b: 70 });
+    expect(readProgress(store).bestScores).toEqual({ b: 70 });
+    expect(loadSyncRecord(store)).toMatchObject({
+      signedUpAt: '2026-12-02',
+      pendingResetId: null,
+    });
   });
 
   it('leaves out what the API would refuse, without deleting it here', async () => {

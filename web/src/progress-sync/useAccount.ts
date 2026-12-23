@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { deleteAccount, fetchSession, signOut, type Session } from '../account/session.ts';
+import {
+  deleteAccount,
+  fetchSession,
+  signOut,
+  type Player,
+  type Session,
+} from '../account/session.ts';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { holdsProgress } from './browserProgress.ts';
 import { progressApi, SignedOutError } from './progressApi.ts';
@@ -33,7 +39,7 @@ export function useAccount(store: KeyValueStore): Account {
   const work = useRef({ isRunning: false, isWaiting: false });
 
   const sync = useCallback(
-    async (playerId: number) => {
+    async (player: Player) => {
       if (work.current.isRunning) {
         work.current.isWaiting = true;
         return;
@@ -43,7 +49,7 @@ export function useAccount(store: KeyValueStore): Account {
       try {
         do {
           work.current.isWaiting = false;
-          await syncProgress(store, progressApi, playerId);
+          await syncProgress(store, progressApi, player);
         } while (work.current.isWaiting);
         setSaveStatus('saved');
         setStoreVersion((version) => version + 1);
@@ -65,7 +71,7 @@ export function useAccount(store: KeyValueStore): Account {
       void fetchSession().then((found) => {
         if (!found) return;
         setSession(found);
-        if (found.player) void sync(found.player.id);
+        if (found.player) void sync(found.player);
         else updateSyncRecord(store, { isSignedIn: false });
       });
     catchUp();
@@ -82,10 +88,10 @@ export function useAccount(store: KeyValueStore): Account {
     return () => window.removeEventListener('storage', followOtherTabs);
   }, []);
 
-  const playerId = session?.player?.id;
+  const player = session?.player ?? null;
   const save = useCallback(() => {
-    if (playerId !== undefined) void sync(playerId);
-  }, [playerId, sync]);
+    if (player) void sync(player);
+  }, [player, sync]);
 
   /** Shows the player as signed out once the server agrees. Their progress here stays. */
   async function leave(
@@ -106,7 +112,7 @@ export function useAccount(store: KeyValueStore): Account {
     storeVersion,
     save,
     reset: () => {
-      noteReset(store, playerId ?? null);
+      noteReset(store, player);
       save();
     },
     signOut: () => leave(signOut),

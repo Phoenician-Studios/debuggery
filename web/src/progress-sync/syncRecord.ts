@@ -1,10 +1,12 @@
 import { z } from 'zod';
+import type { Player } from '../account/session.ts';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 
 const storageKey = 'debuggery.sync';
 
 const syncRecordSchema = z.object({
   playerId: z.number(),
+  signedUpAt: z.string(),
   /**
    * The player's last reset at the last sync, or null before the first one. When the account has
    * another, a different device has reset.
@@ -27,10 +29,14 @@ export function loadSyncRecord(store: KeyValueStore): SyncRecord | null {
   }
 }
 
+/** Which account a record is about. The same player can delete one and make another. */
+export type AccountRef = Pick<Player, 'id' | 'signedUpAt'>;
+
 export function isSameRecord(a: SyncRecord | null, b: SyncRecord | null): boolean {
   if (!a || !b) return a === b;
   return (
     a.playerId === b.playerId &&
+    a.signedUpAt === b.signedUpAt &&
     a.lastResetId === b.lastResetId &&
     a.isSignedIn === b.isSignedIn &&
     a.pendingResetId === b.pendingResetId
@@ -50,13 +56,18 @@ export function saveSyncRecord(store: KeyValueStore, record: SyncRecord): void {
  * null while the API hasn't said who is signed in. Then it goes by the last sync, and does
  * nothing after a sign-out, when a reset is about this browser only.
  */
-export function noteReset(store: KeyValueStore, playerId: number | null): void {
+export function noteReset(store: KeyValueStore, account: AccountRef | null): void {
   const record = loadSyncRecord(store);
   const waiting = () => ({ isSignedIn: true, pendingResetId: crypto.randomUUID() });
-  if (record && (playerId === null ? record.isSignedIn : record.playerId === playerId)) {
+  const isAboutRecord =
+    account === null
+      ? record?.isSignedIn
+      : record?.playerId === account.id && record.signedUpAt === account.signedUpAt;
+  if (record && isAboutRecord) {
     saveSyncRecord(store, { ...record, ...waiting() });
-  } else if (playerId !== null) {
-    saveSyncRecord(store, { playerId, lastResetId: null, ...waiting() });
+  } else if (account !== null) {
+    const { id: playerId, signedUpAt } = account;
+    saveSyncRecord(store, { playerId, signedUpAt, lastResetId: null, ...waiting() });
   }
 }
 

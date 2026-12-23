@@ -18,7 +18,10 @@ const signedOut: Account = {
 };
 const signedIn: Account = {
   ...signedOut,
-  session: { signInAvailable: true, player: { id: 42, username: 'mira-dev' } },
+  session: {
+    signInAvailable: true,
+    player: { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' },
+  },
 };
 
 afterEach(cleanup);
