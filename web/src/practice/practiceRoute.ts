@@ -6,7 +6,7 @@ export type PracticeRoute =
   | { screen: 'problem'; problemId: string }
   | { screen: 'blueprint'; blueprintId: string }
   | { screen: 'learn' }
-  | { screen: 'track'; track: TrackId }
+  | { screen: 'track'; track: TrackId; stage?: string }
   | { screen: 'lesson'; lessonId: string };
 
 export const problemsHref = '#/problems';
@@ -22,8 +22,9 @@ export function lessonHref(lessonId: string): string {
   return `${lessonsPath}/${lessonId}`;
 }
 
-export function trackHref(track: TrackId): string {
-  return `${lessonsPath}/track/${track}`;
+/** With a stage, the page opens at that part of the track. */
+export function trackHref(track: TrackId, stage?: string): string {
+  return [lessonsPath, 'track', track, ...(stage ? [stage] : [])].join('/');
 }
 
 export function blueprintHref(blueprintId: string): string {
@@ -31,14 +32,15 @@ export function blueprintHref(blueprintId: string): string {
 }
 
 const blueprintPath = /^#\/blueprints\/([a-z0-9-]+)\/?$/;
-const trackPath = /^#\/lessons\/track\/([a-z-]+)\/?$/;
+const trackPath = /^#\/lessons\/track\/([a-z-]+)(?:\/([a-z0-9-]+))?\/?$/;
 const learnPath = /^#\/(learn|lessons)\/?$/;
 const practicePath = /^#\/(problems|lessons)(?:\/([a-z0-9-]+))?\/?$/;
 
 /** Null when the address belongs to another part of the site. */
 export function parsePracticeRoute(hash: string): PracticeRoute | null {
-  const track = trackIdSchema.safeParse(trackPath.exec(hash)?.[1]);
-  if (track.success) return { screen: 'track', track: track.data };
+  const [, trackId, stage] = trackPath.exec(hash) ?? [];
+  const track = trackIdSchema.safeParse(trackId);
+  if (track.success) return { screen: 'track', track: track.data, ...(stage && { stage }) };
   // Lessons had a page of their own before Learn, and links to it are still around.
   if (learnPath.test(hash)) return { screen: 'learn' };
   const blueprintId = blueprintPath.exec(hash)?.[1];

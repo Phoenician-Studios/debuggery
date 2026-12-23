@@ -160,6 +160,7 @@
   color: var(--code-muted);
 }
 
+/* Words for a screen reader, where a sign or a color says it to everyone else. */
 .visually-hidden {
   position: absolute;
   width: 1px;

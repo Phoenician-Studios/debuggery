@@ -264,7 +264,6 @@
   color: var(--code-muted);
 }
 
-/* Reading it aloud needs the word that the sign and the color stand for. */
 .choice__why-not {
   color: var(--bad);
 }

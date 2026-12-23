@@ -1,4 +1,4 @@
-# 0015: Blueprints play a design in the player's browser
+# 0016: Blueprints play a design in the player's browser
 
 Status: Proposed (2026-12-23)
 

@@ -1,11 +1,12 @@
 {
   "id": "angular-loading-data",
   "track": "angular",
-  "order": 6,
+  "order": 5,
+  "stage": "real-data",
+  "buildsOn": ["angular-signals", "angular-services"],
   "title": "Loading data with resource",
   "summary": "Loading, failed, there, and nothing out of date.",
   "terms": ["httpResource"],
   "minutes": 6,
-  "concepts": ["async", "http-apis", "state"],
-  "buildsOn": ["angular-signals", "angular-services"]
+  "concepts": ["async", "http-apis", "state"]
 }

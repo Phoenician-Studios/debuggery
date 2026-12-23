@@ -2,6 +2,7 @@
   "id": "spring-configuration",
   "track": "spring",
   "order": 4,
+  "stage": "a-working-api",
   "title": "Configuration",
   "summary": "Settings that change between your laptop and production.",
   "minutes": 5,
