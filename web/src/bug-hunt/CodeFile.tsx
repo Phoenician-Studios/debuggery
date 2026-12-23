@@ -9,7 +9,7 @@ interface CodeFileProps {
   file: Recording['files'][number];
   /** The Probes that sit in this file. */
   probes: readonly Probe[];
-  round: RoundState;
+  round: Pick<RoundState, 'stage' | 'openedProbeIds' | 'wrongLines'>;
   fault: LineRef;
   onMove: (action: RoundAction) => void;
 }

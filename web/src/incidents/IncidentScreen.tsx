@@ -1,0 +1,218 @@
+import { useEffect, useMemo, useReducer, useState } from 'react';
+import { difficultyColors } from '../difficulty/difficulty.ts';
+import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
+import { MissPhrase } from '../miss/MissPhrase.tsx';
+import { getsThePhrase } from '../miss/miss.ts';
+import { usePageHeading } from '../practice/usePageHeading.ts';
+import { hashString, seededRandom } from '../random.ts';
+import { ChoiceList } from './ChoiceList.tsx';
+import { CodeEvidence } from './CodeEvidence.tsx';
+import { DatabaseEvidence } from './DatabaseEvidence.tsx';
+import { Debrief } from './Debrief.tsx';
+import { DeploysEvidence } from './DeploysEvidence.tsx';
+import { describeLatest, isMiss } from './feedback.ts';
+import { HintList } from './HintList.tsx';
+import {
+  currentScore,
+  investigate,
+  isPinned,
+  newInvestigation,
+  type Investigation,
+  type InvestigationAction,
+} from './investigation.ts';
+import { LogsEvidence } from './LogsEvidence.tsx';
+import { dayAndTime } from './moments.ts';
+import { PinList } from './PinList.tsx';
+import type { PinBoard } from './pins.ts';
+import type { IncidentRecording } from './recording.ts';
+import { costs } from './scoring.ts';
+import { Steps } from './Steps.tsx';
+import { Tabs, type Tab } from './Tabs.tsx';
+import './incidents.css';
+
+export interface IncidentScreenProps {
+  incident: IncidentRecording;
+  wayBack: { name: string; href: string };
+  /** An easy bug for someone who'd rather start there, or null when they're all solved. */
+  easierBug: { href: string } | null;
+  onResolved: (incidentId: string, score: number) => void;
+}
+
+type EvidenceKind = 'logs' | 'database' | 'deploys' | 'code';
+
+export function IncidentScreen({ incident, wayBack, easierBug, onResolved }: IncidentScreenProps) {
+  const [investigation, dispatch] = useReducer(
+    (state: Investigation, action: InvestigationAction) => investigate(incident, state, action),
+    newInvestigation,
+  );
+  const [evidence, setEvidence] = useState<EvidenceKind>('logs');
+  const headingRef = usePageHeading();
+  const { stage, moves } = investigation;
+  const score = currentScore(investigation);
+  const misses = moves.filter(isMiss).length;
+  const isLatestPhrased = isMiss(moves.at(-1)) && getsThePhrase(misses);
+
+  useEffect(() => {
+    if (stage === 'resolved') onResolved(incident.id, score);
+    // Only the moment it's resolved matters. The score and the callback can't change after that.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage]);
+
+  const pinBoard: PinBoard = {
+    isPinned: (pinId) => isPinned(investigation, pinId),
+    toggle: (pin) => dispatch({ type: 'toggle-pin', pin }),
+  };
+  const tabs: Tab<EvidenceKind>[] = [
+    {
+      id: 'logs',
+      name: 'Logs',
+      content: <LogsEvidence logs={incident.logs} pinBoard={pinBoard} />,
+    },
+    {
+      id: 'database',
+      name: 'Database',
+      content: <DatabaseEvidence tables={incident.tables} pinBoard={pinBoard} />,
+    },
+    {
+      id: 'deploys',
+      name: 'Deploys',
+      content: <DeploysEvidence deploys={incident.deploys} pinBoard={pinBoard} />,
+    },
+    {
+      id: 'code',
+      name: 'Code',
+      content: (
+        <CodeEvidence
+          incident={incident}
+          investigation={investigation}
+          onAccuse={(line) => dispatch({ type: 'accuse-line', line })}
+        />
+      ),
+    },
+  ];
+
+  return (
+    <article className="incident" style={{ '--star': difficultyColors[incident.difficulty] }}>
+      <header className="incident__header">
+        <a className="back-link" href={wayBack.href}>
+          ← {wayBack.name}
+        </a>
+        <h1 ref={headingRef} tabIndex={-1}>
+          {incident.title}
+        </h1>
+        <p>
+          <DifficultyLabel difficulty={incident.difficulty} /> · about {incident.minutes} min. You
+          don’t need to have been on call before, and looking around is free.
+          {easierBug && (
+            <>
+              {' '}
+              New here? <a href={easierBug.href}>Start with a smaller bug</a>.
+            </>
+          )}
+        </p>
+      </header>
+
+      <div className="incident__brief">
+        <section className="alert" aria-label="The alert">
+          <p className="alert__from">
+            <span>{incident.alert.from}</span>
+            <span>{dayAndTime(incident.alert.at)}</span>
+          </p>
+          <blockquote>{incident.alert.message}</blockquote>
+        </section>
+        <Steps stage={stage} />
+      </div>
+
+      <div className="incident__work">
+        {stage === 'resolved' && <Debrief incident={incident} investigation={investigation} />}
+        <section aria-labelledby="evidence-heading">
+          <h2 id="evidence-heading" className="visually-hidden">
+            Evidence
+          </h2>
+          <Tabs label="Evidence" tabs={tabs} current={evidence} onChange={setEvidence} />
+        </section>
+      </div>
+
+      <div className="incident__desk">
+        <div className="incident__status" data-pinned={stage !== 'resolved'}>
+          {stage !== 'resolved' && (
+            <p className="incident__score">
+              Score if you solve it now: <strong>{score}</strong>
+            </p>
+          )}
+          <p role="status" className="feedback">
+            {/* A new element per move, so two of the same in a row are both announced. */}
+            <span key={moves.length} className="feedback__message">
+              {isLatestPhrased && <MissPhrase />}
+              {describeLatest(investigation)}
+            </span>
+          </p>
+        </div>
+        <Question incident={incident} investigation={investigation} dispatch={dispatch} />
+        <PinList pins={investigation.pins} onRemove={pinBoard.toggle} />
+        {stage === 'find-the-cause' && (
+          <HintList
+            hints={incident.hints}
+            openedCount={investigation.hintsOpened}
+            onOpen={() => dispatch({ type: 'open-hint' })}
+          />
+        )}
+      </div>
+    </article>
+  );
+}
+
+interface QuestionProps {
+  incident: IncidentRecording;
+  investigation: Investigation;
+  dispatch: (action: InvestigationAction) => void;
+}
+
+/** The answers to choose from, in the steps that have any. The cause is found in the evidence. */
+function Question({ incident, investigation, dispatch }: QuestionProps) {
+  const fixes = useMemo(() => inFixedOrder(incident.fixes, incident.id), [incident]);
+  const preventions = useMemo(() => inFixedOrder(incident.preventions, incident.id), [incident]);
+
+  switch (investigation.stage) {
+    case 'find-the-cause':
+    case 'resolved':
+      return null;
+    case 'pick-the-fix':
+      return (
+        <ChoiceList
+          key="fix"
+          question="How would you fix it?"
+          choices={fixes}
+          ruledOut={Object.fromEntries(
+            incident.fixes
+              .filter(({ id }) => investigation.wrongFixIds.includes(id))
+              .map(({ id, result }) => [id, result]),
+          )}
+          onChoose={(fixId) => dispatch({ type: 'choose-fix', fixId })}
+        >
+          We ran the code with each of these. A wrong pick costs {costs['wrong-fix']} points.
+        </ChoiceList>
+      );
+    case 'prevent-it':
+      return (
+        <ChoiceList
+          key="prevention"
+          question="What would you do first, so it doesn’t happen again?"
+          choices={preventions}
+          onChoose={(preventionId) => dispatch({ type: 'choose-prevention', preventionId })}
+        >
+          There’s more than one good answer, and you get one pick. You’ll see what each of them
+          gives you and what it costs.
+        </ChoiceList>
+      );
+  }
+}
+
+/** Shuffled, because the files list the right answer first, but the same for everyone. */
+function inFixedOrder<T extends { id: string }>(items: readonly T[], seed: string): T[] {
+  const random = seededRandom(hashString(seed));
+  return items
+    .map((item) => ({ item, place: random() }))
+    .sort((a, b) => a.place - b.place)
+    .map(({ item }) => item);
+}
