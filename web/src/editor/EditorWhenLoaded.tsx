@@ -26,7 +26,6 @@ export function EditorWhenLoaded({
   const [Editor, setEditor] = useState<typeof CodeEditor>();
   const [hasFailed, setHasFailed] = useState(false);
   const hostRef = useRef<HTMLDivElement>(null);
-  const hadFocus = useRef(false);
   /**
    * The height the code took up. The editor guesses its own until it's scrolled into view, so
    * without this the page would jump under someone reading further down.
@@ -38,7 +37,6 @@ export function EditorWhenLoaded({
     loadEditor().then(
       (editor) => {
         if (!isCurrent) return;
-        hadFocus.current = hostRef.current?.contains(document.activeElement) ?? false;
         setHeldHeight(hostRef.current?.offsetHeight);
         setEditor(() => editor.CodeEditor);
       },
@@ -48,13 +46,6 @@ export function EditorWhenLoaded({
       isCurrent = false;
     };
   }, [loadEditor]);
-
-  // Someone who had tabbed to the code would otherwise be sent back to the top of the page.
-  useEffect(() => {
-    if (Editor && hadFocus.current) {
-      hostRef.current?.querySelector<HTMLElement>('[role="textbox"]')?.focus();
-    }
-  }, [Editor]);
 
   useEffect(() => {
     if (heldHeight === undefined) return;

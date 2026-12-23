@@ -1,6 +1,5 @@
 // @vitest-environment jsdom
 import { cleanup, configure, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { colorCode } from './colorCode.ts';
@@ -30,19 +29,6 @@ it('shows the code to read until the editor arrives', async () => {
   expect(screen.queryByRole('group', { name: 'Lamp' })).not.toBeInTheDocument();
   expect(document.body).toHaveFocus();
   await expectNoAxeViolations(container);
-});
-
-it('keeps the focus on the code when the editor takes its place', async () => {
-  let arrive = () => {};
-  const loadEditor = async () => {
-    await new Promise<void>((resolve) => (arrive = resolve));
-    return import('./CodeEditor.tsx');
-  };
-  render(<EditorWhenLoaded {...props} loadEditor={loadEditor} />);
-  await userEvent.tab();
-  expect(screen.getByRole('group', { name: 'Lamp' })).toHaveFocus();
-  arrive();
-  expect(await screen.findByRole('textbox', { name: 'Lamp' })).toHaveFocus();
 });
 
 it("leaves the code to read when the editor can't be downloaded", async () => {
