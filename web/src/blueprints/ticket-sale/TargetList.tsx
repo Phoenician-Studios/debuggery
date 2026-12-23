@@ -1,6 +1,17 @@
 import type { TargetResult } from './targets.ts';
 import { targetWording } from './wording.ts';
 
+/** What a design has to reach, before there's a run to judge. */
+export function TargetGoals() {
+  return (
+    <ul className="targets targets--goals">
+      {Object.entries(targetWording).map(([id, { goal }]) => (
+        <li key={id}>{goal}</li>
+      ))}
+    </ul>
+  );
+}
+
 interface TargetListProps {
   targets: readonly TargetResult[];
   before?: readonly TargetResult[] | undefined;

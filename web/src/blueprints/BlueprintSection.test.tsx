@@ -47,6 +47,7 @@ describe('the ticket sale', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
     expect(screen.getByRole('status')).toHaveTextContent('Not run yet');
     expect(screen.getByRole('heading', { name: '1 server' })).toBeInTheDocument();
+    expect(screen.getByText('No seat is sold twice')).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
@@ -61,6 +62,29 @@ describe('the ticket sale', () => {
     expect(within(findings).getAllByRole('listitem')[0]).toHaveTextContent('The servers');
     expect(screen.getByLabelText('The database')).not.toBeChecked();
     await expectNoAxeViolations(container);
+  });
+
+  it('plays the evening, and jumps to the moment something broke', async () => {
+    const { user } = open();
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    const time = await screen.findByRole('slider', { name: 'Time' });
+    expect(time).toHaveAttribute('aria-valuetext', '19:00:10');
+
+    await user.click(screen.getByRole('button', { name: 'Play' }));
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '19:06:11' }));
+    expect(time).toHaveFocus();
+    expect(time).toHaveAttribute('aria-valuetext', '19:06:20');
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+  });
+
+  it('leads from the results back to the design', async () => {
+    const { user } = open();
+    expect(screen.queryByRole('button', { name: 'Change it' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await user.click(await screen.findByRole('button', { name: 'Change it' }));
+    await user.tab();
+    expect(screen.getByLabelText('How many')).toHaveFocus();
   });
 
   // Holds that run out sell seats twice too, so the finding can't claim to know how it happened.

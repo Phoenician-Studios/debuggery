@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Tabs } from '../../evidence/Tabs.tsx';
 import { lessonHref } from '../../practice/practiceRoute.ts';
 import { LineChart, type Point } from '../LineChart.tsx';
@@ -10,6 +10,7 @@ import type { Sample } from './simulate.ts';
 import { SystemDiagram } from './SystemDiagram.tsx';
 import { seatsToSell, sellWithinMinutes } from './targets.ts';
 import { weakSpotWording } from './wording.ts';
+import { useReplay } from './useReplay.ts';
 import type { WeakSpot } from './weakSpots.ts';
 import { clockTime, count } from './words.ts';
 
@@ -18,7 +19,9 @@ type EvidenceKind = 'customers' | 'database' | 'logs';
 /** Why an evening went the way it did. Mount it anew for every run. */
 export function Results({ run, before }: { run: Run; before?: Run | undefined }) {
   const { weakSpots, samples, stories, logs, tables } = run.report;
-  const [now, setNow] = useState(() => worstMoment(samples, weakSpots));
+  const [start] = useState(() => worstMoment(samples, weakSpots));
+  const { now, isPlaying, show, toggle } = useReplay(samples.length, start);
+  const timeRef = useRef<HTMLInputElement>(null);
   const [evidence, setEvidence] = useState<EvidenceKind>('customers');
   const sample = samples[now];
   const end = samples.at(-1)?.at ?? 0;
@@ -42,26 +45,32 @@ export function Results({ run, before }: { run: Run; before?: Run | undefined })
     />
   );
 
+  /** Moving to the slider also brings the diagram into view. */
+  function showMoment(at: number) {
+    show(sampleAt(samples, at));
+    timeRef.current?.focus();
+  }
+
   return (
     <>
-      <Findings weakSpots={weakSpots} guess={run.guess} />
-
       <section className="replay" aria-labelledby="replay-heading">
         <h3 id="replay-heading">The evening, minute by minute</h3>
-        <label className="replay__time">
-          <span>
-            Showing <strong>{clockTime(sample?.at ?? 0)}</strong>
-          </span>
+        <div className="replay__time">
+          <button type="button" className="button button--quiet" onClick={toggle}>
+            {isPlaying ? 'Pause' : 'Play'}
+          </button>
+          <strong>{clockTime(sample?.at ?? 0)}</strong>
           <input
+            ref={timeRef}
             type="range"
             min={0}
             max={samples.length - 1}
             value={now}
             aria-label="Time"
             aria-valuetext={clockTime(sample?.at ?? 0)}
-            onChange={(event) => setNow(Number(event.target.value))}
+            onChange={(event) => show(Number(event.target.value))}
           />
-        </label>
+        </div>
         <SystemDiagram design={run.design} sample={sample} />
         <div className="charts">
           {chart('Slow or failed requests in 10 seconds', ({ poorRequests }) => poorRequests)}
@@ -77,6 +86,8 @@ export function Results({ run, before }: { run: Run; before?: Run | undefined })
           {before && ' The faint line is your last run.'}
         </p>
       </section>
+
+      <Findings weakSpots={weakSpots} guess={run.guess} onShow={showMoment} />
 
       <Tabs
         label="Evidence"
@@ -96,7 +107,13 @@ export function Results({ run, before }: { run: Run; before?: Run | undefined })
   );
 }
 
-function Findings({ weakSpots, guess }: { weakSpots: readonly WeakSpot[]; guess: Guess | null }) {
+interface FindingsProps {
+  weakSpots: readonly WeakSpot[];
+  guess: Guess | null;
+  onShow: (at: number) => void;
+}
+
+function Findings({ weakSpots, guess, onShow }: FindingsProps) {
   const [first] = weakSpots;
   return (
     <section className="findings" aria-labelledby="findings-heading">
@@ -115,8 +132,11 @@ function Findings({ weakSpots, guess }: { weakSpots: readonly WeakSpot[]; guess:
             const { name, finding, lesson } = weakSpotWording[id];
             return (
               <li key={id}>
-                <strong>{name}</strong>, at {clockTime(at)}. {finding}{' '}
-                <a href={lessonHref(lesson.id)}>Read about {lesson.name}</a>.
+                <strong>{name}</strong>, at{' '}
+                <button type="button" className="text-button" onClick={() => onShow(at)}>
+                  {clockTime(at)}
+                </button>
+                . {finding} <a href={lessonHref(lesson.id)}>Read about {lesson.name}</a>.
               </li>
             );
           })}
@@ -133,14 +153,17 @@ function nameOf(id: WeakSpot['id']): string {
 
 /** The replay opens where things first went wrong, or else at the busiest moment. */
 function worstMoment(samples: readonly Sample[], [first]: readonly WeakSpot[]): number {
-  if (first)
-    return Math.max(
-      0,
-      samples.findIndex(({ at }) => at >= first.at),
-    );
+  if (first) return sampleAt(samples, first.at);
   const busiest = Math.max(...samples.map(({ requests }) => requests));
   return Math.max(
     0,
     samples.findIndex(({ requests }) => requests === busiest),
+  );
+}
+
+function sampleAt(samples: readonly Sample[], seconds: number): number {
+  return Math.max(
+    0,
+    samples.findIndex(({ at }) => at >= seconds),
   );
 }

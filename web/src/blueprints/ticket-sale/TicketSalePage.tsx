@@ -19,7 +19,7 @@ import {
   type Guess,
 } from './session.ts';
 import { SystemDiagram } from './SystemDiagram.tsx';
-import { TargetList } from './TargetList.tsx';
+import { TargetGoals, TargetList } from './TargetList.tsx';
 import { Walkthrough } from './Walkthrough.tsx';
 import { weakSpotIds } from './weakSpots.ts';
 import { weakSpotWording } from './wording.ts';
@@ -35,6 +35,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
   const [session, dispatch] = useReducer(play, newSession);
   const [status, setStatus] = useState<'idle' | 'running' | 'failed'>('idle');
   const evening = useRef<EveningRun | null>(null);
+  const designRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLHeadingElement>(null);
   const { design, guess, runs } = session;
   const latest = runs.at(-1);
@@ -86,7 +87,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
       <Brief />
 
       <div className="blueprint__work">
-        <div className="blueprint__design">
+        <div className="blueprint__design" ref={designRef} tabIndex={-1}>
           {/* Fixed while an evening runs, so the results always belong to what's on screen. */}
           <fieldset className="blueprint__fields" disabled={status === 'running'}>
             <legend className="visually-hidden">Design and guess</legend>
@@ -123,13 +124,15 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
             <section aria-labelledby="diagram-heading">
               <h2 id="diagram-heading">What the team built</h2>
               <SystemDiagram design={design} />
+              <h3>What it has to do</h3>
+              <TargetGoals />
             </section>
           )}
         </div>
       </div>
 
       <div className="run-bar">
-        <p role="status">
+        <p role="status" data-result={status === 'idle' && latest !== undefined}>
           {status === 'running'
             ? 'The evening is running…'
             : status === 'failed'
@@ -138,6 +141,18 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
                 ? `${metCount} of ${latest.report.targets.length} targets met`
                 : 'Not run yet'}
         </p>
+        {latest && (
+          <button
+            type="button"
+            className="button button--quiet run-bar__back"
+            onClick={() => {
+              designRef.current?.focus({ preventScroll: true });
+              designRef.current?.scrollIntoView();
+            }}
+          >
+            Change it
+          </button>
+        )}
         <button
           type="button"
           className="button"
@@ -175,12 +190,14 @@ function GuessPicker({ guess, onGuess }: { guess: Guess | null; onGuess: (guess:
     <fieldset className="decision guess">
       <legend>What will break first?</legend>
       <p>A guess, if you like. It isn’t scored.</p>
-      {[...weakSpotIds, 'nothing' as const].map((id) => (
-        <label key={id} className="choice">
-          <input type="radio" name="guess" checked={guess === id} onChange={() => onGuess(id)} />
-          <span>{id === 'nothing' ? 'Nothing' : weakSpotWording[id].name}</span>
-        </label>
-      ))}
+      <div className="guess__choices">
+        {[...weakSpotIds, 'nothing' as const].map((id) => (
+          <label key={id} className="choice">
+            <input type="radio" name="guess" checked={guess === id} onChange={() => onGuess(id)} />
+            <span>{id === 'nothing' ? 'Nothing' : weakSpotWording[id].name}</span>
+          </label>
+        ))}
+      </div>
     </fieldset>
   );
 }

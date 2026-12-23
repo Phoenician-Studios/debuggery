@@ -110,6 +110,24 @@
   accent-color: var(--starlight);
 }
 
+/* Side by side, because a guess shouldn't take more room than a decision. */
+.guess__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.guess .choice {
+  gap: 0.5rem;
+  padding: 0 0.9rem 0 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 1.4rem;
+}
+
+.guess .choice:has(:checked) {
+  border-color: var(--starlight);
+}
+
 .number-field {
   display: flex;
   flex-wrap: wrap;
@@ -180,28 +198,98 @@
   font-size: 0.9rem;
 }
 
+.system__box > :is(.racks, .places, .hall) {
+  margin-block: 0.75rem 0.5rem;
+}
+
 .system__box .system__state {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
-.system__meter {
-  display: block;
-  height: 0.4rem;
-  margin: 0.6rem 0 0.4rem;
-  overflow: hidden;
-  border-radius: 0.2rem;
+.racks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* One square for each request that fits at a time. */
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  width: fit-content;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--space);
+}
+
+.racks .places {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+}
+
+.places > span {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 0.15rem;
   background: var(--line);
 }
 
-.system__meter > span {
-  display: block;
-  height: 100%;
+.places > [data-lit='true'] {
   background: #8fc1ff;
 }
 
-.system__box[data-swamped='true'] .system__meter > span {
+.system__box[data-swamped='true'] .places > [data-lit='true'] {
   background: var(--bad);
+}
+
+.places[data-down='true'] {
+  border-style: dashed;
+  border-color: var(--bad);
+}
+
+.places[data-down='true'] > span {
+  background: none;
+}
+
+.hall {
+  display: grid;
+  grid-template-columns: repeat(25, 1fr);
+  gap: 0.2rem;
+  max-width: 22rem;
+}
+
+.hall > span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+[data-seat='free'] {
+  background: var(--line);
+}
+
+[data-seat='held'] {
+  background: #b98a3e;
+}
+
+[data-seat='sold'] {
+  background: var(--starlight);
+}
+
+.hall-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+}
+
+.hall-key i {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
 }
 
 /* Results */
@@ -218,6 +306,10 @@
   gap: 0 0.75rem;
   padding: 0.6rem 0;
   border-top: 1px solid var(--line);
+}
+
+.targets--goals li {
+  display: block;
 }
 
 .targets__verdict {
@@ -237,6 +329,17 @@
   color: var(--ink-soft);
 }
 
+/* A time in a sentence that moves the replay there. */
+.text-button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .findings li + li {
   margin-top: 0.5rem;
 }
@@ -246,14 +349,23 @@
 }
 
 .replay__time {
-  display: grid;
-  gap: 0.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: center;
   margin-bottom: 1rem;
   font-variant-numeric: tabular-nums;
 }
 
+.replay__time .button {
+  min-width: 5.5rem;
+  padding-block: 0.5rem;
+}
+
 .replay__time input {
-  width: 100%;
+  flex: 1 1 14rem;
+  min-width: 0;
+  scroll-margin-top: 6rem;
   min-height: 2.75rem;
   margin: 0;
   accent-color: var(--starlight);
@@ -368,7 +480,7 @@
 }
 
 .run-bar p {
-  margin: 0;
+  margin: 0 auto 0 0;
 }
 
 .run-bar .button {
@@ -377,6 +489,22 @@
 
 .run-bar .button[aria-disabled='true'] {
   opacity: 0.6;
+}
+
+/* No room for it next to two buttons, and the results start with the same words. */
+@media (max-width: 30rem) {
+  .run-bar [data-result='true'] {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .run-bar .button {
+    flex: auto;
+  }
 }
 
 @media (min-width: 48rem) {
@@ -402,6 +530,33 @@
 }
 
 @media (min-width: 60rem) {
+  /* The brief takes less height this way, so the design is in view from the start. */
+  .blueprint__brief {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 36rem));
+    gap: 0 3rem;
+    max-width: none;
+    margin-block: 1rem 1.5rem;
+  }
+
+  .blueprint__brief > :not(p) {
+    grid-column: 1 / -1;
+    max-width: 72ch;
+  }
+
+  /* The design never leaves the screen here. */
+  .run-bar__back {
+    display: none;
+  }
+
+  .targets:not(.targets--goals) li {
+    grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .targets__actual {
+    grid-column: 3;
+  }
+
   .blueprint__work {
     grid-template-columns: 22rem 1fr;
     align-items: start;
