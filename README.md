@@ -118,6 +118,12 @@ Each incident lives in `incidents/<id>/`:
 
 `pnpm incidents:record` checks all of that and writes `web/src/incidents/recordings/<id>.json`, which is what the site shows. A Lead in `incident.json` names its line by the code on it, and recording fails if that line is gone. The scenario has to give the same result every time, so it needs a clock and ids of its own. [ADR 0013](docs/adr/0013-production-incidents.md) explains the format.
 
+## Blueprints
+
+A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening against it in their browser. The first one is at `#/blueprints/ticket-sale`. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
+
+The shared simulation is in `web/src/blueprints/engine/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. Each Blueprint has a folder of its own with its model, targets and page. `designs.test.ts` there proves that the first design fails, that different good designs pass both nights, and that each weak choice misses the target it should. Run it after changing any number in the model.
+
 ## Hosting
 
 The pages are static files, served as Cloudflare Workers static assets, which cost nothing. Cloudflare builds two copies from GitHub:

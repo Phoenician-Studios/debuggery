@@ -1,9 +1,16 @@
 import { useEffect } from 'react';
+import { ticketSale } from '../blueprints/catalog.ts';
 import { findLesson, lessonsIn } from '../lessons/catalog.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import { readingProgress } from '../lessons/readLessons.ts';
 import { findTrack, type TrackId } from '../lessons/tracks.ts';
-import { learnHref, lessonHref, problemsHref, trackHref } from '../practice/practiceRoute.ts';
+import {
+  blueprintHref,
+  learnHref,
+  lessonHref,
+  problemsHref,
+  trackHref,
+} from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { depthNames } from './depthNames.ts';
 import { byStage, readingTime, type StageLessons } from './stages.ts';
@@ -50,6 +57,12 @@ export function TrackScreen({ track, stageId, readIds }: TrackScreenProps) {
       {groups.map((group) => (
         <StageSection key={group.stage.id} {...group} readIds={readIds} />
       ))}
+      {track === 'system-design' && (
+        <p>
+          Ready to try it? <a href={blueprintHref(ticketSale.id)}>{ticketSale.title}</a>, and watch
+          a busy evening hit your design.
+        </p>
+      )}
       {track === 'javascript' && (
         <p>
           The <a href={problemsHref}>problems</a> let you practice the same ideas.

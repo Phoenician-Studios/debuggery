@@ -1,0 +1,17 @@
+/** What a list needs to know about a Blueprint. The page itself loads only when it's opened. */
+export interface BlueprintSummary {
+  id: string;
+  title: string;
+  about: string;
+  /** Roughly how long it takes. */
+  minutes: number;
+}
+
+export const ticketSale: BlueprintSummary = {
+  id: 'ticket-sale',
+  title: 'Sell 1,500 tickets to 20,000 people',
+  about: 'Repair a ticket shop, then watch a busy evening hit it.',
+  minutes: 25,
+};
+
+export const blueprints: readonly BlueprintSummary[] = [ticketSale];
