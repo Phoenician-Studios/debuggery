@@ -68,6 +68,8 @@ The site is static files only, served as Cloudflare Workers static assets with n
 
 [0004](docs/adr/0004-dev-site-and-a-production-branch.md) explains why.
 
+That will change once players can save their progress. Each site gets a small API under `/api` with a database of its own, and pages and assets are still served without running code. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs. None of it is built yet.
+
 To set them up from nothing, sign in to the debuggery Cloudflare account, open Workers & Pages, choose Create, then Import a repository. Do it once for each site:
 
 | Setting               | Production            | Dev                             |

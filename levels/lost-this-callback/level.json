@@ -5,7 +5,7 @@
   "stack": "Node, TypeScript",
   "difficulty": "easy",
   "topics": ["this", "classes", "callbacks"],
-  "bugReport": "The loading-dock screen crashes whenever someone scans a whole pallet at once. Scanning parcels one at a time works fine. The error on screen: \"TypeError: Cannot read properties of undefined (reading 'parcelCount')\". The manifest object definitely exists: we can see it in the debugger right before the scan.",
+  "bugReport": "The loading-dock screen crashes whenever someone scans a whole pallet at once. Scanning parcels one by one works fine. The error on screen says \"TypeError: Cannot read properties of undefined (reading 'parcelCount')\". The manifest object is definitely there. We can see it in the debugger right before the scan.",
   "show": ["src/manifest.ts"],
   "fixes": [
     {
@@ -27,6 +27,6 @@
       "correct": false
     }
   ],
-  "explanation": "In JavaScript, and so in TypeScript, this isn't fixed to the object a method was defined on. It's decided by how the function is called. manifest.addParcel(parcel) sets this to manifest. this.addParcel without the brackets is just the function itself, detached from the object, and forEach calls it as a plain function. Class code always runs in strict mode, so a plain call gets this as undefined, and this.parcelCount crashes. The probe inside addParcel shows this is undefined during the pallet scan.",
-  "bestPractice": "When you hand a method to something else to call later (forEach, map, setTimeout, an event listener, a promise's then), wrap it in an arrow function, (parcel) => this.addParcel(parcel), or bind it with this.addParcel.bind(this). Arrow functions don't have a this of their own, so inside one this means whatever it meant where the arrow was written. Copying the method into a variable detaches it in exactly the same way. TypeScript's public, private and protected only control what code may compile; they say nothing about what this is when the code runs. You can also declare the method as an arrow-function property, addParcel = (parcel) => { ... }, which is common in Angular and React components, at the cost of a new function per instance. The unbound-method rule in typescript-eslint flags a method passed around without its object."
+  "explanation": "In JavaScript, and so in TypeScript, this depends on how a function is called. manifest.addParcel(parcel) sets this to the manifest. this.addParcel without the brackets takes the function on its own, and forEach calls it as a plain function. Class code runs in strict mode, where a plain call gets undefined for this, so this.parcelCount throws. The probe inside addParcel shows this is undefined during a pallet scan. Copying the method into a variable loses the object the same way. TypeScript's public, private and protected decide what compiles; they have no effect on this at run time.",
+  "bestPractice": "When you pass a method to forEach, map, setTimeout, an event listener or then, wrap it in an arrow function, (parcel) => this.addParcel(parcel), or bind it. typescript-eslint's unbound-method rule flags a method passed around without its object."
 }
