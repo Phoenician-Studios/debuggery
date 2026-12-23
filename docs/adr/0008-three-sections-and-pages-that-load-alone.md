@@ -26,7 +26,7 @@ The practice pages also ship as one download. Opening the list of lessons fetche
 
 **A page downloads what it shows.**
 
-- Titles, summaries and tags are small and load with their list. The text and code of a Lesson, Problem or data structure load when that page opens, through `import.meta.glob` without `eager`.
+- Titles, summaries and tags are small and load with their list. The text and code of a Lesson, Problem or data structure load when that page opens, as one file per page.
 - The editor loads on pages that have one. The type checker loads after the first edit.
 - Every lazy page sits inside `LoadBoundary`, so a failed download has a way out.
 - An address that worked keeps working.
