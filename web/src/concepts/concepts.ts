@@ -69,6 +69,8 @@ const concepts = {
   'message-queues': { name: 'Message queues', about: 'Work that waits for its turn.' },
   'load-balancing': { name: 'Load balancing', about: 'Sharing requests between servers.' },
   sharding: { name: 'Sharding', about: 'Each database keeps a part of the data.' },
+  estimating: { name: 'Estimating', about: 'Rough numbers, before you build.' },
+  monitoring: { name: 'Monitoring', about: 'Seeing trouble before people report it.' },
   replication: { name: 'Replication', about: 'The same data in several places.' },
   observables: { name: 'Observables', about: 'Values that arrive over time.' },
 } as const satisfies Record<string, { name: string; about: string }>;
