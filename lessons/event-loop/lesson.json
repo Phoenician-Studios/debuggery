@@ -1,0 +1,11 @@
+{
+  "id": "event-loop",
+  "track": "javascript",
+  "order": 11,
+  "title": "What runs first?",
+  "summary": "One thread, two queues, and why the page freezes.",
+  "terms": ["event loop", "microtasks"],
+  "minutes": 6,
+  "concepts": ["async", "timers"],
+  "buildsOn": ["async"]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "react-testing",
+  "track": "react",
+  "order": 11,
+  "title": "Testing components",
+  "summary": "Find things the way people do, and wait for what comes later.",
+  "minutes": 7,
+  "concepts": ["testing", "components", "async"],
+  "buildsOn": ["react-state", "react-effects"]
+}

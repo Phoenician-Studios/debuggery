@@ -1,0 +1,14 @@
+{
+  "id": "reading-big-o",
+  "kind": "cost",
+  "order": 1,
+  "title": "Reading Big O",
+  "summary": "What O(n) says about code, and what it leaves out.",
+  "minutes": 7,
+  "problems": [],
+  "builds": [
+    { "id": "count-the-steps", "title": "Count the steps" },
+    { "id": "drop-the-constants", "title": "Why constants get dropped" }
+  ],
+  "costs": []
+}

@@ -1,0 +1,9 @@
+{
+  "id": "spring-mono-and-flux",
+  "track": "spring",
+  "order": 14,
+  "title": "Mono and Flux",
+  "summary": "A recipe for work that runs when somebody asks for the result.",
+  "minutes": 7,
+  "concepts": ["reactive", "async"]
+}

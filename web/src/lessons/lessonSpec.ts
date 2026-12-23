@@ -1,21 +1,24 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import { conceptIdSchema } from '../concepts/concepts.ts';
 import { trackIdSchema } from './tracks.ts';
+import { filledText, positiveInt, slug } from '../schemas.ts';
 
 /** The settings of a lesson: lessons/<id>/lesson.json. */
 export const lessonSpecSchema = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/),
+  id: slug,
   track: trackIdSchema,
   /** Where it comes in its track. Later lessons may lean on earlier ones. */
-  order: z.number().int().positive(),
+  order: positiveInt,
   /** The stage of the track it belongs to, for a track that has stages. */
-  stage: z.string().min(1).optional(),
+  stage: z.optional(filledText),
   /** Lessons whose ideas this one uses, by id. */
-  buildsOn: z.array(z.string().min(1)).default([]),
-  title: z.string().min(1),
-  summary: z.string().min(1),
-  minutes: z.number().int().positive(),
-  concepts: z.array(conceptIdSchema).min(1),
+  buildsOn: z._default(z.array(filledText), []),
+  title: filledText,
+  summary: filledText,
+  /** Names a reader may look it up by that its title and summary don't use, such as "N+1". */
+  terms: z._default(z.array(filledText), []),
+  minutes: positiveInt,
+  concepts: z.array(conceptIdSchema).check(z.minLength(1)),
 });
 
 export type LessonSpec = z.infer<typeof lessonSpecSchema>;

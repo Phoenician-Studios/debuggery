@@ -1,0 +1,2 @@
+Group 1: hall, kitchen, garden, attic, stairs
+Group 2: shed

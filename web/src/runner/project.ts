@@ -1,4 +1,5 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
+import { positiveInt } from '../schemas.ts';
 
 /** A small program to run: every file it has, and which of them to start from. */
 export interface Project {
@@ -12,11 +13,11 @@ export const testResultSchema = z.object({
   name: z.string(),
   passed: z.boolean(),
   /** Why it failed. */
-  message: z.string().optional(),
+  message: z.optional(z.string()),
 });
 
 /** Where a problem was found, when it can be pinned to a line the player can see. */
-const placeSchema = z.object({ path: z.string(), line: z.number().int().positive() });
+const placeSchema = z.object({ path: z.string(), line: positiveInt });
 
 /** What a running project reports, in the order it happens. */
 export const runEventSchema = z.discriminatedUnion('kind', [
@@ -25,7 +26,7 @@ export const runEventSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('test-started'), name: z.string() }),
   z.object({ kind: z.literal('test-finished'), test: testResultSchema }),
   /** The code never got as far as its tests: it doesn't parse, or it threw while loading. */
-  z.object({ kind: z.literal('crashed'), message: z.string(), place: placeSchema.optional() }),
+  z.object({ kind: z.literal('crashed'), message: z.string(), place: z.optional(placeSchema) }),
   z.object({ kind: z.literal('finished') }),
 ]);
 

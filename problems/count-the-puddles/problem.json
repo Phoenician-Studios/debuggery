@@ -1,0 +1,34 @@
+{
+  "id": "count-the-puddles",
+  "title": "Count the puddles on a floor plan",
+  "difficulty": "medium",
+  "concepts": ["graphs", "recursion"],
+  "hints": [
+    "Go through the plan square by square. When you find a wet one you haven't seen, that's a new puddle.",
+    "Before you go on, mark every square of that puddle as seen. Then none of them can start another one.",
+    "To mark a puddle, keep a list of squares still to visit. Take one, look at its four neighbours, and add the wet ones you haven't seen."
+  ],
+  "testHints": {
+    "counts two puddles of different shapes": "When you find a wet square, how do you make sure the rest of its puddle isn't counted again?",
+    "a dry floor has none": "Nothing is wet, so nothing should start a puddle.",
+    "touching at a corner isn't enough": "How many neighbours does a square have in this brief: four or eight?",
+    "a puddle can bend back on itself": "In this shape, water goes down, along and up again. Do you look in every direction from each square?",
+    "the end of a row doesn't touch the start of the next": "Are you sure your neighbours are on the plan, and in the row you mean?",
+    "an empty plan has none": "What do your loops do when there are no rows, or rows without squares?",
+    "copes with a whole floor under water": "If this one runs out of call stack, your function calls itself once for every square. Could a list hold the squares still to visit?"
+  },
+  "nearMisses": [
+    {
+      "id": "joins-corners",
+      "why": "squares that only touch at a corner are counted as one puddle"
+    },
+    {
+      "id": "only-looks-back",
+      "why": "a square starts a new puddle unless the one above or to the left is wet, so a U shape counts twice"
+    },
+    {
+      "id": "calls-itself-too-deep",
+      "why": "one call for each square, so a flooded floor runs out of call stack"
+    }
+  ]
+}

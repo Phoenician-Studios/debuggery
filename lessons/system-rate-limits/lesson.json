@@ -1,0 +1,10 @@
+{
+  "id": "system-rate-limits",
+  "track": "system-design",
+  "order": 6,
+  "stage": "when-traffic-grows",
+  "title": "Rate limits",
+  "summary": "Keeping one busy customer from slowing down everyone else.",
+  "minutes": 7,
+  "concepts": ["rate-limiting"]
+}

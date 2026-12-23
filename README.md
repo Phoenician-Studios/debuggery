@@ -2,7 +2,7 @@
 
 An arcade of short games that train the parts of coding AI is wearing down: reading, debugging and reviewing code.
 
-The first game is **Bug Hunt**: read a short program and a bug report, spend Probes to see what really happened, then name the faulty line and the fix. Each Level is also a small real project you can fix in your own editor (the Workbench). See [GLOSSARY.md](GLOSSARY.md) for the terms and [docs/adr](docs/adr) for the decisions.
+The first game is **Bug Hunt**: read a short program and a bug report, spend Probes to see what really happened, then name the faulty line and fix it, by writing the fix on JavaScript and TypeScript Levels or picking one. Each Level is also a small real project you can fix in your own editor (the Workbench). See [GLOSSARY.md](GLOSSARY.md) for the terms and [docs/adr](docs/adr) for the decisions.
 
 ![Bug Hunt's map: a spiral galaxy where each star is a Level, with the same Levels listed beside it](docs/images/galaxy-map.webp)
 
@@ -19,7 +19,7 @@ Levels are Stars, grouped into Constellations by the kind of problem, inside one
 
 ## Problems and Learn
 
-On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas behind them, with examples you can change and run. The Math ones work the same way. There are also Lessons on Java, Spring Boot, React and Angular, whose examples are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
+On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas behind them, with examples you can change and run. The Math and System design ones work the same way. There are also Lessons on Java, Spring Boot, React, Angular and databases, whose examples are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
 
 While you type, `web/src/typecheck/` checks a Problem's code with TypeScript's own compiler, in a Worker that loads only when a Problem is open. `tools/typescript-libs/` packs the library declarations it needs, without their comments.
 
@@ -33,28 +33,51 @@ Each Problem lives in `problems/<id>/`:
 | `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people                       |
 | `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                                               |
 
-Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. The Lesson's `track` decides the language: `ts` for JavaScript, Math and Angular, `tsx` for React and `java` for Java and Spring Boot.
+Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`. The Lesson's `track` decides the language: `ts` for JavaScript, Math, System design and Angular, `tsx` for React, `java` for Java and Spring Boot, and `sql` for databases.
 
-`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27, and Spring Boot needs Maven too. Neither needs anything generated, so adding a folder is enough to put it on the site.
+`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. Neither needs anything generated, so adding a folder is enough to put it on the site.
 
 A Track that gets harder as it goes has `stages` in `web/src/lessons/tracks.ts`, and each of its Lessons names its `stage`. `buildsOn` lists the Lessons whose ideas it uses.
+
+The search on the Learn page looks through titles, summaries and `terms`. Titles are in plain words, so list the names people know the idea by there, such as `"N+1"`. A `topic.json` can have `terms` too.
+
+## Data structures and algorithms
+
+Each page at `#/dsa` explains one data structure or algorithm, shows how to write it in more than one way, and can switch between TypeScript, Java and Python. [ADR 0010](docs/adr/0010-one-page-per-structure-three-languages.md) explains the choices behind it. The pages about Big O at `#/big-o` use the same format, and come first.
+
+A page lives in `dsa/<id>/`:
+
+| Path                                              | What it is                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------- |
+| `topic.json`                                      | Structure or algorithm, title, the Builds in order, and their costs |
+| `overview.md`                                     | What it is and what matters most, in no particular language         |
+| `builds/<build>/notes.md`                         | How this Build works and what it gives up                           |
+| `builds/<build>/example.ts`, `.java` and `.py`    | The same program three times                                        |
+| `builds/<build>/output.txt`                       | What all three print                                                |
+| `languages/typescript.md`, `java.md`, `python.md` | What the language already has, with examples like those in a Lesson |
+
+Adding a folder is enough to put it on the site. `pnpm dsa:check` runs every example, and `pnpm dsa:check python` only runs one language. It needs the exact versions in `web/src/dsa/languages.ts`, with `java` and `python3` on your path.
+
+A page can also have a Walkthrough, a drawing with Back and Next buttons. Write its steps in `web/src/dsa/drawings/` and add it to `drawings.ts` under the page's id. A step is a sentence and a scene: boxes in columns and rows, the links between them, and the names pointing at them. Keep to one idea per step, and give a box the same `id` in every step so it glides to its new place. The player in `web/src/steps/` works out the layout, the description for screen readers and the keyboard, so other parts of the site can use it too.
 
 ## Commands
 
 Needs Node 22.18+ and pnpm (`corepack enable`).
 
-| Task                              | Command                                                         |
-| --------------------------------- | --------------------------------------------------------------- |
-| Install                           | `pnpm install`                                                  |
-| Dev server                        | `pnpm dev`                                                      |
-| Typecheck, lint, format, tests    | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` |
-| Build the static site             | `pnpm build` (output in `dist/`)                                |
-| Try the built site with its API   | `pnpm build`, then `pnpm preview:api`                           |
-| Deploy to Cloudflare              | `pnpm run deploy:dev`, `pnpm run deploy:production`             |
-| Record or check every Level       | `pnpm levels:record`, `pnpm levels:check`                       |
-| Check every Problem and Lesson    | `pnpm problems:check`, `pnpm lessons:check`                     |
-| Practise a Level in the Workbench | `pnpm workbench list`, see below                                |
-| Check every Round                 | `pnpm rounds:check`                                             |
+| Task                               | Command                                                         |
+| ---------------------------------- | --------------------------------------------------------------- |
+| Install                            | `pnpm install`                                                  |
+| Dev server                         | `pnpm dev`                                                      |
+| Typecheck, lint, format, tests     | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` |
+| Build the static site              | `pnpm build` (output in `dist/`)                                |
+| Try the built site with its API    | `pnpm build`, then `pnpm preview:api`                           |
+| Deploy to Cloudflare               | `pnpm run deploy:dev`, `pnpm run deploy:production`             |
+| Record or check every Level        | `pnpm levels:record`, `pnpm levels:check`                       |
+| Check every Problem and Lesson     | `pnpm problems:check`, `pnpm lessons:check`                     |
+| Check every data structure example | `pnpm dsa:check`                                                |
+| Practise a Level in the Workbench  | `pnpm workbench list`, see below                                |
+| Check every Round                  | `pnpm rounds:check`                                             |
+| Record or check every incident     | `pnpm incidents:record`, `pnpm incidents:check`                 |
 
 `pnpm build` fails when the home page's download goes over its budget. [docs/performance.md](docs/performance.md) has the numbers.
 
@@ -74,6 +97,23 @@ A Round is a longer Workbench session, closer to an interview on a real codebase
 
 To write one, see [0009](docs/adr/0009-codebase-rounds-in-the-workbench.md) for the layout. `pnpm rounds:check` proves the shipped code fails every task, the reference solution passes them all, and each near-miss fails the task it's for.
 
+## Production incidents
+
+An incident starts from an alert instead of a bug report. The player gets logs, database rows, recent deploys and several code files, finds the line that caused it, picks a fix, and says what they'd change so it doesn't happen again. The first one is at `#/incidents/charged-twice`.
+
+Each incident lives in `incidents/<id>/`:
+
+| Path                   | What it is                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| `incident.json`        | The alert, hints, Fix options, Preventions, timeline and explanation                       |
+| `project/`             | The service, with tests that pass and a `// @fault` marker on the cause                    |
+| `project/scenario/`    | `record.ts` plays the incident through that code and writes the logs and tables it left    |
+| `deploys/<id>/before/` | The files a deploy changed, as they were before it. Its diff runs from these to `project/` |
+| `fixes/<id>/`          | Files that replace project files to apply one Fix option                                   |
+| `hidden/`              | Hidden tests. They fail on `project/`, and only the correct fix passes them                |
+
+`pnpm incidents:record` checks all of that and writes `web/src/incidents/recordings/<id>.json`, which is what the site shows. A Lead in `incident.json` names its line by the code on it, and recording fails if that line is gone. The scenario has to give the same result every time, so it needs a clock and ids of its own. [ADR 0013](docs/adr/0013-production-incidents.md) explains the format.
+
 ## Hosting
 
 The pages are static files, served as Cloudflare Workers static assets, which cost nothing. Cloudflare builds two copies from GitHub:
@@ -81,7 +121,7 @@ The pages are static files, served as Cloudflare Workers static assets, which co
 - **Dev**, at [dev.debuggery.io](https://dev.debuggery.io), updates whenever something merges to `main`.
 - **Production**, at [debuggery.io](https://debuggery.io), updates when `main` is merged into `production`. To release, open a pull request from `main` to `production` and merge it.
 
-[0004](docs/adr/0004-dev-site-and-a-production-branch.md) explains why.
+`main` and `production` are protected: every change needs a pull request with `web`, `lessons` and `levels` passing. [0004](docs/adr/0004-dev-site-and-a-production-branch.md) explains why there are two sites.
 
 Each site also has a small API under `/api`, with a D1 database of its own, for saving players' progress. Only `/api` runs code, and it's on the free plan too. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs. The browser always keeps its own copy of the progress, and the two are brought together when the game opens, when something is solved and when the connection comes back (`web/src/progress-sync/`). The API only accepts ids it finds in `progress-catalog.json`, which `pnpm build` writes, so a new Level or Problem needs no extra step.
 
@@ -101,6 +141,10 @@ The branch settings are under Settings > Build > Branch control. The names have 
 The deploy commands apply any new database migrations first. That needs D1 Edit on the build's API token, which the token Cloudflare creates already has.
 
 To deploy production from your own machine instead, run `pnpm wrangler login`, then `pnpm build` and `pnpm run deploy:production`.
+
+### Counting visits
+
+Cloudflare adds its Web Analytics script to both sites by itself, so it isn't in this repo. The numbers are in Cloudflare under Observability > Analytics > Web analytics, where debuggery.io covers both sites. Filter by Host to tell them apart. Every page counts as `/`, because the report ignores what comes after the `#`. To turn it off, open Manage site there and set the automatic setup to Disable. [0011](docs/adr/0011-cloudflare-counts-visits.md) says why it's on, and the privacy page has to match what it collects.
 
 ### Signing in with GitHub
 
@@ -130,8 +174,15 @@ The old code keeps running for a moment after a migration, and comes back if a r
 
 ### Rolling back a release
 
-1. In Cloudflare, open the Worker, then Deployments, and roll back to the version before.
-2. Revert the change on `main` and release that, or the next release brings the problem back.
+1. In Cloudflare, open Workers & Pages, then the site's Worker, then Deployments. On the version before the broken one, choose the three dots, then Rollback. Check the two version ids and confirm. The old build is live within seconds.
+2. Load the site. The script name in the page's source should have changed, and `/api/health` should answer.
+3. Revert the change on `main` and release that, or the next release brings the problem back.
+
+To undo the rollback itself, choose Promote version on the newer one.
+
+Rolling back needs someone signed in to the debuggery Cloudflare account. An agent working in the cloud can only do it through the browser in the Claude desktop app, on a computer that's switched on. If nobody can get to Cloudflare, open a pull request into `production` that reverts the release, then make the same change on `main`. It has to pass CI first, so expect it to take around five minutes.
+
+The Cloudflare route was practiced on dev on 2026-12-23. The revert route hasn't been tried.
 
 Rolling back doesn't undo a migration. If one damaged data, D1's Time Travel can restore the database to any minute in the last seven days (`pnpm wrangler d1 time-travel restore`), which also loses everything players saved since then.
 

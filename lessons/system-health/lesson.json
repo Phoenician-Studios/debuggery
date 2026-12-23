@@ -1,0 +1,12 @@
+{
+  "id": "system-health",
+  "track": "system-design",
+  "order": 14,
+  "stage": "putting-it-together",
+  "buildsOn": ["system-circuit-breakers", "system-load-balancing"],
+  "title": "Knowing it's healthy",
+  "summary": "What to measure, how good is good enough, and when to wake someone up.",
+  "terms": ["SLO", "error budget", "alerts", "observability"],
+  "minutes": 9,
+  "concepts": ["monitoring"]
+}

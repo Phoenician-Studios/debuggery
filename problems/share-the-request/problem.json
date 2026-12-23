@@ -1,0 +1,37 @@
+{
+  "id": "share-the-request",
+  "title": "Ask the server once, not five times",
+  "difficulty": "medium",
+  "concepts": ["async", "maps-and-sets", "closures"],
+  "hints": [
+    "What can you hand to the second caller while the first is still waiting? You don't have the answer yet, but you do have something.",
+    "Keep the promise of each request that's under way, by its key.",
+    "Take it out again when the request is over. That includes a request that failed."
+  ],
+  "testHints": {
+    "three callers at once share one request": "The second caller comes before there's an answer. What could you give them?",
+    "different keys get their own request": "How does your code know which request belongs to whom?",
+    "a later call starts a new request": "This isn't a cache. When do you forget a request?",
+    "everyone who shared a failed request gets the error": "If they all hold the same promise, what does each of them get when it fails?",
+    "after a failure, the next call tries again": "Do you clean up after every request, or only after those that worked?",
+    "one request finishing doesn't end the others": "When a request is over, which one do you remove?"
+  },
+  "nearMisses": [
+    {
+      "id": "remembers-forever",
+      "why": "a finished request stays in the map, so nobody ever sees a new answer"
+    },
+    {
+      "id": "keeps-the-failure",
+      "why": "the map is only cleaned up after success, so one error is handed out for good"
+    },
+    {
+      "id": "stores-the-answer-too-late",
+      "why": "it keeps the answer and not the promise, and by then everyone has sent their own request"
+    },
+    {
+      "id": "one-for-all-keys",
+      "why": "it remembers a single request, so two users get mixed up"
+    }
+  ]
+}

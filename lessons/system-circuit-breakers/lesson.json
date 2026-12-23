@@ -1,0 +1,12 @@
+{
+  "id": "system-circuit-breakers",
+  "track": "system-design",
+  "order": 3,
+  "stage": "when-a-call-fails",
+  "buildsOn": ["system-retries"],
+  "title": "Circuit breakers",
+  "summary": "When to stop asking a service that keeps failing, and what to show instead.",
+  "terms": ["bulkhead"],
+  "minutes": 8,
+  "concepts": ["retries"]
+}

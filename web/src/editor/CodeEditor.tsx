@@ -11,6 +11,8 @@ import {
   lineNumbers,
 } from '@codemirror/view';
 import { useEffect, useId, useRef } from 'react';
+import { FileTab } from '../code/FileTab.tsx';
+import { markedLine, scrollToLine } from './markedLine.ts';
 import { editorTheme } from './theme.ts';
 
 /** A stretch of code to underline, with what's wrong there. */
@@ -20,8 +22,10 @@ export interface CodeMark {
   message: string;
 }
 
-interface CodeEditorProps {
+export interface CodeEditorProps {
   label: string;
+  /** Shown on the tab above the code. */
+  fileName: string;
   /** The code to start with. Give the editor a new `key` to replace what's in it. */
   initialCode: string;
   onChange: (code: string) => void;
@@ -29,17 +33,27 @@ interface CodeEditorProps {
   onRun: () => void;
   /** Leave it out while the marks for the current code aren't known. The old ones stay put. */
   marks?: readonly CodeMark[] | undefined;
+  /** A line, 1-based, to tint and bring into view when the editor opens. */
+  markedLine?: number | undefined;
 }
 
 /**
  * A TypeScript editor. It has no autocomplete, on purpose: this is practice for writing code
  * yourself. Tab indents, and Escape then Tab moves on, which the note underneath explains.
  */
-export function CodeEditor({ label, initialCode, onChange, onRun, marks }: CodeEditorProps) {
+export function CodeEditor({
+  label,
+  fileName,
+  initialCode,
+  onChange,
+  onRun,
+  marks,
+  markedLine: lineToMark,
+}: CodeEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const noteId = useId();
-  const initial = useRef({ code: initialCode, label });
+  const initial = useRef({ code: initialCode, label, lineToMark });
   const handlers = useRef({ onChange, onRun });
 
   useEffect(() => {
@@ -69,6 +83,9 @@ export function CodeEditor({ label, initialCode, onChange, onRun, marks }: CodeE
           indentOnInput(),
           indentUnit.of('  '),
           javascript({ typescript: true }),
+          // A long line wraps rather than running off the side of a phone, out of sight.
+          EditorView.lineWrapping,
+          initial.current.lineToMark ? markedLine(initial.current.lineToMark) : [],
           editorTheme,
           EditorView.contentAttributes.of({
             'aria-label': initial.current.label,
@@ -83,6 +100,7 @@ export function CodeEditor({ label, initialCode, onChange, onRun, marks }: CodeE
       }),
     });
     viewRef.current = view;
+    if (initial.current.lineToMark) scrollToLine(view, initial.current.lineToMark);
     return () => view.destroy();
   }, [noteId]);
 
@@ -95,7 +113,10 @@ export function CodeEditor({ label, initialCode, onChange, onRun, marks }: CodeE
 
   return (
     <div className="editor">
-      <div ref={hostRef} className="editor__code" />
+      <div className="editor__code">
+        <FileTab name={fileName} />
+        <div ref={hostRef} />
+      </div>
       <p id={noteId} className="editor__note">
         Ctrl+Enter or ⌘+Enter runs it. Press Escape, then Tab, to leave the editor.
       </p>

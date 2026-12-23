@@ -4,10 +4,12 @@ import { useSyncExternalStore } from 'react';
 export type Route =
   | { screen: 'map'; galaxyId?: string }
   | { screen: 'level'; levelId: string }
+  | { screen: 'incident'; incidentId: string }
   | { screen: 'admin' }
   | { screen: 'lost' };
 
 const levelPath = /^#\/bug-hunt\/([a-z0-9-]+)$/;
+const incidentPath = /^#\/incidents\/([a-z0-9-]+)$/;
 const galaxyPath = /^#\/galaxy\/([a-z0-9-]+)$/;
 
 export const universeHref = '#/';
@@ -22,11 +24,17 @@ export function levelHref(levelId: string): string {
   return `#/bug-hunt/${levelId}`;
 }
 
+export function incidentHref(incidentId: string): string {
+  return `#/incidents/${incidentId}`;
+}
+
 /** An address that leads nowhere is `lost`, which has a page of its own. */
 export function parseRoute(hash: string): Route {
   if (hash === adminHref) return { screen: 'admin' };
   const levelId = levelPath.exec(hash)?.[1];
   if (levelId) return { screen: 'level', levelId };
+  const incidentId = incidentPath.exec(hash)?.[1];
+  if (incidentId) return { screen: 'incident', incidentId };
   const galaxyId = galaxyPath.exec(hash)?.[1];
   if (galaxyId) return { screen: 'map', galaxyId };
   return ['', '#', universeHref].includes(hash) ? { screen: 'map' } : { screen: 'lost' };
@@ -40,6 +48,13 @@ function subscribe(onChange: () => void): () => void {
 /** The part of the address after the #, kept up to date. */
 export function useHash(): string {
   return useSyncExternalStore(subscribe, () => window.location.hash);
+}
+
+/** Changes the address without adding a step for the Back button. */
+export function replaceHash(hash: string): void {
+  window.history.replaceState(window.history.state, '', hash);
+  // The browser stays quiet about this kind of change, so tell `useHash` ourselves.
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
 
 export function useHashRoute(): Route {

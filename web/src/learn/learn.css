@@ -1,5 +1,7 @@
 .learn,
 .track {
+  /** A star whose lesson hasn't been read. */
+  --unread: #767a94;
   margin: 0 auto;
   padding: 1.5rem 1.5rem 4rem;
 }
@@ -20,7 +22,54 @@
 .learn h2,
 .track h2 {
   margin: 0;
-  font-size: 1.25rem;
+  font-size: 1.45rem;
+}
+
+.learn__next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin: 1.5rem 0;
+}
+
+.page-finder {
+  display: block;
+  max-width: 44rem;
+  margin-top: 2rem;
+}
+
+.page-finder label {
+  display: block;
+  font-weight: 650;
+}
+
+.page-finder input {
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--ink-soft);
+  border-radius: 0.75rem;
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+}
+
+.page-finder__hint,
+.page-finder__count {
+  margin: 0.5rem 0 0;
+  color: var(--ink-soft);
+}
+
+.page-finder__results {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Lines the text up with the rest of the page. The highlight on hover reaches out past it. */
+.page-finder__results .lesson-link {
+  margin-inline: -1rem;
 }
 
 .learn__subjects {
@@ -52,8 +101,7 @@
 }
 
 .subject-card__name {
-  font-family: var(--display);
-  font-size: 1.1rem;
+  font-size: 1.2rem;
   font-weight: 650;
 }
 
@@ -80,7 +128,12 @@
 }
 
 .constellation circle {
+  fill: var(--unread);
+}
+
+.constellation .is-lit {
   fill: var(--starlight);
+  filter: drop-shadow(0 0 1.5px var(--starlight));
 }
 
 .subject-card:hover line,
@@ -108,7 +161,17 @@
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
+  background: var(--unread);
+}
+
+.track__lessons .is-read::before {
   background: var(--starlight);
+  box-shadow: 0 0 0.6rem var(--starlight);
+}
+
+.lesson-link__read {
+  color: var(--good);
+  font-weight: 650;
 }
 
 .track__lessons li:not(:last-child)::after {

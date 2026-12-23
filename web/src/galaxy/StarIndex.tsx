@@ -1,7 +1,16 @@
 import type { ReactNode } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
-import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import {
+  adminHref,
+  galaxyHref,
+  incidentHref,
+  levelHref,
+  privacyHref,
+  universeHref,
+} from '../bug-hunt/useHashRoute.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
+import { incidents } from '../incidents/catalog.ts';
+import { SignalGlyph } from '../incidents/SignalGlyph.tsx';
 import type { LevelSummary } from '../levels/recording.ts';
 import { progressIn } from './access.ts';
 import type { ChartedConstellation } from './chart.ts';
@@ -23,6 +32,8 @@ interface UniverseIndexProps {
   hasProgress: boolean;
   onReset: () => void;
   account: ReactNode;
+  /** Shows a newcomer how a Level works. */
+  onExplain: () => void;
 }
 
 /** The list beside the map when every galaxy is in view. */
@@ -36,15 +47,16 @@ export function UniverseIndex({
   hasProgress,
   onReset,
   account,
+  onExplain,
 }: UniverseIndexProps) {
   const isFirstVisit = next !== null && Object.keys(bestScores).length === 0;
   return (
     <>
       {isFirstVisit ? (
-        <Welcome firstLevel={next.level} links={links} />
+        <Welcome firstLevel={next.level} links={links} onExplain={onExplain} />
       ) : (
         <>
-          <h1>Bug Hunt</h1>
+          <h1 tabIndex={-1}>Bug Hunt</h1>
           <p className="star-index__intro">
             Each star is a small program with a bug in it. Find the line that’s wrong and choose the
             fix to light the star.
@@ -81,6 +93,7 @@ export function UniverseIndex({
           );
         })}
       </ul>
+      <IncidentList bestScores={bestScores} />
       {isAdmin && (
         <p className="star-index__admin">
           Admin view is on. <a href={adminHref}>Change</a>
@@ -88,7 +101,39 @@ export function UniverseIndex({
       )}
       {account}
       <ResetProgress hasProgress={hasProgress} onReset={onReset} />
+      <p className="star-index__privacy">
+        <a href={privacyHref}>Privacy</a>
+      </p>
     </>
+  );
+}
+
+function IncidentList({ bestScores }: { bestScores: BestScores }) {
+  return (
+    <section aria-labelledby="incidents-heading">
+      <h2 id="incidents-heading">Incidents</h2>
+      <p className="star-index__about">
+        Something is going wrong on a live site. Search its logs, database and code to find out why.
+        Best after a few stars.
+      </p>
+      <ul>
+        {incidents.map(({ id, title, difficulty, minutes }) => {
+          const best = bestScores[id];
+          return (
+            <li key={id}>
+              <a className="star-row" href={incidentHref(id)}>
+                <SignalGlyph difficulty={difficulty} isResolved={best !== undefined} />
+                <span className="star-row__title">{title}</span>
+                <span className="star-row__meta">
+                  <DifficultyLabel difficulty={difficulty} />
+                  <span>{best === undefined ? `About ${minutes} min` : `Best: ${best}/100`}</span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
@@ -120,7 +165,7 @@ export function GalaxyIndex({
       <a className="back-link" href={universeHref}>
         ← All galaxies
       </a>
-      <h1>{galaxy.name}</h1>
+      <h1 tabIndex={-1}>{galaxy.name}</h1>
       <p className="star-index__progress">
         {lit} of {total} stars lit
       </p>

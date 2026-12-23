@@ -64,6 +64,50 @@ describe('playMove', () => {
     expect(round.wrongFixIds).toEqual([wrongFix.id]);
   });
 
+  it('solves the Level with a written fix that passes every test, and keeps the code', () => {
+    const round = play(
+      { type: 'accuse-line', line: faultLine },
+      { type: 'test-written-fix', code: 'fixed', verdict: 'fixed' },
+    );
+    expect(round.stage).toBe('solved');
+    expect(round.writtenFix).toBe('fixed');
+    expect(round.moves).toEqual(['right-line', 'right-fix']);
+    expect(currentScore(round)).toBe(100);
+  });
+
+  it('charges a written fix that misses a Hidden test like a wrong pick, once per version', () => {
+    const round = play(
+      { type: 'accuse-line', line: faultLine },
+      { type: 'test-written-fix', code: 'first try', verdict: 'misses-hidden' },
+      { type: 'test-written-fix', code: 'first try', verdict: 'misses-hidden' },
+      { type: 'test-written-fix', code: 'second try', verdict: 'misses-hidden' },
+    );
+    expect(round.stage).toBe('pick-the-fix');
+    expect(round.missedWrittenFixes).toEqual(['first try', 'second try']);
+    expect(round.moves).toEqual(['right-line', 'wrong-fix', 'wrong-fix']);
+    expect(currentScore(round)).toBe(60);
+  });
+
+  it('counts written and picked wrong fixes together', () => {
+    const round = play(
+      { type: 'accuse-line', line: faultLine },
+      { type: 'choose-fix', fixId: wrongFix.id },
+      { type: 'test-written-fix', code: 'a guess', verdict: 'misses-hidden' },
+    );
+    expect(currentScore(round)).toBe(60);
+  });
+
+  it('lets the player work on a written fix for free until it passes the Visible tests', () => {
+    const found = play({ type: 'accuse-line', line: faultLine });
+    const action = { type: 'test-written-fix', code: 'half done', verdict: 'not-yet' } as const;
+    expect(playMove(level, found, action)).toBe(found);
+  });
+
+  it('ignores a written fix tested before the line is found', () => {
+    const round = play({ type: 'test-written-fix', code: 'early', verdict: 'fixed' });
+    expect(round).toBe(newRound);
+  });
+
   it('ignores everything once solved', () => {
     const solved = play(
       { type: 'accuse-line', line: faultLine },

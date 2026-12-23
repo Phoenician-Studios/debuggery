@@ -1,0 +1,82 @@
+Without an index, a database finds a row the way you'd find a name in an unsorted pile of cards: it looks at every one. An index is a sorted copy of one or more columns, with a pointer from each entry to its row. In a sorted list you can jump close to the right place and be done in a few steps.
+
+`explain` shows how PostgreSQL plans to run a query. With `analyze` it also runs it and counts the rows. The options in the examples hide the timings, which differ on every machine.
+
+The example first makes a table with 20,000 made-up readers. `generate_series(1, 20000)` gives the numbers from 1 to 20,000, one on each row, and `||` joins text. `analyze reader` lets PostgreSQL count what's in the new table.
+
+```sql
+create table reader (id int primary key, email text, city text);
+insert into reader
+select n, 'reader' || n || '@example.com', 'city ' || n % 50
+from generate_series(1, 20000) as n;
+analyze reader;
+
+explain (analyze, costs off, timing off, summary off, buffers off)
+select * from reader where email = 'reader777@example.com';
+
+create index on reader (email);
+
+explain (analyze, costs off, timing off, summary off, buffers off)
+select * from reader where email = 'reader777@example.com';
+```
+
+```output
+INSERT 20000
+ QUERY PLAN
+---------------------------------------------------
+ Seq Scan on reader (actual rows=1.00 loops=1)
+   Filter: (email = 'reader777@example.com'::text)
+   Rows Removed by Filter: 19999
+ QUERY PLAN
+------------------------------------------------------------------------
+ Index Scan using reader_email_idx on reader (actual rows=1.00 loops=1)
+   Index Cond: (email = 'reader777@example.com'::text)
+   Index Searches: 1
+```
+
+`Seq Scan` reads the whole table. Here it threw away 19,999 rows to return one. `Index Scan` went straight there.
+
+The primary key already has an index, and so does every `unique` column. A foreign key doesn't get one by itself in PostgreSQL. That's a common reason for a slow page, because `where order_id = ?` is such a common question.
+
+## The order of the columns matters
+
+An index on two columns is sorted by the first, and by the second within that, like a phone book sorted by surname and then first name. It's a great help for finding a surname and very little for finding everyone called Ana.
+
+```sql
+create table visit (id int primary key, museum int, day date);
+insert into visit
+select n, n % 200, date '2026-01-01' + n % 300
+from generate_series(1, 30000) as n;
+create index visit_museum_day on visit (museum, day);
+vacuum analyze visit;
+
+explain (costs off)
+select day from visit where museum = 7 and day >= '2026-09-01' order by day;
+
+explain (costs off)
+select id from visit where museum + 0 = 7;
+```
+
+```output
+INSERT 30000
+ QUERY PLAN
+--------------------------------------------------------------
+ Index Only Scan using visit_museum_day on visit
+   Index Cond: ((museum = 7) AND (day >= '2026-09-01'::date))
+ QUERY PLAN
+------------------------------
+ Seq Scan on visit
+   Filter: ((museum + 0) = 7)
+```
+
+The first query needed no sorting, because the index already holds each museum's days in order. It didn't even read the table: every column it asked for is in the index. (That works on rows that `vacuum` has tidied up, which PostgreSQL does by itself every now and then.)
+
+The second query is about the same column and can't use the index. It's sorted by `museum`, not by `museum + 0`. The same happens with `lower(email) = ...` or `cast(created_at as date) = ...`. Compare the plain column with a value or a range, or make an index on the expression itself.
+
+## What an index costs
+
+- Every insert has to add to every index, and so do many updates. A table with twelve of them is slow to write to.
+- An index helps when it narrows things down. For `where is_active = true`, when nearly every row is active, reading the whole table is quicker, and PostgreSQL will do that and ignore your index.
+- On a busy table, use `create index concurrently`. The plain version stops all writes to the table until it's finished.
+
+Put the columns you compare with `=` first and the one you use for a range or for sorting last. Then check with `explain` that it's used.

@@ -10,7 +10,7 @@
   ],
   "testHints": {
     "joins meetings that overlap and keeps the others apart": "Hold one block at a time. The next meeting either stretches it or starts a new one.",
-    "puts the blocks in order": "Meetings that overlap are only neighbours once the list is sorted. By what?",
+    "puts the blocks in order": "Meetings that overlap are only neighbors once the list is sorted. By what?",
     "an empty calendar has no busy times": "Do you read the first meeting before checking that there is one?",
     "meetings that touch become one block": "One ends at the very moment the next begins. Look at whether your comparison includes that moment.",
     "a short meeting inside a long one doesn't shorten the block": "The meeting that starts later doesn't always end later. Which of the two ends should the block keep?",

@@ -1,0 +1,12 @@
+{
+  "id": "system-queues",
+  "track": "system-design",
+  "order": 7,
+  "stage": "when-traffic-grows",
+  "buildsOn": ["system-idempotency"],
+  "title": "Queues",
+  "summary": "Putting work off until later, and what happens when later never comes.",
+  "terms": ["dead letter queue"],
+  "minutes": 8,
+  "concepts": ["message-queues", "idempotency"]
+}

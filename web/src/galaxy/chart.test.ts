@@ -63,6 +63,15 @@ describe('chartGalaxies', () => {
     }
   });
 
+  it('keeps a crowded constellation inside a small galaxy', () => {
+    const levels = Array.from({ length: 12 }, (_, i) => level(`level-${i}`, 'java'));
+    for (const { stars, galaxy } of chartGalaxies(chartedGalaxies, levels)) {
+      for (const { position } of stars) {
+        expect(distance(position, galaxy.center)).toBeLessThan(galaxy.radius);
+      }
+    }
+  });
+
   it('puts the same Levels in the same places every time', () => {
     const levels = [level('a', 'java'), level('b', 'java')];
     expect(chartGalaxies(chartedGalaxies, levels)).toEqual(chartGalaxies(chartedGalaxies, levels));

@@ -1,0 +1,32 @@
+{
+  "id": "oversold-last-item",
+  "title": "Two receipts for the last print",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "hard",
+  "topics": ["race conditions", "async/await", "payments"],
+  "bugReport": "We sold a limited run of 40 harbour prints and took 43 payments. The stock page shows -3, and three customers have emailed asking where their order is. It only happened in the first minute after the newsletter went out. The shop has never oversold anything at normal traffic, and the code checks stock before it charges.",
+  "show": ["src/checkout.ts"],
+  "fixes": [
+    {
+      "id": "reserve-before-charging",
+      "summary": "Take the item from stock before charging, and put it back if the charge fails.",
+      "snippet": "if (this.remaining(sku) < 1) throw new OutOfStockError(sku);\nthis.stock.set(sku, this.remaining(sku) - 1);\n\ntry {\n  await this.chargeCard(customerId, priceInCents);\n} catch (error) {\n  this.stock.set(sku, this.remaining(sku) + 1);\n  throw error;\n}",
+      "correct": true
+    },
+    {
+      "id": "check-again-after-charging",
+      "summary": "Check the stock a second time after the charge, before taking the item.",
+      "snippet": "await this.chargeCard(customerId, priceInCents);\nif (this.remaining(sku) < 1) throw new OutOfStockError(sku);\nthis.stock.set(sku, this.remaining(sku) - 1);",
+      "correct": false
+    },
+    {
+      "id": "take-stock-before-charging",
+      "summary": "Take the item from stock straight after the check, then charge the card.",
+      "snippet": "if (this.remaining(sku) < 1) throw new OutOfStockError(sku);\nthis.stock.set(sku, this.remaining(sku) - 1);\n\nawait this.chargeCard(customerId, priceInCents);",
+      "correct": false
+    }
+  ],
+  "explanation": "The stock check and the stock update are separated by an await. While the first shopper's card is being charged, the second shopper's order arrives, sees the same last print still in stock, and is charged too. The probes show both orders saw 1 in stock, and stock ending at -1. JavaScript runs one piece of code at a time, but every await is a point where another request can run in between. Checking again after the charge stops the stock going negative, but by then the second customer has already paid for nothing. Taking the item before charging closes the gap, but a declined card would then lose the item for good. The fix holds the item before the await and gives it back if the charge fails.",
+  "bestPractice": "Check and claim in one step with nothing that can yield in between, then do the slow work. If the slow work fails, undo the claim. In a database the same idea is a conditional update, such as UPDATE ... SET stock = stock - 1 WHERE stock > 0, checking how many rows changed. Never take a customer's money before you know you can deliver."
+}

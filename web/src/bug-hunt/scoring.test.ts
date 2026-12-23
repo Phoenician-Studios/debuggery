@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scoreRound } from './scoring.ts';
+import { chargesFor, scoreRound } from './scoring.ts';
 
 describe('scoreRound', () => {
   it('gives full marks for a clean solve', () => {
@@ -12,5 +12,21 @@ describe('scoreRound', () => {
 
   it('never drops below the minimum', () => {
     expect(scoreRound({ probesOpened: 9, wrongLines: 9, wrongFixes: 9 })).toBe(10);
+  });
+});
+
+describe('chargesFor', () => {
+  it('says what each kind of help or mistake cost', () => {
+    expect(chargesFor({ probesOpened: 1, wrongLines: 2, wrongFixes: 2 })).toEqual([
+      { what: '1 Probe', points: 10 },
+      { what: '2 wrong lines', points: 30 },
+      { what: '2 wrong fixes', points: 40 },
+    ]);
+  });
+
+  it('leaves out what cost nothing', () => {
+    expect(chargesFor({ probesOpened: 0, wrongLines: 0, wrongFixes: 1 })).toEqual([
+      { what: '1 wrong fix', points: 20 },
+    ]);
   });
 });

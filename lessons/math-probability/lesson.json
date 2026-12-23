@@ -1,0 +1,11 @@
+{
+  "id": "math-probability",
+  "track": "math",
+  "order": 9,
+  "stage": "chance",
+  "buildsOn": ["math-percentiles"],
+  "title": "Probability",
+  "summary": "Why a one-in-a-million bug happens every day, and why most alarms can be false.",
+  "minutes": 7,
+  "concepts": ["probability"]
+}

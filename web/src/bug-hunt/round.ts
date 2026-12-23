@@ -1,9 +1,11 @@
 import type { Recording } from '../levels/recording.ts';
-import { scoreRound } from './scoring.ts';
+import { scoreRound, type RoundCosts } from './scoring.ts';
+import type { WrittenFixVerdict } from './writtenFix.ts';
 
 /**
  * A round has three stages. The player opens Probes and points at the line they think is
- * wrong. Once they find it, they pick a fix. Once the fix is right, the Level is solved.
+ * wrong. Once they find it, they pick a fix, or write one on Levels that run in the browser.
+ * Once the fix is right, the Level is solved.
  */
 export type RoundStage = 'find-the-line' | 'pick-the-fix' | 'solved';
 
@@ -20,19 +22,26 @@ export interface RoundState {
   openedProbeIds: readonly string[];
   wrongLines: readonly LineRef[];
   wrongFixIds: readonly string[];
+  /** Code the player wrote that passed the Visible tests and failed a Hidden one. */
+  missedWrittenFixes: readonly string[];
+  /** The code that solved the Level, when the player wrote it rather than picked it. */
+  writtenFix: string | null;
   moves: readonly RoundMove[];
 }
 
 export type RoundAction =
   | { type: 'open-probe'; probeId: string }
   | { type: 'accuse-line'; line: LineRef }
-  | { type: 'choose-fix'; fixId: string };
+  | { type: 'choose-fix'; fixId: string }
+  | { type: 'test-written-fix'; code: string; verdict: WrittenFixVerdict };
 
 export const newRound: RoundState = {
   stage: 'find-the-line',
   openedProbeIds: [],
   wrongLines: [],
   wrongFixIds: [],
+  missedWrittenFixes: [],
+  writtenFix: null,
   moves: [],
 };
 
@@ -45,15 +54,22 @@ export function playMove(level: Recording, round: RoundState, action: RoundActio
       return accuseLine(level, round, action.line);
     case 'choose-fix':
       return chooseFix(level, round, action.fixId);
+    case 'test-written-fix':
+      return testWrittenFix(round, action.code, action.verdict);
   }
 }
 
-export function currentScore(round: RoundState): number {
-  return scoreRound({
+export function costsOf(round: RoundState): RoundCosts {
+  return {
     probesOpened: round.openedProbeIds.length,
     wrongLines: round.wrongLines.length,
-    wrongFixes: round.wrongFixIds.length,
-  });
+    wrongFixes: round.wrongFixIds.length + round.missedWrittenFixes.length,
+  };
+}
+
+/** What the round is worth if the player solves it now. */
+export function currentScore(round: RoundState): number {
+  return scoreRound(costsOf(round));
 }
 
 export function isSameLine(a: LineRef, b: LineRef): boolean {
@@ -91,6 +107,21 @@ function chooseFix(level: Recording, round: RoundState, fixId: string): RoundSta
   return {
     ...round,
     wrongFixIds: [...round.wrongFixIds, fixId],
+    moves: [...round.moves, 'wrong-fix'],
+  };
+}
+
+/** Only a fix that passes the Visible tests counts. Anything short of that is still being written. */
+function testWrittenFix(round: RoundState, code: string, verdict: WrittenFixVerdict): RoundState {
+  if (round.stage !== 'pick-the-fix' || verdict === 'not-yet') return round;
+  if (verdict === 'fixed') {
+    return { ...round, stage: 'solved', writtenFix: code, moves: [...round.moves, 'right-fix'] };
+  }
+  // Running the same code again is checking, not another guess.
+  if (round.missedWrittenFixes.includes(code)) return round;
+  return {
+    ...round,
+    missedWrittenFixes: [...round.missedWrittenFixes, code],
     moves: [...round.moves, 'wrong-fix'],
   };
 }

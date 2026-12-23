@@ -1,0 +1,195 @@
+import { use, useRef, type ReactNode } from 'react';
+import { problemHref } from '../practice/practiceRoute.ts';
+import { ProseHtml } from '../practice/ProseHtml.tsx';
+import { usePageHeading } from '../practice/usePageHeading.ts';
+import { problems } from '../problems/catalog.ts';
+import type { StartRun } from '../runner/useProjectRunner.ts';
+import { StepPlayer } from '../steps/StepPlayer.tsx';
+import { topics } from './catalog.ts';
+import { openTopicContent, type LoadContent } from './openTopicContent.ts';
+import { Contents, sectionHeadingId } from './Contents.tsx';
+import { CostTable } from './CostTable.tsx';
+import { topicHref, topicsHref } from './dsaRoute.ts';
+import { drawings } from './drawings/drawings.ts';
+import { GrowthChart, growthChartTitle } from './growth/GrowthChart.tsx';
+import { LanguageExample } from './LanguageExample.tsx';
+import { findLanguage, type LanguageId } from './languages.ts';
+import { LanguageSwitch } from './LanguageSwitch.tsx';
+import { subjectOf } from './subjects.ts';
+import type { TopicKind, TopicSpec } from './topic.ts';
+import { useKeepPlace } from './useKeepPlace.ts';
+
+interface TopicScreenProps {
+  topic: TopicSpec;
+  language: LanguageId;
+  onLanguageChange: (language: LanguageId) => void;
+  startRun?: StartRun | undefined;
+  loadContent?: LoadContent | undefined;
+}
+
+export default function TopicScreen({
+  topic,
+  language,
+  onLanguageChange,
+  startRun,
+  loadContent = openTopicContent,
+}: TopicScreenProps) {
+  const { overviewHtml, builds, languageNotes } = use(loadContent(topic.id));
+  const headingRef = usePageHeading();
+  const pageRef = useRef<HTMLElement>(null);
+  const rememberPlace = useKeepPlace(pageRef, language);
+  const next = topics[topics.indexOf(topic) + 1];
+  const { name, version } = findLanguage(language);
+  const inLanguage = `In ${name} ${version}`;
+  const subject = subjectOf(topic.kind);
+  const buildsTitle = `${countWords[builds.length] ?? builds.length} ${buildsNoun[topic.kind]}`;
+  const drawing = drawings[topic.id];
+  const hasCosts = topic.costs.length > 0;
+  const buildTitle = (id: string) => topic.builds.find((build) => build.id === id)?.title ?? id;
+
+  const changeLanguage = (chosen: LanguageId) => {
+    rememberPlace();
+    onLanguageChange(chosen);
+  };
+
+  return (
+    <article className="lesson topic" ref={pageRef}>
+      <a className="back-link" href={topicsHref(subject.id)}>
+        ← {subject.title}
+      </a>
+      <h1 ref={headingRef} tabIndex={-1}>
+        {topic.title}
+      </h1>
+      <p className="topic__summary">
+        {topic.summary} {topic.minutes} min.
+      </p>
+      <Contents
+        sections={[
+          ...(drawing ? [{ id: 'drawing', title: drawing.title }] : []),
+          ...(topic.chart ? [{ id: 'chart', title: growthChartTitle }] : []),
+          ...(hasCosts ? [{ id: 'costs', title: 'What it costs' }] : []),
+          ...topic.builds,
+          { id: 'language', title: inLanguage },
+        ]}
+      />
+
+      <ProseHtml html={overviewHtml} />
+
+      {drawing && (
+        <Section id="drawing" title={drawing.title}>
+          <StepPlayer walkthrough={drawing} />
+        </Section>
+      )}
+
+      {topic.chart && (
+        <Section id="chart" title={growthChartTitle}>
+          <GrowthChart />
+        </Section>
+      )}
+
+      {hasCosts && (
+        <Section id="costs" title="What it costs">
+          <ul className="cost-letters">
+            {topic.sizes.map(({ letter, meaning }) => (
+              <li key={letter}>
+                <code>{letter}</code> is {meaning}.
+              </li>
+            ))}
+          </ul>
+          <CostTable topic={topic} />
+          <p>
+            New to costs like these? <a href={readingCostsHref}>Start with Big O</a>.
+          </p>
+        </Section>
+      )}
+
+      <LanguageSwitch language={language} onChange={changeLanguage} />
+
+      <Section id="builds" title={buildsTitle}>
+        {builds.map(({ id, notesHtml, code, colored, output }) => (
+          <Section key={id} id={id} title={buildTitle(id)} heading="h3">
+            <ProseHtml html={notesHtml} />
+            <LanguageExample
+              key={language}
+              label={`${buildTitle(id)}, in ${name}`}
+              language={language}
+              code={code[language]}
+              colored={colored[language]}
+              output={output}
+              startRun={startRun}
+            />
+          </Section>
+        ))}
+      </Section>
+
+      <Section id="language" title={inLanguage}>
+        {languageNotes[language].map((part, index) =>
+          part.kind === 'prose' ? (
+            <ProseHtml key={`${language}-${index}`} html={part.html} />
+          ) : (
+            <LanguageExample
+              key={`${language}-${index}`}
+              label={`${name} example ${index}`}
+              language={language}
+              code={part.code}
+              colored={part.colored}
+              output={part.output}
+              startRun={startRun}
+            />
+          ),
+        )}
+      </Section>
+
+      <RelatedProblems ids={topic.problems} />
+      {next && (
+        <a className="button" href={topicHref(next, language)}>
+          Next: {next.title} →
+        </a>
+      )}
+    </article>
+  );
+}
+
+const countWords: Readonly<Record<number, string>> = { 2: 'Two', 3: 'Three', 4: 'Four' };
+
+const buildsNoun: Readonly<Record<TopicKind, string>> = {
+  cost: 'examples',
+  structure: 'ways to build it',
+  algorithm: 'ways to write it',
+};
+
+const readingCostsHref = topicHref({ id: 'reading-big-o', kind: 'cost' });
+
+interface SectionProps {
+  id: string;
+  title: string;
+  heading?: 'h2' | 'h3';
+  children: ReactNode;
+}
+
+function Section({ id, title, heading: Heading = 'h2', children }: SectionProps) {
+  return (
+    <section aria-labelledby={sectionHeadingId(id)}>
+      <Heading id={sectionHeadingId(id)} tabIndex={-1}>
+        {title}
+      </Heading>
+      {children}
+    </section>
+  );
+}
+
+function RelatedProblems({ ids }: { ids: readonly string[] }) {
+  const related = problems.filter(({ id }) => ids.includes(id));
+  if (related.length === 0) return null;
+  return (
+    <Section id="problems" title="Try it yourself">
+      <ul>
+        {related.map(({ id, title }) => (
+          <li key={id}>
+            <a href={problemHref(id)}>{title}</a>
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}

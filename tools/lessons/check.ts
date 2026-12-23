@@ -3,7 +3,8 @@
  *                             other than what the lesson shows
  * pnpm lessons:check react    checks only that track
  *
- * The Java and Spring Boot examples need JDK 27, and Spring Boot needs Maven as well.
+ * The Java and Spring Boot examples need JDK 27 and Maven. The database ones need
+ * PostgreSQL 19, at LESSONS_DATABASE_URL or on localhost.
  */
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -14,15 +15,18 @@ import { findTrack, trackIds, trackIdSchema, type TrackId } from '../../web/src/
 import { checkJava, checkSpring } from './checkers/java.ts';
 import { checkJavaScript } from './checkers/javascript.ts';
 import { checkAngular, checkReact } from './checkers/rendered.ts';
+import { checkSql } from './checkers/sql.ts';
 import type { Checker, Example } from './example.ts';
 
 const checkers: Record<TrackId, Checker> = {
   javascript: checkJavaScript,
   math: checkJavaScript,
+  'system-design': checkJavaScript,
   java: checkJava,
   spring: checkSpring,
   react: checkReact,
   angular: checkAngular,
+  databases: checkSql,
 };
 
 const lessonsDir = join(process.cwd(), 'lessons');
@@ -31,7 +35,7 @@ async function readLesson(lessonId: string): Promise<{ track: TrackId; examples:
   const read = (name: string) => readFile(join(lessonsDir, lessonId, name), 'utf8');
   const { id, track } = lessonSpecSchema.parse(JSON.parse(await read('lesson.json')));
   if (id !== lessonId) throw new Error(`lessons/${lessonId} says its id is ${id}`);
-  const examples = parseLesson(await read('lesson.md'), findTrack(track).codeBlock)
+  const examples = parseLesson(await read('lesson.md'), findTrack(track))
     .filter((part) => part.kind === 'example')
     .map(({ code, output }, index) => ({ name: `${lessonId}-${index + 1}`, code, output }));
   return { track, examples };

@@ -103,5 +103,18 @@
     }
   ],
   "explanation": "Spread syntax ({ ...DEFAULT_SETTINGS }) makes a shallow copy: a new outer object whose properties point at the same inner objects. Every account's notifications is the one notifications object inside DEFAULT_SETTINGS. When the first customer turned email off, turnOffEmail changed that shared object, so the defaults changed and every later account started with email off. A restart rebuilt DEFAULT_SETTINGS from the code, which is why it worked until the next person turned email off. The probes show the copy sharing its notifications object with the defaults. Object.assign is shallow the same way. Object.freeze is shallow too: it stops anyone replacing notifications but lets them change notifications.email. Spreading notifications alone works until someone adds another nested object, like quietHours.",
-  "bestPractice": "When defaults have nested objects, deep copy them with structuredClone or build them fresh in a function, so each caller gets new objects. JSON.parse(JSON.stringify(x)) also deep copies, but drops dates, undefined values and functions."
+  "bestPractice": "When defaults have nested objects, deep copy them with structuredClone or build them fresh in a function, so each caller gets new objects. JSON.parse(JSON.stringify(x)) also deep copies, but drops dates, undefined values and functions.",
+  "project": {
+    "files": {
+      "src/settings.js": "const DEFAULT_SETTINGS = {\n  theme: 'light',\n  notifications: { email: true, sms: false },\n  quietHours: { start: '22:00', end: '07:00' },\n};\n\n/** Settings for a newly created account, starting from the defaults. */\nexport function newAccountSettings() {\n  const settings = { ...DEFAULT_SETTINGS };\n  return settings;\n}\n\nexport function turnOffEmail(settings) {\n  settings.notifications.email = false;\n}\n\nexport function setQuietHours(settings, start, end) {\n  settings.quietHours.start = start;\n  settings.quietHours.end = end;\n}\n",
+      "test/settings.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { newAccountSettings, turnOffEmail } from '../src/settings.js';\n\ntest(\"one customer turning off email doesn't change it for the next new account\", () => {\n  const firstCustomer = newAccountSettings();\n  turnOffEmail(firstCustomer);\n\n  const nextCustomer = newAccountSettings();\n\n  assert.equal(nextCustomer.notifications.email, true);\n});\n",
+      "test/settings-hidden.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { newAccountSettings, setQuietHours, turnOffEmail } from '../src/settings.js';\n\ntest('changing quiet hours for one account leaves new accounts on the default', () => {\n  setQuietHours(newAccountSettings(), '20:00', '09:00');\n  assert.deepEqual(newAccountSettings().quietHours, { start: '22:00', end: '07:00' });\n});\n\ntest('two accounts can be changed independently', () => {\n  const night = newAccountSettings();\n  const day = newAccountSettings();\n  turnOffEmail(night);\n  setQuietHours(night, '23:00', '06:00');\n  assert.equal(day.notifications.email, true);\n  assert.equal(day.quietHours.start, '22:00');\n});\n\ntest('new accounts start with every default', () => {\n  assert.deepEqual(newAccountSettings(), {\n    theme: 'light',\n    notifications: { email: true, sms: false },\n    quietHours: { start: '22:00', end: '07:00' },\n  });\n});\n"
+    },
+    "visibleTests": [
+      "test/settings.test.js"
+    ],
+    "hiddenTests": [
+      "test/settings-hidden.test.js"
+    ]
+  }
 }

@@ -1,0 +1,39 @@
+{
+  "id": "check-the-forecast",
+  "title": "Check data from someone else's service",
+  "difficulty": "medium",
+  "concepts": ["narrowing", "http-apis"],
+  "hints": [
+    "`unknown` lets you do nothing until you've checked what it is. That's the point of it. Start from the outside and work your way in.",
+    "`typeof null` is 'object', and so is `typeof []`.",
+    "Build a new object from the parts you've checked. Then nothing you haven't looked at can slip through."
+  ],
+  "testHints": {
+    "returns a good forecast": "Build the result from the fields you've checked.",
+    "says which field is wrong": "You're going through a list. How does the error know which day it was?",
+    "0 degrees is a fine temperature": "Do you ask whether there's a number, or whether it's truthy?",
+    "rain may be missing, and is a number when it is there": "What's the difference between \"not there\" and \"there, and wrong\"?",
+    "refuses an answer that isn't an object": "`typeof null` and `typeof []` are both 'object'. Does your check know?",
+    "refuses days that aren't a list, or a day that isn't an object": "Check what something is before you look inside it.",
+    "leaves out fields nobody asked for": "If you return what came in, everything else in it comes along.",
+    "an empty list of days is fine": "Nothing in the brief says there has to be a day."
+  },
+  "nearMisses": [
+    {
+      "id": "takes-their-word",
+      "why": "a type assertion checks nothing"
+    },
+    {
+      "id": "zero-is-missing",
+      "why": "it asks whether the number is truthy, so a day of 0 degrees is refused"
+    },
+    {
+      "id": "passes-everything-on",
+      "why": "the checks are right, but it returns the original with all that came along"
+    },
+    {
+      "id": "null-is-an-object",
+      "why": "`typeof null` is 'object', so it looks inside nothing and crashes with the wrong error"
+    }
+  ]
+}

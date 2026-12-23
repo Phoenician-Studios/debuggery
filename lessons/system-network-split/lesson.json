@@ -1,0 +1,12 @@
+{
+  "id": "system-network-split",
+  "track": "system-design",
+  "order": 12,
+  "stage": "when-data-is-in-two-places",
+  "buildsOn": ["system-replicas"],
+  "title": "When the network splits",
+  "summary": "Two halves of a system that both work and can't hear each other.",
+  "terms": ["CAP theorem", "quorum", "CRDT"],
+  "minutes": 8,
+  "concepts": ["replication"]
+}

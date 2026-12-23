@@ -2,7 +2,9 @@ import { useState } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { conceptName, relatedBy } from '../concepts/concepts.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
+import { CodeViewer } from '../code/CodeViewer.tsx';
 import { CodeEditor } from '../editor/CodeEditor.tsx';
+import { colorCode } from '../editor/colorCode.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
 import { getsThePhrase } from '../miss/miss.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
@@ -18,11 +20,11 @@ import { problems } from './catalog.ts';
 import { Hints } from './Hints.tsx';
 import { loadDraft, loadSolved, saveDraft, saveSolved } from './notebook.ts';
 import { nextStep } from './nextStep.ts';
-import { projectFor, type Problem } from './problem.ts';
+import { projectFor, solutionPath, type Problem } from './problem.ts';
 import { Solution } from './Solution.tsx';
 import { TestResults } from './TestResults.tsx';
 
-interface ProblemScreenProps {
+export interface ProblemScreenProps {
   problem: Problem;
   store: KeyValueStore;
   onSolved?: (() => void) | undefined;
@@ -88,6 +90,7 @@ export function ProblemScreen({
         <CodeEditor
           key={restarts}
           label="Your code"
+          fileName={solutionPath}
           initialCode={code}
           onChange={edit}
           onRun={() => void runTests()}
@@ -139,9 +142,7 @@ function VisibleTests({ code }: { code: string }) {
   return (
     <details>
       <summary>Read the visible tests</summary>
-      <pre className="code-block" tabIndex={0} aria-label="Visible tests">
-        <code>{code}</code>
-      </pre>
+      <CodeViewer label="Visible tests" lines={colorCode(code.trimEnd(), 'typescript')} />
     </details>
   );
 }

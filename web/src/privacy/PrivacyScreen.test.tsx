@@ -36,6 +36,15 @@ describe('PrivacyScreen', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('tells everyone about the visit counts, signed in or not', () => {
+    for (const account of [signedOut, signedIn]) {
+      render(<PrivacyScreen account={account} />);
+      expect(screen.getByRole('heading', { name: 'Counting visits' })).toBeInTheDocument();
+      expect(screen.getByText(/we use Cloudflare Web Analytics/)).toBeInTheDocument();
+      cleanup();
+    }
+  });
+
   it('deletes the account once the player confirms', async () => {
     const user = userEvent.setup();
     const deleteAccount = vi.fn(async () => true);

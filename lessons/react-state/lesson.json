@@ -4,6 +4,7 @@
   "order": 1,
   "title": "State is a snapshot",
   "summary": "Why the new value isn't there yet, and why changing an array does nothing.",
+  "terms": ["useState"],
   "minutes": 7,
   "concepts": ["state"]
 }

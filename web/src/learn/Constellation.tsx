@@ -1,8 +1,15 @@
 import { boxSize, constellationFor } from './constellation.ts';
 
-/** A star for each lesson in a subject. Only decoration: the card says how many there are. */
-export function Constellation({ name, count }: { name: string; count: number }) {
-  const { stars, lines } = constellationFor(name, count);
+interface ConstellationProps {
+  /** Decides the shape. */
+  name: string;
+  /** For each lesson, whether its star is lit. */
+  lit: readonly boolean[];
+}
+
+/** A star for each lesson in a subject. Only decoration: the card gives the numbers. */
+export function Constellation({ name, lit }: ConstellationProps) {
+  const { stars, lines } = constellationFor(name, lit.length);
   return (
     <svg className="constellation" viewBox={`0 0 ${boxSize} ${boxSize}`} aria-hidden="true">
       {lines.map(([from, to]) => (
@@ -14,8 +21,14 @@ export function Constellation({ name, count }: { name: string; count: number }) 
           y2={stars[to]?.y}
         />
       ))}
-      {stars.map(({ x, y, radius }) => (
-        <circle key={`${x},${y}`} cx={x} cy={y} r={radius} />
+      {stars.map(({ x, y, radius }, index) => (
+        <circle
+          key={`${x},${y}`}
+          className={lit[index] ? 'is-lit' : undefined}
+          cx={x}
+          cy={y}
+          r={radius}
+        />
       ))}
     </svg>
   );

@@ -1,17 +1,17 @@
 export type Connection = readonly [string, string];
 
-function neighboursOf(connections: readonly Connection[]): Map<string, string[]> {
-  const neighbours = new Map<string, string[]>();
-  const add = (station: string, neighbour: string) => {
-    const known = neighbours.get(station);
-    if (known) known.push(neighbour);
-    else neighbours.set(station, [neighbour]);
+function neighborsOf(connections: readonly Connection[]): Map<string, string[]> {
+  const neighbors = new Map<string, string[]>();
+  const add = (station: string, neighbor: string) => {
+    const known = neighbors.get(station);
+    if (known) known.push(neighbor);
+    else neighbors.set(station, [neighbor]);
   };
   for (const [a, b] of connections) {
     add(a, b);
     add(b, a);
   }
-  return neighbours;
+  return neighbors;
 }
 
 export function findRoute(
@@ -19,13 +19,13 @@ export function findRoute(
   from: string,
   to: string,
 ): string[] | null {
-  const neighbours = neighboursOf(connections);
+  const neighbors = neighborsOf(connections);
   const cameFrom = new Map<string, string | null>([[from, null]]);
 
   // The loop also visits stations added along the way, nearest first.
   for (const station of cameFrom.keys()) {
     if (station === to) break;
-    for (const next of neighbours.get(station) ?? []) {
+    for (const next of neighbors.get(station) ?? []) {
       if (!cameFrom.has(next)) cameFrom.set(next, station);
     }
   }

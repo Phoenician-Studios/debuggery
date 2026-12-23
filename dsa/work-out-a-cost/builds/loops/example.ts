@@ -1,0 +1,24 @@
+const items = 10;
+
+let steps = 0;
+for (let i = 0; i < items; i += 1) steps += 1;
+for (let i = 0; i < items; i += 1) steps += 1;
+console.log(`After each other: ${steps}`);
+
+steps = 0;
+for (let i = 0; i < items; i += 1) {
+  for (let j = 0; j < items; j += 1) steps += 1;
+}
+console.log(`Inside each other: ${steps}`);
+
+steps = 0;
+for (let i = 0; i < items; i += 1) {
+  for (let j = i + 1; j < items; j += 1) steps += 1;
+}
+console.log(`Starting at the next one: ${steps}`);
+
+steps = 0;
+for (let i = 0; i < items; i += 1) {
+  for (let day = 0; day < 7; day += 1) steps += 1;
+}
+console.log(`Inner loop of 7: ${steps}`);

@@ -1,0 +1,52 @@
+{
+  "id": "shortest-path",
+  "kind": "algorithm",
+  "order": 20,
+  "title": "Shortest paths",
+  "summary": "The cheapest way there, when steps have different costs.",
+  "terms": ["Dijkstra"],
+  "minutes": 11,
+  "problems": [],
+  "sizes": [
+    {
+      "letter": "V",
+      "meaning": "how many nodes there are"
+    },
+    {
+      "letter": "E",
+      "meaning": "how many connections there are"
+    }
+  ],
+  "builds": [
+    {
+      "id": "nearest-first",
+      "title": "Dijkstra: settle the nearest first"
+    },
+    {
+      "id": "every-road",
+      "title": "Bellman-Ford: try every road, again and again"
+    }
+  ],
+  "costs": [
+    {
+      "operation": "Distances from one place to all others",
+      "costs": ["O(V²), or O((V + E) log V) with a heap", "O(V × E)"],
+      "why": "Dijkstra uses each road once. The slow part is finding the nearest place, and a heap speeds that up."
+    },
+    {
+      "operation": "Extra memory",
+      "costs": ["O(V), or O(V + E) with a heap", "O(V)"],
+      "why": "One distance for each place. A simple heap can hold a place several times."
+    },
+    {
+      "operation": "Works with negative costs",
+      "costs": ["No", "Yes"],
+      "why": "Dijkstra never goes back to a place it has settled."
+    },
+    {
+      "operation": "Notices a loop that keeps getting cheaper",
+      "costs": ["No", "Yes"],
+      "why": "If one more round still improves something, there's no shortest path."
+    }
+  ]
+}

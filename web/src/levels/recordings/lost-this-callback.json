@@ -78,5 +78,18 @@
     }
   ],
   "explanation": "In JavaScript, and so in TypeScript, this depends on how a function is called. manifest.addParcel(parcel) sets this to the manifest. this.addParcel without the brackets takes the function on its own, and forEach calls it as a plain function. Class code runs in strict mode, where a plain call gets undefined for this, so this.parcelCount throws. The probe inside addParcel shows this is undefined during a pallet scan. Copying the method into a variable loses the object the same way. TypeScript's public, private and protected decide what compiles; they have no effect on this at run time.",
-  "bestPractice": "When you pass a method to forEach, map, setTimeout, an event listener or then, wrap it in an arrow function, (parcel) => this.addParcel(parcel), or bind it. typescript-eslint's unbound-method rule flags a method passed around without its object."
+  "bestPractice": "When you pass a method to forEach, map, setTimeout, an event listener or then, wrap it in an arrow function, (parcel) => this.addParcel(parcel), or bind it. typescript-eslint's unbound-method rule flags a method passed around without its object.",
+  "project": {
+    "files": {
+      "src/manifest.ts": "export interface ScannedParcel {\n  trackingNumber: string;\n  weightGrams: number;\n}\n\n/** Keeps the running totals shown on the loading-dock screen while a truck is loaded. */\nexport class TruckManifest {\n  parcelCount = 0;\n  totalWeightGrams = 0;\n\n  /** Called once per parcel by the barcode scanner. */\n  addParcel(parcel: ScannedParcel): void {\n    this.parcelCount += 1;\n    this.totalWeightGrams += parcel.weightGrams;\n  }\n\n  /** Called when a whole pallet is scanned in one go. */\n  addPallet(parcels: ScannedParcel[]): void {\n    parcels.forEach(this.addParcel);\n  }\n}\n",
+      "test/manifest.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { TruckManifest } from '../src/manifest.ts';\n\ntest('scanning a pallet adds every parcel on it to the totals', () => {\n  const manifest = new TruckManifest();\n\n  manifest.addPallet([\n    { trackingNumber: 'DX-1001', weightGrams: 1200 },\n    { trackingNumber: 'DX-1002', weightGrams: 800 },\n  ]);\n\n  assert.equal(manifest.parcelCount, 2);\n  assert.equal(manifest.totalWeightGrams, 2000);\n});\n",
+      "test/manifest-hidden.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { TruckManifest } from '../src/manifest.ts';\n\ntest('single parcels and pallets add up together', () => {\n  const manifest = new TruckManifest();\n  manifest.addParcel({ trackingNumber: 'DX-2001', weightGrams: 500 });\n  manifest.addPallet([\n    { trackingNumber: 'DX-2002', weightGrams: 250 },\n    { trackingNumber: 'DX-2003', weightGrams: 250 },\n    { trackingNumber: 'DX-2004', weightGrams: 1000 },\n  ]);\n  assert.equal(manifest.parcelCount, 4);\n  assert.equal(manifest.totalWeightGrams, 2000);\n});\n\ntest('an empty pallet changes nothing', () => {\n  const manifest = new TruckManifest();\n  manifest.addPallet([]);\n  assert.equal(manifest.parcelCount, 0);\n});\n\ntest('two trucks loading at once keep separate totals', () => {\n  const first = new TruckManifest();\n  const second = new TruckManifest();\n  first.addPallet([{ trackingNumber: 'DX-3001', weightGrams: 900 }]);\n  second.addPallet([{ trackingNumber: 'DX-3002', weightGrams: 100 }]);\n  assert.equal(first.totalWeightGrams, 900);\n  assert.equal(second.totalWeightGrams, 100);\n});\n"
+    },
+    "visibleTests": [
+      "test/manifest.test.ts"
+    ],
+    "hiddenTests": [
+      "test/manifest-hidden.test.ts"
+    ]
+  }
 }

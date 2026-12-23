@@ -1,8 +1,17 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
-import { levelSummaries } from './tools/level-summaries/vitePlugin.ts';
+import { incidentColors } from './tools/incident-colors/vitePlugin.ts';
+import { levelColors } from './tools/level-colors/vitePlugin.ts';
+import { topicContent } from './tools/dsa/vitePlugin.ts';
+import { lessonParts } from './tools/lessons/vitePlugin.ts';
 import { progressCatalogFile } from './tools/progress-catalog/vitePlugin.ts';
+import {
+  incidentSummaries,
+  levelSummaries,
+  problemSummaries,
+} from './tools/summaries/vitePlugin.ts';
 import { typescriptLibs } from './tools/typescript-libs/vitePlugin.ts';
+import { wholeProblems } from './tools/whole-problems/vitePlugin.ts';
 
 const libraries = () => typescriptLibs(['es2023', 'dom']);
 
@@ -11,7 +20,14 @@ export default defineConfig({
   plugins: [
     react(),
     libraries(),
+    levelColors(),
+    topicContent(),
+    lessonParts(),
+    incidentColors(),
+    incidentSummaries(import.meta.dirname),
     levelSummaries(import.meta.dirname),
+    problemSummaries(import.meta.dirname),
+    wholeProblems(),
     progressCatalogFile(import.meta.dirname),
   ],
   // Problems and lessons live beside web/, and the dev server only reads its root by default.
@@ -20,6 +36,8 @@ export default defineConfig({
   build: {
     outDir: '../dist',
     emptyOutDir: true,
+    // Small font files would go inside the stylesheet, and be downloaded even when nothing uses them.
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
   },
   test: {
     root: '.',

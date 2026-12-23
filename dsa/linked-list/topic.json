@@ -1,0 +1,40 @@
+{
+  "id": "linked-list",
+  "order": 8,
+  "title": "Linked lists",
+  "summary": "Items that each know where the next one is.",
+  "minutes": 9,
+  "problems": ["recent-thumbnails"],
+  "builds": [
+    {
+      "id": "singly-linked",
+      "title": "Links in one direction"
+    },
+    {
+      "id": "doubly-linked",
+      "title": "Links in both directions"
+    }
+  ],
+  "costs": [
+    {
+      "operation": "Add at the front",
+      "costs": ["O(1)", "O(1)"],
+      "why": "One new node and one or two links."
+    },
+    {
+      "operation": "Add at the end",
+      "costs": ["O(1)", "O(1)"],
+      "why": "Only because we keep a link to the last node. Without it you'd walk the whole list."
+    },
+    {
+      "operation": "Remove a node you already have",
+      "costs": ["O(n)", "O(1)"],
+      "why": "The node before it has to change, and only a link backwards gets you there directly."
+    },
+    {
+      "operation": "Read by position, or find a value",
+      "costs": ["O(n)", "O(n)"],
+      "why": "You follow links from one end until you get there."
+    }
+  ]
+}

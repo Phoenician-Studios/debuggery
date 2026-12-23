@@ -1,0 +1,47 @@
+{
+  "id": "graph-search",
+  "kind": "algorithm",
+  "order": 19,
+  "title": "Searching a graph",
+  "summary": "Two ways to walk through everything you can reach.",
+  "terms": ["BFS", "DFS", "breadth-first", "depth-first"],
+  "minutes": 10,
+  "problems": ["fewest-stops", "plan-the-work"],
+  "sizes": [
+    {
+      "letter": "V",
+      "meaning": "how many nodes there are"
+    },
+    {
+      "letter": "E",
+      "meaning": "how many connections there are"
+    }
+  ],
+  "builds": [
+    {
+      "id": "breadth-first",
+      "title": "Breadth first, with a queue"
+    },
+    {
+      "id": "depth-first",
+      "title": "Depth first, with recursion"
+    }
+  ],
+  "costs": [
+    {
+      "operation": "Visit everything",
+      "costs": ["O(V + E)", "O(V + E)"],
+      "why": "Each node is visited once, and its connections are read once."
+    },
+    {
+      "operation": "Extra memory",
+      "costs": ["O(V)", "O(V)"],
+      "why": "Both remember what they've seen. Breadth first also holds the widest layer, and depth first the longest path."
+    },
+    {
+      "operation": "Find the path with the fewest steps",
+      "costs": ["Yes", "No"],
+      "why": "Breadth first reaches near nodes before far ones. Depth first finds a path, and it can be a long way round."
+    }
+  ]
+}

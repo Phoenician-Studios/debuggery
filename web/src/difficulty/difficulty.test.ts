@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { contrast } from '../test/contrast.ts';
 import { byDifficulty, difficulties, difficultyColors, tallyByDifficulty } from './difficulty.ts';
 
 const levels = [
@@ -26,16 +27,10 @@ describe('tallyByDifficulty', () => {
 
 it.each(difficulties)('%s is readable as text on the lightest panel', (difficulty) => {
   const panelRaised = '#1b1d2c';
-  const contrast =
-    (luminance(difficultyColors[difficulty]) + 0.05) / (luminance(panelRaised) + 0.05);
-  expect(contrast).toBeGreaterThan(4.5);
+  expect(contrast(difficultyColors[difficulty], panelRaised)).toBeGreaterThan(4.5);
 });
 
-/** Relative luminance as WCAG defines it. */
-function luminance(hex: string): number {
-  const channel = (start: number) => {
-    const value = Number.parseInt(hex.slice(start, start + 2), 16) / 255;
-    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
-}
+it('gets darker as Levels get harder, so the colors differ without their hue', () => {
+  expect(contrast(difficultyColors.easy, difficultyColors.medium)).toBeGreaterThan(1);
+  expect(contrast(difficultyColors.medium, difficultyColors.hard)).toBeGreaterThan(1.5);
+});

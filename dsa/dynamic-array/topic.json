@@ -1,0 +1,40 @@
+{
+  "id": "dynamic-array",
+  "order": 7,
+  "title": "Dynamic arrays",
+  "summary": "Items side by side in memory, with room to grow.",
+  "minutes": 8,
+  "problems": ["mailing-batches"],
+  "builds": [
+    {
+      "id": "doubling-block",
+      "title": "One block that doubles"
+    },
+    {
+      "id": "list-of-blocks",
+      "title": "A list of small blocks"
+    }
+  ],
+  "costs": [
+    {
+      "operation": "Read or replace by position",
+      "costs": ["O(1)", "O(1)"],
+      "why": "The position says where the item is, so there's nothing to search."
+    },
+    {
+      "operation": "Add at the end",
+      "costs": ["O(1) on average", "O(1) on average"],
+      "why": "Most adds write to a free slot. Now and then the structure has to make room."
+    },
+    {
+      "operation": "Insert or remove in the middle",
+      "costs": ["O(n)", "O(n)"],
+      "why": "Everything after that position moves over by one."
+    },
+    {
+      "operation": "Find a value",
+      "costs": ["O(n)", "O(n)"],
+      "why": "You check items one by one, unless they're sorted."
+    }
+  ]
+}

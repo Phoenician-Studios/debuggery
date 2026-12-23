@@ -1,0 +1,12 @@
+{
+  "id": "system-two-systems",
+  "track": "system-design",
+  "order": 10,
+  "stage": "when-data-is-in-two-places",
+  "buildsOn": ["system-idempotency", "system-queues"],
+  "title": "One change, two systems",
+  "summary": "Keeping a database and everything it talks to in step when either can fail.",
+  "terms": ["outbox", "saga"],
+  "minutes": 9,
+  "concepts": ["message-queues", "transactions", "idempotency"]
+}

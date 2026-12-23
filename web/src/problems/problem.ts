@@ -1,23 +1,34 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import { conceptIdSchema } from '../concepts/concepts.ts';
 import { difficultySchema } from '../difficulty/difficulty.ts';
 import type { Project } from '../runner/project.ts';
+import { filledText, slug } from '../schemas.ts';
 
 /** The settings of a coding problem: problems/<id>/problem.json. */
 export const problemSpecSchema = z.object({
-  id: z.string().regex(/^[a-z0-9-]+$/),
-  title: z.string().min(1),
+  id: slug,
+  title: filledText,
   difficulty: difficultySchema,
-  concepts: z.array(conceptIdSchema).min(1),
+  concepts: z.array(conceptIdSchema).check(z.minLength(1)),
   /** Shown one at a time, from a nudge to nearly the answer. */
-  hints: z.array(z.string().min(1)).min(1),
+  hints: z.array(filledText).check(z.minLength(1)),
   /** A nudge for each test, by the test's name. Shown when that's the one to look at next. */
-  testHints: z.record(z.string().min(1), z.string().min(1)),
+  testHints: z.record(filledText, filledText),
   /** Believable wrong solutions in near-misses/<id>.ts that the tests have to catch. */
-  nearMisses: z.array(z.object({ id: z.string().min(1), why: z.string().min(1) })).min(1),
+  nearMisses: z.array(z.object({ id: filledText, why: filledText })).check(z.minLength(1)),
 });
 
 export type ProblemSpec = z.infer<typeof problemSpecSchema>;
+
+/** What the Problems page shows about each one. */
+export const problemSummarySchema = z.pick(problemSpecSchema, {
+  id: true,
+  title: true,
+  difficulty: true,
+  concepts: true,
+});
+
+export type ProblemSummary = z.infer<typeof problemSummarySchema>;
 
 export interface Problem extends ProblemSpec {
   /** Markdown. */

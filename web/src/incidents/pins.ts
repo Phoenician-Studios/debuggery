@@ -1,0 +1,28 @@
+import type { Pin } from './investigation.ts';
+import { fieldsText } from './logLines.ts';
+import { clockTime } from './moments.ts';
+import type { Deploy, EvidenceTable, LogLine } from './recording.ts';
+
+/** What the evidence tabs need to show pins and change them. */
+export interface PinBoard {
+  isPinned: (pinId: string) => boolean;
+  toggle: (pin: Pin) => void;
+}
+
+export function logPin(line: LogLine): Pin {
+  const text = `${line.message} ${fieldsText(line)}`;
+  return { id: `log ${line.at} ${text}`, source: `Log ${clockTime(line.at)}`, text };
+}
+
+export function rowPin(table: EvidenceTable, row: EvidenceTable['rows'][number]): Pin {
+  const text = row.map(cellText).join(' · ');
+  return { id: `row ${table.name} ${text}`, source: `Row in ${table.name}`, text };
+}
+
+export function deployPin({ id, title }: Deploy): Pin {
+  return { id: `deploy ${id}`, source: `Deploy ${id}`, text: title };
+}
+
+export function cellText(value: EvidenceTable['rows'][number][number]): string {
+  return value === null ? 'null' : String(value);
+}

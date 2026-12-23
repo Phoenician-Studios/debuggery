@@ -1,0 +1,3 @@
+Station -> Park -> Museum -> Harbour
+Station -> Park -> Museum -> Market
+Market -> Museum -> Park -> Station

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 
 /**
  * The ideas that lessons and coding problems teach. Both are tagged from this list, which is
@@ -21,6 +21,24 @@ const concepts = {
   logic: { name: 'Logic', about: 'Combining conditions, and undoing them.' },
   binary: { name: 'Binary', about: 'Numbers as ones and zeros.' },
   decimals: { name: 'Decimals', about: 'Fractions a computer can only store roughly.' },
+  percentiles: {
+    name: 'Percentiles',
+    about: 'What most people get, and what the unlucky ones get.',
+  },
+  logarithms: { name: 'Logarithms', about: 'How many times you can halve something.' },
+  growth: { name: 'Growth', about: 'How a total climbs as the input does.' },
+  counting: { name: 'Counting', about: 'How many ways there are, without listing them.' },
+  probability: { name: 'Probability', about: 'How likely something is.' },
+  collisions: { name: 'Collisions', about: 'Two different things that get the same id.' },
+  'expected-value': { name: 'Expected value', about: 'What something costs or saves on average.' },
+  waiting: {
+    name: 'Waiting lines',
+    about: 'What happens when work arrives faster than it clears.',
+  },
+  sampling: { name: 'Sampling', about: 'Judging the whole from a part of it.' },
+  'public-keys': { name: 'Public keys', about: 'Agreeing on a secret while others listen.' },
+  vectors: { name: 'Vectors', about: 'Lists of numbers you can compare and transform.' },
+  slopes: { name: 'Slopes', about: 'Which way is down, and how steep it is.' },
   equality: { name: 'Equality', about: 'When two values count as the same.' },
   exceptions: { name: 'Exceptions', about: 'What happens when something fails.' },
   concurrency: { name: 'Concurrency', about: 'Two things running at the same moment.' },
@@ -36,6 +54,26 @@ const concepts = {
   state: { name: 'State', about: 'What a screen remembers.' },
   effects: { name: 'Effects', about: 'Keeping up with something outside.' },
   components: { name: 'Components', about: 'Pieces of a screen, and what they pass along.' },
+  generics: { name: 'Generics', about: 'Code that works for many types and stays checked.' },
+  memory: { name: 'Memory', about: 'What keeps an object alive.' },
+  locks: { name: 'Locks', about: 'Taking turns, and waiting forever.' },
+  proxies: { name: 'Proxies', about: 'What a framework puts around your class.' },
+  resilience: { name: 'Resilience', about: 'Coping when something else is slow or down.' },
+  security: { name: 'Security', about: 'Who may do what.' },
+  forms: { name: 'Forms', about: 'Taking in what people type.' },
+  queries: { name: 'Queries', about: 'How a database finds your rows.' },
+  retries: { name: 'Retries', about: 'Trying again without making it worse.' },
+  idempotency: { name: 'Idempotency', about: 'Doing it twice changes nothing more.' },
+  caching: { name: 'Caching', about: 'Keeping an answer to use again.' },
+  'rate-limiting': { name: 'Rate limiting', about: 'How much each caller may ask for.' },
+  'message-queues': { name: 'Message queues', about: 'Work that waits for its turn.' },
+  'load-balancing': { name: 'Load balancing', about: 'Sharing requests between servers.' },
+  sharding: { name: 'Sharding', about: 'Each database keeps a part of the data.' },
+  estimating: { name: 'Estimating', about: 'Rough numbers, before you build.' },
+  monitoring: { name: 'Monitoring', about: 'Seeing trouble before people report it.' },
+  replication: { name: 'Replication', about: 'The same data in several places.' },
+  testing: { name: 'Testing', about: 'Finding out before your users do.' },
+  reactive: { name: 'Reactive code', about: 'Describing work that runs once somebody asks.' },
   observables: { name: 'Observables', about: 'Values that arrive over time.' },
 } as const satisfies Record<string, { name: string; about: string }>;
 

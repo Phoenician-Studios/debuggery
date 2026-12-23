@@ -5,6 +5,7 @@
   "stage": "everyday-numbers",
   "title": "Remainders",
   "summary": "Wrapping around a list, splitting up seconds and sharing work between servers.",
+  "terms": ["modulo"],
   "minutes": 5,
   "concepts": ["remainders"]
 }

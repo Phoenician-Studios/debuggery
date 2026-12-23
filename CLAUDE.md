@@ -1,6 +1,6 @@
 # Debuggery
 
-An arcade of short games that train the parts of coding AI is wearing down: reading, debugging and reviewing code. The first game is Bug Hunt. It is also Clement's own practice tool for judgement, best practices and live-coding interviews, so realism beats cleverness. See README.md for layout and commands.
+An arcade of short games that train the parts of coding AI is wearing down: reading, debugging and reviewing code. The first game is Bug Hunt. It's also a practice tool for judgement, best practices and live-coding interviews, so realism beats cleverness. See README.md for layout and commands.
 
 ## Tickets
 
@@ -18,6 +18,7 @@ Statuses: To Do > In Progress > In Review > Done.
 - The pull request description lists the ticket's acceptance criteria as a checklist and says how each was verified.
 - `main` only changes through pull requests.
 - No `Co-Authored-By` lines in commit messages.
+- This repo is public. Files, commit messages and pull requests never name the person behind a decision or quote a private conversation. Write down the decision and its reason. Personal notes go in the private debuggery-sessions repo.
 
 ## Words and decisions
 
@@ -40,6 +41,12 @@ Statuses: To Do > In Progress > In Review > Done.
 - A Lesson never uses a Level's code, story or numbers, and never names a Level.
 - The output under a Lesson's example is what the code printed. Run `pnpm lessons:check`.
 - Lessons use the latest stable version of each language and framework.
+
+## Data structure and algorithm pages
+
+- Explain the idea once, in words that fit every language. Anything about one language goes in its own section.
+- All three versions of a Build print the same thing. Run `pnpm dsa:check`.
+- Write for the versions in `web/src/dsa/languages.ts`, and use what the language offers today.
 
 ## Quality bar
 
@@ -65,7 +72,7 @@ Statuses: To Do > In Progress > In Review > Done.
 
 - Add a dependency only when it saves real work, pinned through the lockfile.
 - The site is static, with one exception: a small API under `/api` that saves progress for players who sign in ([0006](docs/adr/0006-players-save-progress-with-github.md)). Everything has to work without it, and nobody gets a cookie unless they choose to sign in.
-- No third-party scripts or trackers.
+- No third-party scripts or trackers, with one exception: Cloudflare Web Analytics, which counts visits ([0011](docs/adr/0011-cloudflare-counts-visits.md)). Everything has to work when it's blocked.
 - Secrets never go in the repo.
 
 Before opening a pull request, run `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm test`.

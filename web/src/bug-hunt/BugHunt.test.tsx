@@ -45,7 +45,12 @@ describe('Bug Hunt', () => {
       within(screen.getByRole('group', { name: /total when returned/ })).getByText('0'),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /^Line 5:/ }));
+    // The number and the code are read as two words, and nothing says it's the bug.
+    const line = screen.getByRole('button', {
+      name: `Line 5: ${level.files[0]?.lines[4]?.trim()}`,
+    });
+    expect(line).toHaveTextContent(/^5 \S/);
+    await user.click(line);
     expect(screen.getByText(/That line is fine/)).toBeInTheDocument();
 
     await user.click(
@@ -60,6 +65,10 @@ describe('Bug Hunt', () => {
     await user.click(screen.getByRole('button', { name: new RegExp(escape(correctFix.summary)) }));
     // 100 − one probe (10) − one wrong line (15) − one wrong fix (20)
     expect(screen.getByRole('heading', { name: 'Solved, 55/100' })).toHaveFocus();
+    expect(
+      screen.getByText('1 Probe −10 · 1 wrong line −15 · 1 wrong fix −20'),
+    ).toBeInTheDocument();
+    expect(screen.getByText(correctFix.summary)).toBeInTheDocument();
     expect(screen.getByLabelText('Your result')).toHaveTextContent('🔍🟥🟨🟧🟩 55/100');
     await expectNoAxeViolations(container);
 
@@ -76,7 +85,7 @@ describe('Bug Hunt', () => {
 
       // Line numbers repeat across files, so look only inside the file with the bug.
       const faultFile = required(
-        screen.getByText(eachLevel.fault.file, { selector: 'figcaption' }).closest('figure'),
+        screen.getByText(eachLevel.fault.file, { selector: 'figcaption *' }).closest('figure'),
         'the faulty file',
       );
       await pressEnterOn(
@@ -89,6 +98,12 @@ describe('Bug Hunt', () => {
         eachLevel.fixes.find((fix) => fix.correct),
         'a correct Fix option',
       );
+      const pickTab = screen.queryByRole('tab', { name: 'Pick a fix' });
+      if (pickTab?.getAttribute('aria-selected') === 'false') {
+        await user.tab();
+        await user.keyboard('{ArrowRight}');
+        expect(pickTab).toHaveFocus();
+      }
       await pressEnterOn(
         screen.getByRole('button', { name: new RegExp(escape(rightFix.summary)) }),
         user,

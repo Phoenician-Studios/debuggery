@@ -1,0 +1,32 @@
+{
+  "id": "listener-bind-off",
+  "title": "The tickers that never closed",
+  "language": "typescript",
+  "stack": "TypeScript in the browser",
+  "difficulty": "medium",
+  "topics": ["this", "event listeners", "memory leaks"],
+  "bugReport": "Traders who leave the dashboard open all day say it gets slower by the afternoon until typing in the order box lags. A heap snapshot from one of them has 4,812 PriceTicker objects, though the dashboard never shows more than a dozen at once. Each time someone closes and reopens the watchlist panel, the count goes up by the number of tickers on it.",
+  "show": ["src/price-ticker.ts", "src/price-feed.ts"],
+  "fixes": [
+    {
+      "id": "bind-once-in-constructor",
+      "summary": "Bind handlePrice once in the constructor, keep it in a field, and pass that same function to on() and off().",
+      "snippet": "this.onPrice = this.handlePrice.bind(this);\n// ...\nthis.feed.on(this.onPrice);\n// ...\nthis.feed.off(this.onPrice);",
+      "correct": true
+    },
+    {
+      "id": "bind-in-constructor-and-off",
+      "summary": "Bind handlePrice once in the constructor and keep it in a field, then bind that field to this again in off() to be safe.",
+      "snippet": "this.onPrice = this.handlePrice.bind(this);\n// ...\nthis.feed.on(this.onPrice);\n// ...\nthis.feed.off(this.onPrice.bind(this));",
+      "correct": false
+    },
+    {
+      "id": "remove-all-listeners",
+      "summary": "Give the feed a removeAllListeners method and call it when the ticker unmounts.",
+      "snippet": "removeAllListeners(): void {\n  this.listeners.clear();\n}\n// ...\nthis.feed.removeAllListeners();",
+      "correct": false
+    }
+  ],
+  "explanation": "Every call to bind() makes a brand new function. mount() registers one of them, and unmount() asks the feed to remove a different one it has never seen, so Set.delete finds nothing and the listener stays. The probes show one listener before unmount and still one after. The feed keeps a reference to each closed ticker through its listener, so none of them can be garbage collected, and every price update still runs their handlers. Binding again in off() has the same problem: a bound function bound again is still a new function. Clearing every listener does stop the leak, but it also unsubscribes every other ticker and anything else listening to the feed.",
+  "bestPractice": "To remove a listener you need the exact function you added. Bind once, or use an arrow function stored in a class field, and pass that same reference to both calls. Better still, have on() return an unsubscribe function, or use an AbortSignal, so callers can't get it wrong."
+}

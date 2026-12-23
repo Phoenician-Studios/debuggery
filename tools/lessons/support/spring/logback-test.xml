@@ -1,0 +1,4 @@
+<!-- Spring's test classes log before Spring Boot has read application.properties. -->
+<configuration>
+  <root level="off" />
+</configuration>

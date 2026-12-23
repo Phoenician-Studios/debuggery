@@ -4,6 +4,7 @@
   "order": 7,
   "title": "Threads and shared data",
   "summary": "Why a counter loses updates, and how to run many things at once.",
+  "terms": ["virtual threads", "race conditions"],
   "minutes": 7,
   "concepts": ["concurrency"]
 }

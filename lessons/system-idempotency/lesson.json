@@ -1,0 +1,12 @@
+{
+  "id": "system-idempotency",
+  "track": "system-design",
+  "order": 2,
+  "stage": "when-a-call-fails",
+  "buildsOn": ["system-retries"],
+  "title": "Doing it twice without harm",
+  "summary": "What to do when you can't tell whether a request worked.",
+  "terms": ["idempotent"],
+  "minutes": 8,
+  "concepts": ["idempotency", "retries"]
+}

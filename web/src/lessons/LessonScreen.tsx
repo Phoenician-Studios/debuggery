@@ -1,12 +1,15 @@
+import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { relatedBy } from '../concepts/concepts.ts';
-import { lessonHref, trackHref, problemHref } from '../practice/practiceRoute.ts';
-import { ProseHtml } from '../practice/Prose.tsx';
+import { problemHref, trackHref } from '../practice/practiceRoute.ts';
+import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
-import { lessonsIn } from './catalog.ts';
+import { StepPlayer } from '../steps/StepPlayer.tsx';
+import { findDrawing } from './drawings/drawings.ts';
 import { Example } from './Example.tsx';
 import type { LessonPart } from './lesson.ts';
+import { LessonEnd } from './LessonEnd.tsx';
 import type { LessonSpec } from './lessonSpec.ts';
 import { ReadOnlyExample } from './ReadOnlyExample.tsx';
 import { findTrack } from './tracks.ts';
@@ -14,14 +17,13 @@ import { findTrack } from './tracks.ts';
 interface LessonScreenProps {
   lesson: LessonSpec;
   parts: readonly LessonPart[];
+  store: KeyValueStore;
   startRun?: StartRun | undefined;
 }
 
-export function LessonScreen({ lesson, parts, startRun }: LessonScreenProps) {
-  const headingRef = usePageHeading();
+export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenProps) {
   const track = findTrack(lesson.track);
-  const inTrack = lessonsIn(lesson.track);
-  const next = inTrack[inTrack.indexOf(lesson) + 1];
+  const headingRef = usePageHeading(track.name);
   const exampleNumber = (index: number) =>
     parts.slice(0, index + 1).filter((part) => part.kind === 'example').length;
 
@@ -40,19 +42,21 @@ export function LessonScreen({ lesson, parts, startRun }: LessonScreenProps) {
       {parts.map((part, index) =>
         part.kind === 'prose' ? (
           <ProseHtml key={index} html={part.html} />
+        ) : part.kind === 'walkthrough' ? (
+          <LessonDrawing key={index} name={part.name} />
         ) : !track.runsInBrowser ? (
           <ReadOnlyExample
             key={index}
             label={`Example ${exampleNumber(index)}`}
-            code={part.code}
+            colored={part.colored}
             output={part.output}
-            language={track.language}
           />
         ) : (
           <Example
             key={index}
             label={`Example ${exampleNumber(index)}`}
             code={part.code}
+            colored={part.colored}
             output={part.output}
             startRun={startRun}
           />
@@ -60,12 +64,18 @@ export function LessonScreen({ lesson, parts, startRun }: LessonScreenProps) {
       )}
 
       {track.runsInBrowser && <PracticeLinks lesson={lesson} />}
-      {next && (
-        <a className="button" href={lessonHref(next.id)}>
-          Next lesson: {next.title} →
-        </a>
-      )}
+      <LessonEnd lesson={lesson} store={store} />
     </article>
+  );
+}
+
+function LessonDrawing({ name }: { name: string }) {
+  const drawing = findDrawing(name);
+  return (
+    <figure className="lesson__drawing">
+      <figcaption>{drawing.title}</figcaption>
+      <StepPlayer walkthrough={drawing} />
+    </figure>
   );
 }
 

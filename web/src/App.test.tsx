@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
@@ -11,9 +12,15 @@ import { App } from './App.tsx';
 import { expectNoAxeViolations } from './test/axe.ts';
 import { goTo } from './test/goTo.ts';
 
-// Loading the editor for the first time can outlast the wait for a heading on a busy machine.
+// Loading a page for the first time can outlast the wait for its heading on a busy machine.
 beforeAll(async () => {
-  await import('./practice/PracticeSection.tsx');
+  await Promise.all([
+    import('./problems/ProblemSection.tsx'),
+    import('./problems/ProblemsScreen.tsx'),
+    import('./lessons/LessonSection.tsx'),
+    import('./learn/LearnSection.tsx'),
+    import('./dsa/DsaSection.tsx'),
+  ]);
 });
 
 afterEach(() => {
@@ -32,6 +39,18 @@ async function solve(level: (typeof recordings)[number]) {
 }
 
 describe('App', () => {
+  it('has the same header as the page shown while it loads', () => {
+    const html = readFileSync('web/index.html', 'utf8');
+    const links = (page: Document) =>
+      [...page.querySelectorAll('.site-header a')].map((link) => [
+        link.textContent.trim(),
+        link.getAttribute('href'),
+        link.className,
+      ]);
+    render(<App />);
+    expect(links(new DOMParser().parseFromString(html, 'text/html'))).toEqual(links(document));
+  });
+
   it('moves between Bug Hunt, Problems and Learn', async () => {
     const { container } = render(<App />);
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).toHaveAttribute('aria-current');
@@ -45,6 +64,52 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Learn' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
+
+    goTo('#/dsa');
+    expect(
+      await screen.findByRole('heading', { name: 'Data structures and algorithms' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current');
+    expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('links to the privacy page from the map, even when nobody can sign in', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(Response.json({ signInAvailable: false, player: null })),
+    );
+    render(<App />);
+    expect(await screen.findByRole('link', { name: 'Privacy' })).toHaveAttribute(
+      'href',
+      '#/privacy',
+    );
+    expect(screen.queryByRole('button', { name: /Sign in/ })).not.toBeInTheDocument();
+  });
+
+  it('names the tab after the screen, on the way back too', async () => {
+    render(<App />);
+    expect(document.title).toBe('Debuggery');
+
+    const [level, otherLevel] = recordings;
+    goTo(levelHref(otherLevel?.id ?? ''));
+    expect(document.title).toBe(`${otherLevel?.title} · Debuggery`);
+    goTo(levelHref(level?.id ?? ''));
+    expect(document.title).toBe(`${level?.title} · Debuggery`);
+    goTo(galaxyHref('java'));
+    expect(document.title).toBe('Java · Bug Hunt · Debuggery');
+    goTo('#/learn');
+    await screen.findByRole('heading', { name: 'Learn' });
+    expect(document.title).toBe('Learn · Debuggery');
+    goTo('#/lessons/generics');
+    await screen.findByRole('heading', { name: 'Generics' });
+    await waitFor(() =>
+      expect(document.title).toBe('Generics · JavaScript and TypeScript · Debuggery'),
+    );
+    goTo('#/admin');
+    expect(document.title).toBe('Admin view · Debuggery');
+    goTo('#/nowhere');
+    expect(document.title).toBe('No star here · Debuggery');
+    goTo('');
+    expect(document.title).toBe('Debuggery');
   });
 
   it('forgets scores that another tab reset, so solving a Level does not bring them back', async () => {
