@@ -1,0 +1,127 @@
+{
+  "version": 1,
+  "id": "rate-limit-window",
+  "title": "Ten requests in a five-request second",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "hard",
+  "topics": [
+    "rate limiting",
+    "time windows"
+  ],
+  "bugReport": "Our public API promises at most 5 requests per second for each API key, and a partner's import script is getting past it. Our logs show 10 requests from key-orchard accepted within 180 ms, all just before and just after 14:02:07. At other times of the day the same script gets refused after 5, as it should.",
+  "files": [
+    {
+      "path": "src/rateLimiter.ts",
+      "lines": [
+        "interface Window {",
+        "  startedAt: number;",
+        "  count: number;",
+        "}",
+        "",
+        "/**",
+        " * Lets each API key make at most `limit` requests in any `windowMs`",
+        " * milliseconds. Callers pass the current time so tests can control the clock.",
+        " */",
+        "export class RateLimiter {",
+        "  private readonly windows = new Map<string, Window>();",
+        "  private readonly limit: number;",
+        "  private readonly windowMs: number;",
+        "",
+        "  constructor(limit: number, windowMs: number) {",
+        "    this.limit = limit;",
+        "    this.windowMs = windowMs;",
+        "  }",
+        "",
+        "  allow(apiKey: string, now: number): boolean {",
+        "    const windowStart = Math.floor(now / this.windowMs) * this.windowMs;",
+        "    let window = this.windows.get(apiKey);",
+        "    if (!window || window.startedAt !== windowStart) {",
+        "      window = { startedAt: windowStart, count: 0 };",
+        "      this.windows.set(apiKey, window);",
+        "    }",
+        "    if (window.count >= this.limit) return false;",
+        "    window.count++;",
+        "    return true;",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/rateLimiter.ts",
+    "line": 21
+  },
+  "probes": [
+    {
+      "id": "window",
+      "label": "window for this key",
+      "file": "src/rateLimiter.ts",
+      "line": 27,
+      "hits": [
+        {
+          "step": 1,
+          "value": "{ now: 900, startedAt: 0, count: 0 }"
+        },
+        {
+          "step": 2,
+          "value": "{ now: 920, startedAt: 0, count: 1 }"
+        },
+        {
+          "step": 3,
+          "value": "{ now: 940, startedAt: 0, count: 2 }"
+        },
+        {
+          "step": 4,
+          "value": "{ now: 960, startedAt: 0, count: 3 }"
+        },
+        {
+          "step": 5,
+          "value": "{ now: 980, startedAt: 0, count: 4 }"
+        },
+        {
+          "step": 6,
+          "value": "{ now: 1000, startedAt: 1000, count: 0 }"
+        },
+        {
+          "step": 7,
+          "value": "{ now: 1020, startedAt: 1000, count: 1 }"
+        },
+        {
+          "step": 8,
+          "value": "{ now: 1040, startedAt: 1000, count: 2 }"
+        },
+        {
+          "step": 9,
+          "value": "{ now: 1060, startedAt: 1000, count: 3 }"
+        },
+        {
+          "step": 10,
+          "value": "{ now: 1080, startedAt: 1000, count: 4 }"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "sliding-log",
+      "summary": "Keep the times of each key's accepted requests, drop any older than one window, and refuse when the limit's worth are left.",
+      "snippet": "const recent = (this.allowedAt.get(apiKey) ?? []).filter((t) => t > now - this.windowMs);\nthis.allowedAt.set(apiKey, recent);\nif (recent.length >= this.limit) return false;\nrecent.push(now);\nreturn true;",
+      "correct": true
+    },
+    {
+      "id": "window-from-first",
+      "summary": "Start each key's window at its first request instead of at a whole second, so the window can't be lined up with the clock.",
+      "snippet": "if (!window || now - window.startedAt >= this.windowMs) {\n  window = { startedAt: now, count: 0 };\n  this.windows.set(apiKey, window);\n}",
+      "correct": false
+    },
+    {
+      "id": "half-window",
+      "summary": "Count over half-second windows with half the limit, so a burst across a boundary is smaller.",
+      "snippet": "this.limit = Math.floor(limit / 2);\nthis.windowMs = windowMs / 2;",
+      "correct": false
+    }
+  ],
+  "explanation": "The limiter counts requests in fixed windows that start on each whole second, and resets the count when a new second begins. A client can use its full 5 at the end of one second and another 5 at the start of the next, so 10 get through in under 200 ms. The window probe shows five requests counted in the window that started at 0 ms, then the sixth request, at 1000 ms, landing in a new window with its count back at 0. The promise is about any one-second span, so the limiter has to look back one second from now, which means remembering when the recent requests happened. Starting the window at the key's first request moves the boundary but keeps it: after one early request, a client can still put 5 requests just before the window ends and 5 just after. Half-second windows with a limit of 2 still let 4 through across a boundary, and they refuse a client sending a steady 5 requests a second, spaced 200 ms apart, that should be fine.",
+  "bestPractice": "Decide whether a limit means per calendar second or per any rolling second, and test the boundary on purpose: requests just before and just after the reset. For a rolling limit, keep timestamps (a sliding log) or use a token bucket. Fixed windows are fine only when a short burst of double the limit is acceptable."
+}
