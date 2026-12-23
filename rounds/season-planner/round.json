@@ -1,0 +1,55 @@
+{
+  "id": "season-planner",
+  "title": "Season Planner",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "minutes": 60,
+  "tasks": [
+    {
+      "id": "sizes",
+      "kind": "bug",
+      "title": "The buy summary breaks when a colourway has no sizes yet",
+      "debrief": "totalUnits called reduce with no starting value. On an empty array, reduce has nothing to start from and throws. Passing 0 as the second argument fixes it for every caller. Skipping empty colourways in buySummary hides the crash on that page, but totalUnits still throws for anyone else who calls it, and the buying team loses the line that tells them Charcoal still needs a size split."
+    },
+    {
+      "id": "margin",
+      "kind": "bug",
+      "title": "The suggested wholesale price misses the target margin",
+      "debrief": "The code added the margin on top of the cost, which is markup: 20.00 plus 60% is 32.00. Margin is a share of the price, so price = cost / (1 - margin), and 20.00 / 0.4 is 50.00. The marginOf function in the same file already had the right definition; checking your answer with it is the quickest way to know you've got the formula the right way round. Dividing the cost by the margin happens to work for 50% and nothing else."
+    },
+    {
+      "id": "recent",
+      "kind": "bug",
+      "title": "Recently added shows the wrong styles",
+      "debrief": "Array.prototype.sort sorts in place and returns the same array. list() sorted the catalogue's own styles array, so after the catalogue page was opened, the array was in name order and recentlyAdded took the last few names alphabetically. Sorting a copy, [...this.styles].sort(...) or this.styles.toSorted(...), fixes it and also stops callers from changing the catalogue through the array they get back. Keeping a second list just for Recently added hides the symptom but leaves list() reordering the store, which bySeason and anything else that relies on insertion order will trip over."
+    },
+    {
+      "id": "carry-over",
+      "kind": "feature",
+      "title": "Carry a style over into a new season",
+      "debrief": "The part that's easy to get wrong is independence. Spreading the style and filtering its colourways makes a new array, but the colourway objects, their size runs and the bill of materials are still the original's, so editing the new season's Moss size run changes last season's too. structuredClone (or building each nested object fresh) gives the copy its own data. Going through add() keeps id generation in one place, and checking the season and the id first means nothing is added when the call is a mistake."
+    }
+  ],
+  "nearMisses": [
+    {
+      "id": "skip-empty-colourways",
+      "task": "sizes",
+      "summary": "Skip colourways with no sizes in buySummary instead of fixing totalUnits."
+    },
+    {
+      "id": "margin-over-target",
+      "task": "margin",
+      "summary": "Divide the cost by the margin, which gives the right price for 50% only."
+    },
+    {
+      "id": "separate-recent-list",
+      "task": "recent",
+      "summary": "Keep a second list in the order styles were added, and leave list() sorting the store."
+    },
+    {
+      "id": "shallow-carry-over",
+      "task": "carry-over",
+      "summary": "Spread the style and filter its colourways, which still shares the nested objects."
+    }
+  ]
+}

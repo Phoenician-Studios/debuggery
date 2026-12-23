@@ -78,3 +78,5 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Run every Level's real code and check the committed Recordings
         run: pnpm levels:check
+      - name: Check every Round's tasks, solution and near-misses
+        run: pnpm rounds:check

@@ -35,8 +35,8 @@ beforeEach(async () => {
     `${testHeader}test('any list', () => assert.equal(sum([5, 7]), 12));\n`,
   );
   folders = await startSession({
-    levelDir,
-    levelId: 'sum',
+    sourceDir: levelDir,
+    id: 'sum',
     workbenchDir,
     fresh: false,
     now: new Date('2026-12-21T12:00:00Z'),
@@ -64,7 +64,7 @@ describe('startSession', () => {
   });
 
   it('refuses to overwrite an attempt unless asked to start fresh', async () => {
-    const restart = { levelDir, levelId: 'sum', workbenchDir, now: new Date() };
+    const restart = { sourceDir: levelDir, id: 'sum', workbenchDir, now: new Date() };
     await expect(startSession({ ...restart, fresh: false })).rejects.toBeInstanceOf(SessionError);
     await expect(startSession({ ...restart, fresh: true })).resolves.toEqual(folders);
   });
