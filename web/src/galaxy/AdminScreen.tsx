@@ -11,8 +11,8 @@ export function AdminScreen({ isAdmin, onChange }: AdminScreenProps) {
     <section className="notice" aria-labelledby="admin-heading">
       <h1 id="admin-heading">Admin view</h1>
       <p>
-        Opens every galaxy that has Levels, whether or not you’ve earned it, so you can review and
-        play them. It’s remembered in this browser only, and your scores still count.
+        Opens every galaxy that has levels, so you can play them without unlocking them first. It
+        only applies to this browser, and your scores still count.
       </p>
       <p role="status">Admin view is {isAdmin ? 'on' : 'off'}.</p>
       <p className="notice__actions">

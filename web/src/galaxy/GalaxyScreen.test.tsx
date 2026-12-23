@@ -49,7 +49,7 @@ describe('the universe', () => {
       screen.getByRole('link', { name: /JavaScript & TypeScript\s*0 of/ }),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Python\s*Locked/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Next unlit star/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Next up/ })).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
@@ -64,7 +64,7 @@ describe('the universe', () => {
 
   it('congratulates the player when nothing is left', () => {
     render(<BugHunt store={storeWithSolved(levels)} />);
-    expect(screen.getByText(/Every star you can reach is lit/)).toBeInTheDocument();
+    expect(screen.getByText(/lit every star that’s open to you/)).toBeInTheDocument();
   });
 });
 
@@ -135,7 +135,7 @@ describe('inside a galaxy', () => {
   it('suggests a star in the next galaxy once this one is finished', () => {
     render(<BugHunt store={storeWithSolved(homeLevels)} />);
     goTo(galaxyHref('javascript'));
-    const suggested = screen.getByRole('link', { name: /Next unlit star/ }).getAttribute('href');
+    const suggested = screen.getByRole('link', { name: /Next up/ }).getAttribute('href');
     const javaHrefs = levels
       .filter(({ language }) => language === 'java')
       .map(({ id }) => levelHref(id));
@@ -154,11 +154,11 @@ describe('locked galaxies', () => {
     await expectNoAxeViolations(container);
 
     await user.click(dialog.getByRole('button', { name: 'Take my money' }));
-    expect(screen.getByRole('dialog', { name: 'Okay, you got us' })).toBeInTheDocument();
-    expect(dialog.getByText(/We haven’t built it yet/)).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'It doesn’t exist yet' })).toBeInTheDocument();
+    expect(dialog.getByText(/There are no Python levels yet/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
-    await user.click(dialog.getByRole('button', { name: 'Back to the stars' }));
+    await user.click(dialog.getByRole('button', { name: 'Back to the map' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
@@ -186,7 +186,7 @@ describe('locked galaxies', () => {
       'a correct Fix option',
     );
     await user.click(screen.getByText(rightFix.summary));
-    expect(screen.getByRole('link', { name: /Travel to Java/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Go to Java/ })).toHaveAttribute(
       'href',
       galaxyHref('java'),
     );

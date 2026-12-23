@@ -42,8 +42,8 @@ export function UniverseIndex({
     <>
       <h1>Bug Hunt</h1>
       <p className="star-index__intro">
-        Every star is a bug from real, recorded code. Track it down, pick the fix that holds, and
-        the star lights up.
+        Each star is a small program with a bug in it. Find the line that’s wrong and choose the fix
+        to light the star.
       </p>
       <NextUp next={next} links={links} />
       <h2>Galaxies</h2>
@@ -179,12 +179,12 @@ function StarRow({
 
 function NextUp({ next, links }: { next: NextStop<Recording> | null; links: StarLinks }) {
   if (!next) {
-    return <p className="next-up next-up--done">Every star you can reach is lit. Nicely done.</p>;
+    return <p className="next-up next-up--done">You’ve lit every star that’s open to you.</p>;
   }
   const { level } = next;
   return (
     <a className="next-up" href={levelHref(level.id)} {...travelHandlers(level.id, links)}>
-      <span className="next-up__label">Next unlit star</span>
+      <span className="next-up__label">Next up</span>
       <span className="next-up__title">{level.title}</span>
     </a>
   );

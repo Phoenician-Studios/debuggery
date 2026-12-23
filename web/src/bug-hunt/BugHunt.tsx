@@ -1,16 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { earnedGalaxies, openGalaxiesFor } from '../galaxy/access.ts';
 import { AdminScreen } from '../galaxy/AdminScreen.tsx';
 import { chartGalaxies } from '../galaxy/chart.ts';
 import { chartedGalaxies } from '../galaxy/galaxies.ts';
 import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
 import { nextStop } from '../galaxy/nextStop.ts';
-import {
-  loadTravelLog,
-  persistTravelLog,
-  withUnlocked,
-  type TravelLog,
-} from '../galaxy/travelLog.ts';
+import { loadTravelLog, persistTravelLog, withUnlocked } from '../galaxy/travelLog.ts';
 import { findLevel, levels } from './catalog.ts';
 import { LevelScreen } from './LevelScreen.tsx';
 import {
@@ -34,17 +29,17 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
   const route = useHashRoute();
   const [store] = useState(() => givenStore ?? browserStore());
   const [bestScores, setBestScores] = useState(() => loadBestScores(store));
-  const [travelLog, setTravelLog] = useState(() => loadTravelLog(store));
+  const [travelLog, setTravelLog] = useState(() =>
+    // Scores from before the map existed can already have earned a galaxy.
+    withUnlocked(loadTravelLog(store), earnedGalaxies(chart, bestScores)),
+  );
   const [lastLevelId, setLastLevelId] = useState<string>();
   const openGalaxies = useMemo(
     () => openGalaxiesFor(chart, bestScores, travelLog),
     [bestScores, travelLog],
   );
 
-  function saveTravelLog(log: TravelLog) {
-    setTravelLog(log);
-    persistTravelLog(store, log);
-  }
+  useEffect(() => persistTravelLog(store, travelLog), [store, travelLog]);
 
   function recordSolve(levelId: string, score: number) {
     // Another tab may have saved progress since this one loaded, so fold that in first.
@@ -53,21 +48,21 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
     persistBestScores(store, updated);
 
     const unlocked = [...loadTravelLog(store).unlockedIds, ...earnedGalaxies(chart, updated)];
-    saveTravelLog(withUnlocked(travelLog, unlocked));
+    setTravelLog(withUnlocked(travelLog, unlocked));
   }
 
   function resetProgress() {
     setBestScores({});
     persistBestScores(store, {});
     // Admin view is a setting, not progress, so it stays.
-    saveTravelLog({ ...travelLog, unlockedIds: [] });
+    setTravelLog({ ...travelLog, unlockedIds: [] });
   }
 
   if (route.screen === 'admin') {
     return (
       <AdminScreen
         isAdmin={travelLog.isAdmin}
-        onChange={(isAdmin) => saveTravelLog({ ...travelLog, isAdmin })}
+        onChange={(isAdmin) => setTravelLog({ ...travelLog, isAdmin })}
       />
     );
   }

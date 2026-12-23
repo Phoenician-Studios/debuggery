@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { loadTravelLog } from '../galaxy/travelLog.ts';
 import { goTo } from '../test/goTo.ts';
 import { BugHunt } from './BugHunt.tsx';
 import { findLevel, levels } from './catalog.ts';
@@ -123,6 +124,19 @@ describe('Bug Hunt', () => {
       [firstLevel.id]: 80,
       [secondLevel.id]: 100,
     });
+  });
+
+  it('saves a galaxy that scores from an earlier visit had already earned', () => {
+    const store = inMemoryStore();
+    const finished = levels.filter(({ language }) => language !== 'java');
+    store.setItem(
+      'debuggery.bug-hunt.best-scores',
+      JSON.stringify(Object.fromEntries(finished.map(({ id }) => [id, 80]))),
+    );
+
+    render(<BugHunt store={store} />);
+
+    expect(loadTravelLog(store).unlockedIds).toEqual(['java']);
   });
 
   it('says so when a Level id is unknown', () => {

@@ -18,12 +18,8 @@ interface LevelScreenProps {
   onSolved: (levelId: string, score: number) => void;
 }
 
-const stageHints: Record<RoundState['stage'], string> = {
-  'find-the-line':
-    'Read the bug report and the code. Open Probes to see what the code really did, then click the line you think is wrong.',
-  'pick-the-fix': 'You found the line. Pick the fix that actually solves it.',
-  solved: '',
-};
+const huntingHint =
+  'Read the bug report and the code, then click the line with the bug. Probes show what happened when the code ran.';
 
 export function LevelScreen({ level, starColor, wayBack, next, onSolved }: LevelScreenProps) {
   const [round, dispatch] = useReducer(
@@ -71,7 +67,7 @@ export function LevelScreen({ level, starColor, wayBack, next, onSolved }: Level
             <p className="status-bar__score">
               Score if you solve it now: <strong>{score}</strong>
             </p>
-            <p className="hint">{stageHints[round.stage]}</p>
+            {round.stage === 'find-the-line' && <p className="hint">{huntingHint}</p>}
           </div>
         )}
         <p role="status" className="feedback">
