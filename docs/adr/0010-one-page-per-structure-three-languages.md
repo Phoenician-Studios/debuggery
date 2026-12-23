@@ -1,4 +1,4 @@
-# 0009: One page per data structure, with the code in three languages
+# 0010: One page per data structure, with the code in three languages
 
 Status: Accepted (2026-12-23)
 

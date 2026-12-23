@@ -39,7 +39,7 @@ Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every co
 
 ## Data structures
 
-Each page at `#/dsa` explains one data structure, shows how to build it in more than one way, and can switch between TypeScript, Java and Python. [ADR 0009](docs/adr/0009-one-page-per-structure-three-languages.md) explains the choices behind it.
+Each page at `#/dsa` explains one data structure, shows how to build it in more than one way, and can switch between TypeScript, Java and Python. [ADR 0010](docs/adr/0010-one-page-per-structure-three-languages.md) explains the choices behind it.
 
 A page lives in `dsa/<id>/`:
 
@@ -70,6 +70,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Check every Problem and Lesson     | `pnpm problems:check`, `pnpm lessons:check`                     |
 | Check every data structure example | `pnpm dsa:check`                                                |
 | Practise a Level in the Workbench  | `pnpm workbench list`, see below                                |
+| Check every Round                  | `pnpm rounds:check`                                             |
 
 ## The Workbench
 
@@ -80,6 +81,12 @@ The Workbench is the same bug as a real project, fixed in your own editor, the w
 3. Add a regression test in a new test file. It should fail without your fix.
 4. `pnpm workbench check <id>` runs your code against the Hidden tests, replays your new test on the buggy code to see if it catches the bug, and then shows the reference fix and notes.
 5. Stuck? `pnpm workbench reveal <id>`. Start over with `start <id> --fresh`.
+
+### Rounds
+
+A Round is a longer Workbench session, closer to an interview on a real codebase: a small app, a `BRIEF.md` with a few Bug reports and a feature to build, and about an hour. Start one the same way, `pnpm workbench start season-planner`, and run `pnpm workbench check season-planner` whenever you want to see which tasks are done. When everything passes, or you run `reveal`, it shows the reference solution with a note on each task.
+
+To write one, see [0009](docs/adr/0009-codebase-rounds-in-the-workbench.md) for the layout. `pnpm rounds:check` proves the shipped code fails every task, the reference solution passes them all, and each near-miss fails the task it's for.
 
 ## Hosting
 

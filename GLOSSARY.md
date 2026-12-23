@@ -60,4 +60,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Workbench**: playing a Level in your own editor: you write the fix and a regression test, then check it against the Hidden tests. Trains the live-coding loop.
 
+**Round**: a small app played in the Workbench like a technical interview on a real codebase: a brief with several Bug reports and a feature to build, an hour on the clock, and Hidden tests for each task. Not a Level, and not on the map. _Avoid:_ challenge, take-home, kata.
+
 **Reference fix**: the correct Fix option, shown with the best-practice notes after a Level is solved.
+
+**Reference solution**: a Round's own answer, shown as a diff with a note on each task once every task passes or the player gives up.

@@ -18,17 +18,24 @@ export async function referenceFixDiff({
 }: ReferenceFixInput): Promise<string> {
   const correctFix = spec.fixes.find((fix) => fix.correct);
   if (!correctFix) return '';
-  const fixDir = join(levelDir, 'fixes', correctFix.id);
+  return diffOverlay(originalDir, join(levelDir, 'fixes', correctFix.id));
+}
+
+/**
+ * A unified diff of every file in overlayDir against the file at the same path in
+ * originalDir, such as a Round's solution against the player's untouched copy.
+ */
+export async function diffOverlay(originalDir: string, overlayDir: string): Promise<string> {
   const diffs: string[] = [];
-  for (const path of await listFiles(fixDir)) {
+  for (const path of await listFiles(overlayDir)) {
     // git diff --no-index compares any two files, inside a repository or not.
     const { output } = await exec(
       'git',
-      ['diff', '--no-index', '--no-color', join(originalDir, path), join(fixDir, path)],
-      { cwd: levelDir },
+      ['diff', '--no-index', '--no-color', join(originalDir, path), join(overlayDir, path)],
+      { cwd: overlayDir },
     );
     // git labels the files a/<full path> and b/<full path>; keep only the project-relative part.
-    diffs.push(output.replaceAll(originalDir, '').replaceAll(fixDir, ''));
+    diffs.push(output.replaceAll(originalDir, '').replaceAll(overlayDir, ''));
   }
   return diffs.join('\n');
 }
