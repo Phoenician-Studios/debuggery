@@ -185,6 +185,18 @@ describe('inside a galaxy', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
   });
 
+  it('goes back to the star only straight after its Level', () => {
+    const level = required(homeLevels[0], 'a Level');
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(level.id));
+    goTo(galaxyHref('javascript'));
+    expect(document.getElementById(`star-${level.id}`)).toHaveFocus();
+
+    goTo(universeHref);
+    goTo(galaxyHref('javascript'));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
   it('starts at the top with the heading focused, and so does going back', () => {
     const scrollTo = vi.spyOn(window, 'scrollTo');
     render(<BugHunt store={storeWithSolved(homeLevels.slice(0, 1))} />);

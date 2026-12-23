@@ -106,10 +106,14 @@ export function GalaxyScreen({
   });
   // A locked galaxy only opens a dialog, so the list behind it stays where it is.
   const openGalaxyId = galaxy?.id;
+  const hasMovedOn = useRef(false);
+  const firstGalaxyId = useRef(openGalaxyId);
   useEffect(() => {
+    if (openGalaxyId !== firstGalaxyId.current) hasMovedOn.current = true;
     const { cameFromLevelId: lastLevelId, newlyLitLevelId: newlyLit } = latest.current;
-    const star = lastLevelId ? document.getElementById(`star-${lastLevelId}`) : null;
-    // Coming back from a Level puts the player where they left the list. If they just solved it,
+    const star =
+      lastLevelId && !hasMovedOn.current ? document.getElementById(`star-${lastLevelId}`) : null;
+    // Coming straight back from a Level puts the player where they left the list. If they just solved it,
     // they start at the top, or on a phone they'd miss the star lighting up on the map.
     if (star && !newlyLit) {
       star.focus();
