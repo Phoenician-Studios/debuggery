@@ -1,3 +1,4 @@
+import { loadPageFile } from '../loadPageFile.ts';
 import { topicSpecSchema, type TopicContent, type TopicSpec } from './topic.ts';
 
 const specs = import.meta.glob<unknown>('../../../dsa/*/topic.json', {
@@ -28,7 +29,9 @@ export const loadTopicContent: LoadContent = (id) => {
   const existing = loaded.get(id);
   if (existing) return existing;
   const load = contents[`../../../dsa/${id}/topic.json`];
-  const content = load ? load() : Promise.reject(new Error(`There is no topic called ${id}`));
+  const content = load
+    ? loadPageFile(`dsa.${id}`, load)
+    : Promise.reject(new Error(`There is no topic called ${id}`));
   loaded.set(id, content);
   return content;
 };

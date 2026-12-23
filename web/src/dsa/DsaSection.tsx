@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { replaceHash } from '../bug-hunt/useHashRoute.ts';
+import { loadPageFile } from '../loadPageFile.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { findTopic, type LoadContent } from './catalog.ts';
 import { topicHref, topicsHref, type DsaRoute } from './dsaRoute.ts';
@@ -11,7 +12,7 @@ import '../practice/practice.css';
 import './dsa.css';
 
 // The list has no code on it, so it doesn't wait for the editor.
-const TopicScreen = lazy(() => import('./TopicScreen.tsx'));
+const TopicScreen = lazy(() => loadPageFile('dsa-topic', () => import('./TopicScreen.tsx')));
 
 interface DsaSectionProps {
   route: DsaRoute;
