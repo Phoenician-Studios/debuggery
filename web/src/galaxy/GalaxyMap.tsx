@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, type MouseEvent, type PointerEvent } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
-import { galaxyHref, levelHref } from '../bug-hunt/useHashRoute.ts';
+import { galaxyHref, incidentHref, levelHref } from '../bug-hunt/useHashRoute.ts';
 import { difficultyColors } from '../difficulty/difficulty.ts';
+import { incidents } from '../incidents/catalog.ts';
+import { SignalGlyph } from '../incidents/SignalGlyph.tsx';
 import type { LevelSummary } from '../levels/recording.ts';
 import { project, type Lens, type ScreenPoint } from './camera.ts';
 import type { ChartedConstellation } from './chart.ts';
@@ -10,6 +12,7 @@ import { lightsFor } from './lights.ts';
 import { nameOffset, placeNames, type NameSlot } from './placeNames.ts';
 import { buildSky } from './sky/particles.ts';
 import { GalaxyScene } from './scene.ts';
+import { signalPosition } from './signals.ts';
 import { StarGlyph } from './StarGlyph.tsx';
 import { isPlainClick } from './isPlainClick.ts';
 import { poseFor, poseFromAfar, type MapView } from './views.ts';
@@ -232,6 +235,25 @@ export function GalaxyMap({
               </span>
             </a>
           ))}
+          {incidents.map(({ id, title, difficulty }) => {
+            const isResolved = bestScores[id] !== undefined;
+            return (
+              <a
+                key={id}
+                className="map-signal"
+                data-signal={id}
+                data-shown={view.kind === 'universe'}
+                data-resolved={isResolved}
+                href={incidentHref(id)}
+                style={{ color: difficultyColors[difficulty] }}
+                tabIndex={-1}
+                draggable={false}
+              >
+                <SignalGlyph difficulty={difficulty} isResolved={isResolved} />
+                <span className="map-signal__name">{title}</span>
+              </a>
+            );
+          })}
           {chart.map(({ galaxy, constellation }) => (
             <button
               key={`${galaxy.id}/${constellation.id}`}
@@ -322,6 +344,10 @@ function overlayPlacer(
     element: find('constellation', `${galaxy.id}/${constellation.id}`),
   }));
   const galaxyLinks = galaxies.map((galaxy) => ({ galaxy, element: find('galaxy', galaxy.id) }));
+  const signals = incidents.map(({ id }, index) => ({
+    position: signalPosition(index),
+    element: find('signal', id),
+  }));
   const lines = [...overlay.querySelectorAll<SVGLineElement>('[data-line]')].map((element) => ({
     element,
     ends: (element.dataset.line ?? '').split(' '),
@@ -356,6 +382,12 @@ function overlayPlacer(
       const { x, y, scale } = project(galaxy.center, lens);
       element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
       element.style.setProperty('--reach', `${Math.min(900, galaxy.radius * scale).toFixed(1)}px`);
+    }
+    for (const { position, element } of signals) {
+      if (!element) continue;
+      const { x, y, isInFront } = project(position, lens);
+      element.style.transform = `translate(${x}px, ${y}px)`;
+      element.style.visibility = isInFront ? '' : 'hidden';
     }
     for (const { element, ends } of lines) {
       const [from, to] = ends.map((id) => points.get(id));

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import type { CodeLanguage } from '../editor/languages.ts';
 
 /** A step in a track that gets harder as it goes. */

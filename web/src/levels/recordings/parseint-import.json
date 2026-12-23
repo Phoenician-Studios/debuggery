@@ -78,5 +78,18 @@
     }
   ],
   "explanation": "map calls its callback with three arguments: the item, its index and the whole array. parseInt takes two, the text and the base (radix) to read it in. Passed straight to map, each cell is read in the base of its own index. Monday is index 0, which parseInt takes as \"work it out yourself\", so Monday is fine. Tuesday's \"7\" in base 1 is NaN, because base 1 doesn't exist. Wednesday's \"30\" in base 2 is NaN, because 3 isn't a binary digit. Thursday's \"10\" in base 3 is 3. The counts probe shows the pattern. Number.parseInt is the same function as parseInt. The second argument to map sets this inside the callback; it never reaches parseInt.",
-  "bestPractice": "Write the arrow function out when you pass a function with optional parameters to map, filter or forEach: cells.map((cell) => Number.parseInt(cell, 10)). Always give parseInt a radix."
+  "bestPractice": "Write the arrow function out when you pass a function with optional parameters to map, filter or forEach: cells.map((cell) => Number.parseInt(cell, 10)). Always give parseInt a radix.",
+  "project": {
+    "files": {
+      "src/dailyCounts.js": "/**\n * Reads one row of the weekly stock export, Monday to Sunday, such as\n * \"12,7,30,10,0,4,9\", into an array of unit counts.\n */\nexport function parseDailyCounts(row) {\n  const cells = row.split(',');\n  const counts = cells.map(parseInt);\n  return counts;\n}\n",
+      "test/dailyCounts.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { parseDailyCounts } from '../src/dailyCounts.js';\n\ntest('reads a week of counts for the blue enamel mug', () => {\n  assert.deepEqual(parseDailyCounts('12,7,30,10,0,4,9'), [12, 7, 30, 10, 0, 4, 9]);\n});\n",
+      "test/dailyCounts-hidden.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { parseDailyCounts } from '../src/dailyCounts.js';\n\ntest('every day is read in base 10, whatever its position', () => {\n  assert.deepEqual(parseDailyCounts('1,2,3,4,5,6,7'), [1, 2, 3, 4, 5, 6, 7]);\n  assert.deepEqual(parseDailyCounts('100,11,19,8,99,10,64'), [100, 11, 19, 8, 99, 10, 64]);\n});\n\ntest('counts with a leading zero, as some spreadsheets export them, are still decimal', () => {\n  assert.deepEqual(parseDailyCounts('08,09,010,0,07,00,1'), [8, 9, 10, 0, 7, 0, 1]);\n});\n\ntest('spaces after the commas are ignored', () => {\n  assert.deepEqual(parseDailyCounts('5, 6, 7, 8, 9, 10, 11'), [5, 6, 7, 8, 9, 10, 11]);\n});\n"
+    },
+    "visibleTests": [
+      "test/dailyCounts.test.js"
+    ],
+    "hiddenTests": [
+      "test/dailyCounts-hidden.test.js"
+    ]
+  }
 }

@@ -94,7 +94,7 @@ const dot = (a: number[], b: number[]) =>
 const apply = (matrix: number[][], vector: number[]) => matrix.map((row) => dot(row, vector));
 const column = (matrix: number[][], index: number) => matrix.map((row) => row[index] ?? 0);
 const combine = (second: number[][], first: number[][]) =>
-  second.map((row) => first.map((_, index) => dot(row, column(first, index))));
+  second.map((row) => (first[0] ?? []).map((_, index) => dot(row, column(first, index))));
 
 const stretch = [
   [2, 0],

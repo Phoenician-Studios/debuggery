@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react';
 import type { FixOption } from '../levels/recording.ts';
 import { scoringRules } from './scoring.ts';
 import { CodeSnippet } from './CodeSnippet.tsx';
@@ -9,19 +8,10 @@ interface FixChoicesProps {
   onChoose: (fixId: string) => void;
 }
 
+/** The Fix options CI tried, one of which passes. */
 export function FixChoices({ fixes, rejectedFixIds, onChoose }: FixChoicesProps) {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    // These appear above the code, which may be scrolled out of view on a long file.
-    headingRef.current?.focus();
-  }, []);
-
   return (
-    <section className="fix-choices" aria-labelledby="fix-choices-heading">
-      <h2 id="fix-choices-heading" ref={headingRef} tabIndex={-1}>
-        How would you fix it?
-      </h2>
+    <>
       <p className="hint">
         We ran each of these against hidden tests, and only one passes. A wrong pick costs{' '}
         {scoringRules.perWrongFix} points.
@@ -47,6 +37,6 @@ export function FixChoices({ fixes, rejectedFixIds, onChoose }: FixChoicesProps)
           );
         })}
       </ul>
-    </section>
+    </>
   );
 }

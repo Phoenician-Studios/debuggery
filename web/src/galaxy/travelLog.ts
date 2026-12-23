@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 
 export const travelLogKey = 'debuggery.travel-log';

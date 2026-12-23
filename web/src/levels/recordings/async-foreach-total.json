@@ -94,5 +94,18 @@
     }
   ],
   "explanation": "forEach runs the async callback once per warehouse and throws away what each call returns, which is a promise. Nothing waits for those promises, so totalStock reaches return total while all three requests are still out and returns 0. The counts arrive a moment later and get added to total, but by then nobody reads it. Check the step numbers on the probes: the total goes out at step 1, before any warehouse answers. Awaiting forEach or the total changes nothing, because neither one is a promise. Switching to map only helps if you then await the array of promises it returns.",
-  "bestPractice": "Keep async callbacks away from forEach. When the requests don't depend on each other, start them all and await Promise.all; when they have to run in order, use a for...of loop with await inside."
+  "bestPractice": "Keep async callbacks away from forEach. When the requests don't depend on each other, start them all and await Promise.all; when they have to run in order, use a for...of loop with await inside.",
+  "project": {
+    "files": {
+      "src/stock.js": "/**\n * Adds up how many units of a product are in stock across warehouses.\n * fetchCount(warehouse) asks that warehouse's inventory API and resolves to a number.\n */\nexport async function totalStock(warehouses, fetchCount) {\n  let total = 0;\n  warehouses.forEach(async (warehouse) => {\n    const count = await fetchCount(warehouse);\n    total += count;\n  });\n  return total;\n}\n",
+      "test/stock.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { totalStock } from '../src/stock.js';\n\n/** A fake inventory API that answers after a short delay, like a real network call. */\nfunction inventoryApi(counts) {\n  return (warehouse) =>\n    new Promise((resolve) => setTimeout(() => resolve(counts[warehouse]), 5));\n}\n\ntest('adds up the stock in every warehouse', async () => {\n  const fetchCount = inventoryApi({ dallas: 12, denver: 0, detroit: 30 });\n\n  assert.equal(await totalStock(['dallas', 'denver', 'detroit'], fetchCount), 42);\n});\n",
+      "test/stock-hidden.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { totalStock } from '../src/stock.js';\n\nconst later = (value) => new Promise((resolve) => setTimeout(() => resolve(value), 5));\n\ntest('no warehouses means no stock', async () => {\n  assert.equal(await totalStock([], () => later(1)), 0);\n});\n\ntest('a warehouse that answers slowly is still counted', async () => {\n  const fetchCount = (w) =>\n    new Promise((resolve) => setTimeout(() => resolve(w === 'slow' ? 7 : 1), w === 'slow' ? 30 : 1));\n  assert.equal(await totalStock(['fast', 'slow', 'fast'], fetchCount), 9);\n});\n\ntest('a failing warehouse fails the total instead of being skipped', async () => {\n  const fetchCount = (w) =>\n    w === 'offline' ? Promise.reject(new Error('warehouse offline')) : later(5);\n  await assert.rejects(totalStock(['dallas', 'offline'], fetchCount), /warehouse offline/);\n});\n"
+    },
+    "visibleTests": [
+      "test/stock.test.js"
+    ],
+    "hiddenTests": [
+      "test/stock-hidden.test.js"
+    ]
+  }
 }

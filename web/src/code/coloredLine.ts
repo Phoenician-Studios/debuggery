@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 
 /**
  * One line of code, cut where its color changes. Each piece is its text and the class that

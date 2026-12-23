@@ -112,5 +112,18 @@
     }
   ],
   "explanation": "slice(start, end) includes the item at start and stops before end. The code works out end as the index of the last item it wants, start + pageSize - 1, then passes that to slice, which leaves it out. Every page comes back one item short, and with 10 per page that's items 10, 20 and 30. The probes for page 1 show start 0, end 9 and 9 ids returned. Shifting the start or adding an extra page moves the gap somewhere else.",
-  "bestPractice": "Pick one way of writing ranges and use it everywhere; slice and most libraries treat the end as exclusive, so end minus start is the page size. Test the first page, a part-full last page, a page past the end and a page size of 1."
+  "bestPractice": "Pick one way of writing ranges and use it everywhere; slice and most libraries treat the end as exclusive, so end minus start is the page size. Test the first page, a part-full last page, a page past the end and a page size of 1.",
+  "project": {
+    "files": {
+      "src/paginate.js": "/**\n * Splits search results into pages for the product grid.\n * Pages are numbered from 1, the way they appear in the URL (?page=2).\n */\nexport function paginate(items, page, pageSize) {\n  const start = (page - 1) * pageSize;\n  const end = start + pageSize - 1;\n  const pageItems = items.slice(start, end);\n  return {\n    page,\n    totalPages: Math.ceil(items.length / pageSize),\n    items: pageItems,\n  };\n}\n",
+      "test/paginate.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { paginate } from '../src/paginate.js';\n\nconst products = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, name: `Product ${i + 1}` }));\n\ntest('every product shows up on exactly one page', () => {\n  const { totalPages } = paginate(products, 1, 10);\n  const shown = [];\n  for (let page = 1; page <= totalPages; page++) {\n    shown.push(...paginate(products, page, 10).items.map((p) => p.id));\n  }\n  assert.deepEqual(shown, products.map((p) => p.id));\n});\n",
+      "test/paginate-hidden.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { paginate } from '../src/paginate.js';\n\nconst products = Array.from({ length: 25 }, (_, i) => ({ id: i + 1 }));\nconst ids = (result) => result.items.map((p) => p.id);\n\ntest('the last page holds whatever is left', () => {\n  const result = paginate(products, 3, 10);\n  assert.equal(result.totalPages, 3);\n  assert.deepEqual(ids(result), [21, 22, 23, 24, 25]);\n});\n\ntest('a page past the end is empty', () => {\n  assert.deepEqual(ids(paginate(products, 4, 10)), []);\n});\n\ntest('a page size of 1 shows one product per page', () => {\n  assert.deepEqual(ids(paginate(products, 7, 1)), [7]);\n});\n\ntest('no results means one empty page count of 0', () => {\n  const result = paginate([], 1, 10);\n  assert.equal(result.totalPages, 0);\n  assert.deepEqual(result.items, []);\n});\n"
+    },
+    "visibleTests": [
+      "test/paginate.test.js"
+    ],
+    "hiddenTests": [
+      "test/paginate-hidden.test.js"
+    ]
+  }
 }

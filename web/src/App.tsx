@@ -53,7 +53,7 @@ export function App() {
       </header>
       <main>
         {practiceRoute || dsaRoute ? (
-          <LoadBoundary>
+          <LoadBoundary page={hash}>
             <Suspense fallback={<p className="notice">Loading…</p>}>
               {dsaRoute ? (
                 <DsaSection route={dsaRoute} store={store} />
