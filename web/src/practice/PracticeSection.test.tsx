@@ -6,13 +6,16 @@ import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { lessons, lessonsIn } from '../lessons/catalog.ts';
+import { loadRead } from '../lessons/readLessons.ts';
 import { findTrack, trackIds } from '../lessons/tracks.ts';
 import { problems } from '../problems/catalog.ts';
 import type { RunResult } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { TypeChecker } from '../typecheck/startTypeChecker.ts';
+import ProblemsScreen from '../problems/ProblemsScreen.tsx';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { wholeProblems } from '../test/problems.ts';
 import { required } from '../test/required.ts';
 import PracticeSection from './PracticeSection.tsx';
 
@@ -21,7 +24,7 @@ configure({ asyncUtilTimeout: 5_000 });
 vi.setConfig({ testTimeout: 20_000 });
 
 const problem = required(
-  problems.find(({ id }) => id === 'connect-once'),
+  wholeProblems.find(({ id }) => id === 'connect-once'),
   'the connect-once problem',
 );
 const lesson = required(lessons[0], 'a lesson');
@@ -48,7 +51,7 @@ describe('Problems', () => {
   it('lists every problem and marks the solved ones', async () => {
     const store = inMemoryStore();
     store.setItem('debuggery.problems.solved', JSON.stringify([problem.id]));
-    const { container } = render(<PracticeSection route={{ screen: 'problems' }} store={store} />);
+    const { container } = render(<ProblemsScreen store={store} />);
 
     expect(screen.getByRole('heading', { name: 'Problems' })).toHaveFocus();
     expect(screen.getByText(`1 of ${problems.length} solved`)).toBeInTheDocument();
@@ -93,7 +96,7 @@ describe('Problems', () => {
     render(<PracticeSection route={route} store={store} startRun={startRun} />);
     expect(editorText()).toContain('finished ??=');
     cleanup();
-    render(<PracticeSection route={{ screen: 'problems' }} store={store} />);
+    render(<ProblemsScreen store={store} />);
     expect(screen.getByText('Solved')).toBeInTheDocument();
   });
 
@@ -306,6 +309,24 @@ describe('Lessons', () => {
       'href',
       '#/lessons/track/javascript',
     );
+  });
+
+  it('remembers that a lesson is read, until told otherwise', async () => {
+    const store = inMemoryStore();
+    const route = { screen: 'lesson', lessonId: lesson.id } as const;
+    const { container } = render(<PracticeSection route={route} store={store} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Mark as read' }));
+    expect(screen.getByText('You’ve read this one.')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    expect(loadRead(store)).toEqual([lesson.id]);
+
+    cleanup();
+    render(<PracticeSection route={route} store={store} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Mark as unread' }));
+    expect(loadRead(store)).toEqual([]);
+
+    await userEvent.click(screen.getByRole('link', { name: /^Next lesson: / }));
+    expect(loadRead(store)).toEqual([lesson.id]);
   });
 
   it('says so when a lesson is unknown', () => {

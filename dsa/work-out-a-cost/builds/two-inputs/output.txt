@@ -1,0 +1,3 @@
+Search each time: 15 steps
+Build a map first: 8 steps
+Same answer: true

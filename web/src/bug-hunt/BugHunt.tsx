@@ -7,6 +7,7 @@ import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
 import { nextStop } from '../galaxy/nextStop.ts';
 import { loadTravelLog, persistTravelLog, withUnlocked } from '../galaxy/travelLog.ts';
 import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
+import { forgetRead, loadRead } from '../lessons/readLessons.ts';
 import { loadSolved } from '../problems/notebook.ts';
 import { findLevel, levels } from './catalog.ts';
 import { LostScreen } from '../LostScreen.tsx';
@@ -89,6 +90,7 @@ export function BugHunt({
 
   function resetProgress() {
     replaceProgress(store, noProgress);
+    forgetRead(store);
     setBestScores({});
     // Admin view is a setting, not progress, so it stays.
     setTravelLog({ ...travelLog, unlockedIds: [] });
@@ -124,7 +126,8 @@ export function BugHunt({
         hasProgress={
           Object.keys(bestScores).length > 0 ||
           travelLog.unlockedIds.length > 0 ||
-          loadSolved(store).length > 0
+          loadSolved(store).length > 0 ||
+          loadRead(store).length > 0
         }
         onReset={resetProgress}
         account={account}

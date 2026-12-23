@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as recordingLoader from '../levels/loadRecording.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -32,7 +32,9 @@ describe('LevelPage', () => {
   it('says the Level is loading, then opens it', async () => {
     const { container } = renderLevel();
     expect(screen.getByText('Loading…')).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: level.title })).toHaveFocus();
+    const heading = await screen.findByRole('heading', { name: level.title });
+    await waitFor(() => expect(heading).toHaveFocus());
+    expect(container.querySelector('.code-file .syntax-keyword')).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 

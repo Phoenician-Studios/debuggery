@@ -11,6 +11,7 @@ import {
   lineNumbers,
 } from '@codemirror/view';
 import { useEffect, useId, useRef } from 'react';
+import { FileTab } from '../code/FileTab.tsx';
 import { editorTheme } from './theme.ts';
 
 /** A stretch of code to underline, with what's wrong there. */
@@ -22,6 +23,8 @@ export interface CodeMark {
 
 interface CodeEditorProps {
   label: string;
+  /** Shown on the tab above the code. */
+  fileName: string;
   /** The code to start with. Give the editor a new `key` to replace what's in it. */
   initialCode: string;
   onChange: (code: string) => void;
@@ -35,7 +38,14 @@ interface CodeEditorProps {
  * A TypeScript editor. It has no autocomplete, on purpose: this is practice for writing code
  * yourself. Tab indents, and Escape then Tab moves on, which the note underneath explains.
  */
-export function CodeEditor({ label, initialCode, onChange, onRun, marks }: CodeEditorProps) {
+export function CodeEditor({
+  label,
+  fileName,
+  initialCode,
+  onChange,
+  onRun,
+  marks,
+}: CodeEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const noteId = useId();
@@ -95,7 +105,10 @@ export function CodeEditor({ label, initialCode, onChange, onRun, marks }: CodeE
 
   return (
     <div className="editor">
-      <div ref={hostRef} className="editor__code" />
+      <div className="editor__code">
+        <FileTab name={fileName} />
+        <div ref={hostRef} />
+      </div>
       <p id={noteId} className="editor__note">
         Ctrl+Enter or ⌘+Enter runs it. Press Escape, then Tab, to leave the editor.
       </p>

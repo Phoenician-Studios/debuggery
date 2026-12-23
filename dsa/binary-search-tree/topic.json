@@ -1,0 +1,35 @@
+{
+  "id": "binary-search-tree",
+  "order": 12,
+  "title": "Binary search trees",
+  "summary": "Sorted data you can keep adding to.",
+  "minutes": 12,
+  "problems": ["reply-threads"],
+  "builds": [
+    {
+      "id": "plain-tree",
+      "title": "A plain tree"
+    },
+    {
+      "id": "balanced-tree",
+      "title": "A tree that balances itself"
+    }
+  ],
+  "costs": [
+    {
+      "operation": "Find, add or remove a value",
+      "costs": ["O(height), so O(n) at worst", "O(log n)"],
+      "why": "Each step goes one level down. Balancing keeps the number of levels small."
+    },
+    {
+      "operation": "Smallest or largest",
+      "costs": ["O(height)", "O(log n)"],
+      "why": "Keep going left, or keep going right."
+    },
+    {
+      "operation": "Go through everything in order",
+      "costs": ["O(n)", "O(n)"],
+      "why": "Left side, then the node, then the right side."
+    }
+  ]
+}

@@ -19,3 +19,13 @@ it('gives an empty line its height', () => {
   const { container } = render(<CodeText text="" />);
   expect(container.textContent).toBe(' ');
 });
+
+it('colors the pieces that have a color', () => {
+  const line = [
+    ['const', 'syntax-keyword'],
+    [' total;', ''],
+  ] satisfies [string, string][];
+  const { container } = render(<CodeText text="const total;" colored={line} />);
+  expect(container.textContent).toBe('const total;');
+  expect(container.querySelector('.syntax-keyword')).toHaveTextContent(/^const$/);
+});

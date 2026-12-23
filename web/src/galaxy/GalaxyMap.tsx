@@ -30,6 +30,8 @@ interface GalaxyMapProps {
   onTravel: (levelId: string) => void;
   onOpenConstellation: (constellationId: string) => void;
   onArrive: (view: MapView) => void;
+  /** On a wide screen the wheel zooms the map, unless there's more of the page to scroll to. */
+  letsPageScroll?: boolean;
 }
 
 const flightTimes: Record<MapView['kind'], number> = {
@@ -64,6 +66,7 @@ export function GalaxyMap({
   onTravel,
   onOpenConstellation,
   onArrive,
+  letsPageScroll = false,
 }: GalaxyMapProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -74,11 +77,11 @@ export function GalaxyMap({
     () => lightsFor(chart, openGalaxyIds, bestScores),
     [chart, openGalaxyIds, bestScores],
   );
-  const latest = useRef({ view, startView, newlyLitLevelId, onIgnite, onArrive });
+  const latest = useRef({ view, startView, newlyLitLevelId, onIgnite, onArrive, letsPageScroll });
   const drag = useRef({ isDown: false, hasMoved: false, x: 0, y: 0 });
 
   useEffect(() => {
-    latest.current = { view, startView, newlyLitLevelId, onIgnite, onArrive };
+    latest.current = { view, startView, newlyLitLevelId, onIgnite, onArrive, letsPageScroll };
   });
 
   useEffect(() => {
@@ -108,6 +111,8 @@ export function GalaxyMap({
     const zoomWithWheel = (event: WheelEvent) => {
       // On narrow screens the page scrolls, and the wheel should keep doing that.
       if (!window.matchMedia(wideLayout).matches) return;
+      // A pinch on a trackpad arrives as a wheel with ctrlKey, and that always means zoom.
+      if (latest.current.letsPageScroll && !event.ctrlKey) return;
       event.preventDefault();
       scene.zoom(Math.exp(event.deltaY * 0.0012));
     };
