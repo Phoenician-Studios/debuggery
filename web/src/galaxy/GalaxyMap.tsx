@@ -12,7 +12,7 @@ import { lightsFor } from './lights.ts';
 import { nameOffset, placeNames, type NameSlot } from './placeNames.ts';
 import { buildSky } from './sky/particles.ts';
 import { GalaxyScene } from './scene.ts';
-import { isTallMap, signalPosition, signalRoom } from './signals.ts';
+import { isTallMap, nameNudge, signalPosition, signalRoom } from './signals.ts';
 import { StarGlyph } from './StarGlyph.tsx';
 import { isPlainClick } from './isPlainClick.ts';
 import { poseFor, poseFromAfar, type MapView } from './views.ts';
@@ -97,23 +97,19 @@ export function GalaxyMap({
     ];
     if (!stage || !canvas || !overlay || !clearing) return;
 
-    let isTall = false;
+    const map: MapShape = { width: 0, isTall: false };
     const isWide = window.matchMedia(wideLayout).matches;
     const scene = new GalaxyScene({
       canvas,
       sky: buildSky(galaxies, isWide ? 1 : 0.5),
       hasMotion,
-      onFrame: overlayPlacer(
-        overlay,
-        chart,
-        () => latest.current.view,
-        () => isTall,
-      ),
+      onFrame: overlayPlacer(overlay, chart, () => latest.current.view, map),
     });
     const measure = () => {
       const { left, top, width, height } = stage.getBoundingClientRect();
       const free = clearing.getBoundingClientRect();
-      isTall = isTallMap(free);
+      map.width = width;
+      map.isTall = isTallMap(free);
       scene.resize(
         { width, height },
         { left: free.left - left, top: free.top - top, width: free.width, height: free.height },
@@ -327,6 +323,12 @@ function focusedGalaxy(
   return chart.find(({ stars }) => stars.some(({ level }) => level.id === view.levelId))?.galaxy.id;
 }
 
+/** Measured again when the page changes size, and read on every frame. */
+interface MapShape {
+  width: number;
+  isTall: boolean;
+}
+
 /**
  * Keeps the links over their stars. This runs every frame, so it writes to the elements
  * directly instead of going through React.
@@ -335,7 +337,7 @@ function overlayPlacer(
   overlay: HTMLElement,
   chart: readonly ChartedConstellation<LevelSummary>[],
   currentView: () => MapView,
-  isTall: () => boolean,
+  map: Readonly<MapShape>,
 ): (lens: Lens, isFlying: boolean) => void {
   const find = (attribute: string, id: string) =>
     overlay.querySelector<HTMLElement>(`[data-${attribute}="${id}"]`);
@@ -392,10 +394,11 @@ function overlayPlacer(
       element.style.setProperty('--reach', `${Math.min(900, galaxy.radius * scale).toFixed(1)}px`);
     }
     for (const { index, element } of signals) {
-      const position = signalPosition(index, isTall());
+      const position = signalPosition(index, map.isTall);
       if (!element || !position) continue;
       const { x, y, isInFront } = project(position, lens);
       element.style.transform = `translate(${x}px, ${y}px)`;
+      element.style.setProperty('--nudge', `${nameNudge(x, map.width).toFixed(1)}px`);
       element.style.visibility = isInFront ? '' : 'hidden';
     }
     for (const { element, ends } of lines) {

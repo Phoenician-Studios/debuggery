@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { lensFor, project, type FreeArea } from './camera.ts';
 import { galaxies } from './galaxies.ts';
-import { isTallMap, signalPosition, signalRoom } from './signals.ts';
+import { isTallMap, nameNudge, signalPosition, signalRoom } from './signals.ts';
 import { distance } from './vec3.ts';
 import { poseFor } from './views.ts';
 
@@ -47,5 +47,15 @@ describe('signalPosition', () => {
 
   it('has nowhere to put more than that', () => {
     expect(signalPosition(signalRoom, false)).toBeUndefined();
+  });
+});
+
+describe('nameNudge', () => {
+  it.each([
+    ['the left edge', 40, 38],
+    ['the middle', 200, 0],
+    ['the right edge', 341, -29],
+  ])('keeps a name near %s on the map', (_, x, expected) => {
+    expect(nameNudge(x, 390)).toBe(expected);
   });
 });
