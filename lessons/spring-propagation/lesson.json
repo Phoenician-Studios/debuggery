@@ -1,11 +1,12 @@
 {
   "id": "spring-propagation",
   "track": "spring",
-  "order": 8,
+  "order": 11,
+  "stage": "behind-the-annotations",
+  "buildsOn": ["spring-transactions", "spring-proxies"],
   "title": "Transactions inside transactions",
   "summary": "What happens when one transactional method calls another.",
   "terms": ["REQUIRES_NEW", "propagation"],
   "minutes": 6,
-  "concepts": ["transactions", "proxies"],
-  "buildsOn": ["spring-transactions", "spring-proxies"]
+  "concepts": ["transactions", "proxies"]
 }

@@ -2,6 +2,7 @@
   "id": "common-costs",
   "kind": "cost",
   "order": 2,
+  "depth": "basics",
   "title": "The costs you will meet",
   "summary": "Six of them cover nearly everything.",
   "minutes": 9,

@@ -83,7 +83,8 @@ describe('Learn', () => {
   it("lists one track's lessons in order", async () => {
     const { container } = render(<LearnSection track="java" store={inMemoryStore()} />);
     expect(screen.getByRole('heading', { name: 'Java' })).toHaveFocus();
-    const links = within(screen.getByRole('list')).getAllByRole('link');
+    const lists = screen.getAllByRole('list');
+    const links = lists.flatMap((list) => within(list).getAllByRole('link'));
     expect(links.map((link) => link.getAttribute('href'))).toEqual(
       lessonsIn('java').map(({ id }) => lessonHref(id)),
     );

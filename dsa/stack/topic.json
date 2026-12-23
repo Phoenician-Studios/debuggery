@@ -1,6 +1,7 @@
 {
   "id": "stack",
   "order": 9,
+  "depth": "basics",
   "title": "Stacks",
   "summary": "The last thing in is the first thing out.",
   "minutes": 7,
