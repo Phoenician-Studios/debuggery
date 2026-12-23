@@ -1,0 +1,37 @@
+{
+  "id": "sales-by-month",
+  "title": "Turn a list of sales into a table",
+  "difficulty": "easy",
+  "concepts": ["maps-and-sets", "arrays"],
+  "hints": [
+    "You need the full list of months before you can fill in a single row.",
+    "Collect the amounts per product first, in a `Map` from month to amount.",
+    "Then build each row by going through all the months, and use 0 where the product has nothing."
+  ],
+  "testHints": {
+    "puts each amount in the column of its month": "Every row needs a number for every month. Where do you get the full list of months?",
+    "adds up several sales in the same month": "What happens to the first amount when the second one arrives?",
+    "months are in order, whatever order the sales are in": "The sales can come in any order. Who puts the months in theirs?",
+    "products keep the order they first appear in": "Which collection remembers the order you added things in?",
+    "no sales give an empty table": "Does anything in your code need at least one sale?",
+    "a product can have any name": "If you keep the rows in a plain object, some names are already taken."
+  },
+  "nearMisses": [
+    {
+      "id": "leaves-out-the-zeros",
+      "why": "a month without sales is skipped, so later amounts move into the wrong column"
+    },
+    {
+      "id": "keeps-only-the-last-sale",
+      "why": "the second sale in a month replaces the first"
+    },
+    {
+      "id": "months-as-they-come",
+      "why": "the columns are in the order of the sales, so February can come before January"
+    },
+    {
+      "id": "trips-over-a-name",
+      "why": "a plain object already has something called `constructor`"
+    }
+  ]
+}

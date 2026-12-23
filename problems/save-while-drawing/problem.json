@@ -1,0 +1,37 @@
+{
+  "id": "save-while-drawing",
+  "title": "Save now and then while someone draws",
+  "difficulty": "hard",
+  "concepts": ["closures", "timers"],
+  "hints": [
+    "You need to remember two things between calls: whether you're in a pause, and the latest call that came in during it.",
+    "A call outside a pause runs right away and starts one. A call during a pause only replaces the one that's waiting.",
+    "When the pause ends, look whether something is waiting. If so, run it, and that starts a new pause. If not, you're back at the beginning."
+  ],
+  "testHints": {
+    "the first call runs right away": "Nothing has run yet, so there's nothing to wait for.",
+    "of the calls during a pause, only the last one runs": "Where do you keep a call that has to wait, and what does the next one do to it?",
+    "nothing runs at the end of a quiet pause": "When the time is up, was there a call to run?",
+    "after a quiet pause, a call runs right away again": "How does your code know that the pause is over?",
+    "the run at the end of a pause starts a new one": "A run is a run, whether it had to wait or not. What follows every run?",
+    "steady calls don't push the save back": "If every call starts the wait again, when does somebody who never stops get saved?"
+  },
+  "nearMisses": [
+    {
+      "id": "loses-the-last-one",
+      "why": "calls during a pause are ignored, so the final stroke is never saved"
+    },
+    {
+      "id": "keeps-the-first-one-waiting",
+      "why": "the call that waits is the oldest one and not the latest"
+    },
+    {
+      "id": "no-pause-after-a-late-run",
+      "why": "the run at the end of a pause doesn't start a new one, so the next call follows at once"
+    },
+    {
+      "id": "waits-for-quiet",
+      "why": "every call starts the wait again, so somebody who keeps drawing is hardly ever saved"
+    }
+  ]
+}
