@@ -60,6 +60,8 @@ const recordingShape = z.object({
     )
     .check(z.minLength(1)),
   fault: z.object({ file: filledText, line: positiveInt }),
+  /** Believable wrong lines that get a reply of their own. */
+  leads: z.optional(z.array(z.object({ file: filledText, line: positiveInt, reply: filledText }))),
   probes: z.array(probeSchema).check(z.minLength(1)),
   fixes: z.array(fixOptionSchema).check(z.minLength(2)),
   explanation: filledText,

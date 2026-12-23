@@ -53,6 +53,18 @@
     "file": "src/checkout.ts",
     "line": 29
   },
+  "leads": [
+    {
+      "file": "src/checkout.ts",
+      "line": 26,
+      "reply": "This check is right at the moment it runs, and it does turn people away once the stock is gone. Think about how long its answer stays true."
+    },
+    {
+      "file": "src/checkout.ts",
+      "line": 28,
+      "reply": "Every buyer has to be charged, and a payment always takes a moment. Think about what else the server can do in that moment."
+    }
+  ],
   "probes": [
     {
       "id": "before",

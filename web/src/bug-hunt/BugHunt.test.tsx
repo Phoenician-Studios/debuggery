@@ -183,6 +183,23 @@ describe('Bug Hunt', () => {
     expect(within(screen.getByRole('status')).getByText(/That line is fine/)).toBeInTheDocument();
   });
 
+  it('answers a reasonable wrong line and charges less for it', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const pagination = required(
+      recordings.find(({ id }) => id === 'pagination-gap'),
+      'the pagination-gap Level',
+    );
+    const lead = required(pagination.leads?.[0], 'a lead');
+    goTo(levelHref(pagination.id));
+
+    expect(screen.getByText(/or 5 if there was good reason to suspect it/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: new RegExp(`^Line ${lead.line}:`) }));
+    expect(screen.getByRole('status')).toHaveTextContent(`Not quite. −5. ${lead.reply}`);
+    expect(screen.getByText('95')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
   it('asks what the debuggery this is on the second miss, then says something kind', async () => {
     const user = userEvent.setup();
     const { container } = render(<BugHunt store={inMemoryStore()} />);

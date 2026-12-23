@@ -76,7 +76,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Evidence**: what an Incident gives the player to look through: logs, database tables, recent deploys and code. Reading it is free. CI records the logs and tables by running the code.
 
-**Lead**: a wrong line in an Incident that a good engineer might well suspect. It gets a reply of its own and costs less than other wrong lines.
+**Lead**: a wrong line in a Level or an Incident that a good engineer might well suspect. It gets a reply of its own and costs less than other wrong lines.
 
 **Pin**: a log line, row or deploy the player keeps beside the steps. Pins are never scored.
 
