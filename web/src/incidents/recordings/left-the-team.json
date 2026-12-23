@@ -1,0 +1,1016 @@
+{
+  "id": "left-the-team",
+  "title": "A contractor left, but can still open the files",
+  "stack": "Node, TypeScript, SQLite",
+  "difficulty": "medium",
+  "topics": [
+    "caching",
+    "permissions"
+  ],
+  "minutes": 15,
+  "alert": {
+    "from": "Halina, architecture studio",
+    "at": "2026-11-17T08:15:00Z",
+    "message": "Devi's contract ended yesterday, so I took Devi off the library team at 17:05. This morning I looked at who opened what, and Devi was in the library drawings and the costs last night. Devi was only finishing up, but that shouldn't have been possible. Did I do it wrong?"
+  },
+  "guide": {
+    "logs": "What the file server wrote down, oldest first. It covers three people who left a team, in September, October and yesterday. When a folder is opened or refused, answer_from says whether the server asked the database or used an answer it remembered.",
+    "filterExample": "A name, or library-costs",
+    "database": "What was saved. The folders belong to teams, and people are members of teams."
+  },
+  "hints": [
+    "Look at yesterday's log lines after 17:05. One of the library folders was refused, and two were opened. What does answer_from say for each?",
+    "Right after Devi left the team, the log says \"access forgotten\". For which folder? Now count the library team's folders in the database.",
+    "Open src/teams.ts and compare addMember with removeMember. One of them was updated when teams got several folders."
+  ],
+  "fixes": [
+    {
+      "id": "clear-every-folder",
+      "summary": "When somebody leaves a team, forget their access to every folder the team has.",
+      "snippet": "for (const folder of this.foldersOf(team)) {\n  this.permissions.forget(person, folder);\n}",
+      "correct": true,
+      "result": "The next time Devi opens any library folder, the server asks the database and refuses. The site photos stay open, because Halina shared those with Devi directly. Somebody should ask Halina if that should end too."
+    },
+    {
+      "id": "shorter-memory",
+      "summary": "Undo deploy 142, so answers are remembered for 5 minutes again.",
+      "snippet": "rememberMs = 5 * 60_000",
+      "correct": false,
+      "result": "The gap gets shorter, but it's still there. Whoever leaves can still open the team's other folders for five minutes, as Petra did in October. Five minutes is enough to download a folder."
+    },
+    {
+      "id": "end-sessions",
+      "summary": "Sign people out when they leave a team.",
+      "snippet": "this.db.prepare('DELETE FROM sessions WHERE person = ?').run(person);",
+      "correct": false,
+      "result": "Devi would have to sign in again. After that the server would still remember that Devi can open the drawings, and open them."
+    },
+    {
+      "id": "end-shares",
+      "summary": "When somebody leaves a team, also end everything that was shared with them.",
+      "snippet": "this.db.prepare('DELETE FROM shares WHERE person = ?').run(person);",
+      "correct": false,
+      "result": "The site photos would be taken away, even from people who only change teams and still need them. The drawings and the costs were never shared this way, so Devi could still open both."
+    }
+  ],
+  "preventions": [
+    {
+      "id": "one-place",
+      "summary": "Have joining and leaving use the same code to forget access, and test it with a team that has several folders.",
+      "worth": "best",
+      "tradeoff": "Deploy 141 updated joining and missed leaving, which is easy to do when the same rule is written twice. With one place to change, the next rule can't be half updated. The test matters as much, because the old one used a team with a single folder. The cost is an hour of tidying code that seems to work."
+    },
+    {
+      "id": "daily-check",
+      "summary": "Every morning, compare who opened each folder with who is allowed to, and send a report of anything that doesn't fit.",
+      "worth": "helps",
+      "tradeoff": "It would have found Petra's visit in October, and it catches mistakes from any cause. But it finds out the next morning, after the files have been opened. Somebody also has to read the report, and keep reading it when it's empty for months."
+    },
+    {
+      "id": "nightly-clear",
+      "summary": "Forget all remembered answers every night.",
+      "worth": "weak",
+      "tradeoff": "It's easy to add, but Devi opened the files the same evening. It only puts a limit on how long a wrong answer can last, and twelve hours is already a limit like that."
+    },
+    {
+      "id": "leads-check",
+      "summary": "Ask team leads to check the access record after they remove somebody.",
+      "worth": "weak",
+      "tradeoff": "Halina happened to look, and that's how you know. Most leads won't, and removing somebody should simply work."
+    }
+  ],
+  "explanation": "Checking who can open a folder happens so often that the server remembers its answers. When somebody leaves a team, it has to forget the answers about them. It did that for the team's home folder only. That was right while every team had one folder. Deploy 141 let teams have several and updated joining, but not leaving. For a while nobody noticed, because an old answer only lasted five minutes. Deploy 142 made it twelve hours. It didn't cause the bug, but it made it big enough to see.",
+  "bestPractice": "Whenever you remember an answer, write down what can make it wrong, and throw it away at each of those moments. A time limit is a safety net for the moments you missed. For permissions, that net should be short.",
+  "timeline": [
+    {
+      "at": "2026-10-12T13:45:00Z",
+      "text": "Deploy 141 lets a team have several folders. Leaving a team still only forgets the home folder."
+    },
+    {
+      "at": "2026-10-19T17:01:15Z",
+      "text": "Petra opens the library drawings a minute after leaving the team. A few minutes later the answer has run out, and Petra is refused. Nobody notices."
+    },
+    {
+      "at": "2026-11-09T09:30:00Z",
+      "text": "Deploy 142 remembers answers for twelve hours, to make opening files faster."
+    },
+    {
+      "at": "2026-11-16T17:05:00Z",
+      "text": "Halina takes Devi off the library team."
+    },
+    {
+      "at": "2026-11-16T18:40:09Z",
+      "text": "Devi opens the drawings, and the costs later that evening. Both answers were remembered from the afternoon."
+    },
+    {
+      "at": "2026-11-17T07:50:22Z",
+      "text": "The answer about the drawings has run out, and Devi is refused. The bug seems to have fixed itself."
+    },
+    {
+      "at": "2026-11-17T08:15:00Z",
+      "text": "Halina reads the access record and asks."
+    }
+  ],
+  "lessons": [
+    "system-caching"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "src/teams.ts",
+      "lines": [
+        "import type { DatabaseSync } from 'node:sqlite';",
+        "import type { Log } from './log.ts';",
+        "import type { Permissions } from './permissions.ts';",
+        "",
+        "export interface TeamsDeps {",
+        "  db: DatabaseSync;",
+        "  permissions: Permissions;",
+        "  log: Log;",
+        "}",
+        "",
+        "export class Teams {",
+        "  private readonly db: DatabaseSync;",
+        "  private readonly permissions: Permissions;",
+        "  private readonly log: Log;",
+        "",
+        "  constructor({ db, permissions, log }: TeamsDeps) {",
+        "    this.db = db;",
+        "    this.permissions = permissions;",
+        "    this.log = log;",
+        "  }",
+        "",
+        "  /** Every team starts with one folder, its home folder. */",
+        "  create(team: string): void {",
+        "    this.addFolder(team, homeFolder(team));",
+        "  }",
+        "",
+        "  addFolder(team: string, folder: string): void {",
+        "    this.db.prepare('INSERT INTO team_folders VALUES (?, ?)').run(team, folder);",
+        "  }",
+        "",
+        "  addMember(team: string, person: string): void {",
+        "    this.db.prepare('INSERT INTO members VALUES (?, ?)').run(team, person);",
+        "    this.log.info('joined team', { person, team });",
+        "    for (const folder of this.foldersOf(team)) this.permissions.forget(person, folder);",
+        "  }",
+        "",
+        "  removeMember(team: string, person: string): void {",
+        "    this.db.prepare('DELETE FROM members WHERE team = ? AND person = ?').run(team, person);",
+        "    this.log.info('left team', { person, team });",
+        "    this.permissions.forget(person, homeFolder(team));",
+        "  }",
+        "",
+        "  private foldersOf(team: string): string[] {",
+        "    const rows = this.db.prepare('SELECT folder FROM team_folders WHERE team = ?').all(team);",
+        "    return rows.map(({ folder }) => String(folder));",
+        "  }",
+        "}",
+        "",
+        "const homeFolder = (team: string) => `${team}-home`;"
+      ]
+    },
+    {
+      "path": "src/permissions.ts",
+      "lines": [
+        "import type { DatabaseSync } from 'node:sqlite';",
+        "import type { Clock } from './clock.ts';",
+        "import type { Log } from './log.ts';",
+        "",
+        "export interface PermissionsDeps {",
+        "  db: DatabaseSync;",
+        "  clock: Clock;",
+        "  log: Log;",
+        "  /** How long an answer is remembered before we ask the database again. */",
+        "  rememberMs?: number;",
+        "}",
+        "",
+        "export interface Access {",
+        "  allowed: boolean;",
+        "  from: 'memory' | 'database';",
+        "}",
+        "",
+        "/** Says who can open which folder. It's asked for every file, so it remembers its answers. */",
+        "export class Permissions {",
+        "  private readonly db: DatabaseSync;",
+        "  private readonly clock: Clock;",
+        "  private readonly log: Log;",
+        "  private readonly rememberMs: number;",
+        "  private readonly answers = new Map<string, { allowed: boolean; until: number }>();",
+        "",
+        "  constructor({ db, clock, log, rememberMs = 12 * 60 * 60_000 }: PermissionsDeps) {",
+        "    this.db = db;",
+        "    this.clock = clock;",
+        "    this.log = log;",
+        "    this.rememberMs = rememberMs;",
+        "  }",
+        "",
+        "  check(person: string, folder: string): Access {",
+        "    const now = this.clock.now().getTime();",
+        "    const remembered = this.answers.get(keyFor(person, folder));",
+        "    if (remembered && remembered.until > now) {",
+        "      return { allowed: remembered.allowed, from: 'memory' };",
+        "    }",
+        "    const allowed = this.lookUp(person, folder);",
+        "    this.answers.set(keyFor(person, folder), { allowed, until: now + this.rememberMs });",
+        "    return { allowed, from: 'database' };",
+        "  }",
+        "",
+        "  /** Makes the next check ask the database again. */",
+        "  forget(person: string, folder: string): void {",
+        "    this.answers.delete(keyFor(person, folder));",
+        "    this.log.info('access forgotten', { person, folder });",
+        "  }",
+        "",
+        "  /** People can open their teams' folders, and any folder that was shared with them. */",
+        "  private lookUp(person: string, folder: string): boolean {",
+        "    const row = this.db",
+        "      .prepare(",
+        "        `SELECT 1 FROM members JOIN team_folders USING (team)",
+        "           WHERE person = :person AND folder = :folder",
+        "         UNION",
+        "         SELECT 1 FROM shares WHERE person = :person AND folder = :folder`,",
+        "      )",
+        "      .get({ person, folder });",
+        "    return row !== undefined;",
+        "  }",
+        "}",
+        "",
+        "const keyFor = (person: string, folder: string) => `${person} ${folder}`;"
+      ]
+    },
+    {
+      "path": "src/fileServer.ts",
+      "lines": [
+        "import type { AccessRecord } from './accessRecord.ts';",
+        "import type { Log } from './log.ts';",
+        "import type { Permissions } from './permissions.ts';",
+        "import type { Sessions } from './sessions.ts';",
+        "",
+        "export interface FileServerDeps {",
+        "  sessions: Sessions;",
+        "  permissions: Permissions;",
+        "  accessRecord: AccessRecord;",
+        "  log: Log;",
+        "}",
+        "",
+        "export type OpenResult = 'opened' | 'refused' | 'signed out';",
+        "",
+        "export class FileServer {",
+        "  private readonly deps: FileServerDeps;",
+        "",
+        "  constructor(deps: FileServerDeps) {",
+        "    this.deps = deps;",
+        "  }",
+        "",
+        "  signIn(person: string): number {",
+        "    this.deps.log.info('signed in', { person });",
+        "    return this.deps.sessions.start(person);",
+        "  }",
+        "",
+        "  openFolder(session: number, folder: string): OpenResult {",
+        "    const { sessions, permissions, accessRecord, log } = this.deps;",
+        "    const person = sessions.personFor(session);",
+        "    if (person === undefined) return 'signed out';",
+        "",
+        "    const { allowed, from } = permissions.check(person, folder);",
+        "    const result = allowed ? 'opened' : 'refused';",
+        "    accessRecord.add(person, folder, result);",
+        "    log.info(`folder ${result}`, { person, folder, answer_from: from });",
+        "    return result;",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/shares.ts",
+      "lines": [
+        "import type { DatabaseSync } from 'node:sqlite';",
+        "import type { Permissions } from './permissions.ts';",
+        "",
+        "/** Folders that somebody shared with one person, whatever team they're on. */",
+        "export class Shares {",
+        "  private readonly db: DatabaseSync;",
+        "  private readonly permissions: Permissions;",
+        "",
+        "  constructor(db: DatabaseSync, permissions: Permissions) {",
+        "    this.db = db;",
+        "    this.permissions = permissions;",
+        "  }",
+        "",
+        "  add(folder: string, person: string, sharedBy: string): void {",
+        "    this.db.prepare('INSERT INTO shares VALUES (?, ?, ?)').run(folder, person, sharedBy);",
+        "    this.permissions.forget(person, folder);",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/teams.ts",
+    "line": 40
+  },
+  "leads": [
+    {
+      "file": "src/teams.ts",
+      "line": 38,
+      "reply": "This worked. The members table no longer has Devi in it, so Halina did it right. Who was still using an older answer?"
+    },
+    {
+      "file": "src/teams.ts",
+      "line": 34,
+      "reply": "Very close. This runs when somebody joins, and it's right: it goes through every folder the team has. Now compare it with what happens when somebody leaves."
+    },
+    {
+      "file": "src/teams.ts",
+      "line": 28,
+      "reply": "Good eye. Somebody who was refused this folder before it was added stays refused until the old answer runs out. That's a gap, but it keeps people out, and Devi got in."
+    },
+    {
+      "file": "src/permissions.ts",
+      "line": 26,
+      "reply": "Twelve hours is why Devi could still open files in the evening. But Petra opened the drawings after leaving too, back when it was five minutes. Remembering is fine as long as the answer is thrown away when it changes."
+    },
+    {
+      "file": "src/permissions.ts",
+      "line": 37,
+      "reply": "This is where Devi got the old answer. It did what it's for, because nobody told it that the answer had changed. Whose job was that?"
+    },
+    {
+      "file": "src/permissions.ts",
+      "line": 46,
+      "reply": "This forgets one answer, for one person and one folder. That's right. Look at who calls it, and how many times."
+    },
+    {
+      "file": "src/fileServer.ts",
+      "line": 29,
+      "reply": "Devi was still signed in, but that's not what let them in. The server asks about the folder every time, and library-home was refused in the same session."
+    },
+    {
+      "file": "src/shares.ts",
+      "line": 15,
+      "reply": "Halina shared the site photos with Devi directly, so that one is allowed. It has nothing to do with the drawings and the costs."
+    }
+  ],
+  "logs": [
+    {
+      "at": "2026-09-14T09:00:00.000Z",
+      "level": "info",
+      "message": "joined team",
+      "fields": {
+        "person": "Karim",
+        "team": "bridge"
+      }
+    },
+    {
+      "at": "2026-09-14T09:00:00.000Z",
+      "level": "info",
+      "message": "access forgotten",
+      "fields": {
+        "person": "Karim",
+        "folder": "bridge-home"
+      }
+    },
+    {
+      "at": "2026-09-14T16:52:10.000Z",
+      "level": "info",
+      "message": "signed in",
+      "fields": {
+        "person": "Karim"
+      }
+    },
+    {
+      "at": "2026-09-14T16:52:10.000Z",
+      "level": "info",
+      "message": "folder opened",
+      "fields": {
+        "person": "Karim",
+        "folder": "bridge-home",
+        "answer_from": "database"
+      }
+    },
+    {
+      "at": "2026-09-14T16:55:00.000Z",
+      "level": "info",
+      "message": "left team",
+      "fields": {
+        "person": "Karim",
+        "team": "bridge"
+      }
+    },
+    {
+      "at": "2026-09-14T16:55:00.000Z",
+      "level": "info",
+      "message": "access forgotten",
+      "fields": {
+        "person": "Karim",
+        "folder": "bridge-home"
+      }
+    },
+    {
+      "at": "2026-09-14T16:56:30.000Z",
+      "level": "info",
+      "message": "folder refused",
+      "fields": {
+        "person": "Karim",
+        "folder": "bridge-home",
+        "answer_from": "database"
+      }
+    },
+    {
+      "at": "2026-10-19T08:30:00.000Z",
+      "level": "info",
+      "message": "joined team",
+      "fields": {
+        "person": "Halina",
+        "team": "library"
+      }
+    },
+    {
+      "at": "2026-10-19T08:30:00.000Z",
+      "level": "info",
+      "message": "access forgotten",
+      "fields": {
+        "person": "Halina",
+        "folder": "library-costs"
+      }
+    },
+    {
+      "at": "2026-10-19T08:30:00.000Z",
+      "level": "info",
+      "message": "access forgotten",
+      "fields": {
+        "person": "Halina",
+        "folder": "library-drawings"
+      }
+    },
+    {
+      "at": "2026-10-19T08:30:00.000Z",
+      "level": "info",
+      "message": "access forgotten",
+      "fields": {
+        "person": "Halina",
+        "folder": "library-home"
+      }
+    },
+    {
+      "at": "2026-10-19T08:30:00.000Z",
+      "level": "info",
+      "message": "joined team",
+      "fields": {
+        "person": "Petra",
+        "team": "library"
+      }
+    },
+    {
+      "at": "2026-10-19T08:30:00.000Z",
+      "level": "info",
+      "message": "access forgotten",
+      "fields": {
+        "person": "Petra",
+        "folder": "library-costs"
+      }
+    },
+    {
+      "at": "2026-10-19T08:30:00.000Z",
+      "level": "info",
+      "message": "access forgotten",
+      "fields": {
+        "person": "Petra",
+        "folder": "library-drawings"
+      }
+    },
+    {
+      "at": "2026-10-19T08:30:00.000Z",
+      "level": "info",
+      "message": "access forgotten",
+      "fields": {
+        "person": "Petra",
+        "folder": "library-home"
+      }
+    },
+    {
+      "at": "2026-10-19T08:30:00.000Z",
+      "level": "info",
+      "message": "joined team",
+      "fields": {
+        "person": "Devi",
+        "team": "library"
+      }
+    },
+    {
+      "at": "2026-10-19T08:30:00.000Z",
+      "level": "info",
+      "message": "access forgotten",
+      "fields": {
+        "person": "Devi",
+        "folder": "library-costs"
+      }
+    },
+    {
+      "at": "2026-10-19T08:30:00.000Z",
+      "level": "info",
+      "message": "access forgotten",
+      "fields": {
+        "person": "Devi",
+        "folder": "library-drawings"
+      }
+    },
+    {
+      "at": "2026-10-19T08:30:00.000Z",
+      "level": "info",
+      "message": "access forgotten",
+      "fields": {
+        "person": "Devi",
+        "folder": "library-home"
+      }
+    },
+    {
+      "at": "2026-10-19T16:58:20.000Z",
+      "level": "info",
+      "message": "signed in",
+      "fields": {
+        "person": "Petra"
+      }
+    },
+    {
+      "at": "2026-10-19T16:58:20.000Z",
+      "level": "info",
+      "message": "folder opened",
+      "fields": {
+        "person": "Petra",
+        "folder": "library-drawings",
+        "answer_from": "database"
+      }
+    },
+    {
+      "at": "2026-10-19T17:00:00.000Z",
+      "level": "info",
+      "message": "left team",
+      "fields": {
+        "person": "Petra",
+        "team": "library"
+      }
+    },
+    {
+      "at": "2026-10-19T17:00:00.000Z",
+      "level": "info",
+      "message": "access forgotten",
+      "fields": {
+        "person": "Petra",
+        "folder": "library-home"
+      }
+    },
+    {
+      "at": "2026-10-19T17:01:15.000Z",
+      "level": "info",
+      "message": "folder opened",
+      "fields": {
+        "person": "Petra",
+        "folder": "library-drawings",
+        "answer_from": "memory"
+      }
+    },
+    {
+      "at": "2026-10-19T17:06:40.000Z",
+      "level": "info",
+      "message": "folder refused",
+      "fields": {
+        "person": "Petra",
+        "folder": "library-drawings",
+        "answer_from": "database"
+      }
+    },
+    {
+      "at": "2026-11-16T08:50:00.000Z",
+      "level": "info",
+      "message": "access forgotten",
+      "fields": {
+        "person": "Devi",
+        "folder": "site-photos"
+      }
+    },
+    {
+      "at": "2026-11-16T09:02:35.000Z",
+      "level": "info",
+      "message": "signed in",
+      "fields": {
+        "person": "Devi"
+      }
+    },
+    {
+      "at": "2026-11-16T16:40:12.000Z",
+      "level": "info",
+      "message": "folder opened",
+      "fields": {
+        "person": "Devi",
+        "folder": "library-home",
+        "answer_from": "database"
+      }
+    },
+    {
+      "at": "2026-11-16T16:42:05.000Z",
+      "level": "info",
+      "message": "folder opened",
+      "fields": {
+        "person": "Devi",
+        "folder": "library-drawings",
+        "answer_from": "database"
+      }
+    },
+    {
+      "at": "2026-11-16T16:50:48.000Z",
+      "level": "info",
+      "message": "folder opened",
+      "fields": {
+        "person": "Devi",
+        "folder": "library-costs",
+        "answer_from": "database"
+      }
+    },
+    {
+      "at": "2026-11-16T17:05:00.000Z",
+      "level": "info",
+      "message": "left team",
+      "fields": {
+        "person": "Devi",
+        "team": "library"
+      }
+    },
+    {
+      "at": "2026-11-16T17:05:00.000Z",
+      "level": "info",
+      "message": "access forgotten",
+      "fields": {
+        "person": "Devi",
+        "folder": "library-home"
+      }
+    },
+    {
+      "at": "2026-11-16T17:20:31.000Z",
+      "level": "info",
+      "message": "folder refused",
+      "fields": {
+        "person": "Devi",
+        "folder": "library-home",
+        "answer_from": "database"
+      }
+    },
+    {
+      "at": "2026-11-16T18:40:09.000Z",
+      "level": "info",
+      "message": "folder opened",
+      "fields": {
+        "person": "Devi",
+        "folder": "library-drawings",
+        "answer_from": "memory"
+      }
+    },
+    {
+      "at": "2026-11-16T21:12:54.000Z",
+      "level": "info",
+      "message": "folder opened",
+      "fields": {
+        "person": "Devi",
+        "folder": "library-costs",
+        "answer_from": "memory"
+      }
+    },
+    {
+      "at": "2026-11-16T21:20:16.000Z",
+      "level": "info",
+      "message": "folder opened",
+      "fields": {
+        "person": "Devi",
+        "folder": "site-photos",
+        "answer_from": "database"
+      }
+    },
+    {
+      "at": "2026-11-17T07:50:22.000Z",
+      "level": "info",
+      "message": "folder refused",
+      "fields": {
+        "person": "Devi",
+        "folder": "library-drawings",
+        "answer_from": "database"
+      }
+    },
+    {
+      "at": "2026-11-17T08:01:00.000Z",
+      "level": "info",
+      "message": "signed in",
+      "fields": {
+        "person": "Halina"
+      }
+    },
+    {
+      "at": "2026-11-17T08:01:00.000Z",
+      "level": "info",
+      "message": "folder opened",
+      "fields": {
+        "person": "Halina",
+        "folder": "library-drawings",
+        "answer_from": "database"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "name": "access_record",
+      "columns": [
+        "id",
+        "person",
+        "folder",
+        "result",
+        "at"
+      ],
+      "rows": [
+        [
+          1,
+          "Karim",
+          "bridge-home",
+          "opened",
+          "2026-09-14T16:52:10.000Z"
+        ],
+        [
+          2,
+          "Karim",
+          "bridge-home",
+          "refused",
+          "2026-09-14T16:56:30.000Z"
+        ],
+        [
+          3,
+          "Petra",
+          "library-drawings",
+          "opened",
+          "2026-10-19T16:58:20.000Z"
+        ],
+        [
+          4,
+          "Petra",
+          "library-drawings",
+          "opened",
+          "2026-10-19T17:01:15.000Z"
+        ],
+        [
+          5,
+          "Petra",
+          "library-drawings",
+          "refused",
+          "2026-10-19T17:06:40.000Z"
+        ],
+        [
+          6,
+          "Devi",
+          "library-home",
+          "opened",
+          "2026-11-16T16:40:12.000Z"
+        ],
+        [
+          7,
+          "Devi",
+          "library-drawings",
+          "opened",
+          "2026-11-16T16:42:05.000Z"
+        ],
+        [
+          8,
+          "Devi",
+          "library-costs",
+          "opened",
+          "2026-11-16T16:50:48.000Z"
+        ],
+        [
+          9,
+          "Devi",
+          "library-home",
+          "refused",
+          "2026-11-16T17:20:31.000Z"
+        ],
+        [
+          10,
+          "Devi",
+          "library-drawings",
+          "opened",
+          "2026-11-16T18:40:09.000Z"
+        ],
+        [
+          11,
+          "Devi",
+          "library-costs",
+          "opened",
+          "2026-11-16T21:12:54.000Z"
+        ],
+        [
+          12,
+          "Devi",
+          "site-photos",
+          "opened",
+          "2026-11-16T21:20:16.000Z"
+        ],
+        [
+          13,
+          "Devi",
+          "library-drawings",
+          "refused",
+          "2026-11-17T07:50:22.000Z"
+        ],
+        [
+          14,
+          "Halina",
+          "library-drawings",
+          "opened",
+          "2026-11-17T08:01:00.000Z"
+        ]
+      ],
+      "about": "Every time somebody opened a folder or tried to."
+    },
+    {
+      "name": "members",
+      "columns": [
+        "team",
+        "person"
+      ],
+      "rows": [
+        [
+          "library",
+          "Halina"
+        ]
+      ],
+      "about": "Who is on which team now."
+    },
+    {
+      "name": "team_folders",
+      "columns": [
+        "team",
+        "folder"
+      ],
+      "rows": [
+        [
+          "bridge",
+          "bridge-home"
+        ],
+        [
+          "library",
+          "library-costs"
+        ],
+        [
+          "library",
+          "library-drawings"
+        ],
+        [
+          "library",
+          "library-home"
+        ]
+      ],
+      "about": "The folders each team can open. A team can have more than one."
+    },
+    {
+      "name": "shares",
+      "columns": [
+        "folder",
+        "person",
+        "shared_by"
+      ],
+      "rows": [
+        [
+          "site-photos",
+          "Devi",
+          "Halina"
+        ]
+      ],
+      "about": "Folders that were shared with one person, whatever team they're on."
+    }
+  ],
+  "deploys": [
+    {
+      "id": "140",
+      "title": "Keep a record of who opens each folder",
+      "author": "Bram",
+      "at": "2026-09-08T10:20:00Z",
+      "changes": [
+        {
+          "path": "src/fileServer.ts",
+          "lines": [
+            "@@ -1,3 +1,4 @@",
+            "+import type { AccessRecord } from './accessRecord.ts';",
+            " import type { Log } from './log.ts';",
+            " import type { Permissions } from './permissions.ts';",
+            " import type { Sessions } from './sessions.ts';",
+            "@@ -5,6 +6,7 @@ import type { Sessions } from './sessions.ts';",
+            " export interface FileServerDeps {",
+            "   sessions: Sessions;",
+            "   permissions: Permissions;",
+            "+  accessRecord: AccessRecord;",
+            "   log: Log;",
+            " }",
+            " ",
+            "@@ -23,12 +25,13 @@ export class FileServer {",
+            "   }",
+            " ",
+            "   openFolder(session: number, folder: string): OpenResult {",
+            "-    const { sessions, permissions, log } = this.deps;",
+            "+    const { sessions, permissions, accessRecord, log } = this.deps;",
+            "     const person = sessions.personFor(session);",
+            "     if (person === undefined) return 'signed out';",
+            " ",
+            "     const { allowed, from } = permissions.check(person, folder);",
+            "     const result = allowed ? 'opened' : 'refused';",
+            "+    accessRecord.add(person, folder, result);",
+            "     log.info(`folder ${result}`, { person, folder, answer_from: from });",
+            "     return result;",
+            "   }"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "141",
+      "title": "Let a team have several folders",
+      "author": "Yuki",
+      "at": "2026-10-12T13:45:00Z",
+      "changes": [
+        {
+          "path": "src/teams.ts",
+          "lines": [
+            "@@ -19,15 +19,19 @@ export class Teams {",
+            "     this.log = log;",
+            "   }",
+            " ",
+            "-  /** Every team has one folder, its home folder. */",
+            "+  /** Every team starts with one folder, its home folder. */",
+            "   create(team: string): void {",
+            "-    this.db.prepare('INSERT INTO team_folders VALUES (?, ?)').run(team, homeFolder(team));",
+            "+    this.addFolder(team, homeFolder(team));",
+            "+  }",
+            "+",
+            "+  addFolder(team: string, folder: string): void {",
+            "+    this.db.prepare('INSERT INTO team_folders VALUES (?, ?)').run(team, folder);",
+            "   }",
+            " ",
+            "   addMember(team: string, person: string): void {",
+            "     this.db.prepare('INSERT INTO members VALUES (?, ?)').run(team, person);",
+            "     this.log.info('joined team', { person, team });",
+            "-    this.permissions.forget(person, homeFolder(team));",
+            "+    for (const folder of this.foldersOf(team)) this.permissions.forget(person, folder);",
+            "   }",
+            " ",
+            "   removeMember(team: string, person: string): void {",
+            "@@ -35,6 +39,11 @@ export class Teams {",
+            "     this.log.info('left team', { person, team });",
+            "     this.permissions.forget(person, homeFolder(team));",
+            "   }",
+            "+",
+            "+  private foldersOf(team: string): string[] {",
+            "+    const rows = this.db.prepare('SELECT folder FROM team_folders WHERE team = ?').all(team);",
+            "+    return rows.map(({ folder }) => String(folder));",
+            "+  }",
+            " }",
+            " ",
+            " const homeFolder = (team: string) => `${team}-home`;"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "142",
+      "title": "Remember who can open a folder for 12 hours",
+      "author": "Bram",
+      "at": "2026-11-09T09:30:00Z",
+      "changes": [
+        {
+          "path": "src/permissions.ts",
+          "lines": [
+            "@@ -23,7 +23,7 @@ export class Permissions {",
+            "   private readonly rememberMs: number;",
+            "   private readonly answers = new Map<string, { allowed: boolean; until: number }>();",
+            " ",
+            "-  constructor({ db, clock, log, rememberMs = 5 * 60_000 }: PermissionsDeps) {",
+            "+  constructor({ db, clock, log, rememberMs = 12 * 60 * 60_000 }: PermissionsDeps) {",
+            "     this.db = db;",
+            "     this.clock = clock;",
+            "     this.log = log;"
+          ]
+        }
+      ]
+    }
+  ],
+  "fixDiff": [
+    {
+      "path": "src/teams.ts",
+      "lines": [
+        "@@ -37,7 +37,7 @@ export class Teams {",
+        "   removeMember(team: string, person: string): void {",
+        "     this.db.prepare('DELETE FROM members WHERE team = ? AND person = ?').run(team, person);",
+        "     this.log.info('left team', { person, team });",
+        "-    this.permissions.forget(person, homeFolder(team));",
+        "+    for (const folder of this.foldersOf(team)) this.permissions.forget(person, folder);",
+        "   }",
+        " ",
+        "   private foldersOf(team: string): string[] {"
+      ]
+    }
+  ]
+}
