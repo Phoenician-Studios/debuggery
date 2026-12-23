@@ -43,6 +43,11 @@ const trackList = {
         name: 'Everyday numbers',
         goal: 'Spot the number and condition bugs that show up in ordinary code.',
       },
+      {
+        id: 'measuring',
+        name: 'Measuring',
+        goal: 'Say how slow something is, and what more data will do to it.',
+      },
     ],
   },
   java: {

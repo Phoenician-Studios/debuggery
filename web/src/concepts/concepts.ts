@@ -21,6 +21,12 @@ const concepts = {
   logic: { name: 'Logic', about: 'Combining conditions, and undoing them.' },
   binary: { name: 'Binary', about: 'Numbers as ones and zeros.' },
   decimals: { name: 'Decimals', about: 'Fractions a computer can only store roughly.' },
+  percentiles: {
+    name: 'Percentiles',
+    about: 'What most people get, and what the unlucky ones get.',
+  },
+  logarithms: { name: 'Logarithms', about: 'How many times you can halve something.' },
+  growth: { name: 'Growth', about: 'How a total climbs as the input does.' },
   equality: { name: 'Equality', about: 'When two values count as the same.' },
   exceptions: { name: 'Exceptions', about: 'What happens when something fails.' },
   concurrency: { name: 'Concurrency', about: 'Two things running at the same moment.' },
