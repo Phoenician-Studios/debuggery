@@ -30,7 +30,7 @@ The Workbench is the same bug as a real project, fixed in your own editor, the w
 
 ## Hosting
 
-The site is static files only, served as Cloudflare Workers static assets with no Worker code, so it stays on the free plan. `main` is the live site, and every other branch gets its own preview address, which is how we stage a change ([0004](docs/adr/0004-one-worker-with-a-preview-per-pull-request.md)). Cloudflare builds both from GitHub.
+The site is static files only, served as Cloudflare Workers static assets with no Worker code, so it stays on the free plan. There is no staging site: Cloudflare builds every push to `main` and puts it live at [debuggery.io](https://debuggery.io), so try changes locally with `pnpm dev` before merging.
 
 To set it up from nothing, sign in to the debuggery Cloudflare account, open Workers & Pages, choose Create, then Import a repository. Give Cloudflare's GitHub app access to this repo only, and use these settings:
 
@@ -40,13 +40,11 @@ To set it up from nothing, sign in to the debuggery Cloudflare account, open Wor
 | Production branch     | `main`                                                     |
 | Build command         | `pnpm build`                                               |
 | Deploy command        | `npx wrangler deploy`                                      |
-| Preview command       | `npx wrangler preview`                                     |
-| Enable Preview Builds | On (Settings > Build > Branch control)                     |
+| Enable Preview Builds | Off (Settings > Build > Branch control)                    |
 | Variables and secrets | None. Node and pnpm versions come from files in this repo. |
+| Custom domain         | `debuggery.io`, registered through Cloudflare              |
 
-A branch needs the `previews` block from `wrangler.jsonc` for its preview to build, so merge `main` into any branch that predates it.
-
-To deploy the live site from your own machine instead, run `pnpm wrangler login`, then `pnpm run deploy`.
+To deploy from your own machine instead, run `pnpm wrangler login`, then `pnpm run deploy`.
 
 ## How a Level is built
 
