@@ -22,7 +22,9 @@ class SearchTree {
   }
 
   get values(): number[] {
-    return inOrder(this.#root);
+    const values: number[] = [];
+    collectInOrder(this.#root, values);
+    return values;
   }
 
   get height(): number {
@@ -55,8 +57,11 @@ function smallestIn(node: TreeNode): number {
   return node.value;
 }
 
-function inOrder(node: TreeNode | null): number[] {
-  return node ? [...inOrder(node.left), node.value, ...inOrder(node.right)] : [];
+function collectInOrder(node: TreeNode | null, values: number[]): void {
+  if (!node) return;
+  collectInOrder(node.left, values);
+  values.push(node.value);
+  collectInOrder(node.right, values);
 }
 
 function heightOf(node: TreeNode | null): number {

@@ -40,7 +40,9 @@ const leaders = new Map([
 ]);
 const groups = new Map<string, string[]>();
 for (const [name, leader] of leaders) {
-  groups.set(leader, [...(groups.get(leader) ?? []), name]);
+  const group = groups.get(leader);
+  if (group) group.push(name);
+  else groups.set(leader, [name]);
 }
 console.log([...groups.values()]);
 ```

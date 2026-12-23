@@ -9,7 +9,9 @@ const follows: [string, string][] = [
 
 const graph = new Map<string, string[]>();
 for (const [from, to] of follows) {
-  graph.set(from, [...(graph.get(from) ?? []), to]);
+  const known = graph.get(from);
+  if (known) known.push(to);
+  else graph.set(from, [to]);
 }
 console.log(graph.get('ana'));
 console.log(graph.get('bo') ?? []);
@@ -20,7 +22,7 @@ console.log(graph.get('bo') ?? []);
 []
 ```
 
-`bo` follows nobody, so there's no entry. The `?? []` when reading is what keeps that from crashing. Copying the array on each add is fine for short lists. For long ones, get the array and `push`.
+`bo` follows nobody, so there's no entry. The `?? []` when reading is what keeps that from crashing. Writing `[...known, to]` is shorter than `push`, and it copies the whole list on every add.
 
 A search is a list of places to go and a `Set` of places seen. Mark a node when you add it to the list. If you wait until you take it out, it can be added many times.
 

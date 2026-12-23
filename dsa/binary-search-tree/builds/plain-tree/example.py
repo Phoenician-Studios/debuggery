@@ -1,4 +1,3 @@
-from collections.abc import Iterator
 from dataclasses import dataclass
 
 
@@ -25,8 +24,11 @@ class SearchTree:
             node = node.left if value < node.value else node.right
         return node is not None
 
-    def __iter__(self) -> Iterator[int]:
-        return in_order(self._root)
+    @property
+    def values(self) -> list[int]:
+        values: list[int] = []
+        collect_in_order(self._root, values)
+        return values
 
     @property
     def height(self) -> int:
@@ -66,11 +68,11 @@ def smallest_in(node: Node) -> int:
     return node.value
 
 
-def in_order(node: Node | None) -> Iterator[int]:
+def collect_in_order(node: Node | None, values: list[int]) -> None:
     if node:
-        yield from in_order(node.left)
-        yield node.value
-        yield from in_order(node.right)
+        collect_in_order(node.left, values)
+        values.append(node.value)
+        collect_in_order(node.right, values)
 
 
 def height_of(node: Node | None) -> int:
@@ -80,11 +82,11 @@ def height_of(node: Node | None) -> int:
 tree = SearchTree()
 for value in [50, 30, 70, 20, 40, 60]:
     tree.add(value)
-print(*tree)
+print(*tree.values)
 print(f"Has 40: {'yes' if 40 in tree else 'no'}, has 45: {'yes' if 45 in tree else 'no'}")
 
 tree.remove(50)
-print(*tree)
+print(*tree.values)
 print(f"Height {tree.height}")
 
 in_sorted_order = SearchTree()
