@@ -3,7 +3,7 @@ import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { conceptName, relatedBy } from '../concepts/concepts.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { CodeEditor } from '../editor/CodeEditor.tsx';
-import { lessons } from '../lessons/catalog.ts';
+import { lessonsIn } from '../lessons/catalog.ts';
 import { lessonHref, problemHref, problemsHref } from '../practice/practiceRoute.ts';
 import { Prose } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
@@ -134,7 +134,7 @@ function VisibleTests({ code }: { code: string }) {
 }
 
 function RelatedLessons({ problem }: { problem: Problem }) {
-  const related = relatedBy(problem.concepts, lessons);
+  const related = relatedBy(problem.concepts, lessonsIn('javascript'));
   if (related.length === 0) return null;
   return (
     <p>
