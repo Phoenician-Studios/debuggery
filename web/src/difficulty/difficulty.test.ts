@@ -29,3 +29,8 @@ it.each(difficulties)('%s is readable as text on the lightest panel', (difficult
   const panelRaised = '#1b1d2c';
   expect(contrast(difficultyColors[difficulty], panelRaised)).toBeGreaterThan(4.5);
 });
+
+it('gets darker as Levels get harder, so the colors differ without their hue', () => {
+  expect(contrast(difficultyColors.easy, difficultyColors.medium)).toBeGreaterThan(1);
+  expect(contrast(difficultyColors.medium, difficultyColors.hard)).toBeGreaterThan(1.5);
+});
