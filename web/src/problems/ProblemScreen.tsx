@@ -121,7 +121,7 @@ export function ProblemScreen({
         {!isRunning && result && (
           <>
             <StoppedEarly outcome={result.outcome} />
-            <TestResults tests={result.tests} />
+            <TestResults tests={result.tests} hints={problem.testHints} />
             <ConsoleOutput logs={result.logs} />
           </>
         )}

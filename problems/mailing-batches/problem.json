@@ -8,9 +8,27 @@
     "Move the start forward by the batch size each time, and stop once it reaches the end of the list.",
     "Check the size before the loop. A loop that moves forward by 0 never ends."
   ],
+  "testHints": {
+    "puts what is left over in a smaller last batch": "Take a piece from the front, move forward by the size, and carry on until nothing is left.",
+    "makes full batches when the list divides evenly": "Look at the end of your loop. Does it add one more batch when there's nothing left?",
+    "an empty list gives no batches": "The answer is a list with nothing in it, which is different from a list with one empty batch.",
+    "a size larger than the list gives one batch": "One batch, holding only the items that exist. Is anything filling up the rest?",
+    "the list passed in is left as it was": "`splice` takes items out of the array. Is there a method that only copies them?",
+    "a size of zero or less is refused": "If you move forward by 0, when does the loop end? Check the size before you start.",
+    "a size that isn't a whole number is refused": "What would a batch of 1.5 people be? `Number` has a method that tells whole numbers apart."
+  },
   "nearMisses": [
-    { "id": "empties-the-input", "why": "`splice` takes the items out of the caller's own array" },
-    { "id": "drops-the-remainder", "why": "rounding down loses the last, smaller batch" },
-    { "id": "accepts-half", "why": "a size of 2.5 gets through and repeats people" }
+    {
+      "id": "empties-the-input",
+      "why": "`splice` takes the items out of the caller's own array"
+    },
+    {
+      "id": "drops-the-remainder",
+      "why": "rounding down loses the last, smaller batch"
+    },
+    {
+      "id": "accepts-half",
+      "why": "a size of 2.5 gets through and repeats people"
+    }
   ]
 }

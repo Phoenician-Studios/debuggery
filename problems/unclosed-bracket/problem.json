@@ -8,8 +8,20 @@
     "You need to report a position, so store where each bracket was opened along with which one it was.",
     "When the text ends, anything still in the stack was never closed. The first one left is the earliest."
   ],
+  "testHints": {
+    "returns null when every bracket matches": "When you reach a closing bracket, which open one does it have to match?",
+    "points at a closing bracket of the wrong kind": "Return the position of the closing bracket that didn't fit, as soon as you meet it.",
+    "points at a bracket that is never closed": "You've reached the end and something is still open. Did you keep its position as well as its kind?",
+    "text without brackets is fine, and so is no text": "What do you return when you never met a bracket?",
+    "a closing bracket with nothing open is the problem": "There's nothing to compare it with. What does `pop` give you on an empty array?",
+    "pairs that overlap are caught where they cross": "Counting how many are open isn't enough. The order they were opened in matters too.",
+    "when several brackets stay open, the earliest one is reported": "Several are left over. Which end of your list holds the one that was opened first?"
+  },
   "nearMisses": [
-    { "id": "counts-only", "why": "counting openers and closers accepts `([)]`" },
+    {
+      "id": "counts-only",
+      "why": "counting openers and closers accepts `([)]`"
+    },
     {
       "id": "reports-the-latest",
       "why": "it returns the last bracket left open, and the brief asks for the earliest"

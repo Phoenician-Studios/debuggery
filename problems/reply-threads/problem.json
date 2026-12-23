@@ -8,6 +8,14 @@
     "A `Map` from id to that new object finds a post's parent without searching the list.",
     "Push the same object into its parent's `replies` that you keep in the Map. Replies added to it later will show up in both places."
   ],
+  "testHints": {
+    "puts a reply under the post it answers": "Give every post its own list of replies, then find the parent of each one.",
+    "no posts gives no threads": "What do you return when the list is empty?",
+    "replies can have replies, and every level keeps its order": "If you put the same object in both places, a reply added to it later shows up in both. Are you making copies along the way?",
+    "a reply can be listed before the post it answers": "When you reach the reply, its parent may not exist yet. What if every post were ready before you connected any?",
+    "a reply to a deleted post moves to the top level, with its own replies": "What happens in your code when you look for the parent and find nothing?",
+    "the posts you pass in stay as they were": "Adding `replies` to a post you were given changes it for everyone who has it."
+  },
   "nearMisses": [
     {
       "id": "expects-parents-first",

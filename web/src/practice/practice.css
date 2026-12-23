@@ -229,6 +229,15 @@
   color: var(--ink-soft);
 }
 
+.test-results__hint {
+  margin: 0.4rem 0 0 2.9rem;
+}
+
+.test-results__hint summary {
+  cursor: pointer;
+  color: var(--starlight);
+}
+
 .test-results__verdict {
   display: inline-block;
   width: 2.6rem;

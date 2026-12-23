@@ -8,6 +8,15 @@
     "Move one end along the sorted visits. The other end follows whenever the two are too far apart.",
     "A visit exactly `minutes` after the first one belongs to the next stretch. Is your comparison `<` or `<=`?"
   ],
+  "testHints": {
+    "counts the visits that fall close together": "The busiest stretch always starts at one of the visits. For each one, how many others come within `minutes` of it?",
+    "no visits means nobody was there": "What does your code return when there's nothing to loop over?",
+    "a stretch can cross from one hour into the next": "The stretch doesn't line up with the clock. Dividing the times into fixed blocks will split a busy moment in two.",
+    "a visit exactly at the far edge is left out": "A stretch of 60 from minute 10 ends just before 70. Look at the comparison that decides whether a visit still belongs.",
+    "visits can come in any order": "Two doors, one list. What does your code assume about the visit that comes next?",
+    "two people can arrive in the same minute": "Two visits with the same time are two people. Does anything in your code treat equal times as one?",
+    "the list you pass in stays as it was": "`sort` changes the array it's called on. Who else might be using that array?"
+  },
   "nearMisses": [
     {
       "id": "uses-fixed-blocks",

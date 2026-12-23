@@ -8,6 +8,14 @@
     "When the next song is already in the stretch, you don't have to start over. Drop songs from the front until the earlier copy is gone.",
     "A `Set` of the songs in the current stretch tells you straight away whether the next one repeats."
   ],
+  "testHints": {
+    "counts the whole list when nothing repeats": "Let the stretch grow one song at a time and remember the longest you've seen.",
+    "a song played twice in a row ends the stretch": "When the song you're adding is already in the stretch, something has to leave first.",
+    "no songs gives zero": "What's the longest stretch before you've looked at anything?",
+    "after a repeat, the stretch keeps the songs that came after the first copy": "You don't have to start from nothing after a repeat. Which songs can stay?",
+    "a copy from before the stretch no longer matters": "An earlier copy only counts if it's still inside the stretch. Can the start of your stretch move backwards?",
+    "the longest stretch can be in the middle": "The answer is the longest you ever had, which may not be the one you end with."
+  },
   "nearMisses": [
     {
       "id": "starts-over",
