@@ -80,7 +80,7 @@ Twice the servers made it more than five times as fast. It works in the other di
 
 ## How many at once
 
-One more rule needs no assumptions about how requests arrive. The number of requests being handled at any moment is the number arriving per second, multiplied by how many seconds each one stays. It's called Little's law.
+One more rule works for averages, whatever pattern the requests arrive in. The average number of requests in progress is the average number arriving per second, multiplied by the average seconds each one stays. It holds as long as the server keeps up with the traffic, and it's called Little's law.
 
 ```ts
 const inProgress = (perSecond: number, seconds: number) => perSecond * seconds;
@@ -93,6 +93,6 @@ console.log(inProgress(200, 2));
 400
 ```
 
-At 200 requests a second, 50 ms each means about 10 in progress. If the database slows down and each takes 2 seconds, it's 400, with exactly the same traffic. A pool of 50 connections that looked generous is suddenly far too small. If callers give up and try again, there's even more to do, which is where [Timeouts and retries](#/lessons/system-retries) picks up.
+At 200 requests a second, 50 ms each means about 10 in progress. If the database slows down and each takes 2 seconds, it's 400, with exactly the same traffic. A pool of 50 connections that looked generous is suddenly far too small. These are averages, and a burst goes above them, so a pool needs room to spare even on a good day. If callers give up and try again, there's even more to do, which is where [Timeouts and retries](#/lessons/system-retries) picks up.
 
 **Try it:** in the second example, find how busy the server can get before the average time passes 50 ms.
