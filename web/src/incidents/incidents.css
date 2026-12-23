@@ -610,7 +610,7 @@
   }
 
   /* Keeps whatever takes focus clear of it. */
-  .incident__work :is(button, summary) {
+  .incident__work :is(button, input, summary) {
     scroll-margin-bottom: 10rem;
   }
 }
