@@ -11,7 +11,6 @@ export interface Constellation {
   id: string;
   name: string;
   about: string;
-  color: string;
   /** Direction from the galaxy's core, in radians. 0 points at the viewer. */
   angle: number;
   holds: (level: Chartable) => boolean;
@@ -94,7 +93,6 @@ const javascript: ChartedGalaxy = {
       id: 'security',
       name: 'Security',
       about: 'Injection, leaks and missing checks',
-      color: '#ff8a78',
       angle: Math.PI * 0.82,
       holds: isAbout('security'),
     },
@@ -102,7 +100,6 @@ const javascript: ChartedGalaxy = {
       id: 'types',
       name: 'Types',
       about: 'Where the types and the running code disagree',
-      color: '#7fe3dc',
       angle: Math.PI * 1.3,
       holds: (level) => level.language === 'typescript',
     },
@@ -110,7 +107,6 @@ const javascript: ChartedGalaxy = {
       id: 'async',
       name: 'Async',
       about: 'Promises, await and work finishing in the wrong order',
-      color: '#a4c4ff',
       angle: Math.PI * 0.32,
       holds: isAbout('async/await', 'promises'),
     },
@@ -118,7 +114,6 @@ const javascript: ChartedGalaxy = {
       id: 'pitfalls',
       name: 'Language pitfalls',
       about: 'Everyday JavaScript that trips people up',
-      color: '#ffd97a',
       angle: Math.PI * 1.85,
       holds: everythingElse,
     },
@@ -153,7 +148,6 @@ const java: ChartedGalaxy = {
       id: 'security',
       name: 'Security',
       about: 'Injection, leaks and missing checks',
-      color: '#ff8a78',
       angle: Math.PI,
       holds: isAbout('security'),
     },
@@ -161,7 +155,6 @@ const java: ChartedGalaxy = {
       id: 'persistence',
       name: 'Persistence',
       about: 'JPA, Hibernate and the SQL they generate',
-      color: '#ffc58f',
       angle: Math.PI * 0.28,
       holds: isAbout('JPA'),
     },
@@ -169,7 +162,6 @@ const java: ChartedGalaxy = {
       id: 'spring',
       name: 'Spring',
       about: 'Proxies, transactions and how Spring wires them up',
-      color: '#a8e6b0',
       angle: Math.PI * 1.7,
       holds: everythingElse,
     },

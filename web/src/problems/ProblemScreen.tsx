@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { conceptName, relatedBy } from '../concepts/concepts.ts';
+import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { CodeEditor } from '../editor/CodeEditor.tsx';
 import { lessons } from '../lessons/catalog.ts';
 import { lessonHref, problemHref, problemsHref } from '../practice/practiceRoute.ts';
@@ -59,7 +60,8 @@ export function ProblemScreen({ problem, store, startRun, startTypeChecker }: Pr
           {problem.title}
         </h1>
         <p className="practice-card__meta">
-          {problem.difficulty} · {problem.concepts.map(conceptName).join(', ')}
+          <DifficultyLabel difficulty={problem.difficulty} /> ·{' '}
+          {problem.concepts.map(conceptName).join(', ')}
         </p>
         <Prose markdown={problem.brief} />
         <RelatedLessons problem={problem} />

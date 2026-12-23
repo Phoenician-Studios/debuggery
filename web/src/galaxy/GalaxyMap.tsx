@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, type MouseEvent, type PointerEvent } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { galaxyHref, levelHref } from '../bug-hunt/useHashRoute.ts';
+import { difficultyColors } from '../difficulty/difficulty.ts';
 import type { Recording } from '../levels/recording.ts';
 import { project, type Lens } from './camera.ts';
 import type { ChartedConstellation } from './chart.ts';
@@ -197,7 +198,7 @@ export function GalaxyMap({
         <div ref={clearingRef} className="galaxy-map__clearing" />
         <div ref={overlayRef} className="galaxy-map__overlay">
           <svg className="galaxy-map__lines">
-            {chart.flatMap(({ galaxy, constellation, stars }) =>
+            {chart.flatMap(({ galaxy, stars }) =>
               stars
                 .slice(1)
                 .map((star, index) => (
@@ -205,7 +206,6 @@ export function GalaxyMap({
                     key={star.level.id}
                     data-line={`${stars[index]?.level.id} ${star.level.id}`}
                     data-shown={galaxy.id === focusedGalaxyId}
-                    stroke={constellation.color}
                   />
                 )),
             )}
@@ -233,7 +233,6 @@ export function GalaxyMap({
               className="map-constellation"
               data-constellation={`${galaxy.id}/${constellation.id}`}
               data-shown={galaxy.id === focusedGalaxyId && view.kind === 'galaxy'}
-              style={{ color: constellation.color }}
               tabIndex={-1}
               onClick={() => onOpenConstellation(constellation.id)}
             >
@@ -254,7 +253,7 @@ export function GalaxyMap({
                 data-highlighted={highlightedLevelId === level.id}
                 data-label={index % 2 === 0 ? 'below' : 'above'}
                 href={levelHref(level.id)}
-                style={{ color: constellation.color }}
+                style={{ color: difficultyColors[level.difficulty] }}
                 tabIndex={-1}
                 draggable={false}
                 onPointerEnter={() => onHighlight(level.id)}
@@ -266,7 +265,11 @@ export function GalaxyMap({
                 }}
               >
                 <span className="map-star__body">
-                  <StarGlyph difficulty={level.difficulty} bestScore={bestScores[level.id]} />
+                  <StarGlyph
+                    difficulty={level.difficulty}
+                    isLit={bestScores[level.id] !== undefined}
+                    isPerfect={bestScores[level.id] === 100}
+                  />
                 </span>
                 <span className="map-star__name">{level.title}</span>
               </a>

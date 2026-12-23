@@ -104,7 +104,6 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
       // A fresh round whenever the player switches Level.
       key={level.id}
       level={level}
-      starColor={home?.constellation.color}
       wayBack={
         canGoHome
           ? { name: home.galaxy.name, href: galaxyHref(home.galaxy.id) }

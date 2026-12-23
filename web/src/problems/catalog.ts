@@ -1,3 +1,4 @@
+import { byDifficulty } from '../difficulty/difficulty.ts';
 import { problemSpecSchema, type Problem } from './problem.ts';
 
 const specs = import.meta.glob<unknown>('../../../problems/*/problem.json', {
@@ -8,8 +9,6 @@ const texts = import.meta.glob<string>(
   '../../../problems/*/{brief.md,approach.md,starter.ts,solution.ts,visible.test.ts,hidden.test.ts}',
   { eager: true, query: '?raw', import: 'default' },
 );
-
-const difficultyOrder: Record<Problem['difficulty'], number> = { easy: 0, medium: 1, hard: 2 };
 
 /** Every coding problem, easiest first. Parsing here means a broken one fails the tests. */
 export const problems: readonly Problem[] = Object.entries(specs)
@@ -30,11 +29,7 @@ export const problems: readonly Problem[] = Object.entries(specs)
       hiddenTest: text('hidden.test.ts'),
     };
   })
-  .sort(
-    (a, b) =>
-      difficultyOrder[a.difficulty] - difficultyOrder[b.difficulty] ||
-      a.title.localeCompare(b.title),
-  );
+  .sort((a, b) => byDifficulty(a, b) || a.title.localeCompare(b.title));
 
 export function findProblem(id: string): Problem | undefined {
   return problems.find((problem) => problem.id === id);

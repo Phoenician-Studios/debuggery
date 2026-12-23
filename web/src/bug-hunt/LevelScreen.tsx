@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef } from 'react';
+import { difficultyColors } from '../difficulty/difficulty.ts';
+import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
 import type { Recording } from '../levels/recording.ts';
 import { CodeFile } from './CodeFile.tsx';
@@ -10,8 +12,6 @@ import { SolvedPanel } from './SolvedPanel.tsx';
 
 interface LevelScreenProps {
   level: Recording;
-  /** The colour of this Level's star on the map. */
-  starColor: string | undefined;
   wayBack: { name: string; href: string };
   /** Where the solved panel sends the player, or null when nothing is left. */
   next: NextStop<Recording> | null;
@@ -21,7 +21,7 @@ interface LevelScreenProps {
 const huntingHint =
   'Read the bug report and the code, then click the line with the bug. Probes show what happened when the code ran.';
 
-export function LevelScreen({ level, starColor, wayBack, next, onSolved }: LevelScreenProps) {
+export function LevelScreen({ level, wayBack, next, onSolved }: LevelScreenProps) {
   const [round, dispatch] = useReducer(
     (state: RoundState, action: RoundAction) => playMove(level, state, action),
     newRound,
@@ -44,7 +44,7 @@ export function LevelScreen({ level, starColor, wayBack, next, onSolved }: Level
   }, [round.stage]);
 
   return (
-    <article className="level" style={starColor ? { '--star': starColor } : undefined}>
+    <article className="level" style={{ '--star': difficultyColors[level.difficulty] }}>
       <div className="level__briefing">
         <a className="back-link" href={wayBack.href}>
           ← {wayBack.name}
@@ -54,7 +54,8 @@ export function LevelScreen({ level, starColor, wayBack, next, onSolved }: Level
             {level.title}
           </h1>
           <p className="level__meta">
-            {level.stack} · {level.difficulty} · {level.topics.join(', ')}
+            {level.stack} · <DifficultyLabel difficulty={level.difficulty} /> ·{' '}
+            {level.topics.join(', ')}
           </p>
         </header>
 
