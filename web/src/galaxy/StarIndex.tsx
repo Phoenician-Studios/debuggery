@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react';
+import { AccountPanel } from '../account/AccountPanel.tsx';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import type { Recording } from '../levels/recording.ts';
@@ -80,6 +81,7 @@ export function UniverseIndex({
           Admin view is on. <a href={adminHref}>Change</a>
         </p>
       )}
+      <AccountPanel />
       <ResetProgress hasProgress={hasProgress} onReset={onReset} />
     </>
   );

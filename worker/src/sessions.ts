@@ -1,0 +1,81 @@
+import { randomToken, sha256 } from './tokens.ts';
+
+const daysToSeconds = (days: number) => days * 24 * 60 * 60;
+
+export const sessionSeconds = daysToSeconds(30);
+/** How stale an expiry may get before it's moved, so that reading a session rarely writes. */
+const renewAfterSeconds = daysToSeconds(1);
+
+export interface Player {
+  githubId: number;
+  username: string;
+}
+
+export interface Session {
+  player: Player;
+  /** True when the expiry just moved, so the cookie has to be sent again to match. */
+  renewed: boolean;
+}
+
+const secondsAfter = (now: Date, seconds: number) =>
+  new Date(now.getTime() + seconds * 1000).toISOString();
+
+/** Saves who signed in and returns the token for their session cookie. */
+export async function startSession(db: D1Database, player: Player, now: Date): Promise<string> {
+  const token = randomToken();
+  const today = now.toISOString();
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO players (github_id, username, signed_up_at, last_played_at)
+         VALUES (?1, ?2, ?3, ?3)
+         ON CONFLICT (github_id) DO UPDATE SET username = ?2, last_played_at = ?3`,
+      )
+      .bind(player.githubId, player.username, today),
+    db
+      .prepare('DELETE FROM sessions WHERE github_id = ? AND expires_at <= ?')
+      .bind(player.githubId, today),
+    db
+      .prepare('INSERT INTO sessions (token_hash, github_id, expires_at) VALUES (?, ?, ?)')
+      .bind(await sha256(token), player.githubId, secondsAfter(now, sessionSeconds)),
+  ]);
+  return token;
+}
+
+/** Finds a live session, and moves its expiry when it's been used on a new day. */
+export async function findSession(
+  db: D1Database,
+  token: string,
+  now: Date,
+): Promise<Session | null> {
+  const tokenHash = await sha256(token);
+  const row = await db
+    .prepare(
+      `SELECT players.github_id, players.username, sessions.expires_at
+       FROM sessions JOIN players USING (github_id)
+       WHERE sessions.token_hash = ? AND sessions.expires_at > ?`,
+    )
+    .bind(tokenHash, now.toISOString())
+    .first<{ github_id: number; username: string; expires_at: string }>();
+  if (!row) return null;
+
+  const renewed = row.expires_at < secondsAfter(now, sessionSeconds - renewAfterSeconds);
+  if (renewed) {
+    await db.batch([
+      db
+        .prepare('UPDATE sessions SET expires_at = ? WHERE token_hash = ?')
+        .bind(secondsAfter(now, sessionSeconds), tokenHash),
+      db
+        .prepare('UPDATE players SET last_played_at = ? WHERE github_id = ?')
+        .bind(now.toISOString(), row.github_id),
+    ]);
+  }
+  return { player: { githubId: row.github_id, username: row.username }, renewed };
+}
+
+export async function endSession(db: D1Database, token: string): Promise<void> {
+  await db
+    .prepare('DELETE FROM sessions WHERE token_hash = ?')
+    .bind(await sha256(token))
+    .run();
+}

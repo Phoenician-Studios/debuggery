@@ -70,7 +70,7 @@ The pages are static files, served as Cloudflare Workers static assets, which co
 
 [0004](docs/adr/0004-dev-site-and-a-production-branch.md) explains why.
 
-Each site also has a small API under `/api`, with a D1 database of its own, for saving players' progress. Only `/api` runs code, and it's on the free plan too. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs. So far it only has a health check, at `/api/health`.
+Each site also has a small API under `/api`, with a D1 database of its own, for saving players' progress. Only `/api` runs code, and it's on the free plan too. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs. So far players can sign in and out, but nothing saves their progress yet.
 
 To set them up from nothing, sign in to the debuggery Cloudflare account, open Workers & Pages, choose Create, then Import a repository. Do it once for each site:
 
@@ -83,11 +83,23 @@ To set them up from nothing, sign in to the debuggery Cloudflare account, open W
 | Custom domain         | `debuggery.io`               | `dev.debuggery.io`    |
 | Enable Preview Builds | Off                          | Off                   |
 
-The branch settings are under Settings > Build > Branch control. The names have to match `wrangler.jsonc`. Neither site needs variables or secrets, and the Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
+The branch settings are under Settings > Build > Branch control. The names have to match `wrangler.jsonc`. Signing in needs two secrets, covered below. The Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
 
 The deploy commands apply any new database migrations first. That needs D1 Edit on the build's API token, which the token Cloudflare creates already has.
 
 To deploy production from your own machine instead, run `pnpm wrangler login`, then `pnpm build` and `pnpm run deploy:production`.
+
+### Signing in with GitHub
+
+Each site has a GitHub OAuth app of its own. Until a site has both secrets, its sign-in button stays hidden and everything else works.
+
+1. On GitHub, open the organization's Settings > Developer settings > OAuth Apps and choose New OAuth app.
+2. Set the homepage to the site's address, and the callback URL to that address followed by `/api/sign-in/callback`.
+3. In Cloudflare, open that site's Worker, then Settings > Variables and Secrets. Add the app's client id as the secret `GITHUB_CLIENT_ID` and a client secret as `GITHUB_CLIENT_SECRET`. Use type Secret for both, because a deploy removes plain variables that aren't in `wrangler.jsonc`.
+
+To try it on your own machine, make a third app for `http://localhost:8787`, put the same two names in `.dev.vars` (never committed), then run `pnpm build` and `pnpm preview:api`.
+
+The code players write runs on the site's origin, so `web/public/_headers` stops that script from making requests. `pnpm build` fails if that rule stops matching.
 
 ### Database migrations
 

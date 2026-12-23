@@ -1,4 +1,5 @@
 import type { Env } from './env.ts';
+import { HandledError } from './handledError.ts';
 import { describeError, logRequest } from './requestLog.ts';
 import { matchRoute } from './routes.ts';
 
@@ -24,7 +25,8 @@ async function respond(request: Request, env: Env): Promise<Outcome> {
   try {
     return { route: path, response: await handle(request, env) };
   } catch (error) {
-    return { route: path, response: failure(500, 'internal'), error: describeError(error) };
+    const response = error instanceof HandledError ? error.response : failure(500, 'internal');
+    return { route: path, response, error: describeError(error) };
   }
 }
 

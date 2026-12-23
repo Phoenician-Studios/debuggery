@@ -8,7 +8,7 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "pnpm typecheck && vite build",
+    "build": "pnpm typecheck && vite build && tsx tools/site/checkBuild.ts",
     "preview": "vite preview",
     "preview:api": "wrangler d1 migrations apply DB --local --env dev && wrangler dev --env dev",
     "typecheck": "tsc --noEmit && tsc -p problems && tsc -p worker",

@@ -10,7 +10,13 @@ export default defineConfig(async () => ({
   plugins: [
     cloudflareTest({
       wrangler: { configPath: here('../wrangler.jsonc'), environment: 'dev' },
-      miniflare: { bindings: { MIGRATIONS: await readD1Migrations(here('migrations')) } },
+      miniflare: {
+        bindings: {
+          MIGRATIONS: await readD1Migrations(here('migrations')),
+          GITHUB_CLIENT_ID: 'test-client',
+          GITHUB_CLIENT_SECRET: 'test-secret',
+        },
+      },
     }),
   ],
   test: {
