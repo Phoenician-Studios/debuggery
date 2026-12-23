@@ -11,6 +11,7 @@ The first game is **Bug Hunt**: read a short program and a bug report, spend Pro
 Levels are Stars, grouped into Constellations by the kind of problem, inside one Galaxy per language. Solving a Level lights its Star, and lighting every Star in JavaScript & TypeScript opens Java.
 
 - **Adding a Level** needs no map work. Its language and topics decide its Constellation; the rules are in `web/src/galaxy/galaxies.ts`.
+- **How the sky is drawn**: `web/src/galaxy/sky/` has one file per layer, and `skyRenderer.ts` puts them together. Progress becomes light in `lights.ts`.
 - **Opening a new Galaxy** means giving it `languages`, `constellations` and an `unlock` rule in the same file.
 - **Reviewing a locked Galaxy**: open `#/admin` and turn the admin view on. It's remembered in that browser.
 

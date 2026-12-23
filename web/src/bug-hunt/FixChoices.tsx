@@ -22,7 +22,8 @@ export function FixChoices({ fixes, rejectedFixIds, onChoose }: FixChoicesProps)
         How would you fix it?
       </h2>
       <p className="hint">
-        Every option was run against hidden tests. A wrong pick costs {scoringRules.perWrongFix}.
+        We ran each of these against hidden tests, and only one passes. A wrong pick costs{' '}
+        {scoringRules.perWrongFix} points.
       </p>
       <ul className="fix-choices__list">
         {fixes.map((fix) => {

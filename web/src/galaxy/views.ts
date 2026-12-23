@@ -9,12 +9,12 @@ export type MapView =
   | { kind: 'constellation'; galaxyId: string; constellationId: string }
   | { kind: 'star'; levelId: string };
 
-const universe = { target: [-1, 0, -14], radius: 30 } as const;
+const universe = { target: [0, 0, -9], radius: 23.5 } as const;
 
 /** Before the first flight in: the universe from farther out and higher up. */
 export function poseFromAfar(area: FreeArea): Pose {
   const pose = universePose(area);
-  return { ...pose, pitch: pose.pitch + 0.35, yaw: -0.5, distance: pose.distance * 1.7 };
+  return { ...pose, pitch: pose.pitch + 0.45, yaw: -0.9, distance: pose.distance * 2.6 };
 }
 
 /** Turns a view into a camera position that frames it in the free area. */
@@ -65,7 +65,7 @@ export function poseFor(
 
 function universePose(area: FreeArea): Pose {
   // A tall, narrow screen looks down more steeply, so the galaxies spread over its height.
-  const pitch = area.height > area.width ? 0.95 : 0.6;
+  const pitch = area.height > area.width ? 1.0 : 0.5;
   return {
     target: universe.target,
     yaw: 0,

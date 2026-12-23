@@ -41,7 +41,7 @@ export function SolvedPanel({ level, score, moves, next }: SolvedPanelProps) {
       </h2>
       <h3>What went wrong</h3>
       <p>{level.explanation}</p>
-      <h3>The habit to keep</h3>
+      <h3>Next time</h3>
       <p>{level.bestPractice}</p>
 
       <div className="share-card">
@@ -52,8 +52,8 @@ export function SolvedPanel({ level, score, moves, next }: SolvedPanelProps) {
           Copy result
         </button>
         <span role="status" className="share-card__status">
-          {copyStatus === 'copied' && 'Copied. It shows your path, not the answer.'}
-          {copyStatus === 'failed' && "Couldn't reach the clipboard. Select the text instead."}
+          {copyStatus === 'copied' && 'Copied. It doesn’t give away the answer.'}
+          {copyStatus === 'failed' && 'Couldn’t copy it. Select the text and copy it yourself.'}
         </span>
       </div>
       <NextStopLink next={next} />
@@ -62,7 +62,7 @@ export function SolvedPanel({ level, score, moves, next }: SolvedPanelProps) {
 }
 
 function NextStopLink({ next }: { next: NextStop<Recording> | null }) {
-  if (!next) return <p>That was the last unlit star you can reach. The sky looks good.</p>;
+  if (!next) return <p>You’ve lit every star that’s open to you.</p>;
   if (next.kind === 'star') {
     return (
       <a className="button solved__next" href={levelHref(next.level.id)}>
@@ -72,9 +72,9 @@ function NextStopLink({ next }: { next: NextStop<Recording> | null }) {
   }
   return (
     <>
-      <p>Every star in this galaxy is lit, and a new galaxy is in range.</p>
+      <p>You’ve lit every star in this galaxy.</p>
       <a className="button solved__next" href={galaxyHref(next.galaxy.id)}>
-        Travel to {next.galaxy.name} →
+        Go to {next.galaxy.name} →
       </a>
     </>
   );

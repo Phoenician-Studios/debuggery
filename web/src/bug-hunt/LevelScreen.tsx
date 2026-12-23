@@ -18,12 +18,8 @@ interface LevelScreenProps {
   onSolved: (levelId: string, score: number) => void;
 }
 
-const stageHints: Record<RoundState['stage'], string> = {
-  'find-the-line':
-    'Read the bug report and the code. Open Probes to see what the code really did, then click the line you think is wrong.',
-  'pick-the-fix': 'You found the line. Pick the fix that actually solves it.',
-  solved: '',
-};
+const huntingHint =
+  'Read the bug report and the code, then click the line with the bug. Probes show what happened when the code ran.';
 
 export function LevelScreen({ level, starColor, wayBack, next, onSolved }: LevelScreenProps) {
   const [round, dispatch] = useReducer(
@@ -32,6 +28,7 @@ export function LevelScreen({ level, starColor, wayBack, next, onSolved }: Level
   );
   const fixes = useMemo(() => shuffleFixes(level.fixes, level.id), [level]);
   const score = currentScore(round);
+  const isPlaying = round.stage !== 'solved';
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -66,17 +63,20 @@ export function LevelScreen({ level, starColor, wayBack, next, onSolved }: Level
           <blockquote>{level.bugReport}</blockquote>
         </section>
 
-        {round.stage !== 'solved' && (
-          <div className="status-bar">
+        {round.stage === 'find-the-line' && <p className="hint level__hint">{huntingHint}</p>}
+        <div className={isPlaying ? 'status-bar status-bar--pinned' : 'status-bar'}>
+          {isPlaying && (
             <p className="status-bar__score">
               Score if you solve it now: <strong>{score}</strong>
             </p>
-            <p className="hint">{stageHints[round.stage]}</p>
-          </div>
-        )}
-        <p role="status" className="feedback">
-          {describeMove(round.moves.at(-1))}
-        </p>
+          )}
+          <p role="status" className="feedback">
+            {/* A new element per move, so two wrong lines in a row are shown and announced twice. */}
+            <span key={round.moves.length} className="feedback__message">
+              {describeMove(round.moves.at(-1))}
+            </span>
+          </p>
+        </div>
       </div>
 
       <div className="level__work">

@@ -2,6 +2,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Lens, Pose } from './camera.ts';
 import { GalaxyScene } from './scene.ts';
+import type { SkyFrame } from './sky/skyRenderer.ts';
+
+const draw = vi.hoisted(() => vi.fn<(frame: SkyFrame) => void>());
+vi.mock('./sky/skyRenderer.ts', () => ({ createSkyRenderer: () => ({ draw }) }));
 
 const nearby: Pose = { target: [0, 0, 0], yaw: 0, pitch: 0.5, distance: 10 };
 const elsewhere: Pose = { target: [50, 0, 0], yaw: 0, pitch: 0.5, distance: 10 };
@@ -9,10 +13,9 @@ const area = { left: 0, top: 0, width: 800, height: 600 };
 
 function openScene(hasMotion: boolean) {
   const onFrame = vi.fn<(lens: Lens) => void>();
-  const noParticles = new Float32Array();
   const scene = new GalaxyScene({
     canvas: document.createElement('canvas'),
-    particles: { haze: noParticles, dust: noParticles, stars: noParticles },
+    sky: { farStars: new Float32Array(), galaxies: [] },
     hasMotion,
     onFrame,
   });
@@ -91,5 +94,51 @@ describe('GalaxyScene', () => {
     scene.destroy();
     vi.advanceTimersByTime(200);
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('smears the stars in flight only', () => {
+    const { scene } = openScene(true);
+    vi.advanceTimersByTime(100);
+    expect(draw.mock.lastCall?.[0].shutter).toBe(0);
+    scene.flyTo(() => elsewhere, 1000);
+    vi.advanceTimersByTime(100);
+    expect(draw.mock.lastCall?.[0].shutter).toBeGreaterThan(0);
+    scene.destroy();
+  });
+
+  it('sets off a newly lit star once the camera has pulled back', () => {
+    const { scene } = openScene(true);
+    scene.ignite('some-level', 1);
+    vi.advanceTimersByTime(500);
+    expect(draw.mock.lastCall?.[0].ignition?.seconds).toBeLessThan(0);
+    vi.advanceTimersByTime(1000);
+    expect(draw.mock.lastCall?.[0].ignition?.id).toBe('some-level');
+    expect(draw.mock.lastCall?.[0].ignition?.seconds).toBeGreaterThan(0);
+    scene.destroy();
+  });
+
+  it('holds the sky still with motion off', () => {
+    const { scene } = openScene(false);
+    scene.ignite('some-level', 0);
+    vi.advanceTimersByTime(100);
+    expect(draw.mock.lastCall?.[0]).toMatchObject({
+      seconds: 0,
+      twinkles: false,
+      shutter: 0,
+      ignition: null,
+    });
+  });
+
+  it('leans towards the pointer, but not with motion off', () => {
+    for (const hasMotion of [true, false]) {
+      const { scene, eyeX } = openScene(hasMotion);
+      vi.advanceTimersByTime(100);
+      const before = eyeX() ?? NaN;
+      scene.lean(0.5, 0);
+      scene.setLights({ energy: {}, beacons: [] });
+      vi.advanceTimersByTime(1000);
+      expect(Math.abs((eyeX() ?? NaN) - before) > 0.01).toBe(hasMotion);
+      scene.destroy();
+    }
   });
 });
