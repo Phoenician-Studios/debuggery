@@ -74,8 +74,15 @@ describe('Bug Hunt', () => {
       render(<BugHunt store={inMemoryStore()} />);
       goTo(levelHref(eachLevel.id));
 
+      // Line numbers repeat across files, so look only inside the file with the bug.
+      const faultFile = required(
+        screen.getByText(eachLevel.fault.file, { selector: 'figcaption' }).closest('figure'),
+        'the faulty file',
+      );
       await pressEnterOn(
-        screen.getByRole('button', { name: new RegExp(`^Line ${eachLevel.fault.line}: `) }),
+        within(faultFile).getByRole('button', {
+          name: new RegExp(`^Line ${eachLevel.fault.line}: `),
+        }),
         user,
       );
       const rightFix = required(
