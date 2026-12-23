@@ -1,0 +1,32 @@
+{
+  "id": "version-sort-text",
+  "title": "Please downgrade to 1.9.2",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "easy",
+  "topics": ["sorting", "strings"],
+  "bugReport": "We shipped 1.10.0 of the desktop app this morning, and users on 1.10.0 are seeing an \"Update available\" banner offering them 1.9.2. Before this release the banner always offered the newest version.",
+  "show": ["src/releases.ts"],
+  "fixes": [
+    {
+      "id": "compare-parts",
+      "summary": "Split each version on the dots and compare the parts as numbers, left to right, treating a missing part as 0.",
+      "snippet": "const left = a.split('.').map(Number);\nconst right = b.split('.').map(Number);\nfor (let i = 0; i < Math.max(left.length, right.length); i++) {\n  const difference = (left[i] ?? 0) - (right[i] ?? 0);\n  if (difference !== 0) return difference;\n}\nreturn 0;",
+      "correct": true
+    },
+    {
+      "id": "drop-dots",
+      "summary": "Remove the dots and compare what's left as one number, so 1.10.0 becomes 1100 and 1.9.2 becomes 192.",
+      "snippet": "return [...versions].sort((a, b) => Number(a.replaceAll('.', '')) - Number(b.replaceAll('.', '')));",
+      "correct": false
+    },
+    {
+      "id": "parse-float",
+      "summary": "Sort by parseFloat of each version so they compare as numbers instead of text.",
+      "snippet": "return [...versions].sort((a, b) => parseFloat(a) - parseFloat(b));",
+      "correct": false
+    }
+  ],
+  "explanation": "sort with no compare function turns everything into strings and compares them character by character. \"1.10.0\" and \"1.9.2\" match up to \"1.\", then \"1\" comes before \"9\", so 1.10.0 sorts as older. It never mattered until a part of the version reached two digits. The sorted probe shows 1.10.0 between 1.8.0 and 1.9.2. Dropping the dots works for this list but breaks once the parts have different lengths: 2.0.0 becomes 200, which is less than 1100. parseFloat reads \"1.10.0\" as 1.1, which is still less than 1.9.",
+  "bestPractice": "Versions are lists of numbers, not decimals or text, so compare them part by part. Always pass sort a compare function for anything that isn't plain text. Test with a part that has gone from one digit to two."
+}
