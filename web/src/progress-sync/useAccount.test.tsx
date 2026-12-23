@@ -37,7 +37,10 @@ function fakeSite({ isSignedIn = true } = {}) {
         site.lastResetId = (JSON.parse(String(init?.body)) as { resetId: string }).resetId;
         replaceProgress(account, noProgress);
       } else {
-        addProgress(account, JSON.parse(String(init?.body)) as ProgressUpdate);
+        const { lastResetId, ...progress } = JSON.parse(String(init?.body)) as ProgressUpdate;
+        if (lastResetId === null || lastResetId === site.lastResetId) {
+          addProgress(account, progress);
+        }
       }
       return Response.json({
         ...readProgress(account),
