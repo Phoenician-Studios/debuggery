@@ -22,6 +22,7 @@ interface WritingSetup {
   startOn: FixTab;
   project: LevelProject;
   file: string;
+  faultLine: number;
   onTested: (code: string, verdict: WrittenFixVerdict) => void;
   startRun?: StartRun | undefined;
 }
@@ -49,6 +50,7 @@ export function FixPanel({ fixes, rejectedFixIds, onChoose, writing }: FixPanelP
               <WrittenFixEditor
                 project={writing.project}
                 file={writing.file}
+                faultLine={writing.faultLine}
                 onTested={writing.onTested}
                 startRun={writing.startRun}
               />

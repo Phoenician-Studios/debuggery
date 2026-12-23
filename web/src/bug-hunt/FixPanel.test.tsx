@@ -33,7 +33,13 @@ it('still lets the player pick a fix when the editor fails to load', async () =>
       fixes={level.fixes}
       rejectedFixIds={[]}
       onChoose={onChoose}
-      writing={{ startOn: 'write', project, file: level.fault.file, onTested: vi.fn() }}
+      writing={{
+        startOn: 'write',
+        project,
+        file: level.fault.file,
+        faultLine: level.fault.line,
+        onTested: vi.fn(),
+      }}
     />,
   );
 

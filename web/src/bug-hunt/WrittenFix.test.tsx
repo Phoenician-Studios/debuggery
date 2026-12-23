@@ -73,6 +73,9 @@ describe('Writing your own fix', () => {
       'true',
     );
     expect(await editorText()).toContain('class LruCache');
+    expect(container.querySelector('.cm-marked-line')).toHaveTextContent(
+      'return this.entries.get(key);',
+    );
     await expectNoAxeViolations(container);
   });
 
@@ -108,6 +111,11 @@ describe('Writing your own fix', () => {
     expect(onSolved).toHaveBeenCalledWith(level.id, 100);
     expect(screen.getByText(/^Your fix, from line \d+/)).toBeInTheDocument();
     expect(screen.getByText('Our fix')).toBeInTheDocument();
+    const yours = required(
+      screen.getByText(/^Your fix, from line/).closest('div'),
+      'the player’s fix',
+    );
+    await waitFor(() => expect(yours.querySelector('[class^="syntax-"]')).not.toBeNull());
     await expectNoAxeViolations(container);
   });
 

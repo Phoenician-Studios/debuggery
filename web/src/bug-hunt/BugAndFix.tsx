@@ -1,7 +1,10 @@
+import { lazy, Suspense } from 'react';
 import type { Recording } from '../levels/recording.ts';
 import { changedLines, withoutSharedIndent } from './changedLines.ts';
 import { CodeSnippet } from './CodeSnippet.tsx';
 import { coloredFaultLine, faultLine } from './faultLine.ts';
+
+const ColoredSnippet = lazy(() => import('./ColoredSnippet.tsx'));
 
 interface BugAndFixProps {
   level: Recording;
@@ -39,7 +42,7 @@ export function BugAndFix({ level, writtenFix }: BugAndFixProps) {
           {yours.lines.length > 0 && (
             <dd>
               <pre>
-                <CodeSnippet code={withoutSharedIndent(yours.lines).join('\n')} />
+                <YourCode code={withoutSharedIndent(yours.lines).join('\n')} />
               </pre>
             </dd>
           )}
@@ -57,5 +60,14 @@ export function BugAndFix({ level, writtenFix }: BugAndFixProps) {
         </div>
       )}
     </dl>
+  );
+}
+
+/** Plain until the colors arrive. */
+function YourCode({ code }: { code: string }) {
+  return (
+    <Suspense fallback={<CodeSnippet code={code} />}>
+      <ColoredSnippet code={code} />
+    </Suspense>
   );
 }

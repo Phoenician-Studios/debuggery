@@ -95,6 +95,7 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
               level.project && {
                 project: level.project,
                 file: level.fault.file,
+                faultLine: level.fault.line,
                 // A beginner meets the choices before an editor.
                 startOn: level.difficulty === 'easy' ? 'pick' : 'write',
                 onTested: (code, verdict) => dispatch({ type: 'test-written-fix', code, verdict }),

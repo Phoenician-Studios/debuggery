@@ -17,6 +17,8 @@ interface WrittenFixEditorProps {
   project: LevelProject;
   /** The faulty file, which is the one the player edits. */
   file: string;
+  /** The faulty line, 1-based, tinted when the editor opens. */
+  faultLine: number;
   onTested: (code: string, verdict: WrittenFixVerdict) => void;
   startRun?: StartRun | undefined;
 }
@@ -30,6 +32,7 @@ interface TestRun {
 export default function WrittenFixEditor({
   project,
   file,
+  faultLine,
   onTested,
   startRun,
 }: WrittenFixEditorProps) {
@@ -88,6 +91,8 @@ export default function WrittenFixEditor({
         initialCode={code}
         onChange={edit}
         onRun={() => void runTests()}
+        // Only on the code as it came. In the player's own version the line may have moved.
+        markedLine={code === original ? faultLine : undefined}
       />
       <div className="problem__actions">
         <button type="button" className="button" onClick={() => void runTests()}>
