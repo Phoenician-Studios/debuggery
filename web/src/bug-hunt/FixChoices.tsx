@@ -41,7 +41,7 @@ export function FixChoices({ fixes, rejectedFixIds, onChoose }: FixChoicesProps)
                 <pre className="fix-choice__snippet">
                   <code>
                     {fix.snippet.split('\n').map((line, index) => (
-                      <CodeText key={index} text={line} />
+                      <CodeText key={index} text={line} colored={fix.colored?.[index]} />
                     ))}
                   </code>
                 </pre>

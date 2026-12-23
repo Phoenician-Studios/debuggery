@@ -33,6 +33,7 @@ describe('LevelPage', () => {
     const { container } = renderLevel();
     expect(screen.getByText('Loading…')).toBeInTheDocument();
     expect(await screen.findByRole('heading', { name: level.title })).toHaveFocus();
+    expect(container.querySelector('.code-file .syntax-keyword')).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 

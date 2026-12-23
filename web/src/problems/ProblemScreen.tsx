@@ -3,6 +3,7 @@ import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { conceptName, relatedBy } from '../concepts/concepts.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { CodeEditor } from '../editor/CodeEditor.tsx';
+import { CodeViewer } from '../editor/CodeViewer.tsx';
 import { lessonsIn } from '../lessons/catalog.ts';
 import { getsThePhrase } from '../miss/miss.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
@@ -18,7 +19,7 @@ import { problems } from './catalog.ts';
 import { Hints } from './Hints.tsx';
 import { loadDraft, loadSolved, saveDraft, saveSolved } from './notebook.ts';
 import { nextStep } from './nextStep.ts';
-import { projectFor, type Problem } from './problem.ts';
+import { projectFor, solutionPath, type Problem } from './problem.ts';
 import { Solution } from './Solution.tsx';
 import { TestResults } from './TestResults.tsx';
 
@@ -88,6 +89,7 @@ export function ProblemScreen({
         <CodeEditor
           key={restarts}
           label="Your code"
+          fileName={solutionPath}
           initialCode={code}
           onChange={edit}
           onRun={() => void runTests()}
@@ -139,9 +141,7 @@ function VisibleTests({ code }: { code: string }) {
   return (
     <details>
       <summary>Read the visible tests</summary>
-      <pre className="code-block" tabIndex={0} aria-label="Visible tests">
-        <code>{code}</code>
-      </pre>
+      <CodeViewer label="Visible tests" code={code} language="typescript" />
     </details>
   );
 }

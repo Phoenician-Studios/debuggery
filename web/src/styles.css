@@ -1079,13 +1079,56 @@ button:disabled {
   background: var(--code-bg);
 }
 
-.code-file__path {
-  padding: 0.6rem 1rem;
+.file-bar {
+  display: flex;
   border-bottom: 1px solid var(--line);
-  color: var(--code-muted);
+  background: var(--panel);
+}
+
+.file-bar__tab {
+  margin-bottom: -1px;
+  padding: 0.55rem 1rem 0.5rem;
+  border-right: 1px solid var(--line);
+  box-shadow: inset 0 2px var(--star);
+  background: var(--code-bg);
+  color: var(--ink);
   font-family: var(--mono);
   font-size: 0.8125rem;
   overflow-wrap: anywhere;
+}
+
+/* Colors for code, here and in the editor. syntaxClasses.test.ts checks their contrast. */
+.syntax-keyword {
+  color: #c99bff;
+}
+
+.syntax-string {
+  color: #a8e07a;
+}
+
+.syntax-value {
+  color: #ffab70;
+}
+
+.syntax-comment {
+  color: #a0a4c0;
+  font-style: italic;
+}
+
+.syntax-type {
+  color: #5fe0d2;
+}
+
+.syntax-annotation {
+  color: #ffd479;
+}
+
+.syntax-function {
+  color: #7cbcff;
+}
+
+.syntax-punctuation {
+  color: #b9bdd6;
 }
 
 .code-file__lines {
@@ -1144,6 +1187,12 @@ button:disabled {
   color: var(--code-muted);
   text-decoration: line-through;
   text-decoration-color: var(--bad);
+}
+
+/* Code that's ruled out goes gray, so what's left to consider stands out. */
+.code-line--ruled-out [class^='syntax-'],
+.fix-choice:disabled [class^='syntax-'] {
+  color: var(--code-muted);
 }
 
 .code-line--fault {
@@ -1267,6 +1316,10 @@ button:disabled {
 
 .fix-choice:disabled {
   border-color: var(--bad);
+}
+
+.fix-choice:disabled .fix-choice__snippet {
+  color: var(--code-muted);
 }
 
 .fix-choice:disabled .fix-choice__summary {

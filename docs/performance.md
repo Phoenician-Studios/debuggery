@@ -15,7 +15,7 @@ Compressed scripts, from a production build in Chromium. Every page also loads 8
 | Learn, or one subject's lessons  | 128 kB  |
 | Problems, a Problem, or a Lesson | 350 kB  |
 
-- Each Recording is its own file of 1 to 2 kB, downloaded when its Level opens. Ten pretend Levels added 0.3 kB to the first load.
+- Each Recording is its own file of 2 to 3 kB, downloaded when its Level opens. Its code is colored by the build, because the parsers that do it are 70 kB. Ten pretend Levels added 0.3 kB to the first load.
 - The first edit to a Problem downloads the type checker, another 1.1 MB.
 - On an emulated phone (Pixel 7 screen, 4 times slower processor, 1.6 Mbit/s with a 150 ms delay), the home page's heading took 2.9 seconds to appear, the median of five visits.
 

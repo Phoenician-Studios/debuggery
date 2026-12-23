@@ -76,7 +76,7 @@ describe('Bug Hunt', () => {
 
       // Line numbers repeat across files, so look only inside the file with the bug.
       const faultFile = required(
-        screen.getByText(eachLevel.fault.file, { selector: 'figcaption' }).closest('figure'),
+        screen.getByText(eachLevel.fault.file, { selector: 'figcaption *' }).closest('figure'),
         'the faulty file',
       );
       await pressEnterOn(
