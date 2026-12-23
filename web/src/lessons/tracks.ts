@@ -53,6 +53,11 @@ const trackList = {
         name: 'Chance',
         goal: 'Work out how likely something is before it happens in production.',
       },
+      {
+        id: 'systems-and-models',
+        name: 'Systems and models',
+        goal: 'Follow the math behind load, experiments, encryption and AI.',
+      },
     ],
   },
   'system-design': {
