@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BugHunt } from '../bug-hunt/BugHunt.tsx';
@@ -304,6 +304,22 @@ describe('admin view', () => {
     await user.click(screen.getByRole('button', { name: 'Turn off' }));
     goTo(galaxyHref('java'));
     expect(screen.getByRole('dialog', { name: 'Java Premium' })).toBeInTheDocument();
+  });
+
+  it('says so when the smoothness test has nothing to time', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    goTo(adminHref);
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
+    try {
+      await user.click(screen.getByRole('button', { name: 'Test the map' }));
+      expect(screen.getByText('Testing…')).toBeInTheDocument();
+      act(() => vi.advanceTimersByTime(12_000));
+      expect(screen.getByText(/couldn’t draw the map/)).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+    await expectNoAxeViolations(container);
   });
 });
 

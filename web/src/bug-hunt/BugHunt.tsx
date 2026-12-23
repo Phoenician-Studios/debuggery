@@ -98,6 +98,7 @@ export function BugHunt({
   if (route.screen === 'admin') {
     return (
       <AdminScreen
+        chart={chart}
         isAdmin={travelLog.isAdmin}
         onChange={(isAdmin) => setTravelLog({ ...travelLog, isAdmin })}
       />
