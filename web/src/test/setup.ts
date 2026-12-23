@@ -24,6 +24,7 @@ if (typeof window !== 'undefined') {
     }
   };
   window.scrollTo = vi.fn();
+  Element.prototype.scrollIntoView = vi.fn();
   Range.prototype.getClientRects = () => document.createElement('div').getClientRects();
   HTMLCanvasElement.prototype.getContext = () => null;
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {

@@ -9,6 +9,7 @@ function createHost(overrides: Partial<Omit<PageHost, 'reload'>> = {}) {
       setItem: (key: string, value: string) => void stored.set(key, value),
       removeItem: (key: string) => void stored.delete(key),
     },
+    address: () => '#/learn',
     isOnline: () => true,
     ...overrides,
     reload: vi.fn<() => void>(),
@@ -61,6 +62,15 @@ describe('loadPageFile', () => {
     );
     expect(host.reload).not.toHaveBeenCalled();
     await loadUntilReload('learn', host);
+  });
+
+  it("doesn't reload the page the player went to in the meantime", async () => {
+    let address = '#/learn';
+    const host = createHost({ address: () => address });
+    const loading = loadPageFile('learn', gone, host);
+    address = '#/problems';
+    await expect(loading).rejects.toThrow('Failed to fetch');
+    expect(host.reload).not.toHaveBeenCalled();
   });
 
   it("never reloads when the browser blocks storage, because it couldn't stop at one", async () => {

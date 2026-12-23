@@ -5,8 +5,10 @@ import { problemHref, trackHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from './catalog.ts';
 import { loadSolved } from './notebook.ts';
+import '../practice/practice.css';
 
-export function ProblemsScreen({ store }: { store: KeyValueStore }) {
+/** The list. It's a page of its own because the others bring the code editor with them. */
+export default function ProblemsScreen({ store }: { store: KeyValueStore }) {
   const headingRef = usePageHeading();
   const solved = loadSolved(store);
   const solvedCount = problems.filter(({ id }) => solved.includes(id)).length;

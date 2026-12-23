@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { coloredLineSchema } from '../code/coloredLine.ts';
 import { difficultySchema } from '../difficulty/difficulty.ts';
 
 /** One time the program passed a Probe while it was recorded. */
@@ -17,11 +18,18 @@ export const probeSchema = z.object({
   hits: z.array(hitSchema),
 });
 
+/**
+ * The same code with its syntax colored. The build adds it (tools/level-colors), so it's never in
+ * the file on disk.
+ */
+const coloredSchema = z.array(coloredLineSchema).optional();
+
 export const fixOptionSchema = z.object({
   id: z.string().min(1),
   summary: z.string().min(1),
   snippet: z.string().min(1),
   correct: z.boolean(),
+  colored: coloredSchema,
 });
 
 const recordingShape = z.object({
@@ -33,7 +41,15 @@ const recordingShape = z.object({
   difficulty: difficultySchema,
   topics: z.array(z.string().min(1)),
   bugReport: z.string().min(1),
-  files: z.array(z.object({ path: z.string().min(1), lines: z.array(z.string()) })).min(1),
+  files: z
+    .array(
+      z.object({
+        path: z.string().min(1),
+        lines: z.array(z.string()),
+        colored: coloredSchema,
+      }),
+    )
+    .min(1),
   fault: z.object({ file: z.string().min(1), line: z.number().int().positive() }),
   probes: z.array(probeSchema).min(1),
   fixes: z.array(fixOptionSchema).min(2),

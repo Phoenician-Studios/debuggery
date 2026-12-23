@@ -4,7 +4,8 @@ import { ProseHtml } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
-import { loadTopicContent, topics, type LoadContent } from './catalog.ts';
+import { topics } from './catalog.ts';
+import { openTopicContent, type LoadContent } from './openTopicContent.ts';
 import { Contents, sectionHeadingId } from './Contents.tsx';
 import { CostTable } from './CostTable.tsx';
 import { topicHref, topicsHref } from './dsaRoute.ts';
@@ -27,7 +28,7 @@ export default function TopicScreen({
   language,
   onLanguageChange,
   startRun,
-  loadContent = loadTopicContent,
+  loadContent = openTopicContent,
 }: TopicScreenProps) {
   const { overviewHtml, builds, languageNotes } = use(loadContent(topic.id));
   const headingRef = usePageHeading();
