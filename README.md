@@ -6,6 +6,10 @@ The first game is **Bug Hunt**: read a short program and a bug report, spend Pro
 
 ![Bug Hunt's map: a spiral galaxy where each star is a Level, with the same Levels listed beside it](docs/images/galaxy-map.webp)
 
+## The home page
+
+`web/src/landing/` is what a new visitor sees at `#/`: what Debuggery is, a tiny bug to solve, and where to start. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` and `universe.webp` are screenshots of the map without its labels, so take new ones when its look changes.
+
 ## The galaxy map
 
 Levels are Stars, grouped into Constellations by the kind of problem, inside one Galaxy per language. Solving a Level lights its Star, and lighting every Star in JavaScript & TypeScript opens Java.

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
-/** The URL hash is all the routing Bug Hunt needs. */
+/** Where in Bug Hunt the player is, read from the URL's hash. */
 export type Route =
   | { screen: 'map'; galaxyId?: string }
   | { screen: 'level'; levelId: string }
@@ -12,7 +12,8 @@ const levelPath = /^#\/bug-hunt\/([a-z0-9-]+)$/;
 const incidentPath = /^#\/incidents\/([a-z0-9-]+)$/;
 const galaxyPath = /^#\/galaxy\/([a-z0-9-]+)$/;
 
-export const universeHref = '#/';
+export const homeHref = '#/';
+export const universeHref = '#/bug-hunt';
 export const adminHref = '#/admin';
 export const privacyHref = '#/privacy';
 
@@ -37,7 +38,11 @@ export function parseRoute(hash: string): Route {
   if (incidentId) return { screen: 'incident', incidentId };
   const galaxyId = galaxyPath.exec(hash)?.[1];
   if (galaxyId) return { screen: 'map', galaxyId };
-  return ['', '#', universeHref].includes(hash) ? { screen: 'map' } : { screen: 'lost' };
+  return hash === universeHref ? { screen: 'map' } : { screen: 'lost' };
+}
+
+export function isHome(hash: string): boolean {
+  return ['', '#', homeHref].includes(hash);
 }
 
 function subscribe(onChange: () => void): () => void {

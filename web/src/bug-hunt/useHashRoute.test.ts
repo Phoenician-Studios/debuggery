@@ -3,7 +3,9 @@ import { expect, it, vi } from 'vitest';
 import {
   adminHref,
   galaxyHref,
+  homeHref,
   incidentHref,
+  isHome,
   levelHref,
   parseRoute,
   replaceHash,
@@ -11,9 +13,7 @@ import {
 } from './useHashRoute.ts';
 
 it.each([
-  ['', { screen: 'map' }],
   [universeHref, { screen: 'map' }],
-  ['#', { screen: 'map' }],
   ['#/somewhere-else', { screen: 'lost' }],
   ['#/bug-hunt/Not Valid', { screen: 'lost' }],
   [galaxyHref('java'), { screen: 'map', galaxyId: 'java' }],
@@ -22,6 +22,16 @@ it.each([
   [adminHref, { screen: 'admin' }],
 ])('reads %j', (hash, route) => {
   expect(parseRoute(hash)).toEqual(route);
+});
+
+it.each([
+  ['', true],
+  ['#', true],
+  [homeHref, true],
+  [universeHref, false],
+  ['#/somewhere-else', false],
+])('knows whether %j is the home page', (hash, expected) => {
+  expect(isHome(hash)).toBe(expected);
 });
 
 it('replaces the address without adding to the history', () => {
