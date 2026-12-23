@@ -1,0 +1,9 @@
+{
+  "id": "java-collections",
+  "track": "java",
+  "order": 2,
+  "title": "Picking a collection",
+  "summary": "ArrayList, HashMap, ArrayDeque and the rest, and what each one is good at.",
+  "minutes": 7,
+  "concepts": ["maps-and-sets", "arrays", "stacks"]
+}

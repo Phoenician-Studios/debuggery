@@ -1,8 +1,10 @@
-import { lessonHref, problemsHref } from '../practice/practiceRoute.ts';
+import { lessonHref, lessonsHref, problemsHref, trackHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import { lessons } from './catalog.ts';
+import { lessonsIn } from './catalog.ts';
+import { findTrack, trackIds, type TrackId } from './tracks.ts';
 
-export function LessonsScreen() {
+/** Every lesson, or only one track's when the address names it. */
+export function LessonsScreen({ track }: { track?: TrackId | undefined }) {
   const headingRef = usePageHeading();
   return (
     <div className="practice-list">
@@ -10,11 +12,50 @@ export function LessonsScreen() {
         Lessons
       </h1>
       <p>
-        Short reads on how JavaScript and TypeScript work. Change any example and run it to see what
-        happens, then use the idea in a <a href={problemsHref}>problem</a>.
+        Short reads, each about one idea. The JavaScript and TypeScript ones go with the{' '}
+        <a href={problemsHref}>problems</a>.
       </p>
+      <nav aria-label="Subjects">
+        <ul className="lesson-tracks">
+          <li>
+            <a
+              className="button button--quiet"
+              href={lessonsHref}
+              aria-current={track ? undefined : 'page'}
+            >
+              All
+            </a>
+          </li>
+          {trackIds.map((id) => (
+            <li key={id}>
+              <a
+                className="button button--quiet"
+                href={trackHref(id)}
+                aria-current={id === track ? 'page' : undefined}
+              >
+                {findTrack(id).name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {(track ? [track] : trackIds).map((id) => (
+        <TrackLessons key={id} track={id} />
+      ))}
+    </div>
+  );
+}
+
+const headingId = (track: TrackId) => `lessons-${track}`;
+
+function TrackLessons({ track }: { track: TrackId }) {
+  const { name, about } = findTrack(track);
+  return (
+    <section aria-labelledby={headingId(track)}>
+      <h2 id={headingId(track)}>{name}</h2>
+      <p>{about}</p>
       <ol className="practice-list__items">
-        {lessons.map(({ id, title, summary, minutes }) => (
+        {lessonsIn(track).map(({ id, title, summary, minutes }) => (
           <li key={id}>
             <a className="practice-card" href={lessonHref(id)}>
               <span className="practice-card__title">{title}</span>
@@ -24,6 +65,6 @@ export function LessonsScreen() {
           </li>
         ))}
       </ol>
-    </div>
+    </section>
   );
 }

@@ -287,3 +287,92 @@
   margin-top: 2.5rem;
   font-size: 1.25rem;
 }
+
+.practice-list section {
+  margin-top: 2.5rem;
+}
+
+.lesson-tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lesson-tracks a[aria-current] {
+  border-color: var(--starlight);
+}
+
+/* Every colour here has at least 4.5:1 contrast on --code-bg. */
+.syntax-keyword {
+  color: #c3b1ff;
+}
+
+.syntax-string {
+  color: #8ee6ad;
+}
+
+.syntax-value {
+  color: #ffb59a;
+}
+
+.syntax-comment {
+  color: #9a9eb8;
+  font-style: italic;
+}
+
+.syntax-type {
+  color: #7fe3dc;
+}
+
+.syntax-function {
+  color: #a4c4ff;
+}
+
+.code-viewer {
+  overflow-x: auto;
+  margin: 0;
+  padding: 0.75rem 0;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--code-bg);
+  counter-reset: line;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.code-viewer code {
+  display: block;
+  width: max-content;
+  padding-right: 1rem;
+}
+
+.code-viewer__line {
+  display: block;
+  counter-increment: line;
+}
+
+/* Drawn by CSS, so copying the code leaves the numbers behind. */
+.code-viewer__line::before {
+  content: counter(line);
+  display: inline-block;
+  width: 2.25rem;
+  margin-right: 0.75rem;
+  color: var(--code-muted);
+  text-align: right;
+}
+
+.prose table {
+  border-collapse: collapse;
+}
+
+.prose th,
+.prose td {
+  padding: 0.4rem 1rem 0.4rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}

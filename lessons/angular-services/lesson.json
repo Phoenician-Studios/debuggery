@@ -1,0 +1,9 @@
+{
+  "id": "angular-services",
+  "track": "angular",
+  "order": 3,
+  "title": "Services and inject()",
+  "summary": "Sharing data and work between components.",
+  "minutes": 6,
+  "concepts": ["dependency-injection"]
+}

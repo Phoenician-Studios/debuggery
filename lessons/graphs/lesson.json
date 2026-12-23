@@ -1,5 +1,6 @@
 {
   "id": "graphs",
+  "track": "javascript",
   "order": 10,
   "title": "Graphs: things that point at each other",
   "summary": "Friends, links and roads, and how to walk through them without getting lost.",
