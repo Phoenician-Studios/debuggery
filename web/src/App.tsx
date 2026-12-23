@@ -1,15 +1,45 @@
+import { lazy, Suspense } from 'react';
 import { BugHunt } from './bug-hunt/BugHunt.tsx';
+import { universeHref, useHash } from './bug-hunt/useHashRoute.ts';
+import { LoadBoundary } from './practice/LoadBoundary.tsx';
+import { lessonsHref, parsePracticeRoute, problemsHref } from './practice/practiceRoute.ts';
+
+// The editor is the biggest thing on the site, and Bug Hunt has no use for it.
+const PracticeSection = lazy(() => import('./practice/PracticeSection.tsx'));
 
 export function App() {
+  const hash = useHash();
+  const practiceRoute = parsePracticeRoute(hash);
+  const links = [
+    { name: 'Bug Hunt', href: universeHref, isCurrent: !practiceRoute },
+    { name: 'Problems', href: problemsHref, isCurrent: hash.startsWith(problemsHref) },
+    { name: 'Lessons', href: lessonsHref, isCurrent: hash.startsWith(lessonsHref) },
+  ];
+
   return (
     <>
       <header className="site-header">
-        <a className="site-header__name" href="#/">
+        <a className="site-header__name" href={universeHref}>
           Debuggery
         </a>
+        <nav className="site-header__nav" aria-label="Main">
+          {links.map(({ name, href, isCurrent }) => (
+            <a key={name} href={href} aria-current={isCurrent ? 'true' : undefined}>
+              {name}
+            </a>
+          ))}
+        </nav>
       </header>
       <main>
-        <BugHunt />
+        {practiceRoute ? (
+          <LoadBoundary>
+            <Suspense fallback={<p className="notice">Loading…</p>}>
+              <PracticeSection route={practiceRoute} />
+            </Suspense>
+          </LoadBoundary>
+        ) : (
+          <BugHunt />
+        )}
       </main>
     </>
   );

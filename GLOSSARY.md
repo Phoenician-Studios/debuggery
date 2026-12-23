@@ -32,7 +32,17 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Visible test**: the test a Level ships with. It reproduces the Bug report and fails until the bug is fixed.
 
-**Hidden test**: a test the player doesn't see, used to check that a fix is right and not only that it makes the Visible test pass.
+**Hidden test**: a test whose code the player doesn't see, used to check that a fix or a solution is right and not only that it makes the Visible test pass. In a Problem its name is shown, so a failure says what to think about.
+
+**Problem**: a function to write yourself, with a short brief, starter code and tests. Bug Hunt has Levels; the Problems page has Problems. _Avoid:_ challenge, kata, exercise.
+
+**Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
+
+**Lesson**: a short read about one idea, with examples the player can change and run. It never uses or names a Level. _Avoid:_ tutorial, course, post.
+
+**Concept**: an idea that Lessons and Problems are tagged with, such as Closures. The list is in `web/src/concepts/concepts.ts`. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
+
+**Runner**: the part of the site that runs the player's code and its tests in their own browser.
 
 **Quick mode**: playing a Level in the browser with Probes and Fix options. Trains diagnosis.
 

@@ -1,0 +1,8 @@
+{
+  "id": "sorting",
+  "order": 3,
+  "title": "Sorting with a comparator",
+  "summary": "What sort does without help, and how to tell it what you mean.",
+  "minutes": 4,
+  "concepts": ["sorting"]
+}

@@ -1,0 +1,260 @@
+/* Problems and lessons: everything that isn't the map or a Level. */
+
+.practice-list,
+.lesson {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 4rem;
+}
+
+.practice-list__count {
+  color: var(--ink-soft);
+}
+
+.practice-list__items {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.practice-card {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.2rem 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--panel);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.practice-card:hover {
+  border-color: var(--ink-soft);
+  background: var(--panel-raised);
+}
+
+.practice-card > * {
+  grid-column: 1;
+}
+
+.practice-card__title {
+  font-weight: 650;
+  font-size: 1.1rem;
+}
+
+.practice-card__meta {
+  color: var(--ink-soft);
+}
+
+.practice-card__meta::first-letter {
+  text-transform: uppercase;
+}
+
+.practice-card .practice-card__done {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  align-self: center;
+  color: var(--good);
+  font-weight: 650;
+}
+
+.prose code {
+  padding: 0.1em 0.3em;
+  border-radius: 0.25rem;
+  background: var(--panel-raised);
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+.prose pre,
+.code-block,
+.console pre,
+.test-results pre {
+  overflow-x: auto;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.prose pre,
+.code-block {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--code-bg);
+}
+
+/* Wrapped, so there's nothing to scroll sideways that a keyboard can't reach. */
+.prose pre,
+.console pre,
+.test-results pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  font-size: inherit;
+}
+
+.prose li + li {
+  margin-top: 0.35rem;
+}
+
+.problem {
+  display: grid;
+  gap: 1.5rem;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem 4rem;
+}
+
+/* Lets long lines of code scroll inside their column instead of widening it. */
+.problem > * {
+  min-width: 0;
+}
+
+.problem h1,
+.lesson h1 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 1.75rem;
+}
+
+@media (min-width: 60rem) {
+  .problem {
+    grid-template-columns: minmax(20rem, 2fr) 3fr;
+    gap: 2.5rem;
+  }
+
+  .problem__brief {
+    position: sticky;
+    top: 1rem;
+    align-self: start;
+    max-height: calc(100svh - 2rem);
+    overflow-y: auto;
+  }
+}
+
+.editor__code {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+}
+
+.problem .editor__code .cm-content {
+  min-height: 16rem;
+}
+
+.editor__note {
+  margin: 0.4rem 0 0.75rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+/* Keyboard shortcuts are no use on a touch screen. Screen readers still get the note. */
+@media (hover: none) and (pointer: coarse) {
+  .editor__note {
+    display: none;
+  }
+
+  .editor__code {
+    margin-bottom: 0.75rem;
+  }
+}
+
+.problem__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.problem__status {
+  min-height: 1.5rem;
+  font-weight: 650;
+}
+
+.run-problem {
+  padding: 0.75rem 1rem;
+  border-left: 3px solid var(--bad);
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+
+.test-results {
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.test-results li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.test-results pre {
+  margin: 0.4rem 0 0 2.9rem;
+  color: var(--ink-soft);
+}
+
+.test-results__verdict {
+  display: inline-block;
+  width: 2.6rem;
+  color: var(--good);
+  font-weight: 650;
+}
+
+.test-results [data-passed='false'] .test-results__verdict {
+  color: var(--bad);
+}
+
+.console {
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--panel);
+}
+
+.console__label {
+  margin: 0 0 0.4rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.problem__extras {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.problem__extras > * {
+  min-width: 0;
+}
+
+.problem__extras summary {
+  margin-bottom: 0.5rem;
+  cursor: pointer;
+  color: var(--starlight);
+}
+
+.problem__extras h2 {
+  font-size: 1.2rem;
+}
+
+.hints ol {
+  padding-left: 1.25rem;
+}
+
+.example {
+  margin: 1.5rem 0 2rem;
+}
+
+.lesson h2 {
+  margin-top: 2.5rem;
+  font-size: 1.25rem;
+}

@@ -21,7 +21,7 @@ Statuses: To Do > In Progress > In Review > Done.
 
 ## Words and decisions
 
-- Use the terms in GLOSSARY.md in code, copy, tickets and pull requests: Level, Probe, Hit, Recording, Fault, Fix option, Quick mode, Workbench.
+- Use the terms in GLOSSARY.md in code, copy, tickets and pull requests: Level, Probe, Hit, Recording, Fault, Fix option, Quick mode, Workbench, Problem, Near-miss, Lesson, Concept.
 - Decisions that shape the product are recorded in docs/adr. A change that departs from one, or makes a new one of the same weight, adds a new ADR in the same pull request.
 
 ## Levels
@@ -31,6 +31,13 @@ Statuses: To Do > In Progress > In Review > Done.
 - Every wrong Fix option must be a believable near-miss that CI proves still fails.
 - Hidden tests catch fixes that only special-case the Visible test.
 - All names and data in Levels are made up.
+
+## Problems and Lessons
+
+- Every Problem needs at least one Near-miss that its tests catch. Run `pnpm problems:check`.
+- Write briefs, code and tests from scratch. Never copy them from a course, book, site or employer.
+- A Lesson never uses a Level's code, story or numbers, and never names a Level.
+- The output under a Lesson's example is what the code printed. Run `pnpm lessons:check`.
 
 ## Quality bar
 
