@@ -1,7 +1,9 @@
 {
   "id": "react-memo",
   "track": "react",
-  "order": 4,
+  "order": 9,
+  "stage": "drawing-too-often",
+  "buildsOn": ["react-state"],
   "title": "Why did that draw again?",
   "summary": "What makes React redraw, and when it's worth stopping it.",
   "terms": ["useMemo", "useCallback", "render"],

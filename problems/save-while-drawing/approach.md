@@ -1,4 +1,4 @@
-There are two states: free, and in a pause. `waiting` holds the latest call that came in during a pause, and `timer` says whether there is one.
+There are two states: free, and in a pause. `waiting` holds the latest call that came in during a pause, and `isPausing` says whether there is one.
 
 `runNow` is the only place where the function runs, and it always starts a pause. When the pause ends, either something is waiting and it goes through `runNow` again, or the state goes back to free. Sending both kinds of run through the same function is what gets the third rule right. If the run at the end of a pause doesn't start a new one, a call that comes just after it runs immediately, and you've saved twice in a moment.
 

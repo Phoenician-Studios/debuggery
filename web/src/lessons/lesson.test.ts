@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { levels } from '../bug-hunt/catalog.ts';
 import { colorCode } from '../editor/colorCode.ts';
+import { getsNoEasier } from '../learn/depth.ts';
 import { lessons, lessonsIn } from './catalog.ts';
 import { parseLesson } from './lesson.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
@@ -54,12 +55,17 @@ describe('the lessons', () => {
     expect(orders.length).toBeGreaterThan(0);
   });
 
-  it.each(trackIds)('go through the %s stages in order', (track) => {
-    const stageIds = (findTrack(track).stages ?? []).map(({ id }) => id);
-    const places = lessonsIn(track).map(({ stage }) => (stage ? stageIds.indexOf(stage) : -1));
-    // Every lesson has a known stage, or the track has none at all.
-    expect(places.every((place) => (stageIds.length > 0 ? place >= 0 : place === -1))).toBe(true);
-    expect(places).toEqual(places.toSorted((a, b) => a - b));
+  it.each(trackIds)('go through every %s stage in order', (track) => {
+    const stageIds = findTrack(track).stages.map(({ id }) => id);
+    const used = lessonsIn(track).map(({ stage }) => stage);
+    // Taking out repeats leaves the stages themselves, unless one is missing, unknown or split up.
+    expect(used.filter((stage, index) => stage !== used[index - 1])).toEqual(stageIds);
+  });
+
+  it.each(trackIds)('start with the basics of %s and get no easier', (track) => {
+    const order = findTrack(track).stages.map(({ depth }) => depth);
+    expect(order[0]).toBe('basics');
+    expect(getsNoEasier(order)).toBe(true);
   });
 
   it('only build on lessons that come before them in the same track', () => {

@@ -1,11 +1,12 @@
 {
   "id": "java-generics",
   "track": "java",
-  "order": 8,
+  "order": 7,
+  "stage": "everyday-java",
+  "buildsOn": ["java-collections"],
   "title": "Generics",
   "summary": "Why a list of integers is not a list of numbers.",
   "terms": ["wildcards", "erasure"],
   "minutes": 6,
-  "concepts": ["generics"],
-  "buildsOn": ["java-collections"]
+  "concepts": ["generics"]
 }

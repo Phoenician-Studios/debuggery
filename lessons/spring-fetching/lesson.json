@@ -1,11 +1,12 @@
 {
   "id": "spring-fetching",
   "track": "spring",
-  "order": 9,
+  "order": 7,
+  "stage": "ready-for-users",
+  "buildsOn": ["spring-data-jpa"],
   "title": "Too many queries",
   "summary": "One page, a hundred questions to the database.",
   "terms": ["N+1", "join fetch"],
   "minutes": 6,
-  "concepts": ["persistence", "queries"],
-  "buildsOn": ["spring-data-jpa"]
+  "concepts": ["persistence", "queries"]
 }

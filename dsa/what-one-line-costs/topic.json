@@ -2,6 +2,7 @@
   "id": "what-one-line-costs",
   "kind": "cost",
   "order": 6,
+  "depth": "everyday",
   "title": "What one line costs",
   "summary": "The price of the methods you use every day.",
   "minutes": 9,

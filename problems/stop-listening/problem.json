@@ -13,6 +13,7 @@
     "after stopping, a listener hears nothing more": "`listen` returns a function. What does that function need to remember to remove the right one?",
     "an announcement with nobody listening is fine": "What does your code do with an empty list of listeners?",
     "a listener that stops itself doesn't make the next one miss out": "The list gets shorter while you're walking through it. What could you walk through that stays the same?",
+    "a listener removed during an announcement still hears that one": "Who was listening when the announcement started? Taking somebody off the list now shouldn't change the answer.",
     "stopping twice only removes one listener": "`indexOf` gives -1 when there's nothing to find. What does `splice(-1, 1)` remove?",
     "the same function added twice is two listeners": "The function alone can't tell the two apart. What could you store that is different each time?",
     "a listener added during an announcement waits for the next one": "The list gets longer while you're walking through it. Who was listening when the announcement started?",
@@ -22,6 +23,10 @@
     {
       "id": "skips-the-next-one",
       "why": "removing an item from the list while looping over it makes the loop miss a listener"
+    },
+    {
+      "id": "checks-who-is-left",
+      "why": "it asks before each call whether the listener is still there, so one that was just removed misses the announcement"
     },
     {
       "id": "removes-somebody-else",

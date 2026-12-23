@@ -2,6 +2,7 @@ import { z } from 'zod/mini';
 import type { ColoredLine } from '../code/coloredLine.ts';
 import type { TextPart } from '../lessons/lesson.ts';
 import type { LanguageId } from './languages.ts';
+import { depths } from '../learn/depth.ts';
 import { filledText, positiveInt, slug } from '../schemas.ts';
 
 /** The settings of a topic: dsa/<id>/topic.json. The list page needs nothing else. */
@@ -11,6 +12,7 @@ export const topicSpecSchema = z
     kind: z._default(z.enum(['cost', 'structure', 'algorithm']), 'structure'),
     /** Where it comes in the list. */
     order: positiveInt,
+    depth: z.enum(depths),
     title: filledText,
     summary: filledText,
     /** Names a reader may look it up by that its title and summary don't use, such as "N+1". */

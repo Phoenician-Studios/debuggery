@@ -5,7 +5,7 @@
   "stack": "Node, plain JavaScript",
   "difficulty": "easy",
   "topics": ["arrays", "callbacks", "parsing numbers"],
-  "bugReport": "The weekly stock import is broken. Monday's counts always come through fine. Most other days show up blank on the dashboard, and the import log is full of NaN. Now and then a day comes through as a tiny number instead. The mug export says 10 on Thursday and we imported 3. The CSV files look fine when we open them in a spreadsheet.",
+  "bugReport": "The weekly stock import is broken. Monday's counts always come through fine. Several other days show up blank on the dashboard, and the import log is full of NaN. Now and then a day comes through as a tiny number instead. The mug export says 10 on Thursday and we imported 3. The CSV files look fine when we open them in a spreadsheet.",
   "show": ["src/dailyCounts.js"],
   "fixes": [
     {
