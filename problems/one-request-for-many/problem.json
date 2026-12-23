@@ -8,6 +8,14 @@
     "`Promise.resolve().then(...)` runs its function once the code that's running now has finished. That's a good moment to send.",
     "All the calls in one group can wait for the same promise. Each then picks its own answer out of it."
   ],
+  "testHints": {
+    "two lookups in a row share one request": "The first lookup can't send anything yet, because a second one may follow. When is it safe to send?",
+    "asks for each id once, and answers everyone who wanted it": "Several callers can want the same id. The request needs it once, and every caller still needs an answer.",
+    "a lookup after the request has gone starts a new one": "Once the request is out, the group is closed. What do you reset, and when?",
+    "only the lookup for a missing person fails": "One missing id shouldn't spoil the rest. Where is it decided that a lookup failed: for the group, or for each caller?",
+    "an empty answer is still an answer": "The answer can be falsy and still be there. How do you check whether an id was in the response?",
+    "when the request fails, every lookup waiting for it fails": "If the request rejects, does each waiting caller hear about it, or do some wait forever?"
+  },
   "nearMisses": [
     {
       "id": "one-request-each",

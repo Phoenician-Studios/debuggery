@@ -8,6 +8,14 @@
     "`return send()` hands back a promise without waiting for it, so a `catch` around it never sees the failure.",
     "The last attempt is different from the others: there's nothing left to wait for."
   ],
+  "testHints": {
+    "keeps trying until a request succeeds": "The failure arrives later, inside a promise. Do you wait for it inside the `try`?",
+    "a request that works the first time isn't sent again": "What stops your loop after a success?",
+    "when every try fails, the last error comes through": "After the final failure, somebody has to hear about it. Which error are you holding by then?",
+    "with one attempt there are no retries": "`attempts` counts the first try too. Count along by hand with 1.",
+    "the wait doubles before each new try": "Write down the waits for four attempts. How does each follow from the one before?",
+    "there's no waiting after the last try": "Before you wait, ask whether another try is coming."
+  },
   "nearMisses": [
     {
       "id": "returns-without-await",
@@ -17,7 +25,13 @@
       "id": "swallows-the-error",
       "why": "after the last attempt it resolves with undefined, and the caller never hears about the failure"
     },
-    { "id": "waits-after-the-last-try", "why": "the caller waits for a retry that never comes" },
-    { "id": "one-attempt-too-many", "why": "`attempts` counts every try, including the first" }
+    {
+      "id": "waits-after-the-last-try",
+      "why": "the caller waits for a retry that never comes"
+    },
+    {
+      "id": "one-attempt-too-many",
+      "why": "`attempts` counts every try, including the first"
+    }
   ]
 }
