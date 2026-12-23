@@ -136,7 +136,7 @@ To set them up from nothing, sign in to the debuggery Cloudflare account, open W
 | Custom domain         | `debuggery.io`               | `dev.debuggery.io`    |
 | Enable Preview Builds | Off                          | Off                   |
 
-The branch settings are under Settings > Build > Branch control. The names have to match `wrangler.jsonc`. Signing in needs two secrets, covered below. The Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
+The branch settings are under Settings > Build > Branch control. The names have to match `wrangler.jsonc`. That file also turns off the `workers.dev` addresses Cloudflare would otherwise give each site and each version, so a site answers only at its own domain. Signing in needs two secrets, covered below. The Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
 
 The deploy commands apply any new database migrations first. That needs D1 Edit on the build's API token, which the token Cloudflare creates already has.
 
