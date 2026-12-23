@@ -40,6 +40,10 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Lesson**: a short read about one idea, with examples the player can change and run. It never uses or names a Level. _Avoid:_ tutorial, course, post.
 
+**Learn**: the section of the site for reading. It lists every Track. _Avoid:_ Resources, academy.
+
+**Track**: the Lessons or other pages about one subject, such as Java or data structures, in the order to read them. _Avoid:_ course, module.
+
 **Concept**: an idea that Lessons and Problems are tagged with, such as Closures. The list is in `web/src/concepts/concepts.ts`. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
 
 **Runner**: the part of the site that runs the player's code and its tests in their own browser.
