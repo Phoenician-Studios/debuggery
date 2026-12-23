@@ -62,6 +62,8 @@
 }
 
 .prose code {
+  /* A long name would push the page wider than a phone. */
+  overflow-wrap: anywhere;
   padding: 0.1em 0.3em;
   border-radius: 0.25rem;
   background: var(--panel-raised);

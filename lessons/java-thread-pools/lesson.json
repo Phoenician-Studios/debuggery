@@ -1,0 +1,9 @@
+{
+  "id": "java-thread-pools",
+  "track": "java",
+  "order": 10,
+  "title": "Thread pools",
+  "summary": "How many at once, where the rest wait, and what happens when it is full.",
+  "minutes": 6,
+  "concepts": ["concurrency", "resilience"]
+}

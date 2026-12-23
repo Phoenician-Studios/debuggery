@@ -11,7 +11,7 @@ const { window } = new JSDOM('<!doctype html><body></body>', {
 for (const name of Object.getOwnPropertyNames(window)) {
   if (!(name in globalThis)) globalThis[name] = window[name];
 }
-// Node has its own versions of these, and jsdom only accepts events made with jsdom's.
-for (const name of ['Event', 'EventTarget', 'CustomEvent', 'MessageEvent']) {
+// Node has its own versions of these, and jsdom only accepts events and forms made with jsdom's.
+for (const name of ['Event', 'EventTarget', 'CustomEvent', 'MessageEvent', 'FormData']) {
   globalThis[name] = window[name];
 }

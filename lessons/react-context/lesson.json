@@ -1,0 +1,10 @@
+{
+  "id": "react-context",
+  "track": "react",
+  "order": 7,
+  "title": "Context without slow pages",
+  "summary": "Sharing a value with the whole tree, and who draws again.",
+  "minutes": 5,
+  "concepts": ["state", "components"],
+  "buildsOn": ["react-custom-hooks", "react-memo"]
+}
