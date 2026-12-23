@@ -48,6 +48,11 @@ const trackList = {
         name: 'Measuring',
         goal: 'Say how slow something is, and what more data will do to it.',
       },
+      {
+        id: 'chance',
+        name: 'Chance',
+        goal: 'Work out how likely something is before it happens in production.',
+      },
     ],
   },
   java: {
