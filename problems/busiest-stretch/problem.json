@@ -4,7 +4,7 @@
   "difficulty": "medium",
   "concepts": ["sliding-window", "sorting"],
   "hints": [
-    "Put the visits in order first. Then every busy stretch is a run of neighbours in the list.",
+    "Put the visits in order first. Then every busy stretch is a run of neighbors in the list.",
     "Move one end along the sorted visits. The other end follows whenever the two are too far apart.",
     "A visit exactly `minutes` after the first one belongs to the next stretch. Is your comparison `<` or `<=`?"
   ],

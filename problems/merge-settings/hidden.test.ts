@@ -25,12 +25,12 @@ test('a setting the defaults never heard of is kept', () => {
 
 test("the inputs don't change, now or later", () => {
   const defaults = { editor: { fontSize: 14 }, toolbar: ['bold'] };
-  const changes = { editor: { fontSize: 18 }, colours: ['red'] };
+  const changes = { editor: { fontSize: 18 }, colors: ['red'] };
   const settings = mergeSettings(defaults, changes);
   (settings.toolbar as string[]).push('link');
-  (settings.colours as string[]).push('blue');
+  (settings.colors as string[]).push('blue');
   assert.deepEqual(defaults, { editor: { fontSize: 14 }, toolbar: ['bold'] });
-  assert.deepEqual(changes, { editor: { fontSize: 18 }, colours: ['red'] });
+  assert.deepEqual(changes, { editor: { fontSize: 18 }, colors: ['red'] });
 });
 
 test("an uploaded file can't sneak in settings through __proto__", () => {

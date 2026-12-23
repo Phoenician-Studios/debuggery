@@ -1,4 +1,4 @@
-A running app saves every run its users make, with the route and the time for each kilometre. It has replicas for reading, and a cache. Then the first warm Sunday of spring comes, and saving a run takes ten seconds. Every run has to be saved on the one primary, and adding replicas doesn't change that.
+A running app saves every run its users make, with the route and the time for each kilometer. It has replicas for reading, and a cache. Then the first warm Sunday of spring comes, and saving a run takes ten seconds. Every run has to be saved on the one primary, and adding replicas doesn't change that.
 
 When a single database can't keep up with the saving, each one has to hold only a part of the data. That's called sharding, and each part is a shard. What decides everything is how you choose the part a run goes to.
 

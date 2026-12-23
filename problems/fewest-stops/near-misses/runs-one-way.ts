@@ -5,12 +5,12 @@ export function findRoute(
   from: string,
   to: string,
 ): string[] | null {
-  const neighbours = new Map<string, string[]>();
-  for (const [a, b] of connections) neighbours.set(a, [...(neighbours.get(a) ?? []), b]);
+  const neighbors = new Map<string, string[]>();
+  for (const [a, b] of connections) neighbors.set(a, [...(neighbors.get(a) ?? []), b]);
 
   const cameFrom = new Map<string, string | null>([[from, null]]);
   for (const station of cameFrom.keys()) {
-    for (const next of neighbours.get(station) ?? []) {
+    for (const next of neighbors.get(station) ?? []) {
       if (!cameFrom.has(next)) cameFrom.set(next, station);
     }
   }

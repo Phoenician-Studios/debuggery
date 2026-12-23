@@ -84,7 +84,7 @@ Many teams meet in the middle: several replicas, and the primary waits for any o
 - **Do you need replicas for speed at all?** They help with reads. Every save still goes through the one primary, and each replica has to repeat it. Try indexes and a cache first.
 - **Which reads can be old?** Search results and other people's profiles can. A balance you're about to spend from can't. Read that from the primary, in the same transaction as the change.
 - **What would losing the last second cost?** For page views, nothing, so don't wait for the replica. For payments, wait.
-- **Who decides that the primary is dead?** If it was only slow, you now have two primaries, both taking orders. Let a tool built for this handle it, and practise the switch.
+- **Who decides that the primary is dead?** If it was only slow, you now have two primaries, both taking orders. Let a tool built for this handle it, and practice the switch.
 - **A replica isn't a backup.** Delete the wrong table, and the replicas delete it too, a few milliseconds later.
 
 **Try it:** in the second example, set `replicaHas` to 2. Who gets sent where now?
