@@ -6,7 +6,7 @@
   "hints": [
     "Make a new object with an empty `replies` list for every post first. Connect them in a second pass.",
     "A `Map` from id to that new object finds a post's parent without searching the list.",
-    "Push the same object into its parent's `replies` that you keep in the Map. Replies added to it later will show up in both places."
+    "Push the object from the Map into its parent's `replies`, not a copy of it. Then replies you add to it later show up there too."
   ],
   "testHints": {
     "puts a reply under the post it answers": "Give every post its own list of replies, then find the parent of each one.",

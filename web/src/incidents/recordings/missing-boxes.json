@@ -1,0 +1,839 @@
+{
+  "id": "missing-boxes",
+  "title": "Half the vegetable boxes never got packed",
+  "stack": "Node, TypeScript, SQLite",
+  "difficulty": "easy",
+  "topics": [
+    "scheduled jobs",
+    "loops"
+  ],
+  "minutes": 10,
+  "alert": {
+    "from": "Dele, depot",
+    "at": "2026-10-08T06:05:00Z",
+    "message": "This morning's packing list only has 5 boxes on it. Thursdays are usually about twice that, and nobody told me anyone had canceled. The vans leave at 8. Is the list right?"
+  },
+  "guide": {
+    "logs": "What the nightly job wrote down while it ran, oldest first. It made one list on Wednesday and one on Thursday, so you can compare a good night with a bad one.",
+    "filterExample": "A subscription number, or a word",
+    "database": "What was saved. Numbers like S-104 are subscriptions, and they connect a row in one table to rows in the others."
+  },
+  "hints": [
+    "Compare the two nights in the logs. On Wednesday the job went through every customer. On Thursday, which customer did it get to last?",
+    "Look in the subscriptions table for that customer, then at the Thursday customers below them. Did any of those get a box?",
+    "The bug is in src/packingJob.ts, inside the loop. It skips customers for two reasons. Compare how each of those two blocks ends."
+  ],
+  "fixes": [
+    {
+      "id": "skip-one-box",
+      "summary": "Skip only that customer, and carry on with the next one.",
+      "snippet": "if (van === undefined) {\n  officeNotes.add(...);\n  log.warn(...);\n  continue;\n}",
+      "correct": true,
+      "result": "Everyone a van goes to gets their box, and the office still has a note to call the customer in the harbor."
+    },
+    {
+      "id": "bring-back-zone",
+      "summary": "Undo deploy 88, so a van goes to the harbor again.",
+      "snippet": "Harbor: 'harbor van',",
+      "correct": false,
+      "result": "This morning's list would come out right. But the next customer who moves somewhere no van goes would stop the job again, and that could be any night."
+    },
+    {
+      "id": "spare-van",
+      "summary": "When no van goes there, put the box on the north van.",
+      "snippet": "const van = vanFor(neighborhood) ?? 'north van';",
+      "correct": false,
+      "result": "The list would be full again, but the north van would carry a box it can't deliver. And the office would never hear about it, because the job no longer notices."
+    },
+    {
+      "id": "fail-loudly",
+      "summary": "Throw an error, so somebody finds out right away.",
+      "snippet": "if (van === undefined) {\n  throw new Error(`No van goes to ${neighborhood}`);\n}",
+      "correct": false,
+      "result": "Somebody would find out sooner, which is worth something. But one customer would still stop the list for everyone after them."
+    }
+  ],
+  "preventions": [
+    {
+      "id": "count-the-boxes",
+      "summary": "At the end of the job, compare the boxes packed with the customers due, and send an alert if some are unaccounted for.",
+      "worth": "best",
+      "tradeoff": "The job said \"packing list ready\" and nobody had a reason to doubt it. This would have told you at 2:00 instead of 6:05, and it works whatever the cause is. The cost is one more thing to keep right: customers who are paused or have an office note have to count as accounted for."
+    },
+    {
+      "id": "test-the-middle",
+      "summary": "Add a test with a customer no van goes to in the middle of the list.",
+      "worth": "helps",
+      "tradeoff": "It's cheap, and you should add it with the fix. The old test had only that one customer in it, so stopping and skipping looked the same. But it only protects against this one mistake, and the next short list may have another cause."
+    },
+    {
+      "id": "check-by-hand",
+      "summary": "Ask the depot to count the list every morning before packing.",
+      "worth": "weak",
+      "tradeoff": "That's how you found out today, two hours before the vans leave. It depends on somebody knowing what a normal Thursday looks like, on every morning including the busy ones."
+    },
+    {
+      "id": "run-it-twice",
+      "summary": "Run the job again at 4:00, in case the first run goes wrong.",
+      "worth": "weak",
+      "tradeoff": "Running again helps when something was only down for a moment. This job would meet the same customer in the same place and stop again."
+    }
+  ],
+  "explanation": "The job goes through the day's customers one at a time. When no van goes to a customer, it should leave that one out and carry on. It used break, which leaves the whole loop, so everyone after that customer was left out too. Then it said the list was ready, because nothing had checked that it was complete. The code had been like that for a long time. It never mattered until deploy 88 took the harbor off the van list while one customer still lived there.",
+  "bestPractice": "When a job works through a list, decide what one bad row should cost. Usually it's that row and nothing else. And have the job count what it did against what it was given, because \"finished\" and \"finished everything\" look the same in a log.",
+  "timeline": [
+    {
+      "at": "2026-10-07T02:00:00Z",
+      "text": "Wednesday's list is complete: six boxes, and one paused customer."
+    },
+    {
+      "at": "2026-10-07T16:40:00Z",
+      "text": "Deploy 88 goes out, and no van goes to the harbor anymore. Noor still lives there."
+    },
+    {
+      "at": "2026-10-08T02:00:00Z",
+      "text": "The job packs five boxes, gets to Noor and stops. Six customers after Noor are never looked at. The job says the list is ready."
+    },
+    {
+      "at": "2026-10-08T05:30:00Z",
+      "text": "The label printer runs out of paper after three labels. It has nothing to do with the short list."
+    },
+    {
+      "at": "2026-10-08T06:05:00Z",
+      "text": "Dele counts the boxes and asks. There's just time to make the list again before the vans leave."
+    }
+  ],
+  "lessons": [
+    "system-health"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "src/packingJob.ts",
+      "lines": [
+        "import { vanFor } from './deliveryZones.ts';",
+        "import type { Log } from './log.ts';",
+        "import type { OfficeNotes } from './officeNotes.ts';",
+        "import type { PackingList } from './packingList.ts';",
+        "import type { Subscriptions } from './subscriptions.ts';",
+        "",
+        "const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];",
+        "",
+        "export interface PackingJobDeps {",
+        "  subscriptions: Subscriptions;",
+        "  packingList: PackingList;",
+        "  officeNotes: OfficeNotes;",
+        "  log: Log;",
+        "}",
+        "",
+        "/** Runs at 2 every morning and works out which boxes go on which van that day. */",
+        "export function makePackingList(day: string, deps: PackingJobDeps): void {",
+        "  const { subscriptions, packingList, officeNotes, log } = deps;",
+        "  const weekday = weekdays[new Date(day).getUTCDay()] ?? '';",
+        "  let boxes = 0;",
+        "  log.info('making packing list', { day });",
+        "",
+        "  for (const { id, neighborhood, box, pausedUntil } of subscriptions.forWeekday(weekday)) {",
+        "    if (pausedUntil !== null && pausedUntil > day) {",
+        "      log.info('customer is paused', { subscription: id, until: pausedUntil });",
+        "      continue;",
+        "    }",
+        "",
+        "    const van = vanFor(neighborhood);",
+        "    if (van === undefined) {",
+        "      officeNotes.add({ subscriptionId: id, day, note: `No van goes to ${neighborhood}` });",
+        "      log.warn('no van goes there', { subscription: id, neighborhood });",
+        "      break;",
+        "    }",
+        "",
+        "    packingList.add({ subscriptionId: id, day, box, van });",
+        "    log.info('box added', { subscription: id, van });",
+        "    boxes += 1;",
+        "  }",
+        "",
+        "  log.info('packing list ready', { day, boxes });",
+        "}"
+      ]
+    },
+    {
+      "path": "src/subscriptions.ts",
+      "lines": [
+        "import type { DatabaseSync } from 'node:sqlite';",
+        "",
+        "export interface Subscription {",
+        "  id: string;",
+        "  customer: string;",
+        "  box: 'small' | 'large';",
+        "  neighborhood: string;",
+        "  /** The weekday it's delivered on: Mon, Tue, Wed and so on. */",
+        "  weekday: string;",
+        "  /** The first day the customer wants boxes again, if they've paused their boxes. */",
+        "  pausedUntil: string | null;",
+        "}",
+        "",
+        "export class Subscriptions {",
+        "  private readonly db: DatabaseSync;",
+        "",
+        "  constructor(db: DatabaseSync) {",
+        "    this.db = db;",
+        "    db.exec(`",
+        "      CREATE TABLE subscriptions (",
+        "        id TEXT PRIMARY KEY,",
+        "        customer TEXT NOT NULL,",
+        "        box TEXT NOT NULL,",
+        "        neighborhood TEXT NOT NULL,",
+        "        weekday TEXT NOT NULL,",
+        "        paused_until TEXT",
+        "      )",
+        "    `);",
+        "  }",
+        "",
+        "  add({ id, customer, box, neighborhood, weekday, pausedUntil }: Subscription): void {",
+        "    this.db",
+        "      .prepare('INSERT INTO subscriptions VALUES (?, ?, ?, ?, ?, ?)')",
+        "      .run(id, customer, box, neighborhood, weekday, pausedUntil);",
+        "  }",
+        "",
+        "  /** Every subscription for a weekday, including the paused ones. */",
+        "  forWeekday(weekday: string): Subscription[] {",
+        "    return this.db",
+        "      .prepare(",
+        "        `SELECT id, customer, box, neighborhood, weekday, paused_until AS pausedUntil",
+        "         FROM subscriptions WHERE weekday = ? ORDER BY id`,",
+        "      )",
+        "      .all(weekday) as unknown as Subscription[];",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/deliveryZones.ts",
+      "lines": [
+        "/** The van that delivers to each neighborhood. */",
+        "const vans: Record<string, string> = {",
+        "  Eastgate: 'east van',",
+        "  Northside: 'north van',",
+        "  Westfield: 'west van',",
+        "};",
+        "",
+        "/** The van for a neighborhood, or undefined if none of them go there. */",
+        "export function vanFor(neighborhood: string): string | undefined {",
+        "  return vans[neighborhood];",
+        "}"
+      ]
+    },
+    {
+      "path": "src/labels.ts",
+      "lines": [
+        "import type { Log } from './log.ts';",
+        "import type { PackingList } from './packingList.ts';",
+        "",
+        "export interface LabelPrinter {",
+        "  /** Prints as many labels as it can, and says how many came out. */",
+        "  print(labels: readonly string[]): number;",
+        "}",
+        "",
+        "export interface LabelsDeps {",
+        "  packingList: PackingList;",
+        "  printer: LabelPrinter;",
+        "  log: Log;",
+        "}",
+        "",
+        "/** Prints a label for every box on the day's list. Run again, it prints them all again. */",
+        "export function printLabels(day: string, { packingList, printer, log }: LabelsDeps): void {",
+        "  const labels = packingList",
+        "    .forDay(day)",
+        "    .map(({ subscriptionId, van }) => `${subscriptionId}, ${van}`);",
+        "  const printed = printer.print(labels);",
+        "  if (printed < labels.length) log.warn('label printer out of paper', { day, printed });",
+        "  else log.info('labels printed', { day, printed });",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/packingJob.ts",
+    "line": 33
+  },
+  "leads": [
+    {
+      "file": "src/packingJob.ts",
+      "line": 30,
+      "reply": "Close. Checking for this is right, because some customers really are out of reach. What happens to everyone after that customer?"
+    },
+    {
+      "file": "src/packingJob.ts",
+      "line": 32,
+      "reply": "This is the moment it went wrong, but writing it down did no harm. What does the code do next?"
+    },
+    {
+      "file": "src/packingJob.ts",
+      "line": 29,
+      "reply": "This gave the right answer: no van goes to the harbor anymore. That explains one missing box, not seven."
+    },
+    {
+      "file": "src/packingJob.ts",
+      "line": 26,
+      "reply": "This skips one paused customer and carries on with the next. S-106 is paused, and the job packed S-107 right after."
+    },
+    {
+      "file": "src/deliveryZones.ts",
+      "line": 3,
+      "reply": "The harbor used to be on this list, and taking it off is what set this off. One customer without a van should mean one box fewer, though. What happened to the others?"
+    },
+    {
+      "file": "src/labels.ts",
+      "line": 21,
+      "reply": "The printer did run out of paper, but at 5:30. The list had been short since 2:00."
+    }
+  ],
+  "logs": [
+    {
+      "at": "2026-10-07T02:00:00.000Z",
+      "level": "info",
+      "message": "making packing list",
+      "fields": {
+        "day": "2026-10-07"
+      }
+    },
+    {
+      "at": "2026-10-07T02:00:00.040Z",
+      "level": "info",
+      "message": "box added",
+      "fields": {
+        "subscription": "S-101",
+        "van": "north van"
+      }
+    },
+    {
+      "at": "2026-10-07T02:00:00.080Z",
+      "level": "info",
+      "message": "box added",
+      "fields": {
+        "subscription": "S-103",
+        "van": "west van"
+      }
+    },
+    {
+      "at": "2026-10-07T02:00:00.120Z",
+      "level": "info",
+      "message": "box added",
+      "fields": {
+        "subscription": "S-105",
+        "van": "east van"
+      }
+    },
+    {
+      "at": "2026-10-07T02:00:00.160Z",
+      "level": "info",
+      "message": "customer is paused",
+      "fields": {
+        "subscription": "S-108",
+        "until": "2026-10-14"
+      }
+    },
+    {
+      "at": "2026-10-07T02:00:00.200Z",
+      "level": "info",
+      "message": "box added",
+      "fields": {
+        "subscription": "S-110",
+        "van": "east van"
+      }
+    },
+    {
+      "at": "2026-10-07T02:00:00.240Z",
+      "level": "info",
+      "message": "box added",
+      "fields": {
+        "subscription": "S-113",
+        "van": "west van"
+      }
+    },
+    {
+      "at": "2026-10-07T02:00:00.280Z",
+      "level": "info",
+      "message": "box added",
+      "fields": {
+        "subscription": "S-117",
+        "van": "north van"
+      }
+    },
+    {
+      "at": "2026-10-07T02:00:00.320Z",
+      "level": "info",
+      "message": "packing list ready",
+      "fields": {
+        "day": "2026-10-07",
+        "boxes": 6
+      }
+    },
+    {
+      "at": "2026-10-07T05:30:00.000Z",
+      "level": "info",
+      "message": "labels printed",
+      "fields": {
+        "day": "2026-10-07",
+        "printed": 6
+      }
+    },
+    {
+      "at": "2026-10-08T02:00:00.000Z",
+      "level": "info",
+      "message": "making packing list",
+      "fields": {
+        "day": "2026-10-08"
+      }
+    },
+    {
+      "at": "2026-10-08T02:00:00.040Z",
+      "level": "info",
+      "message": "box added",
+      "fields": {
+        "subscription": "S-102",
+        "van": "east van"
+      }
+    },
+    {
+      "at": "2026-10-08T02:00:00.080Z",
+      "level": "info",
+      "message": "box added",
+      "fields": {
+        "subscription": "S-104",
+        "van": "north van"
+      }
+    },
+    {
+      "at": "2026-10-08T02:00:00.120Z",
+      "level": "info",
+      "message": "customer is paused",
+      "fields": {
+        "subscription": "S-106",
+        "until": "2026-10-22"
+      }
+    },
+    {
+      "at": "2026-10-08T02:00:00.160Z",
+      "level": "info",
+      "message": "box added",
+      "fields": {
+        "subscription": "S-107",
+        "van": "east van"
+      }
+    },
+    {
+      "at": "2026-10-08T02:00:00.200Z",
+      "level": "info",
+      "message": "box added",
+      "fields": {
+        "subscription": "S-109",
+        "van": "west van"
+      }
+    },
+    {
+      "at": "2026-10-08T02:00:00.240Z",
+      "level": "info",
+      "message": "box added",
+      "fields": {
+        "subscription": "S-111",
+        "van": "north van"
+      }
+    },
+    {
+      "at": "2026-10-08T02:00:00.280Z",
+      "level": "warn",
+      "message": "no van goes there",
+      "fields": {
+        "subscription": "S-112",
+        "neighborhood": "Harbor"
+      }
+    },
+    {
+      "at": "2026-10-08T02:00:00.320Z",
+      "level": "info",
+      "message": "packing list ready",
+      "fields": {
+        "day": "2026-10-08",
+        "boxes": 5
+      }
+    },
+    {
+      "at": "2026-10-08T05:30:00.000Z",
+      "level": "warn",
+      "message": "label printer out of paper",
+      "fields": {
+        "day": "2026-10-08",
+        "printed": 3
+      }
+    },
+    {
+      "at": "2026-10-08T05:41:00.000Z",
+      "level": "info",
+      "message": "labels printed",
+      "fields": {
+        "day": "2026-10-08",
+        "printed": 5
+      }
+    }
+  ],
+  "tables": [
+    {
+      "name": "subscriptions",
+      "columns": [
+        "id",
+        "customer",
+        "box",
+        "neighborhood",
+        "weekday",
+        "paused_until"
+      ],
+      "rows": [
+        [
+          "S-101",
+          "Ines",
+          "small",
+          "Northside",
+          "Wed",
+          null
+        ],
+        [
+          "S-102",
+          "Tomas",
+          "large",
+          "Eastgate",
+          "Thu",
+          null
+        ],
+        [
+          "S-103",
+          "Adaeze",
+          "small",
+          "Westfield",
+          "Wed",
+          null
+        ],
+        [
+          "S-104",
+          "Jonah",
+          "small",
+          "Northside",
+          "Thu",
+          null
+        ],
+        [
+          "S-105",
+          "Mei",
+          "large",
+          "Eastgate",
+          "Wed",
+          null
+        ],
+        [
+          "S-106",
+          "Priya",
+          "small",
+          "Westfield",
+          "Thu",
+          "2026-10-22"
+        ],
+        [
+          "S-107",
+          "Oskar",
+          "small",
+          "Eastgate",
+          "Thu",
+          null
+        ],
+        [
+          "S-108",
+          "Lucia",
+          "small",
+          "Northside",
+          "Wed",
+          "2026-10-14"
+        ],
+        [
+          "S-109",
+          "Sam",
+          "large",
+          "Westfield",
+          "Thu",
+          null
+        ],
+        [
+          "S-110",
+          "Femi",
+          "small",
+          "Eastgate",
+          "Wed",
+          null
+        ],
+        [
+          "S-111",
+          "Hana",
+          "small",
+          "Northside",
+          "Thu",
+          null
+        ],
+        [
+          "S-112",
+          "Noor",
+          "small",
+          "Harbor",
+          "Thu",
+          null
+        ],
+        [
+          "S-113",
+          "Ravi",
+          "small",
+          "Westfield",
+          "Wed",
+          null
+        ],
+        [
+          "S-114",
+          "Greta",
+          "small",
+          "Northside",
+          "Thu",
+          null
+        ],
+        [
+          "S-115",
+          "Kofi",
+          "large",
+          "Eastgate",
+          "Thu",
+          null
+        ],
+        [
+          "S-116",
+          "Alma",
+          "small",
+          "Westfield",
+          "Thu",
+          null
+        ],
+        [
+          "S-117",
+          "Yara",
+          "small",
+          "Northside",
+          "Wed",
+          null
+        ],
+        [
+          "S-118",
+          "Bruno",
+          "small",
+          "Eastgate",
+          "Thu",
+          null
+        ],
+        [
+          "S-119",
+          "Suki",
+          "small",
+          "Westfield",
+          "Thu",
+          null
+        ],
+        [
+          "S-120",
+          "Pavel",
+          "large",
+          "Northside",
+          "Thu",
+          null
+        ]
+      ],
+      "about": "Everyone who gets a box, and the day it's delivered. If paused_until is filled in, the customer is paused until then."
+    },
+    {
+      "name": "packing_list",
+      "columns": [
+        "subscription_id",
+        "day",
+        "box",
+        "van"
+      ],
+      "rows": [
+        [
+          "S-101",
+          "2026-10-07",
+          "small",
+          "north van"
+        ],
+        [
+          "S-103",
+          "2026-10-07",
+          "small",
+          "west van"
+        ],
+        [
+          "S-105",
+          "2026-10-07",
+          "large",
+          "east van"
+        ],
+        [
+          "S-110",
+          "2026-10-07",
+          "small",
+          "east van"
+        ],
+        [
+          "S-113",
+          "2026-10-07",
+          "small",
+          "west van"
+        ],
+        [
+          "S-117",
+          "2026-10-07",
+          "small",
+          "north van"
+        ],
+        [
+          "S-102",
+          "2026-10-08",
+          "large",
+          "east van"
+        ],
+        [
+          "S-104",
+          "2026-10-08",
+          "small",
+          "north van"
+        ],
+        [
+          "S-107",
+          "2026-10-08",
+          "small",
+          "east van"
+        ],
+        [
+          "S-109",
+          "2026-10-08",
+          "large",
+          "west van"
+        ],
+        [
+          "S-111",
+          "2026-10-08",
+          "small",
+          "north van"
+        ]
+      ],
+      "about": "The boxes the job told the depot to pack. The depot sees nothing else."
+    },
+    {
+      "name": "office_notes",
+      "columns": [
+        "subscription_id",
+        "day",
+        "note"
+      ],
+      "rows": [
+        [
+          "S-112",
+          "2026-10-08",
+          "No van goes to Harbor"
+        ]
+      ],
+      "about": "Notes the job leaves for the office, which opens at 9."
+    }
+  ],
+  "deploys": [
+    {
+      "id": "86",
+      "title": "Let customers pause their boxes",
+      "author": "Marta",
+      "at": "2026-09-28T13:10:00Z",
+      "changes": [
+        {
+          "path": "src/packingJob.ts",
+          "lines": [
+            "@@ -20,7 +20,12 @@ export function makePackingList(day: string, deps: PackingJobDeps): void {",
+            "   let boxes = 0;",
+            "   log.info('making packing list', { day });",
+            " ",
+            "-  for (const { id, neighborhood, box } of subscriptions.forWeekday(weekday)) {",
+            "+  for (const { id, neighborhood, box, pausedUntil } of subscriptions.forWeekday(weekday)) {",
+            "+    if (pausedUntil !== null && pausedUntil > day) {",
+            "+      log.info('customer is paused', { subscription: id, until: pausedUntil });",
+            "+      continue;",
+            "+    }",
+            "+",
+            "     const van = vanFor(neighborhood);",
+            "     if (van === undefined) {",
+            "       officeNotes.add({ subscriptionId: id, day, note: `No van goes to ${neighborhood}` });"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "87",
+      "title": "Put the van on each label",
+      "author": "Yusuf",
+      "at": "2026-10-05T09:25:00Z",
+      "changes": [
+        {
+          "path": "src/labels.ts",
+          "lines": [
+            "@@ -14,7 +14,9 @@ export interface LabelsDeps {",
+            " ",
+            " /** Prints a label for every box on the day's list. Run again, it prints them all again. */",
+            " export function printLabels(day: string, { packingList, printer, log }: LabelsDeps): void {",
+            "-  const labels = packingList.forDay(day).map(({ subscriptionId }) => subscriptionId);",
+            "+  const labels = packingList",
+            "+    .forDay(day)",
+            "+    .map(({ subscriptionId, van }) => `${subscriptionId}, ${van}`);",
+            "   const printed = printer.print(labels);",
+            "   if (printed < labels.length) log.warn('label printer out of paper', { day, printed });",
+            "   else log.info('labels printed', { day, printed });"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "88",
+      "title": "Stop delivering to the harbor",
+      "author": "Marta",
+      "at": "2026-10-07T16:40:00Z",
+      "changes": [
+        {
+          "path": "src/deliveryZones.ts",
+          "lines": [
+            "@@ -1,7 +1,6 @@",
+            " /** The van that delivers to each neighborhood. */",
+            " const vans: Record<string, string> = {",
+            "   Eastgate: 'east van',",
+            "-  Harbor: 'harbor van',",
+            "   Northside: 'north van',",
+            "   Westfield: 'west van',",
+            " };"
+          ]
+        }
+      ]
+    }
+  ],
+  "fixDiff": [
+    {
+      "path": "src/packingJob.ts",
+      "lines": [
+        "@@ -30,7 +30,7 @@ export function makePackingList(day: string, deps: PackingJobDeps): void {",
+        "     if (van === undefined) {",
+        "       officeNotes.add({ subscriptionId: id, day, note: `No van goes to ${neighborhood}` });",
+        "       log.warn('no van goes there', { subscription: id, neighborhood });",
+        "-      break;",
+        "+      continue;",
+        "     }",
+        " ",
+        "     packingList.add({ subscriptionId: id, day, box, van });"
+      ]
+    }
+  ]
+}

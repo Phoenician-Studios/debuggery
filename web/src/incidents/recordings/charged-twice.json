@@ -14,6 +14,11 @@
     "at": "2026-11-12T19:05:00Z",
     "message": "Three customers say we charged their card twice for one order tonight. They each got one receipt, and they all say they only pressed Pay once. Everyone else I checked was charged normally. Can you look?"
   },
+  "guide": {
+    "logs": "What the server wrote down while it ran, oldest first. Lines with the same order number belong together.",
+    "filterExample": "An order number, or a word",
+    "database": "What was saved. Numbers like F-2041 connect a row in one table to rows in the others."
+  },
   "hints": [
     "Find someone who was charged twice. In the database's list of charges, look for an order number that appears more than once. Then type that number into the filter on the logs.",
     "Compare that order's two charges. The provider treats requests with the same idempotency key as one charge. The comments in src/paymentProvider.ts explain it.",

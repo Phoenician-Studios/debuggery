@@ -28,7 +28,7 @@ public class OrderSummaryService {
           new OrderSummary(
               order.getId(), order.getCustomerName(), order.getLines().size(), totalCents));
     }
-    // @probe summarised "queries so far": dev.debuggery.probe.Probe.queryCount()
+    // @probe summarized "queries so far": dev.debuggery.probe.Probe.queryCount()
     return summaries;
   }
 }

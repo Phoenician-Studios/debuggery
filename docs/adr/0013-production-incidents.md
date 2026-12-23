@@ -26,5 +26,5 @@ A real incident would need live servers. It also ends in questions with more tha
 - Incidents cost nothing to host, and any number of people can play one.
 - Scores are saved next to the Levels' ([0006](0006-players-save-progress-with-github.md)), with no change to the database. An Incident can't share an id with a Level, and a test checks that.
 - [0002](0002-quick-mode-and-workbench.md) doesn't apply. An Incident can't be played in the Workbench yet, and the player picks a fix instead of writing one.
-- An Incident is much more writing than a Level. The next ones wait until a few developers have played the first.
+- An Incident is much more writing than a Level. Its story, evidence and false trails are agreed as an outline before anyone writes the code.
 - The player can't run new queries or ask for more logs. Everything needed has to be in the Recording, and so do believable things that turn out not to matter.

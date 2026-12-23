@@ -65,11 +65,11 @@ void main() {
     var stops = new LinkedList<String>();
     stops.append("Park");
     stops.append("Museum");
-    stops.append("Harbour");
+    stops.append("Harbor");
     stops.prepend("Station");
     IO.println(stops);
 
-    stops.remove("Harbour");
+    stops.remove("Harbor");
     stops.append("Market");
     IO.println(stops);
 

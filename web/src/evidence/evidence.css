@@ -81,11 +81,24 @@
 
 .log-lines {
   max-height: 75svh;
+  overflow-y: auto;
+  scrollbar-color: var(--line) transparent;
+}
+
+.log-lines ol {
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
-  scrollbar-color: var(--line) transparent;
+}
+
+.log-lines h3 {
+  position: sticky;
+  top: 0;
+  margin: 0;
+  padding: 0.5rem var(--inset);
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.9rem;
 }
 
 .log-line {

@@ -31,18 +31,20 @@ export function ServerLogs({ logs }: { logs: readonly LogLine[] }) {
         <p>No lines contain all of that. Try fewer words.</p>
       ) : (
         // Focusable, so a keyboard can scroll it.
-        <ol className="log-lines" tabIndex={0} aria-label="Log lines">
-          {shown.map((line, index) => (
-            <li key={index} className="log-line" data-level={line.level}>
-              <span className="log-line__when">
-                {line.at} <span className="log-line__level">{line.level.toUpperCase()}</span>
-              </span>{' '}
-              <span className="log-line__text">
-                {line.message} <span className="log-line__fields">{fieldsText(line)}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
+        <div className="log-lines" role="region" tabIndex={0} aria-label="Log lines">
+          <ol>
+            {shown.map((line, index) => (
+              <li key={index} className="log-line" data-level={line.level}>
+                <span className="log-line__when">
+                  {line.at} <span className="log-line__level">{line.level.toUpperCase()}</span>
+                </span>{' '}
+                <span className="log-line__text">
+                  {line.message} <span className="log-line__fields">{fieldsText(line)}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
     </>
   );

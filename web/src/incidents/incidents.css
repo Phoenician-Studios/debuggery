@@ -276,9 +276,18 @@
 
 .timeline {
   max-width: 68ch;
+}
+
+.timeline ol {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.timeline h4 {
+  margin: 0.75rem 0 0.2rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
 }
 
 .timeline li {
