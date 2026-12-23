@@ -2,20 +2,18 @@ import { z } from 'zod';
 
 const sessionSchema = z.object({
   signInAvailable: z.boolean(),
-  player: z.object({ username: z.string() }).nullable(),
+  player: z.object({ id: z.number(), username: z.string() }).nullable(),
 });
 
 export type Session = z.infer<typeof sessionSchema>;
 
-/** What the game goes by when the API can't be reached: nobody is signed in, or can be. */
-export const noSession: Session = { signInAvailable: false, player: null };
-
-export async function fetchSession(): Promise<Session> {
+/** Null when the API can't be reached, which says nothing about who is signed in. */
+export async function fetchSession(): Promise<Session | null> {
   try {
     const response = await fetch('/api/session');
-    return response.ok ? sessionSchema.parse(await response.json()) : noSession;
+    return response.ok ? sessionSchema.parse(await response.json()) : null;
   } catch {
-    return noSession;
+    return null;
   }
 }
 

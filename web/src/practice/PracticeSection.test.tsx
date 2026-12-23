@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
+import { missPhrase } from '../miss/miss.ts';
 import userEvent from '@testing-library/user-event';
 import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -54,6 +55,19 @@ describe('Problems', () => {
     const solvedLink = screen.getByRole('link', { name: new RegExp(problem.title) });
     expect(within(solvedLink).getByText('Solved')).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('says what to try after a failed run, and asks what the debuggery it is once', async () => {
+    const route = { screen: 'problem', problemId: problem.id } as const;
+    const { container } = render(
+      <PracticeSection route={route} store={inMemoryStore()} startRun={startRun} />,
+    );
+    for (const hasPhrase of [false, true, false]) {
+      await runTests();
+      expect(await screen.findByText(/That’s normal early on/)).toBeInTheDocument();
+      expect(screen.queryByText(missPhrase) !== null).toBe(hasPhrase);
+      await expectNoAxeViolations(container);
+    }
   });
 
   it('takes a problem from the starter code to solved, and remembers it', async () => {

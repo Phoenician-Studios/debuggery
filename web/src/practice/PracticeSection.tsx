@@ -15,6 +15,8 @@ interface PracticeSectionProps {
   route: PracticeRoute;
   /** Where drafts and solved problems are kept. The browser's storage unless a test says so. */
   store?: KeyValueStore;
+  /** Called once a newly solved problem is in the store. */
+  onProgress?: () => void;
   startRun?: StartRun;
   startTypeChecker?: StartTypeChecker;
 }
@@ -22,6 +24,7 @@ interface PracticeSectionProps {
 export default function PracticeSection({
   route,
   store: givenStore,
+  onProgress,
   startRun,
   startTypeChecker,
 }: PracticeSectionProps) {
@@ -45,6 +48,7 @@ export default function PracticeSection({
         key={problem.id}
         problem={problem}
         store={store}
+        onSolved={onProgress}
         startRun={startRun}
         startTypeChecker={startTypeChecker}
       />

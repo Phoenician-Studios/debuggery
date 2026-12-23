@@ -1,0 +1,67 @@
+import { z } from 'zod';
+import type { KeyValueStore } from '../bug-hunt/progress.ts';
+
+const storageKey = 'debuggery.sync';
+
+const syncRecordSchema = z.object({
+  playerId: z.number(),
+  /**
+   * The player's reset count at the last sync, or null before the first one. When the account's
+   * is higher, another device has reset.
+   */
+  resetCount: z.number().nullable(),
+  isSignedIn: z.boolean(),
+  /** Set while the player has reset here and the API hasn't confirmed it. */
+  pendingResetId: z.string().nullable(),
+});
+
+/** What this browser remembers about the account it last synced with. */
+export type SyncRecord = Readonly<z.infer<typeof syncRecordSchema>>;
+
+export function loadSyncRecord(store: KeyValueStore): SyncRecord | null {
+  try {
+    const parsed = syncRecordSchema.safeParse(JSON.parse(store.getItem(storageKey) ?? 'null'));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
+export function isSameRecord(a: SyncRecord | null, b: SyncRecord | null): boolean {
+  if (!a || !b) return a === b;
+  return (
+    a.playerId === b.playerId &&
+    a.resetCount === b.resetCount &&
+    a.isSignedIn === b.isSignedIn &&
+    a.pendingResetId === b.pendingResetId
+  );
+}
+
+export function saveSyncRecord(store: KeyValueStore, record: SyncRecord): void {
+  try {
+    store.setItem(storageKey, JSON.stringify(record));
+  } catch {
+    // Without a record the next sync only adds progress, which is safe.
+  }
+}
+
+/**
+ * Notes that the player reset here, so their account is cleared at the next sync. The player is
+ * null while the API hasn't said who is signed in. Then it goes by the last sync, and does
+ * nothing after a sign-out, when a reset is about this browser only.
+ */
+export function noteReset(store: KeyValueStore, playerId: number | null): void {
+  const record = loadSyncRecord(store);
+  const waiting = () => ({ isSignedIn: true, pendingResetId: crypto.randomUUID() });
+  if (record && (playerId === null ? record.isSignedIn : record.playerId === playerId)) {
+    saveSyncRecord(store, { ...record, ...waiting() });
+  } else if (playerId !== null) {
+    saveSyncRecord(store, { playerId, resetCount: null, ...waiting() });
+  }
+}
+
+/** Changes the record if there is one. */
+export function updateSyncRecord(store: KeyValueStore, change: Partial<SyncRecord>): void {
+  const record = loadSyncRecord(store);
+  if (record) saveSyncRecord(store, { ...record, ...change });
+}

@@ -108,7 +108,7 @@ describe('coming back from GitHub', () => {
 
     expect(await (await sessionFor(token)).json()).toEqual({
       signInAvailable: true,
-      player: { username: 'mira-dev' },
+      player: { id: 42, username: 'mira-dev' },
     });
     const { results } = await env.DB.prepare('SELECT * FROM players').all();
     expect(results).toEqual([
@@ -116,6 +116,7 @@ describe('coming back from GitHub', () => {
         github_id: 42,
         username: 'mira-dev',
         reset_count: 0,
+        last_reset_id: null,
         signed_up_at: expect.any(String),
         last_played_at: expect.any(String),
       },
@@ -215,8 +216,8 @@ describe('GET /api/session', () => {
   });
 
   it('says when this site has no GitHub app yet', async () => {
-    const { SITE, DB } = env;
-    const response = await worker.fetch(new Request(`${site}/api/session`), { SITE, DB });
+    const { SITE, DB, ASSETS } = env;
+    const response = await worker.fetch(new Request(`${site}/api/session`), { SITE, DB, ASSETS });
 
     expect(await response.json()).toEqual({ signInAvailable: false, player: null });
   });
