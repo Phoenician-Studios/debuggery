@@ -1,0 +1,11 @@
+{
+  "id": "math-collisions",
+  "track": "math",
+  "order": 10,
+  "stage": "chance",
+  "buildsOn": ["math-probability", "math-counting"],
+  "title": "Collisions",
+  "summary": "How soon two random ids turn out the same, and how long an id has to be.",
+  "minutes": 6,
+  "concepts": ["collisions"]
+}

@@ -1,4 +1,5 @@
 import type { Probe } from '../levels/recording.ts';
+import { CodeText } from './CodeText.tsx';
 import { ProbeMarker } from './ProbeMarker.tsx';
 import { isSameLine, type LineRef, type RoundAction, type RoundState } from './round.ts';
 
@@ -77,7 +78,9 @@ function LineContent({ number, text, className, canAccuse, onAccuse }: LineConte
       <span className="code-line__number" aria-hidden="true">
         {number}
       </span>
-      <code className="code-line__text">{text || ' '}</code>
+      <code className="code-line__text">
+        <CodeText text={text} />
+      </code>
     </>
   );
   if (!canAccuse) return <div className={className}>{content}</div>;

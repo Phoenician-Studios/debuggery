@@ -1,0 +1,11 @@
+{
+  "id": "math-expected-value",
+  "track": "math",
+  "order": 11,
+  "stage": "chance",
+  "buildsOn": ["math-percentiles", "math-probability"],
+  "title": "Expected value",
+  "summary": "What a cache, a retry or a rollback plan is worth on average.",
+  "minutes": 7,
+  "concepts": ["expected-value"]
+}
