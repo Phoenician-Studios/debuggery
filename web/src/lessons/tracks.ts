@@ -14,7 +14,7 @@ interface Track {
   name: string;
   about: string;
   /** What a lesson's code blocks are marked with. */
-  codeBlock: 'ts' | 'tsx' | 'java';
+  codeBlock: 'ts' | 'tsx' | 'java' | 'sql';
   language: CodeLanguage;
   /** Only the browser's own language runs on the site. CI runs the rest. */
   runsInBrowser: boolean;
@@ -105,6 +105,13 @@ const trackList = {
     about: 'Angular 22: signals, standalone components and inject().',
     codeBlock: 'ts',
     language: 'typescript',
+    runsInBrowser: false,
+  },
+  databases: {
+    name: 'Databases',
+    about: 'What PostgreSQL 19 does with your queries, and with two people at once.',
+    codeBlock: 'sql',
+    language: 'sql',
     runsInBrowser: false,
   },
 } as const satisfies Record<string, Track>;

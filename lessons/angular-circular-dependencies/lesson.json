@@ -1,0 +1,10 @@
+{
+  "id": "angular-circular-dependencies",
+  "track": "angular",
+  "order": 8,
+  "title": "Services that need each other",
+  "summary": "What \"circular dependency\" means, and how to cut the circle.",
+  "minutes": 5,
+  "concepts": ["dependency-injection"],
+  "buildsOn": ["angular-services"]
+}

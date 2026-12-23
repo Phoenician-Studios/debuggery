@@ -1,0 +1,10 @@
+{
+  "id": "spring-propagation",
+  "track": "spring",
+  "order": 8,
+  "title": "Transactions inside transactions",
+  "summary": "What happens when one transactional method calls another.",
+  "minutes": 6,
+  "concepts": ["transactions", "proxies"],
+  "buildsOn": ["spring-transactions", "spring-proxies"]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "many-requests",
+  "track": "javascript",
+  "order": 13,
+  "title": "Many requests at once",
+  "summary": "Limit them, cancel them, and keep what worked.",
+  "minutes": 7,
+  "concepts": ["async", "resilience"]
+}
