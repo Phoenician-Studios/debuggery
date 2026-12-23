@@ -30,10 +30,27 @@ The Workbench is the same bug as a real project, fixed in your own editor, the w
 
 ## Hosting
 
-The site is static files only, served as Cloudflare Workers static assets with no Worker code, so it stays on the free plan. Two ways to deploy:
+The site is static files only, served as Cloudflare Workers static assets with no Worker code, so it stays on the free plan. Cloudflare builds two copies from GitHub:
 
-- **Workers Builds (recommended):** in the Cloudflare dashboard, Workers & Pages > Create > Import a repository, pick this repo, set the build command to `pnpm build` and the deploy command to `npx wrangler deploy`. Every push to `main` then deploys.
-- **From your machine:** `pnpm wrangler login`, then `pnpm run deploy`.
+- **Dev**, at [dev.debuggery.io](https://dev.debuggery.io), updates whenever something merges to `main`.
+- **Production**, at [debuggery.io](https://debuggery.io), updates when `main` is merged into `production`. To release, open a pull request from `main` to `production` and merge it.
+
+[0004](docs/adr/0004-dev-site-and-a-production-branch.md) explains why.
+
+To set them up from nothing, sign in to the debuggery Cloudflare account, open Workers & Pages, choose Create, then Import a repository. Do it once for each site:
+
+| Setting               | Production            | Dev                             |
+| --------------------- | --------------------- | ------------------------------- |
+| Worker name           | `debuggery`           | `debuggery-dev`                 |
+| Production branch     | `production`          | `main`                          |
+| Build command         | `pnpm build`          | `pnpm build`                    |
+| Deploy command        | `npx wrangler deploy` | `npx wrangler deploy --env dev` |
+| Custom domain         | `debuggery.io`        | `dev.debuggery.io`              |
+| Enable Preview Builds | Off                   | Off                             |
+
+The branch settings are under Settings > Build > Branch control. The names have to match `wrangler.jsonc`. Neither site needs variables or secrets, and the Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
+
+To deploy production from your own machine instead, run `pnpm wrangler login`, then `pnpm run deploy`.
 
 ## How a Level is built
 
