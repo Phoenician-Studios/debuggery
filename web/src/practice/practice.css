@@ -166,6 +166,35 @@
   }
 }
 
+.type-errors {
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.type-errors__summary {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.type-errors ul {
+  margin: 0.4rem 0 0;
+  padding: 0.5rem 1rem;
+  border-left: 3px solid var(--bad);
+  background: var(--panel);
+  list-style: none;
+}
+
+.type-errors li {
+  padding: 0.25rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.type-errors__line {
+  color: var(--bad);
+  font-weight: 650;
+}
+
 .problem__actions {
   display: flex;
   flex-wrap: wrap;

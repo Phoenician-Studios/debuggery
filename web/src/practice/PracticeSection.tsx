@@ -7,6 +7,7 @@ import { findProblem } from '../problems/catalog.ts';
 import { ProblemScreen } from '../problems/ProblemScreen.tsx';
 import { ProblemsScreen } from '../problems/ProblemsScreen.tsx';
 import type { StartRun } from '../runner/useProjectRunner.ts';
+import type { StartTypeChecker } from '../typecheck/useTypeErrors.ts';
 import { lessonsHref, problemsHref, type PracticeRoute } from './practiceRoute.ts';
 import './practice.css';
 
@@ -15,12 +16,14 @@ interface PracticeSectionProps {
   /** Where drafts and solved problems are kept. The browser's storage unless a test says so. */
   store?: KeyValueStore;
   startRun?: StartRun;
+  startTypeChecker?: StartTypeChecker;
 }
 
 export default function PracticeSection({
   route,
   store: givenStore,
   startRun,
+  startTypeChecker,
 }: PracticeSectionProps) {
   const [store] = useState(() => givenStore ?? browserStore());
 
@@ -37,7 +40,15 @@ export default function PracticeSection({
         </p>
       );
     }
-    return <ProblemScreen key={problem.id} problem={problem} store={store} startRun={startRun} />;
+    return (
+      <ProblemScreen
+        key={problem.id}
+        problem={problem}
+        store={store}
+        startRun={startRun}
+        startTypeChecker={startTypeChecker}
+      />
+    );
   }
 
   const lesson = findLesson(route.lessonId);

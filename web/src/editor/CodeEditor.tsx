@@ -1,6 +1,7 @@
 import { defaultKeymap, history, historyKeymap, indentWithTab } from '@codemirror/commands';
 import { javascript } from '@codemirror/lang-javascript';
 import { bracketMatching, indentOnInput, indentUnit } from '@codemirror/language';
+import { setDiagnostics } from '@codemirror/lint';
 import { EditorState } from '@codemirror/state';
 import {
   drawSelection,
@@ -12,6 +13,13 @@ import {
 import { useEffect, useId, useRef } from 'react';
 import { editorTheme } from './theme.ts';
 
+/** A stretch of code to underline, with what's wrong there. */
+export interface CodeMark {
+  from: number;
+  to: number;
+  message: string;
+}
+
 interface CodeEditorProps {
   label: string;
   /** The code to start with. Give the editor a new `key` to replace what's in it. */
@@ -19,14 +27,17 @@ interface CodeEditorProps {
   onChange: (code: string) => void;
   /** Called on Ctrl+Enter, or Cmd+Enter on a Mac. */
   onRun: () => void;
+  /** Leave it out while the marks for the current code aren't known. The old ones stay put. */
+  marks?: readonly CodeMark[] | undefined;
 }
 
 /**
  * A TypeScript editor. It has no autocomplete, on purpose: this is practice for writing code
  * yourself. Tab indents, and Escape then Tab moves on, which the note underneath explains.
  */
-export function CodeEditor({ label, initialCode, onChange, onRun }: CodeEditorProps) {
+export function CodeEditor({ label, initialCode, onChange, onRun, marks }: CodeEditorProps) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<EditorView | null>(null);
   const noteId = useId();
   const initial = useRef({ code: initialCode, label });
   const handlers = useRef({ onChange, onRun });
@@ -71,8 +82,16 @@ export function CodeEditor({ label, initialCode, onChange, onRun }: CodeEditorPr
         ],
       }),
     });
+    viewRef.current = view;
     return () => view.destroy();
   }, [noteId]);
+
+  useEffect(() => {
+    const view = viewRef.current;
+    if (!view || !marks) return;
+    const diagnostics = marks.map((mark) => ({ ...mark, severity: 'error' as const }));
+    view.dispatch(setDiagnostics(view.state, diagnostics));
+  }, [marks]);
 
   return (
     <div className="editor">
