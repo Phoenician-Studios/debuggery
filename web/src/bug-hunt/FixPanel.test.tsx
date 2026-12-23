@@ -45,6 +45,8 @@ it('still lets the player pick a fix when the editor fails to load', async () =>
   );
 
   expect(await screen.findByRole('alert')).toHaveTextContent(/The editor didn’t load/);
+  // Reloading would lose the round, so there's no way to.
+  expect(screen.queryByRole('button', { name: 'Reload' })).not.toBeInTheDocument();
   await expectNoAxeViolations(container);
 
   await userEvent.click(screen.getByRole('tab', { name: 'Pick a fix' }));
