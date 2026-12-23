@@ -1,0 +1,1342 @@
+{
+  "id": "frozen-bookings",
+  "title": "The booking page keeps freezing",
+  "stack": "Node, TypeScript, SQL",
+  "difficulty": "hard",
+  "topics": [
+    "connection pools",
+    "early returns"
+  ],
+  "minutes": 20,
+  "alert": {
+    "from": "Maud, sports hall",
+    "at": "2026-12-14T11:50:00Z",
+    "message": "The booking page has frozen most afternoons since Thursday, and today it did it before lunch. It just keeps loading. We restart the server and it's fine again. We sent out a newsletter on Thursday, so maybe it's too many visitors? Can we get a bigger server?"
+  },
+  "guide": {
+    "logs": "What the server wrote down over eight days, oldest first. Pages that loaded without trouble aren't here. A connection is the server's line to the database. It has a few of them and shares them out, and free_connections says how many weren't in use at that moment.",
+    "filterExample": "free_connections=0, or a name",
+    "database": "What was saved. Look here to see how busy each day was."
+  },
+  "hints": [
+    "Compare Saturday, Sunday and today. Which day had the most visitors, and which days froze? Then follow free_connections from one restart to the next.",
+    "free_connections goes down by one now and then, and never comes back up until a restart. What is the message on the lines where it goes down?",
+    "Open src/bookings.ts. The method has more than one way out. Which one skips giveBack?"
+  ],
+  "fixes": [
+    {
+      "id": "always-give-back",
+      "summary": "Give the connection back in a finally, however the method ends.",
+      "snippet": "const connection = await this.pool.take();\ntry {\n  // ... look for the booking, then insert it\n} finally {\n  this.pool.giveBack(connection);\n}",
+      "correct": true,
+      "result": "free_connections stays at 5 all week. It covers all three ways out: the slot was taken, the court got booked, or the database gave an error."
+    },
+    {
+      "id": "bigger-pool",
+      "summary": "Go to 50 connections, so there's always one free.",
+      "snippet": "size = 50",
+      "correct": false,
+      "result": "Every refused booking would still cost a connection, so the page would freeze after 50 of them instead of 5. That's a week or two, which is long enough for everyone to forget about this one."
+    },
+    {
+      "id": "stop-waiting",
+      "summary": "Stop waiting for a connection after 5 seconds, and show an error.",
+      "snippet": "clock.sleep(5_000).then(() => {\n  reject(new Error('No free connection after 5 seconds'));\n});",
+      "correct": false,
+      "result": "People would get an error instead of a page that keeps loading, which is kinder. But after five refused bookings, every page would be that error until somebody restarts the server."
+    },
+    {
+      "id": "only-on-error",
+      "summary": "Give the connection back in a catch, in case something goes wrong.",
+      "snippet": "try {\n  // ... same code, with the early return\n} catch (error) {\n  this.pool.giveBack(connection);\n  throw error;\n}",
+      "correct": false,
+      "result": "It's a real improvement when the database gives an error. But a slot that's taken isn't an error. The method simply returns, the catch never runs, and the connection is still gone."
+    }
+  ],
+  "preventions": [
+    {
+      "id": "with-connection",
+      "summary": "Add a withConnection helper that takes a connection, runs your code and always gives it back, and use it everywhere.",
+      "worth": "best",
+      "tradeoff": "Three places take a connection, and each has to remember to give it back. With the helper nobody has to, including whoever writes the fourth. It takes a small change in every place that uses the database, and a review rule that nobody calls take directly."
+    },
+    {
+      "id": "alert-free",
+      "summary": "Send an alert when hardly any connections have been free for ten minutes.",
+      "worth": "helps",
+      "tradeoff": "On Wednesday there was one connection left for two hours before the page froze, so somebody would have had time. It also catches leaks in code nobody has written yet. But it tells you that something is wrong, not what, and somebody still has to be there to act."
+    },
+    {
+      "id": "nightly-restart",
+      "summary": "Restart the server every night.",
+      "worth": "weak",
+      "tradeoff": "It gives you all the connections back once a day. But on Thursday and Friday the server was restarted in the morning and froze the same afternoon. It would also hide the leak on quiet days."
+    },
+    {
+      "id": "bigger-server",
+      "summary": "Get a bigger server before the next newsletter.",
+      "worth": "weak",
+      "tradeoff": "The server was never busy. Sunday had more visitors than Friday, and only Friday froze. It would cost money every month and the page would still freeze."
+    }
+  ],
+  "explanation": "The server shares five connections to the database. Booking a court takes one and gives it back at the end. Deploy 211 added a check at the top: if somebody already has the slot, return right away. That return skips the line that gives the connection back, so each refused booking cost one connection until the next restart. After five of them there were none left, and every page waited forever. It looked like an afternoon problem because on a busy day about five people wanted a slot that was taken, and the fifth came after lunch. Deploy 212 made it happen sooner, and the newsletter brought more people who wanted the same slots.",
+  "bestPractice": "Whatever you take, such as a connection, a file or a lock, decide on the same line how it gets given back. A finally block or a helper does that for every way out, including the one somebody adds next year. And when a restart fixes something, ask what the server was slowly running out of.",
+  "timeline": [
+    {
+      "at": "2026-12-07T05:58:00Z",
+      "text": "Deploy 211 returns early when a slot is taken. The server has 10 connections."
+    },
+    {
+      "at": "2026-12-09T18:31:12Z",
+      "text": "The tenth refused booking takes the last connection. The page freezes until a restart at 19:05."
+    },
+    {
+      "at": "2026-12-10T06:08:00Z",
+      "text": "Deploy 212 goes down to 5 connections. The newsletter goes out the same day."
+    },
+    {
+      "at": "2026-12-10T14:49:06Z",
+      "text": "The fifth refused booking since the restart. The page freezes, and does it again around the same time on Friday and Saturday."
+    },
+    {
+      "at": "2026-12-13T14:35:52Z",
+      "text": "Sunday has more visitors than Friday, but only one refused booking. Nothing freezes, and three connections are left."
+    },
+    {
+      "at": "2026-12-14T11:12:48Z",
+      "text": "The third refused booking of the morning takes the last one, so today it freezes before lunch."
+    },
+    {
+      "at": "2026-12-14T11:50:00Z",
+      "text": "Maud asks for a bigger server."
+    }
+  ],
+  "lessons": [
+    "system-health",
+    "spring-connection-pools"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "src/bookings.ts",
+      "lines": [
+        "import type { Clock } from './clock.ts';",
+        "import type { ConnectionPool } from './connectionPool.ts';",
+        "",
+        "export interface BookingRequest {",
+        "  court: string;",
+        "  /** The hour somebody wants to play, such as `Thu 18:00`. */",
+        "  slot: string;",
+        "  member: string;",
+        "}",
+        "",
+        "export type BookingResult = 'booked' | 'taken';",
+        "",
+        "export class Bookings {",
+        "  private readonly pool: ConnectionPool;",
+        "  private readonly clock: Clock;",
+        "",
+        "  constructor(pool: ConnectionPool, clock: Clock) {",
+        "    this.pool = pool;",
+        "    this.clock = clock;",
+        "  }",
+        "",
+        "  async book({ court, slot, member }: BookingRequest): Promise<BookingResult> {",
+        "    const connection = await this.pool.take();",
+        "    const [existing] = await connection.query(",
+        "      'SELECT member FROM bookings WHERE court = ? AND slot = ?',",
+        "      court,",
+        "      slot,",
+        "    );",
+        "    if (existing) return 'taken';",
+        "",
+        "    // Somebody else can still get in between the two queries. Then nothing is inserted.",
+        "    const inserted = await connection.query(",
+        "      'INSERT INTO bookings VALUES (NULL, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id',",
+        "      court,",
+        "      slot,",
+        "      member,",
+        "      this.clock.now().toISOString(),",
+        "    );",
+        "    this.pool.giveBack(connection);",
+        "    return inserted.length === 1 ? 'booked' : 'taken';",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/connectionPool.ts",
+      "lines": [
+        "import type { Clock } from './clock.ts';",
+        "import type { Log } from './log.ts';",
+        "",
+        "export type Row = Record<string, unknown>;",
+        "",
+        "export interface Connection {",
+        "  query(sql: string, ...values: (string | number)[]): Promise<Row[]>;",
+        "}",
+        "",
+        "export interface PoolDeps {",
+        "  connect: () => Connection;",
+        "  clock: Clock;",
+        "  log: Log;",
+        "  size?: number;",
+        "}",
+        "",
+        "/** Opening a connection to the database is slow, so we open a few and take turns with them. */",
+        "export class ConnectionPool {",
+        "  private readonly clock: Clock;",
+        "  private readonly log: Log;",
+        "  private readonly unused: Connection[];",
+        "  private readonly waiting: ((connection: Connection) => void)[] = [];",
+        "",
+        "  constructor({ connect, clock, log, size = 5 }: PoolDeps) {",
+        "    this.clock = clock;",
+        "    this.log = log;",
+        "    this.unused = Array.from({ length: size }, connect);",
+        "  }",
+        "",
+        "  get free(): number {",
+        "    return this.unused.length;",
+        "  }",
+        "",
+        "  /** Waits for a connection if they're all in use. Whoever takes one has to give it back. */",
+        "  async take(): Promise<Connection> {",
+        "    const connection = this.unused.pop();",
+        "    if (connection) return connection;",
+        "",
+        "    const since = this.clock.now().getTime();",
+        "    const next = new Promise<Connection>((resolve) => this.waiting.push(resolve));",
+        "    this.log.warn('no free connection, waiting', { waiting: this.waiting.length });",
+        "    const given = await next;",
+        "    this.log.info('got a connection', { waited_ms: this.clock.now().getTime() - since });",
+        "    return given;",
+        "  }",
+        "",
+        "  giveBack(connection: Connection): void {",
+        "    const next = this.waiting.shift();",
+        "    if (next) next(connection);",
+        "    else this.unused.push(connection);",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/courtCalendar.ts",
+      "lines": [
+        "import type { ConnectionPool } from './connectionPool.ts';",
+        "",
+        "/** The page that shows which hours are taken. */",
+        "export class CourtCalendar {",
+        "  private readonly pool: ConnectionPool;",
+        "",
+        "  constructor(pool: ConnectionPool) {",
+        "    this.pool = pool;",
+        "  }",
+        "",
+        "  async takenSlots(court: string): Promise<string[]> {",
+        "    const connection = await this.pool.take();",
+        "    try {",
+        "      const rows = await connection.query('SELECT slot FROM bookings WHERE court = ?', court);",
+        "      return rows.map(({ slot }) => String(slot));",
+        "    } finally {",
+        "      this.pool.giveBack(connection);",
+        "    }",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/deskReport.ts",
+      "lines": [
+        "import type { ConnectionPool, Row } from './connectionPool.ts';",
+        "",
+        "/** How often each member played, for the front desk. It reads every booking there ever was. */",
+        "export async function makeDeskReport(pool: ConnectionPool): Promise<Row[]> {",
+        "  const connection = await pool.take();",
+        "  try {",
+        "    return await connection.query(",
+        "      'SELECT member, COUNT(*) AS bookings FROM bookings GROUP BY member ORDER BY bookings DESC',",
+        "    );",
+        "  } finally {",
+        "    pool.giveBack(connection);",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/server.ts",
+      "lines": [
+        "import { Bookings, type BookingRequest, type BookingResult } from './bookings.ts';",
+        "import type { Clock } from './clock.ts';",
+        "import type { ConnectionPool } from './connectionPool.ts';",
+        "import { CourtCalendar } from './courtCalendar.ts';",
+        "import { makeDeskReport } from './deskReport.ts';",
+        "import type { Log } from './log.ts';",
+        "",
+        "export interface ServerDeps {",
+        "  pool: ConnectionPool;",
+        "  clock: Clock;",
+        "  log: Log;",
+        "  countVisit: () => void;",
+        "}",
+        "",
+        "/** What the booking page asks for. Pages that load without trouble are counted, not logged. */",
+        "export class Server {",
+        "  private readonly deps: ServerDeps;",
+        "  private readonly bookings: Bookings;",
+        "  private readonly calendar: CourtCalendar;",
+        "",
+        "  constructor(deps: ServerDeps) {",
+        "    this.deps = deps;",
+        "    this.bookings = new Bookings(deps.pool, deps.clock);",
+        "    this.calendar = new CourtCalendar(deps.pool);",
+        "    deps.log.info('server started', { free_connections: deps.pool.free });",
+        "  }",
+        "",
+        "  showCourt(court: string): Promise<string[]> {",
+        "    this.deps.countVisit();",
+        "    return this.calendar.takenSlots(court);",
+        "  }",
+        "",
+        "  async book(request: BookingRequest): Promise<BookingResult> {",
+        "    const { log, pool } = this.deps;",
+        "    const { court, slot, member } = request;",
+        "    const result = await this.bookings.book(request);",
+        "    const message = result === 'booked' ? 'court booked' : 'slot already taken';",
+        "    log.info(message, { court, slot, member, free_connections: pool.free });",
+        "    return result;",
+        "  }",
+        "",
+        "  async report(): Promise<void> {",
+        "    const { clock, log, pool } = this.deps;",
+        "    const start = clock.now().getTime();",
+        "    await makeDeskReport(pool);",
+        "    const ms = clock.now().getTime() - start;",
+        "    log.info('desk report ready', { ms, free_connections: pool.free });",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/bookings.ts",
+    "line": 29
+  },
+  "leads": [
+    {
+      "file": "src/bookings.ts",
+      "line": 23,
+      "reply": "You're in the right method. A connection is taken here, and that's fine. Now follow every way out of this method, and check that each one gives it back."
+    },
+    {
+      "file": "src/bookings.ts",
+      "line": 39,
+      "reply": "Very close. This gives the connection back, and it's right. When does the code never get this far?"
+    },
+    {
+      "file": "src/connectionPool.ts",
+      "line": 42,
+      "reply": "This is where the page hangs: it waits for a connection, and none ever comes. But who has them all? Look at what happened just before free_connections reached 0."
+    },
+    {
+      "file": "src/connectionPool.ts",
+      "line": 24,
+      "reply": "It got worse when this went from 10 to 5. But the server also froze on Wednesday the 9th, when it still had 10. It just took three days to get there."
+    },
+    {
+      "file": "src/connectionPool.ts",
+      "line": 50,
+      "reply": "This works. Every connection that's given back can be used again. The ones that are missing were never given back."
+    },
+    {
+      "file": "src/courtCalendar.ts",
+      "line": 14,
+      "reply": "This page is the one that freezes, but it only suffers from the problem. It gives its connection back in a finally, whatever happens. On Saturday it ran more often than on any other day, and the freeze still only came after the fifth refused booking."
+    },
+    {
+      "file": "src/deskReport.ts",
+      "line": 7,
+      "reply": "The report is slow, 41 seconds, and it runs just before some of the freezes. But it gives its connection back, and there was no freeze after it on Sunday."
+    }
+  ],
+  "logs": [
+    {
+      "at": "2026-12-07T06:00:00.000Z",
+      "level": "info",
+      "message": "server started",
+      "fields": {
+        "free_connections": 10
+      }
+    },
+    {
+      "at": "2026-12-07T08:12:40.016Z",
+      "level": "info",
+      "message": "court booked",
+      "fields": {
+        "court": "court-1",
+        "slot": "Wed 18:00",
+        "member": "Aisha",
+        "free_connections": 10
+      }
+    },
+    {
+      "at": "2026-12-07T09:30:05.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Wed 18:00",
+        "member": "Bruno",
+        "free_connections": 9
+      }
+    },
+    {
+      "at": "2026-12-07T12:04:51.016Z",
+      "level": "info",
+      "message": "court booked",
+      "fields": {
+        "court": "court-2",
+        "slot": "Wed 18:00",
+        "member": "Bruno",
+        "free_connections": 9
+      }
+    },
+    {
+      "at": "2026-12-07T13:41:17.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-2",
+        "slot": "Wed 18:00",
+        "member": "Clara",
+        "free_connections": 8
+      }
+    },
+    {
+      "at": "2026-12-07T17:22:36.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Wed 18:00",
+        "member": "Dario",
+        "free_connections": 7
+      }
+    },
+    {
+      "at": "2026-12-07T19:48:02.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-2",
+        "slot": "Wed 18:00",
+        "member": "Elif",
+        "free_connections": 6
+      }
+    },
+    {
+      "at": "2026-12-08T08:55:29.016Z",
+      "level": "info",
+      "message": "court booked",
+      "fields": {
+        "court": "court-1",
+        "slot": "Thu 18:00",
+        "member": "Clara",
+        "free_connections": 6
+      }
+    },
+    {
+      "at": "2026-12-08T10:16:44.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Thu 18:00",
+        "member": "Femke",
+        "free_connections": 5
+      }
+    },
+    {
+      "at": "2026-12-08T15:37:08.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Thu 18:00",
+        "member": "Goran",
+        "free_connections": 4
+      }
+    },
+    {
+      "at": "2026-12-08T20:09:53.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Thu 18:00",
+        "member": "Aisha",
+        "free_connections": 3
+      }
+    },
+    {
+      "at": "2026-12-09T09:14:21.016Z",
+      "level": "info",
+      "message": "court booked",
+      "fields": {
+        "court": "court-2",
+        "slot": "Thu 18:00",
+        "member": "Dario",
+        "free_connections": 3
+      }
+    },
+    {
+      "at": "2026-12-09T11:50:33.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-2",
+        "slot": "Thu 18:00",
+        "member": "Elif",
+        "free_connections": 2
+      }
+    },
+    {
+      "at": "2026-12-09T16:28:47.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Thu 18:00",
+        "member": "Bruno",
+        "free_connections": 1
+      }
+    },
+    {
+      "at": "2026-12-09T18:31:12.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-2",
+        "slot": "Thu 18:00",
+        "member": "Hugo",
+        "free_connections": 0
+      }
+    },
+    {
+      "at": "2026-12-09T18:38:10.909Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 1
+      }
+    },
+    {
+      "at": "2026-12-09T18:50:00.000Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 2
+      }
+    },
+    {
+      "at": "2026-12-09T19:01:49.090Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 3
+      }
+    },
+    {
+      "at": "2026-12-09T19:05:00.000Z",
+      "level": "info",
+      "message": "server started",
+      "fields": {
+        "free_connections": 10
+      }
+    },
+    {
+      "at": "2026-12-10T06:10:00.000Z",
+      "level": "info",
+      "message": "server started",
+      "fields": {
+        "free_connections": 5
+      }
+    },
+    {
+      "at": "2026-12-10T08:20:15.016Z",
+      "level": "info",
+      "message": "court booked",
+      "fields": {
+        "court": "court-1",
+        "slot": "Sat 10:00",
+        "member": "Goran",
+        "free_connections": 5
+      }
+    },
+    {
+      "at": "2026-12-10T08:47:58.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Sat 10:00",
+        "member": "Clara",
+        "free_connections": 4
+      }
+    },
+    {
+      "at": "2026-12-10T10:33:20.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Sat 10:00",
+        "member": "Iris",
+        "free_connections": 3
+      }
+    },
+    {
+      "at": "2026-12-10T11:58:09.016Z",
+      "level": "info",
+      "message": "court booked",
+      "fields": {
+        "court": "court-2",
+        "slot": "Sat 10:00",
+        "member": "Iris",
+        "free_connections": 3
+      }
+    },
+    {
+      "at": "2026-12-10T12:26:41.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-2",
+        "slot": "Sat 10:00",
+        "member": "Femke",
+        "free_connections": 2
+      }
+    },
+    {
+      "at": "2026-12-10T13:52:30.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Sat 10:00",
+        "member": "Hugo",
+        "free_connections": 1
+      }
+    },
+    {
+      "at": "2026-12-10T14:49:06.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-2",
+        "slot": "Sat 10:00",
+        "member": "Aisha",
+        "free_connections": 0
+      }
+    },
+    {
+      "at": "2026-12-10T14:49:49.830Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 1
+      }
+    },
+    {
+      "at": "2026-12-10T14:56:26.440Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 2
+      }
+    },
+    {
+      "at": "2026-12-10T15:03:03.050Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 3
+      }
+    },
+    {
+      "at": "2026-12-10T15:09:39.661Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 4
+      }
+    },
+    {
+      "at": "2026-12-10T15:16:16.271Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 5
+      }
+    },
+    {
+      "at": "2026-12-10T15:20:00.000Z",
+      "level": "info",
+      "message": "server started",
+      "fields": {
+        "free_connections": 5
+      }
+    },
+    {
+      "at": "2026-12-10T18:15:27.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-2",
+        "slot": "Sat 10:00",
+        "member": "Dario",
+        "free_connections": 4
+      }
+    },
+    {
+      "at": "2026-12-11T06:05:00.000Z",
+      "level": "info",
+      "message": "server started",
+      "fields": {
+        "free_connections": 5
+      }
+    },
+    {
+      "at": "2026-12-11T08:09:34.016Z",
+      "level": "info",
+      "message": "court booked",
+      "fields": {
+        "court": "court-1",
+        "slot": "Sat 11:00",
+        "member": "Hugo",
+        "free_connections": 5
+      }
+    },
+    {
+      "at": "2026-12-11T09:21:50.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Sat 11:00",
+        "member": "Elif",
+        "free_connections": 4
+      }
+    },
+    {
+      "at": "2026-12-11T10:44:13.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Sat 11:00",
+        "member": "Bruno",
+        "free_connections": 3
+      }
+    },
+    {
+      "at": "2026-12-11T12:12:05.016Z",
+      "level": "info",
+      "message": "court booked",
+      "fields": {
+        "court": "court-2",
+        "slot": "Sat 11:00",
+        "member": "Bruno",
+        "free_connections": 3
+      }
+    },
+    {
+      "at": "2026-12-11T12:59:38.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-2",
+        "slot": "Sat 11:00",
+        "member": "Clara",
+        "free_connections": 2
+      }
+    },
+    {
+      "at": "2026-12-11T14:03:22.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Sat 11:00",
+        "member": "Iris",
+        "free_connections": 1
+      }
+    },
+    {
+      "at": "2026-12-11T14:30:41.000Z",
+      "level": "info",
+      "message": "desk report ready",
+      "fields": {
+        "ms": 41000,
+        "free_connections": 1
+      }
+    },
+    {
+      "at": "2026-12-11T14:41:55.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-2",
+        "slot": "Sat 11:00",
+        "member": "Goran",
+        "free_connections": 0
+      }
+    },
+    {
+      "at": "2026-12-11T14:44:05.783Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 1
+      }
+    },
+    {
+      "at": "2026-12-11T14:53:29.638Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 2
+      }
+    },
+    {
+      "at": "2026-12-11T15:02:53.493Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 3
+      }
+    },
+    {
+      "at": "2026-12-11T15:10:00.000Z",
+      "level": "info",
+      "message": "server started",
+      "fields": {
+        "free_connections": 5
+      }
+    },
+    {
+      "at": "2026-12-11T17:36:18.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Sat 11:00",
+        "member": "Femke",
+        "free_connections": 4
+      }
+    },
+    {
+      "at": "2026-12-11T19:20:44.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-2",
+        "slot": "Sat 11:00",
+        "member": "Aisha",
+        "free_connections": 3
+      }
+    },
+    {
+      "at": "2026-12-12T09:05:10.016Z",
+      "level": "info",
+      "message": "court booked",
+      "fields": {
+        "court": "court-1",
+        "slot": "Tue 18:00",
+        "member": "Femke",
+        "free_connections": 3
+      }
+    },
+    {
+      "at": "2026-12-12T09:18:32.016Z",
+      "level": "info",
+      "message": "court booked",
+      "fields": {
+        "court": "court-2",
+        "slot": "Tue 18:00",
+        "member": "Dario",
+        "free_connections": 3
+      }
+    },
+    {
+      "at": "2026-12-12T09:40:27.016Z",
+      "level": "info",
+      "message": "court booked",
+      "fields": {
+        "court": "court-1",
+        "slot": "Tue 19:00",
+        "member": "Clara",
+        "free_connections": 3
+      }
+    },
+    {
+      "at": "2026-12-12T10:52:49.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Tue 18:00",
+        "member": "Hugo",
+        "free_connections": 2
+      }
+    },
+    {
+      "at": "2026-12-12T13:07:16.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-2",
+        "slot": "Tue 18:00",
+        "member": "Elif",
+        "free_connections": 1
+      }
+    },
+    {
+      "at": "2026-12-12T14:30:41.000Z",
+      "level": "info",
+      "message": "desk report ready",
+      "fields": {
+        "ms": 41000,
+        "free_connections": 1
+      }
+    },
+    {
+      "at": "2026-12-12T14:50:03.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Tue 19:00",
+        "member": "Bruno",
+        "free_connections": 0
+      }
+    },
+    {
+      "at": "2026-12-12T14:53:20.000Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 1
+      }
+    },
+    {
+      "at": "2026-12-12T15:01:40.000Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 2
+      }
+    },
+    {
+      "at": "2026-12-12T15:10:00.000Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 3
+      }
+    },
+    {
+      "at": "2026-12-12T15:18:20.000Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 4
+      }
+    },
+    {
+      "at": "2026-12-12T15:25:00.000Z",
+      "level": "info",
+      "message": "server started",
+      "fields": {
+        "free_connections": 5
+      }
+    },
+    {
+      "at": "2026-12-12T18:24:39.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Tue 18:00",
+        "member": "Goran",
+        "free_connections": 4
+      }
+    },
+    {
+      "at": "2026-12-13T10:11:25.016Z",
+      "level": "info",
+      "message": "court booked",
+      "fields": {
+        "court": "court-2",
+        "slot": "Tue 19:00",
+        "member": "Goran",
+        "free_connections": 4
+      }
+    },
+    {
+      "at": "2026-12-13T14:30:41.000Z",
+      "level": "info",
+      "message": "desk report ready",
+      "fields": {
+        "ms": 41000,
+        "free_connections": 4
+      }
+    },
+    {
+      "at": "2026-12-13T14:35:52.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-2",
+        "slot": "Tue 19:00",
+        "member": "Iris",
+        "free_connections": 3
+      }
+    },
+    {
+      "at": "2026-12-14T08:19:07.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Tue 18:00",
+        "member": "Aisha",
+        "free_connections": 2
+      }
+    },
+    {
+      "at": "2026-12-14T09:46:31.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-2",
+        "slot": "Tue 19:00",
+        "member": "Bruno",
+        "free_connections": 1
+      }
+    },
+    {
+      "at": "2026-12-14T11:12:48.008Z",
+      "level": "info",
+      "message": "slot already taken",
+      "fields": {
+        "court": "court-1",
+        "slot": "Tue 19:00",
+        "member": "Femke",
+        "free_connections": 0
+      }
+    },
+    {
+      "at": "2026-12-14T11:21:40.000Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 1
+      }
+    },
+    {
+      "at": "2026-12-14T11:30:50.000Z",
+      "level": "warn",
+      "message": "no free connection, waiting",
+      "fields": {
+        "waiting": 2
+      }
+    },
+    {
+      "at": "2026-12-14T11:40:00.000Z",
+      "level": "info",
+      "message": "server started",
+      "fields": {
+        "free_connections": 5
+      }
+    }
+  ],
+  "tables": [
+    {
+      "name": "daily_visits",
+      "columns": [
+        "day",
+        "page_views"
+      ],
+      "rows": [
+        [
+          "2026-12-07",
+          61
+        ],
+        [
+          "2026-12-08",
+          58
+        ],
+        [
+          "2026-12-09",
+          66
+        ],
+        [
+          "2026-12-10",
+          118
+        ],
+        [
+          "2026-12-11",
+          83
+        ],
+        [
+          "2026-12-12",
+          217
+        ],
+        [
+          "2026-12-13",
+          97
+        ],
+        [
+          "2026-12-14",
+          24
+        ]
+      ],
+      "about": "How many times the booking page was opened each day. December 10 is the Thursday of the newsletter, and the 14th is today, until the server was restarted."
+    },
+    {
+      "name": "bookings",
+      "columns": [
+        "id",
+        "court",
+        "slot",
+        "member",
+        "booked_at"
+      ],
+      "rows": [
+        [
+          1,
+          "court-1",
+          "Wed 18:00",
+          "Aisha",
+          "2026-12-07T08:12:40.008Z"
+        ],
+        [
+          2,
+          "court-2",
+          "Wed 18:00",
+          "Bruno",
+          "2026-12-07T12:04:51.008Z"
+        ],
+        [
+          3,
+          "court-1",
+          "Thu 18:00",
+          "Clara",
+          "2026-12-08T08:55:29.008Z"
+        ],
+        [
+          4,
+          "court-2",
+          "Thu 18:00",
+          "Dario",
+          "2026-12-09T09:14:21.008Z"
+        ],
+        [
+          5,
+          "court-1",
+          "Sat 10:00",
+          "Goran",
+          "2026-12-10T08:20:15.008Z"
+        ],
+        [
+          6,
+          "court-2",
+          "Sat 10:00",
+          "Iris",
+          "2026-12-10T11:58:09.008Z"
+        ],
+        [
+          7,
+          "court-1",
+          "Sat 11:00",
+          "Hugo",
+          "2026-12-11T08:09:34.008Z"
+        ],
+        [
+          8,
+          "court-2",
+          "Sat 11:00",
+          "Bruno",
+          "2026-12-11T12:12:05.008Z"
+        ],
+        [
+          9,
+          "court-1",
+          "Tue 18:00",
+          "Femke",
+          "2026-12-12T09:05:10.008Z"
+        ],
+        [
+          10,
+          "court-2",
+          "Tue 18:00",
+          "Dario",
+          "2026-12-12T09:18:32.008Z"
+        ],
+        [
+          11,
+          "court-1",
+          "Tue 19:00",
+          "Clara",
+          "2026-12-12T09:40:27.008Z"
+        ],
+        [
+          12,
+          "court-2",
+          "Tue 19:00",
+          "Goran",
+          "2026-12-13T10:11:25.008Z"
+        ]
+      ],
+      "about": "Every court that was booked. Attempts to book a slot somebody else had aren't saved, but they are in the logs."
+    }
+  ],
+  "deploys": [
+    {
+      "id": "211",
+      "title": "Tell people right away when a slot is taken",
+      "author": "Teun",
+      "at": "2026-12-07T05:58:00Z",
+      "changes": [
+        {
+          "path": "src/bookings.ts",
+          "lines": [
+            "@@ -21,7 +21,14 @@ export class Bookings {",
+            " ",
+            "   async book({ court, slot, member }: BookingRequest): Promise<BookingResult> {",
+            "     const connection = await this.pool.take();",
+            "-    // Nothing is inserted if somebody else has the slot.",
+            "+    const [existing] = await connection.query(",
+            "+      'SELECT member FROM bookings WHERE court = ? AND slot = ?',",
+            "+      court,",
+            "+      slot,",
+            "+    );",
+            "+    if (existing) return 'taken';",
+            "+",
+            "+    // Somebody else can still get in between the two queries. Then nothing is inserted.",
+            "     const inserted = await connection.query(",
+            "       'INSERT INTO bookings VALUES (NULL, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id',",
+            "       court,"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "212",
+      "title": "Use 5 database connections instead of 10",
+      "author": "Sanne",
+      "at": "2026-12-10T06:08:00Z",
+      "changes": [
+        {
+          "path": "src/connectionPool.ts",
+          "lines": [
+            "@@ -21,7 +21,7 @@ export class ConnectionPool {",
+            "   private readonly unused: Connection[];",
+            "   private readonly waiting: ((connection: Connection) => void)[] = [];",
+            " ",
+            "-  constructor({ connect, clock, log, size = 10 }: PoolDeps) {",
+            "+  constructor({ connect, clock, log, size = 5 }: PoolDeps) {",
+            "     this.clock = clock;",
+            "     this.log = log;",
+            "     this.unused = Array.from({ length: size }, connect);"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "213",
+      "title": "Add a report for the front desk",
+      "author": "Teun",
+      "at": "2026-12-11T06:03:00Z",
+      "changes": [
+        {
+          "path": "src/server.ts",
+          "lines": [
+            "@@ -2,6 +2,7 @@ import { Bookings, type BookingRequest, type BookingResult } from './bookings.ts",
+            " import type { Clock } from './clock.ts';",
+            " import type { ConnectionPool } from './connectionPool.ts';",
+            " import { CourtCalendar } from './courtCalendar.ts';",
+            "+import { makeDeskReport } from './deskReport.ts';",
+            " import type { Log } from './log.ts';",
+            " ",
+            " export interface ServerDeps {",
+            "@@ -37,4 +38,12 @@ export class Server {",
+            "     log.info(message, { court, slot, member, free_connections: pool.free });",
+            "     return result;",
+            "   }",
+            "+",
+            "+  async report(): Promise<void> {",
+            "+    const { clock, log, pool } = this.deps;",
+            "+    const start = clock.now().getTime();",
+            "+    await makeDeskReport(pool);",
+            "+    const ms = clock.now().getTime() - start;",
+            "+    log.info('desk report ready', { ms, free_connections: pool.free });",
+            "+  }",
+            " }"
+          ]
+        }
+      ]
+    }
+  ],
+  "fixDiff": [
+    {
+      "path": "src/bookings.ts",
+      "lines": [
+        "@@ -21,22 +21,25 @@ export class Bookings {",
+        " ",
+        "   async book({ court, slot, member }: BookingRequest): Promise<BookingResult> {",
+        "     const connection = await this.pool.take();",
+        "-    const [existing] = await connection.query(",
+        "-      'SELECT member FROM bookings WHERE court = ? AND slot = ?',",
+        "-      court,",
+        "-      slot,",
+        "-    );",
+        "-    if (existing) return 'taken';",
+        "+    try {",
+        "+      const [existing] = await connection.query(",
+        "+        'SELECT member FROM bookings WHERE court = ? AND slot = ?',",
+        "+        court,",
+        "+        slot,",
+        "+      );",
+        "+      if (existing) return 'taken';",
+        " ",
+        "-    // Somebody else can still get in between the two queries. Then nothing is inserted.",
+        "-    const inserted = await connection.query(",
+        "-      'INSERT INTO bookings VALUES (NULL, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id',",
+        "-      court,",
+        "-      slot,",
+        "-      member,",
+        "-      this.clock.now().toISOString(),",
+        "-    );",
+        "-    this.pool.giveBack(connection);",
+        "-    return inserted.length === 1 ? 'booked' : 'taken';",
+        "+      // Somebody else can still get in between the two queries. Then nothing is inserted.",
+        "+      const inserted = await connection.query(",
+        "+        'INSERT INTO bookings VALUES (NULL, ?, ?, ?, ?) ON CONFLICT DO NOTHING RETURNING id',",
+        "+        court,",
+        "+        slot,",
+        "+        member,",
+        "+        this.clock.now().toISOString(),",
+        "+      );",
+        "+      return inserted.length === 1 ? 'booked' : 'taken';",
+        "+    } finally {",
+        "+      this.pool.giveBack(connection);",
+        "+    }",
+        "   }",
+        " }"
+      ]
+    }
+  ]
+}
