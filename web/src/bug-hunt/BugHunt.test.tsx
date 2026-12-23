@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { missPhrase } from '../miss/miss.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { loadTravelLog } from '../galaxy/travelLog.ts';
 import { goTo } from '../test/goTo.ts';
@@ -160,6 +161,25 @@ describe('Bug Hunt', () => {
 
     expect(firstReply).not.toBeInTheDocument();
     expect(within(screen.getByRole('status')).getByText(/That line is fine/)).toBeInTheDocument();
+  });
+
+  it('asks what the debuggery this is on the second miss, then says something kind', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(level.id));
+    const wrongLines = screen
+      .getAllByRole('button', { name: /^Line \d+:/ })
+      .filter((line) => !line.getAttribute('aria-label')?.startsWith(`Line ${level.fault.line}:`));
+    const reply = screen.getByRole('status');
+
+    await user.click(required(wrongLines[0], 'a wrong line'));
+    expect(reply).not.toHaveTextContent(missPhrase);
+    await user.click(required(wrongLines[1], 'a second wrong line'));
+    expect(reply).toHaveTextContent(missPhrase);
+    expect(reply).toHaveTextContent('It happens to everyone.');
+    await expectNoAxeViolations(container);
+    await user.click(required(wrongLines[2], 'a third wrong line'));
+    expect(reply).not.toHaveTextContent(missPhrase);
   });
 
   it('shows a newly lit star up close once, then the whole galaxy', () => {

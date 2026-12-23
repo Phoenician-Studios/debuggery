@@ -35,8 +35,8 @@ export function ResetProgress({ hasProgress, onReset }: ResetProgressProps) {
           <div className="modal__content">
             <h2 id="reset-heading">Reset your progress?</h2>
             <p>
-              This deletes every score saved in this browser and locks the galaxies you’ve opened.
-              You can’t undo it.
+              This deletes your scores, marks every problem as unsolved and locks the galaxies
+              you’ve opened. If you’re signed in, it clears your account too. You can’t undo it.
             </p>
             <div className="modal__actions">
               <button type="button" className="button" onClick={() => setStep('idle')}>
