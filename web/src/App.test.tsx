@@ -69,7 +69,10 @@ describe('App', () => {
     const sent: ProgressUpdate[] = [];
     vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
       if (path === '/api/session') {
-        return Response.json({ signInAvailable: true, player: { id: 42, username: 'mira-dev' } });
+        return Response.json({
+          signInAvailable: true,
+          player: { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' },
+        });
       }
       if (path !== '/api/progress') {
         return Response.json({
@@ -80,7 +83,7 @@ describe('App', () => {
       }
       // An account that takes the progress but hasn't merged it into its answer.
       sent.push(JSON.parse(String(init?.body)) as ProgressUpdate);
-      return Response.json({ ...noProgress, playerId: 42, resetCount: 0 });
+      return Response.json({ ...noProgress, playerId: 42, lastResetId: 'first' });
     });
     render(<App />);
     await screen.findByText('Your progress is saved.');
@@ -91,5 +94,12 @@ describe('App', () => {
     await act(async () => {});
     goTo(galaxyHref('javascript'));
     expect(screen.getByText(/^Best: \d+\/100$/)).toBeInTheDocument();
+  });
+
+  it('opens the privacy page', () => {
+    render(<App />);
+    goTo('#/privacy');
+    expect(screen.getByRole('heading', { name: 'Privacy' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
   });
 });

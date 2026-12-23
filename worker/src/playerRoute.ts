@@ -1,6 +1,6 @@
 import { cookieNames, readCookie, setCookie } from './cookies.ts';
 import type { Env } from './env.ts';
-import { HandledError } from './handledError.ts';
+import { refusal } from './handledError.ts';
 import type { Handler } from './routes.ts';
 import { requireSameOrigin } from './sameOrigin.ts';
 import { findSession, renewSession, sessionSeconds, type Player } from './sessions.ts';
@@ -14,10 +14,7 @@ export function playerRoute(handle: PlayerHandler): Handler {
     const token = readCookie(request, cookieNames.session);
     const session = token ? await findSession(env.DB, token, new Date()) : null;
     if (!token || !session) {
-      throw new HandledError(
-        'The request had no live session',
-        Response.json({ error: 'signed-out' }, { status: 401 }),
-      );
+      throw refusal(401, 'signed-out', 'The request had no live session');
     }
     const response = await handle(request, env, session.player);
     if (session.isDueRenewal) await renew(env, token, response);

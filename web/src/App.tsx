@@ -2,9 +2,10 @@ import { lazy, Suspense, useState } from 'react';
 import { AccountPanel } from './account/AccountPanel.tsx';
 import { BugHunt } from './bug-hunt/BugHunt.tsx';
 import { browserStore } from './bug-hunt/progress.ts';
-import { universeHref, useHash } from './bug-hunt/useHashRoute.ts';
+import { privacyHref, universeHref, useHash } from './bug-hunt/useHashRoute.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { learnHref, parsePracticeRoute, problemsHref } from './practice/practiceRoute.ts';
+import { PrivacyScreen } from './privacy/PrivacyScreen.tsx';
 import { useAccount } from './progress-sync/useAccount.ts';
 
 // The editor is the biggest thing on the site, and only the pages in PracticeSection use it.
@@ -18,8 +19,9 @@ export function App() {
   const practiceRoute = parsePracticeRoute(hash);
   const isLearning =
     practiceRoute !== null && ['learn', 'track', 'lesson'].includes(practiceRoute.screen);
+  const isPrivacy = hash === privacyHref;
   const links = [
-    { name: 'Bug Hunt', href: universeHref, isCurrent: !practiceRoute },
+    { name: 'Bug Hunt', href: universeHref, isCurrent: !practiceRoute && !isPrivacy },
     { name: 'Problems', href: problemsHref, isCurrent: practiceRoute !== null && !isLearning },
     { name: 'Learn', href: learnHref, isCurrent: isLearning },
   ];
@@ -49,6 +51,8 @@ export function App() {
               )}
             </Suspense>
           </LoadBoundary>
+        ) : isPrivacy ? (
+          <PrivacyScreen account={account} />
         ) : (
           <BugHunt
             store={store}

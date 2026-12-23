@@ -17,30 +17,38 @@ function fakeSite({ isSignedIn = true } = {}) {
     isSignedIn,
     isOnline: true,
     resetCount: 0,
+    lastResetId: 'first',
+    signedUpAt: '2026-12-01',
     calls: [] as string[],
     fetch: async (path: string, init?: RequestInit) => {
       site.calls.push(path);
       if (!site.isOnline) throw new Error('offline');
       if (path === '/progress-catalog.json') return Response.json(catalog);
       if (path === '/api/session') {
-        const player = site.isSignedIn ? { id: 42, username: 'mira-dev' } : null;
+        const player = site.isSignedIn
+          ? { id: 42, username: 'mira-dev', signedUpAt: site.signedUpAt }
+          : null;
         return Response.json({ signInAvailable: true, player });
       }
       if (!site.isSignedIn) return new Response('', { status: 401 });
-      if (path === '/api/sign-out') {
+      if (path === '/api/sign-out' || path === '/api/account/delete') {
         site.isSignedIn = false;
         return new Response(null, { status: 204 });
       }
       if (path === '/api/progress/reset') {
         site.resetCount += 1;
+        site.lastResetId = (JSON.parse(String(init?.body)) as { resetId: string }).resetId;
         replaceProgress(account, noProgress);
       } else {
-        addProgress(account, JSON.parse(String(init?.body)) as ProgressUpdate);
+        const { lastResetId, ...progress } = JSON.parse(String(init?.body)) as ProgressUpdate;
+        if (lastResetId === null || lastResetId === site.lastResetId) {
+          addProgress(account, progress);
+        }
       }
       return Response.json({
         ...readProgress(account),
         playerId: 42,
-        resetCount: site.resetCount,
+        lastResetId: site.lastResetId,
       });
     },
   };
@@ -169,6 +177,25 @@ describe('useAccount', () => {
 
     expect(game.current.session?.player).toBeNull();
     expect(loadSyncRecord(store)).toMatchObject({ isSignedIn: false, pendingResetId: null });
+  });
+
+  it('signs the player out and keeps this browser’s progress when they delete their account', async () => {
+    const site = fakeSite();
+    solve(store, 'a', 80);
+    const game = await openGame();
+    await act(async () => void (await game.current.deleteAccount()));
+
+    expect(site.calls.at(-1)).toBe('/api/account/delete');
+    expect(game.current.session?.player).toBeNull();
+    expect(readProgress(store).bestScores).toEqual({ a: 80 });
+
+    // Signing up again makes a new account, with an id of its own.
+    site.isSignedIn = true;
+    site.lastResetId = 'second';
+    site.signedUpAt = '2026-12-02';
+    replaceProgress(site.account, noProgress);
+    act(() => void window.dispatchEvent(new Event('online')));
+    await waitFor(() => expect(readProgress(site.account).bestScores).toEqual({ a: 80 }));
   });
 
   it('shows the player as signed out once their session has ended', async () => {
