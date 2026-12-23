@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as recordingLoader from '../levels/loadRecording.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -35,6 +36,22 @@ describe('LevelPage', () => {
     const heading = await screen.findByRole('heading', { name: level.title });
     await waitFor(() => expect(heading).toHaveFocus());
     expect(container.querySelector('.code-file .syntax-keyword')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('says what to do and what a mistake costs, then shows the bug beside the fixes', async () => {
+    const { container } = renderLevel();
+    await screen.findByRole('heading', { name: level.title });
+    const currentStep = () => container.querySelector('[aria-current="step"]');
+    expect(currentStep()).toHaveTextContent(/^Find the line with the bug.*Probe.*10 points/);
+    expect(screen.getByText(/A wrong line costs 15 points/)).toBeInTheDocument();
+
+    const { line } = level.fault;
+    await userEvent.click(screen.getByRole('button', { name: new RegExp(`^Line ${line}:`) }));
+    expect(currentStep()).toHaveTextContent(/^Fix it/);
+    expect(screen.queryByText(/A wrong line costs/)).not.toBeInTheDocument();
+    const fixes = screen.getByRole('region', { name: 'How would you fix it?' });
+    expect(within(fixes).getByText(new RegExp(`^The bug, on line ${line}`))).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 

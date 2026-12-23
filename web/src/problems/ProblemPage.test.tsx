@@ -20,6 +20,9 @@ it('waits for the Problem, then opens it', async () => {
   expect(screen.getByText('Loading…')).toBeInTheDocument();
   await expectNoAxeViolations(container);
   expect(await screen.findByRole('textbox', { name: 'Your code' })).toBeInTheDocument();
+  expect(screen.getByText(/then run the tests/).closest('p')).toHaveTextContent(
+    'Nothing is scored',
+  );
   await expectNoAxeViolations(container);
 });
 

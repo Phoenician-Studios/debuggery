@@ -1,9 +1,9 @@
 import { lazy, Suspense } from 'react';
 import type { Recording } from '../levels/recording.ts';
+import { BuggyLine } from './BuggyLine.tsx';
 import { changedLines, withoutSharedIndent } from './changedLines.ts';
 import { CodeSnippet } from './CodeSnippet.tsx';
 import { FallbackBoundary } from './FallbackBoundary.tsx';
-import { coloredFaultLine, faultLine } from './faultLine.ts';
 
 const ColoredSnippet = lazy(() => import('./ColoredSnippet.tsx'));
 
@@ -15,23 +15,12 @@ interface BugAndFixProps {
 
 /** The line with the bug, and the fix that worked, one above the other. */
 export function BugAndFix({ level, writtenFix }: BugAndFixProps) {
-  const coloredFault = coloredFaultLine(level);
   const fix = level.fixes.find(({ correct }) => correct);
   const original = level.project?.files[level.fault.file];
   const yours = writtenFix && original !== undefined ? changedLines(original, writtenFix) : null;
   return (
     <dl className="bug-and-fix">
-      <div className="bug-and-fix__part" data-kind="bug">
-        <dt>
-          The bug, on line {level.fault.line}
-          {level.files.length > 1 && ` of ${level.fault.file.split('/').at(-1)}`}
-        </dt>
-        <dd>
-          <pre>
-            <CodeSnippet code={faultLine(level)} colored={coloredFault && [coloredFault]} />
-          </pre>
-        </dd>
-      </div>
+      <BuggyLine level={level} />
       {yours && (
         <div className="bug-and-fix__part" data-kind="fix">
           <dt>
