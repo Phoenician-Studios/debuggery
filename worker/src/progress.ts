@@ -7,7 +7,7 @@ import {
   type ProgressUpdate,
 } from '../../shared/progress.ts';
 import type { Env } from './env.ts';
-import { HandledError } from './handledError.ts';
+import { refusal } from './handledError.ts';
 import { playerRoute } from './playerRoute.ts';
 import { mergeProgress, resetProgress } from './progressStore.ts';
 
@@ -50,8 +50,4 @@ function parseJson(text: string): unknown {
   } catch {
     return undefined;
   }
-}
-
-function refusal(status: number, code: string, reason: string): HandledError {
-  return new HandledError(reason, Response.json({ error: code }, { status }));
 }

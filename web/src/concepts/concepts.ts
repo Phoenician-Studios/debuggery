@@ -17,6 +17,22 @@ const concepts = {
   'sliding-window': { name: 'Sliding windows', about: 'Following a stretch along a list.' },
   graphs: { name: 'Graphs', about: 'Things that point at each other.' },
   narrowing: { name: 'Narrowing', about: 'Ruling types out, one check at a time.' },
+  equality: { name: 'Equality', about: 'When two values count as the same.' },
+  exceptions: { name: 'Exceptions', about: 'What happens when something fails.' },
+  concurrency: { name: 'Concurrency', about: 'Two things running at the same moment.' },
+  'dependency-injection': {
+    name: 'Dependency injection',
+    about: 'Being handed what you need.',
+  },
+  'http-apis': { name: 'HTTP APIs', about: 'Requests, answers and status codes.' },
+  validation: { name: 'Validation', about: 'Checking what comes in at the edge.' },
+  configuration: { name: 'Configuration', about: 'Settings that differ between places.' },
+  persistence: { name: 'Persistence', about: 'Objects that live in a database.' },
+  transactions: { name: 'Transactions', about: 'All of it, or none of it.' },
+  state: { name: 'State', about: 'What a screen remembers.' },
+  effects: { name: 'Effects', about: 'Keeping up with something outside.' },
+  components: { name: 'Components', about: 'Pieces of a screen, and what they pass along.' },
+  observables: { name: 'Observables', about: 'Values that arrive over time.' },
 } as const satisfies Record<string, { name: string; about: string }>;
 
 export type ConceptId = keyof typeof concepts;

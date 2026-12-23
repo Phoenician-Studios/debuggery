@@ -40,14 +40,17 @@ const surface = EditorView.theme(
   { dark: true },
 );
 
-/** Every colour here has at least 4.5:1 contrast on the editor's background. */
-const syntax = HighlightStyle.define([
-  { tag: tags.keyword, color: '#c3b1ff' },
-  { tag: [tags.string, tags.regexp, tags.special(tags.string)], color: '#8ee6ad' },
-  { tag: [tags.number, tags.bool, tags.null], color: '#ffb59a' },
-  { tag: tags.comment, color: '#9a9eb8', fontStyle: 'italic' },
-  { tag: [tags.typeName, tags.className], color: '#7fe3dc' },
-  { tag: [tags.function(tags.variableName), tags.function(tags.propertyName)], color: '#a4c4ff' },
+/** Which class each kind of word gets. The colours are in practice.css. */
+export const syntaxColours = HighlightStyle.define([
+  { tag: tags.keyword, class: 'syntax-keyword' },
+  { tag: [tags.string, tags.regexp, tags.special(tags.string)], class: 'syntax-string' },
+  { tag: [tags.number, tags.bool, tags.null], class: 'syntax-value' },
+  { tag: tags.comment, class: 'syntax-comment' },
+  { tag: [tags.typeName, tags.className], class: 'syntax-type' },
+  {
+    tag: [tags.function(tags.variableName), tags.function(tags.propertyName)],
+    class: 'syntax-function',
+  },
 ]);
 
-export const editorTheme = [surface, syntaxHighlighting(syntax)];
+export const editorTheme = [surface, syntaxHighlighting(syntaxColours)];

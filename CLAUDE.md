@@ -21,7 +21,7 @@ Statuses: To Do > In Progress > In Review > Done.
 
 ## Words and decisions
 
-- Use the terms in GLOSSARY.md in code, copy, tickets and pull requests: Level, Probe, Hit, Recording, Fault, Fix option, Quick mode, Workbench, Problem, Near-miss, Lesson, Concept.
+- Use the terms in GLOSSARY.md in code, copy, tickets and pull requests: Level, Probe, Hit, Recording, Fault, Fix option, Quick mode, Workbench, Problem, Near-miss, Lesson, Track, Concept.
 - Decisions that shape the product are recorded in docs/adr. A change that departs from one, or makes a new one of the same weight, adds a new ADR in the same pull request.
 
 ## Levels
@@ -38,6 +38,7 @@ Statuses: To Do > In Progress > In Review > Done.
 - Write briefs, code and tests from scratch. Never copy them from a course, book, site or employer.
 - A Lesson never uses a Level's code, story or numbers, and never names a Level.
 - The output under a Lesson's example is what the code printed. Run `pnpm lessons:check`.
+- Lessons use the latest stable version of each language and framework.
 
 ## Quality bar
 

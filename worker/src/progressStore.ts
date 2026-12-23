@@ -10,9 +10,9 @@ export async function mergeProgress(
   playerId: number,
   update: ProgressUpdate,
 ): Promise<SavedProgress> {
-  const upToDate = 'players.github_id = ?1 AND (?2 IS NULL OR ?2 >= players.reset_count)';
+  const upToDate = 'players.github_id = ?1 AND (?2 IS NULL OR ?2 = players.last_reset_id)';
   const add = (sql: string, items: unknown) =>
-    db.prepare(sql).bind(playerId, update.resetCount, JSON.stringify(items));
+    db.prepare(sql).bind(playerId, update.lastResetId, JSON.stringify(items));
 
   const results = await db.batch([
     add(
@@ -40,9 +40,9 @@ export async function mergeProgress(
 }
 
 /**
- * Clears everything saved, and counts the reset so other browsers know to do the same. A browser
- * that never got the answer sends the same id again. That changes nothing, so whatever the player
- * has done since on another device is safe.
+ * Clears everything saved, and keeps the reset's id so other browsers know to do the same. A
+ * browser that never got the answer sends the same id again, maybe after another device has reset
+ * too. That changes nothing, so whatever the player has done since is safe.
  */
 export async function resetProgress(
   db: D1Database,
@@ -50,24 +50,22 @@ export async function resetProgress(
   resetId: string,
 ): Promise<SavedProgress> {
   const change = (sql: string) => db.prepare(sql).bind(playerId, resetId);
-  const isNew = 'EXISTS (SELECT 1 FROM players WHERE github_id = ?1 AND last_reset_id IS NOT ?2)';
+  const ifNew = 'NOT EXISTS (SELECT 1 FROM resets WHERE github_id = ?1 AND reset_id = ?2)';
   const results = await db.batch([
-    change(`DELETE FROM best_scores WHERE github_id = ?1 AND ${isNew}`),
-    change(`DELETE FROM opened_galaxies WHERE github_id = ?1 AND ${isNew}`),
-    change(`DELETE FROM solved_problems WHERE github_id = ?1 AND ${isNew}`),
+    change(`DELETE FROM best_scores WHERE github_id = ?1 AND ${ifNew}`),
+    change(`DELETE FROM opened_galaxies WHERE github_id = ?1 AND ${ifNew}`),
+    change(`DELETE FROM solved_problems WHERE github_id = ?1 AND ${ifNew}`),
+    change(`UPDATE players SET last_reset_id = ?2 WHERE github_id = ?1 AND ${ifNew}`),
     // Last, because it's what stops the reset from being new.
-    change(
-      `UPDATE players SET reset_count = reset_count + 1, last_reset_id = ?2
-       WHERE github_id = ?1 AND last_reset_id IS NOT ?2`,
-    ),
+    change('INSERT OR IGNORE INTO resets (github_id, reset_id) VALUES (?1, ?2)'),
     ...selectProgress(db, playerId),
   ]);
-  return toSavedProgress(playerId, results.slice(4));
+  return toSavedProgress(playerId, results.slice(5));
 }
 
 function selectProgress(db: D1Database, playerId: number): D1PreparedStatement[] {
   return [
-    'SELECT reset_count AS value FROM players WHERE github_id = ?',
+    'SELECT last_reset_id AS id FROM players WHERE github_id = ?',
     'SELECT level_id AS id, score AS value FROM best_scores WHERE github_id = ?',
     'SELECT galaxy_id AS id FROM opened_galaxies WHERE github_id = ?',
     'SELECT problem_id AS id FROM solved_problems WHERE github_id = ?',
@@ -80,7 +78,7 @@ function toSavedProgress(playerId: number, results: D1Result[]): SavedProgress {
   );
   return {
     playerId,
-    resetCount: player?.[0]?.value ?? 0,
+    lastResetId: player?.[0]?.id ?? '',
     bestScores: Object.fromEntries((scores ?? []).map(({ id, value }) => [id, value])),
     openedGalaxies: (galaxies ?? []).map(({ id }) => id),
     solvedProblems: (problems ?? []).map(({ id }) => id),

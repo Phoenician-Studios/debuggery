@@ -1,0 +1,33 @@
+.privacy {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 4rem;
+}
+
+.privacy h2 {
+  margin: 2.25rem 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.privacy__data {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+
+.privacy__data dt {
+  font-weight: 650;
+}
+
+.privacy__data dd {
+  margin: 0.15rem 0 0;
+  color: var(--ink-soft);
+}
+
+.privacy__message:empty {
+  margin: 0;
+}

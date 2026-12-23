@@ -1,0 +1,9 @@
+{
+  "id": "angular-components",
+  "track": "angular",
+  "order": 2,
+  "title": "Inputs, outputs and templates",
+  "summary": "How components talk to each other, and how a template makes choices.",
+  "minutes": 7,
+  "concepts": ["components"]
+}

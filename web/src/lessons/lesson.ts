@@ -1,11 +1,13 @@
 import { marked, type Token, type Tokens } from 'marked';
 import { z } from 'zod';
 import { conceptIdSchema } from '../concepts/concepts.ts';
+import { trackIdSchema } from './tracks.ts';
 
 /** The settings of a lesson: lessons/<id>/lesson.json. */
 export const lessonSpecSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
-  /** Where it comes in the list. Later lessons may lean on earlier ones. */
+  track: trackIdSchema,
+  /** Where it comes in its track. Later lessons may lean on earlier ones. */
   order: z.number().int().positive(),
   title: z.string().min(1),
   summary: z.string().min(1),
@@ -24,11 +26,11 @@ const isCode = (token: Token | undefined, language: string): token is Tokens.Cod
   token?.type === 'code' && (token as Tokens.Code).lang === language;
 
 /**
- * Splits a lesson's Markdown into prose and runnable examples. An example is a `ts` block
- * followed by an `output` block, and code in any other form is refused, so a lesson can't show
- * code that nobody has run.
+ * Splits a lesson's Markdown into prose and examples. An example is a block in the track's
+ * language followed by an `output` block, and code in any other form is refused, so a lesson
+ * can't show code that nobody has run.
  */
-export function parseLesson(markdown: string): LessonPart[] {
+export function parseLesson(markdown: string, codeBlock: string): LessonPart[] {
   const parts: LessonPart[] = [];
   let prose: Token[] = [];
   const endProse = () => {
@@ -45,9 +47,9 @@ export function parseLesson(markdown: string): LessonPart[] {
       continue;
     }
     const output = tokens[index + 1];
-    if (!isCode(token, 'ts') || !isCode(output, 'output')) {
+    if (!isCode(token, codeBlock) || !isCode(output, 'output')) {
       throw new Error(
-        `Every code block needs its output after it. This one doesn't:\n${token.raw}`,
+        `Every code block has to be \`${codeBlock}\` with its output after it. This one doesn't:\n${token.raw}`,
       );
     }
     endProse();
