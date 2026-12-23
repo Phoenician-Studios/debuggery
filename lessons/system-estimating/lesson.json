@@ -1,0 +1,11 @@
+{
+  "id": "system-estimating",
+  "track": "system-design",
+  "order": 13,
+  "stage": "putting-it-together",
+  "buildsOn": ["system-splitting-data"],
+  "title": "Numbers before boxes",
+  "summary": "Working out how big a system has to be, before you argue about how to build it.",
+  "minutes": 8,
+  "concepts": ["estimating"]
+}
