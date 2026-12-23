@@ -1,0 +1,11 @@
+{
+  "id": "math-growth",
+  "track": "math",
+  "order": 7,
+  "stage": "measuring",
+  "title": "Sums and growth",
+  "summary": "What happens when everything has to talk to everything else, and how fast doubling adds up.",
+  "minutes": 7,
+  "concepts": ["growth"],
+  "buildsOn": ["math-logarithms"]
+}

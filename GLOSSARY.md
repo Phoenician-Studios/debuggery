@@ -14,7 +14,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Constellation**: the Levels in a Galaxy that are about the same kind of problem, such as Async. _Avoid:_ category, chapter.
 
-**Star**: a Level's place on the map. It's _lit_ once the Level is solved. Its colour, size and rays show the Level's difficulty: green for easy, yellow for medium, red for hard.
+**Star**: a Level's place on the map. It's _lit_ once the Level is solved. Its colour, size and rays show the Level's difficulty: blue-white for easy, gold for medium, red for hard.
 
 **Star index**: the list beside the map, with every link the map has. _Avoid:_ sidebar, menu.
 
@@ -45,6 +45,12 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 **Track**: the Lessons or other pages about one subject, such as Java or data structures, in the order to read them. The Lessons' ones are listed in `web/src/lessons/tracks.ts`. _Avoid:_ category, course, module.
 
 **Stage**: a step in a Track that gets harder as it goes, with a line on what the reader can do after it. Nothing is locked. _Avoid:_ level, chapter, unit.
+
+**Data structure page**: a page under `#/dsa` that explains one data structure once and shows its code in TypeScript, Java or Python. In code it's a `Topic`. _Avoid:_ lesson (a Lesson has one language).
+
+**Build**: one way to make a data structure yourself, such as a queue made of two stacks. Every data structure page has at least two.
+
+**Language switch**: the bar on a data structure page that changes the language of its code. _Avoid:_ tabs, slider.
 
 **Concept**: an idea that Lessons and Problems are tagged with, such as Closures. The list is in `web/src/concepts/concepts.ts`. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
 

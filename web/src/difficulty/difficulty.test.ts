@@ -31,6 +31,12 @@ it.each(difficulties)('%s is readable as text on the lightest panel', (difficult
   expect(contrast).toBeGreaterThan(4.5);
 });
 
+it('gets darker as Levels get harder, so the colors differ without their hue', () => {
+  const [easy, medium, hard] = difficulties.map((each) => luminance(difficultyColors[each]) + 0.05);
+  expect(Number(easy) / Number(medium)).toBeGreaterThan(1);
+  expect(Number(medium) / Number(hard)).toBeGreaterThan(1.5);
+});
+
 /** Relative luminance as WCAG defines it. */
 function luminance(hex: string): number {
   const channel = (start: number) => {
