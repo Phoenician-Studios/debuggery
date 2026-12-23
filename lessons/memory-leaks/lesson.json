@@ -4,6 +4,7 @@
   "order": 15,
   "title": "Memory leaks",
   "summary": "Who is still holding on to it?",
+  "terms": ["WeakMap", "garbage collection"],
   "minutes": 6,
   "concepts": ["memory", "closures"],
   "buildsOn": ["closures"]

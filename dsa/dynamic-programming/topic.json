@@ -4,6 +4,7 @@
   "order": 22,
   "title": "Dynamic programming",
   "summary": "Solve each small question once, and keep the answer.",
+  "terms": ["memoization"],
   "minutes": 12,
   "problems": [],
   "sizes": [

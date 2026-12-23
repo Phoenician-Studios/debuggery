@@ -15,6 +15,8 @@ export const lessonSpecSchema = z.object({
   buildsOn: z._default(z.array(filledText), []),
   title: filledText,
   summary: filledText,
+  /** Names a reader may look it up by that its title and summary don't use, such as "N+1". */
+  terms: z._default(z.array(filledText), []),
   minutes: positiveInt,
   concepts: z.array(conceptIdSchema).check(z.minLength(1)),
 });

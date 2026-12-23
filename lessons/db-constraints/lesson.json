@@ -4,6 +4,7 @@
   "order": 3,
   "title": "Let the database refuse",
   "summary": "Rules that hold even when two requests arrive together.",
+  "terms": ["unique", "foreign keys"],
   "minutes": 5,
   "concepts": ["queries", "validation", "concurrency"]
 }

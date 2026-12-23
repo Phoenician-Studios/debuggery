@@ -4,6 +4,7 @@
   "order": 2,
   "title": "Inputs, outputs and templates",
   "summary": "How components talk to each other, and how a template makes choices.",
+  "terms": ["input()", "output()"],
   "minutes": 7,
   "concepts": ["components"]
 }

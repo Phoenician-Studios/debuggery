@@ -4,6 +4,7 @@
   "order": 9,
   "title": "Locks and deadlocks",
   "summary": "Several steps that nobody may interrupt, and what can go wrong.",
+  "terms": ["synchronized"],
   "minutes": 7,
   "concepts": ["locks", "concurrency"],
   "buildsOn": ["java-threads"]

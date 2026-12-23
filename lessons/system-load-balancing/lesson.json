@@ -5,6 +5,7 @@
   "stage": "when-traffic-grows",
   "title": "More than one server",
   "summary": "Why people get signed out at random, and how to share out the work.",
+  "terms": ["round robin", "stateless", "sticky sessions"],
   "minutes": 9,
   "concepts": ["load-balancing"]
 }

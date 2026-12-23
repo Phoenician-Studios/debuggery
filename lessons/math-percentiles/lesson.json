@@ -5,6 +5,7 @@
   "stage": "measuring",
   "title": "Averages and percentiles",
   "summary": "Why the dashboard looks fine while people complain, and what p95 means.",
+  "terms": ["median", "p99"],
   "minutes": 6,
   "concepts": ["percentiles"]
 }

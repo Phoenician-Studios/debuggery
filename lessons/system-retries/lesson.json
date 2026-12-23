@@ -5,6 +5,7 @@
   "stage": "when-a-call-fails",
   "title": "Timeouts and retries",
   "summary": "Why slow is worse than broken, and how retries turn a wobble into an outage.",
+  "terms": ["jitter"],
   "minutes": 8,
   "concepts": ["retries"]
 }

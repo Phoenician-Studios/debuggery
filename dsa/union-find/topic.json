@@ -3,6 +3,7 @@
   "order": 16,
   "title": "Union-find",
   "summary": "Join groups together, and ask who's in the same one.",
+  "terms": ["disjoint sets"],
   "minutes": 9,
   "problems": [],
   "builds": [

@@ -4,6 +4,7 @@
   "order": 5,
   "title": "Closures: functions that remember",
   "summary": "How a function can keep its own private state between calls.",
+  "terms": ["private state"],
   "minutes": 5,
   "concepts": ["closures"]
 }

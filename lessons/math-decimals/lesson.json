@@ -6,6 +6,7 @@
   "buildsOn": ["math-remainders", "math-binary"],
   "title": "Decimals that don't add up",
   "summary": "Why 0.1 + 0.2 isn't 0.3, and how to handle money.",
+  "terms": ["floating point"],
   "minutes": 6,
   "concepts": ["decimals"]
 }

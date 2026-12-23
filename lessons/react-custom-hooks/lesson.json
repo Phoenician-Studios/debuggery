@@ -4,6 +4,7 @@
   "order": 5,
   "title": "Your own hooks",
   "summary": "Sharing behavior between components, and the rules hooks depend on.",
+  "terms": ["custom hooks"],
   "minutes": 6,
   "concepts": ["state", "effects"]
 }

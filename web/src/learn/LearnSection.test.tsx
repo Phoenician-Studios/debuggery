@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { markRead } from '../lessons/readLessons.ts';
@@ -11,7 +12,10 @@ import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
 import LearnSection from './LearnSection.tsx';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, '');
+});
 
 describe('Learn', () => {
   it('has a card for every track, with how much there is to read', async () => {
@@ -31,6 +35,49 @@ describe('Learn', () => {
       topicsHref('big-o'),
     );
     await expectNoAxeViolations(container);
+  });
+
+  it('says where to start, and later where the reader stopped', () => {
+    const store = inMemoryStore();
+    const first = required(lessonsIn('javascript')[0], 'a first lesson');
+    render(<LearnSection store={store} />);
+    expect(screen.getByRole('link', { name: `Start with ${first.title} →` })).toHaveAttribute(
+      'href',
+      lessonHref(first.id),
+    );
+    cleanup();
+
+    const [read, next] = lessonsIn('java');
+    markRead(store, required(read, 'a lesson').id, true);
+    render(<LearnSection store={store} />);
+    expect(screen.getByText('You were reading Java.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: `Continue with ${next?.title} →` })).toHaveAttribute(
+      'href',
+      lessonHref(required(next, 'a second lesson').id),
+    );
+    expect(screen.queryByRole('link', { name: /^Start with/ })).not.toBeInTheDocument();
+  });
+
+  it('finds a page by the name people know it by, and keeps the search for the way back', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<LearnSection store={inMemoryStore()} />);
+    await user.type(screen.getByRole('searchbox', { name: 'Look something up' }), 'idempotency');
+    const finder = within(screen.getByRole('search'));
+    expect(finder.getByRole('link', { name: /^Doing it twice without harm/ })).toHaveAttribute(
+      'href',
+      lessonHref('system-idempotency'),
+    );
+    expect(finder.getByRole('status')).toHaveTextContent(/^\d+ pages$/);
+    await expectNoAxeViolations(container);
+    cleanup();
+
+    render(<LearnSection store={inMemoryStore()} />);
+    const box = screen.getByRole('searchbox');
+    expect(box).toHaveValue('idempotency');
+    await user.clear(box);
+    await user.type(box, 'zebra');
+    expect(screen.getByRole('status')).toHaveTextContent(/^Nothing about that yet/);
+    expect(within(screen.getByRole('search')).queryByRole('link')).not.toBeInTheDocument();
   });
 
   it("lists one track's lessons in order", async () => {

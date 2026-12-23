@@ -5,6 +5,7 @@
   "stage": "everyday-numbers",
   "title": "True and false",
   "summary": "Combining conditions, turning them around, and counting the cases to test.",
+  "terms": ["De Morgan"],
   "minutes": 6,
   "concepts": ["logic"]
 }

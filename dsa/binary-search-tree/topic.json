@@ -3,6 +3,7 @@
   "order": 12,
   "title": "Binary search trees",
   "summary": "Sorted data you can keep adding to.",
+  "terms": ["BST"],
   "minutes": 12,
   "problems": ["reply-threads"],
   "builds": [

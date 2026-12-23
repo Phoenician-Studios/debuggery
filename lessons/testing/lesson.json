@@ -4,6 +4,7 @@
   "order": 16,
   "title": "Tests that find bugs",
   "summary": "Which cases to try, and how to tell whether a test is any good.",
+  "terms": ["unit tests", "coverage"],
   "minutes": 7,
   "concepts": ["testing"]
 }

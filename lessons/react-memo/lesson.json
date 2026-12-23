@@ -4,6 +4,7 @@
   "order": 4,
   "title": "Why did that draw again?",
   "summary": "What makes React redraw, and when it's worth stopping it.",
+  "terms": ["useMemo", "useCallback", "render"],
   "minutes": 6,
   "concepts": ["components", "references"]
 }

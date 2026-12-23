@@ -6,6 +6,7 @@
   "buildsOn": ["system-replicas"],
   "title": "Splitting the data up",
   "summary": "What to do when one database can't keep up with the saving.",
+  "terms": ["shards", "consistent hashing"],
   "minutes": 9,
   "concepts": ["sharding"]
 }

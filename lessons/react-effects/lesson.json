@@ -4,6 +4,7 @@
   "order": 2,
   "title": "Effects",
   "summary": "When they run, how to clean up, and when you don't need one.",
+  "terms": ["useEffect"],
   "minutes": 8,
   "concepts": ["effects", "async"]
 }

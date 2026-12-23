@@ -4,6 +4,7 @@
   "order": 10,
   "title": "When a part fails or is late",
   "summary": "Error boundaries, Suspense, and keeping the rest of the page.",
+  "terms": ["error boundary"],
   "minutes": 5,
   "concepts": ["components", "exceptions", "async"],
   "buildsOn": ["react-state", "react-effects"]
