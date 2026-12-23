@@ -9,7 +9,7 @@ export function Brief() {
       <h2 id="brief-heading">What you’re up against</h2>
       <p>
         The Paper Lanterns are playing one night, in a hall with {hallSize} seats. When a show like
-        this last went on sale, the site stopped answering, and two people were sold the same chair.
+        this last went on sale, the site stopped answering, and two people were sold the same seat.
       </p>
       <p>
         Below is the design the team built for quiet weeks. Run an evening against it, see what
@@ -54,6 +54,10 @@ export function Brief() {
             nothing. Whoever is let in goes on to the seat map.
           </li>
         </ul>
+        <p>
+          To start, work out the busiest minute. 10,000 people in 90 seconds is about 110 a second.
+          How many requests is that, and how many can one server answer?
+        </p>
       </details>
     </section>
   );

@@ -27,9 +27,13 @@ export function count(value: number): string {
   return wholeNumber.format(value);
 }
 
-/** Rounds up under one percent, so a share that isn't zero never reads as zero. */
+/**
+ * Small shares keep a decimal and round up, so one just over a limit never reads as the limit
+ * itself, and one that isn't zero never reads as zero.
+ */
 export function percent(share: number): string {
   if (share > 0 && share < 0.01) return 'under 1%';
+  if (share < 0.1) return `${Math.ceil(Number((share * 1000).toFixed(6))) / 10}%`;
   return `${Math.round(share * 100)}%`;
 }
 

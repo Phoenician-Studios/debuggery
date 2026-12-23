@@ -23,15 +23,16 @@ export function Walkthrough() {
         Without a waiting room, close to 700 requests a second come in during the second minute.
         Eight servers answer about 600, and the line that forms is short enough to clear before
         anyone notices. That’s with the middle database, and with copies of the map, or reading it
-        would keep the database busy all by itself. Nobody waits outside. The seats sell no faster,
-        though, because the slow part is people paying.
+        would keep the database busy all by itself. Nobody waits outside. The seats don’t sell any
+        faster, though, because the slow part is people paying.
       </p>
       <h3>What both of them need</h3>
       <ul>
         <li>
           <strong>Check and save in one step.</strong> A gap between reading a seat and saving it is
           a gap for someone else. Locking the whole hall closes it too, but then everybody waits for
-          everybody, even for different seats. See{' '}
+          everybody, even for different seats. Payment needs the same check, because the seat may
+          have gone to someone else by then. See{' '}
           <a href={lessonHref('db-lost-updates')}>lost updates</a>.
         </li>
         <li>
@@ -41,7 +42,8 @@ export function Walkthrough() {
         </li>
         <li>
           <strong>Don’t let the map get old when it’s busy.</strong> A copy of a minute ago sends
-          people to seats that are gone, and each miss is two more requests. See{' '}
+          people to seats that are gone, and each miss is two more requests. With the doors open,
+          even 5 seconds is too old for eight servers. See{' '}
           <a href={lessonHref('system-caching')}>caching</a>.
         </li>
       </ul>

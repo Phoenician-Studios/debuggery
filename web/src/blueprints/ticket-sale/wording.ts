@@ -54,7 +54,7 @@ export const weakSpotWording: Record<WeakSpotId, WeakSpotWording> = {
   claims: {
     name: 'Two people get one seat',
     finding:
-      'Two requests read the same free seat before either had saved it. Both were told the seat was theirs, and both paid.',
+      'One seat has two tickets. Follow the two customers who bought it, and compare when each of them got the seat and paid.',
     lesson: { id: 'db-lost-updates', name: 'lost updates' },
   },
   'claim line': {

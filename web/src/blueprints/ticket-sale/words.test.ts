@@ -28,6 +28,9 @@ describe('percent', () => {
     [0, '0%'],
     [0.004, 'under 1%'],
     [0.01, '1%'],
+    [0.0101, '1.1%'],
+    [0.013, '1.3%'],
+    [0.07, '7%'],
     [0.874, '87%'],
   ])('writes %d as %s', (share, text) => {
     expect(percent(share)).toBe(text);

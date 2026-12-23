@@ -100,7 +100,7 @@ function Findings({ weakSpots, guess }: { weakSpots: readonly WeakSpot[]; guess:
   const [first] = weakSpots;
   return (
     <section className="findings" aria-labelledby="findings-heading">
-      <h3 id="findings-heading">What broke first</h3>
+      <h3 id="findings-heading">What broke, in order</h3>
       {guess && (
         <p>
           You thought: {guess === 'nothing' ? 'nothing breaks' : nameOf(guess)}.{' '}

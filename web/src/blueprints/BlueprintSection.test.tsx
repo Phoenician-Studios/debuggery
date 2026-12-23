@@ -56,11 +56,21 @@ describe('the ticket sale', () => {
     await user.click(screen.getByRole('button', { name: 'Run the evening' }));
     const heading = await screen.findByRole('heading', { name: /2 of 5 targets met/ });
     expect(heading).toHaveFocus();
-    const findings = screen.getByRole('region', { name: 'What broke first' });
+    const findings = screen.getByRole('region', { name: 'What broke, in order' });
     expect(findings).toHaveTextContent('You thought: the database.');
     expect(within(findings).getAllByRole('listitem')[0]).toHaveTextContent('The servers');
     expect(screen.getByLabelText('The database')).not.toBeChecked();
     await expectNoAxeViolations(container);
+  });
+
+  // Holds that run out sell seats twice too, so the finding can't claim to know how it happened.
+  it('points at the two customers of a seat sold twice, without naming the cause', async () => {
+    const { user } = open();
+    await user.click(screen.getByLabelText('For a set time'));
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    const findings = await screen.findByRole('region', { name: 'What broke, in order' });
+    expect(findings).toHaveTextContent('Follow the two customers who bought it');
+    expect(screen.getByText(/^Bought the same seat/)).toBeInTheDocument();
   });
 
   it('has a database and logs to read', async () => {
