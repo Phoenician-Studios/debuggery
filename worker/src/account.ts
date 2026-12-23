@@ -100,9 +100,12 @@ function oauthApp(request: Request, env: Env): OAuthApp | null {
   };
 }
 
+/** The page with the sign-in button, which also says why signing in didn't work. */
+const map = '#/bug-hunt';
+
 /** Every way back from GitHub spends the sign-in cookie, so an old answer can't be used again. */
 function backToGame(outcome: 'done' | 'cancelled' | 'failed'): Response {
-  const response = redirect(outcome === 'done' ? '/' : `/?sign-in=${outcome}`);
+  const response = redirect(outcome === 'done' ? `/${map}` : `/?sign-in=${outcome}${map}`);
   response.headers.append('Set-Cookie', clearCookie(cookieNames.signIn));
   return response;
 }

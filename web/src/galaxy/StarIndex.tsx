@@ -32,8 +32,6 @@ interface UniverseIndexProps {
   hasProgress: boolean;
   onReset: () => void;
   account: ReactNode;
-  /** Shows a newcomer how a Level works. */
-  onExplain: () => void;
 }
 
 /** The list beside the map when every galaxy is in view. */
@@ -47,13 +45,12 @@ export function UniverseIndex({
   hasProgress,
   onReset,
   account,
-  onExplain,
 }: UniverseIndexProps) {
   const isFirstVisit = next !== null && Object.keys(bestScores).length === 0;
   return (
     <>
       {isFirstVisit ? (
-        <Welcome firstLevel={next.level} links={links} onExplain={onExplain} />
+        <Welcome firstLevel={next.level} links={links} />
       ) : (
         <>
           <h1 tabIndex={-1}>Bug Hunt</h1>

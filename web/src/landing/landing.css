@@ -1,0 +1,403 @@
+.landing {
+  --gutter: max(1.25rem, calc((100vw - 76rem) / 2));
+
+  /* The galaxy reaches up behind the header. */
+  margin-top: calc(-1 * var(--header-height));
+  overflow-x: clip;
+}
+
+.landing h2,
+.landing h3,
+.landing p {
+  margin: 0;
+}
+
+.landing p {
+  text-wrap: pretty;
+}
+
+.landing h2 {
+  font-size: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+}
+
+.landing__hero {
+  position: relative;
+  display: grid;
+  gap: 3rem;
+  padding: calc(var(--header-height) + 2rem) var(--gutter) 4rem;
+}
+
+.landing__hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('./galaxy.webp') 60% 0 / auto 48rem no-repeat;
+  opacity: 0.55;
+  mask-image: linear-gradient(#000 40%, transparent 48rem);
+}
+
+.landing__pitch {
+  display: grid;
+  gap: 1.25rem;
+  align-content: center;
+}
+
+.landing h1 {
+  margin: 0;
+  font-size: clamp(2.6rem, 1.8rem + 3.6vw, 4.75rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.landing__pitch p {
+  max-width: 34rem;
+  font-size: 1.15rem;
+}
+
+.landing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.landing__actions .button {
+  padding: 0.9rem 1.5rem;
+  font-size: 1.05rem;
+}
+
+.landing__actions .button--quiet {
+  border-color: var(--ink-soft);
+  background: rgb(9 10 18 / 0.6);
+}
+
+.landing__pitch .landing__terms {
+  color: var(--ink-soft);
+  font-size: 1rem;
+}
+
+/* The bug to try */
+
+.try {
+  min-width: 0;
+  align-self: center;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  background: rgb(18 19 31 / 0.94);
+  box-shadow: 0 2rem 5rem rgb(0 0 0 / 0.55);
+}
+
+.landing .try h2 {
+  font-size: 1.5rem;
+}
+
+.try blockquote {
+  margin: 0.6rem 0 1.25rem;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.try .code-file {
+  margin-bottom: 1rem;
+}
+
+.try .code-file__lines {
+  padding: 0;
+}
+
+/* Someone on a phone never sees a hover, so each line looks like something to press. */
+.try .code-line {
+  align-items: center;
+  min-height: 2.5rem;
+}
+
+.try .code-file__row + .code-file__row {
+  border-top: 1px solid rgb(52 55 76 / 0.55);
+}
+
+.try__reply {
+  min-height: 1.5em;
+  font-weight: 650;
+}
+
+.try .probe {
+  max-width: 100%;
+  margin: 0.75rem 0 0;
+}
+
+.try .probe--open code {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.try__answer {
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.try__found {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--good);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.try__found .star-glyph {
+  width: 1.75rem;
+}
+
+.try__fix {
+  max-width: 100%;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.5rem;
+  background: var(--code-bg);
+  box-shadow: inset 3px 0 var(--good);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+/* What makes it different */
+
+.difference {
+  display: grid;
+  gap: 1.25rem;
+  padding: 5rem var(--gutter);
+}
+
+.difference__intro {
+  max-width: 44rem;
+  color: var(--ink-soft);
+  font-size: 1.2rem;
+}
+
+.difference__point {
+  display: grid;
+  gap: 1.5rem;
+  align-items: center;
+  padding-top: 3.5rem;
+}
+
+.difference__point > * {
+  min-width: 0;
+}
+
+.difference h3 {
+  margin-bottom: 0.75rem;
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+}
+
+.difference__point p {
+  max-width: 34rem;
+  color: var(--ink-soft);
+  font-size: 1.05rem;
+}
+
+.difference ul,
+.difference dl {
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--panel);
+  list-style: none;
+}
+
+.difference li + li {
+  border-top: 1px solid var(--line);
+}
+
+.difference__levels a {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.1rem 1.25rem;
+  color: var(--ink);
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.difference__levels a:hover {
+  background: var(--panel-raised);
+}
+
+.difference__levels a:focus-visible,
+.landing__start a:focus-visible {
+  outline-offset: -3px;
+}
+
+.difference__runs li {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1rem 1.25rem;
+  color: var(--ink-soft);
+}
+
+.difference__runs code {
+  color: var(--ink);
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+
+.difference__runs strong {
+  color: var(--bad);
+}
+
+.difference__runs [data-passed='true'] strong {
+  color: var(--good);
+}
+
+.difference .difference__why {
+  padding: 1.5rem;
+}
+
+.difference__why dt {
+  font-weight: 650;
+}
+
+.difference__why dd {
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+}
+
+.difference__why dd + dt {
+  margin-top: 1.25rem;
+}
+
+/* Where to start */
+
+.landing__start {
+  padding: 3rem var(--gutter) 6rem;
+}
+
+.landing__start ul {
+  margin: 2rem 0 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.landing__start a {
+  display: grid;
+  gap: 0.35rem 2rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.landing__start-name {
+  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.landing__start-name::after {
+  content: ' →' / '';
+  color: var(--starlight);
+}
+
+.landing__start a:hover .landing__start-name {
+  color: var(--starlight);
+}
+
+.landing__start-count {
+  color: var(--starlight);
+}
+
+.landing__start-about {
+  max-width: 40rem;
+  color: var(--ink-soft);
+}
+
+/* The way to the map */
+
+.landing__sky {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 1.25rem;
+  min-height: 56rem;
+  padding: 5rem var(--gutter) 4rem;
+  text-align: center;
+}
+
+.landing__sky::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url('./universe.webp') 53% 100% / auto 46rem no-repeat;
+  mask-image: linear-gradient(transparent 10rem, #000 26rem, #000 80%, transparent);
+}
+
+.landing__sky p {
+  max-width: 34rem;
+  font-size: 1.15rem;
+}
+
+.landing__footer {
+  padding: 2rem var(--gutter);
+}
+
+.landing__footer a {
+  color: var(--ink-soft);
+}
+
+@media (min-width: 60rem) {
+  .landing__hero {
+    grid-template-columns: minmax(0, 1fr) 29rem;
+    align-items: center;
+    gap: 4rem;
+    min-height: min(100svh, 60rem);
+  }
+
+  .landing__hero::before {
+    background-position: calc(50vw - 30rem) 40%;
+    background-size: auto 115%;
+    opacity: 1;
+    mask-image:
+      linear-gradient(#000 65%, transparent), linear-gradient(90deg, transparent 30%, #000 62%);
+    mask-composite: intersect;
+  }
+
+  .difference {
+    padding-block: 8rem 5rem;
+  }
+
+  .difference__point {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: 5rem;
+    padding-top: 5rem;
+  }
+
+  .landing__start a {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: baseline;
+    column-gap: 5rem;
+    padding: 2rem 0;
+  }
+
+  .landing__start-about {
+    grid-column: 2;
+  }
+}
+
+/* Wide enough that the picture has to stretch to reach both sides. */
+@media (min-width: 69rem) {
+  .landing__sky {
+    min-height: calc(14rem + 62vw);
+  }
+
+  .landing__sky::before {
+    background-size: 100% auto;
+  }
+}

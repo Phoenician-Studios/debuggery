@@ -675,8 +675,14 @@ button:disabled {
 
 .welcome__explain {
   display: block;
-  min-height: 2.75rem;
+  width: fit-content;
   margin: 0.4rem auto 0;
+  padding: 0.6rem;
+  color: var(--ink-soft);
+}
+
+.welcome__explain:hover {
+  color: var(--ink);
 }
 
 .next-up {

@@ -2,13 +2,15 @@
 
 The home page may download **125 kB** compressed before it can be used. That covers the page, its scripts and its styles. `pnpm build` prints the size and fails when it's over, so CI does too. The budget is `firstLoadBudgetKb` in `tools/site/firstLoad.ts`.
 
-If a change goes over, look first for something the map doesn't need and load it on the page that does. Raise the budget only when the map itself needs the extra, and say why in the pull request.
+The map isn't part of it. Its code downloads in the background once the home page is on screen, or when someone opens a page in Bug Hunt.
+
+If a change goes over, look first for something the home page doesn't need and load it on the page that does. Raise the budget only when the home page itself needs the extra, and say why in the pull request.
 
 Code that runs in the browser checks its data with `zod/mini`, which is 20 kB smaller than `zod`. Lint enforces that in `web/` and `shared/`. The checks that come up most are in `web/src/schemas.ts`.
 
 ## Measurements, 23 December 2026
 
-Compressed scripts, from a production build in Chromium. Every page also loads 86 kB of fonts and about 6 kB of styles. Pages that show code load a 40 kB code font.
+Taken before the home page existed, when the site opened on the map. Compressed scripts, from a production build in Chromium. Every page also loads 86 kB of fonts and about 6 kB of styles. Pages that show code load a 40 kB code font.
 
 | Page                                     | Scripts       |
 | ---------------------------------------- | ------------- |

@@ -1,15 +1,19 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AccountPanel } from './account/AccountPanel.tsx';
-import { BugHunt } from './bug-hunt/BugHunt.tsx';
 import { browserStore } from './bug-hunt/progress.ts';
-import { privacyHref, universeHref, useHash } from './bug-hunt/useHashRoute.ts';
+import { homeHref, isHome, privacyHref, universeHref, useHash } from './bug-hunt/useHashRoute.ts';
 import { parseDsaRoute } from './dsa/dsaRoute.ts';
+import { LandingScreen } from './landing/LandingScreen.tsx';
 import { loadPageFile } from './loadPageFile.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { learnHref, parsePracticeRoute, problemsHref } from './practice/practiceRoute.ts';
 import { PrivacyScreen } from './privacy/PrivacyScreen.tsx';
 import { useAccount } from './progress-sync/useAccount.ts';
 
+const loadBugHunt = () => import('./bug-hunt/BugHunt.tsx');
+const BugHunt = lazy(() =>
+  loadPageFile('bug-hunt', async () => ({ default: (await loadBugHunt()).BugHunt })),
+);
 // The editor is the biggest thing on the site. A Problem needs it at once, and a lesson can start
 // without it.
 const ProblemSection = lazy(() =>
@@ -34,7 +38,14 @@ export function App() {
     dsaRoute !== null ||
     (practiceRoute !== null && ['learn', 'track', 'lesson'].includes(practiceRoute.screen));
   const isPrivacy = hash === privacyHref;
-  const isBugHunt = !practiceRoute && !dsaRoute && !isPrivacy;
+  const isLanding = isHome(hash);
+  const isBugHunt = !practiceRoute && !dsaRoute && !isPrivacy && !isLanding;
+  useEffect(() => {
+    // Most people go from the home page to the map, so have it ready. If this fails, opening the map
+    // tries again.
+    if (isLanding) loadBugHunt().catch(() => undefined);
+  }, [isLanding]);
+
   const links = [
     { name: 'Bug Hunt', href: universeHref, isCurrent: isBugHunt },
     { name: 'Problems', href: problemsHref, isCurrent: practiceRoute !== null && !isLearning },
@@ -44,7 +55,7 @@ export function App() {
   return (
     <>
       <header className="site-header">
-        <a className="site-header__name" href={universeHref}>
+        <a className="site-header__name" href={homeHref}>
           Debuggery
         </a>
         <nav className="site-header__nav" aria-label="Main">
@@ -83,14 +94,20 @@ export function App() {
           </LoadBoundary>
         ) : isPrivacy ? (
           <PrivacyScreen account={account} />
+        ) : isLanding ? (
+          <LandingScreen store={store} />
         ) : (
-          <BugHunt
-            store={store}
-            storeVersion={account.storeVersion}
-            onProgress={account.save}
-            onReset={account.reset}
-            account={<AccountPanel account={account} />}
-          />
+          <LoadBoundary page={hash}>
+            <Suspense fallback={<p className="notice">Loading…</p>}>
+              <BugHunt
+                store={store}
+                storeVersion={account.storeVersion}
+                onProgress={account.save}
+                onReset={account.reset}
+                account={<AccountPanel account={account} />}
+              />
+            </Suspense>
+          </LoadBoundary>
         )}
       </main>
     </>
