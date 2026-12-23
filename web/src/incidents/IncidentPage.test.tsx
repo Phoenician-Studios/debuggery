@@ -25,8 +25,8 @@ async function openIncident() {
 }
 
 describe('an incident', () => {
-  it('can be investigated from the alert to the debrief', async () => {
-    const { user, store, onProgress, container } = await openIncident();
+  it('lets the player look through the evidence and pin it', async () => {
+    const { user, container } = await openIncident();
     await expectNoAxeViolations(container);
 
     await user.type(screen.getByLabelText('Show lines with'), 'F-2046');
@@ -42,7 +42,10 @@ describe('an incident', () => {
     await user.click(screen.getByRole('tab', { name: 'Deploys' }));
     await user.click(screen.getByText('Stop customers waiting so long when payments are slow'));
     await expectNoAxeViolations(container);
+  });
 
+  it('can be solved from the cause to the debrief', async () => {
+    const { user, store, onProgress, container } = await openIncident();
     await user.click(screen.getByRole('tab', { name: 'Code' }));
     await user.click(screen.getByRole('button', { name: 'config.ts' }));
     await user.click(screen.getByRole('button', { name: /paymentTimeoutMs = 2_000/ }));
