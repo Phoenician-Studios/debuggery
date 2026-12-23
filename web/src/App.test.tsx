@@ -1,9 +1,14 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { App } from './App.tsx';
 import { expectNoAxeViolations } from './test/axe.ts';
 import { goTo } from './test/goTo.ts';
+
+// Loading the editor for the first time can outlast the wait for a heading on a busy machine.
+beforeAll(async () => {
+  await import('./practice/PracticeSection.tsx');
+});
 
 afterEach(() => {
   cleanup();
