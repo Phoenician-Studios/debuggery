@@ -33,7 +33,9 @@
           document.getElementById('root').append(notice);
         };
         const onMissing = (event) => {
-          if (event.target.type !== 'module') return;
+          // Cloudflare adds a module script of its own, which ad blockers stop. The page works without it.
+          const { type, src } = event.target;
+          if (type !== 'module' || !src.startsWith(`${location.origin}/assets/`)) return;
           removeEventListener('error', onMissing, true);
           const wait = nextWait();
           if (wait === undefined) {
