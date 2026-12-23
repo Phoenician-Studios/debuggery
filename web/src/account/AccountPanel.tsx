@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { privacyHref } from '../bug-hunt/useHashRoute.ts';
 import type { Account, SaveStatus } from '../progress-sync/useAccount.ts';
 import { parseSignInProblem, signInProblemText } from './signInProblem.ts';
 
@@ -60,7 +61,9 @@ export function AccountPanel({ account: { session, saveStatus, signOut } }: Acco
               Sign out
             </button>
           </p>
-          <p className="account__note">{saveStatusText[saveStatus]}</p>
+          <p className="account__note">
+            {saveStatusText[saveStatus]} <a href={privacyHref}>What we store</a>
+          </p>
         </>
       )}
       {session?.signInAvailable && !session.player && (
@@ -69,7 +72,10 @@ export function AccountPanel({ account: { session, saveStatus, signOut } }: Acco
           <button type="submit" className="button button--quiet">
             Sign in with GitHub
           </button>
-          <p className="account__note">Saves your progress, so you can play on any device.</p>
+          <p className="account__note">
+            Saves your progress, so you can play on any device.{' '}
+            <a href={privacyHref}>What we store</a>
+          </p>
         </form>
       )}
     </div>

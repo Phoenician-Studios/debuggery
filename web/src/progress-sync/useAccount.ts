@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchSession, signOut, type Session } from '../account/session.ts';
+import {
+  deleteAccount,
+  fetchSession,
+  signOut,
+  type Player,
+  type Session,
+} from '../account/session.ts';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { holdsProgress } from './browserProgress.ts';
 import { progressApi, SignedOutError } from './progressApi.ts';
 import { syncProgress } from './syncProgress.ts';
-import { noteReset, updateSyncRecord } from './syncRecord.ts';
+import { noteReset, updateSyncRecord, type SyncRecord } from './syncRecord.ts';
 
 export type SaveStatus = 'saving' | 'saved' | 'waiting';
 
@@ -20,6 +26,8 @@ export interface Account {
   reset: () => void;
   /** Resolves to whether the session ended. */
   signOut: () => Promise<boolean>;
+  /** Deletes the account and everything in it. Resolves to whether it's gone. */
+  deleteAccount: () => Promise<boolean>;
 }
 
 /** Who is signed in, and keeping their progress the same here as in their account. */
@@ -31,7 +39,7 @@ export function useAccount(store: KeyValueStore): Account {
   const work = useRef({ isRunning: false, isWaiting: false });
 
   const sync = useCallback(
-    async (playerId: number) => {
+    async (player: Player) => {
       if (work.current.isRunning) {
         work.current.isWaiting = true;
         return;
@@ -41,7 +49,7 @@ export function useAccount(store: KeyValueStore): Account {
       try {
         do {
           work.current.isWaiting = false;
-          await syncProgress(store, progressApi, playerId);
+          await syncProgress(store, progressApi, player);
         } while (work.current.isWaiting);
         setSaveStatus('saved');
         setStoreVersion((version) => version + 1);
@@ -63,7 +71,7 @@ export function useAccount(store: KeyValueStore): Account {
       void fetchSession().then((found) => {
         if (!found) return;
         setSession(found);
-        if (found.player) void sync(found.player.id);
+        if (found.player) void sync(found.player);
         else updateSyncRecord(store, { isSignedIn: false });
       });
     catchUp();
@@ -80,10 +88,23 @@ export function useAccount(store: KeyValueStore): Account {
     return () => window.removeEventListener('storage', followOtherTabs);
   }, []);
 
-  const playerId = session?.player?.id;
+  const player = session?.player ?? null;
   const save = useCallback(() => {
-    if (playerId !== undefined) void sync(playerId);
-  }, [playerId, sync]);
+    if (player) void sync(player);
+  }, [player, sync]);
+
+  /** Shows the player as signed out once the server agrees. Their progress here stays. */
+  async function leave(
+    request: () => Promise<boolean>,
+    change: Partial<SyncRecord> = {},
+  ): Promise<boolean> {
+    const hasLeft = await request();
+    if (hasLeft) {
+      updateSyncRecord(store, { ...change, isSignedIn: false });
+      setSession((current) => current && { ...current, player: null });
+    }
+    return hasLeft;
+  }
 
   return {
     session,
@@ -91,16 +112,11 @@ export function useAccount(store: KeyValueStore): Account {
     storeVersion,
     save,
     reset: () => {
-      noteReset(store, playerId ?? null);
+      noteReset(store, player);
       save();
     },
-    signOut: async () => {
-      const isSignedOut = await signOut();
-      if (isSignedOut) {
-        updateSyncRecord(store, { isSignedIn: false });
-        setSession((current) => current && { ...current, player: null });
-      }
-      return isSignedOut;
-    },
+    signOut: () => leave(signOut),
+    // With no reset to compare, progress here joins a new account if the player makes one.
+    deleteAccount: () => leave(deleteAccount, { lastResetId: null, pendingResetId: null }),
   };
 }
