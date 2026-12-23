@@ -9,7 +9,7 @@ const page = (title: string, summary: string, ...terms: string[]): SubjectPage =
   terms,
   minutes: 5,
   href: `#/${title}`,
-  listedAt: '#/',
+  startHref: '#/',
   depth: 'basics',
 });
 

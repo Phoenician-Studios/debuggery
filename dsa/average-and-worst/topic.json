@@ -2,6 +2,7 @@
   "id": "average-and-worst",
   "kind": "cost",
   "order": 5,
+  "depth": "everyday",
   "title": "Worst case, average, and over time",
   "summary": "Three answers to “how slow is it?”",
   "minutes": 8,

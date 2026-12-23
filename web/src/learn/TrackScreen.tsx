@@ -5,7 +5,7 @@ import { readingProgress } from '../lessons/readLessons.ts';
 import { findTrack, type TrackId } from '../lessons/tracks.ts';
 import { learnHref, lessonHref, problemsHref, trackHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import { depthName } from './depths.ts';
+import { depthNames } from './depthNames.ts';
 import { byStage, readingTime, type StageLessons } from './stages.ts';
 
 interface TrackScreenProps {
@@ -15,7 +15,7 @@ interface TrackScreenProps {
   readIds: readonly string[];
 }
 
-/** One subject's lessons in reading order, split into stages if it gets harder as it goes. */
+/** One subject's lessons in reading order, split into the stages it gets harder in. */
 export function TrackScreen({ track, stageId, readIds }: TrackScreenProps) {
   const headingRef = usePageHeading();
   const { name, about, stages } = findTrack(track);
@@ -46,9 +46,9 @@ export function TrackScreen({ track, stageId, readIds }: TrackScreenProps) {
           {readCount > 0 ? 'Continue' : 'Start'} with {next.title} →
         </a>
       )}
-      {groups.length > 1 && <StageLinks track={track} groups={groups} readIds={readIds} />}
+      <StageLinks track={track} groups={groups} readIds={readIds} />
       {groups.map((group) => (
-        <StageSection key={group.stage?.id ?? 'all'} {...group} readIds={readIds} />
+        <StageSection key={group.stage.id} {...group} readIds={readIds} />
       ))}
       {track === 'javascript' && (
         <p>
@@ -80,7 +80,6 @@ function StageLinks({ track, groups, readIds }: StageLinksProps) {
     <nav className="stage-links" aria-label="Stages">
       <ol>
         {groups.map(({ stage, lessons }) => {
-          if (!stage) return null;
           const { readCount } = readingProgress(lessons, readIds);
           return (
             <li key={stage.id}>
@@ -88,7 +87,7 @@ function StageLinks({ track, groups, readIds }: StageLinksProps) {
               <a href={trackHref(track, stage.id)} onClick={() => goToStage(stage.id)}>
                 <span className="stage-links__name">{stage.name}</span>
                 <span className="stage-links__meta">
-                  {depthName(stage.depth)} · {lessons.length}{' '}
+                  {depthNames[stage.depth]} · {lessons.length}{' '}
                   {lessons.length === 1 ? 'lesson' : 'lessons'}
                   {readCount > 0 && ` · ${readCount} read`}
                 </span>
@@ -104,27 +103,23 @@ function StageLinks({ track, groups, readIds }: StageLinksProps) {
 type StageSectionProps = StageLessons & { readIds: readonly string[] };
 
 function StageSection({ stage, lessons, readIds }: StageSectionProps) {
-  const list = (
-    <ol className="track__lessons">
-      {lessons.map((lesson) => {
-        const isRead = readIds.includes(lesson.id);
-        return (
-          <li key={lesson.id} className={isRead ? 'is-read' : undefined}>
-            <LessonLink lesson={lesson} isRead={isRead} />
-          </li>
-        );
-      })}
-    </ol>
-  );
-  if (!stage) return list;
   return (
     <section aria-labelledby={headingId(stage.id)}>
       <h2 id={headingId(stage.id)} tabIndex={-1}>
         {stage.name}
       </h2>
-      <p className="track__depth">{depthName(stage.depth)}</p>
+      <p className="track__depth">{depthNames[stage.depth]}</p>
       <p>{stage.goal}</p>
-      {list}
+      <ol className="track__lessons">
+        {lessons.map((lesson) => {
+          const isRead = readIds.includes(lesson.id);
+          return (
+            <li key={lesson.id} className={isRead ? 'is-read' : undefined}>
+              <LessonLink lesson={lesson} isRead={isRead} />
+            </li>
+          );
+        })}
+      </ol>
     </section>
   );
 }

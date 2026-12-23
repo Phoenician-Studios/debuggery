@@ -1,11 +1,12 @@
 import { topics } from '../dsa/catalog.ts';
 import { topicHref, topicsHref } from '../dsa/dsaRoute.ts';
-import type { TopicKind, TopicSpec } from '../dsa/topic.ts';
+import type { TopicSpec } from '../dsa/topic.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
-import { subjectOf } from '../dsa/subjects.ts';
 import { conceptName } from '../concepts/concepts.ts';
-import { findTrack, type Depth, type TrackId } from '../lessons/tracks.ts';
+import { findTrack, type TrackId } from '../lessons/tracks.ts';
 import { lessonHref, trackHref } from '../practice/practiceRoute.ts';
+import type { Depth } from './depth.ts';
+import { byStage } from './stages.ts';
 
 /** A lesson or another page, as the Learn page lists it. */
 export interface SubjectPage {
@@ -14,8 +15,8 @@ export interface SubjectPage {
   summary: string;
   minutes: number;
   href: string;
-  /** Where its subject's own page lists it. */
-  listedAt: string;
+  /** Where to go to start from it: its stage, or the page itself in a subject without stages. */
+  startHref: string;
   depth: Depth;
   /** Other names it can be found by. */
   terms: readonly string[];
@@ -45,30 +46,25 @@ function trackSubject(id: TrackId): Subject {
     id,
     name,
     about,
-    after: after && findTrack(after as TrackId).name,
+    after: after && findTrack(after).name,
     href: trackHref(id),
     unit: 'lessons',
-    pages: lessonsIn(id).map((lesson) => ({
-      ...lesson,
-      href: lessonHref(lesson.id),
-      listedAt: trackHref(id, lesson.stage),
-      depth: stages?.find((stage) => stage.id === lesson.stage)?.depth ?? 'basics',
-      terms: [...lesson.terms, ...lesson.concepts.map(conceptName)],
-    })),
+    pages: byStage(lessonsIn(id), stages).flatMap(({ stage, lessons }) =>
+      lessons.map((lesson) => ({
+        ...lesson,
+        href: lessonHref(lesson.id),
+        startHref: trackHref(id, stage.id),
+        depth: stage.depth,
+        terms: [...lesson.terms, ...lesson.concepts.map(conceptName)],
+      })),
+    ),
   };
 }
-
-const topicDepths: Readonly<Record<TopicKind, Depth>> = {
-  cost: 'basics',
-  structure: 'everyday',
-  algorithm: 'deep',
-};
 
 const topicPage = (topic: TopicSpec): SubjectPage => ({
   ...topic,
   href: topicHref(topic),
-  listedAt: topicsHref(subjectOf(topic.kind).id),
-  depth: topicDepths[topic.kind],
+  startHref: topicHref(topic),
   terms: [...topic.terms, ...topic.builds.map(({ title }) => title)],
 });
 

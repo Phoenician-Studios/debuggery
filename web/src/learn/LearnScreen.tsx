@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { lessons } from '../lessons/catalog.ts';
-import { findTrack, type Depth } from '../lessons/tracks.ts';
+import type { LessonSpec } from '../lessons/lessonSpec.ts';
+import { findTrack } from '../lessons/tracks.ts';
 import { lessonHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
+import { readChosenDepth, saveChosenDepth } from './chosenDepth.ts';
 import { Constellation } from './Constellation.tsx';
+import type { Depth } from './depth.ts';
 import { DepthChoice } from './DepthChoice.tsx';
-import { depthName, readSavedDepth, saveDepth } from './depths.ts';
+import { depthNames } from './depthNames.ts';
 import { findPages } from './findPages.ts';
 import { PageFinder } from './PageFinder.tsx';
 import { shelves, type Subject, type SubjectPage } from './shelves.ts';
@@ -26,10 +29,11 @@ interface LearnScreenProps {
 export function LearnScreen({ readIds, store }: LearnScreenProps) {
   const headingRef = usePageHeading();
   const [search, setSearch] = useSearch();
-  const [depth, setDepth] = useState(() => readSavedDepth(store));
+  const [depth, setDepth] = useState(() => readChosenDepth(store));
+  const next = whereYouStopped(readIds);
   const chooseDepth = (chosen: Depth | undefined) => {
     setDepth(chosen);
-    saveDepth(store, chosen);
+    saveChosenDepth(store, chosen);
   };
   return (
     <div className="learn">
@@ -37,9 +41,10 @@ export function LearnScreen({ readIds, store }: LearnScreenProps) {
         Learn
       </h1>
       <p>Short lessons, each about one idea. Every example shows what it prints.</p>
-      <WhereToGo depth={depth} readIds={readIds} />
+      {next && <KeepReading lesson={next} />}
       <PageFinder search={search} onSearch={setSearch} found={findPages(search, subjects)} />
       <DepthChoice depth={depth} onChange={chooseDepth} />
+      {readIds.length === 0 && (!depth || depth === 'basics') && <FirstLesson />}
       {shelves.map((shelf) => (
         <section key={shelf.name}>
           <h2>{shelf.name}</h2>
@@ -56,27 +61,21 @@ export function LearnScreen({ readIds, store }: LearnScreenProps) {
   );
 }
 
-interface WhereToGoProps {
-  depth: Depth | undefined;
-  readIds: readonly string[];
+function KeepReading({ lesson }: { lesson: LessonSpec }) {
+  return (
+    <p className="learn__next">
+      <span>You were reading {findTrack(lesson.track).name}.</span>
+      <a className="button" href={lessonHref(lesson.id)}>
+        Continue with {lesson.title} →
+      </a>
+    </p>
+  );
 }
 
-/** The next lesson for somebody who has read some, or the very first one for a beginner. */
-function WhereToGo({ depth, readIds }: WhereToGoProps) {
-  const next = whereYouStopped(readIds);
-  if (next) {
-    return (
-      <p className="learn__next">
-        <span>You were reading {findTrack(next.track).name}.</span>
-        <a className="button" href={lessonHref(next.id)}>
-          Continue with {next.title} →
-        </a>
-      </p>
-    );
-  }
+/** For somebody who hasn't read anything. It's below the choice, which would move otherwise. */
+function FirstLesson() {
   const [first] = lessons;
-  const isPastTheBasics = depth === 'everyday' || depth === 'deep';
-  if (readIds.length > 0 || isPastTheBasics || !first) return null;
+  if (!first) return null;
   return (
     <p className="learn__next">
       <span>Not sure where to start? If you can write a loop and a function, you’re ready.</span>
@@ -104,7 +103,7 @@ function SubjectCard({ subject, depth, readIds }: SubjectCardProps) {
   return (
     <a
       className={depth && !start ? 'subject-card subject-card--empty' : 'subject-card'}
-      href={start?.first.listedAt ?? href}
+      href={start?.first.startHref ?? href}
     >
       <Constellation
         name={id}
@@ -119,7 +118,7 @@ function SubjectCard({ subject, depth, readIds }: SubjectCardProps) {
         </span>
       )}
       <span className="subject-card__meta">
-        {depth && !start && `Nothing under ${depthName(depth)} yet · `}
+        {depth && !start && `Nothing under ${depthNames[depth]} yet · `}
         {shown.length} {unit} · {readingTime(shown)}
         {readCount > 0 && ` · ${readCount} read`}
         {after && ` · Builds on ${after}`}

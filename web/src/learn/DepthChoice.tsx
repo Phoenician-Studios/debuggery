@@ -1,6 +1,6 @@
 import { useId } from 'react';
-import type { Depth } from '../lessons/tracks.ts';
-import { depths } from './depths.ts';
+import { depths, type Depth } from './depth.ts';
+import { depthNames } from './depthNames.ts';
 
 interface DepthChoiceProps {
   /** Undefined shows everything. */
@@ -8,30 +8,35 @@ interface DepthChoiceProps {
   onChange: (depth: Depth | undefined) => void;
 }
 
-const everything = { id: undefined, name: 'Everything', about: 'Every subject from its start.' };
+/** Who each choice is for, in the reader's own words. */
+const about = {
+  all: 'Every subject from its start.',
+  basics: 'You’re new to the subject and want the ideas the rest is built on.',
+  everyday: 'You know the basics and want what comes up in most weeks on the job.',
+  deep: 'You use it already and want what goes wrong under load, at scale or once in a while.',
+};
 
 /** Radio buttons that point every subject at its basics, its everyday parts or its hard parts. */
 export function DepthChoice({ depth, onChange }: DepthChoiceProps) {
   const name = useId();
-  const choices = [everything, ...depths];
   return (
     <div className="depth-choice">
       <fieldset>
         <legend>Show me</legend>
-        {choices.map((choice) => (
-          <label key={choice.name}>
+        {[undefined, ...depths].map((choice) => (
+          <label key={choice ?? 'all'}>
             <input
               type="radio"
               className="visually-hidden"
               name={name}
-              checked={choice.id === depth}
-              onChange={() => onChange(choice.id)}
+              checked={choice === depth}
+              onChange={() => onChange(choice)}
             />
-            {choice.name}
+            {choice ? depthNames[choice] : 'Everything'}
           </label>
         ))}
       </fieldset>
-      <p role="status">{choices.find(({ id }) => id === depth)?.about}</p>
+      <p role="status">{about[depth ?? 'all']}</p>
     </div>
   );
 }

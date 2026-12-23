@@ -76,7 +76,9 @@ describe('Learn', () => {
     expect(box).toHaveValue('idempotency');
     await user.clear(box);
     await user.type(box, 'zebra');
-    expect(within(screen.getByRole('search')).getByRole('status')).toHaveTextContent(/^Nothing about that yet/);
+    expect(within(screen.getByRole('search')).getByRole('status')).toHaveTextContent(
+      /^Nothing about that yet/,
+    );
     expect(within(screen.getByRole('search')).queryByRole('link')).not.toBeInTheDocument();
   });
 

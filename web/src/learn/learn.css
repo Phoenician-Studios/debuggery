@@ -133,6 +133,10 @@
   margin-top: 1rem;
 }
 
+.depth-choice + .learn__next {
+  margin-top: 0.75rem;
+}
+
 .learn__subjects {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
@@ -248,6 +252,12 @@
 .stage-links a:hover {
   border-color: var(--ink-soft);
   background: var(--panel-raised);
+}
+
+@media (width < 40rem) {
+  .stage-links a {
+    flex-direction: column;
+  }
 }
 
 .stage-links__name {

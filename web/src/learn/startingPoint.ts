@@ -1,4 +1,4 @@
-import type { Depth } from '../lessons/tracks.ts';
+import type { Depth } from './depth.ts';
 import type { Shelf, Subject, SubjectPage } from './shelves.ts';
 
 export interface StartingPoint {

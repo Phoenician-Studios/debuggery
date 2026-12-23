@@ -1,11 +1,12 @@
 {
   "id": "db-query-plans",
   "track": "databases",
-  "order": 2,
+  "order": 3,
+  "stage": "finding-rows-fast",
+  "buildsOn": ["db-indexes"],
   "title": "Reading a query plan",
   "summary": "What the database is really doing when a query is slow.",
   "terms": ["explain", "sequential scan"],
   "minutes": 6,
-  "concepts": ["queries"],
-  "buildsOn": ["db-indexes"]
+  "concepts": ["queries"]
 }

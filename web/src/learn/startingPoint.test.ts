@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Depth } from '../lessons/tracks.ts';
+import type { Depth } from './depth.ts';
 import type { Subject, SubjectPage } from './shelves.ts';
 import { sortForDepth, startingPoint } from './startingPoint.ts';
 
@@ -10,7 +10,7 @@ const page = (id: string, depth: Depth): SubjectPage => ({
   terms: [],
   minutes: 5,
   href: `#/${id}`,
-  listedAt: '#/',
+  startHref: '#/',
   depth,
 });
 

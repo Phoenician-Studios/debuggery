@@ -1,11 +1,12 @@
 {
   "id": "react-effect-loops",
   "track": "react",
-  "order": 6,
+  "order": 10,
+  "stage": "drawing-too-often",
+  "buildsOn": ["react-effects", "react-memo"],
   "title": "Effects that never stop",
   "summary": "Why the same request goes out again and again.",
   "terms": ["useEffect"],
   "minutes": 5,
-  "concepts": ["effects", "references"],
-  "buildsOn": ["react-effects", "react-memo"]
+  "concepts": ["effects", "references"]
 }
