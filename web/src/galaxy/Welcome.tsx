@@ -1,15 +1,14 @@
-import { levelHref } from '../bug-hunt/useHashRoute.ts';
+import { homeHref, levelHref } from '../bug-hunt/useHashRoute.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import { travelHandlers, type StarLinks } from './starLinks.ts';
 
 interface WelcomeProps {
   firstLevel: LevelSummary;
   links: StarLinks;
-  onExplain: () => void;
 }
 
 /** What Debuggery is and where to begin, for someone who hasn't solved anything yet. */
-export function Welcome({ firstLevel, links, onExplain }: WelcomeProps) {
+export function Welcome({ firstLevel, links }: WelcomeProps) {
   return (
     <>
       <h1 tabIndex={-1}>Find the bug</h1>
@@ -24,9 +23,9 @@ export function Welcome({ firstLevel, links, onExplain }: WelcomeProps) {
       >
         Start with an easy one →
       </a>
-      <button type="button" className="text-button welcome__explain" onClick={onExplain}>
+      <a className="welcome__explain" href={homeHref}>
         See how it works
-      </button>
+      </a>
     </>
   );
 }

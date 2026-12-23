@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { missPhrase } from '../miss/miss.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { loadTravelLog } from '../galaxy/travelLog.ts';
@@ -9,7 +9,7 @@ import { goTo } from '../test/goTo.ts';
 import { BugHunt } from './BugHunt.tsx';
 import { recordings } from '../test/recordings.ts';
 import { inMemoryStore, type KeyValueStore } from './progress.ts';
-import { galaxyHref, levelHref } from './useHashRoute.ts';
+import { galaxyHref, levelHref, universeHref } from './useHashRoute.ts';
 import { required } from '../test/required.ts';
 
 const level = required(
@@ -24,6 +24,8 @@ const wrongFix = required(
   level.fixes.find((fix) => !fix.correct),
   'a wrong Fix option',
 );
+
+beforeEach(() => goTo(universeHref));
 
 afterEach(() => {
   cleanup();
@@ -235,7 +237,10 @@ describe('Bug Hunt', () => {
     const { container } = render(<BugHunt store={inMemoryStore()} />);
     goTo(hash);
     expect(screen.getByRole('heading', { name: 'No star here' })).toHaveFocus();
-    expect(screen.getByRole('link', { name: 'Go to the map' })).toHaveAttribute('href', '#/');
+    expect(screen.getByRole('link', { name: 'Go to the map' })).toHaveAttribute(
+      'href',
+      universeHref,
+    );
     await expectNoAxeViolations(container);
   });
 });

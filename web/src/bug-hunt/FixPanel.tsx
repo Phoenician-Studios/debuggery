@@ -10,6 +10,8 @@ import type { WrittenFixVerdict } from './writtenFix.ts';
 const WrittenFixEditor = lazy(() => import('./WrittenFixEditor.tsx'));
 
 interface FixPanelProps {
+  /** The line that needs fixing, so nobody has to scroll back to it. */
+  foundLine: ReactNode;
   fixes: readonly FixOption[];
   rejectedFixIds: readonly string[];
   onChoose: (fixId: string) => void;
@@ -29,7 +31,7 @@ interface WritingSetup {
 }
 
 /** Where the player fixes the bug once they've found it: by writing a fix, picking one, or both. */
-export function FixPanel({ fixes, rejectedFixIds, onChoose, writing }: FixPanelProps) {
+export function FixPanel({ foundLine, fixes, rejectedFixIds, onChoose, writing }: FixPanelProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -43,6 +45,7 @@ export function FixPanel({ fixes, rejectedFixIds, onChoose, writing }: FixPanelP
       <h2 id="fix-panel-heading" ref={headingRef} tabIndex={-1}>
         How would you fix it?
       </h2>
+      {foundLine}
       {writing ? (
         <FixTabs
           initial={writing.startOn}

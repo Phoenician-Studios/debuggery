@@ -1,6 +1,7 @@
+import { StepList, type Step } from '../StepList.tsx';
 import type { Stage } from './investigation.ts';
 
-const steps: { stage: Stage; name: string; how: string }[] = [
+const steps: (Step & { stage: Stage })[] = [
   {
     stage: 'find-the-cause',
     name: 'Find the cause',
@@ -18,21 +19,5 @@ const steps: { stage: Stage; name: string; how: string }[] = [
 export function Steps({ stage }: { stage: Stage }) {
   const currentIndex =
     stage === 'resolved' ? steps.length : steps.findIndex((step) => step.stage === stage);
-  return (
-    <ol className="steps" aria-label="Steps">
-      {steps.map(({ name, how }, index) => {
-        const isCurrent = index === currentIndex;
-        const isDone = index < currentIndex;
-        return (
-          <li key={name} data-done={isDone} aria-current={isCurrent ? 'step' : undefined}>
-            <span className="steps__name">
-              {name}
-              {isDone && <span className="steps__done"> Done</span>}
-            </span>
-            {isCurrent && <span className="steps__how">{how}</span>}
-          </li>
-        );
-      })}
-    </ol>
-  );
+  return <StepList steps={steps} currentIndex={currentIndex} />;
 }

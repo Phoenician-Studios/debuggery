@@ -10,3 +10,6 @@ export const levels: readonly LevelSummary[] = [...summaries].sort(
 export function findLevel(id: string): LevelSummary | undefined {
   return levels.find((level) => level.id === id);
 }
+
+/** Where newcomers are sent: a short file and a bug that anyone who has used a list can follow. */
+export const firstLevelId = 'pagination-gap';

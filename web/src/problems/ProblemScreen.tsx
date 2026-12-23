@@ -87,6 +87,10 @@ export function ProblemScreen({
       </div>
 
       <div className="problem__work">
+        <p className="problem__prompt">
+          <strong>Write your code here, then run the tests.</strong> Nothing is scored, so run them
+          as often as you like.
+        </p>
         <CodeEditor
           key={restarts}
           label="Your code"

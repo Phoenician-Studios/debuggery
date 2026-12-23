@@ -675,8 +675,14 @@ button:disabled {
 
 .welcome__explain {
   display: block;
-  min-height: 2.75rem;
+  width: fit-content;
   margin: 0.4rem auto 0;
+  padding: 0.6rem;
+  color: var(--ink-soft);
+}
+
+.welcome__explain:hover {
+  color: var(--ink);
 }
 
 .next-up {
@@ -1078,8 +1084,70 @@ button:disabled {
   color: var(--ink-soft);
 }
 
-.level__hint {
-  margin: 1.25rem 0 0;
+.level .steps {
+  margin-top: 1.5rem;
+}
+
+.level__prompt {
+  margin: 0 0 0.75rem;
+}
+
+.steps {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  column-gap: 0.6rem;
+  color: var(--ink-soft);
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 650;
+}
+
+.steps li[aria-current] {
+  color: var(--ink);
+}
+
+.steps li[aria-current]::before {
+  border-color: var(--star);
+  background: var(--star);
+  color: #1b1408;
+}
+
+.steps li[data-done='true']::before {
+  border-color: var(--good);
+  color: var(--good);
+}
+
+.steps__name {
+  align-self: center;
+  font-weight: 650;
+}
+
+.steps__done {
+  color: var(--good);
+  font-weight: 400;
+}
+
+.steps__how {
+  grid-column: 2;
 }
 
 .status-bar {
@@ -1600,6 +1668,10 @@ button:disabled {
   margin: 1.25rem 0 0;
 }
 
+.fix-panel__bug {
+  margin: 0 0 1.25rem;
+}
+
 .bug-and-fix__part {
   --side: var(--bad);
   min-width: 0;
@@ -1633,11 +1705,11 @@ button:disabled {
 
 /* A phone needs the panel's whole width to fit most names on one line. */
 @media (max-width: 30rem) {
-  .bug-and-fix {
+  .solved .bug-and-fix {
     margin-inline: -1.5rem;
   }
 
-  .bug-and-fix__part {
+  .solved .bug-and-fix__part {
     padding-inline: calc(1.5rem - 3px) 0.5rem;
     border-radius: 0;
   }

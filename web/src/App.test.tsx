@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import type { ProgressUpdate } from '../../shared/progress.ts';
 import { recordings } from './test/recordings.ts';
 import { bestScoresKey, loadBestScores, persistBestScores } from './bug-hunt/progress.ts';
-import { galaxyHref, levelHref } from './bug-hunt/useHashRoute.ts';
+import { galaxyHref, homeHref, levelHref, universeHref } from './bug-hunt/useHashRoute.ts';
 import { noProgress } from './progress-sync/browserProgress.ts';
 import { App } from './App.tsx';
 import { expectNoAxeViolations } from './test/axe.ts';
@@ -15,6 +15,7 @@ import { goTo } from './test/goTo.ts';
 // Loading a page for the first time can outlast the wait for its heading on a busy machine.
 beforeAll(async () => {
   await Promise.all([
+    import('./bug-hunt/BugHunt.tsx'),
     import('./problems/ProblemSection.tsx'),
     import('./problems/ProblemsScreen.tsx'),
     import('./lessons/LessonSection.tsx'),
@@ -34,7 +35,9 @@ afterEach(() => {
 async function solve(level: (typeof recordings)[number]) {
   const user = userEvent.setup();
   goTo(levelHref(level.id));
-  await user.click(screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }));
+  await user.click(
+    await screen.findByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }),
+  );
   await user.click(screen.getByText(level.fixes.find((fix) => fix.correct)?.summary ?? ''));
 }
 
@@ -52,7 +55,9 @@ describe('App', () => {
   });
 
   it('moves between Bug Hunt, Problems and Learn', async () => {
+    goTo(universeHref);
     const { container } = render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Find the bug' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).toHaveAttribute('aria-current');
 
     goTo('#/problems');
@@ -73,15 +78,22 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
   });
 
+  it('opens on the home page, and the logo leads back to it', async () => {
+    const { container } = render(<App />);
+    expect(screen.getByRole('heading', { name: 'Get good at finding bugs' })).toBeInTheDocument();
+    expect(container.querySelector('nav [aria-current]')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Debuggery' })).toHaveAttribute('href', homeHref);
+    await expectNoAxeViolations(container);
+  });
+
   it('links to the privacy page from the map, even when nobody can sign in', async () => {
     vi.stubGlobal('fetch', () =>
       Promise.resolve(Response.json({ signInAvailable: false, player: null })),
     );
+    goTo(universeHref);
     render(<App />);
-    expect(await screen.findByRole('link', { name: 'Privacy' })).toHaveAttribute(
-      'href',
-      '#/privacy',
-    );
+    await screen.findByRole('heading', { name: 'Find the bug' });
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '#/privacy');
     expect(screen.queryByRole('button', { name: /Sign in/ })).not.toBeInTheDocument();
   });
 
@@ -90,10 +102,11 @@ describe('App', () => {
     expect(document.title).toBe('Debuggery');
 
     const [level, otherLevel] = recordings;
+    const isTitled = (title: string) => waitFor(() => expect(document.title).toBe(title));
     goTo(levelHref(otherLevel?.id ?? ''));
-    expect(document.title).toBe(`${otherLevel?.title} · Debuggery`);
+    await isTitled(`${otherLevel?.title} · Debuggery`);
     goTo(levelHref(level?.id ?? ''));
-    expect(document.title).toBe(`${level?.title} · Debuggery`);
+    await isTitled(`${level?.title} · Debuggery`);
     goTo(galaxyHref('java'));
     expect(document.title).toBe('Java · Bug Hunt · Debuggery');
     goTo('#/learn');
@@ -101,11 +114,9 @@ describe('App', () => {
     expect(document.title).toBe('Learn · Debuggery');
     goTo('#/lessons/generics');
     await screen.findByRole('heading', { name: 'Generics' });
-    await waitFor(() =>
-      expect(document.title).toBe('Generics · JavaScript and TypeScript · Debuggery'),
-    );
+    await isTitled('Generics · JavaScript and TypeScript · Debuggery');
     goTo('#/admin');
-    expect(document.title).toBe('Admin view · Debuggery');
+    await isTitled('Admin view · Debuggery');
     goTo('#/nowhere');
     expect(document.title).toBe('No star here · Debuggery');
     goTo('');
@@ -150,6 +161,7 @@ describe('App', () => {
       sent.push(JSON.parse(String(init?.body)) as ProgressUpdate);
       return Response.json({ ...noProgress, playerId: 42, lastResetId: 'first' });
     });
+    goTo(universeHref);
     render(<App />);
     await screen.findByText('Your progress is saved.');
 

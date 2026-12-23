@@ -207,6 +207,10 @@
   font-weight: 650;
 }
 
+.problem__prompt {
+  margin: 0 0 0.75rem;
+}
+
 .problem__actions {
   display: flex;
   flex-wrap: wrap;
