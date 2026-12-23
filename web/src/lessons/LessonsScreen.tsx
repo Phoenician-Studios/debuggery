@@ -1,3 +1,4 @@
+import { topicsHref } from '../dsa/dsaRoute.ts';
 import { lessonHref, problemsHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { lessonsIn } from './catalog.ts';
@@ -12,7 +13,8 @@ export function LessonsScreen() {
       </h1>
       <p>
         Short reads, each about one idea. The JavaScript and TypeScript ones go with the{' '}
-        <a href={problemsHref}>problems</a>.
+        <a href={problemsHref}>problems</a>. <a href={topicsHref}>Data structures</a> have pages of
+        their own, in TypeScript, Java and Python.
       </p>
       <nav aria-label="Subjects">
         <ul className="lesson-tracks">

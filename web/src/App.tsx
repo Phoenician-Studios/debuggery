@@ -3,22 +3,29 @@ import { AccountPanel } from './account/AccountPanel.tsx';
 import { BugHunt } from './bug-hunt/BugHunt.tsx';
 import { browserStore } from './bug-hunt/progress.ts';
 import { universeHref, useHash } from './bug-hunt/useHashRoute.ts';
+import { parseDsaRoute } from './dsa/dsaRoute.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { lessonsHref, parsePracticeRoute, problemsHref } from './practice/practiceRoute.ts';
 import { useAccount } from './progress-sync/useAccount.ts';
 
 // The editor is the biggest thing on the site, and Bug Hunt has no use for it.
 const PracticeSection = lazy(() => import('./practice/PracticeSection.tsx'));
+const DsaSection = lazy(() => import('./dsa/DsaSection.tsx'));
 
 export function App() {
   const [store] = useState(browserStore);
   const account = useAccount(store);
   const hash = useHash();
   const practiceRoute = parsePracticeRoute(hash);
+  const dsaRoute = parseDsaRoute(hash);
   const links = [
-    { name: 'Bug Hunt', href: universeHref, isCurrent: !practiceRoute },
+    { name: 'Bug Hunt', href: universeHref, isCurrent: !practiceRoute && !dsaRoute },
     { name: 'Problems', href: problemsHref, isCurrent: hash.startsWith(problemsHref) },
-    { name: 'Lessons', href: lessonsHref, isCurrent: hash.startsWith(lessonsHref) },
+    {
+      name: 'Lessons',
+      href: lessonsHref,
+      isCurrent: hash.startsWith(lessonsHref) || dsaRoute !== null,
+    },
   ];
 
   return (
@@ -36,10 +43,13 @@ export function App() {
         </nav>
       </header>
       <main>
-        {practiceRoute ? (
+        {practiceRoute || dsaRoute ? (
           <LoadBoundary>
             <Suspense fallback={<p className="notice">Loading…</p>}>
-              <PracticeSection route={practiceRoute} store={store} onProgress={account.save} />
+              {practiceRoute && (
+                <PracticeSection route={practiceRoute} store={store} onProgress={account.save} />
+              )}
+              {dsaRoute && <DsaSection route={dsaRoute} store={store} />}
             </Suspense>
           </LoadBoundary>
         ) : (

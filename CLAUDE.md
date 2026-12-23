@@ -39,6 +39,12 @@ Statuses: To Do > In Progress > In Review > Done.
 - A Lesson never uses a Level's code, story or numbers, and never names a Level.
 - The output under a Lesson's example is what the code printed. Run `pnpm lessons:check`.
 
+## Data structure pages
+
+- Explain the idea once, in words that fit every language. Anything about one language goes in its own section.
+- All three versions of a Build print the same thing. Run `pnpm dsa:check`.
+- Write for the versions in `web/src/dsa/languages.ts`, and use what the language offers today.
+
 ## Quality bar
 
 **Layout**

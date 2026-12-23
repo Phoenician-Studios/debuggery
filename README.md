@@ -37,21 +37,39 @@ Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every `t
 
 `pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example. Neither needs anything generated, so adding a folder is enough to put it on the site.
 
+## Data structures
+
+Each page at `#/dsa` explains one data structure, shows how to build it in more than one way, and can switch between TypeScript, Java and Python. [ADR 0009](docs/adr/0009-one-page-per-structure-three-languages.md) explains the choices behind it.
+
+A page lives in `dsa/<id>/`:
+
+| Path                                              | What it is                                                          |
+| ------------------------------------------------- | ------------------------------------------------------------------- |
+| `topic.json`                                      | Title, summary, the Builds in order, what each operation costs      |
+| `overview.md`                                     | What it is and what matters most, in no particular language         |
+| `builds/<build>/notes.md`                         | How this Build works and what it gives up                           |
+| `builds/<build>/example.ts`, `.java` and `.py`    | The same program three times                                        |
+| `builds/<build>/output.txt`                       | What all three print                                                |
+| `languages/typescript.md`, `java.md`, `python.md` | What the language already has, with examples like those in a Lesson |
+
+Adding a folder is enough to put it on the site. `pnpm dsa:check` runs every example, and `pnpm dsa:check python` only runs one language. It needs the exact versions in `web/src/dsa/languages.ts`, with `java` and `python3` on your path.
+
 ## Commands
 
 Needs Node 22.18+ and pnpm (`corepack enable`).
 
-| Task                              | Command                                                         |
-| --------------------------------- | --------------------------------------------------------------- |
-| Install                           | `pnpm install`                                                  |
-| Dev server                        | `pnpm dev`                                                      |
-| Typecheck, lint, format, tests    | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` |
-| Build the static site             | `pnpm build` (output in `dist/`)                                |
-| Try the built site with its API   | `pnpm build`, then `pnpm preview:api`                           |
-| Deploy to Cloudflare              | `pnpm run deploy:dev`, `pnpm run deploy:production`             |
-| Record or check every Level       | `pnpm levels:record`, `pnpm levels:check`                       |
-| Check every Problem and Lesson    | `pnpm problems:check`, `pnpm lessons:check`                     |
-| Practise a Level in the Workbench | `pnpm workbench list`, see below                                |
+| Task                               | Command                                                         |
+| ---------------------------------- | --------------------------------------------------------------- |
+| Install                            | `pnpm install`                                                  |
+| Dev server                         | `pnpm dev`                                                      |
+| Typecheck, lint, format, tests     | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` |
+| Build the static site              | `pnpm build` (output in `dist/`)                                |
+| Try the built site with its API    | `pnpm build`, then `pnpm preview:api`                           |
+| Deploy to Cloudflare               | `pnpm run deploy:dev`, `pnpm run deploy:production`             |
+| Record or check every Level        | `pnpm levels:record`, `pnpm levels:check`                       |
+| Check every Problem and Lesson     | `pnpm problems:check`, `pnpm lessons:check`                     |
+| Check every data structure example | `pnpm dsa:check`                                                |
+| Practise a Level in the Workbench  | `pnpm workbench list`, see below                                |
 
 ## The Workbench
 

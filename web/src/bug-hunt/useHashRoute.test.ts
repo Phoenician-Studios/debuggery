@@ -1,5 +1,13 @@
-import { expect, it } from 'vitest';
-import { adminHref, galaxyHref, levelHref, parseRoute, universeHref } from './useHashRoute.ts';
+// @vitest-environment jsdom
+import { expect, it, vi } from 'vitest';
+import {
+  adminHref,
+  galaxyHref,
+  levelHref,
+  parseRoute,
+  replaceHash,
+  universeHref,
+} from './useHashRoute.ts';
 
 it.each([
   ['', { screen: 'map' }],
@@ -10,4 +18,16 @@ it.each([
   [adminHref, { screen: 'admin' }],
 ])('reads %j', (hash, route) => {
   expect(parseRoute(hash)).toEqual(route);
+});
+
+it('replaces the address without adding to the history', () => {
+  const onChange = vi.fn();
+  window.addEventListener('hashchange', onChange);
+  const steps = window.history.length;
+  replaceHash('#/dsa/stack/java');
+  window.removeEventListener('hashchange', onChange);
+
+  expect(window.location.hash).toBe('#/dsa/stack/java');
+  expect(window.history.length).toBe(steps);
+  expect(onChange).toHaveBeenCalledOnce();
 });

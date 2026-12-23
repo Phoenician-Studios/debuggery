@@ -1,0 +1,156 @@
+/* Data structures: what these pages add to a lesson. */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.topic {
+  /* useKeepPlace looks after this, and the two would add up. */
+  overflow-anchor: none;
+  /* Wide enough for the longest line of code. The text stays at a comfortable width. */
+  max-width: 59rem;
+}
+
+.topic :is(.prose, .cost-table) {
+  max-width: 44rem;
+}
+
+/* Keeps whatever takes focus clear of the switch. */
+.topic :is(h2, a, button, [tabindex]) {
+  scroll-margin-top: 5.5rem;
+}
+
+.topic__summary {
+  margin-top: 0.5rem;
+  color: var(--ink-soft);
+}
+
+.topic__contents ul {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.topic__contents .text-button {
+  text-align: left;
+}
+
+.language-switch {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  min-width: 0;
+  margin: 0 0 1.5rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background: var(--panel);
+  box-shadow: 0 0 0.5rem 0.25rem var(--space);
+}
+
+/* The marker that slides to the chosen language. */
+.language-switch::before {
+  content: '';
+  position: absolute;
+  inset: 0.25rem auto 0.25rem 0.25rem;
+  width: calc((100% - 0.5rem) / 3);
+  border-radius: 2rem;
+  background: var(--starlight);
+  transform: translateX(calc(100% * var(--chosen)));
+  transition: transform 0.2s ease-out;
+}
+
+.language-switch__choice {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  column-gap: 0.4rem;
+  min-height: 2.75rem;
+  border-radius: 2rem;
+  font-weight: 650;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.language-switch__choice:has(:checked) {
+  color: #1b1408;
+}
+
+.language-switch__choice:has(:focus-visible) {
+  outline: 3px solid #8fc1ff;
+  outline-offset: 3px;
+}
+
+.language-switch__version {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.cost-table {
+  overflow-x: auto;
+}
+
+.cost-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.cost-table :is(th, td) {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.cost-table thead th {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+  font-weight: 550;
+  vertical-align: bottom;
+}
+
+.cost-table tbody th {
+  min-width: 11rem;
+  font-weight: 650;
+}
+
+.cost-table td {
+  min-width: 5.5rem;
+}
+
+.cost-table__why {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+@media (width < 40rem) {
+  .cost-table {
+    font-size: 0.9rem;
+  }
+
+  .cost-table tbody th {
+    min-width: 8.5rem;
+  }
+
+  .cost-table td {
+    min-width: 4rem;
+  }
+
+  .cost-table__why {
+    font-size: 0.8125rem;
+  }
+}

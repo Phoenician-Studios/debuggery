@@ -7,7 +7,8 @@ import { difference, type Checker, type Example } from '../example.ts';
 export const checkJava: Checker = async (examples, scratchDir) => {
   const mistakes: string[] = [];
   for (const { name, code, output } of examples) {
-    const file = join(scratchDir, `${name}.java`);
+    // A file without a class around its main method has to have a name that could be a class.
+    const file = join(scratchDir, `${name.replaceAll('-', '_')}.java`);
     await writeFile(file, code);
     mistakes.push(...difference(name, printedBy(await runJava([file], scratchDir)), output));
   }

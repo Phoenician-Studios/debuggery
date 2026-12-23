@@ -4,6 +4,8 @@ import { conceptName, relatedBy } from '../concepts/concepts.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { CodeEditor } from '../editor/CodeEditor.tsx';
 import { lessonsIn } from '../lessons/catalog.ts';
+import { getsThePhrase } from '../miss/miss.ts';
+import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { lessonHref, problemHref, problemsHref } from '../practice/practiceRoute.ts';
 import { Prose } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
@@ -15,6 +17,7 @@ import { useTypeErrors, type StartTypeChecker } from '../typecheck/useTypeErrors
 import { problems } from './catalog.ts';
 import { Hints } from './Hints.tsx';
 import { loadDraft, loadSolved, saveDraft, saveSolved } from './notebook.ts';
+import { nextStep } from './nextStep.ts';
 import { projectFor, type Problem } from './problem.ts';
 import { Solution } from './Solution.tsx';
 import { TestResults } from './TestResults.tsx';
@@ -38,6 +41,7 @@ export function ProblemScreen({
   const [code, setCode] = useState(() => loadDraft(store, problem.id) ?? problem.starter);
   /** Counts the times the player started over, to give the editor a fresh copy. */
   const [restarts, setRestarts] = useState(0);
+  const [failedRuns, setFailedRuns] = useState(0);
   const { result, isRunning, run, clear } = useProjectRunner(startRun);
   const types = useTypeErrors(code, startTypeChecker);
   const isSolved = result !== null && !isRunning && allPassed(result);
@@ -48,7 +52,10 @@ export function ProblemScreen({
   }
 
   async function runTests() {
-    if (!allPassed(await run(projectFor(problem, code)))) return;
+    if (!allPassed(await run(projectFor(problem, code)))) {
+      setFailedRuns((count) => count + 1);
+      return;
+    }
     saveSolved(store, problem.id);
     onSolved?.();
   }
@@ -103,7 +110,13 @@ export function ProblemScreen({
 
         <p role="status" className="problem__status">
           {isRunning && 'Running…'}
-          {!isRunning && result && summarize(result)}
+          {!isRunning && result && (
+            <>
+              {!isSolved && getsThePhrase(failedRuns) && <MissPhrase />}
+              <span>{summarize(result)}</span>{' '}
+              <span className="problem__next-step">{nextStep(result)}</span>
+            </>
+          )}
         </p>
         {!isRunning && result && (
           <>
