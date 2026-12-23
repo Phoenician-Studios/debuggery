@@ -1,4 +1,4 @@
-A slow query is a question with an answer you can look up. Put `explain analyze` in front of it. The output is a tree: the steps that are indented most run first and pass their rows to the step above them.
+A slow query is a question with an answer you can look up. Put `explain analyze` in front of it. The output is a tree: each step gets its rows from the steps indented below it.
 
 ```sql
 create table author (id int primary key, name text);
