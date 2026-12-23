@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { describeLatest } from './feedback.ts';
 import { fieldsText, filterLogs } from './logLines.ts';
-import { clockTime, dayAndTime, preciseTime } from './moments.ts';
+import { clockTime, dayAndTime, groupByDay, preciseTime } from './moments.ts';
 import type { LogLine } from './recording.ts';
 import { buildShareText } from './shareText.ts';
 
@@ -35,6 +35,17 @@ it('shows times in UTC, wherever the player is', () => {
   expect(clockTime(at)).toBe('18:37:33');
   expect(preciseTime(at)).toBe('18:37:33.640');
   expect(dayAndTime(at)).toBe('Thu, Nov 12, 18:37');
+});
+
+it('groups moments by their day in UTC', () => {
+  const [late, early, next] = ['12T00:00:00Z', '12T23:59:00Z', '13T00:01:00Z'].map((at) => ({
+    at: `2026-11-${at}`,
+  }));
+  expect(groupByDay([late, early, next].filter((moment) => moment !== undefined))).toEqual([
+    { day: 'Thu, Nov 12', items: [late, early] },
+    { day: 'Fri, Nov 13', items: [next] },
+  ]);
+  expect(groupByDay([])).toEqual([]);
 });
 
 describe('describeLatest', () => {

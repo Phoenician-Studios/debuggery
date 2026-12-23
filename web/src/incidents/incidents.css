@@ -214,11 +214,24 @@
 
 .log-lines {
   max-height: 75svh;
+  overflow-y: auto;
+  scrollbar-color: var(--line) transparent;
+}
+
+.log-lines ol {
   margin: 0;
   padding: 0;
-  overflow-y: auto;
   list-style: none;
-  scrollbar-color: var(--line) transparent;
+}
+
+.log-lines h3 {
+  position: sticky;
+  top: 0;
+  margin: 0;
+  padding: 0.5rem var(--inset);
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 0.9rem;
 }
 
 .log-line {
@@ -446,9 +459,18 @@
 
 .timeline {
   max-width: 68ch;
+}
+
+.timeline ol {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.timeline h4 {
+  margin: 0.75rem 0 0.2rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
 }
 
 .timeline li {
