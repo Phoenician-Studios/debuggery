@@ -25,6 +25,7 @@ it('waits for the Problem, then opens it', async () => {
 
 it('offers a reload when the Problem does not arrive', async () => {
   vi.spyOn(console, 'error').mockReturnValue();
+  vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
   const { container } = renderPage('never-uploaded');
   expect(await screen.findByRole('button', { name: 'Reload' })).toBeInTheDocument();
   await expectNoAxeViolations(container);

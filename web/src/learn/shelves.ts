@@ -49,4 +49,5 @@ export const shelves: readonly { name: string; subjects: readonly Subject[] }[] 
     subjects: (['javascript', 'java', 'spring', 'react', 'angular'] as const).map(trackSubject),
   },
   { name: 'Foundations', subjects: [bigO, trackSubject('math'), dataStructures] },
+  { name: 'Designing systems', subjects: [trackSubject('system-design')] },
 ];

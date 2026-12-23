@@ -58,6 +58,16 @@ export function StepScene({ scene, frame }: { scene: Scene; frame: Frame }) {
           </g>
         );
       })}
+      {tags.map((tag, index) => {
+        const box = boxWithId.get(tag.at);
+        if (!box) return null;
+        const position = tags.slice(0, index).filter((other) => other.at === tag.at).length;
+        return (
+          <g key={tag.id} className="steps__tag" style={at(placeTag(box, position, frame))}>
+            <text>{tag.text}</text>
+          </g>
+        );
+      })}
       {boxes.map((box) => (
         <g
           key={box.id}
@@ -74,16 +84,6 @@ export function StepScene({ scene, frame }: { scene: Scene; frame: Frame }) {
           <text dy="0.35em">{box.text}</text>
         </g>
       ))}
-      {tags.map((tag, index) => {
-        const box = boxWithId.get(tag.at);
-        if (!box) return null;
-        const position = tags.slice(0, index).filter((other) => other.at === tag.at).length;
-        return (
-          <g key={tag.id} className="steps__tag" style={at(placeTag(box, position, frame))}>
-            <text>{tag.text}</text>
-          </g>
-        );
-      })}
     </svg>
   );
 }
