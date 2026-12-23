@@ -40,6 +40,7 @@ describe('LevelPage', () => {
 
   it("offers a reload when the Level can't be downloaded", async () => {
     vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     vi.mocked(recordingLoader.loadRecording).mockRejectedValue(new Error('Offline'));
     const { container } = renderLevel();
     expect(await screen.findByRole('alert')).toHaveTextContent(/^This page didn’t load\./);

@@ -19,16 +19,9 @@ export function findTopic(id: string): TopicSpec | undefined {
   return topics.find((topic) => topic.id === id);
 }
 
-const loaded = new Map<string, Promise<TopicContent>>();
-
-/** Has to give the same promise every time, because React's `use` waits for that one. */
-export type LoadContent = (topicId: string) => Promise<TopicContent>;
-
-export const loadTopicContent: LoadContent = (id) => {
-  const existing = loaded.get(id);
-  if (existing) return existing;
+/** Downloads everything on one topic's page. `openTopicContent` is the one for the page itself. */
+export async function loadTopicContent(id: string): Promise<TopicContent> {
   const load = contents[`../../../dsa/${id}/topic.json`];
-  const content = load ? load() : Promise.reject(new Error(`There is no topic called ${id}`));
-  loaded.set(id, content);
-  return content;
-};
+  if (!load) throw new Error(`There is no topic called ${id}`);
+  return load();
+}
