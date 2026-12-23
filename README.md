@@ -102,6 +102,10 @@ The deploy commands apply any new database migrations first. That needs D1 Edit 
 
 To deploy production from your own machine instead, run `pnpm wrangler login`, then `pnpm build` and `pnpm run deploy:production`.
 
+### Counting visits
+
+Cloudflare adds its Web Analytics script to both sites by itself, so it isn't in this repo. The numbers are in Cloudflare under Observability > Analytics > Web analytics, where debuggery.io covers both sites. Filter by Host to tell them apart. Every page counts as `/`, because the report ignores what comes after the `#`. To turn it off, open Manage site there and set the automatic setup to Disable. [0011](docs/adr/0011-cloudflare-counts-visits.md) says why it's on, and the privacy page has to match what it collects.
+
 ### Signing in with GitHub
 
 Each site has a GitHub OAuth app of its own. Until a site has both secrets, its sign-in button stays hidden and everything else works.
