@@ -1,0 +1,10 @@
+{
+  "id": "spring-testing",
+  "track": "spring",
+  "order": 13,
+  "title": "Testing a Spring application",
+  "summary": "How much of Spring to start, and what a tidy test database hides.",
+  "minutes": 8,
+  "concepts": ["testing", "persistence", "http-apis"],
+  "buildsOn": ["spring-rest", "spring-data-jpa", "spring-transactions"]
+}

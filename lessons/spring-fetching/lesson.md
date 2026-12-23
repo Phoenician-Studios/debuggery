@@ -1,6 +1,6 @@
 JPA loads related objects when you touch them. That's convenient, and it hides how often you go to the database. You load a list with one query. Then a loop reads something related from each item, and each time that's another query.
 
-The example counts them.
+The example has choirs with singers, and counts the queries. The interesting part is `ChoirReport` at the end. `oneByOne` loads the choirs and then touches the singers of each. `together` uses a query that asks for both.
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -107,7 +107,7 @@ class ChoirReport {
 
 One query for the choirs and one more for each of the four. That's why it's called the N+1 problem. With four choirs nobody notices. With 400 choirs and a database that's a millisecond or two away, the page takes most of a second, and no single query looks slow.
 
-`join fetch` asks for both in one go.
+`join fetch`, in `findAllWithSingers`, asks for both in one go.
 
 ## Which fix?
 

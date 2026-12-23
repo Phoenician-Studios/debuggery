@@ -1,4 +1,4 @@
-Say you want a function that returns the last item of a list. With `unknown[]` it takes any list, and gives you back something you can't use. A type parameter remembers what went in.
+Say you want a function that returns the last item of a list. If you say that it takes `unknown[]`, any list will do, but what you get back is `unknown` too, and TypeScript won't let you do anything with it. A type parameter remembers what went in. It's the name in angle brackets, and you choose it.
 
 ```ts
 function last<Item>(items: readonly Item[]): Item | undefined {
@@ -66,11 +66,11 @@ console.log(pluck(films, 'director'));
 [ undefined, undefined ]
 ```
 
-`years` is a `number[]`. The misspelt key is caught while you type, where plain JavaScript gives you a list of `undefined`.
+`years` is a `number[]`. `director` isn't a property of a film, and TypeScript says so while you type. Plain JavaScript gives you a list of `undefined`. (`@ts-expect-error` lets the example run in spite of the error.)
 
 ## Types made from types
 
-With the same pieces you can derive one type from another, so they never drift apart. The common ones are built in.
+With the same pieces you can derive one type from another, so they never drift apart. The common ones are built in. `Omit` leaves a property out, `Partial` makes them all optional, and `Record` is an object with these keys and that kind of value.
 
 ```ts
 interface Recipe {

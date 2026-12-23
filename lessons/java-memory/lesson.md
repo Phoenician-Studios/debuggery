@@ -113,5 +113,5 @@ That's a leak, and it's also one person's data showing up in another person's re
 ## Finding one
 
 1. Look at how much is in use right after each garbage collection. If that line keeps climbing, something is leaking. A line that goes up and down is normal.
-2. Start production with `-XX:+HeapDumpOnOutOfMemoryError`, so the evidence is saved. You can also take a dump at any time with `jcmd <pid> GC.heap_dump file.hprof`. It contains everything in memory, customers' data included, so treat it like the database.
+2. Start production with `-XX:+HeapDumpOnOutOfMemoryError`, so that a heap dump, a copy of everything in memory, is saved at that moment. You can also take a dump at any time with `jcmd <pid> GC.heap_dump file.hprof`. It contains your customers' data too, so treat it like the database.
 3. Open it in Eclipse Memory Analyzer. The dominator tree lists what holds the most. The path to the GC roots says why it's still there.

@@ -66,9 +66,9 @@ Read `error()` before `value()`. When loading has failed, `value()` throws. In a
 
 ## httpResource
 
-For a request to your own API, `httpResource` is shorter and goes through `HttpClient`, with its interceptors: `httpResource<Book>(() => '/api/books/' + this.id())`.
+For a request to your own API, `httpResource` is shorter and goes through `HttpClient`, so anything you've set up there for every request, such as adding a login token, still works: `httpResource<Book>(() => '/api/books/' + this.id())`.
 
-The type in the angle brackets is a promise you make, and nobody checks it. Pass `{ parse: bookSchema.parse }` with a Zod schema, and an answer with the wrong shape becomes an error here, and not a strange bug three screens further on.
+The type in the angle brackets is a promise you make, and nobody checks it. Describe the shape with a library such as Zod, pass `{ parse: bookSchema.parse }`, and an answer with the wrong shape becomes an error here, and not a strange bug three screens further on.
 
 ## Only for reading
 
@@ -120,4 +120,4 @@ Buy bread, Call Mia
 
 ## Where RxJS still fits
 
-For search as you type, or for a stream that keeps sending, use an observable. `rxResource` takes one as its loader, so you get the waiting from RxJS and the states from the resource.
+For search as you type, or for a server that keeps sending, use an RxJS observable. `rxResource` takes one as its loader, so you get the waiting from RxJS and the states from the resource.

@@ -4,6 +4,8 @@ Reading a value, changing it in your code and writing it back takes three steps.
 lost-update
 ```
 
+Here Ana and Ben each have a connection of their own. The comments say who sends the lines below them.
+
 ```sql
 create table shelf (item text primary key, jars int);
 insert into shelf values ('honey', 10);
@@ -37,7 +39,7 @@ Ben:
  7
 ```
 
-Ana took one jar and Ben took three. Six should be left, and the shelf says seven. A transaction around each person's steps wouldn't change this. By default, a transaction makes your steps succeed or fail together. It doesn't stop others from working in between.
+Ana took one jar and Ben took three. Six should be left, and the shelf says seven. A transaction is a group of steps between `begin` and `commit` that succeed or fail together. Putting one around each person's steps wouldn't change anything here. By default, it doesn't stop others from working in between.
 
 There are three good ways out.
 
@@ -73,7 +75,7 @@ Ben:
  6
 ```
 
-An update locks the rows it changes until its transaction ends, so Ben waits. When it's his turn, PostgreSQL reads the row again and takes three from nine. The `jars >= 3` part is checked again too. If too few are left, he gets `UPDATE 0`, so always look at that number.
+An update locks the rows it changes until its transaction ends, so Ben waits, which the output shows as `(waiting)`. When it's his turn, PostgreSQL reads the row again and takes three from nine. The `jars >= 3` part is checked again too. If too few are left, he gets `UPDATE 0`, so always look at that number.
 
 ## 2. Lock the row while you think
 
@@ -138,7 +140,7 @@ Ana: UPDATE 1
 Ben: UPDATE 0
 ```
 
-Ben changed no rows. Your code sees the 0 and can tell him that the page was edited in the meantime. This is an optimistic lock, and it's what `@Version` does in JPA.
+Ben changed no rows. Your code sees the 0 and can tell him that the page was edited in the meantime. This is an optimistic lock, and it's what `@Version` does in JPA, Java's usual way to work with a database.
 
 ## Which one?
 

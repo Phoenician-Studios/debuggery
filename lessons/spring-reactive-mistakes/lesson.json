@@ -1,0 +1,10 @@
+{
+  "id": "spring-reactive-mistakes",
+  "track": "spring",
+  "order": 16,
+  "title": "Mistakes with Mono and Flux",
+  "summary": "Work that never runs, errors, empty results and lost logins.",
+  "minutes": 7,
+  "concepts": ["reactive", "exceptions", "resilience"],
+  "buildsOn": ["spring-mono-and-flux", "spring-webflux"]
+}

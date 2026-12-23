@@ -2,6 +2,8 @@ Without an index, a database finds a row the way you'd find a name in an unsorte
 
 `explain` shows how PostgreSQL plans to run a query. With `analyze` it also runs it and counts the rows. The options in the examples hide the timings, which differ on every machine.
 
+The example first makes a table with 20,000 made-up readers. `generate_series(1, 20000)` gives the numbers from 1 to 20,000, one on each row, and `||` joins text. `analyze reader` lets PostgreSQL count what's in the new table.
+
 ```sql
 create table reader (id int primary key, email text, city text);
 insert into reader
@@ -67,7 +69,7 @@ INSERT 30000
    Filter: ((museum + 0) = 7)
 ```
 
-The first query needed no sorting, because the index already holds each museum's days in order. It didn't even read the table: every column it asked for is in the index.
+The first query needed no sorting, because the index already holds each museum's days in order. It didn't even read the table: every column it asked for is in the index. (That works on rows that `vacuum` has tidied up, which PostgreSQL does by itself every now and then.)
 
 The second query is about the same column and can't use the index. It's sorted by `museum`, not by `museum + 0`. The same happens with `lower(email) = ...` or `cast(created_at as date) = ...`. Compare the plain column with a value or a range, or make an index on the expression itself.
 

@@ -35,7 +35,7 @@ event-loop
 
 ## Nothing else runs while your code does
 
-If a function takes 300 milliseconds, the page can't react to a click for 300 milliseconds. Making it `async` doesn't help, because the work still happens on the same thread.
+If a function takes 300 milliseconds, the page can't react to a click for 300 milliseconds. Making it `async` doesn't help, because the work still happens in the same place, one thing at a time.
 
 ```ts
 const start = performance.now();
@@ -97,4 +97,4 @@ awaiting a timer
   total so far: 10
 ```
 
-For really heavy work, use a Web Worker. It has a thread of its own, and the page stays quick however long it takes. This site runs your code in one.
+For really heavy work, use a Web Worker. It runs beside the page with an event loop of its own, and the page stays quick however long the work takes. This site runs your code in one.
