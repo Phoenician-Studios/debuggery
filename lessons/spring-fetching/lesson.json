@@ -1,0 +1,10 @@
+{
+  "id": "spring-fetching",
+  "track": "spring",
+  "order": 9,
+  "title": "Too many queries",
+  "summary": "One page, a hundred questions to the database.",
+  "minutes": 6,
+  "concepts": ["persistence", "queries"],
+  "buildsOn": ["spring-data-jpa"]
+}

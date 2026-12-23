@@ -1,0 +1,9 @@
+{
+  "id": "db-constraints",
+  "track": "databases",
+  "order": 3,
+  "title": "Let the database refuse",
+  "summary": "Rules that hold even when two requests arrive together.",
+  "minutes": 5,
+  "concepts": ["queries", "validation", "concurrency"]
+}

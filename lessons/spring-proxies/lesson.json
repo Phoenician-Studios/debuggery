@@ -1,0 +1,10 @@
+{
+  "id": "spring-proxies",
+  "track": "spring",
+  "order": 7,
+  "title": "The object around your object",
+  "summary": "Why an annotation sometimes does nothing.",
+  "minutes": 6,
+  "concepts": ["proxies", "dependency-injection"],
+  "buildsOn": ["spring-beans"]
+}

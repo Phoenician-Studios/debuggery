@@ -1,0 +1,10 @@
+{
+  "id": "react-reducers",
+  "track": "react",
+  "order": 8,
+  "title": "Reducers and impossible states",
+  "summary": "Four booleans allow sixteen situations. You wanted four.",
+  "minutes": 5,
+  "concepts": ["state", "narrowing"],
+  "buildsOn": ["react-state"]
+}
