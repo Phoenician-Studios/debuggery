@@ -1,0 +1,5 @@
+20 30 40 50 60 70
+Has 40: yes, has 45: no
+20 30 40 60 70
+Height 3
+Height after adding 1 to 7 in order: 7

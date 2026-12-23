@@ -1,0 +1,3 @@
+Best: 1
+Worst: 100
+Average: 50.5

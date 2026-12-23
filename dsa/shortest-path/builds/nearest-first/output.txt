@@ -1,0 +1,5 @@
+Ashford 0: Ashford
+Brook 3: Ashford, Clay, Brook
+Clay 1: Ashford, Clay
+Dunmore 8: Ashford, Clay, Brook, Dunmore
+Elm: no way there

@@ -1,0 +1,104 @@
+Say you want a function that returns the last item of a list. With `unknown[]` it takes any list, and gives you back something you can't use. A type parameter remembers what went in.
+
+```ts
+function last<Item>(items: readonly Item[]): Item | undefined {
+  return items[items.length - 1];
+}
+
+const word = last(['tea', 'coffee']);
+const amount = last([3, 5]);
+console.log(word?.toUpperCase(), amount?.toFixed(2));
+```
+
+```output
+COFFEE 5.00
+```
+
+You write `last(['tea'])`, and TypeScript fills in `Item` as `string`. A type parameter is worth having when it appears at least twice, because its job is to connect two places. If it appears once, you don't need it.
+
+## Ask for what you use
+
+Inside the function, `Item` could be anything, so you can't touch its properties. `extends` says what it must have at least.
+
+```ts
+interface HasId {
+  id: string;
+}
+
+function byId<Item extends HasId>(items: readonly Item[]): Map<string, Item> {
+  return new Map(items.map((item) => [item.id, item]));
+}
+
+const trains = byId([
+  { id: 'ic1', platform: 4 },
+  { id: 'rb7', platform: 11 },
+]);
+console.log(trains.get('rb7')?.platform);
+```
+
+```output
+11
+```
+
+If the parameter were `HasId[]`, this would still run, and TypeScript would have forgotten about `platform`.
+
+## Keys that belong to an object
+
+`keyof` is the union of an object's property names, and `Item[Key]` is the type of that property.
+
+```ts
+function pluck<Item, Key extends keyof Item>(items: readonly Item[], key: Key): Item[Key][] {
+  return items.map((item) => item[key]);
+}
+
+const films = [
+  { title: 'Heat', year: 1995 },
+  { title: 'Alien', year: 1979 },
+];
+const years = pluck(films, 'year');
+console.log(Math.min(...years));
+// @ts-expect-error There's no such property.
+console.log(pluck(films, 'director'));
+```
+
+```output
+1979
+[ undefined, undefined ]
+```
+
+`years` is a `number[]`. The misspelt key is caught while you type, where plain JavaScript gives you a list of `undefined`.
+
+## Types made from types
+
+With the same pieces you can derive one type from another, so they never drift apart. The common ones are built in.
+
+```ts
+interface Recipe {
+  id: string;
+  name: string;
+  minutes: number;
+}
+
+type NewRecipe = Omit<Recipe, 'id'>;
+type RecipeChanges = Partial<NewRecipe>;
+type Labels = Record<keyof NewRecipe, string>;
+
+const labels: Labels = { name: 'Name', minutes: 'Time in minutes' };
+
+function change(recipe: Recipe, changes: RecipeChanges): Recipe {
+  return { ...recipe, ...changes };
+}
+
+console.log(change({ id: 'r1', name: 'Soup', minutes: 40 }, { minutes: 25 }), labels.name);
+```
+
+```output
+{ id: 'r1', name: 'Soup', minutes: 25 } Name
+```
+
+Add a field to `Recipe`, and TypeScript points at `labels` until it has one too.
+
+## Two things to know
+
+- **Types are gone when the code runs.** `parse<User>(text)` checks nothing if all it does is `JSON.parse(text) as User`. It only makes a guess look like a fact. Data from outside needs a real check.
+- **A generic isn't always better.** If you're on your third type parameter, two plain functions are probably easier to read.

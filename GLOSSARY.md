@@ -40,7 +40,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
 
-**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the JavaScript, TypeScript and Math ones. It never uses or names a Level. _Avoid:_ tutorial, course, post.
+**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the JavaScript, TypeScript, Math and System design ones. It never uses or names a Level. _Avoid:_ tutorial, course, post.
 
 **Learn**: the section of the site for reading. It lists every Track. _Avoid:_ Resources, academy.
 
@@ -48,9 +48,11 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Stage**: a step in a Track that gets harder as it goes, with a line on what the reader can do after it. Nothing is locked. _Avoid:_ level, chapter, unit.
 
-**Data structure page**: a page under `#/dsa` that explains one data structure once and shows its code in TypeScript, Java or Python. In code it's a `Topic`. _Avoid:_ lesson (a Lesson has one language).
+**Data structure page**: a page under `#/dsa` that explains one data structure or algorithm once and shows its code in TypeScript, Java or Python. In code it's a `Topic`. _Avoid:_ lesson (a Lesson has one language).
 
-**Build**: one way to make a data structure yourself, such as a queue made of two stacks. Every data structure page has at least two.
+**Big O page**: a page under `#/big-o` about working out and comparing what code costs. It's a `Topic` of the kind `cost`, with examples where a data structure page has ways to build it. _Avoid:_ complexity page.
+
+**Build**: one way to make a data structure or write an algorithm yourself, such as a queue made of two stacks. Every data structure page has at least two.
 
 **Language switch**: the bar on a data structure page that changes the language of its code. _Avoid:_ tabs, slider.
 
