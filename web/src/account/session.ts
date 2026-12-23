@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 
 const playerSchema = z.object({
   id: z.number(),
@@ -9,7 +9,7 @@ const playerSchema = z.object({
 
 const sessionSchema = z.object({
   signInAvailable: z.boolean(),
-  player: playerSchema.nullable(),
+  player: z.nullable(playerSchema),
 });
 
 export type Player = z.infer<typeof playerSchema>;

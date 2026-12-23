@@ -21,7 +21,7 @@ export const storedData = [
     columns: ['players.username'],
   },
   {
-    what: 'Your best score for each Level, the galaxies you’ve opened and the problems you’ve solved',
+    what: 'Your best score for each Level and incident, the galaxies you’ve opened and the problems you’ve solved',
     why: 'This is the progress you signed in to save.',
     columns: [
       'best_scores.level_id',

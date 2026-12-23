@@ -69,7 +69,7 @@ export function describeScene({ boxes, links = [], tags = [] }: Scene): string {
   const describeBox = ({ id, text, look = 'plain' }: Box) => {
     const targets = links
       .filter(({ from }) => from === id)
-      .map(({ to, text }) => textOf(to) + (text ? ` for ${text}` : ''));
+      .map(({ to, text }) => textOf(to) + (text ? ` marked ${text}` : ''));
     const details = [
       ...tags.filter((tag) => taggedBox(tag) === id).map((tag) => tag.text),
       ...(lookWords[look] ? [lookWords[look]] : []),

@@ -93,6 +93,12 @@ describe('Bug Hunt', () => {
         eachLevel.fixes.find((fix) => fix.correct),
         'a correct Fix option',
       );
+      const pickTab = screen.queryByRole('tab', { name: 'Pick a fix' });
+      if (pickTab?.getAttribute('aria-selected') === 'false') {
+        await user.tab();
+        await user.keyboard('{ArrowRight}');
+        expect(pickTab).toHaveFocus();
+      }
       await pressEnterOn(
         screen.getByRole('button', { name: new RegExp(escape(rightFix.summary)) }),
         user,

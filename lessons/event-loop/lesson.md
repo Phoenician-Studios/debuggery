@@ -29,6 +29,10 @@ The whole script runs before either queue gets a turn. Then the two microtasks r
 
 An async function runs like any other until its first `await`. That's why "inside work" came before "end of the script".
 
+```walkthrough
+event-loop
+```
+
 ## Nothing else runs while your code does
 
 If a function takes 300 milliseconds, the page can't react to a click for 300 milliseconds. Making it `async` doesn't help, because the work still happens in the same place, one thing at a time.

@@ -1,4 +1,5 @@
-import { CodeViewer } from '../editor/CodeViewer.tsx';
+import { CodeViewer } from '../code/CodeViewer.tsx';
+import { colorCode } from '../editor/colorCode.ts';
 import { Prose } from '../practice/Prose.tsx';
 import type { Problem } from './problem.ts';
 
@@ -8,7 +9,10 @@ export function Solution({ problem }: { problem: Problem }) {
     <details>
       <summary>Show a solution</summary>
       <h2>One way to write it</h2>
-      <CodeViewer label="Reference solution" code={problem.solution} language="typescript" />
+      <CodeViewer
+        label="Reference solution"
+        lines={colorCode(problem.solution.trimEnd(), 'typescript')}
+      />
       <Prose markdown={problem.approach} />
       <h3>Mistakes the hidden tests look for</h3>
       <ul>

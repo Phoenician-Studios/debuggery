@@ -1,5 +1,9 @@
 Reading a value, changing it in your code and writing it back takes three steps. If someone else does the same in between, one of the two changes disappears. Nobody gets an error.
 
+```walkthrough
+lost-update
+```
+
 Here Ana and Ben each have a connection of their own. The comments say who sends the lines below them.
 
 ```sql
