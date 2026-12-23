@@ -47,6 +47,18 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
   });
 
+  it('links to the privacy page from the map, even when nobody can sign in', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(Response.json({ signInAvailable: false, player: null })),
+    );
+    render(<App />);
+    expect(await screen.findByRole('link', { name: 'Privacy' })).toHaveAttribute(
+      'href',
+      '#/privacy',
+    );
+    expect(screen.queryByRole('button', { name: /Sign in/ })).not.toBeInTheDocument();
+  });
+
   it('forgets scores that another tab reset, so solving a Level does not bring them back', async () => {
     const [first, second] = recordings;
     if (!first || !second) throw new Error('Test setup: needs two Levels');

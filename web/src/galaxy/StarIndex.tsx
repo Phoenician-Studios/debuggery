@@ -1,6 +1,12 @@
 import type { ReactNode } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
-import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import {
+  adminHref,
+  galaxyHref,
+  levelHref,
+  privacyHref,
+  universeHref,
+} from '../bug-hunt/useHashRoute.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { LevelSummary } from '../levels/recording.ts';
 import { progressIn } from './access.ts';
@@ -88,6 +94,9 @@ export function UniverseIndex({
       )}
       {account}
       <ResetProgress hasProgress={hasProgress} onReset={onReset} />
+      <p className="star-index__privacy">
+        <a href={privacyHref}>Privacy</a>
+      </p>
     </>
   );
 }
