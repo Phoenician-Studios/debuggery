@@ -10,7 +10,7 @@
     "sorting",
     "type coercion"
   ],
-  "bugReport": "The price filter on the Garden Tools page says \"$1.50 to $9.99\", but the leaf rake on that same page is $25.00. If you drag the slider up to $9.99 the rake disappears, so customers can't find it. Other categories look wrong too, but not all of them.",
+  "bugReport": "The price filter on the Garden Tools page says \"$1.50 to $9.99\", but the leaf rake on that same page costs $25.00. Drag the slider up to $9.99 and the rake vanishes, so customers can't find it. Some other categories are wrong too, but not all of them.",
   "files": [
     {
       "path": "src/priceRange.js",
@@ -77,6 +77,6 @@
       "correct": false
     }
   ],
-  "explanation": "With no arguments, sort turns every element into a string and orders them like words in a dictionary. As text, \"2500\" comes before \"450\" because the character 2 comes before 4, so the sorted list is 150, 2500, 450, 999 and the last item, 999, looks like the highest price. The probe after sorting shows exactly that order. Categories where every price has the same number of digits sort correctly by luck, which is why only some pages are wrong.",
-  "bestPractice": "Always give sort a compare function when the items aren't strings: (a, b) => a - b for ascending numbers, b - a for descending, and a.localeCompare(b) for text people will read. The compare function must return a negative number, zero or a positive number; returning true or false only looks like it works. Converting to numbers first doesn't help, because sort converts them straight back to strings. toSorted has the same default and only avoids changing the original array. For a plain min and max, Math.min(...prices) and Math.max(...prices) skip sorting entirely."
+  "explanation": "With no arguments, sort turns every item into a string and puts them in dictionary order. As text, \"2500\" comes before \"450\" because 2 comes before 4, so the sorted list is 150, 2500, 450, 999, and 999 ends up last, looking like the highest price. The probe after sorting shows that order. Categories where every price has the same number of digits happen to sort correctly, which is why only some pages are wrong. Converting to numbers first doesn't help, because sort turns them back into strings. toSorted uses the same default.",
+  "bestPractice": "Give sort a compare function whenever the items aren't strings: (a, b) => a - b for numbers, a.localeCompare(b) for text. For a lowest and highest value, Math.min(...prices) and Math.max(...prices) skip the sort."
 }
