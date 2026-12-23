@@ -424,6 +424,14 @@ button:disabled {
   transform: translateX(-50%);
 }
 
+/* Centered, its first letters would be off the edge of the smallest phones. */
+@media (max-width: 22rem) {
+  .map-signal__name {
+    transform: translateX(-1.9rem);
+    text-align: left;
+  }
+}
+
 .map-signal:hover .map-signal__name {
   background: var(--starlight);
   color: #1b1408;
