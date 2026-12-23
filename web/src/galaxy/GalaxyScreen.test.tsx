@@ -4,7 +4,14 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BugHunt } from '../bug-hunt/BugHunt.tsx';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
-import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import {
+  adminHref,
+  galaxyHref,
+  incidentHref,
+  levelHref,
+  universeHref,
+} from '../bug-hunt/useHashRoute.ts';
+import { incidents } from '../incidents/catalog.ts';
 import { loadRead, markRead } from '../lessons/readLessons.ts';
 import { loadSolved, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -118,6 +125,29 @@ describe('the universe', () => {
     for (const control of map.querySelectorAll('a, button')) {
       expect(control).toHaveAttribute('tabindex', '-1');
     }
+  });
+
+  it('lists incidents after the galaxies, and puts a signal on the map for each', async () => {
+    const incident = required(incidents[0], 'an incident');
+    const { container, unmount } = render(<BugHunt store={inMemoryStore()} />);
+    const list = within(screen.getByRole('region', { name: 'Incidents' }));
+    const link = list.getByRole('link', { name: new RegExp(incident.title) });
+    expect(link).toHaveAttribute('href', incidentHref(incident.id));
+    expect(link).toHaveTextContent(`About ${incident.minutes} min`);
+    const signals = [...container.querySelectorAll('.map-signal')];
+    expect(signals.map((signal) => signal.getAttribute('href'))).toEqual(
+      incidents.map(({ id }) => incidentHref(id)),
+    );
+    expect(signals[0]).toHaveAttribute('data-resolved', 'false');
+    await expectNoAxeViolations(container);
+    unmount();
+
+    const { container: later } = render(<BugHunt store={storeWithSolved([incident])} />);
+    expect(screen.getByRole('link', { name: new RegExp(incident.title) })).toHaveTextContent(
+      'Best: 80/100',
+    );
+    expect(later.querySelector('.map-signal')).toHaveAttribute('data-resolved', 'true');
+    await expectNoAxeViolations(later);
   });
 
   it('congratulates the player when nothing is left', () => {
