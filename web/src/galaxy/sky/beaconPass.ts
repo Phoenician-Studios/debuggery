@@ -111,8 +111,8 @@ export function createBeaconPass(gl: WebGL2RenderingContext) {
         drawOne(
           beacon,
           isLit
-            ? { size: 2.1, strength: 1.3, spikes: 1, burst: -1, smallest: 14 }
-            : { size: 1, strength: 0.55, spikes: 0.15, burst: -1, smallest: 5 },
+            ? { size: 2.6, strength: 1.6, spikes: 1, burst: -1, smallest: 26 }
+            : { size: 1.7, strength: 0.95, spikes: 0.35, burst: -1, smallest: 16 },
         );
         if (igniting >= 0 && igniting < 1) {
           drawOne(beacon, { size: 5, strength: 1.2, spikes: 0.5, burst: igniting, smallest: 160 });
