@@ -92,6 +92,27 @@ A Round is a longer Workbench session, closer to an interview on a real codebase
 
 To write one, see [0009](docs/adr/0009-codebase-rounds-in-the-workbench.md) for the layout. `pnpm rounds:check` proves the shipped code fails every task, the reference solution passes them all, and each near-miss fails the task it's for.
 
+## Recording agent sessions
+
+[Entire](https://docs.entire.com) saves the prompts and transcript behind each commit an agent makes, so you can look up later why the code is the way it is. It's optional. Install version 0.13.7 or newer and the settings in this repo do the rest: Claude Code sessions are recorded, and each commit gets an `Entire-Checkpoint` line that points at its recording. `entire checkpoint list` shows them, and `entire checkpoint explain <id>` opens one.
+
+**This repo is public, and recordings contain whole conversations, so the shared settings never upload them.** They stay in your clone. Entire hides secrets and email addresses it recognizes and drops pasted images, but it can miss things. Leave `push_sessions` off in `.entire/settings.json`.
+
+To keep your recordings somewhere safer than one clone, send them to a private repo. Create `.entire/settings.local.json`, which git ignores:
+
+```json
+{
+  "strategy_options": {
+    "push_sessions": true,
+    "checkpoint_remote": { "provider": "github", "repo": "<owner>/<private-repo>" }
+  }
+}
+```
+
+Before you push, `entire status` should say that checkpoints sync to that repo. From then on each `git push` uploads new recordings there. If the private repo can't be reached, they wait in your clone.
+
+In a Claude Code cloud session, also set `ENTIRE_CHECKPOINTS_PRIMARY=git-branch`. Those sessions can only push branches, and Entire otherwise uses another kind of git ref.
+
 ## Hosting
 
 The pages are static files, served as Cloudflare Workers static assets, which cost nothing. Cloudflare builds two copies from GitHub:
