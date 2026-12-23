@@ -13,7 +13,7 @@ const player = { id: playerId, signedUpAt: '2026-12-01' };
 function fakeAccount() {
   const store = inMemoryStore();
   let lastResetId = 'first';
-  let resets = 0;
+  const resets = new Set<string>();
   const saved = (): SavedProgress => ({ ...readProgress(store), playerId, lastResetId });
   const api: ProgressApi = {
     catalog: async () => ({ levels: ['a', 'b'], galaxies: ['java'], problems: ['p'] }),
@@ -22,15 +22,15 @@ function fakeAccount() {
       return saved();
     },
     reset: async (resetId) => {
-      if (resetId !== lastResetId) {
-        resets += 1;
+      if (!resets.has(resetId)) {
+        resets.add(resetId);
+        lastResetId = resetId;
         replaceProgress(store, noProgress);
       }
-      lastResetId = resetId;
       return saved();
     },
   };
-  return { api, saved, countResets: () => resets };
+  return { api, saved, countResets: () => resets.size };
 }
 
 const browserWith = (progress: Partial<Progress>): KeyValueStore => {
@@ -139,6 +139,30 @@ describe('syncProgress', () => {
     await sync(phone);
 
     expect(account.countResets()).toBe(1);
+    expect(account.saved().bestScores).toEqual({ b: 70 });
+    expect(readProgress(phone).bestScores).toEqual({ b: 70 });
+  });
+
+  it('stays out of the way when another device has reset since its own answer was lost', async () => {
+    const [phone, laptop] = [browserWith({ bestScores: { a: 90 } }), browserWith({})];
+    await sync(phone);
+    await sync(laptop);
+    resetIn(phone);
+    const lostAnswer: ProgressApi = {
+      ...account.api,
+      reset: async (resetId) => {
+        await account.api.reset(resetId);
+        throw new Error('offline');
+      },
+    };
+    await expect(sync(phone, lostAnswer)).rejects.toThrow('offline');
+    addProgress(phone, { ...noProgress, bestScores: { a: 30 } });
+    resetIn(laptop);
+    addProgress(laptop, { ...noProgress, bestScores: { b: 70 } });
+    await sync(laptop);
+    await sync(phone);
+
+    expect(account.countResets()).toBe(2);
     expect(account.saved().bestScores).toEqual({ b: 70 });
     expect(readProgress(phone).bestScores).toEqual({ b: 70 });
   });

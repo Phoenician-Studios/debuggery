@@ -9,6 +9,7 @@ export const storedData = [
     columns: [
       'players.github_id',
       'sessions.github_id',
+      'resets.github_id',
       'best_scores.github_id',
       'opened_galaxies.github_id',
       'solved_problems.github_id',
@@ -30,9 +31,9 @@ export const storedData = [
     ],
   },
   {
-    what: 'A random id for the last time you reset your progress',
+    what: 'A random id for each time you’ve reset your progress',
     why: 'So a device that missed a reset doesn’t bring your old scores back.',
-    columns: ['players.last_reset_id'],
+    columns: ['players.last_reset_id', 'resets.reset_id'],
   },
   {
     what: 'When you first signed in, and roughly when you last played',

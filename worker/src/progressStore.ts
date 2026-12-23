@@ -40,9 +40,9 @@ export async function mergeProgress(
 }
 
 /**
- * Clears everything saved, and keeps the reset's id so other browsers know to do the same. A browser
- * that never got the answer sends the same id again. That changes nothing, so whatever the player
- * has done since on another device is safe.
+ * Clears everything saved, and keeps the reset's id so other browsers know to do the same. A
+ * browser that never got the answer sends the same id again, maybe after another device has reset
+ * too. That changes nothing, so whatever the player has done since is safe.
  */
 export async function resetProgress(
   db: D1Database,
@@ -50,19 +50,17 @@ export async function resetProgress(
   resetId: string,
 ): Promise<SavedProgress> {
   const change = (sql: string) => db.prepare(sql).bind(playerId, resetId);
-  const isNew = 'EXISTS (SELECT 1 FROM players WHERE github_id = ?1 AND last_reset_id IS NOT ?2)';
+  const ifNew = 'NOT EXISTS (SELECT 1 FROM resets WHERE github_id = ?1 AND reset_id = ?2)';
   const results = await db.batch([
-    change(`DELETE FROM best_scores WHERE github_id = ?1 AND ${isNew}`),
-    change(`DELETE FROM opened_galaxies WHERE github_id = ?1 AND ${isNew}`),
-    change(`DELETE FROM solved_problems WHERE github_id = ?1 AND ${isNew}`),
+    change(`DELETE FROM best_scores WHERE github_id = ?1 AND ${ifNew}`),
+    change(`DELETE FROM opened_galaxies WHERE github_id = ?1 AND ${ifNew}`),
+    change(`DELETE FROM solved_problems WHERE github_id = ?1 AND ${ifNew}`),
+    change(`UPDATE players SET last_reset_id = ?2 WHERE github_id = ?1 AND ${ifNew}`),
     // Last, because it's what stops the reset from being new.
-    change(
-      `UPDATE players SET last_reset_id = ?2
-       WHERE github_id = ?1 AND last_reset_id IS NOT ?2`,
-    ),
+    change('INSERT OR IGNORE INTO resets (github_id, reset_id) VALUES (?1, ?2)'),
     ...selectProgress(db, playerId),
   ]);
-  return toSavedProgress(playerId, results.slice(4));
+  return toSavedProgress(playerId, results.slice(5));
 }
 
 function selectProgress(db: D1Database, playerId: number): D1PreparedStatement[] {

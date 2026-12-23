@@ -48,13 +48,15 @@ async function sendPendingReset(
     return record.lastResetId;
   }
   if (record.pendingResetId === null) return record.lastResetId;
-  const { lastResetId } = await api.reset(record.pendingResetId);
+  await api.reset(record.pendingResetId);
   // The player may have reset again in the meantime.
   if (loadSyncRecord(store)?.pendingResetId !== record.pendingResetId) {
     return sendPendingReset(store, api, account);
   }
-  rememberPlayer(store, account, lastResetId);
-  return lastResetId;
+  // Not the id in the answer: if another device has reset since, the progress here is out of date
+  // and the sync that follows has to find that out.
+  rememberPlayer(store, account, record.pendingResetId);
+  return record.pendingResetId;
 }
 
 function rememberPlayer(

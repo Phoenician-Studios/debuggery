@@ -31,7 +31,7 @@ Signing in is optional. Without it, the game works as it does today: progress st
 | GitHub user id                                               | To know it's the same person. Usernames can change   |
 | GitHub username                                              | To show who is signed in                             |
 | Best score per Level, opened Galaxies and solved Problems    | This is the progress                                 |
-| A random id for the last reset                               | So a device that missed a reset can't undo it        |
+| A random id for each reset                                   | So a device that missed a reset can't undo it        |
 | When they signed up and last played                          | To delete unused accounts, and tell new from deleted |
 | A hash of each session's token, and when the session expires | To keep them signed in and to sign them out          |
 

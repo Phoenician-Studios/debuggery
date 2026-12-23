@@ -162,6 +162,19 @@ describe('POST /api/progress/reset', () => {
     });
   });
 
+  it('clears nothing when a reset arrives again after another device has reset', async () => {
+    const phoneReset = crypto.randomUUID();
+    const laptopReset = crypto.randomUUID();
+    await reset(mira, phoneReset);
+    await reset(mira, laptopReset);
+    await sync(mira, { lastResetId: laptopReset, bestScores: { 'n-plus-one': 60 } });
+
+    expect(await (await reset(mira, phoneReset)).json()).toMatchObject({
+      lastResetId: laptopReset,
+      bestScores: { 'n-plus-one': 60 },
+    });
+  });
+
   it('refuses a reset without an id', async () => {
     await sync(mira, { bestScores: { 'pagination-gap': 80 } });
     expect((await post('/api/progress/reset', mira)).status).toBe(400);
@@ -193,6 +206,8 @@ describe('POST /api/account/delete', () => {
       openedGalaxies: ['java'],
       solvedProblems: ['every-page'],
     };
+    await reset(mira);
+    await reset(sam);
     await sync(mira, update);
     await sync(sam, update);
     const response = await post('/api/account/delete', mira);
@@ -200,7 +215,14 @@ describe('POST /api/account/delete', () => {
     expect(response.status).toBe(204);
     expect(response.headers.get('Set-Cookie')).toMatch(/^__Host-session=; .*Max-Age=0/);
     expect((await post('/api/progress', phone, nothing)).status).toBe(401);
-    const tables = ['players', 'sessions', 'best_scores', 'opened_galaxies', 'solved_problems'];
+    const tables = [
+      'players',
+      'sessions',
+      'resets',
+      'best_scores',
+      'opened_galaxies',
+      'solved_problems',
+    ];
     for (const table of tables) {
       const { results } = await env.DB.prepare(`SELECT github_id FROM ${table}`).all();
       expect(results, table).toEqual([{ github_id: 2 }]);
