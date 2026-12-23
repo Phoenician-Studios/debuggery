@@ -1,10 +1,11 @@
 {
   "id": "angular-forms",
   "track": "angular",
-  "order": 7,
+  "order": 6,
+  "stage": "real-data",
+  "buildsOn": ["angular-signals", "angular-components"],
   "title": "Forms with signals",
   "summary": "The rules in one place, and messages at the right moment.",
   "minutes": 6,
-  "concepts": ["forms", "validation", "state"],
-  "buildsOn": ["angular-signals", "angular-components"]
+  "concepts": ["forms", "validation", "state"]
 }

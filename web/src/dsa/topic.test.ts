@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { levels } from '../bug-hunt/catalog.ts';
 import { findLesson } from '../lessons/catalog.ts';
 import { findProblem } from '../problems/catalog.ts';
+import { getsNoEasier } from '../learn/depth.ts';
 import { loadTopicContent, topics } from './catalog.ts';
+import { subjects } from './subjects.ts';
 import { topicSpecSchema } from './topic.ts';
 
 const spec = {
   id: 'pile',
   order: 1,
+  depth: 'basics',
   title: 'Piles',
   summary: 'Things on things.',
   minutes: 3,
@@ -48,6 +51,13 @@ describe('topicSpecSchema', () => {
 describe('the topics', () => {
   it('each have an order of their own', () => {
     expect(new Set(topics.map(({ order }) => order)).size).toBe(topics.length);
+  });
+
+  const groups = Object.values(subjects).flatMap((subject) => subject.groups);
+  it.each(groups)('start with the basics and get no easier: $title', ({ kind }) => {
+    const order = topics.filter((topic) => topic.kind === kind).map(({ depth }) => depth);
+    expect(order[0]).toBe('basics');
+    expect(getsNoEasier(order)).toBe(true);
   });
 
   it('only point to problems that exist', () => {

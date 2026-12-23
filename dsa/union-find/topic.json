@@ -1,6 +1,7 @@
 {
   "id": "union-find",
   "order": 16,
+  "depth": "deep",
   "title": "Union-find",
   "summary": "Join groups together, and ask who's in the same one.",
   "terms": ["disjoint sets"],

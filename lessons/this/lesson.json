@@ -1,11 +1,12 @@
 {
   "id": "this",
   "track": "javascript",
-  "order": 12,
+  "order": 8,
+  "stage": "typescript",
+  "buildsOn": ["references", "closures"],
   "title": "What is this?",
   "summary": "Four ways to call a function, and the callback that forgets its object.",
   "terms": ["bind", "arrow functions"],
   "minutes": 5,
-  "concepts": ["closures", "references"],
-  "buildsOn": ["references", "closures"]
+  "concepts": ["closures", "references"]
 }
