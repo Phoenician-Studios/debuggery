@@ -73,6 +73,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Check every data structure example | `pnpm dsa:check`                                                |
 | Practise a Level in the Workbench  | `pnpm workbench list`, see below                                |
 | Check every Round                  | `pnpm rounds:check`                                             |
+| Record or check every incident     | `pnpm incidents:record`, `pnpm incidents:check`                 |
 
 `pnpm build` fails when the home page's download goes over its budget. [docs/performance.md](docs/performance.md) has the numbers.
 
@@ -91,6 +92,23 @@ The Workbench is the same bug as a real project, fixed in your own editor, the w
 A Round is a longer Workbench session, closer to an interview on a real codebase: a small app, a `BRIEF.md` with a few Bug reports and a feature to build, and about an hour. Start one the same way, `pnpm workbench start season-planner`, and run `pnpm workbench check season-planner` whenever you want to see which tasks are done. When everything passes, or you run `reveal`, it shows the reference solution with a note on each task.
 
 To write one, see [0009](docs/adr/0009-codebase-rounds-in-the-workbench.md) for the layout. `pnpm rounds:check` proves the shipped code fails every task, the reference solution passes them all, and each near-miss fails the task it's for.
+
+## Production incidents
+
+An incident starts from an alert instead of a bug report. The player gets logs, database rows, recent deploys and several code files, finds the line that caused it, picks a fix, and says what they'd change so it doesn't happen again. The first one is at `#/incidents/charged-twice`.
+
+Each incident lives in `incidents/<id>/`:
+
+| Path                   | What it is                                                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------ |
+| `incident.json`        | The alert, hints, Fix options, Preventions, timeline and explanation                       |
+| `project/`             | The service, with tests that pass and a `// @fault` marker on the cause                    |
+| `project/scenario/`    | `record.ts` plays the incident through that code and writes the logs and tables it left    |
+| `deploys/<id>/before/` | The files a deploy changed, as they were before it. Its diff runs from these to `project/` |
+| `fixes/<id>/`          | Files that replace project files to apply one Fix option                                   |
+| `hidden/`              | Hidden tests. They fail on `project/`, and only the correct fix passes them                |
+
+`pnpm incidents:record` checks all of that and writes `web/src/incidents/recordings/<id>.json`, which is what the site shows. A Lead in `incident.json` names its line by the code on it, and recording fails if that line is gone. The scenario has to give the same result every time, so it needs a clock and ids of its own. [ADR 0013](docs/adr/0013-production-incidents.md) explains the format.
 
 ## Hosting
 

@@ -4,10 +4,12 @@ import { useSyncExternalStore } from 'react';
 export type Route =
   | { screen: 'map'; galaxyId?: string }
   | { screen: 'level'; levelId: string }
+  | { screen: 'incident'; incidentId: string }
   | { screen: 'admin' }
   | { screen: 'lost' };
 
 const levelPath = /^#\/bug-hunt\/([a-z0-9-]+)$/;
+const incidentPath = /^#\/incidents\/([a-z0-9-]+)$/;
 const galaxyPath = /^#\/galaxy\/([a-z0-9-]+)$/;
 
 export const universeHref = '#/';
@@ -22,11 +24,17 @@ export function levelHref(levelId: string): string {
   return `#/bug-hunt/${levelId}`;
 }
 
+export function incidentHref(incidentId: string): string {
+  return `#/incidents/${incidentId}`;
+}
+
 /** An address that leads nowhere is `lost`, which has a page of its own. */
 export function parseRoute(hash: string): Route {
   if (hash === adminHref) return { screen: 'admin' };
   const levelId = levelPath.exec(hash)?.[1];
   if (levelId) return { screen: 'level', levelId };
+  const incidentId = incidentPath.exec(hash)?.[1];
+  if (incidentId) return { screen: 'incident', incidentId };
   const galaxyId = galaxyPath.exec(hash)?.[1];
   if (galaxyId) return { screen: 'map', galaxyId };
   return ['', '#', universeHref].includes(hash) ? { screen: 'map' } : { screen: 'lost' };

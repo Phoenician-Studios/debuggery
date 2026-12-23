@@ -2,16 +2,17 @@
 
 Decisions that shape the product. Never edit an accepted record to change its meaning; write a new one that supersedes it.
 
-| #                                                        | Decision                                                             | Status   |
-| -------------------------------------------------------- | -------------------------------------------------------------------- | -------- |
-| [0001](0001-levels-run-in-ci-not-the-browser.md)         | Levels run in CI, not in the player's browser                        | Accepted |
-| [0002](0002-quick-mode-and-workbench.md)                 | Every Level is playable in Quick mode and the Workbench              | Accepted |
-| [0003](0003-levels-live-on-a-galaxy-map.md)              | Levels live on a galaxy map                                          | Accepted |
-| [0004](0004-dev-site-and-a-production-branch.md)         | `main` goes to a dev site, and a `production` branch goes to players | Accepted |
-| [0005](0005-player-code-runs-in-the-browser.md)          | Code the player writes runs in their own browser                     | Accepted |
-| [0006](0006-players-save-progress-with-github.md)        | Players can sign in with GitHub to save their progress               | Accepted |
-| [0007](0007-other-languages-in-lessons-run-in-ci.md)     | Lessons in other languages show code that CI ran                     | Accepted |
-| [0008](0008-three-sections-and-pages-that-load-alone.md) | Three sections, and pages that load alone                            | Proposed |
-| [0009](0009-codebase-rounds-in-the-workbench.md)         | Codebase rounds live in the Workbench                                | Proposed |
-| [0010](0010-one-page-per-structure-three-languages.md)   | One page per data structure, with the code in three languages        | Accepted |
-| [0011](0011-cloudflare-counts-visits.md)                 | Cloudflare counts visits                                             | Accepted |
+| #                                                        | Decision                                                                         | Status   |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------- | -------- |
+| [0001](0001-levels-run-in-ci-not-the-browser.md)         | Levels run in CI, not in the player's browser                                    | Accepted |
+| [0002](0002-quick-mode-and-workbench.md)                 | Every Level is playable in Quick mode and the Workbench                          | Accepted |
+| [0003](0003-levels-live-on-a-galaxy-map.md)              | Levels live on a galaxy map                                                      | Accepted |
+| [0004](0004-dev-site-and-a-production-branch.md)         | `main` goes to a dev site, and a `production` branch goes to players             | Accepted |
+| [0005](0005-player-code-runs-in-the-browser.md)          | Code the player writes runs in their own browser                                 | Accepted |
+| [0006](0006-players-save-progress-with-github.md)        | Players can sign in with GitHub to save their progress                           | Accepted |
+| [0007](0007-other-languages-in-lessons-run-in-ci.md)     | Lessons in other languages show code that CI ran                                 | Accepted |
+| [0008](0008-three-sections-and-pages-that-load-alone.md) | Three sections, and pages that load alone                                        | Proposed |
+| [0009](0009-codebase-rounds-in-the-workbench.md)         | Codebase rounds live in the Workbench                                            | Proposed |
+| [0010](0010-one-page-per-structure-three-languages.md)   | One page per data structure, with the code in three languages                    | Accepted |
+| [0011](0011-cloudflare-counts-visits.md)                 | Cloudflare counts visits                                                         | Accepted |
+| [0013](0013-production-incidents.md)                     | Production incidents are recorded like Levels, and stay off the path to a Galaxy | Proposed |
