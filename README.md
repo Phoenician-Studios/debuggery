@@ -26,7 +26,8 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Dev server                        | `pnpm dev`                                                      |
 | Typecheck, lint, format, tests    | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` |
 | Build the static site             | `pnpm build` (output in `dist/`)                                |
-| Deploy to Cloudflare              | `pnpm run deploy`                                               |
+| Try the built site with its API   | `pnpm build`, then `pnpm preview:api`                           |
+| Deploy to Cloudflare              | `pnpm run deploy:dev`, `pnpm run deploy:production`             |
 | Record or check every Level       | `pnpm levels:record`, `pnpm levels:check`                       |
 | Practise a Level in the Workbench | `pnpm workbench list`, see below                                |
 
@@ -42,29 +43,44 @@ The Workbench is the same bug as a real project, fixed in your own editor, the w
 
 ## Hosting
 
-The site is static files only, served as Cloudflare Workers static assets with no Worker code, so it stays on the free plan. Cloudflare builds two copies from GitHub:
+The pages are static files, served as Cloudflare Workers static assets, which cost nothing. Cloudflare builds two copies from GitHub:
 
 - **Dev**, at [dev.debuggery.io](https://dev.debuggery.io), updates whenever something merges to `main`.
 - **Production**, at [debuggery.io](https://debuggery.io), updates when `main` is merged into `production`. To release, open a pull request from `main` to `production` and merge it.
 
 [0004](docs/adr/0004-dev-site-and-a-production-branch.md) explains why.
 
-That will change once players can save their progress. Each site gets a small API under `/api` with a database of its own, and pages and assets are still served without running code. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs. None of it is built yet.
+Each site also has a small API under `/api`, with a D1 database of its own, for saving players' progress. Only `/api` runs code, and it's on the free plan too. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs. So far it only has a health check, at `/api/health`.
 
 To set them up from nothing, sign in to the debuggery Cloudflare account, open Workers & Pages, choose Create, then Import a repository. Do it once for each site:
 
-| Setting               | Production            | Dev                             |
-| --------------------- | --------------------- | ------------------------------- |
-| Worker name           | `debuggery`           | `debuggery-dev`                 |
-| Production branch     | `production`          | `main`                          |
-| Build command         | `pnpm build`          | `pnpm build`                    |
-| Deploy command        | `npx wrangler deploy` | `npx wrangler deploy --env dev` |
-| Custom domain         | `debuggery.io`        | `dev.debuggery.io`              |
-| Enable Preview Builds | Off                   | Off                             |
+| Setting               | Production                   | Dev                   |
+| --------------------- | ---------------------------- | --------------------- |
+| Worker name           | `debuggery`                  | `debuggery-dev`       |
+| Production branch     | `production`                 | `main`                |
+| Build command         | `pnpm build`                 | `pnpm build`          |
+| Deploy command        | `pnpm run deploy:production` | `pnpm run deploy:dev` |
+| Custom domain         | `debuggery.io`               | `dev.debuggery.io`    |
+| Enable Preview Builds | Off                          | Off                   |
 
 The branch settings are under Settings > Build > Branch control. The names have to match `wrangler.jsonc`. Neither site needs variables or secrets, and the Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
 
-To deploy production from your own machine instead, run `pnpm wrangler login`, then `pnpm run deploy`.
+The deploy commands apply any new database migrations first, so the build's API token needs the D1 Edit permission as well as the ones Cloudflare gives it.
+
+To deploy production from your own machine instead, run `pnpm wrangler login`, then `pnpm build` and `pnpm run deploy:production`.
+
+### Database migrations
+
+Migrations are the numbered SQL files in `worker/migrations`. One that merges to `main` runs on the dev database, and it reaches production with the next release. Never edit one that has merged. Add another.
+
+The old code keeps running for a moment after a migration, and comes back if a release is rolled back. So each migration has to work with the release before it: add a column in one release, and remove the old one in a later release.
+
+### Rolling back a release
+
+1. In Cloudflare, open the Worker, then Deployments, and roll back to the version before.
+2. Revert the change on `main` and release that, or the next release brings the problem back.
+
+Rolling back doesn't undo a migration. If one damaged data, D1's Time Travel can restore the database to any minute in the last seven days (`pnpm wrangler d1 time-travel restore`), which also loses everything players saved since then.
 
 ## How a Level is built
 
