@@ -10,5 +10,6 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0004](0004-dev-site-and-a-production-branch.md)         | `main` goes to a dev site, and a `production` branch goes to players | Accepted |
 | [0005](0005-player-code-runs-in-the-browser.md)          | Code the player writes runs in their own browser                     | Accepted |
 | [0006](0006-players-save-progress-with-github.md)        | Players can sign in with GitHub to save their progress               | Accepted |
+| [0007](0007-other-languages-in-lessons-run-in-ci.md)     | Lessons in other languages show code that CI ran                     | Accepted |
 | [0008](0008-three-sections-and-pages-that-load-alone.md) | Three sections, and pages that load alone                            | Proposed |
 | [0009](0009-one-page-per-structure-three-languages.md)   | One page per data structure, with the code in three languages        | Accepted |

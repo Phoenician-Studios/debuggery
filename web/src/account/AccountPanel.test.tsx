@@ -13,7 +13,10 @@ const signedOut: PanelAccount = {
 };
 const signedIn: PanelAccount = {
   ...signedOut,
-  session: { signInAvailable: true, player: { id: 42, username: 'mira-dev' } },
+  session: {
+    signInAvailable: true,
+    player: { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' },
+  },
 };
 
 afterEach(() => {
@@ -28,6 +31,10 @@ describe('AccountPanel', () => {
     const form = screen.getByRole('button', { name: 'Sign in with GitHub' }).closest('form');
     expect(form).toHaveAttribute('action', '/api/sign-in');
     expect(form).toHaveAttribute('method', 'post');
+    expect(screen.getByRole('link', { name: 'What we store' })).toHaveAttribute(
+      'href',
+      '#/privacy',
+    );
     await expectNoAxeViolations(container);
   });
 
@@ -42,8 +49,8 @@ describe('AccountPanel', () => {
   });
 
   it.each([
-    ['saving', 'Saving your progress…'],
-    ['saved', 'Your progress is saved.'],
+    ['saving', /Saving your progress…/],
+    ['saved', /Your progress is saved\./],
     ['waiting', /isn’t saved to your account yet/],
   ] as const)('shows who is signed in while %s', async (saveStatus, text) => {
     const { container } = render(<AccountPanel account={{ ...signedIn, saveStatus }} />);

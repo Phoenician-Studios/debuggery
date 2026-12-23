@@ -19,7 +19,7 @@ Levels are Stars, grouped into Constellations by the kind of problem, inside one
 
 ## Problems and Lessons
 
-On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas behind them, with examples you can change and run. [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
+On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas behind them, with examples you can change and run. There are also Lessons on Java, Spring Boot, React and Angular, whose examples are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
 
 While you type, `web/src/typecheck/` checks a Problem's code with TypeScript's own compiler, in a Worker that loads only when a Problem is open. `tools/typescript-libs/` packs the library declarations it needs, without their comments.
 
@@ -33,9 +33,9 @@ Each Problem lives in `problems/<id>/`:
 | `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people |
 | `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                         |
 
-Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every `ts` block needs an `output` block after it with exactly what it prints.
+Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. The Lesson's `track` decides the language: `ts` for JavaScript and Angular, `tsx` for React and `java` for Java and Spring Boot.
 
-`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example. Neither needs anything generated, so adding a folder is enough to put it on the site.
+`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27, and Spring Boot needs Maven too. Neither needs anything generated, so adding a folder is enough to put it on the site.
 
 ## Data structures
 
@@ -120,6 +120,14 @@ Each site has a GitHub OAuth app of its own. Until a site has both secrets, its 
 To try it on your own machine, make a third app for `http://localhost:8787`, put the same two names in `.dev.vars` (never committed), then run `pnpm build` and `pnpm preview:api`.
 
 The code players write runs on the site's origin, so `web/public/_headers` stops that script from making requests. `pnpm build` fails if that rule stops matching.
+
+### The daily clean-up
+
+Once a day each site deletes accounts that nobody has used for two years, and sessions that have run out. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
+
+### Logs
+
+The Worker writes one JSON line for each API request: the route, the status, how long it took and a request id. Find them under Observability on the Worker in Cloudflare. Cloudflare's own request logs are switched off (`invocation_logs` in `wrangler.jsonc`) because they keep request headers, IP addresses included, and the privacy page says we don't store those.
 
 ### Database migrations
 

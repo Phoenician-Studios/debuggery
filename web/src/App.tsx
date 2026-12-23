@@ -2,10 +2,11 @@ import { lazy, Suspense, useState } from 'react';
 import { AccountPanel } from './account/AccountPanel.tsx';
 import { BugHunt } from './bug-hunt/BugHunt.tsx';
 import { browserStore } from './bug-hunt/progress.ts';
-import { universeHref, useHash } from './bug-hunt/useHashRoute.ts';
+import { privacyHref, universeHref, useHash } from './bug-hunt/useHashRoute.ts';
 import { parseDsaRoute } from './dsa/dsaRoute.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { lessonsHref, parsePracticeRoute, problemsHref } from './practice/practiceRoute.ts';
+import { PrivacyScreen } from './privacy/PrivacyScreen.tsx';
 import { useAccount } from './progress-sync/useAccount.ts';
 
 // The editor is the biggest thing on the site, and Bug Hunt has no use for it.
@@ -18,8 +19,10 @@ export function App() {
   const hash = useHash();
   const practiceRoute = parsePracticeRoute(hash);
   const dsaRoute = parseDsaRoute(hash);
+  const isPrivacy = hash === privacyHref;
+  const isBugHunt = !practiceRoute && !dsaRoute && !isPrivacy;
   const links = [
-    { name: 'Bug Hunt', href: universeHref, isCurrent: !practiceRoute && !dsaRoute },
+    { name: 'Bug Hunt', href: universeHref, isCurrent: isBugHunt },
     { name: 'Problems', href: problemsHref, isCurrent: hash.startsWith(problemsHref) },
     {
       name: 'Lessons',
@@ -52,6 +55,8 @@ export function App() {
               {dsaRoute && <DsaSection route={dsaRoute} store={store} />}
             </Suspense>
           </LoadBoundary>
+        ) : isPrivacy ? (
+          <PrivacyScreen account={account} />
         ) : (
           <BugHunt
             store={store}

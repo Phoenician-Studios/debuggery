@@ -1,0 +1,9 @@
+{
+  "id": "java-records-and-sealed-types",
+  "track": "java",
+  "order": 4,
+  "title": "Records and sealed types",
+  "summary": "Describing data so the compiler tells you what you forgot.",
+  "minutes": 6,
+  "concepts": ["narrowing"]
+}

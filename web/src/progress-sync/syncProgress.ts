@@ -1,7 +1,7 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { addProgress, onlyKnown, readProgress, replaceProgress } from './browserProgress.ts';
 import type { ProgressApi } from './progressApi.ts';
-import { isSameRecord, loadSyncRecord, saveSyncRecord } from './syncRecord.ts';
+import { isSameRecord, loadSyncRecord, saveSyncRecord, type AccountRef } from './syncRecord.ts';
 
 /**
  * Brings this browser and the player's account to the same progress. For each Level the higher
@@ -10,47 +10,65 @@ import { isSameRecord, loadSyncRecord, saveSyncRecord } from './syncRecord.ts';
 export async function syncProgress(
   store: KeyValueStore,
   api: ProgressApi,
-  playerId: number,
+  account: AccountRef,
 ): Promise<void> {
   const catalog = await api.catalog();
-  const resetCount = await sendPendingReset(store, api, playerId);
+  const lastResetId = await sendPendingReset(store, api, account);
 
   const recordBefore = loadSyncRecord(store);
-  const saved = await api.sync({ ...onlyKnown(readProgress(store), catalog), resetCount });
+  const saved = await api.sync({ ...onlyKnown(readProgress(store), catalog), lastResetId });
 
   // A changed record means this or another tab has reset, synced or signed out since the request
   // went off. The answer may hold scores from before a reset, so ask again.
   if (!isSameRecord(recordBefore, loadSyncRecord(store))) {
-    return syncProgress(store, api, playerId);
+    return syncProgress(store, api, account);
   }
 
-  if (resetCount !== null && saved.resetCount > resetCount) replaceProgress(store, saved);
+  if (lastResetId !== null && saved.lastResetId !== lastResetId) replaceProgress(store, saved);
   else addProgress(store, saved);
-  rememberPlayer(store, playerId, saved.resetCount);
+  rememberPlayer(store, account, saved.lastResetId);
 }
 
-/** Returns the reset count this browser last saw for the player, or null if it's never synced. */
+/** Returns the last reset this browser knows of for the player, or null if it's never synced. */
 async function sendPendingReset(
   store: KeyValueStore,
   api: ProgressApi,
-  playerId: number,
-): Promise<number | null> {
+  account: AccountRef,
+): Promise<string | null> {
   const record = loadSyncRecord(store);
-  if (record?.playerId !== playerId) {
+  if (record?.playerId !== account.id) {
     // Saved before syncing, so that a reset in the meantime is noted as this player's.
-    rememberPlayer(store, playerId, null);
+    rememberPlayer(store, account, null);
     return null;
   }
-  if (record.pendingResetId === null) return record.resetCount;
-  const { resetCount } = await api.reset(record.pendingResetId);
+  if (record.signedUpAt !== account.signedUpAt) {
+    // The player deleted the account this was about, so a reset still waiting is void. The old id
+    // stays, because it marks the progress here as out of date.
+    rememberPlayer(store, account, record.lastResetId);
+    return record.lastResetId;
+  }
+  if (record.pendingResetId === null) return record.lastResetId;
+  await api.reset(record.pendingResetId);
   // The player may have reset again in the meantime.
   if (loadSyncRecord(store)?.pendingResetId !== record.pendingResetId) {
-    return sendPendingReset(store, api, playerId);
+    return sendPendingReset(store, api, account);
   }
-  rememberPlayer(store, playerId, resetCount);
-  return resetCount;
+  // Not the id in the answer: if another device has reset since, the progress here is out of date
+  // and the sync that follows has to find that out.
+  rememberPlayer(store, account, record.pendingResetId);
+  return record.pendingResetId;
 }
 
-function rememberPlayer(store: KeyValueStore, playerId: number, resetCount: number | null) {
-  saveSyncRecord(store, { playerId, resetCount, isSignedIn: true, pendingResetId: null });
+function rememberPlayer(
+  store: KeyValueStore,
+  { id: playerId, signedUpAt }: AccountRef,
+  lastResetId: string | null,
+) {
+  saveSyncRecord(store, {
+    playerId,
+    signedUpAt,
+    lastResetId,
+    isSignedIn: true,
+    pendingResetId: null,
+  });
 }

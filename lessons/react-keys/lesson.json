@@ -1,0 +1,9 @@
+{
+  "id": "react-keys",
+  "track": "react",
+  "order": 3,
+  "title": "Lists and keys",
+  "summary": "How React decides which row is which.",
+  "minutes": 5,
+  "concepts": ["components", "state"]
+}

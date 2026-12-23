@@ -1,10 +1,18 @@
 import { z } from 'zod';
 
-const sessionSchema = z.object({
-  signInAvailable: z.boolean(),
-  player: z.object({ id: z.number(), username: z.string() }).nullable(),
+const playerSchema = z.object({
+  id: z.number(),
+  username: z.string(),
+  /** Tells a new account from one the same player has deleted. */
+  signedUpAt: z.string(),
 });
 
+const sessionSchema = z.object({
+  signInAvailable: z.boolean(),
+  player: playerSchema.nullable(),
+});
+
+export type Player = z.infer<typeof playerSchema>;
 export type Session = z.infer<typeof sessionSchema>;
 
 /** Null when the API can't be reached, which says nothing about who is signed in. */
@@ -18,9 +26,14 @@ export async function fetchSession(): Promise<Session | null> {
 }
 
 /** Resolves to whether the server ended the session. */
-export async function signOut(): Promise<boolean> {
+export const signOut = () => post('/api/sign-out');
+
+/** Resolves to whether the server deleted the account. */
+export const deleteAccount = () => post('/api/account/delete');
+
+async function post(path: string): Promise<boolean> {
   try {
-    return (await fetch('/api/sign-out', { method: 'POST' })).ok;
+    return (await fetch(path, { method: 'POST' })).ok;
   } catch {
     return false;
   }

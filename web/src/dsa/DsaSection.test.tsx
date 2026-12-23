@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, configure, render, screen, within } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
@@ -65,7 +65,8 @@ describe('a topic', () => {
     expect(screen.getByText('Loading…')).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
-    expect(await screen.findByRole('heading', { name: 'Stacks' })).toHaveFocus();
+    const heading = await screen.findByRole('heading', { name: 'Stacks' });
+    await waitFor(() => expect(heading).toHaveFocus());
     expect(screen.getByRole('radio', { name: /TypeScript/ })).toBeChecked();
     expect(screen.getByRole('heading', { name: 'In TypeScript 7.1' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
