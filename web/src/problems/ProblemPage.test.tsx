@@ -23,10 +23,10 @@ it('waits for the Problem, then opens it', async () => {
   await expectNoAxeViolations(container);
 });
 
-it('offers a reload when the Problem does not arrive', async () => {
+it("says the player is offline when the Problem can't be downloaded", async () => {
   vi.spyOn(console, 'error').mockReturnValue();
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
   const { container } = renderPage('never-uploaded');
-  expect(await screen.findByRole('button', { name: 'Reload' })).toBeInTheDocument();
+  expect(await screen.findByRole('alert')).toHaveTextContent('You’re offline');
   await expectNoAxeViolations(container);
 });
