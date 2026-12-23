@@ -1,11 +1,12 @@
-import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
+import { useEffect, useMemo, useRef, type MouseEvent, type PointerEvent } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { galaxyHref, levelHref } from '../bug-hunt/useHashRoute.ts';
 import type { Recording } from '../levels/recording.ts';
 import { project, type Lens } from './camera.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { galaxies } from './galaxies.ts';
-import { buildSky } from './particles.ts';
+import { lightsFor } from './lights.ts';
+import { buildSky } from './sky/particles.ts';
 import { GalaxyScene } from './scene.ts';
 import { StarGlyph } from './StarGlyph.tsx';
 import { isPlainClick } from './isPlainClick.ts';
@@ -18,6 +19,9 @@ interface GalaxyMapProps {
   view: MapView;
   /** Where the camera begins. Left out, it flies in from far away. */
   startView?: MapView | undefined;
+  /** A star that was just lit for the first time, to set off as the camera pulls back. */
+  newlyLitLevelId?: string | undefined;
+  onIgnite: () => void;
   hasMotion: boolean;
   highlightedLevelId: string | null;
   onHighlight: (levelId: string | null) => void;
@@ -27,13 +31,15 @@ interface GalaxyMapProps {
 }
 
 const flightTimes: Record<MapView['kind'], number> = {
-  universe: 1700,
-  galaxy: 1700,
-  constellation: 900,
+  universe: 2200,
+  galaxy: 2000,
+  constellation: 1300,
   star: 1300,
 };
 /** Pixels between a constellation's name and its nearest star. */
 const labelGap = 34;
+/** Seconds the camera gets to pull back before a newly lit star goes off. */
+const ignitionDelay = 1.2;
 const dragThreshold = 5;
 const radiansPerPixel = 0.005;
 const wideLayout = '(min-width: 60rem)';
@@ -48,6 +54,8 @@ export function GalaxyMap({
   bestScores,
   view,
   startView,
+  newlyLitLevelId,
+  onIgnite,
   hasMotion,
   highlightedLevelId,
   onHighlight,
@@ -60,11 +68,15 @@ export function GalaxyMap({
   const overlayRef = useRef<HTMLDivElement>(null);
   const clearingRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<GalaxyScene | null>(null);
-  const latest = useRef({ startView, onArrive });
+  const lights = useMemo(
+    () => lightsFor(chart, openGalaxyIds, bestScores),
+    [chart, openGalaxyIds, bestScores],
+  );
+  const latest = useRef({ startView, newlyLitLevelId, onIgnite, onArrive });
   const drag = useRef({ isDown: false, hasMoved: false, x: 0, y: 0 });
 
   useEffect(() => {
-    latest.current = { startView, onArrive };
+    latest.current = { startView, newlyLitLevelId, onIgnite, onArrive };
   });
 
   useEffect(() => {
@@ -79,7 +91,7 @@ export function GalaxyMap({
     const isWide = window.matchMedia(wideLayout).matches;
     const scene = new GalaxyScene({
       canvas,
-      particles: buildSky(galaxies, isWide ? 1 : 0.5),
+      sky: buildSky(galaxies, isWide ? 1 : 0.5),
       hasMotion,
       onFrame: overlayPlacer(overlay, chart),
     });
@@ -99,8 +111,12 @@ export function GalaxyMap({
     };
 
     measure();
-    const { startView: from } = latest.current;
+    const { startView: from, newlyLitLevelId: newlyLit } = latest.current;
     scene.jumpTo((area) => (from ? poseFor(from, chart, area) : poseFromAfar(area)));
+    if (newlyLit) {
+      scene.ignite(newlyLit, ignitionDelay);
+      latest.current.onIgnite();
+    }
     const observer = new ResizeObserver(measure);
     observer.observe(stage);
     stage.addEventListener('wheel', zoomWithWheel, { passive: false });
@@ -112,6 +128,10 @@ export function GalaxyMap({
       sceneRef.current = null;
     };
   }, [chart, hasMotion]);
+
+  useEffect(() => {
+    sceneRef.current?.setLights(lights);
+  }, [lights, hasMotion]);
 
   useEffect(() => {
     sceneRef.current?.flyTo(
@@ -127,12 +147,21 @@ export function GalaxyMap({
 
   function moveDrag(event: PointerEvent<HTMLElement>) {
     const { isDown, hasMoved, x, y } = drag.current;
-    if (!isDown) return;
+    if (!isDown) {
+      if (event.pointerType === 'mouse') lookTowards(event);
+      return;
+    }
     const [dx, dy] = [event.clientX - x, event.clientY - y];
     if (!hasMoved && Math.hypot(dx, dy) < dragThreshold) return;
     if (!hasMoved) event.currentTarget.setPointerCapture(event.pointerId);
     sceneRef.current?.orbit(-dx * radiansPerPixel, dy * radiansPerPixel);
     drag.current = { isDown: true, hasMoved: true, x: event.clientX, y: event.clientY };
+  }
+
+  /** Leans the camera slightly towards the pointer, which is what makes the depth visible. */
+  function lookTowards({ clientX, clientY, currentTarget }: PointerEvent<HTMLElement>) {
+    const { left, top, width, height } = currentTarget.getBoundingClientRect();
+    sceneRef.current?.lean((clientX - left) / width - 0.5, (clientY - top) / height - 0.5);
   }
 
   function endDrag() {
@@ -302,7 +331,7 @@ function overlayPlacer(
       element.style.visibility = point.isInFront ? '' : 'hidden';
       element.style.setProperty(
         '--zoom',
-        Math.min(16, Math.max(0.75, point.scale / 48)).toFixed(3),
+        Math.min(1.5, Math.max(0.75, point.scale / 48)).toFixed(3),
       );
     }
     for (const { galaxy, starIds, element } of labels) {

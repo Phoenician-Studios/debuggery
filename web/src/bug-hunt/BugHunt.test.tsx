@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { loadTravelLog } from '../galaxy/travelLog.ts';
 import { goTo } from '../test/goTo.ts';
@@ -153,6 +153,31 @@ describe('Bug Hunt', () => {
 
     expect(firstReply).not.toBeInTheDocument();
     expect(within(screen.getByRole('status')).getByText(/That line is fine/)).toBeInTheDocument();
+  });
+
+  it('shows a newly lit star up close once, then the whole galaxy', () => {
+    vi.useFakeTimers();
+    const matchMedia = vi
+      .spyOn(window, 'matchMedia')
+      .mockImplementation(
+        (media) => Object.assign(new EventTarget(), { media, matches: false }) as MediaQueryList,
+      );
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const shownView = () => container.querySelector('.galaxy-map')?.getAttribute('data-view');
+    goTo(levelHref(level.id));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }));
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(escape(correctFix.summary)) }));
+
+    goTo(galaxyHref('javascript'));
+    expect(shownView()).toBe('constellation');
+    act(() => void vi.advanceTimersByTime(5000));
+    expect(shownView()).toBe('galaxy');
+
+    goTo(levelHref(level.id));
+    goTo(galaxyHref('javascript'));
+    expect(shownView()).toBe('galaxy');
+    matchMedia.mockRestore();
+    vi.useRealTimers();
   });
 
   it('says so when a Level id is unknown', () => {

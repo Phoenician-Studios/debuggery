@@ -190,6 +190,11 @@ button:disabled {
   height: 100%;
 }
 
+.galaxy-map__sky {
+  /* On a phone the map ends partway down the page, so it fades out instead of stopping. */
+  mask-image: linear-gradient(#000 78%, transparent);
+}
+
 .galaxy-map__clearing {
   position: absolute;
   inset: var(--header-height) 0 1rem;
@@ -240,9 +245,8 @@ button:disabled {
   left: 50%;
   padding: 0.3rem 0.8rem;
   border-radius: 2rem;
-  background: rgb(9 10 18 / 0.72);
   font-family: var(--display);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   white-space: nowrap;
   transform: translate(-50%, 60%);
 }
@@ -295,24 +299,16 @@ button:disabled {
   pointer-events: none;
 }
 
-/* The glow is much stronger once a star is lit. */
-.map-star__body::before {
-  content: '';
-  position: absolute;
-  inset: -0.75rem;
-  border-radius: 50%;
-  background: radial-gradient(circle, currentColor, transparent 65%);
-  opacity: 0.2;
-}
-
-.map-star__body:has([data-lit='true'])::before {
-  inset: -2rem;
-  opacity: 0.6;
-}
-
 .map-star .star-glyph {
   position: relative;
-  width: 2rem;
+  width: 1.4rem;
+  fill: rgb(9 10 18 / 0.35);
+}
+
+/* Close up, the light in the sky takes over from the symbol. */
+.galaxy-map[data-view='star'] .map-star {
+  opacity: 0;
+  transition-duration: 0.2s;
 }
 
 .map-star::after {
@@ -379,7 +375,8 @@ button:disabled {
 
 .map-controls {
   position: absolute;
-  top: calc(var(--header-height) + 0.25rem);
+  /* The map's own bottom corner: it's 62svh tall here, and at least 20rem. */
+  top: calc(max(62svh, 20rem) - 6.75rem);
   right: 1rem;
   display: grid;
   gap: 0.5rem;
@@ -430,7 +427,8 @@ button:disabled {
   stroke-linejoin: round;
 }
 
-.star-glyph[data-lit='true'] {
+.star-glyph[data-lit='true'],
+.map-star .star-glyph[data-lit='true'] {
   fill: currentColor;
 }
 
@@ -471,13 +469,18 @@ button:disabled {
   gap: 0.15rem;
   padding: 0.9rem 1.1rem;
   border-radius: 0.9rem;
-  background: var(--starlight);
-  color: #1b1408;
+  border: 1px solid rgb(255 233 194 / 0.38);
+  background: rgb(255 233 194 / 0.09);
+  color: var(--starlight);
   text-decoration: none;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
 }
 
 .next-up:hover {
-  background: #fff;
+  border-color: var(--starlight);
+  background: rgb(255 233 194 / 0.17);
 }
 
 .next-up__label {
@@ -498,6 +501,7 @@ button:disabled {
 
 .next-up--done {
   margin: 0;
+  border-color: transparent;
   background: var(--panel-raised);
   color: var(--ink);
 }
@@ -612,17 +616,38 @@ button:disabled {
     inset: 3.5rem 1.5rem 3.5rem 26rem;
   }
 
+  .galaxy-map__sky {
+    mask-image: none;
+  }
+
+  /* Stars that slide under the list leave with it, instead of crossing the text. */
+  .galaxy-map__overlay {
+    mask-image: linear-gradient(90deg, transparent 23rem, #000 28rem);
+  }
+
+  /* The list floats on the sky, which darkens behind it instead of being boxed off. */
+  .galaxy-map::after {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 34rem;
+    background: linear-gradient(
+      90deg,
+      rgb(9 10 18 / 0.94) 50%,
+      rgb(9 10 18 / 0.6) 75%,
+      transparent
+    );
+    pointer-events: none;
+  }
+
   .star-index {
     position: absolute;
     top: var(--header-height);
-    left: 1.25rem;
+    left: 0.75rem;
     width: 23.5rem;
-    max-height: calc(100svh - var(--header-height) - 1.25rem);
-    padding: 1.25rem 1.5rem;
+    max-height: calc(100svh - var(--header-height));
+    padding: 1.25rem 0.75rem 3rem;
     overflow-y: auto;
-    border: 1px solid var(--line);
-    border-radius: 1.25rem;
-    background: rgb(16 17 28 / 0.9);
     scrollbar-color: var(--line) transparent;
   }
 

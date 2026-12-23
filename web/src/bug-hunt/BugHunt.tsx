@@ -34,6 +34,8 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
     withUnlocked(loadTravelLog(store), earnedGalaxies(chart, bestScores)),
   );
   const [lastLevelId, setLastLevelId] = useState<string>();
+  /** A star lit for the first time, until the map has shown it going off. */
+  const [newlyLitLevelId, setNewlyLitLevelId] = useState<string>();
   const openGalaxies = useMemo(
     () => openGalaxiesFor(chart, bestScores, travelLog),
     [bestScores, travelLog],
@@ -45,6 +47,7 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
     // Another tab may have saved progress since this one loaded, so fold that in first.
     const updated = withScore(mergeBestScores(loadBestScores(store), bestScores), levelId, score);
     setBestScores(updated);
+    if (bestScores[levelId] === undefined) setNewlyLitLevelId(levelId);
     persistBestScores(store, updated);
 
     const unlocked = [...loadTravelLog(store).unlockedIds, ...earnedGalaxies(chart, updated)];
@@ -68,6 +71,8 @@ export function BugHunt({ store: givenStore }: BugHuntProps) {
         bestScores={bestScores}
         galaxyId={route.galaxyId}
         cameFromLevelId={lastLevelId}
+        newlyLitLevelId={newlyLitLevelId}
+        onIgnite={() => setNewlyLitLevelId(undefined)}
         isAdmin={travelLog.isAdmin}
       />
     );

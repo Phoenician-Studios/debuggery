@@ -137,7 +137,7 @@ const java: ChartedGalaxy = {
       pitch: 'Billed yearly, in a single transaction.',
     },
   },
-  center: [23, 4, -13],
+  center: [17.5, 3, -10],
   radius: 7.5,
   tilt: [0.18, -0.22],
   look: {
@@ -184,7 +184,7 @@ export const galaxies: readonly Galaxy[] = [
     name: 'Python',
     kind: 'uncharted',
     joke: { price: '$4.99 per indent', pitch: 'Tabs cost extra.' },
-    center: [-25, 3, -12],
+    center: [-18, 2.5, -9],
     radius: 6.5,
     tilt: [0.3, 0.35],
     look: {
@@ -201,7 +201,7 @@ export const galaxies: readonly Galaxy[] = [
     name: 'Rust',
     kind: 'uncharted',
     joke: { price: '$899 a month', pitch: 'You can borrow it, but you can’t own it.' },
-    center: [-12, 7, -32],
+    center: [-9, 6, -27],
     radius: 6,
     tilt: [0.5, -0.4],
     look: {
@@ -218,7 +218,7 @@ export const galaxies: readonly Galaxy[] = [
     name: 'Go',
     kind: 'uncharted',
     joke: { price: '$12, err', pitch: 'You have to check for an error after every payment.' },
-    center: [12, 8, -36],
+    center: [9, 7, -28],
     radius: 5,
     tilt: [-0.2, 0.5],
     look: {
