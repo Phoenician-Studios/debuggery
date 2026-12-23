@@ -169,7 +169,7 @@
 
 /* Keyboard shortcuts are no use on a touch screen. Screen readers still get the note. */
 @media (hover: none) and (pointer: coarse) {
-  .editor__note {
+  .editor__note:not(.editor__note--failed) {
     display: none;
   }
 
@@ -327,7 +327,6 @@
 }
 
 .code-viewer {
-  overflow-x: auto;
   margin: 0;
   padding: 0.75rem 0;
   border: 1px solid var(--line);
@@ -339,25 +338,46 @@
   line-height: 1.6;
 }
 
-.code-viewer code {
-  display: block;
-  width: max-content;
-  padding-right: 1rem;
-}
-
+/* Long lines wrap like the editor's, clear of the line numbers. */
 .code-viewer__line {
+  --gutter: 2.25rem;
+  --gap: 0.75rem;
   display: block;
+  position: relative;
+  padding: 0 2px 0 calc(var(--gutter) + var(--gap));
   counter-increment: line;
+  white-space: break-spaces;
+  overflow-wrap: anywhere;
 }
 
 /* Drawn by CSS, so copying the code leaves the numbers behind. */
 .code-viewer__line::before {
   content: counter(line);
-  display: inline-block;
-  width: 2.25rem;
-  margin-right: 0.75rem;
+  position: absolute;
+  left: 0;
+  width: var(--gutter);
   color: var(--code-muted);
   text-align: right;
+}
+
+/* Counts the space under the editor as part of its height. */
+.editor-place {
+  display: flow-root;
+}
+
+/* Lines up with the editor, which takes this code's place once it has loaded. */
+.editor__code .code-viewer {
+  border: 0;
+  border-radius: 0;
+}
+
+.editor__code .code-viewer__line {
+  --gap: 0.625rem;
+}
+
+/* The editor breaks lines without these, and the page would move if this code didn't. */
+.editor__code .code-viewer wbr {
+  display: none;
 }
 
 .prose table {

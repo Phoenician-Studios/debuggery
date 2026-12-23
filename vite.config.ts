@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config';
 import { incidentColors } from './tools/incident-colors/vitePlugin.ts';
 import { levelColors } from './tools/level-colors/vitePlugin.ts';
 import { topicContent } from './tools/dsa/vitePlugin.ts';
+import { lessonParts } from './tools/lessons/vitePlugin.ts';
 import { progressCatalogFile } from './tools/progress-catalog/vitePlugin.ts';
 import {
   incidentSummaries,
@@ -21,6 +22,7 @@ export default defineConfig({
     libraries(),
     levelColors(),
     topicContent(),
+    lessonParts(),
     incidentColors(),
     incidentSummaries(import.meta.dirname),
     levelSummaries(import.meta.dirname),

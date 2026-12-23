@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { marked } from 'marked';
+import { colorCode } from '../../web/src/editor/colorCode.ts';
 import { findLanguage, forEachLanguage } from '../../web/src/dsa/languages.ts';
 import {
   topicSpecSchema,
@@ -29,21 +30,23 @@ export function readTopicContent(topicDir: string): TopicContent {
     overviewHtml: htmlOf(topicDir, 'overview.md'),
     builds: buildIds.map((id) => readBuild(join(topicDir, 'builds', id), id)),
     languageNotes: forEachLanguage((language) =>
-      parseLesson(
-        textOf(topicDir, 'languages', `${language}.md`),
-        findLanguage(language).codeBlock,
-      ),
+      parseLesson(textOf(topicDir, 'languages', `${language}.md`), {
+        codeBlock: findLanguage(language).codeBlock,
+        language,
+      }),
     ),
   };
 }
 
 function readBuild(buildDir: string, id: string): BuildContent {
+  const code = forEachLanguage((language) =>
+    textOf(buildDir, `example.${findLanguage(language).extension}`),
+  );
   return {
     id,
     notesHtml: htmlOf(buildDir, 'notes.md'),
-    code: forEachLanguage((language) =>
-      textOf(buildDir, `example.${findLanguage(language).extension}`),
-    ),
+    code,
+    colored: forEachLanguage((language) => colorCode(code[language], language)),
     output: textOf(buildDir, 'output.txt'),
   };
 }
