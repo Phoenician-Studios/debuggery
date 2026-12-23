@@ -1,0 +1,10 @@
+{
+  "id": "math-percentiles",
+  "track": "math",
+  "order": 5,
+  "stage": "measuring",
+  "title": "Averages and percentiles",
+  "summary": "Why the dashboard looks fine while people complain, and what p95 means.",
+  "minutes": 6,
+  "concepts": ["percentiles"]
+}

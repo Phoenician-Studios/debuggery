@@ -43,6 +43,16 @@ const trackList = {
         name: 'Everyday numbers',
         goal: 'Spot the number and condition bugs that show up in ordinary code.',
       },
+      {
+        id: 'measuring',
+        name: 'Measuring',
+        goal: 'Say how slow something is, and what more data will do to it.',
+      },
+      {
+        id: 'chance',
+        name: 'Chance',
+        goal: 'Work out how likely something is before it happens in production.',
+      },
     ],
   },
   'system-design': {
