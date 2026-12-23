@@ -3,11 +3,14 @@ import type { BestScores } from '../bug-hunt/progress.ts';
 import {
   adminHref,
   galaxyHref,
+  incidentHref,
   levelHref,
   privacyHref,
   universeHref,
 } from '../bug-hunt/useHashRoute.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
+import { incidents } from '../incidents/catalog.ts';
+import { SignalGlyph } from '../incidents/SignalGlyph.tsx';
 import type { LevelSummary } from '../levels/recording.ts';
 import { progressIn } from './access.ts';
 import type { ChartedConstellation } from './chart.ts';
@@ -90,6 +93,7 @@ export function UniverseIndex({
           );
         })}
       </ul>
+      <IncidentList bestScores={bestScores} />
       {isAdmin && (
         <p className="star-index__admin">
           Admin view is on. <a href={adminHref}>Change</a>
@@ -101,6 +105,35 @@ export function UniverseIndex({
         <a href={privacyHref}>Privacy</a>
       </p>
     </>
+  );
+}
+
+function IncidentList({ bestScores }: { bestScores: BestScores }) {
+  return (
+    <section aria-labelledby="incidents-heading">
+      <h2 id="incidents-heading">Incidents</h2>
+      <p className="star-index__about">
+        Something is going wrong on a live site. Search its logs, database and code to find out why.
+        Best after a few stars.
+      </p>
+      <ul>
+        {incidents.map(({ id, title, difficulty, minutes }) => {
+          const best = bestScores[id];
+          return (
+            <li key={id}>
+              <a className="star-row" href={incidentHref(id)}>
+                <SignalGlyph difficulty={difficulty} isResolved={best !== undefined} />
+                <span className="star-row__title">{title}</span>
+                <span className="star-row__meta">
+                  <DifficultyLabel difficulty={difficulty} />
+                  <span>{best === undefined ? `About ${minutes} min` : `Best: ${best}/100`}</span>
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }
 
