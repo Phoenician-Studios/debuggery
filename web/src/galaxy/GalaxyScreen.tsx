@@ -21,6 +21,8 @@ interface GalaxyScreenProps {
   /** The Level the player just left, so the camera can pull back from its star. */
   cameFromLevelId: string | undefined;
   isAdmin: boolean;
+  hasProgress: boolean;
+  onReset: () => void;
 }
 
 export function GalaxyScreen({
@@ -30,6 +32,8 @@ export function GalaxyScreen({
   galaxyId,
   cameFromLevelId,
   isAdmin,
+  hasProgress,
+  onReset,
 }: GalaxyScreenProps) {
   const hasMotion = !useReducedMotion();
   const [highlightedLevelId, setHighlightedLevelId] = useState<string | null>(null);
@@ -116,6 +120,8 @@ export function GalaxyScreen({
             next={next}
             links={links}
             isAdmin={isAdmin}
+            hasProgress={hasProgress}
+            onReset={onReset}
           />
         )}
       </div>

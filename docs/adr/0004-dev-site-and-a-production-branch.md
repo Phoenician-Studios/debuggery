@@ -1,6 +1,6 @@
 # 0004: `main` goes to a dev site, and a `production` branch goes to players
 
-Status: Proposed (2026-12-22)
+Status: Accepted (2026-12-22)
 
 ## Context
 
