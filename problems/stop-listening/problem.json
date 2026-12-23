@@ -8,6 +8,16 @@
     "What happens to a `for` loop over an array when an item is removed halfway through?",
     "The same function can be added twice. Wrapping each one in an object of its own, `{ listener }`, makes every entry different."
   ],
+  "testHints": {
+    "everyone listening hears an announcement, in order": "Keep the listeners in a container that remembers the order they were added.",
+    "after stopping, a listener hears nothing more": "`listen` returns a function. What does that function need to remember to remove the right one?",
+    "an announcement with nobody listening is fine": "What does your code do with an empty list of listeners?",
+    "a listener that stops itself doesn't make the next one miss out": "The list gets shorter while you're walking through it. What could you walk through that stays the same?",
+    "stopping twice only removes one listener": "`indexOf` gives -1 when there's nothing to find. What does `splice(-1, 1)` remove?",
+    "the same function added twice is two listeners": "The function alone can't tell the two apart. What could you store that is different each time?",
+    "a listener added during an announcement waits for the next one": "The list gets longer while you're walking through it. Who was listening when the announcement started?",
+    "stations don't share their listeners": "Each announcer needs a list of its own. Where is yours declared?"
+  },
   "nearMisses": [
     {
       "id": "skips-the-next-one",

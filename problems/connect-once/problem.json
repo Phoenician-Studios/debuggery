@@ -8,8 +8,18 @@
     "What if the setup returns `undefined`? Checking the saved value can't tell that apart from never having run.",
     "Mark it as done only after the setup has returned."
   ],
+  "testHints": {
+    "runs the setup on the first call only": "Something has to survive between calls to say it already ran. Where can you keep it so that the next call sees it?",
+    "nothing runs until the first call": "Wrapping a function shouldn't call it. Where in your code is the setup called?",
+    "setup that returns undefined still runs only once": "\"Has it run?\" and \"what did it return?\" are two questions. Are you using one to answer the other?",
+    "setup that failed is tried again on the next call": "When the setup throws, which of your lines have already run?",
+    "two wrapped functions keep separate results": "Each call to `once` needs a memory of its own. Where is yours declared?"
+  },
   "nearMisses": [
-    { "id": "checks-the-value", "why": "setup that returns nothing runs again on every call" },
+    {
+      "id": "checks-the-value",
+      "why": "setup that returns nothing runs again on every call"
+    },
     {
       "id": "marks-it-done-too-early",
       "why": "after a failed first attempt, every later call returns undefined"

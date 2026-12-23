@@ -24,28 +24,41 @@ export const fixOptionSchema = z.object({
   correct: z.boolean(),
 });
 
-export const recordingSchema = z
-  .object({
-    version: z.literal(1),
-    id: z.string().regex(/^[a-z0-9-]+$/),
-    title: z.string().min(1),
-    language: z.enum(['java', 'javascript', 'typescript']),
-    stack: z.string().min(1),
-    difficulty: difficultySchema,
-    topics: z.array(z.string().min(1)),
-    bugReport: z.string().min(1),
-    files: z.array(z.object({ path: z.string().min(1), lines: z.array(z.string()) })).min(1),
-    fault: z.object({ file: z.string().min(1), line: z.number().int().positive() }),
-    probes: z.array(probeSchema).min(1),
-    fixes: z.array(fixOptionSchema).min(2),
-    explanation: z.string().min(1),
-    bestPractice: z.string().min(1),
-  })
-  .refine((r) => r.fixes.filter((f) => f.correct).length === 1, {
+const recordingShape = z.object({
+  version: z.literal(1),
+  id: z.string().regex(/^[a-z0-9-]+$/),
+  title: z.string().min(1),
+  language: z.enum(['java', 'javascript', 'typescript']),
+  stack: z.string().min(1),
+  difficulty: difficultySchema,
+  topics: z.array(z.string().min(1)),
+  bugReport: z.string().min(1),
+  files: z.array(z.object({ path: z.string().min(1), lines: z.array(z.string()) })).min(1),
+  fault: z.object({ file: z.string().min(1), line: z.number().int().positive() }),
+  probes: z.array(probeSchema).min(1),
+  fixes: z.array(fixOptionSchema).min(2),
+  explanation: z.string().min(1),
+  bestPractice: z.string().min(1),
+});
+
+export const recordingSchema = recordingShape.refine(
+  (r) => r.fixes.filter((f) => f.correct).length === 1,
+  {
     message: 'Exactly one Fix option must be correct',
-  });
+  },
+);
 
 export type Hit = z.infer<typeof hitSchema>;
 export type Probe = z.infer<typeof probeSchema>;
 export type FixOption = z.infer<typeof fixOptionSchema>;
 export type Recording = z.infer<typeof recordingSchema>;
+
+/** The parts of a Recording that the map and the lists show. */
+export const levelSummarySchema = recordingShape.pick({
+  id: true,
+  title: true,
+  language: true,
+  difficulty: true,
+  topics: true,
+});
+export type LevelSummary = z.infer<typeof levelSummarySchema>;

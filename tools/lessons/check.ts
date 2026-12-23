@@ -8,7 +8,8 @@
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { lessonSpecSchema, parseLesson } from '../../web/src/lessons/lesson.ts';
+import { parseLesson } from '../../web/src/lessons/lesson.ts';
+import { lessonSpecSchema } from '../../web/src/lessons/lessonSpec.ts';
 import { findTrack, trackIds, trackIdSchema, type TrackId } from '../../web/src/lessons/tracks.ts';
 import { checkJava, checkSpring } from './checkers/java.ts';
 import { checkJavaScript } from './checkers/javascript.ts';

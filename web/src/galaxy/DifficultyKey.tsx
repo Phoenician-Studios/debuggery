@@ -1,11 +1,11 @@
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { tallyByDifficulty } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
-import type { Recording } from '../levels/recording.ts';
+import type { LevelSummary } from '../levels/recording.ts';
 import { StarGlyph } from './StarGlyph.tsx';
 
 interface DifficultyKeyProps {
-  levels: readonly Recording[];
+  levels: readonly LevelSummary[];
   bestScores: BestScores;
 }
 

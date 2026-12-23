@@ -12,7 +12,7 @@ export class LoadBoundary extends Component<{ children: ReactNode }, { failed: b
     if (!this.state.failed) return this.props.children;
     return (
       <div className="notice" role="alert">
-        <p>This page didn’t load. Your code is still saved in this browser.</p>
+        <p>This page didn’t load. Your progress is still saved in this browser.</p>
         <button type="button" className="button" onClick={() => window.location.reload()}>
           Reload
         </button>

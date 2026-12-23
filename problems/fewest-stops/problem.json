@@ -8,6 +8,14 @@
     "Look at every station one stop away, then every station two stops away, and so on. The first time you reach the destination, no shorter route can exist.",
     "Remember which station you came from when you first reach each one. At the end, follow those back to the start."
   ],
+  "testHints": {
+    "finds the way along a line": "Start at the first station and look at everywhere you can get to in one stop. Then two.",
+    "gives null when the stations are not connected": "What happens when there are no more stations to visit and you haven't arrived?",
+    "prefers the shorter way round, even when it is listed last": "The first route you find is only the shortest if you check everything one stop away before anything two stops away. Do you take the oldest station you're waiting to visit, or the newest?",
+    "trains also run in the other direction": "A connection between two stations works from both ends. Did you write down both?",
+    "when you're already there, the route is one station": "What should happen when the start and the end are the same, before any searching?",
+    "a loop in the map doesn't keep it searching forever": "You can get back to where you've been. How does your code know that it has been there?"
+  },
   "nearMisses": [
     {
       "id": "takes-the-first-route",

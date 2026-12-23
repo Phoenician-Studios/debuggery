@@ -7,12 +7,15 @@ import { expectNoAxeViolations } from '../test/axe.ts';
 import { loadTravelLog } from '../galaxy/travelLog.ts';
 import { goTo } from '../test/goTo.ts';
 import { BugHunt } from './BugHunt.tsx';
-import { findLevel, levels } from './catalog.ts';
+import { recordings } from '../test/recordings.ts';
 import { inMemoryStore, type KeyValueStore } from './progress.ts';
 import { galaxyHref, levelHref } from './useHashRoute.ts';
 import { required } from '../test/required.ts';
 
-const level = required(findLevel('async-foreach-total'), 'the async-foreach-total Level');
+const level = required(
+  recordings.find(({ id }) => id === 'async-foreach-total'),
+  'the async-foreach-total Level',
+);
 const correctFix = required(
   level.fixes.find((fix) => fix.correct),
   'a correct Fix option',
@@ -64,7 +67,7 @@ describe('Bug Hunt', () => {
     expect(screen.getByText('Best: 55/100')).toBeInTheDocument();
   });
 
-  it.each(levels.map((each) => [each.id, each] as const))(
+  it.each(recordings.map((each) => [each.id, each] as const))(
     'plays %s to the end with the keyboard alone',
     async (_id, eachLevel) => {
       const user = userEvent.setup();
@@ -106,7 +109,7 @@ describe('Bug Hunt', () => {
       },
     };
     render(<BugHunt store={fullStore} />);
-    for (const each of levels.filter(({ language }) => language === 'javascript').slice(0, 2)) {
+    for (const each of recordings.filter(({ language }) => language === 'javascript').slice(0, 2)) {
       goTo(levelHref(each.id));
       await solveCleanly(each, user);
     }
@@ -118,8 +121,8 @@ describe('Bug Hunt', () => {
     const user = userEvent.setup();
     const sharedStore = inMemoryStore();
     const [firstLevel, secondLevel] = [
-      required(levels[0], 'a Level'),
-      required(levels[1], 'a Level'),
+      required(recordings[0], 'a Level'),
+      required(recordings[1], 'a Level'),
     ];
     render(<BugHunt store={sharedStore} />);
     // Another tab solves the first Level after this one has loaded.
@@ -136,7 +139,7 @@ describe('Bug Hunt', () => {
 
   it('saves a galaxy that scores from an earlier visit had already earned', () => {
     const store = inMemoryStore();
-    const finished = levels.filter(({ language }) => language !== 'java');
+    const finished = recordings.filter(({ language }) => language !== 'java');
     store.setItem(
       'debuggery.bug-hunt.best-scores',
       JSON.stringify(Object.fromEntries(finished.map(({ id }) => [id, 80]))),
@@ -223,7 +226,7 @@ describe('Bug Hunt', () => {
 });
 
 async function solveCleanly(
-  eachLevel: (typeof levels)[number],
+  eachLevel: (typeof recordings)[number],
   user: ReturnType<typeof userEvent.setup>,
 ) {
   await user.click(

@@ -1,3 +1,4 @@
+import { learnHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { topics } from './catalog.ts';
 import { topicHref } from './dsaRoute.ts';
@@ -6,6 +7,9 @@ export function TopicsScreen() {
   const headingRef = usePageHeading();
   return (
     <div className="practice-list">
+      <a className="back-link" href={learnHref}>
+        ← Learn
+      </a>
       <h1 ref={headingRef} tabIndex={-1}>
         Data structures
       </h1>
