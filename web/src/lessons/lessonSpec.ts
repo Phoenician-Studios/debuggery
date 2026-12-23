@@ -9,8 +9,8 @@ export const lessonSpecSchema = z.object({
   track: trackIdSchema,
   /** Where it comes in its track. Later lessons may lean on earlier ones. */
   order: positiveInt,
-  /** The stage of the track it belongs to, for a track that has stages. */
-  stage: z.optional(filledText),
+  /** The stage of the track it belongs to. */
+  stage: filledText,
   /** Lessons whose ideas this one uses, by id. */
   buildsOn: z._default(z.array(filledText), []),
   title: filledText,

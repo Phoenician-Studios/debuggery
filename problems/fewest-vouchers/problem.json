@@ -15,7 +15,7 @@
     "finds a way when the biggest one leads nowhere": "Taking 5 from 6 leaves 1, which nobody can pay. Is that the end?",
     "paying nothing takes nothing": "Which amount do you know the answer for before you start?",
     "no vouchers at all": "With nothing to choose from, what's the smallest of no options?",
-    "is quick for large amounts": "If this one never finishes, you're working out the same small amounts again and again. Where could you keep them?"
+    "is quick for large amounts": "If this never finishes, you're working out the same small amounts again and again. If it runs out of call stack, each amount is waiting on a smaller one. What if the smaller ones were ready first?"
   },
   "nearMisses": [
     {

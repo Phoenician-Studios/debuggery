@@ -10,7 +10,7 @@ import type { WrittenFixVerdict } from './writtenFix.ts';
 export type RoundStage = 'find-the-line' | 'pick-the-fix' | 'solved';
 
 /** What the player did, in order. The share card is drawn from this. */
-export type RoundMove = 'probe' | 'wrong-line' | 'right-line' | 'wrong-fix' | 'right-fix';
+export type RoundMove = 'probe' | 'lead' | 'wrong-line' | 'right-line' | 'wrong-fix' | 'right-fix';
 
 export interface LineRef {
   file: string;
@@ -27,6 +27,8 @@ export interface RoundState {
   /** The code that solved the Level, when the player wrote it rather than picked it. */
   writtenFix: string | null;
   moves: readonly RoundMove[];
+  /** What the Level answers to the latest move, when that line has a reply of its own. */
+  reply: string | null;
 }
 
 export type RoundAction =
@@ -43,6 +45,7 @@ export const newRound: RoundState = {
   missedWrittenFixes: [],
   writtenFix: null,
   moves: [],
+  reply: null,
 };
 
 /** Applies one player action. Actions that make no sense at the current stage are ignored. */
@@ -62,9 +65,14 @@ export function playMove(level: Recording, round: RoundState, action: RoundActio
 export function costsOf(round: RoundState): RoundCosts {
   return {
     probesOpened: round.openedProbeIds.length,
-    wrongLines: round.wrongLines.length,
+    leads: countOf('lead', round),
+    wrongLines: countOf('wrong-line', round),
     wrongFixes: round.wrongFixIds.length + round.missedWrittenFixes.length,
   };
+}
+
+function countOf(move: RoundMove, { moves }: RoundState): number {
+  return moves.filter((each) => each === move).length;
 }
 
 /** What the round is worth if the player solves it now. */
@@ -82,19 +90,27 @@ function openProbe(round: RoundState, probeId: string): RoundState {
     ...round,
     openedProbeIds: [...round.openedProbeIds, probeId],
     moves: [...round.moves, 'probe'],
+    reply: null,
   };
 }
 
 function accuseLine(level: Recording, round: RoundState, line: LineRef): RoundState {
   if (round.stage !== 'find-the-line') return round;
   if (isSameLine(line, level.fault)) {
-    return { ...round, stage: 'pick-the-fix', moves: [...round.moves, 'right-line'] };
+    return {
+      ...round,
+      stage: 'pick-the-fix',
+      moves: [...round.moves, 'right-line'],
+      reply: null,
+    };
   }
   if (round.wrongLines.some((wrong) => isSameLine(wrong, line))) return round;
+  const lead = level.leads?.find((each) => isSameLine(each, line));
   return {
     ...round,
     wrongLines: [...round.wrongLines, line],
-    moves: [...round.moves, 'wrong-line'],
+    moves: [...round.moves, lead ? 'lead' : 'wrong-line'],
+    reply: lead?.reply ?? null,
   };
 }
 

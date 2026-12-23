@@ -39,9 +39,9 @@ Each Problem lives in `problems/<id>/`:
 
 Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`. The Lesson's `track` decides the language: `ts` for JavaScript, Math, System design and Angular, `tsx` for React, `java` for Java and Spring Boot, and `sql` for databases.
 
-`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. Neither needs anything generated, so adding a folder is enough to put it on the site.
+A Lesson's `stage` is one of its Track's Stages in `web/src/lessons/tracks.ts`, and each Stage has a `depth`. Lessons go from the basics to the deep parts and never back. If one uses an idea from another Lesson, list it in `buildsOn`. The tests refuse a Lesson that builds on a later one.
 
-A Track that gets harder as it goes has `stages` in `web/src/lessons/tracks.ts`, and each of its Lessons names its `stage`. `buildsOn` lists the Lessons whose ideas it uses.
+`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. Neither needs anything generated. A new Lesson folder is enough to put it on the site, and a new Problem also needs a place in `problems/order.json`, which lists them from gentle to hard. The build stops if one is missing.
 
 The search on the Learn page looks through titles, summaries and `terms`. Titles are in plain words, so list the names people know the idea by there, such as `"N+1"`. A `topic.json` can have `terms` too.
 
@@ -103,7 +103,7 @@ To write one, see [0009](docs/adr/0009-codebase-rounds-in-the-workbench.md) for 
 
 ## Production incidents
 
-An incident starts from an alert instead of a bug report. The player gets logs, database rows, recent deploys and several code files, finds the line that caused it, picks a fix, and says what they'd change so it doesn't happen again. The first one is at `#/incidents/charged-twice`.
+An incident starts from an alert instead of a bug report. The player gets logs, database rows, recent deploys and several code files, finds the line that caused it, picks a fix, and says what they'd change so it doesn't happen again. The easiest one, and a good first look, is at `#/incidents/missing-boxes`.
 
 Each incident lives in `incidents/<id>/`:
 
@@ -117,6 +117,12 @@ Each incident lives in `incidents/<id>/`:
 | `hidden/`              | Hidden tests. They fail on `project/`, and only the correct fix passes them                |
 
 `pnpm incidents:record` checks all of that and writes `web/src/incidents/recordings/<id>.json`, which is what the site shows. A Lead in `incident.json` names its line by the code on it, and recording fails if that line is gone. The scenario has to give the same result every time, so it needs a clock and ids of its own. [ADR 0013](docs/adr/0013-production-incidents.md) explains the format.
+
+## Blueprints
+
+A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening against it in their browser. The first one is at `#/blueprints/ticket-sale`. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
+
+The shared simulation is in `web/src/blueprints/engine/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. Each Blueprint has a folder of its own with its model, targets and page. `designs.test.ts` there proves that the first design fails, that different good designs pass both nights, and that each weak choice misses the target it should. Run it after changing any number in the model.
 
 ## Hosting
 
@@ -206,6 +212,10 @@ Two marker comments in `project/` sources are stripped before anyone sees the co
 - `// @fault` at the end of the faulty line.
 - `// @probe <id> "<label>": <expression>` on its own line. The Probe is shown on the next code line and records the expression's value each time the program reaches it, just before that line runs.
 
+A Level can also list `leads` in `level.json`: wrong lines that a good engineer might suspect, each with a reply. A lead costs less than another wrong line. The reply says what the line does and why it isn't the bug, and never points at the faulty one. `line` is the code on that line, and recording fails if it isn't there exactly once.
+
 `pnpm levels:record` copies each Level to a temporary folder and runs its real tests (`node --test` or `mvn test`). It fails unless the Visible tests fail on the buggy code, the correct Fix option passes the Visible and Hidden tests, and every other Fix option still fails. Then it runs the code once more with the Probes switched on and writes `web/src/levels/recordings/<id>.json`, the only thing the site reads. The map gets each Level's title and topics from the build, and the rest downloads when the Level opens.
+
+Give a new Level a place in `levels/order.json` too. Within a difficulty, the gentlest comes first, on the map and in lists.
 
 TypeScript Levels run on the same Node runner: Node 22.18+ strips the types and runs `.ts` files directly, with no build step. So a TypeScript Level must use only syntax that can be erased (no `enum`, `namespace` or constructor parameter properties). Imports name the `.ts` file, and the project ships a `tsconfig.json` with `erasableSyntaxOnly` on, so editors and `tsc` hold it to the same rule. The recorder doesn't type-check yet, so run `npx tsc -p levels/<id>/project` before recording.

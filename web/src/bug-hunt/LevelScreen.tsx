@@ -7,7 +7,7 @@ import { usePageHeading } from '../practice/usePageHeading.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { BuggyLine } from './BuggyLine.tsx';
 import { CodeFile } from './CodeFile.tsx';
-import { comfortAfter, describeMove } from './feedback.ts';
+import { comfortAfter, describeLatest } from './feedback.ts';
 import { FixPanel } from './FixPanel.tsx';
 import type { FixTab } from './FixTabs.tsx';
 import { shuffleFixes } from './fixOrder.ts';
@@ -86,7 +86,7 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
             {/* A new element per move, so two wrong lines in a row are shown and announced twice. */}
             <span key={round.moves.length} className="feedback__message">
               {comfort && <MissPhrase />}
-              {describeMove(round.moves.at(-1))}
+              {describeLatest(round)}
               {comfort && <span className="feedback__comfort"> {comfort}</span>}
             </span>
           </p>
@@ -121,7 +121,8 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
         {round.stage === 'find-the-line' && (
           <p className="level__prompt">
             <strong>Click the line with the bug.</strong> A wrong line costs{' '}
-            {scoringRules.perWrongLine} points.
+            {scoringRules.perWrongLine} points
+            {level.leads && `, or ${scoringRules.perLead} if there was good reason to suspect it`}.
           </p>
         )}
         {level.files.map((file) => (

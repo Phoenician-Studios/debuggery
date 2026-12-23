@@ -1,11 +1,12 @@
 {
   "id": "java-locks",
   "track": "java",
-  "order": 9,
+  "order": 10,
+  "stage": "threads-and-memory",
+  "buildsOn": ["java-threads"],
   "title": "Locks and deadlocks",
   "summary": "Several steps that nobody may interrupt, and what can go wrong.",
   "terms": ["synchronized"],
   "minutes": 7,
-  "concepts": ["locks", "concurrency"],
-  "buildsOn": ["java-threads"]
+  "concepts": ["locks", "concurrency"]
 }

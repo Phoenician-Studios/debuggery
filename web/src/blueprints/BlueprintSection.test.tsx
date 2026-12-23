@@ -1,0 +1,166 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { expectNoAxeViolations } from '../test/axe.ts';
+import BlueprintSection from './BlueprintSection.tsx';
+import { loadSolvedBlueprints } from './solved.ts';
+import { openingNight, secondNight } from './ticket-sale/evening.ts';
+import { reportOn } from './ticket-sale/report.ts';
+import type { StartEvening } from './ticket-sale/runEvening.ts';
+
+afterEach(cleanup);
+
+/** The real simulation, without the Worker that jsdom doesn't have. */
+const playHere: StartEvening = ({ design, night }) => ({
+  report: Promise.resolve(reportOn(design, night === 'second' ? secondNight : openingNight)),
+  stop: () => undefined,
+});
+
+function open(startEvening: StartEvening = playHere) {
+  const store = inMemoryStore();
+  const view = render(
+    <BlueprintSection blueprintId="ticket-sale" store={store} startEvening={startEvening} />,
+  );
+  return { user: userEvent.setup(), store, ...view };
+}
+
+async function repair(user: ReturnType<typeof userEvent.setup>) {
+  const fill = async (label: string, value: string) => {
+    const field = screen.getByLabelText(label);
+    await user.clear(field);
+    await user.type(field, value);
+  };
+  await fill('How many', '4');
+  await fill('Oldest copy to show', '2');
+  await user.click(screen.getByLabelText(/^Save it on condition/));
+  await user.click(screen.getByLabelText('For a set time'));
+  await fill('How long', '9');
+  await user.click(screen.getByLabelText(/^Let people in/));
+  await fill('Let in', '400');
+}
+
+describe('the ticket sale', () => {
+  it('starts from a design that hasn’t been run', async () => {
+    const { container } = open();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    expect(screen.getByRole('status')).toHaveTextContent('Not run yet');
+    expect(screen.getByRole('heading', { name: '1 server' })).toBeInTheDocument();
+    expect(screen.getByText('No seat is sold twice')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('shows what broke, and answers the guess', async () => {
+    const { user, container } = open();
+    await user.click(screen.getByLabelText('The database'));
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    const heading = await screen.findByRole('heading', { name: /2 of 5 targets met/ });
+    expect(heading).toHaveFocus();
+    const findings = screen.getByRole('region', { name: 'What broke, in order' });
+    expect(findings).toHaveTextContent('You thought: the database.');
+    expect(within(findings).getAllByRole('listitem')[0]).toHaveTextContent('The servers');
+    expect(screen.getByLabelText('The database')).not.toBeChecked();
+    await expectNoAxeViolations(container);
+  });
+
+  it('plays the evening, and jumps to the moment something broke', async () => {
+    const { user } = open();
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    const time = await screen.findByRole('slider', { name: 'Time' });
+    expect(time).toHaveAttribute('aria-valuetext', '19:00:10');
+
+    await user.click(screen.getByRole('button', { name: 'Play' }));
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: '19:06:11' }));
+    expect(time).toHaveFocus();
+    expect(time).toHaveAttribute('aria-valuetext', '19:06:20');
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+  });
+
+  it('leads from the results back to the design', async () => {
+    const { user } = open();
+    expect(screen.queryByRole('button', { name: 'Change the design' })).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await user.click(await screen.findByRole('button', { name: 'Change the design' }));
+    await user.tab();
+    expect(screen.getByLabelText('How many')).toHaveFocus();
+  });
+
+  // Holds that run out sell seats twice too, so the finding can't claim to know how it happened.
+  it('points at the two customers of a seat sold twice, without naming the cause', async () => {
+    const { user } = open();
+    await user.click(screen.getByLabelText('For a set time'));
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    const findings = await screen.findByRole('region', { name: 'What broke, in order' });
+    expect(findings).toHaveTextContent('Follow the two customers who bought it');
+    expect(screen.getByText(/^Bought the same seat/)).toBeInTheDocument();
+  });
+
+  it('has a database and logs to read', async () => {
+    const { user, container } = open();
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await user.click(await screen.findByRole('tab', { name: 'Database' }));
+    expect(screen.getAllByRole('table')).toHaveLength(2);
+    await expectNoAxeViolations(container);
+    await user.click(screen.getByRole('tab', { name: 'Logs' }));
+    await user.type(screen.getByLabelText('Show lines with'), 'nothing like this');
+    expect(screen.getByText(/^No lines contain/)).toBeInTheDocument();
+  });
+
+  it('says when the design has changed since the run', async () => {
+    const { user } = open();
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await screen.findByRole('heading', { name: /targets met/ });
+    await user.click(screen.getByLabelText(/^Lock the hall/));
+    expect(screen.getByText(/^You’ve changed the design since/)).toBeInTheDocument();
+  });
+
+  it('is solved once a design survives both nights', async () => {
+    const { user, store, container } = open();
+    await repair(user);
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await screen.findByRole('heading', { name: /5 of 5 targets met/ });
+    expect(screen.queryByText('How to think it through')).not.toBeInTheDocument();
+    expect(loadSolvedBlueprints(store)).toEqual([]);
+
+    await user.click(screen.getByRole('button', { name: 'Run the second night' }));
+    await screen.findByRole('heading', { name: /^The second night: 5 of 5/ });
+    expect(screen.getByRole('heading', { name: 'How to think it through' })).toBeInTheDocument();
+    expect(loadSolvedBlueprints(store)).toEqual(['ticket-sale']);
+    await expectNoAxeViolations(container);
+  });
+
+  it('can’t be started twice, and stops when the player leaves', async () => {
+    const stop = vi.fn();
+    const start = vi.fn<StartEvening>(() => ({ report: new Promise(() => undefined), stop }));
+    const { user, unmount } = open(start);
+    const button = screen.getByRole('button', { name: 'Run the evening' });
+    await user.click(button);
+    await user.click(button);
+    expect(screen.getByRole('status')).toHaveTextContent('The evening is running…');
+    expect(start).toHaveBeenCalledOnce();
+    unmount();
+    expect(stop).toHaveBeenCalledOnce();
+  });
+
+  it('says when the simulation didn’t start, and lets the player try again', async () => {
+    const failHere: StartEvening = () => ({
+      report: Promise.reject(new Error('offline')),
+      stop: () => undefined,
+    });
+    const start = vi.fn(playHere).mockImplementationOnce(failHere);
+    const { user, container } = open(start);
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    expect(await screen.findByText(/didn’t start/)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    expect(await screen.findByRole('heading', { name: /2 of 5 targets met/ })).toBeInTheDocument();
+  });
+});
+
+it('says when there is no such Blueprint', async () => {
+  const { container } = render(<BlueprintSection blueprintId="nope" store={inMemoryStore()} />);
+  expect(screen.getByText(/There’s no blueprint called “nope”/)).toBeInTheDocument();
+  await expectNoAxeViolations(container);
+});

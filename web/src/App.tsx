@@ -19,6 +19,9 @@ const BugHunt = lazy(() =>
 const ProblemSection = lazy(() =>
   loadPageFile('problem', () => import('./problems/ProblemSection.tsx')),
 );
+const BlueprintSection = lazy(() =>
+  loadPageFile('blueprint', () => import('./blueprints/BlueprintSection.tsx')),
+);
 const LessonSection = lazy(() =>
   loadPageFile('lesson', () => import('./lessons/LessonSection.tsx')),
 );
@@ -76,9 +79,12 @@ export function App() {
                 <LearnSection
                   store={store}
                   track={'track' in practiceRoute ? practiceRoute.track : undefined}
+                  stage={'track' in practiceRoute ? practiceRoute.stage : undefined}
                 />
               ) : practiceRoute?.screen === 'problems' ? (
                 <ProblemsScreen store={store} />
+              ) : practiceRoute?.screen === 'blueprint' ? (
+                <BlueprintSection blueprintId={practiceRoute.blueprintId} store={store} />
               ) : practiceRoute?.screen === 'lesson' ? (
                 <LessonSection lessonId={practiceRoute.lessonId} store={store} />
               ) : (

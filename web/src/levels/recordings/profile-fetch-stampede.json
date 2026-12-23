@@ -47,6 +47,18 @@
     "file": "src/profiles.ts",
     "line": 22
   },
+  "leads": [
+    {
+      "file": "src/profiles.ts",
+      "line": 19,
+      "reply": "A profile that's in the cache comes back without a request, as it should. Look at what the cache holds when three widgets ask at once."
+    },
+    {
+      "file": "src/profiles.ts",
+      "line": 21,
+      "reply": "Someone has to make the request, and this only runs when the cache had nothing. Ask why that's true for all three callers."
+    }
+  ],
   "probes": [
     {
       "id": "cached",

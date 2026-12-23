@@ -19,6 +19,16 @@ test("a listener that stops itself doesn't make the next one miss out", () => {
   assert.deepEqual(heard, ['once', 'always', 'always']);
 });
 
+test('a listener removed during an announcement still hears that one', () => {
+  const heard: string[] = [];
+  const station = createAnnouncer();
+  station.listen(() => stopLog());
+  const stopLog = station.listen((message) => heard.push(message));
+  station.announce('First');
+  station.announce('Second');
+  assert.deepEqual(heard, ['First']);
+});
+
 test('stopping twice only removes one listener', () => {
   const heard: string[] = [];
   const station = createAnnouncer();

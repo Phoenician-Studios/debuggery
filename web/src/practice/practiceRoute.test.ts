@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { trackIds } from '../lessons/tracks.ts';
 import {
+  blueprintHref,
   learnHref,
   lessonHref,
   parsePracticeRoute,
@@ -13,11 +14,15 @@ describe('parsePracticeRoute', () => {
   it.each([
     [problemsHref, { screen: 'problems' }],
     [problemHref('two-things'), { screen: 'problem', problemId: 'two-things' }],
+    [blueprintHref('ticket-sale'), { screen: 'blueprint', blueprintId: 'ticket-sale' }],
+    ['#/blueprints', null],
     [learnHref, { screen: 'learn' }],
     ['#/lessons', { screen: 'learn' }],
     [lessonHref('sorting'), { screen: 'lesson', lessonId: 'sorting' }],
     [trackHref('java'), { screen: 'track', track: 'java' }],
+    [trackHref('math', 'chance'), { screen: 'track', track: 'math', stage: 'chance' }],
     ['#/lessons/track/cobol', null],
+    ['#/lessons/track/cobol/chance', null],
     ['#/', null],
     ['#/bug-hunt/problems', null],
     ['#/problems/Not Valid', null],

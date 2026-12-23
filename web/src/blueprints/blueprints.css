@@ -1,0 +1,582 @@
+.blueprint {
+  max-width: 92rem;
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem 2rem;
+}
+
+.blueprint h1 {
+  margin: 0.5rem 0 0;
+  font-size: clamp(1.85rem, 1.5rem + 1.3vw, 2.4rem);
+}
+
+.blueprint h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+.blueprint h3 {
+  margin: 1.25rem 0 0.4rem;
+  font-size: 1.05rem;
+}
+
+.blueprint__header p,
+.blueprint__next {
+  color: var(--ink-soft);
+}
+
+.blueprint__brief,
+.walkthrough,
+.findings {
+  max-width: 72ch;
+}
+
+.blueprint__brief {
+  margin: 1.5rem 0 2rem;
+}
+
+.blueprint summary {
+  padding: 0.6rem 0;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.blueprint__work {
+  display: grid;
+  gap: 2rem;
+}
+
+.blueprint__work > * {
+  min-width: 0;
+}
+
+.blueprint__fields,
+.decision {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* Before the first run there's only the diagram, which is worth seeing before the decisions. */
+.blueprint__outcome[data-empty='true'] {
+  order: -1;
+}
+
+.blueprint__outcome h2 {
+  scroll-margin-top: 1rem;
+}
+
+/* Decisions */
+
+.design-form > p[data-over='true'] {
+  color: var(--bad);
+}
+
+.decision {
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.decision legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-weight: 650;
+}
+
+.decision > :nth-child(2) {
+  clear: both;
+}
+
+.decision > p {
+  margin: 0 0 0.4rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.choice {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+}
+
+.choice input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--starlight);
+}
+
+/* Side by side, because a guess shouldn't take more room than a decision. */
+.guess__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.guess .choice {
+  gap: 0.5rem;
+  padding: 0 0.9rem 0 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 1.4rem;
+}
+
+.guess .choice:has(:checked) {
+  border-color: var(--starlight);
+}
+
+.number-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  padding-top: 0.4rem;
+}
+
+.number-field input {
+  width: 6rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--code-muted);
+  border-radius: 0.6rem;
+  background: var(--code-bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.number-field input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+.number-field__range {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+/* Diagram */
+
+.system {
+  display: grid;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.system__box {
+  position: relative;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--panel);
+}
+
+.system__box[data-swamped='true'] {
+  border-color: var(--bad);
+}
+
+/* The line from one box to the next. */
+.system__box + .system__box::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  left: 1.5rem;
+  height: 1.5rem;
+  border-left: 2px solid var(--code-muted);
+}
+
+.system__box h3,
+.system__box p {
+  margin: 0;
+}
+
+.system__box p {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.system__box > :is(.racks, .places, .hall) {
+  margin-block: 0.75rem 0.5rem;
+}
+
+.system__box .system__state {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.racks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* One square for each request that fits at a time. */
+.places {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  width: fit-content;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--space);
+}
+
+.racks .places {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+}
+
+.places > span {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 0.15rem;
+  background: var(--line);
+}
+
+.places > [data-lit='true'] {
+  background: #8fc1ff;
+}
+
+.system__box[data-swamped='true'] .places > [data-lit='true'] {
+  background: var(--bad);
+}
+
+.places[data-down='true'] {
+  border-style: dashed;
+  border-color: var(--bad);
+}
+
+.places[data-down='true'] > span {
+  background: none;
+}
+
+.hall {
+  display: grid;
+  grid-template-columns: repeat(25, 1fr);
+  gap: 0.2rem;
+  max-width: 22rem;
+}
+
+.hall > span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+}
+
+[data-seat='free'] {
+  background: var(--line);
+}
+
+[data-seat='held'] {
+  background: #b98a3e;
+}
+
+[data-seat='sold'] {
+  background: var(--starlight);
+}
+
+.hall-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.6rem;
+}
+
+.hall-key i {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.35rem;
+  border-radius: 50%;
+}
+
+/* Results */
+
+.targets {
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.targets li {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 0 0.75rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.targets--goals li {
+  display: block;
+}
+
+.targets__verdict {
+  color: var(--bad);
+  font-weight: 650;
+}
+
+.targets [data-met='true'] .targets__verdict {
+  color: var(--good);
+}
+
+.targets__actual {
+  grid-column: 2;
+}
+
+.targets__before {
+  color: var(--ink-soft);
+}
+
+/* A time in a sentence that moves the replay there. */
+.text-button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.findings li + li {
+  margin-top: 0.5rem;
+}
+
+.replay {
+  margin: 1.5rem 0;
+}
+
+.replay__time {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.replay__time .button {
+  min-width: 5.5rem;
+  padding-block: 0.5rem;
+}
+
+.replay__time input {
+  flex: 1 1 14rem;
+  min-width: 0;
+  scroll-margin-top: 6rem;
+  min-height: 2.75rem;
+  margin: 0;
+  accent-color: var(--starlight);
+}
+
+.charts {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+.charts__key {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.line-chart {
+  min-width: 0;
+  margin: 0;
+}
+
+.line-chart figcaption {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.line-chart strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.line-chart svg {
+  display: block;
+  width: 100%;
+  height: 6rem;
+  overflow: visible;
+}
+
+.line-chart :is(path, line) {
+  fill: none;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.line-chart__line {
+  stroke: #8fc1ff;
+  stroke-linejoin: round;
+}
+
+.line-chart__before {
+  stroke: #6c7089;
+}
+
+.line-chart__target {
+  stroke: var(--starlight);
+}
+
+.line-chart line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.line-chart line.line-chart__now {
+  stroke: var(--ink-soft);
+}
+
+.line-chart__axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}
+
+.story {
+  border-top: 1px solid var(--line);
+}
+
+.story summary span {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.story ol {
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.story li > span {
+  margin-right: 0.5rem;
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+}
+
+/* Keeps whatever has the focus from ending up behind the bar. */
+html:has(.run-bar) {
+  scroll-padding-bottom: 6rem;
+}
+
+/* Always in reach, so trying a change never means scrolling back. */
+.run-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 2rem -1.25rem 0;
+  padding: 0.75rem 1.25rem;
+  border-top: 1px solid var(--line);
+  background: var(--space);
+}
+
+.run-bar p {
+  margin: 0 auto 0 0;
+}
+
+.run-bar .button {
+  flex: none;
+}
+
+.run-bar .button[aria-disabled='true'] {
+  opacity: 0.6;
+}
+
+/* No room for it next to two buttons, and the results start with the same words. */
+@media (max-width: 30rem) {
+  .run-bar [data-result='true'] {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .run-bar .button {
+    flex: auto;
+  }
+}
+
+@media (min-width: 48rem) {
+  .system {
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+  }
+
+  .system__box + .system__box::before {
+    top: 1.7rem;
+    right: 100%;
+    bottom: auto;
+    left: auto;
+    width: 1.5rem;
+    height: 0;
+    border-top: 2px solid var(--code-muted);
+    border-left: 0;
+  }
+
+  .charts {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 60rem) {
+  /* The brief takes less height this way, so the design is in view from the start. */
+  .blueprint__brief {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 36rem));
+    gap: 0 3rem;
+    max-width: none;
+    margin-block: 1rem 1.5rem;
+  }
+
+  .blueprint__brief > :not(p) {
+    grid-column: 1 / -1;
+    max-width: 72ch;
+  }
+
+  /* The design never leaves the screen here. */
+  .run-bar__back {
+    display: none;
+  }
+
+  .targets:not(.targets--goals) li {
+    grid-template-columns: 4.5rem minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .targets__actual {
+    grid-column: 3;
+  }
+
+  .blueprint__work {
+    grid-template-columns: 22rem 1fr;
+    align-items: start;
+  }
+
+  .blueprint__outcome[data-empty='true'] {
+    order: 0;
+  }
+
+  .blueprint__design {
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100svh - 6rem);
+    padding-right: 0.75rem;
+    overflow-y: auto;
+    scrollbar-color: var(--line) transparent;
+  }
+}

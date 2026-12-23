@@ -5,6 +5,8 @@ import { lessonsIn } from '../lessons/catalog.ts';
 import { conceptName } from '../concepts/concepts.ts';
 import { findTrack, type TrackId } from '../lessons/tracks.ts';
 import { lessonHref, trackHref } from '../practice/practiceRoute.ts';
+import type { Depth } from './depth.ts';
+import { byStage } from './stages.ts';
 
 /** A lesson or another page, as the Learn page lists it. */
 export interface SubjectPage {
@@ -13,6 +15,9 @@ export interface SubjectPage {
   summary: string;
   minutes: number;
   href: string;
+  /** Where to go to start from it: its stage, or the page itself in a subject without stages. */
+  startHref: string;
+  depth: Depth;
   /** Other names it can be found by. */
   terms: readonly string[];
 }
@@ -26,24 +31,40 @@ export interface Subject {
   /** What its pages are called. */
   unit: 'lessons' | 'pages';
   pages: readonly SubjectPage[];
+  /** The name of the subject to read first, when this one leans on it. */
+  after?: string | undefined;
 }
 
-const trackSubject = (id: TrackId): Subject => ({
-  id,
-  name: findTrack(id).name,
-  about: findTrack(id).about,
-  href: trackHref(id),
-  unit: 'lessons',
-  pages: lessonsIn(id).map((lesson) => ({
-    ...lesson,
-    href: lessonHref(lesson.id),
-    terms: [...lesson.terms, ...lesson.concepts.map(conceptName)],
-  })),
-});
+export interface Shelf {
+  name: string;
+  subjects: readonly Subject[];
+}
+
+function trackSubject(id: TrackId): Subject {
+  const { name, about, after, stages } = findTrack(id);
+  return {
+    id,
+    name,
+    about,
+    after: after && findTrack(after).name,
+    href: trackHref(id),
+    unit: 'lessons',
+    pages: byStage(lessonsIn(id), stages).flatMap(({ stage, lessons }) =>
+      lessons.map((lesson) => ({
+        ...lesson,
+        href: lessonHref(lesson.id),
+        startHref: trackHref(id, stage.id),
+        depth: stage.depth,
+        terms: [...lesson.terms, ...lesson.concepts.map(conceptName)],
+      })),
+    ),
+  };
+}
 
 const topicPage = (topic: TopicSpec): SubjectPage => ({
   ...topic,
   href: topicHref(topic),
+  startHref: topicHref(topic),
   terms: [...topic.terms, ...topic.builds.map(({ title }) => title)],
 });
 
@@ -66,7 +87,7 @@ const dataStructures: Subject = {
 };
 
 /** How the Learn page groups its subjects. */
-export const shelves: readonly { name: string; subjects: readonly Subject[] }[] = [
+export const shelves: readonly Shelf[] = [
   {
     name: 'Languages and frameworks',
     subjects: (['javascript', 'java', 'spring', 'react', 'angular'] as const).map(trackSubject),

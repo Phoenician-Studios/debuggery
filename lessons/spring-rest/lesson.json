@@ -2,6 +2,7 @@
   "id": "spring-rest",
   "track": "spring",
   "order": 2,
+  "stage": "a-working-api",
   "title": "A REST controller",
   "summary": "Turning requests into method calls, and answering with the right status.",
   "minutes": 6,

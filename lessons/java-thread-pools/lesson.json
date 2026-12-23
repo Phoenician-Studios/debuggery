@@ -1,10 +1,11 @@
 {
   "id": "java-thread-pools",
   "track": "java",
-  "order": 10,
+  "order": 11,
+  "stage": "threads-and-memory",
+  "buildsOn": ["java-threads", "java-locks"],
   "title": "Thread pools",
   "summary": "How many at once, where the rest wait, and what happens when it is full.",
   "minutes": 6,
-  "concepts": ["concurrency", "resilience"],
-  "buildsOn": ["java-threads", "java-locks"]
+  "concepts": ["concurrency", "resilience"]
 }

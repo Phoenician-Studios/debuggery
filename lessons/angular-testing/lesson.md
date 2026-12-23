@@ -138,7 +138,7 @@ const stations = TestBed.inject(Stations);
 const server = TestBed.inject(HttpTestingController);
 
 stations.names('U4').subscribe((names) => console.log(names));
-server.expectOne('/api/stations?line=U4').flush([{ name: 'Harbour' }, { name: 'Zoo' }]);
+server.expectOne('/api/stations?line=U4').flush([{ name: 'Harbor' }, { name: 'Zoo' }]);
 
 stations.names('U9').subscribe((names) => console.log(names));
 server
@@ -150,7 +150,7 @@ console.log('no other requests');
 ```
 
 ```output
-[ 'Harbour', 'Zoo' ]
+[ 'Harbor', 'Zoo' ]
 []
 no other requests
 ```

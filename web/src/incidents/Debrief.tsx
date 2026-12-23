@@ -5,7 +5,7 @@ import { findLesson } from '../lessons/catalog.ts';
 import { lessonHref } from '../practice/practiceRoute.ts';
 import { DiffView } from './DiffView.tsx';
 import { currentScore, type Investigation } from './investigation.ts';
-import { clockTime } from './moments.ts';
+import { clockTime, groupByDay } from './moments.ts';
 import type { IncidentRecording, Prevention } from './recording.ts';
 import { buildShareText, resultLine } from './shareText.ts';
 
@@ -25,6 +25,7 @@ interface DebriefProps {
 export function Debrief({ incident, investigation }: DebriefProps) {
   const { moves, preventionId } = investigation;
   const score = currentScore(investigation);
+  const days = groupByDay(incident.timeline);
   const lessons = incident.lessons.flatMap((id) => findLesson(id) ?? []);
   const preventions = [...incident.preventions].sort(
     (a, b) => bestFirst.indexOf(a.worth) - bestFirst.indexOf(b.worth),
@@ -45,15 +46,20 @@ export function Debrief({ incident, investigation }: DebriefProps) {
       <h3>What went wrong</h3>
       <p>{incident.explanation}</p>
 
-      <h3>How the evening went</h3>
-      <ol className="timeline">
-        {incident.timeline.map(({ at, text }) => (
-          <li key={at}>
-            <time dateTime={at}>{clockTime(at)}</time>
-            <span>{text}</span>
-          </li>
-        ))}
-      </ol>
+      <h3>How it happened</h3>
+      {days.map(({ day, items }) => (
+        <div key={day} className="timeline">
+          {days.length > 1 && <h4>{day}</h4>}
+          <ol>
+            {items.map(({ at, text }) => (
+              <li key={at}>
+                <time dateTime={at}>{clockTime(at)}</time>
+                <span>{text}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      ))}
 
       <h3>The fix</h3>
       {incident.fixDiff.map((diff) => (

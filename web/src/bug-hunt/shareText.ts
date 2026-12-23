@@ -2,6 +2,7 @@ import type { RoundMove } from './round.ts';
 
 const moveSymbols: Record<RoundMove, string> = {
   probe: '🔍',
+  lead: '🟦',
   'wrong-line': '🟥',
   'right-line': '🟨',
   'wrong-fix': '🟧',

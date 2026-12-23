@@ -27,7 +27,7 @@ import type { PinBoard } from './pins.ts';
 import type { IncidentRecording } from './recording.ts';
 import { costs } from './scoring.ts';
 import { Steps } from './Steps.tsx';
-import { Tabs, type Tab } from './Tabs.tsx';
+import { Tabs, type Tab } from '../evidence/Tabs.tsx';
 import './incidents.css';
 
 export interface IncidentScreenProps {
@@ -66,12 +66,18 @@ export function IncidentScreen({ incident, wayBack, easierBug, onResolved }: Inc
     {
       id: 'logs',
       name: 'Logs',
-      content: <LogsEvidence logs={incident.logs} pinBoard={pinBoard} />,
+      content: <LogsEvidence guide={incident.guide} logs={incident.logs} pinBoard={pinBoard} />,
     },
     {
       id: 'database',
       name: 'Database',
-      content: <DatabaseEvidence tables={incident.tables} pinBoard={pinBoard} />,
+      content: (
+        <DatabaseEvidence
+          about={incident.guide.database}
+          tables={incident.tables}
+          pinBoard={pinBoard}
+        />
+      ),
     },
     {
       id: 'deploys',

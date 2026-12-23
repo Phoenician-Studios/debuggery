@@ -7,10 +7,10 @@ A train map is a list of connections between neighboring stations. Write `findRo
 
 ```ts
 const map = [
-  ['Harbour', 'Market'],
+  ['Harbor', 'Market'],
   ['Market', 'Museum'],
   ['Museum', 'Airport'],
   ['Market', 'Airport'],
 ] as const;
-findRoute(map, 'Harbour', 'Airport'); // ['Harbour', 'Market', 'Airport']
+findRoute(map, 'Harbor', 'Airport'); // ['Harbor', 'Market', 'Airport']
 ```

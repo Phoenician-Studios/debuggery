@@ -3,7 +3,7 @@
   "title": "Every other coupon",
   "language": "javascript",
   "stack": "Node, plain JavaScript",
-  "difficulty": "easy",
+  "difficulty": "medium",
   "topics": ["regular expressions", "shared state"],
   "bugReport": "Customers with two coupons say the second one is always rejected, and support can make it work by asking them to remove the first. One customer pasted the same code three times in a row while chatting with us: it worked, failed, then worked again. Every code they tried is valid and live in the pricing service.",
   "show": ["src/coupons.js"],

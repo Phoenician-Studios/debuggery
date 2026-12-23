@@ -2,6 +2,8 @@
   "id": "spring-validation-and-errors",
   "track": "spring",
   "order": 3,
+  "stage": "a-working-api",
+  "buildsOn": ["spring-rest"],
   "title": "Validation and errors",
   "summary": "Refusing bad input at the door, and answering every failure the same way.",
   "minutes": 6,

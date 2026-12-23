@@ -11,6 +11,11 @@
     "at": "2026-01-05T09:05:00Z",
     "message": "Three people waited and the bell never rang."
   },
+  "guide": {
+    "logs": "One line for each visitor.",
+    "filterExample": "A number",
+    "database": "Who came in."
+  },
   "show": ["src/bell.js"],
   "tables": { "visits": "Everyone who came in." },
   "leads": [

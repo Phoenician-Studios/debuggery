@@ -1,4 +1,4 @@
-You don't need maths to work out most costs. Find the line that runs most often and ask how many times it runs. A handful of rules gets you there.
+You don't need math to work out most costs. Find the line that runs most often and ask how many times it runs. A handful of rules gets you there.
 
 ## In order
 

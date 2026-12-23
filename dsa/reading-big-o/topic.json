@@ -2,6 +2,7 @@
   "id": "reading-big-o",
   "kind": "cost",
   "order": 1,
+  "depth": "basics",
   "title": "Reading Big O",
   "summary": "What O(n) says about code, and what it leaves out.",
   "minutes": 7,

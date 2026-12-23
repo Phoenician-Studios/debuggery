@@ -5,11 +5,11 @@ export interface Forecast {
 
 export function readForecast(data: unknown): Forecast {
   if (!isObject(data)) fail('forecast', 'an object');
-  if (typeof data.city !== 'string') fail('city', 'a text');
-  if (!Array.isArray(data.days)) fail('days', 'a list');
+  if (typeof data.city !== 'string') fail('city', 'a string');
+  if (!Array.isArray(data.days)) fail('days', 'an array');
   for (const [index, day] of data.days.entries()) {
     if (!isObject(day)) fail(`days[${index}]`, 'an object');
-    if (typeof day.date !== 'string') fail(`days[${index}].date`, 'a text');
+    if (typeof day.date !== 'string') fail(`days[${index}].date`, 'a string');
     if (typeof day.high !== 'number') fail(`days[${index}].high`, 'a number');
     if (day.rain !== undefined && typeof day.rain !== 'number') {
       fail(`days[${index}].rain`, 'a number');

@@ -50,7 +50,7 @@ class PaintingControllerTest {
 
     /** Spring puts what this returns in the place of the real bean. */
     static Paintings paintings() {
-        return id -> id == 1 ? new Painting("The Harbour", 1887) : null;
+        return id -> id == 1 ? new Painting("The Harbor", 1887) : null;
     }
 
     @Test
@@ -63,7 +63,7 @@ class PaintingControllerTest {
         assertThat(browser.get().uri("/paintings/1"))
             .hasStatusOk()
             .bodyJson()
-            .isEqualTo("{\"title\": \"The Harbour\", \"year\": 1887}");
+            .isEqualTo("{\"title\": \"The Harbor\", \"year\": 1887}");
     }
 
     @Test
