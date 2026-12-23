@@ -2,6 +2,7 @@
   "id": "spring-data-jpa",
   "track": "spring",
   "order": 5,
+  "stage": "a-working-api",
   "title": "Saving things with Spring Data JPA",
   "summary": "Repositories, queries from method names, and changes that save themselves.",
   "minutes": 7,

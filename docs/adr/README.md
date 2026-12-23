@@ -18,3 +18,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0012](0012-players-write-their-own-fix.md)              | Players write their own fix on JavaScript and TypeScript Levels                  | Proposed |
 | [0013](0013-production-incidents.md)                     | Production incidents are recorded like Levels, and stay off the path to a Galaxy | Proposed |
 | [0014](0014-a-home-page-before-the-map.md)               | A home page before the map                                                       | Accepted |
+| [0015](0015-learn-shows-how-deep-each-part-goes.md)      | Learn shows how deep each part goes                                              | Accepted |

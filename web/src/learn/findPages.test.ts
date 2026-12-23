@@ -9,6 +9,8 @@ const page = (title: string, summary: string, ...terms: string[]): SubjectPage =
   terms,
   minutes: 5,
   href: `#/${title}`,
+  startHref: '#/',
+  depth: 'basics',
 });
 
 const subject = (name: string, ...pages: SubjectPage[]): Subject => ({

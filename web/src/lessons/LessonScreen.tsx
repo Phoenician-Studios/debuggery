@@ -29,7 +29,7 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
 
   return (
     <article className="lesson">
-      <a className="back-link" href={trackHref(lesson.track)}>
+      <a className="back-link" href={trackHref(lesson.track, lesson.stage)}>
         ← {track.name}
       </a>
       <h1 ref={headingRef} tabIndex={-1}>

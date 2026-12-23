@@ -1,7 +1,8 @@
 {
   "id": "async",
   "track": "javascript",
-  "order": 6,
+  "order": 5,
+  "stage": "values-and-functions",
   "title": "Waiting for things",
   "summary": "What await does, when to run things together, and where errors go.",
   "terms": ["async/await", "Promise.all"],

@@ -437,16 +437,6 @@
   color: var(--code-muted);
 }
 
-/* Reading it aloud needs the word that the sign and the color stand for. */
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
 .choice__why-not {
   color: var(--bad);
 }

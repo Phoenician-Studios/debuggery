@@ -1,11 +1,12 @@
 {
   "id": "spring-connection-pools",
   "track": "spring",
-  "order": 10,
+  "order": 12,
+  "stage": "behind-the-annotations",
+  "buildsOn": ["spring-transactions"],
   "title": "Running out of connections",
   "summary": "Why a server that does almost nothing stops answering.",
   "terms": ["HikariCP"],
   "minutes": 6,
-  "concepts": ["resilience", "transactions", "concurrency"],
-  "buildsOn": ["spring-transactions"]
+  "concepts": ["resilience", "transactions", "concurrency"]
 }
