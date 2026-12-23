@@ -1,5 +1,9 @@
 Reading a value, changing it in your code and writing it back takes three steps. If someone else does the same in between, one of the two changes disappears. Nobody gets an error.
 
+```walkthrough
+lost-update
+```
+
 ```sql
 create table shelf (item text primary key, jars int);
 insert into shelf values ('honey', 10);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { frameOf } from '../../steps/layout.ts';
 import type { Step } from '../../steps/scene.ts';
+import { expectGoodWalkthrough } from '../../test/walkthroughs.ts';
 import { findTopic } from '../catalog.ts';
 import { searchFor } from './binarySearch.ts';
 import { drawings } from './drawings.ts';
@@ -20,24 +20,9 @@ const lastOf = (steps: readonly Step[]) => {
 };
 
 describe.each(Object.entries(drawings))('the drawing for %s', (topicId, drawing) => {
-  it('belongs to a page and has five to eight steps', () => {
+  it('belongs to a page and is easy to follow', () => {
     expect(findTopic(topicId)).toBeDefined();
-    expect(drawing.steps.length).toBeGreaterThanOrEqual(5);
-    expect(drawing.steps.length).toBeLessThanOrEqual(8);
-  });
-
-  it('only links and tags boxes that are there', () => {
-    for (const { scene } of drawing.steps) {
-      const ids = scene.boxes.map(({ id }) => id);
-      expect(new Set(ids).size).toBe(ids.length);
-      const { links = [], tags = [] } = scene;
-      const named = [...links.flatMap(({ from, to }) => [from, to]), ...tags.map(({ at }) => at)];
-      expect(named.filter((id) => !ids.includes(id))).toEqual([]);
-    }
-  });
-
-  it('fits on a phone', () => {
-    expect(frameOf(drawing).width).toBeLessThanOrEqual(390);
+    expectGoodWalkthrough(drawing);
   });
 });
 
