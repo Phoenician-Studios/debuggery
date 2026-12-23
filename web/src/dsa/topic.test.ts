@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { levels } from '../bug-hunt/catalog.ts';
+import { findLesson } from '../lessons/catalog.ts';
 import { findProblem } from '../problems/catalog.ts';
 import { loadTopicContent, topics } from './catalog.ts';
 import { topicSpecSchema } from './topic.ts';
@@ -52,6 +53,14 @@ describe('the topics', () => {
   it('only point to problems that exist', () => {
     const ids = topics.flatMap(({ problems }) => problems);
     expect(ids.filter((id) => !findProblem(id))).toEqual([]);
+  });
+
+  it('only link to lessons that exist', async () => {
+    const contents = await Promise.all(topics.map(({ id }) => loadTopicContent(id)));
+    const links = JSON.stringify(contents).matchAll(/#\/lessons\/([a-z0-9-]+)/g);
+    const ids = [...links].map(([, id]) => id ?? '');
+    expect(ids).not.toEqual([]);
+    expect(ids.filter((id) => !findLesson(id))).toEqual([]);
   });
 
   it('never name a Level', async () => {
