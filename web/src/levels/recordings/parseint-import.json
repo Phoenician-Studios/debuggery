@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "id": "parseint-import",
+  "title": "Monday was fine, the rest of the week was NaN",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "difficulty": "easy",
+  "topics": [
+    "arrays",
+    "callbacks",
+    "parsing numbers"
+  ],
+  "bugReport": "The weekly stock import is broken. Monday's counts always come through right. Most other days show up as blank on the dashboard, and the import log has NaN all over it. The odd day comes through as a tiny number instead: the mug export says 10 on Thursday and we imported 3. The CSV files look fine when we open them in a spreadsheet.",
+  "files": [
+    {
+      "path": "src/dailyCounts.js",
+      "lines": [
+        "/**",
+        " * Reads one row of the weekly stock export, Monday to Sunday, such as",
+        " * \"12,7,30,10,0,4,9\", into an array of unit counts.",
+        " */",
+        "export function parseDailyCounts(row) {",
+        "  const cells = row.split(',');",
+        "  const counts = cells.map(parseInt);",
+        "  return counts;",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/dailyCounts.js",
+    "line": 7
+  },
+  "probes": [
+    {
+      "id": "cells",
+      "label": "cells after splitting",
+      "file": "src/dailyCounts.js",
+      "line": 7,
+      "hits": [
+        {
+          "step": 1,
+          "value": "[ '12', '7', '30', '10', '0', '4', '9' ]"
+        }
+      ]
+    },
+    {
+      "id": "counts",
+      "label": "counts returned",
+      "file": "src/dailyCounts.js",
+      "line": 8,
+      "hits": [
+        {
+          "step": 2,
+          "value": "[ 12, NaN, NaN, 3, 0, 4, NaN ]"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "explicit-radix",
+      "summary": "Wrap parseInt in an arrow function that passes only the cell and an explicit base of 10.",
+      "snippet": "cells.map((cell) => Number.parseInt(cell, 10))",
+      "correct": true
+    },
+    {
+      "id": "number-parseint",
+      "summary": "Use Number.parseInt, the modern version, instead of the global parseInt.",
+      "snippet": "cells.map(Number.parseInt)",
+      "correct": false
+    },
+    {
+      "id": "radix-as-second-argument",
+      "summary": "Tell map to use base 10 by passing 10 after the callback.",
+      "snippet": "cells.map(parseInt, 10)",
+      "correct": false
+    }
+  ],
+  "explanation": "map calls its callback with three arguments: the element, its index and the whole array. parseInt takes two: the text and the base (radix) to read it in. Passing parseInt straight to map lines those up, so each cell is read in the base of its index. Monday is index 0, which parseInt treats as \"work it out yourself\", so it's fine. Tuesday's \"7\" is read in base 1, which doesn't exist, so it's NaN. Wednesday's \"30\" is read in base 2, where 3 isn't a digit, so NaN again. Thursday's \"10\" in base 3 is 3. The counts probe shows the pattern.",
+  "bestPractice": "Don't pass a function that takes optional parameters straight to map, filter or forEach unless you know exactly what it does with the extra arguments. Write the arrow function: cells.map((cell) => Number.parseInt(cell, 10)). Always give parseInt a radix. Number.parseInt is the very same function as parseInt, so it has the same problem. The second argument to map isn't for the callback at all: it sets what this means inside it. Number(cell) is another fine choice when the whole cell should be a number, but note it reads an empty cell as 0."
+}

@@ -1,0 +1,38 @@
+{
+  "id": "shared-default-settings",
+  "title": "One customer muted email for everyone",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "difficulty": "medium",
+  "topics": ["objects", "references", "copying"],
+  "bugReport": "Every account created since about 10 this morning has email notifications switched off, even though the default is on. Accounts created before that are fine. When we restarted the server it started working again, then a few hours later new accounts were back to email off. Nobody has changed the default settings in the code.",
+  "show": ["src/settings.js"],
+  "fixes": [
+    {
+      "id": "structured-clone",
+      "summary": "Make a deep copy of the defaults with structuredClone, so nested objects are copied too.",
+      "snippet": "return structuredClone(DEFAULT_SETTINGS);",
+      "correct": true
+    },
+    {
+      "id": "object-assign",
+      "summary": "Copy the defaults with Object.assign instead of spread syntax.",
+      "snippet": "return Object.assign({}, DEFAULT_SETTINGS);",
+      "correct": false
+    },
+    {
+      "id": "freeze-defaults",
+      "summary": "Freeze DEFAULT_SETTINGS with Object.freeze so nothing can change it.",
+      "snippet": "const DEFAULT_SETTINGS = Object.freeze({ ... });",
+      "correct": false
+    },
+    {
+      "id": "copy-notifications-too",
+      "summary": "Spread the notifications object as well, since that's the part that's being changed.",
+      "snippet": "return { ...DEFAULT_SETTINGS, notifications: { ...DEFAULT_SETTINGS.notifications } };",
+      "correct": false
+    }
+  ],
+  "explanation": "Spread syntax ({ ...DEFAULT_SETTINGS }) makes a shallow copy: a new outer object, but its properties still point at the same inner objects. Every account's notifications is the one notifications object inside DEFAULT_SETTINGS. When the first customer turned off email, turnOffEmail changed that shared object, so the defaults themselves changed and every later account inherited email off. Restarting the server rebuilt DEFAULT_SETTINGS from the code, which is why it worked again until the next customer turned email off. The probes show the copy sharing its notifications with the defaults.",
+  "bestPractice": "Objects are passed and copied by reference in JavaScript, and spread and Object.assign only copy the top level. When defaults contain nested objects, either deep copy them with structuredClone or build them fresh in a function, like function defaultSettings() { return { ... } }, so each call gets new objects. Object.freeze is shallow too: it stops someone replacing notifications, not changing notifications.email. Spreading just the nested object you know about works until someone adds another one, like quietHours here. JSON.parse(JSON.stringify(x)) also deep copies, but it drops dates, undefined and functions."
+}

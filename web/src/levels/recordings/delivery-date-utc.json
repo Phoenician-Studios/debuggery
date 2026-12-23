@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "id": "delivery-date-utc",
+  "title": "Arriving Saturday (it's coming Sunday)",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "difficulty": "medium",
+  "topics": [
+    "dates",
+    "time zones"
+  ],
+  "bugReport": "Customers in the US are getting order confirmations with the wrong delivery day. One customer's email said \"Arriving Saturday, March 13\" and the parcel turned up on Sunday the 14th, which is the date the warehouse has on file. Our team in Tokyo says their test orders always show the right day.",
+  "files": [
+    {
+      "path": "src/deliveryDate.js",
+      "lines": [
+        "/**",
+        " * Formats a delivery date from the warehouse API, such as \"2027-03-14\", for",
+        " * the order confirmation email: \"Sunday, March 14\". The email is rendered in",
+        " * the customer's own time zone.",
+        " */",
+        "export function formatDeliveryDate(isoDate) {",
+        "  const date = new Date(isoDate);",
+        "  const label = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });",
+        "  return label;",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/deliveryDate.js",
+    "line": 7
+  },
+  "probes": [
+    {
+      "id": "parsed",
+      "label": "the Date that was created",
+      "file": "src/deliveryDate.js",
+      "line": 8,
+      "hits": [
+        {
+          "step": 1,
+          "value": "'Sat Mar 13 2027 18:00:00 GMT-0600 (Central Standard Time)'"
+        }
+      ]
+    },
+    {
+      "id": "label",
+      "label": "label returned",
+      "file": "src/deliveryDate.js",
+      "line": 9,
+      "hits": [
+        {
+          "step": 2,
+          "value": "'Saturday, March 13'"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "local-date-from-parts",
+      "summary": "Split the string into year, month and day, and build a local date with new Date(year, month - 1, day).",
+      "snippet": "const [year, month, day] = isoDate.split('-').map(Number);\nconst date = new Date(year, month - 1, day);",
+      "correct": true
+    },
+    {
+      "id": "month-not-zero-based",
+      "summary": "Split the string into year, month and day, and pass them straight to new Date(year, month, day).",
+      "snippet": "const [year, month, day] = isoDate.split('-').map(Number);\nconst date = new Date(year, month, day);",
+      "correct": false
+    },
+    {
+      "id": "explicit-midnight-utc",
+      "summary": "Be explicit about the time by parsing the date at midnight UTC.",
+      "snippet": "const date = new Date(`${isoDate}T00:00:00Z`);",
+      "correct": false
+    },
+    {
+      "id": "reset-hours",
+      "summary": "Parse the date, then set its time to midnight so the hours can't push it into another day.",
+      "snippet": "const date = new Date(isoDate);\ndate.setHours(0, 0, 0, 0);",
+      "correct": false
+    }
+  ],
+  "explanation": "A JavaScript Date is one moment in time, not a calendar day. new Date(\"2027-03-14\") reads a date-only string as midnight UTC, the time in London. In Chicago that moment is 6 or 7 PM on March 13, so formatting it in local time gives Saturday the 13th. Tokyo is ahead of UTC, so midnight UTC is already the morning of the 14th there and the bug never shows. The parsed probe shows the date the code really built: the evening before.",
+  "bestPractice": "Treat a date with no time, like a delivery day or a birthday, as a calendar date, not a moment. Either build it in local time from its parts, new Date(year, month - 1, day), remembering that months count from 0, or keep everything in UTC and format with timeZone: 'UTC'. A string with a time but no zone, like \"2027-03-14T00:00\", is read as local time, which is a different rule from date-only strings and catches people too. Adding \"T00:00:00Z\" only spells out the same UTC midnight, and setHours(0) sets local midnight on the day you've already got wrong. Libraries such as date-fns, and the Temporal API (Temporal.PlainDate), make the difference explicit."
+}
