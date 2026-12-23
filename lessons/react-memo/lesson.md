@@ -84,7 +84,7 @@ the panel draws, open: false
 
 `<SlowReport />` was made outside `Panel`. When `Panel` draws again it gets the very same `children` as before, so React leaves them alone.
 
-## Before you optimise
+## Before you optimize
 
 1. Measure with the Profiler in React's developer tools. Guesses are usually wrong.
 2. Check whether the project uses the React Compiler. It adds this kind of caching when the code is built, and most hand-written `memo`, `useMemo` and `useCallback` become unnecessary.

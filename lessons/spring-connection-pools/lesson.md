@@ -70,7 +70,6 @@ There's a setting that does the same harm quietly. `spring.jpa.open-in-view` is 
 Some code borrows a second connection while it holds the first, for example with `REQUIRES_NEW`. With a pool of one, it can never work. The example has a pool of one to show what ten such requests do to a pool of ten.
 
 ```java
-
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.stereotype.Service;
@@ -127,7 +126,7 @@ It gave up after a quarter of a second because the example says so. The default 
 The database has a handful of processors. A hundred connections mostly give it a hundred queries to switch between, and each gets slower. Remember also that ten servers with a pool of 50 make 500 connections, and PostgreSQL allows 100 unless you change it.
 
 1. Find out who holds them for long. `spring.datasource.hikari.leak-detection-threshold=5000` logs the stack of any code that keeps one for more than five seconds.
-2. Watch the pool: `hikaricp.connections.pending` in Micrometer is the number of threads waiting. It should be zero nearly always.
+2. Watch the pool: Spring Boot's metrics have `hikaricp.connections.pending`, the number of threads waiting for a connection. It should be zero nearly always.
 3. Set `connection-timeout` to two or three seconds, so that requests fail quickly and the server recovers.
 
 Virtual threads make this matter more. Nothing limits the number of requests any more, so the pool is where they all line up.

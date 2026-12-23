@@ -1,6 +1,6 @@
 When you call another service, it will be slow one day. That's worse than being down, because your threads wait with it. A client without a time limit can wait for minutes.
 
-Set two limits: one for getting a connection and one for waiting for the answer.
+Set two limits: one for getting a connection and one for waiting for the answer. `RestClient` is Spring's way to send a request. Here it calls a controller in the same program that never answers in time.
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -107,10 +107,10 @@ call 4 for ???
 400 BAD_REQUEST
 ```
 
-The bad request wasn't tried again, because it would fail the same way every time. Only retry what can get better: a 503, a 429, a connection that was cut.
+The bad request wasn't tried again, because it would fail the same way every time. Only retry what can get better: a 503 (too busy), a 429 (you're asking too often), a connection that was cut.
 
 - **`multiplier`** makes each pause longer than the last, and **`jitter`** makes it a little random. Without them, all your servers come back at the same moment and knock the other one over again.
-- **Retry only what's safe to do twice.** A time-out doesn't tell you whether the work was done. Reading is safe. Before you retry a payment, make sure the other side recognises a repeat, usually by an id you send along.
+- **Retry only what's safe to do twice.** A time-out doesn't tell you whether the work was done. Reading is safe. Before you retry a payment, make sure the other side recognizes a repeat, usually by an id you send along.
 - **Retry in one place.** If three layers each try three times, one click becomes 27 calls.
 
 `@Retryable` works through a proxy, so a call from inside the same class isn't retried.

@@ -2,7 +2,7 @@ A screen that loads something often starts with `isLoading`, `error` and `data`.
 
 Describe the situations instead. With a union, each has a name and only the data that belongs to it. TypeScript won't let you read the photos unless they've been loaded.
 
-A reducer is one function that takes the current state and what happened, and returns the next state. All the rules are in one place.
+A reducer is one function that takes the current state and what happened, and returns the next state. All the rules are in one place. `useReducer` gives you the state and a function called `dispatch`. You call it with an action, which is a small object that says what happened.
 
 ```tsx
 import { act, render, screen } from '@testing-library/react';
@@ -105,7 +105,7 @@ console.log(actions.reduce(basketReducer, []));
 
 If somebody reports a bug, the list of actions is a recipe for it. Put them in a test and you have the same state they had.
 
-Keep a reducer pure: return new objects, and don't send requests, read the clock or change the old state in it. In `StrictMode`, React calls it twice during development to help you notice.
+Keep a reducer pure, which means that the same input always gives the same result and nothing else changes: return new objects, and don't send requests, read the clock or change the old state in it. In `StrictMode`, React calls it twice during development to help you notice.
 
 ## useState or useReducer?
 

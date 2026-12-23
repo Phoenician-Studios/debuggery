@@ -1,4 +1,4 @@
-To create the first service, Angular needs the second. To create the second, it needs the first. It can't start anywhere, so it stops and says so.
+Two services inject each other. To create the first, Angular needs the second. To create the second, it needs the first. It can't start anywhere, so it stops and says so.
 
 ```ts
 import { Component, forwardRef, inject, Injectable } from '@angular/core';
@@ -121,7 +121,7 @@ nobody is here
 
 ## Asking later
 
-You can also inject the `Injector` and call `injector.get(Session)` inside the method. By then both exist, so there's no error. The circle is still there, and the two still can't be understood or tested apart. The usual place where it's hard to avoid is an HTTP interceptor that needs a service which itself makes requests.
+You can also inject the `Injector` and call `injector.get(Session)` inside the method. By then both exist, so there's no error. The circle is still there, and the two still can't be understood or tested apart. The usual place where it's hard to avoid is an HTTP interceptor, a function that every request goes through, when it needs a service that makes requests itself.
 
 ## Circles between files
 

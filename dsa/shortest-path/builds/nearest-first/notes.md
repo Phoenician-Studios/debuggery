@@ -1,4 +1,4 @@
-Repeat two steps. Pick the nearest place that isn't settled yet, and settle it. Then see whether the roads leaving it give a shorter way to its neighbours.
+Repeat two steps. Pick the nearest place that isn't settled yet, and settle it. Then see whether the roads leaving it give a shorter way to its neighbors.
 
 Brook shows why the order matters. The direct road takes 4, but going through Clay takes 3. Clay is nearer, so it's settled first and Brook's distance is corrected before Brook has its turn.
 

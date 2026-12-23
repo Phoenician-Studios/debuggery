@@ -72,6 +72,8 @@ const concepts = {
   estimating: { name: 'Estimating', about: 'Rough numbers, before you build.' },
   monitoring: { name: 'Monitoring', about: 'Seeing trouble before people report it.' },
   replication: { name: 'Replication', about: 'The same data in several places.' },
+  testing: { name: 'Testing', about: 'Finding out before your users do.' },
+  reactive: { name: 'Reactive code', about: 'Describing work that runs once somebody asks.' },
   observables: { name: 'Observables', about: 'Values that arrive over time.' },
 } as const satisfies Record<string, { name: string; about: string }>;
 

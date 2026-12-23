@@ -16,13 +16,13 @@
     },
     {
       "letter": "d",
-      "meaning": "how many neighbours one node has"
+      "meaning": "how many neighbors one node has"
     }
   ],
   "builds": [
     {
-      "id": "neighbour-lists",
-      "title": "A list of neighbours for each node"
+      "id": "neighbor-lists",
+      "title": "A list of neighbors for each node"
     },
     {
       "id": "grid",
@@ -41,14 +41,14 @@
       "why": "A list has to be searched. The grid has one cell for exactly that question."
     },
     {
-      "operation": "Go through one node's neighbours",
+      "operation": "Go through one node's neighbors",
       "costs": ["O(d)", "O(V)"],
       "why": "In the grid you read the whole row, including everything that isn't connected."
     },
     {
       "operation": "Visit the whole graph",
       "costs": ["O(V + E)", "O(V²)"],
-      "why": "You go through every node's neighbours once."
+      "why": "You go through every node's neighbors once."
     },
     {
       "operation": "Memory",

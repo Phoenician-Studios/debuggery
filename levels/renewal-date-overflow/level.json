@@ -1,0 +1,32 @@
+{
+  "id": "renewal-date-overflow",
+  "title": "The month that billing skipped",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "medium",
+  "topics": ["dates", "billing"],
+  "bugReport": "Support has a cluster of tickets from customers who signed up on 31 January. None of them were charged in February, and all of them were charged on 3 March, which their bank flagged as unusual. Customers who joined mid-month renewed on the right day. Finance also wants to know why some renewals in May landed on the 1st.",
+  "show": ["src/renewals.ts"],
+  "fixes": [
+    {
+      "id": "clamp-to-month-end",
+      "summary": "Move to the 1st before changing the month, then set the original day or the month's last day, whichever is earlier.",
+      "snippet": "const day = date.getUTCDate();\nnext.setUTCDate(1);\nnext.setUTCMonth(next.getUTCMonth() + months);\nconst lastDay = new Date(Date.UTC(next.getUTCFullYear(), next.getUTCMonth() + 1, 0)).getUTCDate();\nnext.setUTCDate(Math.min(day, lastDay));",
+      "correct": true
+    },
+    {
+      "id": "cap-day-at-28",
+      "summary": "Cap the day at the 28th before changing the month, since every month has one.",
+      "snippet": "next.setUTCDate(Math.min(next.getUTCDate(), 28));\nnext.setUTCMonth(next.getUTCMonth() + months);",
+      "correct": false
+    },
+    {
+      "id": "fixed-month-lengths",
+      "summary": "Move to the 1st, change the month, then clamp the day to that month's length from a table of month lengths.",
+      "snippet": "const monthLengths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];\n// ...\nconst lastDay = monthLengths[next.getUTCMonth()] ?? 31;\nnext.setUTCDate(Math.min(day, lastDay));",
+      "correct": false
+    }
+  ],
+  "explanation": "setUTCMonth keeps the day of the month and lets the date roll over when that day doesn't exist. 31 January plus one month asks for 31 February, which JavaScript turns into 3 March in 2027, so February's charge never happens. The probes show the day billed was 31 and the renewal date came out as 2027-03-03. The same thing turns 31 March into 1 May, which is finance's question. Capping every day at the 28th stops the rollover but moves customers who joined on the 31st to the 28th of every month, so March's renewal comes early. A table of month lengths gets February wrong in leap years, when it has 29 days.",
+  "bestPractice": "Month arithmetic needs a rule for days a month doesn't have, and the usual one is to clamp to the month's last day. Go to the 1st before changing the month so nothing rolls over, and let Date.UTC(year, month + 1, 0) give you the month's real length, leap years included. Count every renewal from the first billing date, not the previous renewal, or one short month drags every date after it back."
+}

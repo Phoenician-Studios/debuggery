@@ -4,7 +4,7 @@ Status: Accepted (2026-12-22)
 
 ## Context
 
-Clement wants to try changes on a real address, often from a phone, before players see them. Cloudflare can build one repo into several Workers, each following its own branch.
+We want to try changes on a real address, often from a phone, before players see them. Cloudflare can build one repo into several Workers, each following its own branch.
 
 ## Decision
 
@@ -25,4 +25,4 @@ We considered letting `main` go straight to production with a `dev` branch in fr
 - Players see nothing new until someone opens the release pull request.
 - Best scores live in the browser per address, so playing on dev never touches scores on the live site.
 - The dev site is public. Nothing secret belongs on it, which is already true of a public repo.
-- Both branches need protecting (DEB-16).
+- Both branches are protected, so nothing reaches either site without a pull request and passing checks (DEB-16).

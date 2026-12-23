@@ -18,7 +18,7 @@ const towns: Network = {
 };
 
 interface Moment {
-  /** The shortest way known so far to each town, in kilometres. */
+  /** The shortest way known so far to each town, in kilometers. */
   best: Readonly<Record<string, number>>;
   looks?: Readonly<Record<string, Look>>;
   route?: readonly string[];
@@ -35,7 +35,7 @@ export const shortestPath: Walkthrough = {
   title: 'Dijkstra finds the shortest way to D',
   steps: [
     {
-      says: 'Each road has a length in kilometres. Below each town is the shortest way from A that we know. Nothing is known yet, so the others start at infinity.',
+      says: 'Each road has a length in kilometers. Below each town is the shortest way from A that we know. Nothing is known yet, so the others start at infinity.',
       scene: sceneAt({ best: { A: 0 } }),
     },
     {

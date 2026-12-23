@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "id": "listener-bind-off",
+  "title": "The tickers that never closed",
+  "language": "typescript",
+  "stack": "TypeScript in the browser",
+  "difficulty": "medium",
+  "topics": [
+    "this",
+    "event listeners",
+    "memory leaks"
+  ],
+  "bugReport": "Traders who leave the dashboard open all day say it gets slower by the afternoon until typing in the order box lags. A heap snapshot from one of them has 4,812 PriceTicker objects, though the dashboard never shows more than a dozen at once. Each time someone closes and reopens the watchlist panel, the count goes up by the number of tickers on it.",
+  "files": [
+    {
+      "path": "src/price-ticker.ts",
+      "lines": [
+        "import type { PriceFeed } from './price-feed.ts';",
+        "",
+        "/** A small widget on the dashboard that shows the latest price for one symbol. */",
+        "export class PriceTicker {",
+        "  latestPrice: number | undefined;",
+        "  updates = 0;",
+        "  private readonly symbol: string;",
+        "  private readonly feed: PriceFeed;",
+        "",
+        "  constructor(symbol: string, feed: PriceFeed) {",
+        "    this.symbol = symbol;",
+        "    this.feed = feed;",
+        "  }",
+        "",
+        "  mount(): void {",
+        "    this.feed.on(this.handlePrice.bind(this));",
+        "  }",
+        "",
+        "  unmount(): void {",
+        "    this.feed.off(this.handlePrice.bind(this));",
+        "  }",
+        "",
+        "  private handlePrice(symbol: string, price: number): void {",
+        "    if (symbol !== this.symbol) return;",
+        "    this.latestPrice = price;",
+        "    this.updates += 1;",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/price-feed.ts",
+      "lines": [
+        "export type PriceListener = (symbol: string, price: number) => void;",
+        "",
+        "/** Pushes live prices to whoever is listening. */",
+        "export class PriceFeed {",
+        "  private readonly listeners = new Set<PriceListener>();",
+        "",
+        "  on(listener: PriceListener): void {",
+        "    this.listeners.add(listener);",
+        "  }",
+        "",
+        "  off(listener: PriceListener): void {",
+        "    this.listeners.delete(listener);",
+        "  }",
+        "",
+        "  get listenerCount(): number {",
+        "    return this.listeners.size;",
+        "  }",
+        "",
+        "  publish(symbol: string, price: number): void {",
+        "    for (const listener of this.listeners) listener(symbol, price);",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/price-ticker.ts",
+    "line": 20
+  },
+  "probes": [
+    {
+      "id": "before",
+      "label": "feed listeners before unmount",
+      "file": "src/price-ticker.ts",
+      "line": 20,
+      "hits": [
+        {
+          "step": 1,
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "label": "feed listeners after unmount",
+      "file": "src/price-ticker.ts",
+      "line": 21,
+      "hits": [
+        {
+          "step": 2,
+          "value": "1"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "bind-once-in-constructor",
+      "summary": "Bind handlePrice once in the constructor, keep it in a field, and pass that same function to on() and off().",
+      "snippet": "this.onPrice = this.handlePrice.bind(this);\n// ...\nthis.feed.on(this.onPrice);\n// ...\nthis.feed.off(this.onPrice);",
+      "correct": true
+    },
+    {
+      "id": "bind-in-constructor-and-off",
+      "summary": "Bind handlePrice once in the constructor and keep it in a field, then bind that field to this again in off() to be safe.",
+      "snippet": "this.onPrice = this.handlePrice.bind(this);\n// ...\nthis.feed.on(this.onPrice);\n// ...\nthis.feed.off(this.onPrice.bind(this));",
+      "correct": false
+    },
+    {
+      "id": "remove-all-listeners",
+      "summary": "Give the feed a removeAllListeners method and call it when the ticker unmounts.",
+      "snippet": "removeAllListeners(): void {\n  this.listeners.clear();\n}\n// ...\nthis.feed.removeAllListeners();",
+      "correct": false
+    }
+  ],
+  "explanation": "Every call to bind() makes a brand new function. mount() registers one of them, and unmount() asks the feed to remove a different one it has never seen, so Set.delete finds nothing and the listener stays. The probes show one listener before unmount and still one after. The feed keeps a reference to each closed ticker through its listener, so none of them can be garbage collected, and every price update still runs their handlers. Binding again in off() has the same problem: a bound function bound again is still a new function. Clearing every listener does stop the leak, but it also unsubscribes every other ticker and anything else listening to the feed.",
+  "bestPractice": "To remove a listener you need the exact function you added. Bind once, or use an arrow function stored in a class field, and pass that same reference to both calls. Better still, have on() return an unsubscribe function, or use an AbortSignal, so callers can't get it wrong.",
+  "project": {
+    "files": {
+      "src/price-feed.ts": "export type PriceListener = (symbol: string, price: number) => void;\n\n/** Pushes live prices to whoever is listening. */\nexport class PriceFeed {\n  private readonly listeners = new Set<PriceListener>();\n\n  on(listener: PriceListener): void {\n    this.listeners.add(listener);\n  }\n\n  off(listener: PriceListener): void {\n    this.listeners.delete(listener);\n  }\n\n  get listenerCount(): number {\n    return this.listeners.size;\n  }\n\n  publish(symbol: string, price: number): void {\n    for (const listener of this.listeners) listener(symbol, price);\n  }\n}\n",
+      "src/price-ticker.ts": "import type { PriceFeed } from './price-feed.ts';\n\n/** A small widget on the dashboard that shows the latest price for one symbol. */\nexport class PriceTicker {\n  latestPrice: number | undefined;\n  updates = 0;\n  private readonly symbol: string;\n  private readonly feed: PriceFeed;\n\n  constructor(symbol: string, feed: PriceFeed) {\n    this.symbol = symbol;\n    this.feed = feed;\n  }\n\n  mount(): void {\n    this.feed.on(this.handlePrice.bind(this));\n  }\n\n  unmount(): void {\n    this.feed.off(this.handlePrice.bind(this));\n  }\n\n  private handlePrice(symbol: string, price: number): void {\n    if (symbol !== this.symbol) return;\n    this.latestPrice = price;\n    this.updates += 1;\n  }\n}\n",
+      "test/price-ticker.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { PriceFeed } from '../src/price-feed.ts';\nimport { PriceTicker } from '../src/price-ticker.ts';\n\ntest('a closed ticker stops listening to the feed', () => {\n  const feed = new PriceFeed();\n  const ticker = new PriceTicker('KLMN', feed);\n\n  ticker.mount();\n  feed.publish('KLMN', 101.5);\n  ticker.unmount();\n  feed.publish('KLMN', 99.25);\n\n  assert.equal(ticker.latestPrice, 101.5);\n  assert.equal(feed.listenerCount, 0);\n});\n",
+      "test/price-ticker-hidden.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { PriceFeed } from '../src/price-feed.ts';\nimport { PriceTicker } from '../src/price-ticker.ts';\n\ntest('closing one ticker leaves the others running', () => {\n  const feed = new PriceFeed();\n  const opened = new PriceTicker('KLMN', feed);\n  const closed = new PriceTicker('KLMN', feed);\n  const otherSymbol = new PriceTicker('OPQR', feed);\n  opened.mount();\n  closed.mount();\n  otherSymbol.mount();\n\n  closed.unmount();\n  feed.publish('KLMN', 12);\n  feed.publish('OPQR', 34);\n\n  assert.equal(opened.latestPrice, 12);\n  assert.equal(closed.latestPrice, undefined);\n  assert.equal(otherSymbol.latestPrice, 34);\n  assert.equal(feed.listenerCount, 2);\n});\n\ntest('other code listening to the feed is not cut off', () => {\n  const feed = new PriceFeed();\n  const seen: number[] = [];\n  feed.on((_, price) => seen.push(price));\n  const ticker = new PriceTicker('KLMN', feed);\n\n  ticker.mount();\n  ticker.unmount();\n  feed.publish('KLMN', 7);\n\n  assert.deepEqual(seen, [7]);\n});\n\ntest('opening and closing a panel many times does not pile up listeners', () => {\n  const feed = new PriceFeed();\n  const ticker = new PriceTicker('KLMN', feed);\n\n  for (let round = 0; round < 25; round += 1) {\n    ticker.mount();\n    ticker.unmount();\n  }\n  ticker.mount();\n  feed.publish('KLMN', 50);\n\n  assert.equal(feed.listenerCount, 1);\n  assert.equal(ticker.updates, 1);\n});\n\ntest('a ticker only shows its own symbol', () => {\n  const feed = new PriceFeed();\n  const ticker = new PriceTicker('KLMN', feed);\n  ticker.mount();\n\n  feed.publish('OPQR', 3);\n  feed.publish('KLMN', 4);\n\n  assert.equal(ticker.latestPrice, 4);\n  assert.equal(ticker.updates, 1);\n});\n"
+    },
+    "visibleTests": [
+      "test/price-ticker.test.ts"
+    ],
+    "hiddenTests": [
+      "test/price-ticker-hidden.test.ts"
+    ]
+  }
+}

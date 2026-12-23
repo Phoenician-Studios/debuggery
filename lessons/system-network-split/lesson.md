@@ -86,6 +86,6 @@ keep both: [ 'tent', 'stove', 'map', 'rope' ]
 - **What does being wrong cost?** Ask the people who run the school, because it's their choice. They may prefer to sell the place twice, and give someone a free class next week, over turning people away for an hour. Airlines do that on purpose.
 - **A slow network looks just like a cut one.** You only know that no answer came in time. Wait too briefly and you'll see splits that aren't there. Wait too long and people are stuck meanwhile.
 - **Tell people which it is.** "We've got your request and we'll confirm by email" is honest, and it lets you keep going without a promise you can't keep.
-- **Practise it.** Block the traffic between two copies on a test system and watch. The way back together is where most surprises are.
+- **Practice it.** Block the traffic between two copies on a test system and watch. The way back together is where most surprises are.
 
 **Try it:** add a five-copy split of 4 and 1. How many data centers can you lose with five copies, and what do you pay for that every day?

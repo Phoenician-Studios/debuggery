@@ -1,6 +1,8 @@
+A transaction groups steps, so that they all happen or none do. It starts with `begin`. `commit` makes its changes final and shows them to everyone, and `rollback` throws them away.
+
 Your transaction isn't alone. The isolation level decides how much it notices of what others do while it runs. PostgreSQL starts you on the most relaxed one it has, `read committed`, and so do many other databases.
 
-There, every statement sees whatever has been committed when that statement starts. Ask the same thing twice and you can get two answers.
+There, every statement sees whatever has been committed when that statement starts. Ask the same thing twice and you can get two answers. In the example, somebody makes a report while the front desk takes a new booking.
 
 ```sql
 create table booking (room text, guest text);
@@ -176,4 +178,4 @@ Ben's transaction failed. When he tries again, he'll see that he's the only one 
 
 Most applications stay on the default and protect the few places that matter with a constraint, a single `update` or `for update`. Reach for `serializable` when a rule covers several rows and you can't write it as a constraint.
 
-The names are standard and the behaviour isn't. MySQL starts on its own version of `repeatable read`, which works differently. Look yours up before you rely on it.
+The names are standard and the behavior isn't. MySQL starts on its own version of `repeatable read`, which works differently. Look yours up before you rely on it.

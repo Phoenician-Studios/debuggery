@@ -1,6 +1,6 @@
 An effect sets state. The state causes a new draw. If the draw makes the effect run again, you have a loop. The fan spins up, and the network tab fills with the same request.
 
-The usual cause is an object or a function in the dependency array. It looks the same each time, and it's a new one on every draw.
+The usual cause is an object or a function in the dependency array, the list at the end of `useEffect`. It looks the same each time, and it's a new one on every draw.
 
 ```tsx
 import { render } from '@testing-library/react';
@@ -99,6 +99,8 @@ start listening
 ```
 
 With `setSeconds(seconds + 1)`, `seconds` would belong in the array, and the effect would stop and start again on every tick. The version with a function doesn't read `seconds`, so it starts once.
+
+(`EventTarget` stands in for a timer here, and `act` makes React finish drawing before the example goes on.)
 
 ## A value you want to read and not react to
 

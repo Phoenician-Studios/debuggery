@@ -95,10 +95,15 @@ describe('App', () => {
     goTo(levelHref(level?.id ?? ''));
     expect(document.title).toBe(`${level?.title} · Debuggery`);
     goTo(galaxyHref('java'));
-    expect(document.title).toBe('Java · Debuggery');
+    expect(document.title).toBe('Java · Bug Hunt · Debuggery');
     goTo('#/learn');
     await screen.findByRole('heading', { name: 'Learn' });
     expect(document.title).toBe('Learn · Debuggery');
+    goTo('#/lessons/generics');
+    await screen.findByRole('heading', { name: 'Generics' });
+    await waitFor(() =>
+      expect(document.title).toBe('Generics · JavaScript and TypeScript · Debuggery'),
+    );
     goTo('#/admin');
     expect(document.title).toBe('Admin view · Debuggery');
     goTo('#/nowhere');

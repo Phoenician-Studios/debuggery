@@ -1,4 +1,4 @@
-When a method with `@Transactional` calls another one, there's normally still one transaction. The second joins the first. That's `REQUIRED`, the default, and usually what you want: everything succeeds or fails together.
+When a method with `@Transactional` calls another one, what happens to the transaction? The setting for that is called propagation. Normally there's still one transaction, and the second method joins it. That's `REQUIRED`, the default, and usually what you want: everything succeeds or fails together.
 
 It has a surprising side. If the inner method fails, the shared transaction is marked as failed. Catching the exception doesn't take that back.
 
@@ -132,7 +132,7 @@ openings: []
 attempts: [{WHO=Max}]
 ```
 
-It has a price. The first transaction keeps its database connection while it's on hold, so the thread now needs two. Under load, that can use up the pool. The new transaction also can't see what the first one hasn't committed yet, and if both change the same row, it waits for a lock that will never be released.
+It has a price. The first transaction keeps its database connection while it's on hold, so the thread now needs two. Under load, that can use up the pool. `REQUIRES_NEW` has two more surprises. The new transaction can't see what the first one hasn't committed yet. And if both change the same row, it waits for a lock that will never be released.
 
 ## After it's saved
 

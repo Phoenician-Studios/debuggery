@@ -2,6 +2,8 @@
 
 That explains the most confusing thing about these annotations: a call only gets the extra work if it goes through the proxy.
 
+The example uses `@Cacheable`. It keeps what a method returned, and the next time somebody asks with the same argument, it returns that without running the method.
+
 ```java
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

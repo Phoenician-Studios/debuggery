@@ -1,0 +1,10 @@
+{
+  "id": "testing-fakes",
+  "track": "javascript",
+  "order": 17,
+  "title": "Replacing the clock and the server",
+  "summary": "Testing code that depends on the time, chance or somebody else's service.",
+  "minutes": 6,
+  "concepts": ["testing", "async"],
+  "buildsOn": ["async", "testing"]
+}

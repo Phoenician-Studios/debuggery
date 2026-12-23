@@ -73,7 +73,7 @@ export function GalaxyScreen({
   }, [upcomingLevelId]);
 
   const requested = findGalaxy(galaxyId);
-  usePageTitle(requested?.name);
+  usePageTitle(requested && `${requested.name} · Bug Hunt`);
   const galaxy = openGalaxies.find(({ id }) => id === galaxyId);
   const openConstellationId =
     galaxy && zoomedTo?.galaxyId === galaxy.id ? zoomedTo.constellationId : null;

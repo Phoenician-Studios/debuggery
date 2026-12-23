@@ -1,5 +1,6 @@
 import type { ColoredLine } from '../code/coloredLine.ts';
 import { CodeViewer } from '../code/CodeViewer.tsx';
+import { Output } from './Output.tsx';
 
 interface ReadOnlyExampleProps {
   /** Names the example for screen readers, such as "Example 2". */
@@ -15,7 +16,7 @@ export function ReadOnlyExample({ label, colored, output }: ReadOnlyExampleProps
       <CodeViewer label={`${label}, code`} lines={colored} />
       <div className="console">
         <p className="console__label">Prints</p>
-        <pre>{output}</pre>
+        <Output text={output} />
       </div>
     </section>
   );

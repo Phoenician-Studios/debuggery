@@ -8,7 +8,7 @@ Cloudflare adds its Web Analytics script to every page of a site on its free pla
 
 It does tell us something we can't see otherwise: whether anyone visits, and how fast the site is for them. We could turn it off and go without, count visits ourselves in the Worker, or keep it.
 
-Clement chose to keep it.
+We chose to keep it.
 
 ## Decision
 

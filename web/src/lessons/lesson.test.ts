@@ -24,6 +24,18 @@ describe('parseLesson', () => {
     ]);
   });
 
+  it('keeps the name of a drawing where the text asks for it', () => {
+    const kinds = parseLesson('One\n\n```walkthrough\nswap\n```\n\nTwo', {
+      codeBlock: 'ts',
+      language: 'typescript',
+    });
+    expect(kinds).toEqual([
+      { kind: 'prose', html: '<p>One</p>\n' },
+      { kind: 'walkthrough', name: 'swap' },
+      { kind: 'prose', html: '<p>Two</p>\n' },
+    ]);
+  });
+
   it.each([
     ['without an output', '```ts\nlet a = 1;\n```\n\nText'],
     ['in another language', '```js\nlet a = 1;\n```\n\n```output\n1\n```'],

@@ -8,4 +8,4 @@ A sorted array can be searched just as fast, but adding to it moves items over. 
 - **The rule covers whole sides.** A common mistake when checking a tree is to compare each node only with its two children. A value deep on the left still has to be smaller than the root. Pass the allowed range down as you go.
 - **In-order gives sorted order.** Visit the left side, the node, then the right side. "Find the third smallest" is that walk, stopped early.
 - **Removing a node with two children takes a trick.** Replace its value with the next larger one, which is the leftmost value on its right side, and remove that node instead.
-- **Reach for one when you need neighbours.** "The first booking after 3 pm" and "everything between 10 and 20" are easy in a tree and slow in a hash map.
+- **Reach for one when you need neighbors.** "The first booking after 3 pm" and "everything between 10 and 20" are easy in a tree and slow in a hash map.

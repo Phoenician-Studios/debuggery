@@ -274,6 +274,17 @@
   font-size: 0.875rem;
 }
 
+.output__line {
+  display: block;
+  padding-left: var(--hang);
+  text-indent: calc(-1 * var(--hang));
+}
+
+.output__line--ruler {
+  overflow: hidden;
+  white-space: pre;
+}
+
 .problem__extras {
   display: grid;
   gap: 1rem;
@@ -302,6 +313,15 @@
 
 .example {
   margin: 1.5rem 0 2rem;
+}
+
+.lesson__drawing {
+  margin: 1.5rem 0 2rem;
+}
+
+.lesson__drawing figcaption {
+  margin-bottom: 0.5rem;
+  font-weight: 650;
 }
 
 .lesson h2 {
