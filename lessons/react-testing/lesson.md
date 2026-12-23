@@ -118,4 +118,4 @@ If you see a warning about `act`, something changed after your test had stopped 
 - **Checking state or calling a hook's insides.** Check the page. A custom hook with a lot of logic can be tested with `renderHook`.
 - **A snapshot of the whole page.** It fails on every change, so people update it without reading.
 - **Rules that aren't about the page.** Put them in a function and test that. It's shorter and a hundred times quicker.
-- **Colours and layout.** There's no real browser here. Use a few Playwright tests for the most important paths, such as signing in and paying.
+- **Colors and layout.** There's no real browser here. Use a few Playwright tests for the most important paths, such as signing in and paying.

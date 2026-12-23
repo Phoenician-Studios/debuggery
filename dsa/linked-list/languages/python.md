@@ -5,13 +5,13 @@ from collections import deque
 
 stops = deque(["Park", "Museum"])
 stops.appendleft("Station")
-stops.append("Harbour")
+stops.append("Harbor")
 stops.rotate(1)
 print(stops)
 ```
 
 ```output
-deque(['Harbour', 'Station', 'Park', 'Museum'])
+deque(['Harbor', 'Station', 'Park', 'Museum'])
 ```
 
 For a cache that has to move entries around, `OrderedDict` keeps a linked list next to its hash table. `move_to_end` is O(1).

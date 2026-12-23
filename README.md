@@ -103,7 +103,7 @@ To write one, see [0009](docs/adr/0009-codebase-rounds-in-the-workbench.md) for 
 
 ## Production incidents
 
-An incident starts from an alert instead of a bug report. The player gets logs, database rows, recent deploys and several code files, finds the line that caused it, picks a fix, and says what they'd change so it doesn't happen again. The first one is at `#/incidents/charged-twice`.
+An incident starts from an alert instead of a bug report. The player gets logs, database rows, recent deploys and several code files, finds the line that caused it, picks a fix, and says what they'd change so it doesn't happen again. The easiest one, and a good first look, is at `#/incidents/missing-boxes`.
 
 Each incident lives in `incidents/<id>/`:
 
