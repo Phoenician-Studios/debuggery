@@ -7,6 +7,18 @@
   "topics": ["off-by-one", "array slicing"],
   "bugReport": "A seller says her bestselling lamp never shows up when customers browse, but it's there if you search for its exact name. We checked a few more. Products 10, 20 and 30 in the results never appear when you page through. Everything else looks fine.",
   "show": ["src/paginate.js"],
+  "leads": [
+    {
+      "file": "src/paginate.js",
+      "line": "const start = (page - 1) * pageSize;",
+      "reply": "Page 1 starts at position 0 and page 2 at position 10. That's where they should start."
+    },
+    {
+      "file": "src/paginate.js",
+      "line": "const pageItems = items.slice(start, end);",
+      "reply": "slice does what it promises: it takes the item at start and stops just before end. Check whether the numbers it gets fit that."
+    }
+  ],
   "fixes": [
     {
       "id": "exclusive-end",

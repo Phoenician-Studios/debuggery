@@ -8,6 +8,7 @@ import {
   type Evidence,
   type IncidentRecording,
 } from '../../web/src/incidents/recording.ts';
+import { locateLead } from '../leads.ts';
 import { copyTree, listFiles } from '../levels/files.ts';
 import { parseSource, stripMarkers } from '../levels/markers.ts';
 import { exec } from '../levels/runners/exec.ts';
@@ -130,7 +131,7 @@ async function buildRecording(
     version: 1,
     files,
     fault,
-    leads: spec.leads.map((lead) => locateLead(lead, files)),
+    leads: spec.leads.map((lead) => locateLead(lead, { files, fault })),
     tables: evidence.tables.map((table) => {
       const about = spec.tables[table.name];
       if (!about) throw new IncidentError(`${spec.id}: say what the table "${table.name}" is`);
@@ -156,22 +157,6 @@ async function readShownFiles(spec: IncidentSpec, projectDir: string): Promise<S
     throw new IncidentError(`${spec.id}: the shown files need exactly one @fault marker`);
   }
   return { files, fault };
-}
-
-/** Finds the line a lead is about, so moving code around can't leave its reply on another one. */
-function locateLead(
-  { file, line, reply }: IncidentSpec['leads'][number],
-  files: IncidentRecording['files'],
-): IncidentRecording['leads'][number] {
-  const lines = files.find(({ path }) => path === file)?.lines ?? [];
-  const matches = lines.flatMap((text, index) => (text.trim() === line ? [index + 1] : []));
-  const [match] = matches;
-  if (!match || matches.length > 1) {
-    throw new IncidentError(
-      `${file} should have this line once, but has it ${matches.length} times: ${line}`,
-    );
-  }
-  return { file, line: match, reply };
 }
 
 async function withChanges(deploy: IncidentSpec['deploys'][number], folders: IncidentFolders) {

@@ -7,6 +7,18 @@
   "topics": ["caching", "promises", "race conditions"],
   "bugReport": "The profile service team says our discussion page sends them up to twelve identical requests per person on every load, and they've started rate limiting us. We added ProfileCache last sprint for exactly this, and in local testing a second call for the same person never hits the network. It only goes wrong on the real page, where the header, the comment list and the mentions popover all render at once.",
   "show": ["src/profiles.ts"],
+  "leads": [
+    {
+      "file": "src/profiles.ts",
+      "line": "if (cached) return cached;",
+      "reply": "A profile that's in the cache comes back without a request, as it should. Look at what the cache holds when three widgets ask at once."
+    },
+    {
+      "file": "src/profiles.ts",
+      "line": "const profile = await this.fetchProfile(id);",
+      "reply": "Someone has to make the request, and this only runs when the cache had nothing. Ask why that's true for all three callers."
+    }
+  ],
   "fixes": [
     {
       "id": "cache-the-promise",

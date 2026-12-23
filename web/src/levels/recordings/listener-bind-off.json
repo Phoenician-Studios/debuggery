@@ -77,6 +77,18 @@
     "file": "src/price-ticker.ts",
     "line": 20
   },
+  "leads": [
+    {
+      "file": "src/price-ticker.ts",
+      "line": 16,
+      "reply": "A ticker has to listen while it's on screen, and without bind the handler would lose track of its ticker. One new listener for each mount is right."
+    },
+    {
+      "file": "src/price-feed.ts",
+      "line": 12,
+      "reply": "This removes the function it's given, as long as that function is in the set. If it isn't, nothing happens and nobody is told."
+    }
+  ],
   "probes": [
     {
       "id": "before",
