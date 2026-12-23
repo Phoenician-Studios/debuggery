@@ -3,14 +3,14 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { listFiles } from '../../../tools/levels/files.ts';
-import { levels } from '../bug-hunt/catalog.ts';
+import { recordings } from '../test/recordings.ts';
 import { allPassed, type Project } from './project.ts';
 import { runInPlace } from './runInPlace.ts';
 
 /** Changes the time zone through process.env.TZ, which a browser has no way to do. */
 const needsNode = ['delivery-date-utc'];
 
-const playable = levels.filter(
+const playable = recordings.filter(
   ({ id, language }) => language !== 'java' && !needsNode.includes(id),
 );
 

@@ -1,5 +1,6 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
+import { levelSummaries } from './tools/level-summaries/vitePlugin.ts';
 import { progressCatalogFile } from './tools/progress-catalog/vitePlugin.ts';
 import { typescriptLibs } from './tools/typescript-libs/vitePlugin.ts';
 
@@ -7,7 +8,12 @@ const libraries = () => typescriptLibs(['es2023', 'dom']);
 
 export default defineConfig({
   root: 'web',
-  plugins: [react(), libraries(), progressCatalogFile(import.meta.dirname)],
+  plugins: [
+    react(),
+    libraries(),
+    levelSummaries(import.meta.dirname),
+    progressCatalogFile(import.meta.dirname),
+  ],
   // Problems and lessons live beside web/, and the dev server only reads its root by default.
   server: { fs: { allow: ['..'] } },
   worker: { format: 'es', plugins: () => [libraries()] },

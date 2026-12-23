@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { CopyableText } from '../CopyableText.tsx';
-import type { Recording } from '../levels/recording.ts';
+import type { LevelSummary } from '../levels/recording.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { describeFrames, reportFrames } from './frameReport.ts';
 import { startTestFlight, type Landing } from './testFlight.ts';
 
 interface SmoothnessTestProps {
-  chart: readonly ChartedConstellation<Recording>[];
+  chart: readonly ChartedConstellation<LevelSummary>[];
 }
 
 /** Flies around the map for a few seconds and says how smoothly this device drew it. */

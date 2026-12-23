@@ -1,6 +1,14 @@
 import { z } from 'zod';
 import type { CodeLanguage } from '../editor/languages.ts';
 
+/** A step in a track that gets harder as it goes. */
+export interface Stage {
+  id: string;
+  name: string;
+  /** What the reader can do after it. */
+  goal: string;
+}
+
 /** How a track's examples are written, and whether the player can change and run them. */
 interface Track {
   name: string;
@@ -10,9 +18,11 @@ interface Track {
   language: CodeLanguage;
   /** Only the browser's own language runs on the site. CI runs the rest. */
   runsInBrowser: boolean;
+  /** In reading order. Left out when a track is one plain list. */
+  stages?: readonly Stage[];
 }
 
-/** The subjects lessons are grouped by, in the order the Lessons page shows them. */
+/** The subjects lessons are grouped by, in the order they're listed. */
 const trackList = {
   javascript: {
     name: 'JavaScript and TypeScript',
@@ -27,6 +37,13 @@ const trackList = {
     codeBlock: 'ts',
     language: 'typescript',
     runsInBrowser: true,
+    stages: [
+      {
+        id: 'everyday-numbers',
+        name: 'Everyday numbers',
+        goal: 'Spot the number and condition bugs that show up in ordinary code.',
+      },
+    ],
   },
   java: {
     name: 'Java',

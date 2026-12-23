@@ -1,0 +1,140 @@
+.learn,
+.track {
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 4rem;
+}
+
+.learn {
+  max-width: 72rem;
+}
+
+.track {
+  max-width: 44rem;
+}
+
+.learn section,
+.track section {
+  margin-top: 2.5rem;
+}
+
+.learn h2,
+.track h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.learn__subjects {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
+  gap: 1rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.subject-card {
+  display: grid;
+  grid-template-columns: 1fr 5.5rem;
+  grid-template-rows: auto 1fr auto;
+  gap: 0.35rem 1.25rem;
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  background: var(--panel);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.subject-card:hover {
+  border-color: var(--ink-soft);
+  background: var(--panel-raised);
+}
+
+.subject-card__name {
+  font-family: var(--display);
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.subject-card__meta,
+.lesson-link__meta,
+.track__meta {
+  color: var(--ink-soft);
+}
+
+.subject-card__meta {
+  padding-top: 0.5rem;
+}
+
+.constellation {
+  grid-area: 1 / 2 / -1;
+  width: 100%;
+  overflow: visible;
+}
+
+.constellation line {
+  stroke: var(--line);
+  stroke-width: 0.45;
+  transition: stroke 0.25s;
+}
+
+.constellation circle {
+  fill: var(--starlight);
+}
+
+.subject-card:hover line,
+.subject-card:focus-visible line {
+  stroke: var(--ink-soft);
+}
+
+/* The lessons hang on a line, like the stars on the subject's card. */
+.track__lessons {
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track__lessons li {
+  position: relative;
+  padding-left: 2rem;
+}
+
+.track__lessons li::before {
+  content: '';
+  position: absolute;
+  top: 1.45rem;
+  left: 0.25rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--starlight);
+}
+
+.track__lessons li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  top: 2.4rem;
+  bottom: -1.1rem;
+  left: 0.52rem;
+  width: 1px;
+  background: var(--line);
+}
+
+.lesson-link {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.9rem 1rem;
+  border-radius: 0.75rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lesson-link:hover {
+  background: var(--panel-raised);
+}
+
+.lesson-link__title {
+  font-size: 1.1rem;
+  font-weight: 650;
+}

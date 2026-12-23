@@ -4,23 +4,26 @@ import { BugHunt } from './bug-hunt/BugHunt.tsx';
 import { browserStore } from './bug-hunt/progress.ts';
 import { privacyHref, universeHref, useHash } from './bug-hunt/useHashRoute.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
-import { lessonsHref, parsePracticeRoute, problemsHref } from './practice/practiceRoute.ts';
+import { learnHref, parsePracticeRoute, problemsHref } from './practice/practiceRoute.ts';
 import { PrivacyScreen } from './privacy/PrivacyScreen.tsx';
 import { useAccount } from './progress-sync/useAccount.ts';
 
-// The editor is the biggest thing on the site, and Bug Hunt has no use for it.
+// The editor is the biggest thing on the site, and only the pages in PracticeSection use it.
 const PracticeSection = lazy(() => import('./practice/PracticeSection.tsx'));
+const LearnSection = lazy(() => import('./learn/LearnSection.tsx'));
 
 export function App() {
   const [store] = useState(browserStore);
   const account = useAccount(store);
   const hash = useHash();
   const practiceRoute = parsePracticeRoute(hash);
+  const isLearning =
+    practiceRoute !== null && ['learn', 'track', 'lesson'].includes(practiceRoute.screen);
   const isPrivacy = hash === privacyHref;
   const links = [
     { name: 'Bug Hunt', href: universeHref, isCurrent: !practiceRoute && !isPrivacy },
-    { name: 'Problems', href: problemsHref, isCurrent: hash.startsWith(problemsHref) },
-    { name: 'Lessons', href: lessonsHref, isCurrent: hash.startsWith(lessonsHref) },
+    { name: 'Problems', href: problemsHref, isCurrent: practiceRoute !== null && !isLearning },
+    { name: 'Learn', href: learnHref, isCurrent: isLearning },
   ];
 
   return (
@@ -41,7 +44,11 @@ export function App() {
         {practiceRoute ? (
           <LoadBoundary>
             <Suspense fallback={<p className="notice">Loading…</p>}>
-              <PracticeSection route={practiceRoute} store={store} onProgress={account.save} />
+              {practiceRoute.screen === 'learn' || practiceRoute.screen === 'track' ? (
+                <LearnSection track={'track' in practiceRoute ? practiceRoute.track : undefined} />
+              ) : (
+                <PracticeSection route={practiceRoute} store={store} onProgress={account.save} />
+              )}
             </Suspense>
           </LoadBoundary>
         ) : isPrivacy ? (

@@ -1,7 +1,7 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { conceptName } from '../concepts/concepts.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
-import { lessonsHref, problemHref } from '../practice/practiceRoute.ts';
+import { problemHref, trackHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from './catalog.ts';
 import { loadSolved } from './notebook.ts';
@@ -18,7 +18,7 @@ export function ProblemsScreen({ store }: { store: KeyValueStore }) {
       </h1>
       <p>
         Write a small function in TypeScript and run it against tests, some of which you can’t see.
-        If an idea is new to you, start with the <a href={lessonsHref}>lessons</a>.
+        If an idea is new to you, start with the <a href={trackHref('javascript')}>lessons</a>.
       </p>
       <p className="practice-list__count">
         {solvedCount} of {problems.length} solved

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useRef } from 'react';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
-import type { Recording } from '../levels/recording.ts';
+import type { LevelSummary, Recording } from '../levels/recording.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { CodeFile } from './CodeFile.tsx';
 import { comfortAfter, describeMove } from './feedback.ts';
@@ -11,11 +11,11 @@ import { shuffleFixes } from './fixOrder.ts';
 import { currentScore, newRound, playMove, type RoundAction, type RoundState } from './round.ts';
 import { SolvedPanel } from './SolvedPanel.tsx';
 
-interface LevelScreenProps {
+export interface LevelScreenProps {
   level: Recording;
   wayBack: { name: string; href: string };
   /** Where the solved panel sends the player, or null when nothing is left. */
-  next: NextStop<Recording> | null;
+  next: NextStop<LevelSummary> | null;
   onSolved: (levelId: string, score: number) => void;
 }
 

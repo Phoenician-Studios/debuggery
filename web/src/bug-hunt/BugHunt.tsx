@@ -10,7 +10,7 @@ import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts
 import { loadSolved } from '../problems/notebook.ts';
 import { findLevel, levels } from './catalog.ts';
 import { LostScreen } from '../LostScreen.tsx';
-import { LevelScreen } from './LevelScreen.tsx';
+import { LevelPage } from './LevelPage.tsx';
 import {
   browserStore,
   loadBestScores,
@@ -141,7 +141,7 @@ export function BugHunt({
   // A shared link can lead into a galaxy this player hasn't opened yet.
   const canGoHome = home && openGalaxies.includes(home.galaxy);
   return (
-    <LevelScreen
+    <LevelPage
       // A fresh round whenever the player switches Level.
       key={level.id}
       level={level}

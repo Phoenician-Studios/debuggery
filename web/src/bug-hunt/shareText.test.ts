@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { levels } from './catalog.ts';
+import { recordings } from '../test/recordings.ts';
 import { buildShareText } from './shareText.ts';
 import { required } from '../test/required.ts';
 
@@ -17,7 +17,7 @@ describe('buildShareText', () => {
   });
 
   it('never contains code from the Level or its fixes', () => {
-    for (const level of levels) {
+    for (const level of recordings) {
       const text = buildShareText({
         levelTitle: level.title,
         levelUrl: `https://example.test/#/bug-hunt/${level.id}`,
