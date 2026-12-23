@@ -2,9 +2,10 @@ import { learnHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { topics } from './catalog.ts';
 import { topicHref } from './dsaRoute.ts';
-import type { TopicSpec } from './topic.ts';
+import type { TopicSubject } from './subjects.ts';
+import type { TopicKind } from './topic.ts';
 
-export function TopicsScreen() {
+export function TopicsScreen({ subject }: { subject: TopicSubject }) {
   const headingRef = usePageHeading();
   return (
     <div className="practice-list">
@@ -12,36 +13,33 @@ export function TopicsScreen() {
         ← Learn
       </a>
       <h1 ref={headingRef} tabIndex={-1}>
-        Data structures and algorithms
+        {subject.title}
       </h1>
-      <p>
-        How each one works, how to write it yourself in more than one way, and what your language
-        already gives you. Every page can switch between TypeScript, Java and Python.
-      </p>
-      <TopicList title="Data structures" kind="structure" />
-      <TopicList title="Algorithms" kind="algorithm" />
+      <p>{subject.about} Every page can switch between TypeScript, Java and Python.</p>
+      {subject.groups.map(({ kind, title }) => (
+        <section key={kind} aria-labelledby={`topics-${kind}`}>
+          <h2 id={`topics-${kind}`}>{title}</h2>
+          <TopicList kind={kind} />
+        </section>
+      ))}
     </div>
   );
 }
 
-function TopicList({ title, kind }: { title: string; kind: TopicSpec['kind'] }) {
-  const headingId = `topics-${kind}`;
+function TopicList({ kind }: { kind: TopicKind }) {
   return (
-    <section aria-labelledby={headingId}>
-      <h2 id={headingId}>{title}</h2>
-      <ol className="practice-list__items">
-        {topics
-          .filter((topic) => topic.kind === kind)
-          .map(({ id, title: name, summary, minutes }) => (
-            <li key={id}>
-              <a className="practice-card" href={topicHref(id)}>
-                <span className="practice-card__title">{name}</span>
-                <span>{summary}</span>
-                <span className="practice-card__meta">{minutes} min</span>
-              </a>
-            </li>
-          ))}
-      </ol>
-    </section>
+    <ol className="practice-list__items">
+      {topics
+        .filter((topic) => topic.kind === kind)
+        .map((topic) => (
+          <li key={topic.id}>
+            <a className="practice-card" href={topicHref(topic)}>
+              <span className="practice-card__title">{topic.title}</span>
+              <span>{topic.summary}</span>
+              <span className="practice-card__meta">{topic.minutes} min</span>
+            </a>
+          </li>
+        ))}
+    </ol>
   );
 }

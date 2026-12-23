@@ -1,0 +1,14 @@
+{
+  "id": "average-and-worst",
+  "kind": "cost",
+  "order": 5,
+  "title": "Worst case, average, and over time",
+  "summary": "Three answers to “how slow is it?”",
+  "minutes": 8,
+  "problems": [],
+  "builds": [
+    { "id": "luck", "title": "The same code on different days" },
+    { "id": "slow-now-and-then", "title": "Slow now and then" }
+  ],
+  "costs": []
+}

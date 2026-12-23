@@ -1,0 +1,3 @@
+One call on half of 16: 5 calls
+Two calls on halves of 16: 31 calls
+Two calls on one less than 10: 2047 calls

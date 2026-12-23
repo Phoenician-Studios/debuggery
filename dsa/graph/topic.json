@@ -1,18 +1,33 @@
 {
   "id": "graph",
-  "order": 9,
+  "order": 15,
   "title": "Graphs",
   "summary": "Things, and the connections between them.",
   "minutes": 11,
   "problems": ["fewest-stops", "plan-the-work"],
   "sizes": [
-    { "letter": "V", "meaning": "how many nodes there are" },
-    { "letter": "E", "meaning": "how many connections there are" },
-    { "letter": "d", "meaning": "how many neighbours one node has" }
+    {
+      "letter": "V",
+      "meaning": "how many nodes there are"
+    },
+    {
+      "letter": "E",
+      "meaning": "how many connections there are"
+    },
+    {
+      "letter": "d",
+      "meaning": "how many neighbours one node has"
+    }
   ],
   "builds": [
-    { "id": "neighbour-lists", "title": "A list of neighbours for each node" },
-    { "id": "grid", "title": "A grid of every pair" }
+    {
+      "id": "neighbour-lists",
+      "title": "A list of neighbours for each node"
+    },
+    {
+      "id": "grid",
+      "title": "A grid of every pair"
+    }
   ],
   "costs": [
     {

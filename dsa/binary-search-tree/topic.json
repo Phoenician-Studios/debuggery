@@ -1,13 +1,19 @@
 {
   "id": "binary-search-tree",
-  "order": 6,
+  "order": 12,
   "title": "Binary search trees",
   "summary": "Sorted data you can keep adding to.",
   "minutes": 12,
   "problems": ["reply-threads"],
   "builds": [
-    { "id": "plain-tree", "title": "A plain tree" },
-    { "id": "balanced-tree", "title": "A tree that balances itself" }
+    {
+      "id": "plain-tree",
+      "title": "A plain tree"
+    },
+    {
+      "id": "balanced-tree",
+      "title": "A tree that balances itself"
+    }
   ],
   "costs": [
     {

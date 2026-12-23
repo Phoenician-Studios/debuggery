@@ -41,7 +41,7 @@ A Track that gets harder as it goes has `stages` in `web/src/lessons/tracks.ts`,
 
 ## Data structures and algorithms
 
-Each page at `#/dsa` explains one data structure or algorithm, shows how to write it in more than one way, and can switch between TypeScript, Java and Python. [ADR 0010](docs/adr/0010-one-page-per-structure-three-languages.md) explains the choices behind it.
+Each page at `#/dsa` explains one data structure or algorithm, shows how to write it in more than one way, and can switch between TypeScript, Java and Python. [ADR 0010](docs/adr/0010-one-page-per-structure-three-languages.md) explains the choices behind it. The pages about Big O at `#/big-o` use the same format, and come first.
 
 A page lives in `dsa/<id>/`:
 

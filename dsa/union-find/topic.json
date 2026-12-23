@@ -1,13 +1,19 @@
 {
   "id": "union-find",
-  "order": 10,
+  "order": 16,
   "title": "Union-find",
   "summary": "Join groups together, and ask who's in the same one.",
   "minutes": 9,
   "problems": [],
   "builds": [
-    { "id": "group-labels", "title": "A label for each item" },
-    { "id": "pointers", "title": "Pointers to a leader" }
+    {
+      "id": "group-labels",
+      "title": "A label for each item"
+    },
+    {
+      "id": "pointers",
+      "title": "Pointers to a leader"
+    }
   ],
   "costs": [
     {

@@ -1,18 +1,30 @@
 {
   "id": "dynamic-programming",
   "kind": "algorithm",
-  "order": 16,
+  "order": 22,
   "title": "Dynamic programming",
   "summary": "Solve each small question once, and keep the answer.",
   "minutes": 12,
   "problems": [],
   "sizes": [
-    { "letter": "n", "meaning": "the postage you have to reach" },
-    { "letter": "k", "meaning": "how many kinds of stamps there are" }
+    {
+      "letter": "n",
+      "meaning": "the postage you have to reach"
+    },
+    {
+      "letter": "k",
+      "meaning": "how many kinds of stamps there are"
+    }
   ],
   "builds": [
-    { "id": "remember", "title": "Recursion that remembers" },
-    { "id": "fill-a-table", "title": "A table, from small to large" }
+    {
+      "id": "remember",
+      "title": "Recursion that remembers"
+    },
+    {
+      "id": "fill-a-table",
+      "title": "A table, from small to large"
+    }
   ],
   "costs": [
     {

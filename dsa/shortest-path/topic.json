@@ -1,18 +1,30 @@
 {
   "id": "shortest-path",
   "kind": "algorithm",
-  "order": 14,
+  "order": 20,
   "title": "Shortest paths",
   "summary": "The cheapest way there, when steps have different costs.",
   "minutes": 11,
   "problems": [],
   "sizes": [
-    { "letter": "V", "meaning": "how many nodes there are" },
-    { "letter": "E", "meaning": "how many connections there are" }
+    {
+      "letter": "V",
+      "meaning": "how many nodes there are"
+    },
+    {
+      "letter": "E",
+      "meaning": "how many connections there are"
+    }
   ],
   "builds": [
-    { "id": "nearest-first", "title": "Dijkstra: settle the nearest first" },
-    { "id": "every-road", "title": "Bellman-Ford: try every road, again and again" }
+    {
+      "id": "nearest-first",
+      "title": "Dijkstra: settle the nearest first"
+    },
+    {
+      "id": "every-road",
+      "title": "Bellman-Ford: try every road, again and again"
+    }
   ],
   "costs": [
     {

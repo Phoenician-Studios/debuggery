@@ -1,19 +1,34 @@
 {
   "id": "sorting",
   "kind": "algorithm",
-  "order": 12,
+  "order": 18,
   "title": "Sorting",
   "summary": "Three ways to put things in order, and what they trade.",
   "minutes": 12,
   "problems": ["popular-tags"],
   "sizes": [
-    { "letter": "n", "meaning": "how many items there are" },
-    { "letter": "k", "meaning": "how many different values they can have" }
+    {
+      "letter": "n",
+      "meaning": "how many items there are"
+    },
+    {
+      "letter": "k",
+      "meaning": "how many different values they can have"
+    }
   ],
   "builds": [
-    { "id": "merge-sort", "title": "Merge sort" },
-    { "id": "quicksort", "title": "Quicksort" },
-    { "id": "counting-sort", "title": "Counting sort" }
+    {
+      "id": "merge-sort",
+      "title": "Merge sort"
+    },
+    {
+      "id": "quicksort",
+      "title": "Quicksort"
+    },
+    {
+      "id": "counting-sort",
+      "title": "Counting sort"
+    }
   ],
   "costs": [
     {

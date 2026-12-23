@@ -1,5 +1,14 @@
 // @vitest-environment jsdom
-import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  configure,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
@@ -10,6 +19,7 @@ import { expectNoAxeViolations } from '../test/axe.ts';
 import { topics } from './catalog.ts';
 import DsaSection from './DsaSection.tsx';
 import { parseDsaRoute } from './dsaRoute.ts';
+import { subjects } from './subjects.ts';
 import { TopicsScreen } from './TopicsScreen.tsx';
 
 // The page loads the editor and draws several of them, which takes a busy machine a while.
@@ -51,11 +61,22 @@ afterEach(cleanup);
 
 describe('the list', () => {
   it('links to every topic', async () => {
-    const { container } = render(<TopicsScreen />);
+    const { container } = render(<TopicsScreen subject={subjects.dsa} />);
     expect(screen.getByRole('heading', { name: 'Data structures and algorithms' })).toHaveFocus();
     const algorithms = within(screen.getByRole('region', { name: 'Algorithms' }));
     expect(algorithms.getByRole('link', { name: /Binary search/ })).toBeInTheDocument();
-    expect(screen.getAllByRole('listitem')).toHaveLength(topics.length);
+    const listed = topics.filter(({ kind }) => kind !== 'cost');
+    expect(screen.getAllByRole('listitem')).toHaveLength(listed.length);
+    await expectNoAxeViolations(container);
+  });
+
+  it('keeps Big O on a list of its own', async () => {
+    const { container } = await open('#/big-o');
+    expect(screen.getByRole('heading', { name: 'Big O' })).toHaveFocus();
+    const links = screen.getAllByRole('link', { name: / min$/ });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(
+      topics.filter(({ kind }) => kind === 'cost').map(({ id }) => `#/big-o/${id}`),
+    );
     await expectNoAxeViolations(container);
   });
 });
@@ -114,6 +135,14 @@ describe('a topic', () => {
     expect(within(example).getByText(/Pouring 3\s+Answering Ana/)).toBeInTheDocument();
   });
 
+  it('points from its costs to Big O', async () => {
+    await open('#/dsa/stack');
+    expect(await screen.findByRole('link', { name: 'Start with Big O' })).toHaveAttribute(
+      'href',
+      '#/big-o/reading-big-o',
+    );
+  });
+
   it('jumps to a section from the contents', async () => {
     await open('#/dsa/stack');
     Element.prototype.scrollIntoView = vi.fn();
@@ -135,12 +164,41 @@ describe('a topic', () => {
     const { container } = await act(async () =>
       render(
         <LoadBoundary>
-          <DsaSection route={{ screen: 'topic', topicId: 'stack' }} loadContent={() => failed} />
+          <DsaSection
+            route={{ screen: 'topic', subject: 'dsa', topicId: 'stack' }}
+            loadContent={() => failed}
+          />
         </LoadBoundary>,
       ),
     );
     expect(await screen.findByRole('button', { name: 'Reload' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
     vi.restoreAllMocks();
+  });
+});
+
+describe('a page about costs', () => {
+  it('has examples instead of a cost table, and leads back to Big O', async () => {
+    const { container } = await open('#/big-o/memory');
+    expect(await screen.findByRole('heading', { name: 'Two examples' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'What it costs' })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '← Big O' })).toHaveAttribute('href', '#/big-o');
+    await expectNoAxeViolations(container);
+  });
+
+  it('redraws the growth chart for the chosen input size', async () => {
+    const { container } = await open('#/big-o/common-costs');
+    const slider = await screen.findByRole('slider', { name: 'Input size' });
+    const steps = within(screen.getByRole('region', { name: 'Steps for each cost' }));
+    const everyPair = () => steps.getByRole('row', { name: /Compare every pair/ });
+    expect(everyPair()).toHaveTextContent('100< 1 ms');
+
+    fireEvent.change(slider, { target: { value: slider.getAttribute('max') } });
+    expect(slider).toHaveAttribute('aria-valuetext', '1,000,000 items');
+    expect(everyPair()).toHaveTextContent('1 trillion2.8 hours');
+    expect(
+      screen.getByRole('img', { name: /1,000,000 items\. O\(n²\) and O\(2ⁿ\) leave/ }),
+    ).toBeInTheDocument();
+    await expectNoAxeViolations(container);
   });
 });

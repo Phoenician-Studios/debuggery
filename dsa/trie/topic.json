@@ -1,17 +1,29 @@
 {
   "id": "trie",
-  "order": 8,
+  "order": 14,
   "title": "Tries",
   "summary": "Find every word that starts the same way.",
   "minutes": 9,
   "problems": [],
   "sizes": [
-    { "letter": "k", "meaning": "how many letters you look up" },
-    { "letter": "m", "meaning": "how many nodes sit below them" }
+    {
+      "letter": "k",
+      "meaning": "how many letters you look up"
+    },
+    {
+      "letter": "m",
+      "meaning": "how many nodes sit below them"
+    }
   ],
   "builds": [
-    { "id": "map-in-each-node", "title": "A map in each node" },
-    { "id": "slot-for-each-letter", "title": "A slot for each letter" }
+    {
+      "id": "map-in-each-node",
+      "title": "A map in each node"
+    },
+    {
+      "id": "slot-for-each-letter",
+      "title": "A slot for each letter"
+    }
   ],
   "costs": [
     {

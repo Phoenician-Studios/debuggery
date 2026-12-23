@@ -6,6 +6,7 @@ import { findTopic, type LoadContent } from './catalog.ts';
 import { topicHref, topicsHref, type DsaRoute } from './dsaRoute.ts';
 import type { LanguageId } from './languages.ts';
 import { readSavedLanguage, saveLanguage } from './savedLanguage.ts';
+import { subjects } from './subjects.ts';
 import { TopicsScreen } from './TopicsScreen.tsx';
 import '../practice/practice.css';
 import './dsa.css';
@@ -28,13 +29,14 @@ export default function DsaSection({
   loadContent,
 }: DsaSectionProps) {
   const [store] = useState(() => givenStore ?? browserStore());
-  if (route.screen === 'topics') return <TopicsScreen />;
+  if (route.screen === 'topics') return <TopicsScreen subject={subjects[route.subject]} />;
 
   const topic = findTopic(route.topicId);
   if (!topic) {
     return (
       <p className="notice">
-        There’s no page called “{route.topicId}”. <a href={topicsHref}>See them all</a>.
+        There’s no page called “{route.topicId}”.{' '}
+        <a href={topicsHref(route.subject)}>See them all</a>.
       </p>
     );
   }
@@ -42,7 +44,7 @@ export default function DsaSection({
   const changeLanguage = (language: LanguageId) => {
     saveLanguage(store, language);
     // Replaces the address, so Back leaves the page instead of going through every language.
-    replaceHash(topicHref(topic.id, language));
+    replaceHash(topicHref(topic, language));
   };
 
   return (

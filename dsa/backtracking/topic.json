@@ -1,15 +1,26 @@
 {
   "id": "backtracking",
   "kind": "algorithm",
-  "order": 15,
+  "order": 21,
   "title": "Backtracking",
   "summary": "Try a choice, see where it leads, and take it back.",
   "minutes": 10,
   "problems": [],
-  "sizes": [{ "letter": "n", "meaning": "how many items you can choose from" }],
+  "sizes": [
+    {
+      "letter": "n",
+      "meaning": "how many items you can choose from"
+    }
+  ],
   "builds": [
-    { "id": "choose-and-undo", "title": "Change one list, then undo it" },
-    { "id": "return-the-answers", "title": "Each call returns its answers" }
+    {
+      "id": "choose-and-undo",
+      "title": "Change one list, then undo it"
+    },
+    {
+      "id": "return-the-answers",
+      "title": "Each call returns its answers"
+    }
   ],
   "costs": [
     {

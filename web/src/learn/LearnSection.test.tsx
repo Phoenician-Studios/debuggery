@@ -22,7 +22,11 @@ describe('Learn', () => {
     }
     expect(screen.getByRole('link', { name: /Data structures/ })).toHaveAttribute(
       'href',
-      topicsHref,
+      topicsHref('dsa'),
+    );
+    expect(screen.getByRole('link', { name: /^Big O/ })).toHaveAttribute(
+      'href',
+      topicsHref('big-o'),
     );
     await expectNoAxeViolations(container);
   });

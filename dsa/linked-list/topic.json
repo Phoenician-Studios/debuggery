@@ -1,6 +1,6 @@
 {
   "id": "linked-list",
-  "order": 2,
+  "order": 8,
   "title": "Linked lists",
   "summary": "Items that each know where the next one is.",
   "minutes": 9,

@@ -31,6 +31,11 @@ describe('topicSpecSchema', () => {
     expect(topicSpecSchema.parse({ ...spec, sizes }).sizes).toEqual(sizes);
   });
 
+  it('lets only a page about costs leave the cost table out', () => {
+    expect(topicSpecSchema.safeParse({ ...spec, kind: 'cost', costs: [] }).success).toBe(true);
+    expect(topicSpecSchema.safeParse({ ...spec, costs: [] }).success).toBe(false);
+  });
+
   it.each([
     ['a missing cost', { ...spec, costs: [{ ...spec.costs[0], costs: ['O(1)'] }] }],
     ['only one way to build it', { ...spec, builds: spec.builds.slice(0, 1) }],

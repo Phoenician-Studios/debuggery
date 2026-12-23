@@ -1,18 +1,30 @@
 {
   "id": "graph-search",
   "kind": "algorithm",
-  "order": 13,
+  "order": 19,
   "title": "Searching a graph",
   "summary": "Two ways to walk through everything you can reach.",
   "minutes": 10,
   "problems": ["fewest-stops", "plan-the-work"],
   "sizes": [
-    { "letter": "V", "meaning": "how many nodes there are" },
-    { "letter": "E", "meaning": "how many connections there are" }
+    {
+      "letter": "V",
+      "meaning": "how many nodes there are"
+    },
+    {
+      "letter": "E",
+      "meaning": "how many connections there are"
+    }
   ],
   "builds": [
-    { "id": "breadth-first", "title": "Breadth first, with a queue" },
-    { "id": "depth-first", "title": "Depth first, with recursion" }
+    {
+      "id": "breadth-first",
+      "title": "Breadth first, with a queue"
+    },
+    {
+      "id": "depth-first",
+      "title": "Depth first, with recursion"
+    }
   ],
   "costs": [
     {

@@ -1,14 +1,20 @@
 {
   "id": "binary-search",
   "kind": "algorithm",
-  "order": 11,
+  "order": 17,
   "title": "Binary search",
   "summary": "Throw away half of what's left at every step.",
   "minutes": 10,
   "problems": [],
   "builds": [
-    { "id": "exact-match", "title": "Look for an exact match" },
-    { "id": "first-that-fits", "title": "Look for the first that fits" }
+    {
+      "id": "exact-match",
+      "title": "Look for an exact match"
+    },
+    {
+      "id": "first-that-fits",
+      "title": "Look for the first that fits"
+    }
   ],
   "costs": [
     {

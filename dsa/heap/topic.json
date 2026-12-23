@@ -1,13 +1,19 @@
 {
   "id": "heap",
-  "order": 7,
+  "order": 13,
   "title": "Heaps",
   "summary": "Always know which item comes first.",
   "minutes": 10,
   "problems": ["popular-tags"],
   "builds": [
-    { "id": "in-an-array", "title": "A tree inside an array" },
-    { "id": "merging-trees", "title": "Two trees that merge" }
+    {
+      "id": "in-an-array",
+      "title": "A tree inside an array"
+    },
+    {
+      "id": "merging-trees",
+      "title": "Two trees that merge"
+    }
   ],
   "costs": [
     {

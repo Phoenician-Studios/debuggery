@@ -1,0 +1,3 @@
+Bit by bit: 50500 letters copied
+Joined once: 1000 letters copied
+Same text: true
