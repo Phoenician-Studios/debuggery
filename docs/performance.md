@@ -10,15 +10,15 @@ Code that runs in the browser checks its data with `zod/mini`, which is 20 kB sm
 
 Compressed scripts, from a production build in Chromium. Every page also loads 86 kB of fonts and about 6 kB of styles. Pages that show code load a 40 kB code font.
 
-| Page                                     | Scripts |
-| ---------------------------------------- | ------- |
-| The map                                  | 129 kB  |
-| A Level                                  | 132 kB  |
-| Learn, or one subject's lessons          | 139 kB  |
-| Problems                                 | 133 kB  |
-| A lesson or data structure page, to read | 148 kB  |
-| The same, with TypeScript you can change | 297 kB  |
-| A Problem                                | 352 kB  |
+| Page                                     | Scripts       |
+| ---------------------------------------- | ------------- |
+| The map                                  | 116 kB        |
+| A Level                                  | 119 kB        |
+| Learn, or one subject's lessons          | 132 kB        |
+| Problems                                 | 119 kB        |
+| A lesson or data structure page, to read | 132 to 148 kB |
+| The same, with TypeScript you can change | 280 kB        |
+| A Problem                                | 348 kB        |
 
 - The editor is 148 kB. A lesson shows its text and colored code first and downloads the editor afterwards. On the phone described below, a lesson could be read after 2.1 seconds instead of 3.7, and its editor was ready after 3.5. The build parses and colors the code of every lesson and data structure page, so readers don't download the parsers.
 - Each Recording is its own file of 2 to 3 kB, downloaded when its Level opens. Its code is colored by the build, because the parsers that do it are 70 kB. Ten pretend Levels added 0.3 kB to the first load.
