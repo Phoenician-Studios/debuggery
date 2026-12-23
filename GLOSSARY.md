@@ -14,7 +14,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Constellation**: the Levels in a Galaxy that are about the same kind of problem, such as Async. _Avoid:_ category, chapter.
 
-**Star**: a Level's place on the map. It's _lit_ once the Level is solved.
+**Star**: a Level's place on the map. It's _lit_ once the Level is solved. Its colour, size and rays show the Level's difficulty: green for easy, yellow for medium, red for hard.
 
 **Star index**: the list beside the map, with every link the map has. _Avoid:_ sidebar, menu.
 

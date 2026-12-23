@@ -8,6 +8,8 @@ export interface Beacon {
   galaxyId: string;
   position: Vec3;
   color: Vec3;
+  /** Size next to an ordinary star's. */
+  magnitude: number;
   isLit: boolean;
 }
 
@@ -83,11 +85,12 @@ export function createBeaconPass(gl: WebGL2RenderingContext) {
     beacon: Beacon,
     look: { size: number; strength: number; spikes: number; burst: number; smallest: number },
   ) {
+    const smallest = look.smallest * beacon.magnitude;
     gl.uniform3fv(uniforms.position, [...beacon.position]);
     gl.uniform3fv(uniforms.color, [...beacon.color]);
-    gl.uniform1f(uniforms.size, look.size);
-    gl.uniform1f(uniforms.smallest, look.smallest);
-    gl.uniform1f(uniforms.largest, Math.max(look.smallest, 700));
+    gl.uniform1f(uniforms.size, look.size * beacon.magnitude);
+    gl.uniform1f(uniforms.smallest, smallest);
+    gl.uniform1f(uniforms.largest, Math.max(smallest, 700));
     gl.uniform1f(uniforms.strength, look.strength);
     gl.uniform1f(uniforms.spikes, look.spikes);
     gl.uniform1f(uniforms.burst, look.burst);

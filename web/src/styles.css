@@ -91,6 +91,16 @@ button:disabled {
   background: none;
 }
 
+.difficulty-label {
+  /* ::first-letter needs a box of its own. */
+  display: inline-block;
+  font-weight: 600;
+}
+
+.difficulty-label::first-letter {
+  text-transform: uppercase;
+}
+
 .lock-mark {
   display: inline-block;
   position: relative;
@@ -240,13 +250,14 @@ button:disabled {
 }
 
 .galaxy-map__lines line {
+  stroke: var(--starlight);
   stroke-width: 1;
   stroke-opacity: 0;
   transition: stroke-opacity 0.6s;
 }
 
 .galaxy-map__lines line[data-shown='true'] {
-  stroke-opacity: 0.45;
+  stroke-opacity: 0.3;
 }
 
 .map-galaxy,
@@ -304,6 +315,7 @@ button:disabled {
 }
 
 .map-constellation {
+  color: var(--ink);
   padding: 0.4rem 0.75rem;
   border: 0;
   background: none;
@@ -612,7 +624,7 @@ button:disabled {
   padding: 0.25rem 0;
   border: 0;
   background: none;
-  color: var(--star);
+  color: var(--ink);
   font: inherit;
   text-align: left;
 }
@@ -635,7 +647,6 @@ button:disabled {
 
 .star-row .star-glyph {
   grid-row: span 2;
-  color: var(--star);
 }
 
 .star-row__title {
@@ -650,12 +661,31 @@ button:disabled {
   font-size: 0.875rem;
 }
 
-.star-row__difficulty::first-letter {
-  text-transform: uppercase;
+.difficulty-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
 }
 
-.star-row__difficulty {
-  display: inline-block;
+.star-index .difficulty-key {
+  margin-bottom: 1.25rem;
+}
+
+.difficulty-key li {
+  display: grid;
+  grid-template-columns: 1.75rem auto;
+  align-items: center;
+  column-gap: 0.6rem;
+  line-height: 1.3;
+}
+
+.difficulty-key .star-glyph {
+  grid-row: span 2;
+}
+
+.difficulty-key__count {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
 }
 
 @media (min-width: 60rem) {

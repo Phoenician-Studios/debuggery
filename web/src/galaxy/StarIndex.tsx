@@ -1,9 +1,11 @@
 import type { MouseEvent } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { Recording } from '../levels/recording.ts';
 import { progressIn } from './access.ts';
 import type { ChartedConstellation } from './chart.ts';
+import { DifficultyKey } from './DifficultyKey.tsx';
 import { galaxies, type ChartedGalaxy } from './galaxies.ts';
 import { isPlainClick } from './isPlainClick.ts';
 import type { NextStop } from './nextStop.ts';
@@ -106,6 +108,8 @@ export function GalaxyIndex({
   onOpenConstellation,
 }: GalaxyIndexProps) {
   const { lit, total } = progressIn(galaxy.id, chart, bestScores);
+  const constellations = chart.filter((each) => each.galaxy.id === galaxy.id);
+  const levels = constellations.flatMap(({ stars }) => stars.map(({ level }) => level));
   return (
     <>
       <a className="back-link" href={universeHref}>
@@ -115,38 +119,33 @@ export function GalaxyIndex({
       <p className="star-index__progress">
         {lit} of {total} stars lit
       </p>
+      <DifficultyKey levels={levels} bestScores={bestScores} />
       <NextUp next={next} links={links} />
-      {chart
-        .filter((each) => each.galaxy.id === galaxy.id)
-        .map(({ constellation, stars }) => {
-          const isOpen = openConstellationId === constellation.id;
-          return (
-            <section
-              key={constellation.id}
-              className="constellation"
-              style={{ '--star': constellation.color }}
-            >
-              <h2>
-                <button
-                  type="button"
-                  aria-pressed={isOpen}
-                  aria-label={`Zoom to ${constellation.name}`}
-                  onClick={() => onOpenConstellation(isOpen ? null : constellation.id)}
-                >
-                  {constellation.name}
-                </button>
-              </h2>
-              <p className="constellation__about">{constellation.about}</p>
-              <ul>
-                {stars.map(({ level }) => (
-                  <li key={level.id}>
-                    <StarRow level={level} best={bestScores[level.id]} links={links} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })}
+      {constellations.map(({ constellation, stars }) => {
+        const isOpen = openConstellationId === constellation.id;
+        return (
+          <section key={constellation.id} className="constellation">
+            <h2>
+              <button
+                type="button"
+                aria-pressed={isOpen}
+                aria-label={`Zoom to ${constellation.name}`}
+                onClick={() => onOpenConstellation(isOpen ? null : constellation.id)}
+              >
+                {constellation.name}
+              </button>
+            </h2>
+            <p className="constellation__about">{constellation.about}</p>
+            <ul>
+              {stars.map(({ level }) => (
+                <li key={level.id}>
+                  <StarRow level={level} best={bestScores[level.id]} links={links} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
     </>
   );
 }
@@ -167,10 +166,14 @@ function StarRow({
       href={levelHref(level.id)}
       {...travelHandlers(level.id, links)}
     >
-      <StarGlyph difficulty={level.difficulty} bestScore={best} />
+      <StarGlyph
+        difficulty={level.difficulty}
+        isLit={best !== undefined}
+        isPerfect={best === 100}
+      />
       <span className="star-row__title">{level.title}</span>
       <span className="star-row__meta">
-        <span className="star-row__difficulty">{level.difficulty}</span>
+        <DifficultyLabel difficulty={level.difficulty} />
         <span>{best === undefined ? 'Not solved yet' : `Best: ${best}/100`}</span>
       </span>
     </a>
@@ -184,7 +187,9 @@ function NextUp({ next, links }: { next: NextStop<Recording> | null; links: Star
   const { level } = next;
   return (
     <a className="next-up" href={levelHref(level.id)} {...travelHandlers(level.id, links)}>
-      <span className="next-up__label">Next up</span>
+      <span className="next-up__label">
+        Next up · <DifficultyLabel difficulty={level.difficulty} />
+      </span>
       <span className="next-up__title">{level.title}</span>
     </a>
   );
