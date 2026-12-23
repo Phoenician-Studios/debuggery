@@ -25,6 +25,7 @@ export function TypeErrors({ report }: { report: TypeReport }) {
 }
 
 function summarize(report: TypeReport): string {
+  if (report.status === 'not-started') return 'Type errors show here once you start typing.';
   if (report.status === 'loading') return 'Loading the type checker…';
   if (report.status === 'unavailable') {
     return 'The type checker didn’t load. You can still run the tests.';
