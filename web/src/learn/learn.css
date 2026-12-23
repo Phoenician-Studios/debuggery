@@ -1,5 +1,7 @@
 .learn,
 .track {
+  /** A star whose lesson hasn't been read. */
+  --unread: #767a94;
   margin: 0 auto;
   padding: 1.5rem 1.5rem 4rem;
 }
@@ -80,7 +82,12 @@
 }
 
 .constellation circle {
+  fill: var(--unread);
+}
+
+.constellation .is-lit {
   fill: var(--starlight);
+  filter: drop-shadow(0 0 1.5px var(--starlight));
 }
 
 .subject-card:hover line,
@@ -108,7 +115,17 @@
   width: 0.6rem;
   height: 0.6rem;
   border-radius: 50%;
+  background: var(--unread);
+}
+
+.track__lessons .is-read::before {
   background: var(--starlight);
+  box-shadow: 0 0 0.6rem var(--starlight);
+}
+
+.lesson-link__read {
+  color: var(--good);
+  font-weight: 650;
 }
 
 .track__lessons li:not(:last-child)::after {

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BugHunt } from '../bug-hunt/BugHunt.tsx';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { loadRead, markRead } from '../lessons/readLessons.ts';
 import { loadSolved, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
@@ -261,6 +262,16 @@ describe('resetting progress', () => {
     expect(
       screen.getByRole('link', { name: /JavaScript & TypeScript\s*1 of/ }),
     ).toBeInTheDocument();
+  });
+
+  it('forgets lessons read, even when nothing else has been done', async () => {
+    const user = userEvent.setup();
+    const store = inMemoryStore();
+    markRead(store, 'remainders', true);
+    render(<BugHunt store={store} />);
+    await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(loadRead(store)).toEqual([]);
   });
 
   it('marks problems as unsolved and tells the page, even when no star is lit', async () => {

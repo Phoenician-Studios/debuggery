@@ -46,7 +46,10 @@ export function App() {
           <LoadBoundary>
             <Suspense fallback={<p className="notice">Loading…</p>}>
               {practiceRoute.screen === 'learn' || practiceRoute.screen === 'track' ? (
-                <LearnSection track={'track' in practiceRoute ? practiceRoute.track : undefined} />
+                <LearnSection
+                  store={store}
+                  track={'track' in practiceRoute ? practiceRoute.track : undefined}
+                />
               ) : practiceRoute.screen === 'problems' ? (
                 <ProblemsScreen store={store} />
               ) : (

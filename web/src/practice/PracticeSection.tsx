@@ -61,5 +61,5 @@ export default function PracticeSection({
       />
     );
   }
-  return <LessonPage key={lesson.id} lesson={lesson} startRun={startRun} />;
+  return <LessonPage key={lesson.id} lesson={lesson} store={store} startRun={startRun} />;
 }

@@ -6,6 +6,7 @@ import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { lessons, lessonsIn } from '../lessons/catalog.ts';
+import { loadRead } from '../lessons/readLessons.ts';
 import { findTrack, trackIds } from '../lessons/tracks.ts';
 import { problems } from '../problems/catalog.ts';
 import type { RunResult } from '../runner/project.ts';
@@ -308,6 +309,24 @@ describe('Lessons', () => {
       'href',
       '#/lessons/track/javascript',
     );
+  });
+
+  it('remembers that a lesson is read, until told otherwise', async () => {
+    const store = inMemoryStore();
+    const route = { screen: 'lesson', lessonId: lesson.id } as const;
+    const { container } = render(<PracticeSection route={route} store={store} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Mark as read' }));
+    expect(screen.getByText('You’ve read this one.')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    expect(loadRead(store)).toEqual([lesson.id]);
+
+    cleanup();
+    render(<PracticeSection route={route} store={store} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Mark as unread' }));
+    expect(loadRead(store)).toEqual([]);
+
+    await userEvent.click(screen.getByRole('link', { name: /^Next lesson: / }));
+    expect(loadRead(store)).toEqual([lesson.id]);
   });
 
   it('says so when a lesson is unknown', () => {
