@@ -343,22 +343,6 @@
 }
 
 @media (width < 40rem) {
-  .tabs__panel {
-    --inset: 1rem;
-  }
-
-  .log-line {
-    grid-template-columns: 1fr auto;
-  }
-
-  .log-line__when {
-    grid-column: 1;
-  }
-
-  .log-line__text {
-    grid-column: 1;
-  }
-
   .log-line .pin-button {
     grid-column: 2;
     grid-row: 1 / span 2;

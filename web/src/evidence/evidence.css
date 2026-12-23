@@ -182,3 +182,21 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+@media (width < 40rem) {
+  .tabs__panel {
+    --inset: 1rem;
+  }
+
+  .log-line {
+    grid-template-columns: 1fr auto;
+  }
+
+  .log-line__when {
+    grid-column: 1;
+  }
+
+  .log-line__text {
+    grid-column: 1;
+  }
+}
