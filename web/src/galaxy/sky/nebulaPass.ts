@@ -24,10 +24,10 @@ void main() {
   float threads = 1.0 - abs(2.0 * fbm(direction * 5.0 + bend * 3.0) - 1.0);
   float hue = fbm(direction * 1.6 + 120.0);
 
-  float body = smoothstep(0.44, 0.86, gas);
-  vec3 violet = vec3(0.24, 0.20, 0.46);
-  vec3 blue = vec3(0.12, 0.24, 0.42);
-  vec3 rose = vec3(0.42, 0.24, 0.24);
+  float body = smoothstep(0.36, 0.80, gas);
+  vec3 violet = vec3(0.38, 0.12, 0.72);
+  vec3 blue = vec3(0.02, 0.34, 0.58);
+  vec3 rose = vec3(0.80, 0.16, 0.34);
   vec3 tint = mix(blue, violet, smoothstep(0.38, 0.52, hue));
   tint = mix(tint, rose, smoothstep(0.52, 0.66, hue));
   vec3 light = tint * body * (0.35 + 1.1 * pow(threads, 3.5));
@@ -71,7 +71,7 @@ export function createNebulaPass(gl: WebGL2RenderingContext) {
       setLens(gl, program, view);
       bindTexture(gl, 0, picture.texture);
       gl.uniform1i(program.uniforms.nebula, 0);
-      gl.uniform1f(program.uniforms.brightness, 0.32);
+      gl.uniform1f(program.uniforms.brightness, 0.6);
       gl.disable(gl.BLEND);
       drawFullScreen(gl);
     },

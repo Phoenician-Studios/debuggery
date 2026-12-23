@@ -8,13 +8,13 @@ export const difficultySchema = z.enum(difficulties);
 export type Difficulty = z.infer<typeof difficultySchema>;
 
 /**
- * Traffic light colours. The green leans towards blue and the red is darker than the other two,
- * which keeps them apart for players who can't tell red from green.
+ * The colors of real stars: hot blue-white ones, gold ones, and cooler red ones. Each is darker
+ * than the one before it, so they still differ for players who can't tell red from gold.
  */
 export const difficultyColors: Record<Difficulty, string> = {
-  easy: '#5fe8b0',
-  medium: '#ffd24a',
-  hard: '#ff6459',
+  easy: '#bcd8ff',
+  medium: '#ffc24d',
+  hard: '#ff6a4a',
 };
 
 export function byDifficulty(a: { difficulty: Difficulty }, b: { difficulty: Difficulty }): number {
