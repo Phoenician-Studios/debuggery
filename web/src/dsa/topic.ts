@@ -1,48 +1,54 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import type { LessonPart } from '../lessons/lesson.ts';
 import type { LanguageId } from './languages.ts';
-
-const idSchema = z.string().regex(/^[a-z0-9-]+$/);
+import { filledText, positiveInt, slug } from '../schemas.ts';
 
 /** The settings of a topic: dsa/<id>/topic.json. The list page needs nothing else. */
 export const topicSpecSchema = z
   .object({
-    id: idSchema,
-    kind: z.enum(['cost', 'structure', 'algorithm']).default('structure'),
+    id: slug,
+    kind: z._default(z.enum(['cost', 'structure', 'algorithm']), 'structure'),
     /** Where it comes in the list. */
-    order: z.number().int().positive(),
-    title: z.string().min(1),
-    summary: z.string().min(1),
-    minutes: z.number().int().positive(),
+    order: positiveInt,
+    title: filledText,
+    summary: filledText,
+    minutes: positiveInt,
     /** Coding problems that use the idea. */
-    problems: z.array(idSchema),
+    problems: z.array(slug),
     /** What the letters in the costs stand for. */
-    sizes: z
-      .array(z.object({ letter: z.string().length(1), meaning: z.string().min(1) }))
-      .min(1)
-      .default([{ letter: 'n', meaning: 'how many items there are' }]),
+    sizes: z._default(
+      z
+        .array(z.object({ letter: z.string().check(z.length(1)), meaning: filledText }))
+        .check(z.minLength(1)),
+      [{ letter: 'n', meaning: 'how many items there are' }],
+    ),
     /** The ways to build a structure or write an algorithm, or a cost page's examples. */
-    builds: z.array(z.object({ id: idSchema, title: z.string().min(1) })).min(2),
+    builds: z.array(z.object({ id: slug, title: filledText })).check(z.minLength(2)),
     /** A drawing that the page shows after its introduction. */
-    chart: z.literal('growth').optional(),
+    chart: z.optional(z.literal('growth')),
     /** Only the pages about costs themselves can do without. */
-    costs: z
-      .array(
+    costs: z._default(
+      z.array(
         z.object({
-          operation: z.string().min(1),
+          operation: filledText,
           /** One for each build, in the same order. */
-          costs: z.array(z.string().min(1)),
-          why: z.string().min(1),
+          costs: z.array(filledText),
+          why: filledText,
         }),
-      )
-      .default([]),
+      ),
+      [],
+    ),
   })
-  .refine(({ kind, costs }) => kind === 'cost' || costs.length > 0, {
-    message: 'A structure or an algorithm needs its costs',
-  })
-  .refine(({ builds, costs }) => costs.every((row) => row.costs.length === builds.length), {
-    message: 'Every operation needs a cost for every build',
-  });
+  .check(
+    z.refine(({ kind, costs }) => kind === 'cost' || costs.length > 0, {
+      message: 'A structure or an algorithm needs its costs',
+    }),
+  )
+  .check(
+    z.refine(({ builds, costs }) => costs.every((row) => row.costs.length === builds.length), {
+      message: 'Every operation needs a cost for every build',
+    }),
+  );
 
 export type TopicSpec = z.infer<typeof topicSpecSchema>;
 export type TopicKind = TopicSpec['kind'];

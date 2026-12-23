@@ -1,106 +1,105 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import { coloredLineSchema } from '../code/coloredLine.ts';
 import { difficultySchema } from '../difficulty/difficulty.ts';
+import { filledText, positiveInt, slug } from '../schemas.ts';
 
-const idSchema = z.string().regex(/^[a-z0-9-]+$/);
-const text = z.string().min(1);
 /** A moment in the story, in UTC. The screen shows it as it is, whatever the player's time zone. */
 const momentSchema = z.iso.datetime();
 /** The build adds colors (tools/incident-colors), so they're never in the committed files. */
-const coloredSchema = z.array(coloredLineSchema).optional();
+const coloredSchema = z.optional(z.array(coloredLineSchema));
 
-const lineRefSchema = z.object({ file: text, line: z.number().int().positive() });
+const lineRefSchema = z.object({ file: filledText, line: positiveInt });
 
 const diffSchema = z.object({
-  path: text,
+  path: filledText,
   /** Lines of a unified diff, each starting with a space, +, - or @@. */
-  lines: z.array(z.string()).min(1),
+  lines: z.array(z.string()).check(z.minLength(1)),
 });
 
 const logLineSchema = z.object({
   at: momentSchema,
   level: z.enum(['info', 'warn', 'error']),
-  message: text,
+  message: filledText,
   fields: z.record(z.string(), z.union([z.string(), z.number()])),
 });
 
 const tableSchema = z.object({
-  name: text,
-  columns: z.array(text).min(1),
+  name: filledText,
+  columns: z.array(filledText).check(z.minLength(1)),
   rows: z.array(z.array(z.union([z.string(), z.number(), z.null()]))),
 });
 
 /** What a run of the real code leaves behind. */
 export const evidenceSchema = z.object({
-  logs: z.array(logLineSchema).min(1),
-  tables: z.array(tableSchema).min(1),
+  logs: z.array(logLineSchema).check(z.minLength(1)),
+  tables: z.array(tableSchema).check(z.minLength(1)),
 });
 
 /** The parts of an incident that are written by hand and shown as they are. */
 export const incidentTextShape = z.object({
-  id: idSchema,
-  title: text,
-  stack: text,
+  id: slug,
+  title: filledText,
+  stack: filledText,
   difficulty: difficultySchema,
-  topics: z.array(text),
+  topics: z.array(filledText),
   /** Roughly how long it takes. */
-  minutes: z.number().int().positive(),
-  alert: z.object({ from: text, at: momentSchema, message: text }),
+  minutes: positiveInt,
+  alert: z.object({ from: filledText, at: momentSchema, message: filledText }),
   /** Opened one at a time, from where to look to what's wrong. */
-  hints: z.array(text).min(1),
+  hints: z.array(filledText).check(z.minLength(1)),
   fixes: z
     .array(
       z.object({
-        id: idSchema,
-        summary: text,
-        snippet: text,
+        id: slug,
+        summary: filledText,
+        snippet: filledText,
         correct: z.boolean(),
         /** What would happen with this fix, shown once it's picked. */
-        result: text,
+        result: filledText,
         colored: coloredSchema,
       }),
     )
-    .min(2),
+    .check(z.minLength(2)),
   /** Ways to stop it happening again. Several can be worth doing, so each has its trade-off. */
   preventions: z
     .array(
       z.object({
-        id: idSchema,
-        summary: text,
+        id: slug,
+        summary: filledText,
         worth: z.enum(['best', 'helps', 'weak']),
-        tradeoff: text,
+        tradeoff: filledText,
       }),
     )
-    .min(2),
-  explanation: text,
-  bestPractice: text,
-  timeline: z.array(z.object({ at: momentSchema, text })).min(1),
+    .check(z.minLength(2)),
+  explanation: filledText,
+  bestPractice: filledText,
+  timeline: z.array(z.object({ at: momentSchema, text: filledText })).check(z.minLength(1)),
   /** Lessons to read afterwards. */
-  lessons: z.array(idSchema),
+  lessons: z.array(slug),
 });
 
-const recordingShape = incidentTextShape.extend({
+const recordingShape = z.extend(incidentTextShape, {
   version: z.literal(1),
   files: z
-    .array(z.object({ path: text, lines: z.array(z.string()), colored: coloredSchema }))
-    .min(1),
+    .array(z.object({ path: filledText, lines: z.array(z.string()), colored: coloredSchema }))
+    .check(z.minLength(1)),
   /** The line with the cause. */
   fault: lineRefSchema,
   /** Believable wrong lines that get a reply of their own. */
-  leads: z.array(lineRefSchema.extend({ reply: text })),
+  leads: z.array(z.extend(lineRefSchema, { reply: filledText })),
   ...evidenceSchema.shape,
-  tables: z.array(tableSchema.extend({ about: text })).min(1),
+  tables: z.array(z.extend(tableSchema, { about: filledText })).check(z.minLength(1)),
   deploys: z.array(
     z.object({
-      id: text,
-      title: text,
-      author: text,
+      id: filledText,
+      title: filledText,
+      author: filledText,
       at: momentSchema,
-      changes: z.array(diffSchema).min(1),
+      changes: z.array(diffSchema).check(z.minLength(1)),
     }),
   ),
   /** The correct fix as a diff. */
-  fixDiff: z.array(diffSchema).min(1),
+  fixDiff: z.array(diffSchema).check(z.minLength(1)),
 });
 
 export const incidentRecordingSchema = recordingShape;
@@ -114,7 +113,7 @@ export type FileDiff = z.infer<typeof diffSchema>;
 export type Prevention = IncidentRecording['preventions'][number];
 
 /** What lists and the map show without downloading the rest. */
-export const incidentSummarySchema = recordingShape.pick({
+export const incidentSummarySchema = z.pick(recordingShape, {
   id: true,
   title: true,
   difficulty: true,

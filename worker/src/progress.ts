@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import type { z } from 'zod/mini';
 import {
   progressCatalogSchema,
   progressResetSchema,
@@ -35,7 +35,7 @@ async function readUpdate(request: Request, env: Env): Promise<ProgressUpdate> {
   return update;
 }
 
-async function readBody<T>(request: Request, schema: z.ZodType<T>): Promise<T> {
+async function readBody<T>(request: Request, schema: z.ZodMiniType<T>): Promise<T> {
   const body = await request.text();
   if (body.length > maxBodyLength) throw refusal(413, 'too-large', 'The body was too large');
 

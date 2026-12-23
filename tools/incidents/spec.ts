@@ -6,8 +6,9 @@ import { incidentTextShape } from '../../web/src/incidents/recording.ts';
 const allUnique = (values: readonly string[]) => new Set(values).size === values.length;
 
 /** The hand-written part of an incident: incidents/<id>/incident.json. */
-export const incidentSpecSchema = incidentTextShape
-  .extend({
+export const incidentSpecSchema = z
+  .object({
+    ...incidentTextShape.shape,
     language: z.enum(['javascript', 'typescript']),
     /** Project files shown to the player, relative to the project folder. */
     show: z.array(z.string().min(1)).min(1),

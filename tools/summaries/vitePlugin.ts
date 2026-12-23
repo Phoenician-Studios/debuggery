@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import type { z } from 'zod';
+import type { z } from 'zod/mini';
 import { incidentSummarySchema } from '../../web/src/incidents/recording.ts';
 import { levelSummarySchema } from '../../web/src/levels/recording.ts';
 import { problemSummarySchema } from '../../web/src/problems/problem.ts';
@@ -10,7 +10,7 @@ interface SummaryList {
   /** What the site imports to get the list. */
   moduleId: string;
   listFiles: () => string[];
-  schema: z.ZodType;
+  schema: z.ZodMiniType;
 }
 
 /** Gives the map every Level's title and topics without the rest of its Recording. */
