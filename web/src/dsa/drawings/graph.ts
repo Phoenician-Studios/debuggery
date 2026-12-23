@@ -15,13 +15,13 @@ const roads: readonly Road[] = [
 ];
 const listColumn = 3.1;
 
-/** Each town's list of neighbours, as a row that starts with the town itself. */
+/** Each town's list of neighbors, as a row that starts with the town itself. */
 function drawLists(
   entries: readonly [string, string][],
   looks: Readonly<Record<string, Look>>,
 ): Box[] {
   return towns.flatMap(({ id: town }, row) => {
-    const neighbours = entries.filter(([owner]) => owner === town).map(([, other]) => other);
+    const neighbors = entries.filter(([owner]) => owner === town).map(([, other]) => other);
     return [
       {
         id: `list ${town}`,
@@ -30,7 +30,7 @@ function drawLists(
         row,
         look: looks[`list ${town}`] ?? 'empty',
       },
-      ...neighbours.map((other, position) => ({
+      ...neighbors.map((other, position) => ({
         id: `${town} to ${other}`,
         text: other,
         column: listColumn + 1 + position,
@@ -59,7 +59,7 @@ export const graph: Walkthrough = {
   title: 'Store a map as lists',
   steps: [
     {
-      says: 'Four towns with no roads yet. On the right, each town has a list for its neighbours.',
+      says: 'Four towns with no roads yet. On the right, each town has a list for its neighbors.',
       scene: sceneOf([], []),
     },
     {

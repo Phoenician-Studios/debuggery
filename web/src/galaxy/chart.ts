@@ -66,7 +66,7 @@ function chartConstellation<L extends ChartableLevel>(
 
   const stars = levels.map((level, index) => {
     const random = seededRandom(hashString(level.id));
-    // Alternating in and out keeps neighbours, and their labels, apart.
+    // Alternating in and out keeps neighbors, and their labels, apart.
     const zigzag = levels.length > 1 ? (zigzags[index % zigzags.length] ?? 0) : 0;
     const along = -width / 2 + index * step;
     const out = middle + zigzag + (random() - 0.5) * 0.5;

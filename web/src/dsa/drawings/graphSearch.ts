@@ -22,7 +22,7 @@ const towns: Network = {
 };
 const queueRow = 2.2;
 
-const neighboursOf = (town: string) =>
+const neighborsOf = (town: string) =>
   towns.roads.flatMap(({ from, to }) => (from === town ? [to] : to === town ? [from] : []));
 const listOf = (names: readonly string[]) => names.join(' and ');
 
@@ -60,7 +60,7 @@ export function searchInRings(): Step[] {
   });
   for (let town = queue.shift(); town !== undefined; town = queue.shift()) {
     const distance = (roadsAway.get(town) ?? 0) + 1;
-    const found = neighboursOf(town).filter((other) => !roadsAway.has(other));
+    const found = neighborsOf(town).filter((other) => !roadsAway.has(other));
     for (const other of found) {
       roadsAway.set(other, distance);
       queue.push(other);
@@ -73,7 +73,7 @@ export function searchInRings(): Step[] {
     const news =
       found.length > 0
         ? `${listOf(found)} ${found.length > 1 ? 'are' : 'is'} new, so ${found.length > 1 ? 'they’re' : 'it’s'} ${distance} away and ${found.length > 1 ? 'go' : 'goes'} to the back.`
-        : 'All its neighbours have a number already.';
+        : 'All its neighbors have a number already.';
     show(
       `Take ${town} from the front. ${news}${isLast ? ' The queue is empty, so we’re done.' : ''}`,
       looks,

@@ -14,7 +14,7 @@ class Graph:
     def is_connected(self, a: str, b: str) -> bool:
         return self._cells[self._numbers[a]][self._numbers[b]]
 
-    def neighbours(self, node: str) -> list[str]:
+    def neighbors(self, node: str) -> list[str]:
         row = self._cells[self._numbers[node]]
         return [other for other, connected in zip(self._numbers, row) if connected]
 
@@ -27,7 +27,7 @@ roads.connect("Ashford", "Brook")
 roads.connect("Ashford", "Clay")
 roads.connect("Clay", "Dunmore")
 
-print("Next to Ashford:", *roads.neighbours("Ashford"))
+print("Next to Ashford:", *roads.neighbors("Ashford"))
 print(f"Brook to Clay: {str(roads.is_connected('Brook', 'Clay')).lower()}")
 print(f"Clay to Ashford: {str(roads.is_connected('Clay', 'Ashford')).lower()}")
 print(roads)

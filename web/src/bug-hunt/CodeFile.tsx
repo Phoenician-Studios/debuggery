@@ -83,7 +83,7 @@ function LineContent({ number, text, colored, className, canAccuse, onAccuse }: 
     <>
       <span className="code-line__number" aria-hidden="true">
         {number}
-      </span>
+      </span>{' '}
       <code className="code-line__text">
         <CodeText text={text} colored={colored} />
       </code>
@@ -94,7 +94,7 @@ function LineContent({ number, text, colored, className, canAccuse, onAccuse }: 
     <button
       type="button"
       className={`${className} code-line--accusable`}
-      aria-label={`Line ${number}: ${text.trim()}. This is the bug.`}
+      aria-label={`Line ${number}: ${text.trim()}`}
       onClick={onAccuse}
     >
       {content}

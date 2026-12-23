@@ -61,7 +61,7 @@ In the second call, Ana's 4 points had already been taken when the error came. S
 
 ## Checked exceptions don't roll back
 
-This rule catches almost everyone. When a checked exception leaves the method, Spring commits what was done so far. You have to ask for the other behaviour.
+This rule catches almost everyone. When a checked exception leaves the method, Spring commits what was done so far. You have to ask for the other behavior.
 
 ```java
 import org.springframework.boot.SpringApplication;

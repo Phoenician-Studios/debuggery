@@ -81,4 +81,4 @@ true
 
 A `record` writes `equals`, `hashCode` and `toString` for you, from all of its fields. For a key in a map, or anything else that is only data, start with a record.
 
-One more trap: a key mustn't change while it's in the map. If a field that counts towards the hash changes, the map looks in the wrong bucket and can't find the key again. Records help here too, because their fields are final.
+One more trap: a key mustn't change while it's in the map. If a field that counts toward the hash changes, the map looks in the wrong bucket and can't find the key again. Records help here too, because their fields are final.

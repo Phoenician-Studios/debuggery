@@ -25,9 +25,9 @@ print(Counter("banana").most_common(2))
 A key has to be hashable, which for built-in types means it can't change. A tuple works and a list doesn't. Python 3.15 added `frozendict`, a dictionary that can't change, so now a dictionary can be a key too.
 
 ```python
-prices = {(1, 2): "cell", frozendict(size="M", colour="red"): 15}
+prices = {(1, 2): "cell", frozendict(size="M", color="red"): 15}
 print(prices[1, 2])
-print(prices[frozendict(colour="red", size="M")])
+print(prices[frozendict(color="red", size="M")])
 
 try:
     prices[["a", "list"]] = 1

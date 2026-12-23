@@ -3,6 +3,7 @@ import type { ColoredLine } from '../code/coloredLine.ts';
 import { EditorWhenLoaded } from '../editor/EditorWhenLoaded.tsx';
 import { StoppedEarly } from '../runner/RunReport.tsx';
 import { useProjectRunner, type StartRun } from '../runner/useProjectRunner.ts';
+import { Output } from './Output.tsx';
 
 const examplePath = 'example.ts';
 
@@ -40,7 +41,7 @@ export function Example({ label, code: originalCode, colored, output, startRun }
           <p>Running…</p>
         ) : (
           <>
-            <pre>{result ? result.logs.join('\n') : output}</pre>
+            <Output text={result ? result.logs.join('\n') : output} />
             {result && <StoppedEarly outcome={result.outcome} />}
           </>
         )}

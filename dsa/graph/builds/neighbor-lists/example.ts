@@ -1,8 +1,8 @@
 class Graph {
-  readonly #neighbours = new Map<string, string[]>();
+  readonly #neighbors = new Map<string, string[]>();
 
   constructor(nodes: readonly string[]) {
-    for (const node of nodes) this.#neighbours.set(node, []);
+    for (const node of nodes) this.#neighbors.set(node, []);
   }
 
   connect(a: string, b: string): void {
@@ -14,16 +14,16 @@ class Graph {
     return this.#listOf(a).includes(b);
   }
 
-  neighbours(node: string): readonly string[] {
+  neighbors(node: string): readonly string[] {
     return this.#listOf(node);
   }
 
   get entries(): number {
-    return [...this.#neighbours.values()].reduce((total, list) => total + list.length, 0);
+    return [...this.#neighbors.values()].reduce((total, list) => total + list.length, 0);
   }
 
   #listOf(node: string): string[] {
-    const list = this.#neighbours.get(node);
+    const list = this.#neighbors.get(node);
     if (!list) throw new Error(`There's no ${node}`);
     return list;
   }
@@ -34,8 +34,8 @@ roads.connect('Ashford', 'Brook');
 roads.connect('Ashford', 'Clay');
 roads.connect('Clay', 'Dunmore');
 
-console.log(`Next to Ashford: ${roads.neighbours('Ashford').join(' ')}`);
+console.log(`Next to Ashford: ${roads.neighbors('Ashford').join(' ')}`);
 console.log(`Brook to Clay: ${roads.isConnected('Brook', 'Clay')}`);
 console.log(`Clay to Ashford: ${roads.isConnected('Clay', 'Ashford')}`);
-console.log(`Next to Elm: ${roads.neighbours('Elm').join(' ') || 'nothing'}`);
+console.log(`Next to Elm: ${roads.neighbors('Elm').join(' ') || 'nothing'}`);
 console.log(`Entries stored: ${roads.entries}`);

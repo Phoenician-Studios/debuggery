@@ -6,13 +6,13 @@ On a grid, a tuple `(row, column)` makes a good position and goes straight into 
 grid = ["..#", "...", "#.."]
 
 
-def neighbours(row, column):
+def neighbors(row, column):
     for r, c in ((row - 1, column), (row + 1, column), (row, column - 1), (row, column + 1)):
         if 0 <= r < len(grid) and 0 <= c < len(grid[0]) and grid[r][c] == ".":
             yield r, c
 
 
-print(list(neighbours(0, 1)))
+print(list(neighbors(0, 1)))
 print(grid[-1])
 ```
 

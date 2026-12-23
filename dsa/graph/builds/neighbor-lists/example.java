@@ -1,8 +1,8 @@
 class Graph {
-    private final Map<String, List<String>> neighbours = new HashMap<>();
+    private final Map<String, List<String>> neighbors = new HashMap<>();
 
     Graph(List<String> nodes) {
-        for (var node : nodes) neighbours.put(node, new ArrayList<>());
+        for (var node : nodes) neighbors.put(node, new ArrayList<>());
     }
 
     void connect(String a, String b) {
@@ -14,16 +14,16 @@ class Graph {
         return listOf(a).contains(b);
     }
 
-    List<String> neighbours(String node) {
+    List<String> neighbors(String node) {
         return Collections.unmodifiableList(listOf(node));
     }
 
     int entries() {
-        return neighbours.values().stream().mapToInt(List::size).sum();
+        return neighbors.values().stream().mapToInt(List::size).sum();
     }
 
     private List<String> listOf(String node) {
-        var list = neighbours.get(node);
+        var list = neighbors.get(node);
         if (list == null) throw new NoSuchElementException("There's no " + node);
         return list;
     }
@@ -35,10 +35,10 @@ void main() {
     roads.connect("Ashford", "Clay");
     roads.connect("Clay", "Dunmore");
 
-    IO.println("Next to Ashford: " + String.join(" ", roads.neighbours("Ashford")));
+    IO.println("Next to Ashford: " + String.join(" ", roads.neighbors("Ashford")));
     IO.println("Brook to Clay: " + roads.isConnected("Brook", "Clay"));
     IO.println("Clay to Ashford: " + roads.isConnected("Clay", "Ashford"));
-    var nextToElm = String.join(" ", roads.neighbours("Elm"));
+    var nextToElm = String.join(" ", roads.neighbors("Elm"));
     IO.println("Next to Elm: " + (nextToElm.isEmpty() ? "nothing" : nextToElm));
     IO.println("Entries stored: " + roads.entries());
 }

@@ -1,6 +1,6 @@
 /*
- * From cool to hot as the cost goes up. Neighbours also differ in lightness, so they can be told
- * apart with colour blindness.
+ * From cool to hot as the cost goes up. Neighbors also differ in lightness, so they can be told
+ * apart with color blindness.
  */
 
 .growth {
@@ -8,27 +8,27 @@
 }
 
 .growth--constant {
-  --growth-colour: #338ced;
+  --growth-color: #338ced;
 }
 
 .growth--logarithmic {
-  --growth-colour: #3ecfc0;
+  --growth-color: #3ecfc0;
 }
 
 .growth--linear {
-  --growth-colour: #b39b00;
+  --growth-color: #b39b00;
 }
 
 .growth--linearithmic {
-  --growth-colour: #ffd84d;
+  --growth-color: #ffd84d;
 }
 
 .growth--quadratic {
-  --growth-colour: #f57c2c;
+  --growth-color: #f57c2c;
 }
 
 .growth--exponential {
-  --growth-colour: #dd2c46;
+  --growth-color: #dd2c46;
 }
 
 .growth__formula {
@@ -75,14 +75,14 @@
 
 .growth__line {
   fill: none;
-  stroke: var(--growth-colour);
+  stroke: var(--growth-color);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
 
 .growth__dot {
-  fill: var(--growth-colour);
+  fill: var(--growth-color);
 }
 
 .growth__name {
@@ -101,7 +101,7 @@
   height: 0.6rem;
   margin-right: 0.5rem;
   border-radius: 50%;
-  background: var(--growth-colour);
+  background: var(--growth-color);
 }
 
 .growth__note {
