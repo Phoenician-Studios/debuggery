@@ -780,14 +780,18 @@ button:disabled {
   color: var(--ink-soft);
 }
 
+.level__hint {
+  margin: 1.25rem 0 0;
+}
+
 .status-bar {
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
   padding-top: 1rem;
   border-top: 1px solid var(--line);
 }
 
 .status-bar p {
-  margin: 0 0 0.5rem;
+  margin: 0;
 }
 
 .status-bar__score strong {
@@ -800,8 +804,45 @@ button:disabled {
 
 .feedback {
   min-height: 1.5em;
-  margin: 0.5rem 0;
   font-weight: 650;
+}
+
+.feedback__message {
+  display: inline-block;
+  animation: feedback-in 0.25s ease-out;
+}
+
+@keyframes feedback-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+}
+
+@media (width < 64rem) {
+  /* Lets the score bar stick for the whole Level, not only while the briefing is on screen. */
+  .level__briefing {
+    display: contents;
+  }
+
+  .status-bar--pinned {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    margin-inline: -1.25rem;
+    padding: 0.5rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--space);
+  }
+
+  .level__work {
+    margin-top: 1.25rem;
+  }
+
+  /* Keeps whatever takes focus clear of the pinned score bar. */
+  .level__work :is(button, a, h2) {
+    scroll-margin-top: 6rem;
+  }
 }
 
 @media (min-width: 64rem) {
@@ -829,6 +870,7 @@ button:disabled {
   border-radius: 0.9rem;
   overflow: hidden;
   background: var(--code-bg);
+  container-type: inline-size;
 }
 
 .code-file__path {
@@ -903,10 +945,15 @@ button:disabled {
 
 /* Probes */
 
+/* Probes wrap to fit the code box and stay put when the code scrolls sideways. */
 .probe {
+  --indent: 3.25rem;
   display: block;
+  position: sticky;
+  left: var(--indent);
   width: fit-content;
-  margin: 0.3rem 1rem 0.3rem 3.25rem;
+  max-width: calc(100cqi - var(--indent) - 1rem);
+  margin: 0.3rem 1rem 0.3rem var(--indent);
   padding: 0.3rem 0.75rem;
   border: 1px solid transparent;
   border-radius: 0.5rem;
@@ -914,6 +961,7 @@ button:disabled {
   color: var(--probe-ink);
   font-family: var(--mono);
   font-size: 0.8125rem;
+  overflow-wrap: anywhere;
 }
 
 .probe--closed {
@@ -946,6 +994,23 @@ button:disabled {
   display: inline-block;
   min-width: 4.5rem;
   color: var(--ink-soft);
+}
+
+@media (width < 40rem) {
+  .probe {
+    --indent: 1rem;
+  }
+}
+
+/* A mistaken tap costs points, so give fingers more room than a mouse needs. */
+@media (pointer: coarse) {
+  .code-line {
+    min-height: 2.25rem;
+  }
+
+  .probe--closed {
+    min-height: 2.75rem;
+  }
 }
 
 /* Fix choices */
