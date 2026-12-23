@@ -22,7 +22,7 @@ import { projectFor, type Problem } from './problem.ts';
 import { Solution } from './Solution.tsx';
 import { TestResults } from './TestResults.tsx';
 
-interface ProblemScreenProps {
+export interface ProblemScreenProps {
   problem: Problem;
   store: KeyValueStore;
   onSolved?: (() => void) | undefined;

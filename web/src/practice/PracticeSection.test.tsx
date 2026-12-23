@@ -12,7 +12,9 @@ import type { RunResult } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { TypeChecker } from '../typecheck/startTypeChecker.ts';
+import ProblemsScreen from '../problems/ProblemsScreen.tsx';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { wholeProblems } from '../test/problems.ts';
 import { required } from '../test/required.ts';
 import PracticeSection from './PracticeSection.tsx';
 
@@ -21,7 +23,7 @@ configure({ asyncUtilTimeout: 5_000 });
 vi.setConfig({ testTimeout: 20_000 });
 
 const problem = required(
-  problems.find(({ id }) => id === 'connect-once'),
+  wholeProblems.find(({ id }) => id === 'connect-once'),
   'the connect-once problem',
 );
 const lesson = required(lessons[0], 'a lesson');
@@ -48,7 +50,7 @@ describe('Problems', () => {
   it('lists every problem and marks the solved ones', async () => {
     const store = inMemoryStore();
     store.setItem('debuggery.problems.solved', JSON.stringify([problem.id]));
-    const { container } = render(<PracticeSection route={{ screen: 'problems' }} store={store} />);
+    const { container } = render(<ProblemsScreen store={store} />);
 
     expect(screen.getByRole('heading', { name: 'Problems' })).toHaveFocus();
     expect(screen.getByText(`1 of ${problems.length} solved`)).toBeInTheDocument();
@@ -93,7 +95,7 @@ describe('Problems', () => {
     render(<PracticeSection route={route} store={store} startRun={startRun} />);
     expect(editorText()).toContain('finished ??=');
     cleanup();
-    render(<PracticeSection route={{ screen: 'problems' }} store={store} />);
+    render(<ProblemsScreen store={store} />);
     expect(screen.getByText('Solved')).toBeInTheDocument();
   });
 
