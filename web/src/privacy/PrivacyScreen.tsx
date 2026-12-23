@@ -21,6 +21,15 @@ export function PrivacyScreen({ account }: { account: Account }) {
         browser, and we don’t set any cookies.
       </p>
 
+      <h2>Counting visits</h2>
+      <p>
+        Whether or not you sign in, we use Cloudflare Web Analytics to see how many people visit and
+        how fast the site loads. Its script tells Cloudflare the address you opened, the site you
+        came from, how long the page took to load, and your country, browser, operating system and
+        type of device. It doesn’t use cookies, and Cloudflare says it doesn’t follow individual
+        visitors. We only see totals. If you block the script, everything here still works.
+      </p>
+
       <h2>If you sign in with GitHub</h2>
       <p>We keep this in our database, so your progress follows you between devices:</p>
       <dl className="privacy__data">
@@ -42,9 +51,10 @@ export function PrivacyScreen({ account }: { account: Account }) {
 
       <h2>Who else sees it</h2>
       <p>
-        We don’t sell or share any of it. Cloudflare runs the site and the database for us, so your
-        requests pass through its servers, and GitHub knows that you signed in here. Our own logs
-        say which part of the site was used and whether it worked, but not by whom.
+        We don’t sell or share your account or your progress. Cloudflare runs the site and the
+        database for us, so your requests pass through its servers, and GitHub knows that you signed
+        in here. Our own logs say which part of the site was used and whether it worked, but not by
+        whom.
       </p>
 
       <h2>How long we keep it</h2>
