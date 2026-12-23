@@ -10,7 +10,7 @@
     "promises",
     "error handling"
   ],
-  "bugReport": "The profile service had a 20 minute outage this afternoon, and the account page went down with it: every visit was a 500 with \"Error: profile service unavailable\" in the logs. The page is meant to fall back to the guest view when that service is down. There's a try/catch around the call for exactly this, and it has a test... that mocks the service throwing.",
+  "bugReport": "The profile service went down for 20 minutes this afternoon and took the account page with it. Every visit was a 500 with \"Error: profile service unavailable\" in the logs. The page is supposed to fall back to the guest view when that service is down. There's a try/catch around the call for exactly this, and there's a test for it, but the test mocks the service throwing.",
   "files": [
     {
       "path": "src/profile.js",
@@ -76,6 +76,6 @@
       "correct": false
     }
   ],
-  "explanation": "fetchProfile doesn't throw. It returns a promise straight away, and that promise fails (rejects) a few milliseconds later. return fetchProfile(userId) hands the promise back to the caller and leaves the try block immediately, so by the time it rejects, the catch is no longer in the picture and the error goes up to whoever called loadProfile. The probes show it: the request is made, but the catch never runs. The old test passed because its mock threw synchronously, which the try does catch.",
-  "bestPractice": "Inside try, write return await, not just return, whenever you're returning a promise. await turns a rejection into a thrown error at that line, inside the try. Outside a try block, return await and return behave the same, so a common rule is: await anything you return from inside try. Storing the promise in a variable or wrapping it in Promise.resolve doesn't wait for anything. When you mock a failing async call in a test, reject a promise (mockRejectedValue, or an async function that throws) rather than throwing directly, or the test checks a path real code never takes."
+  "explanation": "fetchProfile doesn't throw. It returns a promise immediately, and that promise rejects a few milliseconds later. return fetchProfile(userId) passes the promise to the caller and leaves the try block, so when the rejection arrives the catch is no longer in play and the error goes to whoever called loadProfile. The probes show the request going out and the catch never running. The old test passed because its mock threw synchronously, which the try does catch. Putting the promise in a variable or wrapping it in Promise.resolve doesn't wait for it either.",
+  "bestPractice": "Inside a try block, write return await when you return a promise, so a rejection is thrown inside the try. When you mock a failing async call, make it reject (mockRejectedValue, or an async function that throws) so the test follows the real path."
 }
