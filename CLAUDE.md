@@ -55,7 +55,8 @@ Statuses: To Do > In Progress > In Review > Done.
 **Dependencies and security**
 
 - Add a dependency only when it saves real work, pinned through the lockfile.
-- The site is static: no server, no cookies, no third-party scripts or trackers.
+- The site is static, with one exception: a small API under `/api` that saves progress for players who sign in ([0006](docs/adr/0006-players-save-progress-with-github.md)). Everything has to work without it, and nobody gets a cookie unless they choose to sign in.
+- No third-party scripts or trackers.
 - Secrets never go in the repo.
 
 Before opening a pull request, run `pnpm typecheck`, `pnpm lint`, `pnpm format:check` and `pnpm test`.
