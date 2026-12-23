@@ -84,9 +84,9 @@ const javascript: ChartedGalaxy = {
     shape: 'spiral',
     arms: 2,
     twist: 2.5,
-    core: '#ffdba6',
-    disc: '#9fbcff',
-    nursery: '#ff7f9d',
+    core: '#ffd08a',
+    disc: '#7d6cff',
+    nursery: '#ff4f9a',
   },
   constellations: [
     {
@@ -140,8 +140,8 @@ const java: ChartedGalaxy = {
     arms: 4,
     twist: 1.9,
     core: '#ffe9c9',
-    disc: '#f2a37e',
-    nursery: '#ff6f61',
+    disc: '#ff7a45',
+    nursery: '#ff3d5e',
   },
   constellations: [
     {
@@ -184,8 +184,8 @@ export const galaxies: readonly Galaxy[] = [
       arms: 2,
       twist: 3.4,
       core: '#fff0b8',
-      disc: '#7db4e6',
-      nursery: '#ffe07a',
+      disc: '#3fa9ff',
+      nursery: '#ffd94a',
     },
   },
   {
@@ -201,7 +201,7 @@ export const galaxies: readonly Galaxy[] = [
       arms: 1,
       twist: 0,
       core: '#ffd2b0',
-      disc: '#e8794a',
+      disc: '#ff5f2e',
       nursery: '#ffb08a',
     },
   },
@@ -217,9 +217,9 @@ export const galaxies: readonly Galaxy[] = [
       shape: 'elliptical',
       arms: 1,
       twist: 0,
-      core: '#e2fbff',
-      disc: '#6fd0e4',
-      nursery: '#bff3ff',
+      core: '#b8f6ff',
+      disc: '#1fd3e8',
+      nursery: '#7dfff0',
     },
   },
 ];
