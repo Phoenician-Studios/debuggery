@@ -1,0 +1,34 @@
+import { useState } from 'react';
+import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { LostScreen } from '../LostScreen.tsx';
+import { learnHref } from '../practice/practiceRoute.ts';
+import type { StartRun } from '../runner/useProjectRunner.ts';
+import { findLesson } from './catalog.ts';
+import { LessonPage } from './LessonPage.tsx';
+import '../practice/practice.css';
+
+interface LessonSectionProps {
+  lessonId: string;
+  /** Where read lessons are kept. The browser's storage unless a test says so. */
+  store?: KeyValueStore;
+  startRun?: StartRun;
+}
+
+/** The page of one lesson. */
+export default function LessonSection({
+  lessonId,
+  store: givenStore,
+  startRun,
+}: LessonSectionProps) {
+  const [store] = useState(() => givenStore ?? browserStore());
+  const lesson = findLesson(lessonId);
+  if (!lesson) {
+    return (
+      <LostScreen
+        message={`There’s no lesson called “${lessonId}”.`}
+        nearby={{ name: 'Learn', href: learnHref }}
+      />
+    );
+  }
+  return <LessonPage key={lesson.id} lesson={lesson} store={store} startRun={startRun} />;
+}

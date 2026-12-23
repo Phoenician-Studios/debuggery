@@ -11,7 +11,7 @@ interface LearnSectionProps {
   store: KeyValueStore;
 }
 
-/** The Learn page, or one subject's. Lessons open in PracticeSection, which has the editor. */
+/** The Learn page, or one subject's. Lessons open in LessonSection. */
 export default function LearnSection({ track, store }: LearnSectionProps) {
   const readIds = loadRead(store);
   if (!track) return <LearnScreen readIds={readIds} />;

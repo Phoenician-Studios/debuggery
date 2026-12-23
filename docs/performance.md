@@ -8,14 +8,17 @@ If a change goes over, look first for something the map doesn't need and load it
 
 Compressed scripts, from a production build in Chromium. Every page also loads 86 kB of fonts and about 6 kB of styles. Pages that show code load a 40 kB code font.
 
-| Page                            | Scripts |
-| ------------------------------- | ------- |
-| The map                         | 125 kB  |
-| A Level                         | 126 kB  |
-| Learn, or one subject's lessons | 130 kB  |
-| Problems                        | 127 kB  |
-| A Problem, or a Lesson          | 327 kB  |
+| Page                                     | Scripts |
+| ---------------------------------------- | ------- |
+| The map                                  | 129 kB  |
+| A Level                                  | 132 kB  |
+| Learn, or one subject's lessons          | 139 kB  |
+| Problems                                 | 133 kB  |
+| A lesson or data structure page, to read | 148 kB  |
+| The same, with TypeScript you can change | 297 kB  |
+| A Problem                                | 352 kB  |
 
+- The editor is 148 kB. A lesson shows its text and colored code first and downloads the editor afterwards. On the phone described below, a lesson could be read after 2.1 seconds instead of 3.7, and its editor was ready after 3.5. The build parses and colors the code of every lesson and data structure page, so readers don't download the parsers.
 - Each Recording is its own file of 2 to 3 kB, downloaded when its Level opens. Its code is colored by the build, because the parsers that do it are 70 kB. Ten pretend Levels added 0.3 kB to the first load.
 - Each Problem is its own file too, 4 to 8 kB before compression, downloaded when it opens. Ten pretend Problems added nothing to the first load and 1.4 kB, uncompressed, to the list. The editor makes up most of the rest.
 - The first edit to a Problem downloads the type checker, another 1.1 MB.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { levels } from '../bug-hunt/catalog.ts';
+import { colorCode } from '../editor/colorCode.ts';
 import { lessons, lessonsIn } from './catalog.ts';
 import { parseLesson } from './lesson.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
@@ -9,11 +10,16 @@ describe('parseLesson', () => {
   it('splits prose from examples and keeps them in order', () => {
     const parts = parseLesson(
       'Hello `there`.\n\n```ts\nconsole.log(1);\n```\n\n```output\n1\n```\n\n## After\n',
-      'ts',
+      { codeBlock: 'ts', language: 'typescript' },
     );
     expect(parts).toEqual([
       { kind: 'prose', html: '<p>Hello <code>there</code>.</p>\n' },
-      { kind: 'example', code: 'console.log(1);', output: '1' },
+      {
+        kind: 'example',
+        code: 'console.log(1);',
+        colored: colorCode('console.log(1);', 'typescript'),
+        output: '1',
+      },
       { kind: 'prose', html: '<h2>After</h2>\n' },
     ]);
   });
@@ -23,7 +29,9 @@ describe('parseLesson', () => {
     ['in another language', '```js\nlet a = 1;\n```\n\n```output\n1\n```'],
     ['that is only an output', '```output\n1\n```'],
   ])('refuses a code block %s', (_name, markdown) => {
-    expect(() => parseLesson(markdown, 'ts')).toThrow(/with its output after it/);
+    expect(() => parseLesson(markdown, { codeBlock: 'ts', language: 'typescript' })).toThrow(
+      /with its output after it/,
+    );
   });
 });
 

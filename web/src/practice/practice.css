@@ -167,7 +167,7 @@
 
 /* Keyboard shortcuts are no use on a touch screen. Screen readers still get the note. */
 @media (hover: none) and (pointer: coarse) {
-  .editor__note {
+  .editor__note:not(.editor__note--failed) {
     display: none;
   }
 
@@ -356,6 +356,21 @@
   margin-right: 0.75rem;
   color: var(--code-muted);
   text-align: right;
+}
+
+/* Counts the space under the editor as part of its height. */
+.editor-place {
+  display: flow-root;
+}
+
+/* Lines up with the editor, which takes this code's place once it has loaded. */
+.editor__code .code-viewer {
+  border: 0;
+  border-radius: 0;
+}
+
+.editor__code .code-viewer__line::before {
+  margin-right: 0.625rem;
 }
 
 .prose table {

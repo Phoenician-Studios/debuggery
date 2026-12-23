@@ -5,19 +5,16 @@ import userEvent from '@testing-library/user-event';
 import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
-import { lessons, lessonsIn } from '../lessons/catalog.ts';
-import { loadRead } from '../lessons/readLessons.ts';
-import { findTrack, trackIds } from '../lessons/tracks.ts';
-import { problems } from '../problems/catalog.ts';
+import { problems } from './catalog.ts';
 import type { RunResult } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { TypeChecker } from '../typecheck/startTypeChecker.ts';
-import ProblemsScreen from '../problems/ProblemsScreen.tsx';
+import ProblemsScreen from './ProblemsScreen.tsx';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { wholeProblems } from '../test/problems.ts';
 import { required } from '../test/required.ts';
-import PracticeSection from './PracticeSection.tsx';
+import ProblemSection from './ProblemSection.tsx';
 
 // These render the real editor and wait for real pauses in typing, which a busy machine stretches.
 configure({ asyncUtilTimeout: 5_000 });
@@ -27,7 +24,6 @@ const problem = required(
   wholeProblems.find(({ id }) => id === 'connect-once'),
   'the connect-once problem',
 );
-const lesson = required(lessons[0], 'a lesson');
 
 /** jsdom has no Workers, so these tests run the code right here. */
 const startRun: StartRun = (project) => ({ result: runInPlace(project), stop: () => undefined });
@@ -61,9 +57,8 @@ describe('Problems', () => {
   });
 
   it('says what to try after a failed run, and asks what the debuggery it is once', async () => {
-    const route = { screen: 'problem', problemId: problem.id } as const;
     const { container } = render(
-      <PracticeSection route={route} store={inMemoryStore()} startRun={startRun} />,
+      <ProblemSection problemId={problem.id} store={inMemoryStore()} startRun={startRun} />,
     );
     for (const hasPhrase of [false, true, false]) {
       await runTests();
@@ -75,9 +70,8 @@ describe('Problems', () => {
 
   it('takes a problem from the starter code to solved, and remembers it', async () => {
     const store = inMemoryStore();
-    const route = { screen: 'problem', problemId: problem.id } as const;
     const { container, unmount } = render(
-      <PracticeSection route={route} store={store} startRun={startRun} />,
+      <ProblemSection problemId={problem.id} store={store} startRun={startRun} />,
     );
     await expectNoAxeViolations(container);
 
@@ -93,7 +87,7 @@ describe('Problems', () => {
     await expectNoAxeViolations(container);
 
     unmount();
-    render(<PracticeSection route={route} store={store} startRun={startRun} />);
+    render(<ProblemSection problemId={problem.id} store={store} startRun={startRun} />);
     expect(editorText()).toContain('finished ??=');
     cleanup();
     render(<ProblemsScreen store={store} />);
@@ -106,8 +100,8 @@ describe('Problems', () => {
     const stop = vi.fn();
     const startTypeChecker = vi.fn(() => ({ check, stop }));
     const { container, unmount } = render(
-      <PracticeSection
-        route={{ screen: 'problem', problemId: problem.id }}
+      <ProblemSection
+        problemId={problem.id}
         store={inMemoryStore()}
         startRun={startRun}
         startTypeChecker={startTypeChecker}
@@ -143,8 +137,8 @@ describe('Problems', () => {
         stop: () => undefined,
       }));
       render(
-        <PracticeSection
-          route={{ screen: 'problem', problemId: problem.id }}
+        <ProblemSection
+          problemId={problem.id}
           store={inMemoryStore()}
           startTypeChecker={startTypeChecker}
         />,
@@ -164,8 +158,8 @@ describe('Problems', () => {
 
   it("says so when the type checker doesn't load, and still runs the tests", async () => {
     const { container } = render(
-      <PracticeSection
-        route={{ screen: 'problem', problemId: problem.id }}
+      <ProblemSection
+        problemId={problem.id}
         store={inMemoryStore()}
         startRun={startRun}
         startTypeChecker={() => ({
@@ -182,13 +176,7 @@ describe('Problems', () => {
   });
 
   it('puts the starter code back on request', async () => {
-    render(
-      <PracticeSection
-        route={{ screen: 'problem', problemId: problem.id }}
-        store={inMemoryStore()}
-        startRun={startRun}
-      />,
-    );
+    render(<ProblemSection problemId={problem.id} store={inMemoryStore()} startRun={startRun} />);
     const startOver = screen.getByRole('button', { name: 'Start over' });
     expect(startOver).toBeDisabled();
     type('// all wrong');
@@ -197,12 +185,7 @@ describe('Problems', () => {
   });
 
   it('shows hints one at a time', async () => {
-    render(
-      <PracticeSection
-        route={{ screen: 'problem', problemId: problem.id }}
-        store={inMemoryStore()}
-      />,
-    );
+    render(<ProblemSection problemId={problem.id} store={inMemoryStore()} />);
     const hints = screen.getByRole('region', { name: 'Hints' });
     for (let shown = 1; shown <= problem.hints.length; shown += 1) {
       await userEvent.click(within(hints).getByRole('button'));
@@ -224,8 +207,8 @@ describe('Problems', () => {
     ],
   ])('explains %s', async (_name, result, message) => {
     const { container } = render(
-      <PracticeSection
-        route={{ screen: 'problem', problemId: problem.id }}
+      <ProblemSection
+        problemId={problem.id}
         store={inMemoryStore()}
         startRun={answerWith(result)}
       />,
@@ -238,8 +221,8 @@ describe('Problems', () => {
   it('drops an earlier run when a new one starts', async () => {
     const stop = vi.fn();
     render(
-      <PracticeSection
-        route={{ screen: 'problem', problemId: problem.id }}
+      <ProblemSection
+        problemId={problem.id}
         store={inMemoryStore()}
         startRun={() => ({ result: new Promise(() => undefined), stop })}
       />,
@@ -252,85 +235,7 @@ describe('Problems', () => {
   });
 
   it('says so when a problem is unknown', () => {
-    render(<PracticeSection route={{ screen: 'problem', problemId: 'nope' }} />);
+    render(<ProblemSection problemId="nope" />);
     expect(screen.getByText(/no problem called “nope”/)).toBeInTheDocument();
-  });
-});
-
-describe('Lessons', () => {
-  it.each(trackIds.filter((id) => !findTrack(id).runsInBrowser))(
-    'shows %s examples to read, with nothing to run',
-    async (track) => {
-      const [first, second] = lessonsIn(track);
-      const { container } = render(
-        <PracticeSection
-          route={{ screen: 'lesson', lessonId: required(first, 'a lesson').id }}
-          startRun={startRun}
-        />,
-      );
-      const example = within(await screen.findByRole('region', { name: 'Example 1' }));
-      expect(example.getByText('Prints')).toBeInTheDocument();
-      expect(example.getByRole('group', { name: 'Example 1, code' })).toBeInTheDocument();
-      expect(example.queryByRole('textbox')).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: 'Run it' })).not.toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /^Next lesson: / })).toHaveAttribute(
-        'href',
-        `#/lessons/${required(second, 'a second lesson').id}`,
-      );
-      await expectNoAxeViolations(container);
-    },
-  );
-
-  it('ends each track without a next lesson', async () => {
-    const last = required(lessonsIn('javascript').at(-1), 'a lesson');
-    render(<PracticeSection route={{ screen: 'lesson', lessonId: last.id }} />);
-    await screen.findByRole('heading', { name: last.title });
-    expect(screen.queryByRole('link', { name: /^Next lesson: / })).not.toBeInTheDocument();
-  });
-
-  it('shows what an example prints, and what it prints after a run', async () => {
-    const { container } = render(
-      <PracticeSection route={{ screen: 'lesson', lessonId: lesson.id }} startRun={startRun} />,
-    );
-    const example = await screen.findByRole('region', { name: 'Example 1' });
-    expect(within(example).getByText('Prints')).toBeInTheDocument();
-    await userEvent.click(within(example).getByRole('button', { name: 'Run it' }));
-    expect(await within(example).findByText('Your run prints')).toBeInTheDocument();
-    expect(within(example).getByText("[ 'Mon', 'Wed', 'Fri' ]")).toBeInTheDocument();
-    await expectNoAxeViolations(container);
-  });
-
-  it('leads back to its subject, on to problems and to the next lesson', async () => {
-    render(<PracticeSection route={{ screen: 'lesson', lessonId: lesson.id }} />);
-    expect(screen.getByText('Loading…')).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: 'Try it yourself' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Next lesson: / })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '← JavaScript and TypeScript' })).toHaveAttribute(
-      'href',
-      '#/lessons/track/javascript',
-    );
-  });
-
-  it('remembers that a lesson is read, until told otherwise', async () => {
-    const store = inMemoryStore();
-    const route = { screen: 'lesson', lessonId: lesson.id } as const;
-    const { container } = render(<PracticeSection route={route} store={store} />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Mark as read' }));
-    expect(screen.getByText('You’ve read this one.')).toBeInTheDocument();
-    await expectNoAxeViolations(container);
-    expect(loadRead(store)).toEqual([lesson.id]);
-
-    cleanup();
-    render(<PracticeSection route={route} store={store} />);
-    await userEvent.click(await screen.findByRole('button', { name: 'Mark as unread' }));
-    expect(loadRead(store)).toEqual([]);
-
-    await userEvent.click(screen.getByRole('link', { name: /^Next lesson: / }));
-    expect(loadRead(store)).toEqual([lesson.id]);
-  });
-
-  it('says so when a lesson is unknown', () => {
-    render(<PracticeSection route={{ screen: 'lesson', lessonId: 'nope' }} />);
-    expect(screen.getByText(/no lesson called “nope”/)).toBeInTheDocument();
   });
 });

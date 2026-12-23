@@ -31,7 +31,7 @@ async function readLesson(lessonId: string): Promise<{ track: TrackId; examples:
   const read = (name: string) => readFile(join(lessonsDir, lessonId, name), 'utf8');
   const { id, track } = lessonSpecSchema.parse(JSON.parse(await read('lesson.json')));
   if (id !== lessonId) throw new Error(`lessons/${lessonId} says its id is ${id}`);
-  const examples = parseLesson(await read('lesson.md'), findTrack(track).codeBlock)
+  const examples = parseLesson(await read('lesson.md'), findTrack(track))
     .filter((part) => part.kind === 'example')
     .map(({ code, output }, index) => ({ name: `${lessonId}-${index + 1}`, code, output }));
   return { track, examples };

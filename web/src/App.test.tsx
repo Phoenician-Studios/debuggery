@@ -13,7 +13,7 @@ import { goTo } from './test/goTo.ts';
 
 // Loading the editor for the first time can outlast the wait for a heading on a busy machine.
 beforeAll(async () => {
-  await import('./practice/PracticeSection.tsx');
+  await import('./problems/ProblemSection.tsx');
 });
 
 afterEach(() => {
