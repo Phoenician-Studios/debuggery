@@ -12,7 +12,7 @@ export function describeMove(move: RoundMove | undefined): string {
     case 'wrong-line':
       return `That line is fine. −${scoringRules.perWrongLine}.`;
     case 'right-line':
-      return 'That’s the line. Now pick a fix.';
+      return 'That’s the line. Now fix it.';
     case 'wrong-fix':
       return `That fix still fails the hidden tests. −${scoringRules.perWrongFix}.`;
     case 'right-fix':
@@ -32,7 +32,7 @@ export function comfortAfter(
   const latest = moves.at(-1);
   if (!isMiss(latest) || !getsThePhrase(moves.filter(isMiss).length)) return null;
   if (latest === 'wrong-fix') {
-    return 'Wrong fixes often look right. Check the ones left against the bug report.';
+    return 'Wrong fixes often look right. Read the bug report again for a case the fix misses.';
   }
   return hasUnopenedProbes
     ? 'It happens to everyone. A probe shows what the code really did.'

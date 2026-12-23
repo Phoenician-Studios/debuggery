@@ -44,7 +44,7 @@ export function SolvedPanel({ level, round, next }: SolvedPanelProps) {
         <Charges costs={costsOf(round)} />
       </header>
 
-      <BugAndFix level={level} />
+      <BugAndFix level={level} writtenFix={round.writtenFix} />
       <h3>What went wrong</h3>
       <p>{level.explanation}</p>
       <h3>Next time</h3>

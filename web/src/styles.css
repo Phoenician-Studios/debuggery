@@ -1370,12 +1370,66 @@ button:disabled {
   }
 }
 
-/* Fix choices */
+/* Fixing it: tabs to write a fix or pick one */
 
-.fix-choices h2,
+.fix-panel h2,
 .solved h2 {
   margin-top: 0;
   font-size: 1.6rem;
+}
+
+/* Side by side at every width, so both ways stay in sight on a phone. */
+.fix-tabs__list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+
+.fix-tabs__tab {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--ink-soft);
+  font: inherit;
+  font-weight: 650;
+}
+
+.fix-tabs__tab:hover {
+  color: var(--ink);
+}
+
+.fix-tabs__tab[aria-selected='true'] {
+  background: var(--panel-raised);
+  box-shadow: inset 0 -2px 0 var(--star);
+  color: var(--ink);
+}
+
+.fix-tabs__panel {
+  min-width: 0;
+}
+
+/* One shrinkable column, so a long line of code scrolls inside the editor, not the page. */
+.written-fix {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.written-fix .problem__status,
+.written-fix .test-results {
+  margin: 0;
+}
+
+.written-fix__results {
+  margin: 0;
+  font-size: 1.1rem;
 }
 
 .fix-choices__list {

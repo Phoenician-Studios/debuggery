@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { trackIds } from '../lessons/tracks.ts';
 import {
   learnHref,
   lessonHref,
@@ -22,5 +23,9 @@ describe('parsePracticeRoute', () => {
     ['#/problems/Not Valid', null],
   ])('reads %s', (hash, route) => {
     expect(parsePracticeRoute(hash)).toEqual(route);
+  });
+
+  it.each(trackIds)("reads the %s track's own address", (track) => {
+    expect(parsePracticeRoute(trackHref(track))).toEqual({ screen: 'track', track });
   });
 });
