@@ -3,8 +3,9 @@ import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
 import type { Recording } from '../levels/recording.ts';
+import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { CodeFile } from './CodeFile.tsx';
-import { describeMove } from './feedback.ts';
+import { comfortAfter, describeMove } from './feedback.ts';
 import { FixChoices } from './FixChoices.tsx';
 import { shuffleFixes } from './fixOrder.ts';
 import { currentScore, newRound, playMove, type RoundAction, type RoundState } from './round.ts';
@@ -28,6 +29,9 @@ export function LevelScreen({ level, wayBack, next, onSolved }: LevelScreenProps
   );
   const fixes = useMemo(() => shuffleFixes(level.fixes, level.id), [level]);
   const score = currentScore(round);
+  const comfort = comfortAfter(round.moves, {
+    hasUnopenedProbes: round.openedProbeIds.length < level.probes.length,
+  });
   const isPlaying = round.stage !== 'solved';
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -74,7 +78,9 @@ export function LevelScreen({ level, wayBack, next, onSolved }: LevelScreenProps
           <p role="status" className="feedback">
             {/* A new element per move, so two wrong lines in a row are shown and announced twice. */}
             <span key={round.moves.length} className="feedback__message">
+              {comfort && <MissPhrase />}
               {describeMove(round.moves.at(-1))}
+              {comfort && <span className="feedback__comfort"> {comfort}</span>}
             </span>
           </p>
         </div>
