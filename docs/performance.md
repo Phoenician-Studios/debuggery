@@ -8,11 +8,12 @@ If a change goes over, look first for something the map doesn't need and load it
 
 Compressed scripts, from a production build in Chromium. Every page also loads 86 kB of fonts and about 10 kB of styles.
 
-| Page                                     | Scripts |
-| ---------------------------------------- | ------- |
-| The map                                  | 121 kB  |
-| A Level                                  | 122 kB  |
-| Problems, a Problem, Lessons or a Lesson | 331 kB  |
+| Page                             | Scripts |
+| -------------------------------- | ------- |
+| The map                          | 122 kB  |
+| A Level                          | 123 kB  |
+| Learn, or one subject's lessons  | 128 kB  |
+| Problems, a Problem, or a Lesson | 350 kB  |
 
 - Each Recording is its own file of 1 to 2 kB, downloaded when its Level opens. Ten pretend Levels added 0.3 kB to the first load.
 - The first edit to a Problem downloads the type checker, another 1.1 MB.

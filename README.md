@@ -17,7 +17,7 @@ Levels are Stars, grouped into Constellations by the kind of problem, inside one
 
 [ADR 0003](docs/adr/0003-levels-live-on-a-galaxy-map.md) explains why it works this way.
 
-## Problems and Lessons
+## Problems and Learn
 
 On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas behind them, with examples you can change and run. The Math ones work the same way. There are also Lessons on Java, Spring Boot, React and Angular, whose examples are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
 
@@ -36,6 +36,8 @@ Each Problem lives in `problems/<id>/`:
 Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. The Lesson's `track` decides the language: `ts` for JavaScript, Math and Angular, `tsx` for React and `java` for Java and Spring Boot.
 
 `pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27, and Spring Boot needs Maven too. Neither needs anything generated, so adding a folder is enough to put it on the site.
+
+A Track that gets harder as it goes has `stages` in `web/src/lessons/tracks.ts`, and each of its Lessons names its `stage`. `buildsOn` lists the Lessons whose ideas it uses.
 
 ## Commands
 

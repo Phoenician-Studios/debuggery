@@ -32,7 +32,7 @@ async function solve(level: (typeof recordings)[number]) {
 }
 
 describe('App', () => {
-  it('moves between Bug Hunt, Problems and Lessons', async () => {
+  it('moves between Bug Hunt, Problems and Learn', async () => {
     const { container } = render(<App />);
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).toHaveAttribute('aria-current');
 
@@ -42,7 +42,8 @@ describe('App', () => {
     await expectNoAxeViolations(container);
 
     goTo('#/lessons');
-    expect(await screen.findByRole('heading', { name: 'Lessons' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Learn' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current');
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
   });
 

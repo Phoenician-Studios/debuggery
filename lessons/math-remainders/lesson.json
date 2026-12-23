@@ -2,6 +2,7 @@
   "id": "math-remainders",
   "track": "math",
   "order": 1,
+  "stage": "everyday-numbers",
   "title": "Remainders",
   "summary": "Wrapping around a list, splitting up seconds and sharing work between servers.",
   "minutes": 5,
