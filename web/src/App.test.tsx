@@ -87,4 +87,11 @@ describe('App', () => {
     goTo(galaxyHref('javascript'));
     expect(screen.getByText(/^Best: \d+\/100$/)).toBeInTheDocument();
   });
+
+  it('opens the privacy page', () => {
+    render(<App />);
+    goTo('#/privacy');
+    expect(screen.getByRole('heading', { name: 'Privacy' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
+  });
 });

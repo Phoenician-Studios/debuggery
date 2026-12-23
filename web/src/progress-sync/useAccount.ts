@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { fetchSession, signOut, type Session } from '../account/session.ts';
+import { deleteAccount, fetchSession, signOut, type Session } from '../account/session.ts';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { holdsProgress } from './browserProgress.ts';
 import { progressApi, SignedOutError } from './progressApi.ts';
@@ -20,6 +20,8 @@ export interface Account {
   reset: () => void;
   /** Resolves to whether the session ended. */
   signOut: () => Promise<boolean>;
+  /** Deletes the account and everything in it. Resolves to whether it's gone. */
+  deleteAccount: () => Promise<boolean>;
 }
 
 /** Who is signed in, and keeping their progress the same here as in their account. */
@@ -85,6 +87,16 @@ export function useAccount(store: KeyValueStore): Account {
     if (playerId !== undefined) void sync(playerId);
   }, [playerId, sync]);
 
+  /** Shows the player as signed out once the server agrees. Their progress here stays. */
+  async function leave(request: () => Promise<boolean>): Promise<boolean> {
+    const hasLeft = await request();
+    if (hasLeft) {
+      updateSyncRecord(store, { isSignedIn: false });
+      setSession((current) => current && { ...current, player: null });
+    }
+    return hasLeft;
+  }
+
   return {
     session,
     saveStatus,
@@ -94,13 +106,7 @@ export function useAccount(store: KeyValueStore): Account {
       noteReset(store, playerId ?? null);
       save();
     },
-    signOut: async () => {
-      const isSignedOut = await signOut();
-      if (isSignedOut) {
-        updateSyncRecord(store, { isSignedIn: false });
-        setSession((current) => current && { ...current, player: null });
-      }
-      return isSignedOut;
-    },
+    signOut: () => leave(signOut),
+    deleteAccount: () => leave(deleteAccount),
   };
 }

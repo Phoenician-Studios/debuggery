@@ -2,9 +2,9 @@ import { clearCookie, cookieNames, readCookie, setCookie } from './cookies.ts';
 import type { Env } from './env.ts';
 import { authorizeUrl, fetchPlayer, type OAuthApp } from './github.ts';
 import { HandledError } from './handledError.ts';
-import { renew } from './playerRoute.ts';
+import { playerRoute, renew } from './playerRoute.ts';
 import { requireSameOrigin } from './sameOrigin.ts';
-import { endSession, findSession, sessionSeconds, startSession } from './sessions.ts';
+import { deletePlayer, endSession, findSession, sessionSeconds, startSession } from './sessions.ts';
 import { randomToken } from './tokens.ts';
 
 export const callbackPath = '/api/sign-in/callback';
@@ -78,6 +78,14 @@ export async function signOut(request: Request, env: Env): Promise<Response> {
     headers: { 'Set-Cookie': clearCookie(cookieNames.session) },
   });
 }
+
+export const deleteAccount = playerRoute(async (_request, env, player) => {
+  await deletePlayer(env.DB, player.githubId);
+  return new Response(null, {
+    status: 204,
+    headers: { 'Set-Cookie': clearCookie(cookieNames.session) },
+  });
+});
 
 function oauthApp(request: Request, env: Env): OAuthApp | null {
   if (!env.GITHUB_CLIENT_ID || !env.GITHUB_CLIENT_SECRET) return null;

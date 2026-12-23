@@ -1,0 +1,70 @@
+import { storedData } from '../../../shared/storedData.ts';
+import { universeHref } from '../bug-hunt/useHashRoute.ts';
+import { usePageHeading } from '../practice/usePageHeading.ts';
+import type { Account } from '../progress-sync/useAccount.ts';
+import { DeleteAccount } from './DeleteAccount.tsx';
+import './privacy.css';
+
+/** What Debuggery stores about a player, and the way to delete it. */
+export function PrivacyScreen({ account }: { account: Account }) {
+  const headingRef = usePageHeading();
+  return (
+    <article className="privacy">
+      <a className="back-link" href={universeHref}>
+        ← Bug Hunt
+      </a>
+      <h1 ref={headingRef} tabIndex={-1}>
+        Privacy
+      </h1>
+      <p>
+        You can play without signing in. Your scores, solved problems and code then stay in your
+        browser, and we don’t set any cookies.
+      </p>
+
+      <h2>If you sign in with GitHub</h2>
+      <p>We keep this in our database, so your progress follows you between devices:</p>
+      <dl className="privacy__data">
+        {storedData.map(({ what, why }) => (
+          <div key={what}>
+            <dt>{what}</dt>
+            <dd>{why}</dd>
+          </div>
+        ))}
+      </dl>
+      <p>
+        We only ask GitHub for your public profile. We don’t store your email address, your photo,
+        your IP address or any code you write.
+      </p>
+      <p>
+        One cookie keeps you signed in, and another lasts up to ten minutes while you’re signing in.
+        Neither is used to track you.
+      </p>
+
+      <h2>Who else sees it</h2>
+      <p>
+        We don’t sell or share any of it. Cloudflare runs the site and the database for us, so your
+        requests pass through its servers, and GitHub knows that you signed in here. Our own logs
+        say which part of the site was used and whether it worked, but not by whom.
+      </p>
+
+      <h2>How long we keep it</h2>
+      <ul>
+        <li>You’re signed out 30 days after you last played.</li>
+        <li>Your account is deleted when you delete it, or after two years without playing.</li>
+        <li>
+          Deleted data stays in the database’s backups for up to seven days. After that it’s gone.
+        </li>
+      </ul>
+
+      <h2>Delete your account</h2>
+      <DeleteAccount session={account.session} onDelete={account.deleteAccount} />
+
+      <h2>Questions</h2>
+      <p>
+        Ask in{' '}
+        <a href="https://github.com/Phoenician-Studios/debuggery/issues">an issue on GitHub</a>.
+        Issues are public, so leave out anything private.
+      </p>
+    </article>
+  );
+}

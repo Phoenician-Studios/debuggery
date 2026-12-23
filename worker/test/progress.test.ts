@@ -184,7 +184,37 @@ describe('POST /api/progress/reset', () => {
   });
 });
 
-describe.each(['/api/progress', '/api/progress/reset'])('who may use %s', (path) => {
+describe('POST /api/account/delete', () => {
+  it('deletes every row about the player and signs them out everywhere', async () => {
+    const phone = await startSession(env.DB, { githubId: 1, username: 'mira' }, new Date());
+    const update = {
+      bestScores: { 'pagination-gap': 80 },
+      openedGalaxies: ['java'],
+      solvedProblems: ['every-page'],
+    };
+    await sync(mira, update);
+    await sync(sam, update);
+    const response = await post('/api/account/delete', mira);
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get('Set-Cookie')).toMatch(/^__Host-session=; .*Max-Age=0/);
+    expect((await post('/api/progress', phone, nothing)).status).toBe(401);
+    const tables = ['players', 'sessions', 'best_scores', 'opened_galaxies', 'solved_problems'];
+    for (const table of tables) {
+      const { results } = await env.DB.prepare(`SELECT github_id FROM ${table}`).all();
+      expect(results, table).toEqual([{ github_id: 2 }]);
+    }
+  });
+
+  it('does not renew the session it just deleted', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + 2 * 24 * 60 * 60 * 1000 });
+    const response = await post('/api/account/delete', mira);
+
+    expect(response.headers.get('Set-Cookie')).toMatch(/^__Host-session=; [^,]*$/);
+  });
+});
+
+describe.each(['/api/progress', '/api/progress/reset'])('a day later, %s', (path) => {
   const body = { ...nothing, resetId: crypto.randomUUID() };
 
   it('renews the cookie along with the session, once a day', async () => {
@@ -195,13 +225,18 @@ describe.each(['/api/progress', '/api/progress/reset'])('who may use %s', (path)
 
     expect((await post(path, mira, body)).headers.has('Set-Cookie')).toBe(false);
   });
-
-  it('refuses a request without a live session', async () => {
-    expect((await post(path, 'made-up', nothing)).status).toBe(401);
-    expect((await post(path, '', nothing)).status).toBe(401);
-  });
-
-  it('refuses a request from another site', async () => {
-    expect((await post(path, mira, nothing, 'https://elsewhere.test')).status).toBe(403);
-  });
 });
+
+describe.each(['/api/progress', '/api/progress/reset', '/api/account/delete'])(
+  'who may use %s',
+  (path) => {
+    it('refuses a request without a live session', async () => {
+      expect((await post(path, 'made-up', nothing)).status).toBe(401);
+      expect((await post(path, '', nothing)).status).toBe(401);
+    });
+
+    it('refuses a request from another site', async () => {
+      expect((await post(path, mira, nothing, 'https://elsewhere.test')).status).toBe(403);
+    });
+  },
+);

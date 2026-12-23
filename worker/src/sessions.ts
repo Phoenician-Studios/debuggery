@@ -80,6 +80,12 @@ export async function renewSession(db: D1Database, token: string, now: Date): Pr
   return (session?.results.length ?? 0) > 0;
 }
 
+/** Deletes the player and everything saved about them, which signs them out everywhere. */
+export async function deletePlayer(db: D1Database, githubId: number): Promise<void> {
+  // Their sessions and progress go too: every other table deletes along with this row.
+  await db.prepare('DELETE FROM players WHERE github_id = ?').bind(githubId).run();
+}
+
 export async function endSession(db: D1Database, token: string): Promise<void> {
   await db
     .prepare('DELETE FROM sessions WHERE token_hash = ?')
