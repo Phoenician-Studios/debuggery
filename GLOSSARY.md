@@ -54,6 +54,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Build**: one way to make a data structure or write an algorithm yourself, such as a queue made of two stacks. Every data structure page has at least two.
 
+**Walkthrough**: a drawing that changes one step at a time, with a sentence for each step and Back and Next buttons. It lives in `web/src/steps/` and any page can show one. _Avoid:_ animation, slideshow.
+
 **Language switch**: the bar on a data structure page that changes the language of its code. _Avoid:_ tabs, slider.
 
 **Concept**: an idea that Lessons and Problems are tagged with, such as Closures. The list is in `web/src/concepts/concepts.ts`. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.

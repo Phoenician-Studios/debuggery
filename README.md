@@ -56,6 +56,8 @@ A page lives in `dsa/<id>/`:
 
 Adding a folder is enough to put it on the site. `pnpm dsa:check` runs every example, and `pnpm dsa:check python` only runs one language. It needs the exact versions in `web/src/dsa/languages.ts`, with `java` and `python3` on your path.
 
+A page can also have a Walkthrough, a drawing with Back and Next buttons. Write its steps in `web/src/dsa/drawings/` and add it to `drawings.ts` under the page's id. A step is a sentence and a scene: boxes in columns and rows, the links between them, and the names pointing at them. Keep to one idea per step, and give a box the same `id` in every step so it glides to its new place. The player in `web/src/steps/` works out the layout, the description for screen readers and the keyboard, so other parts of the site can use it too.
+
 ## Commands
 
 Needs Node 22.18+ and pnpm (`corepack enable`).

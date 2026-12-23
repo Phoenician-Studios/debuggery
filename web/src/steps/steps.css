@@ -1,0 +1,161 @@
+.steps {
+  --steps-changed: #3ecfc0;
+
+  max-width: 44rem;
+  padding: 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--panel);
+}
+
+.steps__scene {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto 0.75rem;
+}
+
+.steps__box,
+.steps__tag {
+  text-anchor: middle;
+  transition: transform 0.25s ease-out;
+  animation: steps-appear 0.25s ease-out;
+}
+
+.steps__box rect {
+  fill: var(--panel-raised);
+  stroke: var(--code-muted);
+  stroke-width: 1.5;
+  transition:
+    stroke 0.25s,
+    fill 0.25s;
+}
+
+.steps__box text {
+  fill: var(--ink);
+  font-size: 16px;
+  font-weight: 550;
+}
+
+.steps__box--current rect {
+  stroke: var(--starlight);
+  stroke-width: 3;
+}
+
+.steps__box--changed rect {
+  fill: #143331;
+  stroke: var(--steps-changed);
+  stroke-width: 2.5;
+}
+
+.steps__box--faded rect {
+  fill: none;
+  stroke-dasharray: 4 4;
+}
+
+.steps__box--faded text {
+  fill: var(--ink-soft);
+  font-weight: 400;
+}
+
+.steps__box--empty rect {
+  fill: none;
+  stroke: var(--line);
+}
+
+.steps__tag text {
+  fill: var(--starlight);
+  font-size: 14px;
+}
+
+/* The thick outline clears any line behind the text. */
+.steps__tag text,
+.steps__link text {
+  stroke: var(--panel);
+  stroke-width: 6;
+  paint-order: stroke;
+}
+
+.steps__link {
+  animation: steps-appear 0.25s ease-out;
+}
+
+.steps__link path {
+  fill: none;
+  stroke: var(--code-muted);
+  stroke-width: 1.75;
+}
+
+.steps__link text {
+  fill: var(--ink);
+  font-size: 16px;
+  text-anchor: middle;
+}
+
+.steps__link--current path {
+  stroke: var(--starlight);
+  stroke-width: 3;
+}
+
+.steps__arrow {
+  fill: var(--ink-soft);
+}
+
+.steps__sentences {
+  display: grid;
+  margin-top: 1rem;
+}
+
+.steps__sentences p {
+  grid-area: 1 / 1;
+  margin: 0;
+}
+
+.steps__spacer {
+  visibility: hidden;
+}
+
+.steps__controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.steps__controls .button {
+  min-height: 2.75rem;
+  /* The same width whatever it says, so it stays under the thumb. */
+  width: 100%;
+  max-width: 9rem;
+  padding-inline: 0.5rem;
+}
+
+.steps__controls .button:last-child {
+  justify-self: end;
+}
+
+.steps__controls .button[aria-disabled='true'] {
+  border-style: dashed;
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+@media (width < 40rem) {
+  .steps {
+    padding: 1rem 0.75rem;
+  }
+
+  /* The drawing shrinks to fit a phone, so its smallest text starts larger. */
+  .steps__tag text {
+    font-size: 16px;
+  }
+}
+
+@keyframes steps-appear {
+  from {
+    opacity: 0;
+  }
+}
