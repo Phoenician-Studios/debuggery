@@ -1481,6 +1481,18 @@ button:disabled {
   line-height: 1.6;
 }
 
+/* A phone needs the panel's whole width to fit most names on one line. */
+@media (max-width: 30rem) {
+  .bug-and-fix {
+    margin-inline: -1.5rem;
+  }
+
+  .bug-and-fix__part {
+    padding-inline: calc(1.5rem - 3px) 0.5rem;
+    border-radius: 0;
+  }
+}
+
 .solved__next {
   margin-top: 0.5rem;
 }
