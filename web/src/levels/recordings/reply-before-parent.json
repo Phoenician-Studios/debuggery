@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "id": "reply-before-parent",
+  "title": "Replies that never show up",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "medium",
+  "topics": [
+    "trees",
+    "API data"
+  ],
+  "bugReport": "People say their replies on product reviews disappear. The reply is saved, it comes back from the comments API, and the reply count on the review is right, but the reply isn't on the page. It happens more on reviews that were edited after someone replied. The API team says the list is sorted by last updated, newest first.",
+  "files": [
+    {
+      "path": "src/threads.ts",
+      "lines": [
+        "export interface Comment {",
+        "  id: string;",
+        "  parentId: string | null;",
+        "  body: string;",
+        "}",
+        "",
+        "export interface ThreadNode extends Comment {",
+        "  replies: ThreadNode[];",
+        "}",
+        "",
+        "/**",
+        " * Turns the flat list from the comments API into threads: top-level comments",
+        " * with their replies nested under them, in the order the API sent them.",
+        " */",
+        "export function buildThreads(comments: Comment[]): ThreadNode[] {",
+        "  const byId = new Map<string, ThreadNode>();",
+        "  const threads: ThreadNode[] = [];",
+        "  for (const comment of comments) {",
+        "    const node: ThreadNode = { ...comment, replies: [] };",
+        "    byId.set(comment.id, node);",
+        "    if (comment.parentId === null) {",
+        "      threads.push(node);",
+        "    } else {",
+        "      const parent = byId.get(comment.parentId);",
+        "      parent?.replies.push(node);",
+        "    }",
+        "  }",
+        "  return threads;",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/threads.ts",
+    "line": 24
+  },
+  "probes": [
+    {
+      "id": "parent",
+      "label": "parent found for this reply",
+      "file": "src/threads.ts",
+      "line": 25,
+      "hits": [
+        {
+          "step": 1,
+          "value": "{ reply: 'c2', parentId: 'c1', found: false }"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "two-passes",
+      "summary": "Make a node for every comment first, then go through the list again and attach each reply to its parent.",
+      "snippet": "for (const comment of comments) {\n  byId.set(comment.id, { ...comment, replies: [] });\n}\nfor (const comment of comments) {\n  const node = byId.get(comment.id) as ThreadNode;\n  if (comment.parentId === null) threads.push(node);\n  else byId.get(comment.parentId)?.replies.push(node);\n}",
+      "correct": true
+    },
+    {
+      "id": "retry-orphans",
+      "summary": "Keep replies whose parent hasn't been seen yet in a waiting list, and attach them after the loop.",
+      "snippet": "} else {\n  waiting.push(node);\n}\n// after the loop\nfor (const node of waiting) {\n  const parent = byId.get(node.parentId as string);\n  if (parent) {\n    byId.set(node.id, node);\n    parent.replies.push(node);\n  }\n}",
+      "correct": false
+    },
+    {
+      "id": "orphans-at-top",
+      "summary": "When a reply's parent isn't found, show the reply as a top-level comment so it isn't lost.",
+      "snippet": "if (parent) parent.replies.push(node);\nelse threads.push(node);",
+      "correct": false
+    }
+  ],
+  "explanation": "buildThreads looks up each reply's parent as it reaches the reply. That only works if parents always come first in the list. Sorted by last updated, an edited review jumps behind its newer replies, so when the loop reaches a reply its parent isn't in byId yet, and parent?.replies.push quietly does nothing. The parent probe shows c2 looking for c1 and finding nothing. The waiting list fixes one level, but a reply to a reply that also arrived early waits for a parent that is itself still waiting, and is dropped on the second pass. It also puts early replies after the ones that arrived later. Showing the reply at the top level keeps it on the page but loses which review it answers.",
+  "bestPractice": "When you build a tree from a flat list, don't assume an order you haven't been promised. Index every item by id first, then link children to parents. Treat a reply whose parent never turns up as a problem worth logging, not something to skip with ?."
+}

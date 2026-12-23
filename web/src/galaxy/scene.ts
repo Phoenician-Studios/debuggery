@@ -87,6 +87,16 @@ export class GalaxyScene {
     this.#requestFrame();
   }
 
+  /** False when this browser can't draw the sky, which leaves only the links over it. */
+  get canDraw() {
+    return this.#renderer !== null;
+  }
+
+  /** The share of full resolution the sky is drawn at. It drops on a slow device. */
+  get resolution() {
+    return this.#pacer.resolution;
+  }
+
   /** Sets how bright each galaxy and star is. */
   setLights(lights: SkyLights) {
     this.#lights = lights;
