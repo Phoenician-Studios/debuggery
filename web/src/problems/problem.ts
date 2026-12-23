@@ -19,6 +19,16 @@ export const problemSpecSchema = z.object({
 
 export type ProblemSpec = z.infer<typeof problemSpecSchema>;
 
+/** What the Problems page shows about each one. */
+export const problemSummarySchema = problemSpecSchema.pick({
+  id: true,
+  title: true,
+  difficulty: true,
+  concepts: true,
+});
+
+export type ProblemSummary = z.infer<typeof problemSummarySchema>;
+
 export interface Problem extends ProblemSpec {
   /** Markdown. */
   brief: string;

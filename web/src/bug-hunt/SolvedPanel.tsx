@@ -1,45 +1,77 @@
 import { useEffect, useRef } from 'react';
 import { CopyableText } from '../CopyableText.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
+import { StarGlyph } from '../galaxy/StarGlyph.tsx';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
-import { buildShareText } from './shareText.ts';
-import type { RoundMove } from './round.ts';
+import { BugAndFix } from './BugAndFix.tsx';
+import { costsOf, currentScore, type RoundState } from './round.ts';
+import { chargesFor, scoringRules, type RoundCosts } from './scoring.ts';
+import { buildShareText, resultLine } from './shareText.ts';
 import { galaxyHref, levelHref } from './useHashRoute.ts';
 
 interface SolvedPanelProps {
   level: Recording;
-  score: number;
-  moves: readonly RoundMove[];
+  round: RoundState;
   next: NextStop<LevelSummary> | null;
 }
 
-export function SolvedPanel({ level, score, moves, next }: SolvedPanelProps) {
+export function SolvedPanel({ level, round, next }: SolvedPanelProps) {
+  const { moves } = round;
+  const score = currentScore(round);
   const levelUrl = new URL(levelHref(level.id), window.location.href).href;
-  const shareText = buildShareText({ levelTitle: level.title, levelUrl, score, moves });
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     // The fix that was just clicked is gone from the page, so hand focus to what replaced it.
-    headingRef.current?.focus();
+    headingRef.current?.focus({ preventScroll: true });
+    // On a phone the panel is below the bug report, so bring its top up, where the star is.
+    headingRef.current?.closest('section')?.scrollIntoView({ block: 'start' });
   }, []);
 
   return (
     <section className="solved" aria-labelledby="solved-heading">
-      <h2 id="solved-heading" ref={headingRef} tabIndex={-1}>
-        Solved, {score}/100
-      </h2>
+      <header className="solved__header">
+        <span className="solved__star">
+          <StarGlyph
+            difficulty={level.difficulty}
+            isLit
+            isPerfect={score === scoringRules.startingScore}
+          />
+        </span>
+        <h2 id="solved-heading" ref={headingRef} tabIndex={-1}>
+          Solved, {score}/100
+        </h2>
+        <Charges costs={costsOf(round)} />
+      </header>
+
+      <BugAndFix level={level} />
       <h3>What went wrong</h3>
       <p>{level.explanation}</p>
       <h3>Next time</h3>
       <p>{level.bestPractice}</p>
 
+      <NextStopLink next={next} />
       <CopyableText
-        text={shareText}
+        text={buildShareText({ levelTitle: level.title, levelUrl, score, moves })}
+        preview={resultLine(moves, score)}
         label="Your result"
         copiedMessage="Copied. It doesn’t give away the answer."
       />
-      <NextStopLink next={next} />
     </section>
+  );
+}
+
+/** Where the points went. */
+function Charges({ costs }: { costs: RoundCosts }) {
+  const charges = chargesFor(costs);
+  if (charges.length === 0) return <p>No Probes and no wrong guesses.</p>;
+  const spent = charges.reduce((total, { points }) => total + points, 0);
+  return (
+    <p>
+      {charges.map(({ what, points }) => `${what} −${points}`).join(' · ')}
+      {spent > scoringRules.startingScore - scoringRules.minimumScore &&
+        ` · Solving it is always worth ${scoringRules.minimumScore}`}
+    </p>
   );
 }
 

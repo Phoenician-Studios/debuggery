@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useReducer, useRef } from 'react';
+import { useEffect, useMemo, useReducer } from 'react';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
+import { usePageHeading } from '../practice/usePageHeading.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { CodeFile } from './CodeFile.tsx';
 import { comfortAfter, describeMove } from './feedback.ts';
@@ -33,13 +34,7 @@ export function LevelScreen({ level, wayBack, next, onSolved }: LevelScreenProps
     hasUnopenedProbes: round.openedProbeIds.length < level.probes.length,
   });
   const isPlaying = round.stage !== 'solved';
-  const headingRef = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    // Arriving from the map replaces the whole screen, so start at the top of the new one.
-    window.scrollTo(0, 0);
-    headingRef.current?.focus({ preventScroll: true });
-  }, []);
+  const headingRef = usePageHeading();
 
   useEffect(() => {
     if (round.stage === 'solved') onSolved(level.id, score);
@@ -87,9 +82,7 @@ export function LevelScreen({ level, wayBack, next, onSolved }: LevelScreenProps
       </div>
 
       <div className="level__work">
-        {round.stage === 'solved' && (
-          <SolvedPanel level={level} score={score} moves={round.moves} next={next} />
-        )}
+        {round.stage === 'solved' && <SolvedPanel level={level} round={round} next={next} />}
         {round.stage === 'pick-the-fix' && (
           <FixChoices
             fixes={fixes}

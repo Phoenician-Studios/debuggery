@@ -1,12 +1,13 @@
+import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { relatedBy } from '../concepts/concepts.ts';
-import { lessonHref, trackHref, problemHref } from '../practice/practiceRoute.ts';
+import { problemHref, trackHref } from '../practice/practiceRoute.ts';
 import { ProseHtml } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
-import { lessonsIn } from './catalog.ts';
 import { Example } from './Example.tsx';
 import type { LessonPart } from './lesson.ts';
+import { LessonEnd } from './LessonEnd.tsx';
 import type { LessonSpec } from './lessonSpec.ts';
 import { ReadOnlyExample } from './ReadOnlyExample.tsx';
 import { findTrack } from './tracks.ts';
@@ -14,14 +15,13 @@ import { findTrack } from './tracks.ts';
 interface LessonScreenProps {
   lesson: LessonSpec;
   parts: readonly LessonPart[];
+  store: KeyValueStore;
   startRun?: StartRun | undefined;
 }
 
-export function LessonScreen({ lesson, parts, startRun }: LessonScreenProps) {
+export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenProps) {
   const headingRef = usePageHeading();
   const track = findTrack(lesson.track);
-  const inTrack = lessonsIn(lesson.track);
-  const next = inTrack[inTrack.indexOf(lesson) + 1];
   const exampleNumber = (index: number) =>
     parts.slice(0, index + 1).filter((part) => part.kind === 'example').length;
 
@@ -60,11 +60,7 @@ export function LessonScreen({ lesson, parts, startRun }: LessonScreenProps) {
       )}
 
       {track.runsInBrowser && <PracticeLinks lesson={lesson} />}
-      {next && (
-        <a className="button" href={lessonHref(next.id)}>
-          Next lesson: {next.title} →
-        </a>
-      )}
+      <LessonEnd lesson={lesson} store={store} />
     </article>
   );
 }

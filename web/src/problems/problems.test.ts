@@ -4,6 +4,7 @@ import { lessons } from '../lessons/catalog.ts';
 import { allPassed } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import { problems } from './catalog.ts';
+import { wholeProblems } from '../test/problems.ts';
 import { projectFor } from './problem.ts';
 
 /** Only the tests need these, so the site never downloads them. */
@@ -14,7 +15,7 @@ const nearMissCode = import.meta.glob<string>('../../../problems/*/near-misses/*
 });
 
 describe('the coding problems in the browser runner', () => {
-  it.concurrent.each(problems.map((problem) => [problem.id, problem] as const))(
+  it.concurrent.each(wholeProblems.map((problem) => [problem.id, problem] as const))(
     'accepts the solution to %s and nothing else',
     async (id, problem) => {
       const solved = await runInPlace(projectFor(problem, problem.solution));

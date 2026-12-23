@@ -1,4 +1,4 @@
-/** Built by `tools/level-summaries` from the Recordings. */
+/** Built by `tools/summaries` from the Recordings. */
 declare module 'virtual:level-summaries' {
   import type { LevelSummary } from './recording.ts';
 

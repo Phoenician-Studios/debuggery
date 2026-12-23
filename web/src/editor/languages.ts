@@ -11,7 +11,7 @@ const supports = {
   sql: () => sql({ dialect: PostgreSQL }),
 } satisfies Record<string, () => LanguageSupport>;
 
-/** The languages this site can colour. */
+/** The languages this site can color. */
 export type CodeLanguage = keyof typeof supports;
 
 export function languageSupport(language: CodeLanguage): LanguageSupport {

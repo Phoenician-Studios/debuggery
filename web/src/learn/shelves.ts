@@ -12,7 +12,7 @@ export interface Subject {
   href: string;
   /** What its pages are called. */
   unit: 'lessons' | 'pages';
-  pages: readonly { minutes: number }[];
+  pages: readonly { id: string; minutes: number }[];
 }
 
 const trackSubject = (id: TrackId): Subject => ({
