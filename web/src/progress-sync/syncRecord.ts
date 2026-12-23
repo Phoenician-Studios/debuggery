@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import type { Player } from '../account/session.ts';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 
@@ -11,10 +11,10 @@ const syncRecordSchema = z.object({
    * The player's last reset at the last sync, or null before the first one. When the account has
    * another, a different device has reset.
    */
-  lastResetId: z.string().nullable(),
+  lastResetId: z.nullable(z.string()),
   isSignedIn: z.boolean(),
   /** Set while the player has reset here and the API hasn't confirmed it. */
-  pendingResetId: z.string().nullable(),
+  pendingResetId: z.nullable(z.string()),
 });
 
 /** What this browser remembers about the account it last synced with. */

@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { marked } from 'marked';
+import { colorCode } from '../../web/src/editor/colorCode.ts';
 import { findLanguage, forEachLanguage, type LanguageId } from '../../web/src/dsa/languages.ts';
 import {
   topicSpecSchema,
@@ -35,7 +36,8 @@ export function readTopicContent(topicDir: string): TopicContent {
 }
 
 function readLanguageNotes(path: string, language: LanguageId): TextPart[] {
-  return parseLesson(textOf(path), findLanguage(language).codeBlock).map((part) => {
+  const { codeBlock } = findLanguage(language);
+  return parseLesson(textOf(path), { codeBlock, language }).map((part) => {
     // A page's one drawing is chosen by its id, in web/src/dsa/drawings/drawings.ts.
     if (part.kind === 'walkthrough') throw new Error(`${path} can't have a walkthrough block`);
     return part;
@@ -43,12 +45,14 @@ function readLanguageNotes(path: string, language: LanguageId): TextPart[] {
 }
 
 function readBuild(buildDir: string, id: string): BuildContent {
+  const code = forEachLanguage((language) =>
+    textOf(buildDir, `example.${findLanguage(language).extension}`),
+  );
   return {
     id,
     notesHtml: htmlOf(buildDir, 'notes.md'),
-    code: forEachLanguage((language) =>
-      textOf(buildDir, `example.${findLanguage(language).extension}`),
-    ),
+    code,
+    colored: forEachLanguage((language) => colorCode(code[language], language)),
     output: textOf(buildDir, 'output.txt'),
   };
 }

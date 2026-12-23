@@ -1,0 +1,174 @@
+{
+  "id": "charged-twice",
+  "title": "A customer gets charged twice",
+  "language": "typescript",
+  "stack": "Node, TypeScript, SQLite",
+  "difficulty": "hard",
+  "topics": ["payments", "retries", "timeouts"],
+  "minutes": 20,
+  "alert": {
+    "from": "Bea, support",
+    "at": "2026-11-12T19:05:00Z",
+    "message": "Three customers say we charged their card twice for one order tonight. They each got one receipt, and they all say they only pressed Pay once. Everyone else I checked was charged normally. Can you look?"
+  },
+  "show": [
+    "src/checkout.ts",
+    "src/payments.ts",
+    "src/paymentProvider.ts",
+    "src/config.ts",
+    "src/webhooks.ts"
+  ],
+  "tables": {
+    "orders": "Our orders. There is one row for each time someone pressed Pay.",
+    "receipts": "The receipts we emailed.",
+    "charges": "The payment provider's own list of the charges it made to our customers' cards."
+  },
+  "leads": [
+    {
+      "file": "src/config.ts",
+      "line": "export const paymentTimeoutMs = 2_000;",
+      "reply": "This is what set it off tonight, and putting it back is a good first move. But giving up early shouldn't cost a customer money. What does the code do after it gives up?"
+    },
+    {
+      "file": "src/payments.ts",
+      "line": "for (let attempt = 1; attempt <= paymentTries; attempt += 1) {",
+      "reply": "Trying again is fine by itself: F-2044 was tried twice and charged once. How would the provider know that a second try is for the same payment?"
+    },
+    {
+      "file": "src/payments.ts",
+      "line": "if (attempt < paymentTries) await clock.sleep(retryDelayMs);",
+      "reply": "Waiting longer would only make this rarer. Look at what the second try sends."
+    },
+    {
+      "file": "src/payments.ts",
+      "line": "return await clock.withTimeout(answer, paymentTimeoutMs);",
+      "reply": "Giving up here stops us waiting, but it doesn't stop the provider. That explains the first charge. What lets the second one through?"
+    },
+    {
+      "file": "src/webhooks.ts",
+      "line": "log.info('order already paid, notice ignored', fields);",
+      "reply": "This code saw the second charge and kept quiet about it, which is worth remembering for later. The card had already been charged by then, though."
+    },
+    {
+      "file": "src/checkout.ts",
+      "line": "const order = orders.create(basket);",
+      "reply": "If customers had pressed Pay twice, there would be two orders. Each of these customers has one."
+    }
+  ],
+  "deploys": [
+    {
+      "id": "411",
+      "title": "Handle repeated notices from the payment provider",
+      "author": "Marta",
+      "at": "2026-11-09T10:12:00Z"
+    },
+    {
+      "id": "412",
+      "title": "Send the receipt once the order is paid",
+      "author": "Dele",
+      "at": "2026-11-11T15:40:00Z"
+    },
+    {
+      "id": "413",
+      "title": "Stop customers waiting so long when payments are slow",
+      "author": "Marta",
+      "at": "2026-11-12T17:55:00Z"
+    },
+    {
+      "id": "414",
+      "title": "Put the item's name in the receipt's subject",
+      "author": "Yusuf",
+      "at": "2026-11-12T18:20:00Z"
+    }
+  ],
+  "hints": [
+    "Find someone who was charged twice. In the database's list of charges, look for an order number that appears more than once. Then type that number into the filter on the logs.",
+    "Compare that order's two charges. The provider treats requests with the same idempotency key as one charge. The comments in src/paymentProvider.ts explain it.",
+    "The bug is in src/payments.ts, and it's older than any of these deploys. The shorter timeout only made it show. Look at what's different about each try."
+  ],
+  "fixes": [
+    {
+      "id": "key-per-order",
+      "summary": "Make the key once per payment, before the first try, and send the same one every time.",
+      "snippet": "const idempotencyKey = newKey();\nfor (let attempt = 1; ...) {\n  provider.charge({ ..., idempotencyKey });\n}",
+      "correct": true,
+      "result": "Whatever happened to the first try, the provider can tell that the second one is the same payment."
+    },
+    {
+      "id": "restore-timeout",
+      "summary": "Roll back deploy 413, so we wait 10 seconds before trying again.",
+      "snippet": "export const paymentTimeoutMs = 10_000;",
+      "correct": false,
+      "result": "That would calm things down tonight, and on a real call you'd probably do it first. But when the card is charged and the answer gets lost on the way back, the customer still pays twice."
+    },
+    {
+      "id": "look-before-retry",
+      "summary": "Before trying again, ask the provider whether the order has already been charged.",
+      "snippet": "if (attempt > 1) {\n  const [charge] = await provider.chargesFor(order.id);\n  if (charge) return charge;\n}",
+      "correct": false,
+      "result": "A slow charge isn't in the list yet when we ask. It goes through a moment later, and so does the second one."
+    },
+    {
+      "id": "key-from-purchase",
+      "summary": "Build the key from the customer, the item and the price, so the same purchase always gets the same key.",
+      "snippet": "idempotencyKey: `${order.customer}-${order.item}-${order.totalCents}`,",
+      "correct": false,
+      "result": "Now nobody is charged twice, even when they should be. Sam bought two seed trays a minute apart, and the second one would be free."
+    }
+  ],
+  "preventions": [
+    {
+      "id": "lost-answer-test",
+      "summary": "Add a test where the card is charged but the provider's answer never reaches us.",
+      "worth": "best",
+      "tradeoff": "This would have failed on the day the retries were written. The test we had only loses the request on its way out, which is the safe half of the problem. The cost is small: one more case in the fake provider."
+    },
+    {
+      "id": "double-charge-alert",
+      "summary": "Send an alert when an order gets a second charge.",
+      "worth": "helps",
+      "tradeoff": "This wouldn't stop the first double charge, but you'd know within a minute instead of hearing it from support almost half an hour later. It also catches causes nobody has thought of. The webhook code already sees the second charge, so it's cheap. A good team would do this as well as the test."
+    },
+    {
+      "id": "no-retries",
+      "summary": "Stop retrying payments, and ask the customer to press Pay again.",
+      "worth": "weak",
+      "tradeoff": "The customer becomes the retry. Pressing Pay again makes a new order with a new key, so a lost answer still charges them twice. And every dropped connection now costs a sale."
+    },
+    {
+      "id": "second-reviewer",
+      "summary": "Ask for two reviewers on every config change.",
+      "worth": "weak",
+      "tradeoff": "Deploy 413 was one number, and it was a sensible one. The bug was in code the change didn't touch, so a second reviewer would most likely have approved it too. Every config change would get slower."
+    }
+  ],
+  "explanation": "When we give up on a slow request, we stop waiting, but the provider doesn't stop working. No answer means we don't know what happened, not that nothing did. Trying again is only safe if the provider can tell it's the same payment, and that's the job of the idempotency key. Ours was made inside the loop, so each try looked like a new payment. With a 10-second limit almost every first try had time to answer, so nobody noticed. Deploy 413 cut the limit to 2 seconds, and a busy evening did the rest.",
+  "bestPractice": "Before you retry anything that costs money, sends something or adds a row, ask what happens if the first try worked and you never heard. Make the key when the work is decided, not when the request is sent, and reuse it for every try.",
+  "timeline": [
+    {
+      "at": "2026-11-12T17:55:00Z",
+      "text": "Deploy 413 goes out. Payments now give up after 2 seconds instead of 10. Nothing breaks yet, because the provider is answering in under half a second."
+    },
+    {
+      "at": "2026-11-12T18:34:22Z",
+      "text": "Jonah's first try gets lost before it reaches the provider. The retry works, and Jonah pays once. This is what retries are for."
+    },
+    {
+      "at": "2026-11-12T18:36:42Z",
+      "text": "The provider is getting slower. Mei's payment takes 1.7 seconds, just inside the limit."
+    },
+    {
+      "at": "2026-11-12T18:37:33Z",
+      "text": "Priya's payment takes 2.6 seconds. We give up at 2 and try again with a new key, and both charges go through."
+    },
+    {
+      "at": "2026-11-12T18:38:55Z",
+      "text": "The same thing happens to Lucia, and three minutes later to Femi. The webhook code sees each second charge, writes it down and moves on."
+    },
+    {
+      "at": "2026-11-12T19:05:00Z",
+      "text": "Support tells us. Three customers are owed a refund."
+    }
+  ],
+  "lessons": ["system-retries", "system-idempotency"]
+}

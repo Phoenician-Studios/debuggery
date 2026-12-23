@@ -94,3 +94,5 @@ jobs:
         run: pnpm levels:check
       - name: Check every Round's tasks, solution and near-misses
         run: pnpm rounds:check
+      - name: Run every incident's real code and check the committed Recordings
+        run: pnpm incidents:check

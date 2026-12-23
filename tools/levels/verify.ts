@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { recordingSchema, type Recording } from '../../web/src/levels/recording.ts';
+import { browserProject, runsInBrowser } from './browserProject.ts';
 import { copyTree } from './files.ts';
 import { judgeRuns } from './judge.ts';
 import { instrument, parseSource, stripMarkers } from './markers.ts';
@@ -60,7 +61,7 @@ export async function verifyLevel(
 
     log(`${spec.id}: recording Probes`);
     const hits = await recordProbeHits(folders, runner);
-    return buildRecording(spec, folders.project, hits);
+    return buildRecording(spec, folders, hits);
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }
@@ -103,7 +104,7 @@ async function readProbeHits(hitsFile: string): Promise<ProbeHit[]> {
 
 async function buildRecording(
   spec: LevelSpec,
-  projectDir: string,
+  { level: levelDir, project: projectDir }: LevelFolders,
   hits: ProbeHit[],
 ): Promise<Recording> {
   const files: Recording['files'] = [];
@@ -151,6 +152,7 @@ async function buildRecording(
     fixes: spec.fixes,
     explanation: spec.explanation,
     bestPractice: spec.bestPractice,
+    project: runsInBrowser(spec) ? await browserProject(levelDir) : undefined,
   });
 }
 

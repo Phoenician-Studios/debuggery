@@ -2,7 +2,7 @@
  * Compressed kilobytes the home page may download before it can be used: the page itself, its
  * scripts and its styles. docs/performance.md has the measurements behind the number.
  */
-export const firstLoadBudgetKb = 140;
+export const firstLoadBudgetKb = 125;
 
 /** The scripts and styles a built page asks for right away, as paths inside the build. */
 export function firstLoadAssets(html: string): string[] {

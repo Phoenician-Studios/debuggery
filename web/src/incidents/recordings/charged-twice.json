@@ -1,0 +1,1529 @@
+{
+  "id": "charged-twice",
+  "title": "A customer gets charged twice",
+  "stack": "Node, TypeScript, SQLite",
+  "difficulty": "hard",
+  "topics": [
+    "payments",
+    "retries",
+    "timeouts"
+  ],
+  "minutes": 20,
+  "alert": {
+    "from": "Bea, support",
+    "at": "2026-11-12T19:05:00Z",
+    "message": "Three customers say we charged their card twice for one order tonight. They each got one receipt, and they all say they only pressed Pay once. Everyone else I checked was charged normally. Can you look?"
+  },
+  "hints": [
+    "Find someone who was charged twice. In the database's list of charges, look for an order number that appears more than once. Then type that number into the filter on the logs.",
+    "Compare that order's two charges. The provider treats requests with the same idempotency key as one charge. The comments in src/paymentProvider.ts explain it.",
+    "The bug is in src/payments.ts, and it's older than any of these deploys. The shorter timeout only made it show. Look at what's different about each try."
+  ],
+  "fixes": [
+    {
+      "id": "key-per-order",
+      "summary": "Make the key once per payment, before the first try, and send the same one every time.",
+      "snippet": "const idempotencyKey = newKey();\nfor (let attempt = 1; ...) {\n  provider.charge({ ..., idempotencyKey });\n}",
+      "correct": true,
+      "result": "Whatever happened to the first try, the provider can tell that the second one is the same payment."
+    },
+    {
+      "id": "restore-timeout",
+      "summary": "Roll back deploy 413, so we wait 10 seconds before trying again.",
+      "snippet": "export const paymentTimeoutMs = 10_000;",
+      "correct": false,
+      "result": "That would calm things down tonight, and on a real call you'd probably do it first. But when the card is charged and the answer gets lost on the way back, the customer still pays twice."
+    },
+    {
+      "id": "look-before-retry",
+      "summary": "Before trying again, ask the provider whether the order has already been charged.",
+      "snippet": "if (attempt > 1) {\n  const [charge] = await provider.chargesFor(order.id);\n  if (charge) return charge;\n}",
+      "correct": false,
+      "result": "A slow charge isn't in the list yet when we ask. It goes through a moment later, and so does the second one."
+    },
+    {
+      "id": "key-from-purchase",
+      "summary": "Build the key from the customer, the item and the price, so the same purchase always gets the same key.",
+      "snippet": "idempotencyKey: `${order.customer}-${order.item}-${order.totalCents}`,",
+      "correct": false,
+      "result": "Now nobody is charged twice, even when they should be. Sam bought two seed trays a minute apart, and the second one would be free."
+    }
+  ],
+  "preventions": [
+    {
+      "id": "lost-answer-test",
+      "summary": "Add a test where the card is charged but the provider's answer never reaches us.",
+      "worth": "best",
+      "tradeoff": "This would have failed on the day the retries were written. The test we had only loses the request on its way out, which is the safe half of the problem. The cost is small: one more case in the fake provider."
+    },
+    {
+      "id": "double-charge-alert",
+      "summary": "Send an alert when an order gets a second charge.",
+      "worth": "helps",
+      "tradeoff": "This wouldn't stop the first double charge, but you'd know within a minute instead of hearing it from support almost half an hour later. It also catches causes nobody has thought of. The webhook code already sees the second charge, so it's cheap. A good team would do this as well as the test."
+    },
+    {
+      "id": "no-retries",
+      "summary": "Stop retrying payments, and ask the customer to press Pay again.",
+      "worth": "weak",
+      "tradeoff": "The customer becomes the retry. Pressing Pay again makes a new order with a new key, so a lost answer still charges them twice. And every dropped connection now costs a sale."
+    },
+    {
+      "id": "second-reviewer",
+      "summary": "Ask for two reviewers on every config change.",
+      "worth": "weak",
+      "tradeoff": "Deploy 413 was one number, and it was a sensible one. The bug was in code the change didn't touch, so a second reviewer would most likely have approved it too. Every config change would get slower."
+    }
+  ],
+  "explanation": "When we give up on a slow request, we stop waiting, but the provider doesn't stop working. No answer means we don't know what happened, not that nothing did. Trying again is only safe if the provider can tell it's the same payment, and that's the job of the idempotency key. Ours was made inside the loop, so each try looked like a new payment. With a 10-second limit almost every first try had time to answer, so nobody noticed. Deploy 413 cut the limit to 2 seconds, and a busy evening did the rest.",
+  "bestPractice": "Before you retry anything that costs money, sends something or adds a row, ask what happens if the first try worked and you never heard. Make the key when the work is decided, not when the request is sent, and reuse it for every try.",
+  "timeline": [
+    {
+      "at": "2026-11-12T17:55:00Z",
+      "text": "Deploy 413 goes out. Payments now give up after 2 seconds instead of 10. Nothing breaks yet, because the provider is answering in under half a second."
+    },
+    {
+      "at": "2026-11-12T18:34:22Z",
+      "text": "Jonah's first try gets lost before it reaches the provider. The retry works, and Jonah pays once. This is what retries are for."
+    },
+    {
+      "at": "2026-11-12T18:36:42Z",
+      "text": "The provider is getting slower. Mei's payment takes 1.7 seconds, just inside the limit."
+    },
+    {
+      "at": "2026-11-12T18:37:33Z",
+      "text": "Priya's payment takes 2.6 seconds. We give up at 2 and try again with a new key, and both charges go through."
+    },
+    {
+      "at": "2026-11-12T18:38:55Z",
+      "text": "The same thing happens to Lucia, and three minutes later to Femi. The webhook code sees each second charge, writes it down and moves on."
+    },
+    {
+      "at": "2026-11-12T19:05:00Z",
+      "text": "Support tells us. Three customers are owed a refund."
+    }
+  ],
+  "lessons": [
+    "system-retries",
+    "system-idempotency"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "src/checkout.ts",
+      "lines": [
+        "import type { Log } from './log.ts';",
+        "import type { Basket, Order, Orders } from './orders.ts';",
+        "import { CardDeclined } from './paymentProvider.ts';",
+        "import { PaymentUnclear, type Payments } from './payments.ts';",
+        "import type { Receipts } from './receipts.ts';",
+        "",
+        "export interface CheckoutDeps {",
+        "  orders: Orders;",
+        "  payments: Payments;",
+        "  receipts: Receipts;",
+        "  log: Log;",
+        "}",
+        "",
+        "export class Checkout {",
+        "  private readonly deps: CheckoutDeps;",
+        "",
+        "  constructor(deps: CheckoutDeps) {",
+        "    this.deps = deps;",
+        "  }",
+        "",
+        "  /** Runs once each time a customer presses Pay. */",
+        "  async pay(basket: Basket): Promise<Order> {",
+        "    const { orders, payments, receipts, log } = this.deps;",
+        "    const order = orders.create(basket);",
+        "    log.info('order placed', { order: order.id, customer: order.customer });",
+        "",
+        "    try {",
+        "      const charge = await payments.take(order);",
+        "      orders.markPaid(order.id, charge.id);",
+        "      log.info('order paid', { order: order.id, charge: charge.id });",
+        "      receipts.send(order);",
+        "    } catch (error) {",
+        "      if (error instanceof CardDeclined) orders.setStatus(order.id, 'declined');",
+        "      else if (error instanceof PaymentUnclear) orders.setStatus(order.id, 'checking payment');",
+        "      else throw error;",
+        "      log.warn('order not paid', { order: order.id, reason: error.message });",
+        "    }",
+        "    return orders.get(order.id);",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/payments.ts",
+      "lines": [
+        "import { paymentTimeoutMs, paymentTries, retryDelayMs } from './config.ts';",
+        "import type { Clock } from './clock.ts';",
+        "import type { Log } from './log.ts';",
+        "import type { Order } from './orders.ts';",
+        "import { CardDeclined, type Charge, type PaymentProvider } from './paymentProvider.ts';",
+        "",
+        "/** We never found out whether the payment went through. */",
+        "export class PaymentUnclear extends Error {}",
+        "",
+        "export interface PaymentsDeps {",
+        "  provider: PaymentProvider;",
+        "  clock: Clock;",
+        "  log: Log;",
+        "  newKey: () => string;",
+        "}",
+        "",
+        "export class Payments {",
+        "  private readonly deps: PaymentsDeps;",
+        "",
+        "  constructor(deps: PaymentsDeps) {",
+        "    this.deps = deps;",
+        "  }",
+        "",
+        "  /** Takes the payment for an order, trying again when the provider doesn't answer. */",
+        "  async take(order: Order): Promise<Charge> {",
+        "    const { provider, clock, log, newKey } = this.deps;",
+        "",
+        "    for (let attempt = 1; attempt <= paymentTries; attempt += 1) {",
+        "      log.info('charging card', { order: order.id, attempt });",
+        "      try {",
+        "        const answer = provider.charge({",
+        "          orderId: order.id,",
+        "          customer: order.customer,",
+        "          amountCents: order.totalCents,",
+        "          idempotencyKey: newKey(),",
+        "        });",
+        "        return await clock.withTimeout(answer, paymentTimeoutMs);",
+        "      } catch (error) {",
+        "        if (error instanceof CardDeclined) throw error;",
+        "        log.warn('no answer from payment provider', { order: order.id, attempt });",
+        "      }",
+        "      if (attempt < paymentTries) await clock.sleep(retryDelayMs);",
+        "    }",
+        "    throw new PaymentUnclear(`No answer about the payment for ${order.id}`);",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/paymentProvider.ts",
+      "lines": [
+        "/** The parts of the payment provider's API that the shop uses. */",
+        "export interface PaymentProvider {",
+        "  /**",
+        "   * Charges the customer's card.",
+        "   *",
+        "   * The provider remembers each idempotency key for 24 hours. Requests with the same key",
+        "   * count as one charge, and they all get that charge's answer.",
+        "   */",
+        "  charge(request: ChargeRequest): Promise<Charge>;",
+        "",
+        "  /** The charges that have gone through for an order so far. */",
+        "  chargesFor(orderId: string): Promise<Charge[]>;",
+        "}",
+        "",
+        "export interface ChargeRequest {",
+        "  orderId: string;",
+        "  customer: string;",
+        "  amountCents: number;",
+        "  idempotencyKey: string;",
+        "}",
+        "",
+        "export interface Charge {",
+        "  id: string;",
+        "  orderId: string;",
+        "  amountCents: number;",
+        "}",
+        "",
+        "export class CardDeclined extends Error {}"
+      ]
+    },
+    {
+      "path": "src/config.ts",
+      "lines": [
+        "/** How long we wait for the payment provider to answer before we give up on a try. */",
+        "export const paymentTimeoutMs = 2_000;",
+        "",
+        "/** How many times we try to take a payment, counting the first. */",
+        "export const paymentTries = 3;",
+        "",
+        "/** How long we wait between two tries. */",
+        "export const retryDelayMs = 500;"
+      ]
+    },
+    {
+      "path": "src/webhooks.ts",
+      "lines": [
+        "import type { Log } from './log.ts';",
+        "import type { Orders } from './orders.ts';",
+        "",
+        "/** What the provider sends us each time a charge goes through. */",
+        "export interface ChargeNotice {",
+        "  noticeId: string;",
+        "  chargeId: string;",
+        "  orderId: string;",
+        "}",
+        "",
+        "export interface WebhooksDeps {",
+        "  orders: Orders;",
+        "  log: Log;",
+        "}",
+        "",
+        "export class Webhooks {",
+        "  private readonly handled = new Set<string>();",
+        "  private readonly deps: WebhooksDeps;",
+        "",
+        "  constructor(deps: WebhooksDeps) {",
+        "    this.deps = deps;",
+        "  }",
+        "",
+        "  receive({ noticeId, chargeId, orderId }: ChargeNotice): void {",
+        "    const { orders, log } = this.deps;",
+        "    const fields = { order: orderId, charge: chargeId };",
+        "",
+        "    // The provider sends some notices more than once.",
+        "    if (this.handled.has(noticeId)) {",
+        "      log.info('notice already handled', fields);",
+        "      return;",
+        "    }",
+        "    this.handled.add(noticeId);",
+        "",
+        "    if (orders.get(orderId).status === 'paid') {",
+        "      log.info('order already paid, notice ignored', fields);",
+        "      return;",
+        "    }",
+        "    orders.markPaid(orderId, chargeId);",
+        "    log.info('order paid by notice', fields);",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/payments.ts",
+    "line": 35
+  },
+  "leads": [
+    {
+      "file": "src/config.ts",
+      "line": 2,
+      "reply": "This is what set it off tonight, and putting it back is a good first move. But giving up early shouldn't cost a customer money. What does the code do after it gives up?"
+    },
+    {
+      "file": "src/payments.ts",
+      "line": 28,
+      "reply": "Trying again is fine by itself: F-2044 was tried twice and charged once. How would the provider know that a second try is for the same payment?"
+    },
+    {
+      "file": "src/payments.ts",
+      "line": 42,
+      "reply": "Waiting longer would only make this rarer. Look at what the second try sends."
+    },
+    {
+      "file": "src/payments.ts",
+      "line": 37,
+      "reply": "Giving up here stops us waiting, but it doesn't stop the provider. That explains the first charge. What lets the second one through?"
+    },
+    {
+      "file": "src/webhooks.ts",
+      "line": 36,
+      "reply": "This code saw the second charge and kept quiet about it, which is worth remembering for later. The card had already been charged by then, though."
+    },
+    {
+      "file": "src/checkout.ts",
+      "line": 24,
+      "reply": "If customers had pressed Pay twice, there would be two orders. Each of these customers has one."
+    }
+  ],
+  "logs": [
+    {
+      "at": "2026-11-12T18:30:12.000Z",
+      "level": "info",
+      "message": "order placed",
+      "fields": {
+        "order": "F-2040",
+        "customer": "Ines"
+      }
+    },
+    {
+      "at": "2026-11-12T18:30:12.000Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2040",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:30:12.310Z",
+      "level": "info",
+      "message": "order paid by notice",
+      "fields": {
+        "order": "F-2040",
+        "charge": "ch_701"
+      }
+    },
+    {
+      "at": "2026-11-12T18:30:12.310Z",
+      "level": "info",
+      "message": "order paid",
+      "fields": {
+        "order": "F-2040",
+        "charge": "ch_701"
+      }
+    },
+    {
+      "at": "2026-11-12T18:30:12.310Z",
+      "level": "info",
+      "message": "receipt sent",
+      "fields": {
+        "order": "F-2040"
+      }
+    },
+    {
+      "at": "2026-11-12T18:31:35.000Z",
+      "level": "info",
+      "message": "order placed",
+      "fields": {
+        "order": "F-2041",
+        "customer": "Tomas"
+      }
+    },
+    {
+      "at": "2026-11-12T18:31:35.000Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2041",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:31:35.420Z",
+      "level": "info",
+      "message": "order paid by notice",
+      "fields": {
+        "order": "F-2041",
+        "charge": "ch_702"
+      }
+    },
+    {
+      "at": "2026-11-12T18:31:35.420Z",
+      "level": "info",
+      "message": "order paid",
+      "fields": {
+        "order": "F-2041",
+        "charge": "ch_702"
+      }
+    },
+    {
+      "at": "2026-11-12T18:31:35.420Z",
+      "level": "info",
+      "message": "receipt sent",
+      "fields": {
+        "order": "F-2041"
+      }
+    },
+    {
+      "at": "2026-11-12T18:31:40.420Z",
+      "level": "info",
+      "message": "notice already handled",
+      "fields": {
+        "order": "F-2041",
+        "charge": "ch_702"
+      }
+    },
+    {
+      "at": "2026-11-12T18:32:51.000Z",
+      "level": "info",
+      "message": "order placed",
+      "fields": {
+        "order": "F-2042",
+        "customer": "Adaeze"
+      }
+    },
+    {
+      "at": "2026-11-12T18:32:51.000Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2042",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:32:51.340Z",
+      "level": "warn",
+      "message": "order not paid",
+      "fields": {
+        "order": "F-2042",
+        "reason": "card declined"
+      }
+    },
+    {
+      "at": "2026-11-12T18:33:28.000Z",
+      "level": "info",
+      "message": "order placed",
+      "fields": {
+        "order": "F-2043",
+        "customer": "Adaeze"
+      }
+    },
+    {
+      "at": "2026-11-12T18:33:28.000Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2043",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:33:28.380Z",
+      "level": "info",
+      "message": "order paid by notice",
+      "fields": {
+        "order": "F-2043",
+        "charge": "ch_703"
+      }
+    },
+    {
+      "at": "2026-11-12T18:33:28.380Z",
+      "level": "info",
+      "message": "order paid",
+      "fields": {
+        "order": "F-2043",
+        "charge": "ch_703"
+      }
+    },
+    {
+      "at": "2026-11-12T18:33:28.380Z",
+      "level": "info",
+      "message": "receipt sent",
+      "fields": {
+        "order": "F-2043"
+      }
+    },
+    {
+      "at": "2026-11-12T18:34:20.000Z",
+      "level": "info",
+      "message": "order placed",
+      "fields": {
+        "order": "F-2044",
+        "customer": "Jonah"
+      }
+    },
+    {
+      "at": "2026-11-12T18:34:20.000Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2044",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:34:22.000Z",
+      "level": "warn",
+      "message": "no answer from payment provider",
+      "fields": {
+        "order": "F-2044",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:34:22.500Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2044",
+        "attempt": 2
+      }
+    },
+    {
+      "at": "2026-11-12T18:34:22.950Z",
+      "level": "info",
+      "message": "order paid by notice",
+      "fields": {
+        "order": "F-2044",
+        "charge": "ch_704"
+      }
+    },
+    {
+      "at": "2026-11-12T18:34:22.950Z",
+      "level": "info",
+      "message": "order paid",
+      "fields": {
+        "order": "F-2044",
+        "charge": "ch_704"
+      }
+    },
+    {
+      "at": "2026-11-12T18:34:22.950Z",
+      "level": "info",
+      "message": "receipt sent",
+      "fields": {
+        "order": "F-2044"
+      }
+    },
+    {
+      "at": "2026-11-12T18:36:42.000Z",
+      "level": "info",
+      "message": "order placed",
+      "fields": {
+        "order": "F-2045",
+        "customer": "Mei"
+      }
+    },
+    {
+      "at": "2026-11-12T18:36:42.000Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2045",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:36:43.720Z",
+      "level": "info",
+      "message": "order paid by notice",
+      "fields": {
+        "order": "F-2045",
+        "charge": "ch_705"
+      }
+    },
+    {
+      "at": "2026-11-12T18:36:43.720Z",
+      "level": "info",
+      "message": "order paid",
+      "fields": {
+        "order": "F-2045",
+        "charge": "ch_705"
+      }
+    },
+    {
+      "at": "2026-11-12T18:36:43.720Z",
+      "level": "info",
+      "message": "receipt sent",
+      "fields": {
+        "order": "F-2045"
+      }
+    },
+    {
+      "at": "2026-11-12T18:36:48.720Z",
+      "level": "info",
+      "message": "notice already handled",
+      "fields": {
+        "order": "F-2045",
+        "charge": "ch_705"
+      }
+    },
+    {
+      "at": "2026-11-12T18:37:31.000Z",
+      "level": "info",
+      "message": "order placed",
+      "fields": {
+        "order": "F-2046",
+        "customer": "Priya"
+      }
+    },
+    {
+      "at": "2026-11-12T18:37:31.000Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2046",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:37:33.000Z",
+      "level": "warn",
+      "message": "no answer from payment provider",
+      "fields": {
+        "order": "F-2046",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:37:33.500Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2046",
+        "attempt": 2
+      }
+    },
+    {
+      "at": "2026-11-12T18:37:33.640Z",
+      "level": "info",
+      "message": "order paid by notice",
+      "fields": {
+        "order": "F-2046",
+        "charge": "ch_706"
+      }
+    },
+    {
+      "at": "2026-11-12T18:37:34.290Z",
+      "level": "info",
+      "message": "order already paid, notice ignored",
+      "fields": {
+        "order": "F-2046",
+        "charge": "ch_707"
+      }
+    },
+    {
+      "at": "2026-11-12T18:37:34.290Z",
+      "level": "info",
+      "message": "order paid",
+      "fields": {
+        "order": "F-2046",
+        "charge": "ch_707"
+      }
+    },
+    {
+      "at": "2026-11-12T18:37:34.290Z",
+      "level": "info",
+      "message": "receipt sent",
+      "fields": {
+        "order": "F-2046"
+      }
+    },
+    {
+      "at": "2026-11-12T18:38:18.000Z",
+      "level": "info",
+      "message": "order placed",
+      "fields": {
+        "order": "F-2047",
+        "customer": "Oskar"
+      }
+    },
+    {
+      "at": "2026-11-12T18:38:18.000Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2047",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:38:19.890Z",
+      "level": "info",
+      "message": "order paid by notice",
+      "fields": {
+        "order": "F-2047",
+        "charge": "ch_708"
+      }
+    },
+    {
+      "at": "2026-11-12T18:38:19.890Z",
+      "level": "info",
+      "message": "order paid",
+      "fields": {
+        "order": "F-2047",
+        "charge": "ch_708"
+      }
+    },
+    {
+      "at": "2026-11-12T18:38:19.890Z",
+      "level": "info",
+      "message": "receipt sent",
+      "fields": {
+        "order": "F-2047"
+      }
+    },
+    {
+      "at": "2026-11-12T18:38:53.000Z",
+      "level": "info",
+      "message": "order placed",
+      "fields": {
+        "order": "F-2048",
+        "customer": "Lucia"
+      }
+    },
+    {
+      "at": "2026-11-12T18:38:53.000Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2048",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:38:55.000Z",
+      "level": "warn",
+      "message": "no answer from payment provider",
+      "fields": {
+        "order": "F-2048",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:38:55.500Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2048",
+        "attempt": 2
+      }
+    },
+    {
+      "at": "2026-11-12T18:38:56.120Z",
+      "level": "info",
+      "message": "order paid by notice",
+      "fields": {
+        "order": "F-2048",
+        "charge": "ch_709"
+      }
+    },
+    {
+      "at": "2026-11-12T18:38:56.980Z",
+      "level": "info",
+      "message": "order already paid, notice ignored",
+      "fields": {
+        "order": "F-2048",
+        "charge": "ch_710"
+      }
+    },
+    {
+      "at": "2026-11-12T18:38:56.980Z",
+      "level": "info",
+      "message": "order paid",
+      "fields": {
+        "order": "F-2048",
+        "charge": "ch_710"
+      }
+    },
+    {
+      "at": "2026-11-12T18:38:56.980Z",
+      "level": "info",
+      "message": "receipt sent",
+      "fields": {
+        "order": "F-2048"
+      }
+    },
+    {
+      "at": "2026-11-12T18:39:50.000Z",
+      "level": "info",
+      "message": "order placed",
+      "fields": {
+        "order": "F-2049",
+        "customer": "Sam"
+      }
+    },
+    {
+      "at": "2026-11-12T18:39:50.000Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2049",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:39:51.130Z",
+      "level": "info",
+      "message": "order paid by notice",
+      "fields": {
+        "order": "F-2049",
+        "charge": "ch_711"
+      }
+    },
+    {
+      "at": "2026-11-12T18:39:51.130Z",
+      "level": "info",
+      "message": "order paid",
+      "fields": {
+        "order": "F-2049",
+        "charge": "ch_711"
+      }
+    },
+    {
+      "at": "2026-11-12T18:39:51.130Z",
+      "level": "info",
+      "message": "receipt sent",
+      "fields": {
+        "order": "F-2049"
+      }
+    },
+    {
+      "at": "2026-11-12T18:40:55.000Z",
+      "level": "info",
+      "message": "order placed",
+      "fields": {
+        "order": "F-2050",
+        "customer": "Sam"
+      }
+    },
+    {
+      "at": "2026-11-12T18:40:55.000Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2050",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:40:55.980Z",
+      "level": "info",
+      "message": "order paid by notice",
+      "fields": {
+        "order": "F-2050",
+        "charge": "ch_712"
+      }
+    },
+    {
+      "at": "2026-11-12T18:40:55.980Z",
+      "level": "info",
+      "message": "order paid",
+      "fields": {
+        "order": "F-2050",
+        "charge": "ch_712"
+      }
+    },
+    {
+      "at": "2026-11-12T18:40:55.980Z",
+      "level": "info",
+      "message": "receipt sent",
+      "fields": {
+        "order": "F-2050"
+      }
+    },
+    {
+      "at": "2026-11-12T18:41:42.000Z",
+      "level": "info",
+      "message": "order placed",
+      "fields": {
+        "order": "F-2051",
+        "customer": "Femi"
+      }
+    },
+    {
+      "at": "2026-11-12T18:41:42.000Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2051",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:41:44.000Z",
+      "level": "warn",
+      "message": "no answer from payment provider",
+      "fields": {
+        "order": "F-2051",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:41:44.210Z",
+      "level": "info",
+      "message": "order paid by notice",
+      "fields": {
+        "order": "F-2051",
+        "charge": "ch_713"
+      }
+    },
+    {
+      "at": "2026-11-12T18:41:44.500Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2051",
+        "attempt": 2
+      }
+    },
+    {
+      "at": "2026-11-12T18:41:46.150Z",
+      "level": "info",
+      "message": "order already paid, notice ignored",
+      "fields": {
+        "order": "F-2051",
+        "charge": "ch_714"
+      }
+    },
+    {
+      "at": "2026-11-12T18:41:46.150Z",
+      "level": "info",
+      "message": "order paid",
+      "fields": {
+        "order": "F-2051",
+        "charge": "ch_714"
+      }
+    },
+    {
+      "at": "2026-11-12T18:41:46.150Z",
+      "level": "info",
+      "message": "receipt sent",
+      "fields": {
+        "order": "F-2051"
+      }
+    },
+    {
+      "at": "2026-11-12T18:43:31.000Z",
+      "level": "info",
+      "message": "order placed",
+      "fields": {
+        "order": "F-2052",
+        "customer": "Hana"
+      }
+    },
+    {
+      "at": "2026-11-12T18:43:31.000Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2052",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:43:31.640Z",
+      "level": "info",
+      "message": "order paid by notice",
+      "fields": {
+        "order": "F-2052",
+        "charge": "ch_715"
+      }
+    },
+    {
+      "at": "2026-11-12T18:43:31.640Z",
+      "level": "info",
+      "message": "order paid",
+      "fields": {
+        "order": "F-2052",
+        "charge": "ch_715"
+      }
+    },
+    {
+      "at": "2026-11-12T18:43:31.640Z",
+      "level": "info",
+      "message": "receipt sent",
+      "fields": {
+        "order": "F-2052"
+      }
+    },
+    {
+      "at": "2026-11-12T18:43:36.640Z",
+      "level": "info",
+      "message": "notice already handled",
+      "fields": {
+        "order": "F-2052",
+        "charge": "ch_715"
+      }
+    },
+    {
+      "at": "2026-11-12T18:45:05.000Z",
+      "level": "info",
+      "message": "order placed",
+      "fields": {
+        "order": "F-2053",
+        "customer": "Noor"
+      }
+    },
+    {
+      "at": "2026-11-12T18:45:05.000Z",
+      "level": "info",
+      "message": "charging card",
+      "fields": {
+        "order": "F-2053",
+        "attempt": 1
+      }
+    },
+    {
+      "at": "2026-11-12T18:45:05.370Z",
+      "level": "info",
+      "message": "order paid by notice",
+      "fields": {
+        "order": "F-2053",
+        "charge": "ch_716"
+      }
+    },
+    {
+      "at": "2026-11-12T18:45:05.370Z",
+      "level": "info",
+      "message": "order paid",
+      "fields": {
+        "order": "F-2053",
+        "charge": "ch_716"
+      }
+    },
+    {
+      "at": "2026-11-12T18:45:05.370Z",
+      "level": "info",
+      "message": "receipt sent",
+      "fields": {
+        "order": "F-2053"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "name": "orders",
+      "columns": [
+        "id",
+        "customer",
+        "item",
+        "total_cents",
+        "status",
+        "charge_id"
+      ],
+      "rows": [
+        [
+          "F-2040",
+          "Ines",
+          "Boston fern",
+          2400,
+          "paid",
+          "ch_701"
+        ],
+        [
+          "F-2041",
+          "Tomas",
+          "Snake plant",
+          3100,
+          "paid",
+          "ch_702"
+        ],
+        [
+          "F-2042",
+          "Adaeze",
+          "Terracotta pot",
+          1250,
+          "declined",
+          null
+        ],
+        [
+          "F-2043",
+          "Adaeze",
+          "Terracotta pot",
+          1250,
+          "paid",
+          "ch_703"
+        ],
+        [
+          "F-2044",
+          "Jonah",
+          "Peace lily",
+          1900,
+          "paid",
+          "ch_704"
+        ],
+        [
+          "F-2045",
+          "Mei",
+          "Monstera",
+          4600,
+          "paid",
+          "ch_705"
+        ],
+        [
+          "F-2046",
+          "Priya",
+          "Fiddle-leaf fig",
+          6200,
+          "paid",
+          "ch_706"
+        ],
+        [
+          "F-2047",
+          "Oskar",
+          "Watering can",
+          2800,
+          "paid",
+          "ch_708"
+        ],
+        [
+          "F-2048",
+          "Lucia",
+          "Olive tree",
+          8900,
+          "paid",
+          "ch_709"
+        ],
+        [
+          "F-2049",
+          "Sam",
+          "Seed tray",
+          900,
+          "paid",
+          "ch_711"
+        ],
+        [
+          "F-2050",
+          "Sam",
+          "Seed tray",
+          900,
+          "paid",
+          "ch_712"
+        ],
+        [
+          "F-2051",
+          "Femi",
+          "Bird of paradise",
+          7400,
+          "paid",
+          "ch_713"
+        ],
+        [
+          "F-2052",
+          "Hana",
+          "Aloe vera",
+          1500,
+          "paid",
+          "ch_715"
+        ],
+        [
+          "F-2053",
+          "Noor",
+          "String of pearls",
+          2100,
+          "paid",
+          "ch_716"
+        ]
+      ],
+      "about": "Our orders. There is one row for each time someone pressed Pay."
+    },
+    {
+      "name": "receipts",
+      "columns": [
+        "order_id",
+        "subject",
+        "sent_at"
+      ],
+      "rows": [
+        [
+          "F-2040",
+          "Your Boston fern is on its way",
+          "2026-11-12T18:30:12.310Z"
+        ],
+        [
+          "F-2041",
+          "Your Snake plant is on its way",
+          "2026-11-12T18:31:35.420Z"
+        ],
+        [
+          "F-2043",
+          "Your Terracotta pot is on its way",
+          "2026-11-12T18:33:28.380Z"
+        ],
+        [
+          "F-2044",
+          "Your Peace lily is on its way",
+          "2026-11-12T18:34:22.950Z"
+        ],
+        [
+          "F-2045",
+          "Your Monstera is on its way",
+          "2026-11-12T18:36:43.720Z"
+        ],
+        [
+          "F-2046",
+          "Your Fiddle-leaf fig is on its way",
+          "2026-11-12T18:37:34.290Z"
+        ],
+        [
+          "F-2047",
+          "Your Watering can is on its way",
+          "2026-11-12T18:38:19.890Z"
+        ],
+        [
+          "F-2048",
+          "Your Olive tree is on its way",
+          "2026-11-12T18:38:56.980Z"
+        ],
+        [
+          "F-2049",
+          "Your Seed tray is on its way",
+          "2026-11-12T18:39:51.130Z"
+        ],
+        [
+          "F-2050",
+          "Your Seed tray is on its way",
+          "2026-11-12T18:40:55.980Z"
+        ],
+        [
+          "F-2051",
+          "Your Bird of paradise is on its way",
+          "2026-11-12T18:41:46.150Z"
+        ],
+        [
+          "F-2052",
+          "Your Aloe vera is on its way",
+          "2026-11-12T18:43:31.640Z"
+        ],
+        [
+          "F-2053",
+          "Your String of pearls is on its way",
+          "2026-11-12T18:45:05.370Z"
+        ]
+      ],
+      "about": "The receipts we emailed."
+    },
+    {
+      "name": "charges",
+      "columns": [
+        "id",
+        "order_id",
+        "amount_cents",
+        "idempotency_key",
+        "charged_at"
+      ],
+      "rows": [
+        [
+          "ch_701",
+          "F-2040",
+          2400,
+          "key_6b86b273",
+          "2026-11-12T18:30:12.310Z"
+        ],
+        [
+          "ch_702",
+          "F-2041",
+          3100,
+          "key_d4735e3a",
+          "2026-11-12T18:31:35.420Z"
+        ],
+        [
+          "ch_703",
+          "F-2043",
+          1250,
+          "key_4b227777",
+          "2026-11-12T18:33:28.380Z"
+        ],
+        [
+          "ch_704",
+          "F-2044",
+          1900,
+          "key_e7f6c011",
+          "2026-11-12T18:34:22.950Z"
+        ],
+        [
+          "ch_705",
+          "F-2045",
+          4600,
+          "key_7902699b",
+          "2026-11-12T18:36:43.720Z"
+        ],
+        [
+          "ch_706",
+          "F-2046",
+          6200,
+          "key_2c624232",
+          "2026-11-12T18:37:33.640Z"
+        ],
+        [
+          "ch_707",
+          "F-2046",
+          6200,
+          "key_19581e27",
+          "2026-11-12T18:37:34.290Z"
+        ],
+        [
+          "ch_708",
+          "F-2047",
+          2800,
+          "key_4a44dc15",
+          "2026-11-12T18:38:19.890Z"
+        ],
+        [
+          "ch_709",
+          "F-2048",
+          8900,
+          "key_4fc82b26",
+          "2026-11-12T18:38:56.120Z"
+        ],
+        [
+          "ch_710",
+          "F-2048",
+          8900,
+          "key_6b51d431",
+          "2026-11-12T18:38:56.980Z"
+        ],
+        [
+          "ch_711",
+          "F-2049",
+          900,
+          "key_3fdba35f",
+          "2026-11-12T18:39:51.130Z"
+        ],
+        [
+          "ch_712",
+          "F-2050",
+          900,
+          "key_8527a891",
+          "2026-11-12T18:40:55.980Z"
+        ],
+        [
+          "ch_713",
+          "F-2051",
+          7400,
+          "key_e629fa65",
+          "2026-11-12T18:41:44.210Z"
+        ],
+        [
+          "ch_714",
+          "F-2051",
+          7400,
+          "key_b17ef6d1",
+          "2026-11-12T18:41:46.150Z"
+        ],
+        [
+          "ch_715",
+          "F-2052",
+          1500,
+          "key_4523540f",
+          "2026-11-12T18:43:31.640Z"
+        ],
+        [
+          "ch_716",
+          "F-2053",
+          2100,
+          "key_4ec9599f",
+          "2026-11-12T18:45:05.370Z"
+        ]
+      ],
+      "about": "The payment provider's own list of the charges it made to our customers' cards."
+    }
+  ],
+  "deploys": [
+    {
+      "id": "411",
+      "title": "Handle repeated notices from the payment provider",
+      "author": "Marta",
+      "at": "2026-11-09T10:12:00Z",
+      "changes": [
+        {
+          "path": "src/webhooks.ts",
+          "lines": [
+            "@@ -14,16 +14,24 @@ export interface WebhooksDeps {",
+            " }",
+            " ",
+            " export class Webhooks {",
+            "+  private readonly handled = new Set<string>();",
+            "   private readonly deps: WebhooksDeps;",
+            " ",
+            "   constructor(deps: WebhooksDeps) {",
+            "     this.deps = deps;",
+            "   }",
+            " ",
+            "-  receive({ chargeId, orderId }: ChargeNotice): void {",
+            "+  receive({ noticeId, chargeId, orderId }: ChargeNotice): void {",
+            "     const { orders, log } = this.deps;",
+            "     const fields = { order: orderId, charge: chargeId };",
+            " ",
+            "+    // The provider sends some notices more than once.",
+            "+    if (this.handled.has(noticeId)) {",
+            "+      log.info('notice already handled', fields);",
+            "+      return;",
+            "+    }",
+            "+    this.handled.add(noticeId);",
+            "+",
+            "     if (orders.get(orderId).status === 'paid') {",
+            "       log.info('order already paid, notice ignored', fields);",
+            "       return;"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "412",
+      "title": "Send the receipt once the order is paid",
+      "author": "Dele",
+      "at": "2026-11-11T15:40:00Z",
+      "changes": [
+        {
+          "path": "src/checkout.ts",
+          "lines": [
+            "@@ -23,12 +23,12 @@ export class Checkout {",
+            "     const { orders, payments, receipts, log } = this.deps;",
+            "     const order = orders.create(basket);",
+            "     log.info('order placed', { order: order.id, customer: order.customer });",
+            "-    receipts.send(order);",
+            " ",
+            "     try {",
+            "       const charge = await payments.take(order);",
+            "       orders.markPaid(order.id, charge.id);",
+            "       log.info('order paid', { order: order.id, charge: charge.id });",
+            "+      receipts.send(order);",
+            "     } catch (error) {",
+            "       if (error instanceof CardDeclined) orders.setStatus(order.id, 'declined');",
+            "       else if (error instanceof PaymentUnclear) orders.setStatus(order.id, 'checking payment');"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "413",
+      "title": "Stop customers waiting so long when payments are slow",
+      "author": "Marta",
+      "at": "2026-11-12T17:55:00Z",
+      "changes": [
+        {
+          "path": "src/config.ts",
+          "lines": [
+            "@@ -1,5 +1,5 @@",
+            " /** How long we wait for the payment provider to answer before we give up on a try. */",
+            "-export const paymentTimeoutMs = 10_000;",
+            "+export const paymentTimeoutMs = 2_000;",
+            " ",
+            " /** How many times we try to take a payment, counting the first. */",
+            " export const paymentTries = 3;"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "414",
+      "title": "Put the item's name in the receipt's subject",
+      "author": "Yusuf",
+      "at": "2026-11-12T18:20:00Z",
+      "changes": [
+        {
+          "path": "src/receipts.ts",
+          "lines": [
+            "@@ -26,7 +26,7 @@ export class Receipts {",
+            " ",
+            "   send(order: Order): void {",
+            "     const { db, clock, log } = this.deps;",
+            "-    const subject = 'Your order is on its way';",
+            "+    const subject = `Your ${order.item} is on its way`;",
+            "     db.prepare('INSERT INTO receipts VALUES (?, ?, ?)').run(",
+            "       order.id,",
+            "       subject,"
+          ]
+        }
+      ]
+    }
+  ],
+  "fixDiff": [
+    {
+      "path": "src/payments.ts",
+      "lines": [
+        "@@ -24,6 +24,8 @@ export class Payments {",
+        "   /** Takes the payment for an order, trying again when the provider doesn't answer. */",
+        "   async take(order: Order): Promise<Charge> {",
+        "     const { provider, clock, log, newKey } = this.deps;",
+        "+    // Every try is the same payment, so they all carry the same key.",
+        "+    const idempotencyKey = newKey();",
+        " ",
+        "     for (let attempt = 1; attempt <= paymentTries; attempt += 1) {",
+        "       log.info('charging card', { order: order.id, attempt });",
+        "@@ -32,7 +34,7 @@ export class Payments {",
+        "           orderId: order.id,",
+        "           customer: order.customer,",
+        "           amountCents: order.totalCents,",
+        "-          idempotencyKey: newKey(),",
+        "+          idempotencyKey,",
+        "         });",
+        "         return await clock.withTimeout(answer, paymentTimeoutMs);",
+        "       } catch (error) {"
+      ]
+    }
+  ]
+}

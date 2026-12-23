@@ -1,32 +1,24 @@
 import { readFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { listFiles } from '../../../tools/levels/files.ts';
+import { hiddenTestsFor, judgeWrittenFix, visibleTestsFor } from '../bug-hunt/writtenFix.ts';
+import type { Recording } from '../levels/recording.ts';
 import { recordings } from '../test/recordings.ts';
-import { allPassed, type Project } from './project.ts';
+import { required } from '../test/required.ts';
+import { allPassed } from './project.ts';
 import { runInPlace } from './runInPlace.ts';
 
-/** Changes the time zone through process.env.TZ, which a browser has no way to do. */
-const needsNode = ['delivery-date-utc'];
+const playable = recordings.filter(({ project }) => project);
 
-const playable = recordings.filter(
-  ({ id, language }) => language !== 'java' && !needsNode.includes(id),
-);
-
-async function readSources(...folders: string[]): Promise<Record<string, string>> {
-  const files: Record<string, string> = {};
-  for (const folder of folders.filter((each) => existsSync(each))) {
-    for (const path of await listFiles(folder)) {
-      if (/\.[jt]s$/.test(path)) files[path] = await readFile(join(folder, path), 'utf8');
-    }
-  }
-  return files;
-}
-
-async function projectFrom(...folders: string[]): Promise<Project> {
-  const files = await readSources(...folders);
-  return { files, entries: Object.keys(files).filter((path) => /\.test\.[jt]s$/.test(path)) };
+/** What the browser says about a Level with one of its Fix options typed in by the player. */
+async function judgeFixOption(level: Recording, fixId: string) {
+  const project = required(level.project, `${level.id}'s project`);
+  const file = level.fault.file;
+  const code = await readFile(join('levels', level.id, 'fixes', fixId, file), 'utf8');
+  const fix = { project, file, code };
+  const visible = await runInPlace(visibleTestsFor(fix));
+  const hidden = await runInPlace(hiddenTestsFor(fix));
+  return judgeWrittenFix(visible, hidden);
 }
 
 // A buggy Level may drop a promise that later rejects. That's the Level's bug, not this test's.
@@ -41,24 +33,28 @@ afterAll(() => {
   for (const listener of vitestListeners) process.on('unhandledRejection', listener);
 });
 
+it('ships a project to the browser for every JavaScript and TypeScript Level that can run there', () => {
+  const left = recordings.filter(({ language, project }) => language !== 'java' && !project);
+  // Its tests change the time zone through process.env.TZ, which a browser has no way to do.
+  expect(left.map(({ id }) => id)).toEqual(['delivery-date-utc']);
+});
+
 describe('Bug Hunt Levels in the browser runner', () => {
   it.each(playable.map((level) => [level.id, level] as const))(
     'agrees with Node about %s',
-    async (id, level) => {
-      const folder = join('levels', id);
-      const rightFix = level.fixes.find((fix) => fix.correct)?.id ?? '';
-      const project = join(folder, 'project');
-      const hidden = join(folder, 'hidden');
-
-      const buggy = await runInPlace(await projectFrom(project));
+    async (_id, level) => {
+      const project = required(level.project, 'a project');
+      const buggy = await runInPlace({ files: project.files, entries: project.visibleTests });
       expect(buggy.tests).not.toEqual([]);
       expect(allPassed(buggy)).toBe(false);
 
-      const fixed = await runInPlace(
-        await projectFrom(project, join(folder, 'fixes', rightFix), hidden),
-      );
-      expect(fixed.tests.filter((test) => !test.passed)).toEqual([]);
-      expect(allPassed(fixed)).toBe(true);
+      for (const fix of level.fixes) {
+        const verdict = await judgeFixOption(level, fix.id);
+        expect({ fix: fix.id, fixed: verdict === 'fixed' }).toEqual({
+          fix: fix.id,
+          fixed: fix.correct,
+        });
+      }
     },
   );
 });

@@ -25,6 +25,11 @@ export const levelSpecSchema = z
       .min(2),
     explanation: z.string().min(1),
     bestPractice: z.string().min(1),
+    /**
+     * Set to false when the tests need more of Node than the browser's Runner has, such as
+     * changing the time zone. Players then pick a Fix option instead of writing one.
+     */
+    runsInBrowser: z.boolean().optional(),
   })
   .refine((s) => s.fixes.filter((f) => f.correct).length === 1, {
     message: 'Exactly one Fix option must be correct',

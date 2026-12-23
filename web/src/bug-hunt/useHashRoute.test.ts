@@ -3,6 +3,7 @@ import { expect, it, vi } from 'vitest';
 import {
   adminHref,
   galaxyHref,
+  incidentHref,
   levelHref,
   parseRoute,
   replaceHash,
@@ -17,6 +18,7 @@ it.each([
   ['#/bug-hunt/Not Valid', { screen: 'lost' }],
   [galaxyHref('java'), { screen: 'map', galaxyId: 'java' }],
   [levelHref('pagination-gap'), { screen: 'level', levelId: 'pagination-gap' }],
+  [incidentHref('charged-twice'), { screen: 'incident', incidentId: 'charged-twice' }],
   [adminHref, { screen: 'admin' }],
 ])('reads %j', (hash, route) => {
   expect(parseRoute(hash)).toEqual(route);

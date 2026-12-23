@@ -1,6 +1,6 @@
 import { use, useRef, type ReactNode } from 'react';
 import { problemHref } from '../practice/practiceRoute.ts';
-import { ProseHtml } from '../practice/Prose.tsx';
+import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
@@ -106,7 +106,7 @@ export default function TopicScreen({
       <LanguageSwitch language={language} onChange={changeLanguage} />
 
       <Section id="builds" title={buildsTitle}>
-        {builds.map(({ id, notesHtml, code, output }) => (
+        {builds.map(({ id, notesHtml, code, colored, output }) => (
           <Section key={id} id={id} title={buildTitle(id)} heading="h3">
             <ProseHtml html={notesHtml} />
             <LanguageExample
@@ -114,6 +114,7 @@ export default function TopicScreen({
               label={`${buildTitle(id)}, in ${name}`}
               language={language}
               code={code[language]}
+              colored={colored[language]}
               output={output}
               startRun={startRun}
             />
@@ -131,6 +132,7 @@ export default function TopicScreen({
               label={`${name} example ${index}`}
               language={language}
               code={part.code}
+              colored={part.colored}
               output={part.output}
               startRun={startRun}
             />

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 
 /** Easiest first. */
 export const difficulties = ['easy', 'medium', 'hard'] as const;

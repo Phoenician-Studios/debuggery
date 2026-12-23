@@ -18,5 +18,7 @@ it('suggests something the player can still do', () => {
   const misses = ['wrong-line', 'wrong-line'] as const;
   expect(comfortAfter(misses, withProbes)).toMatch(/A probe shows/);
   expect(comfortAfter(misses, { hasUnopenedProbes: false })).toMatch(/what the probes show/);
-  expect(comfortAfter(['wrong-line', 'right-line', 'wrong-fix'], withProbes)).toMatch(/ones left/);
+  expect(comfortAfter(['wrong-line', 'right-line', 'wrong-fix'], withProbes)).toMatch(
+    /a case the fix misses/,
+  );
 });

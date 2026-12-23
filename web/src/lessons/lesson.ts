@@ -1,9 +1,19 @@
 import { marked, type Token, type Tokens } from 'marked';
+import type { ColoredLine } from '../code/coloredLine.ts';
+import { colorCode } from '../editor/colorCode.ts';
+import type { CodeLanguage } from '../editor/languages.ts';
 
 export type TextPart =
   | { kind: 'prose'; html: string }
   /** `output` is what the code prints. CI runs it to make sure. */
-  | { kind: 'example'; code: string; output: string };
+  | { kind: 'example'; code: string; colored: ColoredLine[]; output: string };
+
+/** How the examples of a lesson are written. */
+interface ExampleFormat {
+  /** What their code blocks are marked with. */
+  codeBlock: string;
+  language: CodeLanguage;
+}
 
 export type LessonPart = TextPart | { kind: 'walkthrough'; name: string };
 
@@ -13,9 +23,13 @@ const isCode = (token: Token | undefined, language: string): token is Tokens.Cod
 /**
  * Splits a lesson's Markdown into prose and examples. An example is a block in the track's
  * language followed by an `output` block, and code in any other form is refused, so a lesson
- * can't show code that nobody has run. A `walkthrough` block holds the name of a drawing.
+ * can't show code that nobody has run. The build does this, because it takes big parsers.
+ * A `walkthrough` block holds the name of a drawing.
  */
-export function parseLesson(markdown: string, codeBlock: string): LessonPart[] {
+export function parseLesson(
+  markdown: string,
+  { codeBlock, language }: ExampleFormat,
+): LessonPart[] {
   const parts: LessonPart[] = [];
   let prose: Token[] = [];
   const endProse = () => {
@@ -43,7 +57,12 @@ export function parseLesson(markdown: string, codeBlock: string): LessonPart[] {
       );
     }
     endProse();
-    parts.push({ kind: 'example', code: token.text, output: output.text });
+    parts.push({
+      kind: 'example',
+      code: token.text,
+      colored: colorCode(token.text, language),
+      output: output.text,
+    });
     index += 1;
   }
   endProse();

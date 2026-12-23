@@ -85,5 +85,18 @@
     }
   ],
   "explanation": "fill takes one value and puts that same value in every slot. When the value is an array, all seven slots hold the same array. Pushing Monday's yoga into week[0] pushes it into the one array every day shares, so each day shows every class. The probes show Monday's list growing with every booking, whatever its day, and week[0] === week[6] is true. Spreading first doesn't change what fill does. [].slice() makes one copy before fill runs, and fill then shares that copy across all seven days.",
-  "bestPractice": "To fill an array with objects or arrays, use Array.from({ length: n }, () => []) so the function runs once per slot. Keep fill for numbers, strings and other values that can't be changed in place."
+  "bestPractice": "To fill an array with objects or arrays, use Array.from({ length: n }, () => []) so the function runs once per slot. Keep fill for numbers, strings and other values that can't be changed in place.",
+  "project": {
+    "files": {
+      "src/timetable.js": "const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];\n\n/**\n * Groups a week's class bookings by day for the studio's timetable screen.\n * Each booking has a dayIndex from 0 (Monday) to 6 (Sunday).\n */\nexport function bookingsByDay(bookings) {\n  const week = new Array(7).fill([]);\n  for (const booking of bookings) {\n    week[booking.dayIndex].push(booking.className);\n  }\n  return DAYS.map((day, index) => ({ day, classes: week[index] }));\n}\n",
+      "test/timetable.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { bookingsByDay } from '../src/timetable.js';\n\ntest('each class appears only on the day it was booked', () => {\n  const week = bookingsByDay([\n    { dayIndex: 0, className: 'Morning yoga' },\n    { dayIndex: 2, className: 'Spin' },\n  ]);\n\n  assert.deepEqual(week[0], { day: 'Mon', classes: ['Morning yoga'] });\n  assert.deepEqual(week[2], { day: 'Wed', classes: ['Spin'] });\n  assert.deepEqual(week[1], { day: 'Tue', classes: [] });\n});\n",
+      "test/timetable-hidden.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { bookingsByDay } from '../src/timetable.js';\n\ntest('a full week keeps each day separate', () => {\n  const week = bookingsByDay([\n    { dayIndex: 6, className: 'Sunday stretch' },\n    { dayIndex: 4, className: 'Boxing' },\n    { dayIndex: 4, className: 'Pilates' },\n  ]);\n  assert.deepEqual(\n    week.map((d) => d.classes.length),\n    [0, 0, 0, 0, 2, 0, 1],\n  );\n  assert.deepEqual(week[4]?.classes, ['Boxing', 'Pilates']);\n});\n\ntest('no bookings gives seven empty days', () => {\n  const week = bookingsByDay([]);\n  assert.equal(week.length, 7);\n  assert.ok(week.every((d) => d.classes.length === 0));\n});\n\ntest('building the timetable twice gives two independent results', () => {\n  const first = bookingsByDay([{ dayIndex: 1, className: 'Spin' }]);\n  const second = bookingsByDay([{ dayIndex: 3, className: 'Yoga' }]);\n  assert.deepEqual(first[3]?.classes, []);\n  assert.deepEqual(second[1]?.classes, []);\n});\n"
+    },
+    "visibleTests": [
+      "test/timetable.test.js"
+    ],
+    "hiddenTests": [
+      "test/timetable-hidden.test.js"
+    ]
+  }
 }

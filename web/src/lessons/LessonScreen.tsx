@@ -1,7 +1,7 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { relatedBy } from '../concepts/concepts.ts';
 import { problemHref, trackHref } from '../practice/practiceRoute.ts';
-import { ProseHtml } from '../practice/Prose.tsx';
+import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
@@ -48,15 +48,15 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
           <ReadOnlyExample
             key={index}
             label={`Example ${exampleNumber(index)}`}
-            code={part.code}
+            colored={part.colored}
             output={part.output}
-            language={track.language}
           />
         ) : (
           <Example
             key={index}
             label={`Example ${exampleNumber(index)}`}
             code={part.code}
+            colored={part.colored}
             output={part.output}
             startRun={startRun}
           />
