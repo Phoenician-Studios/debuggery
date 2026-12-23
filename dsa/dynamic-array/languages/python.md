@@ -32,4 +32,4 @@ print(grid)
 [[9, 0], [0, 0], [0, 0]]
 ```
 
-For a real block of numbers side by side, use `array.array`, or NumPy when you also want to do maths on them.
+For a real block of numbers side by side, use `array.array`, or NumPy when you also want to do math on them.
