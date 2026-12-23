@@ -42,6 +42,13 @@ export function useHash(): string {
   return useSyncExternalStore(subscribe, () => window.location.hash);
 }
 
+/** Changes the address without adding a step for the Back button. */
+export function replaceHash(hash: string): void {
+  window.history.replaceState(window.history.state, '', hash);
+  // The browser stays quiet about this kind of change, so tell `useHash` ourselves.
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+}
+
 export function useHashRoute(): Route {
   return parseRoute(useHash());
 }

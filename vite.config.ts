@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 import { levelColors } from './tools/level-colors/vitePlugin.ts';
+import { topicContent } from './tools/dsa/vitePlugin.ts';
 import { levelSummaries } from './tools/level-summaries/vitePlugin.ts';
 import { progressCatalogFile } from './tools/progress-catalog/vitePlugin.ts';
 import { typescriptLibs } from './tools/typescript-libs/vitePlugin.ts';
@@ -13,6 +14,7 @@ export default defineConfig({
     react(),
     libraries(),
     levelColors(),
+    topicContent(),
     levelSummaries(import.meta.dirname),
     progressCatalogFile(import.meta.dirname),
   ],

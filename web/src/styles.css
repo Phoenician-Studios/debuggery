@@ -431,9 +431,11 @@ button:disabled {
 
 .map-star__name {
   position: absolute;
+  top: var(--offset, 1.9rem);
   left: 0;
+  box-sizing: content-box;
   width: max-content;
-  max-width: 11.5rem;
+  max-width: 10.5rem;
   padding: 0.15rem 0.5rem;
   border-radius: 0.5rem;
   background: rgb(9 10 18 / 0.62);
@@ -449,15 +451,13 @@ button:disabled {
   pointer-events: none;
 }
 
-.map-star[data-label='below'] .map-star__name {
-  top: 1.9rem;
+.map-star__name[data-side='above'] {
+  top: auto;
+  bottom: var(--offset);
 }
 
-.map-star[data-label='above'] .map-star__name {
-  bottom: 1.9rem;
-}
-
-.map-star[data-named='true'] .map-star__name {
+.map-star[data-named='true'] .map-star__name,
+.map-star[data-highlighted='true'] .map-star__name {
   opacity: 1;
 }
 

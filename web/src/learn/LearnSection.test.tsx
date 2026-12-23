@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { topicsHref } from '../dsa/dsaRoute.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
 import { findTrack, trackIds } from '../lessons/tracks.ts';
 import { lessonHref, trackHref } from '../practice/practiceRoute.ts';
@@ -19,6 +20,10 @@ describe('Learn', () => {
       expect(card).toHaveAttribute('href', trackHref(id));
       expect(card).toHaveTextContent(`${lessonsIn(id).length} lessons · `);
     }
+    expect(screen.getByRole('link', { name: /Data structures/ })).toHaveAttribute(
+      'href',
+      topicsHref,
+    );
     await expectNoAxeViolations(container);
   });
 

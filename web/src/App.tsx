@@ -3,6 +3,7 @@ import { AccountPanel } from './account/AccountPanel.tsx';
 import { BugHunt } from './bug-hunt/BugHunt.tsx';
 import { browserStore } from './bug-hunt/progress.ts';
 import { privacyHref, universeHref, useHash } from './bug-hunt/useHashRoute.ts';
+import { parseDsaRoute } from './dsa/dsaRoute.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { learnHref, parsePracticeRoute, problemsHref } from './practice/practiceRoute.ts';
 import { PrivacyScreen } from './privacy/PrivacyScreen.tsx';
@@ -10,6 +11,7 @@ import { useAccount } from './progress-sync/useAccount.ts';
 
 // The editor is the biggest thing on the site, and only the pages in PracticeSection use it.
 const PracticeSection = lazy(() => import('./practice/PracticeSection.tsx'));
+const DsaSection = lazy(() => import('./dsa/DsaSection.tsx'));
 const LearnSection = lazy(() => import('./learn/LearnSection.tsx'));
 
 export function App() {
@@ -17,11 +19,14 @@ export function App() {
   const account = useAccount(store);
   const hash = useHash();
   const practiceRoute = parsePracticeRoute(hash);
+  const dsaRoute = parseDsaRoute(hash);
   const isLearning =
-    practiceRoute !== null && ['learn', 'track', 'lesson'].includes(practiceRoute.screen);
+    dsaRoute !== null ||
+    (practiceRoute !== null && ['learn', 'track', 'lesson'].includes(practiceRoute.screen));
   const isPrivacy = hash === privacyHref;
+  const isBugHunt = !practiceRoute && !dsaRoute && !isPrivacy;
   const links = [
-    { name: 'Bug Hunt', href: universeHref, isCurrent: !practiceRoute && !isPrivacy },
+    { name: 'Bug Hunt', href: universeHref, isCurrent: isBugHunt },
     { name: 'Problems', href: problemsHref, isCurrent: practiceRoute !== null && !isLearning },
     { name: 'Learn', href: learnHref, isCurrent: isLearning },
   ];
@@ -41,13 +46,17 @@ export function App() {
         </nav>
       </header>
       <main>
-        {practiceRoute ? (
+        {practiceRoute || dsaRoute ? (
           <LoadBoundary>
             <Suspense fallback={<p className="notice">Loading…</p>}>
-              {practiceRoute.screen === 'learn' || practiceRoute.screen === 'track' ? (
+              {dsaRoute ? (
+                <DsaSection route={dsaRoute} store={store} />
+              ) : practiceRoute?.screen === 'learn' || practiceRoute?.screen === 'track' ? (
                 <LearnSection track={'track' in practiceRoute ? practiceRoute.track : undefined} />
               ) : (
-                <PracticeSection route={practiceRoute} store={store} onProgress={account.save} />
+                practiceRoute && (
+                  <PracticeSection route={practiceRoute} store={store} onProgress={account.save} />
+                )
               )}
             </Suspense>
           </LoadBoundary>

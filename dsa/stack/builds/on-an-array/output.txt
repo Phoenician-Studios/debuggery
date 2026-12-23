@@ -1,0 +1,4 @@
+f(a[0]) is balanced
+(] is not balanced
+(() is not balanced
+) is not balanced

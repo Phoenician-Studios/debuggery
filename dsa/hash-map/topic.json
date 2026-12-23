@@ -1,0 +1,40 @@
+{
+  "id": "hash-map",
+  "order": 5,
+  "title": "Hash maps",
+  "summary": "Look something up by its key, without searching.",
+  "minutes": 12,
+  "problems": ["duplicate-contacts", "popular-tags", "recent-thumbnails"],
+  "builds": [
+    {
+      "id": "chaining",
+      "title": "A short list in every slot"
+    },
+    {
+      "id": "open-addressing",
+      "title": "One entry per slot, then try the next"
+    }
+  ],
+  "costs": [
+    {
+      "operation": "Look up, add or remove a key",
+      "costs": ["O(1) on average", "O(1) on average"],
+      "why": "The hash takes you to the right slot, and few keys share one."
+    },
+    {
+      "operation": "The same, on a very bad day",
+      "costs": ["O(n)", "O(n)"],
+      "why": "If every key lands in the same place, you're back to searching a list."
+    },
+    {
+      "operation": "Find a key by its value",
+      "costs": ["O(n)", "O(n)"],
+      "why": "The hash only works from the key, so you check every entry."
+    },
+    {
+      "operation": "Go through all entries",
+      "costs": ["O(n)", "O(n)"],
+      "why": "You also pass the empty slots, and their number stays in step with the entries."
+    }
+  ]
+}
