@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BugHunt } from '../bug-hunt/BugHunt.tsx';
 import { levels } from '../bug-hunt/catalog.ts';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
-import { adminHref, galaxyHref, levelHref } from '../bug-hunt/useHashRoute.ts';
+import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
 import { required } from '../test/required.ts';
@@ -22,7 +22,20 @@ function storeWithSolved(solved: readonly { id: string }[]) {
   return store;
 }
 
+function turnMotionOn() {
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) =>
+    Object.assign(new EventTarget(), {
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: () => undefined,
+      removeListener: () => undefined,
+    }),
+  );
+}
+
 afterEach(() => {
+  vi.restoreAllMocks();
   cleanup();
   goTo('');
 });
@@ -89,15 +102,7 @@ describe('inside a galaxy', () => {
   });
 
   it('flies to a star before opening it when motion is on', async () => {
-    vi.spyOn(window, 'matchMedia').mockImplementation((query) =>
-      Object.assign(new EventTarget(), {
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: () => undefined,
-        removeListener: () => undefined,
-      }),
-    );
+    turnMotionOn();
     const user = userEvent.setup();
     const level = required(homeLevels[0], 'a Level');
     render(<BugHunt store={inMemoryStore()} />);
@@ -107,7 +112,33 @@ describe('inside a galaxy', () => {
     );
     expect(window.location.hash).toBe(galaxyHref('javascript'));
     await waitFor(() => expect(window.location.hash).toBe(levelHref(level.id)), { timeout: 3000 });
-    vi.restoreAllMocks();
+  });
+
+  it('forgets a flight when the player goes somewhere else', async () => {
+    turnMotionOn();
+    const user = userEvent.setup();
+    const level = required(homeLevels[0], 'a Level');
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const map = required(container.querySelector('.galaxy-map'), 'the map');
+    goTo(galaxyHref('javascript'));
+    await user.click(
+      required(document.getElementById(`star-${level.id}`), 'the row for the Level'),
+    );
+    expect(map).toHaveAttribute('data-view', 'star');
+    goTo(universeHref);
+    expect(map).toHaveAttribute('data-view', 'universe');
+    goTo(galaxyHref('javascript'));
+    expect(map).toHaveAttribute('data-view', 'galaxy');
+  });
+
+  it('suggests a star in the next galaxy once this one is finished', () => {
+    render(<BugHunt store={storeWithSolved(homeLevels)} />);
+    goTo(galaxyHref('javascript'));
+    const suggested = screen.getByRole('link', { name: /Next unlit star/ }).getAttribute('href');
+    const javaHrefs = levels
+      .filter(({ language }) => language === 'java')
+      .map(({ id }) => levelHref(id));
+    expect(javaHrefs).toContain(suggested);
   });
 });
 

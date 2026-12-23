@@ -33,10 +33,15 @@ export function GalaxyScreen({
 }: GalaxyScreenProps) {
   const hasMotion = !useReducedMotion();
   const [highlightedLevelId, setHighlightedLevelId] = useState<string | null>(null);
-  const [destinationId, setDestinationId] = useState<string | null>(null);
+  const [flight, setFlight] = useState<{ levelId: string; from: string | undefined } | null>(null);
   const [zoomedTo, setZoomedTo] = useState<{ galaxyId: string; constellationId: string } | null>(
     null,
   );
+
+  // Going anywhere else on the map calls off a flight that hasn't landed yet.
+  if (flight && flight.from !== galaxyId) setFlight(null);
+  const destinationId = flight?.from === galaxyId ? flight?.levelId : undefined;
+  const travelTo = (levelId: string) => setFlight({ levelId, from: galaxyId });
 
   const requested = findGalaxy(galaxyId);
   const galaxy = openGalaxies.find(({ id }) => id === galaxyId);
@@ -57,14 +62,17 @@ export function GalaxyScreen({
     if (cameFromLevelId) document.getElementById(`star-${cameFromLevelId}`)?.focus();
   }, [cameFromLevelId]);
 
-  const next = nextStop(
-    galaxy ? chart.filter((each) => each.galaxy.id === galaxy.id) : chart,
-    openGalaxies,
-    bestScores,
-  );
+  const nextHere =
+    galaxy &&
+    nextStop(
+      chart.filter((each) => each.galaxy.id === galaxy.id),
+      openGalaxies,
+      bestScores,
+    );
+  const next = nextHere ?? nextStop(chart, openGalaxies, bestScores);
   const links = {
     onHighlight: setHighlightedLevelId,
-    onTravel: hasMotion ? setDestinationId : null,
+    onTravel: hasMotion ? travelTo : null,
   };
   const zoomTo = (constellationId: string | null) =>
     setZoomedTo(galaxy && constellationId ? { galaxyId: galaxy.id, constellationId } : null);
@@ -83,7 +91,7 @@ export function GalaxyScreen({
         hasMotion={hasMotion}
         highlightedLevelId={highlightedLevelId}
         onHighlight={setHighlightedLevelId}
-        onTravel={setDestinationId}
+        onTravel={travelTo}
         onOpenConstellation={zoomTo}
         onArrive={(reached) => {
           if (reached.kind === 'star') window.location.hash = levelHref(reached.levelId);
