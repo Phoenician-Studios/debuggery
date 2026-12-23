@@ -1,0 +1,11 @@
+export type Listener = (message: string) => void;
+
+export interface Announcer {
+  /** Adds a listener and returns a function that removes it again. */
+  listen: (listener: Listener) => () => void;
+  announce: (message: string) => void;
+}
+
+export function createAnnouncer(): Announcer {
+  throw new Error('Not written yet');
+}

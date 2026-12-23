@@ -1,0 +1,29 @@
+{
+  "id": "upload-a-few",
+  "title": "Upload a few photos at a time",
+  "difficulty": "hard",
+  "concepts": ["async"],
+  "hints": [
+    "Picture `limit` people sharing one to-do list. Each takes the next item, finishes it, and comes back for another.",
+    "An async function with a `while` loop can be one of those people. Start `limit` of them, share one `next` counter, and wait for them all.",
+    "Take the item's index before you `await`, and use it to put the result in the right place."
+  ],
+  "nearMisses": [
+    {
+      "id": "all-at-once",
+      "why": "`Promise.all` over a map starts every upload immediately"
+    },
+    {
+      "id": "waits-for-the-whole-group",
+      "why": "one slow upload holds up everything, because the next group can't start until it's done"
+    },
+    {
+      "id": "in-finishing-order",
+      "why": "results come back in the order the uploads finish, not the order of the photos"
+    },
+    {
+      "id": "carries-on-after-a-failure",
+      "why": "the caller hears about the failure, but the other uploads keep starting in the background"
+    }
+  ]
+}

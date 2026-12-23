@@ -13,6 +13,9 @@ const concepts = {
   closures: { name: 'Closures', about: 'Functions that remember.' },
   timers: { name: 'Timers', about: 'Running something later, or not at all.' },
   async: { name: 'Async', about: 'Promises, and waiting for them.' },
+  recursion: { name: 'Recursion', about: 'Functions that call themselves.' },
+  'sliding-window': { name: 'Sliding windows', about: 'Following a stretch along a list.' },
+  graphs: { name: 'Graphs', about: 'Things that point at each other.' },
   narrowing: { name: 'Narrowing', about: 'Ruling types out, one check at a time.' },
 } as const satisfies Record<string, { name: string; about: string }>;
 

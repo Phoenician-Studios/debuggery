@@ -1,0 +1,25 @@
+{
+  "id": "no-repeats",
+  "title": "Find the longest stretch without a repeat",
+  "difficulty": "medium",
+  "concepts": ["sliding-window", "maps-and-sets"],
+  "hints": [
+    "Keep a stretch that has no repeats, and add one song at a time to its end.",
+    "When the next song is already in the stretch, you don't have to start over. Drop songs from the front until the earlier copy is gone.",
+    "A `Set` of the songs in the current stretch tells you straight away whether the next one repeats."
+  ],
+  "nearMisses": [
+    {
+      "id": "starts-over",
+      "why": "it throws away songs that could still be part of a longer stretch"
+    },
+    {
+      "id": "moves-the-start-back",
+      "why": "an old copy from before the stretch pulls its start backwards, over other repeats"
+    },
+    {
+      "id": "counts-different-songs",
+      "why": "it counts how many different songs there are, whether or not they were played in a row"
+    }
+  ]
+}

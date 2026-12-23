@@ -1,0 +1,25 @@
+{
+  "id": "recent-thumbnails",
+  "title": "Keep only what was used lately",
+  "difficulty": "medium",
+  "concepts": ["maps-and-sets"],
+  "hints": [
+    "A `Map` remembers the order its keys were added, so the first key is the one that's been there longest.",
+    "Setting a key that's already in the Map doesn't move it. Deleting it first does.",
+    "Reading counts as using. `get` has to move the key as well."
+  ],
+  "nearMisses": [
+    {
+      "id": "ignores-reads",
+      "why": "it drops what was added first, even if somebody just looked at it"
+    },
+    {
+      "id": "update-keeps-its-place",
+      "why": "giving a key a new value doesn't count as using it"
+    },
+    {
+      "id": "makes-room-too-early",
+      "why": "replacing a value pushes something else out, although nothing was added"
+    }
+  ]
+}
