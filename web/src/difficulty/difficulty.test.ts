@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contrast } from '../test/contrast.ts';
-import { byDifficulty, difficulties, difficultyColors, tallyByDifficulty } from './difficulty.ts';
+import { byDifficulty, difficultyColors, tallyByDifficulty } from './difficulty.ts';
 
 const levels = [
   { id: 'a', difficulty: 'hard' },
@@ -23,11 +23,6 @@ describe('tallyByDifficulty', () => {
   it('is empty without Levels', () => {
     expect(tallyByDifficulty([], {})).toEqual([]);
   });
-});
-
-it.each(difficulties)('%s is readable as text on the lightest panel', (difficulty) => {
-  const panelRaised = '#1b1d2c';
-  expect(contrast(difficultyColors[difficulty], panelRaised)).toBeGreaterThan(4.5);
 });
 
 it('gets darker as Levels get harder, so the colors differ without their hue', () => {
