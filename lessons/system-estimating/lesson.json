@@ -6,6 +6,7 @@
   "buildsOn": ["system-splitting-data"],
   "title": "Numbers before boxes",
   "summary": "Working out how big a system has to be, before you argue about how to build it.",
+  "terms": ["capacity planning", "back-of-the-envelope"],
   "minutes": 8,
   "concepts": ["estimating"]
 }
