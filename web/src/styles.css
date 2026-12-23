@@ -538,6 +538,28 @@ button:disabled {
   font-size: 0.9rem;
 }
 
+.account {
+  margin: 1.5rem 0 0;
+  font-size: 0.9rem;
+}
+
+.account__message {
+  margin: 0 0 0.75rem;
+}
+
+.account__message:empty {
+  margin: 0;
+}
+
+.account__player {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  margin: 0;
+  color: var(--ink-soft);
+}
+
 .star-index__reset {
   margin: 1.5rem 0 0;
   color: var(--ink-soft);

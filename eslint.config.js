@@ -7,6 +7,7 @@ export default tseslint.config(
   {
     ignores: [
       'dist',
+      '.wrangler',
       'levels/**/project',
       'levels/**/fixes',
       'levels/**/hidden',
