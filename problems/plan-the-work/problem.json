@@ -8,6 +8,15 @@
     "Two tasks can wait for the same third one. Skip a task you've already placed.",
     "To spot a circle, tell apart a task you've finished placing and one you're still in the middle of. Meeting the second kind again means you've gone round."
   ],
+  "testHints": {
+    "puts each task after the one it waits for": "Before you write a task down, write down everything it waits for.",
+    "refuses two tasks that wait for each other": "Following the arrows brings you back to a task you haven't finished. How would you notice?",
+    "no tasks gives an empty plan": "What do you return when there's nothing to place?",
+    "two tasks can wait for the same one": "The shared task must appear once. Do you check whether it's already in the plan?",
+    "a task that waits for one thing can still come last": "How many things a task waits for says little about its place. What matters is whether they're all done.",
+    "finds a circle that starts further along": "The circle may not include the task you started from. Do you check at every step, or only against the first one?",
+    "names a task that is waited for and not on the list": "Look up each task that is waited for. What do you get when it isn't there, and does your error say its name?"
+  },
   "nearMisses": [
     {
       "id": "misses-circles",

@@ -8,8 +8,20 @@
     "Handle each type separately, even the one you ignore. It shows you thought about it.",
     "In the `default` branch, assign the event to a variable of type `never`. If someone adds a type later, that line stops compiling."
   ],
+  "testHints": {
+    "adds up charges and refunds separately": "Look at each event's `type` first. It tells you which total to change.",
+    "a day without events adds up to zero": "What do your totals start at?",
+    "a refund for part of a charge counts only that part": "The refund has an amount of its own. Are you using it, or the amount of the charge?",
+    "failed charges are counted, and their amounts are left out": "For a failed charge, one number goes up by 1 and the money stays where it is."
+  },
   "nearMisses": [
-    { "id": "adds-every-amount", "why": "failed charges and refunds have amounts too" },
-    { "id": "refunds-the-whole-charge", "why": "a refund can be for part of the charge" }
+    {
+      "id": "adds-every-amount",
+      "why": "failed charges and refunds have amounts too"
+    },
+    {
+      "id": "refunds-the-whole-charge",
+      "why": "a refund can be for part of the charge"
+    }
   ]
 }

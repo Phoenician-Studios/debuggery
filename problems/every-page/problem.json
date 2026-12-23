@@ -8,8 +8,19 @@
     "The last page still has items on it.",
     "Which cursors are falsy? The API uses numbers, and `null` is the only one that means stop."
   ],
+  "testHints": {
+    "joins the items from every page in order": "Each page holds the key to the next one, so ask for them one after another and wait each time.",
+    "one page is fetched once": "With a single page, the first answer already says there's no more. Do you check that before asking again?",
+    "an empty page in the middle is not the end": "Only one thing says that you've reached the last page, and it isn't the number of items.",
+    "a cursor of 0 is a real cursor": "0 is falsy. How do you check whether there's another page?",
+    "exactly maxPages pages is allowed": "Count along by hand with a limit of 2 and two pages. When does your code decide it has seen too many?",
+    "an API that never ends is stopped at the page limit": "How many pages have you fetched when you give up? The brief wants an error in place of one more request."
+  },
   "nearMisses": [
-    { "id": "drops-the-last-page", "why": "it stops at the last page before keeping its items" },
+    {
+      "id": "drops-the-last-page",
+      "why": "it stops at the last page before keeping its items"
+    },
     {
       "id": "stops-at-zero",
       "why": "0 is a real cursor, and `while (cursor)` treats it as the end"

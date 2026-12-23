@@ -8,6 +8,16 @@
     "`typeof` says 'object' for groups, lists and `null`. Only groups get merged.",
     "`JSON.parse` can give you an object with its own key called `__proto__`. Reading or assigning that key on an ordinary object reaches the prototype instead."
   ],
+  "testHints": {
+    "changes one setting and keeps the rest": "Start from a copy of the defaults, then put the changes on top.",
+    "changing part of a group keeps the rest of the group": "Spreading one object over another replaces whole groups. What should happen when both sides have the group?",
+    "groups inside groups are merged too": "Merging an inner group is the same job as merging the outer one.",
+    "a list replaces the old list instead of mixing with it": "`typeof []` is 'object'. How can you tell a list from a group?",
+    "null and a group can replace each other": "`typeof null` is 'object' as well. What do you check before you merge two values?",
+    "a setting the defaults never heard of is kept": "Which side's keys do you loop over?",
+    "the inputs don't change, now or later": "The result may still share a group with one of the inputs. Look at the groups you didn't have to merge, too.",
+    "an uploaded file can't sneak in settings through __proto__": "Assigning to `result['__proto__']` doesn't add a key. It changes where the object looks things up. Which keys do you let through?"
+  },
   "nearMisses": [
     {
       "id": "replaces-whole-groups",

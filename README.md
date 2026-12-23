@@ -25,13 +25,13 @@ While you type, `web/src/typecheck/` checks a Problem's code with TypeScript's o
 
 Each Problem lives in `problems/<id>/`:
 
-| Path                                | What it is                                                               |
-| ----------------------------------- | ------------------------------------------------------------------------ |
-| `problem.json`                      | Title, difficulty, Concepts, hints and what each Near-miss gets wrong    |
-| `brief.md`, `approach.md`           | What to write, and the notes shown with the solution                     |
-| `starter.ts`, `solution.ts`         | The code the player starts from, and one good answer                     |
-| `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people |
-| `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                         |
+| Path                                | What it is                                                                                     |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `problem.json`                      | Title, difficulty, Concepts, hints, one more for each test, and what each Near-miss gets wrong |
+| `brief.md`, `approach.md`           | What to write, and the notes shown with the solution                                           |
+| `starter.ts`, `solution.ts`         | The code the player starts from, and one good answer                                           |
+| `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people                       |
+| `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                                               |
 
 Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. The Lesson's `track` decides the language: `ts` for JavaScript, Math and Angular, `tsx` for React and `java` for Java and Spring Boot.
 

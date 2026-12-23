@@ -8,6 +8,13 @@
     "Every call does the same two things: cancel the timer that's waiting, then start a new one.",
     "In JavaScript a function can carry a method: `Object.assign(fn, { cancel() { ... } })`."
   ],
+  "testHints": {
+    "runs once, with the arguments of the last call": "Each call replaces the one that's waiting. What do you need to keep so that you can cancel it?",
+    "a new call starts the wait again": "The clock starts at the latest call. What happens to the timer that was already running?",
+    "it can run again after it has run": "Does anything stay behind after the first run that blocks the second?",
+    "cancel drops the call that is waiting": "`cancel` has to reach the same timer that the calls use. Where do you keep it?",
+    "two debounced functions don't get in each other's way": "Each debounced function needs a timer of its own. Where is yours declared?"
+  },
   "nearMisses": [
     {
       "id": "never-restarts",
@@ -17,6 +24,9 @@
       "id": "runs-every-call",
       "why": "each call sets a timer and nothing cancels the earlier ones"
     },
-    { "id": "shares-one-timer", "why": "two debounced functions cancel each other" }
+    {
+      "id": "shares-one-timer",
+      "why": "two debounced functions cancel each other"
+    }
   ]
 }

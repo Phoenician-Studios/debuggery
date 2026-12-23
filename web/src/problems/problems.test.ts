@@ -20,6 +20,9 @@ describe('the coding problems in the browser runner', () => {
       const solved = await runInPlace(projectFor(problem, problem.solution));
       expect(solved.tests.filter((test) => !test.passed)).toEqual([]);
       expect(allPassed(solved)).toBe(true);
+      expect(Object.keys(problem.testHints).toSorted()).toEqual(
+        solved.tests.map(({ name }) => name).toSorted(),
+      );
 
       expect(allPassed(await runInPlace(projectFor(problem, problem.starter)))).toBe(false);
       for (const nearMiss of problem.nearMisses) {
