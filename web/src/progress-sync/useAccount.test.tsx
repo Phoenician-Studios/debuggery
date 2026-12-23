@@ -131,7 +131,7 @@ describe('useAccount', () => {
     solve(site.account, 'a', 80);
     const { result } = renderHook(() => useAccount(store));
     const answer = site.fetch;
-    let sendCatalog = () => undefined as void;
+    let sendCatalog: () => void = () => undefined;
     const catalogHeld = new Promise<void>((resolve) => (sendCatalog = resolve));
     vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
       if (path === '/progress-catalog.json') await catalogHeld;
