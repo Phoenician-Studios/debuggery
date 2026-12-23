@@ -10,7 +10,7 @@
     "promises",
     "arrays"
   ],
-  "bugReport": "A customer complained that she got this morning's newsletter even though she unsubscribed in November. We checked a few more: everyone who has ever unsubscribed got it. The mailing service shows their status as unsubscribed, and our logs show we asked the service about each of them before sending.",
+  "bugReport": "A customer complained that she got this morning's newsletter even though she unsubscribed in November. We checked a few others, and everyone who's ever unsubscribed got it too. The mailing service has them all marked as unsubscribed, and our logs show we asked it about each person before sending.",
   "files": [
     {
       "path": "src/recipients.js",
@@ -87,6 +87,6 @@
       "correct": false
     }
   ],
-  "explanation": "An async function always returns a promise, straight away, before any await inside it has finished. filter keeps an element when the callback returns something truthy, and a promise is an object, which is always truthy. So filter keeps every customer without waiting for a single answer. The answers do arrive later, but by then nobody is listening. The probes show it: filter has already kept all three customers before the mailing service answers for any of them.",
-  "bestPractice": "filter, some, every, find and sort all need an answer immediately, so never give them an async callback. Do the async work first, usually with Promise.all(items.map(...)) so the requests run at the same time, and then filter on the results by index. Awaiting the result of filter changes nothing, because filter has already returned a plain array. Wrapping that array in Promise.all only waits for promises inside it, and it holds customers, not promises. A linter rule like no-misused-promises in typescript-eslint catches this one."
+  "explanation": "An async function returns a promise as soon as you call it, before anything inside it has finished. filter keeps an item whenever the callback returns something truthy, and a promise is an object, so it always counts as truthy. filter keeps every customer without waiting for an answer. The answers come back later, when nothing is listening. In the probes, filter has kept all three customers before the mailing service replies about any of them. Awaiting the result of filter does nothing, since filter already returned a plain array. Wrapping that array in Promise.all doesn't help either: Promise.all waits on promises, and the array holds customers.",
+  "bestPractice": "Don't give filter, find, some, every or sort an async callback. Do the async work first, usually with Promise.all over a map, then filter on the answers. typescript-eslint's no-misused-promises rule catches this."
 }

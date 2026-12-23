@@ -10,7 +10,7 @@
     "API boundaries",
     "type coercion"
   ],
-  "bugReport": "Since this morning's release of the new pricing service, the cart badge shows nonsense. A customer with 2 mugs and 3 boxes of tea sees \"023\" next to the cart icon. Checkout totals look wrong too. Nothing changed in the web app itself, and the TypeScript build is green.",
+  "bugReport": "Since the new pricing service went out this morning, the cart badge has been showing nonsense. Someone with 2 mugs and 3 boxes of tea sees \"023\" next to the cart icon, and the checkout totals look off too. We didn't change anything in the web app, and the TypeScript build passes.",
   "files": [
     {
       "path": "src/cart.ts",
@@ -101,6 +101,6 @@
       "correct": false
     }
   ],
-  "explanation": "TypeScript's types exist only while compiling. They are erased before the code runs, so body as Cart doesn't check or convert anything: it tells the compiler \"trust me\". The new pricing service sends quantity as the string \"2\" instead of the number 2. The badge adds 0 + \"2\", and adding a number to a string joins them as text, so you get \"02\", then \"023\". The body probe shows the strings arriving, and from that point on the Cart type is a lie the compiler can't see.",
-  "bestPractice": "Data that comes from outside your program (API responses, JSON files, localStorage, form fields) should be typed unknown and parsed into your types at the boundary, by hand or with a library like Zod. After that, the rest of the code can trust the types. Watch out for any: Response.json() returns it, and any switches type checking off, so satisfies and a plain type annotation both accept it without complaint. Converting at one use site fixes the badge but leaves every other consumer, like the subtotal, with strings. The no-unsafe-* rules in typescript-eslint flag code where an any value flows into typed code."
+  "explanation": "TypeScript's types exist only while the code compiles. They're removed before anything runs, so body as Cart doesn't check or convert anything; it tells the compiler to take your word for it. The new pricing service sends quantity as the string \"2\" instead of the number 2. When the badge adds 0 + \"2\", JavaScript joins them as text and gets \"02\", then \"023\". The body probe shows the strings coming in. From there on the Cart type is wrong and the compiler can't see it. Response.json() returns any, and the compiler stops checking an any value, so satisfies and a plain type annotation both let it through. Converting the quantity in itemCount fixes the badge, but the subtotal still gets strings.",
+  "bestPractice": "Type data from outside your program (API responses, JSON, localStorage, form fields) as unknown and parse it into your own types where it comes in, by hand or with a library like Zod. Watch for any; typescript-eslint's no-unsafe-* rules flag where it leaks into typed code."
 }

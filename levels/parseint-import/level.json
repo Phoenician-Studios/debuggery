@@ -5,7 +5,7 @@
   "stack": "Node, plain JavaScript",
   "difficulty": "easy",
   "topics": ["arrays", "callbacks", "parsing numbers"],
-  "bugReport": "The weekly stock import is broken. Monday's counts always come through right. Most other days show up as blank on the dashboard, and the import log has NaN all over it. The odd day comes through as a tiny number instead: the mug export says 10 on Thursday and we imported 3. The CSV files look fine when we open them in a spreadsheet.",
+  "bugReport": "The weekly stock import is broken. Monday's counts always come through fine. Most other days show up blank on the dashboard, and the import log is full of NaN. Now and then a day comes through as a tiny number instead. The mug export says 10 on Thursday and we imported 3. The CSV files look fine when we open them in a spreadsheet.",
   "show": ["src/dailyCounts.js"],
   "fixes": [
     {
@@ -27,6 +27,6 @@
       "correct": false
     }
   ],
-  "explanation": "map calls its callback with three arguments: the element, its index and the whole array. parseInt takes two: the text and the base (radix) to read it in. Passing parseInt straight to map lines those up, so each cell is read in the base of its index. Monday is index 0, which parseInt treats as \"work it out yourself\", so it's fine. Tuesday's \"7\" is read in base 1, which doesn't exist, so it's NaN. Wednesday's \"30\" is read in base 2, where 3 isn't a digit, so NaN again. Thursday's \"10\" in base 3 is 3. The counts probe shows the pattern.",
-  "bestPractice": "Don't pass a function that takes optional parameters straight to map, filter or forEach unless you know exactly what it does with the extra arguments. Write the arrow function: cells.map((cell) => Number.parseInt(cell, 10)). Always give parseInt a radix. Number.parseInt is the very same function as parseInt, so it has the same problem. The second argument to map isn't for the callback at all: it sets what this means inside it. Number(cell) is another fine choice when the whole cell should be a number, but note it reads an empty cell as 0."
+  "explanation": "map calls its callback with three arguments: the item, its index and the whole array. parseInt takes two, the text and the base (radix) to read it in. Passed straight to map, each cell is read in the base of its own index. Monday is index 0, which parseInt takes as \"work it out yourself\", so Monday is fine. Tuesday's \"7\" in base 1 is NaN, because base 1 doesn't exist. Wednesday's \"30\" in base 2 is NaN, because 3 isn't a binary digit. Thursday's \"10\" in base 3 is 3. The counts probe shows the pattern. Number.parseInt is the same function as parseInt. The second argument to map sets this inside the callback; it never reaches parseInt.",
+  "bestPractice": "Write the arrow function out when you pass a function with optional parameters to map, filter or forEach: cells.map((cell) => Number.parseInt(cell, 10)). Always give parseInt a radix."
 }
