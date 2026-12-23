@@ -1,0 +1,4 @@
+Undo: crop photo
+Undo: add photo
+Now: add map, write title
+Saved: add photo, write title

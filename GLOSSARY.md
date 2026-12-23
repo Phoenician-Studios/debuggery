@@ -46,6 +46,12 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Stage**: a step in a Track that gets harder as it goes, with a line on what the reader can do after it. Nothing is locked. _Avoid:_ level, chapter, unit.
 
+**Data structure page**: a page under `#/dsa` that explains one data structure once and shows its code in TypeScript, Java or Python. In code it's a `Topic`. _Avoid:_ lesson (a Lesson has one language).
+
+**Build**: one way to make a data structure yourself, such as a queue made of two stacks. Every data structure page has at least two.
+
+**Language switch**: the bar on a data structure page that changes the language of its code. _Avoid:_ tabs, slider.
+
 **Concept**: an idea that Lessons and Problems are tagged with, such as Closures. The list is in `web/src/concepts/concepts.ts`. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
 
 **Runner**: the part of the site that runs the player's code and its tests in their own browser.
