@@ -4,6 +4,7 @@
   "order": 19,
   "title": "Searching a graph",
   "summary": "Two ways to walk through everything you can reach.",
+  "terms": ["BFS", "DFS", "breadth-first", "depth-first"],
   "minutes": 10,
   "problems": ["fewest-stops", "plan-the-work"],
   "sizes": [

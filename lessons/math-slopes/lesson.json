@@ -6,6 +6,7 @@
   "buildsOn": ["math-percentiles", "math-vectors"],
   "title": "Going downhill",
   "summary": "How a model learns: measure the error, find the slope, take a step.",
+  "terms": ["gradient descent"],
   "minutes": 7,
   "concepts": ["slopes"]
 }

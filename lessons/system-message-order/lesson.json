@@ -6,6 +6,7 @@
   "buildsOn": ["system-idempotency", "system-queues"],
   "title": "Messages out of order",
   "summary": "How an old message can undo a new one, and what \"exactly once\" really means.",
+  "terms": ["exactly once", "partitions"],
   "minutes": 8,
   "concepts": ["message-queues", "idempotency"]
 }

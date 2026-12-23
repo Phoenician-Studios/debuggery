@@ -5,6 +5,7 @@
   "stage": "systems-and-models",
   "title": "Vectors and matrices",
   "summary": "How a search finds the right page when no word matches.",
+  "terms": ["cosine similarity"],
   "minutes": 7,
   "concepts": ["vectors"]
 }

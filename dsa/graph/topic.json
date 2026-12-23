@@ -3,6 +3,7 @@
   "order": 15,
   "title": "Graphs",
   "summary": "Things, and the connections between them.",
+  "terms": ["adjacency list"],
   "minutes": 11,
   "problems": ["fewest-stops", "plan-the-work"],
   "sizes": [

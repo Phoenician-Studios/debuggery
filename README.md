@@ -39,6 +39,8 @@ Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every co
 
 A Track that gets harder as it goes has `stages` in `web/src/lessons/tracks.ts`, and each of its Lessons names its `stage`. `buildsOn` lists the Lessons whose ideas it uses.
 
+The search on the Learn page looks through titles, summaries and `terms`. Titles are in plain words, so list the names people know the idea by there, such as `"N+1"`. A `topic.json` can have `terms` too.
+
 ## Data structures and algorithms
 
 Each page at `#/dsa` explains one data structure or algorithm, shows how to write it in more than one way, and can switch between TypeScript, Java and Python. [ADR 0010](docs/adr/0010-one-page-per-structure-three-languages.md) explains the choices behind it. The pages about Big O at `#/big-o` use the same format, and come first.

@@ -4,6 +4,7 @@
   "order": 4,
   "title": "Lost updates",
   "summary": "Two people save, and one of them loses their work.",
+  "terms": ["race conditions", "optimistic locking", "select for update"],
   "minutes": 6,
   "concepts": ["transactions", "concurrency", "locks"],
   "buildsOn": ["db-constraints"]

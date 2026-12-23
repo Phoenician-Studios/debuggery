@@ -3,6 +3,7 @@
   "order": 13,
   "title": "Heaps",
   "summary": "Always know which item comes first.",
+  "terms": ["priority queue"],
   "minutes": 10,
   "problems": ["popular-tags"],
   "builds": [

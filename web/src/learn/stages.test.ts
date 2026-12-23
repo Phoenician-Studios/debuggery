@@ -8,6 +8,7 @@ const lesson = (id: string, minutes: number, stage?: string): LessonSpec => ({
   order: 1,
   stage,
   buildsOn: [],
+  terms: [],
   title: id,
   summary: id,
   minutes,

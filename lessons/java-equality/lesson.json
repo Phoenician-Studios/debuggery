@@ -4,6 +4,7 @@
   "order": 1,
   "title": "== and equals",
   "summary": "When two values are the same, and why a HashMap needs you to say so.",
+  "terms": ["hashCode"],
   "minutes": 5,
   "concepts": ["equality"]
 }

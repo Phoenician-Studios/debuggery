@@ -4,6 +4,7 @@
   "order": 6,
   "title": "Loading data with resource",
   "summary": "Loading, failed, there, and nothing out of date.",
+  "terms": ["httpResource"],
   "minutes": 6,
   "concepts": ["async", "http-apis", "state"],
   "buildsOn": ["angular-signals", "angular-services"]

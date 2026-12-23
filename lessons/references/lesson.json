@@ -4,6 +4,7 @@
   "order": 1,
   "title": "Copies and references",
   "summary": "Why changing one array can change another, and how to stop it.",
+  "terms": ["aliasing", "shallow copy", "deep copy", "structuredClone"],
   "minutes": 5,
   "concepts": ["references", "arrays"]
 }

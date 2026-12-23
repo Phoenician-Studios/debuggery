@@ -6,6 +6,7 @@
   "buildsOn": ["math-percentiles", "math-expected-value"],
   "title": "Why busy servers slow down",
   "summary": "Why the last bit of a server's capacity costs so much waiting time.",
+  "terms": ["Little's law"],
   "minutes": 7,
   "concepts": ["waiting"]
 }

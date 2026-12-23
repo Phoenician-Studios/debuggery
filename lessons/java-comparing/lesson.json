@@ -4,6 +4,7 @@
   "order": 3,
   "title": "Sorting and comparing",
   "summary": "Comparators you can read, and the shortcuts that go wrong.",
+  "terms": ["Comparator"],
   "minutes": 5,
   "concepts": ["sorting"]
 }

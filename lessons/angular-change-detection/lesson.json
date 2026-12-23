@@ -4,6 +4,7 @@
   "order": 5,
   "title": "Why didn't the page update?",
   "summary": "How Angular decides which components to look at again.",
+  "terms": ["OnPush"],
   "minutes": 6,
   "concepts": ["state", "components"],
   "buildsOn": ["angular-signals", "angular-components"]

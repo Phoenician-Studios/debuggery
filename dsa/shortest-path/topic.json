@@ -4,6 +4,7 @@
   "order": 20,
   "title": "Shortest paths",
   "summary": "The cheapest way there, when steps have different costs.",
+  "terms": ["Dijkstra"],
   "minutes": 11,
   "problems": [],
   "sizes": [
