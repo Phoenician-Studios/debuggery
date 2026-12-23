@@ -64,7 +64,7 @@
       "id": "alert-old-version",
       "summary": "Send an alert when a save replaces a version its page never saw.",
       "worth": "helps",
-      "tradeoff": "The saves table already had the answer: version 6, based on version 2. An alert would have pointed at it the first time, eleven days before Lucia asked. But it tells you after the names are gone, and somebody has to put them back."
+      "tradeoff": "The saves table already had the answer: on November 2, version 3 was based on version 1. An alert would have pointed at it that day, eleven days before Lucia asked. But it tells you after the names are gone, and somebody has to put them back."
     },
     {
       "id": "take-turns",
@@ -369,7 +369,7 @@
     {
       "file": "src/shifts.ts",
       "line": 15,
-      "reply": "This only takes one person off one shift. Today it was used to remove Jonah from the morning, never for anyone in the evening."
+      "reply": "This only takes one person off one shift: the one named in the change. When the change is an add, the next line puts that person straight back. The log has no change that removes anyone from the evening."
     },
     {
       "file": "src/server.ts",
