@@ -1,3 +1,4 @@
+import { depthNames } from '../learn/depthNames.ts';
 import { learnHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { topics } from './catalog.ts';
@@ -36,7 +37,9 @@ function TopicList({ kind }: { kind: TopicKind }) {
             <a className="practice-card" href={topicHref(topic)}>
               <span className="practice-card__title">{topic.title}</span>
               <span>{topic.summary}</span>
-              <span className="practice-card__meta">{topic.minutes} min</span>
+              <span className="practice-card__meta">
+                {depthNames[topic.depth]} · {topic.minutes} min
+              </span>
             </a>
           </li>
         ))}

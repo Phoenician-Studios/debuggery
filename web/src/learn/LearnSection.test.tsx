@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { markRead } from '../lessons/readLessons.ts';
 import { topicsHref } from '../dsa/dsaRoute.ts';
@@ -76,18 +76,58 @@ describe('Learn', () => {
     expect(box).toHaveValue('idempotency');
     await user.clear(box);
     await user.type(box, 'zebra');
-    expect(screen.getByRole('status')).toHaveTextContent(/^Nothing about that yet/);
+    expect(within(screen.getByRole('search')).getByRole('status')).toHaveTextContent(
+      /^Nothing about that yet/,
+    );
     expect(within(screen.getByRole('search')).queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('points every card at the depth the reader chose, and remembers it', async () => {
+    const user = userEvent.setup();
+    const store = inMemoryStore();
+    const { container } = render(<LearnSection store={store} />);
+    expect(screen.getByRole('radio', { name: 'Everything' })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: 'Hard parts' }));
+
+    const math = screen.getByRole('link', { name: /^Math/ });
+    expect(math).toHaveAttribute('href', trackHref('math', 'systems-and-models'));
+    expect(math).toHaveTextContent('First: Why busy servers slow down');
+    expect(screen.getByRole('link', { name: /^Big O/ })).toHaveTextContent(
+      'Nothing under Hard parts yet',
+    );
+    expect(screen.queryByRole('link', { name: /^Start with/ })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    cleanup();
+
+    render(<LearnSection store={store} />);
+    expect(screen.getByRole('radio', { name: 'Hard parts' })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: 'Everything' }));
+    expect(screen.getByRole('link', { name: /^Math/ })).toHaveAttribute('href', trackHref('math'));
+  });
+
+  it('names the next unread lesson at that depth', async () => {
+    const store = inMemoryStore();
+    markRead(store, 'math-queues', true);
+    render(<LearnSection store={store} />);
+    await userEvent.click(screen.getByRole('radio', { name: 'Hard parts' }));
+    expect(screen.getByRole('link', { name: /^Math/ })).toHaveTextContent(
+      /Next: Is the new version better\?.* 1 read$/,
+    );
+  });
+
+  it('says which subject to read first', () => {
+    render(<LearnSection store={inMemoryStore()} />);
+    expect(screen.getByRole('link', { name: /^Spring Boot/ })).toHaveTextContent('Builds on Java');
+    expect(screen.getByRole('link', { name: /^Java[^S]/ })).not.toHaveTextContent('Builds on');
   });
 
   it("lists one track's lessons in order", async () => {
     const { container } = render(<LearnSection track="java" store={inMemoryStore()} />);
     expect(screen.getByRole('heading', { name: 'Java' })).toHaveFocus();
-    const lists = screen.getAllByRole('list');
-    const links = lists.flatMap((list) => within(list).getAllByRole('link'));
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(
-      lessonsIn('java').map(({ id }) => lessonHref(id)),
-    );
+    const lessons = lessonsIn('java').map(({ id }) => lessonHref(id));
+    const links = screen.getAllByRole('link').map((link) => link.getAttribute('href') ?? '');
+    // The first one is the button at the top.
+    expect(links.filter((href) => lessons.includes(href)).slice(1)).toEqual(lessons);
     await expectNoAxeViolations(container);
   });
 
@@ -99,6 +139,24 @@ describe('Learn', () => {
       'Uses Remainders and Binary',
     );
     await expectNoAxeViolations(container);
+  });
+
+  it('opens at the stage in the address, and goes to another when asked', async () => {
+    window.HTMLElement.prototype.scrollIntoView = vi.fn();
+    render(<LearnSection track="math" stage="chance" store={inMemoryStore()} />);
+    expect(screen.getByRole('heading', { name: 'Chance' })).toHaveFocus();
+
+    const stages = within(screen.getByRole('navigation', { name: 'Stages' }));
+    const measuring = stages.getByRole('link', { name: /^Measuring/ });
+    expect(measuring).toHaveAttribute('href', trackHref('math', 'measuring'));
+    expect(measuring).toHaveTextContent('Everyday work · 3 lessons');
+    await userEvent.click(measuring);
+    expect(screen.getByRole('heading', { name: 'Measuring' })).toHaveFocus();
+  });
+
+  it('stays at the top for a stage that is not there', () => {
+    render(<LearnSection track="math" stage="removed" store={inMemoryStore()} />);
+    expect(screen.getByRole('heading', { name: 'Math' })).toHaveFocus();
   });
 
   it('shows what has been read and offers the first lesson that has not', async () => {

@@ -177,7 +177,7 @@ const tracks: Readonly<Record<TrackId, Track>> = {
   },
   spring: {
     name: 'Spring Boot',
-    about: 'Building a backend with Spring Boot 4. Start with the Java lessons if Java is new.',
+    about: 'Building a backend with Spring Boot 4.',
     after: 'java',
     codeBlock: 'java',
     language: 'java',

@@ -1,21 +1,32 @@
+import { useEffect } from 'react';
 import { findLesson, lessonsIn } from '../lessons/catalog.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import { readingProgress } from '../lessons/readLessons.ts';
 import { findTrack, type TrackId } from '../lessons/tracks.ts';
-import { learnHref, lessonHref, problemsHref } from '../practice/practiceRoute.ts';
+import { learnHref, lessonHref, problemsHref, trackHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
+import { depthNames } from './depthNames.ts';
 import { byStage, readingTime, type StageLessons } from './stages.ts';
 
 interface TrackScreenProps {
   track: TrackId;
+  /** The stage to open at, from the address. */
+  stageId: string | undefined;
   readIds: readonly string[];
 }
 
 /** One subject's lessons in reading order, split into the stages it gets harder in. */
-export function TrackScreen({ track, readIds }: TrackScreenProps) {
+export function TrackScreen({ track, stageId, readIds }: TrackScreenProps) {
   const headingRef = usePageHeading();
   const { name, about, stages } = findTrack(track);
   const lessons = lessonsIn(track);
+  const groups = byStage(lessons, stages);
+
+  // Runs after the page has moved focus to its heading.
+  useEffect(() => {
+    if (stageId) goToStage(stageId);
+  }, [stageId]);
+
   const { readCount, next } = readingProgress(lessons, readIds);
   return (
     <div className="track">
@@ -35,7 +46,8 @@ export function TrackScreen({ track, readIds }: TrackScreenProps) {
           {readCount > 0 ? 'Continue' : 'Start'} with {next.title} →
         </a>
       )}
-      {byStage(lessons, stages).map((group) => (
+      <StageLinks track={track} groups={groups} readIds={readIds} />
+      {groups.map((group) => (
         <StageSection key={group.stage.id} {...group} readIds={readIds} />
       ))}
       {track === 'javascript' && (
@@ -47,12 +59,56 @@ export function TrackScreen({ track, readIds }: TrackScreenProps) {
   );
 }
 
+const headingId = (stageId: string) => `stage-${stageId}`;
+
+/** Moves to a stage's heading, so the keyboard and screen readers carry on from there. */
+function goToStage(stageId: string): void {
+  const heading = document.getElementById(headingId(stageId));
+  heading?.focus({ preventScroll: true });
+  heading?.scrollIntoView();
+}
+
+interface StageLinksProps {
+  track: TrackId;
+  groups: readonly StageLessons[];
+  readIds: readonly string[];
+}
+
+/** What the track covers at a glance, with a way straight to each part. */
+function StageLinks({ track, groups, readIds }: StageLinksProps) {
+  return (
+    <nav className="stage-links" aria-label="Stages">
+      <ol>
+        {groups.map(({ stage, lessons }) => {
+          const { readCount } = readingProgress(lessons, readIds);
+          return (
+            <li key={stage.id}>
+              {/* The address may already be this stage's, and then only the click says to go. */}
+              <a href={trackHref(track, stage.id)} onClick={() => goToStage(stage.id)}>
+                <span className="stage-links__name">{stage.name}</span>
+                <span className="stage-links__meta">
+                  {depthNames[stage.depth]} · {lessons.length}{' '}
+                  {lessons.length === 1 ? 'lesson' : 'lessons'}
+                  {readCount > 0 && ` · ${readCount} read`}
+                </span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
 type StageSectionProps = StageLessons & { readIds: readonly string[] };
 
 function StageSection({ stage, lessons, readIds }: StageSectionProps) {
   return (
-    <section aria-labelledby={`stage-${stage.id}`}>
-      <h2 id={`stage-${stage.id}`}>{stage.name}</h2>
+    <section aria-labelledby={headingId(stage.id)}>
+      <h2 id={headingId(stage.id)} tabIndex={-1}>
+        {stage.name}
+      </h2>
+      <p className="track__depth">{depthNames[stage.depth]}</p>
       <p>{stage.goal}</p>
       <ol className="track__lessons">
         {lessons.map((lesson) => {
