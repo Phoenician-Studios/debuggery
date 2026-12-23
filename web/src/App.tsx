@@ -7,11 +7,8 @@ export function App() {
         <a className="site-header__name" href="#/">
           Debuggery
         </a>
-        <span className="site-header__tagline">
-          Short games that train reading and debugging code
-        </span>
       </header>
-      <main className="page">
+      <main>
         <BugHunt />
       </main>
     </>

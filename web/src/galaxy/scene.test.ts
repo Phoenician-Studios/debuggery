@@ -1,0 +1,95 @@
+// @vitest-environment jsdom
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { Lens, Pose } from './camera.ts';
+import { GalaxyScene } from './scene.ts';
+
+const nearby: Pose = { target: [0, 0, 0], yaw: 0, pitch: 0.5, distance: 10 };
+const elsewhere: Pose = { target: [50, 0, 0], yaw: 0, pitch: 0.5, distance: 10 };
+const area = { left: 0, top: 0, width: 800, height: 600 };
+
+function openScene(hasMotion: boolean) {
+  const onFrame = vi.fn<(lens: Lens) => void>();
+  const noParticles = new Float32Array();
+  const scene = new GalaxyScene({
+    canvas: document.createElement('canvas'),
+    particles: { haze: noParticles, dust: noParticles, stars: noParticles },
+    hasMotion,
+    onFrame,
+  });
+  scene.resize({ width: 800, height: 600 }, area);
+  scene.jumpTo(() => nearby);
+  return { scene, eyeX: () => onFrame.mock.lastCall?.[0].eye[0] };
+}
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('GalaxyScene', () => {
+  it('flies there over time and says when it arrives', () => {
+    const { scene, eyeX } = openScene(true);
+    const onArrive = vi.fn();
+    vi.advanceTimersByTime(50);
+    scene.flyTo(() => elsewhere, 1000, onArrive);
+    vi.advanceTimersByTime(500);
+    expect(eyeX()).toBeGreaterThan(5);
+    expect(eyeX()).toBeLessThan(45);
+    expect(onArrive).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(600);
+    expect(eyeX()).toBeCloseTo(50);
+    expect(onArrive).toHaveBeenCalledOnce();
+    scene.destroy();
+  });
+
+  it('times a flight from its first frame, however late that frame comes', () => {
+    const { scene, eyeX } = openScene(true);
+    vi.advanceTimersByTime(50);
+    // Frames are stamped by their own clock, which needn't agree with performance.now().
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1_000_000);
+    scene.flyTo(() => elsewhere, 1000);
+    now.mockRestore();
+    vi.advanceTimersByTime(1100);
+    expect(eyeX()).toBeCloseTo(50);
+    scene.destroy();
+  });
+
+  it('cuts straight there with motion off', () => {
+    const { scene, eyeX } = openScene(false);
+    const onArrive = vi.fn();
+    scene.flyTo(() => elsewhere, 1000, onArrive);
+    vi.advanceTimersByTime(20);
+    expect(eyeX()).toBeCloseTo(50);
+    expect(onArrive).toHaveBeenCalledOnce();
+  });
+
+  it('drops the first destination when a second flight starts', () => {
+    const { scene, eyeX } = openScene(true);
+    const [first, second] = [vi.fn(), vi.fn()];
+    scene.flyTo(() => elsewhere, 1000, first);
+    vi.advanceTimersByTime(300);
+    scene.flyTo(() => nearby, 1000, second);
+    vi.advanceTimersByTime(1100);
+    expect(eyeX()).toBeCloseTo(0);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledOnce();
+    scene.destroy();
+  });
+
+  it('frames the view again when the canvas changes size', () => {
+    const { scene, eyeX } = openScene(false);
+    scene.jumpTo(({ width }) => ({ ...nearby, target: [width, 0, 0] }));
+    scene.resize({ width: 400, height: 600 }, { ...area, width: 400 });
+    vi.advanceTimersByTime(20);
+    expect(eyeX()).toBeCloseTo(400);
+  });
+
+  it('stops drawing once destroyed', () => {
+    const { scene } = openScene(true);
+    scene.destroy();
+    vi.advanceTimersByTime(200);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});

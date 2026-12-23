@@ -10,6 +10,14 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Level**: one puzzle in a game: a small runnable project with one bug, its Bug report, Probes, Fix options and an explanation. _Avoid:_ challenge, kata, exercise.
 
+**Galaxy**: all the Levels for one language, or two that belong together. _Avoid:_ world, track, course.
+
+**Constellation**: the Levels in a Galaxy that are about the same kind of problem, such as Async. _Avoid:_ category, chapter.
+
+**Star**: a Level's place on the map. It's _lit_ once the Level is solved.
+
+**Star index**: the list beside the map, with every link the map has. _Avoid:_ sidebar, menu.
+
 **Bug report**: what a user or teammate saw go wrong, written the way they would file it. It describes symptoms, never the cause.
 
 **Probe**: a point in a Level's code where the player can look at what really happened, such as a variable's value or how many queries had run. Using one costs points. _Avoid:_ hint (a probe shows facts, not advice).

@@ -1,19 +1,30 @@
 import { useSyncExternalStore } from 'react';
 
-/** Bug Hunt has two screens, so the URL hash is all the routing it needs: #/bug-hunt/<id>. */
-export type Route = { screen: 'level-list' } | { screen: 'level'; levelId: string };
+/** The URL hash is all the routing Bug Hunt needs. */
+export type Route =
+  { screen: 'map'; galaxyId?: string } | { screen: 'level'; levelId: string } | { screen: 'admin' };
 
 const levelPath = /^#\/bug-hunt\/([a-z0-9-]+)$/;
+const galaxyPath = /^#\/galaxy\/([a-z0-9-]+)$/;
+
+export const universeHref = '#/';
+export const adminHref = '#/admin';
+
+export function galaxyHref(galaxyId: string): string {
+  return `#/galaxy/${galaxyId}`;
+}
 
 export function levelHref(levelId: string): string {
   return `#/bug-hunt/${levelId}`;
 }
 
-export const levelListHref = '#/';
-
+/** Anything unrecognised shows the map. */
 export function parseRoute(hash: string): Route {
-  const match = levelPath.exec(hash);
-  return match?.[1] ? { screen: 'level', levelId: match[1] } : { screen: 'level-list' };
+  if (hash === adminHref) return { screen: 'admin' };
+  const levelId = levelPath.exec(hash)?.[1];
+  if (levelId) return { screen: 'level', levelId };
+  const galaxyId = galaxyPath.exec(hash)?.[1];
+  return galaxyId ? { screen: 'map', galaxyId } : { screen: 'map' };
 }
 
 function subscribe(onChange: () => void): () => void {

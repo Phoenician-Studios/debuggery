@@ -1,0 +1,333 @@
+import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react';
+import type { BestScores } from '../bug-hunt/progress.ts';
+import { galaxyHref, levelHref } from '../bug-hunt/useHashRoute.ts';
+import type { Recording } from '../levels/recording.ts';
+import { project, type Lens } from './camera.ts';
+import type { ChartedConstellation } from './chart.ts';
+import { galaxies } from './galaxies.ts';
+import { buildSky } from './particles.ts';
+import { GalaxyScene } from './scene.ts';
+import { StarGlyph } from './StarGlyph.tsx';
+import { isPlainClick } from './isPlainClick.ts';
+import { poseFor, poseFromAfar, type MapView } from './views.ts';
+
+interface GalaxyMapProps {
+  chart: readonly ChartedConstellation<Recording>[];
+  openGalaxyIds: readonly string[];
+  bestScores: BestScores;
+  view: MapView;
+  /** Where the camera begins. Left out, it flies in from far away. */
+  startView?: MapView | undefined;
+  hasMotion: boolean;
+  highlightedLevelId: string | null;
+  onHighlight: (levelId: string | null) => void;
+  onTravel: (levelId: string) => void;
+  onOpenConstellation: (constellationId: string) => void;
+  onArrive: (view: MapView) => void;
+}
+
+const flightTimes: Record<MapView['kind'], number> = {
+  universe: 1700,
+  galaxy: 1700,
+  constellation: 900,
+  star: 1300,
+};
+/** Pixels between a constellation's name and its nearest star. */
+const labelGap = 34;
+const dragThreshold = 5;
+const radiansPerPixel = 0.005;
+const wideLayout = '(min-width: 60rem)';
+
+/**
+ * The sky, with links laid over the stars. It's hidden from assistive technology and the
+ * tab order because the star index beside it offers the same links as an ordinary list.
+ */
+export function GalaxyMap({
+  chart,
+  openGalaxyIds,
+  bestScores,
+  view,
+  startView,
+  hasMotion,
+  highlightedLevelId,
+  onHighlight,
+  onTravel,
+  onOpenConstellation,
+  onArrive,
+}: GalaxyMapProps) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const clearingRef = useRef<HTMLDivElement>(null);
+  const sceneRef = useRef<GalaxyScene | null>(null);
+  const latest = useRef({ startView, onArrive });
+  const drag = useRef({ isDown: false, hasMoved: false, x: 0, y: 0 });
+
+  useEffect(() => {
+    latest.current = { startView, onArrive };
+  });
+
+  useEffect(() => {
+    const [stage, canvas, overlay, clearing] = [
+      stageRef.current,
+      canvasRef.current,
+      overlayRef.current,
+      clearingRef.current,
+    ];
+    if (!stage || !canvas || !overlay || !clearing) return;
+
+    const isWide = window.matchMedia(wideLayout).matches;
+    const scene = new GalaxyScene({
+      canvas,
+      particles: buildSky(galaxies, isWide ? 1 : 0.5),
+      hasMotion,
+      onFrame: overlayPlacer(overlay, chart),
+    });
+    const measure = () => {
+      const { left, top, width, height } = stage.getBoundingClientRect();
+      const free = clearing.getBoundingClientRect();
+      scene.resize(
+        { width, height },
+        { left: free.left - left, top: free.top - top, width: free.width, height: free.height },
+      );
+    };
+    const zoomWithWheel = (event: WheelEvent) => {
+      // On narrow screens the page scrolls, and the wheel should keep doing that.
+      if (!window.matchMedia(wideLayout).matches) return;
+      event.preventDefault();
+      scene.zoom(Math.exp(event.deltaY * 0.0012));
+    };
+
+    measure();
+    const { startView: from } = latest.current;
+    scene.jumpTo((area) => (from ? poseFor(from, chart, area) : poseFromAfar(area)));
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    stage.addEventListener('wheel', zoomWithWheel, { passive: false });
+    sceneRef.current = scene;
+    return () => {
+      observer.disconnect();
+      stage.removeEventListener('wheel', zoomWithWheel);
+      scene.destroy();
+      sceneRef.current = null;
+    };
+  }, [chart, hasMotion]);
+
+  useEffect(() => {
+    sceneRef.current?.flyTo(
+      (area) => poseFor(view, chart, area),
+      flightTimes[view.kind],
+      () => latest.current.onArrive(view),
+    );
+  }, [view, chart, hasMotion]);
+
+  function startDrag(event: PointerEvent) {
+    drag.current = { isDown: true, hasMoved: false, x: event.clientX, y: event.clientY };
+  }
+
+  function moveDrag(event: PointerEvent<HTMLElement>) {
+    const { isDown, hasMoved, x, y } = drag.current;
+    if (!isDown) return;
+    const [dx, dy] = [event.clientX - x, event.clientY - y];
+    if (!hasMoved && Math.hypot(dx, dy) < dragThreshold) return;
+    if (!hasMoved) event.currentTarget.setPointerCapture(event.pointerId);
+    sceneRef.current?.orbit(-dx * radiansPerPixel, dy * radiansPerPixel);
+    drag.current = { isDown: true, hasMoved: true, x: event.clientX, y: event.clientY };
+  }
+
+  function endDrag() {
+    drag.current.isDown = false;
+  }
+
+  /** Letting go after a drag also fires a click, which shouldn't follow the link under it. */
+  function ignoreClickAfterDrag(event: MouseEvent) {
+    if (!drag.current.hasMoved) return;
+    event.preventDefault();
+    event.stopPropagation();
+    drag.current.hasMoved = false;
+  }
+
+  const focusedGalaxyId = view.kind === 'universe' ? null : focusedGalaxy(view, chart);
+
+  return (
+    <>
+      <div
+        ref={stageRef}
+        className="galaxy-map"
+        data-view={view.kind}
+        aria-hidden="true"
+        onPointerDown={startDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onClickCapture={ignoreClickAfterDrag}
+        // Pressing the mouse on a link would move focus into this hidden region.
+        onMouseDown={(event) => event.preventDefault()}
+      >
+        <canvas ref={canvasRef} className="galaxy-map__sky" />
+        <div ref={clearingRef} className="galaxy-map__clearing" />
+        <div ref={overlayRef} className="galaxy-map__overlay">
+          <svg className="galaxy-map__lines">
+            {chart.flatMap(({ galaxy, constellation, stars }) =>
+              stars
+                .slice(1)
+                .map((star, index) => (
+                  <line
+                    key={star.level.id}
+                    data-line={`${stars[index]?.level.id} ${star.level.id}`}
+                    data-shown={galaxy.id === focusedGalaxyId}
+                    stroke={constellation.color}
+                  />
+                )),
+            )}
+          </svg>
+          {galaxies.map((galaxy) => (
+            <a
+              key={galaxy.id}
+              className="map-galaxy"
+              data-galaxy={galaxy.id}
+              data-shown={view.kind === 'universe'}
+              href={galaxyHref(galaxy.id)}
+              tabIndex={-1}
+              draggable={false}
+            >
+              <span className="map-galaxy__name">
+                {galaxy.name}
+                {!openGalaxyIds.includes(galaxy.id) && <span className="lock-mark" />}
+              </span>
+            </a>
+          ))}
+          {chart.map(({ galaxy, constellation }) => (
+            <button
+              key={`${galaxy.id}/${constellation.id}`}
+              type="button"
+              className="map-constellation"
+              data-constellation={`${galaxy.id}/${constellation.id}`}
+              data-shown={galaxy.id === focusedGalaxyId && view.kind === 'galaxy'}
+              style={{ color: constellation.color }}
+              tabIndex={-1}
+              onClick={() => onOpenConstellation(constellation.id)}
+            >
+              {constellation.name}
+            </button>
+          ))}
+          {chart.flatMap(({ galaxy, constellation, stars }) =>
+            stars.map(({ level }, index) => (
+              <a
+                key={level.id}
+                className="map-star"
+                data-star={level.id}
+                data-shown={galaxy.id === focusedGalaxyId}
+                data-named={
+                  highlightedLevelId === level.id ||
+                  (view.kind === 'constellation' && view.constellationId === constellation.id)
+                }
+                data-highlighted={highlightedLevelId === level.id}
+                data-label={index % 2 === 0 ? 'below' : 'above'}
+                href={levelHref(level.id)}
+                style={{ color: constellation.color }}
+                tabIndex={-1}
+                draggable={false}
+                onPointerEnter={() => onHighlight(level.id)}
+                onPointerLeave={() => onHighlight(null)}
+                onClick={(event) => {
+                  if (!hasMotion || !isPlainClick(event)) return;
+                  event.preventDefault();
+                  onTravel(level.id);
+                }}
+              >
+                <span className="map-star__body">
+                  <StarGlyph difficulty={level.difficulty} bestScore={bestScores[level.id]} />
+                </span>
+                <span className="map-star__name">{level.title}</span>
+              </a>
+            )),
+          )}
+        </div>
+      </div>
+      <div className="map-controls" role="group" aria-label="Map zoom">
+        <button type="button" onClick={() => sceneRef.current?.zoom(0.75)} aria-label="Zoom in">
+          +
+        </button>
+        <button type="button" onClick={() => sceneRef.current?.zoom(1.33)} aria-label="Zoom out">
+          −
+        </button>
+      </div>
+    </>
+  );
+}
+
+function focusedGalaxy(
+  view: Exclude<MapView, { kind: 'universe' }>,
+  chart: readonly ChartedConstellation<Recording>[],
+): string | undefined {
+  if (view.kind !== 'star') return view.galaxyId;
+  return chart.find(({ stars }) => stars.some(({ level }) => level.id === view.levelId))?.galaxy.id;
+}
+
+/**
+ * Keeps the links over their stars. This runs every frame, so it writes to the elements
+ * directly instead of going through React.
+ */
+function overlayPlacer(
+  overlay: HTMLElement,
+  chart: readonly ChartedConstellation<Recording>[],
+): (lens: Lens) => void {
+  const find = (attribute: string, id: string) =>
+    overlay.querySelector<HTMLElement>(`[data-${attribute}="${id}"]`);
+  const stars = chart.flatMap(({ stars }) =>
+    stars.map(({ level, position }) => ({
+      id: level.id,
+      position,
+      element: find('star', level.id),
+    })),
+  );
+  const labels = chart.map(({ galaxy, constellation, stars }) => ({
+    galaxy,
+    starIds: stars.map(({ level }) => level.id),
+    element: find('constellation', `${galaxy.id}/${constellation.id}`),
+  }));
+  const galaxyLinks = galaxies.map((galaxy) => ({ galaxy, element: find('galaxy', galaxy.id) }));
+  const lines = [...overlay.querySelectorAll<SVGLineElement>('[data-line]')].map((element) => ({
+    element,
+    ends: (element.dataset.line ?? '').split(' '),
+  }));
+
+  return (lens) => {
+    const points = new Map(stars.map(({ id, position }) => [id, project(position, lens)]));
+    for (const { id, element } of stars) {
+      const point = points.get(id);
+      if (!element || !point) continue;
+      element.style.transform = `translate(${point.x}px, ${point.y}px)`;
+      element.style.visibility = point.isInFront ? '' : 'hidden';
+      element.style.setProperty(
+        '--zoom',
+        Math.min(16, Math.max(0.75, point.scale / 48)).toFixed(3),
+      );
+    }
+    for (const { galaxy, starIds, element } of labels) {
+      const named = starIds.flatMap((id) => points.get(id) ?? []);
+      if (!element || named.length === 0) continue;
+      const heights = named.map(({ y }) => y);
+      const x = named.reduce((sum, point) => sum + point.x, 0) / named.length;
+      // Outside the constellation, on the side facing away from the core.
+      const isBelowCore = (named[0]?.y ?? 0) > project(galaxy.center, lens).y;
+      const y = isBelowCore ? Math.max(...heights) + labelGap : Math.min(...heights) - labelGap;
+      element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    }
+    for (const { galaxy, element } of galaxyLinks) {
+      if (!element) continue;
+      const { x, y, scale } = project(galaxy.center, lens);
+      element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      element.style.setProperty('--reach', `${Math.min(900, galaxy.radius * scale).toFixed(1)}px`);
+    }
+    for (const { element, ends } of lines) {
+      const [from, to] = ends.map((id) => points.get(id));
+      if (!from || !to) continue;
+      element.setAttribute('x1', String(from.x));
+      element.setAttribute('y1', String(from.y));
+      element.setAttribute('x2', String(to.x));
+      element.setAttribute('y2', String(to.y));
+    }
+  };
+}
