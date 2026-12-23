@@ -150,7 +150,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
               designRef.current?.scrollIntoView();
             }}
           >
-            Change it
+            Change the design
           </button>
         )}
         <button

@@ -80,9 +80,9 @@ describe('the ticket sale', () => {
 
   it('leads from the results back to the design', async () => {
     const { user } = open();
-    expect(screen.queryByRole('button', { name: 'Change it' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Change the design' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Run the evening' }));
-    await user.click(await screen.findByRole('button', { name: 'Change it' }));
+    await user.click(await screen.findByRole('button', { name: 'Change the design' }));
     await user.tab();
     expect(screen.getByLabelText('How many')).toHaveFocus();
   });
