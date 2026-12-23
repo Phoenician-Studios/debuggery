@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 import type { CodeLanguage } from '../editor/languages.ts';
 
 /** A step in a track that gets harder as it goes. */
@@ -52,6 +52,11 @@ const trackList = {
         id: 'chance',
         name: 'Chance',
         goal: 'Work out how likely something is before it happens in production.',
+      },
+      {
+        id: 'systems-and-models',
+        name: 'Systems and models',
+        goal: 'Follow the math behind load, experiments, encryption and AI.',
       },
     ],
   },

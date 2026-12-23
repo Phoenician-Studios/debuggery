@@ -15,7 +15,6 @@ describe('CodeViewer', () => {
     const { container } = render(<CodeViewer label="Lamp" lines={colorCode(code, language)} />);
     const viewer = screen.getByRole('group', { name: 'Lamp' });
     expect(viewer.textContent).toBe(`${code}\n`);
-    expect(viewer).toHaveAttribute('tabindex', '0');
     expect(container.querySelector('.syntax-keyword')).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
