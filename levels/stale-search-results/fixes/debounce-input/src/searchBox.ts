@@ -13,6 +13,7 @@ export class SearchBox {
   results: Product[] = [];
   private readonly searchApi: SearchApi;
   private timer: ReturnType<typeof setTimeout> | undefined;
+  private settleSkipped: (() => void) | undefined;
 
   constructor(searchApi: SearchApi) {
     this.searchApi = searchApi;
@@ -20,8 +21,11 @@ export class SearchBox {
 
   onInput(query: string): Promise<void> {
     clearTimeout(this.timer);
+    this.settleSkipped?.();
     return new Promise((resolve) => {
+      this.settleSkipped = resolve;
       this.timer = setTimeout(async () => {
+        this.settleSkipped = undefined;
         this.results = await this.searchApi(query);
         resolve();
       }, 20);
