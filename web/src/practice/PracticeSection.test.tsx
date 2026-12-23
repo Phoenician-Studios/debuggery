@@ -101,16 +101,17 @@ describe('Problems', () => {
     const error = { from: 0, to: 5, line: 1, message: "Type 'string' is not assignable." };
     const check = vi.fn<TypeChecker['check']>(async (code) => (code === 'wrong' ? [error] : []));
     const stop = vi.fn();
+    const startTypeChecker = vi.fn(() => ({ check, stop }));
     const { container, unmount } = render(
       <PracticeSection
         route={{ screen: 'problem', problemId: problem.id }}
         store={inMemoryStore()}
         startRun={startRun}
-        startTypeChecker={() => ({ check, stop })}
+        startTypeChecker={startTypeChecker}
       />,
     );
     const types = within(screen.getByRole('region', { name: 'Type errors' }));
-    expect(types.getByText('Loading the type checker…')).toBeInTheDocument();
+    type('fine');
     expect(await types.findByText('No type errors.')).toBeInTheDocument();
 
     type('wron');
@@ -126,8 +127,36 @@ describe('Problems', () => {
 
     await runTests();
     expect(await screen.findByText("Your code didn't run.")).toBeInTheDocument();
+    expect(startTypeChecker).toHaveBeenCalledOnce();
     unmount();
     expect(stop).toHaveBeenCalled();
+  });
+
+  it('leaves the type checker alone until the first edit', async () => {
+    vi.useFakeTimers();
+    try {
+      const startTypeChecker = vi.fn(() => ({
+        check: () => new Promise<never>(() => undefined),
+        stop: () => undefined,
+      }));
+      render(
+        <PracticeSection
+          route={{ screen: 'problem', problemId: problem.id }}
+          store={inMemoryStore()}
+          startTypeChecker={startTypeChecker}
+        />,
+      );
+      await act(() => vi.advanceTimersByTimeAsync(5_000));
+      expect(startTypeChecker).not.toHaveBeenCalled();
+      expect(screen.getByText('Type errors show here once you start typing.')).toBeInTheDocument();
+
+      type('edited');
+      await act(() => vi.advanceTimersByTimeAsync(5_000));
+      expect(startTypeChecker).toHaveBeenCalledOnce();
+      expect(screen.getByText('Loading the type checker…')).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("says so when the type checker doesn't load, and still runs the tests", async () => {
@@ -142,6 +171,7 @@ describe('Problems', () => {
         })}
       />,
     );
+    type(`${problem.starter}\n`);
     expect(await screen.findByText(/^The type checker didn’t load\./)).toBeInTheDocument();
     await runTests();
     expect(await screen.findByText(/^\d of \d tests fail\.$/)).toBeInTheDocument();
