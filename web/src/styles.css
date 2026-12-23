@@ -579,9 +579,10 @@ button:disabled {
   text-align: center;
 }
 
-.welcome__others {
-  margin: 1.1rem 0 0;
-  color: var(--ink-soft);
+.welcome__explain {
+  display: block;
+  min-height: 2.75rem;
+  margin: 0.4rem auto 0;
 }
 
 .next-up {
