@@ -17,7 +17,37 @@ describe('describeScene', () => {
       links: [{ from: 'a', to: 'c' }],
       tags: [{ id: 'low', text: 'low', at: 'a' }],
     };
-    expect(describeScene(scene)).toBe('a (low, leads to c), empty. c (out of the running).');
+    expect(describeScene(scene)).toBe('a (low, leads to c), empty. c (set aside).');
+  });
+});
+
+describe('describeScene with items in slots', () => {
+  const slots = [0, 1].map((column) =>
+    box(`slot ${column}`, column, 0, { text: '', look: 'empty' }),
+  );
+
+  it('only calls a slot empty when nothing is in it', () => {
+    expect(describeScene({ boxes: [...slots, box('a', 0, 0)] })).toBe('a, empty.');
+  });
+
+  it('gives the tag of a taken slot to the item in it', () => {
+    const tags = [
+      { id: 'front', text: 'front', at: 'slot 0' },
+      { id: 'next', text: 'next', at: 'slot 1' },
+    ];
+    expect(describeScene({ boxes: [...slots, box('a', 0, 0)], tags })).toBe(
+      'a (front), empty (next).',
+    );
+  });
+});
+
+describe('describeScene with text on a link', () => {
+  it('says what the link costs', () => {
+    const scene = {
+      boxes: [box('a', 0, 0), box('b', 1, 0)],
+      links: [{ from: 'a', to: 'b', text: '5' }],
+    };
+    expect(describeScene(scene)).toBe('a (leads to b for 5), b.');
   });
 });
 

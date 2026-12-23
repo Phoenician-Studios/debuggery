@@ -13,7 +13,11 @@ function hash(key: string): number {
 const slotOf = (key: string) => hash(key) % slotCount;
 
 /** The map after adding these keys in turn. */
-function sceneWith(keys: readonly string[], looks: Partial<Record<string, Look>> = {}): Scene {
+function sceneWith(
+  keys: readonly string[],
+  looks: Partial<Record<string, Look>> = {},
+  found?: string,
+): Scene {
   const slots = Array.from({ length: slotCount }, (_, slot) => ({
     id: `slot ${slot}`,
     text: `${slot}`,
@@ -38,6 +42,7 @@ function sceneWith(keys: readonly string[], looks: Partial<Record<string, Look>>
     links: chains.flatMap((chain, slot) =>
       chain.map((key, position) => ({ from: chain[position - 1] ?? `slot ${slot}`, to: key })),
     ),
+    tags: found === undefined ? [] : [{ id: 'found', text: 'found it', at: found }],
   };
 }
 
@@ -70,7 +75,7 @@ export const hashMap: Walkthrough = {
     },
     {
       says: 'The second is eat. We never looked at milk, or at any other slot.',
-      scene: sceneWith(['tea', 'milk', 'eat'], { eat: 'changed' }),
+      scene: sceneWith(['tea', 'milk', 'eat'], { eat: 'current' }, 'eat'),
     },
   ],
 };

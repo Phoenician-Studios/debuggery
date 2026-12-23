@@ -41,19 +41,21 @@ export function StepScene({ scene, frame }: { scene: Scene; frame: Frame }) {
           <path d="M0 0L8 4L0 8Z" />
         </marker>
       </defs>
-      {links.map(({ from, to, look = 'plain', arrow = false }) => {
+      {links.map(({ from, to, text, look = 'plain', arrow = false }) => {
         const [first, second] = [boxWithId.get(from), boxWithId.get(to)];
         if (!first || !second) return null;
         const { start, end } = placeLink(first, second, frame);
         const line = `M${start.x} ${start.y}L${end.x} ${end.y}`;
         return (
           // A link that moves is drawn again and fades in.
-          <path
-            key={`${from} ${to} ${line}`}
-            className={`steps__link steps__link--${look}`}
-            d={line}
-            markerEnd={arrow ? `url(#${arrowId})` : undefined}
-          />
+          <g key={`${from} ${to} ${line}`} className={`steps__link steps__link--${look}`}>
+            <path d={line} markerEnd={arrow ? `url(#${arrowId})` : undefined} />
+            {text && (
+              <text x={(start.x + end.x) / 2} y={(start.y + end.y) / 2} dy="0.35em">
+                {text}
+              </text>
+            )}
+          </g>
         );
       })}
       {boxes.map((box) => (

@@ -17,6 +17,8 @@ export interface Link {
   from: string;
   to: string;
   look?: 'plain' | 'current';
+  /** Written on the middle of the link, such as what it costs to follow. */
+  text?: string;
   /** Draws an arrowhead, for a link that only goes one way. */
   arrow?: boolean;
 }
@@ -48,16 +50,28 @@ export interface Walkthrough {
 const lookWords: Partial<Record<Look, string>> = {
   current: 'looking at it',
   changed: 'just changed',
-  faded: 'out of the running',
+  faded: 'set aside',
 };
 
 /** Puts a scene into words, row by row, for a reader who can't see it. */
 export function describeScene({ boxes, links = [], tags = [] }: Scene): string {
   const textOf = (id: string) => boxes.find((box) => box.id === id)?.text ?? id;
+  const isCovered = (slot: Box) =>
+    slot.look === 'empty' && slot.text === '' && coverOf(slot) !== slot;
+  const coverOf = (slot: Box) =>
+    boxes.find((box) => box.text !== '' && box.column === slot.column && box.row === slot.row) ??
+    slot;
+  /** The box that a tag seems to point at, which is the item when its slot isn't free. */
+  const taggedBox = ({ at }: Tag) => {
+    const slot = boxes.find((box) => box.id === at);
+    return slot && isCovered(slot) ? coverOf(slot).id : at;
+  };
   const describeBox = ({ id, text, look = 'plain' }: Box) => {
-    const targets = links.filter(({ from }) => from === id).map(({ to }) => textOf(to));
+    const targets = links
+      .filter(({ from }) => from === id)
+      .map(({ to, text }) => textOf(to) + (text ? ` for ${text}` : ''));
     const details = [
-      ...tags.filter(({ at }) => at === id).map((tag) => tag.text),
+      ...tags.filter((tag) => taggedBox(tag) === id).map((tag) => tag.text),
       ...(lookWords[look] ? [lookWords[look]] : []),
       ...(targets.length > 0 ? [`leads to ${targets.join(' and ')}`] : []),
     ];
@@ -65,10 +79,11 @@ export function describeScene({ boxes, links = [], tags = [] }: Scene): string {
     return details.length > 0 ? `${name} (${details.join(', ')})` : name;
   };
 
-  const rows = [...new Set(boxes.map(({ row }) => row))].sort((a, b) => a - b);
+  const shown = boxes.filter((box) => !isCovered(box));
+  const rows = [...new Set(shown.map(({ row }) => row))].sort((a, b) => a - b);
   return rows
     .map((row) => {
-      const inRow = boxes.filter((box) => box.row === row).sort((a, b) => a.column - b.column);
+      const inRow = shown.filter((box) => box.row === row).sort((a, b) => a.column - b.column);
       return `${inRow.map(describeBox).join(', ')}.`;
     })
     .join(' ');

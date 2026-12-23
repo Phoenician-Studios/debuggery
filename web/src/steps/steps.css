@@ -11,7 +11,7 @@
   display: block;
   width: 100%;
   height: auto;
-  margin: 0 auto;
+  margin: 0 auto 0.75rem;
 }
 
 .steps__box,
@@ -67,14 +67,31 @@
   font-size: 14px;
 }
 
+/* The thick outline clears any line behind the text. */
+.steps__tag text,
+.steps__link text {
+  stroke: var(--panel);
+  stroke-width: 6;
+  paint-order: stroke;
+}
+
 .steps__link {
-  fill: none;
-  stroke: var(--code-muted);
-  stroke-width: 1.75;
   animation: steps-appear 0.25s ease-out;
 }
 
-.steps__link--current {
+.steps__link path {
+  fill: none;
+  stroke: var(--code-muted);
+  stroke-width: 1.75;
+}
+
+.steps__link text {
+  fill: var(--ink);
+  font-size: 16px;
+  text-anchor: middle;
+}
+
+.steps__link--current path {
   stroke: var(--starlight);
   stroke-width: 3;
 }

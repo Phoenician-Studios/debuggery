@@ -4,6 +4,8 @@ import type { Step } from '../../steps/scene.ts';
 import { findTopic } from '../catalog.ts';
 import { searchFor } from './binarySearch.ts';
 import { drawings } from './drawings.ts';
+import { fewestStamps } from './dynamicProgramming.ts';
+import { searchInRings } from './graphSearch.ts';
 import { addToHeap } from './heap.ts';
 
 const textsInRow = ({ scene }: Step, row: number) =>
@@ -65,5 +67,25 @@ describe('addToHeap', () => {
     const steps = addToHeap([1, 4], 3);
     expect(textsInRow(lastOf(steps), 3)).toEqual(['1', '4', '3']);
     expect(lastOf(steps).says).toContain('Everything is in order');
+  });
+});
+
+describe('searchInRings', () => {
+  it('gives every town its number of roads from A', () => {
+    const { scene } = lastOf(searchInRings());
+    expect(scene.tags?.map(({ at, text }) => `${at}${text}`)).toEqual([
+      'A0',
+      'B1',
+      'C1',
+      'D2',
+      'E2',
+      'F3',
+    ]);
+  });
+});
+
+describe('fewestStamps', () => {
+  it('finds two stamps of 3 for 6, where the largest first would need three', () => {
+    expect(fewestStamps()).toEqual([0, 1, 2, 1, 1, 2, 2]);
   });
 });
