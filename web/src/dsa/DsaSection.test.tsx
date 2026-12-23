@@ -67,7 +67,7 @@ describe('a topic', () => {
 
     expect(await screen.findByRole('heading', { name: 'Stacks' })).toHaveFocus();
     expect(screen.getByRole('radio', { name: /TypeScript/ })).toBeChecked();
-    expect(screen.getByRole('heading', { name: 'In TypeScript' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'In TypeScript 7.1' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
@@ -80,7 +80,7 @@ describe('a topic', () => {
     const java = await codeNamed('Linked nodes, in Java');
     expect(within(java).getByRole('textbox')).toHaveTextContent('record Node<T>');
     expect(within(java).queryByRole('button', { name: 'Run it' })).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'In Java' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'In Java 27' })).toBeInTheDocument();
     expect(window.location.hash).toBe('#/dsa/stack/java');
     expect(screen.getByRole('link', { name: /^Next: / })).toHaveAttribute(
       'href',

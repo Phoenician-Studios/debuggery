@@ -13,6 +13,7 @@
 .topic {
   /* useKeepPlace looks after this, and the two would add up. */
   overflow-anchor: none;
+  position: relative;
   /* Wide enough for the longest line of code. The text stays at a comfortable width. */
   max-width: 59rem;
 }
@@ -22,7 +23,7 @@
 }
 
 /* Keeps whatever takes focus clear of the switch. */
-.topic :is(h2, a, button, [tabindex]) {
+.topic :is(h2, h3, a, button, [tabindex]) {
   scroll-margin-top: 5.5rem;
 }
 
@@ -31,29 +32,88 @@
   color: var(--ink-soft);
 }
 
+.topic h3 {
+  margin-top: 2rem;
+  font-size: 1.05rem;
+}
+
+.topic__contents {
+  margin-bottom: 1.25rem;
+}
+
+.topic__contents summary {
+  width: fit-content;
+  padding: 0.6rem 0;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
 .topic__contents ul {
-  margin: 0 0 1.25rem;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .topic__contents .text-button {
+  padding: 0.5rem 0;
   text-align: left;
 }
 
-.language-switch {
+@media (min-width: 80rem) {
+  /* In the margin, for as long as the page scrolls. Taking no height keeps the text where it is. */
+  .topic__contents {
+    position: sticky;
+    top: 5.5rem;
+    left: 100%;
+    float: right;
+    width: 13rem;
+    height: 0;
+    margin: 0 -15rem 0 0;
+  }
+
+  .topic__contents p {
+    margin: 0 0 0.25rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+
+  .topic__contents .text-button {
+    padding: 0.25rem 0;
+    font-size: 0.9rem;
+    text-decoration: none;
+  }
+
+  .topic__contents .text-button:hover {
+    text-decoration: underline;
+  }
+}
+
+/* Solid up to the top edge, so the text doesn't show above the switch as it scrolls past. */
+.language-bar {
   position: sticky;
-  top: 0.5rem;
+  top: 0;
   z-index: 2;
+  margin-top: 2.5rem;
+  padding: 0.5rem 0;
+  background: var(--space);
+}
+
+.language-bar + section > h2 {
+  margin-top: 1.25rem;
+}
+
+.language-switch {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
+  width: max-content;
+  max-width: 100%;
   min-width: 0;
-  margin: 0 0 1.5rem;
+  margin: 0;
   padding: 0.25rem;
   border: 1px solid var(--line);
   border-radius: 2rem;
   background: var(--panel);
-  box-shadow: 0 0 0.5rem 0.25rem var(--space);
 }
 
 /* The marker that slides to the chosen language. */
@@ -77,6 +137,7 @@
   justify-content: center;
   column-gap: 0.4rem;
   min-height: 2.75rem;
+  padding: 0 1rem;
   border-radius: 2rem;
   font-weight: 650;
   line-height: 1.15;
@@ -138,6 +199,11 @@
 }
 
 @media (width < 40rem) {
+  /* The heading of each language's section says which version it is. */
+  .language-switch__version {
+    display: none;
+  }
+
   .cost-table {
     font-size: 0.9rem;
   }

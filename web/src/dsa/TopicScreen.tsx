@@ -5,6 +5,7 @@ import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { loadTopicContent, topics, type LoadContent } from './catalog.ts';
+import { Contents, sectionHeadingId } from './Contents.tsx';
 import { CostTable } from './CostTable.tsx';
 import { topicHref, topicsHref } from './dsaRoute.ts';
 import { LanguageExample } from './LanguageExample.tsx';
@@ -33,7 +34,9 @@ export default function TopicScreen({
   const pageRef = useRef<HTMLElement>(null);
   const rememberPlace = useKeepPlace(pageRef, language);
   const next = topics[topics.indexOf(topic) + 1];
-  const { name } = findLanguage(language);
+  const { name, version } = findLanguage(language);
+  const inLanguage = `In ${name} ${version}`;
+  const buildsTitle = `${countWords[builds.length] ?? builds.length} ways to build it`;
   const buildTitle = (id: string) => topic.builds.find((build) => build.id === id)?.title ?? id;
 
   const changeLanguage = (chosen: LanguageId) => {
@@ -55,11 +58,10 @@ export default function TopicScreen({
       <Contents
         sections={[
           { id: 'costs', title: 'What it costs' },
-          ...topic.builds.map(({ id, title }) => ({ id, title: `Build it: ${title}` })),
-          { id: 'language', title: `In ${name}` },
+          ...topic.builds,
+          { id: 'language', title: inLanguage },
         ]}
       />
-      <LanguageSwitch language={language} onChange={changeLanguage} />
 
       <ProseHtml html={overviewHtml} />
 
@@ -70,21 +72,25 @@ export default function TopicScreen({
         <CostTable topic={topic} />
       </Section>
 
-      {builds.map(({ id, notesHtml, code, output }) => (
-        <Section key={id} id={id} title={`Build it: ${buildTitle(id)}`}>
-          <ProseHtml html={notesHtml} />
-          <LanguageExample
-            key={language}
-            label={`${buildTitle(id)}, in ${name}`}
-            language={language}
-            code={code[language]}
-            output={output}
-            startRun={startRun}
-          />
-        </Section>
-      ))}
+      <LanguageSwitch language={language} onChange={changeLanguage} />
 
-      <Section id="language" title={`In ${name}`}>
+      <Section id="builds" title={buildsTitle}>
+        {builds.map(({ id, notesHtml, code, output }) => (
+          <Section key={id} id={id} title={buildTitle(id)} heading="h3">
+            <ProseHtml html={notesHtml} />
+            <LanguageExample
+              key={language}
+              label={`${buildTitle(id)}, in ${name}`}
+              language={language}
+              code={code[language]}
+              output={output}
+              startRun={startRun}
+            />
+          </Section>
+        ))}
+      </Section>
+
+      <Section id="language" title={inLanguage}>
         {languageNotes[language].map((part, index) =>
           part.kind === 'prose' ? (
             <ProseHtml key={`${language}-${index}`} html={part.html} />
@@ -111,43 +117,23 @@ export default function TopicScreen({
   );
 }
 
-const headingId = (section: string) => `topic-${section}`;
+const countWords: Readonly<Record<number, string>> = { 2: 'Two', 3: 'Three', 4: 'Four' };
 
-interface SectionLink {
+interface SectionProps {
   id: string;
   title: string;
+  heading?: 'h2' | 'h3';
+  children: ReactNode;
 }
 
-function Section({ id, title, children }: SectionLink & { children: ReactNode }) {
+function Section({ id, title, heading: Heading = 'h2', children }: SectionProps) {
   return (
-    <section aria-labelledby={headingId(id)}>
-      <h2 id={headingId(id)} tabIndex={-1}>
+    <section aria-labelledby={sectionHeadingId(id)}>
+      <Heading id={sectionHeadingId(id)} tabIndex={-1}>
         {title}
-      </h2>
+      </Heading>
       {children}
     </section>
-  );
-}
-
-/** Buttons instead of links, because the address after the # says which page is open. */
-function Contents({ sections }: { sections: readonly SectionLink[] }) {
-  const goTo = (id: string) => {
-    const heading = document.getElementById(headingId(id));
-    heading?.scrollIntoView();
-    heading?.focus({ preventScroll: true });
-  };
-  return (
-    <nav className="topic__contents" aria-label="On this page">
-      <ul>
-        {sections.map(({ id, title }) => (
-          <li key={id}>
-            <button type="button" className="text-button" onClick={() => goTo(id)}>
-              {title}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </nav>
   );
 }
 
