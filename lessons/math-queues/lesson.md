@@ -1,8 +1,8 @@
-A server takes 10 ms for each request. At lunchtime it's busy half of the time and answers in about 20 ms. By evening there's 1.9 times as much traffic, it's busy 95% of the time, and answers take 200 ms. Nothing broke. Nearly all of that is waiting in line.
+A server spends 10 ms on a request on average. Many are quicker, and a few take much longer. At lunchtime it's busy half of the time and answers in about 20 ms. By evening there's 1.9 times as much traffic, it's busy 95% of the time, and answers take 200 ms. Nothing broke. Nearly all of that is waiting in line.
 
 ## Where the line comes from
 
-If a request arrived exactly every 11 ms, a server that needs 10 ms would never have a line. Real requests come in bunches. This example gives the same server the same number of requests in two ways: evenly spaced, and at random moments.
+If a request arrived exactly every 11 ms, a server that needs 10 ms would never have a line. Real requests come in bunches. This example gives the same server the same number of requests in two ways: evenly spaced, and at random moments. To show what the bunching does by itself, every request here takes exactly 10 ms.
 
 ```ts
 let seed = 7;
@@ -40,7 +40,7 @@ The server is busy 91% of the time in both cases. With even spacing nobody waits
 
 ## The curve
 
-When some requests also take longer than others, there's a simple formula for the average time from arriving to being done: the time the work takes, divided by the share of time the server is free.
+In the example every request took the same time. On a real server some take longer than others, and one slow request holds up everybody behind it. If the work times vary at random the way the gaps did, there's a simple formula for the average time from arriving to being done: the time the work takes, divided by the share of time the server is free.
 
 ```ts
 const averageTime = (work: number, busy: number) => work / (1 - busy);
@@ -59,7 +59,7 @@ for (const busy of [0.5, 0.8, 0.9, 0.95, 0.99]) {
 
 From 50% to 80% busy costs you 30 ms. From 95% to 99% costs 800 ms. Each time the free share halves, the time doubles.
 
-The formula assumes random arrivals, one server, and work that varies in length. Your numbers will differ, but the shape won't: flat for a long while, then very steep. That's why many teams add servers at 60 or 70% and don't wait for 95%.
+The formula assumes one server, with random arrivals and work times that vary in that same way. When every request takes exactly the same time, the wait is half as long, which is why the first example measured about 50 ms at 91% busy and not 100. Your numbers will differ, but the shape won't: flat for a long while, then very steep. That's why many teams add servers at 60 or 70% and don't wait for 95%.
 
 ## A second server
 
