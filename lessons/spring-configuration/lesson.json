@@ -1,0 +1,9 @@
+{
+  "id": "spring-configuration",
+  "track": "spring",
+  "order": 4,
+  "title": "Configuration",
+  "summary": "Settings that change between your laptop and production.",
+  "minutes": 5,
+  "concepts": ["configuration"]
+}

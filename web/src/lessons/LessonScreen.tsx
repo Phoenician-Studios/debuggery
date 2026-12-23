@@ -1,11 +1,13 @@
 import { relatedBy } from '../concepts/concepts.ts';
-import { lessonHref, lessonsHref, problemHref } from '../practice/practiceRoute.ts';
+import { lessonHref, trackHref, problemHref } from '../practice/practiceRoute.ts';
 import { ProseHtml } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
-import { lessons, type Lesson } from './catalog.ts';
+import { lessonsIn, type Lesson } from './catalog.ts';
 import { Example } from './Example.tsx';
+import { ReadOnlyExample } from './ReadOnlyExample.tsx';
+import { findTrack } from './tracks.ts';
 
 interface LessonScreenProps {
   lesson: Lesson;
@@ -14,23 +16,35 @@ interface LessonScreenProps {
 
 export function LessonScreen({ lesson, startRun }: LessonScreenProps) {
   const headingRef = usePageHeading();
-  const next = lessons[lessons.indexOf(lesson) + 1];
+  const track = findTrack(lesson.track);
+  const inTrack = lessonsIn(lesson.track);
+  const next = inTrack[inTrack.indexOf(lesson) + 1];
   const exampleNumber = (index: number) =>
     lesson.parts.slice(0, index + 1).filter((part) => part.kind === 'example').length;
 
   return (
     <article className="lesson">
-      <a className="back-link" href={lessonsHref}>
-        ← All lessons
+      <a className="back-link" href={trackHref(lesson.track)}>
+        ← {track.name} lessons
       </a>
       <h1 ref={headingRef} tabIndex={-1}>
         {lesson.title}
       </h1>
-      <p className="practice-card__meta">{lesson.minutes} min</p>
+      <p className="practice-card__meta">
+        {track.name} · {lesson.minutes} min
+      </p>
 
       {lesson.parts.map((part, index) =>
         part.kind === 'prose' ? (
           <ProseHtml key={index} html={part.html} />
+        ) : !track.runsInBrowser ? (
+          <ReadOnlyExample
+            key={index}
+            label={`Example ${exampleNumber(index)}`}
+            code={part.code}
+            output={part.output}
+            language={track.language}
+          />
         ) : (
           <Example
             key={index}
@@ -42,7 +56,7 @@ export function LessonScreen({ lesson, startRun }: LessonScreenProps) {
         ),
       )}
 
-      <PracticeLinks lesson={lesson} />
+      {track.runsInBrowser && <PracticeLinks lesson={lesson} />}
       {next && (
         <a className="button" href={lessonHref(next.id)}>
           Next lesson: {next.title} →

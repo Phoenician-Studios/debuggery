@@ -38,7 +38,9 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
 
-**Lesson**: a short read about one idea, with examples the player can change and run. It never uses or names a Level. _Avoid:_ tutorial, course, post.
+**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the JavaScript and TypeScript ones. It never uses or names a Level. _Avoid:_ tutorial, course, post.
+
+**Track**: the subject a Lesson belongs to, such as Java or React. The list is in `web/src/lessons/tracks.ts`. _Avoid:_ category, course, section.
 
 **Learn**: the section of the site for reading. It lists every Track. _Avoid:_ Resources, academy.
 

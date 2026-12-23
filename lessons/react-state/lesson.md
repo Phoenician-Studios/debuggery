@@ -1,0 +1,121 @@
+A component is a function. React calls it to find out what the screen should look like, and calls it again when its state changes. Each call sees its own fixed values.
+
+The examples in these lessons use Testing Library to stand in for a person: `render` puts a component on a page and `fireEvent` clicks it.
+
+```tsx
+import { fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+
+function Likes() {
+  const [likes, setLikes] = useState(0);
+  console.log(`drawing with ${likes}`);
+
+  function handleClick() {
+    setLikes(likes + 1);
+    console.log(`in the handler it is still ${likes}`);
+  }
+
+  return <button onClick={handleClick}>{likes} likes</button>;
+}
+
+render(<Likes />);
+fireEvent.click(screen.getByRole('button'));
+console.log(screen.getByRole('button').textContent);
+```
+
+```output
+drawing with 0
+in the handler it is still 0
+drawing with 1
+1 likes
+```
+
+`setLikes` doesn't change `likes`. It asks React to call `Likes` again later with a new value. Until then, this call goes on with the number it started with, which is why logging right after a setter confuses so many people.
+
+## Building on the last value
+
+Three calls to `setLikes(likes + 1)` in one handler add one, because all three read the same snapshot. Pass a function when the new value depends on the old one.
+
+```tsx
+import { fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+
+function Score() {
+  const [score, setScore] = useState(0);
+  const addThreeWrong = () => {
+    setScore(score + 1);
+    setScore(score + 1);
+    setScore(score + 1);
+  };
+  const addThree = () => {
+    setScore((current) => current + 1);
+    setScore((current) => current + 1);
+    setScore((current) => current + 1);
+  };
+  return (
+    <>
+      <p>{score}</p>
+      <button onClick={addThreeWrong}>wrong</button>
+      <button onClick={addThree}>right</button>
+    </>
+  );
+}
+
+const { container } = render(<Score />);
+const score = () => container.querySelector('p')?.textContent;
+fireEvent.click(screen.getByText('wrong'));
+console.log(score());
+fireEvent.click(screen.getByText('right'));
+console.log(score());
+```
+
+```output
+1
+4
+```
+
+The same thing happens in timers and after an `await`. By then the snapshot may be old, and the function form still gets the current value.
+
+## Make a new one, don't change the old one
+
+React compares the old and new state with `Object.is`. If you push into an array and set the same array again, it's the same object, so React sees no change and draws nothing.
+
+```tsx
+import { fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+
+function Guests() {
+  const [names, setNames] = useState(['Ana']);
+  return (
+    <>
+      <p>{names.join(', ')}</p>
+      <button
+        onClick={() => {
+          names.push('Ben');
+          setNames(names);
+        }}
+      >
+        push
+      </button>
+      <button onClick={() => setNames([...names, 'Cleo'])}>copy</button>
+    </>
+  );
+}
+
+const { container } = render(<Guests />);
+fireEvent.click(screen.getByText('push'));
+console.log(container.querySelector('p')?.textContent);
+fireEvent.click(screen.getByText('copy'));
+console.log(container.querySelector('p')?.textContent);
+```
+
+```output
+Ana
+Ana, Ben, Cleo
+```
+
+Ben was in the array all along, and only appeared when something else caused a redraw. Bugs like this seem to come and go at random. Use `map`, `filter` and spread, which all make a new array.
+
+## Keep less state
+
+If you can work a value out from props or other state, work it out while drawing. A `fullName` kept next to `firstName` and `lastName` is one more thing to forget to update. When two components need the same state, move it up to the closest parent they share and pass it down.
