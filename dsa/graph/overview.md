@@ -7,6 +7,6 @@ The hard part is usually noticing that you have one. "Can I get from here to the
 - **Remember where you've been.** Graphs can loop back on themselves. A search that doesn't keep a set of visited nodes can run forever, and that's the most common mistake.
 - **Know whether edges have a direction.** A road goes both ways and has to be stored on both sides. "Depends on" goes one way. Forgetting the second side gives a graph that half works.
 - **Know whether edges have a weight.** If every step costs the same, breadth-first search finds the shortest path. If roads have lengths, you need Dijkstra's algorithm.
-- **Most real graphs are sparse.** A person knows a few hundred others, out of billions. That's why lists of neighbours are the usual choice.
+- **Most real graphs are sparse.** A person knows a few hundred others, out of billions. That's why lists of neighbors are the usual choice.
 - **It might be in pieces.** Starting from one node only reaches its own piece. To cover everything, start again from each node you haven't seen.
-- **You don't always need to build it.** On a map made of squares, the neighbours are the squares next to you. Work them out when you need them.
+- **You don't always need to build it.** On a map made of squares, the neighbors are the squares next to you. Work them out when you need them.

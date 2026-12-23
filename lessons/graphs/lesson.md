@@ -1,6 +1,6 @@
 A graph is a set of things and the connections between them: people and who they know, pages and where they link. Interview questions rarely say "graph". They say "depends on", "is connected to" or "can reach".
 
-In code, a `Map` from each thing to its neighbours is usually enough.
+In code, a `Map` from each thing to its neighbors is usually enough.
 
 ```ts
 const tells = new Map([
@@ -21,7 +21,7 @@ These connections go one way. Ana tells Bo, but Bo doesn't tell Ana. When a conn
 
 ## Walking through it
 
-Who hears a rumour that starts with Ana? Keep a list of people still to visit and a Set of people you've already reached.
+Who hears a rumor that starts with Ana? Keep a list of people still to visit and a Set of people you've already reached.
 
 ```ts
 const tells = new Map([

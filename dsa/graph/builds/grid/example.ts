@@ -17,7 +17,7 @@ class Graph {
     return this.#cells[this.#numberOf(a)][this.#numberOf(b)];
   }
 
-  neighbours(node: string): string[] {
+  neighbors(node: string): string[] {
     const row = this.#cells[this.#numberOf(node)];
     return [...this.#numbers.keys()].filter((_, column) => row[column]);
   }
@@ -40,7 +40,7 @@ roads.connect('Ashford', 'Brook');
 roads.connect('Ashford', 'Clay');
 roads.connect('Clay', 'Dunmore');
 
-console.log(`Next to Ashford: ${roads.neighbours('Ashford').join(' ')}`);
+console.log(`Next to Ashford: ${roads.neighbors('Ashford').join(' ')}`);
 console.log(`Brook to Clay: ${roads.isConnected('Brook', 'Clay')}`);
 console.log(`Clay to Ashford: ${roads.isConnected('Clay', 'Ashford')}`);
 console.log(`${roads}`);

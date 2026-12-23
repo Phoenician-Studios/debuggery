@@ -1,0 +1,32 @@
+{
+  "id": "coupon-regex-global",
+  "title": "Every other coupon",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "difficulty": "easy",
+  "topics": ["regular expressions", "shared state"],
+  "bugReport": "Customers with two coupons say the second one is always rejected, and support can make it work by asking them to remove the first. One customer pasted the same code three times in a row while chatting with us: it worked, failed, then worked again. Every code they tried is valid and live in the pricing service.",
+  "show": ["src/coupons.js"],
+  "fixes": [
+    {
+      "id": "drop-the-g-flag",
+      "summary": "Remove the g flag from the pattern.",
+      "snippet": "const couponPattern = /^[A-Z]+-?\\d{2,4}$/;",
+      "correct": true
+    },
+    {
+      "id": "wrap-the-filter-callback",
+      "summary": "Wrap isValidCoupon in an arrow function, so filter doesn't pass it the index and the array.",
+      "snippet": "return codes.filter((code) => isValidCoupon(code));",
+      "correct": false
+    },
+    {
+      "id": "drop-the-anchors",
+      "summary": "Remove the g flag and the ^ and $ anchors, since the pattern only needs to find a code.",
+      "snippet": "const couponPattern = /[A-Z]+-?\\d{2,4}/;",
+      "correct": false
+    }
+  ],
+  "explanation": "A regular expression with the g flag remembers where its last match ended in lastIndex, and test() starts searching from there next time. After SPRING-2027 matched, lastIndex was 11, so the search for WELCOME10, which is only 9 characters long, started past its end and failed. A failed test() sets lastIndex back to 0, which is why the same code worked, failed and worked again. The probes show lastIndex at 11 before the second test. Wrapping the filter callback changes nothing, because the pattern is shared by every call either way. Dropping the anchors as well fixes the alternating but lets through any string with a code inside it, like SPRING-2027 OR 1=1.",
+  "bestPractice": "Use the g flag only when you want every match in one string, with matchAll or replaceAll. A pattern kept in a module-level constant is shared state, and with g or y it carries lastIndex from one call to the next. To check whether a whole string matches, use ^ and $ with no g flag."
+}

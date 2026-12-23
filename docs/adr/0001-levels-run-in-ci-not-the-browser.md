@@ -4,7 +4,7 @@ Status: Accepted (2026-12-21)
 
 ## Context
 
-Bug Hunt needs to show players what a program really did (Probes) and to prove that a fix works. Running player-facing code live would mean either a server that runs strangers' code, which costs money and needs a sandbox, or a language runtime in the browser, which rules out Java and Spring Boot. Clement wants Spring Boot covered, because almost no coding game covers backend frameworks.
+Bug Hunt needs to show players what a program really did (Probes) and to prove that a fix works. Running player-facing code live would mean either a server that runs strangers' code, which costs money and needs a sandbox, or a language runtime in the browser, which rules out Java and Spring Boot. Spring Boot has to be covered, because almost no coding game covers backend frameworks.
 
 ## Decision
 

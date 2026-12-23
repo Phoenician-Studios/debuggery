@@ -178,4 +178,4 @@ Ben's transaction failed. When he tries again, he'll see that he's the only one 
 
 Most applications stay on the default and protect the few places that matter with a constraint, a single `update` or `for update`. Reach for `serializable` when a rule covers several rows and you can't write it as a constraint.
 
-The names are standard and the behaviour isn't. MySQL starts on its own version of `repeatable read`, which works differently. Look yours up before you rely on it.
+The names are standard and the behavior isn't. MySQL starts on its own version of `repeatable read`, which works differently. Look yours up before you rely on it.

@@ -82,6 +82,11 @@ const trackList = {
         name: 'When data is in two places',
         goal: 'Say which copy can be wrong, for how long, and who will notice.',
       },
+      {
+        id: 'putting-it-together',
+        name: 'Putting a design together',
+        goal: 'Size a system before you build it, and know whether it works once people use it.',
+      },
     ],
   },
   java: {

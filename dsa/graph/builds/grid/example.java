@@ -18,7 +18,7 @@ class Graph {
         return cells[numberOf(a)][numberOf(b)];
     }
 
-    List<String> neighbours(String node) {
+    List<String> neighbors(String node) {
         var row = cells[numberOf(node)];
         return nodes.stream().filter(other -> row[numberOf(other)]).toList();
     }
@@ -47,7 +47,7 @@ void main() {
     roads.connect("Ashford", "Clay");
     roads.connect("Clay", "Dunmore");
 
-    IO.println("Next to Ashford: " + String.join(" ", roads.neighbours("Ashford")));
+    IO.println("Next to Ashford: " + String.join(" ", roads.neighbors("Ashford")));
     IO.println("Brook to Clay: " + roads.isConnected("Brook", "Clay"));
     IO.println("Clay to Ashford: " + roads.isConnected("Clay", "Ashford"));
     IO.println(roads);

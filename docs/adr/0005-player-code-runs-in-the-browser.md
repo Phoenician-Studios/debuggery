@@ -4,7 +4,7 @@ Status: Accepted (2026-12-23)
 
 ## Context
 
-Clement wants to practise writing code as well as finding bugs, in JavaScript and TypeScript, and wants the site to stay on free hosting. [0001](0001-levels-run-in-ci-not-the-browser.md) says nothing runs in the player's browser, because Levels include Java and because Recordings have to show what really happened. Neither reason applies to TypeScript that the player is writing right now.
+Players should be able to practise writing code as well as finding bugs, in JavaScript and TypeScript, and the site has to stay on free hosting. [0001](0001-levels-run-in-ci-not-the-browser.md) says nothing runs in the player's browser, because Levels include Java and because Recordings have to show what really happened. Neither reason applies to TypeScript that the player is writing right now.
 
 ## Decision
 

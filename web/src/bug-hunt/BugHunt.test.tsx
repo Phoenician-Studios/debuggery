@@ -45,7 +45,12 @@ describe('Bug Hunt', () => {
       within(screen.getByRole('group', { name: /total when returned/ })).getByText('0'),
     ).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /^Line 5:/ }));
+    // The number and the code are read as two words, and nothing says it's the bug.
+    const line = screen.getByRole('button', {
+      name: `Line 5: ${level.files[0]?.lines[4]?.trim()}`,
+    });
+    expect(line).toHaveTextContent(/^5 \S/);
+    await user.click(line);
     expect(screen.getByText(/That line is fine/)).toBeInTheDocument();
 
     await user.click(

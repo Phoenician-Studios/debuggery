@@ -8,4 +8,4 @@ The block has a fixed size, though. A dynamic array hides that. It asks for more
 - **Growing has to multiply.** If the block doubles each time, adding `n` items copies fewer than `2n` items in total, so one add costs O(1) on average. If it grew by ten slots each time, the total would be O(n²).
 - **"On average" matters sometimes.** The add that triggers a move copies everything, so that one is O(n). If you know the final size, ask for it up front.
 - **The front is the slow end.** Inserting or removing there moves every other item. Doing it in a loop is a common way to write O(n²) by accident.
-- **Neighbours are cheap to read.** Memory is loaded in small stretches, so walking an array is often much faster than following links around memory, even when both are O(n).
+- **Neighbors are cheap to read.** Memory is loaded in small stretches, so walking an array is often much faster than following links around memory, even when both are O(n).

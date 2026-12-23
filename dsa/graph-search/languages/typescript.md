@@ -1,6 +1,6 @@
 JavaScript has no queue, and `shift()` on a long array is slow. The breadth-first build avoids it: `for...of` over an array keeps going when you push to it during the loop, so the array is the queue. It keeps every item until the end, and for a search that's no more than you've already stored in `cameFrom`.
 
-On a grid, there's no map of connections to build. Work out the neighbours from the position. Objects and arrays make poor keys in a `Set`, because two that look the same are still different things. Turn the position into text or a number first.
+On a grid, there's no map of connections to build. Work out the neighbors from the position. Objects and arrays make poor keys in a `Set`, because two that look the same are still different things. Turn the position into text or a number first.
 
 ```ts
 const seen = new Set<unknown>();
@@ -15,7 +15,7 @@ false
 true
 ```
 
-For a very deep graph, swap the recursion for an array and `pop`. It visits neighbours in the opposite order, which rarely matters.
+For a very deep graph, swap the recursion for an array and `pop`. It visits neighbors in the opposite order, which rarely matters.
 
 ```ts
 const links = new Map([

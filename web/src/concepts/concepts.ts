@@ -69,6 +69,8 @@ const concepts = {
   'message-queues': { name: 'Message queues', about: 'Work that waits for its turn.' },
   'load-balancing': { name: 'Load balancing', about: 'Sharing requests between servers.' },
   sharding: { name: 'Sharding', about: 'Each database keeps a part of the data.' },
+  estimating: { name: 'Estimating', about: 'Rough numbers, before you build.' },
+  monitoring: { name: 'Monitoring', about: 'Seeing trouble before people report it.' },
   replication: { name: 'Replication', about: 'The same data in several places.' },
   testing: { name: 'Testing', about: 'Finding out before your users do.' },
   reactive: { name: 'Reactive code', about: 'Describing work that runs once somebody asks.' },

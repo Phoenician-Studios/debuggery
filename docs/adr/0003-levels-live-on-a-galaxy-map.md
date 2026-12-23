@@ -4,7 +4,7 @@ Status: Accepted (2026-12-22)
 
 ## Context
 
-A flat list worked for five Levels, but it says nothing about how they relate or where to go next, and there will soon be many more. Clement wants choosing a Level to feel like travelling through space, with other languages as other Galaxies that open as you finish the ones before.
+A flat list worked for five Levels, but it says nothing about how they relate or where to go next, and there will soon be many more. Choosing a Level should feel like travelling through space, with other languages as other Galaxies that open as you finish the ones before.
 
 ## Decision
 

@@ -72,7 +72,7 @@ Each new value clears the timer of the one before it, so only the last one gets 
 1. Call hooks at the top of a component or another hook. Never inside an `if`, a loop or a handler, and never after an early `return`.
 2. Only call them from components and from other hooks.
 
-The reason is simple. React doesn't know the names of your variables. It keeps the state of a component in a list and matches it up by the order of the calls. Skip one call and everything after it would get its neighbour's state. If something should only happen sometimes, call the hook anyway and put the `if` inside it.
+The reason is simple. React doesn't know the names of your variables. It keeps the state of a component in a list and matches it up by the order of the calls. Skip one call and everything after it would get its neighbor's state. If something should only happen sometimes, call the hook anyway and put the `if` inside it.
 
 ## A ref for what isn't on the screen
 

@@ -4,7 +4,7 @@ Status: Accepted (2026-12-23)
 
 ## Context
 
-Lessons began with JavaScript and TypeScript, whose examples the player can change and run ([0005](0005-player-code-runs-in-the-browser.md)). Clement also wants lessons on Java, Spring Boot, React and Angular. Java can't run in a browser without a large runtime, Spring Boot can't at all, and a server that runs players' code costs money and needs a sandbox. React and Angular could run in the browser, but the Runner has no page to draw on, and adding one means a sandboxed frame and a download of each framework.
+Lessons began with JavaScript and TypeScript, whose examples the player can change and run ([0005](0005-player-code-runs-in-the-browser.md)). We also want lessons on Java, Spring Boot, React and Angular. Java can't run in a browser without a large runtime, Spring Boot can't at all, and a server that runs players' code costs money and needs a sandbox. React and Angular could run in the browser, but the Runner has no page to draw on, and adding one means a sandboxed frame and a download of each framework.
 
 ## Decision
 

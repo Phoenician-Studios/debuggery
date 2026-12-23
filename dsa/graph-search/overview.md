@@ -9,7 +9,7 @@ Searching a graph means starting at one node and following connections until you
 
 ## What matters most
 
-- **Mark a node as seen when you add it to the queue.** If you wait until you take it out, several neighbours can add it first, and the queue fills up with repeats.
+- **Mark a node as seen when you add it to the queue.** If you wait until you take it out, several neighbors can add it first, and the queue fills up with repeats.
 - **For the path, remember where you came from.** Store the previous node for each one, then walk back from the end. Don't keep a copy of the whole path in the queue.
 - **Loop over all the nodes to find separate groups.** One search only covers one group. Each time you find a node nobody has seen, that's a new group.
 - **To find a loop when edges have a direction, "seen" isn't enough.** You need to know whether the node is on the path you're following right now. Meeting one that was finished earlier is fine.

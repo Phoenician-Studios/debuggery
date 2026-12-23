@@ -1,6 +1,6 @@
 In Java this is `TreeMap`, and `TreeSet` when you only need the keys. Both are red-black trees, which stay balanced, so finding, adding and removing are O(log n).
 
-What you use them for is the neighbours. `ceiling` is the first value that's equal or larger, `floor` the last that's equal or smaller, and `higher` and `lower` leave out equal ones. `subSet` gives you a range.
+What you use them for is the neighbors. `ceiling` is the first value that's equal or larger, `floor` the last that's equal or smaller, and `higher` and `lower` leave out equal ones. `subSet` gives you a range.
 
 ```java
 void main() {
