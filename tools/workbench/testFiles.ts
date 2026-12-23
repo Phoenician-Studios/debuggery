@@ -7,7 +7,7 @@ function normalize(path: string): string {
 
 /**
  * Whether a project path belongs to the tests rather than the program, by the conventions
- * the Levels use: Maven's src/test/ tree, a test/ or tests/ folder, or a *.test.js file.
+ * the Levels use: Maven's src/test/ tree, a test/ or tests/ folder, or a *.test.js or *.test.ts file.
  * That covers test code and its fixtures (JSON, SQL, properties) alike.
  */
 export function isInTestTree(path: string): boolean {

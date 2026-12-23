@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "id": "lost-this-callback",
+  "title": "The pallet that crashed the loading dock",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "easy",
+  "topics": [
+    "this",
+    "classes",
+    "callbacks"
+  ],
+  "bugReport": "The loading-dock screen crashes whenever someone scans a whole pallet at once. Scanning parcels one at a time works fine. The error on screen: \"TypeError: Cannot read properties of undefined (reading 'parcelCount')\". The manifest object definitely exists: we can see it in the debugger right before the scan.",
+  "files": [
+    {
+      "path": "src/manifest.ts",
+      "lines": [
+        "export interface ScannedParcel {",
+        "  trackingNumber: string;",
+        "  weightGrams: number;",
+        "}",
+        "",
+        "/** Keeps the running totals shown on the loading-dock screen while a truck is loaded. */",
+        "export class TruckManifest {",
+        "  parcelCount = 0;",
+        "  totalWeightGrams = 0;",
+        "",
+        "  /** Called once per parcel by the barcode scanner. */",
+        "  addParcel(parcel: ScannedParcel): void {",
+        "    this.parcelCount += 1;",
+        "    this.totalWeightGrams += parcel.weightGrams;",
+        "  }",
+        "",
+        "  /** Called when a whole pallet is scanned in one go. */",
+        "  addPallet(parcels: ScannedParcel[]): void {",
+        "    parcels.forEach(this.addParcel);",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/manifest.ts",
+    "line": 19
+  },
+  "probes": [
+    {
+      "id": "this",
+      "label": "what this is inside addParcel",
+      "file": "src/manifest.ts",
+      "line": 13,
+      "hits": [
+        {
+          "step": 1,
+          "value": "'undefined'"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "arrow-wrapper",
+      "summary": "Pass forEach an arrow function that calls this.addParcel, so the method is called on the manifest.",
+      "snippet": "parcels.forEach((parcel) => this.addParcel(parcel));",
+      "correct": true
+    },
+    {
+      "id": "copy-method-to-variable",
+      "summary": "Copy the method into a local variable first, then call that from an arrow function.",
+      "snippet": "const addParcel = this.addParcel;\nparcels.forEach((parcel) => addParcel(parcel));",
+      "correct": false
+    },
+    {
+      "id": "make-field-public",
+      "summary": "Mark parcelCount public, so the callback is allowed to read it.",
+      "snippet": "public parcelCount = 0;",
+      "correct": false
+    }
+  ],
+  "explanation": "In JavaScript, and so in TypeScript, this isn't fixed to the object a method was defined on. It's decided by how the function is called. manifest.addParcel(parcel) sets this to manifest. this.addParcel without the brackets is just the function itself, detached from the object, and forEach calls it as a plain function. Class code always runs in strict mode, so a plain call gets this as undefined, and this.parcelCount crashes. The probe inside addParcel shows this is undefined during the pallet scan.",
+  "bestPractice": "When you hand a method to something else to call later (forEach, map, setTimeout, an event listener, a promise's then), wrap it in an arrow function, (parcel) => this.addParcel(parcel), or bind it with this.addParcel.bind(this). Arrow functions don't have a this of their own, so inside one this means whatever it meant where the arrow was written. Copying the method into a variable detaches it in exactly the same way. TypeScript's public, private and protected only control what code may compile; they say nothing about what this is when the code runs. You can also declare the method as an arrow-function property, addParcel = (parcel) => { ... }, which is common in Angular and React components, at the cost of a new function per instance. The unbound-method rule in typescript-eslint flags a method passed around without its object."
+}

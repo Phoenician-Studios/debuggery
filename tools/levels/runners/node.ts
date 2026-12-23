@@ -4,13 +4,21 @@ import { RunnerError, type Runner } from './types.ts';
 
 const supportDir = fileURLToPath(new URL('../support/node/', import.meta.url));
 
+/**
+ * Output that means the project never got as far as running its tests. The TypeScript
+ * codes come from Node's type stripping, which refuses syntax it can't simply erase,
+ * such as enums and parameter properties.
+ */
+const DOES_NOT_LOAD =
+  /SyntaxError|Cannot find module|ERR_MODULE_NOT_FOUND|bad option|ERR_(?:UNSUPPORTED|INVALID)_TYPESCRIPT_SYNTAX/;
+
 export const nodeRunner: Runner = {
   supportDir,
   async run(projectDir, env = {}) {
     const args = ['--test', '--experimental-test-isolation=none'];
     if (env.DEBUGGERY_PROBE_FILE) args.unshift('--import', `${supportDir}probe-setup.mjs`);
     const { code, output } = await exec(process.execPath, args, { cwd: projectDir, env });
-    if (/SyntaxError|Cannot find module|ERR_MODULE_NOT_FOUND|bad option/.test(output)) {
+    if (DOES_NOT_LOAD.test(output)) {
       throw new RunnerError(`The project doesn't load:\n${output}`);
     }
     return { passed: code === 0, output };
