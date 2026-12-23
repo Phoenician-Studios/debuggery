@@ -21,6 +21,12 @@ type ChartableLevel = Chartable & { id: string };
 
 const starGap = 1.15;
 const longestRow = 6.4;
+/** How far each star in turn sits outside or inside the middle of its constellation. */
+const shallowZigzag = [0.75, -0.75];
+/** A long row is squeezed, so its stars take four depths. These are shares of the galaxy's radius. */
+const deepZigzag = [0.19, -0.11, 0.06, -0.22];
+/** The most stars that fit in a row at their usual distance. */
+const crowd = 6;
 
 /**
  * Gives every Level a place in space. Positions depend only on the Levels themselves, so
@@ -55,10 +61,13 @@ function chartConstellation<L extends ChartableLevel>(
   const width = Math.min(longestRow, starGap * (levels.length - 1));
   const step = levels.length > 1 ? width / (levels.length - 1) : 0;
 
+  const zigzags =
+    levels.length > crowd ? deepZigzag.map((share) => share * galaxy.radius) : shallowZigzag;
+
   const stars = levels.map((level, index) => {
     const random = seededRandom(hashString(level.id));
     // Alternating in and out keeps neighbours, and their labels, apart.
-    const zigzag = levels.length > 1 ? (index % 2 === 0 ? 0.75 : -0.75) : 0;
+    const zigzag = levels.length > 1 ? (zigzags[index % zigzags.length] ?? 0) : 0;
     const along = -width / 2 + index * step;
     const out = middle + zigzag + (random() - 0.5) * 0.5;
     const height = (random() - 0.5) * 0.7;
