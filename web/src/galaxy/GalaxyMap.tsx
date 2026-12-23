@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type MouseEvent, type PointerEvent } from '
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { galaxyHref, levelHref } from '../bug-hunt/useHashRoute.ts';
 import { difficultyColors } from '../difficulty/difficulty.ts';
-import type { Recording } from '../levels/recording.ts';
+import type { LevelSummary } from '../levels/recording.ts';
 import { project, type Lens } from './camera.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { galaxies } from './galaxies.ts';
@@ -14,7 +14,7 @@ import { isPlainClick } from './isPlainClick.ts';
 import { poseFor, poseFromAfar, type MapView } from './views.ts';
 
 interface GalaxyMapProps {
-  chart: readonly ChartedConstellation<Recording>[];
+  chart: readonly ChartedConstellation<LevelSummary>[];
   openGalaxyIds: readonly string[];
   bestScores: BestScores;
   view: MapView;
@@ -291,7 +291,7 @@ export function GalaxyMap({
 
 function focusedGalaxy(
   view: Exclude<MapView, { kind: 'universe' }>,
-  chart: readonly ChartedConstellation<Recording>[],
+  chart: readonly ChartedConstellation<LevelSummary>[],
 ): string | undefined {
   if (view.kind !== 'star') return view.galaxyId;
   return chart.find(({ stars }) => stars.some(({ level }) => level.id === view.levelId))?.galaxy.id;
@@ -303,7 +303,7 @@ function focusedGalaxy(
  */
 function overlayPlacer(
   overlay: HTMLElement,
-  chart: readonly ChartedConstellation<Recording>[],
+  chart: readonly ChartedConstellation<LevelSummary>[],
 ): (lens: Lens) => void {
   const find = (attribute: string, id: string) =>
     overlay.querySelector<HTMLElement>(`[data-${attribute}="${id}"]`);

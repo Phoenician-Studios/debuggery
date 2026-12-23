@@ -2,6 +2,7 @@
   "id": "math-logic",
   "track": "math",
   "order": 2,
+  "stage": "everyday-numbers",
   "title": "True and false",
   "summary": "Combining conditions, turning them around, and counting the cases to test.",
   "minutes": 6,

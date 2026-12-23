@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  learnHref,
   lessonHref,
-  lessonsHref,
   parsePracticeRoute,
   problemHref,
   problemsHref,
@@ -12,9 +12,10 @@ describe('parsePracticeRoute', () => {
   it.each([
     [problemsHref, { screen: 'problems' }],
     [problemHref('two-things'), { screen: 'problem', problemId: 'two-things' }],
-    [lessonsHref, { screen: 'lessons' }],
+    [learnHref, { screen: 'learn' }],
+    ['#/lessons', { screen: 'learn' }],
     [lessonHref('sorting'), { screen: 'lesson', lessonId: 'sorting' }],
-    [trackHref('java'), { screen: 'lessons', track: 'java' }],
+    [trackHref('java'), { screen: 'track', track: 'java' }],
     ['#/lessons/track/cobol', null],
     ['#/', null],
     ['#/bug-hunt/problems', null],

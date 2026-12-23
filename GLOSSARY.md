@@ -40,11 +40,11 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the JavaScript, TypeScript and Math ones. It never uses or names a Level. _Avoid:_ tutorial, course, post.
 
-**Track**: the subject a Lesson belongs to, such as Java, React or Math. The list is in `web/src/lessons/tracks.ts`. _Avoid:_ category, course, section.
-
 **Learn**: the section of the site for reading. It lists every Track. _Avoid:_ Resources, academy.
 
-**Track**: the Lessons or other pages about one subject, such as Java or data structures, in the order to read them. _Avoid:_ course, module.
+**Track**: the Lessons or other pages about one subject, such as Java or data structures, in the order to read them. The Lessons' ones are listed in `web/src/lessons/tracks.ts`. _Avoid:_ category, course, module.
+
+**Stage**: a step in a Track that gets harder as it goes, with a line on what the reader can do after it. Nothing is locked. _Avoid:_ level, chapter, unit.
 
 **Concept**: an idea that Lessons and Problems are tagged with, such as Closures. The list is in `web/src/concepts/concepts.ts`. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
 

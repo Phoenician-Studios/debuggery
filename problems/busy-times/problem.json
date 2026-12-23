@@ -8,6 +8,15 @@
     "A short meeting can sit entirely inside a long one. What should the block's end be then?",
     "`sort` changes the array it's called on, and changing a block changes the meeting it came from if they're the same object."
   ],
+  "testHints": {
+    "joins meetings that overlap and keeps the others apart": "Hold one block at a time. The next meeting either stretches it or starts a new one.",
+    "puts the blocks in order": "Meetings that overlap are only neighbours once the list is sorted. By what?",
+    "an empty calendar has no busy times": "Do you read the first meeting before checking that there is one?",
+    "meetings that touch become one block": "One ends at the very moment the next begins. Look at whether your comparison includes that moment.",
+    "a short meeting inside a long one doesn't shorten the block": "The meeting that starts later doesn't always end later. Which of the two ends should the block keep?",
+    "early and late times sort as numbers": "Without a comparator, `sort` compares values as text, and as text 1000 comes before 900.",
+    "the meetings passed in are left as they were": "Two things can change here: the order of the list, and a meeting you stretch. Make copies of both."
+  },
   "nearMisses": [
     {
       "id": "takes-the-later-meetings-end",
@@ -17,7 +26,13 @@
       "id": "splits-touching-meetings",
       "why": "meetings that meet at the same minute should join"
     },
-    { "id": "edits-the-meetings", "why": "the caller's meetings get new end times" },
-    { "id": "trusts-the-order", "why": "meetings don't arrive sorted" }
+    {
+      "id": "edits-the-meetings",
+      "why": "the caller's meetings get new end times"
+    },
+    {
+      "id": "trusts-the-order",
+      "why": "meetings don't arrive sorted"
+    }
   ]
 }

@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { findLevel } from './catalog.ts';
+import { recordings } from '../test/recordings.ts';
 import { currentScore, newRound, playMove, type RoundAction, type RoundState } from './round.ts';
 import { required } from '../test/required.ts';
 
-const level = required(findLevel('async-foreach-total'), 'the async-foreach-total Level');
+const level = required(
+  recordings.find(({ id }) => id === 'async-foreach-total'),
+  'the async-foreach-total Level',
+);
 const firstProbeId = required(level.probes[0], 'a Probe').id;
 
 const faultLine = { file: level.fault.file, line: level.fault.line };

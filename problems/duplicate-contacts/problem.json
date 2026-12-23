@@ -8,6 +8,14 @@
     "Decide what makes two emails the same before you compare them, and compare that version.",
     "`filter` can keep a contact and record it in the Set in the same step."
   ],
+  "testHints": {
+    "keeps the first contact for each email": "Walk through the list once and remember which emails you've met.",
+    "ignores capital letters": "Compare a tidied copy of the email. What has to happen to it so that `Ana@` and `ana@` match?",
+    "no contacts gives an empty list": "What comes out when the loop never runs?",
+    "ignores spaces around the email": "Pasted text often brings spaces along. Tidy the email before you compare it.",
+    "returns each contact exactly as it was entered": "The tidied email is only for comparing. Which version are you giving back?",
+    "people who share a name but not an email are both kept": "Which field decides whether two contacts are the same person?"
+  },
   "nearMisses": [
     {
       "id": "keeps-the-last",
@@ -17,6 +25,9 @@
       "id": "compares-exact-text",
       "why": "Ana@Example.com and ana@example.com are the same inbox"
     },
-    { "id": "changes-the-contact", "why": "the cleaned-up email ends up in the result" }
+    {
+      "id": "changes-the-contact",
+      "why": "the cleaned-up email ends up in the result"
+    }
   ]
 }

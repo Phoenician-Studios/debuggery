@@ -4,28 +4,31 @@ import { ProseHtml } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
-import { lessonsIn, type Lesson } from './catalog.ts';
+import { lessonsIn } from './catalog.ts';
 import { Example } from './Example.tsx';
+import type { LessonPart } from './lesson.ts';
+import type { LessonSpec } from './lessonSpec.ts';
 import { ReadOnlyExample } from './ReadOnlyExample.tsx';
 import { findTrack } from './tracks.ts';
 
 interface LessonScreenProps {
-  lesson: Lesson;
+  lesson: LessonSpec;
+  parts: readonly LessonPart[];
   startRun?: StartRun | undefined;
 }
 
-export function LessonScreen({ lesson, startRun }: LessonScreenProps) {
+export function LessonScreen({ lesson, parts, startRun }: LessonScreenProps) {
   const headingRef = usePageHeading();
   const track = findTrack(lesson.track);
   const inTrack = lessonsIn(lesson.track);
   const next = inTrack[inTrack.indexOf(lesson) + 1];
   const exampleNumber = (index: number) =>
-    lesson.parts.slice(0, index + 1).filter((part) => part.kind === 'example').length;
+    parts.slice(0, index + 1).filter((part) => part.kind === 'example').length;
 
   return (
     <article className="lesson">
       <a className="back-link" href={trackHref(lesson.track)}>
-        ← {track.name} lessons
+        ← {track.name}
       </a>
       <h1 ref={headingRef} tabIndex={-1}>
         {lesson.title}
@@ -34,7 +37,7 @@ export function LessonScreen({ lesson, startRun }: LessonScreenProps) {
         {track.name} · {lesson.minutes} min
       </p>
 
-      {lesson.parts.map((part, index) =>
+      {parts.map((part, index) =>
         part.kind === 'prose' ? (
           <ProseHtml key={index} html={part.html} />
         ) : !track.runsInBrowser ? (
@@ -66,7 +69,7 @@ export function LessonScreen({ lesson, startRun }: LessonScreenProps) {
   );
 }
 
-function PracticeLinks({ lesson }: { lesson: Lesson }) {
+function PracticeLinks({ lesson }: { lesson: LessonSpec }) {
   const related = relatedBy(lesson.concepts, problems);
   if (related.length === 0) return null;
   return (

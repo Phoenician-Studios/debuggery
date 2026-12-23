@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { difficultyColors } from '../difficulty/difficulty.ts';
-import type { Recording } from '../levels/recording.ts';
+import type { LevelSummary } from '../levels/recording.ts';
 import { useReducedMotion } from '../useMediaQuery.ts';
 import { progressIn } from './access.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { findGalaxy, type ChartedGalaxy } from './galaxies.ts';
 import { GalaxyMap } from './GalaxyMap.tsx';
 import { LockedGalaxyDialog } from './LockedGalaxyDialog.tsx';
+import { loadRecording } from '../levels/loadRecording.ts';
 import { nextStop } from './nextStop.ts';
 import { GalaxyIndex, UniverseIndex } from './StarIndex.tsx';
 import type { MapView } from './views.ts';
@@ -17,7 +18,7 @@ import type { MapView } from './views.ts';
 const showcaseMilliseconds = 3800;
 
 interface GalaxyScreenProps {
-  chart: readonly ChartedConstellation<Recording>[];
+  chart: readonly ChartedConstellation<LevelSummary>[];
   openGalaxies: readonly ChartedGalaxy[];
   bestScores: BestScores;
   /** The galaxy in the URL, if any. A locked one shows its paywall instead. */
@@ -59,6 +60,13 @@ export function GalaxyScreen({
   if (flight && flight.from !== galaxyId) setFlight(null);
   const destinationId = flight?.from === galaxyId ? flight?.levelId : undefined;
   const travelTo = (levelId: string) => setFlight({ levelId, from: galaxyId });
+
+  // Fetching the Level early means there's nothing to wait for on arrival.
+  const upcomingLevelId = destinationId ?? highlightedLevelId;
+  useEffect(() => {
+    // The Level's own page says so if it can't be downloaded.
+    if (upcomingLevelId) loadRecording(upcomingLevelId).catch(() => undefined);
+  }, [upcomingLevelId]);
 
   const requested = findGalaxy(galaxyId);
   const galaxy = openGalaxies.find(({ id }) => id === galaxyId);

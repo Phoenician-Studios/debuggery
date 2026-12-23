@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
-import type { Recording } from '../levels/recording.ts';
+import type { LevelSummary } from '../levels/recording.ts';
 import { progressIn } from './access.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { DifficultyKey } from './DifficultyKey.tsx';
@@ -14,10 +14,10 @@ import { travelHandlers, type StarLinks } from './starLinks.ts';
 import { Welcome } from './Welcome.tsx';
 
 interface UniverseIndexProps {
-  chart: readonly ChartedConstellation<Recording>[];
+  chart: readonly ChartedConstellation<LevelSummary>[];
   openGalaxyIds: readonly string[];
   bestScores: BestScores;
-  next: NextStop<Recording> | null;
+  next: NextStop<LevelSummary> | null;
   links: StarLinks;
   isAdmin: boolean;
   hasProgress: boolean;
@@ -94,9 +94,9 @@ export function UniverseIndex({
 
 interface GalaxyIndexProps {
   galaxy: ChartedGalaxy;
-  chart: readonly ChartedConstellation<Recording>[];
+  chart: readonly ChartedConstellation<LevelSummary>[];
   bestScores: BestScores;
-  next: NextStop<Recording> | null;
+  next: NextStop<LevelSummary> | null;
   links: StarLinks;
   openConstellationId: string | null;
   onOpenConstellation: (constellationId: string | null) => void;
@@ -160,7 +160,7 @@ function StarRow({
   best,
   links,
 }: {
-  level: Recording;
+  level: LevelSummary;
   best: number | undefined;
   links: StarLinks;
 }) {
@@ -185,7 +185,7 @@ function StarRow({
   );
 }
 
-function NextUp({ next, links }: { next: NextStop<Recording> | null; links: StarLinks }) {
+function NextUp({ next, links }: { next: NextStop<LevelSummary> | null; links: StarLinks }) {
   if (!next) {
     return <p className="next-up next-up--done">You’ve lit every star that’s open to you.</p>;
   }

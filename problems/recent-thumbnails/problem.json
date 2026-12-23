@@ -8,6 +8,15 @@
     "Setting a key that's already in the Map doesn't move it. Deleting it first does.",
     "Reading counts as using. `get` has to move the key as well."
   ],
+  "testHints": {
+    "gives back what you stored": "Start with storing and reading. Dropping things comes later.",
+    "drops the oldest when it runs out of room": "When there's one too many, which one has gone unused the longest? Your container may already keep them in order.",
+    "reading a value counts as using it": "`get` has to do more than read. It also changes who is next to go.",
+    "replacing a value counts as using it": "Setting a key that a `Map` already has leaves it where it was. How can you move it to the end?",
+    "replacing a value doesn't push anything out": "Replacing doesn't add anything. Do you check the size before or after you know whether the key is new?",
+    "looking for something that isn't there changes nothing": "What does `get` do to your container when the key is missing? It shouldn't leave anything behind.",
+    "zero is a value like any other": "0 is falsy. How do you decide whether something was found?"
+  },
   "nearMisses": [
     {
       "id": "ignores-reads",

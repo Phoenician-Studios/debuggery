@@ -11,6 +11,8 @@ export const problemSpecSchema = z.object({
   concepts: z.array(conceptIdSchema).min(1),
   /** Shown one at a time, from a nudge to nearly the answer. */
   hints: z.array(z.string().min(1)).min(1),
+  /** A nudge for each test, by the test's name. Shown when that's the one to look at next. */
+  testHints: z.record(z.string().min(1), z.string().min(1)),
   /** Believable wrong solutions in near-misses/<id>.ts that the tests have to catch. */
   nearMisses: z.array(z.object({ id: z.string().min(1), why: z.string().min(1) })).min(1),
 });

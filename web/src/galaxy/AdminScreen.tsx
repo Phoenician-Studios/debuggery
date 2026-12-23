@@ -1,10 +1,10 @@
 import { universeHref } from '../bug-hunt/useHashRoute.ts';
-import type { Recording } from '../levels/recording.ts';
+import type { LevelSummary } from '../levels/recording.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { SmoothnessTest } from './SmoothnessTest.tsx';
 
 interface AdminScreenProps {
-  chart: readonly ChartedConstellation<Recording>[];
+  chart: readonly ChartedConstellation<LevelSummary>[];
   isAdmin: boolean;
   onChange: (isAdmin: boolean) => void;
 }

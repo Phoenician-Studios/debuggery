@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { levels } from '../bug-hunt/catalog.ts';
 import { lessons, lessonsIn } from './catalog.ts';
 import { parseLesson } from './lesson.ts';
-import { trackIds } from './tracks.ts';
+import { loadLessonParts } from './loadLessonParts.ts';
+import { findTrack, trackIds } from './tracks.ts';
 
 describe('parseLesson', () => {
   it('splits prose from examples and keeps them in order', () => {
@@ -33,8 +34,25 @@ describe('the lessons', () => {
     expect(orders.length).toBeGreaterThan(0);
   });
 
-  it('never name a Level', () => {
-    const text = JSON.stringify(lessons);
+  it.each(trackIds)('go through the %s stages in order', (track) => {
+    const stageIds = (findTrack(track).stages ?? []).map(({ id }) => id);
+    const places = lessonsIn(track).map(({ stage }) => (stage ? stageIds.indexOf(stage) : -1));
+    // Every lesson has a known stage, or the track has none at all.
+    expect(places.every((place) => (stageIds.length > 0 ? place >= 0 : place === -1))).toBe(true);
+    expect(places).toEqual(places.toSorted((a, b) => a - b));
+  });
+
+  it('only build on lessons that come before them in the same track', () => {
+    for (const { id, track, order, buildsOn } of lessons) {
+      const earlier = lessonsIn(track).filter((lesson) => lesson.order < order);
+      const unknown = buildsOn.filter((wanted) => !earlier.some((lesson) => lesson.id === wanted));
+      expect(unknown, id).toEqual([]);
+    }
+  });
+
+  it('never name a Level', async () => {
+    const texts = await Promise.all(lessons.map(loadLessonParts));
+    const text = JSON.stringify([lessons, texts]);
     expect(levels.filter(({ id, title }) => text.includes(title) || text.includes(id))).toEqual([]);
   });
 });

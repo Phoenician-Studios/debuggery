@@ -1,10 +1,10 @@
 import { levelHref } from '../bug-hunt/useHashRoute.ts';
-import type { Recording } from '../levels/recording.ts';
-import { lessonsHref, problemsHref } from '../practice/practiceRoute.ts';
+import type { LevelSummary } from '../levels/recording.ts';
+import { learnHref, problemsHref } from '../practice/practiceRoute.ts';
 import { travelHandlers, type StarLinks } from './starLinks.ts';
 
 interface WelcomeProps {
-  firstLevel: Recording;
+  firstLevel: LevelSummary;
   links: StarLinks;
 }
 
@@ -26,7 +26,7 @@ export function Welcome({ firstLevel, links }: WelcomeProps) {
       </a>
       <p className="welcome__others">
         You can also <a href={problemsHref}>write code</a> against tests, or{' '}
-        <a href={lessonsHref}>read a lesson</a> first.
+        <a href={learnHref}>read a lesson</a> first.
       </p>
     </>
   );

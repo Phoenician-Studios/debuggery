@@ -255,26 +255,6 @@ describe('Problems', () => {
 });
 
 describe('Lessons', () => {
-  it('lists every lesson', async () => {
-    const { container } = render(<PracticeSection route={{ screen: 'lessons' }} />);
-    for (const { title } of lessons) {
-      expect(screen.getByRole('link', { name: new RegExp(`^${title}`) })).toBeInTheDocument();
-    }
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(
-      trackIds.map((id) => findTrack(id).name),
-    );
-    await expectNoAxeViolations(container);
-  });
-
-  it("lists one track's lessons at its own address", async () => {
-    const { container } = render(<PracticeSection route={{ screen: 'lessons', track: 'java' }} />);
-    const java = screen.getByRole('region', { name: 'Java' });
-    expect(within(java).getAllByRole('listitem')).toHaveLength(lessonsIn('java').length);
-    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(1);
-    expect(screen.getByRole('link', { name: 'Java' })).toHaveAttribute('aria-current', 'page');
-    await expectNoAxeViolations(container);
-  });
-
   it.each(trackIds.filter((id) => !findTrack(id).runsInBrowser))(
     'shows %s examples to read, with nothing to run',
     async (track) => {
@@ -285,7 +265,7 @@ describe('Lessons', () => {
           startRun={startRun}
         />,
       );
-      const example = within(screen.getByRole('region', { name: 'Example 1' }));
+      const example = within(await screen.findByRole('region', { name: 'Example 1' }));
       expect(example.getByText('Prints')).toBeInTheDocument();
       expect(example.getByRole('group', { name: 'Example 1, code' })).toBeInTheDocument();
       expect(example.queryByRole('textbox')).not.toBeInTheDocument();
@@ -298,9 +278,10 @@ describe('Lessons', () => {
     },
   );
 
-  it('ends each track without a next lesson', () => {
+  it('ends each track without a next lesson', async () => {
     const last = required(lessonsIn('javascript').at(-1), 'a lesson');
     render(<PracticeSection route={{ screen: 'lesson', lessonId: last.id }} />);
+    await screen.findByRole('heading', { name: last.title });
     expect(screen.queryByRole('link', { name: /^Next lesson: / })).not.toBeInTheDocument();
   });
 
@@ -308,7 +289,7 @@ describe('Lessons', () => {
     const { container } = render(
       <PracticeSection route={{ screen: 'lesson', lessonId: lesson.id }} startRun={startRun} />,
     );
-    const example = screen.getByRole('region', { name: 'Example 1' });
+    const example = await screen.findByRole('region', { name: 'Example 1' });
     expect(within(example).getByText('Prints')).toBeInTheDocument();
     await userEvent.click(within(example).getByRole('button', { name: 'Run it' }));
     expect(await within(example).findByText('Your run prints')).toBeInTheDocument();
@@ -316,10 +297,15 @@ describe('Lessons', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('links on to problems and to the next lesson', () => {
+  it('leads back to its subject, on to problems and to the next lesson', async () => {
     render(<PracticeSection route={{ screen: 'lesson', lessonId: lesson.id }} />);
-    expect(screen.getByRole('heading', { name: 'Try it yourself' })).toBeInTheDocument();
+    expect(screen.getByText('Loading…')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Try it yourself' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /^Next lesson: / })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '← JavaScript and TypeScript' })).toHaveAttribute(
+      'href',
+      '#/lessons/track/javascript',
+    );
   });
 
   it('says so when a lesson is unknown', () => {

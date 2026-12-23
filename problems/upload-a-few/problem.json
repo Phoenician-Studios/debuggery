@@ -8,6 +8,15 @@
     "An async function with a `while` loop can be one of those people. Start `limit` of them, share one `next` counter, and wait for them all.",
     "Take the item's index before you `await`, and use it to put the result in the right place."
   ],
+  "testHints": {
+    "uploads everything and returns the results": "Start with one worker that takes items until there are none left. Then start more of them.",
+    "nothing to upload gives an empty list": "With no items, does your promise ever settle?",
+    "never runs more than the limit at once": "Calling `work` starts it straight away, even without `await`. How many calls have you made before the first one ends?",
+    "starts the next one as soon as any finishes": "Working in groups makes everyone wait for the slowest. What if each worker went back for more by itself?",
+    "results follow the order of the items, not the order they finish in": "`push` puts results in the order they arrive. What do you know before the work starts that would give the right place?",
+    "after a failure, nothing new starts": "The other workers don't know that something failed. How could they find out before they take another item?",
+    "a limit larger than the list is fine": "More workers than items. What does a worker do when there's nothing for it to take?"
+  },
   "nearMisses": [
     {
       "id": "all-at-once",
