@@ -18,5 +18,5 @@ Lessons began with JavaScript and TypeScript, whose examples the player can chan
 - A lesson can't show code that doesn't compile, or claim a result that isn't true, in any language.
 - There's still no server and nothing new for the player to download, apart from the colouring of Java code.
 - The Lesson examples need Angular's packages, Maven and a JDK in CI, but none of them end up on the site.
-- An example that needs time, such as a timer, has to leave enough of a margin that a slow machine prints the same thing.
+- An example can't depend on how long something takes, because a slow machine has to print the same thing. Where a lesson needs a slow answer, the example sends the answer by hand.
 - Making React examples editable later is possible. It needs a frame to draw in, and that decision gets a record of its own.

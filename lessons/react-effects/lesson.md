@@ -40,22 +40,22 @@ While you develop, `StrictMode` runs each new effect, cleans it up and runs it a
 Every value from the component that the effect uses belongs in the array. Leave one out and the effect goes on using the value from an old draw.
 
 ```tsx
-import { act, render } from '@testing-library/react';
+import { fireEvent, render } from '@testing-library/react';
 import { useEffect } from 'react';
 
 function Reminder({ text }: { text: string }) {
   useEffect(() => {
-    const timer = setInterval(() => console.log(text), 100);
-    return () => clearInterval(timer);
+    const remind = () => console.log(text);
+    window.addEventListener('focus', remind);
+    return () => window.removeEventListener('focus', remind);
   }, []); // text is missing
 
   return <p>{text}</p>;
 }
 
-const { rerender, unmount } = render(<Reminder text="drink water" />);
+const { rerender } = render(<Reminder text="drink water" />);
 rerender(<Reminder text="stand up" />);
-await act(() => new Promise((resolve) => setTimeout(resolve, 150)));
-unmount();
+fireEvent.focus(window);
 ```
 
 ```output
@@ -69,15 +69,15 @@ The page says "stand up" and the reminder still says "drink water". The lint rul
 When a request depends on a prop, the prop can change before the answer arrives. Use the cleanup to tell the request that it's out of date.
 
 ```tsx
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { useEffect, useState } from 'react';
 
-const population: Record<string, string> = { Oslo: '0.7 million', Tokyo: '14 million' };
-const delays: Record<string, number> = { Oslo: 100, Tokyo: 20 };
-
-async function fetchPopulation(city: string): Promise<string> {
-  await new Promise((resolve) => setTimeout(resolve, delays[city]));
-  return population[city] ?? 'unknown';
+// Stands in for a server whose answers we send by hand.
+const answer: Record<string, (people: string) => void> = {};
+function fetchPopulation(city: string): Promise<string> {
+  return new Promise((resolve) => {
+    answer[city] = resolve;
+  });
 }
 
 function City({ name }: { name: string }) {
@@ -86,9 +86,9 @@ function City({ name }: { name: string }) {
   useEffect(() => {
     let isCurrent = true;
     setPeople(null);
-    fetchPopulation(name).then((answer) => {
+    fetchPopulation(name).then((people) => {
       console.log(`${name} answered, ${isCurrent ? 'used' : 'ignored'}`);
-      if (isCurrent) setPeople(answer);
+      if (isCurrent) setPeople(people);
     });
     return () => {
       isCurrent = false;
@@ -100,8 +100,9 @@ function City({ name }: { name: string }) {
 
 const { rerender } = render(<City name="Oslo" />);
 rerender(<City name="Tokyo" />);
-console.log((await screen.findByText(/million/)).textContent);
-await new Promise((resolve) => setTimeout(resolve, 150));
+await act(async () => answer['Tokyo']?.('14 million'));
+console.log(screen.getByText(/million/).textContent);
+await act(async () => answer['Oslo']?.('0.7 million'));
 console.log(screen.getByText(/million/).textContent);
 ```
 
@@ -112,7 +113,7 @@ Oslo answered, ignored
 Tokyo: 14 million
 ```
 
-Oslo's answer came last and was ignored. Without the flag, the page would say Tokyo and show nothing about Tokyo. In a real project a library such as TanStack Query does this, and handles errors, retries and caching as well.
+Oslo's answer came last and was ignored. Without the flag, the page would show Oslo's number next to Tokyo's name. In a real project a library such as TanStack Query does this, and handles errors, retries and caching as well.
 
 ## You might not need one
 
