@@ -1,5 +1,7 @@
 The classes in `java.util.concurrent` make a single step safe. When a rule covers several fields, you need a lock. Only one thread can hold it, and the others wait.
 
+Every object in Java can be used as a lock. A `synchronized` method takes the lock of the object it's called on, and gives it back at the end.
+
 ```java
 class Wallet {
     private int coins = 100;
@@ -38,7 +40,9 @@ For a single flag, such as `private volatile boolean stopped`, `volatile` is eno
 
 ## Two locks, two orders
 
-Each thread holds the lock that the other one needs. The latch makes sure of it here. In real code it takes bad luck and a busy day.
+Ana takes the kitchen and then wants the garage. Ben takes the garage and then wants the kitchen. If both get their first lock, neither can get the second. This is called a deadlock.
+
+In real code it takes bad luck and a busy day. Here, two latches make sure of it. A `CountDownLatch` makes a thread wait at `await()` until others have called `countDown()` often enough. A `ReentrantLock` is a lock you take and give back yourself, and its `tryLock()` answers `false` when somebody else has it.
 
 ```java
 void main() throws Exception {

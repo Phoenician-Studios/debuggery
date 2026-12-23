@@ -4,7 +4,7 @@ Status: Accepted (2026-12-23)
 
 ## Context
 
-Clement wants to learn data structures and algorithms in a way that shows how to build each one yourself, in more than one way. The page should switch between TypeScript, Java and Python without losing your place, and use the latest stable version of each. Hosting has to stay free, so there's no server to run Java or Python on.
+The data structure and algorithm pages should show how to build each one yourself, in more than one way. Each page should switch between TypeScript, Java and Python without losing your place, and use the latest stable version of each. Hosting has to stay free, so there's no server to run Java or Python on.
 
 Pages like these go wrong in two ways. The explanation gets written three times and the copies drift apart, or the code on the page is something nobody has run.
 

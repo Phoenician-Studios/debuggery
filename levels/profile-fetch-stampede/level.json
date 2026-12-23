@@ -1,0 +1,32 @@
+{
+  "id": "profile-fetch-stampede",
+  "title": "Twelve requests for one face",
+  "language": "typescript",
+  "stack": "TypeScript in the browser",
+  "difficulty": "hard",
+  "topics": ["caching", "promises", "race conditions"],
+  "bugReport": "The profile service team says our discussion page sends them up to twelve identical requests per person on every load, and they've started rate limiting us. We added ProfileCache last sprint for exactly this, and in local testing a second call for the same person never hits the network. It only goes wrong on the real page, where the header, the comment list and the mentions popover all render at once.",
+  "show": ["src/profiles.ts"],
+  "fixes": [
+    {
+      "id": "cache-the-promise",
+      "summary": "Store the request's promise in the cache straight away, and remove it if the request fails.",
+      "snippet": "const request = this.fetchProfile(id);\nthis.profiles.set(id, request);\nrequest.catch(() => this.profiles.delete(id));\nreturn request;",
+      "correct": true
+    },
+    {
+      "id": "cache-the-promise-forever",
+      "summary": "Store the request's promise in the cache straight away, so later callers wait on the same request.",
+      "snippet": "const request = this.fetchProfile(id);\nthis.profiles.set(id, request);\nreturn request;",
+      "correct": false
+    },
+    {
+      "id": "check-again-after-await",
+      "summary": "After the fetch finishes, check whether another call stored the profile in the meantime and return that one.",
+      "snippet": "const profile = await this.fetchProfile(id);\nconst storedMeanwhile = this.profiles.get(id);\nif (storedMeanwhile) return storedMeanwhile;\nthis.profiles.set(id, profile);",
+      "correct": false
+    }
+  ],
+  "explanation": "The cache only learns about a profile once its request has finished. Three widgets that call get() in the same tick all find the cache empty, because none of the requests has come back yet, and each starts its own. The probes show the profile wasn't cached for any of the three calls, and that the cache only fills afterwards. Storing the promise instead of the value means the second and third callers find the request already in flight and wait on it. Keeping a failed promise forever would turn one network blip into a broken avatar for the rest of the page view, so the fix removes it when it rejects. Checking again after the await is too late: by then every request has already been sent.",
+  "bestPractice": "When an async lookup might be asked for again before it finishes, cache the promise, not the result. Put it in the map before the first await so the check and the store happen in the same synchronous step. Evict a rejected promise, or a single failure sticks. This is how request deduplication works in data-fetching libraries."
+}

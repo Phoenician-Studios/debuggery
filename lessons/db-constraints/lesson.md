@@ -1,5 +1,7 @@
 Your code checks things before it saves them. But other code writes to the same tables: an import script, an older version that's still running, a colleague fixing something by hand. A constraint is a rule that the database checks on every write, whoever sends it.
 
+In this example, `unique` means that no two members can have the same email. `references member` means that a loan has to belong to a member who exists, which makes `member_id` a foreign key. `check` is any rule you like about the row.
+
 ```sql
 create table member (id int primary key, email text not null unique);
 create table loan (
@@ -29,7 +31,7 @@ The last one is easy to forget. A foreign key works in both directions, so you c
 
 ## Checking first isn't enough
 
-This is how many people make sure that a name is only taken once: look for it, and insert it if it isn't there. Now watch two people sign up at the same moment.
+This is how many people make sure that a name is only taken once: look for it, and insert it if it isn't there. Now watch two people sign up at the same moment. `-- Ana:` means that the lines below it are sent by Ana, and `-- Ben:` that they're sent by Ben, each on a connection of their own.
 
 ```sql
 create table account (nickname text);
@@ -65,7 +67,7 @@ Ben:
 
 Both looked, both saw nothing, and both went ahead. The check was right when it ran and out of date a moment later. No `if` in your code can close that gap, because the other request may be running on a different server.
 
-A unique constraint does. Ben's insert has to wait until Ana's is final, and only then gets its answer.
+A unique constraint does. This time, Ana works in a transaction: after `begin`, nothing she does is final until `commit`. Ben's insert has to wait for that, and only then gets its answer.
 
 ```sql
 create table account (nickname text unique);

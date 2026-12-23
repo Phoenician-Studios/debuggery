@@ -24,7 +24,7 @@ console.log(problems);
 [ 'Error: south is closed' ]
 ```
 
-Use it when some answers are better than none. When you need all of them, `Promise.all` is right. It doesn't stop the others when one fails, though. They carry on, and nobody reads what they say.
+A promise is fulfilled when it worked and rejected when it failed. Use `allSettled` when some answers are better than none. When you need all of them, `Promise.all` is right. It doesn't stop the others when one fails, though. They carry on, and nobody reads what they say.
 
 ## A few at a time
 
@@ -66,7 +66,7 @@ console.log(`never more than ${mostBusy} at once`);
 never more than 2 at once
 ```
 
-All workers loop over the same iterator, so no item is taken twice. That's safe without a lock because nothing else runs between two `await`s. Each result goes back to its own index, since a later item may finish first.
+`items.entries()` is an iterator: it hands out the items one by one and remembers where it is. All workers loop over the same one, so no item is taken twice. That's safe without a lock because nothing else runs between two `await`s. Each result goes back to its own index, since a later item may finish first.
 
 ## Stop waiting
 

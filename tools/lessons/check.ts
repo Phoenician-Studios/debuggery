@@ -3,8 +3,8 @@
  *                             other than what the lesson shows
  * pnpm lessons:check react    checks only that track
  *
- * The Java and Spring Boot examples need JDK 27, and Spring Boot needs Maven as well. The
- * database ones need PostgreSQL 19, at LESSONS_DATABASE_URL or on localhost.
+ * The Java and Spring Boot examples need JDK 27 and Maven. The database ones need
+ * PostgreSQL 19, at LESSONS_DATABASE_URL or on localhost.
  */
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

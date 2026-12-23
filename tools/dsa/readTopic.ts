@@ -2,14 +2,14 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { marked } from 'marked';
 import { colorCode } from '../../web/src/editor/colorCode.ts';
-import { findLanguage, forEachLanguage } from '../../web/src/dsa/languages.ts';
+import { findLanguage, forEachLanguage, type LanguageId } from '../../web/src/dsa/languages.ts';
 import {
   topicSpecSchema,
   type BuildContent,
   type TopicContent,
   type TopicSpec,
 } from '../../web/src/dsa/topic.ts';
-import { parseLesson } from '../../web/src/lessons/lesson.ts';
+import { parseLesson, type TextPart } from '../../web/src/lessons/lesson.ts';
 
 const textOf = (...path: string[]) => readFileSync(join(...path), 'utf8').trimEnd();
 const htmlOf = (...path: string[]) => marked.parse(textOf(...path), { async: false });
@@ -30,12 +30,18 @@ export function readTopicContent(topicDir: string): TopicContent {
     overviewHtml: htmlOf(topicDir, 'overview.md'),
     builds: buildIds.map((id) => readBuild(join(topicDir, 'builds', id), id)),
     languageNotes: forEachLanguage((language) =>
-      parseLesson(textOf(topicDir, 'languages', `${language}.md`), {
-        codeBlock: findLanguage(language).codeBlock,
-        language,
-      }),
+      readLanguageNotes(join(topicDir, 'languages', `${language}.md`), language),
     ),
   };
+}
+
+function readLanguageNotes(path: string, language: LanguageId): TextPart[] {
+  const { codeBlock } = findLanguage(language);
+  return parseLesson(textOf(path), { codeBlock, language }).map((part) => {
+    // A page's one drawing is chosen by its id, in web/src/dsa/drawings/drawings.ts.
+    if (part.kind === 'walkthrough') throw new Error(`${path} can't have a walkthrough block`);
+    return part;
+  });
 }
 
 function readBuild(buildDir: string, id: string): BuildContent {

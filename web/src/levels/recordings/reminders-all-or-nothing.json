@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "id": "reminders-all-or-nothing",
+  "title": "The reminder that came every hour",
+  "language": "javascript",
+  "stack": "Node, plain JavaScript",
+  "difficulty": "medium",
+  "topics": [
+    "promises",
+    "error handling",
+    "background jobs"
+  ],
+  "bugReport": "A dental clinic says its patients got tomorrow's appointment reminder nine times yesterday, once an hour from 9 a.m. until the clinic called us at 6 p.m. Our mail provider shows every one of those emails delivered. The job's log for each run has the same error, \"mailbox does not exist\", for a single patient whose address is out of date.",
+  "files": [
+    {
+      "path": "src/reminders.js",
+      "lines": [
+        "/**",
+        " * The hourly job that reminds people about tomorrow's appointment. It sends to",
+        " * everyone not yet reminded, then records who was, so the next run skips them.",
+        " *",
+        " * @param {{ id: string, email: string }[]} due appointments not yet reminded",
+        " * @param {(appointment: { id: string, email: string }) => Promise<void>} sendEmail",
+        " * @param {(ids: string[]) => Promise<void>} markReminded",
+        " * @returns {Promise<{ sent: number, failed: number }>}",
+        " */",
+        "export async function sendReminders(due, sendEmail, markReminded) {",
+        "  await Promise.all(due.map((appointment) => sendEmail(appointment)));",
+        "  await markReminded(due.map((appointment) => appointment.id));",
+        "  return { sent: due.length, failed: 0 };",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/reminders.js",
+    "line": 11
+  },
+  "probes": [
+    {
+      "id": "due",
+      "label": "appointments due a reminder",
+      "file": "src/reminders.js",
+      "line": 11,
+      "hits": [
+        {
+          "step": 1,
+          "value": "3"
+        }
+      ]
+    },
+    {
+      "id": "marking",
+      "label": "about to mark as reminded",
+      "file": "src/reminders.js",
+      "line": 12,
+      "hits": []
+    }
+  ],
+  "fixes": [
+    {
+      "id": "settle-each-send",
+      "summary": "Use Promise.allSettled, then mark only the appointments whose email went out.",
+      "snippet": "const results = await Promise.allSettled(due.map((appointment) => sendEmail(appointment)));\nconst reminded = due.filter((_, index) => results[index].status === 'fulfilled');\nif (reminded.length > 0) await markReminded(reminded.map((appointment) => appointment.id));\nreturn { sent: reminded.length, failed: due.length - reminded.length };",
+      "correct": true
+    },
+    {
+      "id": "catch-inside-map",
+      "summary": "Catch each send's error inside the map, so one failure can't reject Promise.all.",
+      "snippet": "await Promise.all(\n  due.map((appointment) =>\n    sendEmail(appointment).catch(() => {\n      failed += 1;\n    }),\n  ),\n);\nawait markReminded(due.map((appointment) => appointment.id));",
+      "correct": false
+    },
+    {
+      "id": "send-one-at-a-time",
+      "summary": "Send the emails one at a time in a loop, and in a finally block mark everyone sent so far.",
+      "snippet": "try {\n  for (const appointment of due) {\n    await sendEmail(appointment);\n    reminded.push(appointment.id);\n  }\n} finally {\n  if (reminded.length > 0) await markReminded(reminded);\n}",
+      "correct": false
+    }
+  ],
+  "explanation": "Promise.all rejects as soon as one promise rejects, but it doesn't stop the others: every other email still goes out. The rejection skips markReminded, so nobody is recorded as reminded, and the next hourly run finds the same appointments due and emails all of them again. The probes show the job reached the send with three appointments due and never got as far as marking them. Catching each error inside the map stops the rejection but then marks the bounced patient as reminded, so they never get one, and the counts are wrong. Sending one at a time saves the ones before the failure, but everyone after it is skipped, and a few hundred reminders sent in a row are much slower.",
+  "bestPractice": "Use Promise.allSettled when each task stands on its own and you need to know which ones worked. Record progress for what succeeded, leave the failures for a retry, and report both numbers. A job that runs again on a schedule must be safe to run twice, so it should only skip work it knows is done.",
+  "project": {
+    "files": {
+      "src/reminders.js": "/**\n * The hourly job that reminds people about tomorrow's appointment. It sends to\n * everyone not yet reminded, then records who was, so the next run skips them.\n *\n * @param {{ id: string, email: string }[]} due appointments not yet reminded\n * @param {(appointment: { id: string, email: string }) => Promise<void>} sendEmail\n * @param {(ids: string[]) => Promise<void>} markReminded\n * @returns {Promise<{ sent: number, failed: number }>}\n */\nexport async function sendReminders(due, sendEmail, markReminded) {\n  await Promise.all(due.map((appointment) => sendEmail(appointment)));\n  await markReminded(due.map((appointment) => appointment.id));\n  return { sent: due.length, failed: 0 };\n}\n",
+      "test/reminders.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { sendReminders } from '../src/reminders.js';\n\ntest('one bounced address does not stop the others being recorded as reminded', async () => {\n  const reminded = [];\n  const sendEmail = async ({ email }) => {\n    if (email === 'old-address@example.com') throw new Error('mailbox does not exist');\n  };\n\n  await sendReminders(\n    [\n      { id: 'apt-1', email: 'jo.marsh@example.com' },\n      { id: 'apt-2', email: 'old-address@example.com' },\n      { id: 'apt-3', email: 'sam.reed@example.com' },\n    ],\n    sendEmail,\n    async (ids) => {\n      reminded.push(...ids);\n    },\n  );\n\n  assert.deepEqual(reminded, ['apt-1', 'apt-3']);\n});\n",
+      "test/reminders-hidden.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { sendReminders } from '../src/reminders.js';\n\nconst appointments = (count) =>\n  Array.from({ length: count }, (_, index) => ({ id: `apt-${index + 1}`, email: `patient${index + 1}@example.com` }));\n\ntest('the job reports how many were sent and how many failed', async () => {\n  const failing = new Set(['patient2@example.com', 'patient5@example.com']);\n  const result = await sendReminders(\n    appointments(6),\n    async ({ email }) => {\n      if (failing.has(email)) throw new Error('rejected by mail server');\n    },\n    async () => {},\n  );\n\n  assert.deepEqual(result, { sent: 4, failed: 2 });\n});\n\ntest('the first address failing does not cost everyone after it their reminder', async () => {\n  const emailed = [];\n  const reminded = [];\n  await sendReminders(\n    appointments(4),\n    async ({ id, email }) => {\n      if (id === 'apt-1') throw new Error('mailbox full');\n      emailed.push(email);\n    },\n    async (ids) => {\n      reminded.push(...ids);\n    },\n  );\n\n  assert.deepEqual(emailed, ['patient2@example.com', 'patient3@example.com', 'patient4@example.com']);\n  assert.deepEqual(reminded, ['apt-2', 'apt-3', 'apt-4']);\n});\n\ntest('reminders go out together rather than one after another', async () => {\n  let inFlight = 0;\n  let mostAtOnce = 0;\n  await sendReminders(\n    appointments(5),\n    async () => {\n      inFlight += 1;\n      mostAtOnce = Math.max(mostAtOnce, inFlight);\n      await new Promise((resolve) => setTimeout(resolve, 2));\n      inFlight -= 1;\n    },\n    async () => {},\n  );\n\n  assert.equal(mostAtOnce, 5);\n});\n\ntest('when every send fails, nobody is recorded as reminded', async () => {\n  const reminded = [];\n  const result = await sendReminders(\n    appointments(3),\n    async () => {\n      throw new Error('mail provider down');\n    },\n    async (ids) => {\n      reminded.push(...ids);\n    },\n  );\n\n  assert.deepEqual(reminded, []);\n  assert.deepEqual(result, { sent: 0, failed: 3 });\n});\n\ntest('a quiet hour with nothing due still works', async () => {\n  const result = await sendReminders([], async () => {}, async () => {});\n  assert.deepEqual(result, { sent: 0, failed: 0 });\n});\n"
+    },
+    "visibleTests": [
+      "test/reminders.test.js"
+    ],
+    "hiddenTests": [
+      "test/reminders-hidden.test.js"
+    ]
+  }
+}

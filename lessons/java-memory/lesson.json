@@ -5,5 +5,6 @@
   "title": "Memory that never comes back",
   "summary": "What keeps an object alive, and three ways to do it by accident.",
   "minutes": 6,
-  "concepts": ["memory", "concurrency"]
+  "concepts": ["memory", "concurrency"],
+  "buildsOn": ["java-equality", "java-threads"]
 }

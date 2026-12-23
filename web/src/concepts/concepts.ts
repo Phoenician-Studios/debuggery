@@ -70,6 +70,8 @@ const concepts = {
   'load-balancing': { name: 'Load balancing', about: 'Sharing requests between servers.' },
   sharding: { name: 'Sharding', about: 'Each database keeps a part of the data.' },
   replication: { name: 'Replication', about: 'The same data in several places.' },
+  testing: { name: 'Testing', about: 'Finding out before your users do.' },
+  reactive: { name: 'Reactive code', about: 'Describing work that runs once somebody asks.' },
   observables: { name: 'Observables', about: 'Values that arrive over time.' },
 } as const satisfies Record<string, { name: string; about: string }>;
 

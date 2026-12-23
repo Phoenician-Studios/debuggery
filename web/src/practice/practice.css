@@ -315,6 +315,15 @@
   margin: 1.5rem 0 2rem;
 }
 
+.lesson__drawing {
+  margin: 1.5rem 0 2rem;
+}
+
+.lesson__drawing figcaption {
+  margin-bottom: 0.5rem;
+  font-weight: 650;
+}
+
 .lesson h2 {
   margin-top: 2.5rem;
   font-size: 1.45rem;

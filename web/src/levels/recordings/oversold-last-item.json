@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "id": "oversold-last-item",
+  "title": "Two receipts for the last print",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "hard",
+  "topics": [
+    "race conditions",
+    "async/await",
+    "payments"
+  ],
+  "bugReport": "We sold a limited run of 40 harbour prints and took 43 payments. The stock page shows -3, and three customers have emailed asking where their order is. It only happened in the first minute after the newsletter went out. The shop has never oversold anything at normal traffic, and the code checks stock before it charges.",
+  "files": [
+    {
+      "path": "src/checkout.ts",
+      "lines": [
+        "export type ChargeCard = (customerId: string, amountInCents: number) => Promise<void>;",
+        "",
+        "export class OutOfStockError extends Error {",
+        "  constructor(sku: string) {",
+        "    super(`${sku} is out of stock`);",
+        "    this.name = 'OutOfStockError';",
+        "  }",
+        "}",
+        "",
+        "/** Stock for a small shop's limited runs, kept in memory by the one server that takes orders. */",
+        "export class Checkout {",
+        "  private readonly stock: Map<string, number>;",
+        "  private readonly chargeCard: ChargeCard;",
+        "",
+        "  constructor(stock: Map<string, number>, chargeCard: ChargeCard) {",
+        "    this.stock = stock;",
+        "    this.chargeCard = chargeCard;",
+        "  }",
+        "",
+        "  remaining(sku: string): number {",
+        "    return this.stock.get(sku) ?? 0;",
+        "  }",
+        "",
+        "  /** Charges the customer and takes one item from stock. */",
+        "  async buy(customerId: string, sku: string, priceInCents: number): Promise<void> {",
+        "    if (this.remaining(sku) < 1) throw new OutOfStockError(sku);",
+        "",
+        "    await this.chargeCard(customerId, priceInCents);",
+        "    this.stock.set(sku, this.remaining(sku) - 1);",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/checkout.ts",
+    "line": 29
+  },
+  "probes": [
+    {
+      "id": "before",
+      "label": "stock when the order arrived",
+      "file": "src/checkout.ts",
+      "line": 26,
+      "hits": [
+        {
+          "step": 1,
+          "value": "1"
+        },
+        {
+          "step": 2,
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "after",
+      "label": "stock after the order",
+      "file": "src/checkout.ts",
+      "line": 30,
+      "hits": [
+        {
+          "step": 3,
+          "value": "0"
+        },
+        {
+          "step": 4,
+          "value": "-1"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "reserve-before-charging",
+      "summary": "Take the item from stock before charging, and put it back if the charge fails.",
+      "snippet": "if (this.remaining(sku) < 1) throw new OutOfStockError(sku);\nthis.stock.set(sku, this.remaining(sku) - 1);\n\ntry {\n  await this.chargeCard(customerId, priceInCents);\n} catch (error) {\n  this.stock.set(sku, this.remaining(sku) + 1);\n  throw error;\n}",
+      "correct": true
+    },
+    {
+      "id": "check-again-after-charging",
+      "summary": "Check the stock a second time after the charge, before taking the item.",
+      "snippet": "await this.chargeCard(customerId, priceInCents);\nif (this.remaining(sku) < 1) throw new OutOfStockError(sku);\nthis.stock.set(sku, this.remaining(sku) - 1);",
+      "correct": false
+    },
+    {
+      "id": "take-stock-before-charging",
+      "summary": "Take the item from stock straight after the check, then charge the card.",
+      "snippet": "if (this.remaining(sku) < 1) throw new OutOfStockError(sku);\nthis.stock.set(sku, this.remaining(sku) - 1);\n\nawait this.chargeCard(customerId, priceInCents);",
+      "correct": false
+    }
+  ],
+  "explanation": "The stock check and the stock update are separated by an await. While the first shopper's card is being charged, the second shopper's order arrives, sees the same last print still in stock, and is charged too. The probes show both orders saw 1 in stock, and stock ending at -1. JavaScript runs one piece of code at a time, but every await is a point where another request can run in between. Checking again after the charge stops the stock going negative, but by then the second customer has already paid for nothing. Taking the item before charging closes the gap, but a declined card would then lose the item for good. The fix holds the item before the await and gives it back if the charge fails.",
+  "bestPractice": "Check and claim in one step with nothing that can yield in between, then do the slow work. If the slow work fails, undo the claim. In a database the same idea is a conditional update, such as UPDATE ... SET stock = stock - 1 WHERE stock > 0, checking how many rows changed. Never take a customer's money before you know you can deliver.",
+  "project": {
+    "files": {
+      "src/checkout.ts": "export type ChargeCard = (customerId: string, amountInCents: number) => Promise<void>;\n\nexport class OutOfStockError extends Error {\n  constructor(sku: string) {\n    super(`${sku} is out of stock`);\n    this.name = 'OutOfStockError';\n  }\n}\n\n/** Stock for a small shop's limited runs, kept in memory by the one server that takes orders. */\nexport class Checkout {\n  private readonly stock: Map<string, number>;\n  private readonly chargeCard: ChargeCard;\n\n  constructor(stock: Map<string, number>, chargeCard: ChargeCard) {\n    this.stock = stock;\n    this.chargeCard = chargeCard;\n  }\n\n  remaining(sku: string): number {\n    return this.stock.get(sku) ?? 0;\n  }\n\n  /** Charges the customer and takes one item from stock. */\n  async buy(customerId: string, sku: string, priceInCents: number): Promise<void> {\n    if (this.remaining(sku) < 1) throw new OutOfStockError(sku);\n\n    await this.chargeCard(customerId, priceInCents);\n    this.stock.set(sku, this.remaining(sku) - 1);\n  }\n}\n",
+      "test/checkout.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { Checkout } from '../src/checkout.ts';\n\ntest('two shoppers racing for the last print: one gets it, one is told it sold out', async () => {\n  const charged: string[] = [];\n  const checkout = new Checkout(new Map([['print-harbour-a3', 1]]), async (customerId) => {\n    await new Promise((resolve) => setTimeout(resolve, 5));\n    charged.push(customerId);\n  });\n\n  const results = await Promise.allSettled([\n    checkout.buy('cus-ida', 'print-harbour-a3', 4500),\n    checkout.buy('cus-tom', 'print-harbour-a3', 4500),\n  ]);\n\n  assert.deepEqual(\n    results.map((result) => result.status),\n    ['fulfilled', 'rejected'],\n  );\n  assert.deepEqual(charged, ['cus-ida']);\n  assert.equal(checkout.remaining('print-harbour-a3'), 0);\n});\n",
+      "test/checkout-hidden.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { Checkout, OutOfStockError, type ChargeCard } from '../src/checkout.ts';\n\nconst wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));\n\ntest('a declined card puts the item back for the next shopper', async () => {\n  const charged: string[] = [];\n  const chargeCard: ChargeCard = async (customerId) => {\n    await wait(2);\n    if (customerId === 'cus-declined') throw new Error('card declined');\n    charged.push(customerId);\n  };\n  const checkout = new Checkout(new Map([['mug-fern', 1]]), chargeCard);\n\n  await assert.rejects(checkout.buy('cus-declined', 'mug-fern', 1800), /card declined/);\n  assert.equal(checkout.remaining('mug-fern'), 1);\n\n  await checkout.buy('cus-ada', 'mug-fern', 1800);\n  assert.deepEqual(charged, ['cus-ada']);\n  assert.equal(checkout.remaining('mug-fern'), 0);\n});\n\ntest('a shopper who arrives while a payment is pending is not charged for an item that is spoken for', async () => {\n  const charged: string[] = [];\n  const checkout = new Checkout(new Map([['tote-moth', 1]]), async (customerId) => {\n    await wait(customerId === 'cus-slow' ? 10 : 1);\n    charged.push(customerId);\n  });\n\n  const first = checkout.buy('cus-slow', 'tote-moth', 2200);\n  await wait(2);\n  await assert.rejects(checkout.buy('cus-quick', 'tote-moth', 2200), OutOfStockError);\n  await first;\n\n  assert.deepEqual(charged, ['cus-slow']);\n  assert.equal(checkout.remaining('tote-moth'), 0);\n});\n\ntest('five shoppers for three items: three are charged, two are turned away', async () => {\n  const charged: string[] = [];\n  const checkout = new Checkout(new Map([['zine-07', 3]]), async (customerId) => {\n    await wait(3);\n    charged.push(customerId);\n  });\n\n  const shoppers = ['cus-1', 'cus-2', 'cus-3', 'cus-4', 'cus-5'];\n  const results = await Promise.allSettled(shoppers.map((id) => checkout.buy(id, 'zine-07', 900)));\n\n  assert.equal(results.filter((result) => result.status === 'fulfilled').length, 3);\n  assert.equal(charged.length, 3);\n  assert.equal(checkout.remaining('zine-07'), 0);\n});\n\ntest('an unknown item is out of stock and nobody is charged', async () => {\n  let charges = 0;\n  const checkout = new Checkout(new Map(), async () => {\n    charges += 1;\n  });\n\n  await assert.rejects(checkout.buy('cus-ada', 'poster-none', 1000), OutOfStockError);\n  assert.equal(charges, 0);\n});\n"
+    },
+    "visibleTests": [
+      "test/checkout.test.ts"
+    ],
+    "hiddenTests": [
+      "test/checkout-hidden.test.ts"
+    ]
+  }
+}
