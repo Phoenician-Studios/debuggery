@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { difficultySchema } from '../difficulty/difficulty.ts';
 
 /** One time the program passed a Probe while it was recorded. */
 export const hitSchema = z.object({
@@ -30,7 +31,7 @@ export const recordingSchema = z
     title: z.string().min(1),
     language: z.enum(['java', 'javascript', 'typescript']),
     stack: z.string().min(1),
-    difficulty: z.enum(['easy', 'medium', 'hard']),
+    difficulty: difficultySchema,
     topics: z.array(z.string().min(1)),
     bugReport: z.string().min(1),
     files: z.array(z.object({ path: z.string().min(1), lines: z.array(z.string()) })).min(1),

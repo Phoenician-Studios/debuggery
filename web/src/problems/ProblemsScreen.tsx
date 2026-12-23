@@ -1,5 +1,6 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { conceptName } from '../concepts/concepts.ts';
+import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { lessonsHref, problemHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from './catalog.ts';
@@ -28,7 +29,7 @@ export function ProblemsScreen({ store }: { store: KeyValueStore }) {
             <a className="practice-card" href={problemHref(id)}>
               <span className="practice-card__title">{title}</span>
               <span className="practice-card__meta">
-                {difficulty} · {concepts.map(conceptName).join(', ')}
+                <DifficultyLabel difficulty={difficulty} /> · {concepts.map(conceptName).join(', ')}
               </span>
               {solved.includes(id) && <span className="practice-card__done">Solved</span>}
             </a>

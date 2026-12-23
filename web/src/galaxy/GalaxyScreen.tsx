@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { difficultyColors } from '../difficulty/difficulty.ts';
 import type { Recording } from '../levels/recording.ts';
 import { useReducedMotion } from '../useMediaQuery.ts';
 import { progressIn } from './access.ts';
@@ -105,9 +106,9 @@ export function GalaxyScreen({
   };
   const zoomTo = (constellationId: string | null) =>
     setZoomedTo(galaxy && constellationId ? { galaxyId: galaxy.id, constellationId } : null);
-  const destinationColor = chart.find(({ stars }) =>
-    stars.some(({ level }) => level.id === destinationId),
-  )?.constellation.color;
+  const destination = chart
+    .flatMap(({ stars }) => stars)
+    .find(({ level }) => level.id === destinationId)?.level;
 
   return (
     <div className="galaxy-screen">
@@ -153,8 +154,11 @@ export function GalaxyScreen({
           />
         )}
       </div>
-      {destinationColor && (
-        <div className="arrival-flash" style={{ background: destinationColor }} />
+      {destination && (
+        <div
+          className="arrival-flash"
+          style={{ background: difficultyColors[destination.difficulty] }}
+        />
       )}
       {requested && !galaxy && (
         <LockedGalaxyDialog

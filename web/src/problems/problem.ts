@@ -1,12 +1,13 @@
 import { z } from 'zod';
 import { conceptIdSchema } from '../concepts/concepts.ts';
+import { difficultySchema } from '../difficulty/difficulty.ts';
 import type { Project } from '../runner/project.ts';
 
 /** The settings of a coding problem: problems/<id>/problem.json. */
 export const problemSpecSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   title: z.string().min(1),
-  difficulty: z.enum(['easy', 'medium', 'hard']),
+  difficulty: difficultySchema,
   concepts: z.array(conceptIdSchema).min(1),
   /** Shown one at a time, from a nudge to nearly the answer. */
   hints: z.array(z.string().min(1)).min(1),

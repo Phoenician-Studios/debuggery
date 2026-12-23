@@ -84,6 +84,15 @@ describe('inside a galaxy', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('explains the difficulties and counts the lit stars of each', () => {
+    const solved = required(homeLevels[0], 'a Level');
+    render(<BugHunt store={storeWithSolved([solved])} />);
+    goTo(galaxyHref('javascript'));
+    const key = screen.getByRole('list', { name: 'Stars by difficulty' });
+    const total = homeLevels.filter((level) => level.difficulty === solved.difficulty).length;
+    expect(key).toHaveTextContent(`${solved.difficulty}1 of ${total} lit`);
+  });
+
   it('zooms to a constellation and back', async () => {
     const user = userEvent.setup();
     render(<BugHunt store={inMemoryStore()} />);

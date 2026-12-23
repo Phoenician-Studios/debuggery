@@ -4,10 +4,10 @@ import { chartedGalaxies } from './galaxies.ts';
 import { lightsFor } from './lights.ts';
 
 const levels = [
-  { id: 'first', language: 'javascript', topics: [] },
-  { id: 'second', language: 'javascript', topics: [] },
-  { id: 'third', language: 'java', topics: [] },
-];
+  { id: 'first', difficulty: 'easy', language: 'javascript', topics: [] },
+  { id: 'second', difficulty: 'hard', language: 'javascript', topics: [] },
+  { id: 'third', difficulty: 'easy', language: 'java', topics: [] },
+] as const;
 const chart = chartGalaxies(chartedGalaxies, levels);
 
 it('brightens a galaxy as its stars are lit, and keeps locked ones dim', () => {
@@ -26,4 +26,10 @@ it('shows a beacon for every star in an open galaxy, lit once solved', () => {
     ['first', true],
     ['second', false],
   ]);
+});
+
+it('gives harder stars their own colour and a bigger size', () => {
+  const [easy, hard] = lightsFor(chart, ['javascript'], {}).beacons;
+  expect(hard?.color).not.toEqual(easy?.color);
+  expect(hard?.magnitude).toBeGreaterThan(easy?.magnitude ?? NaN);
 });
