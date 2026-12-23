@@ -133,7 +133,7 @@ const java: ChartedGalaxy = {
   unlock: {
     byFinishing: 'javascript',
     joke: {
-      price: '3 AbstractPaymentFactoryBeans',
+      price: '3 FactoryBeans',
       pitch: 'Billed yearly, in one very long transaction.',
     },
   },
