@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { CopyableText } from '../CopyableText.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
-import type { Recording } from '../levels/recording.ts';
+import type { LevelSummary, Recording } from '../levels/recording.ts';
 import { buildShareText } from './shareText.ts';
 import type { RoundMove } from './round.ts';
 import { galaxyHref, levelHref } from './useHashRoute.ts';
@@ -10,7 +10,7 @@ interface SolvedPanelProps {
   level: Recording;
   score: number;
   moves: readonly RoundMove[];
-  next: NextStop<Recording> | null;
+  next: NextStop<LevelSummary> | null;
 }
 
 export function SolvedPanel({ level, score, moves, next }: SolvedPanelProps) {
@@ -43,7 +43,7 @@ export function SolvedPanel({ level, score, moves, next }: SolvedPanelProps) {
   );
 }
 
-function NextStopLink({ next }: { next: NextStop<Recording> | null }) {
+function NextStopLink({ next }: { next: NextStop<LevelSummary> | null }) {
   if (!next) return <p>You’ve lit every star that’s open to you.</p>;
   if (next.kind === 'star') {
     return (

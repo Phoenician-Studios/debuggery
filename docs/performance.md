@@ -1,0 +1,21 @@
+# How much the site downloads
+
+The home page may download **140 kB** compressed before it can be used. That covers the page, its scripts and its styles. `pnpm build` prints the size and fails when it's over, so CI does too. The budget is `firstLoadBudgetKb` in `tools/site/firstLoad.ts`.
+
+If a change goes over, look first for something the map doesn't need and load it on the page that does. Raise the budget only when the map itself needs the extra, and say why in the pull request.
+
+## Measurements, 23 December 2026
+
+Compressed scripts, from a production build in Chromium. Every page also loads 86 kB of fonts and about 10 kB of styles.
+
+| Page                                     | Scripts |
+| ---------------------------------------- | ------- |
+| The map                                  | 121 kB  |
+| A Level                                  | 122 kB  |
+| Problems, a Problem, Lessons or a Lesson | 331 kB  |
+
+- Each Recording is its own file of 1 to 2 kB, downloaded when its Level opens. Ten pretend Levels added 0.3 kB to the first load.
+- The first edit to a Problem downloads the type checker, another 1.1 MB.
+- On an emulated phone (Pixel 7 screen, 4 times slower processor, 1.6 Mbit/s with a 150 ms delay), the home page's heading took 2.9 seconds to appear, the median of five visits.
+
+Nobody has timed the site on a real phone yet. "Test the map" on `#/admin` measures how smoothly the map moves on whatever device opens it.

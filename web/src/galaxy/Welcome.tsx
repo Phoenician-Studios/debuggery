@@ -1,10 +1,10 @@
 import { levelHref } from '../bug-hunt/useHashRoute.ts';
-import type { Recording } from '../levels/recording.ts';
+import type { LevelSummary } from '../levels/recording.ts';
 import { lessonsHref, problemsHref } from '../practice/practiceRoute.ts';
 import { travelHandlers, type StarLinks } from './starLinks.ts';
 
 interface WelcomeProps {
-  firstLevel: Recording;
+  firstLevel: LevelSummary;
   links: StarLinks;
 }
 

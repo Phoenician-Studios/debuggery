@@ -3,18 +3,18 @@ import { act, cleanup, render, screen, waitFor, within } from '@testing-library/
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BugHunt } from '../bug-hunt/BugHunt.tsx';
-import { levels } from '../bug-hunt/catalog.ts';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { loadSolved, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
+import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
 import { loadTravelLog, persistTravelLog } from './travelLog.ts';
 
-const homeLevels = levels.filter(({ language }) => language !== 'java');
+const homeLevels = recordings.filter(({ language }) => language !== 'java');
 const javaLevel = required(
-  levels.find(({ language }) => language === 'java'),
+  recordings.find(({ language }) => language === 'java'),
   'a Java Level',
 );
 
@@ -75,7 +75,7 @@ describe('the universe', () => {
   });
 
   it('congratulates the player when nothing is left', () => {
-    render(<BugHunt store={storeWithSolved(levels)} />);
+    render(<BugHunt store={storeWithSolved(recordings)} />);
     expect(screen.getByText(/lit every star that’s open to you/)).toBeInTheDocument();
   });
 });
@@ -157,7 +157,7 @@ describe('inside a galaxy', () => {
     render(<BugHunt store={storeWithSolved(homeLevels)} />);
     goTo(galaxyHref('javascript'));
     const suggested = screen.getByRole('link', { name: /Next up/ }).getAttribute('href');
-    const javaHrefs = levels
+    const javaHrefs = recordings
       .filter(({ language }) => language === 'java')
       .map(({ id }) => levelHref(id));
     expect(javaHrefs).toContain(suggested);

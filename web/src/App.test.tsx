@@ -3,7 +3,7 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import type { ProgressUpdate } from '../../shared/progress.ts';
-import { levels } from './bug-hunt/catalog.ts';
+import { recordings } from './test/recordings.ts';
 import { bestScoresKey, loadBestScores, persistBestScores } from './bug-hunt/progress.ts';
 import { galaxyHref, levelHref } from './bug-hunt/useHashRoute.ts';
 import { noProgress } from './progress-sync/browserProgress.ts';
@@ -24,7 +24,7 @@ afterEach(() => {
   goTo('');
 });
 
-async function solve(level: (typeof levels)[number]) {
+async function solve(level: (typeof recordings)[number]) {
   const user = userEvent.setup();
   goTo(levelHref(level.id));
   await user.click(screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }));
@@ -47,7 +47,7 @@ describe('App', () => {
   });
 
   it('forgets scores that another tab reset, so solving a Level does not bring them back', async () => {
-    const [first, second] = levels;
+    const [first, second] = recordings;
     if (!first || !second) throw new Error('Test setup: needs two Levels');
     persistBestScores(window.localStorage, { [first.id]: 80 });
     render(<App />);
@@ -60,7 +60,7 @@ describe('App', () => {
   });
 
   it('keeps a new score on screen after a sync when the browser has no room for it', async () => {
-    const level = levels.find(({ language }) => language === 'javascript');
+    const level = recordings.find(({ language }) => language === 'javascript');
     if (!level) throw new Error('Test setup: needs a Level');
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new DOMException('Full', 'QuotaExceededError');
@@ -71,7 +71,11 @@ describe('App', () => {
         return Response.json({ signInAvailable: true, player: { id: 42, username: 'mira-dev' } });
       }
       if (path !== '/api/progress') {
-        return Response.json({ levels: levels.map(({ id }) => id), galaxies: [], problems: [] });
+        return Response.json({
+          levels: recordings.map(({ id }) => id),
+          galaxies: [],
+          problems: [],
+        });
       }
       // An account that takes the progress but hasn't merged it into its answer.
       sent.push(JSON.parse(String(init?.body)) as ProgressUpdate);
