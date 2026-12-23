@@ -11,3 +11,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0005](0005-player-code-runs-in-the-browser.md)          | Code the player writes runs in their own browser                     | Accepted |
 | [0006](0006-players-save-progress-with-github.md)        | Players can sign in with GitHub to save their progress               | Accepted |
 | [0008](0008-three-sections-and-pages-that-load-alone.md) | Three sections, and pages that load alone                            | Proposed |
+| [0009](0009-codebase-rounds-in-the-workbench.md)         | Codebase rounds live in the Workbench                                | Proposed |

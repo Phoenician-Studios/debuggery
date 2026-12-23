@@ -1,9 +1,10 @@
 /**
- * pnpm workbench list                   the Levels you can practise
- * pnpm workbench start <id> [--fresh]   copy a Level into .workbench/<id>/project and start the clock
+ * pnpm workbench list                   the Levels and Rounds you can practise
+ * pnpm workbench start <id> [--fresh]   copy a Level or Round into .workbench/<id>/project and start the clock
  * pnpm workbench check <id>             run your attempt against the Visible and Hidden tests
- * pnpm workbench reveal <id>            give up and see the reference fix
+ * pnpm workbench reveal <id>            give up and see the reference fix or solution
  */
+import { existsSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { runnerFor } from '../levels/runners/index.ts';
@@ -11,11 +12,18 @@ import type { LevelSpec } from '../levels/spec.ts';
 import { readSpec } from '../levels/verify.ts';
 import { checkAttempt } from './checkAttempt.ts';
 import { referenceFixDiff } from './referenceFix.ts';
+import { checkRound, describeRoundForList, revealRound, startRound } from './rounds.ts';
 import { readSession, sessionFolders, SessionError, startSession } from './session.ts';
 import { describeAttempt } from './verdict.ts';
 
 const levelsDir = join(process.cwd(), 'levels');
+const roundsDir = join(process.cwd(), 'rounds');
 const workbenchDir = join(process.cwd(), '.workbench');
+const roundPlaces = { roundsDir, workbenchDir };
+
+function isRound(id: string): boolean {
+  return existsSync(join(roundsDir, id, 'round.json'));
+}
 
 const testCommands: Record<LevelSpec['language'], string> = {
   java: 'mvn test',
@@ -29,12 +37,23 @@ async function list(): Promise<void> {
     const spec = await readSpec(join(levelsDir, entry.name));
     console.log(`${spec.id.padEnd(28)} ${spec.stack} · ${spec.difficulty}`);
   }
+  if (!existsSync(roundsDir)) return;
+  const rounds = await readdir(roundsDir, { withFileTypes: true });
+  for (const entry of rounds.filter((each) => each.isDirectory())) {
+    console.log(await describeRoundForList(join(roundsDir, entry.name)));
+  }
 }
 
 async function start(levelId: string, fresh: boolean): Promise<void> {
   const levelDir = join(levelsDir, levelId);
   const spec = await readSpec(levelDir);
-  const folders = await startSession({ levelDir, levelId, workbenchDir, fresh, now: new Date() });
+  const folders = await startSession({
+    sourceDir: levelDir,
+    id: levelId,
+    workbenchDir,
+    fresh,
+    now: new Date(),
+  });
   console.log(`\n${spec.title}\n\n${spec.bugReport}\n`);
   console.log(`Your copy of the project is in ${folders.attempt}`);
   console.log(`Run its tests there with: ${testCommands[spec.language]}`);
@@ -88,7 +107,13 @@ async function main(): Promise<void> {
     process.exitCode = 2;
     return;
   }
-  if (command === 'start') return start(levelId, flags.includes('--fresh'));
+  const fresh = flags.includes('--fresh');
+  if (isRound(levelId)) {
+    if (command === 'start') return startRound(roundPlaces, levelId, fresh);
+    if (command === 'check') return checkRound(roundPlaces, levelId);
+    return revealRound(roundPlaces, levelId);
+  }
+  if (command === 'start') return start(levelId, fresh);
   if (command === 'check') return check(levelId);
   return reveal(levelId);
 }

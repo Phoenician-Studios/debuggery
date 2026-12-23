@@ -24,7 +24,8 @@
     "levels:check": "tsx tools/levels/record.ts --check",
     "problems:check": "tsx tools/problems/check.ts",
     "lessons:check": "tsx tools/lessons/check.ts",
-    "workbench": "tsx tools/workbench/cli.ts"
+    "workbench": "tsx tools/workbench/cli.ts",
+    "rounds:check": "tsx tools/rounds/check.ts"
   },
   "devDependencies": {
     "@cloudflare/vitest-plugin": "^1.13.2",
