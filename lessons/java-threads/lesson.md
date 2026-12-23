@@ -69,27 +69,28 @@ A safe class doesn't make several calls safe together. `if (!map.containsKey(key
 A virtual thread costs very little, so you can start one per task and simply wait in it. They've been a normal part of Java since version 21. They suit work that waits, such as calls to other services.
 
 ```java
+CountDownLatch started = new CountDownLatch(2);
+
 String fetch(String what) throws InterruptedException {
-    Thread.sleep(500);
+    started.countDown();
+    started.await(); // Goes on once both have started.
     return what;
 }
 
 void main() throws Exception {
-    long start = System.nanoTime();
     try (var threads = Executors.newVirtualThreadPerTaskExecutor()) {
         var weather = threads.submit(() -> fetch("sunny"));
         var traffic = threads.submit(() -> fetch("quiet roads"));
         IO.println(weather.get() + ", " + traffic.get());
     }
-    long millis = (System.nanoTime() - start) / 1_000_000;
-    IO.println(millis < 900 ? "both at once" : "one after the other");
 }
 ```
 
 ```output
 sunny, quiet roads
-both at once
 ```
+
+The latch stands in for a slow service and proves the point: each task waits for the other to start. Run one after the other, the first would wait forever.
 
 `get()` waits for the answer. If the task threw, `get()` throws an `ExecutionException` with the original inside as its cause.
 
