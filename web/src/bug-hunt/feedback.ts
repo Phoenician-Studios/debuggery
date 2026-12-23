@@ -11,10 +11,10 @@ export function describeMove(move: RoundMove | undefined): string {
     case 'wrong-line':
       return `That line is fine. −${scoringRules.perWrongLine}.`;
     case 'right-line':
-      return 'Found it. Now pick the fix.';
+      return 'That’s the line. Now pick a fix.';
     case 'wrong-fix':
       return `That fix still fails the hidden tests. −${scoringRules.perWrongFix}.`;
     case 'right-fix':
-      return 'Fixed. Every test passes.';
+      return 'Fixed. All the tests pass.';
   }
 }

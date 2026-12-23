@@ -45,9 +45,8 @@ export function LockedGalaxyDialog({ galaxy, unlockProgress, onClose }: LockedGa
             <p className="paywall__price">{joke?.price}</p>
             <p>{joke?.pitch}</p>
             <ul>
-              <li>Ad-free vacuum</li>
+              <li>No ads</li>
               <li>Priority access to {galaxy.kind === 'uncharted' ? 'zero' : 'the same'} bugs</li>
-              <li>A galaxy-shaped hole in your budget</li>
             </ul>
           </>
         )}
@@ -58,7 +57,7 @@ export function LockedGalaxyDialog({ galaxy, unlockProgress, onClose }: LockedGa
             </button>
           )}
           <button type="button" className="button button--quiet" onClick={onClose}>
-            {hasTriedToPay ? 'Back to the stars' : 'Maybe later'}
+            {hasTriedToPay ? 'Back to the map' : 'Maybe later'}
           </button>
         </div>
         {!hasTriedToPay && (
@@ -76,21 +75,18 @@ function Confession({
   if (galaxy.kind === 'uncharted' || !galaxy.unlock || !unlockProgress) {
     return (
       <>
-        <h2 id="paywall-heading">Okay, you got us</h2>
-        <p>
-          There’s no {galaxy.name} galaxy behind this paywall. We haven’t built it yet. Keep your
-          money, and check back once there are bugs in it.
-        </p>
+        <h2 id="paywall-heading">It doesn’t exist yet</h2>
+        <p>There are no {galaxy.name} levels yet, so there’s nothing to buy.</p>
       </>
     );
   }
   const { lit, total } = unlockProgress;
   return (
     <>
-      <h2 id="paywall-heading">Your money’s no good here</h2>
+      <h2 id="paywall-heading">You can’t buy this one</h2>
       <p>
-        {galaxy.name} opens by itself once you light every star in{' '}
-        {findGalaxy(galaxy.unlock.byFinishing)?.name}. You’ve lit {lit} of {total}.
+        {galaxy.name} opens when every star in {findGalaxy(galaxy.unlock.byFinishing)?.name} is lit.
+        You’ve lit {lit} of {total}.
       </p>
     </>
   );
