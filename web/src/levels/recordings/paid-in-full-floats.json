@@ -79,5 +79,18 @@
     }
   ],
   "explanation": "JavaScript numbers are binary floating point, and most decimal amounts like 10.10 can't be stored exactly. Each one is off by a tiny amount, and adding them adds the errors. 10.1 + 10.2 + 10.3 comes out as 30.599999999999998, which is less than 30.6, so the invoice looks unpaid. The paid probe shows the total that was compared. Number.EPSILON is the gap between 1 and the next number up, so it's far too small once amounts get into the hundreds or thousands. Math.round rounds to whole dollars, so a payment a cent short passes.",
-  "bestPractice": "Keep money in whole cents, as integers, and convert at the edges when amounts come in or go out. If you have to take dollars from an API, turn them into cents once with Math.round(dollars * 100) before doing any arithmetic."
+  "bestPractice": "Keep money in whole cents, as integers, and convert at the edges when amounts come in or go out. If you have to take dollars from an API, turn them into cents once with Math.round(dollars * 100) before doing any arithmetic.",
+  "project": {
+    "files": {
+      "src/invoice.js": "/**\n * Whether an invoice has been paid off. Customers can split a bill across\n * several cards, so there can be any number of payments. Amounts are dollars,\n * as the payments API sends them, e.g. 19.99.\n */\nexport function isPaidInFull(paymentsInDollars, invoiceTotalInDollars) {\n  const paid = paymentsInDollars.reduce((sum, amount) => sum + amount, 0);\n  const paidInFull = paid >= invoiceTotalInDollars;\n  return paidInFull;\n}\n",
+      "test/invoice.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { isPaidInFull } from '../src/invoice.js';\n\ntest('a bill split across three cards counts as paid when the amounts add up', () => {\n  assert.equal(isPaidInFull([10.1, 10.2, 10.3], 30.6), true);\n});\n",
+      "test/invoice-hidden.test.js": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { isPaidInFull } from '../src/invoice.js';\n\ntest('small split payments that add up exactly are paid in full', () => {\n  assert.equal(isPaidInFull([0.1, 0.2], 0.3), true);\n});\n\ntest('a large invoice paid in pieces is paid in full', () => {\n  assert.equal(isPaidInFull([1234.56, 0.1, 0.2], 1234.86), true);\n  assert.equal(isPaidInFull([333.33, 333.33, 333.34], 1000), true);\n});\n\ntest('a payment one cent short is still unpaid', () => {\n  assert.equal(isPaidInFull([19.98], 19.99), false);\n  assert.equal(isPaidInFull([10, 9.99], 20), false);\n});\n\ntest('overpaying counts as paid', () => {\n  assert.equal(isPaidInFull([25], 19.99), true);\n});\n\ntest('no payments means unpaid', () => {\n  assert.equal(isPaidInFull([], 5), false);\n});\n"
+    },
+    "visibleTests": [
+      "test/invoice.test.js"
+    ],
+    "hiddenTests": [
+      "test/invoice-hidden.test.js"
+    ]
+  }
 }

@@ -52,6 +52,7 @@ export function GalaxyScreen({
   account,
 }: GalaxyScreenProps) {
   const hasMotion = !useReducedMotion();
+  const indexRef = useRef<HTMLDivElement>(null);
   const explanationRef = useRef<HTMLHeadingElement>(null);
   const [highlightedLevelId, setHighlightedLevelId] = useState<string | null>(null);
   const [flight, setFlight] = useState<{ levelId: string; from: string | undefined } | null>(null);
@@ -99,10 +100,28 @@ export function GalaxyScreen({
       : { kind: 'galaxy', galaxyId: galaxy.id };
   }, [destinationId, galaxy, closeUpId]);
 
+  const latest = useRef({ cameFromLevelId, newlyLitLevelId });
   useEffect(() => {
-    // Coming back from a Level puts the keyboard where the player left it.
-    if (cameFromLevelId) document.getElementById(`star-${cameFromLevelId}`)?.focus();
-  }, [cameFromLevelId]);
+    latest.current = { cameFromLevelId, newlyLitLevelId };
+  });
+  // A locked galaxy only opens a dialog, so the list behind it stays where it is.
+  const openGalaxyId = galaxy?.id;
+  const hasMovedOn = useRef(false);
+  const firstGalaxyId = useRef(openGalaxyId);
+  useEffect(() => {
+    if (openGalaxyId !== firstGalaxyId.current) hasMovedOn.current = true;
+    const { cameFromLevelId: lastLevelId, newlyLitLevelId: newlyLit } = latest.current;
+    const star =
+      lastLevelId && !hasMovedOn.current ? document.getElementById(`star-${lastLevelId}`) : null;
+    // Coming straight back from a Level puts the player where they left the list. If they just solved it,
+    // they start at the top, or on a phone they'd miss the star lighting up on the map.
+    if (star && !newlyLit) {
+      star.focus();
+      return;
+    }
+    window.scrollTo(0, 0);
+    indexRef.current?.querySelector('h1')?.focus({ preventScroll: true });
+  }, [openGalaxyId]);
 
   const nextHere =
     galaxy &&
@@ -150,7 +169,7 @@ export function GalaxyScreen({
             if (reached.kind === 'star') window.location.hash = levelHref(reached.levelId);
           }}
         />
-        <div className="star-index">
+        <div ref={indexRef} className="star-index">
           {galaxy ? (
             <GalaxyIndex
               galaxy={galaxy}

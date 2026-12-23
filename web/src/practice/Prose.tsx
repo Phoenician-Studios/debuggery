@@ -2,6 +2,7 @@ import { Marked } from 'marked';
 import { useMemo } from 'react';
 import type { ColoredLine } from '../code/coloredLine.ts';
 import { colorCode } from '../editor/colorCode.ts';
+import { ProseHtml } from './ProseHtml.tsx';
 
 const markdownWithColor = new Marked({
   renderer: {
@@ -16,10 +17,6 @@ const markdownWithColor = new Marked({
 export function Prose({ markdown }: { markdown: string }) {
   const html = useMemo(() => markdownWithColor.parse(markdown, { async: false }), [markdown]);
   return <ProseHtml html={html} />;
-}
-
-export function ProseHtml({ html }: { html: string }) {
-  return <div className="prose" dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
 const lineHtml = (line: ColoredLine) =>

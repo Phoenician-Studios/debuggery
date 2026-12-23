@@ -4,7 +4,14 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BugHunt } from '../bug-hunt/BugHunt.tsx';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
-import { adminHref, galaxyHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import {
+  adminHref,
+  galaxyHref,
+  incidentHref,
+  levelHref,
+  universeHref,
+} from '../bug-hunt/useHashRoute.ts';
+import { incidents } from '../incidents/catalog.ts';
 import { loadRead, markRead } from '../lessons/readLessons.ts';
 import { loadSolved, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -120,6 +127,29 @@ describe('the universe', () => {
     }
   });
 
+  it('lists incidents after the galaxies, and puts a signal on the map for each', async () => {
+    const incident = required(incidents[0], 'an incident');
+    const { container, unmount } = render(<BugHunt store={inMemoryStore()} />);
+    const list = within(screen.getByRole('region', { name: 'Incidents' }));
+    const link = list.getByRole('link', { name: new RegExp(incident.title) });
+    expect(link).toHaveAttribute('href', incidentHref(incident.id));
+    expect(link).toHaveTextContent(`About ${incident.minutes} min`);
+    const signals = [...container.querySelectorAll('.map-signal')];
+    expect(signals.map((signal) => signal.getAttribute('href'))).toEqual(
+      incidents.map(({ id }) => incidentHref(id)),
+    );
+    expect(signals[0]).toHaveAttribute('data-resolved', 'false');
+    await expectNoAxeViolations(container);
+    unmount();
+
+    const { container: later } = render(<BugHunt store={storeWithSolved([incident])} />);
+    expect(screen.getByRole('link', { name: new RegExp(incident.title) })).toHaveTextContent(
+      'Best: 80/100',
+    );
+    expect(later.querySelector('.map-signal')).toHaveAttribute('data-resolved', 'true');
+    await expectNoAxeViolations(later);
+  });
+
   it('congratulates the player when nothing is left', () => {
     render(<BugHunt store={storeWithSolved(recordings)} />);
     expect(screen.getByText(/lit every star that’s open to you/)).toBeInTheDocument();
@@ -167,6 +197,52 @@ describe('inside a galaxy', () => {
     goTo(levelHref(level.id));
     goTo(galaxyHref('javascript'));
     expect(document.getElementById(`star-${level.id}`)).toHaveFocus();
+  });
+
+  it('starts at the top after a first solve, where the map shows the star lighting up', async () => {
+    const level = required(homeLevels[0], 'a Level');
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(level.id));
+    await userEvent.click(
+      screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}: `) }),
+    );
+    const rightFix = required(
+      level.fixes.find((fix) => fix.correct),
+      'a correct Fix option',
+    );
+    await userEvent.click(screen.getByText(rightFix.summary));
+    goTo(galaxyHref('javascript'));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('goes back to the star only straight after its Level', () => {
+    const level = required(homeLevels[0], 'a Level');
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(level.id));
+    goTo(galaxyHref('javascript'));
+    expect(document.getElementById(`star-${level.id}`)).toHaveFocus();
+
+    goTo(universeHref);
+    goTo(galaxyHref('javascript'));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+  });
+
+  it('starts at the top with the heading focused, and so does going back', () => {
+    const scrollTo = vi.spyOn(window, 'scrollTo');
+    render(<BugHunt store={storeWithSolved(homeLevels.slice(0, 1))} />);
+    for (const [href, name] of [
+      [galaxyHref('javascript'), 'JavaScript & TypeScript'],
+      [universeHref, 'Bug Hunt'],
+    ] as const) {
+      scrollTo.mockClear();
+      goTo(href);
+      expect(screen.getByRole('heading', { level: 1, name })).toHaveFocus();
+      expect(scrollTo).toHaveBeenCalledWith(0, 0);
+    }
+    scrollTo.mockClear();
+    goTo(galaxyHref('python'));
+    goTo(universeHref);
+    expect(scrollTo).not.toHaveBeenCalled();
   });
 
   it('flies to a star before opening it when motion is on', async () => {
