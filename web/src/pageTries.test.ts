@@ -5,7 +5,10 @@ import { forgetPageTries, pageTriesKey } from './pageTries.ts';
 import { required } from './test/required.ts';
 
 const html = readFileSync('web/index.html', 'utf8');
-const inlineScript = required(/<script>(.*?)<\/script>/s.exec(html)?.[1], 'the inline script');
+const inlineScript = required(
+  new DOMParser().parseFromString(html, 'text/html').querySelector('head script:not([type])'),
+  "the page's own script",
+).textContent;
 
 const reload = vi.fn();
 
