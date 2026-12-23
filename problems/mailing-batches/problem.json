@@ -1,0 +1,16 @@
+{
+  "id": "mailing-batches",
+  "title": "Split a mailing into batches",
+  "difficulty": "easy",
+  "concepts": ["arrays", "references"],
+  "hints": [
+    "`slice(start, end)` copies part of an array and doesn't complain when `end` runs past the last item.",
+    "Move the start forward by the batch size each time, and stop once it reaches the end of the list.",
+    "Check the size before the loop. A loop that moves forward by 0 never ends."
+  ],
+  "nearMisses": [
+    { "id": "empties-the-input", "why": "`splice` takes the items out of the caller's own array" },
+    { "id": "drops-the-remainder", "why": "rounding down loses the last, smaller batch" },
+    { "id": "accepts-half", "why": "a size of 2.5 gets through and repeats people" }
+  ]
+}

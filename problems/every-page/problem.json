@@ -1,0 +1,22 @@
+{
+  "id": "every-page",
+  "title": "Collect results from every page",
+  "difficulty": "medium",
+  "concepts": ["async"],
+  "hints": [
+    "Each page tells you where the next one starts, so you can't fetch them all at once. Loop and `await`.",
+    "The last page still has items on it.",
+    "Which cursors are falsy? The API uses numbers, and `null` is the only one that means stop."
+  ],
+  "nearMisses": [
+    { "id": "drops-the-last-page", "why": "it stops at the last page before keeping its items" },
+    {
+      "id": "stops-at-zero",
+      "why": "0 is a real cursor, and `while (cursor)` treats it as the end"
+    },
+    {
+      "id": "never-gives-up",
+      "why": "it ignores `maxPages`, so an API that repeats a cursor keeps it looping"
+    }
+  ]
+}

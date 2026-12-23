@@ -1,0 +1,22 @@
+{
+  "id": "connect-once",
+  "title": "Do the setup only once",
+  "difficulty": "easy",
+  "concepts": ["closures"],
+  "hints": [
+    "A variable declared in `once`, outside the function you return, survives between calls.",
+    "What if the setup returns `undefined`? Checking the saved value can't tell that apart from never having run.",
+    "Mark it as done only after the setup has returned."
+  ],
+  "nearMisses": [
+    { "id": "checks-the-value", "why": "setup that returns nothing runs again on every call" },
+    {
+      "id": "marks-it-done-too-early",
+      "why": "after a failed first attempt, every later call returns undefined"
+    },
+    {
+      "id": "shares-state",
+      "why": "the memory is shared, so the second function you wrap never runs"
+    }
+  ]
+}

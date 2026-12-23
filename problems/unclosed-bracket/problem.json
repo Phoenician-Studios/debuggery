@@ -1,0 +1,18 @@
+{
+  "id": "unclosed-bracket",
+  "title": "Find the bracket that doesn't match",
+  "difficulty": "easy",
+  "concepts": ["stacks"],
+  "hints": [
+    "The bracket that closes next has to match the one opened most recently. An array with `push` and `pop` keeps track of that.",
+    "You need to report a position, so store where each bracket was opened along with which one it was.",
+    "When the text ends, anything still in the stack was never closed. The first one left is the earliest."
+  ],
+  "nearMisses": [
+    { "id": "counts-only", "why": "counting openers and closers accepts `([)]`" },
+    {
+      "id": "reports-the-latest",
+      "why": "it returns the last bracket left open, and the brief asks for the earliest"
+    }
+  ]
+}

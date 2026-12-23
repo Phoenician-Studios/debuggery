@@ -17,6 +17,24 @@ Levels are Stars, grouped into Constellations by the kind of problem, inside one
 
 [ADR 0003](docs/adr/0003-levels-live-on-a-galaxy-map.md) explains why it works this way.
 
+## Problems and Lessons
+
+On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas behind them, with examples you can change and run. [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
+
+Each Problem lives in `problems/<id>/`:
+
+| Path                                | What it is                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------ |
+| `problem.json`                      | Title, difficulty, Concepts, hints and what each Near-miss gets wrong    |
+| `brief.md`, `approach.md`           | What to write, and the notes shown with the solution                     |
+| `starter.ts`, `solution.ts`         | The code the player starts from, and one good answer                     |
+| `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people |
+| `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                         |
+
+Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every `ts` block needs an `output` block after it with exactly what it prints.
+
+`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example. Neither needs anything generated, so adding a folder is enough to put it on the site.
+
 ## Commands
 
 Needs Node 22.18+ and pnpm (`corepack enable`).
@@ -29,6 +47,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Build the static site             | `pnpm build` (output in `dist/`)                                |
 | Deploy to Cloudflare              | `pnpm run deploy`                                               |
 | Record or check every Level       | `pnpm levels:record`, `pnpm levels:check`                       |
+| Check every Problem and Lesson    | `pnpm problems:check`, `pnpm lessons:check`                     |
 | Practise a Level in the Workbench | `pnpm workbench list`, see below                                |
 
 ## The Workbench

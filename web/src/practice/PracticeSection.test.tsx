@@ -1,0 +1,185 @@
+// @vitest-environment jsdom
+import { act, cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { EditorView } from '@codemirror/view';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { lessons } from '../lessons/catalog.ts';
+import { problems } from '../problems/catalog.ts';
+import type { RunResult } from '../runner/project.ts';
+import { runInPlace } from '../runner/runInPlace.ts';
+import type { StartRun } from '../runner/useProjectRunner.ts';
+import { expectNoAxeViolations } from '../test/axe.ts';
+import { required } from '../test/required.ts';
+import PracticeSection from './PracticeSection.tsx';
+
+const problem = required(
+  problems.find(({ id }) => id === 'connect-once'),
+  'the connect-once problem',
+);
+const lesson = required(lessons[0], 'a lesson');
+
+/** jsdom has no Workers, so these tests run the code right here. */
+const startRun: StartRun = (project) => ({ result: runInPlace(project), stop: () => undefined });
+
+const answerWith =
+  (result: RunResult): StartRun =>
+  () => ({ result: Promise.resolve(result), stop: () => undefined });
+
+function type(code: string) {
+  const content = screen.getByRole('textbox', { name: 'Your code' });
+  const view = required(EditorView.findFromDOM(content), 'the editor');
+  act(() => view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: code } }));
+}
+
+const editorText = () => screen.getByRole('textbox', { name: 'Your code' }).textContent;
+const runTests = () => userEvent.click(screen.getByRole('button', { name: 'Run the tests' }));
+
+afterEach(cleanup);
+
+describe('Problems', () => {
+  it('lists every problem and marks the solved ones', async () => {
+    const store = inMemoryStore();
+    store.setItem('debuggery.problems.solved', JSON.stringify([problem.id]));
+    const { container } = render(<PracticeSection route={{ screen: 'problems' }} store={store} />);
+
+    expect(screen.getByRole('heading', { name: 'Problems' })).toHaveFocus();
+    expect(screen.getByText(`1 of ${problems.length} solved`)).toBeInTheDocument();
+    const solvedLink = screen.getByRole('link', { name: new RegExp(problem.title) });
+    expect(within(solvedLink).getByText('Solved')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('takes a problem from the starter code to solved, and remembers it', async () => {
+    const store = inMemoryStore();
+    const route = { screen: 'problem', problemId: problem.id } as const;
+    const { container, unmount } = render(
+      <PracticeSection route={route} store={store} startRun={startRun} />,
+    );
+    await expectNoAxeViolations(container);
+
+    await runTests();
+    expect(await screen.findByText(/^\d of \d tests fail\.$/)).toBeInTheDocument();
+    expect(screen.getAllByText(/Not written yet/).length).toBeGreaterThan(1);
+    await expectNoAxeViolations(container);
+
+    type(problem.solution);
+    await runTests();
+    expect(await screen.findByText(/^All \d tests pass\.$/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Next: / })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    unmount();
+    render(<PracticeSection route={route} store={store} startRun={startRun} />);
+    expect(editorText()).toContain('finished ??=');
+    cleanup();
+    render(<PracticeSection route={{ screen: 'problems' }} store={store} />);
+    expect(screen.getByText('Solved')).toBeInTheDocument();
+  });
+
+  it('puts the starter code back on request', async () => {
+    render(
+      <PracticeSection
+        route={{ screen: 'problem', problemId: problem.id }}
+        store={inMemoryStore()}
+        startRun={startRun}
+      />,
+    );
+    const startOver = screen.getByRole('button', { name: 'Start over' });
+    expect(startOver).toBeDisabled();
+    type('// all wrong');
+    await userEvent.click(startOver);
+    expect(editorText()).toContain('Not written yet');
+  });
+
+  it('shows hints one at a time', async () => {
+    render(
+      <PracticeSection
+        route={{ screen: 'problem', problemId: problem.id }}
+        store={inMemoryStore()}
+      />,
+    );
+    const hints = screen.getByRole('region', { name: 'Hints' });
+    for (let shown = 1; shown <= problem.hints.length; shown += 1) {
+      await userEvent.click(within(hints).getByRole('button'));
+      expect(within(hints).getAllByRole('listitem')).toHaveLength(shown);
+    }
+    expect(within(hints).queryByRole('button')).not.toBeInTheDocument();
+  });
+
+  it.each<[string, RunResult, RegExp]>([
+    [
+      'code that does not parse',
+      { logs: [], tests: [], outcome: { kind: 'crashed', message: 'Unexpected token', place: { path: 'solution.ts', line: 3 } } }, // prettier-ignore
+      /Line 3: Unexpected token/,
+    ],
+    [
+      'code that never finishes',
+      { logs: ['still here'], tests: [], outcome: { kind: 'timed-out', seconds: 5, during: 'loops' } }, // prettier-ignore
+      /Stopped after 5 seconds during “loops”/,
+    ],
+  ])('explains %s', async (_name, result, message) => {
+    const { container } = render(
+      <PracticeSection
+        route={{ screen: 'problem', problemId: problem.id }}
+        store={inMemoryStore()}
+        startRun={answerWith(result)}
+      />,
+    );
+    await runTests();
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('drops an earlier run when a new one starts', async () => {
+    const stop = vi.fn();
+    render(
+      <PracticeSection
+        route={{ screen: 'problem', problemId: problem.id }}
+        store={inMemoryStore()}
+        startRun={() => ({ result: new Promise(() => undefined), stop })}
+      />,
+    );
+    await runTests();
+    expect(screen.getByText('Running…')).toBeInTheDocument();
+    expect(stop).not.toHaveBeenCalled();
+    await runTests();
+    expect(stop).toHaveBeenCalledOnce();
+  });
+
+  it('says so when a problem is unknown', () => {
+    render(<PracticeSection route={{ screen: 'problem', problemId: 'nope' }} />);
+    expect(screen.getByText(/no problem called “nope”/)).toBeInTheDocument();
+  });
+});
+
+describe('Lessons', () => {
+  it('lists every lesson', async () => {
+    const { container } = render(<PracticeSection route={{ screen: 'lessons' }} />);
+    expect(screen.getAllByRole('listitem')).toHaveLength(lessons.length);
+    await expectNoAxeViolations(container);
+  });
+
+  it('shows what an example prints, and what it prints after a run', async () => {
+    const { container } = render(
+      <PracticeSection route={{ screen: 'lesson', lessonId: lesson.id }} startRun={startRun} />,
+    );
+    const example = screen.getByRole('region', { name: 'Example 1' });
+    expect(within(example).getByText('Prints')).toBeInTheDocument();
+    await userEvent.click(within(example).getByRole('button', { name: 'Run it' }));
+    expect(await within(example).findByText('Your run prints')).toBeInTheDocument();
+    expect(within(example).getByText("[ 'Mon', 'Wed', 'Fri' ]")).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('links on to problems and to the next lesson', () => {
+    render(<PracticeSection route={{ screen: 'lesson', lessonId: lesson.id }} />);
+    expect(screen.getByRole('heading', { name: 'Try it yourself' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Next lesson: / })).toBeInTheDocument();
+  });
+
+  it('says so when a lesson is unknown', () => {
+    render(<PracticeSection route={{ screen: 'lesson', lessonId: 'nope' }} />);
+    expect(screen.getByText(/no lesson called “nope”/)).toBeInTheDocument();
+  });
+});

@@ -1,0 +1,8 @@
+{
+  "id": "references",
+  "order": 1,
+  "title": "Copies and references",
+  "summary": "Why changing one array can change another, and how to stop it.",
+  "minutes": 5,
+  "concepts": ["references", "arrays"]
+}
