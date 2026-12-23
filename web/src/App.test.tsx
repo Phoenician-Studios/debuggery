@@ -11,9 +11,15 @@ import { App } from './App.tsx';
 import { expectNoAxeViolations } from './test/axe.ts';
 import { goTo } from './test/goTo.ts';
 
-// Loading the editor for the first time can outlast the wait for a heading on a busy machine.
+// Loading a page for the first time can outlast the wait for its heading on a busy machine.
 beforeAll(async () => {
-  await import('./problems/ProblemSection.tsx');
+  await Promise.all([
+    import('./problems/ProblemSection.tsx'),
+    import('./problems/ProblemsScreen.tsx'),
+    import('./lessons/LessonSection.tsx'),
+    import('./learn/LearnSection.tsx'),
+    import('./dsa/DsaSection.tsx'),
+  ]);
 });
 
 afterEach(() => {
