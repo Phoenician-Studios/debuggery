@@ -119,7 +119,7 @@
 .problem h1,
 .lesson h1 {
   margin: 0.75rem 0 0.25rem;
-  font-size: 1.75rem;
+  font-size: 2.1rem;
 }
 
 @media (min-width: 60rem) {
@@ -279,7 +279,7 @@
 }
 
 .problem__extras h2 {
-  font-size: 1.2rem;
+  font-size: 1.35rem;
 }
 
 .hints ol {
@@ -292,7 +292,7 @@
 
 .lesson h2 {
   margin-top: 2.5rem;
-  font-size: 1.25rem;
+  font-size: 1.45rem;
 }
 
 .practice-list section {

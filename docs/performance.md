@@ -6,7 +6,7 @@ If a change goes over, look first for something the map doesn't need and load it
 
 ## Measurements, 23 December 2026
 
-Compressed scripts, from a production build in Chromium. Every page also loads 86 kB of fonts and about 10 kB of styles.
+Compressed scripts, from a production build in Chromium. Every page also loads 86 kB of fonts and about 6 kB of styles. Pages that show code load a 40 kB code font.
 
 | Page                             | Scripts |
 | -------------------------------- | ------- |

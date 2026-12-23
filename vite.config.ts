@@ -22,6 +22,8 @@ export default defineConfig({
   build: {
     outDir: '../dist',
     emptyOutDir: true,
+    // Small font files would go inside the stylesheet, and be downloaded even when nothing uses them.
+    assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),
   },
   test: {
     root: '.',
