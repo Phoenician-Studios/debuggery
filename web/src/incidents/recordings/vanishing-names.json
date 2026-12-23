@@ -1,0 +1,826 @@
+{
+  "id": "vanishing-names",
+  "title": "The schedule keeps losing people",
+  "stack": "Node, TypeScript, SQLite",
+  "difficulty": "medium",
+  "topics": [
+    "databases",
+    "two people at once"
+  ],
+  "minutes": 15,
+  "alert": {
+    "from": "Lucia, community kitchen",
+    "at": "2026-11-13T17:20:00Z",
+    "message": "I've put Femi, Hana and Noor on tomorrow's evening shift twice today, and they've disappeared again. I saw them on the page both times. Omar says he never touched the evening. Who keeps deleting them?"
+  },
+  "guide": {
+    "logs": "What the server wrote down each time a coordinator opened or saved a schedule, oldest first. The first lines are about an earlier Saturday. The rest are from today.",
+    "filterExample": "A name, or sat-nov-14",
+    "database": "What was saved. Each Saturday has one schedule, such as sat-nov-14, and its version goes up by one with every save."
+  },
+  "hints": [
+    "Find the first row in the saves table where the evening goes from three names back to none. Who saved it, and what does the log say they changed?",
+    "In that row, compare version with based_on. How many saves had happened since that page was opened or last saved?",
+    "The page tells the server which version it started from. Open src/schedules.ts and look for the place where the database is asked to check it."
+  ],
+  "fixes": [
+    {
+      "id": "check-the-version",
+      "summary": "Only save if the schedule still has the version the page started from.",
+      "snippet": "UPDATE schedules\nSET shifts = ?, version = version + 1\nWHERE id = ? AND version = ?",
+      "correct": true,
+      "result": "Omar's save is refused, so his page loads the newest schedule, adds Priya to it and saves again. The evening keeps Femi, Hana and Noor, and nobody has to do anything."
+    },
+    {
+      "id": "no-autosave",
+      "summary": "Undo deploy 52, so nothing is saved until somebody presses Save.",
+      "snippet": "// no more autosave\nreturn { editor, close: () => {} };",
+      "correct": false,
+      "result": "There would be fewer saves, so it would happen less often. But Omar's page would still replace the whole schedule with an old one when he pressed Save, just like the Saturday before."
+    },
+    {
+      "id": "read-first",
+      "summary": "Read the newest version just before saving, and check against that.",
+      "snippet": "const { version } = this.get(id);\n// ... WHERE id = ? AND version = ?\n.run(JSON.stringify(shifts), id, version);",
+      "correct": false,
+      "result": "The check passes every time, because it compares the newest version with itself. Omar's old copy is still what gets saved, and Femi, Hana and Noor are gone again."
+    },
+    {
+      "id": "transaction",
+      "summary": "Put the save in a transaction.",
+      "snippet": "db.exec('BEGIN IMMEDIATE');\n// ... the same UPDATE ...\ndb.exec('COMMIT');",
+      "correct": false,
+      "result": "Now two saves can't run at the same moment, but these were hours apart. Omar's page read the schedule at 9:00, long before the transaction starts, so the old copy still wins."
+    }
+  ],
+  "preventions": [
+    {
+      "id": "test-two-editors",
+      "summary": "Add a test where two coordinators have the schedule open and both save.",
+      "worth": "best",
+      "tradeoff": "Every old test had one person saving at a time, so nothing ever tried the version check. This test would have failed on the first day, and it keeps working however the save is written later. The cost is small: two editors and two saves. It only covers schedules, so other pages that people edit together need their own."
+    },
+    {
+      "id": "alert-old-version",
+      "summary": "Send an alert when a save replaces a version its page never saw.",
+      "worth": "helps",
+      "tradeoff": "The saves table already had the answer: version 6, based on version 2. An alert would have pointed at it the first time, eleven days before Lucia asked. But it tells you after the names are gone, and somebody has to put them back."
+    },
+    {
+      "id": "take-turns",
+      "summary": "Ask coordinators to tell each other when they have the page open.",
+      "worth": "weak",
+      "tradeoff": "It would help tomorrow, and it costs nothing to ask. But Omar had left the page open and forgotten about it. A rule that people have to remember all day will be forgotten too."
+    },
+    {
+      "id": "bigger-database",
+      "summary": "Move the schedules to a bigger database.",
+      "worth": "weak",
+      "tradeoff": "The database did exactly what it was told. Any other one would also replace the whole schedule if the save doesn't ask for a check, and moving takes weeks."
+    }
+  ],
+  "explanation": "Nobody deleted anyone. Omar opened the schedule at 9:00 and left the page open. Lucia added three people from another computer. When Omar's page next saved, it sent the whole schedule as his page knew it, without Lucia's three, and the server put that in place of the newer one. The page did send the version it started from, and it knew what to do if the server said no. But the UPDATE never looked at that version, so the server never said no.",
+  "bestPractice": "When people can edit the same thing, a save should say which version it started from, and the database should refuse it if that isn't the newest one. Then decide what happens next: make the changes again on the new version, or show the person both. This is called optimistic locking.",
+  "timeline": [
+    {
+      "at": "2026-11-02T10:09:40Z",
+      "text": "Omar's save takes Ines off an earlier Saturday. Lucia thinks the save didn't work and adds Ines again the next morning."
+    },
+    {
+      "at": "2026-11-13T09:00:00Z",
+      "text": "Omar opens tomorrow's schedule, adds Mei, and leaves the page open. It now has version 2."
+    },
+    {
+      "at": "2026-11-13T09:41:12Z",
+      "text": "Lucia has added Femi, Hana and Noor to the evening. Two minutes later, Lucia takes Jonah off the morning."
+    },
+    {
+      "at": "2026-11-13T11:15:30Z",
+      "text": "Omar adds Priya to lunch. His page still has version 2, so the evening is empty again and Jonah is back."
+    },
+    {
+      "at": "2026-11-13T13:30:38Z",
+      "text": "Lucia puts the three back on the evening."
+    },
+    {
+      "at": "2026-11-13T16:50:30Z",
+      "text": "Omar adds Oskar to lunch, and the evening is empty for the second time."
+    },
+    {
+      "at": "2026-11-13T17:20:00Z",
+      "text": "Lucia asks who keeps deleting them."
+    }
+  ],
+  "lessons": [
+    "db-lost-updates",
+    "db-isolation"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "src/schedules.ts",
+      "lines": [
+        "import type { DatabaseSync } from 'node:sqlite';",
+        "import type { Shifts } from './shifts.ts';",
+        "",
+        "export interface Schedule {",
+        "  id: string;",
+        "  /** Goes up by one with every save. */",
+        "  version: number;",
+        "  shifts: Shifts;",
+        "}",
+        "",
+        "export interface ScheduleUpdate {",
+        "  id: string;",
+        "  shifts: Shifts;",
+        "  /** The version the coordinator's page had when they made their changes. */",
+        "  basedOn: number;",
+        "}",
+        "",
+        "/** Somebody else saved the schedule in the meantime. */",
+        "export class SaveConflict extends Error {}",
+        "",
+        "export class Schedules {",
+        "  private readonly db: DatabaseSync;",
+        "",
+        "  constructor(db: DatabaseSync) {",
+        "    this.db = db;",
+        "    db.exec(`",
+        "      CREATE TABLE schedules (",
+        "        id TEXT PRIMARY KEY,",
+        "        version INTEGER NOT NULL,",
+        "        shifts TEXT NOT NULL",
+        "      )",
+        "    `);",
+        "  }",
+        "",
+        "  create(id: string, shifts: Shifts): void {",
+        "    this.db.prepare('INSERT INTO schedules VALUES (?, 1, ?)').run(id, JSON.stringify(shifts));",
+        "  }",
+        "",
+        "  get(id: string): Schedule {",
+        "    const row = this.db.prepare('SELECT version, shifts FROM schedules WHERE id = ?').get(id) as",
+        "      { version: number; shifts: string } | undefined;",
+        "    if (!row) throw new Error(`There's no schedule ${id}`);",
+        "    return { id, version: row.version, shifts: JSON.parse(row.shifts) as Shifts };",
+        "  }",
+        "",
+        "  /** Saves the whole schedule and returns its new version. */",
+        "  save({ id, shifts, basedOn }: ScheduleUpdate): number {",
+        "    const { changes } = this.db",
+        "      .prepare('UPDATE schedules SET shifts = ?, version = version + 1 WHERE id = ?')",
+        "      .run(JSON.stringify(shifts), id);",
+        "    if (changes === 0) throw new SaveConflict(`${id} has changed since version ${basedOn}`);",
+        "    return this.get(id).version;",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/scheduleEditor.ts",
+      "lines": [
+        "import type { Server } from './server.ts';",
+        "import { SaveConflict, type Schedule } from './schedules.ts';",
+        "import { applyChange, type Change, type Shifts } from './shifts.ts';",
+        "",
+        "/** The schedule as one coordinator sees it on their page, with the changes they haven't saved. */",
+        "export class ScheduleEditor {",
+        "  private readonly server: Server;",
+        "  private readonly coordinator: string;",
+        "  private schedule: Schedule;",
+        "  private unsaved: Change[] = [];",
+        "",
+        "  constructor(server: Server, coordinator: string, schedule: Schedule) {",
+        "    this.server = server;",
+        "    this.coordinator = coordinator;",
+        "    this.schedule = schedule;",
+        "  }",
+        "",
+        "  get shifts(): Shifts {",
+        "    return this.schedule.shifts;",
+        "  }",
+        "",
+        "  change(change: Change): void {",
+        "    this.schedule = { ...this.schedule, shifts: applyChange(this.shifts, change) };",
+        "    this.unsaved.push(change);",
+        "  }",
+        "",
+        "  async save(): Promise<void> {",
+        "    if (this.unsaved.length === 0) return;",
+        "    const { id, version, shifts } = this.schedule;",
+        "    const { coordinator, unsaved: changes } = this;",
+        "    try {",
+        "      const saved = await this.server.save({ id, shifts, basedOn: version, coordinator, changes });",
+        "      this.schedule = { id, shifts, version: saved };",
+        "      this.unsaved = [];",
+        "    } catch (error) {",
+        "      if (!(error instanceof SaveConflict)) throw error;",
+        "      await this.loadAgain();",
+        "      await this.save();",
+        "    }",
+        "  }",
+        "",
+        "  /** Gets the newest schedule and makes this coordinator's own changes to it again. */",
+        "  private async loadAgain(): Promise<void> {",
+        "    const newest = await this.server.open(this.schedule.id, this.coordinator);",
+        "    this.schedule = { ...newest, shifts: this.unsaved.reduce(applyChange, newest.shifts) };",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/schedulePage.ts",
+      "lines": [
+        "import type { Clock } from './clock.ts';",
+        "import { ScheduleEditor } from './scheduleEditor.ts';",
+        "import type { Server } from './server.ts';",
+        "",
+        "const autosaveMs = 30_000;",
+        "",
+        "export interface PageDeps {",
+        "  server: Server;",
+        "  clock: Clock;",
+        "}",
+        "",
+        "/** Opens a schedule in a coordinator's browser. It stays open until they close the tab. */",
+        "export async function openSchedulePage(",
+        "  scheduleId: string,",
+        "  coordinator: string,",
+        "  { server, clock }: PageDeps,",
+        ") {",
+        "  const schedule = await server.open(scheduleId, coordinator);",
+        "  const editor = new ScheduleEditor(server, coordinator, schedule);",
+        "  const stopAutosave = clock.every(autosaveMs, () => editor.save());",
+        "  return { editor, close: stopAutosave };",
+        "}"
+      ]
+    },
+    {
+      "path": "src/server.ts",
+      "lines": [
+        "import type { Log } from './log.ts';",
+        "import type { SaveHistory } from './saveHistory.ts';",
+        "import { SaveConflict, type Schedule, type Schedules, type ScheduleUpdate } from './schedules.ts';",
+        "import { describeChange, type Change } from './shifts.ts';",
+        "",
+        "export interface SaveRequest extends ScheduleUpdate {",
+        "  coordinator: string;",
+        "  /** What the coordinator did since their last save. */",
+        "  changes: Change[];",
+        "}",
+        "",
+        "export interface ServerDeps {",
+        "  schedules: Schedules;",
+        "  history: SaveHistory;",
+        "  log: Log;",
+        "}",
+        "",
+        "/** What the schedule page can ask the server to do. */",
+        "export class Server {",
+        "  private readonly deps: ServerDeps;",
+        "",
+        "  constructor(deps: ServerDeps) {",
+        "    this.deps = deps;",
+        "  }",
+        "",
+        "  async open(id: string, coordinator: string): Promise<Schedule> {",
+        "    const schedule = this.deps.schedules.get(id);",
+        "    this.deps.log.info('schedule opened', { by: coordinator, id, version: schedule.version });",
+        "    return schedule;",
+        "  }",
+        "",
+        "  /** Returns the new version. The page gets a SaveConflict if it has to load the schedule again. */",
+        "  async save({ id, shifts, basedOn, coordinator, changes }: SaveRequest): Promise<number> {",
+        "    const { schedules, history, log } = this.deps;",
+        "    try {",
+        "      const version = schedules.save({ id, shifts, basedOn });",
+        "      history.add({ scheduleId: id, version, basedOn, savedBy: coordinator, shifts });",
+        "      const what = changes.map(describeChange).join(', ');",
+        "      log.info('schedule saved', { by: coordinator, id, version, what });",
+        "      return version;",
+        "    } catch (error) {",
+        "      if (error instanceof SaveConflict) {",
+        "        log.warn('save refused, somebody else saved first', { by: coordinator, id, basedOn });",
+        "      }",
+        "      throw error;",
+        "    }",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/shifts.ts",
+      "lines": [
+        "export const shiftNames = ['morning', 'lunch', 'evening'] as const;",
+        "export type ShiftName = (typeof shiftNames)[number];",
+        "",
+        "/** Who is on each shift of one day. */",
+        "export type Shifts = Record<ShiftName, string[]>;",
+        "",
+        "export interface Change {",
+        "  action: 'add' | 'remove';",
+        "  volunteer: string;",
+        "  shift: ShiftName;",
+        "}",
+        "",
+        "/** The same shifts with one change made. Adding someone who's already there does nothing. */",
+        "export function applyChange(shifts: Shifts, { action, volunteer, shift }: Change): Shifts {",
+        "  const others = shifts[shift].filter((name) => name !== volunteer);",
+        "  return { ...shifts, [shift]: action === 'add' ? [...others, volunteer] : others };",
+        "}",
+        "",
+        "/** `added Mei to morning` */",
+        "export function describeChange({ action, volunteer, shift }: Change): string {",
+        "  return action === 'add' ? `added ${volunteer} to ${shift}` : `removed ${volunteer} from ${shift}`;",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/schedules.ts",
+    "line": 49
+  },
+  "leads": [
+    {
+      "file": "src/schedules.ts",
+      "line": 51,
+      "reply": "Very close. This is meant to stop a save that started from an old version, and the logs never show it doing that. When would changes be 0 here?"
+    },
+    {
+      "file": "src/schedules.ts",
+      "line": 15,
+      "reply": "Good question to ask: the page does send the version it started from. Follow it. Where does the server compare it with anything?"
+    },
+    {
+      "file": "src/scheduleEditor.ts",
+      "line": 36,
+      "reply": "This part is right. If the server refuses a save, the page loads the newest schedule and makes the coordinator's changes again. But look for a refused save in the logs. There isn't one."
+    },
+    {
+      "file": "src/scheduleEditor.ts",
+      "line": 45,
+      "reply": "This would have kept everyone's names, if it had ever run. It only runs after the server refuses a save."
+    },
+    {
+      "file": "src/schedulePage.ts",
+      "line": 20,
+      "reply": "Autosave makes this happen more often, because nobody sees the save happen. But Ines disappeared from an earlier Saturday the same way, before autosave existed."
+    },
+    {
+      "file": "src/shifts.ts",
+      "line": 15,
+      "reply": "This only takes one person off one shift. Today it was used to remove Jonah from the morning, never for anyone in the evening."
+    },
+    {
+      "file": "src/server.ts",
+      "line": 36,
+      "reply": "The server passes along everything it needs, including the version the page started from. Look at what happens to that version inside save."
+    }
+  ],
+  "logs": [
+    {
+      "at": "2026-11-02T10:00:00.000Z",
+      "level": "info",
+      "message": "schedule opened",
+      "fields": {
+        "by": "Lucia",
+        "id": "sat-nov-7",
+        "version": 1
+      }
+    },
+    {
+      "at": "2026-11-02T10:04:10.000Z",
+      "level": "info",
+      "message": "schedule opened",
+      "fields": {
+        "by": "Omar",
+        "id": "sat-nov-7",
+        "version": 1
+      }
+    },
+    {
+      "at": "2026-11-02T10:06:25.000Z",
+      "level": "info",
+      "message": "schedule saved",
+      "fields": {
+        "by": "Lucia",
+        "id": "sat-nov-7",
+        "version": 2,
+        "what": "added Ines to morning"
+      }
+    },
+    {
+      "at": "2026-11-02T10:09:40.000Z",
+      "level": "info",
+      "message": "schedule saved",
+      "fields": {
+        "by": "Omar",
+        "id": "sat-nov-7",
+        "version": 3,
+        "what": "added Tomas to lunch"
+      }
+    },
+    {
+      "at": "2026-11-03T08:31:05.000Z",
+      "level": "info",
+      "message": "schedule opened",
+      "fields": {
+        "by": "Lucia",
+        "id": "sat-nov-7",
+        "version": 3
+      }
+    },
+    {
+      "at": "2026-11-03T08:31:50.000Z",
+      "level": "info",
+      "message": "schedule saved",
+      "fields": {
+        "by": "Lucia",
+        "id": "sat-nov-7",
+        "version": 4,
+        "what": "added Ines to morning"
+      }
+    },
+    {
+      "at": "2026-11-13T09:00:00.000Z",
+      "level": "info",
+      "message": "schedule opened",
+      "fields": {
+        "by": "Omar",
+        "id": "sat-nov-14",
+        "version": 1
+      }
+    },
+    {
+      "at": "2026-11-13T09:00:30.000Z",
+      "level": "info",
+      "message": "schedule saved",
+      "fields": {
+        "by": "Omar",
+        "id": "sat-nov-14",
+        "version": 2,
+        "what": "added Mei to morning"
+      }
+    },
+    {
+      "at": "2026-11-13T09:40:12.000Z",
+      "level": "info",
+      "message": "schedule opened",
+      "fields": {
+        "by": "Lucia",
+        "id": "sat-nov-14",
+        "version": 2
+      }
+    },
+    {
+      "at": "2026-11-13T09:40:42.000Z",
+      "level": "info",
+      "message": "schedule saved",
+      "fields": {
+        "by": "Lucia",
+        "id": "sat-nov-14",
+        "version": 3,
+        "what": "added Femi to evening"
+      }
+    },
+    {
+      "at": "2026-11-13T09:41:12.000Z",
+      "level": "info",
+      "message": "schedule saved",
+      "fields": {
+        "by": "Lucia",
+        "id": "sat-nov-14",
+        "version": 4,
+        "what": "added Hana to evening, added Noor to evening"
+      }
+    },
+    {
+      "at": "2026-11-13T09:43:12.000Z",
+      "level": "info",
+      "message": "schedule saved",
+      "fields": {
+        "by": "Lucia",
+        "id": "sat-nov-14",
+        "version": 5,
+        "what": "removed Jonah from morning"
+      }
+    },
+    {
+      "at": "2026-11-13T11:15:30.000Z",
+      "level": "info",
+      "message": "schedule saved",
+      "fields": {
+        "by": "Omar",
+        "id": "sat-nov-14",
+        "version": 6,
+        "what": "added Priya to lunch"
+      }
+    },
+    {
+      "at": "2026-11-13T13:30:08.000Z",
+      "level": "info",
+      "message": "schedule opened",
+      "fields": {
+        "by": "Lucia",
+        "id": "sat-nov-14",
+        "version": 6
+      }
+    },
+    {
+      "at": "2026-11-13T13:30:38.000Z",
+      "level": "info",
+      "message": "schedule saved",
+      "fields": {
+        "by": "Lucia",
+        "id": "sat-nov-14",
+        "version": 7,
+        "what": "added Femi to evening, added Hana to evening, added Noor to evening"
+      }
+    },
+    {
+      "at": "2026-11-13T16:50:30.000Z",
+      "level": "info",
+      "message": "schedule saved",
+      "fields": {
+        "by": "Omar",
+        "id": "sat-nov-14",
+        "version": 8,
+        "what": "added Oskar to lunch"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "name": "schedules",
+      "columns": [
+        "id",
+        "version",
+        "shifts"
+      ],
+      "rows": [
+        [
+          "sat-nov-14",
+          8,
+          "{\"morning\":[\"Ines\",\"Jonah\",\"Mei\"],\"lunch\":[\"Tomas\",\"Priya\",\"Oskar\"],\"evening\":[]}"
+        ],
+        [
+          "sat-nov-7",
+          4,
+          "{\"morning\":[\"Jonah\",\"Ines\"],\"lunch\":[\"Sam\",\"Tomas\"],\"evening\":[\"Ravi\"]}"
+        ]
+      ],
+      "about": "The schedule everyone sees, as it is now. There's one row for each Saturday."
+    },
+    {
+      "name": "saves",
+      "columns": [
+        "id",
+        "saved_by",
+        "version",
+        "based_on",
+        "morning",
+        "lunch",
+        "evening",
+        "schedule_id",
+        "saved_at"
+      ],
+      "rows": [
+        [
+          1,
+          "Lucia",
+          2,
+          1,
+          "Jonah, Ines",
+          "Sam",
+          "Ravi",
+          "sat-nov-7",
+          "2026-11-02T10:06:25.000Z"
+        ],
+        [
+          2,
+          "Omar",
+          3,
+          1,
+          "Jonah",
+          "Sam, Tomas",
+          "Ravi",
+          "sat-nov-7",
+          "2026-11-02T10:09:40.000Z"
+        ],
+        [
+          3,
+          "Lucia",
+          4,
+          3,
+          "Jonah, Ines",
+          "Sam, Tomas",
+          "Ravi",
+          "sat-nov-7",
+          "2026-11-03T08:31:50.000Z"
+        ],
+        [
+          4,
+          "Omar",
+          2,
+          1,
+          "Ines, Jonah, Mei",
+          "Tomas",
+          "",
+          "sat-nov-14",
+          "2026-11-13T09:00:30.000Z"
+        ],
+        [
+          5,
+          "Lucia",
+          3,
+          2,
+          "Ines, Jonah, Mei",
+          "Tomas",
+          "Femi",
+          "sat-nov-14",
+          "2026-11-13T09:40:42.000Z"
+        ],
+        [
+          6,
+          "Lucia",
+          4,
+          3,
+          "Ines, Jonah, Mei",
+          "Tomas",
+          "Femi, Hana, Noor",
+          "sat-nov-14",
+          "2026-11-13T09:41:12.000Z"
+        ],
+        [
+          7,
+          "Lucia",
+          5,
+          4,
+          "Ines, Mei",
+          "Tomas",
+          "Femi, Hana, Noor",
+          "sat-nov-14",
+          "2026-11-13T09:43:12.000Z"
+        ],
+        [
+          8,
+          "Omar",
+          6,
+          2,
+          "Ines, Jonah, Mei",
+          "Tomas, Priya",
+          "",
+          "sat-nov-14",
+          "2026-11-13T11:15:30.000Z"
+        ],
+        [
+          9,
+          "Lucia",
+          7,
+          6,
+          "Ines, Jonah, Mei",
+          "Tomas, Priya",
+          "Femi, Hana, Noor",
+          "sat-nov-14",
+          "2026-11-13T13:30:38.000Z"
+        ],
+        [
+          10,
+          "Omar",
+          8,
+          6,
+          "Ines, Jonah, Mei",
+          "Tomas, Priya, Oskar",
+          "",
+          "sat-nov-14",
+          "2026-11-13T16:50:30.000Z"
+        ]
+      ],
+      "about": "A copy of the schedule after every save, and who saved it. version is the one the save made. based_on is the one that coordinator's page had when they made their changes."
+    }
+  ],
+  "deploys": [
+    {
+      "id": "51",
+      "title": "Write what changed in the log",
+      "author": "Anneke",
+      "at": "2026-10-30T14:15:00Z",
+      "changes": [
+        {
+          "path": "src/server.ts",
+          "lines": [
+            "@@ -1,7 +1,7 @@",
+            " import type { Log } from './log.ts';",
+            " import type { SaveHistory } from './saveHistory.ts';",
+            " import { SaveConflict, type Schedule, type Schedules, type ScheduleUpdate } from './schedules.ts';",
+            "-import type { Change } from './shifts.ts';",
+            "+import { describeChange, type Change } from './shifts.ts';",
+            " ",
+            " export interface SaveRequest extends ScheduleUpdate {",
+            "   coordinator: string;",
+            "@@ -30,12 +30,13 @@ export class Server {",
+            "   }",
+            " ",
+            "   /** Returns the new version. The page gets a SaveConflict if it has to load the schedule again. */",
+            "-  async save({ id, shifts, basedOn, coordinator }: SaveRequest): Promise<number> {",
+            "+  async save({ id, shifts, basedOn, coordinator, changes }: SaveRequest): Promise<number> {",
+            "     const { schedules, history, log } = this.deps;",
+            "     try {",
+            "       const version = schedules.save({ id, shifts, basedOn });",
+            "       history.add({ scheduleId: id, version, basedOn, savedBy: coordinator, shifts });",
+            "-      log.info('schedule saved', { by: coordinator, id, version });",
+            "+      const what = changes.map(describeChange).join(', ');",
+            "+      log.info('schedule saved', { by: coordinator, id, version, what });",
+            "       return version;",
+            "     } catch (error) {",
+            "       if (error instanceof SaveConflict) {"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "52",
+      "title": "Save the schedule every 30 seconds",
+      "author": "Paulo",
+      "at": "2026-11-09T11:00:00Z",
+      "changes": [
+        {
+          "path": "src/schedulePage.ts",
+          "lines": [
+            "@@ -1,17 +1,22 @@",
+            "+import type { Clock } from './clock.ts';",
+            " import { ScheduleEditor } from './scheduleEditor.ts';",
+            " import type { Server } from './server.ts';",
+            " ",
+            "+const autosaveMs = 30_000;",
+            "+",
+            " export interface PageDeps {",
+            "   server: Server;",
+            "+  clock: Clock;",
+            " }",
+            " ",
+            " /** Opens a schedule in a coordinator's browser. It stays open until they close the tab. */",
+            " export async function openSchedulePage(",
+            "   scheduleId: string,",
+            "   coordinator: string,",
+            "-  { server }: PageDeps,",
+            "+  { server, clock }: PageDeps,",
+            " ) {",
+            "   const schedule = await server.open(scheduleId, coordinator);",
+            "   const editor = new ScheduleEditor(server, coordinator, schedule);",
+            "-  return { editor, close: () => {} };",
+            "+  const stopAutosave = clock.every(autosaveMs, () => editor.save());",
+            "+  return { editor, close: stopAutosave };",
+            " }"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "53",
+      "title": "Don't list a volunteer twice on one shift",
+      "author": "Anneke",
+      "at": "2026-11-12T15:30:00Z",
+      "changes": [
+        {
+          "path": "src/shifts.ts",
+          "lines": [
+            "@@ -10,10 +10,10 @@ export interface Change {",
+            "   shift: ShiftName;",
+            " }",
+            " ",
+            "-/** The same shifts with one change made. */",
+            "+/** The same shifts with one change made. Adding someone who's already there does nothing. */",
+            " export function applyChange(shifts: Shifts, { action, volunteer, shift }: Change): Shifts {",
+            "   const others = shifts[shift].filter((name) => name !== volunteer);",
+            "-  return { ...shifts, [shift]: action === 'add' ? [...shifts[shift], volunteer] : others };",
+            "+  return { ...shifts, [shift]: action === 'add' ? [...others, volunteer] : others };",
+            " }",
+            " ",
+            " /** `added Mei to morning` */"
+          ]
+        }
+      ]
+    }
+  ],
+  "fixDiff": [
+    {
+      "path": "src/schedules.ts",
+      "lines": [
+        "@@ -46,8 +46,10 @@ export class Schedules {",
+        "   /** Saves the whole schedule and returns its new version. */",
+        "   save({ id, shifts, basedOn }: ScheduleUpdate): number {",
+        "     const { changes } = this.db",
+        "-      .prepare('UPDATE schedules SET shifts = ?, version = version + 1 WHERE id = ?')",
+        "-      .run(JSON.stringify(shifts), id);",
+        "+      .prepare(",
+        "+        'UPDATE schedules SET shifts = ?, version = version + 1 WHERE id = ? AND version = ?',",
+        "+      )",
+        "+      .run(JSON.stringify(shifts), id, basedOn);",
+        "     if (changes === 0) throw new SaveConflict(`${id} has changed since version ${basedOn}`);",
+        "     return this.get(id).version;",
+        "   }"
+      ]
+    }
+  ]
+}
