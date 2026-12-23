@@ -24,11 +24,13 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Hit**: one time the program passed a Probe while it was recorded. A Probe can have zero, one or many Hits, each with a step number so their order is visible.
 
-**Recording**: the file CI writes for each Level after running its real code: the code to show, every Probe's Hits and the Fix options. The game only ever plays back Recordings. _Avoid:_ snapshot, fixture.
+**Recording**: the file CI writes for each Level after running its real code: the code to show, every Probe's Hits and the Fix options, plus the project and its tests on Levels that run in the browser. The game only ever plays back Recordings. _Avoid:_ snapshot, fixture.
 
 **Fault**: the line where the bug is. The player names it before choosing a fix.
 
 **Fix option**: one of the fixes offered in Quick mode. Exactly one is correct. The others are near-misses that CI has proven still fail.
+
+**Written fix**: the faulty file as the player rewrote it in Quick mode, on JavaScript and TypeScript Levels. It solves the Level when it passes the Visible and Hidden tests in the browser. _Avoid:_ custom fix, own fix, submission.
 
 **Visible test**: the test a Level ships with. It reproduces the Bug report and fails until the bug is fixed.
 
@@ -60,7 +62,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Runner**: the part of the site that runs the player's code and its tests in their own browser.
 
-**Quick mode**: playing a Level in the browser with Probes and Fix options. Trains diagnosis.
+**Quick mode**: playing a Level in the browser with Probes, then a Fix option or a Written fix. Trains diagnosis.
 
 **Workbench**: playing a Level in your own editor: you write the fix and a regression test, then check it against the Hidden tests. Trains the live-coding loop.
 
