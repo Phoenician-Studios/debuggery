@@ -1,4 +1,4 @@
-You press Book on a campsite's page just as your train enters a tunnel. The page says something went wrong. Did you get the pitch?
+You press Book on a campground's page just as your train enters a tunnel. The page says something went wrong. Did you get the spot?
 
 You can't tell, and neither can the code. The request might have been lost on the way there, or it might have worked and only the answer was lost. Both look like a timeout.
 
@@ -24,7 +24,7 @@ console.log(bookings);
 
 Never retrying would leave some guests with no booking at all. Retrying books some of them twice. The way out is to make the second request harmless. An operation is idempotent when doing it twice leaves things the same as doing it once.
 
-Some already are. "Cancel booking 12" can run five times, and the booking is still cancelled. "Take one off the free pitches" isn't, because each run takes another one.
+Some already are. "Cancel booking 12" can run five times, and the booking is still cancelled. "Take one off the free spots" isn't, because each run takes another one.
 
 ## Give each attempt the same key
 
@@ -38,7 +38,7 @@ function book(key: string, guest: string) {
   const earlier = answers.get(key);
   if (earlier) return earlier;
   bookings.push(guest);
-  const answer = `Pitch ${bookings.length} is yours, ${guest}`;
+  const answer = `Spot ${bookings.length} is yours, ${guest}`;
   answers.set(key, answer);
   return answer;
 }
@@ -50,9 +50,9 @@ console.log(bookings.length);
 ```
 
 ```output
-Pitch 1 is yours, Mina
-Pitch 1 is yours, Mina
-Pitch 2 is yours, Mina
+Spot 1 is yours, Mina
+Spot 1 is yours, Mina
+Spot 2 is yours, Mina
 2
 ```
 
