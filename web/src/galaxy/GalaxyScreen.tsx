@@ -28,6 +28,8 @@ interface GalaxyScreenProps {
   /** Called once that star has been set off, so it only happens once. */
   onIgnite: () => void;
   isAdmin: boolean;
+  hasProgress: boolean;
+  onReset: () => void;
 }
 
 export function GalaxyScreen({
@@ -39,6 +41,8 @@ export function GalaxyScreen({
   newlyLitLevelId,
   onIgnite,
   isAdmin,
+  hasProgress,
+  onReset,
 }: GalaxyScreenProps) {
   const hasMotion = !useReducedMotion();
   const [highlightedLevelId, setHighlightedLevelId] = useState<string | null>(null);
@@ -140,6 +144,8 @@ export function GalaxyScreen({
             next={next}
             links={links}
             isAdmin={isAdmin}
+            hasProgress={hasProgress}
+            onReset={onReset}
           />
         )}
       </div>

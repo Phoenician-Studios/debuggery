@@ -7,6 +7,7 @@ import type { ChartedConstellation } from './chart.ts';
 import { galaxies, type ChartedGalaxy } from './galaxies.ts';
 import { isPlainClick } from './isPlainClick.ts';
 import type { NextStop } from './nextStop.ts';
+import { ResetProgress } from './ResetProgress.tsx';
 import { StarGlyph } from './StarGlyph.tsx';
 
 export interface StarLinks {
@@ -22,6 +23,8 @@ interface UniverseIndexProps {
   next: NextStop<Recording> | null;
   links: StarLinks;
   isAdmin: boolean;
+  hasProgress: boolean;
+  onReset: () => void;
 }
 
 /** The list beside the map when every galaxy is in view. */
@@ -32,6 +35,8 @@ export function UniverseIndex({
   next,
   links,
   isAdmin,
+  hasProgress,
+  onReset,
 }: UniverseIndexProps) {
   return (
     <>
@@ -75,6 +80,7 @@ export function UniverseIndex({
           Admin view is on. <a href={adminHref}>Change</a>
         </p>
       )}
+      <ResetProgress hasProgress={hasProgress} onReset={onReset} />
     </>
   );
 }
