@@ -32,4 +32,13 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'error',
     },
   },
+  {
+    files: ['web/**', 'shared/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        { name: 'zod', message: "Use 'zod/mini' in the browser. It's 20 kB smaller." },
+      ],
+    },
+  },
 );

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from 'zod/mini';
 
 /**
  * The ideas that lessons and coding problems teach. Both are tagged from this list, which is
