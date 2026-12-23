@@ -13,6 +13,7 @@ export interface Player {
 
 export interface Session {
   player: Player;
+  signedUpAt: string;
   /** True once the session has been used on a new day. */
   isDueRenewal: boolean;
 }
@@ -27,11 +28,12 @@ export async function startSession(db: D1Database, player: Player, now: Date): P
   await db.batch([
     db
       .prepare(
-        `INSERT INTO players (github_id, username, signed_up_at, last_played_at)
-         VALUES (?1, ?2, ?3, ?3)
+        `INSERT INTO players (github_id, username, last_reset_id, signed_up_at, last_played_at)
+         VALUES (?1, ?2, ?4, ?3, ?3)
          ON CONFLICT (github_id) DO UPDATE SET username = ?2, last_played_at = ?3`,
       )
-      .bind(player.githubId, player.username, today),
+      // A browser that remembers a deleted account has another id, so its old progress stays out.
+      .bind(player.githubId, player.username, today, crypto.randomUUID()),
     db
       .prepare('DELETE FROM sessions WHERE github_id = ? AND expires_at <= ?')
       .bind(player.githubId, today),
@@ -49,16 +51,17 @@ export async function findSession(
 ): Promise<Session | null> {
   const row = await db
     .prepare(
-      `SELECT players.github_id, players.username, sessions.expires_at
+      `SELECT players.github_id, players.username, players.signed_up_at, sessions.expires_at
        FROM sessions JOIN players USING (github_id)
        WHERE sessions.token_hash = ? AND sessions.expires_at > ?`,
     )
     .bind(await sha256(token), now.toISOString())
-    .first<{ github_id: number; username: string; expires_at: string }>();
+    .first<{ github_id: number; username: string; signed_up_at: string; expires_at: string }>();
   if (!row) return null;
 
   return {
     player: { githubId: row.github_id, username: row.username },
+    signedUpAt: row.signed_up_at,
     isDueRenewal: row.expires_at < secondsAfter(now, sessionSeconds - renewAfterSeconds),
   };
 }
@@ -78,6 +81,12 @@ export async function renewSession(db: D1Database, token: string, now: Date): Pr
       .bind(now.toISOString(), tokenHash),
   ]);
   return (session?.results.length ?? 0) > 0;
+}
+
+/** Deletes the player and everything saved about them, which signs them out everywhere. */
+export async function deletePlayer(db: D1Database, githubId: number): Promise<void> {
+  // Their sessions and progress go too: every other table deletes along with this row.
+  await db.prepare('DELETE FROM players WHERE github_id = ?').bind(githubId).run();
 }
 
 export async function endSession(db: D1Database, token: string): Promise<void> {

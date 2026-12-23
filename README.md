@@ -103,6 +103,14 @@ To try it on your own machine, make a third app for `http://localhost:8787`, put
 
 The code players write runs on the site's origin, so `web/public/_headers` stops that script from making requests. `pnpm build` fails if that rule stops matching.
 
+### The daily clean-up
+
+Once a day each site deletes accounts that nobody has used for two years, and sessions that have run out. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
+
+### Logs
+
+The Worker writes one JSON line for each API request: the route, the status, how long it took and a request id. Find them under Observability on the Worker in Cloudflare. Cloudflare's own request logs are switched off (`invocation_logs` in `wrangler.jsonc`) because they keep request headers, IP addresses included, and the privacy page says we don't store those.
+
 ### Database migrations
 
 Migrations are the numbered SQL files in `worker/migrations`. One that merges to `main` runs on the dev database, and it reaches production with the next release. Never edit one that has merged. Add another.

@@ -1,0 +1,32 @@
+{
+  "id": "memoize-object-key",
+  "title": "Everyone pays the first shipping quote",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "medium",
+  "topics": ["memoization", "objects"],
+  "bugReport": "Since we memoized the shipping quote to speed up checkout, every customer gets the same shipping price as whoever checked out first after the last deploy. A 12 kg parcel to W9 was quoted £4.20, which is the price for 1 kg to N4. Restarting the server changes the price everyone sees, but it's still the same for everyone.",
+  "show": ["src/memoize.ts", "src/shipping.ts"],
+  "fixes": [
+    {
+      "id": "json-key",
+      "summary": "Build the key with JSON.stringify(args), which writes out the contents of objects and keeps the arguments apart.",
+      "snippet": "const key = JSON.stringify(args);",
+      "correct": true
+    },
+    {
+      "id": "pipe-separator",
+      "summary": "Turn each argument into a string and join them with a pipe, which can't appear in our values the way a comma can.",
+      "snippet": "const key = args.map(String).join('|');",
+      "correct": false
+    },
+    {
+      "id": "first-arg-key",
+      "summary": "Use the first argument itself as the Map key, so objects are compared by identity instead of turned into strings.",
+      "snippet": "const results = new Map<unknown, Result>();\n// ...\nconst key = args[0];",
+      "correct": false
+    }
+  ],
+  "explanation": "join turns each argument into a string, and the default string for a plain object is \"[object Object]\". Every parcel produces the same key, so the first quote is saved and handed to every caller after it. The key probe shows \"[object Object]\" for both the 1 kg and the 12 kg parcel. Joining with a pipe has the same problem, because String(parcel) is still \"[object Object]\" whatever the separator. Keying on the first argument object fixes the visible case but ignores every other argument, so add(1, 2) and add(1, 5) share a result, and it never reuses a result for an equal parcel built as a new object, which is what checkout does on each render.",
+  "bestPractice": "A cache key has to capture everything the result depends on. JSON.stringify(args) works for plain data; for anything else, write the key by hand from the fields that matter. When a cached function gives the same answer for different inputs, log the key it built."
+}

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "id": "settings-draft-copy",
+  "title": "Cancel that doesn't cancel",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "easy",
+  "topics": [
+    "objects",
+    "copying"
+  ],
+  "bugReport": "On the account settings screen, if you untick email notifications and press Cancel, email notifications are off anyway. Changing your display name and pressing Cancel works fine. Muting a thread and cancelling also sticks.",
+  "files": [
+    {
+      "path": "src/settingsDraft.ts",
+      "lines": [
+        "export interface Settings {",
+        "  displayName: string;",
+        "  notifications: { email: boolean; sms: boolean };",
+        "  mutedThreads: string[];",
+        "  lastChanged: Date;",
+        "}",
+        "",
+        "/**",
+        " * The settings screen edits a draft. Save writes the draft back; Cancel throws",
+        " * it away, so the saved settings must not change until Save is pressed.",
+        " */",
+        "export function startEditing(saved: Settings): Settings {",
+        "  const draft = { ...saved };",
+        "  return draft;",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/settingsDraft.ts",
+    "line": 13
+  },
+  "probes": [
+    {
+      "id": "shared",
+      "label": "draft shares notifications with saved",
+      "file": "src/settingsDraft.ts",
+      "line": 14,
+      "hits": [
+        {
+          "step": 1,
+          "value": "true"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "structured-clone",
+      "summary": "Make the draft with structuredClone, which copies every level of the object and keeps Dates as Dates.",
+      "snippet": "const draft = structuredClone(saved);",
+      "correct": true
+    },
+    {
+      "id": "object-assign",
+      "summary": "Copy the settings into a new object with Object.assign instead of the spread.",
+      "snippet": "const draft = Object.assign({}, saved);",
+      "correct": false
+    },
+    {
+      "id": "json-round-trip",
+      "summary": "Turn the settings into JSON and parse it back, which builds every nested object from scratch.",
+      "snippet": "const draft = JSON.parse(JSON.stringify(saved)) as Settings;",
+      "correct": false
+    }
+  ],
+  "explanation": "The spread copies only the top level. displayName is a string, so the draft gets its own; notifications and mutedThreads are objects, so the draft gets a reference to the same ones the saved settings use. Unticking email in the draft changes the one notifications object both of them point at, and Cancel has nothing to undo. The shared probe shows draft.notifications === saved.notifications is true. Object.assign does the same shallow copy as the spread. The JSON round trip does copy every level, but JSON has no dates, so lastChanged comes back as a string and anything that calls a Date method on it breaks.",
+  "bestPractice": "When an edit has to be cancellable, copy deeply: structuredClone handles nested objects, arrays, Maps and Dates. Spread and Object.assign are fine only when every value is a primitive. If you use JSON to copy, check that nothing in the data is a Date, Map, Set or undefined."
+}

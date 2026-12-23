@@ -1,12 +1,16 @@
 import { universeHref } from '../bug-hunt/useHashRoute.ts';
+import type { Recording } from '../levels/recording.ts';
+import type { ChartedConstellation } from './chart.ts';
+import { SmoothnessTest } from './SmoothnessTest.tsx';
 
 interface AdminScreenProps {
+  chart: readonly ChartedConstellation<Recording>[];
   isAdmin: boolean;
   onChange: (isAdmin: boolean) => void;
 }
 
 /** Reached by typing #/admin. Opens locked galaxies so their Levels can be reviewed. */
-export function AdminScreen({ isAdmin, onChange }: AdminScreenProps) {
+export function AdminScreen({ chart, isAdmin, onChange }: AdminScreenProps) {
   return (
     <section className="notice" aria-labelledby="admin-heading">
       <h1 id="admin-heading">Admin view</h1>
@@ -21,6 +25,7 @@ export function AdminScreen({ isAdmin, onChange }: AdminScreenProps) {
         </button>
         <a href={universeHref}>Back to the map</a>
       </p>
+      <SmoothnessTest chart={chart} />
     </section>
   );
 }

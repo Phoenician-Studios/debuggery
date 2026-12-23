@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "id": "lru-cache-read",
+  "title": "The cache that forgets the busiest page",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "hard",
+  "topics": [
+    "caching",
+    "Map"
+  ],
+  "bugReport": "The homepage is slow again. It's the most viewed page on the shop and should almost never miss the page cache, but the logs show a miss on it every few minutes during busy hours. The cache holds 500 pages and evicts the least recently used one when it's full. Quieter product pages seem to stay cached longer than the homepage does.",
+  "files": [
+    {
+      "path": "src/lruCache.ts",
+      "lines": [
+        "/**",
+        " * Keeps the most recently used entries and drops the least recently used one",
+        " * when it's full. A Map remembers insertion order, so its first key is always",
+        " * the one that has gone longest without being touched.",
+        " */",
+        "export class LruCache<K, V> {",
+        "  private readonly entries = new Map<K, V>();",
+        "  private readonly capacity: number;",
+        "",
+        "  constructor(capacity: number) {",
+        "    this.capacity = capacity;",
+        "  }",
+        "",
+        "  get(key: K): V | undefined {",
+        "    return this.entries.get(key);",
+        "  }",
+        "",
+        "  set(key: K, value: V): void {",
+        "    this.entries.delete(key);",
+        "    this.entries.set(key, value);",
+        "    if (this.entries.size > this.capacity) {",
+        "      const oldest = this.entries.keys().next().value as K;",
+        "      this.entries.delete(oldest);",
+        "    }",
+        "  }",
+        "",
+        "  has(key: K): boolean {",
+        "    return this.entries.has(key);",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/lruCache.ts",
+    "line": 15
+  },
+  "probes": [
+    {
+      "id": "order",
+      "label": "keys from oldest to newest",
+      "file": "src/lruCache.ts",
+      "line": 15,
+      "hits": [
+        {
+          "step": 1,
+          "value": "[ '/kettle', '/teapot' ]"
+        }
+      ]
+    },
+    {
+      "id": "evicted",
+      "label": "key being evicted",
+      "file": "src/lruCache.ts",
+      "line": 23,
+      "hits": [
+        {
+          "step": 2,
+          "value": "'/kettle'"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "move-on-read",
+      "summary": "In get, delete the key and set it again so it moves to the newest end of the Map.",
+      "snippet": "if (!this.entries.has(key)) return undefined;\nconst value = this.entries.get(key) as V;\nthis.entries.delete(key);\nthis.entries.set(key, value);\nreturn value;",
+      "correct": true
+    },
+    {
+      "id": "set-again-on-read",
+      "summary": "In get, set the key again with its own value to mark it as recently used.",
+      "snippet": "const value = this.entries.get(key);\nif (value !== undefined) this.entries.set(key, value);\nreturn value;",
+      "correct": false
+    },
+    {
+      "id": "evict-newest",
+      "summary": "In set, evict the key at the end of the Map instead of the one at the front, before adding the new key.",
+      "snippet": "if (this.entries.size >= this.capacity) {\n  const newest = [...this.entries.keys()].at(-1) as K;\n  this.entries.delete(newest);\n}\nthis.entries.set(key, value);",
+      "correct": false
+    }
+  ],
+  "explanation": "The cache relies on the Map's insertion order: the first key is meant to be the one that has gone longest without being used. set keeps that true by deleting and re-adding the key it writes. get only reads, so a page that is read a thousand times keeps the place it got when it was first stored. The homepage is stored early and read constantly, so it drifts to the front and is the first thing evicted when a new page comes in. In the Visible test the order probe shows /kettle still at the front right after it's read, and the evicted probe shows /kettle going when /mug comes in. Calling set on a key that's already in a Map changes its value but leaves it where it was, so setting it again on read doesn't move it. Evicting from the end throws out whatever was added last, which happens to keep the visible test's kettle but turns the cache into a stack: a page nobody has touched since the morning is never evicted.",
+  "bestPractice": "In an LRU cache, every read and every write has to move the key to the newest end. With a Map, that means delete then set, and check with has rather than the value so a stored 0 or empty string still counts. Test the eviction order after a read, not only after writes."
+}

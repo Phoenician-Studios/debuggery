@@ -36,14 +36,16 @@ It started twice, once for each subscriber. With `HttpClient` that means two req
 This is the classic interview question, and the reason many people like RxJS. Wait until the typing stops, skip a repeat, and forget the old request when a new one starts.
 
 ```ts
-import { debounceTime, delay, distinctUntilChanged, of, Subject, switchMap, tap } from 'rxjs';
+import { debounceTime, distinctUntilChanged, firstValueFrom, Subject, switchMap } from 'rxjs';
 
-const waits: Record<string, number> = { par: 300, paris: 50 };
+// Stands in for a server whose answers we send by hand.
+const answers: Record<string, Subject<string>> = { par: new Subject(), paris: new Subject() };
+const asked = new Subject<string>();
 const search = (term: string) => {
   console.log(`ask the server for ${term}`);
-  return of(`results for ${term}`).pipe(delay(waits[term] ?? 0));
+  asked.next(term);
+  return answers[term] ?? [];
 };
-const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const typed = new Subject<string>();
 typed
@@ -53,9 +55,12 @@ typed
 typed.next('p');
 typed.next('pa');
 typed.next('par');
-await pause(200);
+await firstValueFrom(asked);
+
 typed.next('paris');
-await pause(500);
+await firstValueFrom(asked);
+answers['par']?.next('results for par');
+answers['paris']?.next('results for paris');
 ```
 
 ```output
@@ -64,7 +69,7 @@ ask the server for paris
 results for paris
 ```
 
-The answer for "par" was slow, and it never arrived. `switchMap` dropped it when "paris" came along. Its relatives differ in what they do when a new value comes while the last one is still busy:
+The answer for "par" came late, and nobody saw it. `switchMap` had stopped listening when "paris" came along. Its relatives differ in what they do when a new value comes while the last one is still busy:
 
 | Operator     | A new value arrives while one is busy | Good for                   |
 | ------------ | ------------------------------------- | -------------------------- |

@@ -13,10 +13,10 @@ export type Progress = z.infer<typeof progressSchema>;
 /** What a browser sends to `POST /api/progress`. */
 export const progressUpdateSchema = progressSchema.extend({
   /**
-   * The player's reset count when this browser last synced, or null if it never has. Progress
-   * from before a later reset is dropped.
+   * The player's last reset when this browser last synced, or null if it never has. Once that's
+   * out of date, what the browser sends is dropped.
    */
-  resetCount: z.number().int().min(0).nullable(),
+  lastResetId: z.string().nullable(),
 });
 
 export type ProgressUpdate = z.infer<typeof progressUpdateSchema>;
@@ -30,7 +30,8 @@ export const progressResetSchema = z.object({
 /** What the API answers with: everything it has saved for the player. */
 export const savedProgressSchema = progressSchema.extend({
   playerId: z.number().int(),
-  resetCount: z.number().int().min(0),
+  /** Changes with each reset. A new account starts with one of its own. */
+  lastResetId: z.string(),
 });
 
 export type SavedProgress = z.infer<typeof savedProgressSchema>;
