@@ -1,4 +1,5 @@
 import { z } from 'zod/mini';
+import type { ColoredLine } from '../code/coloredLine.ts';
 import type { LessonPart } from '../lessons/lesson.ts';
 import type { LanguageId } from './languages.ts';
 import { filledText, positiveInt, slug } from '../schemas.ts';
@@ -57,6 +58,8 @@ export interface BuildContent {
   id: string;
   notesHtml: string;
   code: Readonly<Record<LanguageId, string>>;
+  /** The same code, colored by the build. */
+  colored: Readonly<Record<LanguageId, readonly ColoredLine[]>>;
   /** What the example prints. It's the same in every language, and CI makes sure. */
   output: string;
 }

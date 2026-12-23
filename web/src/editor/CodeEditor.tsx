@@ -22,7 +22,7 @@ export interface CodeMark {
   message: string;
 }
 
-interface CodeEditorProps {
+export interface CodeEditorProps {
   label: string;
   /** Shown on the tab above the code. */
   fileName: string;

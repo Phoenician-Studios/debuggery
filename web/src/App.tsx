@@ -10,9 +10,13 @@ import { learnHref, parsePracticeRoute, problemsHref } from './practice/practice
 import { PrivacyScreen } from './privacy/PrivacyScreen.tsx';
 import { useAccount } from './progress-sync/useAccount.ts';
 
-// The editor is the biggest thing on the site, and only the page in PracticeSection uses it.
-const PracticeSection = lazy(() =>
-  loadPageFile('practice', () => import('./practice/PracticeSection.tsx')),
+// The editor is the biggest thing on the site. A Problem needs it at once, and a lesson can start
+// without it.
+const ProblemSection = lazy(() =>
+  loadPageFile('problem', () => import('./problems/ProblemSection.tsx')),
+);
+const LessonSection = lazy(() =>
+  loadPageFile('lesson', () => import('./lessons/LessonSection.tsx')),
 );
 const ProblemsScreen = lazy(() =>
   loadPageFile('problems', () => import('./problems/ProblemsScreen.tsx')),
@@ -64,9 +68,15 @@ export function App() {
                 />
               ) : practiceRoute?.screen === 'problems' ? (
                 <ProblemsScreen store={store} />
+              ) : practiceRoute?.screen === 'lesson' ? (
+                <LessonSection lessonId={practiceRoute.lessonId} store={store} />
               ) : (
                 practiceRoute && (
-                  <PracticeSection route={practiceRoute} store={store} onProgress={account.save} />
+                  <ProblemSection
+                    problemId={practiceRoute.problemId}
+                    store={store}
+                    onProgress={account.save}
+                  />
                 )
               )}
             </Suspense>
