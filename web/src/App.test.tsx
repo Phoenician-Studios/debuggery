@@ -101,7 +101,9 @@ describe('App', () => {
     expect(document.title).toBe('Learn · Debuggery');
     goTo('#/lessons/generics');
     await screen.findByRole('heading', { name: 'Generics' });
-    expect(document.title).toBe('Generics · JavaScript and TypeScript · Debuggery');
+    await waitFor(() =>
+      expect(document.title).toBe('Generics · JavaScript and TypeScript · Debuggery'),
+    );
     goTo('#/admin');
     expect(document.title).toBe('Admin view · Debuggery');
     goTo('#/nowhere');
