@@ -1,0 +1,10 @@
+{
+  "id": "system-load-balancing",
+  "track": "system-design",
+  "order": 4,
+  "stage": "when-traffic-grows",
+  "title": "More than one server",
+  "summary": "Why people get signed out at random, and how to share out the work.",
+  "minutes": 9,
+  "concepts": ["load-balancing"]
+}

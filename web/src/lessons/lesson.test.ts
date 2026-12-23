@@ -50,6 +50,13 @@ describe('the lessons', () => {
     }
   });
 
+  it('only link to lessons that exist', async () => {
+    const texts = await Promise.all(lessons.map(loadLessonParts));
+    const links = [...JSON.stringify(texts).matchAll(/#\/lessons\/([a-z0-9-]+)/g)];
+    const ids = lessons.map(({ id }) => id);
+    expect(links.map(([, id]) => id).filter((id) => !id || !ids.includes(id))).toEqual([]);
+  });
+
   it('never name a Level', async () => {
     const texts = await Promise.all(lessons.map(loadLessonParts));
     const text = JSON.stringify([lessons, texts]);

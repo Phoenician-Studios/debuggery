@@ -59,6 +59,8 @@ const concepts = {
   caching: { name: 'Caching', about: 'Keeping an answer to use again.' },
   'rate-limiting': { name: 'Rate limiting', about: 'How much each caller may ask for.' },
   'message-queues': { name: 'Message queues', about: 'Work that waits for its turn.' },
+  'load-balancing': { name: 'Load balancing', about: 'Sharing requests between servers.' },
+  sharding: { name: 'Sharding', about: 'Each database keeps a part of the data.' },
   replication: { name: 'Replication', about: 'The same data in several places.' },
   observables: { name: 'Observables', about: 'Values that arrive over time.' },
 } as const satisfies Record<string, { name: string; about: string }>;

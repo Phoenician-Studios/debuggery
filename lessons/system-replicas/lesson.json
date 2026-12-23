@@ -1,7 +1,7 @@
 {
   "id": "system-replicas",
   "track": "system-design",
-  "order": 6,
+  "order": 8,
   "stage": "when-data-is-in-two-places",
   "title": "Copies of the database",
   "summary": "Why a change you just saved can look undone, and what a crash can lose.",
