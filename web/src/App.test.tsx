@@ -78,7 +78,7 @@ describe('App', () => {
     [learnHref, 'Learn', 'Learn'],
     ['#/lessons', 'Learn', 'Learn'],
     [problemsHref, 'Problems', 'Learn'],
-    ['#/dsa', 'Data structures and algorithms', 'Learn'],
+    ['#/dsa', 'Data structures and algorithms in TypeScript', 'Learn'],
     [progressHref, 'Progress', 'Progress'],
   ])('opens %s and marks its section in the menu', async (address, heading, section) => {
     goTo(address);
