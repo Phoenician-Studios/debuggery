@@ -53,13 +53,17 @@ export default function LevelListScreen({
     headingRef.current?.focus({ preventScroll: true });
   }, []);
 
-  const [filters, changeFilters] = useFilters();
+  const { filters, changeFilters, saveSearch } = useFilters();
   const found = findLevels(listed, filters, bestScores);
   const next = suggestedLevel(chart, openGalaxies, bestScores);
   const solvedCount = listed.filter(({ id }) => bestScores[id] !== undefined).length;
 
   return (
-    <div className="practice-list practice-list--wide level-list">
+    <div
+      className="practice-list practice-list--wide level-list"
+      // Before the link that was clicked leads away, so the way back has the whole search.
+      onClickCapture={saveSearch}
+    >
       <div className="level-list__top">
         <h1 ref={headingRef} tabIndex={-1}>
           Bug Hunt
