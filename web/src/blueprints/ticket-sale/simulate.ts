@@ -22,6 +22,8 @@ export interface Sample {
   /** Seconds after the doors open, at the end of the ten. */
   at: number;
   requests: number;
+  /** Requests a server finished, even when nobody was waiting for the answer any more. */
+  requestsWorkedOn: number;
   poorRequests: number;
   /** 95 of 100 requests took this many seconds or less. A failed one counts as `patience`. */
   answeredWithin: number;
@@ -132,6 +134,7 @@ export function simulate(design: Design, evening: Evening): Outcome {
   const samples: Sample[] = [];
   let before = {
     requests: 0,
+    workedOn: 0,
     poorRequests: 0,
     arrivals: 0,
     mapsSent: 0,
@@ -143,11 +146,12 @@ export function simulate(design: Design, evening: Evening): Outcome {
     places === 0 ? 0 : Math.min(1, busySeconds / (places * secondsPerSample));
   for (let at = secondsPerSample; at <= eveningMinutes * 60; at += secondsPerSample) {
     simulation.runUntil(at);
-    const { requests, poorRequests, answerTimes, load } = servers;
+    const { requests, workedOn, poorRequests, answerTimes, load } = servers;
     const { database, saleLock, mapsSent, mapsFromCopy } = boxOffice;
     samples.push({
       at,
       requests: requests - before.requests,
+      requestsWorkedOn: workedOn - before.workedOn,
       poorRequests: poorRequests - before.poorRequests,
       answeredWithin: percentile(answerTimes.slice(before.requests), mostRequests),
       arrivals: arrivals - before.arrivals,
@@ -168,6 +172,7 @@ export function simulate(design: Design, evening: Evening): Outcome {
     });
     before = {
       requests,
+      workedOn,
       poorRequests,
       arrivals,
       mapsSent,

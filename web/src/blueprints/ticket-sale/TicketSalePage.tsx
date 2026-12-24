@@ -7,6 +7,7 @@ import { ticketSale } from '../catalog.ts';
 import { saveSolvedBlueprint } from '../solved.ts';
 import { Brief } from './Brief.tsx';
 import { DesignForm } from './DesignForm.tsx';
+import { EstimateCheck } from './EstimateCheck.tsx';
 import { Evidence } from './Evidence.tsx';
 import { Findings } from './Findings.tsx';
 import { GuessPicker } from './GuessPicker.tsx';
@@ -25,6 +26,7 @@ import {
   nextNight,
   play,
 } from './session.ts';
+import { Step } from './StepSection.tsx';
 import { SystemDiagram } from './SystemDiagram.tsx';
 import { TargetList } from './TargetList.tsx';
 import { useEvenings } from './useEvenings.ts';
@@ -42,9 +44,11 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
   const headingRef = usePageHeading();
   const [session, dispatch] = useReducer(play, store, loadSession);
   const [status, setStatus] = useState<'idle' | 'running' | 'failed'>('idle');
+  /** Counts fresh starts, so a new one also empties the fields nobody has checked yet. */
+  const [fresh, setFresh] = useState(0);
   const designRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLHeadingElement>(null);
-  const { design, guess, runs } = session;
+  const { design, estimate, guess, runs } = session;
   const latest = runs.at(-1);
   const compared = comparedRun(session);
   const onScreen = useMemo(() => [latest, compared].filter((run) => !!run), [latest, compared]);
@@ -116,13 +120,37 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
         About {ticketSale.minutes} min. Change the design and run it as often as you like. Nothing
         is scored.
       </p>
-      <Brief />
+      <Brief
+        key={fresh}
+        hasRun={runs.length > 0}
+        estimate={estimate}
+        onEstimate={(next) => dispatch({ type: 'estimate', estimate: next })}
+        onSkip={goToDesign}
+      />
       <div className="blueprint__design" ref={designRef} tabIndex={-1}>
         {/* Fixed while an evening runs, so the results always belong to what's on screen. */}
         <fieldset className="blueprint__fields" disabled={status === 'running'}>
           <legend className="visually-hidden">Design and guess</legend>
-          <DesignForm design={design} onChange={(change) => dispatch({ type: 'change', change })} />
-          <GuessPicker guess={guess} onGuess={(next) => dispatch({ type: 'guess', guess: next })} />
+          <Step number={4}>
+            <p>
+              The team drew the simplest thing, for a quiet week: one server and a small database.
+              Follow one visitor through it, from the map to the ticket. Then change what you want.
+            </p>
+            <DesignForm
+              design={design}
+              onChange={(change) => dispatch({ type: 'change', change })}
+            />
+          </Step>
+          <Step number={5}>
+            <p>
+              Run an evening against your design. See what gives way first, repair it, and look at
+              what the repair costs.
+            </p>
+            <GuessPicker
+              guess={guess}
+              onGuess={(next) => dispatch({ type: 'guess', guess: next })}
+            />
+          </Step>
         </fieldset>
       </div>
     </>
@@ -143,7 +171,12 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
       </p>
       <TargetList run={latest} compared={compared} />
       {report ? (
-        <Findings weakSpots={report.weakSpots} guess={latest.guess} onShow={showMoment} />
+        <>
+          <Findings weakSpots={report.weakSpots} guess={latest.guess} onShow={showMoment} />
+          {estimate && (
+            <EstimateCheck estimate={estimate} design={latest.design} samples={report.samples} />
+          )}
+        </>
       ) : (
         <p>
           {evenings.hasFailed(latest)
@@ -227,6 +260,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
               disabled={status === 'running'}
               onClick={() => {
                 dispatch({ type: 'start over' });
+                setFresh((count) => count + 1);
                 goToDesign();
               }}
             >
