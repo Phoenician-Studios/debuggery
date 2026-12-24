@@ -7,11 +7,9 @@ import { CodeViewer } from '../code/CodeViewer.tsx';
 import { CodeEditor } from '../editor/CodeEditor.tsx';
 import { colorCode } from '../editor/colorCode.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
-import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import { getsThePhrase } from '../miss/miss.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
-import { lessonHref, problemHref, problemsHref } from '../practice/practiceRoute.ts';
-import { PatternNote } from '../patterns/PatternNote.tsx';
+import { problemHref, problemsHref } from '../practice/practiceRoute.ts';
 import { Prose } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { allPassed } from '../runner/project.ts';
@@ -21,11 +19,13 @@ import { TypeErrors } from '../typecheck/TypeErrors.tsx';
 import { useTypeErrors, type StartTypeChecker } from '../typecheck/useTypeErrors.ts';
 import { problems } from './catalog.ts';
 import { Hints } from './Hints.tsx';
-import { describeConcepts, lessonsBefore, lessonsBehind } from './ideas.ts';
+import { describeConcepts, lessonsBefore } from './ideas.ts';
+import { LessonNames } from './LessonNames.tsx';
 import { loadDraft, loadSolved, saveDraft, saveSolved } from './notebook.ts';
 import { nextStep } from './nextStep.ts';
 import { projectFor, solutionPath, type Problem } from './problem.ts';
 import { Solution } from './Solution.tsx';
+import { SolvedProblem } from './SolvedProblem.tsx';
 import { TestResults } from './TestResults.tsx';
 import { whereToGo } from './whereToGo.ts';
 
@@ -140,20 +140,22 @@ export function ProblemScreen({
       {!isRunning && result && (
         <>
           <StoppedEarly outcome={result.outcome} />
-          <TestResults tests={result.tests} hints={problem.testHints} />
+          {isSolved ? (
+            <details className="problem__passed">
+              <summary>See the tests</summary>
+              <TestResults tests={result.tests} hints={problem.testHints} />
+            </details>
+          ) : (
+            <TestResults tests={result.tests} hints={problem.testHints} />
+          )}
           <ConsoleOutput logs={result.logs} />
         </>
       )}
-      {everSolved && (
-        <>
-          {problem.pattern && <PatternNote label="Pattern" pattern={problem.pattern} />}
-          <LessonsBehind problem={problem} />
-        </>
-      )}
+      {everSolved && <SolvedProblem problem={problem} />}
       {isSolved && <NextProblem currentId={problem.id} solved={loadSolved(store)} />}
       <div className="problem__extras">
         <VisibleTests code={problem.visibleTest} />
-        <Solution problem={problem} showsPattern={!everSolved} />
+        <Solution problem={problem} isSolved={everSolved} />
       </div>
     </Workspace>
   );
@@ -176,25 +178,6 @@ function LessonsBefore({ problem }: { problem: Problem }) {
       New to this? Read <LessonNames lessons={lessons} />.
     </p>
   );
-}
-
-function LessonsBehind({ problem }: { problem: Problem }) {
-  const lessons = lessonsBehind(problem, lessonsIn('javascript'));
-  if (lessons.length === 0) return null;
-  return (
-    <p>
-      Read about it: <LessonNames lessons={lessons} />.
-    </p>
-  );
-}
-
-function LessonNames({ lessons }: { lessons: readonly LessonSpec[] }) {
-  return lessons.map(({ id, title }, index) => (
-    <span key={id}>
-      {index > 0 && ' and '}
-      <a href={lessonHref(id)}>{title}</a>
-    </span>
-  ));
 }
 
 function NextProblem({ currentId, solved }: { currentId: string; solved: readonly string[] }) {
