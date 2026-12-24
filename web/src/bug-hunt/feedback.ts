@@ -3,21 +3,25 @@ import { getsThePhrase } from '../miss/miss.ts';
 import { scoringRules } from './scoring.ts';
 
 /** What the game says out loud (and to screen readers) after the player's latest move. */
-export function describeLatest({ moves, reply }: Pick<RoundState, 'moves' | 'reply'>): string {
+export function describeLatest(
+  { moves, reply }: Pick<RoundState, 'moves' | 'reply'>,
+  isScored: boolean,
+): string {
+  const cost = (points: number) => (isScored ? ` −${points}.` : '');
   const move = moves.at(-1);
   switch (move) {
     case undefined:
       return '';
     case 'probe':
-      return `Probe opened, −${scoringRules.perProbe}.`;
+      return `Probe opened.${cost(scoringRules.perProbe)}`;
     case 'lead':
-      return `Not quite. −${scoringRules.perLead}. ${reply ?? ''}`.trim();
+      return `Not quite.${cost(scoringRules.perLead)} ${reply ?? ''}`.trim();
     case 'wrong-line':
-      return `That line is fine. −${scoringRules.perWrongLine}.`;
+      return `That line is fine.${cost(scoringRules.perWrongLine)}`;
     case 'right-line':
       return 'That’s the line. Now fix it.';
     case 'wrong-fix':
-      return `That fix still fails the hidden tests. −${scoringRules.perWrongFix}.`;
+      return `That fix still fails the hidden tests.${cost(scoringRules.perWrongFix)}`;
     case 'right-fix':
       return 'Fixed. All the tests pass.';
   }

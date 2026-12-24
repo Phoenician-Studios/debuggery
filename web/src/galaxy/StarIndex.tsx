@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { BestScores } from '../bug-hunt/progress.ts';
+import { resultText, type BestScores } from '../bug-hunt/progress.ts';
 import {
   adminHref,
   galaxyHref,
@@ -225,7 +225,7 @@ function StarRow({
       <span className="star-row__title">{level.title}</span>
       <span className="star-row__meta">
         <DifficultyLabel difficulty={level.difficulty} />
-        <span>{best === undefined ? 'Not solved yet' : `Best: ${best}/100`}</span>
+        <span>{resultText(best)}</span>
       </span>
     </a>
   );

@@ -23,6 +23,7 @@ import {
   withScore,
   type KeyValueStore,
 } from './progress.ts';
+import { loadIsScored, saveIsScored } from './scoredChoice.ts';
 import {
   galaxyHref,
   incidentsHref,
@@ -78,6 +79,8 @@ export function BugHunt({
     setBestScores(loaded.bestScores);
     setTravelLog(loaded.travelLog);
   }
+  const [chosenIsScored, setIsScored] = useState<boolean>();
+  const isScored = chosenIsScored ?? loadIsScored(store, bestScores);
   const [lastLevelId, setLastLevelId] = useState<string>();
   /** The list with its filters, if the player came to a Level from there. */
   const [listHref, setListHref] = useState<string>();
@@ -226,6 +229,11 @@ export function BugHunt({
       level={level}
       wayBack={listHref ? { name: 'All bugs', href: listHref } : wayToMap}
       next={nextStop(chart, openGalaxies, bestScores, level.id)}
+      startsScored={isScored}
+      onScoredChange={(choice) => {
+        setIsScored(choice);
+        saveIsScored(store, choice);
+      }}
       onSolved={recordSolve}
     />
   );

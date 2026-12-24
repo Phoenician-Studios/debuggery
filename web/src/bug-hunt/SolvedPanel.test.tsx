@@ -17,7 +17,15 @@ const cleanRound: RoundState = {
 };
 
 const renderPanel = (round: RoundState = cleanRound) =>
-  render(<SolvedPanel level={level} round={round} next={null} />);
+  render(
+    <SolvedPanel
+      isScored
+      level={level}
+      round={round}
+      next={null}
+      onScoredChange={() => undefined}
+    />,
+  );
 
 afterEach(() => {
   cleanup();

@@ -3,6 +3,10 @@ export const bestScoresKey = 'debuggery.bug-hunt.best-scores';
 /** The part of the browser's Storage API this needs, so tests can pass a plain object. */
 export type KeyValueStore = Pick<Storage, 'getItem' | 'setItem'>;
 
+/** A star lit in practice. A round played for a score always earns more, so this never beats one. */
+export const practicedScore = 0;
+
+/** Best score per Level or incident id. */
 export type BestScores = Readonly<Record<string, number>>;
 
 /**
@@ -61,6 +65,12 @@ export function loadBestScores(store: KeyValueStore): BestScores {
   } catch {
     return {};
   }
+}
+
+/** How a Level went, for the lists. */
+export function resultText(best: number | undefined): string {
+  if (best === undefined) return 'Not solved';
+  return best === practicedScore ? 'Solved in practice' : `Best: ${best}/100`;
 }
 
 /** Keeps the higher of the old and new score for one Level. */

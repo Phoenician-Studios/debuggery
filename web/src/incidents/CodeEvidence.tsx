@@ -47,6 +47,7 @@ export function CodeEvidence({ incident, investigation, onAccuse }: CodeEvidence
             wrongLines,
           }}
           fault={fault}
+          isScored={false}
           onMove={(move) => move.type === 'accuse-line' && onAccuse(move.line)}
         />
       )}
