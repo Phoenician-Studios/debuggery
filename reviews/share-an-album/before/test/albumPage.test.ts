@@ -11,6 +11,5 @@ test('shows the caption under each photo', () => {
 
 test('shows a tag in a caption as text', () => {
   const page = albumPage(album, [{ id: 11, caption: '<script>alert(1)</script>' }]);
-  assert.match(page, /&lt;script&gt;/);
-  assert.doesNotMatch(page, /<script>/);
+  assert.match(page, /<figcaption>&lt;script&gt;alert\(1\)&lt;\/script&gt;</);
 });

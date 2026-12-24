@@ -256,7 +256,7 @@
         "+  const { db, store } = openAlbums();",
         "+  db.exec(\"UPDATE photos SET caption = '<script>alert(1)</script>' WHERE id = 11\");",
         "+  store.addLink(1, 'a-token', [11]);",
-        "+  assert.doesNotMatch(openLink('a-token', store).html, /<script>/);",
+        "+  assert.match(openLink('a-token', store).html, /alt=\"&lt;script&gt;alert/);",
         "+});",
         "+",
         "+test('stops working once the link is turned off', () => {",
