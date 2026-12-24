@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { resultText, type BestScores } from '../bug-hunt/progress.ts';
 import {
   galaxyHref,
@@ -29,7 +28,6 @@ interface UniverseIndexProps {
   links: StarLinks;
   hasProgress: boolean;
   onReset: () => void;
-  account: ReactNode;
 }
 
 /** The list beside the map when every galaxy is in view. */
@@ -40,7 +38,6 @@ export function UniverseIndex({
   links,
   hasProgress,
   onReset,
-  account,
 }: UniverseIndexProps) {
   const isFirstVisit = next !== undefined && Object.keys(bestScores).length === 0;
   return (
@@ -53,7 +50,7 @@ export function UniverseIndex({
           <h1 tabIndex={-1}>Bug Hunt</h1>
           <p className="star-index__intro">
             Each star is a small program with a bug in it. Find the line that’s wrong and choose the
-            fix to light the star.
+            fix.
           </p>
           <NextUp next={next} links={links} />
         </>
@@ -77,7 +74,7 @@ export function UniverseIndex({
                 />
                 <span className="galaxy-row__name">{galaxy.name}</span>
                 <span className="galaxy-row__status">
-                  {galaxy.kind === 'charted' ? `${lit} of ${total} lit` : 'Not built yet'}
+                  {galaxy.kind === 'charted' ? `${lit} of ${total} solved` : 'Not built yet'}
                 </span>
               </a>
             </li>
@@ -85,7 +82,6 @@ export function UniverseIndex({
         })}
       </ul>
       <IncidentList bestScores={bestScores} />
-      {account}
       <ResetProgress hasProgress={hasProgress} onReset={onReset} />
       <p className="star-index__links">
         <a href={feedbackHref()}>Feedback</a>
@@ -101,7 +97,7 @@ function IncidentList({ bestScores }: { bestScores: BestScores }) {
       <h2 id="incidents-heading">Incidents</h2>
       <p className="star-index__about">
         Something is going wrong on a live site. Search its logs, database and code to find out why.
-        Best after a few stars.
+        Best after a few bugs.
       </p>
       <ul>
         {incidents.map(({ id, title, difficulty, minutes }) => {
@@ -220,7 +216,7 @@ function StarRow({
 
 function NextUp({ next: level, links }: { next: LevelSummary | undefined; links: StarLinks }) {
   if (!level) {
-    return <p className="next-up next-up--done">You’ve lit every star.</p>;
+    return <p className="next-up next-up--done">You’ve solved every bug.</p>;
   }
   return (
     <a className="next-up" href={levelHref(level.id)} {...travelHandlers(level.id, links)}>

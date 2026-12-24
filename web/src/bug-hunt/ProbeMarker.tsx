@@ -19,13 +19,13 @@ export function ProbeMarker({ probe, isOpen, canOpen, isScored, onOpen }: ProbeM
         disabled={!canOpen}
         onClick={() => onOpen(probe.id)}
       >
-        🔍 Probe: {probe.label}
+        🔍 Inspect: {probe.label}
         {isScored && <span className="probe__cost"> −{scoringRules.perProbe}</span>}
       </button>
     );
   }
   return (
-    <div className="probe probe--open" role="group" aria-label={`Probe: ${probe.label}`}>
+    <div className="probe probe--open" role="group" aria-label={`Inspected: ${probe.label}`}>
       <span className="probe__label">🔍 {probe.label}</span>
       {probe.hits.length === 0 ? (
         <span className="probe__never">never reached</span>

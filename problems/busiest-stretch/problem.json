@@ -3,6 +3,10 @@
   "title": "Find the busiest stretch of the day",
   "difficulty": "medium",
   "concepts": ["sliding-window", "sorting"],
+  "pattern": {
+    "name": "Sliding window",
+    "definition": "Moving the two ends of a range along a sequence, so that each item enters and leaves the range at most once."
+  },
   "hints": [
     "Put the visits in order first. Then every busy stretch is a run of neighbors in the list.",
     "Move one end along the sorted visits. The other end follows whenever the two are too far apart.",

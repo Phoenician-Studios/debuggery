@@ -1,5 +1,4 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { AccountPanel } from './account/AccountPanel.tsx';
 import { browserStore, type KeyValueStore } from './bug-hunt/progress.ts';
 import { incidentsHref, isHome, privacyHref, useHash } from './bug-hunt/useHashRoute.ts';
 import { parseDsaRoute } from './dsa/dsaRoute.ts';
@@ -65,7 +64,7 @@ export function App() {
 
   return (
     <>
-      <SiteHeader hash={hash} bugHuntHref={viewHrefs[lastView]} />
+      <SiteHeader hash={hash} bugHuntHref={viewHrefs[lastView]} session={account.session} />
       <main>
         <LoadBoundary page={hash}>
           <Suspense fallback={<Loading shape={shapeOf(hash)} />}>
@@ -89,7 +88,7 @@ function Page({ hash, store, account }: PageProps) {
   if (isHome(hash)) return <LandingScreen store={store} />;
   if (hash === incidentsHref) return <IncidentsScreen store={store} />;
   if (hash === labsHref) return <LabsScreen store={store} />;
-  if (hash === progressHref) return <ProgressScreen store={store} />;
+  if (hash === progressHref) return <ProgressScreen store={store} account={account} />;
   if (hash === privacyHref) return <PrivacyScreen account={account} />;
 
   const feedbackRoute = parseFeedbackRoute(hash);
@@ -119,7 +118,6 @@ function Page({ hash, store, account }: PageProps) {
           storeVersion={account.storeVersion}
           onProgress={account.save}
           onReset={account.reset}
-          account={<AccountPanel account={account} />}
         />
       );
   }

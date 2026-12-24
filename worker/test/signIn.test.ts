@@ -161,7 +161,7 @@ describe('coming back from GitHub', () => {
       await comeBack({ code: 'planted', state }, ''),
       await comeBack({ code: 'planted', state: '' }, '.'),
     ]) {
-      expect(response.headers.get('Location')).toBe('/?sign-in=failed#/bug-hunt');
+      expect(response.headers.get('Location')).toBe('/?sign-in=failed#/progress');
       expect(cookiesFrom(response)).not.toHaveProperty('__Host-session');
     }
     expect(github).not.toHaveBeenCalled();
@@ -176,7 +176,7 @@ describe('coming back from GitHub', () => {
 
     const replay = await comeBack({ code: 'good-code', state }, leftOver ?? '');
 
-    expect(replay.headers.get('Location')).toBe('/?sign-in=failed#/bug-hunt');
+    expect(replay.headers.get('Location')).toBe('/?sign-in=failed#/progress');
     expect(await countSessions()).toBe(1);
   });
 
@@ -184,7 +184,7 @@ describe('coming back from GitHub', () => {
     const { cookie, state } = await beginSignIn();
     const response = await comeBack({ error: 'access_denied', state }, cookie);
 
-    expect(response.headers.get('Location')).toBe('/?sign-in=cancelled#/bug-hunt');
+    expect(response.headers.get('Location')).toBe('/?sign-in=cancelled#/progress');
     expect(cookiesFrom(response)['__Host-sign-in']).toBe('');
   });
 
@@ -193,13 +193,13 @@ describe('coming back from GitHub', () => {
     ['cannot be reached', async () => Promise.reject(new Error('network'))],
     ['refuses the code', async () => Response.json({ error: 'bad_verification_code' })],
     ['sends something unexpected', async () => Response.json({ hello: 'there' })],
-  ])('brings the player back to the game when GitHub %s', async (_, answer) => {
+  ])('brings the player back to the site when GitHub %s', async (_, answer) => {
     const { cookie, state } = await beginSignIn();
     github.mockImplementation(answer);
     const response = await comeBack({ code: 'secret-code', state }, cookie);
 
     expect(response.status).toBe(303);
-    expect(response.headers.get('Location')).toBe('/?sign-in=failed#/bug-hunt');
+    expect(response.headers.get('Location')).toBe('/?sign-in=failed#/progress');
     expect(await countSessions()).toBe(0);
     expect(errors).toHaveBeenCalledOnce();
     expect(JSON.stringify(errors.mock.calls)).not.toContain('secret-code');

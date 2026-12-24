@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { difficultyColors } from '../difficulty/difficulty.ts';
@@ -31,8 +31,6 @@ interface GalaxyScreenProps {
   onIgnite: () => void;
   hasProgress: boolean;
   onReset: () => void;
-  /** Signing in and out, if the page offers it. */
-  account?: ReactNode;
 }
 
 export function GalaxyScreen({
@@ -44,7 +42,6 @@ export function GalaxyScreen({
   onIgnite,
   hasProgress,
   onReset,
-  account,
 }: GalaxyScreenProps) {
   const hasMotion = !useReducedMotion();
   const indexRef = useRef<HTMLDivElement>(null);
@@ -171,7 +168,6 @@ export function GalaxyScreen({
             links={links}
             hasProgress={hasProgress}
             onReset={onReset}
-            account={account}
           />
         )}
       </div>

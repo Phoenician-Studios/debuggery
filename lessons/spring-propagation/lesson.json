@@ -6,7 +6,7 @@
   "buildsOn": ["spring-transactions", "spring-proxies"],
   "title": "Transaction propagation",
   "summary": "What happens when one transactional method calls another.",
-  "terms": ["REQUIRES_NEW", "propagation"],
-  "minutes": 6,
+  "terms": ["REQUIRED", "REQUIRES_NEW", "rollback-only", "savepoint", "propagation"],
+  "minutes": 8,
   "concepts": ["transactions", "proxies"]
 }

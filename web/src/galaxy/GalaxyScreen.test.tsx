@@ -112,7 +112,7 @@ describe('the universe', () => {
 
   it('congratulates the player when nothing is left', () => {
     render(<BugHunt store={storeWithSolved(recordings)} />);
-    expect(screen.getByText(/lit every star/)).toBeInTheDocument();
+    expect(screen.getByText(/solved every bug/)).toBeInTheDocument();
   });
 });
 
@@ -302,7 +302,7 @@ describe('galaxies without Levels', () => {
 
   it('has Java open for someone who has solved nothing', async () => {
     const { container } = render(<BugHunt store={inMemoryStore()} />);
-    expect(screen.getByRole('link', { name: /^Java\s*0 of \d+ lit$/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Java\s*0 of \d+ solved$/ })).toBeInTheDocument();
     goTo(galaxyHref('java'));
     expect(screen.getByRole('heading', { name: 'Java' })).toBeInTheDocument();
     await expectNoAxeViolations(container);

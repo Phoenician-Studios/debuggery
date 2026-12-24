@@ -82,7 +82,7 @@
       "correct": false
     }
   ],
-  "explanation": "map calls its callback with three arguments: the item, its index and the whole array. parseInt takes two, the text and the base (radix) to read it in. Passed straight to map, each cell is read in the base of its own index. Monday is index 0, which parseInt takes as \"work it out yourself\", so Monday is fine. Tuesday's \"7\" in base 1 is NaN, because base 1 doesn't exist. Wednesday's \"30\" in base 2 is NaN, because 3 isn't a binary digit. Thursday's \"10\" in base 3 is 3. The counts probe shows the pattern. Number.parseInt is the same function as parseInt. The second argument to map sets this inside the callback; it never reaches parseInt.",
+  "explanation": "map calls its callback with three arguments: the item, its index and the whole array. parseInt takes two, the text and the base (radix) to read it in. Passed straight to map, each cell is read in the base of its own index. Monday is index 0, which parseInt takes as \"work it out yourself\", so Monday is fine. Tuesday's \"7\" in base 1 is NaN, because base 1 doesn't exist. Wednesday's \"30\" in base 2 is NaN, because 3 isn't a binary digit. Thursday's \"10\" in base 3 is 3. The recorded counts show the pattern. Number.parseInt is the same function as parseInt. The second argument to map sets this inside the callback; it never reaches parseInt.",
   "bestPractice": "Write the arrow function out when you pass a function with optional parameters to map, filter or forEach: cells.map((cell) => Number.parseInt(cell, 10)). Always give parseInt a radix.",
   "project": {
     "files": {

@@ -3,6 +3,11 @@
   "title": "Tell whether a form has unsaved changes",
   "difficulty": "medium",
   "concepts": ["recursion", "references"],
+  "pattern": {
+    "name": "Deep equality",
+    "definition": "Comparing two values by their contents, nested ones included, instead of by reference."
+  },
+  "terms": ["deep equal", "isEqual"],
   "hints": [
     "`===` on two objects asks whether they're the same object. You want to know whether they say the same.",
     "Two groups are the same when every key has the same value on both sides. Checking a value inside a group is the same job again.",

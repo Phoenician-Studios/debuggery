@@ -29,6 +29,6 @@ True
 ['cy', 'ana']
 ```
 
-The second part is the textbook case. With `if name in invited` it's O(n × m), and with a set it's O(n + m). Build the set outside the brackets. `if name in set(invited)` makes a new one for every name.
+The second part is the textbook case. With `if name in invited` it's O(n × m), and with a set it's O(n + m). Build the set before the list comprehension. `if name in set(invited)` makes a new one for every name.
 
 `+=` on text is sometimes fast, because CPython can extend the text in place when nothing else refers to it. Don't rely on it. Use `"".join(pieces)`.

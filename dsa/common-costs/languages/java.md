@@ -15,6 +15,6 @@ void main() {
 -2147483648
 ```
 
-`(long) items * items` turns the first number into a `long` before multiplying. `(long) (items * items)` is too late, because the damage is done inside the brackets. `Math.multiplyExact` throws an exception when the result doesn't fit.
+`(long) items * items` turns the first number into a `long` before multiplying. `(long) (items * items)` is too late, because the multiplication inside the parentheses has already overflowed. `Math.multiplyExact` throws an exception when the result doesn't fit.
 
 As a rough guide, expect something like a hundred million simple steps a second, and often more. That makes O(n²) with 10,000 items about a second.

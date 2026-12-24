@@ -43,7 +43,7 @@ print()
 a b c d
 ```
 
-For "what has to happen first", the standard library has `graphlib`. You give it what each task waits for, and it gives you an order that works. If tasks wait for each other in a circle, it raises `CycleError`.
+For "what has to happen first", the standard library has `graphlib`. Putting nodes in an order where everything comes after what it depends on is called a **topological sort**. You give it what each task waits for, and it gives you an order that works. If tasks wait for each other in a circle, it raises `CycleError`.
 
 ```python
 from graphlib import TopologicalSorter

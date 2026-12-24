@@ -39,7 +39,9 @@ function readLanguageNotes(path: string, language: LanguageId): TextPart[] {
   const { codeBlock } = findLanguage(language);
   return parseLesson(textOf(path), { codeBlock, language }).map((part) => {
     // A page's one drawing is chosen by its id, in web/src/dsa/drawings/drawings.ts.
-    if (part.kind === 'walkthrough') throw new Error(`${path} can't have a walkthrough block`);
+    if (part.kind === 'walkthrough' || part.kind === 'experiment') {
+      throw new Error(`${path} can't have a block of the kind ${part.kind}`);
+    }
     return part;
   });
 }

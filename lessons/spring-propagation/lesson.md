@@ -2,7 +2,9 @@
 
 The default is `REQUIRED`: the method joins the running transaction, or starts one if there isn't any. That's usually what you want, because everything succeeds or fails together.
 
-It has a surprising side. If the inner method fails, the shared transaction is marked as failed. Catching the exception doesn't take that back.
+Spring's documentation separates two things here. The **physical transaction** is the one in the database. Each `@Transactional` method has a **logical transaction** of its own, and with `REQUIRED` they all share one physical transaction.
+
+That has a consequence. If the inner method fails, it marks the shared transaction as **rollback-only**: it can't be committed any more. Catching the exception doesn't take the mark away.
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -44,7 +46,7 @@ class SignUp {
         try {
             welcome.send(name);
         } catch (IllegalStateException e) {
-            IO.println("no welcome letter, never mind");
+            IO.println("the welcome letter failed");
         }
     }
 }
@@ -53,22 +55,22 @@ class SignUp {
 class Welcome {
     @Transactional
     public void send(String name) {
-        throw new IllegalStateException("printer on fire");
+        throw new IllegalStateException("the printer is offline");
     }
 }
 ```
 
 ```output
-no welcome letter, never mind
+the welcome letter failed
 Transaction silently rolled back because it has been marked as rollback-only
 0
 ```
 
-The letter didn't matter, and still Noor isn't on the list. `send` didn't need a transaction at all. Take the annotation away and the example works.
+The outer method caught the exception and returned normally, so Spring tried to commit. The transaction was rollback-only, so it rolled back and threw `UnexpectedRollbackException`, to tell the caller that nothing was saved. `send` doesn't use the database and needs no transaction. Without the annotation, Noor is saved.
 
 ## A transaction of its own
 
-`REQUIRES_NEW` puts the current transaction on hold and starts a separate one. It's right for something that has to be kept even if the rest is undone, such as a record of the attempt.
+`REQUIRES_NEW` suspends the current transaction and starts a separate physical one, which commits or rolls back by itself. It's right for something that has to be kept even if the rest is undone, such as a record of the attempt.
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -134,14 +136,39 @@ openings: []
 attempts: [{WHO=Max}]
 ```
 
-It has a price. The first transaction keeps its database connection while it's on hold, so the thread now needs two. Under load, that can use up the pool. `REQUIRES_NEW` has two more surprises. The new transaction can't see what the first one hasn't committed yet. And if both change the same row, it waits for a lock that will never be released.
+It has a price. The first transaction keeps its database connection while it's suspended, so the thread now needs two. Under load, that can use up the [connection pool](#/lessons/spring-connection-pools). The new transaction also can't see what the first one hasn't committed yet. And if both change the same row, the new one waits for a lock that the first can't release until the new one is done.
 
 ## After it's saved
 
 Don't send an email or a message to a queue in the middle of a transaction. If the commit fails, it's gone out about something that never happened. Publish an event instead, and listen with `@TransactionalEventListener`. By default that runs only after a successful commit.
 
-If the server stops right between the commit and the email, the email is lost. When that isn't acceptable, save the message to a table in the same transaction and send it from there.
+If the server stops right between the commit and the email, the email is lost. When that isn't acceptable, save the message to a table in the same transaction, and let a separate job send what's in the table. That's called the [outbox pattern](#/lessons/system-two-systems).
 
-## The others
+## All the settings
 
-`MANDATORY` fails unless there's already a transaction, which is a good way to protect a method that makes no sense alone. `NESTED` lets a part be undone without the rest, where the database driver supports it. You'll rarely need more.
+| Setting         | A transaction is running         | None is running     |
+| --------------- | -------------------------------- | ------------------- |
+| `REQUIRED`      | Joins it                         | Starts one          |
+| `REQUIRES_NEW`  | Suspends it and starts another   | Starts one          |
+| `NESTED`        | Sets a savepoint in it           | Starts one          |
+| `MANDATORY`     | Joins it                         | Throws an exception |
+| `SUPPORTS`      | Joins it                         | Runs without one    |
+| `NOT_SUPPORTED` | Suspends it and runs without one | Runs without one    |
+| `NEVER`         | Throws an exception              | Runs without one    |
+
+A **savepoint** is a point inside a transaction that you can roll back to without undoing what came before it. Most code needs only the first two settings. `MANDATORY` is useful on a method that must never run alone.
+
+## Explain it
+
+Answer out loud before you open the points: **what's the difference between `REQUIRED` and `REQUIRES_NEW`?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- `REQUIRED` joins the running transaction or starts one, so everything commits or rolls back together.
+- `REQUIRES_NEW` always starts its own, and suspends the running one until it's done.
+- With `REQUIRED`, a failure in the inner method dooms the outer one, even if the exception is caught.
+- `REQUIRES_NEW` needs a second connection while the first is held, which can exhaust the pool.
+- Use `REQUIRES_NEW` for something that has to stay when the rest fails, such as an audit record.
+
+</details>

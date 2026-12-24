@@ -37,15 +37,15 @@ While you type, `web/src/typecheck/` checks a Problem's code with TypeScript's o
 
 Each Problem lives in `problems/<id>/`:
 
-| Path                                | What it is                                                                                     |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `problem.json`                      | Title, difficulty, Concepts, hints, one more for each test, and what each Near-miss gets wrong |
-| `brief.md`, `approach.md`           | What to write, and the notes shown with the solution                                           |
-| `starter.ts`, `solution.ts`         | The code the player starts from, and one good answer                                           |
-| `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people                       |
-| `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                                               |
+| Path                                | What it is                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `problem.json`                      | Title, difficulty, Concepts, its Pattern, other names people search for, hints, one more for each test, and what each Near-miss gets wrong |
+| `brief.md`, `approach.md`           | What to write, and the notes shown with the solution                                                                                       |
+| `starter.ts`, `solution.ts`         | The code the player starts from, and one good answer                                                                                       |
+| `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people                                                                   |
+| `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                                                                                           |
 
-Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`. The Lesson's `track` decides the language: `ts` for JavaScript, Math, System design and Angular, `tsx` for React, `java` for Java and Spring Boot, and `sql` for databases.
+Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`, and an `experiment` block shows that Experiment from `web/src/experiments/` ([ADR 0029](docs/adr/0029-lessons-can-have-experiments.md)). The Lesson's `track` decides the language: `ts` for JavaScript, Math, System design and Angular, `tsx` for React, `java` for Java and Spring Boot, and `sql` for databases.
 
 The first line of every Lesson, and of every data structure and algorithm page, is a definition: a quote with the term in bold, such as `> A **stack** is a collection where the last item added is the first one removed.` Write it so that someone who has read nothing else understands it and could say it in an interview. Use the real term, and get it exactly right. Everything else comes after it, including a story that shows why the idea matters. The rest of the page names each term once, explains it in plain words, and says what the idea costs. The tests refuse a page that starts any other way.
 
@@ -83,6 +83,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Install                            | `pnpm install`                                                  |
 | Dev server                         | `pnpm dev`                                                      |
 | Typecheck, lint, format, tests     | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` |
+| Play the built site in a browser   | `pnpm test:browser`, see below                                  |
 | Build the static site              | `pnpm build` (output in `dist/`)                                |
 | Try the built site with its API    | `pnpm build`, then `pnpm preview:api`                           |
 | Deploy to Cloudflare               | `pnpm run deploy:dev`, `pnpm run deploy:production`             |
@@ -94,6 +95,18 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Record or check every incident     | `pnpm incidents:record`, `pnpm incidents:check`                 |
 
 `pnpm build` fails when the home page's download goes over its budget. [docs/performance.md](docs/performance.md) has the numbers.
+
+## Browser tests
+
+The component tests run in jsdom, which draws nothing, so they can all pass while the built site is blank. The Playwright tests in `browser-tests/` open the site in Chromium at a phone and a desktop size. They play the first Level, open every section, check accessibility on each screen, and check that the site still works when analytics and the API are blocked.
+
+Get the browser once with `pnpm test:browser:setup`, and run `pnpm build` before testing a change. `pnpm test:browser` then serves `dist/` with its API and plays that. To play a deployed site instead, give its address:
+
+```sh
+SITE_URL=https://debuggery.io pnpm test:browser
+```
+
+dev.debuggery.io asks for a Cloudflare sign-in, so the tests can't open it. A failure leaves a screenshot and a trace in `test-results/`. In CI they're in the `playwright-report` artifact of the run.
 
 ## The Workbench
 
@@ -230,12 +243,12 @@ Rolling back doesn't undo a migration. If one damaged data, D1's Time Travel can
 
 Each Level lives in `levels/<id>/`:
 
-| Path              | What it is                                                                                                          |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `level.json`      | Title, Concepts, minutes, Bug report, which files to show, the Fix options, the explanation and best-practice notes |
-| `project/`        | A small runnable project with the bug and a Visible test that reproduces it                                         |
-| `fixes/<fix-id>/` | Files that replace project files to apply one Fix option                                                            |
-| `hidden/`         | Hidden tests, copied in when a fix is checked                                                                       |
+| Path              | What it is                                                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `level.json`      | Title, Concepts, minutes, Bug report, which files to show, the Fix options, the explanation, the Pattern and best-practice notes |
+| `project/`        | A small runnable project with the bug and a Visible test that reproduces it                                                      |
+| `fixes/<fix-id>/` | Files that replace project files to apply one Fix option                                                                         |
+| `hidden/`         | Hidden tests, copied in when a fix is checked                                                                                    |
 
 The page splits an explanation into paragraphs of two sentences. Put blank lines in it (`\n\n` in the JSON) to choose the paragraphs yourself, for example to keep a cause next to its effect. Incidents work the same way.
 

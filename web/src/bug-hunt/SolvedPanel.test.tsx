@@ -2,6 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Recording } from '../levels/recording.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
@@ -16,11 +17,11 @@ const cleanRound: RoundState = {
   moves: ['right-line', 'right-fix'],
 };
 
-const renderPanel = (round: RoundState = cleanRound) =>
+const renderPanel = (round: RoundState = cleanRound, shown: Recording = level) =>
   render(
     <SolvedPanel
       isScored
-      level={level}
+      level={shown}
       round={round}
       next={null}
       onScoredChange={() => undefined}
@@ -45,6 +46,22 @@ describe('SolvedPanel', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('names the kind of bug, or lists the topics when it has no name', async () => {
+    const definition = 'A boundary is one too high or one too low.';
+    const named = { ...level, pattern: { name: 'Off-by-one error', definition } };
+    const { container } = renderPanel(cleanRound, named);
+    expect(screen.getByText('Kind of bug: Off-by-one error.')).toBeInTheDocument();
+    expect(screen.getByText(definition)).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Topics' })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    cleanup();
+
+    renderPanel(cleanRound, { ...level, pattern: undefined });
+    expect(screen.getByRole('heading', { name: 'Topics' })).toBeInTheDocument();
+    expect(screen.getByText(level.topics.join(', '))).toBeInTheDocument();
+    expect(screen.queryByText(/^Kind of bug/)).not.toBeInTheDocument();
+  });
+
   it('has a way to say something is wrong with the Level', () => {
     renderPanel();
     expect(screen.getByRole('link', { name: 'Something wrong with this one?' })).toHaveAttribute(
@@ -56,7 +73,7 @@ describe('SolvedPanel', () => {
   it('says when nothing cost any points', () => {
     renderPanel();
     expect(screen.getByRole('heading', { name: 'Solved, 100/100' })).toHaveFocus();
-    expect(screen.getByText('No Probes and no wrong guesses.')).toBeInTheDocument();
+    expect(screen.getByText('Nothing inspected, no wrong guesses.')).toBeInTheDocument();
   });
 
   it('explains a score that would have been lower than the least a solve is worth', () => {

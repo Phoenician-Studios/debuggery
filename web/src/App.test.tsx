@@ -74,7 +74,7 @@ describe('App', () => {
     [universeHref, 'Find the bug', 'Bug Hunt'],
     [levelListHref, 'Bug Hunt', 'Bug Hunt'],
     [incidentsHref, 'Incidents', 'Incidents'],
-    [labsHref, 'Labs', 'Labs'],
+    [labsHref, 'System design labs', 'Labs'],
     [learnHref, 'Learn', 'Learn'],
     ['#/lessons', 'Learn', 'Learn'],
     [problemsHref, 'Problems', 'Learn'],
@@ -109,6 +109,16 @@ describe('App', () => {
     expect(screen.queryByRole('button', { name: /Sign in/ })).not.toBeInTheDocument();
   });
 
+  it('explains a failed sign-in on the page the API sends the player to', async () => {
+    vi.stubGlobal('fetch', () =>
+      Promise.resolve(Response.json({ signInAvailable: true, player: null })),
+    );
+    window.history.replaceState(null, '', `/?sign-in=failed${progressHref}`);
+    render(<App />);
+    expect(await screen.findByText(/^Signing in with GitHub didn’t work/)).toBeInTheDocument();
+    expect(await screen.findAllByRole('button', { name: 'Sign in with GitHub' })).toHaveLength(2);
+  });
+
   it('names the tab after the screen, on the way back too', async () => {
     render(<App />);
     expect(document.title).toBe('Debuggery');
@@ -130,7 +140,7 @@ describe('App', () => {
     goTo('#/admin');
     await isTitled('Admin view · Debuggery');
     goTo('#/nowhere');
-    expect(document.title).toBe('No star here · Debuggery');
+    expect(document.title).toBe('Page not found · Debuggery');
     goTo('');
     expect(document.title).toBe('Debuggery');
   });
@@ -173,7 +183,7 @@ describe('App', () => {
       sent.push(JSON.parse(String(init?.body)) as ProgressUpdate);
       return Response.json({ ...noProgress, playerId: 42, lastResetId: 'first' });
     });
-    goTo(universeHref);
+    goTo(progressHref);
     render(<App />);
     await screen.findByText('Your progress is saved.');
 
