@@ -1295,6 +1295,7 @@ main {
   .galaxy-map {
     height: 100%;
     touch-action: none;
+    isolation: isolate;
   }
 
   .galaxy-map__clearing {
@@ -1305,8 +1306,9 @@ main {
     mask-image: none;
   }
 
-  /* Stars that slide under the list leave with it, instead of crossing the text. */
+  /* Stars that slide under the list leave with it, instead of crossing the text. Names stay above its shade. */
   .galaxy-map__overlay {
+    z-index: 1;
     mask-image: linear-gradient(90deg, transparent 23rem, #000 28rem);
   }
 
