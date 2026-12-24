@@ -23,10 +23,12 @@ export interface LogEvent {
   seat?: number;
   /** How long the request took, in seconds. */
   took?: number;
+  /** The seat was gone already when this customer was sent the map. */
+  wasGone?: boolean;
 }
 
 export type Note = (
   kind: EventKind,
   customer: { index: number } | null,
-  more?: Pick<LogEvent, 'seat' | 'took'>,
+  more?: Pick<LogEvent, 'seat' | 'took' | 'wasGone'>,
 ) => void;

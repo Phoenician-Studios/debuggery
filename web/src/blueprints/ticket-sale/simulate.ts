@@ -54,6 +54,13 @@ export interface Outcome {
   paidForLostSeat: number;
 }
 
+/** A seat someone picked from the map they were sent. */
+interface Pick {
+  seat: number;
+  /** The map was old, and still showed it. */
+  wasGone: boolean;
+}
+
 /** Plays one evening against a design. The same two always give the same result. */
 export function simulate(design: Design, evening: Evening): Outcome {
   const simulation = new Simulation();
@@ -81,14 +88,15 @@ export function simulate(design: Design, evening: Evening): Outcome {
       }
       // Everyone wants a good seat, so they pick near the front of the list.
       const seat = free[Math.floor(customer.random() ** 2 * free.length)] ?? 0;
-      simulation.after(picksAfter, () => claim(customer, seat, disappointments));
+      const wasGone = !seats.isFree(seat);
+      simulation.after(picksAfter, () => claim(customer, { seat, wasGone }, disappointments));
     });
   }
 
-  function claim(customer: Customer, seat: number, disappointments: number): void {
+  function claim(customer: Customer, { seat, wasGone }: Pick, disappointments: number): void {
     servers.ask(customer, boxOffice.claim(seat, customer), (isTheirs, took) => {
       if (!isTheirs) {
-        note('seat was taken', customer, { seat, took });
+        note('seat was taken', customer, { seat, took, wasGone });
         if (disappointments >= mostDisappointments) return note('gave up', customer);
         return openMap(customer, 5 + customer.random() * 10, disappointments + 1);
       }

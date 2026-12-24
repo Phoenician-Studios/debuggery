@@ -1,3 +1,4 @@
+import { mainCause } from '../lab/mainCause.ts';
 import type { TargetResult, WeakSpot } from '../lab/report.ts';
 import { seatCount } from './evening.ts';
 import type { Outcome, Sample } from './simulate.ts';
@@ -7,6 +8,7 @@ import { seatsSoldTwice, sellWithinMinutes, type TargetId } from './targets.ts';
 export const weakSpotIds = [
   'servers',
   'database',
+  'old map',
   'claims',
   'claim line',
   'hold time',
@@ -19,6 +21,8 @@ type EveningWeakSpot = WeakSpot & { id: WeakSpotId };
 const seatsBetweenCustomers = 20;
 /** A place that's busy this much of the time has a line that only grows. */
 const swamped = 0.95;
+/** Some seats always go while the map is on its way. Above this share, the map is to blame. */
+const manyOldMaps = 0.4;
 
 /** What broke, earliest first. Empty when the design met every target it can miss by breaking. */
 export function findWeakSpots(
@@ -33,15 +37,22 @@ export function findWeakSpots(
     spots.push({ id: 'hold time', at: lost?.at ?? 0 });
   }
   if (isMissed('answers')) {
-    // One slow answer means nothing. This is where slowness set in.
-    const sample = outcome.samples.find((one) => one.poorRequests > one.requests * 0.05);
-    if (sample) spots.push({ id: bottleneck(sample), at: sample.at });
+    const cause = mainCause(outcome.samples, bottleneck);
+    if (cause) spots.push(cause);
+    if (cause?.id === 'servers' && isMapTooOld(outcome))
+      spots.push({ id: 'old map', at: cause.at });
   }
   if (isMissed('sells') && !isMissed('answers')) {
     const deadline = sellWithinMinutes * 60;
     spots.push({ id: isDoorTooSlow(outcome) ? 'waiting room' : 'hold time', at: deadline });
   }
   return spots.sort((a, b) => a.at - b.at);
+}
+
+/** Most people who missed out on a seat were sent a map that still showed it, though it was gone. */
+function isMapTooOld({ log }: Outcome): boolean {
+  const refused = log.filter(({ kind }) => kind === 'seat was taken');
+  return refused.filter(({ wasGone }) => wasGone).length > refused.length * manyOldMaps;
 }
 
 /** Halfway to the deadline, seats are still free and people are still outside. */
