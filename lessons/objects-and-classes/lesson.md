@@ -78,6 +78,8 @@ Bo has 0 cents
 
 `new` makes an object and runs the constructor. Properties that start with `#` are private, so the only way to change the amount is `deposit`, which can refuse a bad one. TypeScript's `private` keyword is only checked before the code runs, and `#` holds while it runs too.
 
+Two objects with the same properties aren't equal: `===` is only true for the same object. JavaScript has no way for a class to change that, so compare the properties that matter. A property marked `static` belongs to the class itself, and all its objects share it.
+
 ## Extending a class
 
 ```ts
@@ -106,6 +108,13 @@ true
 ```
 
 Behind the scenes, objects made from a class share one object that holds the methods, called the prototype. When you call a method, JavaScript looks on the object first, then on its prototype, then on the prototype of that.
+
+## The four ideas of object-oriented programming
+
+- **Encapsulation:** an object keeps its data private and controls how it changes. `Account` does this.
+- **Abstraction:** code depends on what something does, not on how. `describe` only needs a `Place`.
+- **Inheritance:** a class takes over the properties and methods of another. `Rooster` does.
+- **Polymorphism:** the same call does different things, depending on the object. `ring` calls `sound`, and a `Rooster` answers in its own way.
 
 ## Do you need a class?
 

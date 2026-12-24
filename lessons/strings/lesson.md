@@ -81,6 +81,22 @@ NaN 0
 
 `NaN` means "not a number". It isn't equal to anything, itself included, so check with `Number.isNaN`. An empty string becomes 0, which is rarely what you want for an empty box.
 
+## Building a long string
+
+For a few pieces, use a template literal. For many, collect them in an array and `join` them, which also puts the separators in the right places.
+
+```ts
+const steps: string[] = [];
+for (let step = 1; step <= 5; step++) {
+  steps.push(`step ${step}`);
+}
+console.log(steps.join(', '));
+```
+
+```output
+step 1, step 2, step 3, step 4, step 5
+```
+
 ## Length isn't always the number of characters
 
 `length` counts UTF-16 code units, which are 16 bits each. Most emoji take two or more.

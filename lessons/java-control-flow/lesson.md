@@ -88,7 +88,7 @@ Empty after 4 days
 
 ## Changing a list while you loop over it
 
-Removing an item inside a for-each loop usually throws a `ConcurrentModificationException`. `removeIf` does the job safely.
+Removing an item inside a for-each loop usually throws a `ConcurrentModificationException`. `removeIf` does the job safely. The `try` is only here to show what happens.
 
 ```java
 void main() {

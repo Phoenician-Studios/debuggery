@@ -85,6 +85,25 @@ Empty after 4 days
 
 `break` leaves the loop, and `continue` goes on with the next round. `for...in` looks like `for...of`, and goes through the names of an object's properties instead. On an array it gives you `'0'`, `'1'`, `'2'`, as strings.
 
+## Changing an array while you loop over it
+
+Removing an item moves the rest forward, and the loop skips one. JavaScript gives no error, so make a new array with `filter` instead.
+
+```ts
+const scores = [2, 4, 9, 7];
+for (const score of scores) {
+  if (score < 5) scores.splice(scores.indexOf(score), 1);
+}
+console.log(scores);
+
+console.log([2, 4, 9, 7].filter((score) => score >= 5));
+```
+
+```output
+[ 4, 9, 7 ]
+[ 9, 7 ]
+```
+
 ## switch
 
 ```ts
