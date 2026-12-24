@@ -158,7 +158,9 @@ And how would you know? Watch the share of stations whose latest reading is over
 ## What to weigh up
 
 - **It isn't a straight line.** Step 5 often sends you back to step 1 with a better question. Go back and change the answer.
-- **Share out the time.** In an hour, spend about ten minutes on the first two steps together, ten on the third, ten on the fourth and the rest on the fifth. That's where the interesting decisions are.
+- **Share out the time.** Spend about a fifth of it on the first two steps together, a fifth on the third, a fifth on the fourth and the rest on the fifth. That's where the interesting decisions are.
 - **Say it out loud.** The people around you can only correct a guess they've heard.
+
+Ready for a whole one? [Design a news feed](#/interviews/news-feed) asks the question the way an interviewer would, and shows a strong answer after each step.
 
 **Try it:** now the stations send wind too, every second instead of every minute. Go through the five steps again. Which is the first one with a different answer, and does the drawing change?

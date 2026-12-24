@@ -2,7 +2,8 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
-import { blueprintHref } from '../practice/practiceRoute.ts';
+import { interviews } from '../interviews/catalog.ts';
+import { blueprintHref, interviewHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { blueprints, shortLinks } from './catalog.ts';
 import LabsScreen from './LabsScreen.tsx';
@@ -20,6 +21,11 @@ it('leads to every Blueprint, with the design it starts from', async () => {
   expect(links.map((link) => link.getAttribute('aria-describedby'))).toEqual(
     blueprints.map(({ title }) => screen.getByRole('heading', { name: title }).id),
   );
+  expect(
+    screen
+      .getAllByRole('link', { name: /Start the interview/ })
+      .map((link) => link.getAttribute('href')),
+  ).toEqual(interviews.map(({ id }) => interviewHref(id)));
   expect(screen.getAllByRole('list', { name: /^The design/ })).toHaveLength(blueprints.length);
   await expectNoAxeViolations(container);
 });

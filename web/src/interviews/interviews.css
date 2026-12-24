@@ -1,0 +1,164 @@
+.interview {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 4rem;
+}
+
+.interview > p {
+  max-width: 44rem;
+}
+
+.interview__question {
+  font-size: 1.2rem;
+}
+
+.interview__prompt {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.interview textarea {
+  display: block;
+  field-sizing: content;
+  width: 100%;
+  max-width: 44rem;
+  min-height: calc(6lh + 1.2rem);
+  margin-top: 0.4rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--code-muted);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.interview__compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  margin: 1rem 0 1.5rem;
+}
+
+.interview__compare p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.interview__sides p {
+  max-width: 44rem;
+}
+
+.interview__sides {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  margin-bottom: 1.5rem;
+}
+
+@media (width >= 64rem) {
+  .interview__sides:not([data-only-strong='true']) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.interview__own {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.interview__points {
+  min-width: 0;
+  max-width: 44rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.interview__points legend {
+  padding: 0;
+  color: var(--ink-soft);
+}
+
+.interview__point {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr;
+  gap: 0 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.interview__point input {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--accent);
+}
+
+/* The browser's own empty box is gray here and looks disabled. */
+.interview__point input:not(:checked) {
+  appearance: none;
+  border: 1.5px solid var(--ink-soft);
+  border-radius: 0.2rem;
+  background: transparent;
+}
+
+.interview__point p {
+  grid-column: 2;
+  margin: 0.15rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.interview__end {
+  margin: 2.5rem 0 1.5rem;
+}
+
+.interview__end h2 {
+  scroll-margin-top: 1rem;
+}
+
+/* As on a solved Level, each part after the first starts after a line. */
+.interview__end :not(h2) + .part-heading.part-heading {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+/* These are the player's own sentences, not code. */
+.interview .copyable {
+  display: block;
+  margin-top: 0;
+}
+
+.interview .copyable__text {
+  max-width: 44rem;
+  margin-bottom: 1rem;
+  font: inherit;
+}
+
+.interview .copyable__status {
+  margin-left: 0.75rem;
+}
+
+/* Green is for the strong answer, and these are questions. */
+.interview details:not(.step) > summary {
+  color: var(--ink);
+}
+
+.interview .step > .button {
+  margin-bottom: 1.5rem;
+}
+
+.interview > .text-button {
+  margin-top: 1.5rem;
+}
+
+.interview__missed {
+  padding: 0;
+  list-style: none;
+}
+
+.interview__missed ul {
+  margin: 0.25rem 0 1rem;
+}

@@ -294,18 +294,20 @@ main {
     color: var(--accent);
   }
 
-  /* Whatever is being solved gets that room. Its back link leads out. */
-  .site-header[data-workspace='true'] :is(.site-header__nav, .site-header__player),
+  /* Whatever is being solved gets that room until it's solved. Its back link leads out. */
+  .site-header[data-workspace='true']:not(:has(~ main .solved))
+    :is(.site-header__nav, .site-header__player),
   .site-header--waiting .site-header__nav {
     display: none;
   }
 
   /* Keeps the end of the page and whatever has the focus clear of the menu. */
-  html:has(.site-header[data-workspace='false']) {
+  html:has(.site-header[data-workspace='false'], .solved) {
     scroll-padding-bottom: calc(var(--menu-height) + 1rem);
   }
 
   .site-header[data-workspace='false'] ~ main:last-child,
+  main:has(.solved):last-child,
   .site-footer {
     padding-bottom: var(--menu-height);
   }
@@ -1825,9 +1827,12 @@ main {
   color: var(--ink);
 }
 
+.probe__hits li {
+  display: grid;
+  grid-template-columns: 4rem minmax(0, 1fr);
+}
+
 .probe__step {
-  display: inline-block;
-  min-width: 4.5rem;
   color: var(--ink-soft);
 }
 
@@ -2138,6 +2143,10 @@ main {
 
 .solved__aside:hover {
   color: var(--ink);
+}
+
+.solved > .solved__new {
+  margin: 1.5rem 0 0;
 }
 
 .solved__next {

@@ -18,11 +18,20 @@ interface SolvedPanelProps {
   level: Recording;
   round: RoundState;
   isScored: boolean;
+  /** The first bug this player solved, which is when they hear about scores. */
+  isFirstBug: boolean;
   next: NextStop<LevelSummary> | null;
   onScoredChange: (isScored: boolean) => void;
 }
 
-export function SolvedPanel({ level, round, isScored, next, onScoredChange }: SolvedPanelProps) {
+export function SolvedPanel({
+  level,
+  round,
+  isScored,
+  isFirstBug,
+  next,
+  onScoredChange,
+}: SolvedPanelProps) {
   const { moves } = round;
   const score = currentScore(round);
   const levelUrl = new URL(levelHref(level.id), window.location.href).href;
@@ -48,7 +57,11 @@ export function SolvedPanel({ level, round, isScored, next, onScoredChange }: So
         <h2 id="solved-heading" ref={headingRef} tabIndex={-1}>
           {isScored ? `Solved, ${score}/100` : 'Solved'}
         </h2>
-        {isScored ? <Charges costs={costsOf(round)} /> : <p>In practice, so there’s no score.</p>}
+        {isScored ? (
+          <Charges costs={costsOf(round)} />
+        ) : (
+          <p>{isFirstBug ? 'That’s your first bug.' : 'In practice, so there’s no score.'}</p>
+        )}
       </header>
 
       <BugAndFix level={level} writtenFix={round.writtenFix} />
@@ -71,6 +84,12 @@ export function SolvedPanel({ level, round, isScored, next, onScoredChange }: So
       <LessonLinks lessonIds={level.lessons} />
 
       <NextStopLink next={next} />
+      {isFirstBug && next && (
+        <p className="solved__new">
+          From now on you can also play for a score. You start with {scoringRules.startingScore}{' '}
+          points, and a wrong guess costs some.
+        </p>
+      )}
       {!isScored && next && (
         <a className="solved__aside" href={hrefOf(next)} onClick={() => onScoredChange(true)}>
           Or play the next one for a score

@@ -67,6 +67,7 @@ A page lives in `dsa/<id>/`:
 | ------------------------------------------------- | ------------------------------------------------------------------- |
 | `topic.json`                                      | Structure or algorithm, title, the Builds in order, and their costs |
 | `overview.md`                                     | What it is and what matters most, in no particular language         |
+| `explain.md`                                      | An "Explain it" question, only if interviewers ask about the topic  |
 | `builds/<build>/notes.md`                         | How this Build works and what it gives up                           |
 | `builds/<build>/example.ts`, `.java` and `.py`    | The same program three times                                        |
 | `builds/<build>/output.txt`                       | What all three print                                                |
@@ -154,6 +155,10 @@ A project in Java is a Maven project. Its scenario is a test class called `Recor
 A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening, morning or afternoon against it in their browser. There are three: a ticket sale at `#/blueprints/ticket-sale`, a link shortener at `#/blueprints/short-links` and order confirmations at `#/blueprints/order-confirmations`. `#/labs` leads to all of them. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
 
 The shared simulation is in `web/src/blueprints/engine/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. The page every Blueprint shares is in `web/src/blueprints/lab/`: the steps, the replay, the charts and the list of runs. Each Blueprint has a folder of its own with its model, targets and wording, and describes itself to that page with a `Lab` (see `ticketSaleLab.ts`). `designs.test.ts` there proves that the first design fails, that different good designs pass both rushes, and that each weak choice misses the target it should. Run it after changing any number in the model, and raise `modelVersion` in its `sessionFormat.ts` if designs now get other results ([ADR 0024](docs/adr/0024-a-lab-keeps-every-run-as-a-design.md)).
+
+## Practice interviews
+
+A Practice interview is an open design question that the player answers in their own words, at `#/interviews/<id>`. Each one is data: `web/src/interviews/news-feed/newsFeed.ts` has the interviewer's prompts, the points of a strong answer, the follow-ups and the common mistakes. To add one, write a file like it, add its summary to `catalog.ts` and its page to `InterviewSection.tsx`, and add it to `interview.test.ts`. [ADR 0034](docs/adr/0034-interviews-are-compared-not-scored.md) has the reasons.
 
 ## Hosting
 

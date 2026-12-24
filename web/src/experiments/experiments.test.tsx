@@ -67,6 +67,32 @@ describe('the experiments', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('show how few users have to move when a shard is added', async () => {
+    const { container, experiment, result } = await open('add-shard');
+    expect(result).toHaveTextContent(/^8,\d+ of 10,000 users move\./);
+    expect(experiment.getAllByRole('listitem')).toHaveLength(5);
+    await expectNoAxeViolations(container);
+    await userEvent.click(screen.getByLabelText(/^Consistent hashing/));
+    await type('On the ring', '100');
+    expect(result).toHaveTextContent(/^2,\d+ of 10,000 users move\./);
+    expect(experiment.getAllByRole('listitem')[0]).toHaveTextContent('moved here: 0');
+  });
+
+  it('show who misses their own change, and what each way out costs', async () => {
+    const { container, experiment, result } = await open('read-replica');
+    expect(result).toHaveTextContent('670 people open a page without the change they just saved.');
+    expect(result).toHaveTextContent('The primary answers none of these reads.');
+    expect(experiment.getAllByRole('listitem')).toHaveLength(4);
+    await userEvent.click(screen.getByLabelText(/^The primary for a while/));
+    expect(result).toHaveTextContent('2 people open a page without');
+    await type('For a while means', '5');
+    expect(result).toHaveTextContent('Everyone sees their own change on every page.');
+    expect(result).toHaveTextContent('The primary answers 75% of these reads.');
+    await userEvent.click(screen.getByLabelText(/^The replica, once it has caught up/));
+    expect(result).toHaveTextContent('The first page waits 335 ms');
+    await expectNoAxeViolations(container);
+  });
+
   it('show what a new minute on the clock lets through', async () => {
     const { container, experiment, result } = await open('rate-limits');
     expect(result).toHaveTextContent('200 requests got through within 60 seconds.');

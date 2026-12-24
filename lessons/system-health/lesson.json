@@ -1,7 +1,7 @@
 {
   "id": "system-health",
   "track": "system-design",
-  "order": 15,
+  "order": 16,
   "stage": "putting-it-together",
   "buildsOn": ["system-circuit-breakers", "system-load-balancing"],
   "title": "Monitoring and SLOs",
