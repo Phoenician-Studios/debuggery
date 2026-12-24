@@ -41,6 +41,8 @@ can only concatenate str (not "int") to str
 42
 ```
 
+The `try` is only here to show the message. In real code, you convert the value and don't catch the error.
+
 So Python is dynamically typed, because types are checked while the program runs. It's also strongly typed, because it doesn't mix them without asking.
 
 ## Numbers

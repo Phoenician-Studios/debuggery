@@ -29,6 +29,8 @@ Bo has 0 cents
 
 `__init__` sets up a new object. `self` is the object the method was called on. Python passes it for you, so `ana.deposit(500)` runs `Account.deposit(ana, 500)`, and you have to write it as the first parameter.
 
+Two accounts with the same owner and amount aren't equal, unless the class says so by defining `__eq__`.
+
 Python has no `private`. An underscore at the start, as in `_cents`, tells other people not to touch it, and nothing stops them.
 
 ## Attributes of the class

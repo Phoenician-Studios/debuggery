@@ -19,7 +19,7 @@ oak elm 4
 ['oak', 'birch'] elm
 ```
 
-Positions start at 0, and `-1` is the last item. Reading past the end raises an `IndexError`. A slice past the end doesn't, and gives you what there is.
+Positions start at 0, and `-1` is the last item. `append` adds one at the end, and `insert` adds one at a position. Reading past the end raises an `IndexError`. A slice past the end doesn't, and gives you what there is.
 
 ## Slices and comprehensions
 
@@ -82,6 +82,22 @@ print(right)
 
 `* 2` repeated a reference to one row. The comprehension makes a new row each time.
 
+## Comparing
+
+`==` compares two lists item by item. `is` asks whether it's the same list.
+
+```python
+first = [1, 2]
+second = [1, 2]
+print(first == second, first is second)
+```
+
+```output
+True False
+```
+
+This differs from Java and JavaScript, where comparing two arrays with `==` or `===` only tells you whether they're the same one.
+
 ## Tuples
 
 ```python
@@ -103,6 +119,8 @@ except TypeError as error:
 park
 'tuple' object does not support item assignment
 ```
+
+The `try` is only here to show the message. In real code, a `TypeError` like this one means there's a bug to fix.
 
 Taking a tuple apart into names is called unpacking. Use a tuple for a few values that belong together, or when you need a key for a dictionary, because a key has to be hashable and a list isn't. A list inside a tuple can still change, and then the tuple isn't hashable either. A tuple with one item needs a comma: `(3,)`.
 
