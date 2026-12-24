@@ -335,6 +335,8 @@ main {
 
 /* A page that's still downloading. */
 .loading {
+  /* Keeps the footer off the screen, or the page would push it away when it arrives. */
+  min-height: 100svh;
   max-width: 72rem;
   margin: 0 auto;
   padding: 1.5rem 1.5rem 4rem;
