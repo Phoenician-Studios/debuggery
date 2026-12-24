@@ -1,0 +1,144 @@
+/* Tinted, so nobody takes it for an example whose code they could edit. */
+.experiment {
+  margin: 1.5rem 0 2rem;
+  padding: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--line));
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--accent) 6%, var(--panel));
+  container-type: inline-size;
+}
+
+.experiment--missing {
+  color: var(--ink-soft);
+}
+
+.experiment h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.experiment__about {
+  margin: 0.4rem 0 0;
+  color: var(--ink-soft);
+}
+
+.experiment__settings {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.experiment__settings .decision {
+  margin: 0;
+  background: var(--space);
+}
+
+@container (width >= 32rem) {
+  .experiment__settings {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .experiment__settings > :nth-child(3) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Room for the longest result and picture, so a change never moves the text below. */
+.experiment__result {
+  min-height: 3.2em;
+  margin: 1.25rem 0 0;
+}
+
+.hops {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+  min-height: 13rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hops li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 1rem;
+}
+
+.hops strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.hops__bar {
+  grid-column: 1 / -1;
+  min-width: 2px;
+  height: 0.6rem;
+  border-radius: 0 4px 4px 0;
+  background: var(--signal);
+}
+
+.arrivals {
+  margin: 1rem 0 0;
+}
+
+.arrivals figcaption {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.arrivals strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.arrivals__key {
+  display: inline-block;
+  margin-right: 1.25rem;
+}
+
+.arrivals__key::before {
+  content: '';
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.4rem;
+  border-radius: 2px;
+}
+
+.arrivals__key--answered::before {
+  background: var(--signal);
+}
+
+.arrivals__key--turned-away::before {
+  background: var(--bad);
+}
+
+.arrivals svg {
+  display: block;
+  width: 100%;
+  height: 9rem;
+  margin-top: 0.75rem;
+}
+
+.arrivals__answered {
+  fill: var(--signal);
+}
+
+.arrivals__turned-away {
+  fill: var(--bad);
+}
+
+.arrivals line {
+  stroke: var(--line);
+  vector-effect: non-scaling-stroke;
+}
+
+.arrivals__axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.8125rem;
+}

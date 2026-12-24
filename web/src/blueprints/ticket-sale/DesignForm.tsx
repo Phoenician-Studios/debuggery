@@ -1,5 +1,6 @@
-import { Choice, Cost, Decision } from '../lab/Decision.tsx';
-import { NumberField } from '../lab/NumberField.tsx';
+import { Choice, Decision } from '../../fields/Decision.tsx';
+import { NumberField } from '../../fields/NumberField.tsx';
+import { Cost } from '../lab/Cost.tsx';
 import {
   costOf,
   databaseQueries,

@@ -15,7 +15,13 @@ interface ExampleFormat {
   language: CodeLanguage;
 }
 
-export type LessonPart = TextPart | { kind: 'walkthrough'; name: string };
+/** Something that the page draws in place, by name: a drawing or an experiment. */
+export type NamedPart =
+  { kind: 'walkthrough'; name: string } | { kind: 'experiment'; name: string };
+
+export type LessonPart = TextPart | NamedPart;
+
+const namedKinds: readonly NamedPart['kind'][] = ['walkthrough', 'experiment'];
 
 const isCode = (token: Token | undefined, language: string): token is Tokens.Code =>
   token?.type === 'code' && (token as Tokens.Code).lang === language;
@@ -24,7 +30,7 @@ const isCode = (token: Token | undefined, language: string): token is Tokens.Cod
  * Splits a lesson's Markdown into prose and examples. An example is a block in the track's
  * language followed by an `output` block, and code in any other form is refused, so a lesson
  * can't show code that nobody has run. The build does this, because it takes big parsers.
- * A `walkthrough` block holds the name of a drawing.
+ * A `walkthrough` block holds the name of a drawing, and an `experiment` block that of an experiment.
  */
 export function parseLesson(
   markdown: string,
@@ -45,9 +51,10 @@ export function parseLesson(
       prose.push(token);
       continue;
     }
-    if (isCode(token, 'walkthrough')) {
+    const named = namedKinds.find((kind) => isCode(token, kind));
+    if (named) {
       endProse();
-      parts.push({ kind: 'walkthrough', name: token.text });
+      parts.push({ kind: named, name: (token as Tokens.Code).text });
       continue;
     }
     const output = tokens[index + 1];
