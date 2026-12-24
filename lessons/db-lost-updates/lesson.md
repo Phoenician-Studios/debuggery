@@ -144,6 +144,12 @@ Ben: UPDATE 0
 
 Ben changed no rows. Your code sees the 0 and can tell him that the page was edited in the meantime. This is an optimistic lock, and it's what `@Version` does in JPA, Java's usual way to work with a database.
 
+Try all three on the same two people:
+
+```experiment
+lost-updates
+```
+
 ## Which one?
 
 Use the first whenever the change fits in one statement. Use a version when people edit things, and when clashes are rare. Use `for update` when clashes are common, or when running into one means redoing a lot of work.

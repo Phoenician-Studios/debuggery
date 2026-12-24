@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 import { Choice, Decision } from '../../fields/Decision.tsx';
 import { NumberField } from '../../fields/NumberField.tsx';
+import { ArrivalChart } from '../ArrivalChart.tsx';
 import { ExperimentFrame } from '../ExperimentFrame.tsx';
-import { ArrivalChart } from './ArrivalChart.tsx';
 import {
   barsFor,
   limits,
@@ -17,7 +17,7 @@ import {
 const waits: readonly { id: Wait; name: string }[] = [
   { id: 'same', name: 'Fixed delay: 1 second every time' },
   { id: 'growing', name: 'Exponential backoff: 1 second, then 2, then 4, and 8 from there on' },
-  { id: 'jitter', name: 'Exponential backoff with jitter: a random part of that wait' },
+  { id: 'jitter', name: 'Exponential backoff with full jitter: a random time up to that wait' },
 ];
 
 /** What a crowd does when it comes back, with different waits between the tries. */
@@ -31,6 +31,7 @@ export function RetryWaits() {
   const change = (changed: Partial<WaitSettings>) => setSettings({ ...settings, ...changed });
   const ticks = useMemo(() => playWaits(settings), [settings]);
   const summary = summarize(ticks, clients);
+  const { seconds, busiest } = barsFor(ticks);
 
   return (
     <ExperimentFrame
@@ -38,7 +39,7 @@ export function RetryWaits() {
       about="A service restarts and drops all its clients at once. It’s back right away, but it turns calls away when too many come at the same moment. Those clients wait and try again. Compare the three waits."
       result={resultOf(summary)}
       details={`The service got ${count(summary.calls)} calls and turned ${count(summary.turnedAway)} of them away.`}
-      picture={<ArrivalChart {...barsFor(ticks)} />}
+      picture={<ArrivalChart seconds={seconds} bars={busiest} moment="a tenth of a second" />}
     >
       <Decision name="Clients">
         <NumberField
