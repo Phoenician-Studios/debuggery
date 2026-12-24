@@ -51,6 +51,8 @@ function FeedbackForm({ page, onSent }: FeedbackScreenProps & { onSent: () => vo
   const [problem, setProblem] = useState('');
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
+  // While a message is on its way, nothing can be changed: a change wouldn't be sent, and the
+  // thank-you would replace it. The controls aren't disabled, because that drops the focus.
   async function handleSend() {
     if (isSending) return;
     const { data: feedback } = feedbackSchema.safeParse({ kind, message, page: aboutPage });
@@ -85,7 +87,8 @@ function FeedbackForm({ page, onSent }: FeedbackScreenProps & { onSent: () => vo
               name="kind"
               value={id}
               checked={kind === id}
-              onChange={() => setKind(id)}
+              aria-disabled={isSending}
+              onChange={() => !isSending && setKind(id)}
             />
             {name}
           </label>
@@ -101,6 +104,7 @@ function FeedbackForm({ page, onSent }: FeedbackScreenProps & { onSent: () => vo
         value={message}
         maxLength={maxFeedbackLength}
         required
+        readOnly={isSending}
         aria-describedby="feedback-note"
         onChange={(event) => setMessage(event.target.value)}
       />
@@ -117,7 +121,9 @@ function FeedbackForm({ page, onSent }: FeedbackScreenProps & { onSent: () => vo
           <button
             type="button"
             className="text-button"
+            aria-disabled={isSending}
             onClick={() => {
+              if (isSending) return;
               setAboutPage(null);
               // This button is about to go, so the focus needs somewhere to be.
               messageRef.current?.focus();

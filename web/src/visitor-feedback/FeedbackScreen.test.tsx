@@ -95,4 +95,26 @@ describe('FeedbackScreen', () => {
     await screen.findByRole('heading', { name: /^Thanks/ });
     expect(api).toHaveBeenCalledTimes(1);
   });
+
+  it('stays as it was sent until the answer comes, then can be changed again', async () => {
+    const user = userEvent.setup();
+    let answer: (response: Response) => void = () => undefined;
+    api.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    const { container } = render(<FeedbackScreen page="/learn/java" />);
+    await user.type(messageBox(), 'Hi');
+    await user.click(sendButton());
+
+    await user.type(messageBox(), ' there');
+    await user.click(screen.getByRole('radio', { name: 'I have an idea' }));
+    await user.click(screen.getByRole('button', { name: 'Leave the page out' }));
+    expect(messageBox()).toHaveValue('Hi');
+    expect(screen.getByRole('radio', { name: 'Something’s broken' })).toBeChecked();
+    expect(screen.getByText('/learn/java')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    answer(new Response(null, { status: 500 }));
+    await screen.findByText(/didn’t send/);
+    await user.type(messageBox(), ' there');
+    expect(messageBox()).toHaveValue('Hi there');
+  });
 });
