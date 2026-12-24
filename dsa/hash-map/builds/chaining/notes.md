@@ -1,4 +1,4 @@
-Every slot holds a short list of entries, called a bucket. Hash the key, go to its bucket, and look through the few entries there.
+This is **separate chaining**: every slot holds a short list of entries, called a bucket. Hash the key, go to its bucket, and look through the few entries there.
 
 The hash here multiplies by 31 and adds each character, keeping the result to 32 bits. The order of the letters counts, so `tea` and `eat` get different hashes. The remainder then turns the hash into a slot number.
 

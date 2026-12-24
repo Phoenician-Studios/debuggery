@@ -54,7 +54,7 @@ try {
 true
 ```
 
-`watch.tick` without the brackets only looks the function up. It happens with `setTimeout(watch.tick, 1000)`, `button.addEventListener('click', this.save)` and `items.map(this.format)`. TypeScript doesn't complain, because the parameters and the result all match. The lint rule `@typescript-eslint/unbound-method` does.
+`watch.tick` without the parentheses only looks the function up. It happens with `setTimeout(watch.tick, 1000)`, `button.addEventListener('click', this.save)` and `items.map(this.format)`. TypeScript doesn't complain, because the parameters and the result all match. The lint rule `@typescript-eslint/unbound-method` does.
 
 ## Arrow functions don't have one
 

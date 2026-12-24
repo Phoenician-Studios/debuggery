@@ -30,7 +30,7 @@ True
 False
 ```
 
-This one shortens paths but doesn't compare sizes, so it's a little slower in theory. For an interview that's a fair trade, as long as you mention it.
+This one has path compression and no union by size, so it's a little slower in theory. For an interview that's a fair trade, as long as you mention it.
 
 You'll often see `find` written with recursion. Python stops at about 1,000 nested calls, so a long chain raises `RecursionError`. Use a loop.
 

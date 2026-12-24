@@ -4,7 +4,7 @@
   "depth": "everyday",
   "title": "Binary search trees",
   "summary": "Sorted data you can keep adding to.",
-  "terms": ["BST"],
+  "terms": ["BST", "AVL tree", "red-black tree"],
   "minutes": 12,
   "problems": ["reply-threads"],
   "builds": [

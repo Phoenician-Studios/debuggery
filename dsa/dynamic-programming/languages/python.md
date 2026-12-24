@@ -1,11 +1,11 @@
-`functools.cache` is the notebook, in one line. It remembers the result for each set of arguments, so the function reads like the plain recursion.
+`functools.cache` is the notebook, in one line. It remembers the result for each set of arguments, so the function reads like the plain recursion. This one finds the length of the **longest common subsequence** of two words.
 
 ```python
 from functools import cache
 
 
 def longest_shared(a, b):
-    """The longest run of letters in both words, in order but not always side by side."""
+    """The most letters both words share in the same order, side by side or not."""
 
     @cache
     def longest(i, j):
