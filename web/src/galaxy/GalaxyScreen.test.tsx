@@ -24,7 +24,9 @@ import { guessLine } from '../test/guessLine.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
 
-const homeLevels = recordings.filter(({ language }) => language !== 'java');
+const homeLevels = recordings.filter(({ language }) =>
+  ['javascript', 'typescript'].includes(language),
+);
 const javaLevel = required(
   recordings.find(({ language }) => language === 'java'),
   'a Java Level',

@@ -11,6 +11,8 @@ describe('isTestCode', () => {
     ['test/desk.test.tsx', true],
     ['src/desk.test.tsx', true],
     ['src/Desk.tsx', false],
+    ['test_tickets.py', true],
+    ['tickets.py', false],
     ['src/stock.js', false],
     ['src/test/resources/application.properties', false],
     ['src\\test\\java\\WindowsTest.java', true],

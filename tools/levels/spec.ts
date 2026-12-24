@@ -7,7 +7,7 @@ export const levelSpecSchema = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/),
     title: z.string().min(1),
-    language: z.enum(['java', 'javascript', 'typescript']),
+    language: z.enum(['java', 'javascript', 'typescript', 'python']),
     stack: z.string().min(1),
     difficulty: z.enum(['easy', 'medium', 'hard']),
     topics: z.array(z.string().min(1)),
