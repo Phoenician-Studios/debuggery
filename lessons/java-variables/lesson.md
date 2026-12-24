@@ -1,4 +1,4 @@
-> A **variable** is a name for a value. In Java, every variable has a **type** that's fixed when you declare it, and the compiler only lets values of that type in.
+> A **variable** is a name for a value. In Java, every variable has a **type** that's fixed when you declare it, and the compiler refuses a value that doesn't fit it.
 
 ```java
 void main() {

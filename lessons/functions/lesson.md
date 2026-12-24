@@ -31,9 +31,9 @@ console.log(double(4), label(7));
 8 { text: '#7' }
 ```
 
-To return an object, put it in brackets. Without them, `{` starts a block of code and you get `undefined`.
+To return an object, put it in parentheses. Without them, `{` starts a block of code and you get `undefined`.
 
-There are two differences that matter. A function made with `function` can be called above the line it's written on, which is called hoisting. And an arrow function has no [`this`](#/lessons/this) of its own.
+There are two differences that matter. A function declared with `function` can be called above the line it's written on, which is called hoisting. An arrow function in a `const` can't. And an arrow function has no [`this`](#/lessons/this) of its own.
 
 ## Passing a function to a function
 
@@ -56,7 +56,7 @@ Round 2
 [ 'OAK', 'ASH' ]
 ```
 
-Pass `shout`, not `shout()`. With brackets you call it yourself, and pass on what it returned.
+Pass `shout`, not `shout()`. With the parentheses you call it yourself, and pass on what it returned.
 
 ## What a function can change
 

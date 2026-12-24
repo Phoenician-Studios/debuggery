@@ -83,7 +83,7 @@ NaN 0
 
 ## Length isn't always the number of characters
 
-`length` counts units of 16 bits, and an emoji takes two or more.
+`length` counts UTF-16 code units, which are 16 bits each. Most emoji take two or more.
 
 ```ts
 const message = 'hi👍';
@@ -94,4 +94,4 @@ console.log(message.length, [...message].length);
 4 3
 ```
 
-Cutting a string at a fixed length can therefore cut an emoji in half. The spread operator, `...`, takes a string apart into whole characters, though some emoji are made of several of those.
+Cutting a string at a fixed length can therefore cut an emoji in half. The spread operator, `...`, takes a string apart into code points, which keeps this emoji whole. Some emoji, such as families and flags, are made of several code points. `Intl.Segmenter` splits a string into what people see as characters.

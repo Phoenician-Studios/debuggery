@@ -92,7 +92,7 @@ function FirstLesson() {
   if (!first) return null;
   return (
     <p className="learn__next">
-      <span>Not sure where to start? If you can write a loop and a function, you’re ready.</span>
+      <span>New to programming? Start at the beginning.</span>
       <a className="button" href={lessonHref(first.id)}>
         Start with {first.title} →
       </a>
