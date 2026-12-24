@@ -12,8 +12,16 @@ interface StepProps {
 function StepName({ number }: { number: StepProps['number'] }) {
   const step = designSteps[number - 1];
   return (
-    <h2>
-      {number}. {step?.name}: <span className="step__action">{step?.action}</span>
+    <h2 className="step__heading">
+      <span className="step__number">
+        {number}
+        <span className="visually-hidden">.</span>
+      </span>{' '}
+      <span className="step__name">
+        {step?.name}
+        <span className="visually-hidden">:</span>{' '}
+        <span className="step__action">{step?.action}</span>
+      </span>
     </h2>
   );
 }

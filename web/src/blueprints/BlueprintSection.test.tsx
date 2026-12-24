@@ -81,7 +81,7 @@ describe('the ticket sale', () => {
     await user.click(screen.getByRole('button', { name: 'Next: Rough numbers' }));
     expect(folds()).toEqual([false, true, false]);
     expect(
-      screen.getByText('Rough numbers', { exact: false, selector: 'h2' }).parentElement,
+      screen.getByText('Rough numbers', { exact: false, selector: 'h2 *' }).closest('summary'),
     ).toHaveFocus();
     await user.click(screen.getByRole('button', { name: 'Next: API and data' }));
     await user.click(screen.getByRole('button', { name: 'Next: Overall design' }));
@@ -89,7 +89,7 @@ describe('the ticket sale', () => {
     await user.tab();
     expect(screen.getByLabelText('How many')).toHaveFocus();
 
-    await user.click(screen.getByText('Requirements', { exact: false, selector: 'h2' }));
+    await user.click(screen.getByText('Requirements', { exact: false, selector: 'h2 *' }));
     expect(folds()).toEqual([true, false, false]);
     await user.click(screen.getByRole('button', { name: 'Run the evening' }));
     await screen.findByRole('heading', { name: /targets met/ });

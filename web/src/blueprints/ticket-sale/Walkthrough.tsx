@@ -1,10 +1,13 @@
+import { PartHeading } from '../../parts/PartHeading.tsx';
 import { lessonHref } from '../../practice/practiceRoute.ts';
 
 /** Shown once a design survives both nights. */
 export function Walkthrough() {
   return (
     <section className="walkthrough prose" aria-labelledby="walkthrough-heading">
-      <h2 id="walkthrough-heading">How to think it through</h2>
+      <PartHeading kind="answer" id="walkthrough-heading">
+        How to think it through
+      </PartHeading>
       <p>There’s more than one good answer. These two both survive the second night.</p>
       <h3>Slow down the crowd, for $170</h3>
       <p>

@@ -10,7 +10,7 @@ import type { ChartedConstellation } from './chart.ts';
 import { galaxies } from './galaxies.ts';
 import { lightsFor } from './lights.ts';
 import { MapControls } from './MapControls.tsx';
-import { nameOffset, placeNames, type NameSlot } from './placeNames.ts';
+import { nameOffset, nudgeOffButtons, placeNames, type Box, type NameSlot } from './placeNames.ts';
 import { buildSky } from './sky/particles.ts';
 import { GalaxyScene } from './scene.ts';
 import { isTallMap, nameNudge, signalPosition, signalRoom } from './signals.ts';
@@ -77,6 +77,7 @@ export function GalaxyMap({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const clearingRef = useRef<HTMLDivElement>(null);
+  const buttonsRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<GalaxyScene | null>(null);
   const lights = useMemo(() => lightsFor(chart, bestScores), [chart, bestScores]);
   const latest = useRef({ view, startView, newlyLitLevelId, onIgnite, onArrive });
@@ -95,7 +96,7 @@ export function GalaxyMap({
     ];
     if (!stage || !canvas || !overlay || !clearing) return;
 
-    const map: MapShape = { width: 0, isTall: false };
+    const map: MapShape = { width: 0, isTall: false, buttons: null };
     const isWide = window.matchMedia(wideLayout).matches;
     const scene = new GalaxyScene({
       canvas,
@@ -108,6 +109,15 @@ export function GalaxyMap({
       const free = clearing.getBoundingClientRect();
       map.width = width;
       map.isTall = isTallMap(free);
+      const buttons = buttonsRef.current?.getBoundingClientRect();
+      map.buttons = buttons
+        ? {
+            left: buttons.left - left,
+            right: buttons.right - left,
+            top: buttons.top - top,
+            bottom: buttons.bottom - top,
+          }
+        : null;
       scene.resize(
         { width, height },
         { left: free.left - left, top: free.top - top, width: free.width, height: free.height },
@@ -307,7 +317,11 @@ export function GalaxyMap({
           )}
         </div>
       </div>
-      <MapControls onZoom={(factor) => sceneRef.current?.zoom(factor)} onReset={resetView} />
+      <MapControls
+        ref={buttonsRef}
+        onZoom={(factor) => sceneRef.current?.zoom(factor)}
+        onReset={resetView}
+      />
     </>
   );
 }
@@ -324,6 +338,8 @@ function focusedGalaxy(
 interface MapShape {
   width: number;
   isTall: boolean;
+  /** The space taken by the buttons in the corner. */
+  buttons: Box | null;
 }
 
 /**
@@ -361,6 +377,7 @@ function overlayPlacer(
   }));
 
   const placeStarNames = starNamePlacer(overlay, chart);
+  const sizeOf = sizeReader();
 
   return (lens, isFlying) => {
     const points = new Map(stars.map(({ id, position }) => [id, project(position, lens)]));
@@ -382,7 +399,19 @@ function overlayPlacer(
       // Outside the constellation, on the side facing away from the core.
       const isBelowCore = (named[0]?.y ?? 0) > project(galaxy.center, lens).y;
       const y = isBelowCore ? Math.max(...heights) + labelGap : Math.min(...heights) - labelGap;
-      element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      const { width, height } = sizeOf(element);
+      const nudge = map.buttons
+        ? nudgeOffButtons(
+            {
+              left: x - width / 2,
+              right: x + width / 2,
+              top: y - height / 2,
+              bottom: y + height / 2,
+            },
+            map.buttons,
+          )
+        : 0;
+      element.style.transform = `translate(${x + nudge}px, ${y}px) translate(-50%, -50%)`;
     }
     for (const { galaxy, element } of galaxyLinks) {
       if (!element) continue;
@@ -407,6 +436,20 @@ function overlayPlacer(
       element.setAttribute('y2', String(to.y));
     }
     placeStarNames(points, isFlying ? null : currentView());
+  };
+}
+
+/** Reads an element's size once, and again after the font has arrived. */
+function sizeReader(): (element: HTMLElement) => { width: number; height: number } {
+  let sizes = new Map<HTMLElement, { width: number; height: number }>();
+  void document.fonts?.ready.then(() => (sizes = new Map()));
+
+  return (element) => {
+    const known = sizes.get(element);
+    if (known) return known;
+    const size = { width: element.offsetWidth, height: element.offsetHeight };
+    sizes.set(element, size);
+    return size;
   };
 }
 

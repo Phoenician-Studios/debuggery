@@ -227,6 +227,8 @@ Each Level lives in `levels/<id>/`:
 | `fixes/<fix-id>/` | Files that replace project files to apply one Fix option                                                            |
 | `hidden/`         | Hidden tests, copied in when a fix is checked                                                                       |
 
+The page splits an explanation into paragraphs of two sentences. Put blank lines in it (`\n\n` in the JSON) to choose the paragraphs yourself, for example to keep a cause next to its effect. Incidents work the same way.
+
 Two marker comments in `project/` sources are stripped before anyone sees the code:
 
 - `// @fault` at the end of the faulty line.

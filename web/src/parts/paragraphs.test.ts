@@ -16,3 +16,11 @@ it('doesn’t break inside code or a number', () => {
   const text = 'list.map(fn) costs 1.5 ms. It adds up.';
   expect(paragraphsOf(text)).toEqual([text]);
 });
+
+it('keeps the paragraphs of a text that has blank lines, however long they are', () => {
+  expect(paragraphsOf('One. Two. Three. Four.\n\nFive.\n \nSix. Seven.\n')).toEqual([
+    'One. Two. Three. Four.',
+    'Five.',
+    'Six. Seven.',
+  ]);
+});

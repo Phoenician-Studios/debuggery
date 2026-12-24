@@ -1,3 +1,4 @@
+import { PartHeading } from '../../parts/PartHeading.tsx';
 import { lessonHref } from '../../practice/practiceRoute.ts';
 import type { Guess } from './session.ts';
 import type { WeakSpot } from './weakSpots.ts';
@@ -16,7 +17,9 @@ export function Findings({ weakSpots, guess, onShow }: FindingsProps) {
   const [first] = weakSpots;
   return (
     <section className="findings" aria-labelledby="findings-heading">
-      <h3 id="findings-heading">What broke, in order</h3>
+      <PartHeading kind="report" level={3} id="findings-heading">
+        What broke, in order
+      </PartHeading>
       {guess && (
         <p>
           You thought: {guess === 'nothing' ? 'nothing breaks' : nameOf(guess)}.{' '}
