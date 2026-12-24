@@ -1,6 +1,13 @@
 > A **proxy** is an object that stands in front of another one and has the same methods, so it can do extra work before or after passing a call on. Spring uses proxies for annotations such as `@Transactional` and `@Cacheable`.
 
-Spring doesn't change your class. It creates a proxy for it, and injects the proxy wherever your bean is asked for. `@Async` and `@PreAuthorize` work this way too. Adding behavior around methods from the outside is called aspect-oriented programming (AOP).
+Spring doesn't change your class. It creates a proxy for it, and injects the proxy wherever your bean is asked for. `@Async` and `@PreAuthorize` work this way too.
+
+Adding behavior around methods from the outside is called **aspect-oriented programming** (AOP). The behavior that's added, such as starting a transaction, is called **advice**.
+
+Spring can make a proxy in two ways:
+
+- A **CGLIB proxy** is a subclass of your class, generated while the application runs. It overrides your methods. Spring Boot uses this kind by default.
+- A **JDK dynamic proxy** implements the same interfaces as your class and isn't a subclass of it. You can only inject it by an interface.
 
 A call only gets the extra work if it goes through the proxy. When a method calls another one of the same object, it doesn't. That's called self-invocation, and it's the usual reason why one of these annotations seems to do nothing.
 
@@ -72,11 +79,26 @@ You'll also see a class inject itself, or use `TransactionTemplate` to do it in 
 
 ## Other calls that miss it
 
-- **Private methods.** Nobody outside can call them, so the proxy can't either. The annotation is ignored without a word.
-- **Final methods and classes.** The proxy is a subclass of yours, and can't override what's final. A final class stops the application from starting. A final method quietly runs on the proxy itself, whose fields are all null.
+- **Private methods.** Nobody outside can call them, so the proxy can't either. The annotation is ignored, with no warning.
+- **Final methods and classes.** A CGLIB proxy is a subclass, and a subclass can't override what's final. With a final class, the application doesn't start. A final method runs on the proxy object itself, whose fields are all null, so it usually ends in a `NullPointerException`.
 - **`new MapService()`.** You made it yourself, so there's no proxy.
 - **`@PostConstruct`.** It runs on the real object, before the proxy is there.
 
 ## How to tell
 
 Put a breakpoint in the method and look at the stack. If you see `TransactionInterceptor` or `CacheInterceptor` in the frames above yours, the proxy was used. If your own class is directly above, it wasn't. A test that checks the effect is better still: call it twice, and expect the work to be done once.
+
+## Explain it
+
+Answer out loud before you open the points: **you put `@Transactional` on a method and no transaction starts. Why might that be?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Spring adds the transaction in a proxy, and only calls through the proxy get it.
+- The method was called from another method of the same object. That's self-invocation, and it goes to `this`.
+- The method is private or final, so the proxy can't override it.
+- The object was made with `new`, so Spring never wrapped it.
+- The usual fix is to move the method to another bean.
+
+</details>

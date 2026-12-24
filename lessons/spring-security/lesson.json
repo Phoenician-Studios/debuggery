@@ -6,7 +6,15 @@
   "buildsOn": ["spring-rest"],
   "title": "Authentication and authorization",
   "summary": "Signing in, roles, and the check that Spring can't do for you.",
-  "terms": ["OAuth", "CSRF"],
-  "minutes": 7,
+  "terms": [
+    "OAuth",
+    "CSRF",
+    "IDOR",
+    "broken object level authorization",
+    "JWT",
+    "session",
+    "password hashing"
+  ],
+  "minutes": 9,
   "concepts": ["security", "http-apis"]
 }

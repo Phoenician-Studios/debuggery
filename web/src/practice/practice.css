@@ -475,6 +475,17 @@
   border-collapse: collapse;
 }
 
+.prose :is(th, td):last-child {
+  padding-right: 0;
+}
+
+/* Names in code stay whole in a table. Narrower screens have no room for that, so there they break. */
+@media (min-width: 375px) {
+  .prose :is(th, td) code {
+    overflow-wrap: break-word;
+  }
+}
+
 .prose th,
 .prose td {
   padding: 0.4rem 1rem 0.4rem 0;
