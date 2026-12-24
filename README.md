@@ -108,6 +108,10 @@ SITE_URL=https://debuggery.io pnpm test:browser
 
 dev.debuggery.io asks for a Cloudflare sign-in, so the tests can't open it. A failure leaves a screenshot and a trace in `test-results/`. In CI they're in the `playwright-report` artifact of the run.
 
+## Keeping dependencies current
+
+Dependabot opens one pull request a week for npm, and one a month each for Maven and for the actions CI uses. CI runs every Level, Problem and lesson on the new versions, so an update that changes what a Level prints fails `levels` instead of slipping through. If the new output is right, run `pnpm levels:record` on that branch. When Dependabot moves an action, it changes both the commit and the version in the comment beside it. Actions are pinned to a commit because a tag can be pointed at other code.
+
 ## The Workbench
 
 The Workbench is the same bug as a real project, fixed in your own editor, the way a live-coding interview works. Java Levels need JDK 21 and Maven.
