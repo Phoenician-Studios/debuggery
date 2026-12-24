@@ -6,10 +6,17 @@ interface ScoredChoiceProps {
   /** Once the player has made a move, the round is one or the other. */
   isSettled: boolean;
   onChange: (isScored: boolean) => void;
+  /** How the score works. */
+  about?: string;
 }
 
-/** Radio buttons to practice a Level or play it for a score. */
-export function ScoredChoice({ isScored, isSettled, onChange }: ScoredChoiceProps) {
+/** Radio buttons to practice, or to play for a score. */
+export function ScoredChoice({
+  isScored,
+  isSettled,
+  onChange,
+  about = `You start with ${scoringRules.startingScore} points. Inspecting a value or guessing wrong costs some.`,
+}: ScoredChoiceProps) {
   const id = useId();
   return (
     <fieldset
@@ -32,12 +39,7 @@ export function ScoredChoice({ isScored, isSettled, onChange }: ScoredChoiceProp
           </label>
         ))}
       </div>
-      {isScored && (
-        <p id={`${id}-about`}>
-          You start with {scoringRules.startingScore} points. Inspecting a value or guessing wrong
-          costs some.
-        </p>
-      )}
+      {isScored && <p id={`${id}-about`}>{about}</p>}
     </fieldset>
   );
 }

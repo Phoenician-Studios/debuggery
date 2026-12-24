@@ -1,4 +1,6 @@
 import { use, useRef, type ReactNode } from 'react';
+import { Contents } from '../contents/Contents.tsx';
+import { sectionHeadingId } from '../contents/sections.ts';
 import { explainItTitle } from '../lessons/explainItTitle.ts';
 import { problemHref } from '../practice/practiceRoute.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
@@ -8,7 +10,6 @@ import type { StartRun } from '../runner/useProjectRunner.ts';
 import { StepPlayer } from '../steps/StepPlayer.tsx';
 import { topics } from './catalog.ts';
 import { openTopicContent, type LoadContent } from './openTopicContent.ts';
-import { Contents, sectionHeadingId } from './Contents.tsx';
 import { CostTable } from './CostTable.tsx';
 import { topicHref, topicsHref } from './dsaRoute.ts';
 import { drawings } from './drawings/drawings.ts';

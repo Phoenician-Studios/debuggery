@@ -221,9 +221,8 @@
   color: var(--good);
 }
 
-/* The one after the menu's four has a row to itself. */
-.ways li:last-child {
-  grid-column: 1 / -1;
+.ways [data-section='reviews'] {
+  color: var(--starlight);
 }
 
 .ways__name {
@@ -362,7 +361,7 @@
 
 @media (min-width: 60rem) {
   .ways ul {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .landing__hero {

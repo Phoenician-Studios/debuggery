@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { simulationTimeout } from '../../test/simulationTimeout.ts';
 import type { EventKind, LogEvent } from './log.ts';
 import { Seats } from './seats.ts';
 import { pickStories } from './stories.ts';
@@ -22,7 +23,7 @@ const event = (at: number, kind: EventKind, customer: number, more = {}): LogEve
   ...more,
 });
 
-describe('pickStories', () => {
+describe('pickStories', { timeout: simulationTimeout }, () => {
   it('has nothing to tell about an empty evening', () => {
     expect(storiesFrom([])).toEqual([]);
   });

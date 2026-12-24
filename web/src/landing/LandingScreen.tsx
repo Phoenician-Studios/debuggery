@@ -15,7 +15,7 @@ import './landing.css';
 const firstLevelHref = levelHref(firstLevelId);
 const firstLevelMinutes = findLevel(firstLevelId)?.minutes;
 
-/** The home page: something to solve right away, easy or hard, and the four ways in. */
+/** The home page: something to solve right away, easy or hard, and the ways in. */
 export function LandingScreen({ store }: { store: KeyValueStore }) {
   const { solvedBugs, next, nextIncident } = whereYouAre(loadBestScores(store));
   const isReturning = solvedBugs > 0;

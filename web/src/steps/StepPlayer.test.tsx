@@ -35,7 +35,7 @@ describe('StepPlayer', () => {
     expect(drawing()).toHaveAccessibleName('blue, red.');
     await expectNoAxeViolations(container);
 
-    await userEvent.click(button('Start again'));
+    await userEvent.click(button('Start over'));
     expect(screen.getByText('Step 1 of 2')).toBeInTheDocument();
     expect(button('Next')).toHaveFocus();
   });

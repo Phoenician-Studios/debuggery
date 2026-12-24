@@ -30,7 +30,7 @@ export function InterviewEnd({ interview, answers, headingRef }: InterviewEndPro
         <p>You had every point. Try it again in a week, out loud and with a clock.</p>
       ) : (
         <>
-          <p>These are the points you didn’t tick, by the page that explains them.</p>
+          <p>These are the points you didn’t check off, by the page that explains them.</p>
           <TopicList topics={missed.slice(0, shownFirst)} />
           {missed.length > shownFirst && (
             <details>

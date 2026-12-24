@@ -2,7 +2,7 @@
 
 The words we use in code, copy, tickets and pull requests. Each entry lists words to avoid.
 
-**Arcade**: the Debuggery site as a whole, a set of short games that share one engine. _Avoid:_ platform (in copy), app.
+**Arcade**: the Debuggery site as a whole. It started as a set of short games, and now has Incidents, Labs, Problems and Lessons too. In copy, say Debuggery or the site. _Avoid:_ platform, app.
 
 **Game**: one way of playing inside the Arcade, such as Bug Hunt. _Avoid:_ mode (that word is for Quick mode and Workbench).
 
@@ -14,7 +14,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Constellation**: the Levels in a Galaxy that are about the same kind of problem, such as Async. _Avoid:_ category, chapter.
 
-**Star**: a Level's place on the map. It's _lit_ once the Level is solved, and the page says "solved". Its colour, size and rays show the Level's difficulty: blue-white for easy, gold for medium, red for hard.
+**Star**: a Level's place on the map. It's _lit_ once the Level is solved, and the page says "solved". Its color, size and rays show the Level's difficulty: blue-white for easy, gold for medium, red for hard.
 
 **Signal**: an Incident's place on the map, outside every Galaxy. It sends out rings until the Incident is resolved. _Avoid:_ star, alert (that's the message an Incident opens with).
 
@@ -26,7 +26,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Feedback**: what a visitor sends us about the site from the form at `#/feedback`. If there's something to do about it, it becomes a ticket. _Avoid:_ Bug report (that's part of a Level), review, contact form.
 
-**Play**: one start or one solve of a Level, Incident, Problem or lab, counted once per browser. We keep daily totals and nothing about who. _Avoid:_ event, session, conversion.
+**Play**: one start or one solve of a Level, Incident, Code review, Problem or lab, counted once per browser. We keep daily totals and nothing about who. _Avoid:_ event, session, conversion.
 
 **Crash**: our own code breaking in a visitor's browser. An error in code the player wrote isn't one. _Avoid:_ bug (that's in a Level), incident, exception.
 
@@ -50,7 +50,9 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
 
-**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the JavaScript, TypeScript, Math and System design ones. It never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). _Avoid:_ tutorial, course, post.
+**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the examples about JavaScript and TypeScript, debugging, math and system design. A Lesson never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). _Avoid:_ tutorial, course, post.
+
+**Explain it**: the interview question at the end of a Lesson or a data structure page, with the points of a good answer folded away. The reader answers out loud first. _Avoid:_ quiz, exercise, flashcard.
 
 **Learn**: the section of the site for reading. It lists every Track and leads to the Problems. _Avoid:_ Resources, academy.
 
@@ -102,15 +104,25 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Prevention**: a change that would stop an Incident happening again, or catch it sooner. Several can be worth doing, so each one explains its trade-off.
 
+**Code review**: a colleague's pull request to read, comment on, and approve or request changes to. The player then compares it with what a senior reviewer would write. Not a Level, and not on the map. In code it's a `Review`. _Avoid:_ PR game, audit, and Feedback (that's what visitors send us).
+
+**Planted problem**: something in a Code review's pull request that a good reviewer would mention. CI proves each one is real, unless it's a nit. In code it's a `point`. _Avoid:_ Fault (a Level or an Incident has one), mistake, trap.
+
+**Decoy**: a line in a Code review that looks wrong and is right, with a Hidden test that shows it. _Avoid:_ Lead (that one is wrong and only not the cause), trick.
+
+**Comment kind**: what a comment in a Code review is about: correctness, security, performance, a missing test or taste. The player picks one for every comment.
+
+**Severity**: whether a merge should wait for a comment, in the words reviewers use: _blocking_, _non-blocking_ or _nit_. A nit is something small that the author can ignore. _Avoid:_ priority, difficulty.
+
 **Blueprint**: a system design problem you can run. The player repairs a weak design, a simulation plays a Rush against it, and the results show what broke. Not a Level, not scored, and it opens no Galaxy. _Avoid:_ diagram, simulation (that's the part that plays the Rush), Problem (those are code).
 
 **Design step**: one of the five steps for working through any system design: requirements, rough numbers, API and data, overall design, bottlenecks and trade-offs. A Lesson teaches them, a Blueprint is worked through in them, and the names are in `web/src/system-design/designSteps.ts`. _Avoid:_ phase, stage (a Track has those), framework (in copy).
 
 **Labs**: the section of the site where the Blueprints are. The player sees the word lab, and the code says Blueprint.
 
-**System design interview**: an open system design question that the player answers in their own words, a Design step at a time, and then compares with a strong answer. Nothing is scored or solved. It lives in `web/src/interviews/`. _Avoid:_ practice interview (too close to the page's name), mock interview, quiz, interview round (that's in the Workbench).
+**System design interview**: an open system design question that the player answers in their own words, a Design step at a time, and then compares with a good answer. Nothing is scored or solved. It lives in `web/src/interviews/`. _Avoid:_ practice interview (too close to the page's name), mock interview, quiz, interview round (that's in the Workbench).
 
-**Interview practice**: the page at `#/interviews` with every "Explain it" question, asked one at a time, and the System design interviews. It lives in `web/src/interview-practice/`. _Avoid:_ flashcards, quiz.
+**Interview practice**: the page at `#/interviews` with every "Explain it" question, asked one at a time, the System design interviews, and links to the Problems and Code reviews. It lives in `web/src/interview-practice/`. _Avoid:_ flashcards, quiz.
 
 **Rush**: the busy time a Blueprint plays against a design, such as an opening night. Every Blueprint has two, and the second is busier, with something breaking in the middle. The player sees its own name, such as the evening or the second night. _Avoid:_ round (that's a Workbench interview), load test.
 

@@ -4,11 +4,11 @@ import type { StepNumber } from '../system-design/StepSection.tsx';
 import { interviews } from './catalog.ts';
 import { stepNumbers, type AnswerPoint, type Interview, type PracticeLink } from './interview.ts';
 
-/** What the player wrote and ticked in one System design interview. */
+/** What the player wrote and checked off in one System design interview. */
 export interface Answers {
   /** What they wrote, by step. */
   texts: Readonly<Partial<Record<StepNumber, string | undefined>>>;
-  /** The steps where they've looked at the strong answer. */
+  /** The steps where they've looked at the good answer. */
   compared: readonly StepNumber[];
   /** The ids of the points they had too. */
   had: readonly string[];
@@ -47,7 +47,7 @@ export const isFinished = ({ compared }: Answers): boolean =>
 export const nextStep = ({ compared }: Answers): StepNumber | null =>
   stepNumbers.find((step) => !compared.includes(step)) ?? null;
 
-/** The points that weren't ticked, in the order of the steps. */
+/** The points that weren't checked off, in the order of the steps. */
 export function missedPoints({ steps }: Interview, { had }: Answers): readonly AnswerPoint[] {
   return stepNumbers.flatMap((step) => steps[step].points).filter(({ id }) => !had.includes(id));
 }

@@ -1,9 +1,12 @@
 import { useEffect, useId, useRef, type Ref } from 'react';
 import { PartHeading } from '../parts/PartHeading.tsx';
+import type { DesignStep } from '../system-design/designSteps.ts';
 import type { InterviewStep } from './interview.ts';
 
 interface StepAnswerProps {
   step: InterviewStep;
+  /** What any design has at the end of this step. */
+  result: DesignStep['result'];
   text: string;
   isCompared: boolean;
   /** The ids of the points the player had too. */
@@ -13,17 +16,20 @@ interface StepAnswerProps {
   onTick: (point: string, isHad: boolean) => void;
 }
 
-/** What the interviewer asks, room for an answer, and later a strong answer to compare it with. */
+/** What the interviewer asks, room for an answer, and later a good answer to compare it with. */
 export function StepAnswer(props: StepAnswerProps) {
-  const { step, text, isCompared, onWrite, onCompare } = props;
+  const { step, result, text, isCompared, onWrite, onCompare } = props;
   const id = useId();
+  const promptRef = useRef<HTMLParagraphElement>(null);
   const strongRef = useRef<HTMLHeadingElement>(null);
   const hasJustCompared = useRef(false);
   useEffect(() => {
-    // The button that had focus is gone, so the strong answer takes it.
+    // The button that had focus is gone, so the good answer takes it. The question and the
+    // player's own answer come before it, and stay in view to compare with.
     if (!hasJustCompared.current) return;
     hasJustCompared.current = false;
-    strongRef.current?.focus();
+    strongRef.current?.focus({ preventScroll: true });
+    promptRef.current?.scrollIntoView();
   }, [isCompared]);
 
   function compare() {
@@ -33,23 +39,27 @@ export function StepAnswer(props: StepAnswerProps) {
 
   return (
     <>
-      <p className="interview__prompt">
+      <p className="interview__prompt" ref={promptRef}>
         <span className="visually-hidden">The interviewer says: </span>“{step.prompt}”
       </p>
       {isCompared ? (
         <Comparison {...props} strongRef={strongRef} />
       ) : (
         <>
+          <p id={`${id}-result`} className="interview__result">
+            <b>What you want at the end of this step:</b> {result}
+          </p>
           <label htmlFor={id}>Your answer</label>
           <textarea
             id={id}
+            aria-describedby={`${id}-result`}
             rows={6}
             value={text}
             onChange={(event) => onWrite(event.target.value)}
           />
           <div className="interview__compare">
             <button type="button" className="button" onClick={compare}>
-              Compare with a strong answer
+              Compare with a good answer
             </button>
             <p>Said it out loud? Then compare.</p>
           </div>
@@ -78,10 +88,10 @@ function Comparison({ step, text, had, onTick, strongRef }: ComparisonProps) {
         )}
         <section>
           <PartHeading kind="answer" level={3} ref={strongRef} tabIndex={-1}>
-            A strong answer
+            A good answer
           </PartHeading>
           <fieldset className="interview__points">
-            <legend>Tick what you had too.</legend>
+            <legend>Check off what you had too.</legend>
             {step.points.map((point) => (
               <Point
                 key={point.id}

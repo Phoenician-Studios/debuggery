@@ -3,6 +3,7 @@
   "track": "system-design",
   "order": 4,
   "stage": "when-a-call-fails",
+  "designStep": 5,
   "buildsOn": ["system-retries"],
   "title": "Circuit breakers",
   "summary": "When to stop asking a service that keeps failing, and what to show instead.",

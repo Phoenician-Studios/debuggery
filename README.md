@@ -1,14 +1,21 @@
 # Debuggery
 
-An arcade of short games that train the parts of coding AI is wearing down: reading, debugging and reviewing code.
+Practice for the parts of coding AI is wearing down: reading, debugging, designing and reviewing code. It's at [debuggery.io](https://debuggery.io), and you need no account.
 
-The first game is **Bug Hunt**: read a short program and a bug report, spend Probes to see what really happened, then name the faulty line and fix it, by writing the fix on JavaScript and TypeScript Levels or picking one. Each Level is also a small real project you can fix in your own editor (the Workbench). See [GLOSSARY.md](GLOSSARY.md) for the terms and [docs/adr](docs/adr) for the decisions.
+- **Bug Hunt**: find a real bug in a short program, on a map of stars.
+- **Incidents**: something breaks on a live service, and you work from its logs, data and deploys to the cause.
+- **Code review**: read a pull request, comment on what should be fixed, and approve it or request changes.
+- **Labs**: repair a system design and watch a busy night play against it.
+- **Learn**: Lessons from the basics up, data structures and algorithms in three languages, and Problems to write yourself.
+- **Interview practice**: answer interview questions out loud, one at a time or as a whole system design interview.
+
+**Bug Hunt** was the first game: read a short program and a bug report, spend Probes to see what really happened, then name the faulty line and fix it, by writing the fix on JavaScript and TypeScript Levels or picking one. Each Level is also a small real project you can fix in your own editor (the Workbench). See [GLOSSARY.md](GLOSSARY.md) for the terms and [docs/adr](docs/adr) for the decisions.
 
 ![Bug Hunt's map: a spiral galaxy where each star is a Level, with the same Levels listed beside it](docs/images/galaxy-map.webp)
 
 ## The home page
 
-`web/src/landing/` is what a new visitor sees at `#/`: a tiny bug to solve, the four ways in, one order from an Incident's logs and two runs of the ticket sale. The last two are copies, because their sources are too large for this page, and `featured.test.ts` compares them. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` is a screenshot of the map without its labels, so take a new one when its look changes.
+`web/src/landing/` is what a new visitor sees at `#/`: a tiny bug to solve, the six ways in, one order from an Incident's logs and two runs of the ticket sale. The last two are copies, because their sources are too large for this page, and `featured.test.ts` compares them. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` is a screenshot of the map without its labels, so take a new one when its look changes.
 
 ## The menu
 
@@ -31,7 +38,7 @@ Levels are Stars, grouped into Constellations by the kind of problem, inside one
 
 ## Problems and Learn
 
-On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas behind them, with examples you can change and run. The Math and System design ones work the same way. There are also Lessons on Java, Spring Boot, React, Angular and databases, whose examples are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
+On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas. You can change and run the examples about JavaScript and TypeScript, debugging, math and system design. The ones about Java, Python, Spring Boot, React, Angular and databases are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
 
 While you type, `web/src/typecheck/` checks a Problem's code with TypeScript's own compiler, in a Worker that loads only when a Problem is open. `tools/typescript-libs/` packs the library declarations it needs, without their comments.
 
@@ -45,15 +52,15 @@ Each Problem lives in `problems/<id>/`:
 | `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people                                                                   |
 | `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                                                                                           |
 
-Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`, and an `experiment` block shows that Experiment from `web/src/experiments/` ([ADR 0029](docs/adr/0029-lessons-can-have-experiments.md)). The Lesson's `track` decides the language: `ts` for JavaScript, Math, System design and Angular, `tsx` for React, `java` for Java and Spring Boot, and `sql` for databases. Link to another page as `/#/lessons/<id>`, with the slash in front, because `#/...` only works from the home page. A test checks that.
+Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`, and an `experiment` block shows that Experiment from `web/src/experiments/` ([ADR 0029](docs/adr/0029-lessons-can-have-experiments.md)). The Lesson's `track` decides the language: `tsx` for React, `java` for Java and Spring Boot, `python` for Python, `sql` for databases, and `ts` for the rest. Link to another page as `/#/lessons/<id>`, with the slash in front, because `#/...` only works from the home page. A test checks that.
 
 The first line of every Lesson, and of every data structure and algorithm page, is a definition: a quote with the term in bold, such as `> A **stack** is a collection where the last item added is the first one removed.` Write it so that someone who has read nothing else understands it and could say it in an interview. Use the real term, and get it exactly right. Everything else comes after it, including a story that shows why the idea matters. The rest of the page names each term once, explains it in plain words, and says what the idea costs. The tests refuse a page that starts any other way.
 
-A Lesson's `stage` is one of its Track's Stages in `web/src/lessons/tracks.ts`, and each Stage has a `depth`. Lessons go from the basics to the deep parts and never back. If one uses an idea from another Lesson, list it in `buildsOn`. The tests refuse a Lesson that builds on a later one.
+A Lesson's `stage` is one of its Track's Stages in `web/src/lessons/tracks.ts`, and each Stage has a `depth`. Lessons go from the basics to the deep parts and never back. If one uses an idea from another Lesson, list it in `buildsOn`. The tests refuse a Lesson that builds on a later one. A System design Lesson also has a `designStep`, from 1 to 5: the step of a design it helps with most.
 
 If a Problem is about an algorithm, `approach.md` ends with a "Time and space complexity" section: the question, the question that often comes next, and the answers folded away. Check the answers against `solution.ts`, and say whether the result counts as space.
 
-`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven, and the Python ones need Python 3.15. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. Neither needs anything generated. A new Lesson folder is enough to put it on the site, and a new Problem also needs a place in `problems/order.json`, which lists them from gentle to hard. The build stops if one is missing.
+`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven, and the Python ones need Python 3.15. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. You don't have to generate anything. A new Lesson folder is enough to put it on the site, and a new Problem also needs a place in `problems/order.json`, which lists them from gentle to hard. The build stops if one is missing.
 
 The search on the Learn page looks through titles, summaries and `terms`. Titles name the topic, so list the other names people know it by there, such as `"@Transactional"`. A `topic.json` can have `terms` too.
 
@@ -93,9 +100,10 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Record or check every Level        | `pnpm levels:record`, `pnpm levels:check`                       |
 | Check every Problem and Lesson     | `pnpm problems:check`, `pnpm lessons:check`                     |
 | Check every data structure example | `pnpm dsa:check`                                                |
-| Practise a Level in the Workbench  | `pnpm workbench list`, see below                                |
+| Practice a Level in the Workbench  | `pnpm workbench list`, see below                                |
 | Check every Round                  | `pnpm rounds:check`                                             |
 | Record or check every incident     | `pnpm incidents:record`, `pnpm incidents:check`                 |
+| Record or check every code review  | `pnpm reviews:record`, `pnpm reviews:check`                     |
 
 `pnpm build` fails when the home page's download goes over its budget. [docs/performance.md](docs/performance.md) has the numbers.
 
@@ -150,9 +158,32 @@ Each incident lives in `incidents/<id>/`:
 
 `pnpm incidents:record` checks all of that and writes `web/src/incidents/recordings/<id>.json`, which is what the site shows. A Lead in `incident.json` names its line by the code on it, and recording fails if that line is gone. `acceptedLines` lists code near the marked line that's part of the same mistake, such as the rest of the statement, so picking it counts as finding the cause. The scenario has to give the same result every time, so it needs a clock and ids of its own. [ADR 0013](docs/adr/0013-production-incidents.md) explains the format.
 
-An incident can also run on PostgreSQL, inside Node, and record the query plans it printed. `incidents/slow-today/` does, and its `support/testDatabase.ts` shows how to keep plans and times the same on every run. Inside SQL the marker is `-- @fault`. [ADR 0032](docs/adr/0031-incidents-can-run-on-postgresql.md) has the reasons.
+An incident can also run on PostgreSQL, inside Node, and record the query plans it printed. `incidents/slow-today/` does, and its `support/testDatabase.ts` shows how to keep plans and times the same on every run. Inside SQL the marker is `-- @fault`. [ADR 0031](docs/adr/0031-incidents-can-run-on-postgresql.md) has the reasons.
 
 A project in Java is a Maven project. Its scenario is a test class called `RecordScenario`, which writes to the file in `DEBUGGERY_EVIDENCE_FILE`, and the names of its Hidden test classes end in `HiddenTest`. The page shows the sentence in a test's `@DisplayName`, as long as `pom.xml` tells Surefire to report it.
+
+## Code reviews
+
+A code review shows a pull request from a colleague: what they wrote about it, and the diff. The player comments on lines, says what kind of problem each comment is about, and approves the pull request or requests changes. Then they see what a senior reviewer would have written. The list is at `#/reviews`.
+
+Each one lives in `reviews/<id>/`. Every folder holds only the files it changes, laid over the ones before it:
+
+| Path              | What it is                                                                                    |
+| ----------------- | --------------------------------------------------------------------------------------------- |
+| `review.json`     | The description, the problems, the decoys and what a senior reviewer says about each          |
+| `before/`         | The project before the pull request                                                           |
+| `pull-request/`   | The files the pull request changes. Its own tests pass, because that's how it got to a review |
+| `improved/`       | What the author changed after the review                                                      |
+| `hidden/`         | Hidden tests that prove what is wrong and what only looks wrong                               |
+| `without/<rule>/` | The pull request with one rule deleted, to show that none of its tests notice                 |
+
+`pnpm reviews:record` writes `web/src/reviews/recordings/<id>.json` once all of this holds:
+
+- Every problem has a Hidden test that fails on the pull request (`failingTest`), or is a missing test: the rule is deleted, and the pull request's own tests still pass (`untestedRule`). Only a nit goes without proof.
+- No other Hidden test fails, and all of them pass on `improved/`.
+- Every decoy names a Hidden test that passes (`passingTest`).
+
+`review.json` names a line by the code on it, which has to be in the file's diff exactly once. List every line where a good reviewer might leave the comment, with the best one first. Before merging a new one, have somebody review the pull request without seeing the answers. If they find something you didn't plan, fix it in the code or add it. [ADR 0035](docs/adr/0035-code-reviews-have-planted-problems.md) explains the format and the scoring.
 
 ## Blueprints
 
@@ -164,7 +195,7 @@ The shared simulation is in `web/src/blueprints/engine/`: a clock that runs even
 
 `#/interviews` asks the questions from the "Explain it" sections, one at a time, and leads to the System design interviews. `tools/interview-questions` reads the questions from the lessons and from `dsa/<id>/explain.md` when the site is built, so a new one shows up by itself. [ADR 0036](docs/adr/0036-interview-practice.md) has the reasons.
 
-A System design interview is an open design question that the player answers in their own words, at `#/interviews/<id>`. Each one is data: `web/src/interviews/news-feed/newsFeed.ts` has the interviewer's prompts, the points of a strong answer, the follow-ups and the common mistakes. To add one, write a file like it, add its summary to `catalog.ts` and its page to `InterviewSection.tsx`, and add it to `interview.test.ts`. [ADR 0034](docs/adr/0034-interviews-are-compared-not-scored.md) has the reasons.
+A System design interview is an open design question that the player answers in their own words, at `#/interviews/<id>`. Each one is data: `web/src/interviews/news-feed/newsFeed.ts` has the interviewer's prompts, the points of a good answer, the follow-ups and the common mistakes. To add one, write a file like it, add its summary to `catalog.ts` and its page to `InterviewSection.tsx`, and add it to `interview.test.ts`. [ADR 0034](docs/adr/0034-interviews-are-compared-not-scored.md) has the reasons.
 
 ## Hosting
 
@@ -224,7 +255,7 @@ A message worth acting on becomes a ticket with the label `visitor-feedback`. Wr
 
 ### Counting plays
 
-The API adds up how often each Level, Incident, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. There's no page for them. In the same Console, run this for one line per item:
+The API adds up how often each Level, Incident, code review, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. There's no page for them. In the same Console, run this for one line per item:
 
 ```sql
 SELECT * FROM play_totals;

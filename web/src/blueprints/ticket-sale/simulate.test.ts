@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { simulationTimeout } from '../../test/simulationTimeout.ts';
 import { firstDesign, type Design } from './design.ts';
 import { openingNight } from './evening.ts';
 import { simulate, type Outcome, type Sample } from './simulate.ts';
@@ -16,7 +17,7 @@ const calm: Design = {
 const total = ({ samples }: Outcome, value: (sample: Sample) => number) =>
   samples.reduce((sum, sample) => sum + value(sample), 0);
 
-describe('what an evening measures', () => {
+describe('what an evening measures', { timeout: simulationTimeout }, () => {
   const calmEvening = simulate(calm, openingNight);
   const firstEvening = simulate(firstDesign, openingNight);
 

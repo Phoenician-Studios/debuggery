@@ -1,5 +1,6 @@
+import { reviewsHref } from '../bug-hunt/useHashRoute.ts';
 import { interviews } from '../interviews/catalog.ts';
-import { interviewHref } from '../practice/practiceRoute.ts';
+import { interviewHref, problemsHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { QuestionSubject } from './question.ts';
 import { SubjectChoice } from './SubjectChoice.tsx';
@@ -17,7 +18,7 @@ interface InterviewPracticeScreenProps {
   onStart: () => void;
 }
 
-/** Where somebody with an interview coming up starts: questions to say out loud, and designs. */
+/** Where somebody with an interview coming up starts: questions to say out loud, code, reviews and designs. */
 export function InterviewPracticeScreen({
   chosen,
   onChoose,
@@ -48,6 +49,28 @@ export function InterviewPracticeScreen({
         </p>
         <a className="button" href={startHref} onClick={onStart}>
           {isOver ? 'Go through them again' : 'Start with a question'}&nbsp;→
+        </a>
+      </section>
+
+      <section aria-labelledby="coding-heading">
+        <h2 id="coding-heading">Coding interview</h2>
+        <p>
+          Write a small function and run it against tests, some of which you can’t see. Say your
+          plan out loud before you type, and what it costs in time and memory when you’re done.
+        </p>
+        <a className="button button--quiet" href={problemsHref}>
+          Go to the problems&nbsp;→
+        </a>
+      </section>
+
+      <section aria-labelledby="review-heading">
+        <h2 id="review-heading">Code review</h2>
+        <p>
+          Read a colleague’s pull request, comment on what you’d want to see fixed, and approve it
+          or request changes. Then compare your review with a senior reviewer’s.
+        </p>
+        <a className="button button--quiet" href={reviewsHref}>
+          Go to the code reviews&nbsp;→
         </a>
       </section>
 

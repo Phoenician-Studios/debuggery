@@ -151,7 +151,7 @@ And how would you know? Watch the share of stations whose latest reading is over
 
 - **Requirements:** [Monitoring and SLOs](/#/lessons/system-health) turns a promise into a number you can check.
 - **Rough numbers:** [Back-of-the-envelope estimation](/#/lessons/system-estimating) does the sums for a bigger site.
-- **API and data:** [Sharding](/#/lessons/system-splitting-data) shows what happens when the calls and the data don't match.
+- **API and data:** [API design](/#/lessons/system-api-design) and [Choosing a database](/#/lessons/system-choosing-database) are this step in full. [Sharding](/#/lessons/system-splitting-data) shows what happens when the calls and the data don't match.
 - **Overall design:** [Load balancing](/#/lessons/system-load-balancing), [Caching](/#/lessons/system-caching) and [Message queues](/#/lessons/system-queues) are the boxes you'll reach for most, with what each one costs.
 - **Bottlenecks and trade-offs:** [Timeouts and retries](/#/lessons/system-retries) and [Message ordering](/#/lessons/system-message-order) cover two of the most common ways.
 
@@ -161,6 +161,6 @@ And how would you know? Watch the share of stations whose latest reading is over
 - **Share out the time.** Spend about a fifth of it on the first two steps together, a fifth on the third, a fifth on the fourth and the rest on the fifth. That's where the interesting decisions are.
 - **Say it out loud.** The people around you can only correct a guess they've heard.
 
-Ready for a whole one? [Design a news feed](/#/interviews/news-feed) asks the question the way an interviewer would, and shows a strong answer after each step.
+Ready for a whole one? [Design a news feed](/#/interviews/news-feed) and [Design a chat app](/#/interviews/chat-app) ask the question the way an interviewer would, and show a good answer after each step.
 
 **Try it:** now the stations send wind too, every second instead of every minute. Go through the five steps again. Which is the first one with a different answer, and does the drawing change?

@@ -27,5 +27,6 @@
     "vite.config.ts",
     "worker/vitest.config.ts",
     "eslint.config.js"
-  ]
+  ],
+  "exclude": ["**/node_modules", "**/__fixtures__"]
 }

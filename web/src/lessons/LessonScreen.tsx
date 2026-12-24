@@ -1,10 +1,12 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import { Contents } from '../contents/Contents.tsx';
 import { ExperimentSlot } from '../experiments/ExperimentSlot.tsx';
 import { trackHref } from '../practice/practiceRoute.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { StepPlayer } from '../steps/StepPlayer.tsx';
+import { findDesignStep } from '../system-design/designSteps.ts';
 import { findDrawing } from './drawings/drawings.ts';
 import { Example } from './Example.tsx';
 import type { LessonPart } from './lesson.ts';
@@ -21,9 +23,13 @@ interface LessonScreenProps {
   startRun?: StartRun | undefined;
 }
 
+/** With fewer sections than this, a list of them is no help. */
+const fewestToList = 3;
+
 export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenProps) {
   const track = findTrack(lesson.track);
   const headingRef = usePageHeading(track.name);
+  const sections = parts.flatMap((part) => (part.kind === 'prose' ? part.sections : []));
   const exampleNumber = (index: number) =>
     parts.slice(0, index + 1).filter((part) => part.kind === 'example').length;
 
@@ -37,7 +43,15 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
       </h1>
       <p className="practice-card__meta">
         {track.name} · {lesson.minutes} min
+        {lesson.designStep !== undefined && (
+          <>
+            {' '}
+            · Helps with step {lesson.designStep}, {findDesignStep(lesson.designStep).name}
+          </>
+        )}
       </p>
+
+      {sections.length >= fewestToList && <Contents sections={sections} />}
 
       {parts.map((part, index) =>
         part.kind === 'prose' ? (

@@ -2,6 +2,8 @@
 
 A recipe site shows its ten most popular recipes on every page. Working out the list takes the database a while, and it hardly changes in an hour. So the site keeps a copy of the answer in memory and hands that out.
 
+The usual way to do that is called **cache-aside**. The site looks in the cache first. If the answer isn't there, it asks the database and stores a copy in the cache for the next reader.
+
 What counts is how often the cache has the answer, which is called its hit rate. The database gets everything else.
 
 ```ts
@@ -54,7 +56,7 @@ For 50 seconds the site showed a price that wasn't true any more. Whether that's
 
 ## Deleting the copy when the data changes
 
-You can also delete the copy whenever you save something new, so the next reader fetches it fresh. It's a good habit, but it has a gap. Here a reader and a writer overlap.
+You can also delete the copy whenever you save something new, so the next reader fetches it fresh. Save to the database first and delete the copy after that. The other way round, a reader can come in between and put the old value back. Even in the right order there's a small gap. Here a reader and a writer overlap.
 
 ```ts
 let database = 'old recipe';
@@ -83,7 +85,7 @@ Nobody will clear that copy again until the next change, which could be months a
 
 ## When a popular copy runs out
 
-The moment the list of popular recipes expires, everyone who wants it finds the cache empty, and they all ask the database at once. This is called a stampede. The fix is to let the first one ask, and have the others wait for the same answer.
+The moment the list of popular recipes expires, everyone who wants it finds the cache empty, and they all ask the database at once. This is called a **cache stampede**. The fix is to let the first one ask, and have the others wait for the same answer.
 
 ```ts
 let databaseCalls = 0;
@@ -120,6 +122,7 @@ This works within one server. With twenty servers the database gets twenty reque
 - **How long may it be wrong, and who will notice?** Ask that before you choose a TTL. The answer often comes from whoever owns the product.
 - **In each server, or shared?** Memory in the server is fastest, but every server has its own copy and they can disagree. A shared cache such as Redis agrees with itself, costs a network call, and is one more thing that can be down.
 - **What happens when the cache is gone?** Try it on a quiet day. If the database can't take the traffic, the cache isn't an extra any more. You depend on it.
+- **Who writes to the cache?** With cache-aside, the first reader after a change waits for the database. With **write-through**, every save goes to the cache and the database together. Readers find the new value at once, and every save has more to do, also for things nobody reads.
 - **What's in the key?** If the answer depends on who's asking, that has to be in the key, or one person will see another's data.
 
 **Try it:** in the second example, change the TTL to 5 seconds. How long is the wrong price shown now, and what did you pay for it?

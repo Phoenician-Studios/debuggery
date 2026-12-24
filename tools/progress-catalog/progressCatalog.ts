@@ -7,12 +7,12 @@ import { chartedGalaxies } from '../../web/src/galaxy/galaxies.ts';
 
 /**
  * Lists every Level, Galaxy, Problem and Blueprint in the repo, so the API knows which ids are real.
- * Incidents keep a best score like Levels do, so their ids are among `levels`.
+ * Incidents and code reviews keep a best score like Levels do, so their ids are among `levels`.
  */
 export function progressCatalog(repoRoot: string): ProgressCatalog & PlayCatalog {
   const problemsFolder = path.join(repoRoot, 'problems');
   return {
-    levels: ['levels', 'incidents'].flatMap((kind) =>
+    levels: ['levels', 'incidents', 'reviews'].flatMap((kind) =>
       readdirSync(path.join(repoRoot, 'web/src', kind, 'recordings'))
         .filter((file) => file.endsWith('.json'))
         .map((file) => path.basename(file, '.json')),
