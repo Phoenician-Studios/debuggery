@@ -180,6 +180,7 @@ const backend: readonly Priority[] = [
   { item: 'level:notes-from-table-4', only: ['python'] },
   { item: 'lesson:sliding-windows', only: ['python'] },
   { item: 'problem:no-repeats', only: ['python'] },
+  { item: 'lesson:python-concurrency', only: ['python'] },
   { item: 'topic:hash-map', only: ['python'] },
   { item: 'lesson:db-constraints' },
   { item: 'lesson:db-lost-updates' },
