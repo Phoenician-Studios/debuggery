@@ -144,7 +144,7 @@ export const chatApp: Interview = {
         {
           question: 'Someone deletes a message. What happens to it?',
           answer:
-            'It keeps its number, and its text is replaced with a mark that it’s gone, called a tombstone. The change is sent like a message, so that phones that already have it remove it too. Without the mark, the app would take the missing number for a gap.',
+            'Its text is replaced with a mark that it’s gone, called a tombstone, and it keeps its place in the chat. The deletion is sent like a new message, with the next number, and says which one it removes. A phone that was offline asks for everything after its last number, so it learns about the deletion too. If the deletion had no number of its own, that phone would show the message forever.',
         },
       ],
     },
