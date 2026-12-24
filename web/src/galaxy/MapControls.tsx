@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useState, type Ref } from 'react';
 import { SignalGlyph } from '../incidents/SignalGlyph.tsx';
 import { StarGlyph } from './StarGlyph.tsx';
 
@@ -6,10 +6,12 @@ interface MapControlsProps {
   onZoom: (factor: number) => void;
   /** Puts the camera back where this view started. */
   onReset: () => void;
+  /** The group of buttons, for the map to keep names clear of. */
+  ref?: Ref<HTMLDivElement>;
 }
 
 /** The buttons in the map's corner, and the key to its symbols. */
-export function MapControls({ onZoom, onReset }: MapControlsProps) {
+export function MapControls({ onZoom, onReset, ref }: MapControlsProps) {
   const [isKeyOpen, setIsKeyOpen] = useState(false);
   const keyId = useId();
 
@@ -23,7 +25,7 @@ export function MapControls({ onZoom, onReset }: MapControlsProps) {
   return (
     <div className="map-corner">
       {isKeyOpen && <MapKey id={keyId} />}
-      <div className="map-controls" role="group" aria-label="Map">
+      <div ref={ref} className="map-controls" role="group" aria-label="Map">
         <button
           type="button"
           aria-label="What the symbols mean"
