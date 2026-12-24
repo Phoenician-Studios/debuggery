@@ -162,6 +162,9 @@ describe('Bug Hunt', () => {
     await user.keyboard('{Escape}');
     expect(lineFive).toHaveFocus();
     await user.click(lineFive);
+    await user.keyboard('{Escape}');
+    expect(lineFive).toHaveAttribute('aria-pressed', 'false');
+    await user.click(lineFive);
     await user.click(lineFive);
     expect(screen.queryByRole('button', { name: confirmName(5) })).not.toBeInTheDocument();
     expect(screen.getByText('100')).toBeInTheDocument();

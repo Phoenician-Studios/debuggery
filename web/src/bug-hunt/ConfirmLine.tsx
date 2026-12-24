@@ -23,17 +23,16 @@ export function ConfirmLine({ selection, onConfirm, children }: ConfirmLineProps
     if (selected?.isByKeyboard) confirmRef.current?.focus({ preventScroll: true });
   }, [selected]);
 
+  useEffect(() => {
+    if (!selected) return undefined;
+    // On the window, because a click leaves focus on the line and not in here.
+    const cancelOnEscape = ({ key }: KeyboardEvent) => key === 'Escape' && cancel();
+    window.addEventListener('keydown', cancelOnEscape);
+    return () => window.removeEventListener('keydown', cancelOnEscape);
+  }, [selected, cancel]);
+
   return (
-    <div
-      ref={barRef}
-      className="confirm-line"
-      role="group"
-      aria-label="Your guess"
-      tabIndex={-1}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && selected) cancel();
-      }}
-    >
+    <div ref={barRef} className="confirm-line" role="group" aria-label="Your guess" tabIndex={-1}>
       {selected ? (
         <>
           <button
