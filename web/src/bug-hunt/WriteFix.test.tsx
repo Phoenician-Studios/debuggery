@@ -33,7 +33,7 @@ it('still lets the player pick a fix when the editor fails to load', async () =>
       offersScore
       onScoredChange={() => undefined}
       level={level}
-      wayBack={{ name: 'Map', href: '#/' }}
+      wayBack={{ name: 'Map', href: '/#/' }}
       next={null}
       onAction={() => undefined}
       onSolved={vi.fn()}

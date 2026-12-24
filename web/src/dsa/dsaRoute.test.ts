@@ -18,11 +18,11 @@ describe('parseDsaRoute', () => {
       topicHref({ id: 'memory', kind: 'cost' }, 'python'),
       { screen: 'topic', subject: 'big-o', topicId: 'memory', language: 'python' },
     ],
-    ['#/dsa/hash-map/cobol', { screen: 'topic', subject: 'dsa', topicId: 'hash-map' }],
-    ['#/', null],
-    ['#/lessons', null],
-    ['#/dsa/hash-map/java/more', null],
-  ])('reads %s', (hash, route) => {
-    expect(parseDsaRoute(hash)).toEqual(route);
+    ['/#/dsa/hash-map/cobol', { screen: 'topic', subject: 'dsa', topicId: 'hash-map' }],
+    ['/#/', null],
+    ['/#/lessons', null],
+    ['/#/dsa/hash-map/java/more', null],
+  ])('reads %s', (address, route) => {
+    expect(parseDsaRoute(address)).toEqual(route);
   });
 });
