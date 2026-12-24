@@ -107,11 +107,13 @@ describe('signalPosition', () => {
       }
     });
 
-    it.runIf(hasNames)('keeps the first name out of the shade behind the list', () => {
-      const shadeEnds = 28 * 16;
-      const namePadding = 10;
-      expect((signals[0]?.left ?? 0) + namePadding).toBeGreaterThan(shadeEnds);
-    });
+    if (hasNames) {
+      it('keeps the first name out of the shade behind the list', () => {
+        const shadeEnds = 28 * 16;
+        const namePadding = 10;
+        expect((signals[0]?.left ?? 0) + namePadding).toBeGreaterThan(shadeEnds);
+      });
+    }
 
     it('keeps them clear of the buttons and the names of the galaxies', () => {
       const others = [buttons, ...galaxyBoxes(lens)];
