@@ -1,4 +1,4 @@
-# 0019: Players follow a name through an incident, and the page never says what matters
+# 0020: Players follow a name through an incident, and the page never says what matters
 
 Status: Accepted (2026-12-24)
 

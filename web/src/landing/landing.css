@@ -17,7 +17,7 @@
 }
 
 .landing h2 {
-  font-size: clamp(2rem, 1.5rem + 2.2vw, 3.25rem);
+  font-size: clamp(1.75rem, 1.4rem + 1.6vw, 2.75rem);
 }
 
 .landing__hero {
@@ -161,243 +161,203 @@
   overflow-wrap: anywhere;
 }
 
-/* What makes it different */
+/* The four ways in */
 
-.difference {
+.ways {
+  padding: 1rem var(--gutter) 3rem;
+}
+
+.ways ul {
   display: grid;
-  gap: 1.25rem;
-  padding: 5rem var(--gutter);
-}
-
-.difference__intro {
-  max-width: 44rem;
-  color: var(--ink-soft);
-  font-size: 1.2rem;
-}
-
-.difference__point {
-  display: grid;
-  gap: 1.5rem;
-  align-items: center;
-  padding-top: 3.5rem;
-}
-
-.difference__point > * {
-  min-width: 0;
-}
-
-.difference h3 {
-  margin-bottom: 0.75rem;
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
-}
-
-.difference__point p {
-  max-width: 34rem;
-  color: var(--ink-soft);
-  font-size: 1.05rem;
-}
-
-.difference ul,
-.difference dl {
+  gap: 0.75rem;
   margin: 0;
   padding: 0;
-  overflow: hidden;
+  list-style: none;
+}
+
+.ways a {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  grid-template-rows: auto 1fr;
+  gap: 0.35rem 0.75rem;
+  height: 100%;
+  padding: 1.25rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--panel);
-  list-style: none;
-}
-
-.difference li + li {
-  border-top: 1px solid var(--line);
-}
-
-.difference__levels a {
-  display: grid;
-  grid-template-columns: 1.75rem 1fr auto;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.1rem 1.25rem;
   color: var(--ink);
-  font-size: 1.1rem;
-  font-weight: 600;
   text-decoration: none;
 }
 
-.difference__levels a:hover {
+.ways a:hover {
+  border-color: var(--ink-soft);
   background: var(--panel-raised);
 }
 
-.difference__levels a:focus-visible,
-.landing__start a:focus-visible {
-  outline-offset: -3px;
+.ways .section-icon {
+  align-self: center;
+  width: 1.75rem;
+  color: var(--accent);
 }
 
-.difference__runs li {
-  display: grid;
-  gap: 0.35rem;
-  padding: 1rem 1.25rem;
-  color: var(--ink-soft);
-}
-
-.difference__runs code {
-  color: var(--ink);
-  font-size: 0.9375rem;
-  overflow-wrap: anywhere;
-}
-
-.difference__runs strong {
-  color: var(--bad);
-}
-
-.difference__runs [data-passed='true'] strong {
-  color: var(--good);
-}
-
-.difference .difference__why {
-  padding: 1.5rem;
-}
-
-.difference__why dt {
+.ways__name {
+  font-size: 1.25rem;
   font-weight: 650;
 }
 
-.difference__why dd {
-  margin: 0.25rem 0 0;
+.ways__about,
+.ways__amount {
+  grid-column: 1 / -1;
+}
+
+.ways__amount {
   color: var(--ink-soft);
+  font-size: 0.9375rem;
 }
 
-.difference__why dd + dt {
-  margin-top: 1.25rem;
+/* A look inside an Incident and a Blueprint */
+
+.preview {
+  display: grid;
+  gap: 2rem;
+  align-items: center;
+  padding: 3rem var(--gutter);
 }
 
-/* Where to start */
-
-.landing__start {
-  padding: 3rem var(--gutter) 6rem;
+.preview > * {
+  min-width: 0;
 }
 
-.landing__start ul {
-  margin: 2rem 0 0;
+.preview__text {
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+}
+
+.preview__text p {
+  max-width: 34rem;
+  color: var(--ink-soft);
+  font-size: 1.1rem;
+}
+
+.preview__text .preview__facts {
+  display: flex;
+  gap: 1.25rem;
+  font-size: 1rem;
+}
+
+.preview__panel {
+  --inset: 1.25rem;
+
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--code-bg);
+}
+
+.preview__panel ol {
+  margin: 0;
   padding: 0;
-  border-top: 1px solid var(--line);
   list-style: none;
 }
 
-.landing__start a {
+.preview__panel figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.75rem var(--inset);
+  background: var(--panel);
+}
+
+.preview__runs {
   display: grid;
-  gap: 0.35rem 2rem;
-  padding: 1.5rem 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--ink);
-  text-decoration: none;
+  gap: 1px;
+  background: var(--line);
 }
 
-.landing__start-name {
-  font-size: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
-  font-weight: 650;
-  letter-spacing: -0.02em;
+.preview__runs figure {
+  margin: 0;
+  background: var(--code-bg);
 }
 
-.landing__start-name::after {
-  content: ' →' / '';
-  color: var(--starlight);
-}
-
-.landing__start a:hover .landing__start-name {
-  color: var(--starlight);
-}
-
-.landing__start-count {
-  color: var(--starlight);
-}
-
-.landing__start-about {
-  max-width: 40rem;
+.preview__runs p {
+  padding: 0 var(--inset) 0.35rem;
   color: var(--ink-soft);
 }
 
-/* The way to the map */
-
-.landing__sky {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 1.25rem;
-  min-height: 56rem;
-  padding: 5rem var(--gutter) 4rem;
-  text-align: center;
+.preview__runs p strong {
+  color: var(--starlight);
+  font-size: 1.5rem;
 }
 
-.landing__sky::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url('./universe.webp') 53% 100% / auto 46rem no-repeat;
-  mask-image: linear-gradient(transparent 10rem, #000 26rem, #000 80%, transparent);
+.preview__runs p:last-child {
+  padding-bottom: 1.25rem;
 }
 
-.landing__sky p {
-  max-width: 34rem;
-  font-size: 1.15rem;
+.seats-sold {
+  display: block;
+  width: calc(100% - 2 * var(--inset));
+  margin: 1.25rem var(--inset) 0.75rem;
+}
+
+.seats-sold__free {
+  fill: var(--line);
+}
+
+.seats-sold__sold {
+  fill: var(--starlight);
 }
 
 .landing__footer {
-  padding: 2rem var(--gutter);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding: 3rem var(--gutter) 2rem;
+  color: var(--ink-soft);
 }
 
 .landing__footer a {
   color: var(--ink-soft);
 }
 
+@media (min-width: 40rem) {
+  .ways ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .preview__runs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
 @media (min-width: 60rem) {
+  .ways ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .landing__hero {
     grid-template-columns: minmax(0, 1fr) 29rem;
     align-items: center;
     gap: 4rem;
-    min-height: min(100svh, 60rem);
+    min-height: min(86svh, 52rem);
   }
 
   .landing__hero::before {
     background-position: calc(50vw - 30rem) 40%;
-    background-size: auto 115%;
+    /* Always reaches the right side, however tall the hero is. */
+    background-size: max(50vw + 36rem, 76rem) auto;
     opacity: 1;
     mask-image:
       linear-gradient(#000 65%, transparent), linear-gradient(90deg, transparent 30%, #000 62%);
     mask-composite: intersect;
   }
 
-  .difference {
-    padding-block: 8rem 5rem;
-  }
-
-  .difference__point {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 5rem;
-    padding-top: 5rem;
-  }
-
-  .landing__start a {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    align-items: baseline;
-    column-gap: 5rem;
-    padding: 2rem 0;
-  }
-
-  .landing__start-about {
-    grid-column: 2;
-  }
-}
-
-/* Wide enough that the picture has to stretch to reach both sides. */
-@media (min-width: 69rem) {
-  .landing__sky {
-    min-height: calc(14rem + 62vw);
-  }
-
-  .landing__sky::before {
-    background-size: 100% auto;
+  .preview {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 4rem;
+    padding-block: 4rem;
   }
 }

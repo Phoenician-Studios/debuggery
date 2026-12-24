@@ -1,3 +1,4 @@
+import { Loading } from '../Loading.tsx';
 import { loadPageFile } from '../loadPageFile.ts';
 import { useLoaded } from '../useLoaded.ts';
 import { loadedProblem, loadProblem } from './loadProblem.ts';
@@ -11,6 +12,6 @@ export function ProblemPage({ problemId, ...rest }: ProblemPageProps) {
     () => loadPageFile(`problem.${problemId}`, () => loadProblem(problemId)),
     loadedProblem(problemId),
   );
-  if (!problem) return <p className="notice">Loading…</p>;
+  if (!problem) return <Loading shape="workspace" />;
   return <ProblemScreen problem={problem} {...rest} />;
 }

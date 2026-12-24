@@ -48,11 +48,7 @@ export function TryABug({ nextHref }: TryABugProps) {
           </p>
           <p>Ten isn’t more than ten, so the tenth stamp never counts. This fixes it:</p>
           <code className="try__fix">
-            {sampleBug.fixes
-              .filter(({ failure }) => failure === null)
-              .map(({ line }, index) => (
-                <ColoredText key={index} line={line} />
-              ))}
+            <ColoredText line={sampleBug.fix} />
           </code>
           <a className="button" href={nextHref}>
             Now try a real one →
@@ -61,7 +57,7 @@ export function TryABug({ nextHref }: TryABugProps) {
       ) : (
         <>
           <p role="status" className="try__reply">
-            {latestWrong ? innocent[latestWrong.line] : 'Click the line that’s wrong.'}
+            {latestWrong ? innocent[latestWrong.line] : 'Pick the line that’s wrong.'}
           </p>
           {isProbeOpen ? (
             <p className="probe probe--open">

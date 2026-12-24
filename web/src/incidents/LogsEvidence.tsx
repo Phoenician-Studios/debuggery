@@ -1,8 +1,8 @@
 import { useId, useState } from 'react';
 import type { Following } from './following.ts';
-import { fieldsText, filterLogs, isTrouble } from './logLines.ts';
-import { groupByDay, preciseTime } from './moments.ts';
-import { NamedText } from './NamedText.tsx';
+import { LogLineText } from './LogLineText.tsx';
+import { filterLogs, isTrouble } from './logLines.ts';
+import { groupByDay } from './moments.ts';
 import { logMentions } from './names.ts';
 import { PinButton } from './PinButton.tsx';
 import { logPin, type PinBoard } from './pins.ts';
@@ -70,16 +70,7 @@ export function LogsEvidence({ guide, logs, pinBoard, following }: LogsEvidenceP
                         following.current !== null && logMentions(line, following.current)
                       }
                     >
-                      <span className="log-line__when">
-                        {preciseTime(line.at)}{' '}
-                        <span className="log-line__level">{line.level.toUpperCase()}</span>
-                      </span>{' '}
-                      <span className="log-line__text">
-                        {line.message}{' '}
-                        <span className="log-line__fields">
-                          <NamedText text={fieldsText(line)} following={following} />
-                        </span>
-                      </span>
+                      <LogLineText line={line} following={following} />
                       <PinButton
                         isPinned={pinBoard.isPinned(pin.id)}
                         what={pin.text}

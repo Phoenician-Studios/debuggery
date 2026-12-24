@@ -5,6 +5,7 @@ import {
   universeHref,
   isHome,
 } from '../bug-hunt/useHashRoute.ts';
+import type { LoadingShape } from '../Loading.tsx';
 import { parseDsaRoute } from '../dsa/dsaRoute.ts';
 import { labsHref, learnHref, parsePracticeRoute } from '../practice/practiceRoute.ts';
 
@@ -26,6 +27,20 @@ export interface Place {
   section: SectionId | null;
   /** Something to solve is open, so a phone gives it the room the menu would take. */
   isWorkspace: boolean;
+}
+
+/** What to show in place of the page at an address while it downloads. */
+export function shapeOf(hash: string): LoadingShape {
+  const { section, isWorkspace } = placeOf(hash);
+  if (isWorkspace) return 'workspace';
+  if (section === 'bug-hunt' && hash !== adminHref) return 'map';
+  const practice = parsePracticeRoute(hash);
+  const isText =
+    section === null ||
+    parseDsaRoute(hash) ||
+    practice?.screen === 'lesson' ||
+    practice?.screen === 'track';
+  return isText ? 'article' : 'list';
 }
 
 /** Where an address is in the menu. */
