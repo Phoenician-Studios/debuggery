@@ -1,4 +1,4 @@
-# 0031: The site uses the names people use at work
+# 0030: The site uses the names people use at work
 
 Status: Accepted (2026-12-24)
 
@@ -11,9 +11,10 @@ The other side is real too. A name can give a bug away, so it can't appear befor
 ## Decision
 
 1. Whatever has a name in the field goes by that name, with a plain explanation the first time.
-2. Before something is solved, the page describes the symptom or the task. Afterwards it names the cause and the pattern.
-3. A word that's needed to use the site is an ordinary one.
-4. Theme words stay on the map. They never carry an instruction or a result by themselves.
+2. Before something is solved, the page describes the symptom or the task. Only the last hint may name the pattern. Afterwards the page names the cause and the pattern.
+3. A name counts when the official docs, a textbook or a catalog such as CWE uses it. Something without such a name goes without one, because a made-up name is worse than none in an interview.
+4. A word that's needed to use the site is an ordinary one.
+5. Theme words stay on the map. They never carry an instruction or a result by themselves.
 
 For the screens that means:
 
