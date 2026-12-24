@@ -15,13 +15,13 @@ const outcomes = (...comments: PlayerComment[]) =>
 
 describe('assess', () => {
   it('finds a problem by its line, and says when the kind was another one', () => {
-    expect(outcomes()).toEqual(['missed', 'missed', 'missed']);
+    expect(outcomes()).toEqual(['missed', 'missed', 'skipped']);
     expect(outcomes(on(1, 'correctness'), on(3, 'taste'))).toEqual(['found', 'missed', 'found']);
-    expect(outcomes(on(1, 'security'))).toEqual(['other-kind', 'missed', 'missed']);
+    expect(outcomes(on(1, 'security'))).toEqual(['other-kind', 'missed', 'skipped']);
   });
 
   it('goes by the kind where two problems share a line', () => {
-    expect(outcomes(on(1, 'missing-test'))).toEqual(['missed', 'found', 'missed']);
+    expect(outcomes(on(1, 'missing-test'))).toEqual(['missed', 'found', 'skipped']);
   });
 
   it('takes a comment anywhere in the file a problem names, if the kind is right', () => {

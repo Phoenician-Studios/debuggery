@@ -21,7 +21,7 @@ it('says how many problems were found, without the nit', () => {
   expect(describeFound(assessed(on(1, 'correctness'), on(2, 'missing-test')))).toBe(
     'You found all 2 problems',
   );
-  expect(describeFound(clean)).toBe('There was nothing to find');
+  expect(describeFound(clean)).toBe('This pull request had no problems to find');
 });
 
 it('compares the decision with ours', () => {

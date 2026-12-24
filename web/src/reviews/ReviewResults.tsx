@@ -17,7 +17,12 @@ interface ReviewResultsProps {
   isNew: boolean;
 }
 
-const outcomeNames = { found: 'Found', 'other-kind': 'Seen', missed: 'Missed' } as const;
+const outcomeNames = {
+  found: 'Found',
+  'other-kind': 'Seen',
+  missed: 'Missed',
+  skipped: 'Optional',
+} as const;
 
 /** How the review compares with a senior reviewer's, before the diff that has the details. */
 export function ReviewResults({ review, assessment, decision, score, isNew }: ReviewResultsProps) {
@@ -61,6 +66,7 @@ export function ReviewResults({ review, assessment, decision, score, isNew }: Re
           </li>
         ))}
       </ul>
+      <h3>For your next review</h3>
       <p>{review.takeaway}</p>
     </section>
   );

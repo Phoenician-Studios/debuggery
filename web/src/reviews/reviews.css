@@ -178,6 +178,10 @@
 
 /* The end */
 
+.review .finish-review ul + p {
+  margin-top: 1rem;
+}
+
 .finish-review__decisions {
   display: flex;
   flex-wrap: wrap;
@@ -185,7 +189,7 @@
   margin-top: 1rem;
 }
 
-.review .review-results__points {
+.review .part-card .review-results__points {
   display: grid;
   gap: 0.75rem;
   margin: 1rem 0;
@@ -193,11 +197,21 @@
   list-style: none;
 }
 
-.review .review-results__points li {
+.review .part-card .review-results__points li {
   display: grid;
   grid-template-columns: 4.5rem minmax(0, 1fr);
   gap: 0 0.75rem;
   margin: 0;
+}
+
+.review .review-results h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+
+/* Keeps the card's edge in view when the results get focus. */
+.review-results .part-heading {
+  scroll-margin-top: 2rem;
 }
 
 .review-results__outcome {
@@ -210,6 +224,10 @@
 
 [data-outcome='missed'] > .review-results__outcome {
   color: var(--bad);
+}
+
+[data-outcome='skipped'] > .review-results__outcome {
+  color: var(--ink-soft);
 }
 
 .review-results__points button {

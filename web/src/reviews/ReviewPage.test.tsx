@@ -15,8 +15,9 @@ import { expectNoAxeViolations } from '../test/axe.ts';
 import { countedPlays } from '../test/countedPlays.ts';
 import { goTo } from '../test/goTo.ts';
 
-const id = 'renew-a-loan';
-const title = 'Let members renew a loan online';
+const loan = { id: 'renew-a-loan', title: 'Let members renew a loan online' };
+/** The one with nothing that has to change. */
+const bill = { id: 'split-a-bill', title: 'Split a bill evenly' };
 /** The line behind each of its problems, and one that only looks wrong. */
 const lines = {
   dueDate: /^Added line 37: const dueOn = addDays/,
@@ -41,7 +42,7 @@ function storeWithASolvedLevel() {
   return store;
 }
 
-async function openReview(store: KeyValueStore = inMemoryStore()) {
+async function openReview(store: KeyValueStore = inMemoryStore(), { id, title } = loan) {
   goTo(reviewHref(id));
   const { container, unmount } = render(<BugHunt store={store} onProgress={vi.fn()} />);
   await screen.findByRole('heading', { level: 1, name: title }, { timeout: 5_000 });
@@ -122,10 +123,10 @@ describe('a code review', () => {
     expect(screen.getByText(/^You found it: /)).toBeInTheDocument();
     expect(screen.getByText(/^You saw it, and we’d call it security/)).toBeInTheDocument();
     expect(screen.getByText('Worth a second look, but this one is right.')).toBeInTheDocument();
-    // The missing test and the nit.
-    expect(screen.getAllByText('You didn’t mention this.')).toHaveLength(2);
+    expect(screen.getAllByText('You didn’t mention this.')).toHaveLength(1);
+    expect(screen.getByText('You didn’t mention this, and that’s fine.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: lines.dueDate })).not.toBeInTheDocument();
-    expect(loadBestScores(store)[id]).toBe(62);
+    expect(loadBestScores(store)[loan.id]).toBe(62);
     await expectNoAxeViolations(container);
   });
 
@@ -142,7 +143,19 @@ describe('a code review', () => {
     const results = screen.getByRole('region', { name: 'How it went' });
     expect(results).toHaveTextContent('You approved it. We’d request changes');
     expect(results).not.toHaveTextContent('Your score');
-    expect(loadBestScores(store)[id]).toBe(practicedScore);
+    expect(loadBestScores(store)[loan.id]).toBe(practicedScore);
+  });
+
+  it('agrees with approving one that is fine, without counting the nit', async () => {
+    const { user, store, container } = await openReview(storeWithASolvedLevel(), bill);
+    await user.click(screen.getByRole('radio', { name: /score/i }));
+    await user.click(button('Approve'));
+    const results = screen.getByRole('region', { name: 'How it went' });
+    expect(results).toHaveTextContent('This pull request had no problems to find');
+    expect(results).toHaveTextContent('You approved it, and so would we');
+    expect(within(results).queryByText('Missed')).not.toBeInTheDocument();
+    expect(loadBestScores(store)[bill.id]).toBe(100);
+    await expectNoAxeViolations(container);
   });
 
   it('is still there after a reload, before and after it is sent', async () => {
@@ -172,8 +185,8 @@ describe('a code review', () => {
     await user.click(button('Request changes'));
     await waitFor(() =>
       expect(plays).toEqual([
-        { item: id, event: 'start' },
-        { item: id, event: 'solve' },
+        { item: loan.id, event: 'start' },
+        { item: loan.id, event: 'solve' },
       ]),
     );
   });

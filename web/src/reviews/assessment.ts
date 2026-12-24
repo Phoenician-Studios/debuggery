@@ -5,8 +5,11 @@ import type { Decoy, ReviewPoint, ReviewRecording } from './recording.ts';
 export interface AssessedPoint {
   point: ReviewPoint;
   comments: readonly PlayerComment[];
-  /** `other-kind` means the player saw it and called it something else. */
-  outcome: 'found' | 'other-kind' | 'missed';
+  /**
+   * `other-kind` means the player saw it and called it something else. `skipped` is a nit they
+   * didn't mention, which is fine.
+   */
+  outcome: 'found' | 'other-kind' | 'missed' | 'skipped';
 }
 
 export interface AssessedDecoy {
@@ -48,10 +51,10 @@ export function assess(review: Review, { comments }: Pick<Draft, 'comments'>): A
 }
 
 function outcomeOf(
-  { kind }: ReviewPoint,
+  { kind, severity }: ReviewPoint,
   comments: readonly PlayerComment[],
 ): AssessedPoint['outcome'] {
-  if (comments.length === 0) return 'missed';
+  if (comments.length === 0) return severity === 'nit' ? 'skipped' : 'missed';
   return comments.some((comment) => comment.kind === kind) ? 'found' : 'other-kind';
 }
 

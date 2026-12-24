@@ -44,7 +44,7 @@ const waysIn: readonly WayIn[] = [
     name: 'Code review',
     href: reviewsHref,
     about: 'Read a pull request, comment on it and say what you’d change.',
-    amount: `${reviews.length} pull request, about ${reviews[0]?.minutes} minutes`,
+    amount: `${reviews.length} pull requests, from ${Math.min(...reviews.map(({ minutes }) => minutes))} minutes`,
   },
   {
     id: 'interviews',

@@ -37,6 +37,7 @@ export function ReviewerComment({ assessed }: { assessed: AssessedPoint }) {
         <strong>{point.severity}</strong>, {severityAbout[point.severity]}
       </p>
       {outcome === 'missed' && <p className="review-comment__missed">You didn’t mention this.</p>}
+      {outcome === 'skipped' && <p>You didn’t mention this, and that’s fine.</p>}
       <blockquote>{point.comment}</blockquote>
       <p>{point.explanation}</p>
       {point.failingTest && (
