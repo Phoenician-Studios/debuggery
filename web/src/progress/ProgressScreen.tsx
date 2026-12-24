@@ -49,14 +49,14 @@ export default function ProgressScreen({ store, account }: ProgressScreenProps) 
         <h2 id="practice-heading">Practice</h2>
         <ul className="progress">
           {practice.map((activity) => (
-            <ActivityRow key={activity.href} activity={activity} done="solved" />
+            <ActivityRow key={activity.href} activity={activity} />
           ))}
         </ul>
       </section>
       <section aria-labelledby="reading-heading">
         <h2 id="reading-heading">Reading</h2>
         <ul className="progress">
-          <ActivityRow activity={reading} done="read" />
+          <ActivityRow activity={reading} />
         </ul>
       </section>
       <SkillList skills={skillProgressOf(store)} />
@@ -64,8 +64,8 @@ export default function ProgressScreen({ store, account }: ProgressScreenProps) 
   );
 }
 
-function ActivityRow({ activity, done }: { activity: Activity; done: 'solved' | 'read' }) {
-  const { title, href, parts, next } = activity;
+function ActivityRow({ activity }: { activity: Activity }) {
+  const { title, href, done, parts, next } = activity;
   const doneCount = parts.filter(({ isDone }) => isDone).length;
   return (
     <li className="progress__row">

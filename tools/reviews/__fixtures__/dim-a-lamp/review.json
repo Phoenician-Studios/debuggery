@@ -1,0 +1,50 @@
+{
+  "id": "dim-a-lamp",
+  "title": "Dim the lamp",
+  "stack": "TypeScript",
+  "difficulty": "easy",
+  "concepts": ["control-flow"],
+  "minutes": 2,
+  "summary": "A lamp can be dimmed.",
+  "author": "Ida",
+  "project": "A lamp.",
+  "description": { "intro": "The lamp can be dimmed.", "points": ["It stops at off."] },
+  "takeaway": "Try the smallest value.",
+  "lessons": [],
+  "points": [
+    {
+      "id": "below-zero",
+      "kind": "correctness",
+      "severity": "blocking",
+      "title": "The lamp goes below off",
+      "comment": "Could this stop at zero?",
+      "explanation": "Dimming 2 by 3 gives -1.",
+      "lines": [{ "file": "src/lamp.ts", "code": "return level - by;" }],
+      "failingTest": "stops at off"
+    },
+    {
+      "id": "negative-untested",
+      "kind": "missing-test",
+      "severity": "non-blocking",
+      "title": "Nothing tests a negative step",
+      "comment": "Could you add a test for a negative step?",
+      "explanation": "Without the rule, all tests pass.",
+      "lines": [{ "file": "src/lamp.ts", "code": "if (by < 0) return level;" }],
+      "anywhereIn": "test/lamp.test.ts",
+      "untestedRule": "negative-rule"
+    }
+  ],
+  "decoys": [
+    {
+      "id": "step-of-zero",
+      "lines": [
+        {
+          "file": "src/lamp.ts",
+          "code": "export function dim(level: number, by: number): number {"
+        }
+      ],
+      "reply": "A step of zero changes nothing.",
+      "passingTest": "leaves the lamp alone for a step of zero"
+    }
+  ]
+}
