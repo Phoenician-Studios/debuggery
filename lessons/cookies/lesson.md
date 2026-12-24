@@ -50,7 +50,7 @@ Whoever has the id is treated as Ines. That's why the rest of the header matters
 
 The browser adds cookies by itself. So if you're signed in to your bank, and another page sends a form to the bank's address, the bank would see your cookie and believe that it was you. That's CSRF.
 
-`SameSite=Lax` stops it for forms, because the cookie stays behind. It still travels when you follow a link, so that you arrive signed in. That's one more reason why a `GET` must never change anything. Many sites also put a random **CSRF token** into their own forms, which another site can't know.
+`SameSite=Lax` stops that form, because the cookie stays behind. It still travels when you follow a link, so that you arrive signed in. That's one more reason why a `GET` must never change anything. So it's one layer, not the whole defense. Many sites also put a random **CSRF token** into their own forms, which another site can't know.
 
 ## Sessions or tokens
 
@@ -64,7 +64,7 @@ The other common way is a signed token, usually a **JWT** (JSON Web Token). It h
 
 Neither is safer by itself. For a website with its own server, a session cookie is the simpler choice. Tokens are useful when several services have to check who's calling. They should expire after minutes, because it's hard to take them back.
 
-Don't keep either of them in `localStorage` if you can use an `HttpOnly` cookie. Any script on the page can read `localStorage`.
+Don't keep either of them in `localStorage` if you can use an `HttpOnly` cookie. Any script on the page can read `localStorage` and send the id somewhere else. An injected script can still act in the member's name while the page is open, so preventing XSS comes first.
 
 ## Explain it
 
