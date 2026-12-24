@@ -191,7 +191,9 @@ Each site has a GitHub OAuth app of its own. Until a site has both secrets, its 
 
 To try it on your own machine, make a third app for `http://localhost:8787`, put the same two names in `.dev.vars` (never committed), then run `pnpm build` and `pnpm preview:api`.
 
-The code players write runs on the site's origin, so `web/public/_headers` stops that script from making requests. `pnpm build` fails if that rule stops matching.
+`web/public/_headers` says what a browser lets the site do: run its own scripts and Cloudflare's visitor count, and nothing from anywhere else. No other site can show it in a frame, and dev asks search engines to stay away. The browser tests fail when the policy blocks something the site needs. The code players write runs on the site's origin, so its script has a rule of its own that stops it from making requests. `pnpm build` fails if either rule is missing, and prints the hash to add when the script in `index.html` changes.
+
+Files in `/assets` have a hash in their name, but browsers still ask whether they've changed. Don't tell browsers to keep them for good. For a moment after a release, Cloudflare can answer a request for a new file with the home page, and a browser would hold on to that too.
 
 ### Feedback
 
