@@ -22,14 +22,18 @@ interface Evening {
 /** Steps through the samples of an evening, by hand or by itself. */
 export function useReplay({ id, sampleCount, start }: Evening): Replay {
   const last = Math.max(0, sampleCount - 1);
-  const [moved, setMoved] = useState({ id, now: start, wantsToPlay: false });
-  const { now, wantsToPlay } = moved.id === id ? moved : { now: start, wantsToPlay: false };
+  const atStart = { id, now: start, wantsToPlay: false };
+  const [position, setPosition] = useState(atStart);
+  const isAnother = position.id !== id;
+  // Forgotten right away, because numbers start again at 1 after starting over.
+  if (isAnother) setPosition(atStart);
+  const { now, wantsToPlay } = isAnother ? atStart : position;
   const isPlaying = wantsToPlay && now < last;
 
   useEffect(() => {
     if (!isPlaying) return;
     const timer = setInterval(
-      () => setMoved((from) => ({ ...from, now: Math.min(last, from.now + 1) })),
+      () => setPosition((from) => ({ ...from, now: Math.min(last, from.now + 1) })),
       millisecondsPerSample,
     );
     return () => clearInterval(timer);
@@ -38,8 +42,8 @@ export function useReplay({ id, sampleCount, start }: Evening): Replay {
   return {
     now,
     isPlaying,
-    show: (sample) => setMoved({ id, now: sample, wantsToPlay: false }),
+    show: (sample) => setPosition({ id, now: sample, wantsToPlay: false }),
     toggle: () =>
-      setMoved({ id, now: !isPlaying && now >= last ? 0 : now, wantsToPlay: !isPlaying }),
+      setPosition({ id, now: !isPlaying && now >= last ? 0 : now, wantsToPlay: !isPlaying }),
   };
 }

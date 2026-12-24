@@ -49,3 +49,15 @@ it('opens another evening at its own start, without playing', () => {
   wait(200);
   expect(result.current).toMatchObject({ now: 30, isPlaying: false });
 });
+
+it('forgets where it was when the same number comes back for another evening', () => {
+  const first = { id: 1, sampleCount: 100, start: 0 };
+  const { result, rerender } = renderHook(useReplay, {
+    initialProps: first as Parameters<typeof useReplay>[0],
+  });
+  act(() => result.current.show(80));
+  act(() => result.current.toggle());
+  rerender({ id: undefined, sampleCount: 0, start: 0 });
+  rerender({ ...first, start: 30 });
+  expect(result.current).toMatchObject({ now: 30, isPlaying: false });
+});
