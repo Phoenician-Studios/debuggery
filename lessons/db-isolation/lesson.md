@@ -188,7 +188,7 @@ Ben's transaction failed. When he tries again, he'll see that he's the only one 
 
 ## Choosing
 
-A higher level isn't free. With `repeatable read` and `serializable`, your code has to be ready to run a transaction again when it's refused. With `read committed`, you have to prevent [lost updates](#/lessons/db-lost-updates) yourself.
+A higher level isn't free. With `repeatable read` and `serializable`, your code has to be ready to run a transaction again when it's refused. With `read committed`, you have to prevent [lost updates](/#/lessons/db-lost-updates) yourself.
 
 Most applications stay on the default and protect the few places that matter with a constraint, a single `update` or `for update`. Reach for `serializable` when a rule covers several rows and you can't write it as a constraint.
 

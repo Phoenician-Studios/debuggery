@@ -11,8 +11,8 @@ export const viewHrefs: Record<BugHuntView, string> = {
 };
 
 /** The view an address shows, or undefined when it's neither. */
-export function viewAt(hash: string): BugHuntView | undefined {
-  const { screen } = parseRoute(hash);
+export function viewAt(address: string): BugHuntView | undefined {
+  const { screen } = parseRoute(address);
   if (screen === 'list') return 'list';
   return screen === 'map' ? 'galaxy' : undefined;
 }

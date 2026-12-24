@@ -5,15 +5,15 @@ import { placeOf, sections } from './places.ts';
 import { SectionIcon } from './SectionIcon.tsx';
 
 interface SiteHeaderProps {
-  hash: string;
+  address: string;
   /** Where Bug Hunt opens: the galaxy, or the list for someone who used that last. */
   bugHuntHref: string;
   session: Session | null;
 }
 
 /** The logo, the menu and the player's account. On a phone the menu is a bar at the bottom of the screen. */
-export function SiteHeader({ hash, bugHuntHref, session }: SiteHeaderProps) {
-  const { section, isWorkspace } = placeOf(hash);
+export function SiteHeader({ address, bugHuntHref, session }: SiteHeaderProps) {
+  const { section, isWorkspace } = placeOf(address);
   return (
     <header className="site-header" data-workspace={isWorkspace}>
       <a className="site-header__name" href={homeHref}>

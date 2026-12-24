@@ -152,7 +152,7 @@ What JPA does with an entity depends on its state:
 
 ## Lazy loading
 
-An entity can refer to others, such as an order to its lines. With **lazy loading**, JPA only fetches those when you first use them. That takes an open persistence context, so using them later throws a `LazyInitializationException`. It's also how a loop ends up sending a query for every item. [The N+1 query problem](#/lessons/spring-fetching) shows that, and how to load everything at once.
+An entity can refer to others, such as an order to its lines. With **lazy loading**, JPA only fetches those when you first use them. That takes an open persistence context, so using them later throws a `LazyInitializationException`. It's also how a loop ends up sending a query for every item. [The N+1 query problem](/#/lessons/spring-fetching) shows that, and how to load everything at once.
 
 ## Habits that pay off
 

@@ -20,7 +20,7 @@ function renderLevel() {
       startsScored
       onScoredChange={() => undefined}
       level={level}
-      wayBack={{ name: 'All galaxies', href: '#/' }}
+      wayBack={{ name: 'All galaxies', href: '/#/' }}
       next={null}
       onAction={() => undefined}
       onSolved={() => undefined}

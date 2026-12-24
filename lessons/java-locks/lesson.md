@@ -36,7 +36,7 @@ void main() {
 
 500 tasks tried, and exactly 10 succeeded. Without the lock, two of them could both see the last 10 coins, and both take them.
 
-`describe` is synchronized as well, and that part is often forgotten. A lock only works when everyone who touches the fields uses it, readers included. Without it, a reader could see the coins already gone and the note not there yet. It might even go on seeing old values, because without a lock nothing guarantees [visibility](#/lessons/java-threads).
+`describe` is synchronized as well, and that part is often forgotten. A lock only works when everyone who touches the fields uses it, readers included. Without it, a reader could see the coins already gone and the note not there yet. It might even go on seeing old values, because without a lock nothing guarantees [visibility](/#/lessons/java-threads).
 
 For a single flag, such as `private volatile boolean stopped`, `volatile` is enough: every read sees the latest write. It doesn't make `count++` safe.
 

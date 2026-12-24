@@ -28,7 +28,7 @@ export default function FeedbackScreen({ page }: FeedbackScreenProps) {
   const [isSent, setIsSent] = useState(false);
   return (
     <article className="feedback-page">
-      <a className="back-link" href={page ? `#${page}` : universeHref}>
+      <a className="back-link" href={page ? `/#${page}` : universeHref}>
         ← {page ? 'Back to where you were' : 'Bug Hunt'}
       </a>
       <h1 ref={headingRef} tabIndex={-1}>

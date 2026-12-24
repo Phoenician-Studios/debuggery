@@ -2,7 +2,7 @@
 
 The number picks a slot in an array. To look a key up, the map does the same sum and goes to the same slot, without looking through the rest.
 
-Two keys can end up in the same slot. That's called a collision, and it's normal: there are far more possible keys than slots. It also happens [much sooner than you'd expect](#/lessons/math-collisions). The builds below differ in what they do about it.
+Two keys can end up in the same slot. That's called a collision, and it's normal: there are far more possible keys than slots. It also happens [much sooner than you'd expect](/#/lessons/math-collisions). The builds below differ in what they do about it.
 
 ## What matters most
 

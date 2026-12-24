@@ -2,46 +2,56 @@
 import { expect, it, vi } from 'vitest';
 import {
   adminHref,
+  currentAddress,
   galaxyHref,
   homeHref,
   incidentHref,
   isHome,
   levelHref,
+  openAddress,
   parseRoute,
-  replaceHash,
+  replaceAddress,
   universeHref,
 } from './useHashRoute.ts';
 
 it.each([
   [universeHref, { screen: 'map' }],
-  ['#/somewhere-else', { screen: 'lost' }],
-  ['#/bug-hunt/Not Valid', { screen: 'lost' }],
+  ['/#/somewhere-else', { screen: 'lost' }],
+  ['/#/bug-hunt/Not Valid', { screen: 'lost' }],
   [galaxyHref('java'), { screen: 'map', galaxyId: 'java' }],
   [levelHref('pagination-gap'), { screen: 'level', levelId: 'pagination-gap' }],
   [incidentHref('charged-twice'), { screen: 'incident', incidentId: 'charged-twice' }],
   [adminHref, { screen: 'admin' }],
-])('reads %j', (hash, route) => {
-  expect(parseRoute(hash)).toEqual(route);
+])('reads %j', (address, route) => {
+  expect(parseRoute(address)).toEqual(route);
 });
 
 it.each([
-  ['', true],
-  ['#', true],
+  ['/', true],
   [homeHref, true],
   [universeHref, false],
-  ['#/somewhere-else', false],
-])('knows whether %j is the home page', (hash, expected) => {
-  expect(isHome(hash)).toBe(expected);
+  ['/#/somewhere-else', false],
+])('knows whether %j is the home page', (address, expected) => {
+  expect(isHome(address)).toBe(expected);
+});
+
+it('opens an address with a step for the Back button', () => {
+  window.history.replaceState(null, '', '/');
+  expect(currentAddress()).toBe('/');
+  const steps = window.history.length;
+  openAddress(universeHref);
+  expect(currentAddress()).toBe(universeHref);
+  expect(window.history.length).toBe(steps + 1);
 });
 
 it('replaces the address without adding to the history', () => {
   const onChange = vi.fn();
   window.addEventListener('hashchange', onChange);
   const steps = window.history.length;
-  replaceHash('#/dsa/stack/java');
+  replaceAddress('/#/dsa/stack/java');
   window.removeEventListener('hashchange', onChange);
 
-  expect(window.location.hash).toBe('#/dsa/stack/java');
+  expect(currentAddress()).toBe('/#/dsa/stack/java');
   expect(window.history.length).toBe(steps);
   expect(onChange).toHaveBeenCalledOnce();
 });

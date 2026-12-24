@@ -41,7 +41,7 @@ async function findTheBug(onLevel: Recording = level) {
       startsScored
       onScoredChange={() => undefined}
       level={onLevel}
-      wayBack={{ name: 'Map', href: '#/' }}
+      wayBack={{ name: 'Map', href: '/#/' }}
       next={null}
       onAction={() => undefined}
       onSolved={onSolved}
@@ -177,7 +177,7 @@ describe('Writing your own fix', () => {
         startsScored
         onScoredChange={() => undefined}
         level={level}
-        wayBack={{ name: 'Map', href: '#/' }}
+        wayBack={{ name: 'Map', href: '/#/' }}
         next={null}
         onAction={() => undefined}
         onSolved={onSolved}

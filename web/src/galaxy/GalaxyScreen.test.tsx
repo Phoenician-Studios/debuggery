@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BugHunt } from '../bug-hunt/BugHunt.tsx';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import {
+  currentAddress,
   adminHref,
   galaxyHref,
   incidentHref,
@@ -215,8 +216,8 @@ describe('inside a galaxy', () => {
     await user.click(
       required(document.getElementById(`star-${level.id}`), 'the row for the Level'),
     );
-    expect(window.location.hash).toBe(galaxyHref('javascript'));
-    await waitFor(() => expect(window.location.hash).toBe(levelHref(level.id)), { timeout: 3000 });
+    expect(currentAddress()).toBe(galaxyHref('javascript'));
+    await waitFor(() => expect(currentAddress()).toBe(levelHref(level.id)), { timeout: 3000 });
   });
 
   it('still opens the Level when the view is reset on the way there', async () => {
@@ -229,7 +230,7 @@ describe('inside a galaxy', () => {
       required(document.getElementById(`star-${level.id}`), 'the row for the Level'),
     );
     await user.click(screen.getByRole('button', { name: 'Fit the view again' }));
-    await waitFor(() => expect(window.location.hash).toBe(levelHref(level.id)), { timeout: 3000 });
+    await waitFor(() => expect(currentAddress()).toBe(levelHref(level.id)), { timeout: 3000 });
   });
 
   it('forgets a flight when the player goes somewhere else', async () => {

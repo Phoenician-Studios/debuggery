@@ -76,9 +76,9 @@ describe('App', () => {
     [incidentsHref, 'Incidents', 'Incidents'],
     [labsHref, 'System design labs', 'Labs'],
     [learnHref, 'Learn', 'Learn'],
-    ['#/lessons', 'Learn', 'Learn'],
+    ['/#/lessons', 'Learn', 'Learn'],
     [problemsHref, 'Problems', 'Learn'],
-    ['#/dsa', 'Data structures and algorithms in TypeScript', 'Learn'],
+    ['/#/dsa', 'Data structures and algorithms in TypeScript', 'Learn'],
     [progressHref, 'Progress', 'Progress'],
   ])('opens %s and marks its section in the menu', async (address, heading, section) => {
     goTo(address);
@@ -105,7 +105,7 @@ describe('App', () => {
     goTo(universeHref);
     render(<App />);
     await screen.findByRole('heading', { name: 'Find the bug' });
-    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '#/privacy');
+    expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/#/privacy');
     expect(screen.queryByRole('button', { name: /Sign in/ })).not.toBeInTheDocument();
   });
 
@@ -113,7 +113,7 @@ describe('App', () => {
     vi.stubGlobal('fetch', () =>
       Promise.resolve(Response.json({ signInAvailable: true, player: null })),
     );
-    window.history.replaceState(null, '', `/?sign-in=failed${progressHref}`);
+    window.history.replaceState(null, '', `/?sign-in=failed${progressHref.slice(1)}`);
     render(<App />);
     expect(await screen.findByText(/^Signing in with GitHub didn’t work/)).toBeInTheDocument();
     expect(await screen.findAllByRole('button', { name: 'Sign in with GitHub' })).toHaveLength(2);
@@ -131,15 +131,15 @@ describe('App', () => {
     await isTitled(`${level?.title} · Debuggery`);
     goTo(galaxyHref('java'));
     expect(document.title).toBe('Java · Bug Hunt · Debuggery');
-    goTo('#/learn');
+    goTo('/#/learn');
     await screen.findByRole('heading', { name: 'Learn' });
     expect(document.title).toBe('Learn · Debuggery');
-    goTo('#/lessons/generics');
+    goTo('/#/lessons/generics');
     await screen.findByRole('heading', { name: 'Generics' });
     await isTitled('Generics · JavaScript and TypeScript · Debuggery');
-    goTo('#/admin');
+    goTo('/#/admin');
     await isTitled('Admin view · Debuggery');
-    goTo('#/nowhere');
+    goTo('/#/nowhere');
     expect(document.title).toBe('Page not found · Debuggery');
     goTo('');
     expect(document.title).toBe('Debuggery');
@@ -197,14 +197,14 @@ describe('App', () => {
 
   it('opens the privacy page', () => {
     render(<App />);
-    goTo('#/privacy');
+    goTo('/#/privacy');
     expect(screen.getByRole('heading', { name: 'Privacy' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
   });
 
   it('opens the feedback form from a lesson, with the lesson’s address', async () => {
     const user = userEvent.setup();
-    goTo('#/lessons/closures');
+    goTo('/#/lessons/closures');
     render(<App />);
     await user.click(screen.getByRole('link', { name: 'Feedback' }));
     expect(await screen.findByRole('heading', { name: 'Feedback' })).toHaveFocus();

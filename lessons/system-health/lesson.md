@@ -33,7 +33,7 @@ lesson: 4 of 5 good
 average time: 590 ms
 ```
 
-Look at each thing people do on its own. Put together, half of the requests were good, and you'd have to dig to learn that nobody can sign in. The failed sign-ins are also the fastest requests in the list, so a chart of the average time would have looked better than usual. [Averages and percentiles](#/lessons/math-percentiles) has more on what an average hides.
+Look at each thing people do on its own. Put together, half of the requests were good, and you'd have to dig to learn that nobody can sign in. The failed sign-ins are also the fastest requests in the list, so a chart of the average time would have looked better than usual. [Averages and percentiles](/#/lessons/math-percentiles) has more on what an average hides.
 
 A request that takes four seconds counts as bad here, even though it worked in the end. The 404 counts as good, because the app answered correctly that there's no such lesson.
 

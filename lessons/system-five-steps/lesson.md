@@ -149,11 +149,11 @@ And how would you know? Watch the share of stations whose latest reading is over
 
 ## Where each step goes deeper
 
-- **Requirements:** [Monitoring and SLOs](#/lessons/system-health) turns a promise into a number you can check.
-- **Rough numbers:** [Back-of-the-envelope estimation](#/lessons/system-estimating) does the sums for a bigger site.
-- **API and data:** [Sharding](#/lessons/system-splitting-data) shows what happens when the calls and the data don't match.
-- **Overall design:** [Load balancing](#/lessons/system-load-balancing), [Caching](#/lessons/system-caching) and [Message queues](#/lessons/system-queues) are the boxes you'll reach for most, with what each one costs.
-- **Bottlenecks and trade-offs:** [Timeouts and retries](#/lessons/system-retries) and [Message ordering](#/lessons/system-message-order) cover two of the most common ways.
+- **Requirements:** [Monitoring and SLOs](/#/lessons/system-health) turns a promise into a number you can check.
+- **Rough numbers:** [Back-of-the-envelope estimation](/#/lessons/system-estimating) does the sums for a bigger site.
+- **API and data:** [Sharding](/#/lessons/system-splitting-data) shows what happens when the calls and the data don't match.
+- **Overall design:** [Load balancing](/#/lessons/system-load-balancing), [Caching](/#/lessons/system-caching) and [Message queues](/#/lessons/system-queues) are the boxes you'll reach for most, with what each one costs.
+- **Bottlenecks and trade-offs:** [Timeouts and retries](/#/lessons/system-retries) and [Message ordering](/#/lessons/system-message-order) cover two of the most common ways.
 
 ## What to weigh up
 
