@@ -10,6 +10,7 @@ import { runInPlace } from '../runner/runInPlace.ts';
 import type { RunResult } from '../runner/project.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { guessLine } from '../test/guessLine.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
 import { LevelScreen } from './LevelScreen.tsx';
@@ -46,7 +47,8 @@ async function findTheBug(onLevel: Recording = level) {
       startRun={startRun}
     />,
   );
-  await userEvent.click(
+  await guessLine(
+    userEvent,
     screen.getByRole('button', { name: new RegExp(`^Line ${onLevel.fault.line}: `) }),
   );
   return { container, onSolved };
@@ -180,7 +182,8 @@ describe('Writing your own fix', () => {
         startRun={slowRun}
       />,
     );
-    await userEvent.click(
+    await guessLine(
+      userEvent,
       screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}: `) }),
     );
     await type(fixOption('move-on-read'));

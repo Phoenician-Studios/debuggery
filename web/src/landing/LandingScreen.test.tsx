@@ -9,6 +9,7 @@ import { incidentHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.
 import { sections } from '../menu/places.ts';
 import { blueprintHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { guessLine } from '../test/guessLine.ts';
 import { LandingScreen } from './LandingScreen.tsx';
 import { incidentId, orderLogs } from './orderLogs.ts';
 
@@ -77,9 +78,10 @@ describe('LandingScreen', () => {
   it('lets a visitor solve a bug, with a reply to every click', async () => {
     const user = userEvent.setup();
     const { container } = render(<LandingScreen store={inMemoryStore()} />);
-    const reply = screen.getByText('Pick the line that’s wrong.');
+    const reply = screen.getByRole('status');
+    expect(screen.getByText('Select the line that’s wrong.')).toBeInTheDocument();
 
-    await user.click(line(2));
+    await guessLine(user, line(2));
     expect(reply).toHaveTextContent('That line is fine. Every coffee adds one stamp.');
     expect(screen.queryByRole('button', { name: /^Line 2:/ })).not.toBeInTheDocument();
 
@@ -87,7 +89,7 @@ describe('LandingScreen', () => {
     expect(screen.getByText('stamps = 10, isFree = false')).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
-    await user.click(line(3));
+    await guessLine(user, line(3));
     expect(screen.getByText('You found it.')).toHaveFocus();
     expect(screen.getByRole('link', { name: /Now try a real one/ })).toHaveAttribute(
       'href',

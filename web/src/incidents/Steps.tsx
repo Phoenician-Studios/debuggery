@@ -5,7 +5,7 @@ const steps: (Step & { stage: Stage })[] = [
   {
     stage: 'find-the-cause',
     name: 'Find the cause',
-    how: 'Look through the evidence, then click the line of code that lets this happen.',
+    how: 'Look through the evidence, then select the line of code that lets this happen.',
   },
   { stage: 'pick-the-fix', name: 'Pick a fix', how: 'Only one of them survives the hidden tests.' },
   {

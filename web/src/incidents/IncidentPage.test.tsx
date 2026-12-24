@@ -8,6 +8,7 @@ import { incidentHref, levelHref } from '../bug-hunt/useHashRoute.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { loadTravelLog } from '../galaxy/travelLog.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { guessLine } from '../test/guessLine.ts';
 import { goTo } from '../test/goTo.ts';
 import { saveCaseFile } from './caseFile.ts';
 import { loadIncident } from './loadIncident.ts';
@@ -63,10 +64,12 @@ describe('an incident', () => {
     await user.click(screen.getByRole('tab', { name: 'Code' }));
     await user.click(screen.getByRole('button', { name: 'config.ts' }));
     await user.click(screen.getByRole('button', { name: /paymentTimeoutMs = 2_000/ }));
+    expect(screen.queryByText(/This is what set it off tonight/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /is the problem$/ }));
     expect(screen.getByText(/This is what set it off tonight/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'payments.ts' }));
-    await user.click(screen.getByRole('button', { name: /idempotencyKey: newKey\(\)/ }));
+    await guessLine(user, screen.getByRole('button', { name: /idempotencyKey: newKey\(\)/ }));
     expect(screen.getByRole('heading', { name: 'How would you fix it?' })).toHaveFocus();
 
     const rollBack = screen.getByRole('button', { name: /Roll back deploy 413/ });
@@ -115,6 +118,16 @@ describe('an incident', () => {
     const { container } = await openIncident(store);
     expect(screen.getByRole('region', { name: /1 failed/ })).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('lets go of the selected line when another file is opened', async () => {
+    const { user } = await openIncident();
+    await user.click(screen.getByRole('tab', { name: 'Code' }));
+    await user.click(screen.getByRole('button', { name: 'config.ts' }));
+    await user.click(screen.getByRole('button', { name: /paymentTimeoutMs = 2_000/ }));
+    expect(screen.getByRole('button', { name: /is the problem$/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'payments.ts' }));
+    expect(screen.queryByRole('button', { name: /is the problem$/ })).not.toBeInTheDocument();
   });
 
   it('welcomes someone new with free hints and an easier bug', async () => {

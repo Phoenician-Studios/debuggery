@@ -7,6 +7,7 @@ import { usePageHeading } from '../practice/usePageHeading.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { BuggyLine } from './BuggyLine.tsx';
 import { CodeFile } from './CodeFile.tsx';
+import { ConfirmLine } from './ConfirmLine.tsx';
 import { comfortAfter, describeLatest } from './feedback.ts';
 import { FixChoices } from './FixChoices.tsx';
 import { FixPanel } from './FixPanel.tsx';
@@ -25,6 +26,7 @@ import { practicedScore } from './progress.ts';
 import { ScoredChoice } from './ScoredChoice.tsx';
 import { scoringRules } from './scoring.ts';
 import { SolvedPanel } from './SolvedPanel.tsx';
+import { useLineSelection } from './useLineSelection.ts';
 import { WriteFix } from './WriteFix.tsx';
 import { Workspace } from '../workspace/Workspace.tsx';
 import type { StartRun } from '../runner/useProjectRunner.ts';
@@ -55,6 +57,7 @@ export function LevelScreen({
     (state: RoundState, action: RoundAction) => playMove(level, state, action),
     newRound,
   );
+  const selection = useLineSelection();
   const [isScored, setIsScored] = useState(startsScored);
   const fixes = useMemo(() => shuffleFixes(level.fixes, level.id), [level]);
   const score = isScored ? currentScore(round) : practicedScore;
@@ -84,7 +87,8 @@ export function LevelScreen({
       round={round}
       isScored={isScored}
       fault={level.fault}
-      onMove={dispatch}
+      selection={selection}
+      onOpenProbe={(probeId) => dispatch({ type: 'open-probe', probeId })}
     />
   );
   const choices = (
@@ -218,6 +222,14 @@ export function LevelScreen({
           </Fragment>
         );
       })}
+      {round.stage === 'find-the-line' && (
+        <ConfirmLine
+          selection={selection}
+          onConfirm={(line) => dispatch({ type: 'accuse-line', line })}
+        >
+          Select a line. It only counts once you confirm it.
+        </ConfirmLine>
+      )}
     </Workspace>
   );
 }
@@ -228,7 +240,7 @@ function promptFor(stage: RoundStage, { fault, leads }: Recording, isScored: boo
     case 'find-the-line':
       return (
         <>
-          <strong>Click the line with the bug.</strong>{' '}
+          <strong>Which line has the bug?</strong>{' '}
           {isScored ? (
             <>
               A wrong line costs {scoringRules.perWrongLine} points

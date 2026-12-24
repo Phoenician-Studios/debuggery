@@ -8,6 +8,7 @@
   /* Cream is for the one thing to do next, violet for what's chosen or focused. */
   --starlight: #ffe8b9;
   --accent: #9b87f5;
+  --accent-shade: #312f52;
   /* Text on cream, violet or any other light color. */
   --on-light: #1b1408;
   --good: #5cd6a0;
@@ -1700,10 +1701,56 @@ main {
   font-family: inherit;
 }
 
-.code-line--accusable:hover,
-.code-line--accusable:focus-visible {
+/* Keeps a line that takes focus clear of the bar under it. */
+.code-line--selectable {
+  scroll-margin-bottom: 5rem;
+}
+
+.code-line--selectable:hover,
+.code-line--selectable:focus-visible {
   background: var(--panel-raised);
   box-shadow: inset 3px 0 var(--accent);
+}
+
+.code-line--selected,
+.code-line--selected:is(:hover, :focus-visible) {
+  background: var(--accent-shade);
+  box-shadow:
+    inset 4px 0 var(--accent),
+    inset 0 0 0 1px var(--accent);
+}
+
+.code-line--selected .code-line__number {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.confirm-line {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4.25rem;
+  padding-block: 0.6rem;
+  background: var(--space);
+}
+
+@media (width < 24rem) {
+  .confirm-line {
+    gap: 0.5rem;
+  }
+
+  .confirm-line .button {
+    padding-inline: 0.75rem;
+    font-size: 0.9375rem;
+  }
+}
+
+.confirm-line p {
+  margin: 0;
+  color: var(--ink-soft);
 }
 
 .code-line:focus-visible {
@@ -1794,7 +1841,7 @@ main {
   }
 }
 
-/* A mistaken tap costs points, so give fingers more room than a mouse needs. */
+/* Fingers need more room than a mouse does. */
 @media (pointer: coarse) {
   .code-line {
     min-height: 2.25rem;

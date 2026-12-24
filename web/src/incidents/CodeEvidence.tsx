@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { CodeFile } from '../bug-hunt/CodeFile.tsx';
+import { ConfirmLine } from '../bug-hunt/ConfirmLine.tsx';
 import type { LineRef } from '../bug-hunt/round.ts';
+import { useLineSelection } from '../bug-hunt/useLineSelection.ts';
 import type { Investigation } from './investigation.ts';
 import type { IncidentRecording } from './recording.ts';
 
@@ -15,6 +17,7 @@ export function CodeEvidence({ incident, investigation, onAccuse }: CodeEvidence
   const { stage, wrongLines } = investigation;
   const isHunting = stage === 'find-the-cause';
   const [openPath, setOpenPath] = useState(files[0]?.path);
+  const selection = useLineSelection();
   const file = files.find(({ path }) => path === openPath);
 
   return (
@@ -22,7 +25,7 @@ export function CodeEvidence({ incident, investigation, onAccuse }: CodeEvidence
       <p className="evidence__about">
         The code that’s live right now.{' '}
         {isHunting
-          ? 'When you think you’ve found the line that causes this, click it.'
+          ? 'One line in it causes this.'
           : `The cause is on line ${fault.line} of ${fault.file}.`}
       </p>
       <div className="file-picker" role="group" aria-label="Files">
@@ -31,7 +34,10 @@ export function CodeEvidence({ incident, investigation, onAccuse }: CodeEvidence
             key={path}
             type="button"
             aria-pressed={path === openPath}
-            onClick={() => setOpenPath(path)}
+            onClick={() => {
+              setOpenPath(path);
+              selection.reset();
+            }}
           >
             {path.split('/').at(-1)}
           </button>
@@ -48,8 +54,13 @@ export function CodeEvidence({ incident, investigation, onAccuse }: CodeEvidence
           }}
           fault={fault}
           isScored={false}
-          onMove={(move) => move.type === 'accuse-line' && onAccuse(move.line)}
+          selection={selection}
         />
+      )}
+      {isHunting && (
+        <ConfirmLine selection={selection} onConfirm={onAccuse}>
+          Select a line. It only counts once you confirm it.
+        </ConfirmLine>
       )}
     </>
   );

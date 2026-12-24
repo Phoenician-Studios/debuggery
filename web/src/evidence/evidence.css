@@ -1,7 +1,8 @@
 /* What a system leaves behind: logs and tables, in tabs. Incidents and Blueprints show them. */
 
 .tabs {
-  overflow: hidden;
+  /* Rounds the corners like hidden does, but lets something inside stay in view. */
+  overflow: clip;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--code-bg);
@@ -55,7 +56,7 @@
   --inset: 1.25rem;
 }
 
-.tabs__panel > :not(.log-lines, .code-file) {
+.tabs__panel > :not(.log-lines, .code-file, .confirm-line) {
   margin-inline: var(--inset);
 }
 
