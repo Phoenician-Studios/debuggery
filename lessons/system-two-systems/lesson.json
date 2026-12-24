@@ -1,7 +1,7 @@
 {
   "id": "system-two-systems",
   "track": "system-design",
-  "order": 12,
+  "order": 14,
   "stage": "when-data-is-in-two-places",
   "buildsOn": ["system-idempotency", "system-queues"],
   "title": "Dual writes and the outbox pattern",

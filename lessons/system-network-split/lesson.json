@@ -1,7 +1,7 @@
 {
   "id": "system-network-split",
   "track": "system-design",
-  "order": 14,
+  "order": 16,
   "stage": "when-data-is-in-two-places",
   "buildsOn": ["system-replicas"],
   "title": "Network partitions and the CAP theorem",

@@ -1,12 +1,12 @@
 {
   "id": "system-estimating",
   "track": "system-design",
-  "order": 15,
+  "order": 17,
   "stage": "putting-it-together",
   "buildsOn": ["system-five-steps", "system-splitting-data"],
   "title": "Back-of-the-envelope estimation",
   "summary": "Working out how big a system has to be, before you argue about how to build it.",
-  "terms": ["capacity planning", "back-of-the-envelope"],
+  "terms": ["capacity planning", "back-of-the-envelope", "object storage", "CDN"],
   "minutes": 8,
   "concepts": ["estimating"]
 }

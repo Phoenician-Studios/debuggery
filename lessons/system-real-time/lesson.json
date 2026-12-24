@@ -1,0 +1,12 @@
+{
+  "id": "system-real-time",
+  "track": "system-design",
+  "order": 9,
+  "stage": "when-traffic-grows",
+  "buildsOn": ["system-load-balancing", "system-queues"],
+  "title": "Real-time updates",
+  "summary": "Polling, long polling, server-sent events and WebSockets, and what each one costs.",
+  "terms": ["WebSocket", "server-sent events", "SSE", "long polling", "server push", "pub/sub"],
+  "minutes": 10,
+  "concepts": ["message-queues"]
+}

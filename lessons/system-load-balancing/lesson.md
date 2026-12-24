@@ -31,7 +31,7 @@ reload 4: hello Ines
 
 One server knows Ines and the other has never met her. Nothing was wrong with this code while there was only one server.
 
-You could ask the load balancer to send each person to the same server every time, which is called a sticky session. It's a quick fix, and it comes back to bite when that server restarts and everyone on it is signed out. The lasting fix is to keep nothing in a server that the next request needs. Put the sessions in a database or a shared cache, or in a signed cookie that the browser brings along. Then any server can answer anyone, and you can add, restart or lose one without people noticing. Servers like that are called stateless.
+You could ask the load balancer to send each person to the same server every time, which is called a sticky session. It's a quick fix, and it fails when that server restarts and everyone on it is signed out. The lasting fix is to keep nothing in a server that the next request needs. Put the sessions in a database or a shared cache, or in a signed cookie that the browser brings along. Then any server can answer anyone, and you can add, restart or lose one without people noticing. Servers like that are called stateless. They're what makes **horizontal scaling** work, which is adding more servers. The other way to grow is **vertical scaling**, moving to one bigger server.
 
 Sessions are the famous case. Files saved to the server's own disk go wrong the same way, so keep them in storage that every server can reach. The same goes for a job that runs every night at 2:00, because now it runs twice. Let one place decide who runs it, such as a lock in the database.
 
@@ -104,8 +104,8 @@ All three servers share that database. When it stumbles, they all fail the check
 - **How many can you lose?** With three servers at 80%, losing one leaves two that would need to run at 120%. Leave enough room for one to go. [Queueing: why busy servers slow down](#/lessons/math-queues) shows why you want even more room than that.
 - **Let a server finish.** Before a restart, stop sending it new requests and wait for the ones it has. Otherwise every release drops a few.
 - **Start gently.** A server that has just started has cold caches. Give it a small share at first.
-- **Who balances the load balancer?** One of them is one thing that can fail. The ones you rent usually come as several. If you run your own, run two.
-- **Do you need this yet?** One bigger server is simpler than three, and it goes further than most people expect. The best early reason for a second is that the first one can restart.
+- **Who balances the load balancer?** If there's only one, everything stops when it fails. A part like that is called a **single point of failure**. The ones you rent usually come as several. If you run your own, run two.
+- **Do you need this yet?** One bigger server is simpler than three, and it goes further than most people expect. But there's a biggest one you can buy, and it's still a single point of failure. The best early reason for a second is that the first one can restart.
 
 **Try it:** in the second example, make the third server fail instantly by giving it 0 seconds. Where do most of the visitors end up now?
 
