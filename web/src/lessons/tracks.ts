@@ -104,13 +104,25 @@ const tracks: Readonly<Record<TrackId, Track>> = {
     ],
   },
   browser: {
-    name: 'The browser',
-    about: 'What a browser does with your page, and what can go wrong there.',
+    name: 'HTML, CSS and the browser',
+    about: 'What a browser does with your page. The examples ran in Chromium.',
     after: 'javascript',
     codeBlock: 'ts',
     language: 'typescript',
     runsInBrowser: false,
     stages: [
+      {
+        id: 'structure',
+        name: 'Structure',
+        goal: 'Pick elements that a keyboard and a screen reader can use without extra code.',
+        depth: 'basics',
+      },
+      {
+        id: 'style-and-layout',
+        name: 'Style and layout',
+        goal: 'Predict which rule wins, how big a box gets and what ends up in front.',
+        depth: 'basics',
+      },
       {
         id: 'a-page-that-responds',
         name: 'A page that responds',

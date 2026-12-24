@@ -1,0 +1,19 @@
+{
+  "id": "browser-stacking",
+  "track": "browser",
+  "order": 4,
+  "stage": "style-and-layout",
+  "buildsOn": [],
+  "title": "Stacking contexts and z-index",
+  "summary": "Why z-index: 9999 can still end up behind something, and what to do about it.",
+  "terms": [
+    "z-index",
+    "stacking context",
+    "isolation: isolate",
+    "top layer",
+    "position",
+    "overlapping elements"
+  ],
+  "minutes": 6,
+  "concepts": ["css"]
+}

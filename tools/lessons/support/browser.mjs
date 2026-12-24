@@ -1,5 +1,5 @@
 /**
- * Loaded before a browser, React or Angular example. Gives Node the parts of a browser that rendering
+ * Loaded before a React or Angular example. Gives Node the parts of a browser that rendering
  * needs, the same way this repo's component tests do.
  */
 import { JSDOM } from 'jsdom';

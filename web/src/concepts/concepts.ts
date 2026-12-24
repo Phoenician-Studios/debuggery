@@ -91,6 +91,11 @@ const concepts = {
   transactions: { name: 'Transactions', about: 'Changes that are all saved or none of them.' },
   state: { name: 'State', about: 'The data a component keeps while it is on the screen.' },
   effects: { name: 'Effects', about: 'Keeping something outside in step with the state.' },
+  accessibility: {
+    name: 'Accessibility',
+    about: 'Pages that work with a keyboard and with a screen reader.',
+  },
+  css: { name: 'CSS', about: 'Which styles apply, and where the boxes go.' },
   events: { name: 'DOM events', about: 'Clicks and keys, and which elements hear about them.' },
   components: { name: 'Components', about: 'The parts a user interface is built from.' },
   generics: {
