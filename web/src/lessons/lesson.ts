@@ -1,10 +1,12 @@
-import { marked, type Token, type Tokens } from 'marked';
+import { marked, Renderer, type Token, type Tokens } from 'marked';
 import type { ColoredLine } from '../code/coloredLine.ts';
+import { sectionHeadingId, sectionIdOf, type PageSection } from '../contents/sections.ts';
 import { colorCode } from '../editor/colorCode.ts';
 import type { CodeLanguage } from '../editor/languages.ts';
 
 export type TextPart =
-  | { kind: 'prose'; html: string }
+  /** `sections` are the second-level headings in the text. */
+  | { kind: 'prose'; html: string; sections: PageSection[] }
   /** `output` is what the code prints. CI runs it to make sure. */
   | { kind: 'example'; code: string; colored: ColoredLine[]; output: string };
 
@@ -26,6 +28,28 @@ const namedKinds: readonly NamedPart['kind'][] = ['walkthrough', 'experiment'];
 const isCode = (token: Token | undefined, language: string): token is Tokens.Code =>
   token?.type === 'code' && (token as Tokens.Code).lang === language;
 
+const isSectionHeading = (token: Token): token is Tokens.Heading =>
+  token.type === 'heading' && (token as Tokens.Heading).depth === 2;
+
+/** Gives the headings of sections an id, so the page's list of contents can go to them. */
+class SectionRenderer extends Renderer {
+  override heading(heading: Tokens.Heading): string {
+    if (!isSectionHeading(heading)) return super.heading(heading);
+    const id = sectionHeadingId(sectionIdOf(heading.text));
+    return `<h2 id="${id}" tabindex="-1">${this.parser.parseInline(heading.tokens)}</h2>\n`;
+  }
+}
+
+function proseOf(tokens: Token[]): TextPart {
+  return {
+    kind: 'prose',
+    html: marked.parser(tokens, { renderer: new SectionRenderer() }),
+    sections: tokens
+      .filter(isSectionHeading)
+      .map(({ text }) => ({ id: sectionIdOf(text), title: text })),
+  };
+}
+
 /**
  * Splits a lesson's Markdown into prose and examples. An example is a block in the track's
  * language followed by an `output` block, and code in any other form is refused, so a lesson
@@ -39,7 +63,7 @@ export function parseLesson(
   const parts: LessonPart[] = [];
   let prose: Token[] = [];
   const endProse = () => {
-    if (prose.length > 0) parts.push({ kind: 'prose', html: marked.parser(prose) });
+    if (prose.length > 0) parts.push(proseOf(prose));
     prose = [];
   };
 
