@@ -22,7 +22,13 @@ import {
   withScore,
   type KeyValueStore,
 } from './progress.ts';
-import { galaxyHref, levelHref, universeHref, useHashRoute } from './useHashRoute.ts';
+import {
+  galaxyHref,
+  incidentsHref,
+  levelHref,
+  universeHref,
+  useHashRoute,
+} from './useHashRoute.ts';
 
 const IncidentPage = lazy(() => import('../incidents/IncidentPage.tsx'));
 
@@ -154,7 +160,12 @@ export function BugHunt({
   if (route.screen === 'incident') {
     const incident = findIncident(route.incidentId);
     if (!incident) {
-      return <LostScreen message={`There’s no incident called “${route.incidentId}”.`} />;
+      return (
+        <LostScreen
+          message={`There’s no incident called “${route.incidentId}”.`}
+          nearby={{ name: 'All incidents', href: incidentsHref }}
+        />
+      );
     }
     const easierBug = levels.find(
       ({ id, difficulty }) => difficulty === 'easy' && bestScores[id] === undefined,
@@ -165,7 +176,7 @@ export function BugHunt({
           <IncidentPage
             key={incident.id}
             incidentId={incident.id}
-            wayBack={{ name: 'All galaxies', href: universeHref }}
+            wayBack={{ name: 'All incidents', href: incidentsHref }}
             easierBug={easierBug ? { href: levelHref(easierBug.id) } : null}
             onResolved={recordResolved}
           />

@@ -3,8 +3,10 @@ import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { lessons } from '../lessons/catalog.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import { findTrack } from '../lessons/tracks.ts';
-import { lessonHref } from '../practice/practiceRoute.ts';
+import { lessonHref, problemsHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
+import { problems } from '../problems/catalog.ts';
+import { loadSolved } from '../problems/notebook.ts';
 import { readChosenDepth, saveChosenDepth } from './chosenDepth.ts';
 import { Constellation } from './Constellation.tsx';
 import type { Depth } from './depth.ts';
@@ -31,6 +33,8 @@ export function LearnScreen({ readIds, store }: LearnScreenProps) {
   const [search, setSearch] = useSearch();
   const [depth, setDepth] = useState(() => readChosenDepth(store));
   const next = whereYouStopped(readIds);
+  const solvedIds = loadSolved(store);
+  const solvedCount = problems.filter(({ id }) => solvedIds.includes(id)).length;
   const chooseDepth = (chosen: Depth | undefined) => {
     setDepth(chosen);
     saveChosenDepth(store, chosen);
@@ -41,6 +45,7 @@ export function LearnScreen({ readIds, store }: LearnScreenProps) {
         Learn
       </h1>
       <p>Short lessons, each about one idea. Every example shows what it prints.</p>
+      <ProblemsDoor solvedCount={solvedCount} />
       {next && <KeepReading lesson={next} />}
       <PageFinder search={search} onSearch={setSearch} found={findPages(search, subjects)} />
       <DepthChoice depth={depth} onChange={chooseDepth} />
@@ -58,6 +63,23 @@ export function LearnScreen({ readIds, store }: LearnScreenProps) {
         </section>
       ))}
     </div>
+  );
+}
+
+/** Problems are part of Learn, and easy to miss under that name. */
+function ProblemsDoor({ solvedCount }: { solvedCount: number }) {
+  return (
+    <a className="learn__problems" href={problemsHref}>
+      <strong>Write the code yourself</strong>
+      <span>
+        {problems.length} problems to solve in TypeScript, with tests that tell you how it went.
+      </span>
+      {solvedCount > 0 && (
+        <span className="learn__problems-count">
+          {solvedCount} of {problems.length} solved
+        </span>
+      )}
+    </a>
   );
 }
 

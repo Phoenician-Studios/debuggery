@@ -33,6 +33,38 @@
   margin: 1.5rem 0;
 }
 
+.learn__problems {
+  display: grid;
+  gap: 0.2rem;
+  max-width: 44rem;
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.learn__problems:hover {
+  border-color: var(--ink-soft);
+  background: var(--panel-raised);
+}
+
+.learn__problems strong {
+  font-size: 1.1rem;
+}
+
+.learn__problems strong::after {
+  content: ' →' / '';
+  color: var(--starlight);
+}
+
+.learn__problems-count {
+  color: var(--good);
+  font-weight: 650;
+}
+
 .page-finder {
   display: block;
   max-width: 44rem;

@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import type { KeyValueStore } from '../../bug-hunt/progress.ts';
-import { problemsHref } from '../../practice/practiceRoute.ts';
+import { labsHref } from '../../practice/practiceRoute.ts';
 import { usePageHeading } from '../../practice/usePageHeading.ts';
 import { ticketSale } from '../catalog.ts';
 import { saveSolvedBlueprint } from '../solved.ts';
@@ -73,8 +73,8 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
   return (
     <article className="blueprint">
       <header className="blueprint__header">
-        <a className="back-link" href={problemsHref}>
-          ← Problems
+        <a className="back-link" href={labsHref}>
+          ← Labs
         </a>
         <h1 ref={headingRef} tabIndex={-1}>
           {ticketSale.title}

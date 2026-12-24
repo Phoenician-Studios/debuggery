@@ -122,5 +122,6 @@ export const incidentSummarySchema = z.pick(recordingShape, {
   difficulty: true,
   topics: true,
   minutes: true,
+  alert: true,
 });
 export type IncidentSummary = z.infer<typeof incidentSummarySchema>;

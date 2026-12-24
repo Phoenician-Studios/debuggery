@@ -10,6 +10,10 @@ The first game is **Bug Hunt**: read a short program and a bug report, spend Pro
 
 `web/src/landing/` is what a new visitor sees at `#/`: what Debuggery is, a tiny bug to solve, and where to start. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` and `universe.webp` are screenshots of the map without its labels, so take new ones when its look changes.
 
+## The menu
+
+The site has five sections: Bug Hunt, Incidents, Labs, Learn and Progress. `web/src/menu/places.ts` lists them and decides which one an address belongs to. [ADR 0018](docs/adr/0018-five-sections.md) explains them, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
+
 ## The galaxy map
 
 Levels are Stars, grouped into Constellations by the kind of problem, inside one Galaxy per language. Solving a Level lights its Star, and lighting every Star in JavaScript & TypeScript opens Java.
@@ -120,7 +124,7 @@ Each incident lives in `incidents/<id>/`:
 
 ## Blueprints
 
-A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening against it in their browser. The first one is at `#/blueprints/ticket-sale`. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
+A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening against it in their browser. The first one is at `#/blueprints/ticket-sale`, and `#/labs` leads to it. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
 
 The shared simulation is in `web/src/blueprints/engine/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. Each Blueprint has a folder of its own with its model, targets and page. `designs.test.ts` there proves that the first design fails, that different good designs pass both nights, and that each weak choice misses the target it should. Run it after changing any number in the model.
 

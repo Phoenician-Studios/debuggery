@@ -11,6 +11,8 @@ export type PracticeRoute =
 
 export const problemsHref = '#/problems';
 export const learnHref = '#/learn';
+/** The section for Blueprints. */
+export const labsHref = '#/labs';
 
 const lessonsPath = '#/lessons';
 

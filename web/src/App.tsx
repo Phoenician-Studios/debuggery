@@ -1,14 +1,16 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { AccountPanel } from './account/AccountPanel.tsx';
-import { browserStore } from './bug-hunt/progress.ts';
-import { homeHref, isHome, privacyHref, universeHref, useHash } from './bug-hunt/useHashRoute.ts';
+import { browserStore, type KeyValueStore } from './bug-hunt/progress.ts';
+import { incidentsHref, isHome, privacyHref, useHash } from './bug-hunt/useHashRoute.ts';
 import { parseDsaRoute } from './dsa/dsaRoute.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
 import { loadPageFile } from './loadPageFile.ts';
+import { progressHref } from './menu/places.ts';
+import { SiteHeader } from './menu/SiteHeader.tsx';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
-import { learnHref, parsePracticeRoute, problemsHref } from './practice/practiceRoute.ts';
+import { labsHref, parsePracticeRoute } from './practice/practiceRoute.ts';
 import { PrivacyScreen } from './privacy/PrivacyScreen.tsx';
-import { useAccount } from './progress-sync/useAccount.ts';
+import { useAccount, type Account } from './progress-sync/useAccount.ts';
 
 const loadBugHunt = () => import('./bug-hunt/BugHunt.tsx');
 const BugHunt = lazy(() =>
@@ -31,91 +33,79 @@ const ProblemsScreen = lazy(() =>
 const DsaSection = lazy(() => loadPageFile('dsa', () => import('./dsa/DsaSection.tsx')));
 const LearnSection = lazy(() => loadPageFile('learn', () => import('./learn/LearnSection.tsx')));
 
+const IncidentsScreen = lazy(() =>
+  loadPageFile('incidents', () => import('./incidents/IncidentsScreen.tsx')),
+);
+const LabsScreen = lazy(() => loadPageFile('labs', () => import('./blueprints/LabsScreen.tsx')));
+const ProgressScreen = lazy(() =>
+  loadPageFile('progress', () => import('./progress/ProgressScreen.tsx')),
+);
+
 export function App() {
   const [store] = useState(browserStore);
   const account = useAccount(store);
   const hash = useHash();
-  const practiceRoute = parsePracticeRoute(hash);
-  const dsaRoute = parseDsaRoute(hash);
-  const isLearning =
-    dsaRoute !== null ||
-    (practiceRoute !== null && ['learn', 'track', 'lesson'].includes(practiceRoute.screen));
-  const isPrivacy = hash === privacyHref;
   const isLanding = isHome(hash);
-  const isBugHunt = !practiceRoute && !dsaRoute && !isPrivacy && !isLanding;
   useEffect(() => {
     // Most people go from the home page to the map, so have it ready. If this fails, opening the map
     // tries again.
     if (isLanding) loadBugHunt().catch(() => undefined);
   }, [isLanding]);
 
-  const links = [
-    { name: 'Bug Hunt', href: universeHref, isCurrent: isBugHunt },
-    { name: 'Problems', href: problemsHref, isCurrent: practiceRoute !== null && !isLearning },
-    { name: 'Learn', href: learnHref, isCurrent: isLearning },
-  ];
-
   return (
     <>
-      <header className="site-header">
-        <a className="site-header__name" href={homeHref}>
-          Debuggery
-        </a>
-        <nav className="site-header__nav" aria-label="Main">
-          {links.map(({ name, href, isCurrent }) => (
-            <a key={name} href={href} aria-current={isCurrent ? 'true' : undefined}>
-              {name}
-            </a>
-          ))}
-        </nav>
-      </header>
+      <SiteHeader hash={hash} />
       <main>
-        {practiceRoute || dsaRoute ? (
-          <LoadBoundary page={hash}>
-            <Suspense fallback={<p className="notice">Loading…</p>}>
-              {dsaRoute ? (
-                <DsaSection route={dsaRoute} store={store} />
-              ) : practiceRoute?.screen === 'learn' || practiceRoute?.screen === 'track' ? (
-                <LearnSection
-                  store={store}
-                  track={'track' in practiceRoute ? practiceRoute.track : undefined}
-                  stage={'track' in practiceRoute ? practiceRoute.stage : undefined}
-                />
-              ) : practiceRoute?.screen === 'problems' ? (
-                <ProblemsScreen store={store} />
-              ) : practiceRoute?.screen === 'blueprint' ? (
-                <BlueprintSection blueprintId={practiceRoute.blueprintId} store={store} />
-              ) : practiceRoute?.screen === 'lesson' ? (
-                <LessonSection lessonId={practiceRoute.lessonId} store={store} />
-              ) : (
-                practiceRoute && (
-                  <ProblemSection
-                    problemId={practiceRoute.problemId}
-                    store={store}
-                    onProgress={account.save}
-                  />
-                )
-              )}
-            </Suspense>
-          </LoadBoundary>
-        ) : isPrivacy ? (
-          <PrivacyScreen account={account} />
-        ) : isLanding ? (
-          <LandingScreen store={store} />
-        ) : (
-          <LoadBoundary page={hash}>
-            <Suspense fallback={<p className="notice">Loading…</p>}>
-              <BugHunt
-                store={store}
-                storeVersion={account.storeVersion}
-                onProgress={account.save}
-                onReset={account.reset}
-                account={<AccountPanel account={account} />}
-              />
-            </Suspense>
-          </LoadBoundary>
-        )}
+        <LoadBoundary page={hash}>
+          <Suspense fallback={<p className="notice">Loading…</p>}>
+            <Page hash={hash} store={store} account={account} />
+          </Suspense>
+        </LoadBoundary>
       </main>
     </>
   );
+}
+
+interface PageProps {
+  hash: string;
+  store: KeyValueStore;
+  account: Account;
+}
+
+/** The page at an address. Bug Hunt gets the ones nobody else claims, and says so when it's lost. */
+function Page({ hash, store, account }: PageProps) {
+  if (isHome(hash)) return <LandingScreen store={store} />;
+  if (hash === incidentsHref) return <IncidentsScreen store={store} />;
+  if (hash === labsHref) return <LabsScreen store={store} />;
+  if (hash === progressHref) return <ProgressScreen store={store} />;
+  if (hash === privacyHref) return <PrivacyScreen account={account} />;
+
+  const dsaRoute = parseDsaRoute(hash);
+  if (dsaRoute) return <DsaSection route={dsaRoute} store={store} />;
+
+  const route = parsePracticeRoute(hash);
+  switch (route?.screen) {
+    case 'learn':
+      return <LearnSection store={store} />;
+    case 'track':
+      return <LearnSection store={store} track={route.track} stage={route.stage} />;
+    case 'lesson':
+      return <LessonSection lessonId={route.lessonId} store={store} />;
+    case 'problems':
+      return <ProblemsScreen store={store} />;
+    case 'problem':
+      return <ProblemSection problemId={route.problemId} store={store} onProgress={account.save} />;
+    case 'blueprint':
+      return <BlueprintSection blueprintId={route.blueprintId} store={store} />;
+    case undefined:
+      return (
+        <BugHunt
+          store={store}
+          storeVersion={account.storeVersion}
+          onProgress={account.save}
+          onReset={account.reset}
+          account={<AccountPanel account={account} />}
+        />
+      );
+  }
 }

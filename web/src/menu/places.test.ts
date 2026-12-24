@@ -1,0 +1,27 @@
+import { expect, it } from 'vitest';
+import { placeOf, type Place } from './places.ts';
+
+it.each<[string, Place['section'], boolean]>([
+  ['', null, false],
+  ['#/', null, false],
+  ['#/privacy', null, false],
+  ['#/nowhere', null, false],
+  ['#/bug-hunt', 'bug-hunt', false],
+  ['#/galaxy/java', 'bug-hunt', false],
+  ['#/admin', 'bug-hunt', false],
+  ['#/bug-hunt/pagination-gap', 'bug-hunt', true],
+  ['#/incidents', 'incidents', false],
+  ['#/incidents/charged-twice', 'incidents', true],
+  ['#/labs', 'labs', false],
+  ['#/blueprints/ticket-sale', 'labs', true],
+  ['#/learn', 'learn', false],
+  ['#/lessons', 'learn', false],
+  ['#/lessons/closures', 'learn', false],
+  ['#/lessons/track/java', 'learn', false],
+  ['#/dsa', 'learn', false],
+  ['#/problems', 'learn', false],
+  ['#/problems/mailing-batches', 'learn', true],
+  ['#/progress', 'progress', false],
+])('%s belongs to %s, workspace: %s', (hash, section, isWorkspace) => {
+  expect(placeOf(hash)).toEqual({ section, isWorkspace });
+});

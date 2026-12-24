@@ -1,6 +1,6 @@
 # 0008: Three sections, and pages that load alone
 
-Status: Proposed (2026-12-23)
+Status: Accepted (2026-12-23). The menu is replaced by [0018](0018-five-sections.md).
 
 ## Context
 
