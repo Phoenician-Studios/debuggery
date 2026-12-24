@@ -77,7 +77,7 @@ export interface Outcome {
   answeredWithin: number;
   linksSaved: number;
   replaced: Replaced[];
-  /** New links that never got a code. */
+  /** New links that found no free code, or that the servers were too busy to take. */
   notSaved: number;
   takenDown: TakenDown[];
   popular: PopularLink[];
@@ -143,7 +143,8 @@ export function simulate(design: Design, morning: Morning): Outcome {
   function click(link: number, triesLeft = triesToOpen): void {
     servers.ask(
       (reply) => lookUp(link, reply),
-      (isAnswered, took) => {
+      (ending, took) => {
+        const isAnswered = ending === 'answered';
         const kind = isAnswered ? 'link sent' : 'click failed';
         log.write({ at: simulation.now, kind, code: codeOf(link), took });
         if (!isAnswered && triesLeft > 1) click(link, triesLeft - 1);
@@ -185,7 +186,12 @@ export function simulate(design: Design, morning: Morning): Outcome {
   }
 
   function keepMakingLinks(): void {
-    servers.ask(saveLink, () => undefined);
+    servers.ask(saveLink, (ending) => {
+      // When someone gives up, the server still saves their link. It never sees one it turned away.
+      if (ending !== 'turned away') return;
+      notSaved++;
+      log.write({ at: simulation.now, kind: 'link turned away' });
+    });
     simulation.after(-Math.log(1 - codeRandom()) / newLinksPerSecond, keepMakingLinks);
   }
 

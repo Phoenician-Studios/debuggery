@@ -27,13 +27,9 @@ export function findWeakSpots(
 ): MorningWeakSpot[] {
   const isMissed = (id: TargetId) => targets.some((target) => target.id === id && !target.isMet);
   const spots: MorningWeakSpot[] = [];
-  if (isMissed('keeps-links')) {
-    const at = Math.min(
-      firstTime(outcome, 'link replaced') ?? Infinity,
-      firstTime(outcome, 'link not saved') ?? Infinity,
-    );
-    spots.push({ id: 'codes', at });
-  }
+  // Links that the servers turned away are lost too, but that isn't about their codes.
+  const codeLostAt = firstTime(outcome, 'link replaced') ?? firstTime(outcome, 'link not saved');
+  if (codeLostAt !== undefined) spots.push({ id: 'codes', at: codeLostAt });
   if (isMissed('hard-to-guess')) {
     spots.push({ id: 'guessing', at: firstTime(outcome, 'codes guessed') ?? 0 });
   }

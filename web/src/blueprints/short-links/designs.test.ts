@@ -53,10 +53,15 @@ describe('the link shortener', () => {
   });
 
   it.each<[string, Partial<Design>, TargetId[], WeakSpotId[]]>([
-    ['two servers', { servers: 2 }, ['answers'], ['servers']],
-    ['no cache', { cachedLinks: 0 }, ['answers'], ['database']],
-    ['a tiny cache', { cachedLinks: 1000, keepSeconds: 60 }, ['answers'], ['database']],
-    ['copies that hardly last', { keepSeconds: 5 }, ['answers'], ['database']],
+    ['two servers', { servers: 2 }, ['keeps-links', 'answers'], ['servers']],
+    ['no cache', { cachedLinks: 0 }, ['keeps-links', 'answers'], ['database']],
+    [
+      'a tiny cache',
+      { cachedLinks: 1000, keepSeconds: 60 },
+      ['keeps-links', 'answers'],
+      ['database'],
+    ],
+    ['copies that hardly last', { keepSeconds: 5 }, ['keeps-links', 'answers'], ['database']],
     ['copies that last for minutes', { keepSeconds: 300 }, ['takes-down'], ['old copies']],
     ['codes saved without a check', { codes: 'save-anyway' }, ['keeps-links'], ['codes']],
     ['codes in order', { codes: 'count-up' }, ['hard-to-guess'], ['guessing']],
@@ -67,14 +72,20 @@ describe('the link shortener', () => {
     expect(play({ ...smallCache, ...change }, weekday)).toEqual({ missed, broke });
   });
 
-  it.each<[string, Partial<Design>, WeakSpotId]>([
-    ['too few servers', { servers: 4 }, 'servers'],
-    ['a cache with little room', { cachedLinks: 3000 }, 'database'],
-    ['everyone asking for the popular link', { onMiss: 'everyone-asks' }, 'one link'],
-  ])('only shows in the big show that there was %s', (_name, change, spot) => {
+  it.each<[string, Partial<Design>, TargetId[], WeakSpotId]>([
+    ['too few servers', { servers: 4 }, ['keeps-links', 'answers'], 'servers'],
+    ['a cache with little room', { cachedLinks: 3000 }, ['keeps-links', 'answers'], 'database'],
+    ['everyone asking for the popular link', { onMiss: 'everyone-asks' }, ['answers'], 'one link'],
+  ])('only shows in the big show that there was %s', (_name, change, missed, spot) => {
     const design = { ...smallCache, ...change };
     expect(play(design, weekday)).toEqual(works);
-    expect(play(design, bigShow)).toEqual({ missed: ['answers'], broke: [spot] });
+    expect(play(design, bigShow)).toEqual({ missed, broke: [spot] });
+  });
+
+  it('counts a new link as lost when the servers turn it away', () => {
+    const { log, notSaved } = simulate({ ...smallCache, servers: 2 }, weekday);
+    expect(notSaved).toBeGreaterThan(0);
+    expect(log.countOf('link turned away')).toBe(notSaved);
   });
 
   it('runs out of codes with four characters', () => {

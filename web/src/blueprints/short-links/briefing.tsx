@@ -22,8 +22,8 @@ export const brief = {
         that’s taken down <strong>stops within {takenDownWithinSeconds / 60} minutes</strong>.
       </p>
       <p>
-        Next to those are goals for how fast links open, what the morning costs and how long a code
-        is. Hosts won’t read out more than <strong>{longestCode} characters</strong>.
+        There are also goals for how fast links open, what the morning costs and how long a code is.
+        Hosts won’t read out more than <strong>{longestCode} characters</strong>.
       </p>
       <p>
         Accounts, statistics and links that expire are left out. Once a design meets every target,
@@ -67,7 +67,10 @@ export const brief = {
           The database works on <strong>{databaseQueries} queries at a time</strong>. Reading or
           saving a link takes it <strong>{timings.readLink} seconds</strong>.
         </li>
-        <li>The cache answers right away when it has the link.</li>
+        <li>
+          The cache keeps copies of links in memory, and answers right away when it has the one you
+          ask for.
+        </li>
       </ul>
     </>
   ),

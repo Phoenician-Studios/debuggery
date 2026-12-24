@@ -14,9 +14,10 @@ export function Walkthrough() {
           links in 1,000 tries. With 7 it’s safer still, but hosts won’t read them out.
         </li>
         <li>
-          <strong>The cache.</strong> There are 810 clicks a second, and the database can read 200
-          links. So the cache has to answer three of every four clicks on a normal morning, and more
-          during the big show.
+          <strong>The cache.</strong> There are 162 reads for every write. That’s the read-to-write
+          ratio, and a high one is a good reason for a cache. At 810 clicks a second, the database
+          can only read 200 links. So the cache has to answer three of every four clicks on a normal
+          morning, and more during the big show.
         </li>
         <li>
           <strong>Servers.</strong> A click that finds its link in the cache keeps a place busy for
@@ -28,8 +29,9 @@ export function Walkthrough() {
       <h3>Two designs that work</h3>
       <p>
         <strong>A smaller cache with older copies, for $210.</strong> Six servers and room for 6,000
-        links, each kept for 100 seconds. The database has little to do. A link that’s taken down
-        can keep working for up to 100 seconds.
+        links, each kept for 100 seconds. How long a copy is kept is called its time to live, or
+        TTL. The database has little to do. A link that’s taken down can keep working for up to 100
+        seconds, because the cache still has the old copy. A copy like that is called stale.
       </p>
       <p>
         <strong>A bigger cache with fresher copies, for $230.</strong> Six servers and room for
@@ -39,19 +41,20 @@ export function Walkthrough() {
       <h3>What both of them need</h3>
       <ul>
         <li>
-          <strong>Save a code on condition that it’s free.</strong> Longer codes make a clash rare,
-          but with five new links a second it still happens about once a minute. The database can
-          check and save in one step, and then the server picks another code. See{' '}
+          <strong>Save a code on condition that it’s free.</strong> Longer codes make a collision
+          rare, but with five new links a second it still happens about every 40 seconds. The
+          database can check and save in one step, with a unique constraint on the code. When it
+          says no, the server picks another one. See{' '}
           <a href={lessonHref('math-collisions')}>collisions</a>.
         </li>
         <li>
-          <strong>Codes that don’t follow each other.</strong> A counter never clashes, but anyone
-          can count down from their own code and open every link before it.
+          <strong>Codes that don’t follow each other.</strong> A counter never causes a collision,
+          but anyone can count down from their own code and open every link before it.
         </li>
         <li>
           <strong>One request asks for everyone.</strong> When the cache restarts, about a thousand
           people a second want the same link. If each of them asks the database, the reads for that
-          one link hold up all the others. This is called a stampede. See{' '}
+          one link hold up all the others. This is called a cache stampede. See{' '}
           <a href={lessonHref('system-caching')}>caching</a>.
         </li>
       </ul>
@@ -61,6 +64,15 @@ export function Walkthrough() {
         hours. It would have caches and servers in many countries, more than one database, and
         limits on how many codes one visitor can try. Here the cache never answers slowly, and the
         numbers are made up, though they’re the size you’d see in practice.
+      </p>
+      <p>
+        Codes that are read out loud should also avoid capitals, because nobody can hear them. That
+        leaves 36 characters, so 6 of them give 2.2 billion codes, and 14 of 100 would be taken.
+      </p>
+      <p>
+        The service also has to choose how it redirects people. Browsers remember a permanent
+        redirect (301), so a link you take down can keep working for people who clicked it before.
+        With a temporary one (302), they ask the service every time.
       </p>
     </section>
   );

@@ -6,6 +6,7 @@ export type EventKind =
   | 'code taken'
   | 'link replaced'
   | 'link not saved'
+  | 'link turned away'
   | 'link taken down'
   | 'taken-down link sent'
   | 'codes guessed'

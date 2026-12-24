@@ -63,14 +63,14 @@ export const weakSpots: readonly (WeakSpotWording & { id: WeakSpotId })[] = [
     id: 'servers',
     name: 'The servers',
     finding:
-      'More requests came in than the servers could work on. People gave up and clicked again, which made the line longer.',
+      'More requests came in than the servers could work on. People gave up and clicked again, which made the line longer. Once it’s full, the servers turn requests away, and new links with them.',
     lesson: { id: 'system-load-balancing', name: 'load balancing' },
   },
   {
     id: 'database',
     name: 'The database',
     finding:
-      'More links had to be read than the database can read. Each request waiting for it kept a place on a server.',
+      'More links had to be read than the database can read. Each request waiting for it kept a place on a server, so the servers filled up and turned others away.',
     lesson: { id: 'system-caching', name: 'caching' },
   },
   {
@@ -90,7 +90,7 @@ export const weakSpots: readonly (WeakSpotWording & { id: WeakSpotId })[] = [
   {
     id: 'guessing',
     name: 'Codes are easy to guess',
-    finding: `Someone tried ${count(strangersGuesses)} codes and opened links that nobody had given them. Look at how the codes are made, and at how many of the possible ones are in use.`,
+    finding: `Someone tried ${count(strangersGuesses)} codes and opened links that nobody had given them.`,
     lesson: { id: 'math-counting', name: 'counting' },
   },
   {

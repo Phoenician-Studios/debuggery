@@ -21,6 +21,7 @@ const lineFor: Record<EventKind, Pick<LogLine, 'level' | 'message'>> = {
   'code taken': { level: 'info', message: 'code already in use, picking another' },
   'link replaced': { level: 'warn', message: 'new link saved, row already existed' },
   'link not saved': { level: 'error', message: 'new link not saved, no free code found' },
+  'link turned away': { level: 'error', message: 'new link not saved, servers full' },
   'link taken down': { level: 'info', message: 'link reported and taken down' },
   'taken-down link sent': { level: 'warn', message: 'redirect sent from cache, link is gone' },
   'codes guessed': { level: 'warn', message: 'one visitor tried 1,000 codes' },

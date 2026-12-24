@@ -38,7 +38,7 @@ export function EstimateForm({ estimate, onEstimate }: EstimateFormProps) {
       />
       <EstimateField
         label="Of 100 random codes with 5 characters, how many are taken?"
-        hint="Every extra character multiplies the number of codes by 62. How many can you make with 5, and how many of those are in use?"
+        hint="How many codes can you make with 5 characters out of 62, and how many are in use?"
         value={taken}
         onChange={setTaken}
       />
