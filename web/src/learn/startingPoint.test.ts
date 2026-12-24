@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Depth } from './depth.ts';
-import type { Subject, SubjectPage } from './shelves.ts';
+import type { Subject, SubjectPage } from './categories.ts';
 import { sortForDepth, startingPoint } from './startingPoint.ts';
 
 const page = (id: string, depth: Depth): SubjectPage => ({
@@ -47,14 +47,14 @@ describe('startingPoint', () => {
 describe('sortForDepth', () => {
   const costs = subject('costs', page('costs', 'basics'));
   const scale = subject('scale', page('scale', 'deep'), page('sizes', 'basics'));
-  const shelf = { name: 'Shelf', color: 'red', subjects: [costs, language, scale] };
+  const category = { subjects: [costs, language, scale] };
 
   it('keeps the usual order when everything is shown', () => {
-    expect(sortForDepth(shelf, undefined)).toEqual([costs, language, scale]);
+    expect(sortForDepth(category, undefined)).toEqual([costs, language, scale]);
   });
 
   it('moves the subjects without that depth to the end, and keeps the rest in order', () => {
-    expect(sortForDepth(shelf, 'basics')).toEqual([costs, language, scale]);
-    expect(sortForDepth(shelf, 'deep')).toEqual([scale, costs, language]);
+    expect(sortForDepth(category, 'basics')).toEqual([costs, language, scale]);
+    expect(sortForDepth(category, 'deep')).toEqual([scale, costs, language]);
   });
 });
