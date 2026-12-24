@@ -111,6 +111,10 @@ SITE_URL=https://debuggery.io pnpm test:browser
 
 dev.debuggery.io asks for a Cloudflare sign-in, so the tests can't open it. A failure leaves a screenshot and a trace in `test-results/`. In CI they're in the `playwright-report` artifact of the run.
 
+## Keeping dependencies current
+
+Dependabot opens one pull request a week for npm, and one a month each for Maven and for the actions CI uses. CI runs every Level, Problem and lesson on the new versions, so an update that changes what a Level prints fails `levels` instead of slipping through. If the new output is right, run `pnpm levels:record` on that branch. When Dependabot moves an action, it changes both the commit and the version in the comment beside it. Actions are pinned to a commit because a tag can be pointed at other code.
+
 ## The Workbench
 
 The Workbench is the same bug as a real project, fixed in your own editor, the way a live-coding interview works. Java Levels need JDK 21 and Maven.
@@ -255,6 +259,21 @@ The Worker writes one JSON line for each API request: the route, the status, how
 Migrations are the numbered SQL files in `worker/migrations`. One that merges to `main` runs on the dev database, and it reaches production with the next release. Never edit one that has merged. Add another.
 
 The old code keeps running for a moment after a migration, and comes back if a release is rolled back. So each migration has to work with the release before it: add a column in one release, and remove the old one in a later release.
+
+### Knowing when the live site breaks
+
+`.github/workflows/live-site.yml` checks debuggery.io once an hour and after every release: the home page and its scripts load, the API can read its database, and the page names the commit at the head of `production`. After a release it also runs the browser tests against the site. It tries for ten minutes before it fails, so a slow deploy or one lost request doesn't raise an alarm.
+
+A failed run makes GitHub email whoever last changed the workflow's schedule, or after a release, whoever merged it. That needs "Actions" switched on under [notification settings](https://github.com/settings/notifications). The run names what failed. GitHub stops the schedule when a public repo has had no activity for 60 days.
+
+To stop the emails, open Actions > Live site on GitHub and choose Disable workflow. None of these checks count as plays, because the site leaves automated browsers out. To run the same check yourself, use `pnpm site:check https://debuggery.io <commit>`.
+
+When it fails:
+
+- **It serves the wrong commit.** The deploy failed or is still running. Look at the build in Cloudflare, under the Worker's Deployments. The old release is still up, so there's nothing to roll back. After a rollback in Cloudflare this is expected, until `production` is reverted too.
+- **Scripts or pages are missing, or the browser tests fail, right after a release.** The release is bad. Roll it back.
+- **Nothing answers, and there was no release.** Look at [Cloudflare's status page](https://www.cloudflarestatus.com) first. Rolling back won't help if the trouble is theirs.
+- **Only `/api/health` fails.** The database or a migration is the problem. The game still works without the API, so take the time to read the Worker's logs.
 
 ### Rolling back a release
 

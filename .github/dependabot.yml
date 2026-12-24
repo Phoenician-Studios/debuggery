@@ -1,0 +1,30 @@
+# One pull request for each kind of dependency, so staying current is a short review. CI runs every
+# Level, Problem and lesson on the new versions, and fails if a Recording would change.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      npm:
+        patterns: ['*']
+
+  - package-ecosystem: maven
+    directories:
+      - /tools/lessons/support/*
+      - /levels/*/project
+    schedule:
+      interval: monthly
+    groups:
+      maven:
+        patterns: ['*']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
