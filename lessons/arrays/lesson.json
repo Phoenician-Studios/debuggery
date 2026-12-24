@@ -6,7 +6,7 @@
   "buildsOn": ["variables"],
   "title": "Arrays",
   "summary": "Lists of values, and which methods change them.",
-  "terms": ["map", "filter", "reduce", "push"],
-  "minutes": 8,
+  "terms": ["map", "filter", "reduce", "push", "slice", "off-by-one error"],
+  "minutes": 9,
   "concepts": ["arrays"]
 }

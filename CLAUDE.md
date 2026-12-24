@@ -26,6 +26,13 @@ Statuses: To Do > In Progress > In Review > Done.
 - Use the terms in GLOSSARY.md in code, copy, tickets and pull requests: Level, Probe, Hit, Recording, Fault, Fix option, Quick mode, Workbench, Problem, Near-miss, Lesson, Track, Concept.
 - Decisions that shape the product are recorded in docs/adr. A change that departs from one, or makes a new one of the same weight, adds a new ADR in the same pull request.
 
+## Names and tone
+
+- If people say it at work or in an interview, use the official term, and explain it the first time.
+- Titles, briefs, Bug reports and hints describe the symptom or the task. The last hint may name the pattern.
+- After solving, name it: `pattern` in `problem.json` or `level.json`. Say in the pull request which docs, textbook or catalog has the name. Leave it out if there isn't one.
+- Teaching text is precise and calm: no jokes, no slogans. Bug reports, alerts and story titles can have character.
+
 ## Levels
 
 - A Level's bug must be one that happens in real codebases. No trick puzzles.
@@ -74,7 +81,7 @@ Statuses: To Do > In Progress > In Review > Done.
 **Dependencies and security**
 
 - Add a dependency only when it saves real work, pinned through the lockfile.
-- The site is static, with one exception: a small API under `/api` that saves progress for players who sign in ([0006](docs/adr/0006-players-save-progress-with-github.md)), takes feedback ([0025](docs/adr/0025-visitors-can-send-feedback.md)) and counts plays ([0028](docs/adr/0028-the-site-counts-plays.md)). Everything else has to work without it, and nobody gets a cookie unless they choose to sign in.
+- The site is static, with one exception: a small API under `/api` that saves progress for players who sign in ([0006](docs/adr/0006-players-save-progress-with-github.md)), takes feedback ([0025](docs/adr/0025-visitors-can-send-feedback.md)) and counts plays ([0028](docs/adr/0028-the-site-counts-plays.md)). It can also count crashes, which is switched off until [0032](docs/adr/0032-the-site-counts-crashes.md) is accepted. Everything else has to work without it, and nobody gets a cookie unless they choose to sign in.
 - No third-party scripts or trackers, with one exception: Cloudflare Web Analytics, which counts visits ([0011](docs/adr/0011-cloudflare-counts-visits.md)). Everything has to work when it's blocked.
 - Secrets never go in the repo.
 

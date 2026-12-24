@@ -9,8 +9,10 @@ import {
   incidentSummaries,
   levelReports,
   levelSummaries,
+  problemTerms,
   problemSummaries,
 } from './tools/summaries/vitePlugin.ts';
+import { siteVersionTag } from './tools/site-version/vitePlugin.ts';
 import { typescriptLibs } from './tools/typescript-libs/vitePlugin.ts';
 import { wholeProblems } from './tools/whole-problems/vitePlugin.ts';
 
@@ -28,9 +30,12 @@ export default defineConfig({
     incidentSummaries(import.meta.dirname),
     levelReports(import.meta.dirname),
     levelSummaries(import.meta.dirname),
+    problemTerms(import.meta.dirname),
     problemSummaries(import.meta.dirname),
     wholeProblems(),
     progressCatalogFile(import.meta.dirname),
+    // Cloudflare sets this while it builds.
+    siteVersionTag(process.env.WORKERS_CI_COMMIT_SHA),
   ],
   // Problems and lessons live beside web/, and the dev server only reads its root by default.
   server: { fs: { allow: ['..'] } },

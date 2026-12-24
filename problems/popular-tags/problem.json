@@ -3,6 +3,11 @@
   "title": "List the most used tags",
   "difficulty": "easy",
   "concepts": ["maps-and-sets", "sorting"],
+  "pattern": {
+    "name": "Top K elements",
+    "definition": "Finding the K largest items by some measure, here by how often they occur."
+  },
+  "terms": ["top k frequent elements", "frequency count"],
   "hints": [
     "Count first, then sort the counts. They're two separate steps.",
     "People can type anything as a tag. Which container is safe with a key like `constructor`?",

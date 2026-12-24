@@ -1,0 +1,12 @@
+{
+  "id": "db-sql-injection",
+  "track": "databases",
+  "order": 2,
+  "stage": "rules-for-the-data",
+  "buildsOn": ["db-constraints"],
+  "title": "SQL injection",
+  "summary": "How input turns into SQL, and the one fix that works.",
+  "terms": ["prepared statement", "parameterized query", "allowlist", "least privilege"],
+  "minutes": 5,
+  "concepts": ["security", "queries"]
+}

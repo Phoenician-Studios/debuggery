@@ -3,6 +3,11 @@
   "title": "Check data from someone else's service",
   "difficulty": "medium",
   "concepts": ["narrowing", "http-apis"],
+  "pattern": {
+    "name": "Input validation",
+    "definition": "Checking data where it enters the program, before anything relies on it. TypeScript follows checks such as typeof and gives the value a more specific type, which is called narrowing."
+  },
+  "terms": ["runtime validation", "type guard", "unknown"],
   "hints": [
     "`unknown` lets you do nothing until you've checked what it is. That's the point of it. Start from the outside and work your way in.",
     "`typeof null` is 'object', and so is `typeof []`.",

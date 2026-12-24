@@ -5,6 +5,7 @@
   "stage": "real-data",
   "title": "Observables and RxJS",
   "summary": "Observables, searching as you type, and not leaving things running.",
-  "minutes": 8,
+  "terms": ["observable", "switchMap", "cold and hot observables", "Subject"],
+  "minutes": 9,
   "concepts": ["observables", "async"]
 }

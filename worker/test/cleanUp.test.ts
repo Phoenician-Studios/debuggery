@@ -18,6 +18,7 @@ beforeEach(async () => {
   log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
   await env.DB.prepare('DELETE FROM players').run();
   await env.DB.prepare('DELETE FROM feedback').run();
+  await env.DB.prepare('DELETE FROM crashes').run();
 });
 
 afterEach(() => {
@@ -42,6 +43,7 @@ it('deletes players unused for two years, with their progress, and old sessions'
     deletedPlayers: 1,
     deletedSessions: 2,
     deletedFeedback: 0,
+    deletedCrashes: 0,
     durationMs: expect.any(Number),
   });
 });
@@ -55,6 +57,17 @@ it('deletes feedback 90 days after it was sent', async () => {
   const { results } = await env.DB.prepare('SELECT id FROM feedback').all();
   expect(results).toEqual([{ id: 'recent' }]);
   expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toMatchObject({ deletedFeedback: 1 });
+});
+
+it('deletes crash counts after 90 days', async () => {
+  await env.DB.exec(
+    "INSERT INTO crashes (day, version, place, name, message, page) VALUES ('2028-12-09', 'local', 'a.js:1:1', 'Error', '', '/'), ('2028-12-10', 'local', 'a.js:1:1', 'Error', '', '/')",
+  );
+  await runCleanUp();
+
+  const { results } = await env.DB.prepare('SELECT day FROM crashes').all();
+  expect(results).toEqual([{ day: '2028-12-10' }]);
+  expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toMatchObject({ deletedCrashes: 1 });
 });
 
 it('logs the failure and lets Cloudflare see it when the database is broken', async () => {

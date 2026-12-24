@@ -4,7 +4,14 @@
   "order": 11,
   "stage": "everyday-java",
   "title": "Exceptions",
-  "summary": "Checked or unchecked, closing things properly, and not hiding the cause.",
-  "minutes": 5,
-  "concepts": ["exceptions"]
+  "summary": "Checked and unchecked exceptions, try-with-resources, and keeping the cause.",
+  "minutes": 6,
+  "concepts": ["exceptions"],
+  "terms": [
+    "checked exceptions",
+    "unchecked exceptions",
+    "try-with-resources",
+    "suppressed exceptions",
+    "RuntimeException"
+  ]
 }

@@ -13,7 +13,7 @@ export function LevelSteps({ stage, canWriteFix, isScored }: LevelStepsProps) {
   const steps = [
     {
       name: 'Find the line with the bug',
-      how: `Compare the bug report with the code. If you’re not sure, a 🔍 Probe shows what the code did when it ran${isScored ? `, for ${scoringRules.perProbe} points` : ''}.`,
+      how: `Compare the bug report with the code. If you’re not sure, 🔍 Inspect shows a value from when the code ran${isScored ? `, for ${scoringRules.perProbe} points` : ''}.`,
     },
     {
       name: 'Fix it',

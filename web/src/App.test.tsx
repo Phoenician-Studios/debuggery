@@ -74,7 +74,7 @@ describe('App', () => {
     [universeHref, 'Find the bug', 'Bug Hunt'],
     [levelListHref, 'Bug Hunt', 'Bug Hunt'],
     [incidentsHref, 'Incidents', 'Incidents'],
-    [labsHref, 'Labs', 'Labs'],
+    [labsHref, 'System design labs', 'Labs'],
     [learnHref, 'Learn', 'Learn'],
     ['#/lessons', 'Learn', 'Learn'],
     [problemsHref, 'Problems', 'Learn'],
@@ -140,7 +140,7 @@ describe('App', () => {
     goTo('#/admin');
     await isTitled('Admin view · Debuggery');
     goTo('#/nowhere');
-    expect(document.title).toBe('No star here · Debuggery');
+    expect(document.title).toBe('Page not found · Debuggery');
     goTo('');
     expect(document.title).toBe('Debuggery');
   });

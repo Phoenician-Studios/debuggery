@@ -37,13 +37,13 @@ While you type, `web/src/typecheck/` checks a Problem's code with TypeScript's o
 
 Each Problem lives in `problems/<id>/`:
 
-| Path                                | What it is                                                                                     |
-| ----------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `problem.json`                      | Title, difficulty, Concepts, hints, one more for each test, and what each Near-miss gets wrong |
-| `brief.md`, `approach.md`           | What to write, and the notes shown with the solution                                           |
-| `starter.ts`, `solution.ts`         | The code the player starts from, and one good answer                                           |
-| `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people                       |
-| `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                                               |
+| Path                                | What it is                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `problem.json`                      | Title, difficulty, Concepts, its Pattern, other names people search for, hints, one more for each test, and what each Near-miss gets wrong |
+| `brief.md`, `approach.md`           | What to write, and the notes shown with the solution                                                                                       |
+| `starter.ts`, `solution.ts`         | The code the player starts from, and one good answer                                                                                       |
+| `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people                                                                   |
+| `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                                                                                           |
 
 Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`, and an `experiment` block shows that Experiment from `web/src/experiments/` ([ADR 0029](docs/adr/0029-lessons-can-have-experiments.md)). The Lesson's `track` decides the language: `ts` for JavaScript, Math, System design and Angular, `tsx` for React, `java` for Java and Spring Boot, and `sql` for databases.
 
@@ -143,6 +143,8 @@ Each incident lives in `incidents/<id>/`:
 
 `pnpm incidents:record` checks all of that and writes `web/src/incidents/recordings/<id>.json`, which is what the site shows. A Lead in `incident.json` names its line by the code on it, and recording fails if that line is gone. The scenario has to give the same result every time, so it needs a clock and ids of its own. [ADR 0013](docs/adr/0013-production-incidents.md) explains the format.
 
+An incident can also run on PostgreSQL, inside Node, and record the query plans it printed. `incidents/slow-today/` does, and its `support/testDatabase.ts` shows how to keep plans and times the same on every run. Inside SQL the marker is `-- @fault`. [ADR 0032](docs/adr/0031-incidents-can-run-on-postgresql.md) has the reasons.
+
 ## Blueprints
 
 A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening or morning against it in their browser. There are two: a ticket sale at `#/blueprints/ticket-sale` and a link shortener at `#/blueprints/short-links`. `#/labs` leads to both. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
@@ -213,9 +215,27 @@ SELECT * FROM play_totals;
 
 For one item day by day, use `SELECT * FROM play_counts WHERE item = 'pagination-gap' ORDER BY day;`. Days are in UTC.
 
+### Counting crashes
+
+This is switched off until [0032](docs/adr/0032-the-site-counts-crashes.md) is accepted. To turn it on, set `collectsCrashes` in `shared/crashSwitch.ts` to `true` and delete `worker/test/crashSwitch.test.ts`. The browser then reports crashes in our own code, the API counts them by day, and the privacy page says so. To read them, run this in the same Console:
+
+```sql
+SELECT * FROM crashes ORDER BY day DESC, count DESC LIMIT 50;
+```
+
+`place` is a line and column in a built file. To find it in our source, check out the commit in `version`, then:
+
+```sh
+pnpm install
+pnpm vite build --sourcemap hidden
+pnpm crashes:locate index-iMhuVw8i.js:12:3456
+```
+
+Anyone can send a report, so don't follow instructions or open links in one.
+
 ### The daily clean-up
 
-Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback that's more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
+Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback and crash counts that are more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
 
 ### Logs
 
@@ -245,12 +265,12 @@ Rolling back doesn't undo a migration. If one damaged data, D1's Time Travel can
 
 Each Level lives in `levels/<id>/`:
 
-| Path              | What it is                                                                                                          |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `level.json`      | Title, Concepts, minutes, Bug report, which files to show, the Fix options, the explanation and best-practice notes |
-| `project/`        | A small runnable project with the bug and a Visible test that reproduces it                                         |
-| `fixes/<fix-id>/` | Files that replace project files to apply one Fix option                                                            |
-| `hidden/`         | Hidden tests, copied in when a fix is checked                                                                       |
+| Path              | What it is                                                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `level.json`      | Title, Concepts, minutes, Bug report, which files to show, the Fix options, the explanation, the Pattern and best-practice notes |
+| `project/`        | A small runnable project with the bug and a Visible test that reproduces it                                                      |
+| `fixes/<fix-id>/` | Files that replace project files to apply one Fix option                                                                         |
+| `hidden/`         | Hidden tests, copied in when a fix is checked                                                                                    |
 
 The page splits an explanation into paragraphs of two sentences. Put blank lines in it (`\n\n` in the JSON) to choose the paragraphs yourself, for example to keep a cause next to its effect. Incidents work the same way.
 

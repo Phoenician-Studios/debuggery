@@ -58,6 +58,7 @@ export const weakSpots: readonly (WeakSpotWording & { id: WeakSpotId })[] = [
   {
     id: 'servers',
     name: 'The servers',
+    term: 'saturation',
     finding:
       'More requests came in than the servers could work on. When people gave up on a slow one, the servers didn’t know, and did the work anyway.',
     lesson: { id: 'system-load-balancing', name: 'load balancing' },
@@ -65,6 +66,7 @@ export const weakSpots: readonly (WeakSpotWording & { id: WeakSpotId })[] = [
   {
     id: 'database',
     name: 'The database',
+    term: 'a bottleneck',
     finding:
       'The database had more to do than time to do it. Every server place waiting for it was a place nobody else could use, so the servers filled up too.',
     lesson: { id: 'system-caching', name: 'caching' },
@@ -72,6 +74,7 @@ export const weakSpots: readonly (WeakSpotWording & { id: WeakSpotId })[] = [
   {
     id: 'claims',
     name: 'Two people get one seat',
+    term: 'a double booking',
     finding:
       'One seat has two tickets. Follow the two customers who bought it, and compare when each of them got the seat and paid.',
     lesson: { id: 'db-lost-updates', name: 'lost updates' },
@@ -79,22 +82,23 @@ export const weakSpots: readonly (WeakSpotWording & { id: WeakSpotId })[] = [
   {
     id: 'claim line',
     name: 'The line to claim a seat',
+    term: 'lock contention',
     finding:
       'Claims went one at a time, for the whole hall. The line for the lock grew faster than it moved, and every request in it kept a server busy.',
-    lesson: { id: 'math-queues', name: 'waiting in line' },
+    lesson: { id: 'math-queues', name: 'queueing theory' },
   },
   {
     id: 'hold time',
     name: 'How long seats are kept',
     finding:
-      'Look at who holds the seats in the database, and since when. Then follow someone who never paid, or who paid too late.',
+      'Look at who holds the seats in the database, and since when. Then follow someone who never paid, or who paid too late. The limit on how long a hold lasts is called its timeout.',
     lesson: { id: 'system-estimating', name: 'estimating' },
   },
   {
     id: 'waiting room',
     name: 'The waiting room is too slow',
     finding:
-      'Seats were free and buyers were outside. The site was calm because hardly anyone was let in.',
+      'A waiting room is a kind of admission control, and this one let in too few. Seats were free while buyers were still outside.',
     lesson: { id: 'system-rate-limits', name: 'rate limits' },
   },
 ];

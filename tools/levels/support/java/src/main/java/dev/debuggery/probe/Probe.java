@@ -1,13 +1,10 @@
 package dev.debuggery.probe;
 
-import jakarta.persistence.EntityManagerFactory;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import org.hibernate.SessionFactory;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * Added to a Java Level only while it is recorded. Each @probe marker becomes a call to
@@ -46,20 +43,6 @@ public final class Probe {
     } catch (IOException e) {
       throw new IllegalStateException("Could not record a probe hit", e);
     }
-  }
-
-  /** SQL statements Hibernate has prepared since the application started. */
-  public static long queryCount() {
-    return ProbeContext.get()
-        .getBean(EntityManagerFactory.class)
-        .unwrap(SessionFactory.class)
-        .getStatistics()
-        .getPrepareStatementCount();
-  }
-
-  /** Whether a database transaction is open at this point. */
-  public static boolean inTransaction() {
-    return TransactionSynchronizationManager.isActualTransactionActive();
   }
 
   private static String format(Object value) {

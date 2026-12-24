@@ -1,0 +1,12 @@
+{
+  "id": "json",
+  "track": "javascript",
+  "order": 15,
+  "stage": "data-in-and-out",
+  "buildsOn": ["maps-and-sets", "narrowing"],
+  "title": "JSON",
+  "summary": "What JSON.stringify keeps, what it loses, and what comes back.",
+  "terms": ["JSON.stringify", "JSON.parse", "serialization", "structuredClone"],
+  "minutes": 6,
+  "concepts": ["conversions", "validation"]
+}

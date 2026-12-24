@@ -34,7 +34,8 @@ export function ScoredChoice({ isScored, isSettled, onChange }: ScoredChoiceProp
       </div>
       {isScored && (
         <p id={`${id}-about`}>
-          You start with {scoringRules.startingScore} points. Probes and wrong guesses cost some.
+          You start with {scoringRules.startingScore} points. Inspecting a value or guessing wrong
+          costs some.
         </p>
       )}
     </fieldset>

@@ -33,3 +33,6 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0027](0027-learn-is-organized-by-category.md)              | Learn is organized by category                                                   | Accepted                        |
 | [0028](0028-the-site-counts-plays.md)                       | The site counts how often things are started and solved                          | Accepted                        |
 | [0029](0029-lessons-can-have-experiments.md)                | A Lesson can have experiments that the reader changes                            | Accepted                        |
+| [0030](0030-ordinary-names-first.md)                        | The site uses the names people use at work                                       | Accepted                        |
+| [0031](0031-incidents-can-run-on-postgresql.md)             | An incident can run on PostgreSQL and show its query plans                       | Accepted                        |
+| [0032](0032-the-site-counts-crashes.md)                     | The site counts crashes in its own code                                          | Proposed                        |
