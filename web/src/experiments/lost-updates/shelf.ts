@@ -76,7 +76,12 @@ function setProgress(shelf: Shelf, who: Person, changed: Partial<Progress>) {
 }
 
 function read(shelf: Shelf, protection: Protection, who: Person) {
-  setProgress(shelf, who, { phase: 'read', copy: shelf.jars, version: shelf.version });
+  setProgress(shelf, who, {
+    phase: 'read',
+    copy: shelf.jars,
+    version: shelf.version,
+    wasRefused: false,
+  });
   if (protection === 'lock') {
     shelf.lockedBy = who;
     note(shelf, who, `reads ${shelf.jars} and locks the row`);
@@ -114,7 +119,7 @@ function save(shelf: Shelf, protection: Protection, who: Person) {
   shelf.jars = copy - wanted[who];
   shelf.version += 1;
   shelf.saves.push({ who, copy });
-  setProgress(shelf, who, { phase: 'done', wasRefused: false });
+  setProgress(shelf, who, { phase: 'done' });
   note(shelf, who, `saves ${copy} − ${wanted[who]} = ${shelf.jars}`);
   if (protection === 'lock') passLockOn(shelf, who);
 }

@@ -54,6 +54,9 @@ describe('with protection', () => {
     expect(resultOf(refused)).toBe('They aren’t finished yet.');
     expect(detailsOf(refused)).toContain('Ben has to read again');
     expect(nextStepOf(refused, 'version', 'Ben')).toBe('Ben reads again');
+    const readAgain = playTurns('version', [...interleaved, 'Ben']);
+    expect(detailsOf(readAgain)).not.toContain('has to read again');
+    expect(nextStepOf(readAgain, 'version', 'Ben')).toBe('Ben saves');
     expect(playTurns('version', [...interleaved, 'Ben', 'Ben']).jars).toBe(6);
   });
 });
