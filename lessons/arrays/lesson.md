@@ -46,9 +46,31 @@ true false
 
 `find` gives the first match, or `undefined`. The 0 at the end of `reduce` is the starting value. Leave it out and an empty array throws an error.
 
+## Two names, one array
+
+`=` never copies an array. Both variables refer to the same one, so a change through one shows up in the other. `[...items]` makes a copy.
+
+```ts
+const monday = ['Ana', 'Bo'];
+const tuesday = monday;
+tuesday.push('Cy');
+console.log(monday);
+
+const wednesday = [...monday];
+wednesday.push('Di');
+console.log(monday);
+```
+
+```output
+[ 'Ana', 'Bo', 'Cy' ]
+[ 'Ana', 'Bo', 'Cy' ]
+```
+
+The copy is shallow: the new array has the same items in it. If those are objects, both arrays still share them. `structuredClone` copies everything.
+
 ## Which methods change the array
 
-If two parts of your code hold the same array, a change by one shows up in the other. So it matters whether a method changes the array or returns a new one.
+Because arrays are shared so easily, it matters whether a method changes the array or returns a new one.
 
 | Changes the array            | Returns a new one         |
 | ---------------------------- | ------------------------- |
@@ -58,24 +80,25 @@ If two parts of your code hold the same array, a change by one shows up in the o
 | `reverse`                    | `toReversed`              |
 
 ```ts
-const original = [3, 1, 2];
-const sorted = original.toSorted();
-console.log(original, sorted);
+const trees = ['oak', 'ash', 'birch'];
+const sorted = trees.toSorted();
+console.log(trees, sorted);
 
-original.sort();
-console.log(original);
+const degrees = [18, 9, 21];
+degrees.sort((a, b) => a - b);
+console.log(degrees);
 ```
 
 ```output
-[ 3, 1, 2 ] [ 1, 2, 3 ]
-[ 1, 2, 3 ]
+[ 'oak', 'ash', 'birch' ] [ 'ash', 'birch', 'oak' ]
+[ 9, 18, 21 ]
 ```
 
-`sort` compares items as text unless you give it a function, so `[10, 9].sort()` stays `[10, 9]`. [Sorting with a comparator](#/lessons/sorting) explains how to do it right.
+Without a function, `sort` and `toSorted` compare items as text, and 18 comes before 9. So always give them one for numbers. [Sorting with a comparator](#/lessons/sorting) explains how to do it right.
 
 ## Comparing arrays
 
-`===` asks whether both sides refer to the same array. Two arrays with the same items aren't equal by it.
+`===` asks whether both sides refer to the same array. Two arrays with the same items aren't equal by it, so you compare them item by item.
 
 ```ts
 const first = [1, 2];

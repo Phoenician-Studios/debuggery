@@ -16,6 +16,20 @@ console.log(withTip(40));
 
 `percent = 10` is a default, used when the caller leaves it out. The names in the declaration are parameters, and the values you pass are arguments. A function without a `return` gives back `undefined`.
 
+Three dots before the last parameter collect any number of arguments in an array.
+
+```ts
+function order(table: number, ...dishes: string[]) {
+  return `Table ${table}: ${dishes.join(' and ')}`;
+}
+
+console.log(order(4, 'soup', 'bread'));
+```
+
+```output
+Table 4: soup and bread
+```
+
 ## Arrow functions
 
 An arrow function is a shorter way to write one. If its body is a single expression, that's what it returns.

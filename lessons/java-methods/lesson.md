@@ -40,6 +40,22 @@ Hello, Ana
 Welcome back, Ana
 ```
 
+Three dots after a type take any number of arguments, and the method gets them as an array. This is called varargs.
+
+```java
+String order(int table, String... dishes) {
+    return "Table " + table + ": " + String.join(" and ", dishes);
+}
+
+void main() {
+    IO.println(order(4, "soup", "bread"));
+}
+```
+
+```output
+Table 4: soup and bread
+```
+
 ## Java passes everything by value
 
 A method gets a copy of each argument. For a primitive, that's a copy of the number. For an object, it's a copy of the reference, and both references lead to the same object. So a method can change the object you gave it, but it can't make your variable point to another one.
@@ -65,6 +81,28 @@ void main() {
 ```
 
 "Bo" was added to the list that both sides share. "Cy" went into a new list that only the method knew about. Interviewers like this question, and "objects are passed by reference" is the wrong answer.
+
+## Passing a method to a method
+
+Java has no functions outside a class, but you can pass a piece of code as a **lambda**. The parameter's type is a functional interface, which is an interface with one abstract method.
+
+```java
+String twice(String text, UnaryOperator<String> change) {
+    return change.apply(change.apply(text));
+}
+
+void main() {
+    IO.println(twice("hey", text -> text + "!"));
+    IO.println(twice("  oak ", String::strip));
+}
+```
+
+```output
+hey!!
+oak
+```
+
+`String::strip` is a method reference, a shorter way to write `text -> text.strip()`. [Streams](#/lessons/java-streams) are built on this.
 
 ## static
 

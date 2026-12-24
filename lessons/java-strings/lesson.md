@@ -71,6 +71,23 @@ true
 
 `==` often works by accident, because Java reuses the strings written in your code. It stops working when the text comes from a file or a request. [== and equals](#/lessons/java-equality) goes further.
 
+## Text and numbers
+
+`+` joins when one side is a string. Java never turns text into a number by itself, so you do it with `parseInt`. It throws a `NumberFormatException` for text that isn't a whole number.
+
+```java
+void main() {
+    String typed = "5";
+    IO.println(typed + 1);
+    IO.println(Integer.parseInt(typed) + 1);
+}
+```
+
+```output
+51
+6
+```
+
 ## Building a long string
 
 Because strings are immutable, `text += word` in a loop copies everything so far on every round, which is O(n²) work. `StringBuilder` is a string you can change.

@@ -19,7 +19,7 @@ void main() {
 
 Positions start at 0, so the last item is at `length - 1`. Printing an array directly gives something like `[I@5b480cf9`, which is why the example uses `Arrays.toString`.
 
-## A new array is never empty
+## A new array starts with default values
 
 `new int[3]` makes room for three values, and each slot starts with a default: 0 for numbers, `false` for `boolean`, and `null` for objects. Going past the end throws an exception.
 
@@ -41,6 +41,32 @@ void main() {
 [0, 0, 0] [null, null]
 Index 3 out of bounds for length 3
 ```
+
+The `try` is only here to show the message. In real code this exception means there's a bug, so you fix the position instead of catching it.
+
+## Two names, one array
+
+`=` never copies an array. Both variables refer to the same one, so a change through one shows up in the other. `clone()` makes a copy.
+
+```java
+void main() {
+    String[] monday = {"Ana", "Bo"};
+    String[] tuesday = monday;
+    tuesday[1] = "Cy";
+    IO.println(Arrays.toString(monday));
+
+    String[] wednesday = monday.clone();
+    wednesday[0] = "Di";
+    IO.println(Arrays.toString(monday));
+}
+```
+
+```output
+[Ana, Cy]
+[Ana, Cy]
+```
+
+Lists are the same. `new ArrayList<>(names)` copies one. Both copies are shallow: if the items are objects, the original and the copy share them.
 
 ## ArrayList
 
@@ -69,6 +95,47 @@ false
 
 Declare the variable as `List`, the interface, and create an `ArrayList`. The rest of your code then doesn't depend on which kind of list it is.
 
+Be careful with a list of numbers. `remove` with an `int` removes the item at that position. To remove a value, give it an object.
+
+```java
+void main() {
+    List<Integer> numbers = new ArrayList<>(List.of(5, 1, 7));
+    numbers.remove(1);
+    IO.println(numbers);
+
+    numbers.remove(Integer.valueOf(7));
+    IO.println(numbers);
+}
+```
+
+```output
+[5, 7]
+[5]
+```
+
+The first call removed the 1 because it was at position 1. With `numbers.remove(7)` you'd get an `IndexOutOfBoundsException`.
+
+## Comparing
+
+`equals` on an array asks whether it's the same array, just like `==`. On a list, it compares the items.
+
+```java
+void main() {
+    int[] first = {1, 2};
+    int[] second = {1, 2};
+    IO.println(first.equals(second));
+    IO.println(Arrays.equals(first, second));
+
+    IO.println(List.of(1, 2).equals(List.of(1, 2)));
+}
+```
+
+```output
+false
+true
+true
+```
+
 ## Which one to use
 
 |              | Array                      | `ArrayList`                |
@@ -79,6 +146,6 @@ Declare the variable as `List`, the interface, and create an `ArrayList`. The re
 | How many     | `items.length`             | `items.size()`             |
 | Use it for   | Many numbers, a known size | Nearly everything else     |
 
-Two things catch people out. `List.of("oak", "ash")` makes a list that can't change, and `add` on it throws `UnsupportedOperationException`. And two arrays with the same values aren't equal by `equals`. Use `Arrays.equals`.
+`List.of("oak", "ash")` makes a list that can't change. `add` on it throws an `UnsupportedOperationException`.
 
 [Arrays in Java](#/dsa/dynamic-array/java) shows how an array grows, and what each operation costs.

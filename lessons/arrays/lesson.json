@@ -7,6 +7,6 @@
   "title": "Arrays",
   "summary": "Lists of values, and which methods change them.",
   "terms": ["map", "filter", "reduce", "push"],
-  "minutes": 6,
+  "minutes": 8,
   "concepts": ["arrays"]
 }

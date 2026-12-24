@@ -6,7 +6,7 @@
   "buildsOn": ["java-variables"],
   "title": "Methods",
   "summary": "Parameters, return values, and what a method can change.",
-  "terms": ["static", "overloading", "pass by value", "parameters"],
-  "minutes": 6,
+  "terms": ["static", "overloading", "pass by value", "parameters", "lambda", "varargs"],
+  "minutes": 8,
   "concepts": ["functions"]
 }
