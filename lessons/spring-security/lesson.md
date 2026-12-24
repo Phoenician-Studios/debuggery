@@ -166,3 +166,18 @@ CSRF stands for cross-site request forgery: another website makes your user's br
 ## Test it
 
 Write a test for each rule with someone who should be refused. The tests people write by themselves are signed in as someone who's allowed, and those pass just as well when the rule is missing.
+
+## Explain it
+
+Answer out loud before you open the points: **how does signing in with a session differ from using a token, such as a JWT?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- With a session, the server remembers the user, and the browser sends a cookie with a random id.
+- With a token, the client sends signed data that says who it is, and the server remembers nothing.
+- The server checks the signature, and that the token hasn't expired and was meant for this API.
+- A session is easy to end. A stolen token works until it expires, so keep that time short.
+- Cookies need protection against CSRF. A token in the `Authorization` header doesn't.
+
+</details>

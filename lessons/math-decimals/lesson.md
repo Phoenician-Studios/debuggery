@@ -98,3 +98,18 @@ true
 Two different ids can end up equal that way. It's why APIs often send very long ids as text.
 
 **Try it:** split 1000 cents between 7 people. Before you run it, work out how many of them pay the extra cent.
+
+## Explain it
+
+Answer out loud before you open the points: **why isn't `0.1 + 0.2` equal to `0.3`, and how do you store money?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Computers store fractions in binary with a fixed number of digits. 0.1 doesn't fit exactly, so it's rounded.
+- The small errors add up, and the sum isn't the number closest to 0.3.
+- Compare calculated decimals by asking whether they're close enough.
+- Store money as whole cents, or in a decimal type such as `DECIMAL` or `BigDecimal`.
+- When you divide money, decide who gets the cents that are left over.
+
+</details>

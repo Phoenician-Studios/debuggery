@@ -13,6 +13,9 @@
     "references",
     "arrays"
   ],
+  "lessons": [
+    "references"
+  ],
   "minutes": 4,
   "bugReport": "The new timetable screen at the gym lists every class on every day. Monday shows Monday's yoga plus Wednesday's spin, and so does every other day, even Saturday when nothing is booked. The bookings themselves have the right days in the database.",
   "files": [

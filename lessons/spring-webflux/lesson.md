@@ -121,3 +121,18 @@ Choose WebFlux when
 - the application already uses it.
 
 For a normal application with a database, use Spring MVC with virtual threads. Don't mix the two styles in one application. If you want `WebClient` in an MVC one, that's fine.
+
+## Explain it
+
+Answer out loud before you open the points: **when would you choose WebFlux, and when not?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- WebFlux handles many requests with a few threads, because no thread waits for a slow answer.
+- It fits when you stream data, need backpressure, or combine answers from many services.
+- It only works if nothing blocks. One blocking call, such as JPA, can stop the whole server.
+- For a normal application with a database, Spring MVC with virtual threads can also have many requests waiting.
+- That code is easier to read and debug, and it can use JPA.
+
+</details>

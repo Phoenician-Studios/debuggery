@@ -20,7 +20,7 @@ Declare the variable with the interface, such as `Map` or `List`. Then the rest 
 
 The O(1) of a hash table is an average, and adding to an array-based one is **amortized** O(1): now and then it's full and copies everything to a bigger array.
 
-A `HashMap` is an array of **buckets**. The key's `hashCode` decides the bucket, and `equals` finds the key among the entries in it. Two keys in the same bucket are a **collision**. When the map is three quarters full, which is its **load factor**, it doubles the array and spreads the entries out again, so the buckets stay short. If many keys still end up in one bucket, that bucket becomes a small tree, and finding a key in it takes O(log n) instead of O(n), provided that the keys are `Comparable`.
+A `HashMap` is an array of **buckets**. The key's `hashCode` decides the bucket, and `equals` finds the key among the entries in it. When two keys land in the same bucket, that's a **collision**. It can happen even if their hash codes differ, because there are far fewer buckets than hash codes. When the map is three quarters full, which is its **load factor**, it doubles the array and spreads the entries out again, so the buckets stay short. If many keys still end up in one bucket, that bucket becomes a small tree, and finding a key in it takes O(log n) instead of O(n), provided that the keys are `Comparable`.
 
 ## Counting and grouping
 

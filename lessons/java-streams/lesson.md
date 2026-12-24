@@ -117,3 +117,18 @@ Avoid `get()`, which throws when it's empty. Use `orElse`, or `orElseThrow` when
 ## When a loop is better
 
 Use a loop when a step has to change something outside the stream, when you need the index, or when a checked exception is involved. A long pipeline that needs a comment is often clearer as a loop. Both take the same number of steps: a stream over n items with `filter` and `map` is O(n), as the loop is.
+
+## Explain it
+
+Answer out loud before you open the points: **what's the difference between an intermediate and a terminal operation?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- An intermediate operation, such as `filter` or `map`, returns another stream and only describes work.
+- A terminal operation, such as `toList` or `findFirst`, runs the pipeline and ends it. Without one, nothing happens.
+- That's what lazy means. Values go through one at a time, so `findFirst` can stop early.
+- `sorted` is an exception, because it needs every value first.
+- A stream can be used only once. A second terminal operation throws an `IllegalStateException`.
+
+</details>

@@ -66,14 +66,20 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       },
       {
         id: 'typescript',
-        name: 'TypeScript and this',
-        goal: 'Let the compiler catch mistakes before the code runs, and say what this will be.',
+        name: 'TypeScript',
+        goal: 'Let the compiler catch mistakes before the code runs.',
         depth: 'everyday',
       },
       {
         id: 'data-in-and-out',
         name: 'Data in and out',
         goal: 'Read, check and save text, dates and JSON without losing anything.',
+        depth: 'everyday',
+      },
+      {
+        id: 'talking-to-a-server',
+        name: 'Talking to a server',
+        goal: 'Send a request, read the answer, and explain cookies, caching and CORS.',
         depth: 'everyday',
       },
       {
@@ -164,6 +170,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
     runsInBrowser: true,
     stages: [
       {
+        id: 'where-to-start',
+        name: 'Where to start',
+        goal: 'Get from “design this” to a design you can defend, one step at a time.',
+        depth: 'basics',
+      },
+      {
         id: 'when-a-call-fails',
         name: 'When a call fails',
         goal: 'Keep one broken service from taking the others down with it.',
@@ -184,7 +196,7 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       {
         id: 'putting-it-together',
         name: 'Putting a design together',
-        goal: 'Get from “design this” to a design you can defend, and know whether it works in use.',
+        goal: 'Put numbers on a design, and know whether it works in use.',
         depth: 'deep',
       },
     ],

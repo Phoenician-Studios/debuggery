@@ -113,3 +113,17 @@ Dear Ana,
 ```
 
 The second part is a text block, for text with more than one line. The indentation that all its lines share is left out. For a few pieces joined with `+` on one line, you don't need a `StringBuilder`.
+
+## Explain it
+
+Answer out loud before you open the points: **what does it mean that a `String` is immutable, and when does it cost you something?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- No method changes a string. `toUpperCase` and the others return a new one, so you have to keep the result.
+- Joining with `+=` in a loop copies all the text so far on every round, which is O(n²) work.
+- A `StringBuilder` can change, so it avoids those copies.
+- For a few pieces on one line, `+` is fine.
+
+</details>

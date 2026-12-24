@@ -123,3 +123,18 @@ This works within one server. With twenty servers the database gets twenty reque
 - **What's in the key?** If the answer depends on who's asking, that has to be in the key, or one person will see another's data.
 
 **Try it:** in the second example, change the TTL to 5 seconds. How long is the wrong price shown now, and what did you pay for it?
+
+## Explain it
+
+Answer out loud before you open the points: **how do you keep a cache from showing old data?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- You can't completely. So first ask how old the data may be, and who would notice.
+- A time to live, or TTL, limits how long a copy can be wrong.
+- Deleting the copy when the data changes helps. A reader and a writer at the same moment can still leave an old copy, so keep the TTL too.
+- When a popular copy expires, let one request fetch it while the others wait. Otherwise you get a stampede.
+- For a balance or a permission, read the original.
+
+</details>

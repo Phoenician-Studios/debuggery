@@ -1,7 +1,7 @@
 {
   "id": "system-fan-out",
   "track": "system-design",
-  "order": 10,
+  "order": 11,
   "stage": "when-data-is-in-two-places",
   "buildsOn": ["system-queues", "system-splitting-data"],
   "title": "Fan-out",

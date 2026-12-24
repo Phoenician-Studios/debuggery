@@ -80,10 +80,6 @@ The reason is simple. React doesn't know the names of your variables. It keeps t
 
 `useRef` gives you a box that stays the same between renders. Changing what's in it doesn't cause a new render. It's right for a timer's id, an element you want to focus, or a value only your handlers need. If the screen shows it, it should be state.
 
-## Context
-
-When many components far apart need the same value, such as the theme or who is signed in, context saves you from passing it through every level, which is called prop drilling. Everything that reads a context renders again when its value changes, so it suits things that change rarely. For a value two levels down, props are still easier to follow.
-
 ## Explain it
 
 Answer out loud before you open the points: **why can't you call a hook inside an `if`?**
