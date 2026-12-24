@@ -1,5 +1,6 @@
 import type { WeakSpotWording } from './lab.ts';
 import { nothing, type Guess } from './session.ts';
+import '../../fields/fields.css';
 
 interface GuessPickerProps {
   weakSpots: readonly WeakSpotWording[];
