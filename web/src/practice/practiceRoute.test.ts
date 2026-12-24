@@ -29,6 +29,9 @@ describe('parsePracticeRoute', () => {
     [learnHref, { screen: 'learn' }],
     ['/#/lessons', { screen: 'learn' }],
     [lessonHref('sorting'), { screen: 'lesson', lessonId: 'sorting' }],
+    [lessonHref('java-arrays'), { screen: 'lesson', lessonId: 'java-arrays' }],
+    ['/#/lessons/java-arrays', { screen: 'lesson', lessonId: 'java-arrays' }],
+    ['/lessons/track/java', null],
     [trackHref('java'), { screen: 'track', track: 'java' }],
     [trackHref('math', 'chance'), { screen: 'track', track: 'math', stage: 'chance' }],
     ['/#/lessons/track/cobol', null],
@@ -38,6 +41,11 @@ describe('parsePracticeRoute', () => {
     ['/#/problems/Not Valid', null],
   ])('reads %s', (address, route) => {
     expect(parsePracticeRoute(address)).toEqual(route);
+  });
+
+  it('gives a lesson its real address once the build writes it a page', () => {
+    expect(lessonHref('java-arrays')).toBe('/lessons/java-arrays');
+    expect(lessonHref('sorting')).toBe('/#/lessons/sorting');
   });
 
   it.each(trackIds)("reads the %s track's own address", (track) => {

@@ -3,6 +3,7 @@ import { ticketSale } from '../blueprints/catalog.ts';
 import { topicsHref } from '../dsa/dsaRoute.ts';
 import { findLanguage, type LanguageId } from '../dsa/languages.ts';
 import { newsFeedSummary } from '../interviews/catalog.ts';
+import { keptPosition } from '../keptPosition.ts';
 import { findLesson, lessonsIn } from '../lessons/catalog.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import { readingProgress } from '../lessons/readLessons.ts';
@@ -39,7 +40,7 @@ export function TrackScreen({ track, stageId, readIds }: TrackScreenProps) {
 
   // Runs after the page has moved focus to its heading.
   useEffect(() => {
-    if (stageId) goToStage(stageId);
+    if (stageId && keptPosition() === null) goToStage(stageId);
   }, [stageId]);
 
   const { readCount, next } = readingProgress(lessons, readIds);
