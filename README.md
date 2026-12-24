@@ -195,7 +195,7 @@ The shared simulation is in `web/src/blueprints/engine/`: a clock that runs even
 
 `#/interviews` asks the questions from the "Explain it" sections, one at a time, and leads to the System design interviews. `tools/interview-questions` reads the questions from the lessons and from `dsa/<id>/explain.md` when the site is built, so a new one shows up by itself. [ADR 0036](docs/adr/0036-interview-practice.md) has the reasons.
 
-`#/interviews/plan` makes an Interview plan: what to do each day until an interview. The lists behind it are in `web/src/interview-plan/priorities.ts`, one for each kind of job, most important first. Add new content there where it belongs in the order. The tests in `plan.test.ts` go through every choice somebody can make. [ADR 0037](docs/adr/0037-interview-plan.md) has the reasons.
+`#/interviews/plan` makes an Interview plan: what to do each day until an interview. The lists behind it are in `web/src/interview-plan/priorities.ts`, one for each kind of job, most important first. Add new content there where it belongs in the order. Somebody with a plan gets a link to it in the header. The tests in `plan.test.ts` go through every choice somebody can make. [ADR 0037](docs/adr/0037-interview-plan.md) has the reasons.
 
 A System design interview is an open design question that the player answers in their own words, at `#/interviews/<id>`. Each one is data: `web/src/interviews/news-feed/newsFeed.ts` has the interviewer's prompts, the points of a good answer, the follow-ups and the common mistakes. To add one, write a file like it, add its summary to `catalog.ts` and its page to `InterviewSection.tsx`, and add it to `interview.test.ts`. [ADR 0034](docs/adr/0034-interviews-are-compared-not-scored.md) has the reasons.
 

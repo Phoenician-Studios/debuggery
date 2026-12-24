@@ -6,6 +6,7 @@ import { choiceAsText, firstChoice, loadChoice, saveChoice, type PlanChoice } fr
 import { finishedIn } from './finished.ts';
 import { PlanDays } from './PlanDays.tsx';
 import { PlanForm } from './PlanForm.tsx';
+import { RemovePlan } from './RemovePlan.tsx';
 import '../practice/practice.css';
 import './interview-plan.css';
 
@@ -15,10 +16,10 @@ export default function PlanSection({ store }: { store: KeyValueStore }) {
   const [choice, setChoice] = useState(() => loadChoice(store));
   const [isChanging, setIsChanging] = useState(choice === null);
 
-  function make(chosen: PlanChoice) {
+  function change(chosen: PlanChoice | null) {
     saveChoice(store, chosen);
     setChoice(chosen);
-    setIsChanging(false);
+    setIsChanging(chosen === null);
     // The button that had focus is gone by now.
     window.scrollTo(0, 0);
     headingRef.current?.focus({ preventScroll: true });
@@ -33,7 +34,7 @@ export default function PlanSection({ store }: { store: KeyValueStore }) {
         Interview plan
       </h1>
       {choice === null || isChanging ? (
-        <PlanForm initial={choice ?? firstChoice} onMake={make} />
+        <PlanForm initial={choice ?? firstChoice} onMake={change} />
       ) : (
         <>
           <p className="plan__choice">
@@ -43,6 +44,7 @@ export default function PlanSection({ store }: { store: KeyValueStore }) {
             </button>
           </p>
           <PlanDays choice={choice} finished={finishedIn(store)} />
+          <RemovePlan onRemove={() => change(null)} />
         </>
       )}
     </div>

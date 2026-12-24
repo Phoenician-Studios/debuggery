@@ -172,11 +172,32 @@ main {
   box-shadow: 0 2px 0 var(--accent);
 }
 
+.site-header__plan {
+  flex: none;
+  margin-left: auto;
+  padding: 0.5rem 0 0.5rem 1rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.site-header__plan:hover {
+  color: var(--ink);
+}
+
 /* The account arrives after the page does. At the far end it moves nothing else. */
 .site-header__sign-in,
 .site-header__player {
   margin-left: auto;
   pointer-events: auto;
+}
+
+.site-header__plan ~ .site-header__sign-in {
+  margin-left: 0.75rem;
+}
+
+.site-header__plan ~ .site-header__player {
+  margin-left: 0;
 }
 
 .site-header__sign-in button {

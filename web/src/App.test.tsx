@@ -210,7 +210,8 @@ describe('App', () => {
     goTo('/#/lessons/closures');
     render(<App />);
     await user.click(screen.getByRole('link', { name: 'Feedback' }));
-    expect(await screen.findByRole('heading', { name: 'Feedback' })).toHaveFocus();
+    const heading = await screen.findByRole('heading', { name: 'Feedback' });
+    await waitFor(() => expect(heading).toHaveFocus());
     expect(screen.getByText('/lessons/closures')).toBeInTheDocument();
   });
 });

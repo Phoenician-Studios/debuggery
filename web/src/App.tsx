@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { loadChoice } from './interview-plan/choice.ts';
 import { FallbackBoundary } from './bug-hunt/FallbackBoundary.tsx';
 import { browserStore, type KeyValueStore } from './bug-hunt/progress.ts';
 import {
@@ -96,7 +97,12 @@ function Site() {
   return (
     <>
       <FallbackBoundary fallback={<PlainHeader />}>
-        <SiteHeader address={address} bugHuntHref={viewHrefs[lastView]} session={account.session} />
+        <SiteHeader
+          address={address}
+          bugHuntHref={viewHrefs[lastView]}
+          session={account.session}
+          hasPlan={loadChoice(store) !== null}
+        />
       </FallbackBoundary>
       <main>
         <LoadBoundary page={address}>

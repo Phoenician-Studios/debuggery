@@ -18,4 +18,9 @@ test('makes a plan, and ticks off a question answered from it', async ({ page })
 
   await page.reload();
   await expect(page.getByText('Frontend with React, 3 days, about 1 hour a day.')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Closures', exact: true }).first().click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Closures' })).toBeVisible();
+  await page.getByRole('link', { name: 'Interview Plan' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Interview plan' })).toBeFocused();
 });
