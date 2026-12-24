@@ -1,26 +1,26 @@
+import { seconds } from './format.ts';
+import type { NumberWording } from './lab.ts';
 import type { Run } from './session.ts';
-import { numberIds } from './targets.ts';
-import { timings } from './timings.ts';
-import { numberWording } from './wording.ts';
-import { seconds } from './words.ts';
 
 interface NumbersProps {
+  numbers: readonly NumberWording[];
+  /** Seconds before people give up on an answer. */
+  patience: number;
   /** Left out before the first run, when there are only goals. */
-  run: Run | undefined;
-  compared: Run | undefined;
+  run: Run<unknown> | undefined;
+  compared: Run<unknown> | undefined;
 }
 
 /** What a run measured, each next to its goal. */
-export function Numbers({ run, compared }: NumbersProps) {
+export function Numbers({ numbers, patience, run, compared }: NumbersProps) {
   return (
     <section className="blueprint__numbers" aria-labelledby="numbers-heading">
       <h2 id="numbers-heading" className="visually-hidden">
         The numbers
       </h2>
       <ul className="numbers">
-        {numberIds.map((id) => {
-          const { name, goal, actual } = numberWording[id];
-          const targetIn = (from: Run | undefined) =>
+        {numbers.map(({ id, name, goal, actual }) => {
+          const targetIn = (from: Run<unknown> | undefined) =>
             from?.result.targets.find((target) => target.id === id);
           const target = targetIn(run);
           const before = targetIn(compared);
@@ -38,7 +38,7 @@ export function Numbers({ run, compared }: NumbersProps) {
         <NumberTile
           name="95 of 100 answers within"
           value={run && seconds(run.result.answeredWithin)}
-          goal={`No goal. After ${seconds(timings.patience)}, people give up`}
+          goal={`No goal. After ${seconds(patience)}, people give up`}
           before={compared && `Run ${compared.number}: ${seconds(compared.result.answeredWithin)}`}
         />
       </ul>

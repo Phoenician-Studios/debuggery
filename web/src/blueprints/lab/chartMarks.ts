@@ -1,5 +1,5 @@
 export interface Mark {
-  /** Seconds after the doors open. */
+  /** Seconds after the start. */
   at: number;
   /** `2`, or `2–4` where several are too close together to tell apart. */
   label: string;

@@ -1,20 +1,22 @@
-import type { Design } from './design.ts';
-import { costOf } from './design.ts';
+import type { NumberWording, RushNames } from './lab.ts';
 import type { Run } from './session.ts';
-import { designWording } from './wording.ts';
-import { count, percent } from './words.ts';
 
-interface RunListProps {
-  runs: readonly Run[];
+interface RunListProps<Design> {
+  numbers: readonly NumberWording[];
+  rushes: RushNames;
+  /** Every decision of a design in one line. */
+  describe: (design: Design) => string;
+  runs: readonly Run<Design>[];
   /** The runs that can be compared with the latest. */
-  comparable: readonly Run[];
-  compared: Run | undefined;
+  comparable: readonly Run<Design>[];
+  compared: Run<Design> | undefined;
   onCompare: (number: number) => void;
   onReuse: (design: Design) => void;
 }
 
 /** Every run so far, newest first. */
-export function RunList({ runs, comparable, compared, onCompare, onReuse }: RunListProps) {
+export function RunList<Design>(props: RunListProps<Design>) {
+  const { numbers, rushes, describe, runs, comparable, compared, onCompare, onReuse } = props;
   return (
     <section className="run-list" aria-labelledby="run-list-heading">
       <h2 id="run-list-heading">Your runs</h2>
@@ -23,9 +25,9 @@ export function RunList({ runs, comparable, compared, onCompare, onReuse }: RunL
           <li key={run.number}>
             <p>
               <strong>Run {run.number}</strong>
-              {run.night === 'second' && ', second night'}: {summaryOf(run)}
+              {run.rush === 'second' && `, ${rushes.second}`}: {summaryOf(run, numbers)}
             </p>
-            <p className="run-list__design">{designWording(run.design)}</p>
+            <p className="run-list__design">{describe(run.design)}</p>
             <p className="run-list__actions">
               {index === 0 && 'Showing now'}
               {comparable.includes(run) && (
@@ -49,13 +51,10 @@ export function RunList({ runs, comparable, compared, onCompare, onReuse }: RunL
   );
 }
 
-function summaryOf({ design, result: { targets } }: Run): string {
-  const actual = (id: string) => targets.find((target) => target.id === id)?.actual ?? 0;
+function summaryOf({ result: { targets } }: Run<unknown>, numbers: readonly NumberWording[]) {
   const met = targets.filter(({ isMet }) => isMet).length;
-  return [
-    `${met} of ${targets.length} targets`,
-    `${count(actual('sells'))} sold`,
-    `${percent(actual('answers'))} slow or failed`,
-    `$${costOf(design)}`,
-  ].join(', ');
+  const measured = numbers.map(({ id, short }) =>
+    short(targets.find((target) => target.id === id)?.actual ?? 0),
+  );
+  return [`${met} of ${targets.length} targets`, ...measured].join(', ');
 }

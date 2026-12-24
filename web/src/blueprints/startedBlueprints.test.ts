@@ -1,16 +1,19 @@
 import { expect, it } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { loadSession, saveSession } from './lab/savedSession.ts';
+import { newSession, play } from './lab/session.ts';
 import { loadSolvedBlueprints, saveSolvedBlueprint } from './solved.ts';
 import { forgetBlueprints, startedBlueprintIds } from './startedBlueprints.ts';
-import { firstDesign } from './ticket-sale/design.ts';
-import { loadSession, saveSession } from './ticket-sale/savedSession.ts';
-import { newSession, play } from './ticket-sale/session.ts';
+import { ticketSaleFormat as format } from './ticket-sale/sessionFormat.ts';
 
-const afterARun = play(newSession, {
+const { firstDesign } = format;
+const fresh = newSession(firstDesign);
+
+const afterARun = play(fresh, {
   type: 'finish',
   run: {
     design: firstDesign,
-    night: 'opening',
+    rush: 'first',
     guess: null,
     result: { targets: [], answeredWithin: 10 },
   },
@@ -18,17 +21,17 @@ const afterARun = play(newSession, {
 
 it('counts a Blueprint as started from its first Run, not from a change to the design', () => {
   const store = inMemoryStore();
-  saveSession(store, play(newSession, { type: 'change', change: { servers: 3 } }));
+  saveSession(store, format, play(fresh, { type: 'change', change: { servers: 3 } }));
   expect(startedBlueprintIds(store)).toEqual([]);
-  saveSession(store, afterARun);
+  saveSession(store, format, afterARun);
   expect(startedBlueprintIds(store)).toEqual(['ticket-sale']);
 });
 
 it('forgets the Runs along with what was solved', () => {
   const store = inMemoryStore();
-  saveSession(store, afterARun);
+  saveSession(store, format, afterARun);
   saveSolvedBlueprint(store, 'ticket-sale');
   forgetBlueprints(store);
-  expect(loadSession(store)).toEqual(newSession);
+  expect(loadSession(store, format)).toEqual(fresh);
   expect(loadSolvedBlueprints(store)).toEqual([]);
 });

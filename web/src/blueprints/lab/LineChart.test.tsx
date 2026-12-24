@@ -6,6 +6,7 @@ import { LineChart } from './LineChart.tsx';
 afterEach(cleanup);
 
 const shared = {
+  period: 'evening',
   title: 'Seats sold',
   format: String,
   times: ['19:00', '19:30', '20:00'] as const,

@@ -1,7 +1,7 @@
 import type { Mark } from './chartMarks.ts';
 
 export interface Point {
-  /** Seconds after the doors open. */
+  /** Seconds after the start. */
   at: number;
   value: number;
 }
@@ -14,6 +14,8 @@ interface NamedLine {
 
 interface LineChartProps {
   title: string;
+  /** What to call the time it covers, such as "evening". */
+  period: string;
   points: readonly Point[];
   /** The share of the line that went wrong, such as the requests that failed. */
   part?: NamedLine | undefined;
@@ -33,9 +35,9 @@ interface LineChartProps {
 const width = 300;
 const height = 90;
 
-/** One thing over the evening. What it shows is also in words, so it's more than a picture. */
+/** One thing over a whole rush. What it shows is also in words, so it's more than a picture. */
 export function LineChart(props: LineChartProps) {
-  const { title, points, part, compared, goal, marks = [], now, format, times } = props;
+  const { title, period, points, part, compared, goal, marks = [], now, format, times } = props;
   const end = points.at(-1)?.at ?? 1;
   const highest = Math.max(1, goal?.value ?? 0, peakOf(points), peakOf(compared?.points));
   const x = (at: number) => (at / end) * width;
@@ -65,7 +67,7 @@ export function LineChart(props: LineChartProps) {
           viewBox={`0 0 ${width} ${height}`}
           preserveAspectRatio="none"
           role="img"
-          aria-label={`${title} over the evening. ${peaks.join(', ')}.`}
+          aria-label={`${title} over the ${period}. ${peaks.join(', ')}.`}
         >
           <line className="line-chart__floor" x1="0" x2={width} y1={height} y2={height} />
           {marks.map(({ at }) => (

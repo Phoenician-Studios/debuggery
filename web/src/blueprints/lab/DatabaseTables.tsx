@@ -1,15 +1,13 @@
 import type { Table } from './report.ts';
 
-export function DatabaseTables({ tables }: { tables: readonly Table[] }) {
+export function DatabaseTables({ about, tables }: { about: string; tables: readonly Table[] }) {
   return (
     <>
-      <p className="evidence__about">
-        What was saved by the end of the evening. Seat 3-14 is the 14th seat in row 3.
-      </p>
-      {tables.map(({ name, about, columns, rows }) => (
+      <p className="evidence__about">{about}</p>
+      {tables.map(({ name, about: aboutTable, columns, rows }) => (
         <section key={name} className="data-table">
           <h3 id={`table-${name}`}>{name}</h3>
-          <p>{about}</p>
+          <p>{aboutTable}</p>
           <div
             className="data-table__scroll"
             role="region"
