@@ -51,14 +51,14 @@ export function SolvedPanel({ level, round, isScored, next, onScoredChange }: So
 
       <BugAndFix level={level} writtenFix={round.writtenFix} />
       <PartHeading kind="report" level={3}>
-        What went wrong
+        Root cause
       </PartHeading>
       <Prose>{level.explanation}</Prose>
       <PartHeading kind="answer" level={3}>
-        Next time
+        How to prevent it
       </PartHeading>
       <Prose>{level.bestPractice}</Prose>
-      <h3>What this one was about</h3>
+      <h3>Topics</h3>
       <p className="solved__topics">{level.topics.join(', ')}</p>
 
       <NextStopLink next={next} />
@@ -87,7 +87,7 @@ const hrefOf = ({ level }: NextStop<LevelSummary>) => levelHref(level.id);
 /** Where the points went. */
 function Charges({ costs }: { costs: RoundCosts }) {
   const charges = chargesFor(costs);
-  if (charges.length === 0) return <p>No Probes and no wrong guesses.</p>;
+  if (charges.length === 0) return <p>Nothing inspected, no wrong guesses.</p>;
   const spent = charges.reduce((total, { points }) => total + points, 0);
   return (
     <p>
@@ -99,17 +99,17 @@ function Charges({ costs }: { costs: RoundCosts }) {
 }
 
 function NextStopLink({ next }: { next: NextStop<LevelSummary> | null }) {
-  if (!next) return <p>You’ve lit every star.</p>;
+  if (!next) return <p>You’ve solved every bug.</p>;
   if (next.kind === 'star') {
     return (
       <a className="button solved__next" href={levelHref(next.level.id)}>
-        Next star: {next.level.title} →
+        Next bug: {next.level.title} →
       </a>
     );
   }
   return (
     <>
-      <p>You’ve lit every star in this galaxy.</p>
+      <p>You’ve solved every {next.finished.name} bug.</p>
       <a className="button solved__next" href={galaxyHref(next.galaxy.id)}>
         Go to {next.galaxy.name} →
       </a>

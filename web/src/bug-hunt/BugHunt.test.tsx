@@ -72,7 +72,7 @@ describe('Bug Hunt', () => {
     const plays = countedPlays();
     render(<BugHunt store={inMemoryStore()} />);
     goTo(levelHref(level.id));
-    await userEvent.click(screen.getByRole('button', { name: /Probe: total when returned/ }));
+    await userEvent.click(screen.getByRole('button', { name: /Inspect: total when returned/ }));
     expect(plays).toEqual([{ item: level.id, event: 'start' }]);
   });
 
@@ -85,7 +85,7 @@ describe('Bug Hunt', () => {
     expect(screen.getByRole('heading', { name: level.title })).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
-    await user.click(screen.getByRole('button', { name: /Probe: total when returned/ }));
+    await user.click(screen.getByRole('button', { name: /Inspect: total when returned/ }));
     expect(
       within(screen.getByRole('group', { name: /total when returned/ })).getByText('0'),
     ).toBeInTheDocument();
@@ -112,7 +112,7 @@ describe('Bug Hunt', () => {
     // 100 − one probe (10) − one wrong line (15) − one wrong fix (20)
     expect(screen.getByRole('heading', { name: 'Solved, 55/100' })).toHaveFocus();
     expect(
-      screen.getByText('1 Probe −10 · 1 wrong line −15 · 1 wrong fix −20'),
+      screen.getByText('1 value inspected −10 · 1 wrong line −15 · 1 wrong fix −20'),
     ).toBeInTheDocument();
     expect(screen.getByText(correctFix.summary)).toBeInTheDocument();
     expect(screen.getByLabelText('Your result')).toHaveTextContent('🔍🟥🟨🟧🟩 55/100');
@@ -211,8 +211,8 @@ describe('Bug Hunt', () => {
     expect(practice).toBeChecked();
     expect(screen.getByText('Practice, not scored')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Probe: total when returned/ }));
-    expect(screen.getByText('Probe opened.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Inspect: total when returned/ }));
+    expect(screen.getByText('Value shown.')).toBeInTheDocument();
     expect(practice).toBeDisabled();
     await guessLine(user, screen.getByRole('button', { name: /^Line 5:/ }));
     await guessLine(
@@ -381,7 +381,7 @@ describe('Bug Hunt', () => {
   it.each(['#/nowhere', '#/galaxy/no-such-galaxy'])('has a way back from %s', async (hash) => {
     const { container } = render(<BugHunt store={scoringStore()} />);
     goTo(hash);
-    expect(screen.getByRole('heading', { name: 'No star here' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toHaveFocus();
     expect(screen.getByRole('link', { name: 'Go to the map' })).toHaveAttribute(
       'href',
       universeHref,
