@@ -24,9 +24,6 @@
 
 .alert {
   margin-bottom: 1.5rem;
-  padding: 1rem 1.25rem 1.1rem;
-  border-radius: var(--radius-card);
-  background: var(--panel-raised);
 }
 
 .alert__from {

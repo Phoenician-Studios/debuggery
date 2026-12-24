@@ -3,6 +3,8 @@ import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
+import { PartHeading } from '../parts/PartHeading.tsx';
+import { Report } from '../parts/Report.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { BuggyLine } from './BuggyLine.tsx';
@@ -116,9 +118,15 @@ export function LevelScreen({
           <p className="level__meta">
             {level.stack} · <DifficultyLabel difficulty={level.difficulty} /> · {level.minutes} min
           </p>
-          <section className="bug-report" aria-labelledby="bug-report-heading">
-            <h2 id="bug-report-heading">Bug report</h2>
-            <blockquote>{level.bugReport}</blockquote>
+          <section
+            className="bug-report part-card"
+            data-part="report"
+            aria-labelledby="bug-report-heading"
+          >
+            <PartHeading kind="report" id="bug-report-heading">
+              Bug report
+            </PartHeading>
+            <Report>{level.bugReport}</Report>
           </section>
           {round.stage !== 'solved' && (
             <>
@@ -240,14 +248,13 @@ function promptFor(stage: RoundStage, { fault, leads }: Recording, isScored: boo
     case 'find-the-line':
       return (
         <>
-          <strong>Which line has the bug?</strong>{' '}
-          {isScored ? (
+          <strong>Which line has the bug?</strong>
+          {isScored && (
             <>
+              {' '}
               A wrong line costs {scoringRules.perWrongLine} points
               {leads && `, or ${scoringRules.perLead} if there was good reason to suspect it`}.
             </>
-          ) : (
-            'A wrong line costs nothing.'
           )}
         </>
       );

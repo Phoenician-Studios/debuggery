@@ -9,11 +9,13 @@ import { firstSentence, type ListedLevel } from './findLevels.ts';
 interface LevelRowProps {
   level: ListedLevel;
   best: number | undefined;
+  /** Left out under a heading that already says it. */
+  showsDifficulty: boolean;
   /** What still keeps this Level closed, if anything does. */
   lock: Lock | null;
 }
 
-export function LevelRow({ level, best, lock }: LevelRowProps) {
+export function LevelRow({ level, best, showsDifficulty, lock }: LevelRowProps) {
   const about = (
     <>
       <StarGlyph
@@ -27,14 +29,17 @@ export function LevelRow({ level, best, lock }: LevelRowProps) {
       </span>
       <span className="level-row__facts">
         <span>{languages[level.language]}</span>
-        <DifficultyLabel difficulty={level.difficulty} />
+        {showsDifficulty && <DifficultyLabel difficulty={level.difficulty} />}
         <span>{level.minutes} min</span>
         {lock ? (
           <span>
             <span className="lock-mark" /> Locked
           </span>
         ) : (
-          <span data-solved={best !== undefined}>{resultText(best)}</span>
+          // The empty star already shows this, so it's only said out loud.
+          <span className={best === undefined ? 'visually-hidden' : 'level-row__result'}>
+            {resultText(best)}
+          </span>
         )}
       </span>
     </>

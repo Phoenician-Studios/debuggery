@@ -1,0 +1,54 @@
+/* The parts of a page, told apart by color and drawing. The text in them stays plain. */
+
+[data-part='report'] {
+  --part: var(--report);
+}
+
+[data-part='task'] {
+  --part: var(--accent);
+}
+
+[data-part='evidence'] {
+  --part: var(--evidence);
+}
+
+[data-part='clue'] {
+  --part: var(--probe-ink);
+}
+
+[data-part='answer'] {
+  --part: var(--good);
+}
+
+.part-heading.part-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.6rem;
+  color: var(--part);
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+}
+
+.part-heading svg {
+  flex: none;
+  width: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A part with a surface of its own, for what people read before they start. */
+.part-card {
+  padding: 1rem 1.15rem 1.1rem;
+  border: 1px solid color-mix(in srgb, var(--part, var(--line)) 28%, var(--line));
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--part, var(--panel)) 6%, var(--panel));
+}
+
+.fact {
+  color: var(--report);
+  font-weight: 600;
+}

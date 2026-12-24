@@ -205,6 +205,18 @@
   color: var(--accent);
 }
 
+.ways [data-section='incidents'] {
+  color: var(--report);
+}
+
+.ways [data-section='labs'] {
+  color: var(--evidence);
+}
+
+.ways [data-section='learn'] {
+  color: var(--signal);
+}
+
 .ways__name {
   font-size: 1.25rem;
   font-weight: 650;
