@@ -154,6 +154,8 @@ main {
   font-family: 'Unbounded Variable', system-ui, sans-serif;
   font-weight: 700;
   font-size: 1.1rem;
+  /* The name's width in its own font, so the menu stays put when that arrives. */
+  min-width: 6.93em;
   color: var(--ink);
   text-decoration: none;
   pointer-events: auto;
