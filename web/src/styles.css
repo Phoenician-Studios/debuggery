@@ -47,6 +47,8 @@
 
 body {
   margin: 0;
+  /* Paths and annotations can be longer than a phone is wide. */
+  overflow-wrap: break-word;
 }
 
 h1,
