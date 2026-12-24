@@ -2,11 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { blueprints } from '../blueprints/catalog.ts';
 import { findLesson } from '../lessons/catalog.ts';
 import { parsePracticeRoute } from '../practice/practiceRoute.ts';
+import { chatApp } from './chat-app/chatApp.ts';
 import { interviews } from './catalog.ts';
 import { minutesOf, stepNumbers } from './interview.ts';
 import { newsFeed } from './news-feed/newsFeed.ts';
 
-describe.each([newsFeed])('$title', (interview) => {
+describe.each([newsFeed, chatApp])('$title', (interview) => {
   const steps = stepNumbers.map((step) => interview.steps[step]);
   const points = steps.flatMap((step) => step.points);
 
