@@ -1,22 +1,18 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { KeyValueStore } from '../../bug-hunt/progress.ts';
+import { PartHeading } from '../../parts/PartHeading.tsx';
 import { labsHref } from '../../practice/practiceRoute.ts';
 import { usePageHeading } from '../../practice/usePageHeading.ts';
-import { PartHeading } from '../../parts/PartHeading.tsx';
 import { Workspace } from '../../workspace/Workspace.tsx';
-import { ticketSale } from '../catalog.ts';
 import { saveSolvedBlueprint } from '../solved.ts';
 import { Brief } from './Brief.tsx';
-import { DesignForm } from './DesignForm.tsx';
-import { EstimateCheck } from './EstimateCheck.tsx';
-import { Evidence } from './Evidence.tsx';
 import { Findings } from './Findings.tsx';
 import { GuessPicker } from './GuessPicker.tsx';
+import type { Lab, LabTypes, RushNames } from './lab.ts';
 import { momentToOpenAt, sampleAt } from './moments.ts';
 import { Numbers } from './Numbers.tsx';
 import { ReplayCharts } from './ReplayCharts.tsx';
 import { RunList } from './RunList.tsx';
-import { runEvening, type StartEvening } from './runEvening.ts';
 import { loadSession, saveSession } from './savedSession.ts';
 import {
   comparableRuns,
@@ -24,26 +20,35 @@ import {
   isSameDesign,
   isSolved,
   meetsTargets,
-  nextNight,
+  nextRush,
   play,
+  type Session,
+  type SessionAction,
 } from './session.ts';
 import { Step } from './StepSection.tsx';
-import { SystemDiagram } from './SystemDiagram.tsx';
 import { TargetList } from './TargetList.tsx';
-import { useEvenings } from './useEvenings.ts';
 import { useReplay } from './useReplay.ts';
-import { Walkthrough } from './Walkthrough.tsx';
-import { clockTime } from './words.ts';
+import { useReports } from './useReports.ts';
 import '../blueprints.css';
 
-interface TicketSalePageProps {
+interface LabPageProps<T extends LabTypes> {
+  lab: Lab<T>;
   store: KeyValueStore;
-  startEvening?: StartEvening | undefined;
 }
 
-export function TicketSalePage({ store, startEvening = runEvening }: TicketSalePageProps) {
+/** The page of any lab: its brief, the design, and everything a run shows. */
+export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
+  type Design = T['design'];
+  type Estimate = T['estimate'];
+  const { summary, format, rushes, clockTime } = lab;
+  const { EstimateForm, DesignForm, EstimateCheck, SystemDiagram, Evidence, Walkthrough } = lab;
   const headingRef = usePageHeading();
-  const [session, dispatch] = useReducer(play, store, loadSession);
+  const [session, dispatch] = useReducer(
+    (current: Session<Design, Estimate>, action: SessionAction<Design, Estimate>) =>
+      play(current, action),
+    store,
+    (saved) => loadSession(saved, format),
+  );
   const [status, setStatus] = useState<'idle' | 'running' | 'failed'>('idle');
   /** Counts fresh starts, so a new one also empties the fields nobody has checked yet. */
   const [fresh, setFresh] = useState(0);
@@ -53,9 +58,9 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
   const latest = runs.at(-1);
   const compared = comparedRun(session);
   const onScreen = useMemo(() => [latest, compared].filter((run) => !!run), [latest, compared]);
-  const evenings = useEvenings(onScreen, startEvening);
-  const report = latest && evenings.reportOf(latest);
-  const comparedReport = compared && evenings.reportOf(compared);
+  const reports = useReports<Design, T['report']>(onScreen, lab.startRun);
+  const report = latest && reports.reportOf(latest);
+  const comparedReport = compared && reports.reportOf(compared);
   const samples = report?.samples ?? [];
   const replay = useReplay({
     id: report && latest?.number,
@@ -64,7 +69,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
   });
   const sample = samples[replay.now];
   const timeRef = useRef<HTMLInputElement>(null);
-  const night = nextNight(session);
+  const rush = nextRush(session);
   const solved = isSolved(session);
 
   const finished = useRef(false);
@@ -75,20 +80,20 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
     focusAndShow(resultsRef.current);
   }, [latest]);
   useEffect(() => {
-    if (solved) saveSolvedBlueprint(store, ticketSale.id);
-  }, [solved, store]);
-  useEffect(() => saveSession(store, session), [store, session]);
+    if (solved) saveSolvedBlueprint(store, summary.id);
+  }, [solved, store, summary]);
+  useEffect(() => saveSession(store, format, session), [store, format, session]);
 
   async function run() {
     if (status === 'running') return;
     setStatus('running');
     try {
-      const { targets, answeredWithin } = await evenings.play({ design, night });
+      const { targets, answeredWithin } = await reports.play({ design, rush });
       setStatus('idle');
       finished.current = true;
       dispatch({
         type: 'finish',
-        run: { design, night, guess, result: { targets, answeredWithin } },
+        run: { design, rush, guess, result: { targets, answeredWithin } },
       });
     } catch {
       setStatus('failed');
@@ -105,7 +110,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
     timeRef.current?.focus();
   }
 
-  const runName = night === 'second' ? 'Run the second night' : 'Run the evening';
+  const runName = `Run the ${rush === 'second' ? rushes.second : rushes.any}`;
   const isStale = latest !== undefined && !isSameDesign(design, latest.design);
   const metCount = latest?.result.targets.filter(({ isMet }) => isMet).length ?? 0;
 
@@ -115,28 +120,34 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
         ← Labs
       </a>
       <h1 ref={headingRef} tabIndex={-1}>
-        {ticketSale.title}
+        {summary.title}
       </h1>
       <p className="blueprint__about">
-        About {ticketSale.minutes} min. Change the design and run it as often as you like. Nothing
-        is scored.
+        About {summary.minutes} min. Change the design and run it as often as you like. Nothing is
+        scored.
       </p>
       <Brief
         key={fresh}
         hasRun={runs.length > 0}
-        estimate={estimate}
-        onEstimate={(next) => dispatch({ type: 'estimate', estimate: next })}
+        requirements={lab.brief.requirements}
+        numbers={
+          <>
+            {lab.brief.facts}
+            <EstimateForm
+              estimate={estimate}
+              onEstimate={(next) => dispatch({ type: 'estimate', estimate: next })}
+            />
+          </>
+        }
+        calls={lab.brief.calls}
         onSkip={goToDesign}
       />
       <div className="blueprint__design" ref={designRef} tabIndex={-1}>
-        {/* Fixed while an evening runs, so the results always belong to what's on screen. */}
+        {/* Fixed during a run, so the results always belong to what's on screen. */}
         <fieldset className="blueprint__fields" disabled={status === 'running'}>
           <legend className="visually-hidden">Design and guess</legend>
           <Step number={4}>
-            <p>
-              The team drew the simplest thing, for a quiet week: one server and a small database.
-              Follow one visitor through it, from the map to the ticket. Then change what you want.
-            </p>
+            {lab.brief.firstDesign}
             <DesignForm
               design={design}
               onChange={(change) => dispatch({ type: 'change', change })}
@@ -144,10 +155,11 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
           </Step>
           <Step number={5}>
             <p>
-              Run an evening against your design. See what gives way first, repair it, and look at
-              what the repair costs.
+              Put your design through the {rushes.any}. See what gives way first, repair it, and
+              look at what the repair costs.
             </p>
             <GuessPicker
+              weakSpots={lab.weakSpots}
               guess={guess}
               onGuess={(next) => dispatch({ type: 'guess', guess: next })}
             />
@@ -160,29 +172,36 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
   const desk = latest ? (
     <section aria-labelledby="results-heading">
       <h2 id="results-heading" ref={resultsRef} tabIndex={-1}>
-        {latest.night === 'second' ? 'The second night' : 'How the evening went'}: {metCount} of{' '}
-        {latest.result.targets.length} targets met
+        {latest.rush === 'second' ? `The ${rushes.second}` : `How the ${rushes.any} went`}:{' '}
+        {metCount} of {latest.result.targets.length} targets met
       </h2>
       <p className="blueprint__next">
         {whatNext({
           isPassed: meetsTargets(latest),
-          isSecond: latest.night === 'second',
+          isSecond: latest.rush === 'second',
           isStale,
+          rushes,
         })}
       </p>
-      <TargetList run={latest} compared={compared} />
+      <TargetList promises={lab.promises} run={latest} compared={compared} />
       {report ? (
         <>
-          <Findings weakSpots={report.weakSpots} guess={latest.guess} onShow={showMoment} />
+          <Findings
+            wording={lab.weakSpots}
+            weakSpots={report.weakSpots}
+            guess={latest.guess}
+            clockTime={clockTime}
+            onShow={showMoment}
+          />
           {estimate && (
             <EstimateCheck estimate={estimate} design={latest.design} samples={report.samples} />
           )}
         </>
       ) : (
         <p>
-          {evenings.hasFailed(latest)
-            ? 'This evening couldn’t be played again. Run it once more to see what happened.'
-            : 'Playing this evening again…'}
+          {reports.hasFailed(latest)
+            ? `This ${rushes.any} couldn’t be played again. Run it once more to see what happened.`
+            : `Playing this ${rushes.any} again…`}
         </p>
       )}
     </section>
@@ -191,15 +210,15 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
       <PartHeading kind="task" id="targets-heading">
         What must always be true
       </PartHeading>
-      <p>However busy it gets. The other three targets are the goals next to the numbers.</p>
-      <TargetList />
+      <p>However busy it gets. The other targets are the goals next to the numbers.</p>
+      <TargetList promises={lab.promises} />
     </section>
   );
 
   return (
     <div className="blueprint">
       <Workspace brief={brief} desk={desk} store={store}>
-        <Numbers run={latest} compared={compared} />
+        <Numbers numbers={lab.numbers} patience={lab.patience} run={latest} compared={compared} />
         <section className="blueprint__system" aria-labelledby="diagram-heading">
           <h2 id="diagram-heading">
             {latest ? `The system in run ${latest.number}` : 'What the team built'}
@@ -228,8 +247,11 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
 
         {latest && report && (
           <section aria-labelledby="charts-heading">
-            <h2 id="charts-heading">The whole evening</h2>
+            <h2 id="charts-heading">The whole {rushes.any}</h2>
             <ReplayCharts
+              measurements={lab.measurements}
+              period={rushes.any}
+              clockTime={clockTime}
               report={report}
               compared={
                 compared && comparedReport && { number: compared.number, report: comparedReport }
@@ -242,14 +264,17 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
         {latest && report && (
           <section aria-labelledby="evidence-heading">
             <PartHeading kind="evidence" id="evidence-heading">
-              What the evening left behind
+              What the {rushes.any} left behind
             </PartHeading>
-            <Evidence key={latest.number} {...report} />
+            <Evidence key={latest.number} report={report} />
           </section>
         )}
         {latest && (
           <>
             <RunList
+              numbers={lab.numbers}
+              rushes={rushes}
+              describe={lab.describe}
               runs={runs}
               comparable={comparableRuns(session)}
               compared={compared}
@@ -264,7 +289,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
               className="button button--quiet"
               disabled={status === 'running'}
               onClick={() => {
-                dispatch({ type: 'start over' });
+                dispatch({ type: 'start over', design: format.firstDesign });
                 setFresh((count) => count + 1);
                 goToDesign();
               }}
@@ -278,7 +303,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
       <div className="run-bar">
         <p role="status" data-result={status === 'idle' && latest !== undefined}>
           {status === 'running'
-            ? 'The evening is running…'
+            ? `The ${rushes.any} is running…`
             : status === 'failed'
               ? 'The simulation didn’t start. Check your connection, then try again.'
               : latest
@@ -307,17 +332,19 @@ interface LastRunState {
   isPassed: boolean;
   isSecond: boolean;
   isStale: boolean;
+  rushes: RushNames;
 }
 
-function whatNext({ isPassed, isSecond, isStale }: LastRunState): string {
+function whatNext({ isPassed, isSecond, isStale, rushes }: LastRunState): string {
   if (isStale) return 'You’ve changed the design since. Run it again to see the difference.';
-  if (isPassed && isSecond)
-    return 'Your design survived both nights. That’s the whole problem solved. Below the charts is how to think it through.';
+  if (isPassed && isSecond) {
+    return `Your design survived the ${rushes.second} too. That’s the whole problem solved. Below the charts is how to think it through.`;
+  }
   if (isPassed) {
-    return 'Your design is ready for the second night. It’s busier, and something will stop working.';
+    return `Your design is ready for the ${rushes.second}. It’s busier, and something will stop working.`;
   }
   if (isSecond) {
-    return 'The first night went fine, and this one didn’t. Find out what changed, then repair the design.';
+    return `The ${rushes.first} went fine, and this one didn’t. Find out what changed, then repair the design.`;
   }
   return 'Find out why in the replay, then change the design and run it again.';
 }

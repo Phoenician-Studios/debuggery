@@ -1,5 +1,4 @@
-import type { Sample } from './simulate.ts';
-import type { WeakSpot } from './weakSpots.ts';
+import type { Sample, WeakSpot } from './report.ts';
 
 /** Where the replay opens: where things first went wrong, or else at the busiest moment. */
 export function momentToOpenAt(samples: readonly Sample[], [first]: readonly WeakSpot[]): number {

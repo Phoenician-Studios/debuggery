@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { momentToOpenAt, sampleAt } from './moments.ts';
-import type { Sample } from './simulate.ts';
+import type { Sample } from './report.ts';
 
 const samples = [3, 9, 5].map((requests, i) => ({ at: (i + 1) * 10, requests }) as Sample);
 

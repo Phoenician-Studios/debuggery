@@ -1,20 +1,19 @@
+import type { PromiseWording } from './lab.ts';
 import type { Run } from './session.ts';
-import { promiseIds } from './targets.ts';
-import { promiseWording } from './wording.ts';
 
 interface TargetListProps {
+  promises: readonly PromiseWording[];
   /** Left out before the first run, when there's nothing to judge. */
-  run?: Run | undefined;
-  compared?: Run | undefined;
+  run?: Run<unknown> | undefined;
+  compared?: Run<unknown> | undefined;
 }
 
 /** The targets that aren't a number to reach. The others are with the numbers. */
-export function TargetList({ run, compared }: TargetListProps) {
+export function TargetList({ promises, run, compared }: TargetListProps) {
   return (
     <ul className="targets">
-      {promiseIds.map((id) => {
-        const { goal, actual } = promiseWording[id];
-        const targetIn = (from: Run | undefined) =>
+      {promises.map(({ id, goal, actual }) => {
+        const targetIn = (from: Run<unknown> | undefined) =>
           from?.result.targets.find((target) => target.id === id);
         const target = targetIn(run);
         const before = targetIn(compared);

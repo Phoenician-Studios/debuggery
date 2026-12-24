@@ -9,9 +9,6 @@ export interface Estimate {
   perServer: number;
 }
 
-/** Nobody means more than this, and it keeps typos out of the saved session. */
-export const highestEstimate = 1_000_000;
-
 const people = 10_000;
 const withinSeconds = 90;
 const requestsEach = 2;
@@ -26,15 +23,6 @@ export const sums = {
   peak: Math.round((people * requestsEach) / withinSeconds),
   perServer: Math.round(requestsPerServer / secondsEach),
 };
-
-export type Closeness = 'close' | 'too low' | 'too high';
-
-/** Within a factor of two is close. A rough number is there to pick a size, not to be right. */
-export function closeness(estimate: number, answer: number): Closeness {
-  if (estimate * 2 < answer) return 'too low';
-  if (estimate > answer * 2) return 'too high';
-  return 'close';
-}
 
 export interface MeasuredLoad extends Estimate {
   /** How busy the servers were when each answered the most, from 0 to 1. */

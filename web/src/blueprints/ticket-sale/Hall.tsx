@@ -1,5 +1,5 @@
+import { count } from '../lab/format.ts';
 import { seatCount } from './evening.ts';
-import { count } from './words.ts';
 
 const seatsPerDot = 10;
 

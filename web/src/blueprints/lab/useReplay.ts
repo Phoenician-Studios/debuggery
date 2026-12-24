@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-/** The whole evening takes about 20 seconds to watch. */
+/** A whole rush takes about 20 seconds to watch. */
 const millisecondsPerSample = 55;
 
 export interface Replay {
@@ -12,15 +12,15 @@ export interface Replay {
   toggle: () => void;
 }
 
-interface Evening {
-  /** Tells evenings apart. Another one opens at its own start. */
+interface Rush {
+  /** Tells rushes apart. Another one opens at its own start. */
   id: number | undefined;
   sampleCount: number;
   start: number;
 }
 
-/** Steps through the samples of an evening, by hand or by itself. */
-export function useReplay({ id, sampleCount, start }: Evening): Replay {
+/** Steps through the samples of a rush, by hand or by itself. */
+export function useReplay({ id, sampleCount, start }: Rush): Replay {
   const last = Math.max(0, sampleCount - 1);
   const atStart = { id, now: start, wantsToPlay: false };
   const [position, setPosition] = useState(atStart);

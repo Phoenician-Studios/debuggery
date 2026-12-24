@@ -2,23 +2,28 @@ import { useId, useState } from 'react';
 import { fieldsText, filterLogs } from '../../incidents/logLines.ts';
 import type { LogLine } from '../../incidents/recording.ts';
 
-export function ServerLogs({ logs }: { logs: readonly LogLine[] }) {
+interface ServerLogsProps {
+  /** Which lines these are. */
+  about: string;
+  /** Something to look for. */
+  example: string;
+  logs: readonly LogLine[];
+}
+
+export function ServerLogs({ about, example, logs }: ServerLogsProps) {
   const [filter, setFilter] = useState('');
   const filterId = useId();
   const shown = filterLogs(logs, filter);
   return (
     <>
-      <p className="evidence__about">
-        The servers wrote a line for everything they did, far too many to show. These are the first
-        few of each kind, and every line about the people under Customers.
-      </p>
+      <p className="evidence__about">{about}</p>
       <div className="log-filter">
         <label htmlFor={filterId}>Show lines with</label>
         <input
           id={filterId}
           type="search"
           value={filter}
-          placeholder="customer=12, or a word"
+          placeholder={`${example}, or a word`}
           autoComplete="off"
           spellCheck={false}
           onChange={(event) => setFilter(event.target.value)}

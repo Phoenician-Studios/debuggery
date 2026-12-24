@@ -1,20 +1,22 @@
 import { PartHeading } from '../../parts/PartHeading.tsx';
 import { lessonHref } from '../../practice/practiceRoute.ts';
-import type { Guess } from './session.ts';
-import type { WeakSpot } from './weakSpots.ts';
-import { weakSpotWording } from './wording.ts';
-import { clockTime } from './words.ts';
+import type { WeakSpotWording } from './lab.ts';
+import type { WeakSpot } from './report.ts';
+import { nothing, type Guess } from './session.ts';
 
 interface FindingsProps {
+  wording: readonly WeakSpotWording[];
   weakSpots: readonly WeakSpot[];
   guess: Guess | null;
-  /** Moves the replay to a moment, in seconds after the doors open. */
+  clockTime: (seconds: number) => string;
+  /** Moves the replay to a moment, in seconds after the start. */
   onShow: (at: number) => void;
 }
 
-/** What broke in an evening. It points at the evidence and never at the repair. */
-export function Findings({ weakSpots, guess, onShow }: FindingsProps) {
+/** What broke in a rush. It points at the evidence and never at the repair. */
+export function Findings({ wording, weakSpots, guess, clockTime, onShow }: FindingsProps) {
   const [first] = weakSpots;
+  const guessed = wording.find(({ id }) => id === guess);
   return (
     <section className="findings" aria-labelledby="findings-heading">
       <PartHeading kind="report" level={3} id="findings-heading">
@@ -22,8 +24,8 @@ export function Findings({ weakSpots, guess, onShow }: FindingsProps) {
       </PartHeading>
       {guess && (
         <p>
-          You thought: {guess === 'nothing' ? 'nothing breaks' : nameOf(guess)}.{' '}
-          {guess === (first?.id ?? 'nothing') && 'You were right.'}
+          You thought: {guessed ? inSentence(guessed.name) : 'nothing breaks'}.{' '}
+          {guess === (first?.id ?? nothing) && 'You were right.'}
         </p>
       )}
       {weakSpots.length === 0 ? (
@@ -31,7 +33,9 @@ export function Findings({ weakSpots, guess, onShow }: FindingsProps) {
       ) : (
         <ol>
           {weakSpots.map(({ id, at }) => {
-            const { name, finding, lesson } = weakSpotWording[id];
+            const words = wording.find((spot) => spot.id === id);
+            if (!words) return null;
+            const { name, finding, lesson } = words;
             return (
               <li key={id}>
                 <strong>{name}</strong>, at{' '}
@@ -48,7 +52,6 @@ export function Findings({ weakSpots, guess, onShow }: FindingsProps) {
   );
 }
 
-function nameOf(id: WeakSpot['id']): string {
-  const { name } = weakSpotWording[id];
+function inSentence(name: string): string {
   return name.charAt(0).toLowerCase() + name.slice(1);
 }
