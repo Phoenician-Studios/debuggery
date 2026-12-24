@@ -35,7 +35,7 @@ export async function showSession(request: Request, env: Env): Promise<Response>
 export async function beginSignIn(request: Request, env: Env): Promise<Response> {
   requireSameOrigin(request);
   const app = oauthApp(request, env);
-  if (!app) return backToGame('failed');
+  if (!app) return backToSite('failed');
 
   const state = randomToken();
   const codeVerifier = randomToken();
@@ -55,21 +55,21 @@ export async function finishSignIn(request: Request, env: Env): Promise<Response
 
   // The state proves this browser started the sign-in, so nobody can be signed in by a planted link.
   if (!app || !state || !codeVerifier || params.get('state') !== state) {
-    return backToGame('failed');
+    return backToSite('failed');
   }
-  if (params.get('error') === 'access_denied') return backToGame('cancelled');
+  if (params.get('error') === 'access_denied') return backToSite('cancelled');
   const code = params.get('code');
-  if (!code) return backToGame('failed');
+  if (!code) return backToSite('failed');
 
   try {
     const player = await fetchPlayer(app, code, codeVerifier);
     const token = await startSession(env.DB, player, new Date());
-    const response = backToGame('done');
+    const response = backToSite('done');
     response.headers.append('Set-Cookie', setCookie(cookieNames.session, token, sessionSeconds));
     return response;
   } catch (error) {
     const reason = error instanceof Error ? error.message : 'unknown';
-    throw new HandledError(`Sign-in failed. ${reason}`, backToGame('failed'));
+    throw new HandledError(`Sign-in failed. ${reason}`, backToSite('failed'));
   }
 }
 
@@ -100,12 +100,14 @@ function oauthApp(request: Request, env: Env): OAuthApp | null {
   };
 }
 
-/** The page with the sign-in button, which also says why signing in didn't work. */
-const map = '#/bug-hunt';
+/** The page with the player's account, which also says why signing in didn't work. */
+const progressPage = '#/progress';
 
 /** Every way back from GitHub spends the sign-in cookie, so an old answer can't be used again. */
-function backToGame(outcome: 'done' | 'cancelled' | 'failed'): Response {
-  const response = redirect(outcome === 'done' ? `/${map}` : `/?sign-in=${outcome}${map}`);
+function backToSite(outcome: 'done' | 'cancelled' | 'failed'): Response {
+  const response = redirect(
+    outcome === 'done' ? `/${progressPage}` : `/?sign-in=${outcome}${progressPage}`,
+  );
   response.headers.append('Set-Cookie', clearCookie(cookieNames.signIn));
   return response;
 }

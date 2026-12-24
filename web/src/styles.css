@@ -152,7 +152,7 @@ main {
 .site-header__nav {
   display: flex;
   gap: 1.25rem;
-  margin-left: auto;
+  margin-left: 2.5rem;
   pointer-events: auto;
 }
 
@@ -170,6 +170,44 @@ main {
 
 .site-header__nav a[aria-current] {
   box-shadow: 0 2px 0 var(--accent);
+}
+
+/* The account arrives after the page does. At the far end it moves nothing else. */
+.site-header__sign-in,
+.site-header__player {
+  margin-left: auto;
+  pointer-events: auto;
+}
+
+.site-header__sign-in button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--space);
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.site-header__sign-in button:hover {
+  border-color: var(--ink-soft);
+}
+
+.site-header__player {
+  max-width: 11rem;
+  /* Keeps a long name off the logo on a narrow phone. */
+  padding-left: 1rem;
+  overflow: hidden;
+  color: var(--ink-soft);
+  line-height: 2.75rem;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.site-header__player:hover {
+  color: var(--ink);
 }
 
 .section-icon {
@@ -223,6 +261,7 @@ main {
     grid-auto-flow: column;
     gap: 0;
     height: var(--menu-height);
+    margin-left: 0;
     border-top: 1px solid var(--line);
     background: var(--space);
   }
@@ -256,7 +295,7 @@ main {
   }
 
   /* Whatever is being solved gets that room. Its back link leads out. */
-  .site-header[data-workspace='true'] .site-header__nav,
+  .site-header[data-workspace='true'] :is(.site-header__nav, .site-header__player),
   .site-header--waiting .site-header__nav {
     display: none;
   }

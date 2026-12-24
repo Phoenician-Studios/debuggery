@@ -31,8 +31,8 @@ function LoadFailure() {
     <div className="notice" role="alert">
       <p>
         {isOnline
-          ? 'This page didn’t load. Your progress is still saved in this browser.'
-          : 'You’re offline, and this page isn’t downloaded yet. Your progress is still saved in this browser.'}
+          ? 'This page didn’t load. Your progress is still saved.'
+          : 'You’re offline, and this page isn’t downloaded yet. Your progress is still saved.'}
       </p>
       {/* Offline, a reload would swap the whole site for the browser's error page. */}
       {isOnline && (

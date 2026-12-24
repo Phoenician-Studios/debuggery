@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react';
 import { resultText, type BestScores } from '../bug-hunt/progress.ts';
 import {
   galaxyHref,
@@ -29,7 +28,6 @@ interface UniverseIndexProps {
   links: StarLinks;
   hasProgress: boolean;
   onReset: () => void;
-  account: ReactNode;
 }
 
 /** The list beside the map when every galaxy is in view. */
@@ -40,7 +38,6 @@ export function UniverseIndex({
   links,
   hasProgress,
   onReset,
-  account,
 }: UniverseIndexProps) {
   const isFirstVisit = next !== undefined && Object.keys(bestScores).length === 0;
   return (
@@ -85,7 +82,6 @@ export function UniverseIndex({
         })}
       </ul>
       <IncidentList bestScores={bestScores} />
-      {account}
       <ResetProgress hasProgress={hasProgress} onReset={onReset} />
       <p className="star-index__links">
         <a href={feedbackHref()}>Feedback</a>

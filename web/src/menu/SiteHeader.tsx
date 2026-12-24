@@ -1,4 +1,6 @@
+import type { Session } from '../account/session.ts';
 import { homeHref } from '../bug-hunt/useHashRoute.ts';
+import { HeaderAccount } from './HeaderAccount.tsx';
 import { placeOf, sections } from './places.ts';
 import { SectionIcon } from './SectionIcon.tsx';
 
@@ -6,10 +8,11 @@ interface SiteHeaderProps {
   hash: string;
   /** Where Bug Hunt opens: the galaxy, or the list for someone who used that last. */
   bugHuntHref: string;
+  session: Session | null;
 }
 
-/** The logo and the menu. On a phone the menu is a bar at the bottom of the screen. */
-export function SiteHeader({ hash, bugHuntHref }: SiteHeaderProps) {
+/** The logo, the menu and the player's account. On a phone the menu is a bar at the bottom of the screen. */
+export function SiteHeader({ hash, bugHuntHref, session }: SiteHeaderProps) {
   const { section, isWorkspace } = placeOf(hash);
   return (
     <header className="site-header" data-workspace={isWorkspace}>
@@ -28,6 +31,7 @@ export function SiteHeader({ hash, bugHuntHref }: SiteHeaderProps) {
           </a>
         ))}
       </nav>
+      <HeaderAccount session={session} isWorkspace={isWorkspace} />
     </header>
   );
 }

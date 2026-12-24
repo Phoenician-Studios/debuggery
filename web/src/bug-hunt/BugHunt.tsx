@@ -1,5 +1,5 @@
 import { countSolve, countStart } from '../play-counts/countPlay.ts';
-import { lazy, Suspense, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Loading } from '../Loading.tsx';
 import { AdminScreen } from '../galaxy/AdminScreen.tsx';
 import { chartGalaxies } from '../galaxy/chart.ts';
@@ -50,7 +50,6 @@ interface BugHuntProps {
   /** Called once the player's progress is cleared from the store. */
   onReset?: () => void;
   /** Signing in and out, shown under the list of galaxies. */
-  account?: ReactNode;
 }
 
 export function BugHunt({
@@ -58,7 +57,6 @@ export function BugHunt({
   storeVersion = 0,
   onProgress,
   onReset,
-  account,
 }: BugHuntProps) {
   const hash = useHash();
   const route = parseRoute(hash);
@@ -145,7 +143,6 @@ export function BugHunt({
           startedBlueprintIds(store).length > 0
         }
         onReset={resetProgress}
-        account={account}
       />
     );
   }
