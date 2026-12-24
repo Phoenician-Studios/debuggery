@@ -1,11 +1,12 @@
 import { randomInt } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import type { D1Database } from '@cloudflare/workers-types';
 import { expect, type Page } from '@playwright/test';
 import { readRecording } from './levels.ts';
 import {
   addPlayer,
+  type LocalDatabase,
   openLocalDatabase,
+  removePlayer,
   rowsAbout,
   savedProblems,
   savedScores,
@@ -14,7 +15,7 @@ import {
 import { test as siteTest } from './site.ts';
 
 interface Fixtures {
-  db: D1Database;
+  db: LocalDatabase;
   /** The GitHub id of a made-up player that no other test has. */
   playerId: number;
   /** The same site in another browser, with the player signed in. */
@@ -22,17 +23,12 @@ interface Fixtures {
 }
 
 const test = siteTest.extend<Fixtures>({
-  // eslint-disable-next-line no-empty-pattern
-  db: async ({}, provide) => {
-    const { db, close } = await openLocalDatabase();
-    await provide(db);
-    await close();
-  },
+  db: async ({ baseURL }, provide) => provide(await openLocalDatabase(baseURL ?? '')),
   playerId: async ({ db }, provide) => {
     const id = randomInt(1_000_000_000, 2_000_000_000);
     await addPlayer(db, id);
     await provide(id);
-    await db.prepare('DELETE FROM players WHERE github_id = ?').bind(id).run();
+    await removePlayer(db, id);
   },
   otherPage: async ({ browser, baseURL, db, playerId }, provide) => {
     const context = await browser.newContext({ ...(baseURL && { baseURL }) });
