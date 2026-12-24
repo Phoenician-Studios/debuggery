@@ -157,7 +157,7 @@ Put the owner in the query. Then there's no way to forget the check after loadin
 After signing in, each request has to show who it's from. There are two usual ways.
 
 - With a **session**, the server remembers the user and gives the browser a cookie with a random id. Signing someone out is easy: forget the session.
-- With a **token**, often a JWT, the client sends signed data that says who it is. The server only checks the signature, and doesn't have to remember anything. The price is that a token stays valid until it expires, so keep that short.
+- With a **token**, often a JWT, the client sends signed data that says who it is. The server doesn't have to remember anything. It checks the signature, and then the claims inside: that the token hasn't expired (`exp`), and that it was issued by the right server (`iss`) for this API (`aud`). A valid signature alone isn't enough, because an expired token has one too. The price is that a stolen token works until it expires, so keep that time short.
 
 ## About CSRF
 
