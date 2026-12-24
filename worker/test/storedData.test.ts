@@ -1,6 +1,11 @@
 import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
-import { playCountColumns, storedData, storedFeedback } from '../../shared/storedData.ts';
+import {
+  crashColumns,
+  playCountColumns,
+  storedData,
+  storedFeedback,
+} from '../../shared/storedData.ts';
 
 it('lists every column of the database on the privacy page', async () => {
   const { results } = await env.DB.prepare(
@@ -14,6 +19,7 @@ it('lists every column of the database on the privacy page', async () => {
     [
       ...[...storedData, ...storedFeedback].flatMap(({ columns }) => [...columns]),
       ...playCountColumns,
+      ...crashColumns,
     ].sort(),
   );
 });

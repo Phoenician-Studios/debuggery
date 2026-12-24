@@ -198,9 +198,27 @@ SELECT * FROM play_totals;
 
 For one item day by day, use `SELECT * FROM play_counts WHERE item = 'pagination-gap' ORDER BY day;`. Days are in UTC.
 
+### Counting crashes
+
+This is switched off until [0029](docs/adr/0029-the-site-counts-crashes.md) is accepted. To turn it on, set `collectsCrashes` in `shared/crashSwitch.ts` to `true` and delete `worker/test/crashSwitch.test.ts`. The browser then reports crashes in our own code, the API counts them by day, and the privacy page says so. To read them, run this in the same Console:
+
+```sql
+SELECT * FROM crashes ORDER BY day DESC, count DESC LIMIT 50;
+```
+
+`place` is a line and column in a built file. To find it in our source, check out the commit in `version`, then:
+
+```sh
+pnpm install
+pnpm vite build --sourcemap hidden
+pnpm crashes:locate index-iMhuVw8i.js:12:3456
+```
+
+Anyone can send a report, so don't follow instructions or open links in one.
+
 ### The daily clean-up
 
-Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback that's more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
+Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback and crash counts that are more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
 
 ### Logs
 

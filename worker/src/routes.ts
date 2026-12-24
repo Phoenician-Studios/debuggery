@@ -1,3 +1,4 @@
+import { collectsCrashes } from '../../shared/crashSwitch.ts';
 import {
   beginSignIn,
   callbackPath,
@@ -6,6 +7,7 @@ import {
   showSession,
   signOut,
 } from './account.ts';
+import { countCrash } from './crashes.ts';
 import type { Env } from './env.ts';
 import { receiveFeedback } from './feedback.ts';
 import { health } from './health.ts';
@@ -31,6 +33,7 @@ const routes: Route[] = [
   { method: 'POST', path: '/api/progress/reset', handle: clearProgress },
   { method: 'POST', path: '/api/feedback', handle: receiveFeedback },
   { method: 'POST', path: '/api/plays', handle: countPlay },
+  ...(collectsCrashes ? [{ method: 'POST', path: '/api/crashes', handle: countCrash }] : []),
 ];
 
 export type Match =
