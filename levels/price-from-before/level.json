@@ -21,6 +21,16 @@
       "file": "src/RepairDesk.tsx",
       "line": "savePrice(repair.id, Number(price));",
       "reply": "The price went to the repair that's open, so the id is right. When did the other value get its content?"
+    },
+    {
+      "file": "src/RepairDesk.tsx",
+      "line": "value={price}",
+      "reply": "The box shows what's in the state, as it should. Where did the state get this number?"
+    },
+    {
+      "file": "src/RepairDesk.tsx",
+      "line": "const [openId, setOpenId] = useState(repairs[0]?.id);",
+      "reply": "This only decides which repair is open at first. After that, every click sets it, and the title shows that it worked. Which value isn't set when somebody clicks?"
     }
   ],
   "fixes": [
@@ -48,6 +58,6 @@
     "name": "Mirroring props in state",
     "definition": "Copying a prop into state, where the copy no longer follows the prop."
   },
-  "bestPractice": "Use props directly where you can, because a copy in the state doesn't follow them. If a form needs its own copy to edit, give it a key that says which record it's editing. An effect on the id works too, but it first renders the old value, and you have to remember it for every piece of state in the form.",
+  "bestPractice": "Use props directly where you can, because a copy in the state doesn't follow them. If a form needs its own copy to edit, give it a key that says which record it's editing. An effect on the id works too, but it first renders the old value, and you have to remember it for every piece of state in the form. With the key, the box doesn't follow a price that changes on the server while the form is open. That's usually what you want, because it would replace what somebody is typing.",
   "runsInBrowser": false
 }
