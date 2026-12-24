@@ -176,7 +176,7 @@ Each one lives in `reviews/<id>/`. Every folder holds only the files it changes,
 - No other Hidden test fails, and all of them pass on `improved/`.
 - Every decoy names a Hidden test that passes (`passingTest`).
 
-`review.json` names a line by the code on it, which has to be in the file's diff exactly once. List every line where a good reviewer might leave the comment, with the best one first. Before merging a new one, have somebody review the pull request without seeing the answers. If they find something you didn't plan, fix it in the code or add it. [ADR 0035](docs/adr/0035-code-reviews-have-planted-problems.md) explains the format and the scoring.
+`review.json` names a line by the code on it, which has to be in the file's diff exactly once. If it's there several times and all of them are meant, add `"isRepeated": true`. `language` is `typescript` or `java`, and a Java project is run with Maven. List every line where a good reviewer might leave the comment, with the best one first. Before merging a new one, have somebody review the pull request without seeing the answers. If they find something you didn't plan, fix it in the code or add it. [ADR 0035](docs/adr/0035-code-reviews-have-planted-problems.md) explains the format and the scoring.
 
 ## Blueprints
 

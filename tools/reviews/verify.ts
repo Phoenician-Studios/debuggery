@@ -1,19 +1,15 @@
 import { mkdtemp, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { reviewRecordingSchema, type ReviewRecording } from '../../web/src/reviews/recording.ts';
 import { diffFiles } from '../incidents/fileDiff.ts';
-import { nodeTestResults, reportingEnv } from '../incidents/nodeTestResults.ts';
 import type { TestResult } from '../incidents/testResult.ts';
 import { copyTree, listFiles } from '../levels/files.ts';
-import { exec } from '../levels/runners/exec.ts';
-import { nodeRunner } from '../levels/runners/node.ts';
+import { packagesDir, reviewLanguages } from './languages.ts';
 import { readReviewSpec, type LineSpec, type ReviewSpec } from './spec.ts';
 
 export class ReviewError extends Error {}
 
-const packagesDir = fileURLToPath(new URL('../../node_modules', import.meta.url));
 const wholeFile = 100_000;
 
 type Log = (message: string) => void;
@@ -51,7 +47,7 @@ export async function recordReview(
       improved: await stack('improved', ['before', 'pull-request', 'improved']),
     };
     const problems = [
-      ...(await checkVersions(versions, log)),
+      ...(await checkVersions(spec, versions, log)),
       ...(await checkHiddenTests(spec, stack, log)),
     ];
     if (problems.length > 0) {
@@ -63,40 +59,17 @@ export async function recordReview(
   }
 }
 
-/** Every version has to look finished: it type-checks, and its own tests pass. */
-async function checkVersions(versions: Versions, log: Log): Promise<string[]> {
-  const check = async ([name, folder]: [string, string]) => {
+/** Every version has to look finished: it compiles, and its own tests pass. */
+async function checkVersions(spec: ReviewSpec, versions: Versions, log: Log): Promise<string[]> {
+  const { check, checksInParallel } = reviewLanguages[spec.language];
+  const checks = Object.entries(versions).map(([name, folder]) => async () => {
     log(`checking the project (${name})`);
-    const [types, tests] = await Promise.all([typecheck(folder), nodeRunner.run(folder)]);
-    return [
-      ...(types.code === 0 ? [] : [`${name} doesn't type-check\n${types.output}`]),
-      ...(tests.passed ? [] : [`the tests of ${name} should pass\n${tests.output}`]),
-    ];
-  };
-  return (await Promise.all(Object.entries(versions).map(check))).flat();
-}
-
-function typecheck(folder: string) {
-  const options = [
-    '--noEmit',
-    '--strict',
-    '--noUncheckedIndexedAccess',
-    '--allowImportingTsExtensions',
-    '--erasableSyntaxOnly',
-    '--skipLibCheck',
-    ...['--module', 'NodeNext', '--target', 'ES2023', '--types', 'node'],
-  ];
-  return listFiles(folder).then((files) =>
-    exec(
-      process.execPath,
-      [
-        join(packagesDir, 'typescript/bin/tsc'),
-        ...options,
-        ...files.filter((file) => file.endsWith('.ts')),
-      ],
-      { cwd: folder },
-    ),
-  );
+    return (await check(folder)).map((problem) => `${name}: ${problem}`);
+  });
+  if (checksInParallel) return (await Promise.all(checks.map((run) => run()))).flat();
+  const problems: string[] = [];
+  for (const run of checks) problems.push(...(await run()));
+  return problems;
 }
 
 type Stack = (name: string, layers: string[]) => Promise<string>;
@@ -107,8 +80,7 @@ async function checkHiddenTests(spec: ReviewSpec, stack: Stack, log: Log): Promi
   const run = async (name: string, layers: string[]) => {
     log(`running the tests (${name})`);
     const folder = await stack(name, ['before', 'pull-request', ...layers]);
-    await nodeRunner.run(folder, reportingEnv(folder));
-    return nodeTestResults(folder);
+    return reviewLanguages[spec.language].runTests(folder);
   };
   const failed = (results: TestResult[]) =>
     results.filter(({ passed }) => !passed).map(({ name }) => name);
@@ -161,7 +133,7 @@ async function buildRecording(
     // With the whole file as context there's one place marker, at the top.
     lines: lines.filter((line) => !line.startsWith('@@')),
   }));
-  const locate = (lines: LineSpec[]) => lines.map((line) => locateLine(line, files));
+  const locate = (lines: LineSpec[]) => lines.flatMap((line) => locateLines(line, files));
   for (const { id, anywhereIn } of points) {
     if (anywhereIn && !files.some(({ path }) => path === anywhereIn)) {
       throw new ReviewError(`${text.id}: "${id}" names a file that isn't in the diff`);
@@ -184,17 +156,20 @@ async function buildRecording(
   });
 }
 
-/** Finds a line by its code, so that moving code around can't leave a comment on another one. */
-function locateLine({ file, code }: LineSpec, files: readonly { path: string; lines: string[] }[]) {
+/** Finds lines by their code, so that moving code around can't leave a comment on another one. */
+function locateLines(
+  { file, code, isRepeated = false }: LineSpec,
+  files: readonly { path: string; lines: string[] }[],
+) {
   const lines = files.find(({ path }) => path === file)?.lines ?? [];
   const matches = lines.flatMap((line, index) =>
-    line.slice(1).trim() === code ? [index + 1] : [],
+    line.slice(1).trim() === code ? [{ file, line: index + 1 }] : [],
   );
-  const [line] = matches;
-  if (!line || matches.length > 1) {
+  if (isRepeated ? matches.length < 2 : matches.length !== 1) {
+    const expected = isRepeated ? 'more than once' : 'once';
     throw new ReviewError(
-      `The diff of ${file} should have this line once, but has it ${matches.length} times: ${code}`,
+      `The diff of ${file} should have this line ${expected}, but has it ${matches.length} times: ${code}`,
     );
   }
-  return { file, line };
+  return matches;
 }

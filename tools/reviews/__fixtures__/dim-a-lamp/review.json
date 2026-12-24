@@ -2,6 +2,7 @@
   "id": "dim-a-lamp",
   "title": "Dim the lamp",
   "stack": "TypeScript",
+  "language": "typescript",
   "difficulty": "easy",
   "concepts": ["control-flow"],
   "minutes": 2,
