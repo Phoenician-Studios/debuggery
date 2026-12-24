@@ -151,7 +151,7 @@ export function GalaxyIndex({
       </a>
       <h1 tabIndex={-1}>{galaxy.name}</h1>
       <p className="star-index__progress">
-        {lit} of {total} stars lit
+        {lit} of {total} solved
       </p>
       <DifficultyKey levels={levels} bestScores={bestScores} />
       <NextUp next={next} links={links} />

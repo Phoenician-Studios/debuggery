@@ -121,7 +121,7 @@ describe('inside a galaxy', () => {
     const solved = required(homeLevels[0], 'a Level');
     const { container } = render(<BugHunt store={storeWithSolved([solved])} />);
     goTo(galaxyHref('javascript'));
-    expect(screen.getByText(`1 of ${homeLevels.length} stars lit`)).toBeInTheDocument();
+    expect(screen.getByText(`1 of ${homeLevels.length} solved`)).toBeInTheDocument();
     for (const level of homeLevels) {
       const row = required(document.getElementById(`star-${level.id}`), `a row for ${level.id}`);
       expect(row).toHaveAttribute('href', levelHref(level.id));
@@ -137,7 +137,7 @@ describe('inside a galaxy', () => {
     goTo(galaxyHref('javascript'));
     const key = screen.getByRole('list', { name: 'Stars by difficulty' });
     const total = homeLevels.filter((level) => level.difficulty === solved.difficulty).length;
-    expect(key).toHaveTextContent(`${solved.difficulty}1 of ${total} lit`);
+    expect(key).toHaveTextContent(`${solved.difficulty}1 of ${total} solved`);
   });
 
   it('zooms to a constellation and back', async () => {
