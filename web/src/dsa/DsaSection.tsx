@@ -72,6 +72,7 @@ export default function DsaSection({
         key={topic.id}
         topic={topic}
         language={chosen}
+        store={store}
         onLanguageChange={changeLanguage}
         startRun={startRun}
         loadContent={loadContent}

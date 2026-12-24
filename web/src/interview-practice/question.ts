@@ -19,6 +19,9 @@ export interface PracticeQuestion {
 }
 
 /** Names a question in addresses and in the browser's storage, as in "lesson/closures". */
-export function questionId({ source, pageId }: PracticeQuestion): string {
+export function questionId({
+  source,
+  pageId,
+}: Pick<PracticeQuestion, 'source' | 'pageId'>): string {
   return `${source}/${pageId}`;
 }

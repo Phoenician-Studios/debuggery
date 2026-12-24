@@ -4,6 +4,7 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import type { ProgressUpdate } from '../../shared/progress.ts';
+import { firstChoice, saveChoice } from './interview-plan/choice.ts';
 import { recordings } from './test/recordings.ts';
 import { bestScoresKey, loadBestScores, persistBestScores } from './bug-hunt/progress.ts';
 import { scoredChoiceKey } from './bug-hunt/scoredChoice.ts';
@@ -205,12 +206,24 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
   });
 
+  it('takes the way to the plan away when progress is reset', async () => {
+    const user = userEvent.setup();
+    saveChoice(window.localStorage, firstChoice);
+    goTo('/#/bug-hunt');
+    render(<App />);
+    expect(screen.getByRole('link', { name: 'Interview Plan' })).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Reset my progress' }));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.queryByRole('link', { name: 'Interview Plan' })).not.toBeInTheDocument();
+  });
+
   it('opens the feedback form from a lesson, with the lesson’s address', async () => {
     const user = userEvent.setup();
     goTo('/#/lessons/closures');
     render(<App />);
     await user.click(screen.getByRole('link', { name: 'Feedback' }));
-    expect(await screen.findByRole('heading', { name: 'Feedback' })).toHaveFocus();
+    const heading = await screen.findByRole('heading', { name: 'Feedback' });
+    await waitFor(() => expect(heading).toHaveFocus());
     expect(screen.getByText('/lessons/closures')).toBeInTheDocument();
   });
 });

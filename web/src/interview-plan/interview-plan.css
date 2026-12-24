@@ -16,6 +16,10 @@
   font-size: 1.1rem;
 }
 
+.plan__remove {
+  margin-top: 1.5rem;
+}
+
 .plan__gap {
   color: var(--ink-soft);
 }

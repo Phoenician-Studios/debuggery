@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { interviewPracticeHref } from '../practice/practiceRoute.ts';
@@ -6,6 +7,7 @@ import { choiceAsText, firstChoice, loadChoice, saveChoice, type PlanChoice } fr
 import { finishedIn } from './finished.ts';
 import { PlanDays } from './PlanDays.tsx';
 import { PlanForm } from './PlanForm.tsx';
+import { RemovePlan } from './RemovePlan.tsx';
 import '../practice/practice.css';
 import './interview-plan.css';
 
@@ -15,11 +17,13 @@ export default function PlanSection({ store }: { store: KeyValueStore }) {
   const [choice, setChoice] = useState(() => loadChoice(store));
   const [isChanging, setIsChanging] = useState(choice === null);
 
-  function make(chosen: PlanChoice) {
+  function change(chosen: PlanChoice | null) {
     saveChoice(store, chosen);
-    setChoice(chosen);
-    setIsChanging(false);
-    // The button that had focus is gone by now.
+    // Whatever had focus has to be gone first. An open dialog keeps the page behind it from taking it.
+    flushSync(() => {
+      setChoice(chosen);
+      setIsChanging(chosen === null);
+    });
     window.scrollTo(0, 0);
     headingRef.current?.focus({ preventScroll: true });
   }
@@ -33,7 +37,7 @@ export default function PlanSection({ store }: { store: KeyValueStore }) {
         Interview plan
       </h1>
       {choice === null || isChanging ? (
-        <PlanForm initial={choice ?? firstChoice} onMake={make} />
+        <PlanForm initial={choice ?? firstChoice} onMake={change} />
       ) : (
         <>
           <p className="plan__choice">
@@ -43,6 +47,7 @@ export default function PlanSection({ store }: { store: KeyValueStore }) {
             </button>
           </p>
           <PlanDays choice={choice} finished={finishedIn(store)} />
+          <RemovePlan onRemove={() => change(null)} />
         </>
       )}
     </div>
