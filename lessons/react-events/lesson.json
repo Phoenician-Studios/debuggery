@@ -1,0 +1,20 @@
+{
+  "id": "react-events",
+  "track": "react",
+  "order": 3,
+  "stage": "building-blocks",
+  "buildsOn": ["react-props"],
+  "title": "Events and conditional rendering",
+  "summary": "How to react to a click, and show one thing or another.",
+  "terms": [
+    "event handler",
+    "onClick",
+    "preventDefault",
+    "ternary",
+    "&&",
+    "controlled input",
+    "synthetic event"
+  ],
+  "minutes": 6,
+  "concepts": ["components"]
+}

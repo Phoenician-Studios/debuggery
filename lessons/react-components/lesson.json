@@ -1,0 +1,12 @@
+{
+  "id": "react-components",
+  "track": "react",
+  "order": 1,
+  "stage": "building-blocks",
+  "buildsOn": [],
+  "title": "Components and JSX",
+  "summary": "What React is made of, and what the HTML inside JavaScript really is.",
+  "terms": ["JSX", "function component", "declarative", "virtual DOM", "fragment", "rendering"],
+  "minutes": 6,
+  "concepts": ["components"]
+}
