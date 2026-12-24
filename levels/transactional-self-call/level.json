@@ -36,6 +36,10 @@
       "correct": false
     }
   ],
-  "explanation": "@Transactional works through a proxy. Spring wraps OrderService in another object, and a transaction starts only when a call passes through that wrapper. placeOrder calls reserveAndCharge on this, the real object, so the call skips the proxy and no transaction starts. Each repository save commits on its own, so by the time the card is declined, the stock reservation and the PENDING order are saved. The probe on the first line of reserveAndCharge shows no transaction is open. Changing rollback rules or propagation does nothing when no transaction started. Charging the card first still leaves the stock reserved after a decline.",
+  "explanation": "@Transactional works through a proxy. Spring wraps OrderService in another object, and a transaction starts only when a call passes through that wrapper. placeOrder calls reserveAndCharge on this, the real object, so the call skips the proxy and no transaction starts. Each repository save commits on its own, so by the time the card is declined, the stock reservation and the PENDING order are saved. The value recorded on the first line of reserveAndCharge shows no transaction is open. Changing rollback rules or propagation does nothing when no transaction started. Charging the card first still leaves the stock reserved after a decline.",
+  "pattern": {
+    "name": "Self-invocation",
+    "definition": "A bean calls its own method directly, so the call skips the proxy and the transaction or caching the proxy adds."
+  },
   "bestPractice": "Put @Transactional on the public method other beans call, the one that covers the whole unit of work. A helper called from inside the same class won't get a transaction."
 }

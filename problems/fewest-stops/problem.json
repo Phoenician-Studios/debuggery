@@ -3,6 +3,11 @@
   "title": "Find the route with the fewest stops",
   "difficulty": "medium",
   "concepts": ["graphs"],
+  "pattern": {
+    "name": "Breadth-first search",
+    "definition": "Visiting a graph in order of distance from the start, which finds a path with the fewest edges."
+  },
+  "terms": ["BFS", "shortest path"],
   "hints": [
     "Turn the list of connections into a `Map` from each station to its neighbors. Trains run both ways.",
     "Look at every station one stop away, then every station two stops away, and so on. The first time you reach the destination, no shorter route can exist.",

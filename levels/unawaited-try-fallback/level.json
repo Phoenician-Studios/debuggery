@@ -30,6 +30,10 @@
       "correct": false
     }
   ],
-  "explanation": "fetchProfile doesn't throw. It returns a promise immediately, and that promise rejects a few milliseconds later. return fetchProfile(userId) passes the promise to the caller and leaves the try block, so when the rejection arrives the catch is no longer in play and the error goes to whoever called loadProfile. The probes show the request going out and the catch never running. The old test passed because its mock threw synchronously, which the try does catch. Putting the promise in a variable or wrapping it in Promise.resolve doesn't wait for it either.",
+  "explanation": "fetchProfile doesn't throw. It returns a promise immediately, and that promise rejects a few milliseconds later. return fetchProfile(userId) passes the promise to the caller and leaves the try block, so when the rejection arrives the catch is no longer in play and the error goes to whoever called loadProfile. The recorded values show the request going out and the catch never running. The old test passed because its mock threw synchronously, which the try does catch. Putting the promise in a variable or wrapping it in Promise.resolve doesn't wait for it either.",
+  "pattern": {
+    "name": "Missing await",
+    "definition": "A promise is used without waiting for it, so a try block ends before the promise can reject inside it."
+  },
   "bestPractice": "Inside a try block, write return await when you return a promise, so a rejection is thrown inside the try. When you mock a failing async call, make it reject (mockRejectedValue, or an async function that throws) so the test follows the real path."
 }

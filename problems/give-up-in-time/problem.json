@@ -3,6 +3,11 @@
   "title": "Give up on work that takes too long",
   "difficulty": "medium",
   "concepts": ["async", "timers", "resilience"],
+  "pattern": {
+    "name": "Timeout",
+    "definition": "A limit on how long to wait for an operation before treating it as failed."
+  },
+  "terms": ["Promise.race", "AbortController", "cancellation"],
   "hints": [
     "`Promise.race` settles as soon as the first of several promises does.",
     "Make a promise that only ever fails, after `limitMs`. Race it against the work.",

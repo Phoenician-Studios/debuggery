@@ -53,6 +53,10 @@
       "correct": false
     }
   ],
-  "explanation": "The code checks that you're signed in, and never checks that the invoice is yours. Those are two different questions. The first Probe shows the bike shop asking and the bakery's invoice coming back, and the second shows that 2040 isn't on the bike shop's list. The list page filtered by company, so everyone looking at the site saw only their own, but the number in a link can be changed by hand. A company name in the link can be changed just as easily, so it proves nothing. Checking who placed the order locks out colleagues. A 403 keeps the invoice closed, but it still tells a stranger which numbers exist, and with numbers in a row that gives away how many invoices you send.",
+  "explanation": "The code checks that you're signed in, and never checks that the invoice is yours. Those are two different questions. The first recorded value shows the bike shop asking and the bakery's invoice coming back, and the second shows that 2040 isn't on the bike shop's list. The list page filtered by company, so everyone looking at the site saw only their own, but the number in a link can be changed by hand. A company name in the link can be changed just as easily, so it proves nothing. Checking who placed the order locks out colleagues. A 403 keeps the invoice closed, but it still tells a stranger which numbers exist, and with numbers in a row that gives away how many invoices you send.",
+  "pattern": {
+    "name": "Broken object level authorization",
+    "definition": "The server doesn't check that the caller may access the specific object they asked for. It's first in the OWASP API Security Top 10, and often called IDOR, for insecure direct object reference."
+  },
   "bestPractice": "Put the owner in the lookup itself, so there's no moment when you hold a record that isn't theirs. Take the owner from the session, never from the request. In a database that's one more condition in the WHERE. Then write a test in which one customer asks for another's record, for every route that takes an id. Ids that are hard to guess help, but links get forwarded, so they don't replace the check."
 }

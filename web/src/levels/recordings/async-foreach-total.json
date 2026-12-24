@@ -101,8 +101,12 @@
       "correct": false
     }
   ],
-  "explanation": "forEach runs the async callback once per warehouse and throws away what each call returns, which is a promise. Nothing waits for those promises, so totalStock reaches return total while all three requests are still out and returns 0. The counts arrive a moment later and get added to total, but by then nobody reads it. Check the step numbers on the probes: the total goes out at step 1, before any warehouse answers. Awaiting forEach or the total changes nothing, because neither one is a promise. Switching to map only helps if you then await the array of promises it returns.",
+  "explanation": "forEach runs the async callback once per warehouse and throws away what each call returns, which is a promise. Nothing waits for those promises, so totalStock reaches return total while all three requests are still out and returns 0. The counts arrive a moment later and get added to total, but by then nobody reads it. Look at the step numbers of the recorded values: the total goes out at step 1, before any warehouse answers. Awaiting forEach or the total changes nothing, because neither one is a promise. Switching to map only helps if you then await the array of promises it returns.",
   "bestPractice": "Keep async callbacks away from forEach. When the requests don't depend on each other, start them all and await Promise.all; when they have to run in order, use a for...of loop with await inside.",
+  "pattern": {
+    "name": "Misused promise",
+    "definition": "Passing an async function where the caller doesn't wait for a promise, so it uses the promise itself or ignores it. The name comes from a typescript-eslint rule."
+  },
   "project": {
     "files": {
       "src/stock.js": "/**\n * Adds up how many units of a product are in stock across warehouses.\n * fetchCount(warehouse) asks that warehouse's inventory API and resolves to a number.\n */\nexport async function totalStock(warehouses, fetchCount) {\n  let total = 0;\n  warehouses.forEach(async (warehouse) => {\n    const count = await fetchCount(warehouse);\n    total += count;\n  });\n  return total;\n}\n",

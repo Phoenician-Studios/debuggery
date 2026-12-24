@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { markRead } from '../lessons/readLessons.ts';
 import { problemHref } from '../practice/practiceRoute.ts';
 import { problems } from '../problems/catalog.ts';
 import { saveDraft, saveSolved } from '../problems/notebook.ts';
@@ -26,6 +27,7 @@ it('tells a newcomer what will show up, and where to start', async () => {
   expect(screen.getByText(/^Nothing finished yet/)).toBeInTheDocument();
   expect(screen.getAllByText(/^Start with/)).toHaveLength(5);
   expect(screen.queryByText('Left half done')).not.toBeInTheDocument();
+  expect(screen.queryByRole('region', { name: 'Skills' })).not.toBeInTheDocument();
   await expectNoAxeViolations(container);
 });
 
@@ -39,6 +41,19 @@ it('shows what is solved and what was left half done', async () => {
   const unfinished = screen.getByRole('region', { name: 'Left half done' });
   expect(unfinished).toHaveTextContent(started.title);
   expect(unfinished.querySelector('a')).toHaveAttribute('href', problemHref(started.id));
+  await expectNoAxeViolations(container);
+});
+
+it('says which skills were read about and never practiced', async () => {
+  const store = inMemoryStore();
+  markRead(store, 'db-indexes', true);
+  const { container } = render(<ProgressScreen store={store} account={signedOut} />);
+  const skills = screen.getByRole('region', { name: 'Skills' });
+  const rows = within(skills).getAllByRole('listitem');
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toHaveTextContent(/^Databases0 of \d+ solved1 of \d+ read/);
+  expect(within(skills).getByRole('link', { name: 'Find a bug' })).toBeInTheDocument();
+  expect(skills).toHaveTextContent(/Not started: .*Security/);
   await expectNoAxeViolations(container);
 });
 

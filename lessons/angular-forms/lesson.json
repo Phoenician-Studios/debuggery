@@ -6,6 +6,7 @@
   "buildsOn": ["angular-signals", "angular-components"],
   "title": "Signal forms",
   "summary": "The rules in one place, and messages at the right moment.",
+  "terms": ["template-driven forms", "reactive forms", "validation"],
   "minutes": 6,
   "concepts": ["forms", "validation", "state"]
 }

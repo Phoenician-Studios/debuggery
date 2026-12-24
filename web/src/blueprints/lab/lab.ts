@@ -26,6 +26,8 @@ export interface WeakSpotWording {
   id: string;
   /** Short, for picking a guess. */
   name: string;
+  /** What engineers call it, with its article, such as "a double booking". Only shown after a run. */
+  term?: string;
   /** What went wrong, without saying how to fix it. */
   finding: string;
   lesson: { id: string; name: string };

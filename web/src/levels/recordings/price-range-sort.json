@@ -85,8 +85,12 @@
       "correct": false
     }
   ],
-  "explanation": "With no arguments, sort turns every item into a string and puts them in dictionary order. As text, \"2500\" comes before \"450\" because 2 comes before 4, so the sorted list is 150, 2500, 450, 999, and 999 ends up last, looking like the highest price. The probe after sorting shows that order. Categories where every price has the same number of digits happen to sort correctly, which is why only some pages are wrong. Converting to numbers first doesn't help, because sort turns them back into strings. toSorted uses the same default.",
+  "explanation": "With no arguments, sort turns every item into a string and puts them in dictionary order. As text, \"2500\" comes before \"450\" because 2 comes before 4, so the sorted list is 150, 2500, 450, 999, and 999 ends up last, looking like the highest price. The list recorded after sorting shows that order. Categories where every price has the same number of digits happen to sort correctly, which is why only some pages are wrong. Converting to numbers first doesn't help, because sort turns them back into strings. toSorted uses the same default.",
   "bestPractice": "Give sort a compare function whenever the items aren't strings: (a, b) => a - b for numbers, a.localeCompare(b) for text. For a lowest and highest value, Math.min(...prices) and Math.max(...prices) skip the sort.",
+  "pattern": {
+    "name": "Lexicographic order",
+    "definition": "Comparing values as text, character by character, the way words are ordered in a dictionary. It puts 10 before 9."
+  },
   "project": {
     "files": {
       "src/priceRange.js": "/**\n * Finds the cheapest and most expensive product in a category, for the price filter\n * at the top of each category page. Prices are whole cents.\n */\nexport function priceRange(products) {\n  const prices = products.map((product) => product.priceCents).sort();\n  const range = { lowestCents: prices[0], highestCents: prices[prices.length - 1] };\n  return range;\n}\n",

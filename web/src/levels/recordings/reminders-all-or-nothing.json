@@ -85,8 +85,12 @@
       "correct": false
     }
   ],
-  "explanation": "Promise.all rejects as soon as one promise rejects, but it doesn't stop the others: every other email still goes out. The rejection skips markReminded, so nobody is recorded as reminded, and the next hourly run finds the same appointments due and emails all of them again. The probes show the job reached the send with three appointments due and never got as far as marking them. Catching each error inside the map stops the rejection but then marks the bounced patient as reminded, so they never get one, and the counts are wrong. Sending one at a time saves the ones before the failure, but everyone after it is skipped, and a few hundred reminders sent in a row are much slower.",
+  "explanation": "Promise.all rejects as soon as one promise rejects, but it doesn't stop the others: every other email still goes out. The rejection skips markReminded, so nobody is recorded as reminded, and the next hourly run finds the same appointments due and emails all of them again. The recorded values show the job reached the send with three appointments due and never got as far as marking them. Catching each error inside the map stops the rejection but then marks the bounced patient as reminded, so they never get one, and the counts are wrong. Sending one at a time saves the ones before the failure, but everyone after it is skipped, and a few hundred reminders sent in a row are much slower.",
   "bestPractice": "Use Promise.allSettled when each task stands on its own and you need to know which ones worked. Record progress for what succeeded, leave the failures for a retry, and report both numbers. A job that runs again on a schedule must be safe to run twice, so it should only skip work it knows is done.",
+  "pattern": {
+    "name": "Partial failure",
+    "definition": "Some parts of an operation succeed while others fail, and the program treats it as all or nothing."
+  },
   "project": {
     "files": {
       "src/reminders.js": "/**\n * The hourly job that reminds people about tomorrow's appointment. It sends to\n * everyone not yet reminded, then records who was, so the next run skips them.\n *\n * @param {{ id: string, email: string }[]} due appointments not yet reminded\n * @param {(appointment: { id: string, email: string }) => Promise<void>} sendEmail\n * @param {(ids: string[]) => Promise<void>} markReminded\n * @returns {Promise<{ sent: number, failed: number }>}\n */\nexport async function sendReminders(due, sendEmail, markReminded) {\n  await Promise.all(due.map((appointment) => sendEmail(appointment)));\n  await markReminded(due.map((appointment) => appointment.id));\n  return { sent: due.length, failed: 0 };\n}\n",

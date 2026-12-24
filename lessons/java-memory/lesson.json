@@ -5,8 +5,17 @@
   "stage": "threads-and-memory",
   "buildsOn": ["java-equality", "java-threads"],
   "title": "Garbage collection and memory leaks",
-  "summary": "What keeps an object alive, and three ways to do it by accident.",
-  "terms": ["ThreadLocal", "garbage collection"],
-  "minutes": 6,
+  "summary": "Stack and heap, how garbage collection works, and three common causes of memory leaks.",
+  "terms": [
+    "ThreadLocal",
+    "garbage collection",
+    "heap and stack",
+    "GC roots",
+    "generational garbage collection",
+    "stop-the-world",
+    "heap dump",
+    "memory leak"
+  ],
+  "minutes": 8,
   "concepts": ["memory", "concurrency"]
 }

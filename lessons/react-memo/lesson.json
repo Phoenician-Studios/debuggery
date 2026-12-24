@@ -6,7 +6,14 @@
   "buildsOn": ["react-state"],
   "title": "Memoization",
   "summary": "What makes React render again, and when it's worth stopping it.",
-  "terms": ["useMemo", "useCallback", "render"],
-  "minutes": 6,
+  "terms": [
+    "useMemo",
+    "useCallback",
+    "render",
+    "shallow comparison",
+    "React Compiler",
+    "re-render"
+  ],
+  "minutes": 7,
   "concepts": ["components", "references"]
 }

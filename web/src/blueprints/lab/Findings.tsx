@@ -35,14 +35,20 @@ export function Findings({ wording, weakSpots, guess, clockTime, onShow }: Findi
           {weakSpots.map(({ id, at }) => {
             const words = wording.find((spot) => spot.id === id);
             if (!words) return null;
-            const { name, finding, lesson } = words;
+            const { name, term, finding, lesson } = words;
             return (
               <li key={id}>
                 <strong>{name}</strong>, at{' '}
                 <button type="button" className="text-button" onClick={() => onShow(at)}>
                   {clockTime(at)}
                 </button>
-                . {finding} <a href={lessonHref(lesson.id)}>Read about {lesson.name}</a>.
+                .{' '}
+                {term && (
+                  <>
+                    This is called <strong>{term}</strong>.{' '}
+                  </>
+                )}
+                {finding} <a href={lessonHref(lesson.id)}>Read about {lesson.name}</a>.
               </li>
             );
           })}

@@ -109,8 +109,12 @@
       "correct": false
     }
   ],
-  "explanation": "Spread syntax ({ ...DEFAULT_SETTINGS }) makes a shallow copy: a new outer object whose properties point at the same inner objects. Every account's notifications is the one notifications object inside DEFAULT_SETTINGS. When the first customer turned email off, turnOffEmail changed that shared object, so the defaults changed and every later account started with email off. A restart rebuilt DEFAULT_SETTINGS from the code, which is why it worked until the next person turned email off. The probes show the copy sharing its notifications object with the defaults. Object.assign is shallow the same way. Object.freeze is shallow too: it stops anyone replacing notifications but lets them change notifications.email. Spreading notifications alone works until someone adds another nested object, like quietHours.",
+  "explanation": "Spread syntax ({ ...DEFAULT_SETTINGS }) makes a shallow copy: a new outer object whose properties point at the same inner objects. Every account's notifications is the one notifications object inside DEFAULT_SETTINGS. When the first customer turned email off, turnOffEmail changed that shared object, so the defaults changed and every later account started with email off. A restart rebuilt DEFAULT_SETTINGS from the code, which is why it worked until the next person turned email off. The recorded values show the copy sharing its notifications object with the defaults. Object.assign is shallow the same way. Object.freeze is shallow too: it stops anyone replacing notifications but lets them change notifications.email. Spreading notifications alone works until someone adds another nested object, like quietHours.",
   "bestPractice": "When defaults have nested objects, deep copy them with structuredClone or build them fresh in a function, so each caller gets new objects. JSON.parse(JSON.stringify(x)) also deep copies, but drops dates, undefined values and functions.",
+  "pattern": {
+    "name": "Shallow copy",
+    "definition": "A copy whose nested objects are still shared with the original, so a change to one shows up in both."
+  },
   "project": {
     "files": {
       "src/settings.js": "const DEFAULT_SETTINGS = {\n  theme: 'light',\n  notifications: { email: true, sms: false },\n  quietHours: { start: '22:00', end: '07:00' },\n};\n\n/** Settings for a newly created account, starting from the defaults. */\nexport function newAccountSettings() {\n  const settings = { ...DEFAULT_SETTINGS };\n  return settings;\n}\n\nexport function turnOffEmail(settings) {\n  settings.notifications.email = false;\n}\n\nexport function setQuietHours(settings, start, end) {\n  settings.quietHours.start = start;\n  settings.quietHours.end = end;\n}\n",

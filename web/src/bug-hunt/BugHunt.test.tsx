@@ -229,20 +229,23 @@ describe('Bug Hunt', () => {
 
     await user.click(screen.getByRole('link', { name: 'Or play the next one for a score' }));
     goTo(galaxyHref('javascript'));
-    expect(screen.getByText(/^1 of \d+ stars lit$/)).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Stars by difficulty' })).toHaveTextContent(
+      /1 of \d+ solved/,
+    );
     expect(screen.getByText('Solved in practice')).toBeInTheDocument();
     goTo(levelHref('pagination-gap'));
     expect(screen.getByRole('radio', { name: 'For a score' })).toBeChecked();
   });
 
-  it('names the topics only once the bug is found, because they hint at it', async () => {
+  it('names the topics and the kind of bug only once it is found, because they hint at it', async () => {
     const user = userEvent.setup();
     render(<BugHunt store={inMemoryStore()} />);
     goTo(levelHref(level.id));
-    const topics = new RegExp(level.topics.join(', '), 'i');
-    expect(screen.queryByText(topics)).not.toBeInTheDocument();
+    const { name } = required(level.pattern, 'the kind of bug');
+    expect(screen.queryByText(new RegExp(level.topics.join(', '), 'i'))).not.toBeInTheDocument();
+    expect(screen.queryByText(new RegExp(name, 'i'))).not.toBeInTheDocument();
     await solveCleanly(level, user);
-    expect(screen.getByText(topics)).toBeInTheDocument();
+    expect(screen.getByText(`Kind of bug: ${name}.`)).toBeInTheDocument();
   });
 
   it('keeps a best score when the Level is practiced later', async () => {

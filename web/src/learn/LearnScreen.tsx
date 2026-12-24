@@ -13,6 +13,7 @@ import { readChosenDepth, saveChosenDepth } from './chosenDepth.ts';
 import type { Depth } from './depth.ts';
 import { DepthChoice } from './DepthChoice.tsx';
 import { findPages } from './findPages.ts';
+import { findProblems } from './findProblems.ts';
 import { PageFinder } from './PageFinder.tsx';
 import { useSearch } from './useSearch.ts';
 import { whereYouStopped } from './whereYouStopped.ts';
@@ -45,6 +46,7 @@ export function LearnScreen({ readIds, store }: LearnScreenProps) {
         search={search}
         onSearch={setSearch}
         found={findPages(search, searchedSubjects)}
+        foundProblems={findProblems(search)}
       />
       <DepthChoice depth={depth} onChange={chooseDepth} />
       {readIds.length === 0 && (!depth || depth === 'basics') && <FirstLesson />}

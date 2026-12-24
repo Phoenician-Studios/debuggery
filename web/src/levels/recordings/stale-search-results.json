@@ -96,8 +96,12 @@
       "correct": false
     }
   ],
-  "explanation": "Each keystroke starts its own request, and the responses don't come back in the order the requests went out. A one-letter query matches more products, so \"c\" takes the longest. \"ca\" and \"cat\" answer first and fill the dropdown correctly, then the \"c\" response arrives last and overwrites them. The arrived probe shows the order the responses came in. Debouncing cuts down the requests, but a request started before a pause in typing can still arrive after a later one. Comparing query lengths breaks as soon as someone deletes a letter.",
+  "explanation": "Each keystroke starts its own request, and the responses don't come back in the order the requests went out. A one-letter query matches more products, so \"c\" takes the longest. \"ca\" and \"cat\" answer first and fill the dropdown correctly, then the \"c\" response arrives last and overwrites them. The recorded value of arrived shows the order the responses came in. Debouncing cuts down the requests, but a request started before a pause in typing can still arrive after a later one. Comparing query lengths breaks as soon as someone deletes a letter.",
   "bestPractice": "When several requests for the same thing can be in flight, only apply a response if it's still the latest one: check it against the newest query or a request id, or cancel the old request with an AbortController. Debounce on top of that if you want fewer requests.",
+  "pattern": {
+    "name": "Race condition",
+    "definition": "The result can depend on the order in which overlapping operations finish."
+  },
   "project": {
     "files": {
       "src/searchBox.ts": "export interface Product {\n  name: string;\n}\n\n/** Asks the search API for products matching a query. */\nexport type SearchApi = (query: string) => Promise<Product[]>;\n\n/**\n * The search box in the site header. onInput runs on every keystroke and\n * the dropdown shows whatever is in results.\n */\nexport class SearchBox {\n  results: Product[] = [];\n  private readonly searchApi: SearchApi;\n\n  constructor(searchApi: SearchApi) {\n    this.searchApi = searchApi;\n  }\n\n  async onInput(query: string): Promise<void> {\n    const found = await this.searchApi(query);\n    this.results = found;\n  }\n}\n",

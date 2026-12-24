@@ -30,6 +30,10 @@
       "correct": false
     }
   ],
-  "explanation": "The spread copies only the top level. displayName is a string, so the draft gets its own; notifications and mutedThreads are objects, so the draft gets a reference to the same ones the saved settings use. Unchecking email in the draft changes the one notifications object both of them point at, and Cancel has nothing to undo. The shared probe shows draft.notifications === saved.notifications is true. Object.assign does the same shallow copy as the spread. The JSON round trip does copy every level, but JSON has no dates, so lastChanged comes back as a string and anything that calls a Date method on it breaks.",
+  "explanation": "The spread copies only the top level. displayName is a string, so the draft gets its own; notifications and mutedThreads are objects, so the draft gets a reference to the same ones the saved settings use. Unchecking email in the draft changes the one notifications object both of them point at, and Cancel has nothing to undo. The recorded value of shared shows draft.notifications === saved.notifications is true. Object.assign does the same shallow copy as the spread. The JSON round trip does copy every level, but JSON has no dates, so lastChanged comes back as a string and anything that calls a Date method on it breaks.",
+  "pattern": {
+    "name": "Shallow copy",
+    "definition": "A copy whose nested objects are still shared with the original, so a change to one shows up in both."
+  },
   "bestPractice": "When an edit has to be cancellable, copy deeply: structuredClone handles nested objects, arrays, Maps and Dates. Spread and Object.assign are fine only when every value is a primitive. If you use JSON to copy, check that nothing in the data is a Date, Map, Set or undefined."
 }

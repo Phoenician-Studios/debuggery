@@ -6,6 +6,7 @@
   "buildsOn": ["stacks"],
   "title": "Recursion",
   "summary": "How to handle things inside things, however deep they go.",
-  "minutes": 6,
+  "terms": ["stack overflow", "base case"],
+  "minutes": 7,
   "concepts": ["recursion"]
 }

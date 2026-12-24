@@ -6,6 +6,7 @@
   "buildsOn": ["angular-signals"],
   "title": "Services and dependency injection",
   "summary": "Sharing data and work between components.",
-  "minutes": 6,
+  "terms": ["inject", "injector", "singleton", "hierarchical injectors"],
+  "minutes": 7,
   "concepts": ["dependency-injection"]
 }

@@ -1,4 +1,4 @@
-# 0032: A solved bug leads to its lesson, and a lesson leads to a bug
+# 0033: A solved bug leads to its lesson, and a lesson leads to a bug
 
 Status: Accepted (2026-12-24)
 

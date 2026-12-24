@@ -30,6 +30,10 @@
       "correct": false
     }
   ],
-  "explanation": "sort with no compare function turns everything into strings and compares them character by character. \"1.10.0\" and \"1.9.2\" match up to \"1.\", then \"1\" comes before \"9\", so 1.10.0 sorts as older. It never mattered until a part of the version reached two digits. The sorted probe shows 1.10.0 between 1.8.0 and 1.9.2. Dropping the dots works for this list but breaks once the parts have different lengths: 2.0.0 becomes 200, which is less than 1100. parseFloat reads \"1.10.0\" as 1.1, which is still less than 1.9.",
+  "explanation": "sort with no compare function turns everything into strings and compares them character by character. \"1.10.0\" and \"1.9.2\" match up to \"1.\", then \"1\" comes before \"9\", so 1.10.0 sorts as older. It never mattered until a part of the version reached two digits. The recorded value of sorted shows 1.10.0 between 1.8.0 and 1.9.2. Dropping the dots works for this list but breaks once the parts have different lengths: 2.0.0 becomes 200, which is less than 1100. parseFloat reads \"1.10.0\" as 1.1, which is still less than 1.9.",
+  "pattern": {
+    "name": "Lexicographic order",
+    "definition": "Comparing values as text, character by character, the way words are ordered in a dictionary. It puts 10 before 9."
+  },
   "bestPractice": "Versions are lists of numbers, not decimals or text, so compare them part by part. Always pass sort a compare function for anything that isn't plain text. Test with a part that has gone from one digit to two."
 }

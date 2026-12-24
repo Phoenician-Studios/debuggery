@@ -48,7 +48,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
 
-**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the JavaScript, TypeScript, Math and System design ones. It never uses or names a Level, though it can lead to one that it explains ([0032](docs/adr/0032-solved-bugs-lead-to-lessons.md)). _Avoid:_ tutorial, course, post.
+**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the JavaScript, TypeScript, Math and System design ones. It never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). _Avoid:_ tutorial, course, post.
 
 **Learn**: the section of the site for reading. It lists every Track and leads to the Problems. _Avoid:_ Resources, academy.
 
@@ -72,6 +72,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Concept**: an idea that Lessons, Problems, Levels and Incidents are tagged with, the main one first, such as Closures. The list is in `web/src/concepts/concepts.ts`. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
 
+**Pattern**: what people call the idea behind a Problem or the kind of bug in a Level, such as Debouncing or Off-by-one error, with a one-sentence definition. Only names from official docs, a textbook or a catalog such as CWE. The player sees it after solving or giving up. _Avoid:_ Concept (that's what an item is tagged with), topic.
+
 **Skill**: one of the areas an engineer gets better at, such as Databases. Every Concept belongs to one, and an item trains the Skill of its first Concept. The list is in `web/src/concepts/skills.ts`. _Avoid:_ category, competency.
 
 **Runner**: the part of the site that runs the player's code and its tests in their own browser.
@@ -88,7 +90,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Incident**: something going wrong on a live service, played from its alert. The player reads the Evidence, finds the Fault, picks a fix and picks a Prevention. Not a Level, and it opens no Galaxy. _Avoid:_ outage, scenario (that's the script that records one).
 
-**Evidence**: what an Incident gives the player to look through: logs, database tables, recent deploys and code. Reading it is free. CI records the logs and tables by running the code.
+**Evidence**: what an Incident gives the player to look through: logs, database tables, sometimes query plans, recent deploys and code. Reading it is free. CI records the logs, tables and plans by running the code.
 
 **Lead**: a wrong line in a Level or an Incident that a good engineer might well suspect. It gets a reply of its own and costs less than other wrong lines.
 
