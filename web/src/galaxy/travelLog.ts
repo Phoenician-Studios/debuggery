@@ -25,10 +25,16 @@ export function loadTravelLog(store: KeyValueStore): TravelLog {
   }
 }
 
+/**
+ * Versions with locks also kept whether the admin view was on, and ignore a log that doesn't say.
+ * One of them can still be open in another tab, or come back with a rollback.
+ */
+const fieldsForOlderVersions = { isAdmin: false };
+
 /** Saves for next time. If storage is full or blocked, the log only lasts for this visit. */
 export function persistTravelLog(store: KeyValueStore, log: TravelLog): void {
   try {
-    store.setItem(travelLogKey, JSON.stringify(log));
+    store.setItem(travelLogKey, JSON.stringify({ ...log, ...fieldsForOlderVersions }));
   } catch {
     // The log in memory is still right for this visit.
   }
