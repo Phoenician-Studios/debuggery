@@ -7,17 +7,18 @@ HTTP is stateless, so a server can't tell that two requests come from the same p
 A **session** is what the server remembers about one signed-in person. The cookie holds only its id: long, random and impossible to guess.
 
 ```ts
-const sessions = new Map<string, { member: string }>();
+const hour = 60 * 60 * 1000;
+const sessions = new Map<string, { member: string; endsAt: number }>();
 
 function signIn(member: string): string {
   const id = crypto.randomUUID();
-  sessions.set(id, { member });
+  sessions.set(id, { member, endsAt: Date.now() + hour });
   return `session=${id}; Max-Age=3600; Path=/; HttpOnly; Secure; SameSite=Lax`;
 }
 
 function whoIs(cookie: string): string {
-  const id = cookie.replace('session=', '');
-  return sessions.get(id)?.member ?? 'nobody we know';
+  const session = sessions.get(cookie.replace('session=', ''));
+  return session && session.endsAt > Date.now() ? session.member : 'nobody we know';
 }
 
 const setCookie = signIn('Ines');
@@ -44,7 +45,9 @@ Whoever has the id is treated as Ines. That's why the rest of the header matters
 | `HttpOnly`     | JavaScript on the page can't read the cookie                                      | A script that somebody injected (**cross-site scripting**, XSS) stealing it |
 | `Secure`       | It's only sent over HTTPS                                                         | Somebody on the same network reading it                                     |
 | `SameSite=Lax` | It isn't sent with requests that other sites start, except when you follow a link | Another site acting in your name (**cross-site request forgery**, CSRF)     |
-| `Max-Age`      | It expires after this many seconds                                                | A stolen id working forever                                                 |
+| `Max-Age`      | The browser deletes it after this many seconds                                    | Someone using a shared computer days later                                  |
+
+`Max-Age` is only a request to the browser. A stolen id is sent by somebody else's program, which won't delete it. That's why the server has to end the session as well, as `endsAt` does in the example.
 
 ## Cross-site request forgery
 
