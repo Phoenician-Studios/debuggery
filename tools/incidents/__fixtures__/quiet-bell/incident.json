@@ -5,6 +5,7 @@
   "stack": "Node",
   "difficulty": "easy",
   "topics": ["boundaries"],
+  "concepts": ["arrays"],
   "minutes": 5,
   "alert": {
     "from": "Front desk",

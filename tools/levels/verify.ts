@@ -147,6 +147,8 @@ async function buildRecording(
     stack: spec.stack,
     difficulty: spec.difficulty,
     topics: spec.topics,
+    concepts: spec.concepts,
+    minutes: spec.minutes,
     bugReport: spec.bugReport,
     files,
     fault,

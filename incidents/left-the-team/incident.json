@@ -5,6 +5,7 @@
   "stack": "Node, TypeScript, SQLite",
   "difficulty": "medium",
   "topics": ["caching", "permissions"],
+  "concepts": ["security", "caching"],
   "minutes": 15,
   "alert": {
     "from": "Halina, architecture studio",

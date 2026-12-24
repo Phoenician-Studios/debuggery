@@ -9,6 +9,10 @@
     "dates",
     "billing"
   ],
+  "concepts": [
+    "dates"
+  ],
+  "minutes": 7,
   "bugReport": "Support has a cluster of tickets from customers who signed up on 31 January. None of them were charged in February, and all of them were charged on 3 March, which their bank flagged as unusual. Customers who joined mid-month renewed on the right day. Finance also wants to know why some renewals in May landed on the 1st.",
   "files": [
     {

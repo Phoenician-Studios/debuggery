@@ -9,6 +9,8 @@ const spec: LevelSpec = {
   stack: 'Node',
   difficulty: 'easy',
   topics: [],
+  concepts: ['arrays'],
+  minutes: 4,
   bugReport: 'It breaks.',
   show: ['src/a.js'],
   fixes: [

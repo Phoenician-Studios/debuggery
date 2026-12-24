@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { conceptIds, relatedBy } from '../concepts/concepts.ts';
+import { levels } from '../bug-hunt/catalog.ts';
+import { incidents } from '../incidents/catalog.ts';
 import { lessons } from '../lessons/catalog.ts';
 import { allPassed } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
@@ -43,8 +45,9 @@ describe('the coding problems in the browser runner', () => {
 });
 
 describe('concepts', () => {
-  it('each have a lesson, a problem or both', () => {
-    const unused = conceptIds.filter((id) => relatedBy([id], [...lessons, ...problems]).length < 1);
+  it('are all used by a lesson, a Problem, a Level or an Incident', () => {
+    const everything = [...lessons, ...problems, ...levels, ...incidents];
+    const unused = conceptIds.filter((id) => relatedBy([id], everything).length < 1);
     expect(unused).toEqual([]);
   });
 });

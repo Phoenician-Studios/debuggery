@@ -5,6 +5,8 @@
   "stack": "Spring Boot 4, Spring Data JPA",
   "difficulty": "medium",
   "topics": ["transactions", "Spring proxies"],
+  "concepts": ["transactions", "proxies"],
+  "minutes": 8,
   "bugReport": "Support ticket #4471: a customer's card was declined, but the mug she tried to buy is now showing as out of stock, and the warehouse dashboard lists her order as PENDING. We've had a few of these this week. Every one of them was a declined card.",
   "show": ["src/main/java/com/example/shop/OrderService.java"],
   "fixes": [
