@@ -1,0 +1,25 @@
+{
+  "id": "authentication",
+  "track": "javascript",
+  "order": 22,
+  "stage": "talking-to-a-server",
+  "buildsOn": ["http", "cookies"],
+  "title": "Authentication and authorization",
+  "summary": "How to store passwords, and how to choose between sessions and signed tokens.",
+  "terms": [
+    "authentication vs authorization",
+    "401 vs 403",
+    "password hashing",
+    "salt",
+    "Argon2id",
+    "bcrypt",
+    "JWT",
+    "JSON Web Token",
+    "session vs token",
+    "access token",
+    "refresh token",
+    "token revocation"
+  ],
+  "minutes": 10,
+  "concepts": ["security", "http-apis"]
+}

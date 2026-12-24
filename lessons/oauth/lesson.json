@@ -1,0 +1,24 @@
+{
+  "id": "oauth",
+  "track": "javascript",
+  "order": 23,
+  "stage": "talking-to-a-server",
+  "buildsOn": ["authentication"],
+  "title": "OAuth 2.0 and OpenID Connect",
+  "summary": "What happens when you sign in with another service, step by step.",
+  "terms": [
+    "OAuth",
+    "OIDC",
+    "OpenID Connect",
+    "authorization code flow",
+    "PKCE",
+    "access token",
+    "ID token",
+    "scope",
+    "single sign-on",
+    "social login",
+    "backend for frontend"
+  ],
+  "minutes": 10,
+  "concepts": ["security", "http-apis"]
+}

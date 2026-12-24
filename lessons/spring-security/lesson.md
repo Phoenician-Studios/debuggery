@@ -92,7 +92,7 @@ class LibraryController {
 
 End with `anyRequest().authenticated()` or `denyAll()`. A new address that nobody wrote a rule for is then closed, and someone notices. The other way round, it's open, and nobody does.
 
-In a real project you add `spring-boot-starter-security`. From then on everything needs a login until you say otherwise. Never store a password, only its hash: `PasswordEncoderFactories.createDelegatingPasswordEncoder()` uses bcrypt, which is slow on purpose and mixes a random salt into each one, so stolen hashes are hard to turn back into passwords. Or let people sign in with an account they have elsewhere through `oauth2Login()`.
+In a real project you add `spring-boot-starter-security`. From then on everything needs a login until you say otherwise. Never store a password, only its hash: `PasswordEncoderFactories.createDelegatingPasswordEncoder()` uses bcrypt, which is slow on purpose and mixes a random salt into each one, so stolen hashes are hard to turn back into passwords. Or let people sign in with an account they have elsewhere through `oauth2Login()`. The lesson on [OAuth 2.0 and OpenID Connect](/#/lessons/oauth) shows what happens then.
 
 ## Is it yours?
 
