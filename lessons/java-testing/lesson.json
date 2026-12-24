@@ -1,7 +1,7 @@
 {
   "id": "java-testing",
   "track": "java",
-  "order": 8,
+  "order": 14,
   "stage": "everyday-java",
   "buildsOn": ["java-exceptions"],
   "title": "Unit tests with JUnit",

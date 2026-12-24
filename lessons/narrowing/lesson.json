@@ -1,7 +1,7 @@
 {
   "id": "narrowing",
   "track": "javascript",
-  "order": 6,
+  "order": 12,
   "stage": "typescript",
   "title": "Type narrowing",
   "summary": "How a check in your code tells TypeScript what a value can be.",

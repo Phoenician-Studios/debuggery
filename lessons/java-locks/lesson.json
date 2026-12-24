@@ -1,7 +1,7 @@
 {
   "id": "java-locks",
   "track": "java",
-  "order": 10,
+  "order": 16,
   "stage": "threads-and-memory",
   "buildsOn": ["java-threads"],
   "title": "Locks and deadlocks",

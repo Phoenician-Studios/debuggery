@@ -1,7 +1,7 @@
 {
   "id": "java-exceptions",
   "track": "java",
-  "order": 5,
+  "order": 11,
   "stage": "everyday-java",
   "title": "Exceptions",
   "summary": "Checked or unchecked, closing things properly, and not hiding the cause.",

@@ -1,7 +1,7 @@
 {
   "id": "java-generics",
   "track": "java",
-  "order": 7,
+  "order": 13,
   "stage": "everyday-java",
   "buildsOn": ["java-collections"],
   "title": "Generics",
