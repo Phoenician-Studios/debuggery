@@ -880,21 +880,53 @@ main {
   height: 100svh;
 }
 
-.arrival-flash {
+/*
+ * The light of the star the camera flies into. As the Level opens behind it, it fades and settles
+ * in the corner, where `.level::before` keeps shining.
+ */
+.starlight {
   position: fixed;
-  inset: 0;
+  /* A square far bigger than the screen, so its edges stay out of sight while it moves. */
+  inset: calc(50% - 100vmax);
   z-index: 3;
+  background: radial-gradient(
+    closest-side,
+    var(--star),
+    color-mix(in oklab, var(--star) 45%, var(--space)) 13%,
+    var(--space) 44%
+  );
+  /* Only its animations show it, so it can't stay on screen when somebody turns motion off. */
+  opacity: 0;
   pointer-events: none;
-  animation: flash-up 1.3s ease-in both;
 }
 
-@keyframes flash-up {
+.starlight--rising {
+  animation: starlight-rise 1.3s ease-in both;
+}
+
+.starlight--fading {
+  animation: starlight-settle 0.9s cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+@keyframes starlight-rise {
   0%,
   72% {
     opacity: 0;
   }
   100% {
     opacity: 1;
+  }
+}
+
+@keyframes starlight-settle {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    transform: translate(calc(12rem - 50vw), calc(2rem - 50vh));
+    opacity: 0;
+    visibility: hidden;
   }
 }
 
@@ -1337,24 +1369,6 @@ main {
   background: radial-gradient(closest-side, var(--star), transparent);
   opacity: 0.17;
   pointer-events: none;
-}
-
-/* Fades out of the colour the flight ended on. */
-.level::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 3;
-  background: var(--star);
-  opacity: 0;
-  pointer-events: none;
-  animation: fade-from-star 0.6s ease-out;
-}
-
-@keyframes fade-from-star {
-  from {
-    opacity: 1;
-  }
 }
 
 .level__meta {

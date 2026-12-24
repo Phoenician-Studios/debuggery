@@ -58,5 +58,7 @@ export default defineConfig({
     exclude: ['**/node_modules/**', '**/__fixtures__/**'],
     environment: 'node',
     setupFiles: ['web/src/test/setup.ts'],
+    // It doesn't notice when a file that our plugins read changes, such as a Problem's approach.md.
+    fsModuleCache: false,
   },
 });
