@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { clockTime, count, percent, seatCode, seatName } from './words.ts';
+import { clockTime, count, percent, seatCode, seatName, seconds } from './words.ts';
 
 describe('clockTime', () => {
   it.each([
@@ -39,4 +39,13 @@ describe('percent', () => {
 
 it('puts commas in long numbers', () => {
   expect(count(13531)).toBe('13,531');
+});
+
+it.each([
+  [0, '0 s'],
+  [0.087, '0.09 s'],
+  [3.44, '3.4 s'],
+  [10, '10 s'],
+])('writes %d seconds as %s', (value, text) => {
+  expect(seconds(value)).toBe(text);
 });

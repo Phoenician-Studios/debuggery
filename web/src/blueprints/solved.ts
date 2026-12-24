@@ -8,6 +8,10 @@ export function loadSolvedBlueprints(store: KeyValueStore): readonly string[] {
   return loadIds(store, solvedKey);
 }
 
+export function forgetSolvedBlueprints(store: KeyValueStore): void {
+  saveIds(store, solvedKey, []);
+}
+
 export function saveSolvedBlueprint(store: KeyValueStore, blueprintId: string): void {
   saveIds(store, solvedKey, [...new Set(loadSolvedBlueprints(store)).add(blueprintId)]);
 }

@@ -10,6 +10,7 @@ function storiesFrom(log: LogEvent[], seats = new Seats(2)) {
     seats,
     requests: log.length,
     poorRequests: 0,
+    answeredWithin: 0,
     paidForLostSeat: 0,
   });
 }

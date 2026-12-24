@@ -3,6 +3,7 @@ import { NumberField } from '../NumberField.tsx';
 import {
   costOf,
   databaseQueries,
+  limits,
   prices,
   type ClaimRule,
   type DatabaseSize,
@@ -37,8 +38,7 @@ export function DesignForm({ design, onChange }: DesignFormProps) {
           label="How many"
           unit={`$${prices.server} each`}
           value={design.servers}
-          min={1}
-          max={12}
+          {...limits.servers}
           onChange={(servers) => onChange({ servers })}
         />
       </Decision>
@@ -64,8 +64,7 @@ export function DesignForm({ design, onChange }: DesignFormProps) {
           label="Oldest copy to show"
           unit="seconds"
           value={design.mapAgeSeconds}
-          min={0}
-          max={60}
+          {...limits.mapAgeSeconds}
           onChange={(mapAgeSeconds) => onChange({ mapAgeSeconds })}
         />
       </Decision>
@@ -106,8 +105,7 @@ export function DesignForm({ design, onChange }: DesignFormProps) {
             label="How long"
             unit="minutes"
             value={design.holdMinutes}
-            min={1}
-            max={30}
+            {...limits.holdMinutes}
             onChange={(holdMinutes) => onChange({ holdMinutes })}
           />
         )}
@@ -133,8 +131,7 @@ export function DesignForm({ design, onChange }: DesignFormProps) {
             label="Let in"
             unit="people a minute"
             value={design.letInPerMinute}
-            min={50}
-            max={5000}
+            {...limits.letInPerMinute}
             onChange={(letInPerMinute) => onChange({ letInPerMinute })}
           />
         )}

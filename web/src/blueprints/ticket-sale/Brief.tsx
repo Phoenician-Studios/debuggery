@@ -12,9 +12,9 @@ export function Brief() {
         this last went on sale, the site stopped answering, and two people were sold the same seat.
       </p>
       <p>
-        Below is the design the team built for quiet weeks. Run an evening against it, see what
-        breaks, and change it until it meets all five targets. Then comes a busier night, and
-        something will stop working in the middle of it.
+        The team built this design for quiet weeks. Run an evening against it, see what breaks, and
+        change it until it meets all five targets. Then comes a busier night, and something will
+        stop working in the middle of it.
       </p>
       <details>
         <summary>The numbers you can plan with</summary>
