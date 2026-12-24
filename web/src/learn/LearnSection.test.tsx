@@ -141,6 +141,17 @@ describe('Learn', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('shows the five steps on the system design track, with the lesson that uses them', async () => {
+    const { container } = render(<LearnSection track="system-design" store={inMemoryStore()} />);
+    const steps = screen.getByRole('region', { name: 'Five steps for any design' });
+    expect(within(steps).getAllByRole('listitem')).toHaveLength(5);
+    expect(within(steps).getByRole('link')).toHaveAttribute(
+      'href',
+      lessonHref('system-five-steps'),
+    );
+    await expectNoAxeViolations(container);
+  });
+
   it('opens at the stage in the address, and goes to another when asked', async () => {
     window.HTMLElement.prototype.scrollIntoView = vi.fn();
     render(<LearnSection track="math" stage="chance" store={inMemoryStore()} />);

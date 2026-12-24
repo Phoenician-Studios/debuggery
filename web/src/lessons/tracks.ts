@@ -143,7 +143,7 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       {
         id: 'putting-it-together',
         name: 'Putting a design together',
-        goal: 'Size a system before you build it, and know whether it works once people use it.',
+        goal: 'Get from “design this” to a design you can defend, and know whether it works in use.',
         depth: 'deep',
       },
     ],
