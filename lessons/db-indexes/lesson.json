@@ -1,7 +1,7 @@
 {
   "id": "db-indexes",
   "track": "databases",
-  "order": 2,
+  "order": 3,
   "stage": "finding-rows-fast",
   "title": "Indexes",
   "summary": "Finding one row without reading them all, and when an index is no help.",

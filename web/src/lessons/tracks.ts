@@ -70,6 +70,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         depth: 'everyday',
       },
       {
+        id: 'data-in-and-out',
+        name: 'Data in and out',
+        goal: 'Read, check and save text, dates and JSON without losing anything.',
+        depth: 'everyday',
+      },
+      {
         id: 'patterns',
         name: 'Patterns for coding problems',
         goal: 'See which of four shapes a new problem has, and start from there.',
@@ -303,7 +309,7 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       {
         id: 'rules-for-the-data',
         name: 'Rules for the data',
-        goal: 'Have the database refuse what should never be saved.',
+        goal: 'Refuse data that should never be saved, and never run input as SQL.',
         depth: 'basics',
       },
       {
