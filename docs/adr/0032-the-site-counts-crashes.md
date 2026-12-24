@@ -1,6 +1,6 @@
 # 0032: The site counts crashes in its own code
 
-Status: Proposed. It's built and switched off (`shared/crashSwitch.ts`), and nothing is collected until this is accepted.
+Status: Accepted (2026-12-24)
 
 ## Context
 
@@ -30,7 +30,7 @@ The browser sends our API a short report when our own code breaks, and the API a
 
 ## Consequences
 
-- Accepting this means turning the switch on. The same switch adds the section to the privacy page.
+- `collectsCrashes` in `shared/crashSwitch.ts` turns all of it on or off: the reports, the API's route and the section on the privacy page.
 - A cleaned message sometimes loses the useful word, such as the property that was missing. The place in the code usually says it anyway.
 - Without the steps that led there, some crashes will be hard to reproduce.
 - A crash that stops the main script from starting is never counted, because the code that counts is in there.

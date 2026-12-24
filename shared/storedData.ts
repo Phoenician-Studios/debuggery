@@ -79,7 +79,7 @@ export const playCountColumns = [
 
 /**
  * The daily counts of crashes in our own code. None of it is about a person either. The privacy page
- * mentions them once `crashSwitch.ts` is on.
+ * mentions them while `crashSwitch.ts` is on.
  */
 export const crashColumns = [
   'crashes.day',
