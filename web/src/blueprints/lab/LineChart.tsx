@@ -28,6 +28,7 @@ interface LineChartProps {
   /** The moment the diagram shows. */
   now: number;
   format: (value: number) => string;
+  clockTime: (seconds: number) => string;
   /** Names for the start, the middle and the end. */
   times: readonly [string, string, string];
 }
@@ -37,7 +38,8 @@ const height = 90;
 
 /** One thing over a whole rush. What it shows is also in words, so it's more than a picture. */
 export function LineChart(props: LineChartProps) {
-  const { title, period, points, part, compared, goal, marks = [], now, format, times } = props;
+  const { title, period, points, part, compared, goal, marks = [], now, format } = props;
+  const { clockTime, times } = props;
   const end = points.at(-1)?.at ?? 1;
   const highest = Math.max(1, goal?.value ?? 0, peakOf(points), peakOf(compared?.points));
   const x = (at: number) => (at / end) * width;
@@ -46,8 +48,9 @@ export function LineChart(props: LineChartProps) {
     line.map((p, i) => `${i ? 'L' : 'M'}${x(p.at).toFixed(1)} ${y(p.value).toFixed(1)}`).join('');
   const valueNow = (line: readonly Point[]) =>
     format((line.find(({ at }) => at >= now) ?? line.at(-1))?.value ?? 0);
+  const peak = points.find(({ value }) => value > 0 && value === peakOf(points));
   const peaks = [
-    `The highest was ${format(peakOf(points))}`,
+    `The highest was ${format(peakOf(points))}${peak ? ` at ${clockTime(peak.at)}` : ''}`,
     part && `with up to ${format(peakOf(part.points))} ${part.name}`,
     compared && `and in ${compared.name} it was ${format(peakOf(compared.points))}`,
   ].filter((words) => words !== undefined);

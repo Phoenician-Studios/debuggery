@@ -6,7 +6,12 @@ import { pointTextShape, reviewTextShape } from '../../web/src/reviews/recording
 const allUnique = (values: readonly string[]) => new Set(values).size === values.length;
 
 /** A line of the diff, named by the code on it. It has to be there exactly once. */
-const lineSpecSchema = z.object({ file: z.string().min(1), code: z.string().min(1) });
+const lineSpecSchema = z.object({
+  file: z.string().min(1),
+  code: z.string().min(1),
+  /** The code is there more than once, and all of those lines are meant. */
+  isRepeated: z.boolean().optional(),
+});
 export type LineSpec = z.infer<typeof lineSpecSchema>;
 
 /** How CI shows that something is a real problem, or that it isn't one. */
@@ -32,6 +37,7 @@ const pointSpecSchema = z
 export const reviewSpecSchema = z
   .object({
     ...reviewTextShape.shape,
+    language: z.enum(['java', 'typescript']),
     points: z.array(pointSpecSchema),
     decoys: z
       .array(

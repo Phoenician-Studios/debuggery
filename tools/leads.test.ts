@@ -39,6 +39,18 @@ describe('locateAcceptedLine', () => {
     expect(locateAcceptedLine('count += 1;', code)).toEqual({ file: 'bell.js', line: 3 });
   });
 
+  it('finds a line in another file, if it is there once', () => {
+    const files = [...code.files, { path: 'door.js', lines: ['open();', 'ring();', 'ring();'] }];
+    const inDoor = (line: string) =>
+      locateAcceptedLine({ file: 'door.js', line }, { ...code, files });
+    expect(inDoor('open();')).toEqual({ file: 'door.js', line: 1 });
+    expect(() => inDoor('ring();')).toThrow('has it 2 times');
+    expect(locateAcceptedLine({ file: 'bell.js', line: 'ring();' }, code)).toEqual({
+      file: 'bell.js',
+      line: 2,
+    });
+  });
+
   it('refuses a line that is missing, or the faulty line itself', () => {
     expect(() => locateAcceptedLine('gone();', code)).toThrow('should have this line: gone();');
     expect(() => locateAcceptedLine('stop();', code)).toThrow('should have this line: stop();');

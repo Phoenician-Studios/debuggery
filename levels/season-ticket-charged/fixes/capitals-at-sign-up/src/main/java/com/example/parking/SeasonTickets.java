@@ -1,6 +1,7 @@
 package com.example.parking;
 
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 
 /** The plates that are paid for this month. */
@@ -9,7 +10,7 @@ public class SeasonTickets {
 
   /** Takes the plate as the member typed it. */
   public void add(String typed) {
-    plates.add(new Plate(typed.trim().toUpperCase()));
+    plates.add(new Plate(typed.trim().toUpperCase(Locale.ROOT)));
   }
 
   public boolean covers(Plate plate) {

@@ -5,6 +5,7 @@ import { incidents } from '../incidents/catalog.ts';
 import { lessons } from '../lessons/catalog.ts';
 import { allPassed } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
+import { splitApproach } from './complexity.ts';
 import { problems } from './catalog.ts';
 import { wholeProblems } from '../test/problems.ts';
 import { projectFor } from './problem.ts';
@@ -55,24 +56,37 @@ describe('concepts', () => {
 });
 
 describe('the question about time and space complexity', () => {
-  const heading = '### Time and space complexity';
-  const asked = wholeProblems.filter(({ approach }) => approach.includes(heading));
+  const asked = wholeProblems.flatMap(({ id, approach }) => {
+    const { complexity } = splitApproach(approach);
+    return complexity === undefined ? [] : [[id, complexity] as const];
+  });
 
   it('is there after most Problems', () => {
     expect(asked.length).toBeGreaterThanOrEqual(18);
   });
 
-  it.each(asked.map(({ id, approach }) => [id, approach] as const))(
-    'has a time, a space and a follow-up in %s',
+  it.each(asked)('has a time, a space and a follow-up in %s', (_id, section) => {
+    expect(section).toMatch(/\*\*what's the time and space complexity\?\*\* .+: \*\*.+\?\*\*\n/);
+    const [question, answer] = section.split('<summary>What a good answer covers</summary>') ?? [];
+    expect(question).not.toContain('O(');
+    expect(answer).toMatch(
+      /- \*\*Time:\*\* `?.*O\(.+\n- \*\*Space:\*\* .*O\(.+\n- \*\*The follow-up:\*\* /,
+    );
+  });
+});
+
+describe('the question at the end of a Problem', () => {
+  const complexity = '### Time and space complexity';
+  const followUp = '### A follow-up question';
+
+  it.each(wholeProblems.map(({ id, approach }) => [id, approach] as const))(
+    'comes last in %s, with its points folded away',
     (_id, approach) => {
-      const section = approach.split(heading)[1];
-      expect(section).toMatch(/\*\*what's the time and space complexity\?\*\* .+: \*\*.+\?\*\*\n/);
-      const [question, answer] =
-        section?.split('<summary>What a good answer covers</summary>') ?? [];
-      expect(question).not.toContain('O(');
-      expect(answer).toMatch(
-        /- \*\*Time:\*\* `?.*O\(.+\n- \*\*Space:\*\* .*O\(.+\n- \*\*The follow-up:\*\* /,
-      );
+      const last = approach.slice(approach.lastIndexOf('\n### ') + 1);
+      const isFollowUp = last.startsWith(followUp);
+      expect(isFollowUp || last.startsWith(complexity)).toBe(true);
+      expect(last).toMatch(/\?\*\*\n\n<details>\n<summary>What a good answer covers<\/summary>/);
+      expect(last.trimEnd()).toMatch(/<\/details>$/);
     },
   );
 });

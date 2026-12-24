@@ -87,6 +87,8 @@ export const incidentTextShape = z.object({
   timeline: z.array(z.object({ at: momentSchema, text: filledText })).check(z.minLength(1)),
   /** Lessons to read afterwards. */
   lessons: z.array(slug),
+  /** A lab where the player designs the kind of system this happened in. */
+  lab: z.optional(slug),
 });
 
 const fixTestSchema = z.object({ name: filledText, passed: z.boolean() });

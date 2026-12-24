@@ -1,0 +1,23 @@
+{
+  "id": "browser-html",
+  "track": "browser",
+  "order": 1,
+  "stage": "structure",
+  "buildsOn": [],
+  "title": "Semantic HTML",
+  "summary": "What the right element does for you, and what a div leaves you to build.",
+  "terms": [
+    "accessibility",
+    "a11y",
+    "ARIA",
+    "accessible name",
+    "label",
+    "keyboard focus",
+    "tabindex",
+    "screen reader",
+    "landmarks",
+    "alt text"
+  ],
+  "minutes": 8,
+  "concepts": ["accessibility"]
+}

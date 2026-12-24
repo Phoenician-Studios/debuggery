@@ -18,7 +18,7 @@
     "java-equality"
   ],
   "minutes": 4,
-  "bugReport": "A member of our tennis club can't cancel her own court booking. It's on her page with her name on it, and when she clicks Cancel she gets \"This booking belongs to someone else\". Six more people wrote to us about the same thing, and all of them joined in the last few months. When two of us in the office tried it, it worked every time. We've both been members since the club opened, numbers 12 and 97. Hers is 1042.",
+  "bugReport": "A member of our tennis club can't cancel her own court booking. It's on her page with her name on it, and when she clicks Cancel she gets \"This booking belongs to someone else\". Six more people wrote to us about the same thing, and none of them are among our first hundred members. When two of us in the office tried it, it worked every time. We've both been members since the club opened, numbers 12 and 97. Hers is 1042.",
   "files": [
     {
       "path": "src/main/java/com/example/tennis/BookingDesk.java",
@@ -54,6 +54,14 @@
         "    return bookings.stream().filter(booking -> booking.id() == bookingId).findFirst().orElseThrow();",
         "  }",
         "}"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/tennis/Booking.java",
+      "lines": [
+        "package com.example.tennis;",
+        "",
+        "public record Booking(long id, Long memberId, String court) {}"
       ]
     }
   ],

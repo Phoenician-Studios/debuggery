@@ -171,5 +171,6 @@
       "text": "Rafi looks at the website, and then at the shelf."
     }
   ],
-  "lessons": ["system-queues", "system-idempotency"]
+  "lessons": ["system-queues", "system-idempotency"],
+  "lab": "order-confirmations"
 }

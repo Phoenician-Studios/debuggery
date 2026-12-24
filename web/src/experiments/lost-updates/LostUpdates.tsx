@@ -17,6 +17,7 @@ export function LostUpdates() {
   // Opens on the order that loses a change.
   const [turns, setTurns] = useState<readonly Person[]>(['Ana', 'Ben', 'Ana', 'Ben']);
   const shelf = playTurns(protection, turns);
+  const last = shelf.log.at(-1);
 
   return (
     <ExperimentFrame
@@ -24,6 +25,7 @@ export function LostUpdates() {
       about="There are 10 jars. Ana takes one and Ben takes three. Change the protection to replay the same order, or start over and pick the order yourself."
       result={resultOf(shelf)}
       details={detailsOf(shelf)}
+      lastStep={last && `${last.who} ${last.says}.`}
       picture={
         <ol className="turns">
           {shelf.log.map(({ who, says, jars }, index) => (

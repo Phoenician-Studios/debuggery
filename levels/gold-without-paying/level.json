@@ -17,11 +17,6 @@
   "leads": [
     {
       "file": "src/main/java/com/example/climbing/ProfileController.java",
-      "line": "@RequestHeader(\"X-Member\") String email, @RequestBody Member changes) {",
-      "reply": "This accepts everything a member has, including what the page has no box for. That's half of it. Which line writes it all to the account?"
-    },
-    {
-      "file": "src/main/java/com/example/climbing/ProfileController.java",
       "line": "return profiles.update(email, changes);",
       "reply": "This passes on the right account and what was sent. Follow it into the service and look at which values end up on the member."
     },
@@ -34,6 +29,12 @@
       "file": "src/main/java/com/example/climbing/Profiles.java",
       "line": "Member member = members.find(email);",
       "reply": "The email address comes from the gateway, so this is the caller's own account. They changed something on it that they shouldn't be able to."
+    }
+  ],
+  "acceptedLines": [
+    {
+      "file": "src/main/java/com/example/climbing/ProfileController.java",
+      "line": "@RequestHeader(\"X-Member\") String email, @RequestBody Member changes) {"
     }
   ],
   "fixes": [

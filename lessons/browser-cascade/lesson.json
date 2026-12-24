@@ -1,0 +1,20 @@
+{
+  "id": "browser-cascade",
+  "track": "browser",
+  "order": 2,
+  "stage": "style-and-layout",
+  "buildsOn": [],
+  "title": "The cascade and specificity",
+  "summary": "Which CSS rule wins when several of them match, and why yours sometimes loses.",
+  "terms": [
+    "CSS specificity",
+    "CSS cascade",
+    "!important",
+    "cascade layers",
+    "@layer",
+    "inheritance",
+    "selector"
+  ],
+  "minutes": 7,
+  "concepts": ["css"]
+}
