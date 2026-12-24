@@ -31,4 +31,4 @@ photos ['mail', 'notes']
 
 If all you need is to cache a function's results, `functools.lru_cache` already does this.
 
-When you write your own nodes with `@dataclass`, pass `eq=False`. Otherwise `==` compares two nodes by comparing everything after them, and a list that loops back on itself never finishes.
+When you write your own nodes with `@dataclass`, pass `eq=False`. Otherwise `==` compares two nodes by comparing everything after them, one nested call for each. A long list, or one that loops back on itself, then raises `RecursionError`.

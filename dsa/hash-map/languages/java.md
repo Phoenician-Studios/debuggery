@@ -1,4 +1,4 @@
-In Java this is `HashMap`, with a bucket in every slot like the first build. It starts with 16 slots and doubles when it's three quarters full. When one bucket gets long, it turns into a balanced tree, so a bad day costs O(log n) if the keys can be compared with each other.
+In Java this is `HashMap`, with a bucket in every slot like the first build. It starts with 16 slots and doubles when it's three quarters full. When one bucket gets long, it turns into a balanced tree, so the worst case is O(log n) if the keys can be compared with each other.
 
 ```java
 void main() {
