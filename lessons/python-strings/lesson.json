@@ -1,0 +1,11 @@
+{
+  "id": "python-strings",
+  "track": "python",
+  "order": 2,
+  "stage": "the-basics",
+  "title": "Strings",
+  "summary": "Working with text in Python: slices, f-strings and joining.",
+  "terms": ["str", "f-string", "slice", "immutable"],
+  "minutes": 6,
+  "concepts": ["strings"]
+}
