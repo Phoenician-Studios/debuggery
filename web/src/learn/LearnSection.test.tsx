@@ -7,7 +7,7 @@ import { markRead } from '../lessons/readLessons.ts';
 import { topicsHref } from '../dsa/dsaRoute.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
 import { findTrack, trackIds } from '../lessons/tracks.ts';
-import { lessonHref, trackHref } from '../practice/practiceRoute.ts';
+import { lessonHref, problemHref, trackHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
 import LearnSection from './LearnSection.tsx';
@@ -120,6 +120,20 @@ describe('Learn', () => {
       /^Nothing about that yet/,
     );
     expect(within(screen.getByRole('search')).queryByRole('link')).not.toBeInTheDocument();
+  });
+
+  it('finds a problem by its pattern, and keeps the name to itself', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<LearnSection store={inMemoryStore()} />);
+    await user.type(screen.getByRole('searchbox', { name: 'Look something up' }), 'debounce');
+    const finder = within(screen.getByRole('search'));
+    expect(finder.getByRole('link', { name: /^Wait until the typing stops/ })).toHaveAttribute(
+      'href',
+      problemHref('search-as-you-type'),
+    );
+    expect(finder.getByRole('status')).toHaveTextContent(/1 problem$/);
+    expect(finder.queryByText(/debounc/i)).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
   });
 
   it('points every subject at the depth the reader chose, and remembers it', async () => {

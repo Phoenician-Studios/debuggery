@@ -140,8 +140,12 @@
       "correct": false
     }
   ],
-  "explanation": "Every call to bind() makes a brand new function. mount() registers one of them, and unmount() asks the feed to remove a different one it has never seen, so Set.delete finds nothing and the listener stays. The probes show one listener before unmount and still one after. The feed keeps a reference to each closed ticker through its listener, so none of them can be garbage collected, and every price update still runs their handlers. Binding again in off() has the same problem: a bound function bound again is still a new function. Clearing every listener does stop the leak, but it also unsubscribes every other ticker and anything else listening to the feed.",
+  "explanation": "Every call to bind() makes a brand new function. mount() registers one of them, and unmount() asks the feed to remove a different one it has never seen, so Set.delete finds nothing and the listener stays. The recorded values show one listener before unmount and still one after. The feed keeps a reference to each closed ticker through its listener, so none of them can be garbage collected, and every price update still runs their handlers. Binding again in off() has the same problem: a bound function bound again is still a new function. Clearing every listener does stop the leak, but it also unsubscribes every other ticker and anything else listening to the feed.",
   "bestPractice": "To remove a listener you need the exact function you added. Bind once, or use an arrow function stored in a class field, and pass that same reference to both calls. Better still, have on() return an unsubscribe function, or use an AbortSignal, so callers can't get it wrong.",
+  "pattern": {
+    "name": "Memory leak",
+    "definition": "Memory that's no longer needed is never freed, because something still refers to it."
+  },
   "project": {
     "files": {
       "src/price-feed.ts": "export type PriceListener = (symbol: string, price: number) => void;\n\n/** Pushes live prices to whoever is listening. */\nexport class PriceFeed {\n  private readonly listeners = new Set<PriceListener>();\n\n  on(listener: PriceListener): void {\n    this.listeners.add(listener);\n  }\n\n  off(listener: PriceListener): void {\n    this.listeners.delete(listener);\n  }\n\n  get listenerCount(): number {\n    return this.listeners.size;\n  }\n\n  publish(symbol: string, price: number): void {\n    for (const listener of this.listeners) listener(symbol, price);\n  }\n}\n",

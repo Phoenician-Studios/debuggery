@@ -3,6 +3,11 @@
   "title": "Wait until the typing stops",
   "difficulty": "medium",
   "concepts": ["closures", "timers"],
+  "pattern": {
+    "name": "Debouncing",
+    "definition": "Running a function only after a set time has passed without another call."
+  },
+  "terms": ["debounce"],
   "hints": [
     "`setTimeout` returns something you can pass to `clearTimeout`. Keep it where the next call can reach it.",
     "Every call does the same two things: cancel the timer that's waiting, then start a new one.",

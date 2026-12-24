@@ -2,7 +2,7 @@
 
 A screen that loads something often starts with `isLoading`, `error` and `data`. Then one day it shows a spinner and an error at the same time, because somebody forgot to reset one of them.
 
-Describe the situations instead. With a union, each has a name and only the data that belongs to it. TypeScript won't let you read the photos unless they've been loaded.
+Describe the situations instead, so that a combination that makes no sense can't be written down. In TypeScript that's a **discriminated union**: each situation has a name and only the data that belongs to it. TypeScript won't let you read the photos unless they've been loaded.
 
 A reducer works well with states like these. `useReducer` gives you the state and a function called `dispatch`. You call it with an action, which is a small object that says what happened.
 
@@ -107,7 +107,7 @@ console.log(actions.reduce(basketReducer, []));
 
 If somebody reports a bug, the list of actions is a recipe for it. Put them in a test and you have the same state they had.
 
-Keep a reducer pure, which means that the same input always gives the same result and nothing else changes: return new objects, and don't send requests, read the clock or change the old state in it. In `StrictMode`, React calls it twice during development to help you notice.
+Keep a reducer **pure**, which means that the same input always gives the same result and nothing else changes: return new objects, and don't send requests, read the clock or change the old state in it. In `StrictMode`, React calls it twice during development to help you notice.
 
 ## useState or useReducer?
 

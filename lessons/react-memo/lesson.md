@@ -2,7 +2,7 @@
 
 When a component's state changes, React renders it again, and then every component inside it, whether or not their props changed. That's normal and usually fast. Calling a function is cheap, and React only touches the page where the result is different.
 
-When one of them really is slow, `memo` tells React to skip it if its props are the same as last time. The same means `Object.is` again, so an object or a function made during the render is new every time.
+When one of them really is slow, `memo` tells React to skip it if its props are the same as last time. React compares each prop with `Object.is` and doesn't look inside objects, which is called a **shallow comparison**. An object or a function made during the render is new every time, so it never counts as the same.
 
 ```tsx
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -86,10 +86,27 @@ the panel renders, open: false
 
 `<SlowReport />` was made outside `Panel`. When `Panel` renders again it gets the very same `children` as before, so React leaves them alone.
 
+## What it costs
+
+React has to keep the old result and compare the inputs on every render. That's wasted when the props change every time anyway. A dependency missing from `useMemo` or `useCallback` also gives you an old value.
+
 ## Before you optimize
 
 1. Measure with the Profiler in React's developer tools. Guesses are usually wrong.
 2. Check whether the project uses the React Compiler. It adds this kind of caching when the code is built, and most hand-written `memo`, `useMemo` and `useCallback` become unnecessary.
 3. For a very long list, render only the rows on the screen. No amount of `memo` makes 10,000 rows cheap to create.
 
-In an interview, "I'd measure first" followed by the reason `memo` can fail is a stronger answer than wrapping everything.
+## Explain it
+
+Answer out loud before you open the points: **you wrapped a component in `memo`, and it still renders every time. Why?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- One of its props is a new object, array or function on each render, and the comparison is shallow.
+- `useCallback` keeps the function and `useMemo` keeps the value, so the prop stays the same.
+- `children` is a prop too, and JSX written in the parent is a new object each time.
+- `memo` doesn't stop a render caused by the component's own state or by a context it reads.
+- Often moving the state down, or passing the slow part as `children`, solves it without `memo`.
+
+</details>

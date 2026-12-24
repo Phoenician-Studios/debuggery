@@ -101,7 +101,7 @@
       "correct": false
     }
   ],
-  "explanation": "buildThreads looks up each reply's parent as it reaches the reply. That only works if parents always come first in the list. Sorted by last updated, an edited review jumps behind its newer replies, so when the loop reaches a reply its parent isn't in byId yet, and parent?.replies.push quietly does nothing. The parent probe shows c2 looking for c1 and finding nothing. The waiting list fixes one level, but a reply to a reply that also arrived early waits for a parent that is itself still waiting, and is dropped on the second pass. It also puts early replies after the ones that arrived later. Showing the reply at the top level keeps it on the page but loses which review it answers.",
+  "explanation": "buildThreads looks up each reply's parent as it reaches the reply. That only works if parents always come first in the list. Sorted by last updated, an edited review jumps behind its newer replies, so when the loop reaches a reply its parent isn't in byId yet, and parent?.replies.push quietly does nothing. The recorded parent shows c2 looking for c1 and finding nothing. The waiting list fixes one level, but a reply to a reply that also arrived early waits for a parent that is itself still waiting, and is dropped on the second pass. It also puts early replies after the ones that arrived later. Showing the reply at the top level keeps it on the page but loses which review it answers.",
   "bestPractice": "When you build a tree from a flat list, don't assume an order you haven't been promised. Index every item by id first, then link children to parents. Treat a reply whose parent never turns up as a problem worth logging, not something to skip with ?.",
   "project": {
     "files": {

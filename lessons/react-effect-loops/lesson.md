@@ -110,4 +110,4 @@ It started listening once. With `setSeconds(seconds + 1)` inside `tick`, `second
 
 Sometimes an effect needs the latest value of something, and shouldn't run again when it changes. A chat reconnects when the room changes, and not when you mute it. `useEffectEvent`, new in React 19.2, is made for this. Wrap the part that only reads in it, call it from the effect, and leave it out of the array.
 
-Don't get there by deleting things from the array or by silencing the lint rule. That swaps a loop you can see for an old value you can't.
+Don't get there by deleting things from the array or by silencing the lint rule. That swaps a loop you can see for a stale closure: an effect that quietly works with an old value.

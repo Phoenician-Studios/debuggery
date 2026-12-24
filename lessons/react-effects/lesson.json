@@ -6,7 +6,7 @@
   "buildsOn": ["react-state"],
   "title": "Effects",
   "summary": "When they run, how to clean up, and when you don't need one.",
-  "terms": ["useEffect"],
-  "minutes": 8,
+  "terms": ["useEffect", "stale closure", "cleanup function", "dependency array"],
+  "minutes": 9,
   "concepts": ["effects", "async"]
 }

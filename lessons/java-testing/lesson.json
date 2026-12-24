@@ -5,7 +5,8 @@
   "stage": "everyday-java",
   "buildsOn": ["java-exceptions"],
   "title": "Unit tests with JUnit",
-  "summary": "Tests, tables of cases, and what is shared between tests by accident.",
-  "minutes": 6,
-  "concepts": ["testing"]
+  "summary": "JUnit tests, parameterized tests, and keeping tests isolated from each other.",
+  "minutes": 7,
+  "concepts": ["testing"],
+  "terms": ["JUnit", "parameterized test", "mock", "Mockito", "test isolation"]
 }

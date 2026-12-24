@@ -104,6 +104,11 @@
   opacity: 1;
 }
 
+.page-finder .page-finder__problems {
+  margin: 1.5rem 0 0;
+  font-size: 1rem;
+}
+
 .page-finder__results {
   margin: 0.5rem 0 0;
   padding: 0;
