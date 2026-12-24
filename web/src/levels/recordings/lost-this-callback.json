@@ -82,7 +82,7 @@
       "correct": false
     }
   ],
-  "explanation": "In JavaScript, and so in TypeScript, this depends on how a function is called. manifest.addParcel(parcel) sets this to the manifest. this.addParcel without the brackets takes the function on its own, and forEach calls it as a plain function. Class code runs in strict mode, where a plain call gets undefined for this, so this.parcelCount throws. The probe inside addParcel shows this is undefined during a pallet scan. Copying the method into a variable loses the object the same way. TypeScript's public, private and protected decide what compiles; they have no effect on this at run time.",
+  "explanation": "In JavaScript, and so in TypeScript, this depends on how a function is called. manifest.addParcel(parcel) sets this to the manifest. this.addParcel without the parentheses takes the function on its own, and forEach calls it as a plain function. Class code runs in strict mode, where a plain call gets undefined for this, so this.parcelCount throws. The probe inside addParcel shows this is undefined during a pallet scan. Copying the method into a variable loses the object the same way. TypeScript's public, private and protected decide what compiles; they have no effect on this at run time.",
   "bestPractice": "When you pass a method to forEach, map, setTimeout, an event listener or then, wrap it in an arrow function, (parcel) => this.addParcel(parcel), or bind it. typescript-eslint's unbound-method rule flags a method passed around without its object.",
   "project": {
     "files": {
