@@ -48,7 +48,7 @@ export function QuestionScreen({ question, home, nextHref, onLeave }: QuestionSc
               The whole explanation: <a href={question.href}>{question.title}</a>
             </p>
           </section>
-          <div className="question__marks">
+          <div className="answer-marks">
             <p>Did you cover the points?</p>
             <a className="button" href={onwardHref} onClick={() => onLeave('had')}>
               Yes, most of them
@@ -61,7 +61,7 @@ export function QuestionScreen({ question, home, nextHref, onLeave }: QuestionSc
       ) : (
         <>
           <p>Answer out loud first.</p>
-          <div className="question__marks">
+          <div className="answer-marks">
             <button type="button" className="button" onClick={() => setIsOpen(true)}>
               Show the points
             </button>

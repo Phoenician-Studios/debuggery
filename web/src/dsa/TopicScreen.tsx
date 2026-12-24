@@ -1,6 +1,8 @@
 import { use, useRef, type ReactNode } from 'react';
+import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { Contents } from '../contents/Contents.tsx';
 import { sectionHeadingId } from '../contents/sections.ts';
+import { ExplainItAnswer } from '../interview-practice/ExplainItAnswer.tsx';
 import { explainItTitle } from '../lessons/explainItTitle.ts';
 import { problemHref } from '../practice/practiceRoute.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
@@ -24,6 +26,7 @@ import { useKeepPlace } from './useKeepPlace.ts';
 interface TopicScreenProps {
   topic: TopicSpec;
   language: LanguageId;
+  store: KeyValueStore;
   onLanguageChange: (language: LanguageId) => void;
   startRun?: StartRun | undefined;
   loadContent?: LoadContent | undefined;
@@ -32,6 +35,7 @@ interface TopicScreenProps {
 export default function TopicScreen({
   topic,
   language,
+  store,
   onLanguageChange,
   startRun,
   loadContent = openTopicContent,
@@ -147,7 +151,9 @@ export default function TopicScreen({
 
       {explainHtml && (
         <Section id="explain" title={explainItTitle}>
-          <ProseHtml html={explainHtml} />
+          <ExplainItAnswer page={{ source: 'topic', pageId: topic.id }} store={store}>
+            <ProseHtml html={explainHtml} />
+          </ExplainItAnswer>
         </Section>
       )}
 
