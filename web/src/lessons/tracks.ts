@@ -5,6 +5,7 @@ import type { Depth } from '../learn/depth.ts';
 /** The subjects lessons are grouped by, in the order they're listed. */
 export const trackIds = [
   'javascript',
+  'browser',
   'debugging',
   'math',
   'system-design',
@@ -99,6 +100,28 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         name: 'When a lot happens at once',
         goal: 'Explain what runs first, how many requests to send, and why memory keeps growing.',
         depth: 'deep',
+      },
+    ],
+  },
+  browser: {
+    name: 'The browser',
+    about: 'What a browser does with your page, and what can go wrong there.',
+    after: 'javascript',
+    codeBlock: 'ts',
+    language: 'typescript',
+    runsInBrowser: false,
+    stages: [
+      {
+        id: 'a-page-that-responds',
+        name: 'A page that responds',
+        goal: 'Predict who hears a click, and handle it in the right place.',
+        depth: 'basics',
+      },
+      {
+        id: 'a-page-that-is-safe',
+        name: 'A page that is safe',
+        goal: 'Show what a stranger typed without running it.',
+        depth: 'everyday',
       },
     ],
   },

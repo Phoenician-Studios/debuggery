@@ -15,12 +15,13 @@ import { findTrack, trackIds, trackIdSchema, type TrackId } from '../../web/src/
 import { checkJava, checkSpring } from './checkers/java.ts';
 import { checkJavaScript } from './checkers/javascript.ts';
 import { checkPython } from './checkers/python.ts';
-import { checkAngular, checkReact } from './checkers/rendered.ts';
+import { checkAngular, checkBrowser, checkReact } from './checkers/rendered.ts';
 import { checkSql } from './checkers/sql.ts';
 import type { Checker, Example } from './example.ts';
 
 const checkers: Record<TrackId, Checker> = {
   javascript: checkJavaScript,
+  browser: checkBrowser,
   debugging: checkJavaScript,
   math: checkJavaScript,
   'system-design': checkJavaScript,

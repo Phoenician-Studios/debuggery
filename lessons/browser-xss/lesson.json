@@ -1,0 +1,25 @@
+{
+  "id": "browser-xss",
+  "track": "browser",
+  "order": 2,
+  "stage": "a-page-that-is-safe",
+  "buildsOn": [],
+  "title": "Cross-site scripting (XSS)",
+  "summary": "How a stranger's comment becomes code in your page, and how to keep it text.",
+  "terms": [
+    "XSS",
+    "stored XSS",
+    "reflected XSS",
+    "DOM-based XSS",
+    "escaping",
+    "output encoding",
+    "sanitizing HTML",
+    "innerHTML",
+    "dangerouslySetInnerHTML",
+    "Content Security Policy",
+    "CSP",
+    "script injection"
+  ],
+  "minutes": 8,
+  "concepts": ["security"]
+}

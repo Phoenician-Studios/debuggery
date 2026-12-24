@@ -60,6 +60,7 @@ const skillByConcept: Record<ConceptId, SkillId> = {
   proxies: 'backend',
   state: 'frontend',
   effects: 'frontend',
+  events: 'frontend',
   components: 'frontend',
   forms: 'frontend',
   observables: 'frontend',

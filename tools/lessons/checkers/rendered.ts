@@ -38,6 +38,12 @@ function checkRendered({ extension, setup, compile }: Framework): Checker {
   };
 }
 
+export const checkBrowser = checkRendered({
+  extension: 'ts',
+  setup: 'browser.mjs',
+  compile: (files, outDir) => compile(files, { ...baseOptions, outDir }),
+});
+
 export const checkReact = checkRendered({
   extension: 'tsx',
   setup: 'browser.mjs',
