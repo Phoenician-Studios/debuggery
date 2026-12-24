@@ -15,7 +15,7 @@
   margin: 1.25rem 0;
   padding: 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--panel);
 }
 

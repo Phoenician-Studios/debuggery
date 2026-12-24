@@ -6,10 +6,12 @@ import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { problems } from './catalog.ts';
+import { problemHref } from '../practice/practiceRoute.ts';
 import type { RunResult } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { TypeChecker } from '../typecheck/startTypeChecker.ts';
+import { saveDraft, saveSolved } from './notebook.ts';
 import ProblemsScreen from './ProblemsScreen.tsx';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { wholeProblems } from '../test/problems.ts';
@@ -50,10 +52,39 @@ describe('Problems', () => {
     const { container } = render(<ProblemsScreen store={store} />);
 
     expect(screen.getByRole('heading', { name: 'Problems' })).toHaveFocus();
-    expect(screen.getByText(`1 of ${problems.length} solved`)).toBeInTheDocument();
-    const solvedLink = screen.getByRole('link', { name: new RegExp(problem.title) });
+    const group = within(screen.getByRole('region', { name: problem.difficulty }));
+    const inGroup = problems.filter(({ difficulty }) => difficulty === problem.difficulty);
+    expect(group.getAllByRole('listitem')).toHaveLength(inGroup.length);
+    expect(group.getByText(`1 of ${inGroup.length} solved`)).toBeInTheDocument();
+    const solvedLink = group.getByRole('link', { name: new RegExp(problem.title) });
     expect(within(solvedLink).getByText('Solved')).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('offers the first problem, then the one left half done, then nothing', async () => {
+    const store = inMemoryStore();
+    const [first] = problems;
+    const { unmount } = render(<ProblemsScreen store={store} />);
+    expect(
+      screen.getByRole('link', { name: new RegExp(`^Start with ${first?.title}`) }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Started')).not.toBeInTheDocument();
+    unmount();
+
+    saveDraft(store, problem.id, '// half done');
+    const { container, unmount: leave } = render(<ProblemsScreen store={store} />);
+    const carryOn = screen.getByRole('link', {
+      name: new RegExp(`^Carry on with ${problem.title}`),
+    });
+    expect(carryOn).toHaveAttribute('href', problemHref(problem.id));
+    expect(screen.getAllByText('Started')).toHaveLength(1);
+    await expectNoAxeViolations(container);
+    leave();
+
+    for (const { id } of problems) saveSolved(store, id);
+    render(<ProblemsScreen store={store} />);
+    expect(screen.queryByText('Started')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^(Start|Carry on|Next)/ })).not.toBeInTheDocument();
   });
 
   it('says what to try after a failed run, and asks what the debuggery it is once', async () => {

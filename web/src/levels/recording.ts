@@ -1,5 +1,6 @@
 import { z } from 'zod/mini';
 import { coloredLineSchema } from '../code/coloredLine.ts';
+import { conceptIdSchema } from '../concepts/concepts.ts';
 import { difficultySchema } from '../difficulty/difficulty.ts';
 import { filledText, positiveInt, slug } from '../schemas.ts';
 
@@ -49,6 +50,10 @@ const recordingShape = z.object({
   stack: filledText,
   difficulty: difficultySchema,
   topics: z.array(filledText),
+  /** What it trains, the main one first. */
+  concepts: z.array(conceptIdSchema).check(z.minLength(1)),
+  /** Roughly how long it takes. */
+  minutes: positiveInt,
   bugReport: filledText,
   files: z
     .array(
@@ -89,5 +94,11 @@ export const levelSummarySchema = z.pick(recordingShape, {
   language: true,
   difficulty: true,
   topics: true,
+  concepts: true,
+  minutes: true,
 });
 export type LevelSummary = z.infer<typeof levelSummarySchema>;
+
+/** What the list of Levels shows on top of the summary. The home page can do without it. */
+export const levelReportSchema = z.pick(recordingShape, { id: true, bugReport: true });
+export type LevelReport = z.infer<typeof levelReportSchema>;

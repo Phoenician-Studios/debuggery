@@ -7,6 +7,10 @@
     "caching",
     "permissions"
   ],
+  "concepts": [
+    "security",
+    "caching"
+  ],
   "minutes": 15,
   "alert": {
     "from": "Halina, architecture studio",
@@ -29,28 +33,100 @@
       "summary": "When somebody leaves a team, forget their access to every folder the team has.",
       "snippet": "for (const folder of this.foldersOf(team)) {\n  this.permissions.forget(person, folder);\n}",
       "correct": true,
-      "result": "The next time Devi opens any library folder, the server asks the database and refuses. The site photos stay open, because Halina shared those with Devi directly. Somebody should ask Halina if that should end too."
+      "result": "The next time Devi opens any library folder, the server asks the database and refuses. The site photos stay open, because Halina shared those with Devi directly. Somebody should ask Halina if that should end too.",
+      "tests": [
+        {
+          "name": "somebody who leaves a team can no longer open any of its folders",
+          "passed": true
+        },
+        {
+          "name": "signing in again doesn't bring the access back",
+          "passed": true
+        },
+        {
+          "name": "a folder shared with somebody who left the team stays shared",
+          "passed": true
+        },
+        {
+          "name": "everyone else on the team keeps their access",
+          "passed": true
+        }
+      ]
     },
     {
       "id": "shorter-memory",
       "summary": "Undo deploy 142, so answers are remembered for 5 minutes again.",
       "snippet": "rememberMs = 5 * 60_000",
       "correct": false,
-      "result": "The gap gets shorter, but it's still there. Whoever leaves can still open the team's other folders for five minutes, as Petra did in October. Five minutes is enough to download a folder."
+      "result": "The gap gets shorter, but it's still there. Whoever leaves can still open the team's other folders for five minutes, as Petra did in October. Five minutes is enough to download a folder.",
+      "tests": [
+        {
+          "name": "somebody who leaves a team can no longer open any of its folders",
+          "passed": false
+        },
+        {
+          "name": "signing in again doesn't bring the access back",
+          "passed": false
+        },
+        {
+          "name": "a folder shared with somebody who left the team stays shared",
+          "passed": true
+        },
+        {
+          "name": "everyone else on the team keeps their access",
+          "passed": true
+        }
+      ]
     },
     {
       "id": "end-sessions",
       "summary": "Sign people out when they leave a team.",
       "snippet": "this.db.prepare('DELETE FROM sessions WHERE person = ?').run(person);",
       "correct": false,
-      "result": "Devi would have to sign in again. After that the server would still remember that Devi can open the drawings, and open them."
+      "result": "Devi would have to sign in again. After that the server would still remember that Devi can open the drawings, and open them.",
+      "tests": [
+        {
+          "name": "signing in again doesn't bring the access back",
+          "passed": false
+        },
+        {
+          "name": "somebody who leaves a team can no longer open any of its folders",
+          "passed": true
+        },
+        {
+          "name": "a folder shared with somebody who left the team stays shared",
+          "passed": true
+        },
+        {
+          "name": "everyone else on the team keeps their access",
+          "passed": true
+        }
+      ]
     },
     {
       "id": "end-shares",
       "summary": "When somebody leaves a team, also end everything that was shared with them.",
       "snippet": "this.db.prepare('DELETE FROM shares WHERE person = ?').run(person);",
       "correct": false,
-      "result": "The site photos would be taken away, even from people who only change teams and still need them. The drawings and the costs were never shared this way, so Devi could still open both."
+      "result": "The site photos would be taken away, even from people who only change teams and still need them. The drawings and the costs were never shared this way, so Devi could still open both.",
+      "tests": [
+        {
+          "name": "somebody who leaves a team can no longer open any of its folders",
+          "passed": false
+        },
+        {
+          "name": "signing in again doesn't bring the access back",
+          "passed": false
+        },
+        {
+          "name": "a folder shared with somebody who left the team stays shared",
+          "passed": false
+        },
+        {
+          "name": "everyone else on the team keeps their access",
+          "passed": true
+        }
+      ]
     }
   ],
   "preventions": [
@@ -79,6 +155,7 @@
       "tradeoff": "Halina happened to look, and that's how you know. Most leads won't, and removing somebody should simply work."
     }
   ],
+  "impact": "Devi opened two of the library team's folders after leaving it, the last one four hours later. In October, Petra had opened one a minute after leaving.",
   "explanation": "Checking who can open a folder happens so often that the server remembers its answers. When somebody leaves a team, it has to forget the answers about them. It did that for the team's home folder only. That was right while every team had one folder. Deploy 141 let teams have several and updated joining, but not leaving. For a while nobody noticed, because an old answer only lasted five minutes. Deploy 142 made it twelve hours. It didn't cause the bug, but it made it big enough to see.",
   "bestPractice": "Whenever you remember an answer, write down what can make it wrong, and throw it away at each of those moments. A time limit is a safety net for the moments you missed. For permissions, that net should be short.",
   "timeline": [

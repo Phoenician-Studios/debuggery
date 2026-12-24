@@ -5,14 +5,15 @@ import { scoringRules } from './scoring.ts';
 interface LevelStepsProps {
   stage: Exclude<RoundStage, 'solved'>;
   canWriteFix: boolean;
+  isScored: boolean;
 }
 
 /** What to do on a Level: find the line, then fix it. */
-export function LevelSteps({ stage, canWriteFix }: LevelStepsProps) {
+export function LevelSteps({ stage, canWriteFix, isScored }: LevelStepsProps) {
   const steps = [
     {
       name: 'Find the line with the bug',
-      how: `Compare the bug report with the code. If you’re not sure, a 🔍 Probe shows what the code did when it ran, for ${scoringRules.perProbe} points.`,
+      how: `Compare the bug report with the code. If you’re not sure, a 🔍 Probe shows what the code did when it ran${isScored ? `, for ${scoringRules.perProbe} points` : ''}.`,
     },
     {
       name: 'Fix it',

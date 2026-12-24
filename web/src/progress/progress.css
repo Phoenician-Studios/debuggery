@@ -1,0 +1,70 @@
+.progress,
+.progress__unfinished {
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress {
+  border-top: 1px solid var(--line);
+}
+
+.progress__row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem 1.5rem;
+  align-items: baseline;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.progress__row > * {
+  margin: 0;
+}
+
+.progress__row h3 {
+  font-size: 1.2rem;
+}
+
+.progress__row h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.progress__row h3 a:hover {
+  text-decoration: underline;
+}
+
+.progress__count {
+  color: var(--ink-soft);
+}
+
+.progress__lights {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0.45rem;
+  color: var(--starlight);
+}
+
+.progress__lights span {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.55;
+}
+
+.progress__lights [data-done='true'] {
+  background: currentColor;
+  box-shadow: 0 0 0.6rem currentColor;
+  opacity: 1;
+}
+
+.progress__next {
+  grid-column: 1 / -1;
+}
+
+.progress__unfinished li {
+  padding: 0.35rem 0;
+}

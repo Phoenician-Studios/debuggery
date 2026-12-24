@@ -35,7 +35,7 @@ test('somebody taken off the schedule stays off it', async () => {
   assert.deepEqual(schedules.get(saturday).shifts.morning, ['Mei']);
 });
 
-test('replaying the Friday keeps everyone who was put on the schedule', async () => {
+test('in a replay of that Friday, everyone added stays on and everyone removed stays off', async () => {
   const { schedules } = await runTwoSaturdays();
   const { morning, evening } = schedules.get(secondSaturday).shifts;
   assert.deepEqual(morning, ['Ines', 'Mei']);

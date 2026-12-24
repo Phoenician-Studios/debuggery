@@ -2,6 +2,7 @@ import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { loadIds, saveIds } from '../storedIds.ts';
 
 export const solvedKey = 'debuggery.problems.solved';
+const lastEditedKey = 'debuggery.problems.lastEdited';
 const draftKey = (problemId: string) => `debuggery.problems.draft.${problemId}`;
 
 /** The problems this browser has seen solved. */
@@ -21,18 +22,28 @@ export function replaceSolved(store: KeyValueStore, problemIds: readonly string[
 
 /** The code the player last had in the editor, or null if they haven't changed any. */
 export function loadDraft(store: KeyValueStore, problemId: string): string | null {
-  try {
-    return store.getItem(draftKey(problemId));
-  } catch {
-    return null;
-  }
+  return readItem(store, draftKey(problemId));
+}
+
+/** The problem whose code the player changed last, or null if they haven't changed any. */
+export function loadLastEdited(store: KeyValueStore): string | null {
+  return readItem(store, lastEditedKey);
 }
 
 /** If storage is full or blocked, the code only lasts for this visit. */
 export function saveDraft(store: KeyValueStore, problemId: string, code: string): void {
   try {
     store.setItem(draftKey(problemId), code);
+    store.setItem(lastEditedKey, problemId);
   } catch {
     // What's on the page is still right.
+  }
+}
+
+function readItem(store: KeyValueStore, key: string): string | null {
+  try {
+    return store.getItem(key);
+  } catch {
+    return null;
   }
 }

@@ -18,9 +18,13 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Signal**: an Incident's place on the map, outside every Galaxy. It sends out rings until the Incident is resolved. _Avoid:_ star, alert (that's the message an Incident opens with).
 
+**Level list**: every Level in one list, to search and filter. The other way to see Bug Hunt besides the map. _Avoid:_ catalog, table, Star index (that's the list beside the map).
+
 **Star index**: the list beside the map, with every link the map has. _Avoid:_ sidebar, menu.
 
-**Bug report**: what a user or teammate saw go wrong, written the way they would file it. It describes symptoms, never the cause.
+**Bug report**: what a user or teammate saw go wrong, written the way they would file it. It describes symptoms, never the cause. The list of Levels shows its first sentence alone, so that sentence says what goes wrong.
+
+**Feedback**: what a visitor sends us about the site from the form at `#/feedback`. If there's something to do about it, it becomes a ticket. _Avoid:_ Bug report (that's part of a Level), review, contact form.
 
 **Probe**: a point in a Level's code where the player can look at what really happened, such as a variable's value or how many queries had run. Using one costs points. _Avoid:_ hint (a probe shows facts, not advice).
 
@@ -36,7 +40,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Visible test**: the test a Level ships with. It reproduces the Bug report and fails until the bug is fixed.
 
-**Hidden test**: a test whose code the player doesn't see, used to check that a fix or a solution is right and not only that it makes the Visible test pass. In a Problem its name is shown, so a failure says what to think about.
+**Hidden test**: a test whose code the player doesn't see, used to check that a fix or a solution is right and not only that it makes the Visible test pass. In a Problem and an Incident its name is shown, so a failure says what to think about.
 
 **Problem**: a function to write yourself, with a short brief, starter code and tests. Bug Hunt has Levels; the Problems page has Problems. _Avoid:_ challenge, kata, exercise.
 
@@ -44,7 +48,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the JavaScript, TypeScript, Math and System design ones. It never uses or names a Level. _Avoid:_ tutorial, course, post.
 
-**Learn**: the section of the site for reading. It lists every Track. _Avoid:_ Resources, academy.
+**Learn**: the section of the site for reading. It lists every Track and leads to the Problems. _Avoid:_ Resources, academy.
 
 **Track**: the Lessons or other pages about one subject, such as Java or data structures, in the order to read them. The Lessons' ones are listed in `web/src/lessons/tracks.ts`. _Avoid:_ category, course, module.
 
@@ -62,9 +66,15 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Language switch**: the bar on a data structure page that changes the language of its code. _Avoid:_ tabs, slider.
 
-**Concept**: an idea that Lessons and Problems are tagged with, such as Closures. The list is in `web/src/concepts/concepts.ts`. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
+**Concept**: an idea that Lessons, Problems, Levels and Incidents are tagged with, the main one first, such as Closures. The list is in `web/src/concepts/concepts.ts`. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
+
+**Skill**: one of the areas an engineer gets better at, such as Databases. Every Concept belongs to one, and an item trains the Skill of its first Concept. The list is in `web/src/concepts/skills.ts`. _Avoid:_ category, competency.
 
 **Runner**: the part of the site that runs the player's code and its tests in their own browser.
+
+**Practice**: playing a Level in Quick mode with nothing scored. Probes and wrong guesses are free, and solving it still lights the Star. _Avoid:_ easy mode, training.
+
+**Scored round**: playing a Level in Quick mode for a best score out of 100. _Avoid:_ challenge, ranked.
 
 **Quick mode**: playing a Level in the browser with Probes, then a Fix option or a Written fix. Trains diagnosis.
 
@@ -80,11 +90,21 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Pin**: a log line, row or deploy the player keeps beside the steps. Pins are never scored.
 
+**Trail**: everything in an Incident's Evidence that mentions the name the player follows and has a time, in order. It never says what matters. _Avoid:_ timeline (that's the debrief's account of what happened).
+
 **Prevention**: a change that would stop an Incident happening again, or catch it sooner. Several can be worth doing, so each one explains its trade-off.
 
-**Blueprint**: a system design problem you can run. The player repairs a weak design, a simulation plays a busy evening against it, and the results show what broke. Not a Level, not scored, and it opens no Galaxy. _Avoid:_ diagram, simulation (that's the part that plays the evening), Problem (those are code).
+**Blueprint**: a system design problem you can run. The player repairs a weak design, a simulation plays a Rush against it, and the results show what broke. Not a Level, not scored, and it opens no Galaxy. _Avoid:_ diagram, simulation (that's the part that plays the Rush), Problem (those are code).
 
-**Target**: something a Blueprint's design has to manage, such as answering 99 of 100 requests within 2 seconds. A Blueprint is solved when one design meets every Target on both nights.
+**Design step**: one of the five steps for working through any system design: requirements, rough numbers, API and data, overall design, bottlenecks and trade-offs. A Lesson teaches them, a Blueprint is worked through in them, and the names are in `web/src/system-design/designSteps.ts`. _Avoid:_ phase, stage (a Track has those), framework (in copy).
+
+**Labs**: the section of the site where the Blueprints are. The player sees the word lab, and the code says Blueprint.
+
+**Rush**: the busy time a Blueprint plays against a design, such as an opening night. Every Blueprint has two, and the second is busier, with something breaking in the middle. The player sees its own name, such as the evening or the second night. _Avoid:_ round (that's a Workbench interview), load test.
+
+**Run**: one Rush played against one design. The player can compare the latest Run with an earlier one, or start again from its design.
+
+**Target**: something a Blueprint's design has to manage, such as answering 99 of 100 requests within 2 seconds. A Blueprint is solved when one design meets every Target in both Rushes.
 
 **Reference fix**: the correct Fix option, shown with the best-practice notes after a Level is solved.
 

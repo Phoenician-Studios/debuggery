@@ -1,20 +1,36 @@
-import { useEffect, useMemo, useReducer, useState } from 'react';
+import { Fragment, useEffect, useId, useMemo, useReducer, useState } from 'react';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
+import { PartHeading } from '../parts/PartHeading.tsx';
+import { Report } from '../parts/Report.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { BuggyLine } from './BuggyLine.tsx';
 import { CodeFile } from './CodeFile.tsx';
+import { ConfirmLine } from './ConfirmLine.tsx';
 import { comfortAfter, describeLatest } from './feedback.ts';
+import { FixChoices } from './FixChoices.tsx';
 import { FixPanel } from './FixPanel.tsx';
-import type { FixTab } from './FixTabs.tsx';
+import { FixTabPanel, FixTabs, type FixTab } from './FixTabs.tsx';
 import { shuffleFixes } from './fixOrder.ts';
 import { LevelSteps } from './LevelSteps.tsx';
-import { currentScore, newRound, playMove, type RoundAction, type RoundState } from './round.ts';
+import {
+  currentScore,
+  newRound,
+  playMove,
+  type RoundAction,
+  type RoundStage,
+  type RoundState,
+} from './round.ts';
+import { practicedScore } from './progress.ts';
+import { ScoredChoice } from './ScoredChoice.tsx';
 import { scoringRules } from './scoring.ts';
 import { SolvedPanel } from './SolvedPanel.tsx';
+import { useLineSelection } from './useLineSelection.ts';
+import { WriteFix } from './WriteFix.tsx';
+import { Workspace } from '../workspace/Workspace.tsx';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 
 export interface LevelScreenProps {
@@ -22,25 +38,38 @@ export interface LevelScreenProps {
   wayBack: { name: string; href: string };
   /** Where the solved panel sends the player, or null when nothing is left. */
   next: NextStop<LevelSummary> | null;
+  /** Whether the player last chose to play for a score, or to practice. */
+  startsScored: boolean;
+  onScoredChange: (isScored: boolean) => void;
   onSolved: (levelId: string, score: number) => void;
   /** Tests pass a fake Runner here. */
   startRun?: StartRun | undefined;
 }
 
-export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelScreenProps) {
+export function LevelScreen({
+  level,
+  wayBack,
+  next,
+  startsScored,
+  onScoredChange,
+  onSolved,
+  startRun,
+}: LevelScreenProps) {
   const [round, dispatch] = useReducer(
     (state: RoundState, action: RoundAction) => playMove(level, state, action),
     newRound,
   );
+  const selection = useLineSelection();
+  const [isScored, setIsScored] = useState(startsScored);
   const fixes = useMemo(() => shuffleFixes(level.fixes, level.id), [level]);
-  const score = currentScore(round);
+  const score = isScored ? currentScore(round) : practicedScore;
   const comfort = comfortAfter(round.moves, {
     hasUnopenedProbes: round.openedProbeIds.length < level.probes.length,
   });
   const isPlaying = round.stage !== 'solved';
   // A beginner meets the choices before an editor.
-  const startOn = level.difficulty === 'easy' ? 'pick' : 'write';
-  const [fixTab, setFixTab] = useState<FixTab>(startOn);
+  const [fixTab, setFixTab] = useState<FixTab>(level.difficulty === 'easy' ? 'pick' : 'write');
+  const tabsId = useId();
   // On a phone the pinned bar would cover the line being typed, with the keyboard taking the rest.
   const isWriting =
     round.stage === 'pick-the-fix' && level.project !== undefined && fixTab === 'write';
@@ -52,90 +81,186 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round.stage]);
 
+  const codeFile = (file: Recording['files'][number]) => (
+    <CodeFile
+      key={file.path}
+      file={file}
+      probes={level.probes.filter((probe) => probe.file === file.path)}
+      round={round}
+      isScored={isScored}
+      fault={level.fault}
+      selection={selection}
+      onOpenProbe={(probeId) => dispatch({ type: 'open-probe', probeId })}
+    />
+  );
+  const choices = (
+    <FixChoices
+      fixes={fixes}
+      isScored={isScored}
+      rejectedFixIds={round.wrongFixIds}
+      onChoose={(fixId) => dispatch({ type: 'choose-fix', fixId })}
+    />
+  );
+
   return (
-    <article className="level" style={{ '--star': difficultyColors[level.difficulty] }}>
-      <div className="level__briefing">
-        <a className="back-link" href={wayBack.href}>
-          ← {wayBack.name}
-        </a>
-        <header className="level__header">
+    <Workspace
+      className="level"
+      isDeskFirst={round.stage !== 'find-the-line'}
+      style={{ '--star': difficultyColors[level.difficulty] }}
+      brief={
+        <>
+          <a className="back-link" href={wayBack.href}>
+            ← {wayBack.name}
+          </a>
           <h1 ref={headingRef} tabIndex={-1}>
             {level.title}
           </h1>
           <p className="level__meta">
-            {level.stack} · <DifficultyLabel difficulty={level.difficulty} /> ·{' '}
-            {level.topics.join(', ')}
+            {level.stack} · <DifficultyLabel difficulty={level.difficulty} /> · {level.minutes} min
           </p>
-        </header>
-
-        <section className="bug-report" aria-labelledby="bug-report-heading">
-          <h2 id="bug-report-heading">Bug report</h2>
-          <blockquote>{level.bugReport}</blockquote>
-        </section>
-
-        {round.stage !== 'solved' && (
-          <LevelSteps stage={round.stage} canWriteFix={level.project !== undefined} />
-        )}
-        <div className={isPlaying && !isWriting ? 'status-bar status-bar--pinned' : 'status-bar'}>
-          {isPlaying && (
-            <p className="status-bar__score">
-              Score if you solve it now: <strong>{score}</strong>
-            </p>
+          <section
+            className="bug-report part-card"
+            data-part="report"
+            aria-labelledby="bug-report-heading"
+          >
+            <PartHeading kind="report" id="bug-report-heading">
+              Bug report
+            </PartHeading>
+            <Report>{level.bugReport}</Report>
+          </section>
+          {round.stage !== 'solved' && (
+            <>
+              <LevelSteps
+                stage={round.stage}
+                canWriteFix={level.project !== undefined}
+                isScored={isScored}
+              />
+              <ScoredChoice
+                isScored={isScored}
+                isSettled={round.moves.length > 0}
+                onChange={(choice) => {
+                  setIsScored(choice);
+                  onScoredChange(choice);
+                }}
+              />
+            </>
           )}
-          <p role="status" className="feedback">
-            {/* A new element per move, so two wrong lines in a row are shown and announced twice. */}
-            <span key={round.moves.length} className="feedback__message">
-              {comfort && <MissPhrase />}
-              {describeLatest(round)}
-              {comfort && <span className="feedback__comfort"> {comfort}</span>}
-            </span>
-          </p>
-        </div>
-      </div>
-
-      <div className="level__work">
-        {round.stage === 'solved' && <SolvedPanel level={level} round={round} next={next} />}
-        {round.stage === 'pick-the-fix' && (
-          <FixPanel
-            foundLine={
-              <dl className="bug-and-fix fix-panel__bug">
-                <BuggyLine level={level} />
-              </dl>
-            }
-            fixes={fixes}
-            rejectedFixIds={round.wrongFixIds}
-            onChoose={(fixId) => dispatch({ type: 'choose-fix', fixId })}
-            writing={
-              level.project && {
-                project: level.project,
-                file: level.fault.file,
-                faultLine: level.fault.line,
-                startOn,
-                onTabChange: setFixTab,
-                onTested: (code, verdict) => dispatch({ type: 'test-written-fix', code, verdict }),
-                startRun,
+        </>
+      }
+      desk={
+        <>
+          <div className={isPlaying && !isWriting ? 'status-bar status-bar--pinned' : 'status-bar'}>
+            {isPlaying && (
+              <p className="status-bar__score">
+                {isScored ? (
+                  <>
+                    Score if you solve it now: <strong>{score}</strong>
+                  </>
+                ) : (
+                  'Practice, not scored'
+                )}
+              </p>
+            )}
+            <p role="status" className="feedback">
+              {/* A new element per move, so two wrong lines in a row are shown and announced twice. */}
+              <span key={round.moves.length} className="feedback__message">
+                {comfort && <MissPhrase />}
+                {describeLatest(round, isScored)}
+                {comfort && <span className="feedback__comfort"> {comfort}</span>}
+              </span>
+            </p>
+          </div>
+          {round.stage === 'solved' && (
+            <SolvedPanel
+              level={level}
+              round={round}
+              isScored={isScored}
+              next={next}
+              onScoredChange={onScoredChange}
+            />
+          )}
+          {round.stage === 'pick-the-fix' && (
+            <FixPanel
+              foundLine={
+                <dl className="bug-and-fix fix-panel__bug">
+                  <BuggyLine level={level} />
+                </dl>
               }
-            }
-          />
-        )}
-        {round.stage === 'find-the-line' && (
-          <p className="level__prompt">
-            <strong>Click the line with the bug.</strong> A wrong line costs{' '}
-            {scoringRules.perWrongLine} points
-            {level.leads && `, or ${scoringRules.perLead} if there was good reason to suspect it`}.
-          </p>
-        )}
-        {level.files.map((file) => (
-          <CodeFile
-            key={file.path}
-            file={file}
-            probes={level.probes.filter((probe) => probe.file === file.path)}
-            round={round}
-            fault={level.fault}
-            onMove={dispatch}
-          />
-        ))}
-      </div>
-    </article>
+            >
+              {level.project ? (
+                <>
+                  <FixTabs id={tabsId} selected={fixTab} onSelect={setFixTab} />
+                  {fixTab === 'write' && (
+                    <p className="hint">
+                      Change the code so the tests pass. The Visible tests run first, then Hidden
+                      tests check cases they don’t.
+                      {isScored &&
+                        ' Running costs nothing until the Visible tests pass and a Hidden one fails.'}
+                    </p>
+                  )}
+                  <FixTabPanel id={tabsId} tab="pick" selected={fixTab}>
+                    {choices}
+                  </FixTabPanel>
+                </>
+              ) : (
+                choices
+              )}
+            </FixPanel>
+          )}
+        </>
+      }
+    >
+      <p className="level__prompt">{promptFor(round.stage, level, isScored)}</p>
+      {level.files.map((file) => {
+        const isFaulty = file.path === level.fault.file;
+        if (!isFaulty || !level.project || round.stage !== 'pick-the-fix') return codeFile(file);
+        return (
+          <Fragment key={file.path}>
+            <FixTabPanel id={tabsId} tab="write" selected={fixTab}>
+              <WriteFix
+                project={level.project}
+                file={level.fault.file}
+                faultLine={level.fault.line}
+                onTested={(code, verdict) => dispatch({ type: 'test-written-fix', code, verdict })}
+                startRun={startRun}
+                code={codeFile(file)}
+              />
+            </FixTabPanel>
+            {fixTab === 'pick' && codeFile(file)}
+          </Fragment>
+        );
+      })}
+      {round.stage === 'find-the-line' && (
+        <ConfirmLine
+          selection={selection}
+          onConfirm={(line) => dispatch({ type: 'accuse-line', line })}
+        >
+          Select a line. It only counts once you confirm it.
+        </ConfirmLine>
+      )}
+    </Workspace>
   );
+}
+
+/** What the code is there for right now. There's always one, so the code below it stays put. */
+function promptFor(stage: RoundStage, { fault, leads }: Recording, isScored: boolean) {
+  switch (stage) {
+    case 'find-the-line':
+      return (
+        <>
+          <strong>Which line has the bug?</strong>
+          {isScored && (
+            <>
+              {' '}
+              A wrong line costs {scoringRules.perWrongLine} points
+              {leads && `, or ${scoringRules.perLead} if there was good reason to suspect it`}.
+            </>
+          )}
+        </>
+      );
+    case 'pick-the-fix':
+      return <strong>You found it on line {fault.line}.</strong>;
+    case 'solved':
+      return 'The code as it was, with everything the Probes would have shown.';
+  }
 }

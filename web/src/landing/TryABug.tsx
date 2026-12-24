@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { CodeFile } from '../bug-hunt/CodeFile.tsx';
+import { ConfirmLine } from '../bug-hunt/ConfirmLine.tsx';
 import type { LineRef } from '../bug-hunt/round.ts';
+import { useLineSelection } from '../bug-hunt/useLineSelection.ts';
 import { ColoredText } from '../code/ColoredText.tsx';
 import { StarGlyph } from '../galaxy/StarGlyph.tsx';
 import { sampleBug } from './sampleBug.ts';
@@ -16,12 +18,13 @@ const { file, fault, innocent, tenthStamp } = sampleBug;
 export function TryABug({ nextHref }: TryABugProps) {
   const [wrongLines, setWrongLines] = useState<readonly LineRef[]>([]);
   const [isFound, setIsFound] = useState(false);
+  const selection = useLineSelection();
   const [isProbeOpen, setIsProbeOpen] = useState(false);
   const foundRef = useRef<HTMLParagraphElement>(null);
   const latestWrong = wrongLines.at(-1);
 
   useEffect(() => {
-    // The line that was just clicked is no longer a button, so focus moves to the answer.
+    // The button that was just clicked is gone, so focus moves to the answer.
     if (isFound) foundRef.current?.focus({ preventScroll: true });
   }, [isFound]);
 
@@ -39,7 +42,8 @@ export function TryABug({ nextHref }: TryABugProps) {
         probes={[]}
         round={{ stage: isFound ? 'solved' : 'find-the-line', openedProbeIds: [], wrongLines }}
         fault={fault}
-        onMove={(move) => move.type === 'accuse-line' && accuse(move.line)}
+        isScored={false}
+        selection={selection}
       />
       {isFound ? (
         <div className="try__answer">
@@ -48,11 +52,7 @@ export function TryABug({ nextHref }: TryABugProps) {
           </p>
           <p>Ten isn’t more than ten, so the tenth stamp never counts. This fixes it:</p>
           <code className="try__fix">
-            {sampleBug.fixes
-              .filter(({ failure }) => failure === null)
-              .map(({ line }, index) => (
-                <ColoredText key={index} line={line} />
-              ))}
+            <ColoredText line={sampleBug.fix} />
           </code>
           <a className="button" href={nextHref}>
             Now try a real one →
@@ -60,8 +60,11 @@ export function TryABug({ nextHref }: TryABugProps) {
         </div>
       ) : (
         <>
+          <ConfirmLine selection={selection} onConfirm={accuse}>
+            Select the line that’s wrong.
+          </ConfirmLine>
           <p role="status" className="try__reply">
-            {latestWrong ? innocent[latestWrong.line] : 'Click the line that’s wrong.'}
+            {latestWrong && innocent[latestWrong.line]}
           </p>
           {isProbeOpen ? (
             <p className="probe probe--open">

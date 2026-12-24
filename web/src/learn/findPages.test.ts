@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { findPages } from './findPages.ts';
-import { shelves, type Subject, type SubjectPage } from './shelves.ts';
+import { searchedSubjects, type Subject, type SubjectPage } from './categories.ts';
 
 const page = (title: string, summary: string, ...terms: string[]): SubjectPage => ({
   id: title,
@@ -85,7 +85,8 @@ describe('findPages', () => {
     ['big o', 'Reading Big O'],
     ['useEffect', 'Effects'],
   ])('knows what people usually call it: %s', (search, title) => {
-    const real = shelves.flatMap((shelf) => shelf.subjects);
-    expect(findPages(search, real).map(({ page }) => page.title)).toContain(title);
+    const titles = findPages(search, searchedSubjects).map(({ page }) => page.title);
+    // Once, although Python lists the same pages.
+    expect(titles.filter((each) => each === title)).toHaveLength(1);
   });
 });

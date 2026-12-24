@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { ticketSale } from '../blueprints/catalog.ts';
+import { topicsHref } from '../dsa/dsaRoute.ts';
+import { findLanguage, type LanguageId } from '../dsa/languages.ts';
 import { findLesson, lessonsIn } from '../lessons/catalog.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import { readingProgress } from '../lessons/readLessons.ts';
@@ -12,7 +14,10 @@ import {
   trackHref,
 } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
+import { DesignSteps } from '../system-design/DesignSteps.tsx';
 import { depthNames } from './depthNames.ts';
+import { PageLinks } from './PageLinks.tsx';
+import { languageOf, topicGroups } from './topicLinks.ts';
 import { byStage, readingTime, type StageLessons } from './stages.ts';
 
 interface TrackScreenProps {
@@ -28,6 +33,7 @@ export function TrackScreen({ track, stageId, readIds }: TrackScreenProps) {
   const { name, about, stages } = findTrack(track);
   const lessons = lessonsIn(track);
   const groups = byStage(lessons, stages);
+  const language = languageOf(track);
 
   // Runs after the page has moved focus to its heading.
   useEffect(() => {
@@ -54,6 +60,8 @@ export function TrackScreen({ track, stageId, readIds }: TrackScreenProps) {
         </a>
       )}
       <StageLinks track={track} groups={groups} readIds={readIds} />
+      {track === 'system-design' && <DesignSteps />}
+      {language && <LanguageTopics language={language} />}
       {groups.map((group) => (
         <StageSection key={group.stage.id} {...group} readIds={readIds} />
       ))}
@@ -69,6 +77,20 @@ export function TrackScreen({ track, stageId, readIds }: TrackScreenProps) {
         </p>
       )}
     </div>
+  );
+}
+
+/** Every data structure and algorithm, in the language this track teaches. */
+function LanguageTopics({ language }: { language: LanguageId }) {
+  return (
+    <section className="track__topics" aria-labelledby="track-topics">
+      <h2 id="track-topics">
+        <a href={topicsHref('dsa', language)}>
+          Data structures and algorithms in {findLanguage(language).name}
+        </a>
+      </h2>
+      <PageLinks groups={topicGroups(language)} />
+    </section>
   );
 }
 

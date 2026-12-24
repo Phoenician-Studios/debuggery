@@ -72,8 +72,26 @@ export function investigate(
   }
 }
 
+/** Does everything the player did again, from the start. */
+export function replay(
+  incident: IncidentRecording,
+  actions: readonly InvestigationAction[],
+): Investigation {
+  return actions.reduce((state, action) => investigate(incident, state, action), newInvestigation);
+}
+
 export function currentScore({ moves }: Investigation): number {
   return scoreInvestigation(moves);
+}
+
+/** The fix the player picked last, while the step that follows from it is still open. */
+export function latestFix(
+  { fixes }: Pick<IncidentRecording, 'fixes'>,
+  { stage, wrongFixIds }: Pick<Investigation, 'stage' | 'wrongFixIds'>,
+): IncidentRecording['fixes'][number] | undefined {
+  if (stage === 'prevent-it') return fixes.find(({ correct }) => correct);
+  if (stage === 'pick-the-fix') return fixes.find(({ id }) => id === wrongFixIds.at(-1));
+  return undefined;
 }
 
 export function isPinned({ pins }: Pick<Investigation, 'pins'>, pinId: string): boolean {

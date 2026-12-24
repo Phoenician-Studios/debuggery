@@ -5,6 +5,8 @@
   "stack": "Node, plain JavaScript",
   "difficulty": "easy",
   "topics": ["off-by-one", "array slicing"],
+  "concepts": ["arrays"],
+  "minutes": 4,
   "bugReport": "A seller says her bestselling lamp never shows up when customers browse, but it's there if you search for its exact name. We checked a few more. Products 10, 20 and 30 in the results never appear when you page through. Everything else looks fine.",
   "show": ["src/paginate.js"],
   "leads": [

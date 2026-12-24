@@ -59,14 +59,14 @@ describe('the ticket sale', () => {
     expect(missed({ ...solution, ...change }, openingNight)).toEqual(expected);
   });
 
-  it.each([
+  describe.each([
     ['a waiting room', waitingRoom],
     ['open doors', openDoors],
-  ])('holds up with %s, whoever comes', (_name, design) => {
-    for (const seed of [1, 2, 3]) {
+  ])('with %s', (_name, design) => {
+    it.each([1, 2, 3])('holds up whoever comes, crowd %i', (seed) => {
       expect(missed(design, { ...openingNight, seed })).toEqual([]);
       expect(missed(design, { ...secondNight, seed })).toEqual([]);
-    }
+    });
   });
 
   it.each([8, 12, 20])('is fine with a seat kept for %i minutes', (holdMinutes) => {

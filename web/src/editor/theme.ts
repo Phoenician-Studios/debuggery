@@ -28,7 +28,7 @@ const surface = EditorView.theme(
       outline: '1px solid var(--starlight)',
     },
     // The same tint as the faulty line in a Level's read-only code.
-    '.cm-marked-line': { backgroundColor: '#43201f', boxShadow: 'inset 4px 0 var(--bad)' },
+    '.cm-marked-line': { backgroundColor: 'var(--bad-shade)', boxShadow: 'inset 4px 0 var(--bad)' },
     // Drawn with text-decoration, because the default is an image in a color of its own.
     '.cm-lintRange-error': {
       backgroundImage: 'none',

@@ -7,6 +7,10 @@
     "connection pools",
     "early returns"
   ],
+  "concepts": [
+    "resilience",
+    "exceptions"
+  ],
   "minutes": 20,
   "alert": {
     "from": "Maud, sports hall",
@@ -29,28 +33,84 @@
       "summary": "Give the connection back in a finally, however the method ends.",
       "snippet": "const connection = await this.pool.take();\ntry {\n  // ... look for the booking, then insert it\n} finally {\n  this.pool.giveBack(connection);\n}",
       "correct": true,
-      "result": "free_connections stays at 5 all week. It covers all three ways out: the slot was taken, the court got booked, or the database gave an error."
+      "result": "free_connections stays at 5 all week. It covers all three ways out: the slot was taken, the court got booked, or the database gave an error.",
+      "tests": [
+        {
+          "name": "the page still loads after many people wanted a slot that was taken",
+          "passed": true
+        },
+        {
+          "name": "in a replay of the week, nobody waits for a connection",
+          "passed": true
+        },
+        {
+          "name": "a query that fails doesn't use up a connection",
+          "passed": true
+        }
+      ]
     },
     {
       "id": "bigger-pool",
       "summary": "Go to 50 connections, so there's always one free.",
       "snippet": "size = 50",
       "correct": false,
-      "result": "Every refused booking would still cost a connection, so the page would freeze after 50 of them instead of 5. That's a week or two, which is long enough for everyone to forget about this one."
+      "result": "Every refused booking would still cost a connection, so the page would freeze after 50 of them instead of 5. That's a week or two, which is long enough for everyone to forget about this one.",
+      "tests": [
+        {
+          "name": "the page still loads after many people wanted a slot that was taken",
+          "passed": false
+        },
+        {
+          "name": "in a replay of the week, nobody waits for a connection",
+          "passed": false
+        },
+        {
+          "name": "a query that fails doesn't use up a connection",
+          "passed": false
+        }
+      ]
     },
     {
       "id": "stop-waiting",
       "summary": "Stop waiting for a connection after 5 seconds, and show an error.",
       "snippet": "clock.sleep(5_000).then(() => {\n  reject(new Error('No free connection after 5 seconds'));\n});",
       "correct": false,
-      "result": "People would get an error instead of a page that keeps loading, which is kinder. But after five refused bookings, every page would be that error until somebody restarts the server."
+      "result": "People would get an error instead of a page that keeps loading, which is kinder. But after five refused bookings, every page would be that error until somebody restarts the server.",
+      "tests": [
+        {
+          "name": "the page still loads after many people wanted a slot that was taken",
+          "passed": false
+        },
+        {
+          "name": "in a replay of the week, nobody waits for a connection",
+          "passed": false
+        },
+        {
+          "name": "a query that fails doesn't use up a connection",
+          "passed": false
+        }
+      ]
     },
     {
       "id": "only-on-error",
       "summary": "Give the connection back in a catch, in case something goes wrong.",
       "snippet": "try {\n  // ... same code, with the early return\n} catch (error) {\n  this.pool.giveBack(connection);\n  throw error;\n}",
       "correct": false,
-      "result": "It's a real improvement when the database gives an error. But a slot that's taken isn't an error. The method simply returns, the catch never runs, and the connection is still gone."
+      "result": "It's a real improvement when the database gives an error. But a slot that's taken isn't an error. The method simply returns, the catch never runs, and the connection is still gone.",
+      "tests": [
+        {
+          "name": "the page still loads after many people wanted a slot that was taken",
+          "passed": false
+        },
+        {
+          "name": "in a replay of the week, nobody waits for a connection",
+          "passed": false
+        },
+        {
+          "name": "a query that fails doesn't use up a connection",
+          "passed": true
+        }
+      ]
     }
   ],
   "preventions": [
@@ -79,6 +139,7 @@
       "tradeoff": "The server was never busy. Sunday had more visitors than Friday, and only Friday froze. It would cost money every month and the page would still freeze."
     }
   ],
+  "impact": "The booking page stopped loading on five days, for about half an hour each time, until somebody restarted the server.",
   "explanation": "The server shares five connections to the database. Booking a court takes one and gives it back at the end. Deploy 211 added a check at the top: if somebody already has the slot, return right away. That return skips the line that gives the connection back, so each refused booking cost one connection until the next restart. After five of them there were none left, and every page waited forever. It looked like an afternoon problem because on a busy day about five people wanted a slot that was taken, and the fifth came after lunch. Deploy 212 made it happen sooner, and the newsletter brought more people who wanted the same slots.",
   "bestPractice": "Whatever you take, such as a connection, a file or a lock, decide on the same line how it gets given back. A finally block or a helper does that for every way out, including the one somebody adds next year. And when a restart fixes something, ask what the server was slowly running out of.",
   "timeline": [

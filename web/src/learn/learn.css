@@ -33,6 +33,38 @@
   margin: 1.5rem 0;
 }
 
+.learn__problems {
+  display: grid;
+  gap: 0.2rem;
+  max-width: 44rem;
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.learn__problems:hover {
+  border-color: var(--ink-soft);
+  background: var(--panel-raised);
+}
+
+.learn__problems strong {
+  font-size: 1.1rem;
+}
+
+.learn__problems strong::after {
+  content: ' →' / '';
+  color: var(--starlight);
+}
+
+.learn__problems-count {
+  color: var(--good);
+  font-weight: 650;
+}
+
 .page-finder {
   display: block;
   max-width: 44rem;
@@ -49,7 +81,7 @@
   margin-top: 0.5rem;
   padding: 0.7rem 1rem;
   border: 1px solid var(--ink-soft);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--panel);
   color: var(--ink);
   font: inherit;
@@ -99,7 +131,7 @@
   min-height: 2.75rem;
   padding: 0 1.1rem;
   border: 1px solid var(--ink-soft);
-  border-radius: 2rem;
+  border-radius: var(--radius);
   font-weight: 650;
   cursor: pointer;
   transition:
@@ -112,109 +144,213 @@
 }
 
 .depth-choice label:has(:checked) {
-  border-color: var(--starlight);
-  background: var(--starlight);
-  color: #1b1408;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-light);
 }
 
 .depth-choice label:has(:focus-visible) {
-  outline: 3px solid #8fc1ff;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
-/* Tall enough for two lines, so the cards hold still while the reader tries the choices. */
+/* Tall enough for two lines, so the categories hold still while the reader tries the choices. */
 .depth-choice p {
   min-height: 2lh;
   margin: 0.75rem 0 0;
   color: var(--ink-soft);
 }
 
-.depth-choice + section {
-  margin-top: 1rem;
-}
-
 .depth-choice + .learn__next {
   margin-top: 0.75rem;
 }
 
-.learn__subjects {
+.categories {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr));
   gap: 1rem;
-  margin: 1rem 0 0;
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 40rem) {
+  .categories {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  [data-category='dsa'] {
+    grid-row: span 2;
+  }
+}
+
+/* The two that hold the most on top, and the four smaller ones below. */
+@media (min-width: 68rem) {
+  .categories {
+    grid-template-columns: repeat(12, 1fr);
+  }
+
+  .category {
+    grid-column: span 3;
+  }
+
+  [data-category='languages'] {
+    grid-column: span 5;
+  }
+
+  [data-category='dsa'] {
+    grid-column: span 7;
+    grid-row: auto;
+  }
+}
+
+.learn .category {
+  min-width: 0;
+  margin: 0;
+  padding: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--category) 28%, var(--line));
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--category) 5%, var(--panel));
+}
+
+.category h2 {
+  color: var(--category);
+  font-size: 1.3rem;
+}
+
+.category__subjects {
+  margin: 0.25rem 0 0;
   padding: 0;
   list-style: none;
 }
 
-.subject-card {
+.category__subjects li + li {
+  border-top: 1px solid var(--line);
+}
+
+.category__topics {
+  display: inline-block;
+  padding: 0.25rem 0 0.85rem;
+}
+
+/* A phone has room for the names and how much there is. The pages say the rest. */
+@media (width < 40rem) {
+  .category__subjects .subject-link__about {
+    display: none;
+  }
+}
+
+.category__languages {
+  margin: 1rem 0 0;
+}
+
+.subject-link {
   display: grid;
-  grid-template-columns: 1fr 5.5rem;
-  grid-template-rows: auto 1fr;
-  grid-auto-rows: auto;
-  gap: 0.35rem 1.25rem;
-  height: 100%;
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--panel);
+  grid-template-columns: 1fr 3.5rem;
+  gap: 0.15rem 1rem;
+  padding: 0.75rem 0;
   color: var(--ink);
   text-decoration: none;
 }
 
-.subject-card:hover {
-  border-color: var(--ink-soft);
-  background: var(--panel-raised);
+.subject-link > * {
+  grid-column: 1;
 }
 
-.subject-card__name {
-  font-size: 1.2rem;
+.subject-link__name {
+  font-size: 1.1rem;
   font-weight: 650;
 }
 
-.subject-card__meta,
+.subject-link:hover :is(.subject-link__name, .subject-link__meta) {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* Still a way in, but it steps back behind what the reader asked for. */
+.subject-link[data-faded='true'] {
+  color: var(--ink-soft);
+}
+
+.subject-link__first {
+  color: var(--starlight);
+}
+
+.page-links h3 {
+  margin: 0.75rem 0 0.5rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  font-weight: 650;
+}
+
+.page-links ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.page-links a {
+  display: block;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-raised);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.page-links a:hover {
+  border-color: var(--category, var(--accent));
+}
+
+.page-links a[data-faded='true'] {
+  border-style: dashed;
+  background: none;
+  color: var(--ink-soft);
+}
+
+.page-links__detail {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+/* In a narrow panel, the stages read better as a list. */
+[data-category]:not([data-category='dsa']) .page-links a {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+  justify-content: space-between;
+}
+
+[data-category]:not([data-category='dsa']) .page-links li {
+  flex: 1 1 100%;
+}
+
+.track__topics h2 a {
+  color: inherit;
+}
+
+.subject-link__meta,
 .lesson-link__meta,
 .track__meta {
   color: var(--ink-soft);
 }
 
-.subject-card__meta {
-  padding-top: 0.5rem;
-}
-
-/* Still a way in, but it steps back behind the subjects that have what the reader wants. */
-.subject-card--empty {
-  border-style: dashed;
-  background: none;
-}
-
-.subject-card__first,
-.subject-card__meta {
-  grid-column: 1 / -1;
-}
-
-.subject-card__first {
-  padding-top: 0.5rem;
-  color: var(--starlight);
-}
-
-.subject-card__first + .subject-card__meta {
-  padding-top: 0;
-}
-
 .constellation {
-  grid-area: 1 / 2 / 3;
+  grid-area: 1 / 2 / 4;
   width: 100%;
+  align-self: start;
   overflow: visible;
 }
 
 .constellation line {
-  stroke: var(--line);
+  stroke: color-mix(in srgb, var(--category, var(--line)) 35%, var(--line));
   stroke-width: 0.45;
   transition: stroke 0.25s;
 }
 
 .constellation circle {
-  fill: var(--unread);
+  fill: color-mix(in srgb, var(--category, var(--unread)) 70%, var(--unread));
 }
 
 .constellation .is-lit {
@@ -222,8 +358,8 @@
   filter: drop-shadow(0 0 1.5px var(--starlight));
 }
 
-.subject-card:hover line,
-.subject-card:focus-visible line {
+.subject-link:hover line,
+.subject-link:focus-visible line {
   stroke: var(--ink-soft);
 }
 
@@ -243,7 +379,7 @@
   gap: 0 1rem;
   padding: 0.7rem 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--panel);
   color: var(--ink);
   text-decoration: none;
@@ -277,7 +413,7 @@
   scroll-margin-top: 1.5rem;
 }
 
-/* The lessons hang on a line, like the stars on the subject's card. */
+/* The lessons hang on a line, like the stars next to the subject. */
 .track__lessons {
   margin: 1.5rem 0;
   padding: 0;
@@ -324,7 +460,7 @@
   display: grid;
   gap: 0.2rem;
   padding: 0.9rem 1rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   color: var(--ink);
   text-decoration: none;
 }

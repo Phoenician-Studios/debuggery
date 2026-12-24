@@ -1,0 +1,53 @@
+.incident-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.incident-list a {
+  display: grid;
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  gap: 0.35rem 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.incident-list a:hover {
+  border-color: var(--ink-soft);
+  background: var(--panel-raised);
+}
+
+.incident-list a > :not(.signal-glyph) {
+  grid-column: 2;
+}
+
+.incident-list__title {
+  font-size: 1.2rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.incident-list__alert {
+  max-width: 44rem;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.incident-list__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.25rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.incident-list__done {
+  color: var(--good);
+  font-weight: 650;
+}

@@ -5,6 +5,7 @@
   "stack": "Node",
   "difficulty": "easy",
   "topics": ["boundaries"],
+  "concepts": ["arrays"],
   "minutes": 5,
   "alert": {
     "from": "Front desk",
@@ -57,6 +58,7 @@
       "tradeoff": "It still wouldn't ring."
     }
   ],
+  "impact": "Nobody heard the bell.",
   "explanation": "The comparison leaves out the limit.",
   "bestPractice": "Test the edges.",
   "timeline": [{ "at": "2026-01-05T09:00:00Z", "text": "The third visitor arrives." }],

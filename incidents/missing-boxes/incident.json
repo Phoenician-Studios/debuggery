@@ -5,6 +5,7 @@
   "stack": "Node, TypeScript, SQLite",
   "difficulty": "easy",
   "topics": ["scheduled jobs", "loops"],
+  "concepts": ["monitoring", "exceptions"],
   "minutes": 10,
   "alert": {
     "from": "Dele, depot",
@@ -135,6 +136,7 @@
       "tradeoff": "Running again helps when something was only down for a moment. This job would meet the same customer in the same place and stop again."
     }
   ],
+  "impact": "Six customers who should have had a box weren't on Thursday's packing list. Noor wasn't either, because no van goes to the harbor anymore. It was noticed two hours before the vans left.",
   "explanation": "The job goes through the day's customers one at a time. When no van goes to a customer, it should leave that one out and carry on. It used break, which leaves the whole loop, so everyone after that customer was left out too. Then it said the list was ready, because nothing had checked that it was complete. The code had been like that for a long time. It never mattered until deploy 88 took the harbor off the van list while one customer still lived there.",
   "bestPractice": "When a job works through a list, decide what one bad row should cost. Usually it's that row and nothing else. And have the job count what it did against what it was given, because \"finished\" and \"finished everything\" look the same in a log.",
   "timeline": [

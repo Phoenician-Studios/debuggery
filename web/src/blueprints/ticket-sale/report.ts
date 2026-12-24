@@ -1,28 +1,16 @@
 import type { LogLine } from '../../incidents/recording.ts';
+import type { Report, Table } from '../lab/report.ts';
 import type { Design } from './design.ts';
 import type { Evening } from './evening.ts';
 import type { EventKind, LogEvent } from './log.ts';
 import { simulate, type Outcome, type Sample } from './simulate.ts';
 import { pickStories, type Story } from './stories.ts';
-import { checkTargets, seatsSoldTwice, type TargetResult } from './targets.ts';
-import { findWeakSpots, type WeakSpot } from './weakSpots.ts';
+import { checkTargets, seatsSoldTwice } from './targets.ts';
+import { findWeakSpots } from './weakSpots.ts';
 import { clockTime, seatCode } from './words.ts';
 
-export interface Table {
-  name: string;
-  about: string;
-  columns: string[];
-  rows: (string | number | null)[][];
-}
-
-/** Everything the page shows about one evening. Small and plain, so a Worker can send it. */
-export interface EveningReport {
-  targets: TargetResult[];
-  weakSpots: WeakSpot[];
-  samples: Sample[];
+export interface EveningReport extends Report<Sample> {
   stories: Story[];
-  logs: LogLine[];
-  tables: Table[];
 }
 
 const linesOfEachKind = 4;
@@ -53,6 +41,7 @@ export function reportOn(design: Design, evening: Evening): EveningReport {
     targets,
     weakSpots: findWeakSpots(outcome, targets),
     samples: outcome.samples,
+    answeredWithin: outcome.answeredWithin,
     stories,
     logs: logsToShow(outcome, stories),
     tables: [ticketsTable(outcome), seatsTable(outcome)],

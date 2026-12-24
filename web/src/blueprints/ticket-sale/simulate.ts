@@ -1,3 +1,4 @@
+import { percentile } from '../engine/percentile.ts';
 import { Simulation } from '../engine/simulation.ts';
 import { BoxOffice } from './boxOffice.ts';
 import { databaseQueries, type Design } from './design.ts';
@@ -9,16 +10,26 @@ import { WaitingRoom } from './waitingRoom.ts';
 import { WebServers } from './webServers.ts';
 
 export const eveningMinutes = 60;
-const secondsPerSample = 10;
+export const secondsPerSample = 10;
 /** Looking for a seat this many times without getting one is enough for anyone. */
 const mostDisappointments = 8;
+
+/** "95 of 100 requests" is the usual way to say how slow a site is without its few worst cases. */
+const mostRequests = 0.95;
 
 /** Ten seconds of the evening. */
 export interface Sample {
   /** Seconds after the doors open, at the end of the ten. */
   at: number;
   requests: number;
+  /** Requests a server finished, even when nobody was waiting for the answer any more. */
+  requestsWorkedOn: number;
   poorRequests: number;
+  /** 95 of 100 requests took this many seconds or less. A failed one counts as `patience`. */
+  answeredWithin: number;
+  arrivals: number;
+  mapsSent: number;
+  mapsFromCopy: number;
   inWaitingRoom: number;
   serversUp: number;
   /** From 0, idle, to 1, busy the whole time. */
@@ -39,6 +50,7 @@ export interface Outcome {
   seats: Seats;
   requests: number;
   poorRequests: number;
+  answeredWithin: number;
   paidForLostSeat: number;
 }
 
@@ -53,6 +65,7 @@ export function simulate(design: Design, evening: Evening): Outcome {
   const servers = new WebServers(simulation, design.servers, note);
   const boxOffice = new BoxOffice(simulation, design, seats, note);
   let paidForLostSeat = 0;
+  let arrivals = 0;
 
   function openMap(customer: Customer, picksAfter: number, disappointments = 0): void {
     servers.ask(customer, boxOffice.readMap, (free, took) => {
@@ -105,6 +118,7 @@ export function simulate(design: Design, evening: Evening): Outcome {
 
   for (const customer of customersOf(evening)) {
     simulation.after(customer.arrivesAt, () => {
+      arrivals++;
       note('arrived', customer);
       if (waitingRoom) waitingRoom.join(customer);
       else openMap(customer, customer.picksAfter);
@@ -118,17 +132,31 @@ export function simulate(design: Design, evening: Evening): Outcome {
   }
 
   const samples: Sample[] = [];
-  let before = { requests: 0, poorRequests: 0, serverSeconds: 0, databaseSeconds: 0 };
+  let before = {
+    requests: 0,
+    workedOn: 0,
+    poorRequests: 0,
+    arrivals: 0,
+    mapsSent: 0,
+    mapsFromCopy: 0,
+    serverSeconds: 0,
+    databaseSeconds: 0,
+  };
   const shareOf = (busySeconds: number, places: number) =>
     places === 0 ? 0 : Math.min(1, busySeconds / (places * secondsPerSample));
   for (let at = secondsPerSample; at <= eveningMinutes * 60; at += secondsPerSample) {
     simulation.runUntil(at);
-    const { requests, poorRequests, load } = servers;
-    const { database, saleLock } = boxOffice;
+    const { requests, workedOn, poorRequests, answerTimes, load } = servers;
+    const { database, saleLock, mapsSent, mapsFromCopy } = boxOffice;
     samples.push({
       at,
       requests: requests - before.requests,
+      requestsWorkedOn: workedOn - before.workedOn,
       poorRequests: poorRequests - before.poorRequests,
+      answeredWithin: percentile(answerTimes.slice(before.requests), mostRequests),
+      arrivals: arrivals - before.arrivals,
+      mapsSent: mapsSent - before.mapsSent,
+      mapsFromCopy: mapsFromCopy - before.mapsFromCopy,
       inWaitingRoom: waitingRoom?.waiting ?? 0,
       serversUp: load.up,
       serversBusy: shareOf(load.busySeconds - before.serverSeconds, load.up * requestsPerServer),
@@ -144,12 +172,17 @@ export function simulate(design: Design, evening: Evening): Outcome {
     });
     before = {
       requests,
+      workedOn,
       poorRequests,
+      arrivals,
+      mapsSent,
+      mapsFromCopy,
       serverSeconds: load.busySeconds,
       databaseSeconds: database.busySeconds,
     };
   }
 
-  const { requests, poorRequests } = servers;
-  return { samples, log, seats, requests, poorRequests, paidForLostSeat };
+  const { requests, poorRequests, answerTimes } = servers;
+  const answeredWithin = percentile(answerTimes, mostRequests);
+  return { samples, log, seats, requests, poorRequests, answeredWithin, paidForLostSeat };
 }

@@ -3,19 +3,24 @@ import { CopyableText } from '../CopyableText.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
 import { StarGlyph } from '../galaxy/StarGlyph.tsx';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
+import { PartHeading } from '../parts/PartHeading.tsx';
+import { Prose } from '../parts/Prose.tsx';
 import { BugAndFix } from './BugAndFix.tsx';
 import { costsOf, currentScore, type RoundState } from './round.ts';
 import { chargesFor, scoringRules, type RoundCosts } from './scoring.ts';
 import { buildShareText, resultLine } from './shareText.ts';
 import { galaxyHref, levelHref } from './useHashRoute.ts';
+import { feedbackHref } from '../visitor-feedback/feedbackRoute.ts';
 
 interface SolvedPanelProps {
   level: Recording;
   round: RoundState;
+  isScored: boolean;
   next: NextStop<LevelSummary> | null;
+  onScoredChange: (isScored: boolean) => void;
 }
 
-export function SolvedPanel({ level, round, next }: SolvedPanelProps) {
+export function SolvedPanel({ level, round, isScored, next, onScoredChange }: SolvedPanelProps) {
   const { moves } = round;
   const score = currentScore(round);
   const levelUrl = new URL(levelHref(level.id), window.location.href).href;
@@ -35,31 +40,49 @@ export function SolvedPanel({ level, round, next }: SolvedPanelProps) {
           <StarGlyph
             difficulty={level.difficulty}
             isLit
-            isPerfect={score === scoringRules.startingScore}
+            isPerfect={isScored && score === scoringRules.startingScore}
           />
         </span>
         <h2 id="solved-heading" ref={headingRef} tabIndex={-1}>
-          Solved, {score}/100
+          {isScored ? `Solved, ${score}/100` : 'Solved'}
         </h2>
-        <Charges costs={costsOf(round)} />
+        {isScored ? <Charges costs={costsOf(round)} /> : <p>In practice, so there’s no score.</p>}
       </header>
 
       <BugAndFix level={level} writtenFix={round.writtenFix} />
-      <h3>What went wrong</h3>
-      <p>{level.explanation}</p>
-      <h3>Next time</h3>
-      <p>{level.bestPractice}</p>
+      <PartHeading kind="report" level={3}>
+        What went wrong
+      </PartHeading>
+      <Prose>{level.explanation}</Prose>
+      <PartHeading kind="answer" level={3}>
+        Next time
+      </PartHeading>
+      <Prose>{level.bestPractice}</Prose>
+      <h3>What this one was about</h3>
+      <p className="solved__topics">{level.topics.join(', ')}</p>
 
       <NextStopLink next={next} />
-      <CopyableText
-        text={buildShareText({ levelTitle: level.title, levelUrl, score, moves })}
-        preview={resultLine(moves, score)}
-        label="Your result"
-        copiedMessage="Copied. It doesn’t give away the answer."
-      />
+      {!isScored && next && (
+        <a className="solved__aside" href={hrefOf(next)} onClick={() => onScoredChange(true)}>
+          Or play the next one for a score
+        </a>
+      )}
+      {isScored && (
+        <CopyableText
+          text={buildShareText({ levelTitle: level.title, levelUrl, score, moves })}
+          preview={resultLine(moves, score)}
+          label="Your result"
+          copiedMessage="Copied. It doesn’t give away the answer."
+        />
+      )}
+      <a className="solved__aside" href={feedbackHref(levelHref(level.id))}>
+        Something wrong with this one?
+      </a>
     </section>
   );
 }
+
+const hrefOf = ({ level }: NextStop<LevelSummary>) => levelHref(level.id);
 
 /** Where the points went. */
 function Charges({ costs }: { costs: RoundCosts }) {
@@ -76,7 +99,7 @@ function Charges({ costs }: { costs: RoundCosts }) {
 }
 
 function NextStopLink({ next }: { next: NextStop<LevelSummary> | null }) {
-  if (!next) return <p>You’ve lit every star that’s open to you.</p>;
+  if (!next) return <p>You’ve lit every star.</p>;
   if (next.kind === 'star') {
     return (
       <a className="button solved__next" href={levelHref(next.level.id)}>

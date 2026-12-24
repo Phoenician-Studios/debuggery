@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import type { BestScores } from '../bug-hunt/progress.ts';
+import { resultText, type BestScores } from '../bug-hunt/progress.ts';
 import {
-  adminHref,
   galaxyHref,
   incidentHref,
   levelHref,
@@ -9,14 +8,15 @@ import {
   universeHref,
 } from '../bug-hunt/useHashRoute.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
+import { feedbackHref } from '../visitor-feedback/feedbackRoute.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { SignalGlyph } from '../incidents/SignalGlyph.tsx';
+import { ViewSwitch } from '../level-list/ViewSwitch.tsx';
 import type { LevelSummary } from '../levels/recording.ts';
-import { progressIn } from './access.ts';
+import { progressIn } from './galaxyProgress.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { DifficultyKey } from './DifficultyKey.tsx';
 import { galaxies, type ChartedGalaxy } from './galaxies.ts';
-import type { NextStop } from './nextStop.ts';
 import { ResetProgress } from './ResetProgress.tsx';
 import { StarGlyph } from './StarGlyph.tsx';
 import { travelHandlers, type StarLinks } from './starLinks.ts';
@@ -24,11 +24,9 @@ import { Welcome } from './Welcome.tsx';
 
 interface UniverseIndexProps {
   chart: readonly ChartedConstellation<LevelSummary>[];
-  openGalaxyIds: readonly string[];
   bestScores: BestScores;
-  next: NextStop<LevelSummary> | null;
+  next: LevelSummary | undefined;
   links: StarLinks;
-  isAdmin: boolean;
   hasProgress: boolean;
   onReset: () => void;
   account: ReactNode;
@@ -37,20 +35,19 @@ interface UniverseIndexProps {
 /** The list beside the map when every galaxy is in view. */
 export function UniverseIndex({
   chart,
-  openGalaxyIds,
   bestScores,
   next,
   links,
-  isAdmin,
   hasProgress,
   onReset,
   account,
 }: UniverseIndexProps) {
-  const isFirstVisit = next !== null && Object.keys(bestScores).length === 0;
+  const isFirstVisit = next !== undefined && Object.keys(bestScores).length === 0;
   return (
     <>
+      <ViewSwitch view="galaxy" />
       {isFirstVisit ? (
-        <Welcome firstLevel={next.level} links={links} />
+        <Welcome firstLevel={next} links={links} />
       ) : (
         <>
           <h1 tabIndex={-1}>Bug Hunt</h1>
@@ -64,11 +61,14 @@ export function UniverseIndex({
       <h2>Galaxies</h2>
       <ul className="galaxy-list">
         {galaxies.map((galaxy) => {
-          const isOpen = openGalaxyIds.includes(galaxy.id);
           const { lit, total } = progressIn(galaxy.id, chart, bestScores);
           return (
             <li key={galaxy.id}>
-              <a className="galaxy-row" href={galaxyHref(galaxy.id)} data-open={isOpen}>
+              <a
+                className="galaxy-row"
+                href={galaxyHref(galaxy.id)}
+                data-open={galaxy.kind === 'charted'}
+              >
                 <span
                   className="galaxy-row__swatch"
                   style={{
@@ -77,13 +77,7 @@ export function UniverseIndex({
                 />
                 <span className="galaxy-row__name">{galaxy.name}</span>
                 <span className="galaxy-row__status">
-                  {isOpen ? (
-                    `${lit} of ${total} lit`
-                  ) : (
-                    <>
-                      <span className="lock-mark" /> Locked
-                    </>
-                  )}
+                  {galaxy.kind === 'charted' ? `${lit} of ${total} lit` : 'Not built yet'}
                 </span>
               </a>
             </li>
@@ -91,14 +85,10 @@ export function UniverseIndex({
         })}
       </ul>
       <IncidentList bestScores={bestScores} />
-      {isAdmin && (
-        <p className="star-index__admin">
-          Admin view is on. <a href={adminHref}>Change</a>
-        </p>
-      )}
       {account}
       <ResetProgress hasProgress={hasProgress} onReset={onReset} />
-      <p className="star-index__privacy">
+      <p className="star-index__links">
+        <a href={feedbackHref()}>Feedback</a>
         <a href={privacyHref}>Privacy</a>
       </p>
     </>
@@ -138,7 +128,7 @@ interface GalaxyIndexProps {
   galaxy: ChartedGalaxy;
   chart: readonly ChartedConstellation<LevelSummary>[];
   bestScores: BestScores;
-  next: NextStop<LevelSummary> | null;
+  next: LevelSummary | undefined;
   links: StarLinks;
   openConstellationId: string | null;
   onOpenConstellation: (constellationId: string | null) => void;
@@ -159,6 +149,7 @@ export function GalaxyIndex({
   const levels = constellations.flatMap(({ stars }) => stars.map(({ level }) => level));
   return (
     <>
+      <ViewSwitch view="galaxy" />
       <a className="back-link" href={universeHref}>
         ← All galaxies
       </a>
@@ -221,17 +212,16 @@ function StarRow({
       <span className="star-row__title">{level.title}</span>
       <span className="star-row__meta">
         <DifficultyLabel difficulty={level.difficulty} />
-        <span>{best === undefined ? 'Not solved yet' : `Best: ${best}/100`}</span>
+        <span>{resultText(best)}</span>
       </span>
     </a>
   );
 }
 
-function NextUp({ next, links }: { next: NextStop<LevelSummary> | null; links: StarLinks }) {
-  if (!next) {
-    return <p className="next-up next-up--done">You’ve lit every star that’s open to you.</p>;
+function NextUp({ next: level, links }: { next: LevelSummary | undefined; links: StarLinks }) {
+  if (!level) {
+    return <p className="next-up next-up--done">You’ve lit every star.</p>;
   }
-  const { level } = next;
   return (
     <a className="next-up" href={levelHref(level.id)} {...travelHandlers(level.id, links)}>
       <span className="next-up__label">

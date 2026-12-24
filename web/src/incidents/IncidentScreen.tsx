@@ -1,37 +1,52 @@
-import { useEffect, useMemo, useReducer, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { getsThePhrase } from '../miss/miss.ts';
+import { PartHeading } from '../parts/PartHeading.tsx';
+import { Report } from '../parts/Report.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { hashString, seededRandom } from '../random.ts';
+import { hasStarted, type CaseFile } from './caseFile.ts';
 import { ChoiceList } from './ChoiceList.tsx';
 import { CodeEvidence } from './CodeEvidence.tsx';
 import { DatabaseEvidence } from './DatabaseEvidence.tsx';
 import { Debrief } from './Debrief.tsx';
 import { DeploysEvidence } from './DeploysEvidence.tsx';
 import { describeLatest, isMiss } from './feedback.ts';
+import { FixTests } from './FixTests.tsx';
+import { FollowBar } from './FollowBar.tsx';
+import type { Following } from './following.ts';
 import { HintList } from './HintList.tsx';
 import {
   currentScore,
-  investigate,
   isPinned,
-  newInvestigation,
+  latestFix,
+  replay,
   type Investigation,
   type InvestigationAction,
 } from './investigation.ts';
 import { LogsEvidence } from './LogsEvidence.tsx';
 import { dayAndTime } from './moments.ts';
+import { buildTrail, countMentions, findNames } from './names.ts';
+import { Notes } from './Notes.tsx';
 import { PinList } from './PinList.tsx';
 import type { PinBoard } from './pins.ts';
 import type { IncidentRecording } from './recording.ts';
 import { costs } from './scoring.ts';
+import { StartOver } from './StartOver.tsx';
 import { Steps } from './Steps.tsx';
+import { Trail } from './Trail.tsx';
 import { Tabs, type Tab } from '../evidence/Tabs.tsx';
+import { Workspace } from '../workspace/Workspace.tsx';
 import './incidents.css';
 
 export interface IncidentScreenProps {
   incident: IncidentRecording;
+  /** What the player had done when the page opened. */
+  caseFile: CaseFile;
+  onChange: (caseFile: CaseFile) => void;
+  onStartOver: () => void;
   wayBack: { name: string; href: string };
   /** An easy bug for someone who'd rather start there, or null when they're all solved. */
   easierBug: { href: string } | null;
@@ -40,49 +55,94 @@ export interface IncidentScreenProps {
 
 type EvidenceKind = 'logs' | 'database' | 'deploys' | 'code';
 
-export function IncidentScreen({ incident, wayBack, easierBug, onResolved }: IncidentScreenProps) {
-  const [investigation, dispatch] = useReducer(
-    (state: Investigation, action: InvestigationAction) => investigate(incident, state, action),
-    newInvestigation,
-  );
+export function IncidentScreen({
+  incident,
+  caseFile,
+  onChange,
+  onStartOver,
+  wayBack,
+  easierBug,
+  onResolved,
+}: IncidentScreenProps) {
+  const [actions, setActions] = useState(caseFile.actions);
+  const [notes, setNotes] = useState(caseFile.notes);
+  const investigation = useMemo(() => replay(incident, actions), [incident, actions]);
+  const dispatch = (action: InvestigationAction) => setActions((earlier) => [...earlier, action]);
   const [evidence, setEvidence] = useState<EvidenceKind>('logs');
+  const [followed, setFollowed] = useState<string | null>(null);
+  const names = useMemo(() => findNames(incident), [incident]);
   const headingRef = usePageHeading();
   const { stage, moves } = investigation;
+  const [firstStage] = useState(stage);
   const score = currentScore(investigation);
+  const statusRef = useRef<HTMLDivElement>(null);
+  const triedFix = latestFix(incident, investigation);
   const misses = moves.filter(isMiss).length;
   const isLatestPhrased = isMiss(moves.at(-1)) && getsThePhrase(misses);
 
   useEffect(() => {
-    if (stage === 'resolved') onResolved(incident.id, score);
+    if (stage === 'resolved' && firstStage !== 'resolved') onResolved(incident.id, score);
     // Only the moment it's resolved matters. The score and the callback can't change after that.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
+
+  useEffect(() => {
+    onChange({ actions, notes });
+    // Saving is only due when one of these changes, whatever the callback is by then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actions, notes]);
+
+  // The player may have picked from the end of a long list, with the answer out of view above it.
+  useEffect(() => {
+    if (triedFix) statusRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [triedFix]);
 
   const pinBoard: PinBoard = {
     isPinned: (pinId) => isPinned(investigation, pinId),
     toggle: (pin) => dispatch({ type: 'toggle-pin', pin }),
   };
+  const following: Following = {
+    names,
+    current: followed,
+    toggle: (name) => setFollowed(name === followed ? null : name),
+  };
+  const mentions = followed === null ? null : countMentions(incident, followed);
+  const mentionsIn = (kind: Exclude<EvidenceKind, 'code'>) =>
+    mentions ? { value: mentions[kind], of: `with ${followed}` } : undefined;
   const tabs: Tab<EvidenceKind>[] = [
     {
       id: 'logs',
       name: 'Logs',
-      content: <LogsEvidence guide={incident.guide} logs={incident.logs} pinBoard={pinBoard} />,
+      count: mentionsIn('logs'),
+      content: (
+        <LogsEvidence
+          guide={incident.guide}
+          logs={incident.logs}
+          pinBoard={pinBoard}
+          following={following}
+        />
+      ),
     },
     {
       id: 'database',
       name: 'Database',
+      count: mentionsIn('database'),
       content: (
         <DatabaseEvidence
           about={incident.guide.database}
           tables={incident.tables}
           pinBoard={pinBoard}
+          following={following}
         />
       ),
     },
     {
       id: 'deploys',
       name: 'Deploys',
-      content: <DeploysEvidence deploys={incident.deploys} pinBoard={pinBoard} />,
+      count: mentionsIn('deploys'),
+      content: (
+        <DeploysEvidence deploys={incident.deploys} pinBoard={pinBoard} following={following} />
+      ),
     },
     {
       id: 'code',
@@ -98,73 +158,85 @@ export function IncidentScreen({ incident, wayBack, easierBug, onResolved }: Inc
   ];
 
   return (
-    <article className="incident" style={{ '--star': difficultyColors[incident.difficulty] }}>
-      <header className="incident__header">
-        <a className="back-link" href={wayBack.href}>
-          ← {wayBack.name}
-        </a>
-        <h1 ref={headingRef} tabIndex={-1}>
-          {incident.title}
-        </h1>
-        <p>
-          <DifficultyLabel difficulty={incident.difficulty} /> · about {incident.minutes} min. You
-          don’t need to have been on call before, and looking around is free.
-          {easierBug && (
-            <>
-              {' '}
-              New here? <a href={easierBug.href}>Start with a smaller bug</a>.
-            </>
-          )}
-        </p>
-      </header>
-
-      <div className="incident__brief">
-        <section className="alert" aria-label="The alert">
-          <p className="alert__from">
-            <span>{incident.alert.from}</span>
-            <span>{dayAndTime(incident.alert.at)}</span>
+    <Workspace
+      className="incident"
+      style={{ '--star': difficultyColors[incident.difficulty] }}
+      isDeskFirst={stage !== 'find-the-cause'}
+      brief={
+        <>
+          <a className="back-link" href={wayBack.href}>
+            ← {wayBack.name}
+          </a>
+          <h1 ref={headingRef} tabIndex={-1}>
+            {incident.title}
+          </h1>
+          <p className="incident__about">
+            <DifficultyLabel difficulty={incident.difficulty} /> · about {incident.minutes} min
+            {easierBug && (
+              <>
+                {' '}
+                · <a href={easierBug.href}>Start with a smaller bug</a>
+              </>
+            )}
           </p>
-          <blockquote>{incident.alert.message}</blockquote>
-        </section>
-        <Steps stage={stage} />
-      </div>
-
-      <div className="incident__work">
-        {stage === 'resolved' && <Debrief incident={incident} investigation={investigation} />}
-        <section aria-labelledby="evidence-heading">
-          <h2 id="evidence-heading" className="visually-hidden">
-            Evidence
-          </h2>
-          <Tabs label="Evidence" tabs={tabs} current={evidence} onChange={setEvidence} />
-        </section>
-      </div>
-
-      <div className="incident__desk">
-        <div className="incident__status" data-pinned={stage !== 'resolved'}>
-          {stage !== 'resolved' && (
-            <p className="incident__score">
-              Score if you solve it now: <strong>{score}</strong>
+          <section className="alert part-card" data-part="report" aria-labelledby="alert-heading">
+            <PartHeading kind="report" id="alert-heading">
+              The alert
+            </PartHeading>
+            <p className="alert__from">
+              <span>{incident.alert.from}</span>
+              <span>{dayAndTime(incident.alert.at)}</span>
             </p>
+            <Report>{incident.alert.message}</Report>
+          </section>
+          <Steps stage={stage} />
+        </>
+      }
+      desk={
+        <>
+          {stage !== 'resolved' && (
+            <div ref={statusRef} className="incident__status">
+              <p className="incident__score">
+                Score if you solve it now: <strong>{score}</strong>
+              </p>
+              <p role="status" className="feedback">
+                {/* A new element per move, so two of the same in a row are both announced. */}
+                <span key={moves.length} className="feedback__message">
+                  {isLatestPhrased && <MissPhrase />}
+                  {describeLatest(investigation)}
+                </span>
+              </p>
+            </div>
           )}
-          <p role="status" className="feedback">
-            {/* A new element per move, so two of the same in a row are both announced. */}
-            <span key={moves.length} className="feedback__message">
-              {isLatestPhrased && <MissPhrase />}
-              {describeLatest(investigation)}
-            </span>
-          </p>
-        </div>
-        <Question incident={incident} investigation={investigation} dispatch={dispatch} />
-        <PinList pins={investigation.pins} onRemove={pinBoard.toggle} />
-        {stage === 'find-the-cause' && (
-          <HintList
-            hints={incident.hints}
-            openedCount={investigation.hintsOpened}
-            onOpen={() => dispatch({ type: 'open-hint' })}
-          />
-        )}
-      </div>
-    </article>
+          {triedFix && <FixTests tests={triedFix.tests} />}
+          <Question incident={incident} investigation={investigation} dispatch={dispatch} />
+          {stage !== 'resolved' && <Notes notes={notes} onChange={setNotes} />}
+          {(stage !== 'resolved' || investigation.pins.length > 0) && (
+            <PinList pins={investigation.pins} onRemove={pinBoard.toggle} />
+          )}
+          {stage === 'find-the-cause' && (
+            <HintList
+              hints={incident.hints}
+              openedCount={investigation.hintsOpened}
+              onOpen={() => dispatch({ type: 'open-hint' })}
+            />
+          )}
+          {hasStarted({ actions, notes }) && <StartOver onConfirm={onStartOver} />}
+        </>
+      }
+    >
+      {stage === 'resolved' && (
+        <Debrief incident={incident} investigation={investigation} notes={notes} />
+      )}
+      <section aria-labelledby="evidence-heading">
+        <h2 id="evidence-heading" className="visually-hidden">
+          Evidence
+        </h2>
+        <FollowBar {...following} />
+        <Tabs label="Evidence" tabs={tabs} current={evidence} onChange={setEvidence} />
+        {followed !== null && <Trail name={followed} entries={buildTrail(incident, followed)} />}
+      </section>
+    </Workspace>
   );
 }
 

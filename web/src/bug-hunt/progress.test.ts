@@ -6,6 +6,7 @@ import {
   loadBestScores,
   mergeBestScores,
   persistBestScores,
+  resultText,
   withScore,
   type KeyValueStore,
 } from './progress.ts';
@@ -103,4 +104,12 @@ describe('keepingFailedWrites', () => {
     expect(store.getItem('scores')).toBe('saved');
     expect(storage.getItem('scores')).toBe('saved');
   });
+});
+
+it.each([
+  [undefined, 'Not solved'],
+  [0, 'Solved in practice'],
+  [10, 'Best: 10/100'],
+])('describes a best score of %s as “%s”', (best, text) => {
+  expect(resultText(best)).toBe(text);
 });

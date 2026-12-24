@@ -2,12 +2,16 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { ticketSale } from '../blueprints/catalog.ts';
 import { firstLevelId } from '../bug-hunt/catalog.ts';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
-import { levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
-import { difficulties } from '../difficulty/difficulty.ts';
+import { incidentHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { sections } from '../menu/places.ts';
+import { blueprintHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { guessLine } from '../test/guessLine.ts';
 import { LandingScreen } from './LandingScreen.tsx';
+import { incidentId, orderLogs } from './orderLogs.ts';
 
 window.scrollTo = vi.fn();
 
@@ -25,7 +29,10 @@ describe('LandingScreen', () => {
       'href',
       levelHref(firstLevelId),
     );
-    expect(screen.getByRole('link', { name: 'See the map' })).toHaveAttribute('href', universeHref);
+    expect(screen.getByRole('link', { name: 'Try a hard incident' })).toHaveAttribute(
+      'href',
+      incidentHref(incidentId),
+    );
     await expectNoAxeViolations(container);
   });
 
@@ -40,22 +47,41 @@ describe('LandingScreen', () => {
     expect(screen.queryByRole('link', { name: /Start with/ })).not.toBeInTheDocument();
   });
 
-  it('shows a real Level of each difficulty', () => {
+  it('leads to the four things to do', () => {
     render(<LandingScreen store={inMemoryStore()} />);
-    const section = screen.getByRole('region', { name: 'What the debuggery is this?' });
-    const levels = within(section).getAllByRole('link');
-    expect(levels).toHaveLength(difficulties.length);
-    difficulties.forEach((difficulty, index) => {
-      expect(levels[index]).toHaveTextContent(new RegExp(`${difficulty}$`));
+    const ways = screen.getByRole('navigation', { name: 'What you can do here' });
+    const names = ['Bug Hunt', 'Incidents', 'Labs', 'Learn'];
+    const links = within(ways).getAllByRole('link');
+    expect(links).toHaveLength(names.length);
+    names.forEach((name, index) => {
+      expect(links[index]).toHaveTextContent(name);
+      expect(links[index]).toHaveAttribute('href', sections[index]?.href);
     });
+  });
+
+  it('shows one order from an incident and two evenings of the ticket sale', () => {
+    render(<LandingScreen store={inMemoryStore()} />);
+    const incident = screen.getByRole('region', { name: 'A customer gets charged twice' });
+    expect(within(incident).getAllByRole('listitem')).toHaveLength(orderLogs.length);
+    expect(within(incident).getByRole('link', { name: /Investigate it/ })).toHaveAttribute(
+      'href',
+      incidentHref(incidentId),
+    );
+    const lab = screen.getByRole('region', { name: /12 times the servers/ });
+    expect(within(lab).getAllByRole('figure')).toHaveLength(2);
+    expect(within(lab).getByRole('link', { name: /Open the lab/ })).toHaveAttribute(
+      'href',
+      blueprintHref(ticketSale.id),
+    );
   });
 
   it('lets a visitor solve a bug, with a reply to every click', async () => {
     const user = userEvent.setup();
     const { container } = render(<LandingScreen store={inMemoryStore()} />);
-    const reply = screen.getByText('Click the line that’s wrong.');
+    const reply = screen.getByRole('status');
+    expect(screen.getByText('Select the line that’s wrong.')).toBeInTheDocument();
 
-    await user.click(line(2));
+    await guessLine(user, line(2));
     expect(reply).toHaveTextContent('That line is fine. Every coffee adds one stamp.');
     expect(screen.queryByRole('button', { name: /^Line 2:/ })).not.toBeInTheDocument();
 
@@ -63,7 +89,7 @@ describe('LandingScreen', () => {
     expect(screen.getByText('stamps = 10, isFree = false')).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
-    await user.click(line(3));
+    await guessLine(user, line(3));
     expect(screen.getByText('You found it.')).toHaveFocus();
     expect(screen.getByRole('link', { name: /Now try a real one/ })).toHaveAttribute(
       'href',

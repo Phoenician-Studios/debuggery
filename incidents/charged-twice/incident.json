@@ -5,6 +5,7 @@
   "stack": "Node, TypeScript, SQLite",
   "difficulty": "hard",
   "topics": ["payments", "retries", "timeouts"],
+  "concepts": ["idempotency", "retries"],
   "minutes": 20,
   "alert": {
     "from": "Bea, support",
@@ -87,7 +88,7 @@
     }
   ],
   "hints": [
-    "Find someone who was charged twice. In the database's list of charges, look for an order number that appears more than once. Then type that number into the filter on the logs.",
+    "Find someone who was charged twice. In the database's list of charges, look for an order number that appears more than once. Then click that number to follow it through the logs.",
     "Compare that order's two charges. The provider treats requests with the same idempotency key as one charge. The comments in src/paymentProvider.ts explain it.",
     "The bug is in src/payments.ts, and it's older than any of these deploys. The shorter timeout only made it show. Look at what's different about each try."
   ],
@@ -147,6 +148,7 @@
       "tradeoff": "Deploy 413 was one number, and it was a sensible one. The bug was in code the change didn't touch, so a second reviewer would most likely have approved it too. Every config change would get slower."
     }
   ],
+  "impact": "Priya, Lucia and Femi each paid twice for one order. Together they're owed $225.00.",
   "explanation": "When we give up on a slow request, we stop waiting, but the provider doesn't stop working. No answer means we don't know what happened, not that nothing did. Trying again is only safe if the provider can tell it's the same payment, and that's the job of the idempotency key. Ours was made inside the loop, so each try looked like a new payment. With a 10-second limit almost every first try had time to answer, so nobody noticed. Deploy 413 cut the limit to 2 seconds, and a busy evening did the rest.",
   "bestPractice": "Before you retry anything that costs money, sends something or adds a row, ask what happens if the first try worked and you never heard. Make the key when the work is decided, not when the request is sent, and reuse it for every try.",
   "timeline": [

@@ -1,20 +1,36 @@
 :root {
-  --space: #090a12;
-  --panel: #12131f;
-  --panel-raised: #1b1d2c;
-  --line: #34374c;
+  --space: #0b0d17;
+  --panel: #171b2b;
+  --panel-raised: #21263a;
+  --line: #363c55;
   --ink: #f4f1ea;
-  --ink-soft: #b4b5c6;
-  --code-bg: #10111b;
-  --code-muted: #8b8fa8;
-  --starlight: #ffe9c2;
-  --star: #ffe9c2;
-  --good: #8ee6ad;
-  --bad: #ff9d90;
+  --ink-soft: #b6b9cb;
+  /* Cream is for the one thing to do next, violet for what's chosen or focused. */
+  --starlight: #ffe8b9;
+  --accent: #9b87f5;
+  --accent-shade: #312f52;
+  /* Text on cream, violet or any other light color. */
+  --on-light: #1b1408;
+  --good: #5cd6a0;
+  --good-shade: #17301f;
+  --bad: #e8786d;
+  --bad-shade: #43201f;
+  /* Things drawn in a picture or a chart, such as a busy server. */
+  --signal: #8fc1ff;
+  --code-bg: #10131f;
+  --code-muted: #9094ad;
+  /* What went wrong, and what the system left behind. The other parts use colors from above. */
+  --report: #ff9fbf;
+  --evidence: #5fe0d2;
   --probe: #2c2719;
   --probe-ink: #ffdf96;
+  /* A Level or an incident sets this to the color of its difficulty. */
+  --star: var(--starlight);
+  --radius: 0.5rem;
+  --radius-card: 0.75rem;
   --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --header-height: 4rem;
+  --menu-height: 3.75rem;
 
   color-scheme: dark;
   font-family: 'Hanken Grotesk Variable', system-ui, sans-serif;
@@ -53,7 +69,7 @@ a {
 }
 
 :focus-visible {
-  outline: 3px solid #8fc1ff;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
   border-radius: 0.25rem;
 }
@@ -76,9 +92,9 @@ button:disabled {
   display: inline-block;
   padding: 0.7rem 1.25rem;
   border: 1px solid transparent;
-  border-radius: 2rem;
+  border-radius: var(--radius);
   background: var(--starlight);
-  color: #1b1408;
+  color: var(--on-light);
   font-weight: 650;
   text-decoration: none;
 }
@@ -108,27 +124,9 @@ button:disabled {
   text-transform: uppercase;
 }
 
-.lock-mark {
-  display: inline-block;
-  position: relative;
-  width: 0.7em;
-  height: 0.52em;
-  margin: 0 0.15em;
-  border-radius: 0.1em;
-  background: currentColor;
-}
-
-.lock-mark::before {
-  content: '';
-  position: absolute;
-  bottom: 90%;
-  left: 50%;
-  width: 0.46em;
-  height: 0.4em;
-  border: 0.1em solid currentColor;
-  border-bottom: 0;
-  border-radius: 0.3em 0.3em 0 0;
-  transform: translateX(-50%);
+/* Keeps a page that reaches up behind the header from pulling all of main along. */
+main {
+  display: flow-root;
 }
 
 .site-header {
@@ -171,7 +169,35 @@ button:disabled {
 }
 
 .site-header__nav a[aria-current] {
-  box-shadow: 0 2px 0 var(--starlight);
+  box-shadow: 0 2px 0 var(--accent);
+}
+
+.section-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.site-header__nav svg {
+  display: none;
+}
+
+.site-footer__links {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  padding: 1rem 1.5rem 1.5rem;
+}
+
+.site-footer__links a {
+  padding: 0.5rem 0;
+  color: var(--ink-soft);
+}
+
+.site-footer__links a:hover {
+  color: var(--ink);
 }
 
 /* The header in index.html. The web fonts would hold up the app on a slow connection. */
@@ -179,19 +205,70 @@ button:disabled {
   font-family: system-ui, sans-serif;
 }
 
-@media (max-width: 30rem) {
+/* On a phone the menu is a bar at the bottom, where a thumb reaches it. */
+@media (width < 48rem) {
   .site-header {
-    gap: 0.75rem;
-    padding: 0 1rem;
+    padding: 0 1.25rem;
   }
 
-  .site-header__name {
-    font-size: 0.95rem;
+  .site-footer__links {
+    padding-inline: 1.25rem;
   }
 
   .site-header__nav {
-    gap: 0.85rem;
-    font-size: 0.9rem;
+    position: fixed;
+    inset: auto 0 0;
+    display: grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
+    gap: 0;
+    height: var(--menu-height);
+    border-top: 1px solid var(--line);
+    background: var(--space);
+  }
+
+  .site-header__nav a {
+    display: grid;
+    gap: 0.2rem;
+    place-content: center;
+    justify-items: center;
+    padding: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .site-header__nav a:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .site-header__nav a[aria-current] {
+    box-shadow: inset 0 2px 0 var(--accent);
+  }
+
+  .site-header__nav svg {
+    display: block;
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .site-header__nav a[aria-current] svg {
+    color: var(--accent);
+  }
+
+  /* Whatever is being solved gets that room. Its back link leads out. */
+  .site-header[data-workspace='true'] .site-header__nav,
+  .site-header--waiting .site-header__nav {
+    display: none;
+  }
+
+  /* Keeps the end of the page and whatever has the focus clear of the menu. */
+  html:has(.site-header[data-workspace='false']) {
+    scroll-padding-bottom: calc(var(--menu-height) + 1rem);
+  }
+
+  .site-header[data-workspace='false'] ~ main:last-child,
+  .site-footer {
+    padding-bottom: var(--menu-height);
   }
 }
 
@@ -211,6 +288,103 @@ button:disabled {
   max-width: 38rem;
   margin: 0 auto;
   padding: 2rem 1.5rem;
+}
+
+/* A page that's still downloading. */
+.loading {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 4rem;
+}
+
+.loading[data-shape='article'] {
+  max-width: 44rem;
+}
+
+/* The map comes first on a phone, and beside the text on a wide screen. */
+.loading[data-shape='map'] {
+  max-width: none;
+  padding-top: 62svh;
+}
+
+.loading span {
+  display: block;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.loading__text {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  max-width: 34rem;
+}
+
+.loading .loading__title {
+  width: 60%;
+  height: 2.5rem;
+  margin-block: 0.75rem;
+}
+
+.loading__line {
+  height: 1rem;
+}
+
+.loading__line:last-child {
+  width: 75%;
+}
+
+.loading__parts {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+.loading__parts span {
+  height: 6.5rem;
+  border-radius: var(--radius-card);
+}
+
+.loading[data-shape='article'] .loading__parts span {
+  height: 14rem;
+}
+
+.loading[data-shape='workspace'] .loading__parts span {
+  height: 60svh;
+}
+
+@media (min-width: 64rem) {
+  .loading[data-shape='map'] {
+    padding-top: 1.25rem;
+  }
+
+  .loading[data-shape='map'] .loading__text {
+    max-width: 22rem;
+  }
+
+  .loading[data-shape='workspace'] {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 2.5rem;
+    max-width: 100rem;
+    padding-inline: 1.25rem;
+  }
+
+  .loading[data-shape='workspace'] .loading__parts {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loading {
+    animation: appear 0.3s 0.2s both;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
 .notice__actions {
@@ -235,8 +409,8 @@ button:disabled {
   border-radius: 50%;
   background: var(--starlight);
   box-shadow:
-    0 0 1.5rem 0.4rem rgb(255 233 194 / 0.35),
-    0 0 6rem 3rem rgb(255 233 194 / 0.08);
+    0 0 1.5rem 0.4rem color-mix(in srgb, var(--starlight) 35%, transparent),
+    0 0 6rem 3rem color-mix(in srgb, var(--starlight) 8%, transparent);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -350,15 +524,11 @@ button:disabled {
   bottom: 0;
   left: 50%;
   padding: 0.3rem 0.8rem;
-  border-radius: 2rem;
+  border-radius: var(--radius);
   font-size: 0.95rem;
   white-space: nowrap;
   transform: translate(-50%, 60%);
   font-weight: 650;
-}
-
-.map-galaxy__name .lock-mark {
-  margin: 0 0 0 0.6em;
 }
 
 .map-galaxy:hover .map-galaxy__name {
@@ -366,7 +536,7 @@ button:disabled {
   bottom: 0;
   left: 50%;
   background: var(--starlight);
-  color: #1b1408;
+  color: var(--on-light);
   text-shadow: none;
 }
 
@@ -421,7 +591,7 @@ button:disabled {
   width: max-content;
   max-width: 9rem;
   padding: 0.25rem 0.6rem;
-  border-radius: 0.8rem;
+  border-radius: var(--radius-card);
   color: var(--ink-soft);
   font-size: 0.875rem;
   line-height: 1.25;
@@ -447,7 +617,7 @@ button:disabled {
 
 .map-signal:hover .map-signal__name {
   background: var(--starlight);
-  color: #1b1408;
+  color: var(--on-light);
   text-shadow: none;
 }
 
@@ -504,7 +674,7 @@ button:disabled {
 .map-star .star-glyph {
   position: relative;
   width: 1.4rem;
-  fill: rgb(9 10 18 / 0.35);
+  fill: color-mix(in srgb, var(--space) 35%, transparent);
 }
 
 /* Close up, the light in the sky takes over from the symbol. */
@@ -539,8 +709,8 @@ button:disabled {
   width: max-content;
   max-width: 10.5rem;
   padding: 0.15rem 0.5rem;
-  border-radius: 0.5rem;
-  background: rgb(9 10 18 / 0.62);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--space) 62%, transparent);
   text-wrap: balance;
   color: var(--ink);
   font-size: 0.9rem;
@@ -575,13 +745,55 @@ button:disabled {
   opacity: 0;
 }
 
-.map-controls {
+/* The map's own bottom corner: it's 62svh tall here, and at least 20rem. */
+.map-corner {
   position: absolute;
-  /* The map's own bottom corner: it's 62svh tall here, and at least 20rem. */
   top: calc(max(62svh, 20rem) - 6.75rem);
   right: 1rem;
+  z-index: 2;
+}
+
+.map-controls {
   display: grid;
+  grid-template-columns: auto auto;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
   gap: 0.5rem;
+}
+
+.map-key {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.75rem);
+  /* As tall as the page above the controls, which matters on a short phone. */
+  max-height: calc(max(62svh, 20rem) - 8.25rem);
+  overflow-y: auto;
+  width: 17rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.map-key ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-key li {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.map-key p {
+  margin: 0.9rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
 }
 
 .map-controls button {
@@ -589,10 +801,23 @@ button:disabled {
   height: 2.75rem;
   border: 1px solid var(--line);
   border-radius: 50%;
-  background: rgb(18 19 31 / 0.8);
+  background: color-mix(in srgb, var(--panel) 80%, transparent);
   color: var(--ink);
   font-size: 1.3rem;
   line-height: 1;
+}
+
+.map-controls svg {
+  width: 1.05rem;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.map-controls [aria-expanded='true'] {
+  border-color: var(--starlight);
+  color: var(--starlight);
 }
 
 .map-controls button:hover {
@@ -668,6 +893,34 @@ button:disabled {
   list-style: none;
 }
 
+/* The galaxy or the list. */
+.view-switch {
+  display: flex;
+  width: fit-content;
+  margin-bottom: 1rem;
+  padding: 0.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.view-switch a {
+  padding: 0.35rem 1rem;
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.view-switch a:hover {
+  color: var(--ink);
+}
+
+.view-switch a[aria-current] {
+  background: var(--panel-raised);
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .star-index__intro,
 .star-index__progress {
   margin: 0 0 1.25rem;
@@ -697,9 +950,9 @@ button:disabled {
   display: grid;
   gap: 0.15rem;
   padding: 0.9rem 1.1rem;
-  border-radius: 0.9rem;
-  border: 1px solid rgb(255 233 194 / 0.38);
-  background: rgb(255 233 194 / 0.09);
+  border-radius: var(--radius-card);
+  border: 1px solid color-mix(in srgb, var(--starlight) 38%, transparent);
+  background: color-mix(in srgb, var(--starlight) 9%, transparent);
   color: var(--starlight);
   text-decoration: none;
   transition:
@@ -709,7 +962,7 @@ button:disabled {
 
 .next-up:hover {
   border-color: var(--starlight);
-  background: rgb(255 233 194 / 0.17);
+  background: color-mix(in srgb, var(--starlight) 17%, transparent);
 }
 
 .next-up__label {
@@ -720,12 +973,6 @@ button:disabled {
   font-weight: 650;
   font-size: 1.05rem;
   line-height: 1.3;
-}
-
-.star-index__admin {
-  margin: 1.5rem 0 0;
-  color: var(--ink-soft);
-  font-size: 0.9rem;
 }
 
 .account {
@@ -755,12 +1002,14 @@ button:disabled {
   color: var(--ink-soft);
 }
 
-.star-index__privacy {
+.star-index__links {
+  display: flex;
+  gap: 1.5rem;
   margin: 1.5rem 0 0;
   font-size: 0.9rem;
 }
 
-.star-index__privacy a {
+.star-index__links a {
   color: var(--ink-soft);
 }
 
@@ -797,7 +1046,7 @@ button:disabled {
   min-height: 3rem;
   margin: 0 -0.75rem;
   padding: 0.5rem 0.75rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   color: var(--ink);
   text-decoration: none;
 }
@@ -936,8 +1185,8 @@ button:disabled {
     width: 34rem;
     background: linear-gradient(
       90deg,
-      rgb(9 10 18 / 0.94) 50%,
-      rgb(9 10 18 / 0.6) 75%,
+      color-mix(in srgb, var(--space) 94%, transparent) 50%,
+      color-mix(in srgb, var(--space) 60%, transparent) 75%,
       transparent
     );
     pointer-events: none;
@@ -954,10 +1203,22 @@ button:disabled {
     scrollbar-color: var(--line) transparent;
   }
 
-  .map-controls {
+  .map-corner {
     top: auto;
     right: 1.5rem;
     bottom: 1.5rem;
+  }
+
+  .map-controls {
+    grid-template-columns: auto;
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+
+  .map-key {
+    right: calc(100% + 0.75rem);
+    bottom: 0;
+    max-height: none;
   }
 }
 
@@ -967,7 +1228,7 @@ button:disabled {
   width: min(27rem, calc(100vw - 2rem));
   padding: 0;
   border: 1px solid var(--line);
-  border-radius: 1.25rem;
+  border-radius: var(--radius-card);
   background: var(--panel);
   color: var(--ink);
 }
@@ -1018,13 +1279,6 @@ button:disabled {
 
 /* Level screen */
 
-.level {
-  position: relative;
-  max-width: 88rem;
-  margin: 0 auto;
-  padding: 0.5rem 1.25rem 5rem;
-}
-
 /* The star you flew to, still shining over the corner of the page. */
 .level::before {
   content: '';
@@ -1057,11 +1311,6 @@ button:disabled {
   }
 }
 
-.level__header h1 {
-  margin: 0.5rem 0 0;
-  font-size: clamp(1.85rem, 1.5rem + 1.3vw, 2.4rem);
-}
-
 .level__meta {
   margin: 0.6rem 0 0;
   color: var(--ink-soft);
@@ -1076,10 +1325,8 @@ button:disabled {
   font-size: 1.05rem;
 }
 
-.bug-report h2 {
-  margin: 1.75rem 0 0.5rem;
-  color: var(--star);
-  font-size: 1.15rem;
+.bug-report {
+  margin-top: 1.25rem;
 }
 
 .bug-report blockquote {
@@ -1098,6 +1345,68 @@ button:disabled {
 
 .level__prompt {
   margin: 0 0 0.75rem;
+}
+
+.scored-choice {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.scored-choice__options {
+  display: flex;
+  width: fit-content;
+  padding: 0.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.scored-choice label {
+  position: relative;
+  padding: 0.35rem 1rem;
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.scored-choice label:hover {
+  color: var(--ink);
+}
+
+.scored-choice label:has(:checked) {
+  background: var(--panel-raised);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.scored-choice label:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Only what was chosen is left once the round has begun. */
+.scored-choice:disabled label {
+  cursor: default;
+}
+
+.scored-choice:disabled label:not(:has(:checked)) {
+  visibility: hidden;
+}
+
+.scored-choice p {
+  margin: 0.5rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+/* A laptop has the feedback under the brief. Pinned, a wrong line is answered in plain sight. */
+@media (64rem <= width < 76rem) {
+  .level[data-desk-first='false'] .workspace__desk {
+    position: sticky;
+    bottom: 0;
+    background: var(--space);
+  }
 }
 
 .steps {
@@ -1134,9 +1443,9 @@ button:disabled {
 }
 
 .steps li[aria-current]::before {
-  border-color: var(--star);
-  background: var(--star);
-  color: #1b1408;
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-light);
 }
 
 .steps li[data-done='true']::before {
@@ -1207,11 +1516,6 @@ button:disabled {
 }
 
 @media (width < 64rem) {
-  /* Lets the score bar stick for the whole Level, not only while the briefing is on screen. */
-  .level__briefing {
-    display: contents;
-  }
-
   .status-bar--pinned {
     position: sticky;
     top: 0;
@@ -1222,30 +1526,37 @@ button:disabled {
     background: var(--space);
   }
 
-  .level__work {
-    margin-top: 1.25rem;
-  }
-
   /* Keeps whatever takes focus clear of the pinned score bar. */
-  .level__work :is(button, a, h2) {
+  .level .workspace__work :is(button, a, h2) {
     scroll-margin-top: 6rem;
   }
 }
 
 @media (min-width: 64rem) {
-  .level {
+  /* Room for the longest prompt, so the code below doesn't move when a shorter one takes over. */
+  .level__prompt {
     display: grid;
-    grid-template-columns: minmax(18rem, 25rem) minmax(0, 1fr);
-    gap: 3rem;
-    padding-inline: 1.5rem;
+    align-content: end;
+    min-height: 3rem;
   }
 
-  .level__briefing {
-    position: sticky;
-    top: 1.5rem;
-    align-self: start;
-    max-height: calc(100svh - 3rem);
-    overflow-y: auto;
+  .status-bar + :is(.fix-panel, .solved) {
+    margin-top: 1.25rem;
+  }
+
+  .level[data-desk-first='true'] .status-bar {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* With a column of its own there's nothing above the score to set it apart from. */
+@media (min-width: 76rem) {
+  .level .status-bar {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
   }
 }
 
@@ -1254,7 +1565,7 @@ button:disabled {
 .code-file {
   margin: 0 0 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 0.9rem;
+  border-radius: var(--radius-card);
   overflow: hidden;
   background: var(--code-bg);
 }
@@ -1269,7 +1580,7 @@ button:disabled {
   margin-bottom: -1px;
   padding: 0.55rem 1rem 0.5rem;
   border-right: 1px solid var(--line);
-  box-shadow: inset 0 2px var(--star);
+  box-shadow: inset 0 2px var(--accent);
   background: var(--code-bg);
   color: var(--ink);
   font-family: var(--mono);
@@ -1353,10 +1664,56 @@ button:disabled {
   font-family: inherit;
 }
 
-.code-line--accusable:hover,
-.code-line--accusable:focus-visible {
+/* Keeps a line that takes focus clear of the bar under it. */
+.code-line--selectable {
+  scroll-margin-bottom: 5rem;
+}
+
+.code-line--selectable:hover,
+.code-line--selectable:focus-visible {
   background: var(--panel-raised);
-  box-shadow: inset 3px 0 var(--star);
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+.code-line--selected,
+.code-line--selected:is(:hover, :focus-visible) {
+  background: var(--accent-shade);
+  box-shadow:
+    inset 4px 0 var(--accent),
+    inset 0 0 0 1px var(--accent);
+}
+
+.code-line--selected .code-line__number {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.confirm-line {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4.25rem;
+  padding-block: 0.6rem;
+  background: var(--space);
+}
+
+@media (width < 24rem) {
+  .confirm-line {
+    gap: 0.5rem;
+  }
+
+  .confirm-line .button {
+    padding-inline: 0.75rem;
+    font-size: 0.9375rem;
+  }
+}
+
+.confirm-line p {
+  margin: 0;
+  color: var(--ink-soft);
 }
 
 .code-line:focus-visible {
@@ -1376,7 +1733,7 @@ button:disabled {
 }
 
 .code-line--fault {
-  background: #43201f;
+  background: var(--bad-shade);
   box-shadow: inset 4px 0 var(--bad);
 }
 
@@ -1390,7 +1747,7 @@ button:disabled {
   margin: 0.3rem 1rem 0.3rem var(--indent);
   padding: 0.3rem 0.75rem;
   border: 1px solid transparent;
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: var(--probe);
   color: var(--probe-ink);
   font-family: var(--mono);
@@ -1399,7 +1756,7 @@ button:disabled {
 }
 
 .probe--closed {
-  border: 1px dashed #8f7a44;
+  border: 1px dashed color-mix(in srgb, var(--probe-ink) 50%, var(--probe));
   text-align: left;
 }
 
@@ -1447,7 +1804,7 @@ button:disabled {
   }
 }
 
-/* A mistaken tap costs points, so give fingers more room than a mouse needs. */
+/* Fingers need more room than a mouse does. */
 @media (pointer: coarse) {
   .code-line {
     min-height: 2.25rem;
@@ -1468,14 +1825,14 @@ button:disabled {
 }
 
 /* Side by side at every width, so both ways stay in sight on a phone. */
-.fix-tabs__list {
+.fix-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.25rem;
   margin-bottom: 1rem;
   padding: 0.25rem;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--panel);
 }
 
@@ -1483,7 +1840,7 @@ button:disabled {
   min-height: 2.75rem;
   padding: 0.5rem 0.75rem;
   border: 0;
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: transparent;
   color: var(--ink-soft);
   font: inherit;
@@ -1496,7 +1853,7 @@ button:disabled {
 
 .fix-tabs__tab[aria-selected='true'] {
   background: var(--panel-raised);
-  box-shadow: inset 0 -2px 0 var(--star);
+  box-shadow: inset 0 -2px 0 var(--accent);
   color: var(--ink);
 }
 
@@ -1538,14 +1895,14 @@ button:disabled {
   min-width: 0;
   padding: 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.9rem;
+  border-radius: var(--radius-card);
   background: var(--panel);
   color: var(--ink);
   text-align: left;
 }
 
 .fix-choice:hover:not(:disabled) {
-  border-color: var(--star);
+  border-color: var(--accent);
   background: var(--panel-raised);
 }
 
@@ -1569,7 +1926,7 @@ button:disabled {
   max-width: 100%;
   margin: 0;
   padding: 0.6rem 0.8rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: var(--code-bg);
   font-size: 0.8125rem;
 }
@@ -1596,7 +1953,7 @@ button:disabled {
   scroll-margin-top: 5rem;
   margin-bottom: 1.75rem;
   padding: 1.5rem;
-  border-radius: 1.25rem;
+  border-radius: var(--radius-card);
   background: var(--panel);
 }
 
@@ -1712,7 +2069,7 @@ button:disabled {
 }
 
 /* A phone needs the panel's whole width to fit most names on one line. */
-@media (max-width: 30rem) {
+@media (max-width: 30rem) or (min-width: 64rem) {
   .solved .bug-and-fix {
     margin-inline: -1.5rem;
   }
@@ -1721,6 +2078,22 @@ button:disabled {
     padding-inline: calc(1.5rem - 3px) 0.5rem;
     border-radius: 0;
   }
+}
+
+.solved__topics::first-letter {
+  text-transform: uppercase;
+}
+
+.solved__aside {
+  display: block;
+  width: fit-content;
+  margin: 0.75rem 0 0;
+  padding: 0.35rem 0;
+  color: var(--ink-soft);
+}
+
+.solved__aside:hover {
+  color: var(--ink);
 }
 
 .solved__next {

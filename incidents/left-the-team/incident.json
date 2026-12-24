@@ -5,6 +5,7 @@
   "stack": "Node, TypeScript, SQLite",
   "difficulty": "medium",
   "topics": ["caching", "permissions"],
+  "concepts": ["security", "caching"],
   "minutes": 15,
   "alert": {
     "from": "Halina, architecture studio",
@@ -146,6 +147,7 @@
       "tradeoff": "Halina happened to look, and that's how you know. Most leads won't, and removing somebody should simply work."
     }
   ],
+  "impact": "Devi opened two of the library team's folders after leaving it, the last one four hours later. In October, Petra had opened one a minute after leaving.",
   "explanation": "Checking who can open a folder happens so often that the server remembers its answers. When somebody leaves a team, it has to forget the answers about them. It did that for the team's home folder only. That was right while every team had one folder. Deploy 141 let teams have several and updated joining, but not leaving. For a while nobody noticed, because an old answer only lasted five minutes. Deploy 142 made it twelve hours. It didn't cause the bug, but it made it big enough to see.",
   "bestPractice": "Whenever you remember an answer, write down what can make it wrong, and throw it away at each of those moments. A time limit is a safety net for the moments you missed. For permissions, that net should be short.",
   "timeline": [

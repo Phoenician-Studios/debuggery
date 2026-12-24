@@ -5,7 +5,7 @@ import { addMonths, renewalSchedule } from '../src/renewals.ts';
 const day = (iso: string) => new Date(`${iso}T00:00:00Z`);
 const iso = (date: Date) => date.toISOString().slice(0, 10);
 
-test('in a leap year, the end of January renews on 29 February', () => {
+test('in a leap year, the end of January renews on February 29', () => {
   assert.equal(iso(addMonths(day('2028-01-31'), 1)), '2028-02-29');
 });
 

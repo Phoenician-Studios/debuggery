@@ -1,8 +1,9 @@
-import type { ReactNode } from 'react';
-import { NumberField } from '../NumberField.tsx';
+import { Choice, Cost, Decision } from '../lab/Decision.tsx';
+import { NumberField } from '../lab/NumberField.tsx';
 import {
   costOf,
   databaseQueries,
+  limits,
   prices,
   type ClaimRule,
   type DatabaseSize,
@@ -23,22 +24,17 @@ const usualHoldMinutes = 5;
 const usualLetInPerMinute = 1000;
 
 export function DesignForm({ design, onChange }: DesignFormProps) {
-  const cost = costOf(design);
   return (
     <section className="design-form" aria-labelledby="design-heading">
-      <h2 id="design-heading">Your design</h2>
-      <p data-over={cost > budget}>
-        <strong>${cost}</strong> for the evening, of ${budget}
-        {cost > budget && '. That’s over budget.'}
-      </p>
+      <h3 id="design-heading">Your design</h3>
+      <Cost cost={costOf(design)} budget={budget} period="evening" />
 
       <Decision name="Servers">
         <NumberField
           label="How many"
           unit={`$${prices.server} each`}
           value={design.servers}
-          min={1}
-          max={12}
+          {...limits.servers}
           onChange={(servers) => onChange({ servers })}
         />
       </Decision>
@@ -64,8 +60,7 @@ export function DesignForm({ design, onChange }: DesignFormProps) {
           label="Oldest copy to show"
           unit="seconds"
           value={design.mapAgeSeconds}
-          min={0}
-          max={60}
+          {...limits.mapAgeSeconds}
           onChange={(mapAgeSeconds) => onChange({ mapAgeSeconds })}
         />
       </Decision>
@@ -106,8 +101,7 @@ export function DesignForm({ design, onChange }: DesignFormProps) {
             label="How long"
             unit="minutes"
             value={design.holdMinutes}
-            min={1}
-            max={30}
+            {...limits.holdMinutes}
             onChange={(holdMinutes) => onChange({ holdMinutes })}
           />
         )}
@@ -133,46 +127,11 @@ export function DesignForm({ design, onChange }: DesignFormProps) {
             label="Let in"
             unit="people a minute"
             value={design.letInPerMinute}
-            min={50}
-            max={5000}
+            {...limits.letInPerMinute}
             onChange={(letInPerMinute) => onChange({ letInPerMinute })}
           />
         )}
       </Decision>
     </section>
-  );
-}
-
-function Decision({
-  name,
-  about,
-  children,
-}: {
-  name: string;
-  about?: string;
-  children: ReactNode;
-}) {
-  return (
-    <fieldset className="decision">
-      <legend>{name}</legend>
-      {about && <p>{about}</p>}
-      {children}
-    </fieldset>
-  );
-}
-
-interface ChoiceProps {
-  name: string;
-  isChosen: boolean;
-  onChoose: () => void;
-  children: ReactNode;
-}
-
-function Choice({ name, isChosen, onChoose, children }: ChoiceProps) {
-  return (
-    <label className="choice">
-      <input type="radio" name={name} checked={isChosen} onChange={onChoose} />
-      <span>{children}</span>
-    </label>
   );
 }

@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { incidentHref } from '../bug-hunt/useHashRoute.ts';
 import { CopyableText } from '../CopyableText.tsx';
 import { findLesson } from '../lessons/catalog.ts';
+import { PartHeading } from '../parts/PartHeading.tsx';
+import { Prose } from '../parts/Prose.tsx';
 import { lessonHref } from '../practice/practiceRoute.ts';
 import { DiffView } from './DiffView.tsx';
 import { currentScore, type Investigation } from './investigation.ts';
@@ -19,10 +21,12 @@ const bestFirst: Prevention['worth'][] = ['best', 'helps', 'weak'];
 interface DebriefProps {
   incident: IncidentRecording;
   investigation: Investigation;
+  /** What the player wrote down along the way. */
+  notes: string;
 }
 
 /** What a team would write down afterwards: what happened, the fix, and what to change. */
-export function Debrief({ incident, investigation }: DebriefProps) {
+export function Debrief({ incident, investigation, notes }: DebriefProps) {
   const { moves, preventionId } = investigation;
   const score = currentScore(investigation);
   const days = groupByDay(incident.timeline);
@@ -30,6 +34,9 @@ export function Debrief({ incident, investigation }: DebriefProps) {
   const preventions = [...incident.preventions].sort(
     (a, b) => bestFirst.indexOf(a.worth) - bestFirst.indexOf(b.worth),
   );
+  const isShown = ({ id, worth }: Prevention) => worth === 'best' || id === preventionId;
+  const shown = preventions.filter(isShown);
+  const others = preventions.filter((prevention) => !isShown(prevention));
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -43,10 +50,28 @@ export function Debrief({ incident, investigation }: DebriefProps) {
         Resolved, {score}/100
       </h2>
 
-      <h3>What went wrong</h3>
-      <p>{incident.explanation}</p>
+      {notes.trim() !== '' && (
+        <>
+          <PartHeading kind="task" level={3}>
+            What you thought
+          </PartHeading>
+          <p className="debrief__notes">{notes.trim()}</p>
+        </>
+      )}
 
-      <h3>How it happened</h3>
+      <PartHeading kind="report" level={3}>
+        Impact
+      </PartHeading>
+      <Prose>{incident.impact}</Prose>
+
+      <PartHeading kind="report" level={3}>
+        Cause
+      </PartHeading>
+      <Prose>{incident.explanation}</Prose>
+
+      <PartHeading kind="evidence" level={3}>
+        Timeline
+      </PartHeading>
       {days.map(({ day, items }) => (
         <div key={day} className="timeline">
           {days.length > 1 && <h4>{day}</h4>}
@@ -61,27 +86,29 @@ export function Debrief({ incident, investigation }: DebriefProps) {
         </div>
       ))}
 
-      <h3>The fix</h3>
+      <PartHeading kind="answer" level={3}>
+        Fix
+      </PartHeading>
       {incident.fixDiff.map((diff) => (
         <DiffView key={diff.path} diff={diff} />
       ))}
 
-      <h3>Stopping it happening again</h3>
-      <ul className="preventions">
-        {preventions.map(({ id, summary, worth, tradeoff }) => (
-          <li key={id} data-worth={worth}>
-            <p className="preventions__verdict">
-              {verdicts[worth]}
-              {id === preventionId && <span> · Your pick</span>}
-            </p>
-            <p className="preventions__summary">{summary}</p>
-            <p>{tradeoff}</p>
-          </li>
-        ))}
-      </ul>
+      <PartHeading kind="answer" level={3}>
+        Prevention
+      </PartHeading>
+      <PreventionList preventions={shown} pickedId={preventionId} />
+      {others.length > 0 && (
+        <details>
+          <summary>The other options</summary>
+          <PreventionList preventions={others} pickedId={preventionId} />
+        </details>
+      )}
 
-      <h3>Next time</h3>
-      <p>{incident.bestPractice}</p>
+      <PartHeading kind="clue" level={3}>
+        What to remember
+      </PartHeading>
+      <Prose>{incident.bestPractice}</Prose>
+      <p className="debrief__topics">What this one was about: {incident.topics.join(', ')}.</p>
 
       {lessons.length > 0 && (
         <>
@@ -108,5 +135,27 @@ export function Debrief({ incident, investigation }: DebriefProps) {
         copiedMessage="Copied. It doesn’t give away the answer."
       />
     </section>
+  );
+}
+
+interface PreventionListProps {
+  preventions: readonly Prevention[];
+  pickedId: string | null;
+}
+
+function PreventionList({ preventions, pickedId }: PreventionListProps) {
+  return (
+    <ul className="preventions">
+      {preventions.map(({ id, summary, worth, tradeoff }) => (
+        <li key={id} data-worth={worth}>
+          <p className="preventions__verdict">
+            {verdicts[worth]}
+            {id === pickedId && <span> · Your pick</span>}
+          </p>
+          <p className="preventions__summary">{summary}</p>
+          <p>{tradeoff}</p>
+        </li>
+      ))}
+    </ul>
   );
 }

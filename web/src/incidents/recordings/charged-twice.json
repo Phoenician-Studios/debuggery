@@ -8,6 +8,10 @@
     "retries",
     "timeouts"
   ],
+  "concepts": [
+    "idempotency",
+    "retries"
+  ],
   "minutes": 20,
   "alert": {
     "from": "Bea, support",
@@ -20,7 +24,7 @@
     "database": "What was saved. Numbers like F-2041 connect a row in one table to rows in the others."
   },
   "hints": [
-    "Find someone who was charged twice. In the database's list of charges, look for an order number that appears more than once. Then type that number into the filter on the logs.",
+    "Find someone who was charged twice. In the database's list of charges, look for an order number that appears more than once. Then click that number to follow it through the logs.",
     "Compare that order's two charges. The provider treats requests with the same idempotency key as one charge. The comments in src/paymentProvider.ts explain it.",
     "The bug is in src/payments.ts, and it's older than any of these deploys. The shorter timeout only made it show. Look at what's different about each try."
   ],
@@ -30,28 +34,116 @@
       "summary": "Make the key once per payment, before the first try, and send the same one every time.",
       "snippet": "const idempotencyKey = newKey();\nfor (let attempt = 1; ...) {\n  provider.charge({ ..., idempotencyKey });\n}",
       "correct": true,
-      "result": "Whatever happened to the first try, the provider can tell that the second one is the same payment."
+      "result": "Whatever happened to the first try, the provider can tell that the second one is the same payment.",
+      "tests": [
+        {
+          "name": "a slow answer doesn't lead to a second charge",
+          "passed": true
+        },
+        {
+          "name": "when the answer gets lost, the customer isn't charged again",
+          "passed": true
+        },
+        {
+          "name": "when the request itself gets lost, the payment is still tried again",
+          "passed": true
+        },
+        {
+          "name": "somebody who buys the same thing twice pays for both",
+          "passed": true
+        },
+        {
+          "name": "in a replay of the evening, every paid order is charged once",
+          "passed": true
+        }
+      ]
     },
     {
       "id": "restore-timeout",
       "summary": "Roll back deploy 413, so we wait 10 seconds before trying again.",
       "snippet": "export const paymentTimeoutMs = 10_000;",
       "correct": false,
-      "result": "That would calm things down tonight, and on a real call you'd probably do it first. But when the card is charged and the answer gets lost on the way back, the customer still pays twice."
+      "result": "That would calm things down tonight, and on a real call you'd probably do it first. But when the card is charged and the answer gets lost on the way back, the customer still pays twice.",
+      "tests": [
+        {
+          "name": "when the answer gets lost, the customer isn't charged again",
+          "passed": false
+        },
+        {
+          "name": "a slow answer doesn't lead to a second charge",
+          "passed": true
+        },
+        {
+          "name": "when the request itself gets lost, the payment is still tried again",
+          "passed": true
+        },
+        {
+          "name": "somebody who buys the same thing twice pays for both",
+          "passed": true
+        },
+        {
+          "name": "in a replay of the evening, every paid order is charged once",
+          "passed": true
+        }
+      ]
     },
     {
       "id": "look-before-retry",
       "summary": "Before trying again, ask the provider whether the order has already been charged.",
       "snippet": "if (attempt > 1) {\n  const [charge] = await provider.chargesFor(order.id);\n  if (charge) return charge;\n}",
       "correct": false,
-      "result": "A slow charge isn't in the list yet when we ask. It goes through a moment later, and so does the second one."
+      "result": "A slow charge isn't in the list yet when we ask. It goes through a moment later, and so does the second one.",
+      "tests": [
+        {
+          "name": "a slow answer doesn't lead to a second charge",
+          "passed": false
+        },
+        {
+          "name": "in a replay of the evening, every paid order is charged once",
+          "passed": false
+        },
+        {
+          "name": "when the answer gets lost, the customer isn't charged again",
+          "passed": true
+        },
+        {
+          "name": "when the request itself gets lost, the payment is still tried again",
+          "passed": true
+        },
+        {
+          "name": "somebody who buys the same thing twice pays for both",
+          "passed": true
+        }
+      ]
     },
     {
       "id": "key-from-purchase",
       "summary": "Build the key from the customer, the item and the price, so the same purchase always gets the same key.",
       "snippet": "idempotencyKey: `${order.customer}-${order.item}-${order.totalCents}`,",
       "correct": false,
-      "result": "Now nobody is charged twice, even when they should be. Sam bought two seed trays a minute apart, and the second one would be free."
+      "result": "Now nobody is charged twice, even when they should be. Sam bought two seed trays a minute apart, and the second one would be free.",
+      "tests": [
+        {
+          "name": "somebody who buys the same thing twice pays for both",
+          "passed": false
+        },
+        {
+          "name": "in a replay of the evening, every paid order is charged once",
+          "passed": false
+        },
+        {
+          "name": "a slow answer doesn't lead to a second charge",
+          "passed": true
+        },
+        {
+          "name": "when the answer gets lost, the customer isn't charged again",
+          "passed": true
+        },
+        {
+          "name": "when the request itself gets lost, the payment is still tried again",
+          "passed": true
+        }
+      ]
     }
   ],
   "preventions": [
@@ -80,6 +172,7 @@
       "tradeoff": "Deploy 413 was one number, and it was a sensible one. The bug was in code the change didn't touch, so a second reviewer would most likely have approved it too. Every config change would get slower."
     }
   ],
+  "impact": "Priya, Lucia and Femi each paid twice for one order. Together they're owed $225.00.",
   "explanation": "When we give up on a slow request, we stop waiting, but the provider doesn't stop working. No answer means we don't know what happened, not that nothing did. Trying again is only safe if the provider can tell it's the same payment, and that's the job of the idempotency key. Ours was made inside the loop, so each try looked like a new payment. With a 10-second limit almost every first try had time to answer, so nobody noticed. Deploy 413 cut the limit to 2 seconds, and a busy evening did the rest.",
   "bestPractice": "Before you retry anything that costs money, sends something or adds a row, ask what happens if the first try worked and you never heard. Make the key when the work is decided, not when the request is sent, and reuse it for every try.",
   "timeline": [

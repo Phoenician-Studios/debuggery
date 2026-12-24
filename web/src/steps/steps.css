@@ -3,7 +3,7 @@
 
   max-width: 44rem;
   padding: 1.25rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--panel);
 }
 

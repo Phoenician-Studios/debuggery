@@ -5,6 +5,8 @@
   "stack": "Node, plain JavaScript",
   "difficulty": "easy",
   "topics": ["arrays", "sorting", "type coercion"],
+  "concepts": ["sorting", "conversions"],
+  "minutes": 4,
   "bugReport": "The price filter on the Garden Tools page says \"$1.50 to $9.99\", but the leaf rake on that same page costs $25.00. Drag the slider up to $9.99 and the rake vanishes, so customers can't find it. Some other categories are wrong too, but not all of them.",
   "show": ["src/priceRange.js"],
   "fixes": [

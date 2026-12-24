@@ -4,11 +4,13 @@ import type { TopicSpec } from './topic.ts';
 
 /** The parts of the site about Big O, and about data structures and algorithms. */
 export type DsaRoute =
-  | { screen: 'topics'; subject: SubjectId }
-  /** Without a language, the page opens in the one the reader used last. */
+  /** Without a language, both open in the one the reader used last. */
+  | { screen: 'topics'; subject: SubjectId; language?: LanguageId }
   | { screen: 'topic'; subject: SubjectId; topicId: string; language?: LanguageId };
 
-export const topicsHref = (subject: SubjectId) => `#/${subject}`;
+export function topicsHref(subject: SubjectId, language?: LanguageId): string {
+  return [`#/${subject}`, ...(language ? [language] : [])].join('/');
+}
 
 export function topicHref(topic: Pick<TopicSpec, 'id' | 'kind'>, language?: LanguageId): string {
   return [topicsHref(subjectOf(topic.kind).id), topic.id, ...(language ? [language] : [])].join(
@@ -25,6 +27,8 @@ export function parseDsaRoute(hash: string): DsaRoute | null {
   const [, base, topicId, language] = match;
   const subject: SubjectId = base === 'big-o' ? 'big-o' : 'dsa';
   if (!topicId) return { screen: 'topics', subject };
+  const listLanguage = languageIdSchema.safeParse(topicId);
+  if (listLanguage.success) return { screen: 'topics', subject, language: listLanguage.data };
   const known = languageIdSchema.safeParse(language);
   return { screen: 'topic', subject, topicId, ...(known.success && { language: known.data }) };
 }

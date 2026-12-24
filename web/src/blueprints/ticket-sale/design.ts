@@ -14,6 +14,14 @@ export interface Design {
   letInPerMinute: number | null;
 }
 
+/** The lowest and highest number the player can pick for each. */
+export const limits = {
+  servers: { min: 1, max: 12 },
+  mapAgeSeconds: { min: 0, max: 60 },
+  holdMinutes: { min: 1, max: 30 },
+  letInPerMinute: { min: 50, max: 5000 },
+};
+
 /** What the team built for a quiet week. It fails, and the player repairs it. */
 export const firstDesign: Design = {
   servers: 1,

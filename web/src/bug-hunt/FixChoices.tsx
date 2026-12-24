@@ -5,16 +5,17 @@ import { CodeSnippet } from './CodeSnippet.tsx';
 interface FixChoicesProps {
   fixes: readonly FixOption[];
   rejectedFixIds: readonly string[];
+  isScored: boolean;
   onChoose: (fixId: string) => void;
 }
 
 /** The Fix options CI tried, one of which passes. */
-export function FixChoices({ fixes, rejectedFixIds, onChoose }: FixChoicesProps) {
+export function FixChoices({ fixes, rejectedFixIds, isScored, onChoose }: FixChoicesProps) {
   return (
     <>
       <p className="hint">
-        We ran each of these against hidden tests, and only one passes. A wrong pick costs{' '}
-        {scoringRules.perWrongFix} points.
+        We ran each of these against hidden tests, and only one passes.
+        {isScored && ` A wrong pick costs ${scoringRules.perWrongFix} points.`}
       </p>
       <ul className="fix-choices__list">
         {fixes.map((fix) => {

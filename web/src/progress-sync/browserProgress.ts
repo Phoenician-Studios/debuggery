@@ -31,14 +31,14 @@ export function readProgress(store: KeyValueStore): Progress {
   };
 }
 
-/** Makes the browser hold exactly this progress. Drafts and the admin view stay as they are. */
+/** Makes the browser hold exactly this progress. Drafts stay as they are. */
 export function replaceProgress(store: KeyValueStore, progress: Progress): void {
   persistBestScores(store, progress.bestScores);
-  persistTravelLog(store, { ...loadTravelLog(store), unlockedIds: progress.openedGalaxies });
+  persistTravelLog(store, { unlockedIds: progress.openedGalaxies });
   replaceSolved(store, progress.solvedProblems);
 }
 
-/** Adds to what the browser has, never lowering a score or locking a galaxy. */
+/** Adds to what the browser has, never lowering a score. */
 export function addProgress(store: KeyValueStore, progress: Progress): void {
   const current = readProgress(store);
   replaceProgress(store, {

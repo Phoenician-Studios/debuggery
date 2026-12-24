@@ -7,6 +7,10 @@
     "databases",
     "two people at once"
   ],
+  "concepts": [
+    "transactions",
+    "concurrency"
+  ],
   "minutes": 15,
   "alert": {
     "from": "Lucia, community kitchen",
@@ -29,28 +33,100 @@
       "summary": "Only save if the schedule still has the version the page started from.",
       "snippet": "UPDATE schedules\nSET shifts = ?, version = version + 1\nWHERE id = ? AND version = ?",
       "correct": true,
-      "result": "Omar's save is refused, so his page loads the newest schedule, adds Priya to it and saves again. The evening keeps Femi, Hana and Noor, and nobody has to do anything."
+      "result": "Omar's save is refused, so his page loads the newest schedule, adds Priya to it and saves again. The evening keeps Femi, Hana and Noor, and nobody has to do anything.",
+      "tests": [
+        {
+          "name": "two coordinators with the page open at once both keep their changes",
+          "passed": true
+        },
+        {
+          "name": "somebody taken off the schedule stays off it",
+          "passed": true
+        },
+        {
+          "name": "in a replay of that Friday, everyone added stays on and everyone removed stays off",
+          "passed": true
+        },
+        {
+          "name": "the page still saves by itself",
+          "passed": true
+        }
+      ]
     },
     {
       "id": "no-autosave",
       "summary": "Undo deploy 52, so nothing is saved until somebody presses Save.",
       "snippet": "// no more autosave\nreturn { editor, close: () => {} };",
       "correct": false,
-      "result": "There would be fewer saves, so it would happen less often. But Omar's page would still replace the whole schedule with an old one when he pressed Save, just like the Saturday before."
+      "result": "There would be fewer saves, so it would happen less often. But Omar's page would still replace the whole schedule with an old one when he pressed Save, just like the Saturday before.",
+      "tests": [
+        {
+          "name": "two coordinators with the page open at once both keep their changes",
+          "passed": false
+        },
+        {
+          "name": "somebody taken off the schedule stays off it",
+          "passed": false
+        },
+        {
+          "name": "in a replay of that Friday, everyone added stays on and everyone removed stays off",
+          "passed": false
+        },
+        {
+          "name": "the page still saves by itself",
+          "passed": false
+        }
+      ]
     },
     {
       "id": "read-first",
       "summary": "Read the newest version just before saving, and check against that.",
       "snippet": "const { version } = this.get(id);\n// ... WHERE id = ? AND version = ?\n.run(JSON.stringify(shifts), id, version);",
       "correct": false,
-      "result": "The check passes every time, because it compares the newest version with itself. Omar's old copy is still what gets saved, and Femi, Hana and Noor are gone again."
+      "result": "The check passes every time, because it compares the newest version with itself. Omar's old copy is still what gets saved, and Femi, Hana and Noor are gone again.",
+      "tests": [
+        {
+          "name": "two coordinators with the page open at once both keep their changes",
+          "passed": false
+        },
+        {
+          "name": "somebody taken off the schedule stays off it",
+          "passed": false
+        },
+        {
+          "name": "in a replay of that Friday, everyone added stays on and everyone removed stays off",
+          "passed": false
+        },
+        {
+          "name": "the page still saves by itself",
+          "passed": true
+        }
+      ]
     },
     {
       "id": "transaction",
       "summary": "Put the save in a transaction.",
       "snippet": "db.exec('BEGIN IMMEDIATE');\n// ... the same UPDATE ...\ndb.exec('COMMIT');",
       "correct": false,
-      "result": "Now two saves can't run at the same moment, but these were hours apart. Omar's page read the schedule at 9:00, long before the transaction starts, so the old copy still wins."
+      "result": "Now two saves can't run at the same moment, but these were hours apart. Omar's page read the schedule at 9:00, long before the transaction starts, so the old copy still wins.",
+      "tests": [
+        {
+          "name": "two coordinators with the page open at once both keep their changes",
+          "passed": false
+        },
+        {
+          "name": "somebody taken off the schedule stays off it",
+          "passed": false
+        },
+        {
+          "name": "in a replay of that Friday, everyone added stays on and everyone removed stays off",
+          "passed": false
+        },
+        {
+          "name": "the page still saves by itself",
+          "passed": true
+        }
+      ]
     }
   ],
   "preventions": [
@@ -79,6 +155,7 @@
       "tradeoff": "The database did exactly what it was told. Any other one would also replace the whole schedule if the save doesn't ask for a check, and moving takes weeks."
     }
   ],
+  "impact": "Femi, Hana and Noor disappeared from Saturday's evening shift twice, and Jonah was back on the morning shift after being taken off it. The schedule for the Saturday before had lost Ines the same way.",
   "explanation": "Nobody deleted anyone. Omar opened the schedule at 9:00 and left the page open. Lucia added three people from another computer. When Omar's page next saved, it sent the whole schedule as his page knew it, without Lucia's three, and the server put that in place of the newer one. The page did send the version it started from, and it knew what to do if the server said no. But the UPDATE never looked at that version, so the server never said no.",
   "bestPractice": "When people can edit the same thing, a save should say which version it started from, and the database should refuse it if that isn't the newest one. Then decide what happens next: make the changes again on the new version, or show the person both. This is called optimistic locking.",
   "timeline": [

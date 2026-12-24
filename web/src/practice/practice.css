@@ -7,6 +7,41 @@
   padding: 1.5rem 1.5rem 4rem;
 }
 
+.practice-list--wide {
+  max-width: 72rem;
+}
+
+.practice-list--wide > :is(h2, section:not(:first-of-type)) {
+  margin-top: 2.5rem;
+}
+
+.practice-list--wide > p {
+  max-width: 40rem;
+}
+
+.practice-list__next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin: 1.5rem 0 2.5rem;
+}
+
+.practice-list--wide > .practice-list__next {
+  max-width: none;
+}
+
+.practice-list__group {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.practice-list__group h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
 .practice-list__count {
   color: var(--ink-soft);
 }
@@ -19,13 +54,22 @@
   list-style: none;
 }
 
+.practice-list--wide .practice-list__items {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  margin-top: 1rem;
+}
+
+.practice-list--wide .practice-card {
+  height: 100%;
+}
+
 .practice-card {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0.2rem 1rem;
   padding: 1rem 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--panel);
   color: var(--ink);
   text-decoration: none;
@@ -53,12 +97,20 @@
   text-transform: uppercase;
 }
 
-.practice-card .practice-card__done {
+.practice-card .practice-card__done,
+.practice-card .practice-card__started {
   grid-column: 2;
   grid-row: 1 / span 2;
   align-self: center;
-  color: var(--good);
   font-weight: 650;
+}
+
+.practice-card__done {
+  color: var(--good);
+}
+
+.practice-card__started {
+  color: var(--starlight);
 }
 
 .prose code {
@@ -83,7 +135,7 @@
 
 .prose pre {
   padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: var(--code-bg);
 }
 
@@ -105,17 +157,47 @@
   margin-top: 0.35rem;
 }
 
-.problem {
-  display: grid;
-  gap: 1.5rem;
-  max-width: 90rem;
-  margin: 0 auto;
-  padding: 0.5rem 1.5rem 4rem;
+/* A lesson's definition: the sentence to remember, so it looks the same everywhere. */
+.prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--starlight);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--panel-raised);
+  font-size: 1.1rem;
 }
 
-/* Lets long lines of code scroll inside their column instead of widening it. */
-.problem > * {
-  min-width: 0;
+.prose blockquote p {
+  margin: 0;
+}
+
+/* The points of a good answer, closed until somebody has tried it themselves. */
+.prose details {
+  margin: 1.25rem 0 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--good) 28%, var(--line));
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--good) 6%, var(--panel));
+}
+
+.prose summary {
+  padding: 0.75rem 1.1rem;
+  color: var(--good);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.prose summary:focus-visible {
+  border-radius: var(--radius-card);
+  outline-offset: -3px;
+}
+
+.prose summary:hover {
+  text-decoration: underline;
+}
+
+.prose details > :not(summary) {
+  margin: 0;
+  padding: 0.25rem 1.25rem 1.1rem 2.25rem;
 }
 
 .problem h1,
@@ -136,25 +218,10 @@
   font-size: 2.1rem;
 }
 
-@media (min-width: 60rem) {
-  .problem {
-    grid-template-columns: minmax(20rem, 2fr) 3fr;
-    gap: 2.5rem;
-  }
-
-  .problem__brief {
-    position: sticky;
-    top: 1rem;
-    align-self: start;
-    max-height: calc(100svh - 2rem);
-    overflow-y: auto;
-  }
-}
-
 .editor__code {
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
 }
 
 .problem .editor__code .cm-content {
@@ -268,7 +335,7 @@
 .console {
   margin: 1rem 0;
   padding: 0.75rem 1rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: var(--panel);
 }
 
@@ -347,14 +414,14 @@
 }
 
 .lesson-tracks a[aria-current] {
-  border-color: var(--starlight);
+  border-color: var(--accent);
 }
 
 .code-viewer {
   margin: 0;
   padding: 0.75rem 0;
   border: 1px solid var(--line);
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: var(--code-bg);
   counter-reset: line;
   font-family: var(--mono);

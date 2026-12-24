@@ -7,6 +7,10 @@
     "scheduled jobs",
     "loops"
   ],
+  "concepts": [
+    "monitoring",
+    "exceptions"
+  ],
   "minutes": 10,
   "alert": {
     "from": "Dele, depot",
@@ -29,28 +33,84 @@
       "summary": "Skip only that customer, and carry on with the next one.",
       "snippet": "if (van === undefined) {\n  officeNotes.add(...);\n  log.warn(...);\n  continue;\n}",
       "correct": true,
-      "result": "Everyone a van goes to gets their box, and the office still has a note to call the customer in the harbor."
+      "result": "Everyone a van goes to gets their box, and the office still has a note to call the customer in the harbor.",
+      "tests": [
+        {
+          "name": "when no van goes to one customer, everyone else still gets a box",
+          "passed": true
+        },
+        {
+          "name": "the office is told about a customer no van goes to",
+          "passed": true
+        },
+        {
+          "name": "in a replay of Thursday, everyone a van goes to gets a box",
+          "passed": true
+        }
+      ]
     },
     {
       "id": "bring-back-zone",
       "summary": "Undo deploy 88, so a van goes to the harbor again.",
       "snippet": "Harbor: 'harbor van',",
       "correct": false,
-      "result": "This morning's list would come out right. But the next customer who moves somewhere no van goes would stop the job again, and that could be any night."
+      "result": "This morning's list would come out right. But the next customer who moves somewhere no van goes would stop the job again, and that could be any night.",
+      "tests": [
+        {
+          "name": "when no van goes to one customer, everyone else still gets a box",
+          "passed": false
+        },
+        {
+          "name": "the office is told about a customer no van goes to",
+          "passed": true
+        },
+        {
+          "name": "in a replay of Thursday, everyone a van goes to gets a box",
+          "passed": true
+        }
+      ]
     },
     {
       "id": "spare-van",
       "summary": "When no van goes there, put the box on the north van.",
       "snippet": "const van = vanFor(neighborhood) ?? 'north van';",
       "correct": false,
-      "result": "The list would be full again, but the north van would carry a box it can't deliver. And the office would never hear about it, because the job no longer notices."
+      "result": "The list would be full again, but the north van would carry a box it can't deliver. And the office would never hear about it, because the job no longer notices.",
+      "tests": [
+        {
+          "name": "when no van goes to one customer, everyone else still gets a box",
+          "passed": false
+        },
+        {
+          "name": "the office is told about a customer no van goes to",
+          "passed": false
+        },
+        {
+          "name": "in a replay of Thursday, everyone a van goes to gets a box",
+          "passed": true
+        }
+      ]
     },
     {
       "id": "fail-loudly",
       "summary": "Throw an error, so somebody finds out right away.",
       "snippet": "if (van === undefined) {\n  throw new Error(`No van goes to ${neighborhood}`);\n}",
       "correct": false,
-      "result": "Somebody would find out sooner, which is worth something. But one customer would still stop the list for everyone after them."
+      "result": "Somebody would find out sooner, which is worth something. But one customer would still stop the list for everyone after them.",
+      "tests": [
+        {
+          "name": "when no van goes to one customer, everyone else still gets a box",
+          "passed": false
+        },
+        {
+          "name": "the office is told about a customer no van goes to",
+          "passed": false
+        },
+        {
+          "name": "in a replay of Thursday, everyone a van goes to gets a box",
+          "passed": false
+        }
+      ]
     }
   ],
   "preventions": [
@@ -79,6 +139,7 @@
       "tradeoff": "Running again helps when something was only down for a moment. This job would meet the same customer in the same place and stop again."
     }
   ],
+  "impact": "Six customers who should have had a box weren't on Thursday's packing list. Noor wasn't either, because no van goes to the harbor anymore. It was noticed two hours before the vans left.",
   "explanation": "The job goes through the day's customers one at a time. When no van goes to a customer, it should leave that one out and carry on. It used break, which leaves the whole loop, so everyone after that customer was left out too. Then it said the list was ready, because nothing had checked that it was complete. The code had been like that for a long time. It never mattered until deploy 88 took the harbor off the van list while one customer still lived there.",
   "bestPractice": "When a job works through a list, decide what one bad row should cost. Usually it's that row and nothing else. And have the job count what it did against what it was given, because \"finished\" and \"finished everything\" look the same in a log.",
   "timeline": [

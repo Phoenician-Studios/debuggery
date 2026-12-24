@@ -4,11 +4,17 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { missPhrase } from '../miss/miss.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
-import { loadTravelLog } from '../galaxy/travelLog.ts';
 import { goTo } from '../test/goTo.ts';
+import { guessLine } from '../test/guessLine.ts';
 import { BugHunt } from './BugHunt.tsx';
 import { recordings } from '../test/recordings.ts';
-import { inMemoryStore, type KeyValueStore } from './progress.ts';
+import {
+  inMemoryStore,
+  loadBestScores,
+  persistBestScores,
+  type KeyValueStore,
+} from './progress.ts';
+import { saveIsScored } from './scoredChoice.ts';
 import { galaxyHref, levelHref, universeHref } from './useHashRoute.ts';
 import { required } from '../test/required.ts';
 
@@ -25,6 +31,13 @@ const wrongFix = required(
   'a wrong Fix option',
 );
 
+/** For the rounds that are about the score. Someone new would start by practicing. */
+function scoringStore() {
+  const store = inMemoryStore();
+  saveIsScored(store, true);
+  return store;
+}
+
 beforeEach(() => goTo(universeHref));
 
 afterEach(() => {
@@ -35,7 +48,7 @@ afterEach(() => {
 describe('Bug Hunt', () => {
   it('plays a Level from bug report to share card', async () => {
     const user = userEvent.setup();
-    const store = inMemoryStore();
+    const store = scoringStore();
     const { container } = render(<BugHunt store={store} />);
     goTo(levelHref(level.id));
 
@@ -52,10 +65,11 @@ describe('Bug Hunt', () => {
       name: `Line 5: ${level.files[0]?.lines[4]?.trim()}`,
     });
     expect(line).toHaveTextContent(/^5 \S/);
-    await user.click(line);
+    await guessLine(user, line);
     expect(screen.getByText(/That line is fine/)).toBeInTheDocument();
 
-    await user.click(
+    await guessLine(
+      user,
       screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }),
     );
     expect(screen.getByRole('heading', { name: 'How would you fix it?' })).toHaveFocus();
@@ -82,7 +96,7 @@ describe('Bug Hunt', () => {
     'plays %s to the end with the keyboard alone',
     async (_id, eachLevel) => {
       const user = userEvent.setup();
-      render(<BugHunt store={inMemoryStore()} />);
+      render(<BugHunt store={scoringStore()} />);
       goTo(levelHref(eachLevel.id));
 
       // Line numbers repeat across files, so look only inside the file with the bug.
@@ -96,6 +110,8 @@ describe('Bug Hunt', () => {
         }),
         user,
       );
+      expect(screen.getByRole('button', { name: confirmName(eachLevel.fault.line) })).toHaveFocus();
+      await user.keyboard('{Enter}');
       const rightFix = required(
         eachLevel.fixes.find((fix) => fix.correct),
         'a correct Fix option',
@@ -117,6 +133,99 @@ describe('Bug Hunt', () => {
     },
   );
 
+  it('counts a line only once the player confirms it', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<BugHunt store={scoringStore()} />);
+    goTo(levelHref(level.id));
+    const lineFive = screen.getByRole('button', { name: /^Line 5:/ });
+    const faultyLine = screen.getByRole('button', {
+      name: new RegExp(`^Line ${level.fault.line}:`),
+    });
+
+    await user.click(faultyLine);
+    expect(faultyLine).toHaveAttribute('aria-pressed', 'true');
+    await user.click(lineFive);
+    expect(lineFive).toHaveAttribute('aria-pressed', 'true');
+    expect(faultyLine).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByText(/That line is fine/)).not.toBeInTheDocument();
+    expect(screen.getByText('100')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Practice' })).toBeEnabled();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(lineFive).toHaveFocus();
+    expect(lineFive).toHaveAttribute('aria-pressed', 'false');
+
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: confirmName(5) })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(lineFive).toHaveFocus();
+    await user.click(lineFive);
+    await user.keyboard('{Escape}');
+    expect(lineFive).toHaveAttribute('aria-pressed', 'false');
+    await user.click(lineFive);
+    await user.click(lineFive);
+    expect(screen.queryByRole('button', { name: confirmName(5) })).not.toBeInTheDocument();
+    expect(screen.getByText('100')).toBeInTheDocument();
+
+    await guessLine(user, lineFive);
+    expect(screen.getByText('85')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Your guess' })).toHaveFocus();
+  });
+
+  it('lets someone new practice: nothing costs points, and the star still lights', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(level.id));
+    const practice = screen.getByRole('radio', { name: 'Practice' });
+    expect(practice).toBeChecked();
+    expect(screen.getByText('Practice, not scored')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /Probe: total when returned/ }));
+    expect(screen.getByText('Probe opened.')).toBeInTheDocument();
+    expect(practice).toBeDisabled();
+    await guessLine(user, screen.getByRole('button', { name: /^Line 5:/ }));
+    await guessLine(
+      user,
+      screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }),
+    );
+    await user.click(screen.getByRole('button', { name: new RegExp(escape(wrongFix.summary)) }));
+    expect(container).not.toHaveTextContent(/−\d|points|\/100/);
+
+    await user.click(screen.getByRole('button', { name: new RegExp(escape(correctFix.summary)) }));
+    expect(screen.getByRole('heading', { name: 'Solved' })).toHaveFocus();
+    expect(screen.queryByLabelText('Your result')).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('link', { name: 'Or play the next one for a score' }));
+    goTo(galaxyHref('javascript'));
+    expect(screen.getByText(/^1 of \d+ stars lit$/)).toBeInTheDocument();
+    expect(screen.getByText('Solved in practice')).toBeInTheDocument();
+    goTo(levelHref('pagination-gap'));
+    expect(screen.getByRole('radio', { name: 'For a score' })).toBeChecked();
+  });
+
+  it('names the topics only once the bug is found, because they hint at it', async () => {
+    const user = userEvent.setup();
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(level.id));
+    const topics = new RegExp(level.topics.join(', '), 'i');
+    expect(screen.queryByText(topics)).not.toBeInTheDocument();
+    await solveCleanly(level, user);
+    expect(screen.getByText(topics)).toBeInTheDocument();
+  });
+
+  it('keeps a best score when the Level is practiced later', async () => {
+    const user = userEvent.setup();
+    const store = scoringStore();
+    persistBestScores(store, { [level.id]: 70 });
+    render(<BugHunt store={store} />);
+    goTo(levelHref(level.id));
+    await user.click(screen.getByRole('radio', { name: 'Practice' }));
+    await solveCleanly(level, user);
+    expect(loadBestScores(store)).toEqual({ [level.id]: 70 });
+  });
+
   it('keeps every best score for the visit even when storage refuses to save', async () => {
     const user = userEvent.setup();
     const fullStore: KeyValueStore = {
@@ -128,6 +237,7 @@ describe('Bug Hunt', () => {
     render(<BugHunt store={fullStore} />);
     for (const each of recordings.filter(({ language }) => language === 'javascript').slice(0, 2)) {
       goTo(levelHref(each.id));
+      await user.click(screen.getByRole('radio', { name: 'For a score' }));
       await solveCleanly(each, user);
     }
     goTo(galaxyHref('javascript'));
@@ -136,7 +246,7 @@ describe('Bug Hunt', () => {
 
   it("doesn't wipe out a score another tab saved in the meantime", async () => {
     const user = userEvent.setup();
-    const sharedStore = inMemoryStore();
+    const sharedStore = scoringStore();
     const [firstLevel, secondLevel] = [
       required(recordings[0], 'a Level'),
       required(recordings[1], 'a Level'),
@@ -154,30 +264,17 @@ describe('Bug Hunt', () => {
     });
   });
 
-  it('saves a galaxy that scores from an earlier visit had already earned', () => {
-    const store = inMemoryStore();
-    const finished = recordings.filter(({ language }) => language !== 'java');
-    store.setItem(
-      'debuggery.bug-hunt.best-scores',
-      JSON.stringify(Object.fromEntries(finished.map(({ id }) => [id, 80]))),
-    );
-
-    render(<BugHunt store={store} />);
-
-    expect(loadTravelLog(store).unlockedIds).toEqual(['java']);
-  });
-
   it('replaces the reply after every move, even when the words are the same', async () => {
     const user = userEvent.setup();
-    render(<BugHunt store={inMemoryStore()} />);
+    render(<BugHunt store={scoringStore()} />);
     goTo(levelHref(level.id));
     const [firstWrong, secondWrong] = screen
       .getAllByRole('button', { name: /^Line \d+:/ })
       .filter((line) => !line.getAttribute('aria-label')?.startsWith(`Line ${level.fault.line}:`));
 
-    await user.click(required(firstWrong, 'a wrong line'));
+    await guessLine(user, required(firstWrong, 'a wrong line'));
     const firstReply = screen.getByText(/That line is fine/);
-    await user.click(required(secondWrong, 'a second wrong line'));
+    await guessLine(user, required(secondWrong, 'a second wrong line'));
 
     expect(firstReply).not.toBeInTheDocument();
     expect(within(screen.getByRole('status')).getByText(/That line is fine/)).toBeInTheDocument();
@@ -185,7 +282,7 @@ describe('Bug Hunt', () => {
 
   it('answers a reasonable wrong line and charges less for it', async () => {
     const user = userEvent.setup();
-    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const { container } = render(<BugHunt store={scoringStore()} />);
     const pagination = required(
       recordings.find(({ id }) => id === 'pagination-gap'),
       'the pagination-gap Level',
@@ -194,7 +291,7 @@ describe('Bug Hunt', () => {
     goTo(levelHref(pagination.id));
 
     expect(screen.getByText(/or 5 if there was good reason to suspect it/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: new RegExp(`^Line ${lead.line}:`) }));
+    await guessLine(user, screen.getByRole('button', { name: new RegExp(`^Line ${lead.line}:`) }));
     expect(screen.getByRole('status')).toHaveTextContent(`Not quite. −5. ${lead.reply}`);
     expect(screen.getByText('95')).toBeInTheDocument();
     await expectNoAxeViolations(container);
@@ -202,20 +299,20 @@ describe('Bug Hunt', () => {
 
   it('asks what the debuggery this is on the second miss, then says something kind', async () => {
     const user = userEvent.setup();
-    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const { container } = render(<BugHunt store={scoringStore()} />);
     goTo(levelHref(level.id));
     const wrongLines = screen
       .getAllByRole('button', { name: /^Line \d+:/ })
       .filter((line) => !line.getAttribute('aria-label')?.startsWith(`Line ${level.fault.line}:`));
     const reply = screen.getByRole('status');
 
-    await user.click(required(wrongLines[0], 'a wrong line'));
+    await guessLine(user, required(wrongLines[0], 'a wrong line'));
     expect(reply).not.toHaveTextContent(missPhrase);
-    await user.click(required(wrongLines[1], 'a second wrong line'));
+    await guessLine(user, required(wrongLines[1], 'a second wrong line'));
     expect(reply).toHaveTextContent(missPhrase);
     expect(reply).toHaveTextContent('It happens to everyone.');
     await expectNoAxeViolations(container);
-    await user.click(required(wrongLines[2], 'a third wrong line'));
+    await guessLine(user, required(wrongLines[2], 'a third wrong line'));
     expect(reply).not.toHaveTextContent(missPhrase);
   });
 
@@ -226,10 +323,11 @@ describe('Bug Hunt', () => {
       .mockImplementation(
         (media) => Object.assign(new EventTarget(), { media, matches: false }) as MediaQueryList,
       );
-    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const { container } = render(<BugHunt store={scoringStore()} />);
     const shownView = () => container.querySelector('.galaxy-map')?.getAttribute('data-view');
     goTo(levelHref(level.id));
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }));
+    fireEvent.click(screen.getByRole('button', { name: confirmName(level.fault.line) }));
     fireEvent.click(screen.getByRole('button', { name: new RegExp(escape(correctFix.summary)) }));
 
     goTo(galaxyHref('javascript'));
@@ -245,13 +343,13 @@ describe('Bug Hunt', () => {
   });
 
   it('says so when a Level id is unknown', () => {
-    render(<BugHunt store={inMemoryStore()} />);
+    render(<BugHunt store={scoringStore()} />);
     goTo('#/bug-hunt/no-such-bug');
     expect(screen.getByText(/no bug called/)).toBeInTheDocument();
   });
 
   it.each(['#/nowhere', '#/galaxy/no-such-galaxy'])('has a way back from %s', async (hash) => {
-    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const { container } = render(<BugHunt store={scoringStore()} />);
     goTo(hash);
     expect(screen.getByRole('heading', { name: 'No star here' })).toHaveFocus();
     expect(screen.getByRole('link', { name: 'Go to the map' })).toHaveAttribute(
@@ -262,11 +360,14 @@ describe('Bug Hunt', () => {
   });
 });
 
+const confirmName = (line: number) => `Line ${line} is the problem`;
+
 async function solveCleanly(
   eachLevel: (typeof recordings)[number],
   user: ReturnType<typeof userEvent.setup>,
 ) {
-  await user.click(
+  await guessLine(
+    user,
     screen.getByRole('button', { name: new RegExp(`^Line ${eachLevel.fault.line}: `) }),
   );
   const rightFix = required(

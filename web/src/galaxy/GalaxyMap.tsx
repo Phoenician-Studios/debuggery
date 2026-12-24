@@ -9,7 +9,8 @@ import { project, type Lens, type ScreenPoint } from './camera.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { galaxies } from './galaxies.ts';
 import { lightsFor } from './lights.ts';
-import { nameOffset, placeNames, type NameSlot } from './placeNames.ts';
+import { MapControls } from './MapControls.tsx';
+import { nameOffset, nudgeOffButtons, placeNames, type Box, type NameSlot } from './placeNames.ts';
 import { buildSky } from './sky/particles.ts';
 import { GalaxyScene } from './scene.ts';
 import { isTallMap, nameNudge, signalPosition, signalRoom } from './signals.ts';
@@ -19,7 +20,6 @@ import { poseFor, poseFromAfar, type MapView } from './views.ts';
 
 interface GalaxyMapProps {
   chart: readonly ChartedConstellation<LevelSummary>[];
-  openGalaxyIds: readonly string[];
   bestScores: BestScores;
   view: MapView;
   /** Where the camera begins. Left out, it flies in from far away. */
@@ -45,6 +45,8 @@ const flightTimes: Record<MapView['kind'], number> = {
 const labelGap = 34;
 /** Seconds the camera gets to pull back before a newly lit star goes off. */
 const ignitionDelay = 1.2;
+/** How long the camera takes to find its way back after the player moved it. */
+const resetTime = 700;
 const dragThreshold = 5;
 const radiansPerPixel = 0.005;
 /** The star index lists every Incident. The map shows as many as it has room for. */
@@ -58,7 +60,6 @@ const wideLayout = '(min-width: 60rem)';
  */
 export function GalaxyMap({
   chart,
-  openGalaxyIds,
   bestScores,
   view,
   startView,
@@ -76,11 +77,9 @@ export function GalaxyMap({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const clearingRef = useRef<HTMLDivElement>(null);
+  const buttonsRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<GalaxyScene | null>(null);
-  const lights = useMemo(
-    () => lightsFor(chart, openGalaxyIds, bestScores),
-    [chart, openGalaxyIds, bestScores],
-  );
+  const lights = useMemo(() => lightsFor(chart, bestScores), [chart, bestScores]);
   const latest = useRef({ view, startView, newlyLitLevelId, onIgnite, onArrive });
   const drag = useRef({ isDown: false, hasMoved: false, x: 0, y: 0 });
 
@@ -97,7 +96,7 @@ export function GalaxyMap({
     ];
     if (!stage || !canvas || !overlay || !clearing) return;
 
-    const map: MapShape = { width: 0, isTall: false };
+    const map: MapShape = { width: 0, isTall: false, buttons: null };
     const isWide = window.matchMedia(wideLayout).matches;
     const scene = new GalaxyScene({
       canvas,
@@ -110,6 +109,15 @@ export function GalaxyMap({
       const free = clearing.getBoundingClientRect();
       map.width = width;
       map.isTall = isTallMap(free);
+      const buttons = buttonsRef.current?.getBoundingClientRect();
+      map.buttons = buttons
+        ? {
+            left: buttons.left - left,
+            right: buttons.right - left,
+            top: buttons.top - top,
+            bottom: buttons.bottom - top,
+          }
+        : null;
       scene.resize(
         { width, height },
         { left: free.left - left, top: free.top - top, width: free.width, height: free.height },
@@ -152,6 +160,15 @@ export function GalaxyMap({
       () => latest.current.onArrive(view),
     );
   }, [view, chart, hasMotion]);
+
+  /** Replaces a flight that's still going, so it has to announce the arrival too. */
+  function resetView() {
+    sceneRef.current?.flyTo(
+      (area) => poseFor(view, chart, area),
+      resetTime,
+      () => onArrive(view),
+    );
+  }
 
   function startDrag(event: PointerEvent) {
     drag.current = { isDown: true, hasMoved: false, x: event.clientX, y: event.clientY };
@@ -231,10 +248,7 @@ export function GalaxyMap({
               tabIndex={-1}
               draggable={false}
             >
-              <span className="map-galaxy__name">
-                {galaxy.name}
-                {!openGalaxyIds.includes(galaxy.id) && <span className="lock-mark" />}
-              </span>
+              <span className="map-galaxy__name">{galaxy.name}</span>
             </a>
           ))}
           {signaled.map(({ id, title, difficulty }) => {
@@ -303,14 +317,11 @@ export function GalaxyMap({
           )}
         </div>
       </div>
-      <div className="map-controls" role="group" aria-label="Map zoom">
-        <button type="button" onClick={() => sceneRef.current?.zoom(0.75)} aria-label="Zoom in">
-          +
-        </button>
-        <button type="button" onClick={() => sceneRef.current?.zoom(1.33)} aria-label="Zoom out">
-          −
-        </button>
-      </div>
+      <MapControls
+        ref={buttonsRef}
+        onZoom={(factor) => sceneRef.current?.zoom(factor)}
+        onReset={resetView}
+      />
     </>
   );
 }
@@ -327,6 +338,8 @@ function focusedGalaxy(
 interface MapShape {
   width: number;
   isTall: boolean;
+  /** The space taken by the buttons in the corner. */
+  buttons: Box | null;
 }
 
 /**
@@ -364,6 +377,7 @@ function overlayPlacer(
   }));
 
   const placeStarNames = starNamePlacer(overlay, chart);
+  const sizeOf = sizeReader();
 
   return (lens, isFlying) => {
     const points = new Map(stars.map(({ id, position }) => [id, project(position, lens)]));
@@ -385,7 +399,19 @@ function overlayPlacer(
       // Outside the constellation, on the side facing away from the core.
       const isBelowCore = (named[0]?.y ?? 0) > project(galaxy.center, lens).y;
       const y = isBelowCore ? Math.max(...heights) + labelGap : Math.min(...heights) - labelGap;
-      element.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+      const { width, height } = sizeOf(element);
+      const nudge = map.buttons
+        ? nudgeOffButtons(
+            {
+              left: x - width / 2,
+              right: x + width / 2,
+              top: y - height / 2,
+              bottom: y + height / 2,
+            },
+            map.buttons,
+          )
+        : 0;
+      element.style.transform = `translate(${x + nudge}px, ${y}px) translate(-50%, -50%)`;
     }
     for (const { galaxy, element } of galaxyLinks) {
       if (!element) continue;
@@ -410,6 +436,20 @@ function overlayPlacer(
       element.setAttribute('y2', String(to.y));
     }
     placeStarNames(points, isFlying ? null : currentView());
+  };
+}
+
+/** Reads an element's size once, and again after the font has arrived. */
+function sizeReader(): (element: HTMLElement) => { width: number; height: number } {
+  let sizes = new Map<HTMLElement, { width: number; height: number }>();
+  void document.fonts?.ready.then(() => (sizes = new Map()));
+
+  return (element) => {
+    const known = sizes.get(element);
+    if (known) return known;
+    const size = { width: element.offsetWidth, height: element.offsetHeight };
+    sizes.set(element, size);
+    return size;
   };
 }
 

@@ -8,18 +8,26 @@ The first game is **Bug Hunt**: read a short program and a bug report, spend Pro
 
 ## The home page
 
-`web/src/landing/` is what a new visitor sees at `#/`: what Debuggery is, a tiny bug to solve, and where to start. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` and `universe.webp` are screenshots of the map without its labels, so take new ones when its look changes.
+`web/src/landing/` is what a new visitor sees at `#/`: a tiny bug to solve, the four ways in, one order from an Incident's logs and two runs of the ticket sale. The last two are copies, because their sources are too large for this page, and `featured.test.ts` compares them. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` is a screenshot of the map without its labels, so take a new one when its look changes.
+
+## The menu
+
+The site has five sections: Bug Hunt, Incidents, Labs, Learn and Progress. `web/src/menu/places.ts` lists them and decides which one an address belongs to. [ADR 0018](docs/adr/0018-five-sections.md) explains them, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
+
+## The workspace
+
+`web/src/workspace/Workspace.tsx` lays out whatever there is to solve: a brief, the work and a desk to answer at. Wide screens have them side by side, a laptop has the desk and the brief in one column, and a phone has them all in one. Nothing that appears on the desk can move the work, so put anything that comes and goes there.
 
 ## The galaxy map
 
-Levels are Stars, grouped into Constellations by the kind of problem, inside one Galaxy per language. Solving a Level lights its Star, and lighting every Star in JavaScript & TypeScript opens Java.
+Levels are Stars, grouped into Constellations by the kind of problem, inside one Galaxy per language. Solving a Level lights its Star. Every Galaxy with Levels is open from the start.
 
 - **Adding a Level** needs no map work. Its language and topics decide its Constellation; the rules are in `web/src/galaxy/galaxies.ts`.
 - **How the sky is drawn**: `web/src/galaxy/sky/` has one file per layer, and `skyRenderer.ts` puts them together. Progress becomes light in `lights.ts`.
-- **Opening a new Galaxy** means giving it `languages`, `constellations` and an `unlock` rule in the same file.
-- **Reviewing a locked Galaxy**: open `#/admin` and turn the admin view on. It's remembered in that browser.
+- **Opening a new Galaxy** means giving it `languages` and `constellations` in the same file.
+- **Checking that the map is smooth** on a phone or laptop: open `#/admin` and run the test.
 
-[ADR 0003](docs/adr/0003-levels-live-on-a-galaxy-map.md) explains why it works this way.
+[ADR 0003](docs/adr/0003-levels-live-on-a-galaxy-map.md) explains why it works this way, and [ADR 0026](docs/adr/0026-every-galaxy-is-open.md) why nothing is locked.
 
 ## Problems and Learn
 
@@ -109,7 +117,7 @@ Each incident lives in `incidents/<id>/`:
 
 | Path                   | What it is                                                                                 |
 | ---------------------- | ------------------------------------------------------------------------------------------ |
-| `incident.json`        | The alert, hints, Fix options, Preventions, timeline and explanation                       |
+| `incident.json`        | The alert, hints, Fix options, Preventions, impact, timeline and cause                     |
 | `project/`             | The service, with tests that pass and a `// @fault` marker on the cause                    |
 | `project/scenario/`    | `record.ts` plays the incident through that code and writes the logs and tables it left    |
 | `deploys/<id>/before/` | The files a deploy changed, as they were before it. Its diff runs from these to `project/` |
@@ -120,9 +128,9 @@ Each incident lives in `incidents/<id>/`:
 
 ## Blueprints
 
-A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening against it in their browser. The first one is at `#/blueprints/ticket-sale`. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
+A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening or morning against it in their browser. The first one is at `#/blueprints/ticket-sale`, and `#/labs` leads to it. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
 
-The shared simulation is in `web/src/blueprints/engine/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. Each Blueprint has a folder of its own with its model, targets and page. `designs.test.ts` there proves that the first design fails, that different good designs pass both nights, and that each weak choice misses the target it should. Run it after changing any number in the model.
+The shared simulation is in `web/src/blueprints/engine/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. The page every Blueprint shares is in `web/src/blueprints/lab/`: the steps, the replay, the charts and the list of runs. Each Blueprint has a folder of its own with its model, targets and wording, and describes itself to that page with a `Lab` (see `ticketSaleLab.ts`). `designs.test.ts` there proves that the first design fails, that different good designs pass both rushes, and that each weak choice misses the target it should. Run it after changing any number in the model, and raise `modelVersion` in its `sessionFormat.ts` if designs now get other results ([ADR 0024](docs/adr/0024-a-lab-keeps-every-run-as-a-design.md)).
 
 ## Hosting
 
@@ -168,9 +176,19 @@ To try it on your own machine, make a third app for `http://localhost:8787`, put
 
 The code players write runs on the site's origin, so `web/public/_headers` stops that script from making requests. `pnpm build` fails if that rule stops matching.
 
+### Feedback
+
+The form at `#/feedback` saves each message in the site's own database for 90 days. [0025](docs/adr/0025-visitors-can-send-feedback.md) covers what's kept and the limits. The API can't read messages back. To see them, open Storage & databases > D1 in Cloudflare, choose `debuggery`, and run this in its Console:
+
+```sql
+SELECT * FROM feedback ORDER BY sent_at DESC LIMIT 50;
+```
+
+A message worth acting on becomes a ticket with the label `visitor-feedback`. Write the ticket in your own words and quote only what's needed.
+
 ### The daily clean-up
 
-Once a day each site deletes accounts that nobody has used for two years, and sessions that have run out. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
+Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback that's more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
 
 ### Logs
 
@@ -200,12 +218,14 @@ Rolling back doesn't undo a migration. If one damaged data, D1's Time Travel can
 
 Each Level lives in `levels/<id>/`:
 
-| Path              | What it is                                                                                       |
-| ----------------- | ------------------------------------------------------------------------------------------------ |
-| `level.json`      | Title, Bug report, which files to show, the Fix options, the explanation and best-practice notes |
-| `project/`        | A small runnable project with the bug and a Visible test that reproduces it                      |
-| `fixes/<fix-id>/` | Files that replace project files to apply one Fix option                                         |
-| `hidden/`         | Hidden tests, copied in when a fix is checked                                                    |
+| Path              | What it is                                                                                                          |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `level.json`      | Title, Concepts, minutes, Bug report, which files to show, the Fix options, the explanation and best-practice notes |
+| `project/`        | A small runnable project with the bug and a Visible test that reproduces it                                         |
+| `fixes/<fix-id>/` | Files that replace project files to apply one Fix option                                                            |
+| `hidden/`         | Hidden tests, copied in when a fix is checked                                                                       |
+
+The page splits an explanation into paragraphs of two sentences. Put blank lines in it (`\n\n` in the JSON) to choose the paragraphs yourself, for example to keep a cause next to its effect. Incidents work the same way.
 
 Two marker comments in `project/` sources are stripped before anyone sees the code:
 
