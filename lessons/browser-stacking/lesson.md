@@ -2,6 +2,8 @@
 
 `z-index` decides which of two overlapping elements is in front. It only works on elements with a `position` other than `static`, and on the items of a flexbox or grid.
 
+Without any `z-index`, an element covers what comes before it in the HTML. There's one exception: elements with a `position` are drawn in front of those without one, even if those come later.
+
 ## Why a high number isn't enough
 
 A header has a menu with a `z-index` of 9999. A banner after the header has 2.
@@ -39,11 +41,12 @@ Without that `z-index`, the header is no stacking context. The menu and the bann
 
 ## What starts one
 
-The last line shows that it isn't only `z-index`. These do it too:
+The last line shows that it isn't only a `z-index`, with a `position` or on a flex or grid item. These do it too:
 
 - `position: fixed` and `position: sticky`
 - `opacity` below 1
-- `transform`, `filter`, `backdrop-filter`, `clip-path` and similar effects, with any value except `none`
+- `transform`, `filter`, `backdrop-filter`, `perspective`, `clip-path` and `mask`, with any value except `none`
+- `mix-blend-mode`, with any value except `normal`
 - `will-change` for one of those properties
 - `isolation: isolate`, which does nothing else
 
@@ -55,7 +58,9 @@ Don't try higher numbers. Start at the element that's hidden, go up through its 
 
 - **Raise that parent**, if all of it may be in front.
 - **Move the element out of it**, for example to the end of `<body>`. In React, `createPortal` does that.
-- **Use the top layer.** The browser draws a `<dialog>` opened with `showModal()`, and an element with the `popover` attribute, above the whole page. No `z-index` can cover them.
+- **Use the top layer.** The browser draws a `<dialog>` opened with `showModal()`, and an open element with the `popover` attribute, above the whole page. No `z-index` can cover them.
+
+If an element is cut off instead of covered, the cause is `overflow` on a parent, and none of this helps except the top layer.
 
 It also works the other way: `isolation: isolate` on a component keeps the numbers inside it from getting mixed up with the rest of the page.
 
@@ -68,8 +73,8 @@ Answer out loud before you open the points: **why can an element with `z-index: 
 
 - A `z-index` is only compared inside its own stacking context.
 - If a parent starts one that is further back, everything in it stays there, whatever its number.
-- `z-index` with a position starts one, and so do `opacity`, `transform`, `filter` and `position: fixed`.
+- A `z-index` on a positioned element or a flex or grid item starts one, and so do `opacity`, `transform`, `filter` and `position: fixed`.
 - The fix is to raise that parent, or to move the element out of it. A higher number doesn't help.
-- A modal `<dialog>` and popovers are in the top layer, above every `z-index`.
+- A modal `<dialog>` and open popovers are in the top layer, above every `z-index`.
 
 </details>

@@ -2,7 +2,7 @@
 
 It compares the rules step by step, and stops at the first step where one of them wins:
 
-1. **Origin and importance.** Your styles win over the browser's own. `!important` wins over everything without it.
+1. **Origin and importance.** Your styles win over the browser's own. `!important` wins over normal rules.
 2. **Inline styles.** A `style` attribute wins over any selector.
 3. **Layers.** Rules outside a `@layer` win over rules inside one, and a later layer wins over an earlier one.
 4. **Specificity.** The more specific selector wins.
@@ -47,20 +47,25 @@ inherited, set: blue
 
 The last line isn't about specificity. The rule on `#top` doesn't match the link. The link would only **inherit** its color, and an inherited value loses to any rule that matches the element itself, even `* { color: blue }`.
 
+Text properties such as `color`, `font-size` and `line-height` are inherited. Properties of the box, such as `margin`, `border` and `width`, aren't.
+
 ## When your rule loses
 
 The browser's developer tools show every rule that matches an element, with the losing values crossed out. Look there before you change anything.
 
-Adding `!important` usually works, and makes the next change harder: the only thing that beats it is another `!important`. An extra id has the same problem.
+Adding `!important` usually works, and makes the next change harder: in practice, only another `!important` beats it. An extra id has the same problem.
 
 Two habits keep it simple:
 
 - **Write selectors with a single class.** Then the order decides, and you can see the order.
 - **Put styles that should be easy to override in a layer**, such as a reset or a library. Then a single class of yours wins over them, whatever their selectors look like.
 
-`:where()` helps as well. Whatever you put inside it counts as (0, 0, 0). `:is()` and `:not()` count as the most specific selector inside them.
+`:where()` helps as well. Whatever you put inside it counts as (0, 0, 0). `:is()`, `:not()` and `:has()` count as the most specific selector inside them.
 
-One surprise: with `!important`, layers work the other way round. An important rule in the first layer wins over the later ones, and over those outside a layer.
+Two surprises:
+
+- With `!important`, the first and third step work the other way round. An important rule in the first layer wins over the later ones, and over those outside a layer.
+- While an animation runs, its values win over your normal rules, inline styles included. They lose to `!important`.
 
 ## Explain it
 
@@ -73,6 +78,6 @@ Answer out loud before you open the points: **how does the browser decide which 
 - Specificity counts ids, then classes, attributes and pseudo-classes, then elements. It's compared from left to right, so ten classes don't beat an id.
 - An inherited value loses to any rule that matches the element itself.
 - Rules outside a layer win over layered ones, which makes layers a good place for a library's styles.
-- `!important` can only be beaten by another one, so find out why the rule loses first.
+- In practice, `!important` can only be beaten by another one, so find out why the rule loses first.
 
 </details>

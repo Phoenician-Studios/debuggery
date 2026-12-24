@@ -20,9 +20,11 @@ div takes the focus: false
 button takes the focus: true
 ```
 
-**Focus** decides which element gets what you type. Somebody without a mouse moves it with Tab, and can never reach the `<div>`. A `<button>` can be reached, reacts to Enter and Space as well as to a click, is announced as “Save, button”, and can be disabled.
+**Focus** decides which element gets what you type. Somebody without a mouse moves it with Tab, and can never reach the `<div>`. A `<button>` can be reached, reacts to Enter and Space as well as to a click, is announced as a button named “Save”, and can be disabled.
 
 You could add `tabindex="0"`, `role="button"` and listeners for both keys to the `<div>`. That's more code, and easy to get wrong.
+
+One thing to remember: inside a form, a `<button>` sends the form when it's clicked. For any other job, write `type="button"`.
 
 The same goes for the rest of a page. `<a href>` goes somewhere, and `<button>` does something. People who use a screen reader jump from heading to heading, and to parts such as `<nav>` and `<main>`. So headings should follow the structure, and not the size you want.
 
@@ -47,7 +49,7 @@ checked by clicking its label: true
 labels of the email field: 0
 ```
 
-A label also makes the area to click bigger. A placeholder doesn't replace it, because it disappears as soon as somebody types.
+A label also makes the area to click bigger. A placeholder doesn't replace it. Browsers use one as the name if there's nothing better, but it disappears as soon as somebody types.
 
 - A button with only an icon needs a name in words: `<button aria-label="Close">×</button>`.
 - An image gets one from `alt`. If it's only decoration, write `alt=""`, and it's skipped.
@@ -56,7 +58,7 @@ A label also makes the area to click bigger. A placeholder doesn't replace it, b
 
 Tab follows the order of the elements in the HTML, not where CSS puts them. `tabindex="0"` adds an element to that order. `tabindex="-1"` lets your code focus it but leaves it out. Avoid higher numbers, because they jump ahead of the whole page.
 
-When a dialog opens, the focus has to move into it, stay there, and return afterwards. `<dialog>` does all three.
+When a dialog opens, the focus has to move into it, stay there, and return afterwards. `<dialog>` does all three if you open it with `showModal()`.
 
 ```ts
 document.body.innerHTML = `
@@ -96,7 +98,7 @@ Answer out loud before you open the points: **why use a `<button>` instead of a 
 <details>
 <summary>What a good answer covers</summary>
 
-- A button can be reached with Tab, and works with Enter and Space. A `<div>` only reacts to the mouse.
+- A button can be reached with Tab, and works with Enter and Space. A `<div>` with a listener only reacts to a mouse or a finger.
 - The browser tells a screen reader its role, name and state. A `<div>` is only text.
 - `role="button"` changes what is announced. You'd still have to add the focus and the keys yourself.
 - The same idea applies to links, headings, labels and dialogs: the right element comes with its behavior.

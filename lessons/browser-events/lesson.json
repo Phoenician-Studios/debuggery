@@ -1,7 +1,7 @@
 {
   "id": "browser-events",
   "track": "browser",
-  "order": 5,
+  "order": 6,
   "stage": "a-page-that-responds",
   "buildsOn": [],
   "title": "DOM events",

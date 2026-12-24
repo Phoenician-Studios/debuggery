@@ -1,4 +1,4 @@
-> The **box model** is how CSS works out the size of an element. Every element is a rectangle made of its content, then padding, then a border, with a margin that keeps others away.
+> The **box model** is how CSS works out the size of an element. Most elements are a rectangle made of its content, then padding, then a border, with a margin that keeps others away.
 
 ## What width means
 
@@ -22,7 +22,7 @@ border-box: 200 pixels wide
 
 With `border-box`, the width you write is the width you get. That's why most projects set it for every element.
 
-The margin is outside the box, and has a surprise of its own. When one block is above another, their vertical margins **collapse**: a bottom margin of 20 pixels and a top margin of 30 leave a space of 30, not 50. Inside a flexbox or a grid, margins never collapse.
+The margin is outside the box, and has a surprise of its own. When one block is above another, their vertical margins **collapse**: a bottom margin of 20 pixels and a top margin of 30 leave a space of 30, not 50. The top margin of a first child collapses with its parent's too, so it moves the parent down and leaves no space inside it. Padding on the parent prevents that. The margins of flex and grid items never collapse.
 
 ## One direction or two
 
@@ -47,6 +47,8 @@ flexbox: 250, 250, 500
 grid: 250, 250, 250
 ```
 
+`flex: 1 1 200px` is short for three things: grow if there's space left (1), shrink if there isn't enough (1), and start from 200 pixels.
+
 Two cards fit in a row. Flexbox shares out the space in each row by itself, so the last card fills the whole second row. In a grid, the columns belong to the container, and the last card stays in its column.
 
 | Use         | When                                                                | For example                                    |
@@ -58,7 +60,7 @@ They work together: a grid for the page, and flexbox inside its parts. It isn't 
 
 ## The item that won't shrink
 
-`flex: 1` means: grow to fill the space that's left. But a flex item doesn't get narrower than its content by default, because its `min-width` is `auto`. One long word can push a page wider than the screen.
+`flex: 1` is short for `1 1 0%`: start from nothing, and grow to fill the space that's left. But a flex item doesn't get narrower than its content by default, because its `min-width` is `auto`. One long word can push a page wider than the screen.
 
 ```ts
 document.body.innerHTML = `
@@ -78,7 +80,7 @@ fits by default: false
 fits with min-width: 0: true
 ```
 
-The word still sticks out of the `<main>`, but the layout holds. `overflow-wrap: anywhere` breaks the word, or `overflow: auto` lets it scroll. A grid column of `1fr` has the same problem, and `minmax(0, 1fr)` solves it.
+The word still sticks out of the `<main>`, but the layout holds. Two other fixes work without `min-width`: `overflow-wrap: anywhere` breaks the word, and `overflow: auto` lets it scroll. A grid column of `1fr` has the same problem, and `minmax(0, 1fr)` solves it.
 
 ## Explain it
 
@@ -88,7 +90,7 @@ Answer out loud before you open the points: **when do you use flexbox, and when 
 <summary>What a good answer covers</summary>
 
 - Flexbox lays out one direction, a row or a column. Grid lays out rows and columns together.
-- In flexbox, the content decides how big the items are. In a grid, the container defines the columns and the items go into them.
+- In flexbox, items start from the size of their content, and share what's left. In a grid, the container defines the columns and the items go into them.
 - When items wrap, each flexbox row shares out its space by itself, so rows don't line up. Grid columns do.
 - They're often used together: a grid for the page, and flexbox for a toolbar inside it.
 - Items in both can refuse to shrink below their content. `min-width: 0` or `minmax(0, 1fr)` allows it.
