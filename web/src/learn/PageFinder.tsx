@@ -20,12 +20,9 @@ export function PageFinder({ search, onSearch, found }: PageFinderProps) {
         type="search"
         value={search}
         autoComplete="off"
-        aria-describedby={`${id}-hint`}
+        placeholder="closures, N+1, idempotency"
         onChange={(event) => onSearch(event.target.value)}
       />
-      <p id={`${id}-hint`} className="page-finder__hint">
-        Try “closures”, “N+1” or “idempotency”.
-      </p>
       <p role="status" className="page-finder__count">
         {isSearching && countText(found.length)}
       </p>
