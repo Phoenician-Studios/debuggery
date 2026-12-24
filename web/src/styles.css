@@ -895,6 +895,8 @@ main {
     color-mix(in oklab, var(--star) 45%, var(--space)) 13%,
     var(--space) 44%
   );
+  /* Only its animations show it, so it can't stay on screen when somebody turns motion off. */
+  opacity: 0;
   pointer-events: none;
 }
 
@@ -917,6 +919,10 @@ main {
 }
 
 @keyframes starlight-settle {
+  from {
+    opacity: 1;
+  }
+
   to {
     transform: translate(calc(12rem - 50vw), calc(2rem - 50vh));
     opacity: 0;
