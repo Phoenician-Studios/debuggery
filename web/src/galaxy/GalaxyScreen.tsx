@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
-import { levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { levelHref, openAddress, universeHref } from '../bug-hunt/useHashRoute.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import { usePageTitle } from '../pageTitle.ts';
 import { useReducedMotion } from '../useMediaQuery.ts';
@@ -151,7 +151,7 @@ export function GalaxyScreen({
         onArrive={(reached) => {
           if (reached.kind !== 'star') return;
           onLand(reached.levelId);
-          window.location.hash = levelHref(reached.levelId);
+          openAddress(levelHref(reached.levelId));
         }}
       />
       <div ref={indexRef} className="star-index">
@@ -182,7 +182,7 @@ export function GalaxyScreen({
           key={requested.id}
           galaxy={requested}
           onClose={() => {
-            window.location.hash = universeHref;
+            openAddress(universeHref);
           }}
         />
       )}

@@ -70,7 +70,7 @@ on write, copies a day:  20,000,000
 on write, lookups a day: 5,000,000
 ```
 
-People open feeds far more often than they post, so doing the work on write is 40 times cheaper here. It also moves the work to where nobody waits for it: the post is saved, the author gets an answer, and a [message queue](#/lessons/system-queues) hands the copying to workers.
+People open feeds far more often than they post, so doing the work on write is 40 times cheaper here. It also moves the work to where nobody waits for it: the post is saved, the author gets an answer, and a [message queue](/#/lessons/system-queues) hands the copying to workers.
 
 That has a cost of its own. For a moment, the post is in some feeds and not in others. And the feeds are derived data, a second copy of what the posts and the follows already say. When someone unfollows or deletes a post, the copies have to follow. Keep only the post's id in a feed, and look the posts up when it's opened. A deleted post is then simply not found.
 
@@ -131,7 +131,7 @@ By page number, you see 5 and 4 again. **Cursor pagination** asks for what comes
 - **Do you need it yet?** While people follow a few dozen others, one query with a good index is enough. Fan-out on write adds a queue, workers and a second copy of the data.
 - **Who hasn't been here for a year?** Copying posts into feeds that nobody opens is wasted work. Skip the inactive ones, and collect their feed on read when they come back.
 - **How long is a feed?** Few people scroll past a few hundred posts. Keep that many ids for each person, and collect older ones from the posts.
-- **What about the author?** They look at their feed right after posting, and the workers may not have got to it. Add their own newest posts when the feed is opened. It's the same promise as [read-your-writes](#/lessons/system-replicas) with replicas.
+- **What about the author?** They look at their feed right after posting, and the workers may not have got to it. Add their own newest posts when the feed is opened. It's the same promise as [read-your-writes](/#/lessons/system-replicas) with replicas.
 - **What do you watch?** The time between posting and arriving in the last follower's feed. When it grows, the workers are falling behind.
 
 **Try it:** in the second example, how many posts a day would it take before fan-out on read is the cheaper one? Does your answer sound like a site you know?

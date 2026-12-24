@@ -10,7 +10,7 @@ function createHost(overrides: Partial<Omit<PageHost, 'reload'>> = {}) {
       setItem: (key: string, value: string) => void stored.set(key, value),
       removeItem: (key: string) => void stored.delete(key),
     },
-    address: () => '#/learn',
+    address: () => '/#/learn',
     isOnline: () => true,
     ...overrides,
     reload: vi.fn<() => void>(),
@@ -69,10 +69,10 @@ describe('loadPageFile', () => {
   });
 
   it("doesn't reload the page the player went to in the meantime", async () => {
-    let address = '#/learn';
+    let address = '/#/learn';
     const host = createHost({ address: () => address });
     const loading = loadPageFile('learn', gone, host);
-    address = '#/problems';
+    address = '/#/problems';
     await expect(loading).rejects.toThrow(NotLoaded);
     expect(host.reload).not.toHaveBeenCalled();
   });
