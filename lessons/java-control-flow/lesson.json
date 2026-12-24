@@ -1,0 +1,12 @@
+{
+  "id": "java-control-flow",
+  "track": "java",
+  "order": 4,
+  "stage": "the-basics",
+  "buildsOn": ["java-arrays"],
+  "title": "Conditions and loops",
+  "summary": "Choosing what runs, and running it more than once.",
+  "terms": ["if", "for", "while", "switch"],
+  "minutes": 6,
+  "concepts": ["control-flow"]
+}

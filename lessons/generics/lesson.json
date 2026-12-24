@@ -1,7 +1,7 @@
 {
   "id": "generics",
   "track": "javascript",
-  "order": 7,
+  "order": 13,
   "stage": "typescript",
   "buildsOn": ["narrowing"],
   "title": "Generics",

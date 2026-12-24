@@ -1,0 +1,12 @@
+{
+  "id": "objects-and-classes",
+  "track": "javascript",
+  "order": 6,
+  "stage": "the-basics",
+  "buildsOn": ["functions"],
+  "title": "Objects and classes",
+  "summary": "Grouping values, describing their shape, and when a class helps.",
+  "terms": ["interface", "class", "private", "optional chaining", "structural typing", "prototype"],
+  "minutes": 7,
+  "concepts": ["classes"]
+}

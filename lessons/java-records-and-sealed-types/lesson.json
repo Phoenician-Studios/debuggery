@@ -1,7 +1,7 @@
 {
   "id": "java-records-and-sealed-types",
   "track": "java",
-  "order": 2,
+  "order": 8,
   "stage": "objects-and-collections",
   "buildsOn": ["java-equality"],
   "title": "Records and sealed types",

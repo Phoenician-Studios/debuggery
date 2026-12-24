@@ -1,7 +1,7 @@
 {
   "id": "java-collections",
   "track": "java",
-  "order": 3,
+  "order": 9,
   "stage": "objects-and-collections",
   "title": "Java collections",
   "summary": "ArrayList, HashMap, ArrayDeque and the rest, and what each one is good at.",

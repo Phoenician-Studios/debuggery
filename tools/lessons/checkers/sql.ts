@@ -2,6 +2,7 @@ import { setTimeout as pause } from 'node:timers/promises';
 import pg from 'pg';
 import { difference, type Checker } from '../example.ts';
 import { formatTable, readSteps } from '../sqlScript.ts';
+import { finishes } from '../waiting.ts';
 
 const serverUrl =
   process.env.LESSONS_DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/postgres';
@@ -129,13 +130,12 @@ async function send(client: pg.Client, statement: string): Promise<string> {
 }
 
 /** Waits for the statement to finish, or for it to be stuck behind another connection's lock. */
-async function isDone(session: Session, observer: pg.Client): Promise<boolean> {
-  while (session.printed === undefined) {
-    if (await isStuck(session.pid, observer)) return false;
-    await pause(10);
-  }
-  return true;
-}
+const isDone = (session: Session, observer: pg.Client): Promise<boolean> =>
+  finishes({
+    isDone: () => session.printed !== undefined,
+    isStuck: () => isStuck(session.pid, observer),
+    pause: () => pause(10),
+  });
 
 /** Not while two connections wait for each other, because PostgreSQL is about to end that. */
 async function isStuck(pid: string, observer: pg.Client): Promise<boolean> {

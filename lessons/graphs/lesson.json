@@ -1,7 +1,7 @@
 {
   "id": "graphs",
   "track": "javascript",
-  "order": 12,
+  "order": 18,
   "stage": "patterns",
   "buildsOn": ["maps-and-sets", "recursion"],
   "title": "Graphs in JavaScript",

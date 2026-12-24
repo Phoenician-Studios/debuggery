@@ -1,7 +1,7 @@
 {
   "id": "this",
   "track": "javascript",
-  "order": 8,
+  "order": 14,
   "stage": "typescript",
   "buildsOn": ["references", "closures"],
   "title": "The this keyword",

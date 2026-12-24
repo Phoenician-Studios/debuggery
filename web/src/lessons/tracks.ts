@@ -51,6 +51,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
     runsInBrowser: true,
     stages: [
       {
+        id: 'the-basics',
+        name: 'The basics',
+        goal: 'Read a small program, and write one of your own.',
+        depth: 'basics',
+      },
+      {
         id: 'values-and-functions',
         name: 'Values and functions',
         goal: 'Follow what a value is, who else can change it, and when a result arrives.',
@@ -155,6 +161,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
     language: 'java',
     runsInBrowser: false,
     stages: [
+      {
+        id: 'the-basics',
+        name: 'The basics',
+        goal: 'Read a small program, and write one of your own.',
+        depth: 'basics',
+      },
       {
         id: 'objects-and-collections',
         name: 'Objects and collections',
