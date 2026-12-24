@@ -108,7 +108,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Labs**: the section of the site where the Blueprints are. The player sees the word lab, and the code says Blueprint.
 
-**System design interview**: an open system design question that the player answers in their own words, a Design step at a time, and then compares with a strong answer. Nothing is scored or solved. It lives in `web/src/interviews/`. _Avoid:_ practice interview (too close to the page's name), mock interview, quiz, interview round (that's in the Workbench).
+**System design interview**: an open system design question that the player answers in their own words, a Design step at a time, and then compares with a good answer. Nothing is scored or solved. It lives in `web/src/interviews/`. _Avoid:_ practice interview (too close to the page's name), mock interview, quiz, interview round (that's in the Workbench).
 
 **Interview practice**: the page at `#/interviews` with every "Explain it" question, asked one at a time, and the System design interviews. It lives in `web/src/interview-practice/`. _Avoid:_ flashcards, quiz.
 
