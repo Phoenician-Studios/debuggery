@@ -64,9 +64,9 @@ export function Brief({ hasRun, estimate, onEstimate, onSkip }: BriefProps) {
         </p>
         <p>
           People have to be able to see which seats are free, claim one and pay for it. Two things
-          must always be true, however busy it gets: no seat is sold twice, and nobody pays for a
-          seat they’ve lost. Next to those are goals for how much sells, how fast the site answers
-          and what the evening costs.
+          must always be true, however busy it gets: <strong>no seat is sold twice</strong>, and{' '}
+          <strong>nobody pays for a seat they’ve lost</strong>. Next to those are goals for how much
+          sells, how fast the site answers and what the evening costs.
         </p>
         <p>
           Bots, refunds and a payment company that stops answering are left out. Once a design meets
@@ -80,34 +80,38 @@ export function Brief({ hasRun, estimate, onEstimate, onSkip }: BriefProps) {
         </p>
         <h3>The visitors</h3>
         <ul>
-          <li>About 20,000 people come. Half of them are there in the first minute and a half.</li>
+          <li>
+            <strong>About 20,000 people</strong> come. Half of them are there in the first minute
+            and a half.
+          </li>
           <li>
             A visitor opens the seat map, looks at it for 8 to 40 seconds and picks a seat. The
-            front rows go first. That’s two requests: one for the map, one to claim the seat.
+            front rows go first. That’s <strong>two requests</strong>: one for the map, one to claim
+            the seat.
           </li>
           <li>
-            If someone else has the seat, they look again and pick another, which is two more
-            requests. After nine seats they leave.
+            If someone else has the seat, they look again and pick another, which is{' '}
+            <strong>two more requests</strong>. After nine seats they leave.
           </li>
           <li>
-            With a seat in hand, people take 1 to 7½ minutes to pay. That’s one more request. One in
-            four never pay.
+            With a seat in hand, people take <strong>1 to 7½ minutes</strong> to pay. That’s one
+            more request. One in four never pay.
           </li>
           <li>
-            Someone who waits {timings.patience} seconds for an answer tries again. After three
-            failed tries they leave.
+            Someone who waits <strong>{timings.patience} seconds</strong> for an answer tries again.
+            After three failed tries they leave.
           </li>
         </ul>
         <h3>The machines</h3>
         <ul>
           <li>
-            A server works on {requestsPerServer} requests at a time. Each takes{' '}
-            {timings.serverWork} seconds, plus the time the database needs.
+            A server works on <strong>{requestsPerServer} requests at a time</strong>. Each takes{' '}
+            <strong>{timings.serverWork} seconds</strong>, plus the time the database needs.
           </li>
           <li>
             The database takes {timings.readMap} seconds to read the whole map, {timings.readSeat}{' '}
             to read one seat and {timings.saveSeat} to save one. The smallest one works on{' '}
-            {databaseQueries.small} of those at a time.
+            <strong>{databaseQueries.small} of those at a time</strong>.
           </li>
           <li>
             The waiting room is a plain page that shows your place in line. It costs the servers

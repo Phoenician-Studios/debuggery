@@ -2,6 +2,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { KeyValueStore } from '../../bug-hunt/progress.ts';
 import { labsHref } from '../../practice/practiceRoute.ts';
 import { usePageHeading } from '../../practice/usePageHeading.ts';
+import { PartHeading } from '../../parts/PartHeading.tsx';
 import { Workspace } from '../../workspace/Workspace.tsx';
 import { ticketSale } from '../catalog.ts';
 import { saveSolvedBlueprint } from '../solved.ts';
@@ -187,7 +188,9 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
     </section>
   ) : (
     <section aria-labelledby="targets-heading">
-      <h2 id="targets-heading">What must always be true</h2>
+      <PartHeading kind="task" id="targets-heading">
+        What must always be true
+      </PartHeading>
       <p>However busy it gets. The other three targets are the goals next to the numbers.</p>
       <TargetList />
     </section>
@@ -238,7 +241,9 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
         {solved && <Walkthrough />}
         {latest && report && (
           <section aria-labelledby="evidence-heading">
-            <h2 id="evidence-heading">What the evening left behind</h2>
+            <PartHeading kind="evidence" id="evidence-heading">
+              What the evening left behind
+            </PartHeading>
             <Evidence key={latest.number} {...report} />
           </section>
         )}
