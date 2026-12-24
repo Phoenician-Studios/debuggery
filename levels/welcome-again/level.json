@@ -1,0 +1,69 @@
+{
+  "id": "welcome-again",
+  "title": "Welcome! Welcome! Welcome!",
+  "language": "java",
+  "stack": "Java 21",
+  "difficulty": "medium",
+  "topics": ["Optional", "side effects", "lambdas"],
+  "concepts": ["functions", "control-flow"],
+  "minutes": 5,
+  "bugReport": "Our bakery's customers get the \"Welcome, nice to meet you\" email every time they sign in. One of them has 31 of them and asked if we've forgotten her. She can still see all her orders, so she does get her own account. It started when we shortened the sign-in code last Tuesday. Since then our list of accounts has grown from 8,000 to 61,000, and we certainly don't have that many customers.",
+  "show": [
+    "src/main/java/com/example/bakery/SignIn.java",
+    "src/main/java/com/example/bakery/AccountStore.java"
+  ],
+  "leads": [
+    {
+      "file": "src/main/java/com/example/bakery/SignIn.java",
+      "line": "mailer.sendWelcome(account);",
+      "reply": "This sends the email, and a new account should get one. It's only meant to run for somebody new. Who calls this method, and when?"
+    },
+    {
+      "file": "src/main/java/com/example/bakery/SignIn.java",
+      "line": "Optional<Account> existing = accounts.findByEmail(email);",
+      "reply": "This finds her account: the second recorded value isn't empty. So the code knows that she isn't new. What does it do with that?"
+    },
+    {
+      "file": "src/main/java/com/example/bakery/AccountStore.java",
+      "line": "accounts.add(account);",
+      "reply": "This is where the list grows. Saving is what a store is asked to do, though. Who asks, for a customer who already has an account?"
+    },
+    {
+      "file": "src/main/java/com/example/bakery/SignIn.java",
+      "line": "Account account = accounts.save(email);",
+      "reply": "This saves the account that nobody needed. It does what the method's name says. Why does the method run at all?"
+    }
+  ],
+  "fixes": [
+    {
+      "id": "unique-email",
+      "summary": "Make the store keep one account per address, and return that one when it's saved again.",
+      "snippet": "Optional<Account> existing = findByEmail(email);\nif (existing.isPresent()) {\n  return existing.get();\n}",
+      "correct": false
+    },
+    {
+      "id": "welcome-if-new",
+      "summary": "Send the welcome email from signIn, and only if no account was found.",
+      "snippet": "Account account = existing.orElse(createAccount(email));\nif (existing.isEmpty()) {\n  mailer.sendWelcome(account);\n}",
+      "correct": false
+    },
+    {
+      "id": "or-else-get",
+      "summary": "Use orElseGet, and give it a lambda that creates the account.",
+      "snippet": "return existing.orElseGet(() -> createAccount(email));",
+      "correct": true
+    },
+    {
+      "id": "create-first",
+      "summary": "Replace orElse with a check that picks the existing account if there is one.",
+      "snippet": "Account created = createAccount(email);\nreturn existing.isPresent() ? existing.get() : created;",
+      "correct": false
+    }
+  ],
+  "explanation": "Java works out the arguments of a method before it calls the method. So createAccount(email) runs first, saves an account and sends the email, and only then does orElse get to choose. It picks the existing account and throws the new one away. That's why she still sees her orders: the recorded account is number 1, while 2 accounts are stored.\n\norElseGet takes a function in place of a value. It calls the function only when there is nothing in the Optional.\n\nA store that refuses a second account stops the list from growing, and the email still goes out. Moving the email stops the emails, and the list still grows. Checking isPresent() on the line after createAccount(email) is too late in the same way.",
+  "pattern": {
+    "name": "Eager evaluation of an argument",
+    "definition": "An argument is worked out before the method is called, whether or not the method uses it. If that has side effects, such as saving or sending something, they happen every time."
+  },
+  "bestPractice": "Use orElse for a value you already have, such as a constant. Use orElseGet when the value has to be created, loaded or saved.\n\nThe same goes for other methods that offer a default, such as Map.getOrDefault and its lazy partner computeIfAbsent (which also stores what it makes), and for logging: logger.debug(describe(order)) builds the text even when debug logging is off."
+}
