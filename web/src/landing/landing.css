@@ -217,14 +217,18 @@
   color: var(--signal);
 }
 
+.ways [data-section='interviews'] {
+  color: var(--good);
+}
+
+/* Those after the menu's four have a row each. */
+.ways li:nth-child(n + 5) {
+  grid-column: 1 / -1;
+}
+
 .ways__name {
   font-size: 1.25rem;
   font-weight: 650;
-}
-
-/* The fifth one has a row to itself. */
-.ways li:last-child {
-  grid-column: 1 / -1;
 }
 
 .ways__about,

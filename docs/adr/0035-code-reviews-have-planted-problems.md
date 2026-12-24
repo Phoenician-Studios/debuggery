@@ -16,7 +16,7 @@ A review has no single right answer, and we can't grade free text without paying
 
 ## Decision
 
-- A **Code review** has its own folder, `reviews/<id>/`, and its own page, `#/reviews/<id>`, inside Bug Hunt. It isn't a Level and has no Star. The menu keeps its five sections ([0018](0018-five-sections.md)), and the home page gets a fifth way in beside the four of [0019](0019-the-home-page-shows-the-work.md).
+- A **Code review** has its own folder, `reviews/<id>/`, and its own page, `#/reviews/<id>`, inside Bug Hunt. It isn't a Level and has no Star. The menu keeps its five sections ([0018](0018-five-sections.md)), and the home page gets another way in beside the four of [0019](0019-the-home-page-shows-the-work.md).
 - The player comments on a line by picking what kind of problem it has: correctness, security, performance, a missing test or taste. They can write the comment too, but it's for themselves and isn't graded. Then they approve the pull request or request changes.
 - Every **planted problem** is proven in CI by a Hidden test that fails, or for a missing test, by deleting the rule and seeing the pull request's own tests pass. A nit is a matter of opinion, so it needs no proof.
 - Every review has at least one **decoy**, a line that looks wrong and has a Hidden test that shows it's right.

@@ -42,6 +42,7 @@ export function shapeOf(hash: string): LoadingShape {
     parseDsaRoute(hash) ||
     practice?.screen === 'lesson' ||
     practice?.screen === 'interview' ||
+    practice?.screen === 'question' ||
     practice?.screen === 'track';
   return isText ? 'article' : 'list';
 }
@@ -56,7 +57,6 @@ export function placeOf(hash: string): Place {
 
   const practice = parsePracticeRoute(hash);
   if (practice?.screen === 'blueprint') return { section: 'labs', isWorkspace: true };
-  if (practice?.screen === 'interview') return { section: 'labs', isWorkspace: false };
   if (practice) return { section: 'learn', isWorkspace: practice.screen === 'problem' };
   if (isHome(hash)) return { section: null, isWorkspace: false };
 
