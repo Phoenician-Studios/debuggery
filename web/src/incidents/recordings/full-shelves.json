@@ -18,13 +18,13 @@
     "message": "The website says Earl Grey, Chamomile and Oolong are sold out, but I'm looking at 10, 12 and 16 boxes of them. I counted every tea on Monday evening and typed in the numbers myself, so they were right then. Some teas still match the shelf. The ones that don't are always too low, never too high. Is something selling our tea twice?"
   },
   "guide": {
-    "logs": "What the worker wrote down on Tuesday and Wednesday, oldest first. The worker is a program that gets new orders ready to pack. Orders reach it as messages from a queue, and delivery says how many times the queue has given out that message. exit_code=137 means the computer stopped the worker for using too much memory, which happens above 512 MB.",
+    "logs": "What the worker wrote down on Tuesday and Wednesday, oldest first. The worker is a program that gets new orders ready to pack. Orders reach it as messages from a queue, and delivery says how many times the queue has given out that message. exit_code=137 means the worker was killed from outside (128 + signal 9). Here that happens when it uses more than 512 MB of memory.",
     "filterExample": "An order number, or worker",
     "database": "What was saved, and the queue's own record. Click an order number to see everything about it."
   },
   "hints": [
     "Start with Oolong. Take its orders off Monday's count and compare that with boxes_now. How many boxes are missing, and is there an order for exactly that many?",
-    "Follow that order through the logs. Then follow T-507, which came in the same moment, was given out twice as well, and has a right count. How far had the worker got with each of them when it stopped?",
+    "Follow that order through the logs. Then follow T-508, which came in the same moment and was given out twice as well. Its tea, Sencha, has a right count. How far had the worker got with each of them when it stopped?",
     "Open src/worker.ts and go through the steps for one order. Suppose the worker stops while it makes the labels, and a new one starts again from the top. Which step should not happen a second time?"
   ],
   "fixes": [
@@ -62,7 +62,7 @@
       "summary": "Confirm the message before doing the work, so the queue never gives it out again.",
       "snippet": "await queue.confirm(message.id);\nstock.take(order.tea, order.boxes);\nawait labels.make(order);",
       "correct": false,
-      "result": "The stock would be right, but the order would be lost. When the worker stops halfway, the queue thinks it's done, nobody makes the labels, and the first to notice is the customer. This is called at-most-once delivery: never twice, sometimes not at all.",
+      "result": "The stock wouldn't be counted twice, but the order would be lost. When the worker stops halfway, the queue thinks it's done, nobody makes the labels, and the first to notice is the customer. This is called at-most-once delivery: never twice, sometimes not at all.",
       "tests": [
         {
           "name": "when the worker stops halfway through an order, the labels still get made",
@@ -193,11 +193,11 @@
     },
     {
       "at": "2026-12-09T11:40:19Z",
-      "text": "It runs out again, during T-519. Assam is now 24 boxes too low, but nobody notices, because it isn't sold out."
+      "text": "It runs out again, during T-519. When the message comes back two minutes later, Assam is 24 boxes too low. Nobody notices, because it isn't sold out."
     },
     {
       "at": "2026-12-09T12:51:00Z",
-      "text": "And again, during T-522. Earl Grey goes to 26 below zero."
+      "text": "And again, during T-522. When that message comes back, Earl Grey goes to 26 below zero."
     },
     {
       "at": "2026-12-09T13:40:00Z",
