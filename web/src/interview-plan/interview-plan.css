@@ -132,6 +132,28 @@
   font-size: 0.9rem;
 }
 
+/* Here the order matters, so every question gets a line and a number. */
+.plan-review {
+  margin: 0.25rem 0 0.9rem;
+  padding: 0 1.1rem 0 2.6rem;
+}
+
+.plan-review li::marker {
+  color: var(--ink-soft);
+}
+
+.plan-review a {
+  display: inline-block;
+  margin-right: 0.75rem;
+  padding-block: 0.4rem;
+}
+
+.plan-review li > span {
+  display: inline-block;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
 @media (min-width: 40rem) {
   .plan-list li {
     grid-template-columns: 8rem 1fr auto;
