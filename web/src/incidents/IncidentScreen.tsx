@@ -12,12 +12,14 @@ import { DatabaseEvidence } from './DatabaseEvidence.tsx';
 import { Debrief } from './Debrief.tsx';
 import { DeploysEvidence } from './DeploysEvidence.tsx';
 import { describeLatest, isMiss } from './feedback.ts';
+import { FixTests } from './FixTests.tsx';
 import { FollowBar } from './FollowBar.tsx';
 import type { Following } from './following.ts';
 import { HintList } from './HintList.tsx';
 import {
   currentScore,
   isPinned,
+  latestFix,
   replay,
   type Investigation,
   type InvestigationAction,
@@ -70,6 +72,7 @@ export function IncidentScreen({
   const { stage, moves } = investigation;
   const [firstStage] = useState(stage);
   const score = currentScore(investigation);
+  const triedFix = latestFix(incident, investigation);
   const misses = moves.filter(isMiss).length;
   const isLatestPhrased = isMiss(moves.at(-1)) && getsThePhrase(misses);
 
@@ -206,6 +209,7 @@ export function IncidentScreen({
             </span>
           </p>
         </div>
+        {triedFix && <FixTests key={triedFix.id} tests={triedFix.tests} />}
         <Question incident={incident} investigation={investigation} dispatch={dispatch} />
         {stage !== 'resolved' && <Notes notes={notes} onChange={setNotes} />}
         <PinList pins={investigation.pins} onRemove={pinBoard.toggle} />

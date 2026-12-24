@@ -131,6 +131,37 @@
   overflow-wrap: anywhere;
 }
 
+/* What the tests said about a fix */
+
+.fix-tests h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+}
+
+.fix-tests ul {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.fix-tests li {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.fix-tests__verdict {
+  color: var(--good);
+  font-weight: 600;
+}
+
+.fix-tests [data-passed='false'] .fix-tests__verdict {
+  color: var(--bad);
+}
+
 /* Notes and starting over */
 
 .incident__desk .notes p,
@@ -162,6 +193,13 @@
 
 .start-over .button {
   margin-top: 0.75rem;
+}
+
+.debrief summary {
+  width: fit-content;
+  padding: 0.4rem 0;
+  color: var(--ink-soft);
+  cursor: pointer;
 }
 
 .debrief__notes {

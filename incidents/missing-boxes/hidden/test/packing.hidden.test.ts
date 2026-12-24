@@ -6,7 +6,7 @@ import { openTestDepot, subscriber } from '../support/testDepot.ts';
 const packedIds = (depot: ReturnType<typeof openTestDepot>) =>
   depot.packingList.forDay(thursday).map(({ subscriptionId }) => subscriptionId);
 
-test('one customer no van goes to costs nobody else their box', () => {
+test('when no van goes to one customer, everyone else still gets a box', () => {
   const depot = openTestDepot([
     subscriber('S-1'),
     subscriber('S-2', { neighborhood: 'Old Mill' }),
@@ -23,7 +23,7 @@ test('the office is told about a customer no van goes to', () => {
   assert.equal(depot.officeNotes.forDay(thursday).length, 1);
 });
 
-test('replaying Thursday packs a box for everyone a van goes to', () => {
+test('in a replay of Thursday, everyone a van goes to gets a box', () => {
   const expected = subscribers
     .filter(({ weekday, pausedUntil }) => weekday === 'Thu' && pausedUntil === null)
     .filter(({ neighborhood }) => neighborhood !== 'Harbor')

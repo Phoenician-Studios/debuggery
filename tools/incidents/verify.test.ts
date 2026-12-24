@@ -40,6 +40,10 @@ describe('recordIncident', () => {
     expect(recording.deploys[0]?.changes[0]?.lines).toEqual(
       expect.arrayContaining(['-export const limit = 5;', '+export const limit = 3;']),
     );
+    expect(recording.fixes.map(({ id, tests }) => [id, tests])).toEqual([
+      ['ring-at-limit', [{ name: 'rings at the limit and not before', passed: true }]],
+      ['ring-early', [{ name: 'rings at the limit and not before', passed: false }]],
+    ]);
     expect(recording.fixDiff[0]?.lines).toContain('+  return count >= limit;');
   });
 

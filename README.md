@@ -117,7 +117,7 @@ Each incident lives in `incidents/<id>/`:
 
 | Path                   | What it is                                                                                 |
 | ---------------------- | ------------------------------------------------------------------------------------------ |
-| `incident.json`        | The alert, hints, Fix options, Preventions, timeline and explanation                       |
+| `incident.json`        | The alert, hints, Fix options, Preventions, impact, timeline and cause                     |
 | `project/`             | The service, with tests that pass and a `// @fault` marker on the cause                    |
 | `project/scenario/`    | `record.ts` plays the incident through that code and writes the logs and tables it left    |
 | `deploys/<id>/before/` | The files a deploy changed, as they were before it. Its diff runs from these to `project/` |

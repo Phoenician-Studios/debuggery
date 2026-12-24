@@ -6,6 +6,7 @@ import {
   evidenceSchema,
   incidentRecordingSchema,
   type Evidence,
+  type FixTest,
   type IncidentRecording,
 } from '../../web/src/incidents/recording.ts';
 import { locateLead } from '../leads.ts';
@@ -15,6 +16,7 @@ import { exec } from '../levels/runners/exec.ts';
 import { runnerFor } from '../levels/runners/index.ts';
 import type { Runner } from '../levels/runners/types.ts';
 import { diffFiles } from './fileDiff.ts';
+import { hiddenTestResults, reportingEnv } from './hiddenTests.ts';
 import { readIncidentSpec, type IncidentSpec } from './spec.ts';
 
 export class IncidentError extends Error {}
@@ -48,14 +50,23 @@ export async function recordIncident(
   };
   try {
     await copyTree(folders.project, folders.shipped, stripMarkers);
-    const problems = await checkTests(spec, folders, log);
+    const { problems, fixTests } = await checkTests(spec, folders, log);
     if (problems.length > 0) throw new IncidentError(problems.join('\n'));
 
     log(`${spec.id}: running the scenario`);
-    return await buildRecording(spec, folders, await runScenario(spec, folders));
+    return await buildRecording(spec, folders, {
+      evidence: await runScenario(spec, folders),
+      fixTests,
+    });
   } finally {
     await rm(scratch, { recursive: true, force: true });
   }
+}
+
+interface TestCheck {
+  problems: string[];
+  /** What the Hidden tests said about each Fix option, by its id. */
+  fixTests: Record<string, FixTest[]>;
 }
 
 /** An incident starts from a green suite that misses the bug, as most real ones do. */
@@ -63,12 +74,13 @@ async function checkTests(
   spec: IncidentSpec,
   folders: IncidentFolders,
   log: Log,
-): Promise<string[]> {
+): Promise<TestCheck> {
   const runner = runnerFor(spec.language);
   const hidden = join(folders.incident, 'hidden');
   const run = (name: string, overlays: string[]) =>
     runLayers([folders.shipped, ...overlays], join(folders.scratch, name), runner);
   const problems: string[] = [];
+  const fixTests: TestCheck['fixTests'] = {};
 
   log(`${spec.id}: running the shipped tests`);
   const shipped = await run('green', []);
@@ -87,6 +99,7 @@ async function checkTests(
       continue;
     }
     const { passed, output } = await run(`fix-${fix.id}`, [fixDir, hidden]);
+    fixTests[fix.id] = await hiddenTestResults(join(folders.scratch, `fix-${fix.id}`));
     if (fix.correct && !passed) {
       problems.push(`${spec.id}: the correct Fix option "${fix.id}" fails the tests\n${output}`);
     }
@@ -94,12 +107,12 @@ async function checkTests(
       problems.push(`${spec.id}: the wrong Fix option "${fix.id}" passes the tests`);
     }
   }
-  return problems;
+  return { problems, fixTests };
 }
 
 async function runLayers(layers: readonly string[], target: string, runner: Runner) {
   for (const layer of layers) await copyTree(layer, target);
-  return runner.run(target);
+  return runner.run(target, reportingEnv(target));
 }
 
 /** The project's record script plays the incident through the shipped code and writes what it left. */
@@ -119,7 +132,7 @@ async function runScenario(
 async function buildRecording(
   spec: IncidentSpec,
   folders: IncidentFolders,
-  evidence: Evidence,
+  { evidence, fixTests }: { evidence: Evidence } & Pick<TestCheck, 'fixTests'>,
 ): Promise<IncidentRecording> {
   const { files, fault } = await readShownFiles(spec, folders.project);
   const correctFix = spec.fixes.find(({ correct }) => correct);
@@ -129,6 +142,7 @@ async function buildRecording(
     ...spec,
     ...evidence,
     version: 1,
+    fixes: spec.fixes.map((fix) => ({ ...fix, tests: fixTests[fix.id] })),
     files,
     fault,
     leads: spec.leads.map((lead) => locateLead(lead, { files, fault })),
