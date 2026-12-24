@@ -3,7 +3,7 @@ import { flushSync } from 'react-dom';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { interviewPracticeHref, lessonHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import { designSteps, designStepsLessonId } from '../system-design/designSteps.ts';
+import { designStepsLessonId, findDesignStep } from '../system-design/designSteps.ts';
 import { FoldingStep, goToStep, type StepNumber } from '../system-design/StepSection.tsx';
 import {
   answer,
@@ -63,7 +63,7 @@ export function InterviewScreen({ interview, store }: InterviewScreenProps) {
         In an interview you’d have about {minutesOf(interview)} minutes, and you’d do most of the
         talking. Say your answer out loud, write down the main points, and then compare. It follows
         the <a href={lessonHref(designStepsLessonId)}>five steps for any design</a>. Nothing is
-        scored, and what you write stays in this browser.
+        scored. You can stop after any step, and what you write stays in this browser.
       </p>
       {stepNumbers.map((step) => {
         const isCompared = answers.compared.includes(step);
@@ -80,6 +80,7 @@ export function InterviewScreen({ interview, store }: InterviewScreenProps) {
           >
             <StepAnswer
               step={interview.steps[step]}
+              result={findDesignStep(step).result}
               text={answers.texts[step] ?? ''}
               isCompared={isCompared}
               had={answers.had}
@@ -89,7 +90,7 @@ export function InterviewScreen({ interview, store }: InterviewScreenProps) {
             />
             {isCompared && (
               <button type="button" className="button" onClick={() => goTo(next ?? null)}>
-                Next: {next ? designSteps[next - 1]?.name : 'Your interview'}
+                Next: {next ? findDesignStep(next).name : 'Your interview'}
               </button>
             )}
           </FoldingStep>
