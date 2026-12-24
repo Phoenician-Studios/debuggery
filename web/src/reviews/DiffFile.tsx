@@ -1,4 +1,5 @@
-import { Fragment, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { CodeText } from '../bug-hunt/CodeText.tsx';
 import type { LineSelection } from '../bug-hunt/useLineSelection.ts';
 import { FileTab } from '../code/FileTab.tsx';
@@ -28,47 +29,43 @@ export function DiffFile({ file, selection, commentedLines, below }: DiffFilePro
   const [unfolded, setUnfolded] = useState<readonly number[]>([]);
   const stretches = foldUnchanged(rows, commentedLines);
 
+  /** Shows the lines and moves focus to the first, because the button is gone. */
+  function unfold(newLines: readonly number[]) {
+    flushSync(() => setUnfolded([...unfolded, ...newLines]));
+    const [line] = newLines;
+    if (line) document.getElementById(lineElementId({ file: path, line }))?.focus();
+  }
+
   return (
     <figure className="code-file">
       <figcaption>
         <FileTab name={path} />
       </figcaption>
       <ol className="code-file__lines">
-        {stretches.map(({ rows: stretch, isFolded }) => {
-          const start = stretch[0]?.line ?? 0;
-          if (isFolded && !unfolded.includes(start)) {
+        {/* One flat list, so that a line stays the same element when the folds around it change. */}
+        {stretches.flatMap(({ rows: stretch, isFolded }) => {
+          const inside = stretch.map(({ line }) => line);
+          const [first = 0] = inside;
+          if (isFolded && !unfolded.some((line) => inside.includes(line))) {
             return (
-              <li key={`fold-${start}`}>
-                <button
-                  type="button"
-                  className="review-fold"
-                  onClick={() => setUnfolded([...unfolded, start])}
-                >
+              <li key={`fold-${first}`}>
+                <button type="button" className="review-fold" onClick={() => unfold(inside)}>
                   Show {stretch.length} unchanged lines
                 </button>
               </li>
             );
           }
-          return (
-            <Fragment key={start}>
-              {stretch.map((row) => (
-                <li
-                  key={row.line}
-                  id={lineElementId({ file: path, line: row.line })}
-                  className="review-row"
-                  tabIndex={-1}
-                >
-                  <Row
-                    path={path}
-                    row={row}
-                    colored={colored?.[row.line - 1]}
-                    selection={selection}
-                  />
-                  {below(row.line)}
-                </li>
-              ))}
-            </Fragment>
-          );
+          return stretch.map((row) => (
+            <li
+              key={row.line}
+              id={lineElementId({ file: path, line: row.line })}
+              className="review-row"
+              tabIndex={-1}
+            >
+              <Row path={path} row={row} colored={colored?.[row.line - 1]} selection={selection} />
+              {below(row.line)}
+            </li>
+          ));
         })}
       </ol>
     </figure>

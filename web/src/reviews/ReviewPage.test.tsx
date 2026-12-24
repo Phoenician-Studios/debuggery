@@ -183,6 +183,14 @@ describe('a code review', () => {
     expect(screen.queryByText(/BEGIN/)).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /^Show \d+ unchanged lines$/ }));
     expect(screen.getByRole('button', { name: /BEGIN/ })).toBeInTheDocument();
+    expect(document.activeElement).toHaveClass('review-row');
+  });
+
+  it('keeps focus on a line that was folded away, once it has a comment', async () => {
+    const { user } = await openReview();
+    await user.click(screen.getByRole('button', { name: /^Show \d+ unchanged lines$/ }));
+    await comment(user, /BEGIN/, 'Taste');
+    expect(screen.getByRole('button', { name: /BEGIN/ })).toHaveFocus();
   });
 });
 
