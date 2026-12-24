@@ -1,6 +1,5 @@
 /**
- * Writes a page into the build for every lesson that has its own address, and the sitemap that lists
- * them. `pnpm build` runs it after Vite. See docs/adr/0037-lessons-have-pages-of-their-own.md.
+ * Writes a page into the build for every lesson, and the sitemap that lists them. `pnpm build` runs it after Vite. See docs/adr/0037-lessons-have-pages-of-their-own.md.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -32,9 +31,6 @@ try {
   const { App } = await load<typeof import('../../web/src/App.tsx')>('/src/App.tsx');
   const { lessons } =
     await load<typeof import('../../web/src/lessons/catalog.ts')>('/src/lessons/catalog.ts');
-  const { hasOwnPage } = await load<typeof import('../../web/src/lessons/builtLessons.ts')>(
-    '/src/lessons/builtLessons.ts',
-  );
   const { openBuiltLesson } = await load<
     typeof import('../../web/src/lessons/openBuiltLesson.tsx')
   >('/src/lessons/openBuiltLesson.tsx');
@@ -49,7 +45,7 @@ try {
     await load<typeof import('../../web/src/lessons/tracks.ts')>('/src/lessons/tracks.ts');
 
   const addresses = ['/'];
-  for (const lesson of lessons.filter(({ id }) => hasOwnPage(id))) {
+  for (const lesson of lessons) {
     const parts = await loadLessonParts(lesson);
     const [opening] = parts;
     if (opening?.kind !== 'prose') throw new Error(`${lesson.id} has to open with text`);

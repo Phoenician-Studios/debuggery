@@ -142,7 +142,7 @@ It has a price. The first transaction keeps its database connection while it's s
 
 Don't send an email or a message to a queue in the middle of a transaction. If the commit fails, it's gone out about something that never happened. Publish an event instead, and listen with `@TransactionalEventListener`. By default that runs only after a successful commit.
 
-If the server stops right between the commit and the email, the email is lost. When that isn't acceptable, save the message to a table in the same transaction, and let a separate job send what's in the table. That's called the [outbox pattern](/#/lessons/system-two-systems).
+If the server stops right between the commit and the email, the email is lost. When that isn't acceptable, save the message to a table in the same transaction, and let a separate job send what's in the table. That's called the [outbox pattern](/lessons/system-two-systems).
 
 ## All the settings
 

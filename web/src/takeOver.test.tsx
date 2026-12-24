@@ -62,7 +62,7 @@ it('matches the page, even for a reader the build knows nothing about', async ()
   expect(await screen.findByText('You’ve read this one.')).toBeInTheDocument();
 });
 
-it.each(['db-lost-updates', 'spring-connection-pools', 'react-state', 'python-lists'])(
+it.each(['db-lost-updates', 'spring-connection-pools', 'react-state', 'python-lists', 'event-loop'])(
   'matches the page of %s, with its drawing and experiment there from the start',
   async (id) => {
     window.history.replaceState(null, '', `/lessons/${id}`);

@@ -44,7 +44,7 @@ Work in this order:
 
 Step 2 is the one people skip. A test that you've never seen fail may not test anything. It could call the wrong function, or check a case that was fine all along, as the 90 minutes do here.
 
-In a real project, a test runner such as Vitest or JUnit replaces `check`. [Unit tests](/#/lessons/testing) shows how to choose the cases.
+In a real project, a test runner such as Vitest or JUnit replaces `check`. [Unit tests](/lessons/testing) shows how to choose the cases.
 
 ## Make it a good one
 

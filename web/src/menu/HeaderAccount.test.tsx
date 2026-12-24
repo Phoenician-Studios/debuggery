@@ -25,8 +25,8 @@ describe('HeaderAccount', () => {
   });
 
   it.each([
-    ['a lesson with a page of its own', '/lessons/java-arrays', '/lessons/java-arrays'],
-    ['any other page', '/#/lessons/sorting', null],
+    ['a lesson', '/lessons/java-arrays', '/lessons/java-arrays'],
+    ['any other page', '/#/learn', null],
   ])('says where to come back to from %s', (_, address, page) => {
     render(<HeaderAccount address={address} session={signedOut} isWorkspace={false} />);
     const form = screen.getByRole('button').closest('form') ?? undefined;

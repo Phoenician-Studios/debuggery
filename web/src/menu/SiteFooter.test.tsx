@@ -7,7 +7,7 @@ import { SiteFooter } from './SiteFooter.tsx';
 afterEach(cleanup);
 
 it('links to the feedback form, with the page it was opened from', async () => {
-  const { container } = render(<SiteFooter address="/#/lessons/closures" />);
+  const { container } = render(<SiteFooter address="/lessons/closures" />);
   expect(screen.getByRole('link', { name: 'Feedback' })).toHaveAttribute(
     'href',
     '/#/feedback/lessons/closures',

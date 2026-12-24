@@ -120,7 +120,7 @@ The part in the middle that every server listens to is **publish/subscribe**, or
 - **How late can it be?** If a minute is fine, poll. It's the easiest to build, to cache and to debug.
 - **Does the client talk back?** If it only listens, use SSE. If it sends all the time, use WebSockets.
 - **How many connections stay open?** A server can hold tens of thousands of quiet ones, but each takes memory, and the load balancer has to be told not to cut them off. Spread them by the number of open connections, and not in turn.
-- **What happens at a release?** Everybody on that server is cut off at once and connects again at once. Restart a few servers at a time, and let clients wait a random moment first, as with [retries](/#/lessons/system-retries).
+- **What happens at a release?** Everybody on that server is cut off at once and connects again at once. Restart a few servers at a time, and let clients wait a random moment first, as with [retries](/lessons/system-retries).
 - **Who may listen?** Check who's asking when the connection opens. For WebSockets, also check the `Origin` header, because other sites can open one too, and the browser may send your visitor's cookies along. That attack is called cross-site WebSocket hijacking. `EventSource` can't add an `Authorization` header, so SSE usually relies on a cookie.
 - **How many tabs?** Over HTTP/1.1 a browser opens only six connections to one site, counting all its tabs. With SSE, a seventh tab waits until one of the others closes. HTTP/2 doesn't have that limit.
 

@@ -20,7 +20,7 @@ give up after half a second: 40
 
 If the service had been switched off, every call would have failed at once and the site would have shown trains without platforms. Being slow did more damage than being broken.
 
-A timeout turns slow back into broken. Set one on every call that leaves your process, databases included, and check what your library does without one. Some wait forever. Choose it from how long the call really takes: a little above what the slowest one in a hundred needs on a normal day. [Averages and percentiles](/#/lessons/math-percentiles) shows how to find that number.
+A timeout turns slow back into broken. Set one on every call that leaves your process, databases included, and check what your library does without one. Some wait forever. Choose it from how long the call really takes: a little above what the slowest one in a hundred needs on a normal day. [Averages and percentiles](/lessons/math-percentiles) shows how to find that number.
 
 ## Retries multiply
 

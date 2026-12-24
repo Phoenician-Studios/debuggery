@@ -115,7 +115,7 @@ console.log(degrees);
 [ 9, 18, 21 ]
 ```
 
-Without a function, `sort` and `toSorted` compare items as text, and 18 comes before 9. So always give them one for numbers. [Sorting with a comparator](/#/lessons/sorting) explains how to do it right.
+Without a function, `sort` and `toSorted` compare items as text, and 18 comes before 9. So always give them one for numbers. [Sorting with a comparator](/lessons/sorting) explains how to do it right.
 
 ## Comparing arrays
 

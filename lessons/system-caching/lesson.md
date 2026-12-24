@@ -21,7 +21,7 @@ for (const hitRate of [0, 90, 98, 99]) {
 99% hits: 50 a second reach the database
 ```
 
-Look at the last two lines. Going from 99% to 98% sounds like nothing, and it doubles the work for the database. After a while the database is only big enough for what the cache lets through. Then a cache that restarts empty can take the whole site down. To see what a better hit rate is worth in time, try [the lesson on expected value](/#/lessons/math-expected-value).
+Look at the last two lines. Going from 99% to 98% sounds like nothing, and it doubles the work for the database. After a while the database is only big enough for what the cache lets through. Then a cache that restarts empty can take the whole site down. To see what a better hit rate is worth in time, try [the lesson on expected value](/lessons/math-expected-value).
 
 ## Every cache is sometimes wrong
 

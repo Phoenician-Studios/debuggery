@@ -57,7 +57,7 @@ console.log('left in the queue:', queue.length);
 left in the queue: 0
 ```
 
-Sam gets two emails. You could tell the queue first and do the work second, and then a crash means Sam gets none. Most queues promise that a message arrives at least once, and leave the rest to you. So give each message an id and make the work [idempotent](/#/lessons/system-idempotency), so that doing it twice does no harm.
+Sam gets two emails. You could tell the queue first and do the work second, and then a crash means Sam gets none. Most queues promise that a message arrives at least once, and leave the rest to you. So give each message an id and make the work [idempotent](/lessons/system-idempotency), so that doing it twice does no harm.
 
 ## The message that never works
 

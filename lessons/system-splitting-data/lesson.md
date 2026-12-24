@@ -37,7 +37,7 @@ It isn't free. "Who ran the furthest this week?" now has to ask all four and com
 
 ## Adding a fifth database
 
-`user % 4` works until you need five. [Remainders and modulo](/#/lessons/math-remainders) shows what happens then: change the number you divide by, and most things land somewhere new. While the data is on the move, everything is slow.
+`user % 4` works until you need five. [Remainders and modulo](/lessons/math-remainders) shows what happens then: change the number you divide by, and most things land somewhere new. While the data is on the move, everything is slow.
 
 **Consistent hashing** avoids that. Picture a circle, like a clock face, called the hash ring. Each database gets a lot of spots on it, called virtual nodes. They're picked by a hash, which turns any text into a number that looks random. A user also gets a spot, and belongs to the first database you meet going clockwise. A new database only takes over the stretches just before its own spots, and everyone else stays where they were.
 
@@ -116,7 +116,7 @@ Treat such a key differently. Cache it, or give it a database to itself, or keep
 - **Do you need it yet?** Try the cheaper things first: indexes, a cache, a bigger machine, moving old data out of the way. Splitting is hard to undo, and every query you write afterwards has to live with it.
 - **What did one database do for you?** A transaction across two shards isn't a simple transaction any more. Keeping an email address unique is hard when the users are in four places. Numbering rows 1, 2, 3 doesn't work either, so use random ids.
 - **The key is close to permanent.** Changing it means moving everything while people use it. Look at your most common queries before you choose.
-- **More databases, more bad days.** With 20 of them, one is having trouble far more often. [Probability](/#/lessons/math-probability) has the numbers. Each shard needs its own replica.
+- **More databases, more bad days.** With 20 of them, one is having trouble far more often. [Probability](/lessons/math-probability) has the numbers. Each shard needs its own replica.
 - **Could you split by feature first?** Moving the chat messages to a database of their own may buy years, and nothing else has to change.
 
 **Try it:** in the second example, give each database 1 spot and not 100. Print who the users belonged to before they moved. Why would you rather have many spots?

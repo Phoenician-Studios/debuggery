@@ -78,7 +78,7 @@ console.log(averageTime(10, 0.45).toFixed(0));
 18
 ```
 
-Twice the servers made it more than five times as fast. It works in the other direction too. Lose one of two servers that are each 60% busy, and the one that's left would have to be 120% busy. Then the line grows for as long as the traffic lasts. [Message queues](/#/lessons/system-queues) covers what to do with a backlog like that.
+Twice the servers made it more than five times as fast. It works in the other direction too. Lose one of two servers that are each 60% busy, and the one that's left would have to be 120% busy. Then the line grows for as long as the traffic lasts. [Message queues](/lessons/system-queues) covers what to do with a backlog like that.
 
 ## How many at once
 
@@ -95,6 +95,6 @@ console.log(inProgress(200, 2));
 400
 ```
 
-At 200 requests a second, 50 ms each means about 10 in progress. If the database slows down and each takes 2 seconds, it's 400, with exactly the same traffic. A pool of 50 connections that looked generous is suddenly far too small. These are averages, and a burst goes above them, so a pool needs room to spare even on a good day. If callers give up and try again, there's even more to do, which is where [Timeouts and retries](/#/lessons/system-retries) picks up.
+At 200 requests a second, 50 ms each means about 10 in progress. If the database slows down and each takes 2 seconds, it's 400, with exactly the same traffic. A pool of 50 connections that looked generous is suddenly far too small. These are averages, and a burst goes above them, so a pool needs room to spare even on a good day. If callers give up and try again, there's even more to do, which is where [Timeouts and retries](/lessons/system-retries) picks up.
 
 **Try it:** in the second example, find how busy the server can get before the average time passes 50 ms.

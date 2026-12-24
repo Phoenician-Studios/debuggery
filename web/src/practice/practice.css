@@ -251,6 +251,14 @@
   }
 }
 
+/* A lesson's own page can be read without scripts, but its examples can't be changed or run. */
+@media (scripting: none) {
+  .example > .button,
+  .example .editor__note {
+    display: none;
+  }
+}
+
 .type-errors {
   margin-bottom: 1rem;
   font-size: 0.875rem;

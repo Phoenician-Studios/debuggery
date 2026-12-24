@@ -106,7 +106,7 @@ A method is **safe** if it only reads, like `GET`. It's **idempotent** if sendin
 | `POST`   | Create, or start something | No   | No         |
 | `PATCH`  | Change a part              | No   | No         |
 
-It matters when a connection drops. The client can't tell whether the request arrived, and it can only send it again without risk if the method is idempotent. For `POST`, the server has to recognize the repeat, for example by an [idempotency key](/#/lessons/system-idempotency).
+It matters when a connection drops. The client can't tell whether the request arrived, and it can only send it again without risk if the method is idempotent. For `POST`, the server has to recognize the repeat, for example by an [idempotency key](/lessons/system-idempotency).
 
 ## Keep it thin
 

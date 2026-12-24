@@ -92,7 +92,7 @@ If the program stops halfway, some pets have her old name and some the new one. 
 
 - **It doesn't mean no transactions.** DynamoDB and MongoDB both have ACID transactions over several items or documents. They cost more than single writes, so designs there try to keep what changes together in one item.
 - **It doesn't mean no schema.** If the database doesn't check the fields, your code depends on them all the same, and it meets documents from three years ago. MongoDB can check them for you if you ask it to.
-- **It doesn't mean it scales by itself.** The data is split by a key you choose. If everyone wants the same key, one server does all the work, as in [Sharding](/#/lessons/system-splitting-data).
+- **It doesn't mean it scales by itself.** The data is split by a key you choose. If everyone wants the same key, one server does all the work, as in [Sharding](/lessons/system-splitting-data).
 
 ## What to weigh up
 

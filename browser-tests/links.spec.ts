@@ -21,11 +21,11 @@ test('follows links between pages without loading the site again', async ({ page
   await page.goBack();
   await expect(page).toHaveURL(list);
 
-  await page.goto('/#/lessons/arrays');
-  await follow(page, 'Arrays in TypeScript', /\/#\/dsa\/dynamic-array\/typescript$/);
+  await page.goto('/#/dsa/python');
+  await follow(page, /^Arrays/, /\/#\/dsa\/dynamic-array\/python$/);
   await page.getByRole('contentinfo').getByRole('link', { name: 'Feedback' }).click();
-  await expect(page).toHaveURL(/\/#\/feedback\/dsa\/dynamic-array\/typescript$/);
-  await follow(page, /Back to where you were/, /\/#\/dsa\/dynamic-array\/typescript$/);
+  await expect(page).toHaveURL(/\/#\/feedback\/dsa\/dynamic-array\/python$/);
+  await follow(page, /Back to where you were/, /\/#\/dsa\/dynamic-array\/python$/);
 
   for (const [list, item] of [
     ['/#/incidents', '/#/incidents/'],

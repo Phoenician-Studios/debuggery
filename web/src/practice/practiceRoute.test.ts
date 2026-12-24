@@ -38,9 +38,8 @@ describe('parsePracticeRoute', () => {
     expect(parsePracticeRoute(address)).toEqual(route);
   });
 
-  it('gives a lesson its real address once the build writes it a page', () => {
+  it('gives a lesson the address of its page', () => {
     expect(lessonHref('java-arrays')).toBe('/lessons/java-arrays');
-    expect(lessonHref('sorting')).toBe('/#/lessons/sorting');
   });
 
   it.each(trackIds)("reads the %s track's own address", (track) => {
