@@ -1,12 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import worker from '../src/index.ts';
 import { maxCountPerDay, maxCrashesPerDay } from '../src/crashStore.ts';
-
-// The route is only there while the switch is on, and these tests are about what it does then. The
-// Workers runtime has loaded the API already, with the switch off, so it has to load again.
-vi.mock('../../shared/crashSwitch.ts', () => ({ collectsCrashes: true }));
-vi.resetModules();
-const { default: worker } = await import('../src/index.ts');
 
 const site = 'https://debuggery.test';
 const crash = {
