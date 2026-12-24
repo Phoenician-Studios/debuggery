@@ -1,17 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   currentScore,
-  investigate,
   isPinned,
   newInvestigation,
+  replay,
   type InvestigationAction,
 } from './investigation.ts';
 import { loadIncident } from './loadIncident.ts';
 import { minimumScore } from './scoring.ts';
 
 const incident = await loadIncident('charged-twice');
-const play = (...actions: InvestigationAction[]) =>
-  actions.reduce((state, action) => investigate(incident, state, action), newInvestigation);
+const play = (...actions: InvestigationAction[]) => replay(incident, actions);
 
 const rightLine: InvestigationAction = { type: 'accuse-line', line: incident.fault };
 const rightFix: InvestigationAction = { type: 'choose-fix', fixId: 'key-per-order' };
@@ -76,9 +75,8 @@ describe('investigate', () => {
     const pinned = play({ type: 'toggle-pin', pin });
     expect(isPinned(pinned, pin.id)).toBe(true);
     expect(pinned.moves).toEqual([]);
-    expect(isPinned(investigate(incident, pinned, { type: 'toggle-pin', pin }), pin.id)).toBe(
-      false,
-    );
+    const unpinned = play({ type: 'toggle-pin', pin }, { type: 'toggle-pin', pin });
+    expect(isPinned(unpinned, pin.id)).toBe(false);
   });
 
   it('ignores moves from another step, and choices that do not exist', () => {
