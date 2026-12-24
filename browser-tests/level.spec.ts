@@ -2,7 +2,7 @@ import { expect } from '@playwright/test';
 import { readRecording } from './levels.ts';
 import { expectNoAxeViolations, test } from './site.ts';
 
-test('plays the first Level from the home page to the explanation', async ({ page }) => {
+test('plays the first Level from the home page to the explanation', async ({ page, isMobile }) => {
   await page.goto('/');
   await expectNoAxeViolations(page);
 
@@ -21,9 +21,18 @@ test('plays the first Level from the home page to the explanation', async ({ pag
   await expectNoAxeViolations(page);
 
   const fix = level.fixes.find(({ correct }) => correct);
-  await page.getByRole('button', { name: fix?.summary ?? '' }).click();
+  // The panel that replaces the fixes mustn't take the second click of a double click.
+  await page.getByRole('button', { name: fix?.summary ?? '' }).dblclick();
   await expect(page.getByRole('heading', { name: 'Solved' })).toBeInViewport();
   await expect(page.getByRole('heading', { name: 'Root cause' })).toBeVisible();
+  if (!isMobile) {
+    const next = page.getByRole('link', { name: /^Next bug: / });
+    await expect(next).toBeInViewport({ ratio: 1 });
+    const lesson = page.locator('.solved').getByRole('link').first();
+    await lesson.focus();
+    const [lessonBox, nextBox] = await Promise.all([lesson.boundingBox(), next.boundingBox()]);
+    expect((lessonBox?.y ?? 0) + (lessonBox?.height ?? 0)).toBeLessThanOrEqual(nextBox?.y ?? 0);
+  }
   // On a phone the menu makes room while a Level is being solved, and then it's back.
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   await expectNoAxeViolations(page);
