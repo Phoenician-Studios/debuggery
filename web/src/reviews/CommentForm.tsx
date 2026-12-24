@@ -11,9 +11,14 @@ interface CommentFormProps {
 export function CommentForm({ onAdd, onCancel }: CommentFormProps) {
   const id = useId();
   const [note, setNote] = useState('');
+  const formRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  useEffect(() => headingRef.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    headingRef.current?.focus({ preventScroll: true });
+    // A line at the bottom of the screen would open its form out of sight.
+    formRef.current?.scrollIntoView({ block: 'nearest' });
+  }, []);
 
   useEffect(() => {
     const cancelOnEscape = ({ key }: KeyboardEvent) => key === 'Escape' && onCancel();
@@ -22,7 +27,7 @@ export function CommentForm({ onAdd, onCancel }: CommentFormProps) {
   }, [onCancel]);
 
   return (
-    <div className="comment-form" role="group" aria-labelledby={`${id}-heading`}>
+    <div ref={formRef} className="comment-form" role="group" aria-labelledby={`${id}-heading`}>
       <label htmlFor={`${id}-note`}>What would you write? (optional)</label>
       <input
         id={`${id}-note`}

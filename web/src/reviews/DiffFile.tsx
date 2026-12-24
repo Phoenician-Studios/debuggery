@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { CodeText } from '../bug-hunt/CodeText.tsx';
 import type { LineSelection } from '../bug-hunt/useLineSelection.ts';
@@ -27,6 +27,7 @@ export function DiffFile({ file, selection, commentedLines, below }: DiffFilePro
   const { path, lines, colored } = file;
   const rows = useMemo(() => readRows(lines), [lines]);
   const [unfolded, setUnfolded] = useState<readonly number[]>([]);
+  const endRef = useRef<HTMLParagraphElement>(null);
   const stretches = foldUnchanged(rows, commentedLines);
 
   /** Shows the lines and moves focus to the first, because the button is gone. */
@@ -40,6 +41,12 @@ export function DiffFile({ file, selection, commentedLines, below }: DiffFilePro
     <figure className="code-file">
       <figcaption>
         <FileTab name={path} />
+        {selection && (
+          // Every line is a button, so getting past a file takes as many tabs as it has lines.
+          <button type="button" className="skip-file" onClick={() => endRef.current?.focus()}>
+            Skip this file
+          </button>
+        )}
       </figcaption>
       <ol className="code-file__lines">
         {/* One flat list, so that a line stays the same element when the folds around it change. */}
@@ -68,6 +75,9 @@ export function DiffFile({ file, selection, commentedLines, below }: DiffFilePro
           ));
         })}
       </ol>
+      <p ref={endRef} className="visually-hidden" tabIndex={-1}>
+        End of {path}
+      </p>
     </figure>
   );
 }

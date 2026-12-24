@@ -9,7 +9,12 @@ export function useMediaQuery(query: string): boolean {
     },
     [query],
   );
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches);
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    // While the build writes a page there's no window to ask.
+    () => false,
+  );
 }
 
 export function useReducedMotion(): boolean {

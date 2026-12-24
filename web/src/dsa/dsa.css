@@ -9,6 +9,13 @@
   max-width: 59rem;
 }
 
+/* Moves over for the list of contents where the margin alone has no room for it. */
+@media (min-width: 78rem) {
+  .lesson.topic {
+    margin-right: max(16rem, (100% - 59rem) / 2);
+  }
+}
+
 .topic :is(.prose, .cost-table) {
   max-width: 44rem;
 }
@@ -26,57 +33,6 @@
 .topic h3 {
   margin-top: 2rem;
   font-size: 1.05rem;
-}
-
-.topic__contents {
-  margin-bottom: 1.25rem;
-}
-
-.topic__contents summary {
-  width: fit-content;
-  padding: 0.6rem 0;
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-
-.topic__contents ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.topic__contents .text-button {
-  padding: 0.5rem 0;
-  text-align: left;
-}
-
-@media (min-width: 88rem) {
-  /* In the margin, for as long as the page scrolls. Taking no height keeps the text where it is. */
-  .topic__contents {
-    position: sticky;
-    top: 5.5rem;
-    left: 100%;
-    float: right;
-    width: 13rem;
-    height: 0;
-    margin: 0 -15rem 0 0;
-  }
-
-  .topic__contents p {
-    margin: 0 0 0.25rem;
-    color: var(--ink-soft);
-    font-size: 0.9rem;
-  }
-
-  .topic__contents .text-button {
-    padding: 0.25rem 0;
-    font-size: 0.9rem;
-    text-decoration: none;
-  }
-
-  .topic__contents .text-button:hover {
-    text-decoration: underline;
-  }
 }
 
 /* Solid up to the top edge, so the text doesn't show above the switch as it scrolls past. */

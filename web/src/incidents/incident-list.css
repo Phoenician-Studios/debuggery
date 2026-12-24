@@ -6,7 +6,8 @@
   list-style: none;
 }
 
-.incident-list a {
+.incident-list li {
+  position: relative;
   display: grid;
   grid-template-columns: 1.75rem minmax(0, 1fr);
   gap: 0.35rem 1rem;
@@ -14,29 +15,58 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--panel);
-  color: var(--ink);
-  text-decoration: none;
 }
 
-.incident-list a:hover {
+.incident-list li:hover {
   border-color: var(--ink-soft);
   background: var(--panel-raised);
 }
 
-.incident-list a > :not(.signal-glyph) {
+.incident-list li > :not(.signal-glyph) {
   grid-column: 2;
 }
 
 .incident-list__title {
+  color: var(--ink);
   font-size: 1.2rem;
   font-weight: 650;
   line-height: 1.35;
+  text-decoration: none;
 }
 
+/* The whole card opens the incident, but only the title is the link's name. */
+.incident-list__title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-card);
+}
+
+.incident-list__title:focus-visible {
+  outline: none;
+}
+
+.incident-list__title:focus-visible::after {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Only the start, so the list is quick to look through. The incident's page has all of it. */
 .incident-list__alert {
+  display: -webkit-box;
+  overflow: hidden;
   max-width: 44rem;
   color: var(--ink-soft);
-  text-wrap: pretty;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+@media (min-width: 48rem) {
+  .incident-list__alert {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
 }
 
 .incident-list__meta {

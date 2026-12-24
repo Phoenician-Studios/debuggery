@@ -1,4 +1,5 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import { Contents } from '../contents/Contents.tsx';
 import { ExperimentSlot } from '../experiments/ExperimentSlot.tsx';
 import { trackHref } from '../practice/practiceRoute.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
@@ -22,9 +23,13 @@ interface LessonScreenProps {
   startRun?: StartRun | undefined;
 }
 
+/** With fewer sections than this, a list of them is no help. */
+const fewestToList = 3;
+
 export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenProps) {
   const track = findTrack(lesson.track);
   const headingRef = usePageHeading(track.name);
+  const sections = parts.flatMap((part) => (part.kind === 'prose' ? part.sections : []));
   const exampleNumber = (index: number) =>
     parts.slice(0, index + 1).filter((part) => part.kind === 'example').length;
 
@@ -45,6 +50,8 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
           </>
         )}
       </p>
+
+      {sections.length >= fewestToList && <Contents sections={sections} />}
 
       {parts.map((part, index) =>
         part.kind === 'prose' ? (
