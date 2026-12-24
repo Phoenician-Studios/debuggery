@@ -1,5 +1,5 @@
 import { distanceTo, wordsIn } from '../search/matchWords.ts';
-import type { Subject, SubjectPage } from './shelves.ts';
+import type { Subject, SubjectPage } from './categories.ts';
 
 export interface FoundPage {
   page: SubjectPage;

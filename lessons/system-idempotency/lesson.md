@@ -1,4 +1,4 @@
-> An operation is **idempotent** when doing it twice has the same effect as doing it once. That makes it safe to send a request again when you can't tell whether the first one worked.
+> An operation is **idempotent** when doing it several times has the same effect as doing it once. That makes it safe to send a request again when you can't tell whether the first one worked.
 
 You press Book on a campground's page just as your train enters a tunnel. The page says something went wrong. Did you get the spot?
 

@@ -1,6 +1,6 @@
-> A **service** is a class for work that isn't about one screen, such as calling an API, holding who is signed in or keeping the rules. Angular creates it and gives it to the classes that ask for it, which is called **dependency injection**.
+> A **service** is a class for work that isn't about one screen, such as calling an API, holding who is signed in or keeping the rules. Classes that need one receive it through **dependency injection**: they get the objects they depend on from outside instead of creating them.
 
-You ask for a service with `inject`. The first time, Angular creates it, and after that everyone gets the same one.
+In Angular, the part that hands them out is the injector. You ask it for a service with `inject`. With `providedIn: 'root'`, it creates the service the first time, and after that everyone gets the same one.
 
 ```ts
 import { computed, Injectable, inject, signal, Component } from '@angular/core';

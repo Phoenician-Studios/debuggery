@@ -1,6 +1,6 @@
-> An **index** is a sorted copy of one or more columns of a table, with a pointer from each entry to its row. It lets the database find rows without reading the whole table.
+> An **index** is a separate structure that holds the values of one or more columns with a pointer from each entry to its row, so the database can find rows without reading the whole table. The default kind is a **B-tree**, which keeps the values sorted.
 
-Without one, a database finds a row the way you'd find a name in an unsorted pile of cards: it looks at every one. The usual kind of index is a B-tree, which keeps the entries sorted in a shallow tree, so any value is only a few steps away.
+Without one, a database finds a row the way you'd find a name in an unsorted pile of cards: it looks at every one. A B-tree is sorted and shallow, so any value is only a few steps away.
 
 `explain` shows how PostgreSQL plans to run a query. With `analyze` it also runs it and counts the rows. The options in the examples hide the timings, which differ on every machine.
 

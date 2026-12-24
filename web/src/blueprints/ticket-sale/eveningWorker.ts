@@ -1,8 +1,9 @@
+import type { RunOrder } from '../lab/startRun.ts';
+import type { Design } from './design.ts';
 import { openingNight, secondNight } from './evening.ts';
 import { reportOn } from './report.ts';
-import type { EveningOrder } from './runEvening.ts';
 
-/** The Worker's side of `runEvening`: one design in, one report out. */
-self.addEventListener('message', ({ data }: MessageEvent<EveningOrder>) => {
-  self.postMessage(reportOn(data.design, data.night === 'second' ? secondNight : openingNight));
+/** The Worker's side of the ticket sale: one design in, one report out. */
+self.addEventListener('message', ({ data }: MessageEvent<RunOrder<Design>>) => {
+  self.postMessage(reportOn(data.design, data.rush === 'second' ? secondNight : openingNight));
 });

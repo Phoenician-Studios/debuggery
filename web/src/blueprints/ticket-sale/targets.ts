@@ -1,3 +1,4 @@
+import type { TargetResult } from '../lab/report.ts';
 import { costOf, type Design } from './design.ts';
 import type { Outcome } from './simulate.ts';
 
@@ -15,20 +16,16 @@ export type NumberId = (typeof numberIds)[number];
 export const targetIds = [...promiseIds, ...numberIds] as const;
 export type TargetId = (typeof targetIds)[number];
 
-export interface TargetResult {
-  id: TargetId;
-  isMet: boolean;
-  /** What the design managed, in the target's own unit. */
-  actual: number;
-}
-
 export function seatsSoldTwice({ seats }: Outcome): number[] {
   return Array.from({ length: seats.count }, (_, seat) => seat).filter(
     (seat) => seats.ticketsFor(seat).length > 1,
   );
 }
 
-export function checkTargets(design: Design, outcome: Outcome): TargetResult[] {
+export function checkTargets(
+  design: Design,
+  outcome: Outcome,
+): (TargetResult & { id: TargetId })[] {
   const soldTwice = seatsSoldTwice(outcome).length;
   const poorShare = outcome.requests === 0 ? 0 : outcome.poorRequests / outcome.requests;
   const soldInTime =

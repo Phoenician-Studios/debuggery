@@ -171,9 +171,33 @@
   margin: 0;
 }
 
+/* The points of a good answer, closed until somebody has tried it themselves. */
+.prose details {
+  margin: 1.25rem 0 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--good) 28%, var(--line));
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--good) 6%, var(--panel));
+}
+
 .prose summary {
+  padding: 0.75rem 1.1rem;
+  color: var(--good);
+  font-weight: 600;
   cursor: pointer;
-  color: var(--starlight);
+}
+
+.prose summary:focus-visible {
+  border-radius: var(--radius-card);
+  outline-offset: -3px;
+}
+
+.prose summary:hover {
+  text-decoration: underline;
+}
+
+.prose details > :not(summary) {
+  margin: 0;
+  padding: 0.25rem 1.25rem 1.1rem 2.25rem;
 }
 
 .problem h1,

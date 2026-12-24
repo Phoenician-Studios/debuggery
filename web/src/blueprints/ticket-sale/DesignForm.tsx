@@ -1,5 +1,5 @@
-import type { ReactNode } from 'react';
-import { NumberField } from '../NumberField.tsx';
+import { Choice, Cost, Decision } from '../lab/Decision.tsx';
+import { NumberField } from '../lab/NumberField.tsx';
 import {
   costOf,
   databaseQueries,
@@ -24,14 +24,10 @@ const usualHoldMinutes = 5;
 const usualLetInPerMinute = 1000;
 
 export function DesignForm({ design, onChange }: DesignFormProps) {
-  const cost = costOf(design);
   return (
     <section className="design-form" aria-labelledby="design-heading">
       <h3 id="design-heading">Your design</h3>
-      <p data-over={cost > budget}>
-        <strong>${cost}</strong> for the evening, of ${budget}
-        {cost > budget && '. That’s over budget.'}
-      </p>
+      <Cost cost={costOf(design)} budget={budget} period="evening" />
 
       <Decision name="Servers">
         <NumberField
@@ -137,39 +133,5 @@ export function DesignForm({ design, onChange }: DesignFormProps) {
         )}
       </Decision>
     </section>
-  );
-}
-
-function Decision({
-  name,
-  about,
-  children,
-}: {
-  name: string;
-  about?: string;
-  children: ReactNode;
-}) {
-  return (
-    <fieldset className="decision">
-      <legend>{name}</legend>
-      {about && <p>{about}</p>}
-      {children}
-    </fieldset>
-  );
-}
-
-interface ChoiceProps {
-  name: string;
-  isChosen: boolean;
-  onChoose: () => void;
-  children: ReactNode;
-}
-
-function Choice({ name, isChosen, onChoose, children }: ChoiceProps) {
-  return (
-    <label className="choice">
-      <input type="radio" name={name} checked={isChosen} onChange={onChoose} />
-      <span>{children}</span>
-    </label>
   );
 }

@@ -19,8 +19,6 @@ import { expectNoAxeViolations } from '../test/axe.ts';
 import { topics } from './catalog.ts';
 import DsaSection from './DsaSection.tsx';
 import { parseDsaRoute } from './dsaRoute.ts';
-import { subjects } from './subjects.ts';
-import { TopicsScreen } from './TopicsScreen.tsx';
 
 // The page loads the editor and draws several of them, which takes a busy machine a while.
 configure({ asyncUtilTimeout: 5_000 });
@@ -61,8 +59,10 @@ afterEach(cleanup);
 
 describe('the list', () => {
   it('links to every topic', async () => {
-    const { container } = render(<TopicsScreen subject={subjects.dsa} />);
-    expect(screen.getByRole('heading', { name: 'Data structures and algorithms' })).toHaveFocus();
+    const { container } = await open('#/dsa');
+    expect(
+      screen.getByRole('heading', { name: 'Data structures and algorithms in TypeScript' }),
+    ).toHaveFocus();
     const algorithms = within(screen.getByRole('region', { name: 'Algorithms' }));
     expect(algorithms.getByRole('link', { name: /Binary search/ })).toBeInTheDocument();
     const listed = topics.filter(({ kind }) => kind !== 'cost');
@@ -70,12 +70,24 @@ describe('the list', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('opens in the language of its address, and switches to another', async () => {
+    await open('#/dsa/java');
+    expect(
+      screen.getByRole('heading', { name: 'Data structures and algorithms in Java' }),
+    ).toBeInTheDocument();
+    const stacks = () => screen.getByRole('link', { name: /^Stacks/ });
+    expect(stacks()).toHaveAttribute('href', '#/dsa/stack/java');
+
+    await userEvent.click(screen.getByRole('radio', { name: /^Python/ }));
+    expect(window.location.hash).toBe('#/dsa/python');
+  });
+
   it('keeps Big O on a list of its own', async () => {
     const { container } = await open('#/big-o');
-    expect(screen.getByRole('heading', { name: 'Big O' })).toHaveFocus();
+    expect(screen.getByRole('heading', { name: 'Big O in TypeScript' })).toHaveFocus();
     const links = screen.getAllByRole('link', { name: / min$/ });
     expect(links.map((link) => link.getAttribute('href'))).toEqual(
-      topics.filter(({ kind }) => kind === 'cost').map(({ id }) => `#/big-o/${id}`),
+      topics.filter(({ kind }) => kind === 'cost').map(({ id }) => `#/big-o/${id}/typescript`),
     );
     await expectNoAxeViolations(container);
   });
@@ -93,6 +105,17 @@ describe('a topic', () => {
     expect(screen.getByRole('radio', { name: /TypeScript/ })).toBeChecked();
     expect(screen.getByRole('heading', { name: 'In TypeScript 7.1' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('leads back to the list in the language it is in', async () => {
+    await open('#/dsa/java');
+    await userEvent.click(screen.getByRole('link', { name: /^Tries/ }));
+    await userEvent.click(
+      await screen.findByRole('link', { name: '← Data structures and algorithms' }),
+    );
+    expect(
+      await screen.findByRole('heading', { name: 'Data structures and algorithms in Java' }),
+    ).toBeInTheDocument();
   });
 
   it('switches language, changes the address and remembers the choice', async () => {
@@ -182,7 +205,10 @@ describe('a page about costs', () => {
     const { container } = await open('#/big-o/memory');
     expect(await screen.findByRole('heading', { name: 'Two examples' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'What it costs' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '← Big O' })).toHaveAttribute('href', '#/big-o');
+    expect(screen.getByRole('link', { name: '← Big O' })).toHaveAttribute(
+      'href',
+      '#/big-o/typescript',
+    );
     await expectNoAxeViolations(container);
   });
 

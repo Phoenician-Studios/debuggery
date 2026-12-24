@@ -1,5 +1,5 @@
 import type { Depth } from './depth.ts';
-import type { Shelf, Subject, SubjectPage } from './shelves.ts';
+import type { Category, Subject, SubjectPage } from './categories.ts';
 
 export interface StartingPoint {
   /** The first page at that depth that isn't read yet, or the first one when they all are. */
@@ -18,8 +18,11 @@ export function startingPoint(
   return first && { first, pages };
 }
 
-/** Moves the subjects that have nothing at a depth to the end of their shelf. */
-export function sortForDepth({ subjects }: Shelf, depth: Depth | undefined): readonly Subject[] {
+/** Moves the subjects that have nothing at a depth to the end of their category. */
+export function sortForDepth(
+  { subjects }: Pick<Category, 'subjects'>,
+  depth: Depth | undefined,
+): readonly Subject[] {
   if (!depth) return subjects;
   const isMissing = ({ pages }: Subject) => !pages.some((page) => page.depth === depth);
   return subjects.toSorted((a, b) => Number(isMissing(a)) - Number(isMissing(b)));

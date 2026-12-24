@@ -1,6 +1,6 @@
-import { firstDesign } from '../blueprints/ticket-sale/design.ts';
-import { saveSession } from '../blueprints/ticket-sale/savedSession.ts';
-import { newSession } from '../blueprints/ticket-sale/session.ts';
+import { saveSession } from '../blueprints/lab/savedSession.ts';
+import { newSession } from '../blueprints/lab/session.ts';
+import { ticketSaleFormat } from '../blueprints/ticket-sale/sessionFormat.ts';
 import { expect, it } from 'vitest';
 import { blueprints } from '../blueprints/catalog.ts';
 import { saveSolvedBlueprint } from '../blueprints/solved.ts';
@@ -73,15 +73,15 @@ it('lists an incident as unfinished until it is resolved', async () => {
 it('lists a lab as unfinished from its first Run until it is solved', () => {
   const store = inMemoryStore();
   const lab = required(blueprints[0], 'a lab');
-  saveSession(store, newSession);
+  saveSession(store, ticketSaleFormat, newSession(ticketSaleFormat.firstDesign));
   expect(overviewOf(store).unfinished).toEqual([]);
-  saveSession(store, {
-    ...newSession,
+  saveSession(store, ticketSaleFormat, {
+    ...newSession(ticketSaleFormat.firstDesign),
     runs: [
       {
         number: 1,
-        design: firstDesign,
-        night: 'opening',
+        design: ticketSaleFormat.firstDesign,
+        rush: 'first',
         guess: null,
         result: { targets: [], answeredWithin: 10 },
       },

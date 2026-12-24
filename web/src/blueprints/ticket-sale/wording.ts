@@ -1,3 +1,5 @@
+import { count, percent } from '../lab/format.ts';
+import type { NumberWording, PromiseWording, WeakSpotWording } from '../lab/lab.ts';
 import { databaseQueries, type Design } from './design.ts';
 import {
   budget,
@@ -9,94 +11,93 @@ import {
 } from './targets.ts';
 import { timings } from './timings.ts';
 import type { WeakSpotId } from './weakSpots.ts';
-import { count, percent } from './words.ts';
 
 /** The targets about what must never happen. */
-export const promiseWording: Record<
-  PromiseId,
-  { goal: string; actual: (value: number) => string }
-> = {
-  'one-ticket-per-seat': {
+export const promises: readonly (PromiseWording & { id: PromiseId })[] = [
+  {
+    id: 'one-ticket-per-seat',
     goal: 'No seat is sold twice',
     actual: (seats) => (seats === 1 ? '1 seat sold twice' : `${count(seats)} seats sold twice`),
   },
-  'keeps-paid-seats': {
+  {
+    id: 'keeps-paid-seats',
     goal: 'Nobody pays for a seat they’ve lost',
     actual: (people) =>
       people === 1
         ? '1 person paid for a lost seat'
         : `${count(people)} people paid for a lost seat`,
   },
-};
+];
 
 /** The targets with a number to reach, or to stay under. */
-export const numberWording: Record<
-  NumberId,
-  { name: string; goal: string; actual: (value: number) => string }
-> = {
-  sells: {
+export const numbers: readonly (NumberWording & { id: NumberId })[] = [
+  {
+    id: 'sells',
     name: `Seats sold in ${sellWithinMinutes} minutes`,
     goal: `Goal: ${count(seatsToSell)} or more`,
     actual: count,
+    short: (seats) => `${count(seats)} sold`,
   },
-  answers: {
+  {
+    id: 'answers',
     name: `Requests failed or over ${timings.quickAnswer} s`,
     goal: `Goal: ${percent(mostPoorRequests)} or less`,
     actual: percent,
+    short: (share) => `${percent(share)} slow or failed`,
   },
-  budget: {
+  {
+    id: 'budget',
     name: 'Cost of the evening',
     goal: `Goal: $${budget} or less`,
     actual: (dollars) => `$${count(dollars)}`,
+    short: (dollars) => `$${count(dollars)}`,
   },
-};
+];
 
-interface WeakSpotWording {
-  /** Short, for picking a guess. */
-  name: string;
-  /** What went wrong, without saying how to fix it. */
-  finding: string;
-  lesson: { id: string; name: string };
-}
-
-export const weakSpotWording: Record<WeakSpotId, WeakSpotWording> = {
-  servers: {
+export const weakSpots: readonly (WeakSpotWording & { id: WeakSpotId })[] = [
+  {
+    id: 'servers',
     name: 'The servers',
     finding:
       'More requests came in than the servers could work on. When people gave up on a slow one, the servers didn’t know, and did the work anyway.',
     lesson: { id: 'system-load-balancing', name: 'load balancing' },
   },
-  database: {
+  {
+    id: 'database',
     name: 'The database',
     finding:
       'The database had more to do than time to do it. Every server place waiting for it was a place nobody else could use, so the servers filled up too.',
     lesson: { id: 'system-caching', name: 'caching' },
   },
-  claims: {
+  {
+    id: 'claims',
     name: 'Two people get one seat',
     finding:
       'One seat has two tickets. Follow the two customers who bought it, and compare when each of them got the seat and paid.',
     lesson: { id: 'db-lost-updates', name: 'lost updates' },
   },
-  'claim line': {
+  {
+    id: 'claim line',
     name: 'The line to claim a seat',
     finding:
       'Claims went one at a time, for the whole hall. The line for the lock grew faster than it moved, and every request in it kept a server busy.',
     lesson: { id: 'math-queues', name: 'waiting in line' },
   },
-  'hold time': {
+  {
+    id: 'hold time',
     name: 'How long seats are kept',
     finding:
       'Look at who holds the seats in the database, and since when. Then follow someone who never paid, or who paid too late.',
     lesson: { id: 'system-estimating', name: 'estimating' },
   },
-  'waiting room': {
+  {
+    id: 'waiting room',
     name: 'The waiting room is too slow',
     finding:
       'Seats were free and buyers were outside. The site was calm because hardly anyone was let in.',
     lesson: { id: 'system-rate-limits', name: 'rate limits' },
   },
-};
+];
 
 export const claimWording: Record<Design['claim'], string> = {
   'check-then-save': 'Read the seat, then save it',

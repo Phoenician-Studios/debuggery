@@ -1,11 +1,11 @@
-import type { ReactNode } from 'react';
+import { count, percent } from '../lab/format.ts';
+import { Places } from '../lab/Places.tsx';
+import { System, SystemBox } from '../lab/SystemBox.tsx';
 import { databaseQueries, type Design } from './design.ts';
 import { Hall, HallKey } from './Hall.tsx';
-import { Places } from './Places.tsx';
 import type { Sample } from './simulate.ts';
 import { requestsPerServer } from './timings.ts';
 import { claimWording } from './wording.ts';
-import { count, percent } from './words.ts';
 
 interface SystemDiagramProps {
   design: Design;
@@ -20,23 +20,19 @@ export function SystemDiagram({ design, sample, isOutdated = false }: SystemDiag
   const { servers, database, letInPerMinute } = design;
   const seats = { sold: sample?.seatsSold ?? 0, held: sample?.seatsHeld ?? 0 };
   return (
-    <ol
-      className="system"
-      data-outdated={isOutdated}
-      aria-label="The design, in the order a request passes through it"
-    >
-      <Box name="Customers" setup="Come as soon as the sale starts">
+    <System isOutdated={isOutdated}>
+      <SystemBox name="Customers" setup="Come as soon as the sale starts">
         {sample && <p>{count(sample.arrivals)} came in these 10 seconds</p>}
-      </Box>
+      </SystemBox>
       {letInPerMinute !== null && (
-        <Box name="Waiting room" setup={`Lets in ${count(letInPerMinute)} a minute`}>
+        <SystemBox name="Waiting room" setup={`Lets in ${count(letInPerMinute)} a minute`}>
           {sample && <p>{count(sample.inWaitingRoom)} waiting outside</p>}
-        </Box>
+        </SystemBox>
       )}
-      <Box
+      <SystemBox
         name={servers === 1 ? '1 server' : `${servers} servers`}
         setup={mapSetup(design)}
-        isSwamped={isSwamped(sample?.serversBusy)}
+        busy={sample?.serversBusy}
         picture={
           <div className="racks">
             {Array.from({ length: servers }, (_, server) => (
@@ -61,11 +57,11 @@ export function SystemDiagram({ design, sample, isOutdated = false }: SystemDiag
             {count(sample.mapsFromCopy)} of {count(sample.mapsSent)} seat maps came from a copy
           </p>
         )}
-      </Box>
-      <Box
+      </SystemBox>
+      <SystemBox
         name="Database"
         setup={`${databaseQueries[database]} queries at a time`}
-        isSwamped={isSwamped(sample?.databaseBusy)}
+        busy={sample?.databaseBusy}
         picture={<Places count={databaseQueries[database]} busy={sample?.databaseBusy} />}
       >
         {sample && (
@@ -73,42 +69,16 @@ export function SystemDiagram({ design, sample, isOutdated = false }: SystemDiag
             {percent(sample.databaseBusy)} busy, {count(sample.waitingForDatabase)} waiting
           </p>
         )}
-      </Box>
-      <Box
+      </SystemBox>
+      <SystemBox
         name="Seats"
         setup={`${claimWording[design.claim]}. ${holdSetup(design)}`}
         picture={<Hall {...seats} />}
       >
         {sample && <HallKey {...seats} />}
-      </Box>
-    </ol>
+      </SystemBox>
+    </System>
   );
-}
-
-interface BoxProps {
-  name: string;
-  setup: string;
-  isSwamped?: boolean;
-  picture?: ReactNode;
-  /** How it's doing. */
-  children: ReactNode;
-}
-
-function Box({ name, setup, isSwamped = false, picture, children }: BoxProps) {
-  return (
-    <li className="system__box" data-swamped={isSwamped}>
-      <div>
-        <h3>{name}</h3>
-        <p>{setup}</p>
-      </div>
-      {picture && <div className="system__picture">{picture}</div>}
-      <div className="system__state">{children}</div>
-    </li>
-  );
-}
-
-function isSwamped(busy = 0): boolean {
-  return busy > 0.95;
 }
 
 function mapSetup({ mapAgeSeconds }: Design): string {

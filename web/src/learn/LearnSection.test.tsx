@@ -18,15 +18,17 @@ afterEach(() => {
 });
 
 describe('Learn', () => {
-  it('has a card for every track, with how much there is to read', async () => {
+  it('has a way into every track, with how much there is to read', async () => {
     const { container } = render(<LearnSection store={inMemoryStore()} />);
     expect(screen.getByRole('heading', { name: 'Learn' })).toHaveFocus();
     for (const id of trackIds) {
-      const card = required(screen.getByText(findTrack(id).name).closest('a'), 'a card');
+      const card = screen.getByRole('link', {
+        name: new RegExp(`^${findTrack(id).name}\\s.* min`),
+      });
       expect(card).toHaveAttribute('href', trackHref(id));
       expect(card).toHaveTextContent(`${lessonsIn(id).length} lessons · `);
     }
-    expect(screen.getByRole('link', { name: /Data structures/ })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /^Data structures and algorithms/ })).toHaveAttribute(
       'href',
       topicsHref('dsa'),
     );
@@ -35,6 +37,43 @@ describe('Learn', () => {
       topicsHref('big-o'),
     );
     await expectNoAxeViolations(container);
+  });
+
+  it('lists the categories, with the parts of each one a click away', async () => {
+    const store = inMemoryStore();
+    render(<LearnSection store={store} />);
+    const names = screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent);
+    expect(names).toEqual([
+      'Languages',
+      'Data structures and algorithms',
+      'Frameworks',
+      'Databases',
+      'System design',
+      'Math',
+    ]);
+    const hrefIn = (category: string, link: string) =>
+      within(screen.getByRole('region', { name: category }))
+        .getByRole('link', { name: link })
+        .getAttribute('href');
+    expect(hrefIn('Languages', 'Data structures in Java')).toBe('#/dsa/java');
+    expect(hrefIn('Data structures and algorithms', 'Hash maps')).toBe('#/dsa/hash-map');
+    expect(hrefIn('Data structures and algorithms', 'Recursion')).toBe(lessonHref('recursion'));
+    expect(hrefIn('Data structures and algorithms', 'Python')).toBe('#/dsa/python');
+    expect(hrefIn('Databases', 'Finding rows fast Everyday work')).toBe(
+      trackHref('databases', 'finding-rows-fast'),
+    );
+  });
+
+  it("shows a language's data structures on its page", () => {
+    render(<LearnSection track="java" store={inMemoryStore()} />);
+    const topics = within(
+      screen.getByRole('region', { name: 'Data structures and algorithms in Java' }),
+    );
+    expect(topics.getByRole('link', { name: 'Hash maps' })).toHaveAttribute(
+      'href',
+      '#/dsa/hash-map/java',
+    );
+    expect(topics.queryByRole('link', { name: 'Recursion' })).not.toBeInTheDocument();
   });
 
   it('says where to start, and later where the reader stopped', () => {
@@ -82,7 +121,7 @@ describe('Learn', () => {
     expect(within(screen.getByRole('search')).queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('points every card at the depth the reader chose, and remembers it', async () => {
+  it('points every subject at the depth the reader chose, and remembers it', async () => {
     const user = userEvent.setup();
     const store = inMemoryStore();
     const { container } = render(<LearnSection store={store} />);
@@ -118,7 +157,9 @@ describe('Learn', () => {
   it('says which subject to read first', () => {
     render(<LearnSection store={inMemoryStore()} />);
     expect(screen.getByRole('link', { name: /^Spring Boot/ })).toHaveTextContent('Builds on Java');
-    expect(screen.getByRole('link', { name: /^Java[^S]/ })).not.toHaveTextContent('Builds on');
+    expect(screen.getByRole('link', { name: /^Java[^S].* min/ })).not.toHaveTextContent(
+      'Builds on',
+    );
   });
 
   it("lists one track's lessons in order", async () => {
