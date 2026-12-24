@@ -4,7 +4,7 @@
   "depth": "everyday",
   "title": "Graphs",
   "summary": "Things, and the connections between them.",
-  "terms": ["adjacency list"],
+  "terms": ["adjacency list", "adjacency matrix", "topological sort"],
   "minutes": 11,
   "problems": ["fewest-stops", "plan-the-work"],
   "sizes": [

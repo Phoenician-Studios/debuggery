@@ -5,6 +5,7 @@
   "depth": "deep",
   "title": "Backtracking",
   "summary": "Try a choice, see where it leads, and take it back.",
+  "terms": ["pruning"],
   "minutes": 10,
   "problems": [],
   "sizes": [

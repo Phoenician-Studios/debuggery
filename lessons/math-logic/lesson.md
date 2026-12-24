@@ -23,7 +23,7 @@ title false, author true: { disabled: true, tempting: false, correct: true }
 title false, author false: { disabled: true, tempting: true, correct: true }
 ```
 
-The tempting version is wrong in the two middle rows, where only one thing is missing. When you move a `!` inside the brackets, `&&` becomes `||`, and `||` becomes `&&`. These are called De Morgan's laws:
+The tempting version is wrong in the two middle rows, where only one thing is missing. When you move a `!` inside the parentheses, `&&` becomes `||`, and `||` becomes `&&`. These are called De Morgan's laws:
 
 - `!(a && b)` is the same as `!a || !b`
 - `!(a || b)` is the same as `!a && !b`

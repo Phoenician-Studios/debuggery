@@ -1,4 +1,4 @@
-Keep the entries in the array itself, one per slot. If a key's slot is taken by another key, try the next slot, and the one after that, wrapping around at the end. A lookup walks the same way and stops when it finds the key or an empty slot.
+This is **open addressing**: the entries are kept in the array itself, one per slot. If a key's slot is taken by another key, try the next slot, and the one after that, wrapping around at the end. Going one slot at a time is called linear probing. A lookup walks the same way and stops when it finds the key or an empty slot.
 
 That's why you can't simply empty a slot when you delete. A key further along might have walked past it, and the next lookup would stop too early. Leave a marker that says "something was here", often called a tombstone. Lookups walk over it, and rebuilding the table clears the markers out.
 

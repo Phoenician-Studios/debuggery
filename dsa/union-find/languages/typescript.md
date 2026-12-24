@@ -28,7 +28,7 @@ true
 false
 ```
 
-This one shortens paths but doesn't compare sizes, so it's a little slower in theory. For an interview that's a fair trade, as long as you mention it.
+This one has path compression and no union by size, so it's a little slower in theory. For an interview that's a fair trade, as long as you mention it.
 
 To list the groups at the end, collect the items under their leader.
 
