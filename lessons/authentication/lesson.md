@@ -9,7 +9,7 @@ Never store a password. Store a **hash** of it: a value that's calculated from t
 An ordinary hash such as SHA-256 isn't enough. It's made to be fast, so whoever steals the table can try billions of guesses a second. A password hash needs two more things:
 
 - **It's slow on purpose.** A fraction of a second doesn't bother the person signing in. It makes every single guess expensive.
-- **It has a salt**, a random value for each person, stored next to the hash. Two people with the same password then get different hashes, and nobody can prepare a list of hashes in advance.
+- **It has a salt**, a random value for each person, stored next to the hash. Two people with the same password then get different hashes, and a **rainbow table**, a list of hashes prepared in advance, is no use.
 
 ```ts
 const bytes = (text: string) => new TextEncoder().encode(text);
@@ -39,7 +39,9 @@ Ines signs in: true
 a wrong password: false
 ```
 
-The example uses PBKDF2 because every browser has it. In a real project, use a library, and choose **Argon2id** if you can. OWASP recommends it first, and bcrypt only for older systems. The library also makes the salt, and compares in a way that doesn't give anything away through its timing.
+The example uses PBKDF2 because every browser has it. In a real project, use a library, and choose **Argon2id** if you can. OWASP recommends it first, then scrypt, and bcrypt only for older systems. The library also makes the salt, and compares in a way that doesn't give anything away through its timing.
+
+A good hash protects people after the table is stolen. The sign-in page needs protection of its own. Limit how often somebody can try, for each account and each address. Offer a second factor, such as a code from an app. Best of all are **passkeys**: the person's device signs a challenge, so there's no password to guess, steal or type into a fake page.
 
 ## Staying signed in
 
@@ -102,11 +104,15 @@ The usual compromise is two tokens. The **access token** goes with each request 
 
 For a website with its own server, a session is the simpler choice. Tokens pay off when several services have to check who's asking.
 
+In that case, don't share one secret as the example does. Every service that can check such a token could also make one. Sign with a **private key** that only the sign-in service has, and let the others check with the **public key**. The algorithms for that have names such as `RS256` and `ES256`.
+
 ## Where the browser keeps it
 
 Keep either one in a cookie with `HttpOnly`, `Secure` and `SameSite`. JavaScript can't read it there. In `localStorage`, any script on the page can, so a single [cross-site scripting](/#/lessons/browser-xss) hole is enough to copy the token and use it somewhere else.
 
 The browser adds a cookie to requests by itself, so you have to think about cross-site request forgery instead. And neither place stops an injected script from sending requests while the page is open.
+
+A phone app or another server isn't a browser, so none of this applies. It sends the token itself, in the `Authorization` header.
 
 ## Explain it
 
@@ -120,6 +126,6 @@ Answer out loud before you open the points: **would you use sessions or JWTs to 
 - That's why access tokens last for minutes, together with a refresh token that can be withdrawn.
 - A JWT is signed, not encrypted. Anyone who has it can read it. The server checks the signature, `exp`, `iss` and `aud`.
 - In a browser, both belong in an `HttpOnly` cookie and not in `localStorage`.
-- One website with its own server: sessions. Several services that check who's asking: tokens.
+- One website with its own server: sessions. Several services that check who's asking: tokens, signed with a private key, so that those services can check them and not make them.
 
 </details>

@@ -18,7 +18,11 @@
     "session vs token",
     "access token",
     "refresh token",
-    "token revocation"
+    "token revocation",
+    "passkeys",
+    "multi-factor authentication",
+    "rainbow table",
+    "RS256 vs HS256"
   ],
   "minutes": 10,
   "concepts": ["security", "http-apis"]

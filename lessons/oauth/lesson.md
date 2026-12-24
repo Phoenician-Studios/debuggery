@@ -2,7 +2,7 @@
 
 A print shop's app wants to print the photos you keep at a photo service. Without OAuth, you'd have to give the app your password. It could then read everything, change everything, and keep doing it until you change the password.
 
-With OAuth, the photo service asks you, and gives the app an **access token**. The token is only good for what you agreed to, such as reading photos. That limit is called a **scope**. It expires, and you can withdraw it without changing your password.
+With OAuth, the photo service asks you, and gives the app an **access token**. The token is only good for what you agreed to, such as reading photos. That limit is called a **scope**. The token expires soon. You can also withdraw your permission without changing your password. The app then gets no new tokens, and the one it has runs out.
 
 ## Who does what
 
@@ -64,6 +64,10 @@ a thief with a stolen code: refused: wrong verifier
 PKCE also ties the answer to the sign-in that this browser started. Nobody can slip you a code of their own and get you signed in as them. Before PKCE, apps sent a random `state` along and compared it at the end, and many still do.
 
 An app with a server of its own also has a **client secret**, which it sends along in step 5. An app that runs only in a browser or on a phone can't have one, because anybody can take the app apart and read it. For those, PKCE is required. Today's advice is to use it for the others as well.
+
+## When there's no person
+
+Sometimes one server calls another, such as a job that fetches prices every night. Nobody is there to click or agree. The server then sends its own id and secret to the authorization server, and gets an access token for itself. That's the **client credentials flow**.
 
 ## Signing in with another service
 

@@ -17,7 +17,8 @@
     "scope",
     "single sign-on",
     "social login",
-    "backend for frontend"
+    "backend for frontend",
+    "client credentials flow"
   ],
   "minutes": 10,
   "concepts": ["security", "http-apis"]
