@@ -34,7 +34,9 @@ afterAll(() => {
 });
 
 it('ships a project to the browser for every JavaScript and TypeScript Level that can run there', () => {
-  const left = recordings.filter(({ language, project }) => language !== 'java' && !project);
+  const left = recordings.filter(
+    ({ language, project }) => ['javascript', 'typescript'].includes(language) && !project,
+  );
   // One changes the time zone through process.env.TZ, which a browser has no way to do.
   // The other is written in React, and the Runner has no page to render on.
   expect(left.map(({ id }) => id).toSorted()).toEqual(['delivery-date-utc', 'price-from-before']);

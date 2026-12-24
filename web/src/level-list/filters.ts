@@ -6,6 +6,7 @@ export const languages = {
   javascript: 'JavaScript',
   typescript: 'TypeScript',
   java: 'Java',
+  python: 'Python',
 } as const;
 
 export type LanguageId = keyof typeof languages;

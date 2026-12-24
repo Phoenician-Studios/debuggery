@@ -30,6 +30,7 @@ const testCommands: Record<LevelSpec['language'], string> = {
   java: 'mvn test',
   javascript: 'node --test',
   typescript: 'node --test',
+  python: 'python3 -m unittest',
 };
 
 async function testCommand(language: LevelSpec['language'], projectDir: string): Promise<string> {

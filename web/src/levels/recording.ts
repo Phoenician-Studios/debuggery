@@ -47,7 +47,7 @@ const recordingShape = z.object({
   version: z.literal(1),
   id: slug,
   title: filledText,
-  language: z.enum(['java', 'javascript', 'typescript']),
+  language: z.enum(['java', 'javascript', 'typescript', 'python']),
   stack: filledText,
   difficulty: difficultySchema,
   topics: z.array(filledText),
