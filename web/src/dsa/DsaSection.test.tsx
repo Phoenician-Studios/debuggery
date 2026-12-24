@@ -82,6 +82,17 @@ describe('the list', () => {
     expect(window.location.hash).toBe('#/dsa/python');
   });
 
+  it('comes back from a topic in the language it was in', async () => {
+    await open('#/dsa/java');
+    await userEvent.click(screen.getByRole('link', { name: /^Tries/ }));
+    await userEvent.click(
+      await screen.findByRole('link', { name: '← Data structures and algorithms' }),
+    );
+    expect(
+      await screen.findByRole('heading', { name: 'Data structures and algorithms in Java' }),
+    ).toBeInTheDocument();
+  });
+
   it('keeps Big O on a list of its own', async () => {
     const { container } = await open('#/big-o');
     expect(screen.getByRole('heading', { name: 'Big O in TypeScript' })).toHaveFocus();
@@ -194,7 +205,10 @@ describe('a page about costs', () => {
     const { container } = await open('#/big-o/memory');
     expect(await screen.findByRole('heading', { name: 'Two examples' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'What it costs' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '← Big O' })).toHaveAttribute('href', '#/big-o');
+    expect(screen.getByRole('link', { name: '← Big O' })).toHaveAttribute(
+      'href',
+      '#/big-o/typescript',
+    );
     await expectNoAxeViolations(container);
   });
 

@@ -52,7 +52,10 @@ export default function DsaSection({
     return (
       <LostScreen
         message={`There’s no page called “${route.topicId}”.`}
-        nearby={{ name: subjects[route.subject].title, href: topicsHref(route.subject) }}
+        nearby={{
+          name: subjects[route.subject].title,
+          href: topicsHref(route.subject, route.language),
+        }}
       />
     );
   }
