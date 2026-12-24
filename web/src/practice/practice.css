@@ -157,6 +157,25 @@
   margin-top: 0.35rem;
 }
 
+/* A lesson's definition: the sentence to remember, so it looks the same everywhere. */
+.prose blockquote {
+  margin: 1.5rem 0;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--starlight);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--panel-raised);
+  font-size: 1.1rem;
+}
+
+.prose blockquote p {
+  margin: 0;
+}
+
+.prose summary {
+  cursor: pointer;
+  color: var(--starlight);
+}
+
 .problem h1,
 .lesson__end {
   display: flex;
