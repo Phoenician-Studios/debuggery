@@ -14,6 +14,9 @@
     "equality",
     "maps-and-sets"
   ],
+  "lessons": [
+    "java-equality"
+  ],
   "minutes": 5,
   "bugReport": "About one in five members with a season ticket is asked to pay when they leave the car park. The camera reads their plate correctly, and the plate is on the list of season tickets. Support compared the two plates with equals and got true. Members who typed their plate in capitals without a space have never had the problem.",
   "files": [

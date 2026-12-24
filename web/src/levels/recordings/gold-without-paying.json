@@ -15,6 +15,9 @@
     "security",
     "http-apis"
   ],
+  "lessons": [
+    "spring-validation-and-errors"
+  ],
   "minutes": 6,
   "bugReport": "The climbing gym has 212 members on the Gold plan, and 209 of them have paid for it. The other three were on Basic. Each of them saved their profile shortly before the plan changed, and nobody at the front desk touched their accounts. The profile page only has boxes for a display name and a city.",
   "files": [
