@@ -16,5 +16,5 @@
     "cache busting"
   ],
   "minutes": 6,
-  "concepts": ["caching", "http-apis"]
+  "concepts": ["http-apis"]
 }
