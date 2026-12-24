@@ -85,7 +85,7 @@ describe('the topics', () => {
 
   it('only link to lessons that exist', async () => {
     const contents = await Promise.all(topics.map(({ id }) => loadTopicContent(id)));
-    const links = JSON.stringify(contents).matchAll(/#\/lessons\/([a-z0-9-]+)/g);
+    const links = JSON.stringify(contents).matchAll(/\/lessons\/([a-z0-9-]+)/g);
     const ids = [...links].map(([, id]) => id ?? '');
     expect(ids).not.toEqual([]);
     expect(ids.filter((id) => !findLesson(id))).toEqual([]);
