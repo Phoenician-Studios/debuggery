@@ -9,6 +9,15 @@
     />
     <title>Debuggery</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      /* Going to a lesson loads a new page, which fades in. Chrome looks for this before a stylesheet
+         of its own has been read, and gives up on the fade without it. */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <script>
       // For a moment after a release, this page can be answered before its new files are everywhere.
       // Without the main script nothing else runs, so this waits and loads the page again. It's here
@@ -26,12 +35,15 @@
             return undefined;
           }
         };
+        // A lesson's text is in the page already, so it stays, and only the end of the tries is news.
+        const lesson = () => document.querySelector('#root[data-lesson] main');
         const say = (text) => {
           const notice = document.createElement('p');
           notice.className = 'notice';
           notice.setAttribute('role', 'status');
           notice.textContent = text;
-          document.getElementById('root').append(notice);
+          if (lesson()) lesson().prepend(notice);
+          else document.getElementById('root').append(notice);
         };
         const onMissing = (event) => {
           // Cloudflare adds a module script of its own, which ad blockers stop. The page works without it.
@@ -40,9 +52,13 @@
           removeEventListener('error', onMissing, true);
           const wait = nextWait();
           if (wait === undefined) {
-            say('Debuggery didn’t load. Check your connection, then reload the page.');
+            say(
+              lesson()
+                ? 'Part of this page didn’t load. You can still read it. Reload the page to get the rest.'
+                : 'Debuggery didn’t load. Check your connection, then reload the page.',
+            );
           } else {
-            say('Still loading…');
+            if (!lesson()) say('Still loading…');
             setTimeout(() => location.reload(), wait);
           }
         };

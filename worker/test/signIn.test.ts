@@ -19,11 +19,12 @@ function cookiesFrom(response: Response): Record<string, string> {
 
 const cookieHeader = (name: string, value: string) => ({ Cookie: `${name}=${value}` });
 
-const post = (path: string, headers: Record<string, string> = {}) =>
-  call(path, { method: 'POST', headers: { Origin: site, ...headers } });
+const post = (path: string, headers: Record<string, string> = {}, body?: BodyInit) =>
+  call(path, { method: 'POST', headers: { Origin: site, ...headers }, ...(body && { body }) });
 
-async function beginSignIn() {
-  const response = await post('/api/sign-in');
+/** Presses the button in the header. A lesson's page sends its own address along. */
+async function beginSignIn(page?: string) {
+  const response = await post('/api/sign-in', {}, page && new URLSearchParams({ page }));
   const cookie = cookiesFrom(response)['__Host-sign-in'] ?? '';
   const github = new URL(response.headers.get('Location') ?? '');
   return { response, cookie, github, state: github.searchParams.get('state') ?? '' };
@@ -150,6 +151,25 @@ describe('coming back from GitHub', () => {
       player: { username: 'mira-renamed' },
     });
     expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM players').first('n')).toBe(1);
+  });
+
+  it.each([
+    ['the lesson they were reading', '/lessons/java-arrays', '/lessons/java-arrays'],
+    ['Progress from anywhere else', undefined, '/#/progress'],
+    ['Progress instead of another site', '//elsewhere.example', '/#/progress'],
+    ['Progress instead of a made-up address', '/lessons/../api/sign-out', '/#/progress'],
+  ])('brings the player to %s', async (_, page, address) => {
+    const { cookie, state } = await beginSignIn(page);
+    const response = await comeBack({ code: 'good-code', state }, cookie);
+    expect(response.headers.get('Location')).toBe(address);
+  });
+
+  it('checks the address again, because a cookie can be changed', async () => {
+    const { cookie, state } = await beginSignIn('/lessons/java-arrays');
+    const changed = cookie.replace('/lessons/java-arrays', '//elsewhere');
+    expect(changed).not.toBe(cookie);
+    const response = await comeBack({ code: 'good-code', state }, changed);
+    expect(response.headers.get('Location')).toBe('/#/progress');
   });
 
   it('refuses a forged answer without asking GitHub about it', async () => {

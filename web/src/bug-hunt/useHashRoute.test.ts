@@ -55,3 +55,16 @@ it('replaces the address without adding to the history', () => {
   expect(window.history.length).toBe(steps);
   expect(onChange).toHaveBeenCalledOnce();
 });
+
+it.each([
+  ['/', '/'],
+  ['/#/bugs', '/#/bugs'],
+  ['/?from=elsewhere#/bugs', '/#/bugs'],
+  ['/lessons/java-arrays', '/lessons/java-arrays'],
+  ['/lessons/java-arrays#main', '/lessons/java-arrays'],
+  ['/lessons/java-arrays#/bugs', '/#/bugs'],
+])('is at %s as %s', (url, address) => {
+  window.history.replaceState(null, '', url);
+  expect(currentAddress()).toBe(address);
+  window.history.replaceState(null, '', '/');
+});

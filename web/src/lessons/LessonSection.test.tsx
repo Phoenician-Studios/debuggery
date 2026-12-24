@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { levels } from '../bug-hunt/catalog.ts';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
+import { lessonHref } from '../practice/practiceRoute.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -39,7 +40,7 @@ describe('Lessons', () => {
       expect(screen.queryByRole('button', { name: 'Run it' })).not.toBeInTheDocument();
       expect(screen.getByRole('link', { name: /^Next lesson: / })).toHaveAttribute(
         'href',
-        `/#/lessons/${required(second, 'a second lesson').id}`,
+        lessonHref(required(second, 'a second lesson').id),
       );
       await expectNoAxeViolations(container);
     },

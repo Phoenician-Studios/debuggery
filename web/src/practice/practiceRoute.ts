@@ -1,3 +1,4 @@
+import { hasOwnPage } from '../lessons/builtLessons.ts';
 import { trackIdSchema, type TrackId } from '../lessons/tracks.ts';
 
 /** Problems, where you write code, and Learn, where you read about it. */
@@ -21,7 +22,7 @@ export function problemHref(problemId: string): string {
 }
 
 export function lessonHref(lessonId: string): string {
-  return `${lessonsPath}/${lessonId}`;
+  return hasOwnPage(lessonId) ? `/lessons/${lessonId}` : `${lessonsPath}/${lessonId}`;
 }
 
 /** With a stage, the page opens at that part of the track. */
@@ -36,7 +37,8 @@ export function blueprintHref(blueprintId: string): string {
 const blueprintPath = /^\/#\/blueprints\/([a-z0-9-]+)\/?$/;
 const trackPath = /^\/#\/lessons\/track\/([a-z-]+)(?:\/([a-z0-9-]+))?\/?$/;
 const learnPath = /^\/#\/(learn|lessons)\/?$/;
-const practicePath = /^\/#\/(problems|lessons)(?:\/([a-z0-9-]+))?\/?$/;
+const problemPath = /^\/#\/problems(?:\/([a-z0-9-]+))?\/?$/;
+const lessonPath = /^\/(?:#\/)?lessons\/([a-z0-9-]+)\/?$/;
 
 /** Null when the address belongs to another part of the site. */
 export function parsePracticeRoute(address: string): PracticeRoute | null {
@@ -47,9 +49,10 @@ export function parsePracticeRoute(address: string): PracticeRoute | null {
   if (learnPath.test(address)) return { screen: 'learn' };
   const blueprintId = blueprintPath.exec(address)?.[1];
   if (blueprintId) return { screen: 'blueprint', blueprintId };
-  const [, section, id] = practicePath.exec(address) ?? [];
-  if (section === 'problems')
-    return id ? { screen: 'problem', problemId: id } : { screen: section };
-  if (section === 'lessons' && id) return { screen: 'lesson', lessonId: id };
-  return null;
+  const lessonId = lessonPath.exec(address)?.[1];
+  if (lessonId) return { screen: 'lesson', lessonId };
+  const problem = problemPath.exec(address);
+  if (!problem) return null;
+  const [, problemId] = problem;
+  return problemId ? { screen: 'problem', problemId } : { screen: 'problems' };
 }

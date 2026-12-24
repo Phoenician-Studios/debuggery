@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { globSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { firstLoadAssets, firstLoadBudgetKb, firstLoadProblem } from './firstLoad.ts';
@@ -10,7 +10,9 @@ const headers = readFileSync(`${dist}_headers`, 'utf8');
 const html = readFileSync(`${dist}index.html`, 'utf8');
 const problems = [
   ...playerCodePolicyProblems(headers, readdirSync(`${dist}assets`)),
-  ...pagePolicyProblems(headers, html),
+  ...globSync('**/*.html', { cwd: dist }).flatMap((page) =>
+    pagePolicyProblems(headers, readFileSync(dist + page, 'utf8'), page),
+  ),
 ];
 
 const assets = firstLoadAssets(html);

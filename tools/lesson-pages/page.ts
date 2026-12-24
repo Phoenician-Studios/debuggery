@@ -1,0 +1,82 @@
+/** Where the public finds the site. The dev site's pages name it too, so they never count as the original. */
+export const siteUrl = 'https://debuggery.io';
+
+export interface PageContents {
+  /** Tells the app which lesson to take over. */
+  lessonId: string;
+  /** The page's address, from the root of the site. */
+  address: string;
+  title: string;
+  description: string;
+  /** What the app draws for this page. */
+  body: string;
+  /** Files the page needs that index.html doesn't have, as paths inside the build. */
+  styles: readonly string[];
+  scripts: readonly string[];
+}
+
+/** Fills the built index.html with a page of its own. */
+export function writePage(indexHtml: string, page: PageContents): string {
+  const title = escapeText(page.title);
+  const description = escapeText(page.description);
+  const url = siteUrl + page.address;
+  const head = [
+    `<link rel="canonical" href="${url}" />`,
+    `<meta property="og:type" content="article" />`,
+    `<meta property="og:site_name" content="Debuggery" />`,
+    `<meta property="og:title" content="${title}" />`,
+    `<meta property="og:description" content="${description}" />`,
+    `<meta property="og:url" content="${url}" />`,
+    ...page.styles.map((file) => `<link rel="stylesheet" crossorigin href="/${file}">`),
+    ...page.scripts.map((file) => `<link rel="modulepreload" crossorigin href="/${file}">`),
+  ];
+  return [
+    [/<title>[^<]*<\/title>/g, `<title>${title}</title>`],
+    [
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/>/g,
+      `<meta name="description" content="${description}" />`,
+    ],
+    [/(?=<\/head>)/g, `${head.join('\n    ')}\n  `],
+    [
+      /<div id="root">[\s\S]*<\/div>(?=\s*<\/body>)/g,
+      `<div id="root" data-lesson="${page.lessonId}">${page.body}</div>`,
+    ],
+  ].reduce((html, [place, text]) => replaceOnce(html, place as RegExp, text as string), indexHtml);
+}
+
+function replaceOnce(html: string, place: RegExp, text: string): string {
+  const { length } = [...html.matchAll(place)];
+  if (length !== 1) throw new Error(`Expected ${place} once in index.html, not ${length} times`);
+  // A function, because `$` means something in a replacement string.
+  return html.replace(place, () => text);
+}
+
+/** The first paragraph of a lesson, which says what it's about, as plain text. */
+export function definitionIn(proseHtml: string): string {
+  const [, paragraph] = /<p>([\s\S]*?)<\/p>/.exec(proseHtml) ?? [];
+  if (!paragraph) throw new Error('A lesson has to open with its definition');
+  return unescapeText(paragraph.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ');
+}
+
+/** The list of pages that search engines read. */
+export function writeSitemap(addresses: readonly string[]): string {
+  return [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...addresses.map((address) => `  <url><loc>${siteUrl}${address}</loc></url>`),
+    '</urlset>',
+    '',
+  ].join('\n');
+}
+
+const escapes = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+
+function escapeText(text: string): string {
+  return text.replace(/[&<>"']/g, (character) => escapes[character as keyof typeof escapes]);
+}
+
+function unescapeText(html: string): string {
+  return Object.entries(escapes)
+    .toReversed()
+    .reduce((text, [character, escaped]) => text.replaceAll(escaped, character), html);
+}
