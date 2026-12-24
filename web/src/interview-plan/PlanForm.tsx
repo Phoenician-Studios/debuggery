@@ -27,8 +27,9 @@ export function PlanForm({ initial, onMake }: PlanFormProps) {
       }}
     >
       <p>
-        You get a list for each day: what to read, what to solve and what to say out loud, the most
-        important things first. It’s for somebody who already works with the language or framework.
+        You get a list for each day: what to read, what to solve and what to say out loud. The most
+        important things come first. It’s for people who already work with the language or
+        framework.
       </p>
       <Options
         legend="What kind of job is it?"
@@ -37,7 +38,7 @@ export function PlanForm({ initial, onMake }: PlanFormProps) {
         onChoose={(job) => setChoice(withJob(choice, job))}
       />
       <Options
-        legend="What will you be working with?"
+        legend="Which language or framework will they ask about?"
         options={findJob(choice.job).stacks.map(({ id, name }) => ({ value: id, name }))}
         chosen={choice.stack}
         onChoose={(stack) => setChoice({ ...choice, stack })}

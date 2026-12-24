@@ -3,7 +3,7 @@ import type { SelfMarks } from '../interview-practice/selfMarks.ts';
 import { planQuestionHref } from '../practice/practiceRoute.ts';
 import { daysAsText, type PlanChoice } from './choice.ts';
 import { isAnswered, type Finished } from './finished.ts';
-import { currentDay, gapsFor, planFor, questionsToRepeat } from './plan.ts';
+import { currentDay, gapsFor, planFor, practiceLeft, questionsToRepeat } from './plan.ts';
 import { minutesOfDay, minutesPerQuestion, type StudyDay, type Task } from './planDays.ts';
 import type { PlanPage } from './planItems.ts';
 
@@ -44,7 +44,8 @@ export function PlanDays({ choice, finished }: PlanDaysProps) {
       {hasReviewDay && (
         <ReviewDay
           number={dayCount}
-          pages={questionsToRepeat(plan, finished.marks, choice.minutesPerDay)}
+          questions={questionsToRepeat(plan, finished.marks, choice.minutesPerDay)}
+          practice={practiceLeft(plan, finished)}
           isOpen={current === studyDays.length}
         />
       )}
@@ -136,20 +137,31 @@ function QuestionList({ pages, marks }: QuestionListProps) {
 
 interface ReviewDayProps {
   number: number;
-  pages: readonly PlanPage[];
+  questions: readonly PlanPage[];
+  practice: readonly PlanPage[];
   isOpen: boolean;
 }
 
-function ReviewDay({ number, pages, isOpen }: ReviewDayProps) {
+function ReviewDay({ number, questions, practice, isOpen }: ReviewDayProps) {
   return (
-    <Day number={number} minutes={pages.length * minutesPerQuestion} isOpen={isOpen}>
+    <Day number={number} minutes={questions.length * minutesPerQuestion} isOpen={isOpen}>
       <p>
-        Nothing new today.{' '}
-        {pages.length > 0
-          ? 'Answer the questions you marked to see again, and the ones you haven’t said out loud yet.'
-          : 'You’ve answered every question in the plan and marked none to see again.'}
+        Nothing new today. Answer these out loud again, starting with the ones you marked and the
+        ones you haven’t answered yet.
       </p>
-      <QuestionList pages={pages} />
+      <QuestionList pages={questions} />
+      {practice.length > 0 && (
+        <>
+          <h3>Time left? Solve what’s still open, and talk while you work</h3>
+          <ul className="plan-questions">
+            {practice.map(({ id, title, href }) => (
+              <li key={id}>
+                <a href={href}>{title}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </Day>
   );
 }

@@ -42,7 +42,10 @@ export function currentDay({ studyDays }: Plan, { isDone }: Finished): number {
 /** More than an hour of questions is too much for the day before an interview. */
 const mostToRepeat = 20;
 
-/** For the last day: the questions marked to see again, then the ones not answered yet. */
+/**
+ * For the last day: the questions marked to see again, then the ones not answered yet, then the ones
+ * that went well.
+ */
 export function questionsToRepeat(
   { studyDays }: Plan,
   marks: SelfMarks,
@@ -51,8 +54,20 @@ export function questionsToRepeat(
   const withQuestion = studyDays.flat().flatMap(({ item }) => (item.questionId ? [item] : []));
   const marked = withQuestion.filter(({ questionId = '' }) => marks.again.includes(questionId));
   const open = withQuestion.filter(({ questionId = '' }) => !isAnswered(marks, questionId));
+  const wentWell = withQuestion.filter(({ questionId = '' }) => marks.had.includes(questionId));
   const count = Math.min(mostToRepeat, Math.floor(minutes / minutesPerQuestion));
-  return [...marked, ...open].slice(0, count);
+  return [...marked, ...open, ...wentWell].slice(0, count);
+}
+
+const mostToSolve = 3;
+
+/** For the time left on the last day: the first practice of the plan that isn't done. */
+export function practiceLeft({ studyDays }: Plan, { isDone }: Finished): PlanPage[] {
+  const practice = studyDays
+    .flat()
+    .filter(({ item, isFinished }) => item.activity === 'practice' && isFinished)
+    .map(({ item }) => item);
+  return practice.filter((item) => !isDone(item)).slice(0, mostToSolve);
 }
 
 /** What somebody has to look for elsewhere, or do differently. */

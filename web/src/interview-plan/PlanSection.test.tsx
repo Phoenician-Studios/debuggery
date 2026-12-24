@@ -96,7 +96,8 @@ describe('a plan', () => {
     expect(last.getByText(/^Nothing new today/)).toBeInTheDocument();
     const names = last.getAllByRole('link').map((link) => link.textContent);
     expect(names[0]).toMatch(/== and equals$/);
-    expect(names.some((name) => name.endsWith('Indexes'))).toBe(false);
+    expect(last.getByRole('heading', { name: /^Time left\?/ })).toBeInTheDocument();
+    expect(last.getByRole('link', { name: "My booking isn't mine" })).toBeInTheDocument();
     expect(loadMarks(store).again).toEqual(['lesson/java-equality']);
   });
 

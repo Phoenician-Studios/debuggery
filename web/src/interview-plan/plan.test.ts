@@ -7,7 +7,7 @@ import { rateLimiter } from '../interviews/rate-limiter/rateLimiter.ts';
 import { lessons } from '../lessons/catalog.ts';
 import { dailyMinutes, dayCounts, firstChoice, jobs, type PlanChoice } from './choice.ts';
 import type { Finished } from './finished.ts';
-import { currentDay, gapsFor, pagesFor, planFor, questionsToRepeat } from './plan.ts';
+import { currentDay, gapsFor, pagesFor, planFor, practiceLeft, questionsToRepeat } from './plan.ts';
 import { minutesOfDay } from './planDays.ts';
 import { interviewMinutes, type PlanPage } from './planItems.ts';
 
@@ -118,7 +118,7 @@ describe('currentDay', () => {
   });
 
   it('doesn’t wait for practice that goes on the next day', () => {
-    const started = [{ ...day(page('problem:a'))[0]!, isFinished: false }];
+    const started = day(page('problem:a')).map((task) => ({ ...task, isFinished: false }));
     expect(currentDay({ ...plan, studyDays: [started, day(page('problem:a'))] }, finished())).toBe(
       1,
     );
@@ -129,17 +129,36 @@ describe('questionsToRepeat', () => {
   const repeated = (marks: Finished['marks'], minutes = 30) =>
     questionsToRepeat(plan, marks, minutes).map(({ id }) => id);
 
-  it('starts with the ones to see again, then the ones not answered', () => {
+  it('starts with the ones to see again, then the ones not answered, then the rest', () => {
     expect(repeated({ had: [], again: [] })).toEqual(['lesson:a', 'lesson:c']);
     expect(repeated({ had: [], again: ['lesson/c'] })).toEqual(['lesson:c', 'lesson:a']);
-    expect(repeated({ had: ['lesson/a'], again: [] })).toEqual(['lesson:c']);
-    expect(repeated({ had: ['lesson/a', 'lesson/c'], again: [] })).toEqual([]);
+    expect(repeated({ had: ['lesson/a'], again: [] })).toEqual(['lesson:c', 'lesson:a']);
+    expect(repeated({ had: ['lesson/c'], again: ['lesson/a'] })).toEqual(['lesson:a', 'lesson:c']);
   });
 
   it('keeps to the time', () => {
     expect(repeated({ had: [], again: [] }, 3)).toEqual(['lesson:a']);
     const long = planFor({ ...firstChoice, days: 14, minutesPerDay: 120 });
     expect(questionsToRepeat(long, { had: [], again: [] }, 120)).toHaveLength(20);
+  });
+});
+
+describe('practiceLeft', () => {
+  const practice = (id: PlanPage['id']): PlanPage => ({ ...page(id), activity: 'practice' });
+  const started = day(practice('problem:a')).map((task) => ({ ...task, isFinished: false }));
+  const solving = {
+    ...plan,
+    studyDays: [
+      [...day(page('lesson:a')), ...started],
+      day(practice('problem:a'), practice('level:b'), practice('level:c'), practice('level:d')),
+    ],
+  };
+
+  it('is the first three that aren’t done, each once', () => {
+    const left = (...done: string[]) =>
+      practiceLeft(solving, finished(...done)).map(({ id }) => id);
+    expect(left()).toEqual(['problem:a', 'level:b', 'level:c']);
+    expect(left('problem:a', 'level:c')).toEqual(['level:b', 'level:d']);
   });
 });
 
