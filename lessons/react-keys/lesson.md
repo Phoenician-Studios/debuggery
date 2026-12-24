@@ -91,3 +91,18 @@ with a key: ""
 ```
 
 Without the key, Sam's message is one click away from being sent to Kim. With it, you don't need an effect that clears the form.
+
+## Explain it
+
+Answer out loud before you open the points: **why shouldn't you use the array index as a key?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- A key tells React which item is which from one render to the next.
+- An index names a position, not an item. After you insert, remove or sort, the same index belongs to another item.
+- React then keeps the state for the position, so what somebody typed ends up next to the wrong row.
+- Use an id from the data. `Math.random()` is worse, because every row is rebuilt on every render.
+- The index is fine for a list that never changes order, never loses a row and holds no state.
+
+</details>

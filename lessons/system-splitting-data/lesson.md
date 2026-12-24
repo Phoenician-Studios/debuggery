@@ -112,3 +112,18 @@ Treat such a key differently. Cache it, or give it a database to itself, or keep
 - **Could you split by feature first?** Moving the chat messages to a database of their own may buy years, and nothing else has to change.
 
 **Try it:** in the second example, give each database 1 spot and not 100. Print who the users belonged to before they moved. Why would you rather have many spots?
+
+## Explain it
+
+Answer out loud before you open the points: **how would you choose a shard key?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- It should spread the writes evenly. Splitting by date sends all of today's work to one shard.
+- It should keep data that's read together on one shard, so the most common query asks only one.
+- Queries that don't use the key have to ask every shard.
+- One very popular key can still overload a shard, so handle it separately.
+- Changing the key later means moving the data. First check whether an index, a cache or a bigger machine is enough.
+
+</details>

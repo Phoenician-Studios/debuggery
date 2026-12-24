@@ -33,7 +33,7 @@ One server knows Ines and the other has never met her. Nothing was wrong with th
 
 You could ask the load balancer to send each person to the same server every time, which is called a sticky session. It's a quick fix, and it comes back to bite when that server restarts and everyone on it is signed out. The lasting fix is to keep nothing in a server that the next request needs. Put the sessions in a database or a shared cache, or in a signed cookie that the browser brings along. Then any server can answer anyone, and you can add, restart or lose one without people noticing. Servers like that are called stateless.
 
-Sessions are the famous case. Files saved to the server's own disk go wrong the same way. So does a job that runs every night at 2:00, because now it runs twice.
+Sessions are the famous case. Files saved to the server's own disk go wrong the same way, so keep them in storage that every server can reach. The same goes for a job that runs every night at 2:00, because now it runs twice. Let one place decide who runs it, such as a lock in the database.
 
 ## Taking turns isn't always fair
 
@@ -108,3 +108,18 @@ All three servers share that database. When it stumbles, they all fail the check
 - **Do you need this yet?** One bigger server is simpler than three, and it goes further than most people expect. The best early reason for a second is that the first one can restart.
 
 **Try it:** in the second example, make the third server fail instantly by giving it 0 seconds. Where do most of the visitors end up now?
+
+## Explain it
+
+Answer out loud before you open the points: **what has to change in an application before it can run on two servers?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Nothing that the next request needs may be kept in one server. Such servers are called stateless.
+- Move sessions to a database, a shared cache or a signed cookie.
+- Files on the server's own disk have the same problem, so keep them in shared storage.
+- Scheduled jobs would run twice, so make sure that only one server runs them.
+- Sticky sessions are a quick fix. People still lose their session when their server restarts.
+
+</details>

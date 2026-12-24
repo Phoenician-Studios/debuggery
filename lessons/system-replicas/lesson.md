@@ -90,3 +90,18 @@ Many teams meet in the middle: several replicas, and the primary waits for any o
 - **A replica isn't a backup.** Delete the wrong table, and the replicas delete it too, a few milliseconds later.
 
 **Try it:** in the second example, set `replicaHas` to 2. Who gets sent where now?
+
+## Explain it
+
+Answer out loud before you open the points: **somebody saves a change, reloads the page and sees the old value. What happened?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- The write went to the primary, and the read went to a replica that didn't have the change yet. That's replication lag.
+- Nothing is lost, and the next reload may be right.
+- Read from the primary for a short time after somebody saves, or only from a replica that has caught up.
+- Waiting for a replica on every write, called synchronous replication, also protects against losing data in a crash, and makes every write slower.
+- A replica isn't a backup, because it repeats your mistakes too.
+
+</details>

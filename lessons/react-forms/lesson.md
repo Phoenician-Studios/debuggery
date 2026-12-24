@@ -113,3 +113,18 @@ server said no: 8
 ```
 
 Tell people when it went back, or they'll think they imagined the click. And don't use it for things that must be true, such as a payment.
+
+## Explain it
+
+Answer out loud before you open the points: **what's the difference between a controlled and an uncontrolled input?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- A controlled input gets its `value` from state, and `onChange` updates that state. React decides what's in the field.
+- An uncontrolled input keeps its own value, and you read it when the form is submitted, for example from `FormData`.
+- Use a controlled one when the screen has to react to every key, such as a preview or a counter.
+- Otherwise uncontrolled is less code.
+- Don't start a controlled input with `undefined`, or React treats it as uncontrolled at first.
+
+</details>
