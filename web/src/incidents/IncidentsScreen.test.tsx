@@ -24,6 +24,18 @@ it('lists every incident and starts a newcomer on the easiest', async () => {
   await expectNoAxeViolations(container);
 });
 
+it('names a link after the incident, without its whole report', () => {
+  const store = inMemoryStore();
+  const { id, title, minutes, alert } = required(easiest, 'an incident');
+  persistBestScores(store, { [id]: 85 });
+  render(<IncidentsScreen store={store} />);
+  const [link] = within(screen.getByRole('list')).getAllByRole('link');
+  for (const part of [title, 'easy', `About ${minutes} min`, 'Resolved, 85/100']) {
+    expect(link).toHaveAccessibleName(expect.stringContaining(part));
+  }
+  expect(link).not.toHaveAccessibleName(expect.stringContaining(alert.from));
+});
+
 it('does not name the topics, which can give the cause away', () => {
   render(<IncidentsScreen store={inMemoryStore()} />);
   expect(screen.getByRole('list')).not.toHaveTextContent(/connection pools|early returns/);

@@ -7,7 +7,7 @@ import { SignalGlyph } from './SignalGlyph.tsx';
 import '../practice/practice.css';
 import './incident-list.css';
 
-/** Every incident, each with the message that started it. */
+/** Every incident, each with the start of the message that reported it. */
 export default function IncidentsScreen({ store }: { store: KeyValueStore }) {
   const headingRef = usePageHeading();
   const bestScores = loadBestScores(store);
@@ -35,13 +35,15 @@ export default function IncidentsScreen({ store }: { store: KeyValueStore }) {
           const best = bestScores[id];
           return (
             <li key={id}>
-              <a href={incidentHref(id)}>
+              <a href={incidentHref(id)} aria-labelledby={`${id}-title ${id}-meta`}>
                 <SignalGlyph difficulty={difficulty} isResolved={best !== undefined} />
-                <span className="incident-list__title">{title}</span>
+                <span className="incident-list__title" id={`${id}-title`}>
+                  {title}
+                </span>
                 <span className="incident-list__alert">
                   {alert.from}: “{alert.message}”
                 </span>
-                <span className="incident-list__meta">
+                <span className="incident-list__meta" id={`${id}-meta`}>
                   <DifficultyLabel difficulty={difficulty} />
                   <span>About {minutes} min</span>
                   {best !== undefined && (

@@ -33,10 +33,22 @@
   line-height: 1.35;
 }
 
+/* Only the start, so the list is quick to look through. The incident's page has all of it. */
 .incident-list__alert {
+  display: -webkit-box;
+  overflow: hidden;
   max-width: 44rem;
   color: var(--ink-soft);
-  text-wrap: pretty;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+@media (min-width: 48rem) {
+  .incident-list__alert {
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
 }
 
 .incident-list__meta {
