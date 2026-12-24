@@ -1,0 +1,25 @@
+{
+  "id": "react-server-rendering",
+  "track": "react",
+  "order": 12,
+  "stage": "real-screens",
+  "buildsOn": ["react-effects"],
+  "title": "Rendering on the server",
+  "summary": "Where a page's HTML can be made, how hydration brings it to life, and why the two must match.",
+  "terms": [
+    "SSR",
+    "server-side rendering",
+    "CSR",
+    "client-side rendering",
+    "SSG",
+    "static site generation",
+    "hydration",
+    "hydration mismatch",
+    "Server Components",
+    "use client",
+    "Next.js",
+    "streaming"
+  ],
+  "minutes": 9,
+  "concepts": ["rendering", "components"]
+}

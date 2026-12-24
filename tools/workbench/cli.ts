@@ -8,6 +8,7 @@ import { existsSync } from 'node:fs';
 import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { runnerFor } from '../levels/runners/index.ts';
+import { usesReact } from '../levels/runners/react.ts';
 import type { LevelSpec } from '../levels/spec.ts';
 import { readSpec } from '../levels/verify.ts';
 import { checkAttempt } from './checkAttempt.ts';
@@ -29,7 +30,12 @@ const testCommands: Record<LevelSpec['language'], string> = {
   java: 'mvn test',
   javascript: 'node --test',
   typescript: 'node --test',
+  python: 'python3 -m unittest',
 };
+
+async function testCommand(language: LevelSpec['language'], projectDir: string): Promise<string> {
+  return (await usesReact(projectDir)) ? 'npm test' : testCommands[language];
+}
 
 async function list(): Promise<void> {
   const entries = await readdir(levelsDir, { withFileTypes: true });
@@ -56,7 +62,7 @@ async function start(levelId: string, fresh: boolean): Promise<void> {
   });
   console.log(`\n${spec.title}\n\n${spec.bugReport}\n`);
   console.log(`Your copy of the project is in ${folders.attempt}`);
-  console.log(`Run its tests there with: ${testCommands[spec.language]}`);
+  console.log(`Run its tests there with: ${await testCommand(spec.language, folders.attempt)}`);
   console.log(
     'Find the bug, fix it, and add a regression test in a new test file that fails without your fix.',
   );

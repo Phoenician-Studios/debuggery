@@ -91,6 +91,16 @@ const concepts = {
   transactions: { name: 'Transactions', about: 'Changes that are all saved or none of them.' },
   state: { name: 'State', about: 'The data a component keeps while it is on the screen.' },
   effects: { name: 'Effects', about: 'Keeping something outside in step with the state.' },
+  accessibility: {
+    name: 'Accessibility',
+    about: 'Pages that work with a keyboard and with a screen reader.',
+  },
+  css: { name: 'CSS', about: 'Which styles apply, and where the boxes go.' },
+  rendering: {
+    name: 'Rendering',
+    about: 'How a page gets on the screen, and how long that takes.',
+  },
+  events: { name: 'DOM events', about: 'Clicks and keys, and which elements hear about them.' },
   components: { name: 'Components', about: 'The parts a user interface is built from.' },
   generics: {
     name: 'Generics',
@@ -135,6 +145,7 @@ const concepts = {
   },
   replication: { name: 'Replication', about: 'Copies of the same data on several servers.' },
   debugging: { name: 'Debugging', about: 'Finding the cause of a failure and correcting it.' },
+  'code-review': { name: 'Code review', about: 'Reading a change before it is merged.' },
   testing: { name: 'Testing', about: 'Code that checks other code.' },
   reactive: {
     name: 'Reactive programming',

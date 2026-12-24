@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -33,7 +33,8 @@ describe('FeedbackScreen', () => {
     await user.type(messageBox(), '  Add Go  ');
     await user.click(sendButton());
 
-    expect(await screen.findByRole('heading', { name: /^Thanks/ })).toHaveFocus();
+    const heading = await screen.findByRole('heading', { name: /^Thanks/ });
+    await waitFor(() => expect(heading).toHaveFocus());
     expect(sent()).toEqual({ kind: 'idea', message: 'Add Go', page: '/learn/java' });
     await expectNoAxeViolations(container);
 

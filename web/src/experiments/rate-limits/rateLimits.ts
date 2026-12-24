@@ -1,4 +1,4 @@
-import type { Arrivals } from '../ArrivalChart.tsx';
+import type { Arrivals } from '../describeArrivals.ts';
 
 export type Counting = 'fixed' | 'sliding' | 'bucket';
 

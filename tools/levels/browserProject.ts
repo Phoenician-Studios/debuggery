@@ -11,7 +11,7 @@ const isTest = (path: string) => /\.test\.[jt]s$/.test(path);
 
 /** Whether players can write their own fix for this Level and test it in the browser. */
 export function runsInBrowser(spec: Pick<LevelSpec, 'language' | 'runsInBrowser'>): boolean {
-  return spec.language !== 'java' && spec.runsInBrowser !== false;
+  return ['javascript', 'typescript'].includes(spec.language) && spec.runsInBrowser !== false;
 }
 
 /**

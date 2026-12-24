@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "id": "notes-from-table-4",
+  "title": "Nobody at table 7 is allergic to nuts",
+  "language": "python",
+  "stack": "Python, standard library",
+  "difficulty": "easy",
+  "topics": [
+    "functions",
+    "lists"
+  ],
+  "concepts": [
+    "functions",
+    "references"
+  ],
+  "lessons": [
+    "python-functions"
+  ],
+  "minutes": 5,
+  "bugReport": "The kitchen gets notes that nobody gave. The first ticket after this morning's restart was right. The second was a tomato soup for table 7, and it said \"with fries, no nuts, with bread\". Nobody there has an allergy. The notes have been getting longer since. When a server types a note for a dish, that dish comes out right.",
+  "files": [
+    {
+      "path": "tickets.py",
+      "lines": [
+        "\"\"\"Turns what guests order into lines on the kitchen's tickets.\"\"\"",
+        "",
+        "from dataclasses import dataclass, field",
+        "",
+        "SIDES = {",
+        "    \"burger\": \"fries\",",
+        "    \"tomato soup\": \"bread\",",
+        "}",
+        "",
+        "",
+        "@dataclass",
+        "class Ticket:",
+        "    table: int",
+        "    allergy: str | None = None",
+        "    lines: list[str] = field(default_factory=list)",
+        "",
+        "",
+        "def add_dish(ticket: Ticket, dish: str, notes: list[str] = []) -> None:",
+        "    \"\"\"Adds a dish to the ticket, with its notes in brackets.\"\"\"",
+        "    if dish in SIDES:",
+        "        notes.append(f\"with {SIDES[dish]}\")",
+        "    if ticket.allergy:",
+        "        notes.append(f\"no {ticket.allergy}\")",
+        "    ticket.lines.append(f\"{dish} ({', '.join(notes)})\" if notes else dish)"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "tickets.py",
+    "line": 18
+  },
+  "leads": [
+    {
+      "file": "tickets.py",
+      "line": 15,
+      "reply": "default_factory calls list for each new Ticket, so every ticket has lines of its own. Look at the notes instead."
+    },
+    {
+      "file": "tickets.py",
+      "line": 23,
+      "reply": "This adds the allergy of the ticket it was given, and that's the right one. What was in notes before that?"
+    }
+  ],
+  "probes": [
+    {
+      "id": "dish",
+      "label": "Table and dish",
+      "file": "tickets.py",
+      "line": 20,
+      "hits": [
+        {
+          "step": 1,
+          "value": "(4, 'burger')"
+        },
+        {
+          "step": 3,
+          "value": "(7, 'tomato soup')"
+        },
+        {
+          "step": 5,
+          "value": "(2, 'burger')"
+        }
+      ]
+    },
+    {
+      "id": "notes",
+      "label": "Notes before this dish adds any",
+      "file": "tickets.py",
+      "line": 20,
+      "hits": [
+        {
+          "step": 2,
+          "value": "[]"
+        },
+        {
+          "step": 4,
+          "value": "['with fries', 'no nuts']"
+        },
+        {
+          "step": 6,
+          "value": "['well done']"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "none-default",
+      "summary": "Use None as the default, and make a new list from the notes inside the function.",
+      "snippet": "def add_dish(ticket: Ticket, dish: str, notes: list[str] | None = None) -> None:\n    notes = list(notes or [])",
+      "correct": true
+    },
+    {
+      "id": "list-call",
+      "summary": "Call list() for the default, so that it's a new list and not a shared literal.",
+      "snippet": "def add_dish(ticket: Ticket, dish: str, notes: list[str] = list()) -> None:",
+      "correct": false
+    },
+    {
+      "id": "clear-first",
+      "summary": "Empty the notes at the start, so that nothing is left over from the dish before.",
+      "snippet": "notes.clear()",
+      "correct": false
+    },
+    {
+      "id": "own-lines",
+      "summary": "Give each Ticket an empty list of lines when it's created, so that tickets can't share one.",
+      "snippet": "def __post_init__(self) -> None:\n    self.lines = []",
+      "correct": false
+    }
+  ],
+  "explanation": "Python evaluates a default value once, when it runs the def, and not each time the function is called. So every call without notes uses the same list. Table 4's burger appended \"with fries\" and \"no nuts\" to it, and table 7's soup started with both. The recorded values show it: the notes are already there before the soup adds any. A restart runs the def again, which makes a new empty list, and a dish with a typed note uses the server's list instead. list() doesn't help, because that call is part of the default and also runs only once. Clearing the notes first throws away what the server typed. The tickets never shared their lines: default_factory makes a new list for each one.",
+  "bestPractice": "Use None as the default and create the list inside the function. Copy a list that the caller passed before you add to it, or the caller's list changes too. Linters find this one: it's B006 in Ruff and dangerous-default-value in Pylint. A dataclass refuses a plain list as a default, which is why it has default_factory.",
+  "pattern": {
+    "name": "Mutable default argument",
+    "definition": "A default value that can be changed, such as a list or a dictionary. All calls that don't pass a value share it, so a change made in one call is still there in the next."
+  }
+}

@@ -1,6 +1,6 @@
-> **CORS**, cross-origin resource sharing, is how a server tells browsers which other websites may read its responses. Without that permission, the browser keeps the response from the page.
+> **CORS**, cross-origin resource sharing, is how a server tells browsers which other origins, such as `https://cinema.example`, may read its responses. Without that permission, the browser keeps the response from the page.
 
-It exists because of an older rule, the **same-origin policy**: JavaScript on one site can't read data from another. Otherwise any page that you open could load your mail with your cookies and read it. CORS is a way to make exceptions.
+It exists because of an older rule, the **same-origin policy**: JavaScript from one origin can't read data from another. Otherwise any page that you open could load your mail with your cookies and read it. CORS is a way to make exceptions.
 
 ## What counts as another origin
 

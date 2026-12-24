@@ -1,6 +1,7 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { Contents } from '../contents/Contents.tsx';
 import { ExperimentSlot } from '../experiments/ExperimentSlot.tsx';
+import { ExplainItAnswer } from '../interview-practice/ExplainItAnswer.tsx';
 import { trackHref } from '../practice/practiceRoute.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
@@ -9,6 +10,7 @@ import { StepPlayer } from '../steps/StepPlayer.tsx';
 import { findDesignStep } from '../system-design/designSteps.ts';
 import { findDrawing } from './drawings/drawings.ts';
 import { Example } from './Example.tsx';
+import { explainItTitle } from './explainItTitle.ts';
 import type { LessonPart } from './lesson.ts';
 import { LessonEnd } from './LessonEnd.tsx';
 import { LessonPractice } from './LessonPractice.tsx';
@@ -55,7 +57,17 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
 
       {parts.map((part, index) =>
         part.kind === 'prose' ? (
-          <ProseHtml key={index} html={part.html} />
+          part.sections.some(({ title }) => title === explainItTitle) ? (
+            <ExplainItAnswer
+              key={index}
+              page={{ source: 'lesson', pageId: lesson.id }}
+              store={store}
+            >
+              <ProseHtml html={part.html} />
+            </ExplainItAnswer>
+          ) : (
+            <ProseHtml key={index} html={part.html} />
+          )
         ) : part.kind === 'walkthrough' ? (
           <LessonDrawing key={index} name={part.name} />
         ) : part.kind === 'experiment' ? (

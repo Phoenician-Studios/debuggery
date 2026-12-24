@@ -17,7 +17,7 @@ it('brightens a galaxy as its stars are lit, and keeps one without Levels dim', 
   expect(half?.javascript).toBeGreaterThan(none?.javascript ?? NaN);
   expect(all?.javascript).toBeGreaterThan(half?.javascript ?? NaN);
   expect(none?.java).toBe(none?.javascript);
-  expect(none?.python).toBeLessThan(none?.java ?? NaN);
+  expect(none?.rust).toBeLessThan(none?.java ?? NaN);
 });
 
 it('shows a beacon for every star, lit once solved', () => {

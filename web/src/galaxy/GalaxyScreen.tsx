@@ -8,7 +8,6 @@ import type { ChartedConstellation } from './chart.ts';
 import { findGalaxy } from './galaxies.ts';
 import { GalaxyMap } from './GalaxyMap.tsx';
 import { loadRecording } from '../levels/loadRecording.ts';
-import { nextStop } from './nextStop.ts';
 import { Starlight } from './Starlight.tsx';
 import { GalaxyIndex, UniverseIndex } from './StarIndex.tsx';
 import { suggestedLevel } from './suggestedLevel.ts';
@@ -116,14 +115,7 @@ export function GalaxyScreen({
     indexRef.current?.querySelector('h1')?.focus({ preventScroll: true });
   }, [openGalaxyId]);
 
-  const nextHere =
-    galaxy &&
-    nextStop(
-      chart.filter((each) => each.galaxy.id === galaxy.id),
-      bestScores,
-    );
-  const isNewcomer = Object.keys(bestScores).length === 0;
-  const nextLevel = (isNewcomer ? undefined : nextHere?.level) ?? suggestedLevel(chart, bestScores);
+  const nextLevel = suggestedLevel(chart, bestScores, galaxyId);
   const links = {
     onHighlight: setHighlightedLevelId,
     onTravel: hasMotion ? travelTo : null,

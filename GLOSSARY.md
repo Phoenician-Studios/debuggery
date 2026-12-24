@@ -124,6 +124,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Interview practice**: the page at `#/interviews` with every "Explain it" question, asked one at a time, the System design interviews, and links to the Problems and Code reviews. It lives in `web/src/interview-practice/`. _Avoid:_ flashcards, quiz.
 
+**Interview plan**: what to do each day until an interview, made from the kind of job, the language or framework, the days left and the time a day. It lives in `web/src/interview-plan/`. _Avoid:_ course, schedule (it has no dates), study path (that's a Track).
+
 **Rush**: the busy time a Blueprint plays against a design, such as an opening night. Every Blueprint has two, and the second is busier, with something breaking in the middle. The player sees its own name, such as the evening or the second night. _Avoid:_ round (that's a Workbench interview), load test.
 
 **Run**: one Rush played against one design. The player can compare the latest Run with an earlier one, or start again from its design.

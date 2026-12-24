@@ -1,0 +1,21 @@
+{
+  "id": "browser-events",
+  "track": "browser",
+  "order": 6,
+  "stage": "a-page-that-responds",
+  "buildsOn": [],
+  "title": "DOM events",
+  "summary": "Which elements hear about a click, in what order, and how one listener can serve a whole list.",
+  "terms": [
+    "event bubbling",
+    "event capturing",
+    "event delegation",
+    "propagation",
+    "preventDefault",
+    "stopPropagation",
+    "target vs currentTarget",
+    "addEventListener"
+  ],
+  "minutes": 8,
+  "concepts": ["events"]
+}

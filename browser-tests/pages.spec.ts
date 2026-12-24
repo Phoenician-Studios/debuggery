@@ -43,3 +43,10 @@ test('loads once and still works when analytics and the API are blocked', async 
   await page.waitForTimeout(1_500);
   expect(loads).toBe(1);
 });
+
+test('keeps the footer out of sight while a page loads, so nothing jumps', async ({ page }) => {
+  await page.route('**/assets/TopicScreen-*.js', () => undefined);
+  await page.goto('/#/dsa/stack');
+  await expect(page.getByText('Loading…')).toBeAttached();
+  await expect(page.getByRole('link', { name: 'Privacy' })).not.toBeInViewport();
+});

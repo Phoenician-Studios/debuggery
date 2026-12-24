@@ -36,6 +36,11 @@ export function withMark(marks: SelfMarks, id: string, mark: SelfMark): SelfMark
   return { ...cleared, [mark]: [...cleared[mark], id] };
 }
 
+export function markOf({ had, again }: SelfMarks, id: string): SelfMark | undefined {
+  if (had.includes(id)) return 'had';
+  return again.includes(id) ? 'again' : undefined;
+}
+
 export function loadChosenSubjects(store: KeyValueStore): readonly string[] {
   return loadIds(store, subjectsKey);
 }

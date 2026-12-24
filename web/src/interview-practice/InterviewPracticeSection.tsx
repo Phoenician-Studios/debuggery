@@ -1,7 +1,12 @@
 import { useState } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import { loadChoice } from '../interview-plan/choice.ts';
 import { LostScreen } from '../LostScreen.tsx';
-import { interviewPracticeHref, questionHref } from '../practice/practiceRoute.ts';
+import {
+  interviewPlanHref,
+  interviewPracticeHref,
+  questionHref,
+} from '../practice/practiceRoute.ts';
 import { findQuestion, questions, subjects } from './catalog.ts';
 import { InterviewPracticeScreen } from './InterviewPracticeScreen.tsx';
 import { nextQuestion, questionsAbout } from './practiceOrder.ts';
@@ -21,14 +26,18 @@ import './interview-practice.css';
 interface InterviewPracticeSectionProps {
   /** Which question is open. Without one, this is the page where practice starts. */
   questionId?: string;
+  /** The question was opened from the interview plan, so that's where it leads next. */
+  isInPlan?: boolean | undefined;
   store: KeyValueStore;
 }
 
 /** Keeps track of one round of questions, from choosing the subjects to the last answer. */
 export default function InterviewPracticeSection({
   questionId: openId,
+  isInPlan = false,
   store,
 }: InterviewPracticeSectionProps) {
+  const [plan] = useState(() => loadChoice(store));
   const [chosen, setChosen] = useState<readonly QuestionSubject[]>(() => {
     const saved = loadChosenSubjects(store);
     return subjects.filter((subject) => saved.includes(subject));
@@ -42,6 +51,7 @@ export default function InterviewPracticeSection({
     const first = nextQuestion(inRound, marks, []);
     return (
       <InterviewPracticeScreen
+        plan={plan}
         chosen={chosen}
         onChoose={(subjectIds) => {
           setChosen(subjectIds);
@@ -57,21 +67,20 @@ export default function InterviewPracticeSection({
     );
   }
 
+  const home = isInPlan
+    ? { name: 'Interview plan', href: interviewPlanHref }
+    : { name: 'Interview practice', href: interviewPracticeHref };
   const question = findQuestion(openId);
   if (!question) {
-    return (
-      <LostScreen
-        message="There’s no question at this address."
-        nearby={{ name: 'Interview practice', href: interviewPracticeHref }}
-      />
-    );
+    return <LostScreen message="There’s no question at this address." nearby={home} />;
   }
 
-  const next = nextQuestion(inRound, marks, [...askedIds, openId]);
+  const next = isInPlan ? undefined : nextQuestion(inRound, marks, [...askedIds, openId]);
   return (
     <QuestionScreen
       key={openId}
       question={question}
+      home={home}
       nextHref={next && questionHref(questionId(next))}
       onLeave={(mark?: SelfMark) => {
         setAskedIds([...askedIds, openId]);

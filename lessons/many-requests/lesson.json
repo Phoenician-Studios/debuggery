@@ -1,7 +1,7 @@
 {
   "id": "many-requests",
   "track": "javascript",
-  "order": 30,
+  "order": 32,
   "stage": "busy-code",
   "buildsOn": ["async", "event-loop"],
   "title": "Limiting concurrent requests",

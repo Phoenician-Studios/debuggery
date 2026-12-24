@@ -2,6 +2,7 @@
   "id": "split-a-bill",
   "title": "Split a bill evenly",
   "stack": "TypeScript",
+  "language": "typescript",
   "difficulty": "easy",
   "concepts": ["remainders"],
   "minutes": 8,

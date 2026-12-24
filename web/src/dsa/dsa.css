@@ -30,6 +30,10 @@
   color: var(--ink-soft);
 }
 
+.topic > .button {
+  margin-top: 1.5rem;
+}
+
 .topic h3 {
   margin-top: 2rem;
   font-size: 1.05rem;
@@ -149,6 +153,16 @@
   /* The heading of each language's section says which version it is. */
   .language-switch__version {
     display: none;
+  }
+
+  .language-switch {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(100%, 20rem);
+  }
+
+  .language-switch__choice {
+    padding: 0 0.25rem;
+    font-size: 0.95rem;
   }
 
   .cost-table {

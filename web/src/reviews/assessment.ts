@@ -66,15 +66,17 @@ interface Match {
 /**
  * What a comment is about. Two problems can share a line, so the kind decides between them. The
  * line counts for more than the file, and a problem for more than something that only looks wrong.
+ * A nit doesn't: whoever suspects a real problem there gets the answer to that.
  */
 function matchOf({ line, kind }: PlayerComment, { points, decoys }: Review): Match {
   const here = points.filter(({ lines }) => includesLine(lines, line));
   const point =
     here.find((each) => each.kind === kind) ??
-    here[0] ??
+    here.find(({ severity }) => severity !== 'nit') ??
     points.find((each) => each.kind === kind && each.anywhereIn === line.file);
   if (point) return { point };
-  return { decoy: decoys.find(({ lines }) => includesLine(lines, line)) };
+  const decoy = decoys.find(({ lines }) => includesLine(lines, line));
+  return decoy ? { decoy } : { point: here[0] };
 }
 
 function includesLine(lines: readonly LineRef[], line: LineRef): boolean {

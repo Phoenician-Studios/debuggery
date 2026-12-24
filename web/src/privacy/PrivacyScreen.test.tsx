@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { storedData } from '../../../shared/storedData.ts';
@@ -75,7 +75,8 @@ describe('PrivacyScreen', () => {
 
     await user.click(screen.getByRole('button', { name: 'Delete' }));
     rerender(<PrivacyScreen account={signedOut} />);
-    expect(await screen.findByText(/^Your account is deleted\. /)).toHaveFocus();
+    const message = await screen.findByText(/^Your account is deleted\. /);
+    await waitFor(() => expect(message).toHaveFocus());
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
   });

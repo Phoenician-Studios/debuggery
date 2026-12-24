@@ -33,6 +33,14 @@ async function finishAnimations(): Promise<void> {
   await Promise.allSettled(ending.map(({ finished }) => finished));
 }
 
+/** Nothing is wider than the screen. */
+export async function expectNoSidewaysScroll(page: Page): Promise<void> {
+  const sideways = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(sideways).toBeLessThanOrEqual(0);
+}
+
 /** Unlike the component tests, this measures color contrast, because the page has been drawn. */
 export async function expectNoAxeViolations(page: Page): Promise<void> {
   await page.evaluate(finishAnimations);
