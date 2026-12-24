@@ -49,7 +49,7 @@ async function solve(page: Page, { id, fault, fixes }: typeof level, probes = 0)
   await page.getByText('For a score', { exact: true }).click();
   for (let opened = 0; opened < probes; opened += 1) {
     await page
-      .getByRole('button', { name: /Probe:/ })
+      .getByRole('button', { name: /Inspect:/ })
       .first()
       .click();
   }
@@ -107,9 +107,11 @@ test('keeps the better score, whichever browser it comes from', async ({
 test('saves a solved Problem', async ({ page, otherPage, db, playerId }) => {
   await signIn(page.context(), db, playerId);
   await page.goto('/#/problems/connect-once');
-  await page
-    .getByRole('textbox', { name: 'Your code' })
-    .fill(readFileSync(new URL('../problems/connect-once/solution.ts', import.meta.url), 'utf8'));
+  // `fill` can leave the starting code in place on a slow machine.
+  await page.getByRole('textbox', { name: 'Your code' }).press('ControlOrMeta+a');
+  await page.keyboard.insertText(
+    readFileSync(new URL('../problems/connect-once/solution.ts', import.meta.url), 'utf8'),
+  );
   await page.getByRole('button', { name: /^Run/ }).click();
   await expect.poll(() => savedProblems(db, playerId)).toEqual(['connect-once']);
 
