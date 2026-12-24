@@ -1,0 +1,136 @@
+{
+  "version": 1,
+  "id": "not-your-booking",
+  "title": "My booking isn't mine",
+  "language": "java",
+  "stack": "Java 21",
+  "difficulty": "easy",
+  "topics": [
+    "equality",
+    "boxed numbers",
+    "== and equals"
+  ],
+  "concepts": [
+    "equality",
+    "references"
+  ],
+  "minutes": 4,
+  "bugReport": "A member of our tennis club can't cancel her own court booking. It's on her page with her name on it, and when she clicks Cancel she gets \"This booking belongs to someone else\". Six more people wrote to us about the same thing, and all of them joined in the last few months. When two of us in the office tried it, it worked every time. We've both been members since the club opened, numbers 12 and 97. Hers is 1042.",
+  "files": [
+    {
+      "path": "src/main/java/com/example/tennis/BookingDesk.java",
+      "lines": [
+        "package com.example.tennis;",
+        "",
+        "import java.util.ArrayList;",
+        "import java.util.List;",
+        "",
+        "/** Court bookings, as the members' page shows them. */",
+        "public class BookingDesk {",
+        "  private final List<Booking> bookings = new ArrayList<>();",
+        "",
+        "  public void add(Booking booking) {",
+        "    bookings.add(booking);",
+        "  }",
+        "",
+        "  public List<Booking> all() {",
+        "    return List.copyOf(bookings);",
+        "  }",
+        "",
+        "  /** Cancels a booking. Members can only cancel their own. */",
+        "  public void cancel(long bookingId, Long memberId) {",
+        "    Booking booking = find(bookingId);",
+        "    boolean isTheirs = booking.memberId() == memberId;",
+        "    if (!isTheirs) {",
+        "      throw new NotYourBookingException();",
+        "    }",
+        "    bookings.remove(booking);",
+        "  }",
+        "",
+        "  private Booking find(long bookingId) {",
+        "    return bookings.stream().filter(booking -> booking.id() == bookingId).findFirst().orElseThrow();",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/main/java/com/example/tennis/BookingDesk.java",
+    "line": 21
+  },
+  "leads": [
+    {
+      "file": "src/main/java/com/example/tennis/BookingDesk.java",
+      "line": 23,
+      "reply": "This is the message she sees, and it's right to refuse when the booking isn't hers. What made the code decide that?"
+    },
+    {
+      "file": "src/main/java/com/example/tennis/BookingDesk.java",
+      "line": 20,
+      "reply": "This finds the right booking: the recorded member who booked is 1042. What happens to that number next?"
+    },
+    {
+      "file": "src/main/java/com/example/tennis/BookingDesk.java",
+      "line": 29,
+      "reply": "Both ids are of type long here, a plain number, so this comparison is fine. Is that true for every comparison in this class?"
+    }
+  ],
+  "probes": [
+    {
+      "id": "members",
+      "label": "member who booked, member who cancels",
+      "file": "src/main/java/com/example/tennis/BookingDesk.java",
+      "line": 21,
+      "hits": [
+        {
+          "step": 1,
+          "value": "\"1042, 1042\""
+        }
+      ]
+    },
+    {
+      "id": "theirs",
+      "label": "isTheirs",
+      "file": "src/main/java/com/example/tennis/BookingDesk.java",
+      "line": 22,
+      "hits": [
+        {
+          "step": 2,
+          "value": "false"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "value-of",
+      "summary": "Convert both numbers with Long.valueOf() before comparing them.",
+      "snippet": "boolean isTheirs =\n    Long.valueOf(booking.memberId()) == Long.valueOf(memberId);",
+      "correct": false
+    },
+    {
+      "id": "equals",
+      "summary": "Compare the two numbers with equals() and not with ==.",
+      "snippet": "boolean isTheirs = booking.memberId().equals(memberId);",
+      "correct": true
+    },
+    {
+      "id": "as-text",
+      "summary": "Compare the two numbers as text, so their type can't matter.",
+      "snippet": "boolean isTheirs =\n    booking.memberId().toString() == memberId.toString();",
+      "correct": false
+    },
+    {
+      "id": "no-check",
+      "summary": "Drop the check. The page only shows people their own bookings.",
+      "snippet": "Booking booking = find(bookingId);\nbookings.remove(booking);",
+      "correct": false
+    }
+  ],
+  "explanation": "memberId is a Long with a capital L, which is an object that holds a number. Between two objects, == asks whether they are the same object, not whether they hold the same number. The recorded values are 1042 and 1042, and isTheirs is still false.\n\nIt worked in the office because Java keeps one shared object for each number from -128 to 127. Numbers 12 and 97 are in that range, so both sides were the same object. From 128 on, each conversion usually makes a new one.\n\nLong.valueOf does the same conversion again, so it changes nothing. Two texts are objects as well, and == compares them the same way. Without the check, the member can cancel her booking, and so can anyone who sends its number to the server.",
+  "bestPractice": "Compare objects with equals(), and keep == for primitives such as long and int, and for enums. If either side can be null, use Objects.equals(a, b).\n\nWhere a number is always there, declare it as long and not as Long. Then == compares the values, and nobody has to think about it. Test with realistic numbers too: small ones hide this bug.",
+  "pattern": {
+    "name": "Comparison of object references instead of object contents",
+    "definition": "The code asks whether two variables lead to the same object, when it should ask whether the two objects hold the same value."
+  }
+}
