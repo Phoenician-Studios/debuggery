@@ -1,7 +1,9 @@
 import { useId, useState } from 'react';
+import type { Following } from './following.ts';
 import { LogLineText } from './LogLineText.tsx';
-import { filterLogs } from './logLines.ts';
+import { filterLogs, isTrouble } from './logLines.ts';
 import { groupByDay } from './moments.ts';
+import { logMentions } from './names.ts';
 import { PinButton } from './PinButton.tsx';
 import { logPin, type PinBoard } from './pins.ts';
 import type { EvidenceGuide, LogLine } from './recording.ts';
@@ -10,12 +12,14 @@ interface LogsEvidenceProps {
   guide: EvidenceGuide;
   logs: readonly LogLine[];
   pinBoard: PinBoard;
+  following: Following;
 }
 
-export function LogsEvidence({ guide, logs, pinBoard }: LogsEvidenceProps) {
-  const [filter, setFilter] = useState('');
+export function LogsEvidence({ guide, logs, pinBoard, following }: LogsEvidenceProps) {
+  const [text, setText] = useState('');
+  const [onlyTrouble, setOnlyTrouble] = useState(false);
   const filterId = useId();
-  const shown = filterLogs(logs, filter);
+  const shown = filterLogs(onlyTrouble ? logs.filter(isTrouble) : logs, text);
   const coversDays = groupByDay(logs).length > 1;
 
   return (
@@ -26,18 +30,28 @@ export function LogsEvidence({ guide, logs, pinBoard }: LogsEvidenceProps) {
         <input
           id={filterId}
           type="search"
-          value={filter}
+          value={text}
           placeholder={guide.filterExample}
           autoComplete="off"
           spellCheck={false}
-          onChange={(event) => setFilter(event.target.value)}
+          onChange={(event) => setText(event.target.value)}
         />
+        {logs.some(isTrouble) && (
+          <label className="log-filter__trouble">
+            <input
+              type="checkbox"
+              checked={onlyTrouble}
+              onChange={(event) => setOnlyTrouble(event.target.checked)}
+            />
+            Only warnings and errors
+          </label>
+        )}
         <span role="status">
           {shown.length} of {logs.length} lines
         </span>
       </div>
       {shown.length === 0 ? (
-        <p>No lines contain all of that. Try fewer words.</p>
+        <p>No lines match all of that. Try fewer words.</p>
       ) : (
         <div className="log-lines">
           {groupByDay(shown).map(({ day, items }) => (
@@ -52,8 +66,11 @@ export function LogsEvidence({ guide, logs, pinBoard }: LogsEvidenceProps) {
                       className="log-line"
                       data-level={line.level}
                       data-pinned={pinBoard.isPinned(pin.id)}
+                      data-followed={
+                        following.current !== null && logMentions(line, following.current)
+                      }
                     >
-                      <LogLineText line={line} />
+                      <LogLineText line={line} following={following} />
                       <PinButton
                         isPinned={pinBoard.isPinned(pin.id)}
                         what={pin.text}

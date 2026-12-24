@@ -23,3 +23,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0017](0017-a-map-to-explore-and-a-place-to-work.md)     | A map to explore, and a place to work                                            | Accepted                        |
 | [0018](0018-five-sections.md)                            | Five sections in the menu                                                        | Accepted                        |
 | [0019](0019-the-home-page-shows-the-work.md)             | The home page shows the work                                                     | Accepted                        |
+| [0020](0020-follow-a-name-through-an-incident.md)        | Players follow a name through an incident, and the page never says what matters  | Accepted                        |

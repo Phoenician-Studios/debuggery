@@ -4,6 +4,8 @@ import './evidence.css';
 export interface Tab<Id extends string> {
   id: Id;
   name: string;
+  /** How much of what the player is after is in here, such as 3 mentions of a name. */
+  count?: { value: number; of: string } | undefined;
   content: ReactNode;
 }
 
@@ -44,7 +46,7 @@ export function Tabs<Id extends string>({ label, tabs, current, onChange }: Tabs
         ref={listRef}
         onKeyDown={moveFocus}
       >
-        {tabs.map(({ id, name }) => (
+        {tabs.map(({ id, name, count }) => (
           <button
             key={id}
             type="button"
@@ -56,6 +58,14 @@ export function Tabs<Id extends string>({ label, tabs, current, onChange }: Tabs
             onClick={() => onChange(id)}
           >
             {name}
+            {count && (
+              <>
+                {' '}
+                <span className="tabs__count" data-none={count.value === 0}>
+                  {count.value} <span className="visually-hidden">{count.of}</span>
+                </span>
+              </>
+            )}
           </button>
         ))}
       </div>
