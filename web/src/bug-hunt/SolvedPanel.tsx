@@ -4,6 +4,7 @@ import type { NextStop } from '../galaxy/nextStop.ts';
 import { StarGlyph } from '../galaxy/StarGlyph.tsx';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
+import { Prose } from '../parts/Prose.tsx';
 import { BugAndFix } from './BugAndFix.tsx';
 import { costsOf, currentScore, type RoundState } from './round.ts';
 import { chargesFor, scoringRules, type RoundCosts } from './scoring.ts';
@@ -52,11 +53,11 @@ export function SolvedPanel({ level, round, isScored, next, onScoredChange }: So
       <PartHeading kind="report" level={3}>
         What went wrong
       </PartHeading>
-      <p>{level.explanation}</p>
+      <Prose>{level.explanation}</Prose>
       <PartHeading kind="answer" level={3}>
         Next time
       </PartHeading>
-      <p>{level.bestPractice}</p>
+      <Prose>{level.bestPractice}</Prose>
       <h3>What this one was about</h3>
       <p className="solved__topics">{level.topics.join(', ')}</p>
 

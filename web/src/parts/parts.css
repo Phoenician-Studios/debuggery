@@ -40,6 +40,18 @@
   stroke-linejoin: round;
 }
 
+/* Further down a page, each one starts after a line. */
+.solved .part-heading.part-heading {
+  margin: 1.5rem 0 0.6rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.solved .bug-and-fix + .part-heading.part-heading {
+  padding-top: 0;
+  border-top: 0;
+}
+
 /* A part with a surface of its own, for what people read before they start. */
 .part-card {
   padding: 1rem 1.15rem 1.1rem;

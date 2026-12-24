@@ -3,6 +3,7 @@ import { incidentHref } from '../bug-hunt/useHashRoute.ts';
 import { CopyableText } from '../CopyableText.tsx';
 import { findLesson } from '../lessons/catalog.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
+import { Prose } from '../parts/Prose.tsx';
 import { lessonHref } from '../practice/practiceRoute.ts';
 import { DiffView } from './DiffView.tsx';
 import { currentScore, type Investigation } from './investigation.ts';
@@ -61,12 +62,12 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
       <PartHeading kind="report" level={3}>
         Impact
       </PartHeading>
-      <p>{incident.impact}</p>
+      <Prose>{incident.impact}</Prose>
 
       <PartHeading kind="report" level={3}>
         Cause
       </PartHeading>
-      <p>{incident.explanation}</p>
+      <Prose>{incident.explanation}</Prose>
 
       <PartHeading kind="evidence" level={3}>
         Timeline
@@ -106,7 +107,7 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
       <PartHeading kind="clue" level={3}>
         What to remember
       </PartHeading>
-      <p>{incident.bestPractice}</p>
+      <Prose>{incident.bestPractice}</Prose>
       <p className="debrief__topics">What this one was about: {incident.topics.join(', ')}.</p>
 
       {lessons.length > 0 && (
