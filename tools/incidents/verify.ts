@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   evidenceSchema,
   incidentRecordingSchema,
@@ -20,6 +21,8 @@ import { hiddenTestResults, reportingEnv } from './hiddenTests.ts';
 import { readIncidentSpec, type IncidentSpec } from './spec.ts';
 
 export class IncidentError extends Error {}
+
+const packagesDir = fileURLToPath(new URL('../../node_modules', import.meta.url));
 
 type Log = (message: string) => void;
 
@@ -49,6 +52,8 @@ export async function recordIncident(
     scratch,
   };
   try {
+    // Packages such as PostgreSQL are found from the scratch folder like they are from the repo.
+    await symlink(packagesDir, join(scratch, 'node_modules'));
     await copyTree(folders.project, folders.shipped, stripMarkers);
     const { problems, fixTests } = await checkTests(spec, folders, log);
     if (problems.length > 0) throw new IncidentError(problems.join('\n'));
@@ -146,14 +151,23 @@ async function buildRecording(
     files,
     fault,
     leads: spec.leads.map((lead) => locateLead(lead, { files, fault })),
-    tables: evidence.tables.map((table) => {
-      const about = spec.tables[table.name];
-      if (!about) throw new IncidentError(`${spec.id}: say what the table "${table.name}" is`);
-      return { ...table, about };
-    }),
+    tables: evidence.tables.map((table) => describe(spec, 'tables', table)),
+    plans: evidence.plans?.map((plan) => describe(spec, 'plans', plan)),
     deploys: await Promise.all(spec.deploys.map((deploy) => withChanges(deploy, folders))),
     fixDiff: await changesFrom(folders.shipped, join(folders.incident, 'fixes', correctFix.id)),
   });
+}
+
+/** Adds the sentence that incident.json has about a table or a query plan. */
+function describe<Item extends { name: string }>(
+  spec: IncidentSpec,
+  kind: 'tables' | 'plans',
+  item: Item,
+): Item & { about: string } {
+  const about = spec[kind]?.[item.name];
+  const what = kind === 'tables' ? 'table' : 'query plan';
+  if (!about) throw new IncidentError(`${spec.id}: say what the ${what} "${item.name}" is`);
+  return { ...item, about };
 }
 
 type ShownFiles = Pick<IncidentRecording, 'files' | 'fault'>;

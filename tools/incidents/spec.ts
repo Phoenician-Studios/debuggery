@@ -15,6 +15,8 @@ export const incidentSpecSchema = z
     show: z.array(z.string().min(1)).min(1),
     /** A sentence about each table the scenario records, by its name. */
     tables: z.record(z.string(), z.string().min(1)),
+    /** The same for each query plan it records. */
+    plans: z.optional(z.record(z.string(), z.string().min(1))),
     leads: z.array(leadSpecSchema),
     /** What each deploy replaced is in deploys/<id>/before/. */
     deploys: z.array(
