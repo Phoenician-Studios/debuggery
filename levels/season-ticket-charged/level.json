@@ -1,0 +1,71 @@
+{
+  "id": "season-ticket-charged",
+  "title": "Paid for the month, charged at the gate",
+  "language": "java",
+  "stack": "Java 21",
+  "difficulty": "easy",
+  "topics": ["equals and hashCode", "HashSet", "contracts"],
+  "concepts": ["equality", "maps-and-sets"],
+  "lessons": ["java-equality"],
+  "minutes": 5,
+  "bugReport": "About one in five members with a season ticket is asked to pay when they leave the car park. The camera reads their plate correctly, and the plate is on the list of season tickets. Support compared the two plates with equals and got true. Members who typed their plate in capitals without a space have never had the problem.",
+  "show": [
+    "src/main/java/com/example/parking/Barrier.java",
+    "src/main/java/com/example/parking/SeasonTickets.java",
+    "src/main/java/com/example/parking/Plate.java"
+  ],
+  "leads": [
+    {
+      "file": "src/main/java/com/example/parking/SeasonTickets.java",
+      "line": "return plates.contains(plate);",
+      "reply": "This is where the plate isn't found, although an equal one is in the set. What does a HashSet look at before it calls equals?"
+    },
+    {
+      "file": "src/main/java/com/example/parking/Plate.java",
+      "line": "return other instanceof Plate plate && normalized().equals(plate.normalized());",
+      "reply": "This gives the right answer for both spellings. Is it called at all when the set looks for the plate?"
+    },
+    {
+      "file": "src/main/java/com/example/parking/SeasonTickets.java",
+      "line": "plates.add(new Plate(typed));",
+      "reply": "Keeping the plate the way the member typed it is fine, as long as the class treats every spelling as the same plate. Does all of it?"
+    },
+    {
+      "file": "src/main/java/com/example/parking/Barrier.java",
+      "line": "Plate plate = new Plate(readByCamera);",
+      "reply": "The camera's text is correct. The member's plate is spelled differently, and the class says that this shouldn't matter."
+    }
+  ],
+  "fixes": [
+    {
+      "id": "hash-normalized",
+      "summary": "Compute the hash code from the normalized plate, which is what equals compares.",
+      "snippet": "return normalized().hashCode();",
+      "correct": true
+    },
+    {
+      "id": "hash-capitals",
+      "summary": "Compute the hash code from the text in capitals, so upper and lower case agree.",
+      "snippet": "return text.toUpperCase().hashCode();",
+      "correct": false
+    },
+    {
+      "id": "objects-hash",
+      "summary": "Use Objects.hash, the standard way to build a hash code from the fields of a class.",
+      "snippet": "return Objects.hash(text);",
+      "correct": false
+    },
+    {
+      "id": "capitals-at-sign-up",
+      "summary": "Save the plate in capitals when a member signs up, because that's what the camera reads.",
+      "snippet": "plates.add(new Plate(typed.trim().toUpperCase()));",
+      "correct": false
+    }
+  ],
+  "explanation": "A HashSet uses the hash code to choose where to look, and calls equals only on what it finds there. The two plates are equal, but their hash codes came from the text as it was typed. klm482 and KLM482 have different ones, so the set looked in the wrong place and never compared them.\n\nequals and hashCode have a contract: equal objects must have equal hash codes. equals ignores case, spaces and dashes, so hashCode has to ignore them too. The simplest way is to compute both from the same value.\n\nCapitals alone fix klm482 and leave KLM 482 with a space. That's true for the hash code and for the sign-up form. Objects.hash still starts from the typed text, so equal plates still get different numbers.",
+  "pattern": {
+    "name": "Broken hashCode contract",
+    "definition": "Two objects are equal but have different hash codes, so a HashMap or HashSet can't find one when given the other."
+  },
+  "bestPractice": "Whenever you change equals, change hashCode with it, and compute both from the same fields. Test them together: two equal objects have the same hash code, and a HashSet that holds one contains the other.\n\nIt's easier still to normalize the value once, in the constructor, and keep only the result. A record that does this gets a matching equals and hashCode for free."
+}
