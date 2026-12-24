@@ -29,7 +29,7 @@ The delay is called replication lag. It's usually a few milliseconds, so you won
 
 ## Seeing your own changes
 
-Most people can't tell that a playlist's name is a second out of date. The person who just changed it can. So the promise to keep is that people see their own changes.
+Most people can't tell that a playlist's name is a second out of date. The person who just changed it can. So the promise to keep is that people see their own changes, which is called **read-your-writes consistency**.
 
 One way is to remember how far the primary had got when someone last saved something. A replica that has got at least that far is safe for them. Otherwise, ask the primary.
 
@@ -51,9 +51,15 @@ someone else: Road trip (from the replica)
 whoever renamed it: Summer 2026 (from the primary)
 ```
 
-A simpler version is to send someone's reads to the primary for a few seconds after they save. It's less exact and often good enough.
+A simpler version is to send someone's reads to the primary for a few seconds after they save. It's less exact and often good enough. The catch is that you have to guess how long is long enough.
 
-With several replicas there's another surprise. One reload asks a replica that's up to date, and the next asks one that's behind, so a new comment appears and then disappears again. Sending each person to the same replica every time avoids it.
+```experiment
+read-replica
+```
+
+The replica can also be made to wait: the read says which change it needs, and the replica answers once it has it. That keeps the work off the primary, and the person waits instead.
+
+With several replicas there's another surprise. One reload asks a replica that's up to date, and the next asks one that's behind, so a new comment appears and then disappears again. Sending each person to the same replica every time avoids it. Never going back in time like that is called **monotonic reads**.
 
 ## What a crash can lose
 
