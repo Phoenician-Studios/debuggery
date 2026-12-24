@@ -59,8 +59,11 @@ export function Workspace({
       data-desk-first={isDeskFirst}
       style={{ ...style, '--brief-width': `${width}rem` }}
     >
-      <div className="workspace__brief" ref={briefRef}>
-        {brief}
+      <div className="workspace__side">
+        <div className="workspace__brief" ref={briefRef}>
+          {brief}
+        </div>
+        {desk !== undefined && <div className="workspace__desk">{desk}</div>}
       </div>
       {/* A separator that takes focus is a control: https://www.w3.org/WAI/ARIA/apg/patterns/windowsplitter/ */}
       <div
@@ -82,7 +85,6 @@ export function Workspace({
         onPointerMove={drag}
         onDoubleClick={() => resize(briefWidths.usual)}
       />
-      {desk !== undefined && <div className="workspace__desk">{desk}</div>}
       <div className="workspace__work">{children}</div>
     </article>
   );

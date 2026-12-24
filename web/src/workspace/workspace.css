@@ -7,8 +7,13 @@
   padding: 0.5rem var(--edge) 5rem;
 }
 
-.workspace > * {
+.workspace > *,
+.workspace__side > * {
   min-width: 0;
+}
+
+.workspace__side > * {
+  flex-shrink: 0;
 }
 
 .workspace__divider {
@@ -22,7 +27,7 @@
 
 @media (width < 64rem) {
   /* Lets what's pinned on the desk stay in view for the whole page. */
-  .workspace__desk {
+  :is(.workspace__side, .workspace__desk) {
     display: contents;
   }
 
@@ -31,20 +36,28 @@
   }
 }
 
+/* One row, so whatever is pinned has the height of the work to stay in view for. */
 @media (min-width: 64rem) {
   .workspace {
     display: grid;
     grid-template-columns: var(--brief-width) 1.5rem minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    grid-template-areas: 'brief divider work' 'desk divider work';
+    grid-template-areas: 'side divider work';
   }
 
-  .workspace[data-desk-first='true'] {
-    grid-template-areas: 'desk divider work' 'brief divider work';
+  .workspace__side {
+    position: sticky;
+    top: 1.5rem;
+    display: flex;
+    grid-area: side;
+    flex-direction: column;
+    align-self: start;
+    max-height: calc(100svh - 3rem);
+    overflow-y: auto;
   }
 
-  .workspace__brief {
-    grid-area: brief;
+  .workspace[data-desk-first='true'] .workspace__desk {
+    order: -1;
+    margin-bottom: 2rem;
   }
 
   .workspace__work {
@@ -52,20 +65,7 @@
     padding-left: 0.5rem;
   }
 
-  .workspace__desk {
-    grid-area: desk;
-  }
-
-  .workspace[data-desk-first='true'] .workspace__brief {
-    margin-top: 2rem;
-  }
-
-  :is(.workspace__desk, .workspace[data-has-desk='false'] .workspace__brief) {
-    position: sticky;
-    top: 1.5rem;
-    align-self: start;
-    max-height: calc(100svh - 3rem);
-    overflow-y: auto;
+  :is(.workspace__side, .workspace__brief, .workspace__desk) {
     scrollbar-color: var(--line) transparent;
   }
 
@@ -98,20 +98,30 @@
   .workspace[data-has-desk='true'] {
     grid-template-columns: var(--brief-width) 1.5rem minmax(0, 1fr) clamp(20rem, 26vw, 26rem);
     grid-template-areas: 'brief divider work desk';
-    grid-template-rows: auto;
+  }
+
+  .workspace[data-has-desk='true'] .workspace__side {
+    display: contents;
   }
 
   .workspace[data-has-desk='true'] .workspace__work {
     padding-right: 2rem;
   }
 
-  .workspace[data-has-desk='true'] .workspace__brief {
+  .workspace[data-has-desk='true'] :is(.workspace__brief, .workspace__desk) {
     position: sticky;
-    margin-top: 0;
     top: 1.5rem;
     align-self: start;
     max-height: calc(100svh - 3rem);
+    margin: 0;
     overflow-y: auto;
-    scrollbar-color: var(--line) transparent;
+  }
+
+  .workspace__brief {
+    grid-area: brief;
+  }
+
+  .workspace__desk {
+    grid-area: desk;
   }
 }
