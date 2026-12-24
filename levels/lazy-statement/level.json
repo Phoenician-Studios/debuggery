@@ -5,6 +5,8 @@
   "stack": "Spring Boot 4, Spring Data JPA, Hibernate 7",
   "difficulty": "medium",
   "topics": ["JPA", "lazy loading", "transactions"],
+  "concepts": ["persistence", "transactions"],
+  "minutes": 8,
   "bugReport": "Monthly statement emails failed for every customer last night. The job log has the same error thousands of times: \"org.hibernate.LazyInitializationException: Cannot lazily initialize collection of role 'com.example.billing.Customer.invoices' with key '4182' (no session)\". The statements worked in the old app, which used Spring MVC with the default settings.",
   "show": [
     "src/main/java/com/example/billing/StatementService.java",

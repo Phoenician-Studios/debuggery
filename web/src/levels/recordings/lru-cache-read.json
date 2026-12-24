@@ -9,6 +9,11 @@
     "caching",
     "Map"
   ],
+  "concepts": [
+    "caching",
+    "maps-and-sets"
+  ],
+  "minutes": 10,
   "bugReport": "The homepage is slow again. It's the most viewed page on the shop and should almost never miss the page cache, but the logs show a miss on it every few minutes during busy hours. The cache holds 500 pages and evicts the least recently used one when it's full. Quieter product pages seem to stay cached longer than the homepage does.",
   "files": [
     {

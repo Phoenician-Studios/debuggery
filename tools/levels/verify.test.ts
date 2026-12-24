@@ -81,6 +81,17 @@ describe('verifyLevel (JavaScript)', () => {
     await expect(verifyLevel(dir)).rejects.toThrow('has it 0 times: gone();');
   });
 
+  it.each([
+    ['has no Concept', []],
+    ["names a Concept that doesn't exist", ['juggling']],
+  ])('fails when a Level %s', async (_, concepts) => {
+    const dir = await copyFixture();
+    const file = join(dir, 'level.json');
+    const spec: object = JSON.parse(await readFile(file, 'utf8')) as object;
+    await writeFile(file, JSON.stringify({ ...spec, concepts }));
+    await expect(verifyLevel(dir)).rejects.toThrow('concepts');
+  });
+
   it('runs the Hidden tests against each fix', async () => {
     const dir = await copyFixture();
     // Passes the Visible test, but breaks the Hidden one (empty list).

@@ -5,6 +5,8 @@
   "stack": "Node, TypeScript",
   "difficulty": "easy",
   "topics": ["this", "classes", "callbacks"],
+  "concepts": ["closures", "references"],
+  "minutes": 5,
   "bugReport": "The loading-dock screen crashes whenever someone scans a whole pallet at once. Scanning parcels one by one works fine. The error on screen says \"TypeError: Cannot read properties of undefined (reading 'parcelCount')\". The manifest object is definitely there. We can see it in the debugger right before the scan.",
   "show": ["src/manifest.ts"],
   "fixes": [
