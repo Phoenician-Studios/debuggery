@@ -2,7 +2,7 @@
 
 A test is worth having if it would catch a mistake that somebody could really make. A hundred tests that would never fail are worth nothing.
 
-Projects use a test runner such as Vitest or Jest. It finds your tests, runs them and shows which ones failed. To keep the examples here complete, they bring a tiny one of their own.
+Projects use a test runner, such as Vitest or Jest for TypeScript, pytest for Python and JUnit for Java. It finds your tests, runs them and shows which ones failed. To keep the examples here complete, they bring a tiny one of their own.
 
 ```ts
 function test(name: string, run: () => void): void {

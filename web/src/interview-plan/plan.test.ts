@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
+import type { ConceptId } from '../concepts/concepts.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { minutesOf } from '../interviews/interview.ts';
 import { chatApp } from '../interviews/chat-app/chatApp.ts';
 import { newsFeed } from '../interviews/news-feed/newsFeed.ts';
 import { rateLimiter } from '../interviews/rate-limiter/rateLimiter.ts';
 import { lessons } from '../lessons/catalog.ts';
+import { problems } from '../problems/catalog.ts';
+import { topics } from '../dsa/catalog.ts';
 import { dailyMinutes, dayCounts, firstChoice, jobs, type PlanChoice } from './choice.ts';
 import type { Finished } from './finished.ts';
 import { currentDay, gapsFor, pagesFor, planFor, practiceLeft, questionsToRepeat } from './plan.ts';
@@ -39,6 +42,22 @@ const needs: Readonly<Record<string, readonly string[]>> = Object.fromEntries([
   }),
 ]);
 
+/** The Problems that a page prepares for: a lesson by its Concepts, a topic by its own list. */
+const preparesFor: Readonly<Record<string, readonly string[]>> = Object.fromEntries([
+  ...lessons.map((lesson) => [
+    `lesson:${lesson.id}`,
+    problemsAbout((concept) => lesson.concepts.includes(concept)),
+  ]),
+  ...topics.map((topic) => [
+    `topic:${topic.id}`,
+    [...(topic.problems ?? []), ...problemsAbout((concept) => concept === topic.id)],
+  ]),
+]);
+
+function problemsAbout(isConcept: (concept: ConceptId) => boolean): string[] {
+  return problems.filter(({ concepts }) => concepts.some(isConcept)).map(({ id }) => id);
+}
+
 describe.each(lists)('the list for $name', ({ job, stack }) => {
   const ids = pagesFor(job, stack).map(({ id }) => id as string);
 
@@ -51,6 +70,24 @@ describe.each(lists)('the list for $name', ({ job, stack }) => {
       (needs[id] ?? []).filter((need) => ids.indexOf(need) > index).map((need) => [id, need]),
     );
     expect(tooEarly).toEqual([]);
+  });
+
+  it('teaches something about each Problem before it asks for it', () => {
+    const untaught = ids.filter((id, index) => {
+      const [kind, problem = ''] = id.split(':');
+      if (kind !== 'problem') return false;
+      return !ids.slice(0, index).some((page) => preparesFor[page]?.includes(problem));
+    });
+    expect(untaught).toEqual([]);
+  });
+
+  it('puts the lesson on sliding windows before the Problems that need one', () => {
+    const first = problems
+      .filter(({ concepts }) => concepts.includes('sliding-window'))
+      .map(({ id }) => ids.indexOf(`problem:${id}`))
+      .filter((index) => index !== -1);
+    if (first.length === 0) return;
+    expect(ids.slice(0, Math.min(...first))).toContain('lesson:sliding-windows');
   });
 
   it('has a question for every data structure page, which is how it gets ticked off', () => {
