@@ -1,7 +1,7 @@
 {
   "id": "memory-leaks",
   "track": "javascript",
-  "order": 23,
+  "order": 26,
   "stage": "busy-code",
   "buildsOn": ["closures"],
   "title": "Memory leaks",

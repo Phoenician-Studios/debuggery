@@ -12,7 +12,9 @@
   "concepts": [
     "references"
   ],
-  "lessons": [],
+  "lessons": [
+    "regular-expressions"
+  ],
   "minutes": 6,
   "bugReport": "Customers with two coupons say the second one is always rejected, and support can make it work by asking them to remove the first. One customer pasted the same code three times in a row while chatting with us: it worked, failed, then worked again. Every code they tried is valid and live in the pricing service.",
   "files": [

@@ -46,6 +46,27 @@ true false
 
 `find` gives the first match, or `undefined`. The 0 at the end of `reduce` is the starting value. Leave it out and an empty array throws an error.
 
+## Part of an array
+
+`slice(start, end)` returns the items from position `start` up to, but not including, `end`.
+
+```ts
+const week = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+console.log(week.slice(0, 5));
+console.log(week.slice(5));
+console.log(week.slice(-2));
+```
+
+```output
+[ 'Mon', 'Tue', 'Wed', 'Thu', 'Fri' ]
+[ 'Sat', 'Sun' ]
+[ 'Sat', 'Sun' ]
+```
+
+A range that includes its start and not its end is called **half-open**. It has two advantages. The length is `end - start`, and the next range begins where this one ended: `slice(0, 5)` and `slice(5)` together give every day once.
+
+Being one position too far or too short is an **off-by-one error**. The usual causes are `<=` where a loop needs `<`, and a 1 added or taken away for a range that didn't need it. Check the first and the last item by hand.
+
 ## Two names, one array
 
 `=` never copies an array. Both variables refer to the same one, so a change through one shows up in the other. `[...items]` makes a copy.

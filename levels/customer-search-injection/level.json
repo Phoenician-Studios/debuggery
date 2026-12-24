@@ -6,7 +6,7 @@
   "difficulty": "easy",
   "topics": ["security", "SQL injection", "JDBC"],
   "concepts": ["security", "queries"],
-  "lessons": [],
+  "lessons": ["db-sql-injection"],
   "minutes": 5,
   "bugReport": "Support can't pull up Siobhan O'Malley's account. Typing O'Malley into the Find a customer box gives \"Something went wrong, please try again\" every time. Any other surname works. The error log shows a BadSqlGrammarException with a syntax error near \"Malley\".",
   "show": ["src/main/java/com/example/crm/CustomerSearch.java"],

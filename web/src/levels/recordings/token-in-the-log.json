@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "id": "token-in-the-log",
+  "title": "The token that everyone could read",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "medium",
+  "topics": [
+    "security",
+    "logging",
+    "HTTP headers"
+  ],
+  "concepts": [
+    "security",
+    "strings"
+  ],
+  "lessons": [
+    "strings"
+  ],
+  "minutes": 6,
+  "bugReport": "Alder Tools, one of our partners, asked why somebody had used their API token from an address they don't know. We keep tokens in a password manager, and only two people can open it. Then we searched our logs for the token and found it 14 times, all from the afternoon when Alder's server was down. Everyone in the company can read the logs. In the same log lines, other secrets do say [hidden].",
+  "files": [
+    {
+      "path": "src/stockSync.ts",
+      "lines": [
+        "import { redact } from './redact.ts';",
+        "",
+        "export interface Partner {",
+        "  name: string;",
+        "  url: string;",
+        "  token: string;",
+        "  /** Some partners want the token in a header of their own. */",
+        "  tokenHeader?: string;",
+        "}",
+        "",
+        "export interface Services {",
+        "  send(url: string, headers: Record<string, string>): Promise<{ status: number }>;",
+        "  logError(message: string, details: unknown): void;",
+        "}",
+        "",
+        "/** Asks a partner how much they have in stock. Returns whether that worked. */",
+        "export async function syncStock(partner: Partner, { send, logError }: Services): Promise<boolean> {",
+        "  const headers = {",
+        "    Accept: 'application/json',",
+        "    [partner.tokenHeader ?? 'Authorization']: partner.tokenHeader",
+        "      ? partner.token",
+        "      : `Bearer ${partner.token}`,",
+        "  };",
+        "  const { status } = await send(partner.url, headers);",
+        "  if (status === 200) return true;",
+        "",
+        "  // Everything we sent, so that whoever is on call can try it again.",
+        "  logError('stock sync failed', redact({ partner, status, headers }));",
+        "  return false;",
+        "}"
+      ]
+    },
+    {
+      "path": "src/redact.ts",
+      "lines": [
+        "/** What must never be written to the log. */",
+        "const SECRET_NAMES = ['password', 'token', 'cookie', 'authorization', 'x-api-key'];",
+        "",
+        "/** A copy of the value that's safe to log, however deep the secrets are in it. */",
+        "export function redact(value: unknown): unknown {",
+        "  if (Array.isArray(value)) return value.map(redact);",
+        "  if (typeof value !== 'object' || value === null) return value;",
+        "",
+        "  const safe: Record<string, unknown> = {};",
+        "  for (const [name, inner] of Object.entries(value)) {",
+        "    const isSecret = SECRET_NAMES.includes(name);",
+        "    safe[name] = isSecret ? '[hidden]' : redact(inner);",
+        "  }",
+        "  return safe;",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/redact.ts",
+    "line": 11
+  },
+  "leads": [
+    {
+      "file": "src/stockSync.ts",
+      "line": 28,
+      "reply": "This is the line that writes to the log, and it passes everything through redact first. In the same entry, partner.token was hidden. So what did redact let through?"
+    },
+    {
+      "file": "src/stockSync.ts",
+      "line": 22,
+      "reply": "The partner has to get the token, and a header is the usual place for it. Sending it isn't the leak."
+    },
+    {
+      "file": "src/redact.ts",
+      "line": 2,
+      "reply": "The header is on this list, so somebody did think of it. Compare how it's written here with how it's written where it's sent."
+    },
+    {
+      "file": "src/redact.ts",
+      "line": 12,
+      "reply": "This hides what's secret and looks deeper into everything else, headers included. It does what it's told. Who tells it what's secret?"
+    }
+  ],
+  "probes": [
+    {
+      "id": "name",
+      "label": "name, and is it secret?",
+      "file": "src/redact.ts",
+      "line": 12,
+      "hits": [
+        {
+          "step": 1,
+          "value": "'partner: false'"
+        },
+        {
+          "step": 2,
+          "value": "'name: false'"
+        },
+        {
+          "step": 3,
+          "value": "'url: false'"
+        },
+        {
+          "step": 4,
+          "value": "'token: true'"
+        },
+        {
+          "step": 5,
+          "value": "'status: false'"
+        },
+        {
+          "step": 6,
+          "value": "'headers: false'"
+        },
+        {
+          "step": 7,
+          "value": "'Accept: false'"
+        },
+        {
+          "step": 8,
+          "value": "'Authorization: false'"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "ignore-capitals",
+      "summary": "Compare names in small letters, so capitals make no difference.",
+      "snippet": "const isSecret = SECRET_NAMES.includes(name.toLowerCase());",
+      "correct": true
+    },
+    {
+      "id": "add-the-header",
+      "summary": "Add Authorization, with a capital, to the list of secret names.",
+      "snippet": "const SECRET_NAMES = ['password', 'token', 'cookie',\n  'authorization', 'Authorization', 'x-api-key'];",
+      "correct": false
+    },
+    {
+      "id": "match-part-of-the-name",
+      "summary": "Hide every name that contains one of the secret words.",
+      "snippet": "const isSecret = SECRET_NAMES.some((secret) => name.includes(secret));",
+      "correct": false
+    },
+    {
+      "id": "hide-bearer-values",
+      "summary": "Look at the value too, and hide everything that starts with Bearer.",
+      "snippet": "const isBearerToken =\n  typeof inner === 'string' && inner.startsWith('Bearer ');\nconst isSecret = isBearerToken || SECRET_NAMES.includes(name);",
+      "correct": false
+    }
+  ],
+  "explanation": "The list says authorization, and the header is sent as Authorization. includes compares text exactly, so the capital A was enough to let it through. The recorded values show token: true for the partner's settings and Authorization: false for the header, in the same log entry.\n\nHTTP treats header names the same with and without capitals, so code that compares them has to do so too.\n\nAdding Authorization to the list fixes one spelling. A partner that wants its token in X-API-Key still leaks, and that token doesn't start with Bearer. Looking for a part of the name compares capitals as well, so nothing changes.",
+  "bestPractice": "Log the fields you need, one by one, in place of a whole request with the secrets taken out. A list of what's allowed fails safely, because a new field stays out until somebody adds it. A list of what's forbidden leaks whatever nobody thought of.\n\nKeep a filter like this one as a second layer, and test it with the names your code really sends. If a secret has been in a log, replace the secret. Deleting the lines isn't enough, because you can't know who has read them.",
+  "pattern": {
+    "name": "Insertion of sensitive information into a log file",
+    "definition": "A program writes a password, a token or personal data to its log, where more people can read it than should. It's number 532 in the CWE catalog."
+  },
+  "project": {
+    "files": {
+      "src/redact.ts": "/** What must never be written to the log. */\nconst SECRET_NAMES = ['password', 'token', 'cookie', 'authorization', 'x-api-key'];\n\n/** A copy of the value that's safe to log, however deep the secrets are in it. */\nexport function redact(value: unknown): unknown {\n  if (Array.isArray(value)) return value.map(redact);\n  if (typeof value !== 'object' || value === null) return value;\n\n  const safe: Record<string, unknown> = {};\n  for (const [name, inner] of Object.entries(value)) {\n    const isSecret = SECRET_NAMES.includes(name);\n    safe[name] = isSecret ? '[hidden]' : redact(inner);\n  }\n  return safe;\n}\n",
+      "src/stockSync.ts": "import { redact } from './redact.ts';\n\nexport interface Partner {\n  name: string;\n  url: string;\n  token: string;\n  /** Some partners want the token in a header of their own. */\n  tokenHeader?: string;\n}\n\nexport interface Services {\n  send(url: string, headers: Record<string, string>): Promise<{ status: number }>;\n  logError(message: string, details: unknown): void;\n}\n\n/** Asks a partner how much they have in stock. Returns whether that worked. */\nexport async function syncStock(partner: Partner, { send, logError }: Services): Promise<boolean> {\n  const headers = {\n    Accept: 'application/json',\n    [partner.tokenHeader ?? 'Authorization']: partner.tokenHeader\n      ? partner.token\n      : `Bearer ${partner.token}`,\n  };\n  const { status } = await send(partner.url, headers);\n  if (status === 200) return true;\n\n  // Everything we sent, so that whoever is on call can try it again.\n  logError('stock sync failed', redact({ partner, status, headers }));\n  return false;\n}\n",
+      "test/stock-sync.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { syncStock } from '../src/stockSync.ts';\n\ntest(\"a failed sync doesn't write the partner's token to the log\", async () => {\n  const logged: string[] = [];\n\n  await syncStock(\n    { name: 'Alder Tools', url: 'https://alder.example/stock', token: 'made-up-7731' },\n    {\n      send: () => Promise.resolve({ status: 503 }),\n      logError: (message, details) => logged.push(`${message} ${JSON.stringify(details)}`),\n    },\n  );\n\n  assert.equal(logged.length, 1);\n  assert.doesNotMatch(logged.join('\\n'), /made-up-7731/);\n});\n",
+      "test/stock-sync-hidden.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { redact } from '../src/redact.ts';\nimport { syncStock, type Partner } from '../src/stockSync.ts';\n\nasync function failedSync(partner: Partner): Promise<string> {\n  let logged = '';\n  await syncStock(partner, {\n    send: () => Promise.resolve({ status: 500 }),\n    logError: (message, details) => {\n      logged += `${message} ${JSON.stringify(details)}`;\n    },\n  });\n  return logged;\n}\n\ntest(\"a partner with a header of its own doesn't get its token logged either\", async () => {\n  const logged = await failedSync({\n    name: 'Fern Supply',\n    url: 'https://fern.example/stock',\n    token: 'made-up-4408',\n    tokenHeader: 'X-API-Key',\n  });\n  assert.doesNotMatch(logged, /made-up-4408/);\n});\n\ntest('a name is secret in small letters, in capitals and in between', () => {\n  assert.deepEqual(redact({ authorization: 'a', AUTHORIZATION: 'b', Password: 'c' }), {\n    authorization: '[hidden]',\n    AUTHORIZATION: '[hidden]',\n    Password: '[hidden]',\n  });\n});\n\ntest('the log still says what somebody needs to find the problem', async () => {\n  const logged = await failedSync({\n    name: 'Alder Tools',\n    url: 'https://alder.example/stock',\n    token: 'made-up-7731',\n  });\n  for (const useful of ['Alder Tools', 'https://alder.example/stock', '500', 'application/json']) {\n    assert.ok(logged.includes(useful), `${useful} is missing from the log`);\n  }\n});\n"
+    },
+    "visibleTests": [
+      "test/stock-sync.test.ts"
+    ],
+    "hiddenTests": [
+      "test/stock-sync-hidden.test.ts"
+    ]
+  }
+}

@@ -12,7 +12,9 @@
   "concepts": [
     "dates"
   ],
-  "lessons": [],
+  "lessons": [
+    "dates"
+  ],
   "minutes": 7,
   "bugReport": "Customers who signed up on January 31 weren't charged in February, and then all of them were charged on March 3. Support has a cluster of tickets about it, because their banks flagged the charge as unusual. Customers who joined mid-month renewed on the right day. Finance also wants to know why some renewals in May landed on the 1st.",
   "files": [
