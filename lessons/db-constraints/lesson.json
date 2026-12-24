@@ -5,7 +5,7 @@
   "stage": "rules-for-the-data",
   "title": "Constraints",
   "summary": "Rules that hold even when two requests arrive together.",
-  "terms": ["unique", "foreign keys"],
-  "minutes": 5,
+  "terms": ["unique", "foreign keys", "primary key", "upsert", "referential integrity"],
+  "minutes": 6,
   "concepts": ["queries", "validation", "concurrency"]
 }

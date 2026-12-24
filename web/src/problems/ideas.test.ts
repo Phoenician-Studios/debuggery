@@ -19,14 +19,14 @@ describe('describeConcepts', () => {
   it.each([
     [tagged('sliding-window', 'sorting'), 'Sorting and a pattern to spot'],
     [tagged('graphs', 'recursion'), 'A pattern to spot'],
-    [tagged('async', 'closures'), 'Async, Closures'],
+    [tagged('async', 'closures'), 'Asynchronous code, Closures'],
   ])('keeps the pattern to itself until the Problem is solved', (problem, words) => {
     expect(describeConcepts(problem, false)).toBe(words);
   });
 
   it('names everything once it is solved', () => {
     expect(describeConcepts(tagged('sliding-window', 'sorting'), true)).toBe(
-      'Sliding windows, Sorting',
+      'Sliding window, Sorting',
     );
   });
 });

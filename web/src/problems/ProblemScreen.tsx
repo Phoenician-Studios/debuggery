@@ -11,6 +11,7 @@ import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import { getsThePhrase } from '../miss/miss.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { lessonHref, problemHref, problemsHref } from '../practice/practiceRoute.ts';
+import { PatternNote } from '../patterns/PatternNote.tsx';
 import { Prose } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { allPassed } from '../runner/project.ts';
@@ -145,13 +146,14 @@ export function ProblemScreen({
       )}
       {isSolved && (
         <>
-          <PatternBehind problem={problem} />
+          {problem.pattern && <PatternNote label="Pattern" pattern={problem.pattern} />}
+          <LessonsBehind problem={problem} />
           <NextProblem currentId={problem.id} solved={loadSolved(store)} />
         </>
       )}
       <div className="problem__extras">
         <VisibleTests code={problem.visibleTest} />
-        <Solution problem={problem} />
+        <Solution problem={problem} showsPattern={!isSolved} />
       </div>
     </Workspace>
   );
@@ -176,12 +178,12 @@ function LessonsBefore({ problem }: { problem: Problem }) {
   );
 }
 
-function PatternBehind({ problem }: { problem: Problem }) {
+function LessonsBehind({ problem }: { problem: Problem }) {
   const lessons = lessonsBehind(problem, lessonsIn('javascript'));
   if (lessons.length === 0) return null;
   return (
     <p>
-      Read more about the pattern: <LessonNames lessons={lessons} />.
+      Read about it: <LessonNames lessons={lessons} />.
     </p>
   );
 }

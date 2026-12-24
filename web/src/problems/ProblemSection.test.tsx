@@ -28,6 +28,8 @@ const problem = required(
   'the connect-once problem',
 );
 
+const patternName = `Pattern: ${required(problem.pattern, 'its pattern').name}.`;
+
 /** jsdom has no Workers, so these tests run the code right here. */
 const startRun: StartRun = (project) => ({ result: runInPlace(project), stop: () => undefined });
 
@@ -114,6 +116,8 @@ describe('Problems', () => {
     await runTests();
     expect(await screen.findByText(/^\d of \d tests fail\.$/)).toBeInTheDocument();
     expect(screen.getAllByText(/Not written yet/).length).toBeGreaterThan(1);
+    // Only with the solution, which is folded away.
+    expect(screen.getByText(patternName).closest('details')).not.toHaveAttribute('open');
     await expectNoAxeViolations(container);
 
     expect(plays).toEqual([]);
@@ -123,6 +127,7 @@ describe('Problems', () => {
     expect(await screen.findByText(/^All \d tests pass\.$/)).toBeInTheDocument();
     expect(plays.slice(1)).toEqual([{ item: problem.id, event: 'solve' }]);
     expect(screen.getByRole('link', { name: /^Next: / })).toBeInTheDocument();
+    expect(screen.getByText(patternName).closest('details')).toBeNull();
     await expectNoAxeViolations(container);
 
     unmount();

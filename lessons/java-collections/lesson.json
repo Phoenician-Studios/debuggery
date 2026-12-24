@@ -4,7 +4,15 @@
   "order": 9,
   "stage": "objects-and-collections",
   "title": "Java collections",
-  "summary": "ArrayList, HashMap, ArrayDeque and the rest, and what each one is good at.",
-  "minutes": 7,
-  "concepts": ["maps-and-sets", "arrays", "stacks"]
+  "summary": "What HashMap, ArrayList, TreeMap and ArrayDeque are built on, and what each one costs.",
+  "minutes": 9,
+  "concepts": ["maps-and-sets", "arrays", "stacks"],
+  "terms": [
+    "HashMap",
+    "load factor",
+    "hash collision",
+    "fail-fast",
+    "ConcurrentModificationException",
+    "amortized"
+  ]
 }

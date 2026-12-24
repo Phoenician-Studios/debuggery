@@ -68,11 +68,11 @@ The check for an `@` saves a trip. The server has to check everything again, bec
 
 ## When a field needs state
 
-Use `value` with `onChange` when the screen has to react to every key: a live preview, a counter, a button that wakes up. Then React decides what's in the field, and it must get a string from the start. If `value` is `undefined` at first, React leaves the field to the browser, and later warns that it changed from uncontrolled to controlled.
+Use `value` with `onChange` when the screen has to react to every key: a live preview, a counter, a button that wakes up. Then React decides what's in the field, and it's called a **controlled** input. One that keeps its own value is **uncontrolled**. A controlled input must get a string from the start. If `value` is `undefined` at first, React leaves the field to the browser, and later warns that it changed from uncontrolled to controlled.
 
 ## Show it before it's saved
 
-A like button that waits for the server feels broken. `useOptimistic` shows the result you expect until the real state arrives. If the request fails, the screen goes back by itself. `startTransition` tells React which work to wait for: once the function inside it is done, the pretend value is dropped.
+A like button that waits for the server feels broken. Showing the result you expect before the server has answered is called an **optimistic update**. `useOptimistic` does that until the real state arrives. If the request fails, the screen goes back by itself. `startTransition` tells React which work to wait for: once the function inside it is done, the pretend value is dropped.
 
 ```tsx
 import { act, fireEvent, render, screen } from '@testing-library/react';

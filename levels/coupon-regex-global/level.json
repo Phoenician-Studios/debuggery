@@ -29,6 +29,10 @@
       "correct": false
     }
   ],
-  "explanation": "A regular expression with the g flag remembers where its last match ended in lastIndex, and test() starts searching from there next time. After SPRING-2027 matched, lastIndex was 11, so the search for WELCOME10, which is only 9 characters long, started past its end and failed. A failed test() sets lastIndex back to 0, which is why the same code worked, failed and worked again. The probes show lastIndex at 11 before the second test. Wrapping the filter callback changes nothing, because the pattern is shared by every call either way. Dropping the anchors as well fixes the alternating but lets through any string with a code inside it, like SPRING-2027 OR 1=1.",
+  "explanation": "A regular expression with the g flag remembers where its last match ended in lastIndex, and test() starts searching from there next time. After SPRING-2027 matched, lastIndex was 11, so the search for WELCOME10, which is only 9 characters long, started past its end and failed. A failed test() sets lastIndex back to 0, which is why the same code worked, failed and worked again. The recorded values show lastIndex at 11 before the second test. Wrapping the filter callback changes nothing, because the pattern is shared by every call either way. Dropping the anchors as well fixes the alternating but lets through any string with a code inside it, like SPRING-2027 OR 1=1.",
+  "pattern": {
+    "name": "Stateful regular expression",
+    "definition": "A pattern with the g or y flag remembers where its last match ended, so the same call can give different answers."
+  },
   "bestPractice": "Use the g flag only when you want every match in one string, with matchAll or replaceAll. A pattern kept in a module-level constant is shared state, and with g or y it carries lastIndex from one call to the next. To check whether a whole string matches, use ^ and $ with no g flag."
 }

@@ -6,7 +6,7 @@
   "buildsOn": ["react-state"],
   "title": "Reducers",
   "summary": "Four booleans allow sixteen situations. You wanted four.",
-  "terms": ["useReducer"],
+  "terms": ["useReducer", "dispatch", "discriminated union", "pure function"],
   "minutes": 5,
   "concepts": ["state", "narrowing"]
 }

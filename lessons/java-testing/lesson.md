@@ -40,7 +40,7 @@ class SongLengthTest {
     expected: <1:00:00> but was: <60:00>
 ```
 
-The table found something. Nobody had thought about recordings of an hour or more. With `@ParameterizedTest`, another case costs one line, so you're more likely to add the odd ones: zero, both sides of an edge, something very large.
+The last case found a bug: the code doesn't handle an hour or more. A test that runs once for each set of values is a **parameterized test**. With `@ParameterizedTest`, another case costs one line, so it's easy to add the **boundary values**: zero, both sides of a limit, something very large.
 
 `assertEquals` takes the expected value first. The other way round it still works, but the message says it backwards, which is confusing when you're looking for a bug.
 
@@ -82,7 +82,7 @@ class GuestListTest {
     expected: <[Ana]> but was: <[Ana, Ana]>
 ```
 
-`@BeforeEach` ran before both tests. The second one failed because of what the first left behind. Run it alone and it passes. A test that depends on which others ran before it is one of the most annoying things to track down, and the cause is always something shared: a static field, a file, a row in a database.
+`@BeforeEach` ran before both tests. The second one failed because of what the first left behind. Run it alone and it passes. A test has to be **isolated**: its result can't depend on which others ran before it. When it does, the cause is something shared, such as a static field, a file or a row in a database.
 
 JUnit doesn't promise to run tests in the order they're written, so never let one prepare something for the next.
 
@@ -144,6 +144,6 @@ In the application, pass `Clock.systemDefaultZone()`.
 ## What else you'll meet
 
 - **AssertJ** reads more like a sentence, and says more when it fails: `assertThat(names).containsExactly("Ana", "Ben")`.
-- **Mockito** makes a stand-in for an interface: `when(rates.find("EUR")).thenReturn(1.08)`. Use it for what's slow or out of your hands. If a test is mostly `when` lines, it's testing Mockito. A record or a list is easier to make for real.
+- **Mockito** makes a **mock**, an object that stands in for a real one: `when(rates.find("EUR")).thenReturn(1.08)`. Use it for what's slow or outside your control, such as another company's service. If a test is mostly `when` lines, it checks your mocks and not your code. For records and lists, use real ones.
 - **`@Nested`** groups tests in an inner class, for example everything about an empty basket.
 - **`@Disabled`** switches a test off. Write down why and until when, or it stays off for good.

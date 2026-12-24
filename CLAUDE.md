@@ -26,6 +26,13 @@ Statuses: To Do > In Progress > In Review > Done.
 - Use the terms in GLOSSARY.md in code, copy, tickets and pull requests: Level, Probe, Hit, Recording, Fault, Fix option, Quick mode, Workbench, Problem, Near-miss, Lesson, Track, Concept.
 - Decisions that shape the product are recorded in docs/adr. A change that departs from one, or makes a new one of the same weight, adds a new ADR in the same pull request.
 
+## Names and tone
+
+- If people say it at work or in an interview, use the official term, and explain it the first time.
+- Titles, briefs, Bug reports and hints describe the symptom or the task. The last hint may name the pattern.
+- After solving, name it: `pattern` in `problem.json` or `level.json`. Say in the pull request which docs, textbook or catalog has the name. Leave it out if there isn't one.
+- Teaching text is precise and calm: no jokes, no slogans. Bug reports, alerts and story titles can have character.
+
 ## Levels
 
 - A Level's bug must be one that happens in real codebases. No trick puzzles.

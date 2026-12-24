@@ -41,6 +41,10 @@
       "correct": false
     }
   ],
-  "explanation": "The cache only learns about a profile once its request has finished. Three widgets that call get() in the same tick all find the cache empty, because none of the requests has come back yet, and each starts its own. The probes show the profile wasn't cached for any of the three calls, and that the cache only fills afterwards. Storing the promise instead of the value means the second and third callers find the request already in flight and wait on it. Keeping a failed promise forever would turn one network blip into a broken avatar for the rest of the page view, so the fix removes it when it rejects. Checking again after the await is too late: by then every request has already been sent.",
+  "explanation": "The cache only learns about a profile once its request has finished. Three widgets that call get() in the same tick all find the cache empty, because none of the requests has come back yet, and each starts its own. The recorded values show the profile wasn't cached for any of the three calls, and that the cache only fills afterwards. Storing the promise instead of the value means the second and third callers find the request already in flight and wait on it. Keeping a failed promise forever would turn one network blip into a broken avatar for the rest of the page view, so the fix removes it when it rejects. Checking again after the await is too late: by then every request has already been sent.",
+  "pattern": {
+    "name": "Cache stampede",
+    "definition": "Many requests miss the same cache entry at the same time, and each one does the work to fill it."
+  },
   "bestPractice": "When an async lookup might be asked for again before it finishes, cache the promise, not the result. Put it in the map before the first await so the check and the store happen in the same synchronous step. Evict a rejected promise, or a single failure sticks. This is how request deduplication works in data-fetching libraries."
 }

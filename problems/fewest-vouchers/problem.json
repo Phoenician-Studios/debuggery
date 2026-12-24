@@ -3,6 +3,11 @@
   "title": "Pay with the fewest vouchers",
   "difficulty": "hard",
   "concepts": ["recursion", "caching"],
+  "pattern": {
+    "name": "Dynamic programming",
+    "definition": "Solving a problem from the saved answers to smaller, overlapping versions of it. This one is known as the coin change problem."
+  },
+  "terms": ["coin change"],
   "hints": [
     "Taking the biggest voucher first feels right. Try it on 60 with vouchers of 1, 30 and 40.",
     "Suppose the last voucher you hand over is worth 30. Then the rest is the same question for a smaller amount.",

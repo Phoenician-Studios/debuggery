@@ -3,6 +3,11 @@
   "title": "Let listeners come and go",
   "difficulty": "medium",
   "concepts": ["closures", "references"],
+  "pattern": {
+    "name": "Observer pattern",
+    "definition": "An object keeps a list of subscribers and calls each of them when something happens. Event emitters work this way."
+  },
+  "terms": ["event emitter", "publish/subscribe", "pub/sub", "unsubscribe"],
   "hints": [
     "`listen` can return a small function that remembers which listener it belongs to.",
     "What happens to a `for` loop over an array when an item is removed halfway through?",
