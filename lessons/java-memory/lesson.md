@@ -4,7 +4,7 @@ Java keeps data in two places. Each thread has a **stack**, with the parameters 
 
 The collector starts from what's certainly in use, called the **GC roots**, which are mainly static fields and the local variables of running threads. It follows every reference from there, and whatever it can't reach is removed. Two objects that only refer to each other are removed as well.
 
-Most objects are needed for a very short time. So the heap is split into **generations**: new objects start in the young one, which is cleaned often and quickly, and those that survive a few rounds move to the old one. This is how G1 works, the default collector. Parts of its work pause every thread, which is called a **stop-the-world pause**. `System.gc()` is only a request, so don't build on it.
+Most objects are needed for a very short time. So the heap is split into **generations**: new objects start in the young one, which is cleaned often and quickly, and those that survive a few rounds move to the old one. This is how **G1** works, the default collector. Before Java 27, the JVM chose the simpler Serial collector on small machines, which included many containers. Parts of its work pause every thread, which is called a **stop-the-world pause**. `System.gc()` is only a request, so don't build on it.
 
 A leak shows as a service that needs a restart every few days, or as an `OutOfMemoryError` in a place that has nothing to do with it.
 
