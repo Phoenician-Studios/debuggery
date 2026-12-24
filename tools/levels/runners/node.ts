@@ -13,7 +13,9 @@ const DOES_NOT_LOAD =
   /SyntaxError|Cannot find module|ERR_MODULE_NOT_FOUND|bad option|ERR_(?:UNSUPPORTED|INVALID)_TYPESCRIPT_SYNTAX/;
 
 export const nodeRunner: Runner = {
-  supportDir,
+  async supportDirs() {
+    return [supportDir];
+  },
   async run(projectDir, env = {}) {
     const args = ['--test', '--experimental-test-isolation=none'];
     if (env.DEBUGGERY_PROBE_FILE) args.unshift('--import', `${supportDir}probe-setup.mjs`);

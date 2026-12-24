@@ -12,8 +12,9 @@
     "higher-order function",
     "default parameters",
     "hoisting",
-    "rest parameters"
+    "rest parameters",
+    "map callback arguments"
   ],
-  "minutes": 8,
+  "minutes": 9,
   "concepts": ["functions"]
 }

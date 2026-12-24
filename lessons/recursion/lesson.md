@@ -79,6 +79,54 @@ console.log(countTexts(recipe));
 
 `typeof null` is `'object'`, which is why `null` needs a check of its own. Without it, `Object.values(null)` throws. `Object.values` works on lists too, so one loop covers both.
 
+## From a list to a tree
+
+Databases and APIs usually send a tree as a flat list, in which each item has the id of its parent. To build the tree, go through the list twice: first make every node and store it in a Map, then connect each one to its parent.
+
+```ts
+interface Department {
+  id: number;
+  name: string;
+  parentId: number | null;
+}
+interface TreeNode extends Department {
+  children: TreeNode[];
+}
+
+function buildTree(departments: readonly Department[]): TreeNode[] {
+  const nodes = new Map(departments.map((d) => [d.id, { ...d, children: [] as TreeNode[] }]));
+  const roots: TreeNode[] = [];
+  for (const node of nodes.values()) {
+    const siblings = node.parentId === null ? roots : nodes.get(node.parentId)?.children;
+    if (!siblings) throw new Error(`${node.name} has an unknown parent: ${node.parentId}`);
+    siblings.push(node);
+  }
+  return roots;
+}
+
+function outline(nodes: readonly TreeNode[], depth = 0): string[] {
+  return nodes.flatMap((node) => [
+    '  '.repeat(depth) + node.name,
+    ...outline(node.children, depth + 1),
+  ]);
+}
+
+const tree = buildTree([
+  { id: 3, name: 'Web', parentId: 2 },
+  { id: 2, name: 'Engineering', parentId: 1 },
+  { id: 1, name: 'Company', parentId: null },
+]);
+console.log(outline(tree).join('\n'));
+```
+
+```output
+Company
+  Engineering
+    Web
+```
+
+Here the children come before their parents. A single pass would look for a parent that isn't in the Map yet. With two passes the order doesn't matter, and the work is still O(n).
+
 ## Building a copy
 
 A function that changes something deep inside can return a new value at each level and leave the original alone.
