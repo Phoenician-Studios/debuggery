@@ -4,14 +4,16 @@
 
 ## Predict, then look
 
-A film page shows an average of 3 stars. Three people watched it. Two gave it 4 and 5 stars, and the third left the rating empty. The expected average is 4.5.
+A film page shows an average of 3 stars. Three people watched the film. Two gave it 4 and 5 stars, and the third left the rating empty. The expected average is 4.5.
 
-| Hypothesis                        | If it's true, then                                    |
-| --------------------------------- | ----------------------------------------------------- |
-| The average is rounded            | A film with only the ratings 4 and 5 is wrong as well |
-| An empty rating is counted as a 0 | A film with one 5 and one empty rating shows 2.5      |
+Two explanations fit. Both turn the total of 9 stars into 9 / 3, which is 3.
 
-Write the prediction down before you run anything. Then run the test that would show a difference.
+| Hypothesis                            | Prediction for a film rated only 4 and 5 |
+| ------------------------------------- | ---------------------------------------- |
+| It divides by one more than it should | 9 / 3, so it shows 3                     |
+| An empty rating is counted as 0 stars | Nothing is empty, so it shows 4.5        |
+
+Write the prediction down before you run anything. Then run the test whose result would be different.
 
 ```ts
 type Rating = number | null;
@@ -24,18 +26,16 @@ function average(ratings: Rating[]): number {
 
 console.log('as reported:', average([4, 5, null]));
 console.log('only 4 and 5:', average([4, 5]));
-console.log('5 and empty:', average([5, null]));
 ```
 
 ```output
 as reported: 3
 only 4 and 5: 4.5
-5 and empty: 2.5
 ```
 
-The second line is right, so nothing is rounded, and the first hypothesis is wrong. That's progress: you never have to think about it again. The third line is what the second hypothesis predicted.
+It shows 4.5, so the first hypothesis is wrong. That's progress: you can cross it off the list. The second one predicted this result, so it's still standing.
 
-A correct prediction supports a hypothesis. It's strongest when no other explanation predicts the same thing, so prefer a test where your hypotheses disagree. Here, the 2.5 fits an empty rating that counts as 0, and doesn't fit rounding.
+Choose your test with care. A film with a 5 and an empty rating shows 2.5 stars, and that looks like proof that empty ratings count as 0. But the first hypothesis predicts 2.5 as well. A test only helps when your hypotheses expect different results from it.
 
 This is the **scientific method** used on a program: look at what you know, form a hypothesis, predict, test, and use the result to form a better one.
 

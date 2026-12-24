@@ -52,6 +52,8 @@ While it's paused, a **debugger** gives you these controls:
 
 In a loop that goes around a thousand times, use a **conditional breakpoint**. It has a condition such as `tip > 100`, and only stops when that's true.
 
+A **logpoint** is a mark that prints a message instead of pausing. You get logging without changing the code, so there's nothing to take out afterwards.
+
 ## Which one when
 
 | Situation                                           | Use                                                |
