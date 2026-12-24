@@ -39,6 +39,9 @@ const comparisons = {
   match(text: string, pattern: RegExp, message?: string) {
     check(pattern.test(text), message, `Expected text matching ${pattern}\nReceived: ${text}`);
   },
+  doesNotMatch(text: string, pattern: RegExp, message?: string) {
+    check(!pattern.test(text), message, `Expected no text matching ${pattern}\nReceived: ${text}`);
+  },
 };
 
 function throws(run: () => unknown, expected?: ExpectedError | string, message?: string): void {
