@@ -1,4 +1,4 @@
-> A **lock** is something only one thread can hold at a time. Other threads that want it have to wait, so the code it protects is run by one thread at a time.
+> A **lock** controls which threads can use shared data. Usually only one thread can hold it at a time, and others that want it have to wait. That's called **mutual exclusion**.
 
 The classes in `java.util.concurrent` make a single operation safe. When a rule covers several fields, you need a lock.
 

@@ -3,10 +3,10 @@
 Say two services inject each other. To create the first, Angular needs the second. To create the second, it needs the first. So it stops with an error.
 
 ```ts
-import { Component, forwardRef, inject, Injectable } from '@angular/core';
+import { Component, forwardRef, inject, Service } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 class Session {
   private readonly log = inject<ActivityLog>(forwardRef(() => ActivityLog));
   user = 'Ana';
@@ -16,7 +16,7 @@ class Session {
   }
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 class ActivityLog {
   private readonly session = inject(Session);
 
@@ -50,17 +50,17 @@ NG0200 is the number to look up. In a real project the circle is rarely two serv
 Often one of the two only needs a value. The log doesn't need the whole session. It needs a name.
 
 ```ts
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 class ActivityLog {
   add(who: string, what: string): void {
     console.log(`${who} ${what}`);
   }
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 class Session {
   private readonly log = inject(ActivityLog);
   private readonly user = 'Ana';
@@ -84,15 +84,15 @@ The arrows go one way now, and the log can be used by something that has no sess
 If both really need the same thing, it's a third service. Here both only wanted to know who's signed in.
 
 ```ts
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Service, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 class CurrentUser {
   readonly name = signal('Ana');
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 class ActivityLog {
   private readonly user = inject(CurrentUser);
 
@@ -101,7 +101,7 @@ class ActivityLog {
   }
 }
 
-@Injectable({ providedIn: 'root' })
+@Service()
 class Session {
   private readonly user = inject(CurrentUser);
   private readonly log = inject(ActivityLog);

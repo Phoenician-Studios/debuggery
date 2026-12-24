@@ -1,4 +1,4 @@
-> A **form action** is a function you give to a `<form>`. React calls it with everything the person filled in when they submit.
+> A **form action** is a function you give to a `<form>`. When the person submits, React calls it with a `FormData` object that holds the value of every field with a `name`.
 
 For most forms you don't need state for every field, because the browser already remembers what's typed.
 

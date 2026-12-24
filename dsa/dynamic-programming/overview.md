@@ -1,4 +1,4 @@
-> **Dynamic programming** is solving a problem by combining the answers to smaller versions of it, and storing each answer so it's only worked out once.
+> **Dynamic programming** is solving a problem by combining the answers to smaller versions of it, and storing each answer because the same smaller versions come up again and again.
 
 It helps when the same small versions keep coming back. The name is from the 1950s and doesn't describe anything useful.
 

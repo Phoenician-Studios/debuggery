@@ -77,10 +77,10 @@ The type in the angle brackets is a promise you make, and nobody checks it. Desc
 A resource cancels a request when it's no longer needed. For loading that's right. For saving it's a disaster, because the save may be cut off half way. Save with a plain method in a service, and then ask the resource to load again.
 
 ```ts
-import { Component, inject, Injectable, resource } from '@angular/core';
+import { Component, inject, resource, Service } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 class NotesApi {
   private readonly notes = ['Buy bread'];
 

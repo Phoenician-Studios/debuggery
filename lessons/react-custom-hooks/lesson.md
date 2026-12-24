@@ -1,6 +1,6 @@
-> A **custom hook** is a function whose name starts with `use` and which calls other hooks. It lets components share behavior.
+> A **custom hook** is a function whose name starts with `use` and which calls other hooks. It lets components share stateful logic, but not the state itself.
 
-They don't share the state itself. Each component that calls the hook gets its own.
+Each component that calls the hook gets a state of its own.
 
 ```tsx
 import { fireEvent, render, screen } from '@testing-library/react';

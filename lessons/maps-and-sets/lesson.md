@@ -1,4 +1,4 @@
-> A **Map** is a collection that stores values under unique keys of any type. A **Set** is a collection of unique values. Both find an entry quickly however many they hold, in constant time on average.
+> A **Map** is a collection that stores values under unique keys of any type. A **Set** is a collection of unique values. Both find an entry without looking through all the others. In practice that takes constant time on average.
 
 A lot of interview answers come down to remembering what you've already seen. JavaScript gives you two containers made for that.
 

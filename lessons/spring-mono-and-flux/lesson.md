@@ -1,4 +1,4 @@
-> A **`Mono`** is a description of work that will produce one value or none. A **`Flux`** is the same for any number of values. Neither does anything until something subscribes to it.
+> A **`Mono`** is a description of work that will produce one value, none, or an error. A **`Flux`** is the same for any number of values. Neither does anything until something subscribes to it.
 
 They come from a library called Reactor. WebFlux, Spring's other way to build a web application, is based on them: its methods return a description of how to get the answer, and Spring subscribes to it when it needs the answer.
 

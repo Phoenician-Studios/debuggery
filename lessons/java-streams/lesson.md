@@ -1,4 +1,4 @@
-> A **stream** is a sequence of values that goes through a pipeline of operations, such as `filter` and `map`, and ends in one that produces a result. It doesn't store the values or change the collection they came from.
+> A **stream** is a sequence of values that goes through a pipeline of operations, such as `filter` and `map`, and ends in one that produces a result. It doesn't store the values or change the collection they came from, and nothing runs until that last operation asks for a result.
 
 The steps along the way are called intermediate operations. The last one, which collects the result, is the terminal operation.
 

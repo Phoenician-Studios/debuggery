@@ -1,4 +1,4 @@
-> **Gradient descent** is a way to find the numbers that make an error as small as possible. It works out which way the error goes down, takes a small step in that direction, and repeats.
+> **Gradient descent** is a way to look for the numbers that make an error as small as possible. It works out which way the error goes down, takes a small step in that direction, and repeats.
 
 You want to show customers how long a delivery will take. You have past deliveries with their distance and time, and a simple idea: time = distance × some number. Which number fits best? Finding it is learning, in the sense that AI models learn.
 

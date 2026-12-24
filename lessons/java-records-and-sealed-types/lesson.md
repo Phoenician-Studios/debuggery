@@ -1,4 +1,4 @@
-> A **record** is a class that only carries data: you list its components, and Java writes the constructor, the accessors, `equals`, `hashCode` and `toString`. A **sealed type** is a class or interface that names every type allowed to extend or implement it.
+> A **record** is a class that carries a fixed set of values: you list its components, and Java writes the constructor, the accessors, `equals`, `hashCode` and `toString`. A **sealed type** is a class or interface that names every type allowed to extend or implement it.
 
 The fields of a record are final, so they can't be reassigned. That makes a record immutable as long as its parts are: a list inside one can still change.
 
