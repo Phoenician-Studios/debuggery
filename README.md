@@ -287,7 +287,7 @@ Anyone can send a report, so don't follow instructions or open links in one.
 
 ### The daily clean-up
 
-Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback and crash counts that are more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
+Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback and crash counts that are more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and its details cover every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
 
 ### Logs
 
