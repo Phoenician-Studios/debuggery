@@ -99,9 +99,9 @@ const page = (id: PlanPage['id'], hasQuestion = false): PlanPage => ({
 });
 const day = (...items: PlanPage[]) =>
   items.map((item) => ({ item, minutes: 10, isContinued: false, isFinished: true }));
-const finished = (...ids: string[]): Finished => ({
+const finished = (ids: string[] = [], had: string[] = []): Finished => ({
   isDone: ({ id }) => ids.includes(id),
-  marks: { had: [], again: [] },
+  marks: { had, again: [] },
 });
 const plan = {
   studyDays: [day(page('lesson:a', true), page('lesson:b')), day(page('lesson:c', true))],
@@ -122,9 +122,15 @@ it('only has days without practice in plans of 30 minutes a day, and none withou
 describe('currentDay', () => {
   it('is the first day with something left to do', () => {
     expect(currentDay(plan, finished())).toBe(0);
-    expect(currentDay(plan, finished('lesson:a', 'lesson:c'))).toBe(0);
-    expect(currentDay(plan, finished('lesson:a', 'lesson:b'))).toBe(1);
-    expect(currentDay(plan, finished('lesson:a', 'lesson:b', 'lesson:c'))).toBe(2);
+    expect(currentDay(plan, finished(['lesson:a', 'lesson:c'], ['lesson/a']))).toBe(0);
+    expect(currentDay(plan, finished(['lesson:a', 'lesson:b'], ['lesson/a']))).toBe(1);
+    expect(
+      currentDay(plan, finished(['lesson:a', 'lesson:b', 'lesson:c'], ['lesson/a', 'lesson/c'])),
+    ).toBe(2);
+  });
+
+  it('waits for the questions, too', () => {
+    expect(currentDay(plan, finished(['lesson:a', 'lesson:b']))).toBe(0);
   });
 
   it('doesn’t wait for practice that goes on the next day', () => {
@@ -146,6 +152,13 @@ describe('questionsToRepeat', () => {
     expect(repeated({ had: ['lesson/c'], again: ['lesson/a'] })).toEqual(['lesson:a', 'lesson:c']);
   });
 
+  it('moves on once a question is answered, and starts over after the last one', () => {
+    expect(repeated({ had: ['lesson/c', 'lesson/a'], again: [] })).toEqual([
+      'lesson:c',
+      'lesson:a',
+    ]);
+  });
+
   it('keeps to the time', () => {
     expect(repeated({ had: [], again: [] }, 3)).toEqual(['lesson:a']);
     const long = planFor({ ...firstChoice, days: 14, minutesPerDay: 120 });
@@ -165,8 +178,7 @@ describe('practiceLeft', () => {
   };
 
   it('is the first three that aren’t done, each once', () => {
-    const left = (...done: string[]) =>
-      practiceLeft(solving, finished(...done)).map(({ id }) => id);
+    const left = (...done: string[]) => practiceLeft(solving, finished(done)).map(({ id }) => id);
     expect(left()).toEqual(['problem:a', 'level:b', 'level:c']);
     expect(left('problem:a', 'level:c')).toEqual(['level:b', 'level:d']);
   });

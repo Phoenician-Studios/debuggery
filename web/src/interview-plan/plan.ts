@@ -29,14 +29,18 @@ export function pagesFor(job: JobId, stack: StackId): PlanPage[] {
 }
 
 /**
- * The first day with something left to do, counted from 0. After the last study day it's the day
- * that repeats. Nothing depends on the date, so a missed day just waits.
+ * The first day with something left to do or to answer, counted from 0. After the last study day
+ * it's the day that repeats. Nothing depends on the date, so a missed day just waits.
  */
-export function currentDay({ studyDays }: Plan, { isDone }: Finished): number {
+export function currentDay({ studyDays }: Plan, { isDone, marks }: Finished): number {
   const next = studyDays.findIndex((day) =>
-    day.some(({ item, isFinished }) => isFinished && !isDone(item)),
+    day.some(({ item, isFinished }) => isFinished && (!isDone(item) || isOpen(item, marks))),
   );
   return next === -1 ? studyDays.length : next;
+}
+
+function isOpen({ questionId }: PlanPage, marks: SelfMarks): boolean {
+  return questionId !== undefined && !isAnswered(marks, questionId);
 }
 
 /** More than an hour of questions is too much for the day before an interview. */
@@ -44,19 +48,20 @@ const mostToRepeat = 20;
 
 /**
  * For the last day: the questions marked to see again, then the ones not answered yet, then the ones
- * that went well.
+ * that went well. What was answered longest ago comes first, so an answer sends its question to the
+ * end.
  */
 export function questionsToRepeat(
   { studyDays }: Plan,
   marks: SelfMarks,
   minutes: number,
 ): PlanPage[] {
-  const withQuestion = studyDays.flat().flatMap(({ item }) => (item.questionId ? [item] : []));
-  const marked = withQuestion.filter(({ questionId = '' }) => marks.again.includes(questionId));
-  const open = withQuestion.filter(({ questionId = '' }) => !isAnswered(marks, questionId));
-  const wentWell = withQuestion.filter(({ questionId = '' }) => marks.had.includes(questionId));
+  const pages = studyDays.flat().map(({ item }) => item);
+  const marked = (ids: readonly string[]) =>
+    ids.flatMap((id) => pages.find(({ questionId }) => questionId === id) ?? []);
+  const open = pages.filter((page) => isOpen(page, marks));
   const count = Math.min(mostToRepeat, Math.floor(minutes / minutesPerQuestion));
-  return [...marked, ...open, ...wentWell].slice(0, count);
+  return [...marked(marks.again), ...open, ...marked(marks.had)].slice(0, count);
 }
 
 const mostToSolve = 3;
