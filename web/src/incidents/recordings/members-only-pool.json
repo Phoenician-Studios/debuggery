@@ -251,6 +251,12 @@
     "file": "src/bookingDesk.js",
     "line": 16
   },
+  "acceptedLines": [
+    {
+      "file": "src/bookingDesk.js",
+      "line": 17
+    }
+  ],
   "leads": [
     {
       "file": "settings/live.env",

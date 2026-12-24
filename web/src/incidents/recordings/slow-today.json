@@ -336,6 +336,24 @@
     "file": "src/sessions.ts",
     "line": 21
   },
+  "acceptedLines": [
+    {
+      "file": "src/sessions.ts",
+      "line": 18
+    },
+    {
+      "file": "src/sessions.ts",
+      "line": 19
+    },
+    {
+      "file": "src/sessions.ts",
+      "line": 20
+    },
+    {
+      "file": "src/sessions.ts",
+      "line": 23
+    }
+  ],
   "leads": [
     {
       "file": "src/refresh.ts",

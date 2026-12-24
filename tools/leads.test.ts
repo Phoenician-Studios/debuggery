@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { locateLead } from './leads.ts';
+import { locateAcceptedLine, locateLead } from './leads.ts';
 
 const code = {
   files: [{ path: 'bell.js', lines: ['count += 1;', '  ring();', 'count += 1;', 'stop();'] }],
@@ -24,5 +24,23 @@ describe('locateLead', () => {
 
   it('refuses the faulty line', () => {
     expect(() => locateLead(lead('stop();'), code)).toThrow("a lead can't be the faulty line");
+  });
+
+  it('refuses a line that counts as the cause too', () => {
+    const acceptedLines = [{ file: 'bell.js', line: 2 }];
+    expect(() => locateLead(lead('ring();'), { ...code, acceptedLines })).toThrow(
+      "a lead can't be the faulty line",
+    );
+  });
+});
+
+describe('locateAcceptedLine', () => {
+  it('finds the line closest to the faulty one', () => {
+    expect(locateAcceptedLine('count += 1;', code)).toEqual({ file: 'bell.js', line: 3 });
+  });
+
+  it('refuses a line that is missing, or the faulty line itself', () => {
+    expect(() => locateAcceptedLine('gone();', code)).toThrow('should have this line: gone();');
+    expect(() => locateAcceptedLine('stop();', code)).toThrow('should have this line: stop();');
   });
 });

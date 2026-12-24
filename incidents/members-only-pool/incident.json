@@ -21,6 +21,7 @@
   "tables": {
     "bookings": "Every lane booked today, for which hour, and whether it was for a member."
   },
+  "acceptedLines": ["if (isTurnedAway) {"],
   "leads": [
     {
       "file": "settings/live.env",
