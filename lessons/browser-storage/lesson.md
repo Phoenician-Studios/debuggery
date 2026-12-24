@@ -2,15 +2,14 @@
 
 All but cookies belong to an **origin**: the scheme, the host and the port of an address together. `https://shop.example` and `https://blog.shop.example` are two origins, so neither can read what the other stored.
 
-|                         | Cookie                                         | `localStorage`        | `sessionStorage`                   | IndexedDB             |
-| ----------------------- | ---------------------------------------------- | --------------------- | ---------------------------------- | --------------------- |
-| Who can read it?        | The server, and scripts unless it's `HttpOnly` | Scripts of the origin | Scripts of the origin, in that tab | Scripts of the origin |
-| How long does it stay?  | Until its expiry date                          | No expiry date        | Until the tab closes               | No expiry date        |
-| How much fits?          | About 4 kB each                                | About 5 MB            | About 5 MB                         | Often many gigabytes  |
-| What can it hold?       | Text                                           | Text                  | Text                               | Objects, dates, files |
-| Does it block the page? | -                                              | Yes                   | Yes                                | No, it's asynchronous |
+| Kind             | Stays                | Room      | Holds          |
+| ---------------- | -------------------- | --------- | -------------- |
+| Cookie           | Until it expires     | 4 kB each | Text           |
+| `localStorage`   | No expiry date       | 5 MB      | Text           |
+| `sessionStorage` | Until the tab closes | 5 MB      | Text           |
+| IndexedDB        | No expiry date       | Many GB   | Objects, files |
 
-"No expiry date" doesn't mean forever. The visitor can clear it, and the browser may delete it when the disk is full. Safari deletes what scripts stored when you haven't used the site for seven days of using the browser. So it's a copy or a convenience, and anything that matters is also on the server.
+The sizes are rough, and differ between browsers. "No expiry date" doesn't mean forever. The visitor can clear it, and the browser may delete it when the disk is full. Safari deletes what scripts stored, on sites that you haven't clicked or tapped on during the last seven days of using it. So it's a copy or a convenience, and anything that matters is also on the server.
 
 ## How to choose
 
