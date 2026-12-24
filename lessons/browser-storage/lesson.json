@@ -1,0 +1,22 @@
+{
+  "id": "browser-storage",
+  "track": "browser",
+  "order": 8,
+  "stage": "a-page-that-remembers",
+  "buildsOn": ["browser-xss"],
+  "title": "Browser storage",
+  "summary": "Cookies, localStorage, sessionStorage and IndexedDB: what each is for, and what goes wrong.",
+  "terms": [
+    "localStorage",
+    "sessionStorage",
+    "IndexedDB",
+    "Web Storage",
+    "origin",
+    "same origin",
+    "storage event",
+    "QuotaExceededError",
+    "Cache API"
+  ],
+  "minutes": 9,
+  "concepts": ["persistence", "security"]
+}

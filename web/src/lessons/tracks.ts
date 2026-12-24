@@ -136,6 +136,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         depth: 'everyday',
       },
       {
+        id: 'a-page-that-remembers',
+        name: 'A page that remembers',
+        goal: 'Choose where a page keeps its data, and cope when that data is old or gone.',
+        depth: 'everyday',
+      },
+      {
         id: 'a-page-that-is-fast',
         name: 'A page that is fast',
         goal: 'Explain how a page gets on the screen, and find what holds it up.',

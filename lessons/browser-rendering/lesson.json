@@ -1,7 +1,7 @@
 {
   "id": "browser-rendering",
   "track": "browser",
-  "order": 8,
+  "order": 9,
   "stage": "a-page-that-is-fast",
   "buildsOn": ["browser-layout"],
   "title": "How a browser draws a page",

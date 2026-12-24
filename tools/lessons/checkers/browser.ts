@@ -27,6 +27,10 @@ export const checkBrowser: Checker = async (examples, scratchDir) => {
   return mistakes;
 };
 
+const emptyPage = '<!doctype html><html lang="en"><title>Example</title><body></body>';
+/** Nothing is sent there. Without an address, a page may not store anything. */
+const address = 'https://example.test/';
+
 /** What a script writes to the console, or the error that stopped it. */
 async function printedBy(code: string, browser: Browser): Promise<Example['output']> {
   const page = await browser.newPage();
@@ -35,7 +39,10 @@ async function printedBy(code: string, browser: Browser): Promise<Example['outpu
     if (message.type() === 'log') printed.push(message.text());
   });
   try {
-    await page.setContent('<!doctype html><html lang="en"><title>Example</title><body></body>');
+    await page.route(address, (route) =>
+      route.fulfill({ contentType: 'text/html', body: emptyPage }),
+    );
+    await page.goto(address);
     await page.evaluate(`(async () => {${code.replace(/^export \{\};$/m, '')}\n})()`);
   } catch (error) {
     printed.push(String(error));
