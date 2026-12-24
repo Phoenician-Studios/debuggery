@@ -85,7 +85,7 @@ describe('App', () => {
 
   it('opens on the home page, and the logo leads back to it', async () => {
     const { container } = render(<App />);
-    expect(screen.getByRole('heading', { name: 'Get good at finding bugs' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Think like an engineer.' })).toBeInTheDocument();
     expect(container.querySelector('nav [aria-current]')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Debuggery' })).toHaveAttribute('href', homeHref);
     await expectNoAxeViolations(container);

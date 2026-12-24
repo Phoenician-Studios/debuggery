@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
-import { fieldsText, filterLogs } from './logLines.ts';
-import { groupByDay, preciseTime } from './moments.ts';
+import { LogLineText } from './LogLineText.tsx';
+import { filterLogs } from './logLines.ts';
+import { groupByDay } from './moments.ts';
 import { PinButton } from './PinButton.tsx';
 import { logPin, type PinBoard } from './pins.ts';
 import type { EvidenceGuide, LogLine } from './recording.ts';
@@ -52,13 +53,7 @@ export function LogsEvidence({ guide, logs, pinBoard }: LogsEvidenceProps) {
                       data-level={line.level}
                       data-pinned={pinBoard.isPinned(pin.id)}
                     >
-                      <span className="log-line__when">
-                        {preciseTime(line.at)}{' '}
-                        <span className="log-line__level">{line.level.toUpperCase()}</span>
-                      </span>{' '}
-                      <span className="log-line__text">
-                        {line.message} <span className="log-line__fields">{fieldsText(line)}</span>
-                      </span>
+                      <LogLineText line={line} />
                       <PinButton
                         isPinned={pinBoard.isPinned(pin.id)}
                         what={pin.text}
