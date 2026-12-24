@@ -91,10 +91,6 @@ export default function WrittenFixEditor({
 
   return (
     <div className="written-fix">
-      <p className="hint">
-        Change the code so the tests pass. The Visible tests run first, then Hidden tests check
-        cases they don’t. Running costs nothing until the Visible tests pass and a Hidden one fails.
-      </p>
       <CodeEditor
         key={editorKey}
         label={`Your fix for ${file}`}

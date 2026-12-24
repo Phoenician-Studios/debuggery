@@ -14,6 +14,10 @@ The first game is **Bug Hunt**: read a short program and a bug report, spend Pro
 
 The site has five sections: Bug Hunt, Incidents, Labs, Learn and Progress. `web/src/menu/places.ts` lists them and decides which one an address belongs to. [ADR 0018](docs/adr/0018-five-sections.md) explains them, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
 
+## The workspace
+
+`web/src/workspace/Workspace.tsx` lays out whatever there is to solve: a brief, the work and a desk to answer at. Wide screens have them side by side, a laptop has the desk and the brief in one column, and a phone has them all in one. Nothing that appears on the desk can move the work, so put anything that comes and goes there.
+
 ## The galaxy map
 
 Levels are Stars, grouped into Constellations by the kind of problem, inside one Galaxy per language. Solving a Level lights its Star, and lighting every Star in JavaScript & TypeScript opens Java.

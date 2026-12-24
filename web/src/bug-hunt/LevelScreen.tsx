@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useReducer, useState } from 'react';
+import { Fragment, useEffect, useId, useMemo, useReducer, useState } from 'react';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
@@ -8,13 +8,23 @@ import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { BuggyLine } from './BuggyLine.tsx';
 import { CodeFile } from './CodeFile.tsx';
 import { comfortAfter, describeLatest } from './feedback.ts';
+import { FixChoices } from './FixChoices.tsx';
 import { FixPanel } from './FixPanel.tsx';
-import type { FixTab } from './FixTabs.tsx';
+import { FixTabPanel, FixTabs, type FixTab } from './FixTabs.tsx';
 import { shuffleFixes } from './fixOrder.ts';
 import { LevelSteps } from './LevelSteps.tsx';
-import { currentScore, newRound, playMove, type RoundAction, type RoundState } from './round.ts';
+import {
+  currentScore,
+  newRound,
+  playMove,
+  type RoundAction,
+  type RoundStage,
+  type RoundState,
+} from './round.ts';
 import { scoringRules } from './scoring.ts';
 import { SolvedPanel } from './SolvedPanel.tsx';
+import { WriteFix } from './WriteFix.tsx';
+import { Workspace } from '../workspace/Workspace.tsx';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 
 export interface LevelScreenProps {
@@ -39,8 +49,8 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
   });
   const isPlaying = round.stage !== 'solved';
   // A beginner meets the choices before an editor.
-  const startOn = level.difficulty === 'easy' ? 'pick' : 'write';
-  const [fixTab, setFixTab] = useState<FixTab>(startOn);
+  const [fixTab, setFixTab] = useState<FixTab>(level.difficulty === 'easy' ? 'pick' : 'write');
+  const tabsId = useId();
   // On a phone the pinned bar would cover the line being typed, with the keyboard taking the rest.
   const isWriting =
     round.stage === 'pick-the-fix' && level.project !== undefined && fixTab === 'write';
@@ -52,13 +62,34 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round.stage]);
 
+  const codeFile = (file: Recording['files'][number]) => (
+    <CodeFile
+      key={file.path}
+      file={file}
+      probes={level.probes.filter((probe) => probe.file === file.path)}
+      round={round}
+      fault={level.fault}
+      onMove={dispatch}
+    />
+  );
+  const choices = (
+    <FixChoices
+      fixes={fixes}
+      rejectedFixIds={round.wrongFixIds}
+      onChoose={(fixId) => dispatch({ type: 'choose-fix', fixId })}
+    />
+  );
+
   return (
-    <article className="level" style={{ '--star': difficultyColors[level.difficulty] }}>
-      <div className="level__briefing">
-        <a className="back-link" href={wayBack.href}>
-          ← {wayBack.name}
-        </a>
-        <header className="level__header">
+    <Workspace
+      className="level"
+      isDeskFirst={round.stage !== 'find-the-line'}
+      style={{ '--star': difficultyColors[level.difficulty] }}
+      brief={
+        <>
+          <a className="back-link" href={wayBack.href}>
+            ← {wayBack.name}
+          </a>
           <h1 ref={headingRef} tabIndex={-1}>
             {level.title}
           </h1>
@@ -66,76 +97,101 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
             {level.stack} · <DifficultyLabel difficulty={level.difficulty} /> ·{' '}
             {level.topics.join(', ')}
           </p>
-        </header>
-
-        <section className="bug-report" aria-labelledby="bug-report-heading">
-          <h2 id="bug-report-heading">Bug report</h2>
-          <blockquote>{level.bugReport}</blockquote>
-        </section>
-
-        {round.stage !== 'solved' && (
-          <LevelSteps stage={round.stage} canWriteFix={level.project !== undefined} />
-        )}
-        <div className={isPlaying && !isWriting ? 'status-bar status-bar--pinned' : 'status-bar'}>
-          {isPlaying && (
-            <p className="status-bar__score">
-              Score if you solve it now: <strong>{score}</strong>
-            </p>
+          <section className="bug-report" aria-labelledby="bug-report-heading">
+            <h2 id="bug-report-heading">Bug report</h2>
+            <blockquote>{level.bugReport}</blockquote>
+          </section>
+          {round.stage !== 'solved' && (
+            <LevelSteps stage={round.stage} canWriteFix={level.project !== undefined} />
           )}
-          <p role="status" className="feedback">
-            {/* A new element per move, so two wrong lines in a row are shown and announced twice. */}
-            <span key={round.moves.length} className="feedback__message">
-              {comfort && <MissPhrase />}
-              {describeLatest(round)}
-              {comfort && <span className="feedback__comfort"> {comfort}</span>}
-            </span>
-          </p>
-        </div>
-      </div>
-
-      <div className="level__work">
-        {round.stage === 'solved' && <SolvedPanel level={level} round={round} next={next} />}
-        {round.stage === 'pick-the-fix' && (
-          <FixPanel
-            foundLine={
-              <dl className="bug-and-fix fix-panel__bug">
-                <BuggyLine level={level} />
-              </dl>
-            }
-            fixes={fixes}
-            rejectedFixIds={round.wrongFixIds}
-            onChoose={(fixId) => dispatch({ type: 'choose-fix', fixId })}
-            writing={
-              level.project && {
-                project: level.project,
-                file: level.fault.file,
-                faultLine: level.fault.line,
-                startOn,
-                onTabChange: setFixTab,
-                onTested: (code, verdict) => dispatch({ type: 'test-written-fix', code, verdict }),
-                startRun,
+        </>
+      }
+      desk={
+        <>
+          <div className={isPlaying && !isWriting ? 'status-bar status-bar--pinned' : 'status-bar'}>
+            {isPlaying && (
+              <p className="status-bar__score">
+                Score if you solve it now: <strong>{score}</strong>
+              </p>
+            )}
+            <p role="status" className="feedback">
+              {/* A new element per move, so two wrong lines in a row are shown and announced twice. */}
+              <span key={round.moves.length} className="feedback__message">
+                {comfort && <MissPhrase />}
+                {describeLatest(round)}
+                {comfort && <span className="feedback__comfort"> {comfort}</span>}
+              </span>
+            </p>
+          </div>
+          {round.stage === 'solved' && <SolvedPanel level={level} round={round} next={next} />}
+          {round.stage === 'pick-the-fix' && (
+            <FixPanel
+              foundLine={
+                <dl className="bug-and-fix fix-panel__bug">
+                  <BuggyLine level={level} />
+                </dl>
               }
-            }
-          />
-        )}
-        {round.stage === 'find-the-line' && (
-          <p className="level__prompt">
-            <strong>Click the line with the bug.</strong> A wrong line costs{' '}
-            {scoringRules.perWrongLine} points
-            {level.leads && `, or ${scoringRules.perLead} if there was good reason to suspect it`}.
-          </p>
-        )}
-        {level.files.map((file) => (
-          <CodeFile
-            key={file.path}
-            file={file}
-            probes={level.probes.filter((probe) => probe.file === file.path)}
-            round={round}
-            fault={level.fault}
-            onMove={dispatch}
-          />
-        ))}
-      </div>
-    </article>
+            >
+              {level.project ? (
+                <>
+                  <FixTabs id={tabsId} selected={fixTab} onSelect={setFixTab} />
+                  {fixTab === 'write' && (
+                    <p className="hint">
+                      Change the code so the tests pass. The Visible tests run first, then Hidden
+                      tests check cases they don’t. Running costs nothing until the Visible tests
+                      pass and a Hidden one fails.
+                    </p>
+                  )}
+                  <FixTabPanel id={tabsId} tab="pick" selected={fixTab}>
+                    {choices}
+                  </FixTabPanel>
+                </>
+              ) : (
+                choices
+              )}
+            </FixPanel>
+          )}
+        </>
+      }
+    >
+      <p className="level__prompt">{promptFor(round.stage, level)}</p>
+      {level.files.map((file) => {
+        const isFaulty = file.path === level.fault.file;
+        if (!isFaulty || !level.project || round.stage !== 'pick-the-fix') return codeFile(file);
+        return (
+          <Fragment key={file.path}>
+            <FixTabPanel id={tabsId} tab="write" selected={fixTab}>
+              <WriteFix
+                project={level.project}
+                file={level.fault.file}
+                faultLine={level.fault.line}
+                onTested={(code, verdict) => dispatch({ type: 'test-written-fix', code, verdict })}
+                startRun={startRun}
+                code={codeFile(file)}
+              />
+            </FixTabPanel>
+            {fixTab === 'pick' && codeFile(file)}
+          </Fragment>
+        );
+      })}
+    </Workspace>
   );
+}
+
+/** What the code is there for right now. There's always one, so the code below it stays put. */
+function promptFor(stage: RoundStage, { fault, leads }: Recording) {
+  switch (stage) {
+    case 'find-the-line':
+      return (
+        <>
+          <strong>Click the line with the bug.</strong> A wrong line costs{' '}
+          {scoringRules.perWrongLine} points
+          {leads && `, or ${scoringRules.perLead} if there was good reason to suspect it`}.
+        </>
+      );
+    case 'pick-the-fix':
+      return <strong>You found it on line {fault.line}.</strong>;
+    case 'solved':
+      return 'The code as it was, with everything the Probes would have shown.';
+  }
 }
