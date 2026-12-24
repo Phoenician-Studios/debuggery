@@ -688,7 +688,9 @@ html:has(.run-bar) {
     gap: 0.75rem;
   }
 
+  /* A box grows when the design beside it has more parts, so its label stays in the middle. */
   .lab .system__box {
+    align-content: center;
     padding-block: 0.4rem;
   }
 
