@@ -1,0 +1,12 @@
+{
+  "id": "db-null",
+  "track": "databases",
+  "order": 4,
+  "stage": "asking-for-rows",
+  "buildsOn": ["db-joins", "db-group-by"],
+  "title": "NULL",
+  "summary": "Why a missing value is neither equal to anything nor different from it.",
+  "terms": ["three-valued logic", "IS NULL", "COALESCE", "NOT IN", "IS DISTINCT FROM"],
+  "minutes": 5,
+  "concepts": ["queries"]
+}

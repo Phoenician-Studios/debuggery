@@ -13,6 +13,7 @@ import { forgetRead, loadRead } from '../lessons/readLessons.ts';
 import { loadSolved } from '../problems/notebook.ts';
 import { forgetCaseFiles, startedIncidentIds } from '../incidents/caseFile.ts';
 import { findIncident } from '../incidents/catalog.ts';
+import { loadPageFile } from '../loadPageFile.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { findLevel, levels } from './catalog.ts';
 import { LostScreen } from '../LostScreen.tsx';
@@ -35,8 +36,12 @@ import {
   useHash,
 } from './useHashRoute.ts';
 
-const LevelListScreen = lazy(() => import('../level-list/LevelListScreen.tsx'));
-const IncidentPage = lazy(() => import('../incidents/IncidentPage.tsx'));
+const LevelListScreen = lazy(() =>
+  loadPageFile('level-list', () => import('../level-list/LevelListScreen.tsx')),
+);
+const IncidentPage = lazy(() =>
+  loadPageFile('incident', () => import('../incidents/IncidentPage.tsx')),
+);
 
 const chart = chartGalaxies(chartedGalaxies, levels);
 

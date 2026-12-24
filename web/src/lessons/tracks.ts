@@ -5,6 +5,7 @@ import type { Depth } from '../learn/depth.ts';
 /** The subjects lessons are grouped by, in the order they're listed. */
 export const trackIds = [
   'javascript',
+  'debugging',
   'math',
   'system-design',
   'java',
@@ -76,6 +77,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         depth: 'everyday',
       },
       {
+        id: 'talking-to-a-server',
+        name: 'Talking to a server',
+        goal: 'Send a request, read the answer, and explain cookies, caching and CORS.',
+        depth: 'everyday',
+      },
+      {
         id: 'patterns',
         name: 'Patterns for coding problems',
         goal: 'See which of four shapes a new problem has, and start from there.',
@@ -92,6 +99,33 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         name: 'When a lot happens at once',
         goal: 'Explain what runs first, how many requests to send, and why memory keeps growing.',
         depth: 'deep',
+      },
+    ],
+  },
+  debugging: {
+    name: 'Debugging',
+    about: 'How to find the cause of a bug step by step, and make sure it stays fixed.',
+    codeBlock: 'ts',
+    language: 'typescript',
+    runsInBrowser: true,
+    stages: [
+      {
+        id: 'see-it-fail',
+        name: 'See it fail',
+        goal: 'Make a bug happen on purpose, and see what the program was doing.',
+        depth: 'basics',
+      },
+      {
+        id: 'find-the-cause',
+        name: 'Find the cause',
+        goal: 'Rule out most of the code, and test your explanation for the rest.',
+        depth: 'basics',
+      },
+      {
+        id: 'fix-it-for-good',
+        name: 'Fix it for good',
+        goal: 'Correct the mistake itself, and prove that the bug is gone.',
+        depth: 'basics',
       },
     ],
   },
@@ -252,6 +286,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
     runsInBrowser: false,
     stages: [
       {
+        id: 'building-blocks',
+        name: 'Building blocks',
+        goal: 'Build a screen from components, and respond when somebody clicks.',
+        depth: 'basics',
+      },
+      {
         id: 'state-on-a-page',
         name: 'State on a page',
         goal: 'Predict what a component shows after a click, and why.',
@@ -307,10 +347,22 @@ const tracks: Readonly<Record<TrackId, Track>> = {
     runsInBrowser: false,
     stages: [
       {
+        id: 'asking-for-rows',
+        name: 'Asking for rows',
+        goal: 'Write a query that filters, joins and groups, and say what NULL does to it.',
+        depth: 'basics',
+      },
+      {
         id: 'rules-for-the-data',
         name: 'Rules for the data',
         goal: 'Refuse data that should never be saved, and never run input as SQL.',
         depth: 'basics',
+      },
+      {
+        id: 'harder-questions',
+        name: 'Harder questions',
+        goal: 'Answer a question in several steps, and rank or compare rows.',
+        depth: 'everyday',
       },
       {
         id: 'finding-rows-fast',

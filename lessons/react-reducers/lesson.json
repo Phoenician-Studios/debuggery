@@ -1,7 +1,7 @@
 {
   "id": "react-reducers",
   "track": "react",
-  "order": 4,
+  "order": 7,
   "stage": "real-screens",
   "buildsOn": ["react-state"],
   "title": "Reducers",

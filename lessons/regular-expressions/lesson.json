@@ -1,7 +1,7 @@
 {
   "id": "regular-expressions",
   "track": "javascript",
-  "order": 17,
+  "order": 18,
   "stage": "data-in-and-out",
   "buildsOn": ["strings"],
   "title": "Regular expressions",

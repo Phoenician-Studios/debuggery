@@ -1,0 +1,19 @@
+{
+  "id": "debug-fix-cause",
+  "track": "debugging",
+  "order": 6,
+  "stage": "fix-it-for-good",
+  "buildsOn": ["debug-hypothesis"],
+  "title": "Fixing the root cause",
+  "summary": "The difference between making a symptom go away and correcting the mistake.",
+  "terms": [
+    "root cause",
+    "symptom",
+    "workaround",
+    "five whys",
+    "root cause analysis",
+    "mitigation"
+  ],
+  "minutes": 6,
+  "concepts": ["debugging"]
+}

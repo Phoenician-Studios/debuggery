@@ -1,0 +1,19 @@
+{
+  "id": "db-subqueries",
+  "track": "databases",
+  "order": 7,
+  "stage": "harder-questions",
+  "buildsOn": ["db-joins", "db-group-by"],
+  "title": "Subqueries and CTEs",
+  "summary": "How to use the result of one query inside another, and keep it readable.",
+  "terms": [
+    "WITH",
+    "common table expression",
+    "CTE",
+    "EXISTS",
+    "correlated subquery",
+    "derived table"
+  ],
+  "minutes": 6,
+  "concepts": ["queries"]
+}

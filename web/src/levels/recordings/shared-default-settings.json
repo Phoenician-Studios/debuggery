@@ -13,6 +13,9 @@
   "concepts": [
     "references"
   ],
+  "lessons": [
+    "references"
+  ],
   "minutes": 7,
   "bugReport": "Every account created since about 10 this morning has email notifications switched off, even though they're meant to default to on. Older accounts are fine. Restarting the server fixed it for a few hours, and then new accounts started coming through with email off again. Nobody has touched the default settings in the code.",
   "files": [
@@ -46,6 +49,13 @@
     "file": "src/settings.js",
     "line": 9
   },
+  "leads": [
+    {
+      "file": "src/settings.js",
+      "line": 14,
+      "reply": "This does what it says: it turns email off in the settings it's given. Whose settings are they?"
+    }
+  ],
   "probes": [
     {
       "id": "shared",

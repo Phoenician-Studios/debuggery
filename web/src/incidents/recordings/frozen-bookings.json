@@ -116,7 +116,7 @@
   "preventions": [
     {
       "id": "with-connection",
-      "summary": "Add a withConnection helper that takes a connection, runs your code and always gives it back, and use it everywhere.",
+      "summary": "Add a withConnection helper that always gives the connection back, and use it everywhere.",
       "worth": "best",
       "tradeoff": "Three places take a connection, and each has to remember to give it back. With the helper nobody has to, including whoever writes the fourth. It takes a small change in every place that uses the database, and a review rule that nobody calls take directly."
     },

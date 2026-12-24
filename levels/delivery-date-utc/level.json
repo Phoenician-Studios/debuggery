@@ -6,9 +6,17 @@
   "difficulty": "medium",
   "topics": ["dates", "time zones"],
   "concepts": ["dates"],
+  "lessons": ["dates"],
   "minutes": 6,
   "bugReport": "Customers in the US are getting order confirmations with the wrong delivery day. One customer's email said \"Arriving Saturday, March 13\" and the parcel turned up on Sunday the 14th, which is the date the warehouse has on file. Our team in Tokyo says their test orders always show the right day.",
   "show": ["src/deliveryDate.js"],
+  "leads": [
+    {
+      "file": "src/deliveryDate.js",
+      "line": "const label = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });",
+      "reply": "This writes the date in the customer's time zone, which is what the comment asks for. It starts from a moment in time, though. Which moment does it get?"
+    }
+  ],
   "runsInBrowser": false,
   "fixes": [
     {

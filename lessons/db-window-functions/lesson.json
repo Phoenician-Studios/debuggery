@@ -1,0 +1,21 @@
+{
+  "id": "db-window-functions",
+  "track": "databases",
+  "order": 8,
+  "stage": "harder-questions",
+  "buildsOn": ["db-group-by", "db-subqueries"],
+  "title": "Window functions",
+  "summary": "How to rank, number and compare rows without losing them in a group.",
+  "terms": [
+    "OVER",
+    "PARTITION BY",
+    "ROW_NUMBER",
+    "RANK",
+    "DENSE_RANK",
+    "LAG",
+    "running total",
+    "top N per group"
+  ],
+  "minutes": 7,
+  "concepts": ["queries"]
+}

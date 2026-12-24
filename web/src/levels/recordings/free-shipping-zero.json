@@ -13,6 +13,10 @@
   "concepts": [
     "logic"
   ],
+  "lessons": [
+    "control-flow",
+    "variables"
+  ],
   "minutes": 4,
   "bugReport": "Everything should ship free during the holiday sale, but customers are still paying $5.99 on anything under $50. We set the free shipping threshold to $0 in the admin panel. The setting did save. The store's settings show freeShippingOverCents: 0.",
   "files": [
@@ -38,6 +42,13 @@
     "file": "src/shipping.js",
     "line": 9
   },
+  "leads": [
+    {
+      "file": "src/shipping.js",
+      "line": 10,
+      "reply": "This compares the right things, and an order at the threshold ships for free. What's the threshold for this store?"
+    }
+  ],
   "probes": [
     {
       "id": "threshold",

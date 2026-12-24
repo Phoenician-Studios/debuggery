@@ -9,7 +9,7 @@ it('says what a lead costs and why the line is fine', () => {
     'Not quite. −5. It has to ship.',
   );
   expect(describeLatest({ moves: ['wrong-line'], reply: null }, true)).toBe(
-    'That line is fine. −15.',
+    'That isn’t the line that causes it. −15.',
   );
   expect(describeLatest({ moves: [], reply: null }, true)).toBe('');
 });
@@ -48,7 +48,7 @@ it('explains what a step is the first time a value is shown', () => {
 it('leaves the price out in practice', () => {
   const said = (move: 'wrong-line' | 'wrong-fix') =>
     describeLatest({ moves: [move], reply: null }, false);
-  expect(said('wrong-line')).toBe('That line is fine.');
+  expect(said('wrong-line')).toBe('That isn’t the line that causes it.');
   expect(said('wrong-fix')).toBe('That fix still fails the hidden tests.');
   expect(describeLatest({ moves: ['lead'], reply: 'Look again.' }, false)).toBe(
     'Not quite. Look again.',

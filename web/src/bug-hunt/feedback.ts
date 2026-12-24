@@ -17,7 +17,7 @@ export function describeLatest(
     case 'lead':
       return `Not quite.${cost(scoringRules.perLead)} ${reply ?? ''}`.trim();
     case 'wrong-line':
-      return `That line is fine.${cost(scoringRules.perWrongLine)}`;
+      return `That isn’t the line that causes it.${cost(scoringRules.perWrongLine)}`;
     case 'right-line':
       return 'That’s the line. Now fix it.';
     case 'wrong-fix':

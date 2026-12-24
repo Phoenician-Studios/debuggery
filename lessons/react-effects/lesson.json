@@ -1,7 +1,7 @@
 {
   "id": "react-effects",
   "track": "react",
-  "order": 2,
+  "order": 5,
   "stage": "state-on-a-page",
   "buildsOn": ["react-state"],
   "title": "Effects",

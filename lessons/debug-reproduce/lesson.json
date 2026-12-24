@@ -1,0 +1,18 @@
+{
+  "id": "debug-reproduce",
+  "track": "debugging",
+  "order": 1,
+  "stage": "see-it-fail",
+  "buildsOn": [],
+  "title": "Reproducing a bug",
+  "summary": "How to make a bug happen on purpose, which is where every fix starts.",
+  "terms": [
+    "repro",
+    "steps to reproduce",
+    "minimal reproducible example",
+    "intermittent bug",
+    "flaky"
+  ],
+  "minutes": 5,
+  "concepts": ["debugging"]
+}

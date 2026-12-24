@@ -13,6 +13,9 @@
     "queries",
     "persistence"
   ],
+  "lessons": [
+    "spring-fetching"
+  ],
   "minutes": 8,
   "bugReport": "The order summary table on the warehouse dashboard used to load in 0.3 seconds, and now it takes over 4. Nobody has touched the code. We just have more orders than we did. The DBA says the database is healthy, but this page hits it with hundreds of tiny queries every time it opens.",
   "files": [
@@ -68,6 +71,13 @@
     "file": "src/main/java/com/example/shop/OrderSummaryService.java",
     "line": 19
   },
+  "leads": [
+    {
+      "file": "src/main/java/com/example/shop/OrderSummaryService.java",
+      "line": 23,
+      "reply": "This is where the small queries come from, one for each order. The summary needs the lines, though. Could they have been here already?"
+    }
+  ],
   "probes": [
     {
       "id": "loaded",

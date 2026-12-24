@@ -1,0 +1,19 @@
+{
+  "id": "react-props",
+  "track": "react",
+  "order": 2,
+  "stage": "building-blocks",
+  "buildsOn": ["react-components"],
+  "title": "Props",
+  "summary": "How a component gets its data, and how it tells its parent that something happened.",
+  "terms": [
+    "children",
+    "one-way data flow",
+    "props vs state",
+    "prop drilling",
+    "composition",
+    "default values"
+  ],
+  "minutes": 6,
+  "concepts": ["components"]
+}

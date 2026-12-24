@@ -53,6 +53,8 @@ const recordingShape = z.object({
   topics: z.array(filledText),
   /** What it trains, the main one first. */
   concepts: z.array(conceptIdSchema).check(z.minLength(1)),
+  /** The lessons that explain its cause, by id. Shown once it's solved. */
+  lessons: z.array(slug),
   /** Roughly how long it takes. */
   minutes: positiveInt,
   bugReport: filledText,
@@ -66,6 +68,8 @@ const recordingShape = z.object({
     )
     .check(z.minLength(1)),
   fault: z.object({ file: filledText, line: positiveInt }),
+  /** Lines that count as the bug too, such as the rest of the statement it's in. */
+  acceptedLines: z.optional(z.array(z.object({ file: filledText, line: positiveInt }))),
   /** Believable wrong lines that get a reply of their own. */
   leads: z.optional(z.array(z.object({ file: filledText, line: positiveInt, reply: filledText }))),
   probes: z.array(probeSchema).check(z.minLength(1)),
@@ -98,6 +102,7 @@ export const levelSummarySchema = z.pick(recordingShape, {
   difficulty: true,
   topics: true,
   concepts: true,
+  lessons: true,
   minutes: true,
 });
 export type LevelSummary = z.infer<typeof levelSummarySchema>;
