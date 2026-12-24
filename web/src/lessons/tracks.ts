@@ -252,6 +252,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
     runsInBrowser: false,
     stages: [
       {
+        id: 'building-blocks',
+        name: 'Building blocks',
+        goal: 'Build a screen from components, and respond when somebody clicks.',
+        depth: 'basics',
+      },
+      {
         id: 'state-on-a-page',
         name: 'State on a page',
         goal: 'Predict what a component shows after a click, and why.',
