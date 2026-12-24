@@ -1,0 +1,21 @@
+{
+  "id": "browser-layout",
+  "track": "browser",
+  "order": 3,
+  "stage": "style-and-layout",
+  "buildsOn": [],
+  "title": "The box model, flexbox and grid",
+  "summary": "How wide an element really is, and how to choose between the two ways to lay out a page.",
+  "terms": [
+    "box-sizing",
+    "border-box",
+    "margin collapsing",
+    "flexbox vs grid",
+    "CSS grid",
+    "flex-grow",
+    "min-width: 0",
+    "responsive layout"
+  ],
+  "minutes": 9,
+  "concepts": ["css"]
+}
