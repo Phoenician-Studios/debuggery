@@ -1,6 +1,7 @@
+import type { TargetResult, WeakSpot } from '../lab/report.ts';
 import { seatCount } from './evening.ts';
 import type { Outcome, Sample } from './simulate.ts';
-import { seatsSoldTwice, sellWithinMinutes, type TargetId, type TargetResult } from './targets.ts';
+import { seatsSoldTwice, sellWithinMinutes, type TargetId } from './targets.ts';
 
 /** The parts of a design that can let the evening down. Also what the player can guess. */
 export const weakSpotIds = [
@@ -12,12 +13,7 @@ export const weakSpotIds = [
   'waiting room',
 ] as const;
 export type WeakSpotId = (typeof weakSpotIds)[number];
-
-export interface WeakSpot {
-  id: WeakSpotId;
-  /** When it first showed, in seconds after the doors open. */
-  at: number;
-}
+type EveningWeakSpot = WeakSpot & { id: WeakSpotId };
 
 /** A few seats are always free for a moment, between one customer and the next. */
 const seatsBetweenCustomers = 20;
@@ -25,9 +21,12 @@ const seatsBetweenCustomers = 20;
 const swamped = 0.95;
 
 /** What broke, earliest first. Empty when the design met every target it can miss by breaking. */
-export function findWeakSpots(outcome: Outcome, targets: readonly TargetResult[]): WeakSpot[] {
+export function findWeakSpots(
+  outcome: Outcome,
+  targets: readonly TargetResult[],
+): EveningWeakSpot[] {
   const isMissed = (id: TargetId) => targets.some((target) => target.id === id && !target.isMet);
-  const spots: WeakSpot[] = [];
+  const spots: EveningWeakSpot[] = [];
   if (isMissed('one-ticket-per-seat')) spots.push({ id: 'claims', at: firstSecondTicket(outcome) });
   if (isMissed('keeps-paid-seats')) {
     const lost = outcome.log.find(({ kind }) => kind === 'paid for a lost seat');

@@ -94,15 +94,17 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Prevention**: a change that would stop an Incident happening again, or catch it sooner. Several can be worth doing, so each one explains its trade-off.
 
-**Blueprint**: a system design problem you can run. The player repairs a weak design, a simulation plays a busy evening against it, and the results show what broke. Not a Level, not scored, and it opens no Galaxy. _Avoid:_ diagram, simulation (that's the part that plays the evening), Problem (those are code).
+**Blueprint**: a system design problem you can run. The player repairs a weak design, a simulation plays a Rush against it, and the results show what broke. Not a Level, not scored, and it opens no Galaxy. _Avoid:_ diagram, simulation (that's the part that plays the Rush), Problem (those are code).
 
 **Design step**: one of the five steps for working through any system design: requirements, rough numbers, API and data, overall design, bottlenecks and trade-offs. A Lesson teaches them, a Blueprint is worked through in them, and the names are in `web/src/system-design/designSteps.ts`. _Avoid:_ phase, stage (a Track has those), framework (in copy).
 
 **Labs**: the section of the site where the Blueprints are. The player sees the word lab, and the code says Blueprint.
 
-**Run**: one evening played against one design. The player can compare the latest Run with an earlier one, or start again from its design.
+**Rush**: the busy time a Blueprint plays against a design, such as an opening night. Every Blueprint has two, and the second is busier, with something breaking in the middle. The player sees its own name, such as the evening or the second night. _Avoid:_ round (that's a Workbench interview), load test.
 
-**Target**: something a Blueprint's design has to manage, such as answering 99 of 100 requests within 2 seconds. A Blueprint is solved when one design meets every Target on both nights.
+**Run**: one Rush played against one design. The player can compare the latest Run with an earlier one, or start again from its design.
+
+**Target**: something a Blueprint's design has to manage, such as answering 99 of 100 requests within 2 seconds. A Blueprint is solved when one design meets every Target in both Rushes.
 
 **Reference fix**: the correct Fix option, shown with the best-practice notes after a Level is solved.
 

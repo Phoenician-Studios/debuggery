@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { firstDesign } from './design.ts';
 import {
-  closeness,
   measureLoad,
   sums,
   whyAServerDiffers,
@@ -19,15 +18,6 @@ it('adds up the crowd in the brief', () => {
   expect(sums.people).toBe(early);
   expect(sums.withinSeconds).toBe((openingNight.crowds[0]?.halfWithinMinutes ?? 0) * 60);
   expect(sums).toMatchObject({ peak: 222, perServer: 60 });
-});
-
-it.each([
-  [49, 'too low'],
-  [50, 'close'],
-  [200, 'close'],
-  [201, 'too high'],
-])('calls %i for 100 %s', (estimate, expected) => {
-  expect(closeness(estimate, 100)).toBe(expected);
 });
 
 describe('what an evening measures', () => {

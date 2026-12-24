@@ -1,3 +1,5 @@
+import { EstimateTable } from '../lab/EstimateTable.tsx';
+import { count, percent } from '../lab/format.ts';
 import type { Design } from './design.ts';
 import {
   measureLoad,
@@ -7,7 +9,6 @@ import {
   type Estimate,
 } from './estimate.ts';
 import type { Sample } from './simulate.ts';
-import { count, percent } from './words.ts';
 
 interface EstimateCheckProps {
   estimate: Estimate;
@@ -19,44 +20,25 @@ interface EstimateCheckProps {
 export function EstimateCheck({ estimate, design, samples }: EstimateCheckProps) {
   const measured = measureLoad(samples);
   return (
-    <section className="estimate-check" aria-labelledby="estimate-heading">
-      <h3 id="estimate-heading">Your estimate and this run</h3>
-      <div
-        className="estimate-check__scroll"
-        role="region"
-        aria-label="Estimate and run"
-        tabIndex={0}
-      >
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">Requests a second</th>
-              <th scope="col">You</th>
-              <th scope="col">The sum</th>
-              <th scope="col">This run</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">At the peak</th>
-              <td>{count(estimate.peak)}</td>
-              <td>{count(sums.peak)}</td>
-              <td>{count(measured.peak)}</td>
-            </tr>
-            <tr>
-              <th scope="row">One server</th>
-              <td>{count(estimate.perServer)}</td>
-              <td>{count(sums.perServer)}</td>
-              <td>
-                {count(measured.perServer)}, {percent(measured.busy)} busy
-              </td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <p>
-        {whyThePeakDiffers(measured, design)} {whyAServerDiffers(measured)}
-      </p>
-    </section>
+    <EstimateTable
+      unit="Requests a second"
+      rows={[
+        {
+          name: 'At the peak',
+          estimate: count(estimate.peak),
+          sum: count(sums.peak),
+          measured: count(measured.peak),
+        },
+        {
+          name: 'One server',
+          estimate: count(estimate.perServer),
+          sum: count(sums.perServer),
+          measured: `${count(measured.perServer)}, ${percent(measured.busy)} busy`,
+        },
+      ]}
+      why={[whyThePeakDiffers(measured, design), whyAServerDiffers(measured)]
+        .filter((reason) => reason !== null)
+        .join(' ')}
+    />
   );
 }
