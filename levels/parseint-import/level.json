@@ -12,7 +12,7 @@
   "fixes": [
     {
       "id": "explicit-radix",
-      "summary": "Wrap parseInt in an arrow function that passes only the cell and an explicit base of 10.",
+      "summary": "Wrap parseInt in an arrow function that passes the cell and base 10.",
       "snippet": "cells.map((cell) => Number.parseInt(cell, 10))",
       "correct": true
     },

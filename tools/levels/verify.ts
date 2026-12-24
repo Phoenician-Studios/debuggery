@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { recordingSchema, type Recording } from '../../web/src/levels/recording.ts';
-import { locateLead } from '../leads.ts';
+import { locateAcceptedLine, locateLead } from '../leads.ts';
 import { browserProject, runsInBrowser } from './browserProject.ts';
 import { copyTree } from './files.ts';
 import { judgeRuns } from './judge.ts';
@@ -140,7 +140,10 @@ async function buildRecording(
     throw new LevelError(`${spec.id}: duplicate Probe ids`);
   }
 
-  const shown = { files, fault };
+  const acceptedLines = spec.acceptedLines?.map((line) =>
+    locateAcceptedLine(line, { files, fault }),
+  );
+  const shown = { files, fault, acceptedLines };
   return recordingSchema.parse({
     version: 1,
     id: spec.id,
@@ -154,6 +157,7 @@ async function buildRecording(
     bugReport: spec.bugReport,
     files,
     fault,
+    acceptedLines,
     leads: spec.leads?.map((lead) => locateLead(lead, shown)),
     probes,
     fixes: spec.fixes,

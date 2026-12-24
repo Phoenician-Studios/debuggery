@@ -60,6 +60,16 @@
     "file": "src/main/java/com/example/shop/OrderService.java",
     "line": 20
   },
+  "acceptedLines": [
+    {
+      "file": "src/main/java/com/example/shop/OrderService.java",
+      "line": 23
+    },
+    {
+      "file": "src/main/java/com/example/shop/OrderService.java",
+      "line": 18
+    }
+  ],
   "probes": [
     {
       "id": "in-transaction",
@@ -89,7 +99,7 @@
   "fixes": [
     {
       "id": "transactional-entry-point",
-      "summary": "Put @Transactional on placeOrder, the method other beans call, and make reserveAndCharge a private helper.",
+      "summary": "Move @Transactional to placeOrder, the method that other beans call.",
       "snippet": "@Transactional\npublic ShopOrder placeOrder(String sku, int quantity, String cardNumber) {\n  ...\n  return reserveAndCharge(sku, quantity, cardNumber);\n}\n\nprivate ShopOrder reserveAndCharge(...) { ... }",
       "correct": true
     },

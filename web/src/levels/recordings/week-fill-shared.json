@@ -39,6 +39,13 @@
     "file": "src/timetable.js",
     "line": 8
   },
+  "leads": [
+    {
+      "file": "src/timetable.js",
+      "line": 10,
+      "reply": "This adds the class to the day it belongs to, and to no other. So how does it end up on all of them?"
+    }
+  ],
   "probes": [
     {
       "id": "pushed",

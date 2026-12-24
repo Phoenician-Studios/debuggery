@@ -40,6 +40,13 @@
     "file": "src/profile.js",
     "line": 9
   },
+  "leads": [
+    {
+      "file": "src/profile.js",
+      "line": 10,
+      "reply": "This catches everything that's thrown while the try block runs. Is the block still running when the service fails?"
+    }
+  ],
   "probes": [
     {
       "id": "calling",

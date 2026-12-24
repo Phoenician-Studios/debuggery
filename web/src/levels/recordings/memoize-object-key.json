@@ -62,6 +62,13 @@
     "file": "src/memoize.ts",
     "line": 10
   },
+  "leads": [
+    {
+      "file": "src/memoize.ts",
+      "line": 11,
+      "reply": "This is where everyone gets the first customer's price. Reusing an answer is what a cache is for, as long as it was saved for the same input. Was it?"
+    }
+  ],
   "probes": [
     {
       "id": "key",

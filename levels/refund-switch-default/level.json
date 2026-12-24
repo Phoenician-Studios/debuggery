@@ -9,17 +9,11 @@
   "minutes": 5,
   "bugReport": "Finance found three orders we shipped last week after they'd already been refunded, so those customers got their money back and kept the goods. All three were refunded within an hour of being placed. We only added refunds to the payments integration two weeks ago.",
   "show": ["src/fulfillment.ts"],
-  "leads": [
-    {
-      "file": "src/fulfillment.ts",
-      "line": "return 'ship';",
-      "reply": "Paid orders have to ship, and this is the line that ships them. Ask which other orders can get here."
-    }
-  ],
+  "acceptedLines": ["return 'ship';"],
   "fixes": [
     {
       "id": "exhaustive-switch",
-      "summary": "Give every status its own case, and make the default an exhaustiveness check that fails to compile when a status is missing and throws if an unknown one arrives.",
+      "summary": "Give every status its own case, and make the default fail for a status it doesn't know.",
       "snippet": "case 'paid':\n  return 'ship';\ncase 'failed':\ncase 'refunded':\n  return 'cancel';\ndefault: {\n  const unexpected: never = status;\n  throw new Error(`Unknown payment status: ${String(unexpected)}`);\n}",
       "correct": true
     },

@@ -12,6 +12,13 @@
     "src/main/java/com/example/shop/OrderSummaryService.java",
     "src/main/java/com/example/shop/OrderRepository.java"
   ],
+  "leads": [
+    {
+      "file": "src/main/java/com/example/shop/OrderSummaryService.java",
+      "line": "for (OrderLine line : order.getLines()) {",
+      "reply": "This is where the small queries come from, one for each order. The summary needs the lines, though. Could they have been here already?"
+    }
+  ],
   "fixes": [
     {
       "id": "join-fetch",

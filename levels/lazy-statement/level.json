@@ -12,6 +12,13 @@
     "src/main/java/com/example/billing/StatementService.java",
     "src/main/java/com/example/billing/CustomerRepository.java"
   ],
+  "leads": [
+    {
+      "file": "src/main/java/com/example/billing/StatementService.java",
+      "line": "for (Invoice invoice : customer.getInvoices()) {",
+      "reply": "This is where it throws, because the invoices are only fetched when they're first used. The statement does need them. When was the last chance to fetch them?"
+    }
+  ],
   "fixes": [
     {
       "id": "entity-graph",

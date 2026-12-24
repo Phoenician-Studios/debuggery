@@ -9,6 +9,13 @@
   "minutes": 8,
   "bugReport": "Since we memoized the shipping quote to speed up checkout, every customer gets the same shipping price as whoever checked out first after the last deploy. A 12 kg parcel to W9 was quoted £4.20, which is the price for 1 kg to N4. Restarting the server changes the price everyone sees, but it's still the same for everyone.",
   "show": ["src/memoize.ts", "src/shipping.ts"],
+  "leads": [
+    {
+      "file": "src/memoize.ts",
+      "line": "if (results.has(key)) return results.get(key) as Result;",
+      "reply": "This is where everyone gets the first customer's price. Reusing an answer is what a cache is for, as long as it was saved for the same input. Was it?"
+    }
+  ],
   "fixes": [
     {
       "id": "json-key",

@@ -39,6 +39,13 @@
     "file": "src/coupons.js",
     "line": 3
   },
+  "leads": [
+    {
+      "file": "src/coupons.js",
+      "line": 7,
+      "reply": "This is the right way to ask. But the same coupon gets a different answer each time, so something changes between two calls. What is it?"
+    }
+  ],
   "probes": [
     {
       "id": "last-index",

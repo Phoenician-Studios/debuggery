@@ -126,7 +126,7 @@
   "preventions": [
     {
       "id": "lost-answer-test",
-      "summary": "Add a test where the card is charged but the provider's answer never reaches us.",
+      "summary": "Add a test where the card is charged but no answer reaches us.",
       "worth": "best",
       "tradeoff": "This would have failed on the day the retries were written. The test we had only loses the request on its way out, which is the safe half of the problem. The cost is small: one more case in the fake provider."
     },

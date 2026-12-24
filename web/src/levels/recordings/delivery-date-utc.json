@@ -35,6 +35,13 @@
     "file": "src/deliveryDate.js",
     "line": 7
   },
+  "leads": [
+    {
+      "file": "src/deliveryDate.js",
+      "line": 8,
+      "reply": "This writes the date in the customer's time zone, which is what the comment asks for. It starts from a moment in time, though. Which moment does it get?"
+    }
+  ],
   "probes": [
     {
       "id": "parsed",

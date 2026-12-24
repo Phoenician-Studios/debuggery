@@ -96,7 +96,7 @@ describe('Bug Hunt', () => {
     });
     expect(line).toHaveTextContent(/^5 \S/);
     await guessLine(user, line);
-    expect(screen.getByText(/That line is fine/)).toBeInTheDocument();
+    expect(screen.getByText(/That isn’t the line that causes it/)).toBeInTheDocument();
 
     await guessLine(
       user,
@@ -177,7 +177,7 @@ describe('Bug Hunt', () => {
     await user.click(lineFive);
     expect(lineFive).toHaveAttribute('aria-pressed', 'true');
     expect(faultyLine).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.queryByText(/That line is fine/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/That isn’t the line that causes it/)).not.toBeInTheDocument();
     expect(screen.getByText('100')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Practice' })).toBeEnabled();
     await expectNoAxeViolations(container);
@@ -306,11 +306,13 @@ describe('Bug Hunt', () => {
       .filter((line) => !line.getAttribute('aria-label')?.startsWith(`Line ${level.fault.line}:`));
 
     await guessLine(user, required(firstWrong, 'a wrong line'));
-    const firstReply = screen.getByText(/That line is fine/);
+    const firstReply = screen.getByText(/That isn’t the line that causes it/);
     await guessLine(user, required(secondWrong, 'a second wrong line'));
 
     expect(firstReply).not.toBeInTheDocument();
-    expect(within(screen.getByRole('status')).getByText(/That line is fine/)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('status')).getByText(/That isn’t the line that causes it/),
+    ).toBeInTheDocument();
   });
 
   it('answers a reasonable wrong line and charges less for it', async () => {

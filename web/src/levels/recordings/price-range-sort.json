@@ -36,6 +36,13 @@
     "file": "src/priceRange.js",
     "line": 6
   },
+  "leads": [
+    {
+      "file": "src/priceRange.js",
+      "line": 7,
+      "reply": "Taking the first and the last is right for a list that goes from cheap to expensive. Does this one?"
+    }
+  ],
   "probes": [
     {
       "id": "sorted",
