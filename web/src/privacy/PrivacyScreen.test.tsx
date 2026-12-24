@@ -41,6 +41,7 @@ describe('PrivacyScreen', () => {
       render(<PrivacyScreen account={account} />);
       expect(screen.getByRole('heading', { name: 'Counting visits' })).toBeInTheDocument();
       expect(screen.getByText(/we use Cloudflare Web Analytics/)).toBeInTheDocument();
+      expect(screen.getByText(/without anything that says who played/)).toBeInTheDocument();
       cleanup();
     }
   });

@@ -47,11 +47,13 @@ Each Problem lives in `problems/<id>/`:
 
 Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`. The Lesson's `track` decides the language: `ts` for JavaScript, Math, System design and Angular, `tsx` for React, `java` for Java and Spring Boot, and `sql` for databases.
 
+The first line of every Lesson, and of every data structure and algorithm page, is a definition: a quote with the term in bold, such as `> A **stack** is a collection where the last item added is the first one removed.` Write it so that someone who has read nothing else understands it and could say it in an interview. Use the real term, and get it exactly right. Everything else comes after it, including a story that shows why the idea matters. The rest of the page names each term once, explains it in plain words, and says what the idea costs. The tests refuse a page that starts any other way.
+
 A Lesson's `stage` is one of its Track's Stages in `web/src/lessons/tracks.ts`, and each Stage has a `depth`. Lessons go from the basics to the deep parts and never back. If one uses an idea from another Lesson, list it in `buildsOn`. The tests refuse a Lesson that builds on a later one.
 
-`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. Neither needs anything generated. A new Lesson folder is enough to put it on the site, and a new Problem also needs a place in `problems/order.json`, which lists them from gentle to hard. The build stops if one is missing.
+`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven, and the Python ones need Python 3.15. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. Neither needs anything generated. A new Lesson folder is enough to put it on the site, and a new Problem also needs a place in `problems/order.json`, which lists them from gentle to hard. The build stops if one is missing.
 
-The search on the Learn page looks through titles, summaries and `terms`. Titles are in plain words, so list the names people know the idea by there, such as `"N+1"`. A `topic.json` can have `terms` too.
+The search on the Learn page looks through titles, summaries and `terms`. Titles name the topic, so list the other names people know it by there, such as `"@Transactional"`. A `topic.json` can have `terms` too.
 
 ## Data structures and algorithms
 
@@ -128,7 +130,7 @@ Each incident lives in `incidents/<id>/`:
 
 ## Blueprints
 
-A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening or morning against it in their browser. The first one is at `#/blueprints/ticket-sale`, and `#/labs` leads to it. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
+A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening or morning against it in their browser. There are two: a ticket sale at `#/blueprints/ticket-sale` and a link shortener at `#/blueprints/short-links`. `#/labs` leads to both. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
 
 The shared simulation is in `web/src/blueprints/engine/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. The page every Blueprint shares is in `web/src/blueprints/lab/`: the steps, the replay, the charts and the list of runs. Each Blueprint has a folder of its own with its model, targets and wording, and describes itself to that page with a `Lab` (see `ticketSaleLab.ts`). `designs.test.ts` there proves that the first design fails, that different good designs pass both rushes, and that each weak choice misses the target it should. Run it after changing any number in the model, and raise `modelVersion` in its `sessionFormat.ts` if designs now get other results ([ADR 0024](docs/adr/0024-a-lab-keeps-every-run-as-a-design.md)).
 
@@ -185,6 +187,16 @@ SELECT * FROM feedback ORDER BY sent_at DESC LIMIT 50;
 ```
 
 A message worth acting on becomes a ticket with the label `visitor-feedback`. Write the ticket in your own words and quote only what's needed.
+
+### Counting plays
+
+The API adds up how often each Level, Incident, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. There's no page for them. In the same Console, run this for one line per item:
+
+```sql
+SELECT * FROM play_totals;
+```
+
+For one item day by day, use `SELECT * FROM play_counts WHERE item = 'pagination-gap' ORDER BY day;`. Days are in UTC.
 
 ### The daily clean-up
 

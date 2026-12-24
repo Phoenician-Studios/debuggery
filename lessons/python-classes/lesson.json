@@ -1,0 +1,21 @@
+{
+  "id": "python-classes",
+  "track": "python",
+  "order": 6,
+  "stage": "the-basics",
+  "buildsOn": ["python-functions"],
+  "title": "Classes and objects",
+  "summary": "Attributes, self, inheritance, and why Python needs no interfaces.",
+  "terms": [
+    "self",
+    "__init__",
+    "duck typing",
+    "dataclass",
+    "inheritance",
+    "encapsulation",
+    "polymorphism",
+    "object-oriented programming"
+  ],
+  "minutes": 8,
+  "concepts": ["classes"]
+}

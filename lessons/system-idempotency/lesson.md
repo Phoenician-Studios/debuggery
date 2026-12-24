@@ -1,3 +1,5 @@
+> An operation is **idempotent** when doing it several times has the same effect as doing it once. That makes it safe to send a request again when you can't tell whether the first one worked.
+
 You press Book on a campground's page just as your train enters a tunnel. The page says something went wrong. Did you get the spot?
 
 You can't tell, and neither can the code. The request might have been lost on the way there, or it might have worked and only the answer was lost. Both look like a timeout.

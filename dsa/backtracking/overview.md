@@ -1,4 +1,6 @@
-Backtracking builds an answer one choice at a time. When a choice can't work out, you take it back and try the next. It's how you'd solve a maze with a finger on the paper, or a sudoku with a pencil and an eraser.
+> **Backtracking** is a way to search for a solution one choice at a time. When a choice can't lead to a solution, you undo it and try the next.
+
+It's how you'd solve a maze with a finger on the paper, or a sudoku with a pencil and an eraser.
 
 It tries everything, so it's slow by nature. What makes it usable is giving up early.
 

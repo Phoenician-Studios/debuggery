@@ -1,3 +1,5 @@
+> A **collision** is when two items get the same id, code or hash. The **birthday problem** is that this happens much sooner than people expect, because every pair of items is another chance for one.
+
 You're building short links, and each gets a random code of 6 letters and digits. There are more than two billion codes, so two links getting the same one sounds like a problem for much later. It's likely to happen before you reach 60,000 links.
 
 ## Birthdays

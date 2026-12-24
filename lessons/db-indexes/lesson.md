@@ -1,4 +1,6 @@
-Without an index, a database finds a row the way you'd find a name in an unsorted pile of cards: it looks at every one. An index is a sorted copy of one or more columns, with a pointer from each entry to its row. In a sorted list you can jump close to the right place and be done in a few steps.
+> An **index** is a separate structure that holds the values of one or more columns with a pointer from each entry to its row, so the database can find rows without reading the whole table. The default kind is a **B-tree**, which keeps the values sorted.
+
+Without one, a database finds a row the way you'd find a name in an unsorted pile of cards: it looks at every one. A B-tree is sorted and shallow, so any value is only a few steps away.
 
 `explain` shows how PostgreSQL plans to run a query. With `analyze` it also runs it and counts the rows. The options in the examples hide the timings, which differ on every machine.
 
@@ -40,7 +42,7 @@ The primary key already has an index, and so does every `unique` column. A forei
 
 ## The order of the columns matters
 
-An index on two columns is sorted by the first, and by the second within that, like a phone book sorted by surname and then first name. It's a great help for finding a surname and very little for finding everyone called Ana.
+An index on two or more columns is called a composite index. With two, it's sorted by the first, and by the second within that, like a phone book sorted by surname and then first name. It's a great help for finding a surname and very little for finding everyone called Ana.
 
 ```sql
 create table visit (id int primary key, museum int, day date);
@@ -76,7 +78,7 @@ The second query is about the same column and can't use the index. It's sorted b
 ## What an index costs
 
 - Every insert has to add to every index, and so do many updates. A table with twelve of them is slow to write to.
-- An index helps when it narrows things down. For `where is_active = true`, when nearly every row is active, reading the whole table is quicker, and PostgreSQL will do that and ignore your index.
+- An index helps when it's selective, which means that it leaves only a small share of the rows. For `where is_active = true`, when nearly every row is active, reading the whole table is quicker, and PostgreSQL will do that and ignore your index.
 - On a busy table, use `create index concurrently`. The plain version stops all writes to the table until it's finished.
 
 Put the columns you compare with `=` first and the one you use for a range or for sorting last. Then check with `explain` that it's used.

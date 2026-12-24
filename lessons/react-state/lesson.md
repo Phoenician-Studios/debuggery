@@ -1,4 +1,6 @@
-A component is a function. React calls it to find out what the screen should look like, and calls it again when its state changes. Each call sees its own fixed values.
+> **State** is data that a component remembers between renders. Changing it with its setter makes React render the component again with the new value.
+
+A component is a function, and rendering means that React calls it to find out what the screen should look like. Each render sees its own fixed values, like a snapshot.
 
 The examples in these lessons use Testing Library to stand in for a person: `render` puts a component on a page and `fireEvent` clicks it.
 
@@ -8,7 +10,7 @@ import { useState } from 'react';
 
 function Likes() {
   const [likes, setLikes] = useState(0);
-  console.log(`drawing with ${likes}`);
+  console.log(`rendering with ${likes}`);
 
   function handleClick() {
     setLikes(likes + 1);
@@ -24,9 +26,9 @@ console.log(screen.getByRole('button').textContent);
 ```
 
 ```output
-drawing with 0
+rendering with 0
 in the handler it is still 0
-drawing with 1
+rendering with 1
 1 likes
 ```
 
@@ -78,7 +80,7 @@ The same thing happens in timers and after an `await`. By then the snapshot may 
 
 ## Make a new one, don't change the old one
 
-React compares the old and new state with `Object.is`. If you push into an array and set the same array again, it's the same object, so React sees no change and draws nothing.
+React compares the old and new state with `Object.is`. If you push into an array and set the same array again, it's the same object, so React sees no change and doesn't render again.
 
 ```tsx
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -114,8 +116,8 @@ Ana
 Ana, Ben, Cleo
 ```
 
-Ben was in the array all along, and only appeared when something else caused a redraw. Bugs like this seem to come and go at random. Use `map`, `filter` and spread, which all make a new array.
+Ben was in the array all along, and only appeared when something else caused a render. Bugs like this seem to come and go at random. Use `map`, `filter` and spread, which all make a new array.
 
 ## Keep less state
 
-If you can work a value out from props or other state, work it out while drawing. A `fullName` kept next to `firstName` and `lastName` is one more thing to forget to update. When two components need the same state, move it up to the closest parent they share and pass it down.
+If you can work a value out from props or other state, work it out while rendering. A `fullName` kept next to `firstName` and `lastName` is one more thing to forget to update. When two components need the same state, move it up to the closest parent they share and pass it down.

@@ -1,10 +1,10 @@
 {
   "id": "java-testing",
   "track": "java",
-  "order": 8,
+  "order": 14,
   "stage": "everyday-java",
   "buildsOn": ["java-exceptions"],
-  "title": "Testing with JUnit",
+  "title": "Unit tests with JUnit",
   "summary": "Tests, tables of cases, and what is shared between tests by accident.",
   "minutes": 6,
   "concepts": ["testing"]

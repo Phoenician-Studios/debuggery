@@ -1,4 +1,6 @@
-Union-find keeps track of which things belong together while you keep joining them. It has two operations. `union` joins the groups of two items, and `find` tells you which group an item is in. If two items give the same answer, they're in the same group. It's also called a disjoint set.
+> **Union-find**, or a disjoint set, is a data structure that keeps track of which items belong to the same group while groups are being joined.
+
+It has two operations. `union` joins the groups of two items, and `find` tells you which group an item is in. If two items give the same answer, they're in the same group.
 
 You could answer the same question by searching a graph. The difference is when the connections arrive. If you have them all, search once. If they come one at a time and you need an answer after each, searching again every time is slow, and union-find is very fast.
 

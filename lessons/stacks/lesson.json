@@ -1,9 +1,9 @@
 {
   "id": "stacks",
   "track": "javascript",
-  "order": 9,
+  "order": 15,
   "stage": "patterns",
-  "title": "Stacks: last in, first out",
+  "title": "Stacks in JavaScript",
   "summary": "The small structure behind undo, nesting and matching pairs.",
   "terms": ["LIFO"],
   "minutes": 3,

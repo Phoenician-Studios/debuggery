@@ -1,3 +1,4 @@
+import { countSolve, countStart } from '../play-counts/countPlay.ts';
 import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { Loading } from '../Loading.tsx';
 import { AdminScreen } from '../galaxy/AdminScreen.tsx';
@@ -88,11 +89,13 @@ export function BugHunt({
 
   /** An incident isn't a Star, so it lights nothing. */
   function recordResolved(incidentId: string, score: number) {
+    countSolve(store, incidentId);
     saveScore(incidentId, score);
     onProgress?.();
   }
 
   function recordSolve(levelId: string, score: number) {
+    countSolve(store, levelId);
     if (bestScores[levelId] === undefined) setNewlyLitLevelId(levelId);
     saveScore(levelId, score);
     onProgress?.();
@@ -169,6 +172,7 @@ export function BugHunt({
             store={store}
             wayBack={{ name: 'All incidents', href: incidentsHref }}
             easierBug={easierBug ? { href: levelHref(easierBug.id) } : null}
+            onAction={() => countStart(store, incident.id)}
             onResolved={recordResolved}
           />
         </Suspense>
@@ -197,6 +201,7 @@ export function BugHunt({
         setIsScored(choice);
         saveIsScored(store, choice);
       }}
+      onAction={() => countStart(store, level.id)}
       onSolved={recordSolve}
     />
   );

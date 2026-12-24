@@ -1,9 +1,6 @@
-WebFlux is Spring's other way to build a web application. Its methods don't return an answer. They return a description of how to get it, and Spring runs that when it needs the answer.
+> A **`Mono`** is a description of work that will produce one value, none, or an error. A **`Flux`** is the same for any number of values. Neither does anything until something subscribes to it.
 
-- A `Mono<T>` will give you one value, or none.
-- A `Flux<T>` will give you any number of them, one after the other.
-
-Both come from a library called Reactor. The thing to remember is that making one does nothing yet.
+They come from a library called Reactor. WebFlux, Spring's other way to build a web application, is based on them: its methods return a description of how to get the answer, and Spring subscribes to it when it needs the answer.
 
 ```java
 import reactor.core.publisher.Mono;

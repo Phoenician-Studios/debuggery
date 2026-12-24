@@ -1,4 +1,6 @@
-`sort` can put anything in order, as long as you tell it which of two items comes first. That's the comparator's job: it takes two items and returns a number.
+> A **comparator** is a function that tells `sort` which of two items comes first. It takes both items and returns a number.
+
+The sign of that number decides:
 
 - Below zero: `a` comes first.
 - Above zero: `b` comes first.

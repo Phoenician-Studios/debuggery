@@ -1,3 +1,5 @@
+> **Back-of-the-envelope estimation** is working out roughly how much traffic and data a system has to handle, with a few assumptions and simple arithmetic, before you choose a design.
+
 A hiking club wants an app where its members share photos of their walks. In the first design meeting, half an hour goes on how to split the database over eight machines. Nobody has asked how many photos there will be.
 
 A few minutes of rough arithmetic settles most of that argument. Start with what people do in a day, and turn it into requests each second. A day has 86,400 seconds. Call it 100,000 when you're doing it in your head.

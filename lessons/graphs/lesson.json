@@ -1,10 +1,10 @@
 {
   "id": "graphs",
   "track": "javascript",
-  "order": 12,
+  "order": 18,
   "stage": "patterns",
   "buildsOn": ["maps-and-sets", "recursion"],
-  "title": "Graphs: things that point at each other",
+  "title": "Graphs in JavaScript",
   "summary": "Friends, links and roads, and how to walk through them without getting lost.",
   "terms": ["breadth-first search"],
   "minutes": 7,

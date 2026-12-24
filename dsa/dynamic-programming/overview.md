@@ -1,4 +1,6 @@
-Dynamic programming is recursion plus a notebook. You describe a big question in terms of smaller ones, notice that the same small ones keep coming back, and write each answer down the first time. The name is from the 1950s and doesn't describe anything useful.
+> **Dynamic programming** is solving a problem by combining the answers to smaller versions of it, and storing each answer because the same smaller versions come up again and again.
+
+It helps when the same small versions keep coming back. The name is from the 1950s and doesn't describe anything useful.
 
 Both builds answer this: you have stamps worth 1, 4 and 5, as many as you like. What's the fewest that make exactly 8? Taking the largest first gives 5, 1, 1, 1. The best answer is 4 and 4.
 

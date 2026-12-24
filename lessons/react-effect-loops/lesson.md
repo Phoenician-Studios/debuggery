@@ -1,6 +1,8 @@
-An effect sets state. The state causes a new draw. If the draw makes the effect run again, you have a loop. The fan spins up, and the network tab fills with the same request.
+> An **infinite effect loop** is an effect that sets state, which causes a render in which one of the effect's own dependencies has changed. So the effect runs again, without end.
 
-The usual cause is an object or a function in the dependency array, the list at the end of `useEffect`. It looks the same each time, and it's a new one on every draw.
+You notice it when the fan spins up and the network tab fills with the same request.
+
+The usual cause is an object or a function in the dependency array, the list at the end of `useEffect`. It looks the same each time, and it's a new one on every render.
 
 ```tsx
 import { render } from '@testing-library/react';
@@ -29,7 +31,7 @@ console.log(`${requests} requests for one city`);
 6 requests for one city
 ```
 
-React compares each value in the array with `Object.is`. `{ city: 'Porto' }` made in this draw isn't the object from the last one, so React sees a change.
+React compares each value in the array with `Object.is`. `{ city: 'Porto' }` made in this render isn't the object from the last one, so React sees a change.
 
 ## Depend on the plain values
 
@@ -102,7 +104,7 @@ start listening
 
 It started listening once. With `setSeconds(seconds + 1)` inside `tick`, `seconds` would belong in the array. That wouldn't loop, but the effect would stop and start again on every tick.
 
-(`EventTarget` stands in for a timer here, and `act` makes React finish drawing before the example goes on.)
+(`EventTarget` stands in for a timer here, and `act` makes React finish rendering before the example goes on.)
 
 ## A value you want to read and not react to
 

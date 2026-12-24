@@ -1,6 +1,8 @@
+> An **expected value** is what you get on average if something happens many times. To work it out, multiply each outcome by its probability and add up the results.
+
 Reading from the cache takes 2 ms. When the value isn't there, going to the database takes 100 ms. Somebody wants to spend a week raising the hit rate from 90% to 95%. Is it worth it?
 
-Multiply each outcome by how likely it is, and add them up. The result is the expected value: what you get on average if it happens many times.
+Work out the expected value of one read, before and after.
 
 ```ts
 const averageTime = (hitRate: number) => hitRate * 2 + (1 - hitRate) * 100;

@@ -1,17 +1,20 @@
+import type { ReactNode } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { blueprintHref, trackHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import { ticketSale } from './catalog.ts';
+import { shortLinks, ticketSale, type BlueprintSummary } from './catalog.ts';
+import { firstDesign as firstShortLinks } from './short-links/design.ts';
+import { SystemDiagram as ShortLinksDiagram } from './short-links/SystemDiagram.tsx';
 import { loadSolvedBlueprints } from './solved.ts';
-import { firstDesign } from './ticket-sale/design.ts';
-import { SystemDiagram } from './ticket-sale/SystemDiagram.tsx';
+import { firstDesign as firstTicketSale } from './ticket-sale/design.ts';
+import { SystemDiagram as TicketSaleDiagram } from './ticket-sale/SystemDiagram.tsx';
 import '../practice/practice.css';
 import './blueprints.css';
 
-/** The Labs page. With one Blueprint so far, it shows the system that needs repairing. */
+/** The Labs page. Every Blueprint shows the system that needs repairing. */
 export default function LabsScreen({ store }: { store: KeyValueStore }) {
   const headingRef = usePageHeading();
-  const isSolved = loadSolvedBlueprints(store).includes(ticketSale.id);
+  const solved = loadSolvedBlueprints(store);
   return (
     <div className="practice-list practice-list--wide">
       <h1 ref={headingRef} tabIndex={-1}>
@@ -21,22 +24,43 @@ export default function LabsScreen({ store }: { store: KeyValueStore }) {
         Change how a system is built, put it under load and see what breaks. It runs in your
         browser, so you can try as many designs as you like.
       </p>
-      <section className="lab" aria-labelledby="ticket-sale-heading">
-        <h2 id="ticket-sale-heading">{ticketSale.title}</h2>
-        <p>
-          {ticketSale.about} About {ticketSale.minutes} min.
-          {isSolved && <strong className="lab__done"> Solved</strong>}
-        </p>
-        <a className="button" href={blueprintHref(ticketSale.id)}>
-          {isSolved ? 'Try another design' : 'Open the lab'}&nbsp;→
-        </a>
-        <SystemDiagram design={firstDesign} />
-        <p className="lab__caption">The design the team built for quiet weeks.</p>
-      </section>
+      <div className="labs">
+        <LabCard lab={ticketSale} isSolved={solved.includes(ticketSale.id)}>
+          <TicketSaleDiagram design={firstTicketSale} />
+        </LabCard>
+        <LabCard lab={shortLinks} isSolved={solved.includes(shortLinks.id)}>
+          <ShortLinksDiagram design={firstShortLinks} />
+        </LabCard>
+      </div>
       <p>
         The <a href={trackHref('system-design')}>System design lessons</a> explain the ideas behind
-        it: queues, limits, retries and data in more than one place.
+        them: queues, limits, retries and data in more than one place.
       </p>
     </div>
+  );
+}
+
+interface LabCardProps {
+  lab: BlueprintSummary;
+  isSolved: boolean;
+  /** The design it starts from. */
+  children: ReactNode;
+}
+
+function LabCard({ lab, isSolved, children }: LabCardProps) {
+  const headingId = `${lab.id}-heading`;
+  return (
+    <section className="lab" aria-labelledby={headingId}>
+      <h2 id={headingId}>{lab.title}</h2>
+      <p>
+        {lab.about} About {lab.minutes} min.
+        {isSolved && <strong className="lab__done"> Solved</strong>}
+      </p>
+      <a className="button" href={blueprintHref(lab.id)} aria-describedby={headingId}>
+        {isSolved ? 'Try another design' : 'Open the lab'}&nbsp;→
+      </a>
+      <div className="lab__design">{children}</div>
+      <p className="lab__caption">The design the team starts with.</p>
+    </section>
   );
 }

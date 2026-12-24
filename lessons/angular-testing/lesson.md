@@ -1,4 +1,6 @@
-A service that only needs plain values is a class like any other. Make one in the test and call it. When Angular is involved, `TestBed` sets up a small application for each test: it knows what to inject and puts components on a page.
+> **`TestBed`** is Angular's tool for tests. It sets up a small application for each test, which injects services and puts components on a page.
+
+You don't always need it. A service that only takes plain values is a class like any other, so make one in the test and call it.
 
 New projects run their tests with Vitest. The examples here print what they find, and in a real test you'd write `expect(...)` there.
 
@@ -57,10 +59,10 @@ The test clicks the button and reads the text. It doesn't call `take()` or look 
 A component asks for its services with `inject()`. The test can decide what it gets.
 
 ```ts
-import { Component, inject, Injectable, signal } from '@angular/core';
+import { Component, inject, Service, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 class Location {
   async city(): Promise<string> {
     throw new Error('Not in a test, please');
@@ -117,11 +119,11 @@ For a service that uses `HttpClient`, let the request go out and answer it yours
 ```ts
 import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { inject, Injectable } from '@angular/core';
+import { inject, Service } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { catchError, map, of, type Observable } from 'rxjs';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 class Stations {
   private readonly http = inject(HttpClient);
 

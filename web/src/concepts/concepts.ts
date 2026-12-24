@@ -6,6 +6,11 @@ import { z } from 'zod/mini';
  * and a lesson finds the Problems to try next.
  */
 const concepts = {
+  variables: { name: 'Variables', about: 'Names for values, and the types they have.' },
+  strings: { name: 'Strings', about: 'Text, and taking it apart.' },
+  'control-flow': { name: 'Conditions and loops', about: 'What runs, and how often.' },
+  functions: { name: 'Functions', about: 'What goes in, and what comes out.' },
+  classes: { name: 'Classes', about: 'Data together with the rules for it.' },
   arrays: { name: 'Arrays', about: 'Walking, slicing and building lists.' },
   references: { name: 'References', about: 'When two names lead to the same object.' },
   'maps-and-sets': { name: 'Map and Set', about: 'Looking things up without searching.' },

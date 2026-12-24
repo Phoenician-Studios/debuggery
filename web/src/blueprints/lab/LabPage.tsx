@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { KeyValueStore } from '../../bug-hunt/progress.ts';
+import { countSolve, countStart } from '../../play-counts/countPlay.ts';
 import { PartHeading } from '../../parts/PartHeading.tsx';
 import { labsHref } from '../../practice/practiceRoute.ts';
 import { usePageHeading } from '../../practice/usePageHeading.ts';
@@ -91,10 +92,13 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
       const { targets, answeredWithin } = await reports.play({ design, rush });
       setStatus('idle');
       finished.current = true;
-      dispatch({
+      const finish: SessionAction<Design, Estimate> = {
         type: 'finish',
         run: { design, rush, guess, result: { targets, answeredWithin } },
-      });
+      };
+      dispatch(finish);
+      countStart(store, summary.id);
+      if (!solved && isSolved(play(session, finish))) countSolve(store, summary.id);
     } catch {
       setStatus('failed');
     }

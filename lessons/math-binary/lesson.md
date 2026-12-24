@@ -1,6 +1,8 @@
+> **Binary** is a way to write numbers with only two digits, 0 and 1. Each digit is called a bit, and each place is worth twice as much as the one to its right.
+
 A table's `id` column stops accepting rows at 2,147,483,647. A port number can't go above 65,535, and a color channel stops at 255. Those limits look random until you write them in binary.
 
-In 425 each place is worth ten times the one to its right: 4 hundreds, 2 tens and 5 ones. Binary works the same way with twos, so the places are worth 1, 2, 4, 8, 16 and so on, and each digit is a 0 or a 1. One digit is a bit.
+In 425 each place is worth ten times the one to its right: 4 hundreds, 2 tens and 5 ones. Binary works the same way with twos, so the places are worth 1, 2, 4, 8, 16 and so on, and each digit is a 0 or a 1.
 
 ```ts
 console.log((13).toString(2));

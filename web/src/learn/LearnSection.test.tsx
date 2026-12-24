@@ -64,14 +64,17 @@ describe('Learn', () => {
     );
   });
 
-  it("shows a language's data structures on its page", () => {
-    render(<LearnSection track="java" store={inMemoryStore()} />);
+  it.each([
+    ['java', 'Java'],
+    ['python', 'Python'],
+  ] as const)("shows %s's data structures on its page", (track, name) => {
+    render(<LearnSection track={track} store={inMemoryStore()} />);
     const topics = within(
-      screen.getByRole('region', { name: 'Data structures and algorithms in Java' }),
+      screen.getByRole('region', { name: `Data structures and algorithms in ${name}` }),
     );
     expect(topics.getByRole('link', { name: 'Hash maps' })).toHaveAttribute(
       'href',
-      '#/dsa/hash-map/java',
+      `#/dsa/hash-map/${track}`,
     );
     expect(topics.queryByRole('link', { name: 'Recursion' })).not.toBeInTheDocument();
   });
@@ -102,7 +105,7 @@ describe('Learn', () => {
     const { container } = render(<LearnSection store={inMemoryStore()} />);
     await user.type(screen.getByRole('searchbox', { name: 'Look something up' }), 'idempotency');
     const finder = within(screen.getByRole('search'));
-    expect(finder.getByRole('link', { name: /^Doing it twice without harm/ })).toHaveAttribute(
+    expect(finder.getByRole('link', { name: /^Idempotency/ })).toHaveAttribute(
       'href',
       lessonHref('system-idempotency'),
     );
@@ -130,7 +133,7 @@ describe('Learn', () => {
 
     const math = screen.getByRole('link', { name: /^Math/ });
     expect(math).toHaveAttribute('href', trackHref('math', 'systems-and-models'));
-    expect(math).toHaveTextContent('First: Why busy servers slow down');
+    expect(math).toHaveTextContent('First: Queueing: why busy servers slow down');
     expect(screen.getByRole('link', { name: /^Big O/ })).toHaveTextContent(
       'Nothing under Hard parts yet',
     );
@@ -150,7 +153,7 @@ describe('Learn', () => {
     render(<LearnSection store={store} />);
     await userEvent.click(screen.getByRole('radio', { name: 'Hard parts' }));
     expect(screen.getByRole('link', { name: /^Math/ })).toHaveTextContent(
-      /Next: Is the new version better\?.* 1 read$/,
+      /Next: A\/B tests and sampling.* 1 read$/,
     );
   });
 
@@ -176,8 +179,8 @@ describe('Learn', () => {
     const { container } = render(<LearnSection track="math" store={inMemoryStore()} />);
     const stage = within(screen.getByRole('region', { name: 'Everyday numbers' }));
     expect(stage.getByText(/^Spot the number and condition bugs/)).toBeInTheDocument();
-    expect(stage.getByRole('link', { name: /^Decimals/ })).toHaveTextContent(
-      'Uses Remainders and Binary',
+    expect(stage.getByRole('link', { name: /^Floating-point numbers/ })).toHaveTextContent(
+      'Uses Remainders and modulo and Binary numbers',
     );
     await expectNoAxeViolations(container);
   });

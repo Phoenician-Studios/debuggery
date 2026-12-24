@@ -1,0 +1,11 @@
+{
+  "id": "python-variables",
+  "track": "python",
+  "order": 1,
+  "stage": "the-basics",
+  "title": "Variables and types",
+  "summary": "What a name points to in Python, and what type hints do.",
+  "terms": ["int", "float", "None", "type hint", "dynamic typing"],
+  "minutes": 6,
+  "concepts": ["variables"]
+}

@@ -1,3 +1,5 @@
+> A **sorting algorithm** is a method for putting the items of a list in order. When the items can come in any order, a method that works by comparing them can't do better than O(n log n) in the worst case.
+
 You'll almost never write a sort at work, because the one in your language is better than yours. It's still worth building a few. They show how splitting a problem in half makes it cheap, interviewers ask about them, and the way they differ explains choices your language made for you.
 
 ## When to reach for it

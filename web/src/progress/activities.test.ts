@@ -38,15 +38,16 @@ it('counts each kind of progress where it belongs', () => {
   const store = inMemoryStore();
   const idOf = (items: readonly { id: string }[]) => required(items[0], 'one of each').id;
   const [level, incident] = [idOf(levels), idOf(incidents)];
-  const [lab, lesson] = [idOf(blueprints), idOf(lessons)];
+  const lesson = idOf(lessons);
+  const labs = blueprints.map(({ id }) => id);
   // A score from a Level that has since been removed counts for nothing.
   persistBestScores(store, { [level]: 60, [incident]: 90, 'long-gone': 100 });
   saveSolved(store, problem.id);
-  saveSolvedBlueprint(store, lab);
+  labs.forEach((id) => saveSolvedBlueprint(store, id));
   markRead(store, lesson, true);
 
   const { practice, reading } = overviewOf(store);
-  expect(practice.map(doneIn)).toEqual([[level], [incident], [problem.id], [lab]]);
+  expect(practice.map(doneIn)).toEqual([[level], [incident], [problem.id], labs]);
   expect(doneIn(reading)).toEqual([lesson]);
   expect(practice.find(({ title }) => title === 'Labs')?.next).toBeUndefined();
 });

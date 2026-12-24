@@ -1,4 +1,6 @@
-Java has two kinds of exception. The compiler makes you deal with one of them.
+> An **exception** is an object that signals that a method couldn't do its job. Throwing one stops the method, and control goes up the call stack to the nearest `catch` that accepts its type.
+
+Java has two kinds of exception, and the compiler makes you deal with one of them.
 
 - **Checked** ones, such as `IOException`, are for things that go wrong in a correct program: a missing file, a dropped connection. You have to catch them or declare them with `throws`.
 - **Unchecked** ones extend `RuntimeException`. They're mostly for mistakes in the code, such as a null where there shouldn't be one.

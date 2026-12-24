@@ -1,4 +1,6 @@
-A custom hook is a function whose name starts with `use` and which calls other hooks. It lets two components share how something works. They don't share the state itself. Each call gets its own.
+> A **custom hook** is a function whose name starts with `use` and which calls other hooks. It lets components share stateful logic, but not the state itself.
+
+Each component that calls the hook gets a state of its own.
 
 ```tsx
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -76,8 +78,8 @@ The reason is simple. React doesn't know the names of your variables. It keeps t
 
 ## A ref for what isn't on the screen
 
-`useRef` gives you a box that stays the same between draws. Changing what's in it doesn't cause a new draw. It's right for a timer's id, an element you want to focus, or a value only your handlers need. If the screen shows it, it should be state.
+`useRef` gives you a box that stays the same between renders. Changing what's in it doesn't cause a new render. It's right for a timer's id, an element you want to focus, or a value only your handlers need. If the screen shows it, it should be state.
 
 ## Context
 
-When many components far apart need the same value, such as the theme or who is signed in, context saves you from passing it through every level. Everything that reads a context draws again when its value changes, so it suits things that change rarely. For a value two levels down, props are still easier to follow.
+When many components far apart need the same value, such as the theme or who is signed in, context saves you from passing it through every level. Everything that reads a context renders again when its value changes, so it suits things that change rarely. For a value two levels down, props are still easier to follow.

@@ -1,9 +1,9 @@
 {
   "id": "maps-and-sets",
   "track": "javascript",
-  "order": 2,
+  "order": 8,
   "stage": "values-and-functions",
-  "title": "Map, Set and plain objects",
+  "title": "Map and Set",
   "summary": "Three ways to look things up, and when each one is the right pick.",
   "terms": ["hash map"],
   "minutes": 5,

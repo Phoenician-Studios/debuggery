@@ -1,5 +1,5 @@
-// The privacy page shows both of these lists, and a test fails when the database has a column that
-// isn't on one of them.
+// The privacy page covers all of these, and a test fails when the database has a column that isn't on
+// one of the lists.
 
 /** Everything the database keeps about a player. */
 export const storedData = [
@@ -64,4 +64,15 @@ export const storedFeedback = [
     why: 'To tell messages apart, and to know when to delete them.',
     columns: ['feedback.id', 'feedback.sent_at'],
   },
+] as const;
+
+/**
+ * The daily totals of what gets started and solved. None of it is about a person, so the privacy
+ * page explains it in a sentence instead of a list.
+ */
+export const playCountColumns = [
+  'play_counts.item',
+  'play_counts.day',
+  'play_counts.starts',
+  'play_counts.solves',
 ] as const;

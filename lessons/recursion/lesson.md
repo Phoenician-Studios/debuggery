@@ -1,3 +1,5 @@
+> **Recursion** is when a function calls itself to solve a smaller part of the same problem. It stops at a base case, which is a part simple enough to answer directly.
+
 Some data contains more of itself: folders hold folders, menus hold menus. A loop handles one level. To handle every level, write a function that deals with one item and calls itself for whatever is inside.
 
 ```ts

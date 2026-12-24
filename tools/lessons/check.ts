@@ -3,8 +3,8 @@
  *                             other than what the lesson shows
  * pnpm lessons:check react    checks only that track
  *
- * The Java and Spring Boot examples need JDK 27 and Maven. The database ones need
- * PostgreSQL 19, at LESSONS_DATABASE_URL or on localhost.
+ * The Java and Spring Boot examples need JDK 27 and Maven, and the Python ones need
+ * Python 3.15. The database ones need PostgreSQL 19, at LESSONS_DATABASE_URL or on localhost.
  */
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -14,6 +14,7 @@ import { lessonSpecSchema } from '../../web/src/lessons/lessonSpec.ts';
 import { findTrack, trackIds, trackIdSchema, type TrackId } from '../../web/src/lessons/tracks.ts';
 import { checkJava, checkSpring } from './checkers/java.ts';
 import { checkJavaScript } from './checkers/javascript.ts';
+import { checkPython } from './checkers/python.ts';
 import { checkAngular, checkReact } from './checkers/rendered.ts';
 import { checkSql } from './checkers/sql.ts';
 import type { Checker, Example } from './example.ts';
@@ -23,6 +24,7 @@ const checkers: Record<TrackId, Checker> = {
   math: checkJavaScript,
   'system-design': checkJavaScript,
   java: checkJava,
+  python: checkPython,
   spring: checkSpring,
   react: checkReact,
   angular: checkAngular,

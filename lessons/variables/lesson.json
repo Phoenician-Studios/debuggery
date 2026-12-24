@@ -1,0 +1,11 @@
+{
+  "id": "variables",
+  "track": "javascript",
+  "order": 1,
+  "stage": "the-basics",
+  "title": "Variables and types",
+  "summary": "What let, const and a type do, and which of them exist while the code runs.",
+  "terms": ["let", "const", "any", "unknown", "undefined", "primitive types"],
+  "minutes": 6,
+  "concepts": ["variables"]
+}

@@ -13,6 +13,7 @@ import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { TypeChecker } from '../typecheck/startTypeChecker.ts';
 import { saveDraft, saveSolved } from './notebook.ts';
 import ProblemsScreen from './ProblemsScreen.tsx';
+import { countedPlays } from '../test/countedPlays.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { wholeProblems } from '../test/problems.ts';
 import { required } from '../test/required.ts';
@@ -43,7 +44,10 @@ function type(code: string) {
 const editorText = () => screen.getByRole('textbox', { name: 'Your code' }).textContent;
 const runTests = () => userEvent.click(screen.getByRole('button', { name: 'Run the tests' }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe('Problems', () => {
   it('lists every problem and marks the solved ones', async () => {
@@ -100,6 +104,7 @@ describe('Problems', () => {
   });
 
   it('takes a problem from the starter code to solved, and remembers it', async () => {
+    const plays = countedPlays();
     const store = inMemoryStore();
     const { container, unmount } = render(
       <ProblemSection problemId={problem.id} store={store} startRun={startRun} />,
@@ -111,9 +116,12 @@ describe('Problems', () => {
     expect(screen.getAllByText(/Not written yet/).length).toBeGreaterThan(1);
     await expectNoAxeViolations(container);
 
+    expect(plays).toEqual([]);
     type(problem.solution);
+    expect(plays).toEqual([{ item: problem.id, event: 'start' }]);
     await runTests();
     expect(await screen.findByText(/^All \d tests pass\.$/)).toBeInTheDocument();
+    expect(plays.slice(1)).toEqual([{ item: problem.id, event: 'solve' }]);
     expect(screen.getByRole('link', { name: /^Next: / })).toBeInTheDocument();
     await expectNoAxeViolations(container);
 

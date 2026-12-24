@@ -1,6 +1,8 @@
+> A **circuit breaker** is code that stops calling a service that keeps failing. It answers with an error straight away, and lets a call through now and then to see if the service is back.
+
 A travel site shows today's weather on every hotel's page. The weather service has been down for an hour. The site does the right thing and gives up after a second, but it does that for every visitor. Everyone waits a second for something the site could have known wouldn't come.
 
-A timeout looks at one call. A circuit breaker remembers how the last few went. After several failures in a row it stops calling and fails straight away. After a rest it lets a call through to see if things are better. The name comes from the switch in your home that cuts the power when something is wrong.
+A timeout looks at one call. A circuit breaker remembers how the last few went. While calls go through, it's closed. After several failures in a row it opens: calls fail straight away, without being sent. After a rest it's half-open, and lets one call through to see if things are better. The name comes from the switch in your home that cuts the power when something is wrong.
 
 ```ts
 let now = 0; // seconds, moved by hand

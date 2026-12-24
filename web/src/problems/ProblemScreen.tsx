@@ -2,6 +2,7 @@ import { Workspace } from '../workspace/Workspace.tsx';
 import { useState } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { conceptName, relatedBy } from '../concepts/concepts.ts';
+import { countSolve, countStart } from '../play-counts/countPlay.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { CodeViewer } from '../code/CodeViewer.tsx';
 import { CodeEditor } from '../editor/CodeEditor.tsx';
@@ -61,6 +62,7 @@ export function ProblemScreen({
       return;
     }
     saveSolved(store, problem.id);
+    countSolve(store, problem.id);
     onSolved?.();
   }
 
@@ -100,7 +102,10 @@ export function ProblemScreen({
         label="Your code"
         fileName={solutionPath}
         initialCode={code}
-        onChange={edit}
+        onChange={(newCode) => {
+          edit(newCode);
+          countStart(store, problem.id);
+        }}
         onRun={() => void runTests()}
         marks={types.status === 'checked' && types.code === code ? types.errors : undefined}
       />

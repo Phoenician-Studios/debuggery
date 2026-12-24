@@ -1,4 +1,6 @@
-Say you want a function that returns the last item of a list. If you say that it takes `unknown[]`, any list will do, but what you get back is `unknown` too, and TypeScript won't let you do anything with it. A type parameter remembers what went in. It's the name in angle brackets, and you choose it.
+> **Generics** let a function or type work with many types without losing track of which one it was given. The type is left open as a type parameter, such as the `T` in `Array<T>`, and filled in at each use.
+
+Say you want a function that returns the last item of a list. If you say that it takes `unknown[]`, any list will do, but what you get back is `unknown` too, and TypeScript won't let you do anything with it. A type parameter connects what goes in with what comes out. It's the name in angle brackets, and you choose it.
 
 ```ts
 function last<Item>(items: readonly Item[]): Item | undefined {

@@ -1,4 +1,6 @@
-One short line can be a single step or a loop over a million items, and it looks the same on the screen. You don't have to learn every method by heart. Three questions tell you what a call must be doing.
+> The **cost of a built-in method** is the work it does behind a single call. `includes` on an array, for example, may check every item, so that one short line is O(n).
+
+A line that's a single step and one that loops over a million items look the same on the screen. You don't have to learn every method by heart. Three questions tell you what a call must be doing.
 
 ## Three questions
 

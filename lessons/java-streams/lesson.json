@@ -1,7 +1,7 @@
 {
   "id": "java-streams",
   "track": "java",
-  "order": 6,
+  "order": 12,
   "stage": "everyday-java",
   "buildsOn": ["java-collections"],
   "title": "Streams",

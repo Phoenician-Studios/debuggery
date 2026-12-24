@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../../bug-hunt/progress.ts';
 import { designSteps } from '../../system-design/designSteps.ts';
+import { countedPlays } from '../../test/countedPlays.ts';
 import { expectNoAxeViolations } from '../../test/axe.ts';
 import { LabPage } from '../lab/LabPage.tsx';
 import { loadSolvedBlueprints } from '../solved.ts';
@@ -13,7 +14,10 @@ import { ticketSaleLab, type TicketSaleTypes } from './ticketSaleLab.ts';
 
 type StartEvening = typeof ticketSaleLab.startRun;
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 /** The real simulation, without the Worker that jsdom doesn't have. */
 const playHere: StartEvening = ({ design, rush }) => ({
@@ -234,17 +238,21 @@ describe('the ticket sale', () => {
   });
 
   it('is solved once a design survives both nights', async () => {
+    const plays = countedPlays();
     const { user, store, container } = open();
     await repair(user);
+    expect(plays).toEqual([]);
     await user.click(screen.getByRole('button', { name: 'Run the evening' }));
     await screen.findByRole('heading', { name: /5 of 5 targets met/ });
     expect(screen.queryByText('How to think it through')).not.toBeInTheDocument();
     expect(loadSolvedBlueprints(store)).toEqual([]);
+    expect(plays).toEqual([{ item: 'ticket-sale', event: 'start' }]);
 
     await user.click(screen.getByRole('button', { name: 'Run the second night' }));
     await screen.findByRole('heading', { name: /^The second night: 5 of 5/ });
     expect(screen.getByRole('heading', { name: 'How to think it through' })).toBeInTheDocument();
     expect(loadSolvedBlueprints(store)).toEqual(['ticket-sale']);
+    expect(plays.slice(1)).toEqual([{ item: 'ticket-sale', event: 'solve' }]);
     await expectNoAxeViolations(container);
   });
 

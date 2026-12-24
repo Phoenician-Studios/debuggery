@@ -3,7 +3,7 @@
   "track": "math",
   "order": 3,
   "stage": "everyday-numbers",
-  "title": "Binary",
+  "title": "Binary numbers",
   "summary": "Why limits are such odd numbers, and how one number can hold several yes-or-no answers.",
   "minutes": 6,
   "concepts": ["binary"]

@@ -1,4 +1,6 @@
-After something happens, such as a click, Angular goes through the components and updates the page where a value is different. That's change detection. To save work, it only looks at components that it has a reason to look at.
+> **Change detection** is how Angular keeps the page up to date: it checks the values that templates use, and changes the page where one is different.
+
+It runs after something happens, such as a click. To save work, it only looks at components that it has a reason to look at.
 
 Since Angular 22, that's how every component works unless you say otherwise. It used to be an option, called `OnPush`, and you'll see it written out in older code. These are the reasons that count:
 
@@ -9,7 +11,7 @@ Since Angular 22, that's how every component works unless you say otherwise. It 
 
 A plain field that changes isn't on the list.
 
-The example shows one of each. `TestBed` puts a component on a page without a browser, and `whenStable` waits until Angular has finished drawing.
+The example shows one of each. `TestBed` puts a component on a page without a browser, and `whenStable` waits until Angular has finished rendering.
 
 ```ts
 import { Component, signal } from '@angular/core';

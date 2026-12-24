@@ -76,17 +76,17 @@ describe('findPages', () => {
   });
 
   it.each([
-    ['idempotency', 'Doing it twice without harm'],
-    ['N+1', 'Too many queries'],
-    ['CAP theorem', 'When the network splits'],
-    ['BFS', 'Searching a graph'],
+    ['idempotency', 'Idempotency'],
+    ['N+1', 'The N+1 query problem'],
+    ['CAP theorem', 'Network partitions and the CAP theorem'],
+    ['BFS', 'Breadth-first and depth-first search'],
     ['priority queue', 'Heaps'],
-    ['modulo', 'Remainders'],
-    ['big o', 'Reading Big O'],
+    ['modulo', 'Remainders and modulo'],
+    ['big o', 'Big O notation'],
     ['useEffect', 'Effects'],
   ])('knows what people usually call it: %s', (search, title) => {
     const titles = findPages(search, searchedSubjects).map(({ page }) => page.title);
-    // Once, although Python lists the same pages.
+    // Once, although some subjects share pages.
     expect(titles.filter((each) => each === title)).toHaveLength(1);
   });
 });

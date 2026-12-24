@@ -1,8 +1,10 @@
+> A **reducer** is a function that takes the current state and an action, and returns the next state. It keeps all the rules for changing that state in one place.
+
 A screen that loads something often starts with `isLoading`, `error` and `data`. Then one day it shows a spinner and an error at the same time, because somebody forgot to reset one of them.
 
 Describe the situations instead. With a union, each has a name and only the data that belongs to it. TypeScript won't let you read the photos unless they've been loaded.
 
-A reducer is one function that takes the current state and what happened, and returns the next state. All the rules are in one place. `useReducer` gives you the state and a function called `dispatch`. You call it with an action, which is a small object that says what happened.
+A reducer works well with states like these. `useReducer` gives you the state and a function called `dispatch`. You call it with an action, which is a small object that says what happened.
 
 ```tsx
 import { act, render, screen } from '@testing-library/react';

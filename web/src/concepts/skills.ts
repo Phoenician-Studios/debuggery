@@ -18,6 +18,11 @@ export const skills = {
 export type SkillId = keyof typeof skills;
 
 const skillByConcept: Record<ConceptId, SkillId> = {
+  variables: 'fundamentals',
+  strings: 'fundamentals',
+  'control-flow': 'fundamentals',
+  functions: 'fundamentals',
+  classes: 'fundamentals',
   arrays: 'fundamentals',
   references: 'fundamentals',
   'maps-and-sets': 'fundamentals',

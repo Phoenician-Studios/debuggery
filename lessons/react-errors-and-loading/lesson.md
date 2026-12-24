@@ -1,4 +1,6 @@
-If a component throws while drawing, React removes the whole page. One missing name in a side panel, and people look at a white screen. An error boundary limits the damage: it catches what goes wrong below it and shows something else there.
+> An **error boundary** is a component that shows something else when a component below it throws an error while rendering. **Suspense** does the same while a component below it is still loading.
+
+If a component throws and nothing catches it, React removes the whole page. One missing name in a side panel, and people look at a white screen. An error boundary limits the damage to one part.
 
 It's the one thing that still needs a class. Most projects use the `react-error-boundary` package, which does this and a little more.
 
@@ -61,7 +63,7 @@ My page18 degrees
 
 The title stayed. Put one boundary around the whole application, so there's never a white screen, and one around each part that the page can do without.
 
-A boundary only catches errors from drawing and from effects. It doesn't see an error in a click handler or in a promise nobody waits for. Handle those with `try` and `catch`, and show the problem through state.
+A boundary only catches errors from rendering and from effects. It doesn't see an error in a click handler or in a promise nobody waits for. Handle those with `try` and `catch`, and show the problem through state.
 
 ## Waiting
 
@@ -101,7 +103,7 @@ console.log(container.innerHTML);
 
 If the promise fails, `use` throws its error, and the error boundary above takes over. So the two belong together: `Suspense` for late, a boundary for broken.
 
-The promise was made outside the component. Make it inside, and every draw makes a new one, which is never ready. In a real application the promise comes from a framework or a library that keeps it, such as Next.js or TanStack Query.
+The promise was made outside the component. Make it inside, and every render makes a new one, which is never ready. In a real application the promise comes from a framework or a library that keeps it, such as Next.js or TanStack Query.
 
 `lazy(() => import('./Editor'))` works with `Suspense` as well. The code for the editor is downloaded when somebody first opens it.
 

@@ -1,9 +1,9 @@
 {
   "id": "java-threads",
   "track": "java",
-  "order": 9,
+  "order": 15,
   "stage": "threads-and-memory",
-  "title": "Threads and shared data",
+  "title": "Threads and race conditions",
   "summary": "Why a counter loses updates, and how to run many things at once.",
   "terms": ["virtual threads", "race conditions"],
   "minutes": 7,

@@ -1,10 +1,10 @@
 {
   "id": "many-requests",
   "track": "javascript",
-  "order": 16,
+  "order": 22,
   "stage": "busy-code",
   "buildsOn": ["async", "event-loop"],
-  "title": "Many requests at once",
+  "title": "Limiting concurrent requests",
   "summary": "Limit them, cancel them, and keep what worked.",
   "terms": ["AbortController", "Promise.allSettled"],
   "minutes": 7,

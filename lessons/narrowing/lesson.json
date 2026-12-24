@@ -1,9 +1,9 @@
 {
   "id": "narrowing",
   "track": "javascript",
-  "order": 6,
+  "order": 12,
   "stage": "typescript",
-  "title": "Narrowing types",
+  "title": "Type narrowing",
   "summary": "How a check in your code tells TypeScript what a value can be.",
   "terms": ["type guards", "discriminated unions"],
   "minutes": 6,

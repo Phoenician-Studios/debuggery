@@ -159,7 +159,7 @@
 
 .blueprint__numbers,
 .blueprint__system,
-.lab {
+.lab__design {
   container-type: inline-size;
 }
 
@@ -723,18 +723,59 @@ html:has(.run-bar) {
 
 /* The Labs page */
 
+.labs {
+  display: grid;
+  margin-block: 2.5rem 1.5rem;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+
+/* Each part of a card shares its row with the same part of the card beside it. */
 .lab {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  gap: 1rem;
   padding: 1.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
 }
 
-.lab h2 {
+/* The grid spaces the cards, so they drop the margin sections have on a page like this. */
+.labs > .lab {
   margin: 0;
 }
 
-.lab .system {
-  margin-top: 2rem;
+.lab > * {
+  margin: 0;
+}
+
+.lab .button {
+  justify-self: start;
+}
+
+.lab__design {
+  display: grid;
+  margin-top: 0.5rem;
+}
+
+/* A phone shows what the system is made of. The lab itself shows how it's set up. */
+@container (width < 26rem) {
+  .lab .system {
+    gap: 0.75rem;
+  }
+
+  .lab .system__box {
+    padding-block: 0.4rem;
+  }
+
+  .lab .system__box + .system__box::before {
+    height: 0.75rem;
+  }
+
+  .lab .system :is(p, .system__picture) {
+    display: none;
+  }
 }
 
 .lab__done {
@@ -742,7 +783,6 @@ html:has(.run-bar) {
 }
 
 .lab__caption {
-  margin-bottom: 0;
   color: var(--ink-soft);
   font-size: 0.9375rem;
 }

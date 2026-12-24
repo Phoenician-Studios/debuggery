@@ -1,4 +1,6 @@
-Loading something by hand takes a signal for the data, one for the error, one for "is loading", and code that ignores answers to old questions. `resource` does all of it. You say what the request depends on and how to load it. When the signals it depends on change, it loads again.
+> A **resource** is Angular's way to load data into signals. It holds the value, the error and whether it's still loading, and it loads again when the signals it depends on change.
+
+Doing that by hand takes a signal for each, and code that ignores answers to old questions. With `resource`, you say what the request depends on and how to load it.
 
 ```ts
 import { Component, resource, signal } from '@angular/core';
@@ -75,10 +77,10 @@ The type in the angle brackets is a promise you make, and nobody checks it. Desc
 A resource cancels a request when it's no longer needed. For loading that's right. For saving it's a disaster, because the save may be cut off half way. Save with a plain method in a service, and then ask the resource to load again.
 
 ```ts
-import { Component, inject, Injectable, resource } from '@angular/core';
+import { Component, inject, resource, Service } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 class NotesApi {
   private readonly notes = ['Buy bread'];
 

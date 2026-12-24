@@ -4,7 +4,7 @@
   "order": 5,
   "stage": "real-screens",
   "buildsOn": ["react-state"],
-  "title": "Forms and saving",
+  "title": "Forms and actions",
   "summary": "What is typed, what is being sent, and pressing the button twice.",
   "terms": ["useOptimistic", "useActionState"],
   "minutes": 6,

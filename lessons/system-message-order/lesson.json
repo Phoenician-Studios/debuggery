@@ -4,7 +4,7 @@
   "order": 11,
   "stage": "when-data-is-in-two-places",
   "buildsOn": ["system-idempotency", "system-queues"],
-  "title": "Messages out of order",
+  "title": "Message ordering",
   "summary": "How an old message can undo a new one, and what \"exactly once\" really means.",
   "terms": ["exactly once", "partitions"],
   "minutes": 8,

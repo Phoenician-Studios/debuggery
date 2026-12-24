@@ -1,0 +1,19 @@
+{
+  "id": "java-classes",
+  "track": "java",
+  "order": 6,
+  "stage": "the-basics",
+  "buildsOn": ["java-methods"],
+  "title": "Classes and objects",
+  "summary": "Fields, constructors, interfaces, and the four ideas interviewers ask about.",
+  "terms": [
+    "encapsulation",
+    "inheritance",
+    "polymorphism",
+    "abstraction",
+    "interface",
+    "object-oriented programming"
+  ],
+  "minutes": 8,
+  "concepts": ["classes"]
+}

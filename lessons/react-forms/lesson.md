@@ -1,4 +1,6 @@
-For most forms you don't need state for every field. The browser already remembers what's typed. Give `<form>` a function as its `action`, and React calls it with all the values.
+> A **form action** is a function you give to a `<form>`. When the person submits, React calls it with a `FormData` object that holds the value of every field with a `name`.
+
+For most forms you don't need state for every field, because the browser already remembers what's typed.
 
 `useActionState` keeps the last answer and tells you while one is on its way. You give it your function and the first message, and get back three things: the latest message, the action for the form, and whether it's busy.
 

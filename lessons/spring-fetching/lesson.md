@@ -1,4 +1,6 @@
-JPA loads related objects when you touch them. That's convenient, and it hides how often you go to the database. You load a list with one query. Then a loop reads something related from each item, and each time that's another query.
+> The **N+1 query problem** is when code runs one query to load a list and then one more for each item in it. A page that lists 100 items sends 101 queries.
+
+JPA makes it easy to cause. It can load related objects at the moment you touch them, which is called lazy loading, and nothing in the code shows that it goes to the database.
 
 The example has choirs with singers, and counts the queries. The interesting part is `ChoirReport` at the end. `oneByOne` loads the choirs and then touches the singers of each. `together` uses a query that asks for both.
 

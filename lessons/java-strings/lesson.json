@@ -1,0 +1,11 @@
+{
+  "id": "java-strings",
+  "track": "java",
+  "order": 2,
+  "stage": "the-basics",
+  "title": "Strings",
+  "summary": "Working with text in Java, and why the original never changes.",
+  "terms": ["String", "StringBuilder", "immutable", "text block"],
+  "minutes": 6,
+  "concepts": ["strings"]
+}

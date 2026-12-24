@@ -3,7 +3,7 @@
   "track": "angular",
   "order": 4,
   "stage": "real-data",
-  "title": "RxJS where it helps",
+  "title": "Observables and RxJS",
   "summary": "Observables, searching as you type, and not leaving things running.",
   "minutes": 8,
   "concepts": ["observables", "async"]
