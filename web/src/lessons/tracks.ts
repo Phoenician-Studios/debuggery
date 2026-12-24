@@ -144,8 +144,9 @@ const tracks: Readonly<Record<TrackId, Track>> = {
     ],
   },
   debugging: {
-    name: 'Debugging',
-    about: 'How to find the cause of a bug step by step, and make sure it stays fixed.',
+    name: 'Debugging and code review',
+    about:
+      'How to find the cause of a bug and fix it for good, and how to review a colleague’s change.',
     codeBlock: 'ts',
     language: 'typescript',
     runsInBrowser: true,
@@ -167,6 +168,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         name: 'Fix it for good',
         goal: 'Correct the mistake itself, and prove that the bug is gone.',
         depth: 'basics',
+      },
+      {
+        id: 'review-a-change',
+        name: 'Review a change',
+        goal: 'Read a colleague’s pull request, and say what has to change before it’s merged.',
+        depth: 'everyday',
       },
     ],
   },
@@ -287,6 +294,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         name: 'The basics',
         goal: 'Read a small program, and write one of your own.',
         depth: 'basics',
+      },
+      {
+        id: 'everyday-python',
+        name: 'Everyday Python',
+        goal: 'Use the parts of Python that its own libraries are built from, and explain how they work.',
+        depth: 'everyday',
       },
     ],
   },

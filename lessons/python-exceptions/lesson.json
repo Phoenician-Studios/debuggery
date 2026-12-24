@@ -1,0 +1,24 @@
+{
+  "id": "python-exceptions",
+  "track": "python",
+  "order": 8,
+  "stage": "everyday-python",
+  "buildsOn": ["python-classes"],
+  "title": "Exceptions and context managers",
+  "summary": "Which errors to catch, and how with cleans up after one.",
+  "terms": [
+    "try",
+    "except",
+    "finally",
+    "raise",
+    "raise from",
+    "with",
+    "context manager",
+    "EAFP",
+    "LBYL",
+    "__enter__",
+    "__exit__"
+  ],
+  "minutes": 8,
+  "concepts": ["exceptions"]
+}

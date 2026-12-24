@@ -1,0 +1,23 @@
+{
+  "id": "python-decorators",
+  "track": "python",
+  "order": 10,
+  "stage": "everyday-python",
+  "buildsOn": ["python-classes"],
+  "title": "Decorators",
+  "summary": "What the line with an @ above a function does, and how to write one.",
+  "terms": [
+    "@",
+    "wraps",
+    "functools",
+    "closure",
+    "higher-order function",
+    "cache",
+    "memoization",
+    "property",
+    "staticmethod",
+    "classmethod"
+  ],
+  "minutes": 8,
+  "concepts": ["functions", "closures"]
+}

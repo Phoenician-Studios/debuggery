@@ -1,0 +1,21 @@
+{
+  "id": "code-review",
+  "track": "debugging",
+  "order": 8,
+  "stage": "review-a-change",
+  "buildsOn": ["debug-regression-test"],
+  "title": "Reviewing a pull request",
+  "summary": "What to read first, which problems have to be fixed, and how to say so.",
+  "terms": [
+    "pull request",
+    "PR review",
+    "approve",
+    "request changes",
+    "nitpick",
+    "LGTM",
+    "conventional comments",
+    "merge request"
+  ],
+  "minutes": 8,
+  "concepts": ["code-review", "testing"]
+}

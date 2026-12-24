@@ -1,7 +1,7 @@
 {
   "id": "python-functions",
   "track": "python",
-  "order": 5,
+  "order": 6,
   "stage": "the-basics",
   "buildsOn": ["python-variables", "python-lists"],
   "title": "Functions",
