@@ -1,4 +1,4 @@
-`list` is a dynamic array of references. The objects themselves live elsewhere in memory, so one list can hold any mix of types. CPython grows it by about an eighth each time, which is gentler than doubling and still a multiple, so `append` stays O(1) on average.
+`list` is a dynamic array of references. The objects themselves live elsewhere in memory, so one list can hold any mix of types. CPython grows it by about an eighth each time, which is gentler than doubling and still a multiple, so `append` stays amortized O(1).
 
 ```python
 names = ["Bo", "Cy"]

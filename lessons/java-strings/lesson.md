@@ -69,7 +69,7 @@ true
 true
 ```
 
-`==` often works by accident, because Java reuses the strings written in your code. It stops working when the text comes from a file or a request. [== and equals](#/lessons/java-equality) goes further.
+`==` often works by accident, because Java keeps one copy of each string written in your code, in the **string pool**, and reuses it. It stops working when the text comes from a file or a request. [== and equals](#/lessons/java-equality) goes further.
 
 ## Text and numbers
 

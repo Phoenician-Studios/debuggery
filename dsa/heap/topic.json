@@ -25,12 +25,12 @@
     },
     {
       "operation": "Add an item",
-      "costs": ["O(log n)", "O(log n) on average"],
+      "costs": ["O(log n)", "O(log n) amortized"],
       "why": "It climbs past the larger ones above it, one level at a time."
     },
     {
       "operation": "Take the smallest",
-      "costs": ["O(log n)", "O(log n) on average"],
+      "costs": ["O(log n)", "O(log n) amortized"],
       "why": "Something has to fill the gap at the top."
     },
     {
@@ -40,7 +40,7 @@
     },
     {
       "operation": "Merge two heaps",
-      "costs": ["O(n)", "O(log n) on average"],
+      "costs": ["O(n)", "O(log n) amortized"],
       "why": "Arrays have to be copied together. Trees only change some links."
     }
   ]

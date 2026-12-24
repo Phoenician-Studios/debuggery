@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { marked } from 'marked';
 import { colorCode } from '../../web/src/editor/colorCode.ts';
@@ -9,6 +9,8 @@ import {
   type TopicContent,
   type TopicSpec,
 } from '../../web/src/dsa/topic.ts';
+import { explainIt } from '../../web/src/lessons/explainIt.ts';
+import { explainItTitle } from '../../web/src/lessons/explainItTitle.ts';
 import { parseLesson, type TextPart } from '../../web/src/lessons/lesson.ts';
 
 const textOf = (...path: string[]) => readFileSync(join(...path), 'utf8').trimEnd();
@@ -25,6 +27,7 @@ export function readTopicContent(topicDir: string): TopicContent {
   const buildIds = readTopicSpec(topicDir).builds.map(({ id }) => id);
   const unused = readdirSync(join(topicDir, 'builds')).filter((id) => !buildIds.includes(id));
   if (unused.length > 0) throw new Error(`topic.json in ${topicDir} doesn't list ${unused}`);
+  const explainPath = join(topicDir, 'explain.md');
 
   return {
     overviewHtml: htmlOf(topicDir, 'overview.md'),
@@ -32,7 +35,18 @@ export function readTopicContent(topicDir: string): TopicContent {
     languageNotes: forEachLanguage((language) =>
       readLanguageNotes(join(topicDir, 'languages', `${language}.md`), language),
     ),
+    ...(existsSync(explainPath) && { explainHtml: readExplainIt(explainPath) }),
   };
+}
+
+/** The question without its heading, which the page writes itself. */
+function readExplainIt(path: string): string {
+  const text = textOf(path);
+  const heading = `## ${explainItTitle}\n`;
+  if (!text.startsWith(heading) || !explainIt(text)) {
+    throw new Error(`${path} has to start with "${heading.trim()}"`);
+  }
+  return marked.parse(text.slice(heading.length), { async: false });
 }
 
 function readLanguageNotes(path: string, language: LanguageId): TextPart[] {

@@ -6,6 +6,7 @@ import { BugHunt } from '../bug-hunt/BugHunt.tsx';
 import {
   inMemoryStore,
   loadBestScores,
+  persistBestScores,
   practicedScore,
   type KeyValueStore,
 } from '../bug-hunt/progress.ts';
@@ -32,6 +33,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
   goTo('');
 });
+
+/** Playing for a score is offered after the first solved bug. */
+function storeWithASolvedLevel() {
+  const store = inMemoryStore();
+  persistBestScores(store, { 'pagination-gap': practicedScore });
+  return store;
+}
 
 async function openReview(store: KeyValueStore = inMemoryStore()) {
   goTo(reviewHref(id));
@@ -92,8 +100,16 @@ describe('a code review', () => {
     expect(button('Request changes')).toBeEnabled();
   });
 
+  it('offers a score once something is solved, as on Levels', async () => {
+    const { unmount } = await openReview();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    unmount();
+    await openReview(storeWithASolvedLevel());
+    expect(screen.getByRole('radio', { name: 'Practice' })).toBeChecked();
+  });
+
   it('compares the review with a senior reviewer’s', async () => {
-    const { user, store, container } = await openReview();
+    const { user, store, container } = await openReview(storeWithASolvedLevel());
     await user.click(screen.getByRole('radio', { name: /score/i }));
     await comment(user, lines.dueDate, 'Correctness');
     await comment(user, lines.waitingList, 'Correctness');

@@ -24,17 +24,17 @@
   "costs": [
     {
       "operation": "Add at the back",
-      "costs": ["O(1) on average", "O(1) on average", "O(1)"],
+      "costs": ["O(1) amortized", "O(1) amortized", "O(1)"],
       "why": "The first two sit on arrays that have to grow now and then."
     },
     {
       "operation": "Take from the front",
-      "costs": ["O(1)", "O(1) on average", "O(1)"],
+      "costs": ["O(1)", "O(1) amortized", "O(1)"],
       "why": "Two stacks sometimes have to turn a whole pile over first."
     },
     {
       "operation": "Look at the front",
-      "costs": ["O(1)", "O(1) on average", "O(1)"],
+      "costs": ["O(1)", "O(1) amortized", "O(1)"],
       "why": "The same as taking, without removing it."
     }
   ]

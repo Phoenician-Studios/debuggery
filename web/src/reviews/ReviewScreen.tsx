@@ -34,6 +34,8 @@ export interface ReviewScreenProps {
   /** What the player had written when the page opened. */
   draft: Draft;
   wayBack: { name: string; href: string };
+  /** Whether the player can play for a score, or only practice for now. */
+  offersScore: boolean;
   onChange: (draft: Draft) => void;
   onScoredChange: (isScored: boolean) => void;
   onStartOver: () => void;
@@ -47,6 +49,7 @@ export function ReviewScreen({
   review,
   draft: firstDraft,
   wayBack,
+  offersScore,
   onChange,
   onScoredChange,
   onStartOver,
@@ -151,15 +154,17 @@ export function ReviewScreen({
                 Its own tests pass. Select a line in the changes to comment on it. At the end,
                 approve the pull request or request changes. Some are fine as they are.
               </p>
-              <ScoredChoice
-                isScored={isScored}
-                isSettled={hasStarted(draft)}
-                about="80 points for finding the problems and 20 for the right decision. A comment that isn’t about a problem costs up to 5."
-                onChange={(choice) => {
-                  change({ ...draft, isScored: choice });
-                  onScoredChange(choice);
-                }}
-              />
+              {offersScore && (
+                <ScoredChoice
+                  isScored={isScored}
+                  isSettled={hasStarted(draft)}
+                  about="80 points for finding the problems and 20 for the right decision. A comment that isn’t about a problem costs up to 5."
+                  onChange={(choice) => {
+                    change({ ...draft, isScored: choice });
+                    onScoredChange(choice);
+                  }}
+                />
+              )}
             </>
           )}
         </>

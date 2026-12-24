@@ -29,7 +29,7 @@ import {
   withScore,
   type KeyValueStore,
 } from './progress.ts';
-import { loadIsScored, saveIsScored } from './scoredChoice.ts';
+import { loadIsScored, offersScore, saveIsScored } from './scoredChoice.ts';
 import {
   galaxyHref,
   incidentsHref,
@@ -215,6 +215,7 @@ export function BugHunt({
             store={store}
             wayBack={wayBack}
             startsScored={isScored}
+            offersScore={offersScore(isScored, bestScores)}
             onScoredChange={rememberIsScored}
             onAction={() => countStart(store, review.id)}
             onSent={recordFinished}
@@ -241,6 +242,7 @@ export function BugHunt({
       wayBack={listHref ? { name: 'All bugs', href: listHref } : wayToMap}
       next={nextStop(chart, bestScores, level.id)}
       startsScored={isScored}
+      offersScore={offersScore(isScored, bestScores)}
       onScoredChange={rememberIsScored}
       onAction={() => countStart(store, level.id)}
       onSolved={recordSolve}
