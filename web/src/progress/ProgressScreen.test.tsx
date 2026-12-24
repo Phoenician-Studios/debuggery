@@ -52,7 +52,7 @@ it('says which skills were read about and never practiced', async () => {
   const skills = screen.getByRole('region', { name: 'Skills' });
   const rows = within(skills).getAllByRole('listitem');
   expect(rows).toHaveLength(1);
-  expect(rows[0]).toHaveTextContent(/^Databases0 of \d+ solved1 of \d+ read/);
+  expect(rows[0]).toHaveTextContent(/^Databases0 of \d+ practiced1 of \d+ read/);
   expect(within(skills).getByRole('link', { name: 'Find a bug' })).toBeInTheDocument();
   expect(skills).toHaveTextContent(/Not started: .*Security/);
   await expectNoAxeViolations(container);
