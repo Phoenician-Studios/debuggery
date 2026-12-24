@@ -2,9 +2,25 @@
 
 A transaction groups steps, so that they all happen or none do. It starts with `begin`. `commit` makes its changes final and shows them to everyone, and `rollback` throws them away.
 
-PostgreSQL starts you on the most relaxed level it has, `read committed`, and so do many other databases.
+Full isolation would mean that every transaction behaves as if it ran alone. That costs speed, so databases let you choose how much of it you need. The levels are defined by what can go wrong:
 
-There, every statement sees whatever has been committed when that statement starts. Ask the same thing twice and you can get two answers. In the example, somebody makes a report while the front desk takes a new booking.
+- A **dirty read** sees a change that another transaction hasn't committed yet.
+- A **non-repeatable read** reads the same row twice and gets two values, because another transaction changed it and committed in between.
+- A **phantom read** runs the same query twice and gets different rows, because another transaction added or removed some.
+- A **serialization anomaly** is a result you couldn't get by running the transactions one after the other, in any order.
+
+| Level              | Dirty read               | Non-repeatable read | Phantom read             | Serialization anomaly |
+| ------------------ | ------------------------ | ------------------- | ------------------------ | --------------------- |
+| `read uncommitted` | Allowed, not in Postgres | Possible            | Possible                 | Possible              |
+| `read committed`   | No                       | Possible            | Possible                 | Possible              |
+| `repeatable read`  | No                       | No                  | Allowed, not in Postgres | Possible              |
+| `serializable`     | No                       | No                  | No                       | No                    |
+
+"Allowed, not in Postgres" means that the SQL standard permits it at that level, and PostgreSQL doesn't let it happen.
+
+## read committed: the default
+
+This is where PostgreSQL starts, and many other databases do too. Every statement sees what was committed when that statement started. In the example, somebody makes a report while the front desk takes a new booking.
 
 ```sql
 create table booking (room text, guest text);
@@ -35,13 +51,11 @@ Report:
 Report: COMMIT
 ```
 
-The second count includes a row that wasn't there the first time. That's called a phantom read. When a row you've already read has a different value the second time, it's a non-repeatable read. For a page that shows one list, that's fine. For a report whose total has to match its rows, it isn't.
-
-Reading changes that haven't been committed yet is called a dirty read. PostgreSQL doesn't allow that at any level.
+The second count includes a row that wasn't there the first time, so this is a phantom read. For a page that shows one list, that's fine. For a report whose total has to match its rows, it isn't.
 
 ## repeatable read: one moment in time
 
-At this level, the whole transaction sees the database as it was at its first query.
+At this level, the whole transaction works with a **snapshot**: the database as it was at the transaction's first query, plus its own changes.
 
 ```sql
 create table booking (room text, guest text);
@@ -123,9 +137,9 @@ Ben:
  0
 ```
 
-Nobody is watching the pool. They changed different rows, so there was no clash to notice. This is called write skew.
+Now nobody is on duty. Each changed a different row, so neither update was refused. This is a serialization anomaly known as **write skew**: two transactions read the same data, and each writes something that makes the other's decision wrong.
 
-`serializable` catches it. It promises a result that you could also have got by running the transactions one after the other.
+`serializable` prevents it. It guarantees a result that you could also have got by running the transactions one after the other. PostgreSQL does that without making them wait: it watches what they read and write, and stops one when the result could go wrong.
 
 ```sql
 create table lifeguard (name text primary key, on_duty boolean);
@@ -172,12 +186,23 @@ Ben's transaction failed. When he tries again, he'll see that he's the only one 
 
 ## Choosing
 
-| Level             | What can still surprise you                          | What your code has to do |
-| ----------------- | ---------------------------------------------------- | ------------------------ |
-| `read committed`  | Non-repeatable reads, phantom reads and lost updates | Lock, or update in place |
-| `repeatable read` | Write skew                                           | Retry on that error      |
-| `serializable`    | Nothing                                              | Retry on that error      |
+A higher level isn't free. With `repeatable read` and `serializable`, your code has to be ready to run a transaction again when it's refused. With `read committed`, you have to prevent [lost updates](#/lessons/db-lost-updates) yourself.
 
 Most applications stay on the default and protect the few places that matter with a constraint, a single `update` or `for update`. Reach for `serializable` when a rule covers several rows and you can't write it as a constraint.
 
 The names are standard and the behavior isn't. MySQL starts on its own version of `repeatable read`, which works differently. Look yours up before you rely on it.
+
+## Explain it
+
+Answer out loud before you open the points: **what's the difference between `repeatable read` and `serializable`?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- With `repeatable read`, a transaction sees one snapshot, so what it has read doesn't change under it.
+- Two transactions can still each make a decision from that snapshot that the other makes wrong. That's write skew.
+- `serializable` guarantees the same result as running them one after the other.
+- Both can refuse a transaction, so the code has to retry it.
+- The standard allows phantom reads at `repeatable read`. PostgreSQL prevents them.
+
+</details>

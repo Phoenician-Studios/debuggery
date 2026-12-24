@@ -5,6 +5,15 @@
   "stage": "a-working-api",
   "title": "Spring Data JPA",
   "summary": "Repositories, queries from method names, and changes that save themselves.",
-  "minutes": 7,
+  "terms": [
+    "persistence context",
+    "dirty checking",
+    "lazy loading",
+    "flush",
+    "detached",
+    "JPQL",
+    "Hibernate"
+  ],
+  "minutes": 9,
   "concepts": ["persistence"]
 }
