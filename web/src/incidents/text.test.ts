@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { describeLatest } from './feedback.ts';
-import { fieldsText, filterLogs } from './logLines.ts';
+import { fieldsText, filterLogs, isTrouble } from './logLines.ts';
 import { clockTime, dayAndTime, groupByDay, preciseTime } from './moments.ts';
 import type { LogLine } from './recording.ts';
 import { buildShareText } from './shareText.ts';
@@ -27,6 +27,14 @@ describe('log lines', () => {
     expect(filterLogs(logs, 'order')).toEqual(logs);
     expect(filterLogs(logs, '')).toEqual(logs);
     expect(filterLogs(logs, 'refund')).toEqual([]);
+  });
+
+  it('counts warnings and errors as trouble', () => {
+    expect((['info', 'warn', 'error'] as const).map((level) => isTrouble({ level }))).toEqual([
+      false,
+      true,
+      true,
+    ]);
   });
 });
 

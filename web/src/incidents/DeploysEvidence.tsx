@@ -1,3 +1,5 @@
+import type { Following } from './following.ts';
+import { deployMentions } from './names.ts';
 import { DiffView } from './DiffView.tsx';
 import { dayAndTime } from './moments.ts';
 import { PinButton } from './PinButton.tsx';
@@ -7,9 +9,10 @@ import type { Deploy } from './recording.ts';
 interface DeploysEvidenceProps {
   deploys: readonly Deploy[];
   pinBoard: PinBoard;
+  following: Following;
 }
 
-export function DeploysEvidence({ deploys, pinBoard }: DeploysEvidenceProps) {
+export function DeploysEvidence({ deploys, pinBoard, following }: DeploysEvidenceProps) {
   const newestFirst = [...deploys].sort((a, b) => b.at.localeCompare(a.at));
   return (
     <>
@@ -21,7 +24,13 @@ export function DeploysEvidence({ deploys, pinBoard }: DeploysEvidenceProps) {
         {newestFirst.map((deploy) => {
           const pin = deployPin(deploy);
           return (
-            <li key={deploy.id} className="deploy">
+            <li
+              key={deploy.id}
+              className="deploy"
+              data-followed={
+                following.current !== null && deployMentions(deploy, following.current)
+              }
+            >
               <details>
                 <summary>
                   <span className="deploy__title">{deploy.title}</span>{' '}
