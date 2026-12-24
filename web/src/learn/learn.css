@@ -3,7 +3,7 @@
   /** A star whose lesson hasn't been read. */
   --unread: #767a94;
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 4rem;
+  padding: 1.5rem var(--edge) 4rem;
 }
 
 .learn {

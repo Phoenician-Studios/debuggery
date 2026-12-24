@@ -2,7 +2,7 @@
 .question {
   max-width: 44rem;
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 4rem;
+  padding: 1.5rem var(--edge) 4rem;
 }
 
 .interview-practice section {

@@ -1,5 +1,5 @@
 .landing {
-  --gutter: max(1.25rem, calc((100vw - 76rem) / 2));
+  --gutter: max(var(--edge), calc((100vw - 76rem) / 2));
 
   /* The galaxy reaches up behind the header. */
   margin-top: calc(-1 * var(--header-height));
