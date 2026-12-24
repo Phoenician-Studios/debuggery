@@ -15,8 +15,12 @@ const reload = vi.fn();
 const mainScript = 'https://debuggery.test/assets/index-a1b2c3.js';
 
 /** Runs index.html's own script, then says that a file of the page is missing. */
-function openPageMissing(kind: 'module' | 'image', src = mainScript) {
-  document.body.innerHTML = '<div id="root"></div>';
+function openPageMissing(
+  kind: 'module' | 'image',
+  src = mainScript,
+  body = '<div id="root"></div>',
+) {
+  document.body.innerHTML = body;
   // jsdom's own location can't be replaced, so the script gets one that only counts.
   new Function('location', inlineScript)({ reload, origin: 'https://debuggery.test' });
   const missing = document.createElement(kind === 'module' ? 'script' : 'img');
@@ -51,6 +55,17 @@ describe('a page without its main script', () => {
     vi.runAllTimers();
     expect(document.body).toHaveTextContent('Check your connection, then reload the page.');
     expect(reload).not.toHaveBeenCalled();
+  });
+
+  it("leaves a lesson's text alone, and only says so at the end", () => {
+    const page = '<div id="root" data-lesson="arrays"><main>An array holds values.</main></div>';
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      openPageMissing('module', mainScript, page);
+      vi.runAllTimers();
+      expect(document.body).toHaveTextContent(/^An array holds values\.$/);
+    }
+    openPageMissing('module', mainScript, page);
+    expect(document.body).toHaveTextContent(/Reload the page to get the rest\.An array holds/);
   });
 
   it('gets all its tries back once the script has run', () => {

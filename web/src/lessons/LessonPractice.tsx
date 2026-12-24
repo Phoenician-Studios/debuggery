@@ -7,13 +7,15 @@ import { problems } from '../problems/catalog.ts';
 import { loadSolved } from '../problems/notebook.ts';
 import type { LessonSpec } from './lessonSpec.ts';
 import { levelToTry, problemsToTry } from './toTry.ts';
+import { useIsTakenOver } from '../useIsTakenOver.ts';
 import { findTrack } from './tracks.ts';
 import './lesson-links.css';
 
 /** What a reader can try the lesson on: a bug it explains, and the Problems closest to it. */
 export function LessonPractice({ lesson, store }: { lesson: LessonSpec; store: KeyValueStore }) {
-  const level = levelToTry(lesson, levels, loadBestScores(store));
-  const solvedProblems = loadSolved(store);
+  const isTakenOver = useIsTakenOver();
+  const level = levelToTry(lesson, levels, isTakenOver ? loadBestScores(store) : {});
+  const solvedProblems = isTakenOver ? loadSolved(store) : [];
   // Problems are written in TypeScript, so they only fit the tracks that use it.
   const related = findTrack(lesson.track).runsInBrowser
     ? problemsToTry(lesson, problems, solvedProblems)

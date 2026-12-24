@@ -31,7 +31,7 @@ export function SiteHeader({ address, bugHuntHref, session }: SiteHeaderProps) {
           </a>
         ))}
       </nav>
-      <HeaderAccount session={session} isWorkspace={isWorkspace} />
+      <HeaderAccount address={address} session={session} isWorkspace={isWorkspace} />
     </header>
   );
 }

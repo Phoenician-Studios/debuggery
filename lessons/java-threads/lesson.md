@@ -100,7 +100,7 @@ The worker saw the change
 Done
 ```
 
-Without `volatile`, Java is allowed to read `stopped` once and loop forever. `volatile` gives you visibility and not atomicity, so `count++` on a `volatile` field is still a race condition. A lock gives you both. See [Locks](/#/lessons/java-locks).
+Without `volatile`, Java is allowed to read `stopped` once and loop forever. `volatile` gives you visibility and not atomicity, so `count++` on a `volatile` field is still a race condition. A lock gives you both. See [Locks](/lessons/java-locks).
 
 ## Getting a result back
 
