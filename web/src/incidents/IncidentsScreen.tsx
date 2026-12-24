@@ -35,22 +35,20 @@ export default function IncidentsScreen({ store }: { store: KeyValueStore }) {
           const best = bestScores[id];
           return (
             <li key={id}>
-              <a href={incidentHref(id)} aria-labelledby={`${id}-title ${id}-meta`}>
-                <SignalGlyph difficulty={difficulty} isResolved={best !== undefined} />
-                <span className="incident-list__title" id={`${id}-title`}>
-                  {title}
-                </span>
-                <span className="incident-list__alert">
-                  {alert.from}: “{alert.message}”
-                </span>
-                <span className="incident-list__meta" id={`${id}-meta`}>
-                  <DifficultyLabel difficulty={difficulty} />
-                  <span>About {minutes} min</span>
-                  {best !== undefined && (
-                    <span className="incident-list__done">Resolved, {best}/100</span>
-                  )}
-                </span>
+              <SignalGlyph difficulty={difficulty} isResolved={best !== undefined} />
+              <a className="incident-list__title" href={incidentHref(id)}>
+                {title}
               </a>
+              <span className="incident-list__alert">
+                {alert.from}: “{alert.message}”
+              </span>
+              <span className="incident-list__meta">
+                <DifficultyLabel difficulty={difficulty} />
+                <span>About {minutes} min</span>
+                {best !== undefined && (
+                  <span className="incident-list__done">Resolved, {best}/100</span>
+                )}
+              </span>
             </li>
           );
         })}
