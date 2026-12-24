@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { CopyableText } from '../CopyableText.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
 import { StarGlyph } from '../galaxy/StarGlyph.tsx';
+import { LessonLinks } from '../lessons/LessonLinks.tsx';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { Prose } from '../parts/Prose.tsx';
@@ -58,6 +59,7 @@ export function SolvedPanel({ level, round, isScored, next, onScoredChange }: So
         How to prevent it
       </PartHeading>
       <Prose>{level.bestPractice}</Prose>
+      <LessonLinks lessonIds={level.lessons} />
       <h3>Topics</h3>
       <p className="solved__topics">{level.topics.join(', ')}</p>
 

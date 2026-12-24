@@ -230,12 +230,12 @@ Rolling back doesn't undo a migration. If one damaged data, D1's Time Travel can
 
 Each Level lives in `levels/<id>/`:
 
-| Path              | What it is                                                                                                          |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `level.json`      | Title, Concepts, minutes, Bug report, which files to show, the Fix options, the explanation and best-practice notes |
-| `project/`        | A small runnable project with the bug and a Visible test that reproduces it                                         |
-| `fixes/<fix-id>/` | Files that replace project files to apply one Fix option                                                            |
-| `hidden/`         | Hidden tests, copied in when a fix is checked                                                                       |
+| Path              | What it is                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `level.json`      | Title, Concepts, the Lessons that explain it, minutes, Bug report, which files to show, the Fix options, the explanation and best-practice notes |
+| `project/`        | A small runnable project with the bug and a Visible test that reproduces it                                                                      |
+| `fixes/<fix-id>/` | Files that replace project files to apply one Fix option                                                                                         |
+| `hidden/`         | Hidden tests, copied in when a fix is checked                                                                                                    |
 
 The page splits an explanation into paragraphs of two sentences. Put blank lines in it (`\n\n` in the JSON) to choose the paragraphs yourself, for example to keep a cause next to its effect. Incidents work the same way.
 
