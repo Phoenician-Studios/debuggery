@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BugHunt } from '../bug-hunt/BugHunt.tsx';
 import { inMemoryStore, loadBestScores } from '../bug-hunt/progress.ts';
 import { incidentHref, levelHref } from '../bug-hunt/useHashRoute.ts';
@@ -12,6 +12,11 @@ import { countedPlays } from '../test/countedPlays.ts';
 import { goTo } from '../test/goTo.ts';
 import { saveCaseFile } from './caseFile.ts';
 import { loadIncident } from './loadIncident.ts';
+
+// The links to lessons load every lesson. That takes seconds on a busy machine, so no test pays for it.
+beforeAll(async () => {
+  await import('../lessons/LessonLinks.tsx');
+}, 30_000);
 
 afterEach(() => {
   cleanup();
