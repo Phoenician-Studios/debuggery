@@ -150,5 +150,5 @@ it('makes the menu open Bug Hunt the way it was last seen', async () => {
   expect(menuLink()).toHaveAttribute('href', levelListHref);
   goTo(universeHref);
   expect(menuLink()).toHaveAttribute('href', universeHref);
-  expect(await screen.findByRole('link', { name: 'Galaxy' })).toHaveAttribute('aria-current');
+  expect(await screen.findByRole('link', { name: 'Map' })).toHaveAttribute('aria-current');
 });

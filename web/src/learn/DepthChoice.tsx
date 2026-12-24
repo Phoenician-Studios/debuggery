@@ -16,7 +16,7 @@ const about = {
   deep: 'You use it already and want what goes wrong under load, at scale or once in a while.',
 };
 
-/** Radio buttons that point every subject at its basics, its everyday parts or its hard parts. */
+/** Radio buttons that point every subject at its basics, its intermediate or its advanced part. */
 export function DepthChoice({ depth, onChange }: DepthChoiceProps) {
   const name = useId();
   return (

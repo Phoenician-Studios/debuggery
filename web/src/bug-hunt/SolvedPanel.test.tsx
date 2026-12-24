@@ -56,7 +56,7 @@ describe('SolvedPanel', () => {
   it('says when nothing cost any points', () => {
     renderPanel();
     expect(screen.getByRole('heading', { name: 'Solved, 100/100' })).toHaveFocus();
-    expect(screen.getByText('No Probes and no wrong guesses.')).toBeInTheDocument();
+    expect(screen.getByText('Nothing inspected, no wrong guesses.')).toBeInTheDocument();
   });
 
   it('explains a score that would have been lower than the least a solve is worth', () => {

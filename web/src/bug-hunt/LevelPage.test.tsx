@@ -47,7 +47,7 @@ describe('LevelPage', () => {
     const { container } = renderLevel();
     await screen.findByRole('heading', { name: level.title });
     const currentStep = () => container.querySelector('[aria-current="step"]');
-    expect(currentStep()).toHaveTextContent(/^Find the line with the bug.*Probe.*10 points/);
+    expect(currentStep()).toHaveTextContent(/^Find the line with the bug.*Inspect.*10 points/);
     expect(screen.getByText(/A wrong line costs 15 points/)).toBeInTheDocument();
 
     const { line } = level.fault;

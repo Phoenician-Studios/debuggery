@@ -13,7 +13,7 @@ export function describeLatest(
     case undefined:
       return '';
     case 'probe':
-      return `Probe opened.${cost(scoringRules.perProbe)}`;
+      return `Value shown.${cost(scoringRules.perProbe)}`;
     case 'lead':
       return `Not quite.${cost(scoringRules.perLead)} ${reply ?? ''}`.trim();
     case 'wrong-line':
@@ -43,6 +43,6 @@ export function comfortAfter(
     return 'Wrong fixes often look right. Read the bug report again for a case the fix misses.';
   }
   return hasUnopenedProbes
-    ? 'It happens to everyone. A probe shows what the code really did.'
-    : 'It happens to everyone. Check what the probes show against the bug report.';
+    ? 'It happens to everyone. Inspect a value to see what the code really did.'
+    : 'It happens to everyone. Check the values you’ve inspected against the bug report.';
 }
