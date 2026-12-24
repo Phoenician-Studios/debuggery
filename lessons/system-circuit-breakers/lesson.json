@@ -1,7 +1,7 @@
 {
   "id": "system-circuit-breakers",
   "track": "system-design",
-  "order": 3,
+  "order": 4,
   "stage": "when-a-call-fails",
   "buildsOn": ["system-retries"],
   "title": "Circuit breakers",

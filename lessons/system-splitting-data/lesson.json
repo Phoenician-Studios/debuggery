@@ -1,7 +1,7 @@
 {
   "id": "system-splitting-data",
   "track": "system-design",
-  "order": 9,
+  "order": 10,
   "stage": "when-data-is-in-two-places",
   "buildsOn": ["system-replicas"],
   "title": "Sharding",

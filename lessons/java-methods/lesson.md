@@ -138,3 +138,18 @@ void main() {
 ```
 
 Make a method static when it needs nothing from the object. Be careful with static fields that change: the whole program shares them, and so do all its threads.
+
+## Explain it
+
+Answer out loud before you open the points: **does Java pass objects by reference?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- No. Java passes everything by value.
+- For a primitive, the method gets a copy of the number.
+- For an object, it gets a copy of the reference, and both references lead to the same object.
+- So a method can change the object, and the caller sees that.
+- It can't make the caller's variable refer to another object. Assigning to the parameter changes only the copy.
+
+</details>
