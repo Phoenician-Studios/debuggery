@@ -3,10 +3,19 @@ import { learnHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { topics } from './catalog.ts';
 import { topicHref } from './dsaRoute.ts';
+import { findLanguage, type LanguageId } from './languages.ts';
+import { LanguageSwitch } from './LanguageSwitch.tsx';
 import type { TopicSubject } from './subjects.ts';
 import type { TopicKind } from './topic.ts';
 
-export function TopicsScreen({ subject }: { subject: TopicSubject }) {
+interface TopicsScreenProps {
+  subject: TopicSubject;
+  /** The language its pages open in. */
+  language: LanguageId;
+  onLanguageChange: (language: LanguageId) => void;
+}
+
+export function TopicsScreen({ subject, language, onLanguageChange }: TopicsScreenProps) {
   const headingRef = usePageHeading();
   return (
     <div className="practice-list">
@@ -14,27 +23,28 @@ export function TopicsScreen({ subject }: { subject: TopicSubject }) {
         ← Learn
       </a>
       <h1 ref={headingRef} tabIndex={-1}>
-        {subject.title}
+        {subject.title} in {findLanguage(language).name}
       </h1>
-      <p>{subject.about} Every page can switch between TypeScript, Java and Python.</p>
+      <p>{subject.about}</p>
+      <LanguageSwitch language={language} onChange={onLanguageChange} />
       {subject.groups.map(({ kind, title }) => (
         <section key={kind} aria-labelledby={`topics-${kind}`}>
           <h2 id={`topics-${kind}`}>{title}</h2>
-          <TopicList kind={kind} />
+          <TopicList kind={kind} language={language} />
         </section>
       ))}
     </div>
   );
 }
 
-function TopicList({ kind }: { kind: TopicKind }) {
+function TopicList({ kind, language }: { kind: TopicKind; language: LanguageId }) {
   return (
     <ol className="practice-list__items">
       {topics
         .filter((topic) => topic.kind === kind)
         .map((topic) => (
           <li key={topic.id}>
-            <a className="practice-card" href={topicHref(topic)}>
+            <a className="practice-card" href={topicHref(topic, language)}>
               <span className="practice-card__title">{topic.title}</span>
               <span>{topic.summary}</span>
               <span className="practice-card__meta">

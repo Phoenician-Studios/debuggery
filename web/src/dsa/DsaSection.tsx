@@ -33,14 +33,29 @@ export default function DsaSection({
   loadContent,
 }: DsaSectionProps) {
   const [store] = useState(() => givenStore ?? browserStore());
-  if (route.screen === 'topics') return <TopicsScreen subject={subjects[route.subject]} />;
+  const chosen = route.language ?? readSavedLanguage(store);
+  if (route.screen === 'topics') {
+    return (
+      <TopicsScreen
+        subject={subjects[route.subject]}
+        language={chosen}
+        onLanguageChange={(language) => {
+          saveLanguage(store, language);
+          replaceHash(topicsHref(route.subject, language));
+        }}
+      />
+    );
+  }
 
   const topic = findTopic(route.topicId);
   if (!topic) {
     return (
       <LostScreen
         message={`There’s no page called “${route.topicId}”.`}
-        nearby={{ name: subjects[route.subject].title, href: topicsHref(route.subject) }}
+        nearby={{
+          name: subjects[route.subject].title,
+          href: topicsHref(route.subject, route.language),
+        }}
       />
     );
   }
@@ -56,7 +71,7 @@ export default function DsaSection({
       <TopicScreen
         key={topic.id}
         topic={topic}
-        language={route.language ?? readSavedLanguage(store)}
+        language={chosen}
         onLanguageChange={changeLanguage}
         startRun={startRun}
         loadContent={loadContent}

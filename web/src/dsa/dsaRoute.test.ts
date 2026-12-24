@@ -4,6 +4,7 @@ import { parseDsaRoute, topicHref, topicsHref } from './dsaRoute.ts';
 describe('parseDsaRoute', () => {
   it.each([
     [topicsHref('dsa'), { screen: 'topics', subject: 'dsa' }],
+    [topicsHref('dsa', 'java'), { screen: 'topics', subject: 'dsa', language: 'java' }],
     [topicsHref('big-o'), { screen: 'topics', subject: 'big-o' }],
     [
       topicHref({ id: 'hash-map', kind: 'structure' }),
