@@ -13,6 +13,8 @@
 }
 
 .interview__prompt {
+  /* Room above the question when the page scrolls to it. */
+  scroll-margin-top: 1rem;
   font-size: 1.1rem;
   font-weight: 600;
 }
@@ -161,4 +163,8 @@
 
 .interview__missed ul {
   margin: 0.25rem 0 1rem;
+}
+
+.interview__result {
+  color: var(--ink-soft);
 }

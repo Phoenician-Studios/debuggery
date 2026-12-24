@@ -1,13 +1,7 @@
 import { orderConfirmations } from '../../blueprints/catalog.ts';
-import { findLesson } from '../../lessons/catalog.ts';
-import { blueprintHref, lessonHref } from '../../practice/practiceRoute.ts';
 import { newsFeedSummary } from '../catalog.ts';
-import type { Interview, PracticeLink } from '../interview.ts';
-
-const lesson = (id: string): PracticeLink => ({
-  name: findLesson(id)?.title ?? id,
-  href: lessonHref(id),
-});
+import type { Interview } from '../interview.ts';
+import { lab, lesson } from '../practiceLinks.ts';
 
 const fanOut = lesson('system-fan-out');
 const replicas = lesson('system-replicas');
@@ -16,10 +10,7 @@ const idempotency = lesson('system-idempotency');
 const monitoring = lesson('system-health');
 const fiveSteps = lesson('system-five-steps');
 const estimation = lesson('system-estimating');
-const orderLab: PracticeLink = {
-  name: `Lab: ${orderConfirmations.title}`,
-  href: blueprintHref(orderConfirmations.id),
-};
+const orderLab = lab(orderConfirmations);
 
 export const newsFeed: Interview = {
   ...newsFeedSummary,
@@ -50,7 +41,7 @@ export const newsFeed: Interview = {
           id: 'eventual',
           text: 'A new post may take a few seconds to reach followers. Its author sees it right away.',
           why: 'This is eventual consistency with one exception. It allows you to do the slow work later.',
-          practice: replicas,
+          practice: lesson('system-consistency'),
         },
         {
           id: 'durable',
@@ -135,7 +126,7 @@ export const newsFeed: Interview = {
           id: 'cursor',
           text: 'The feed uses cursor pagination: the app sends the id of the last post it showed, and gets the ones after it.',
           why: 'With page numbers, every new post pushes the others down, and people see some of them twice.',
-          practice: fanOut,
+          practice: lesson('system-api-design'),
         },
         {
           id: 'follows',

@@ -36,5 +36,12 @@ export const designSteps: readonly DesignStep[] = [
   },
 ];
 
+/** A step by its number, as people count: 1 is Requirements. */
+export function findDesignStep(number: number): DesignStep {
+  const step = designSteps[number - 1];
+  if (!step) throw new Error(`There is no design step ${number}`);
+  return step;
+}
+
 /** The Lesson that takes one design through every step. */
 export const designStepsLessonId = 'system-five-steps';

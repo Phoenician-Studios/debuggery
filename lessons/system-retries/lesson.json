@@ -3,6 +3,7 @@
   "track": "system-design",
   "order": 2,
   "stage": "when-a-call-fails",
+  "designStep": 5,
   "title": "Timeouts and retries",
   "summary": "Why slow is worse than broken, and how retries turn a wobble into an outage.",
   "terms": ["retry storm", "thundering herd", "exponential backoff", "jitter", "retry budget"],

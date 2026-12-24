@@ -1,8 +1,9 @@
 {
   "id": "system-message-order",
   "track": "system-design",
-  "order": 13,
+  "order": 15,
   "stage": "when-data-is-in-two-places",
+  "designStep": 5,
   "buildsOn": ["system-idempotency", "system-queues"],
   "title": "Message ordering",
   "summary": "How an old message can undo a new one, and what \"exactly once\" really means.",
