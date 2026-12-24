@@ -36,6 +36,16 @@ export const evidenceSchema = z.object({
   tables: z.array(tableSchema).check(z.minLength(1)),
 });
 
+const fixSchema = z.object({
+  id: slug,
+  summary: filledText,
+  snippet: filledText,
+  correct: z.boolean(),
+  /** What would happen with this fix, shown once it's picked. */
+  result: filledText,
+  colored: coloredSchema,
+});
+
 /** The parts of an incident that are written by hand and shown as they are. */
 export const incidentTextShape = z.object({
   id: slug,
@@ -52,19 +62,7 @@ export const incidentTextShape = z.object({
   guide: z.object({ logs: filledText, filterExample: filledText, database: filledText }),
   /** Opened one at a time, from where to look to what's wrong. */
   hints: z.array(filledText).check(z.minLength(1)),
-  fixes: z
-    .array(
-      z.object({
-        id: slug,
-        summary: filledText,
-        snippet: filledText,
-        correct: z.boolean(),
-        /** What would happen with this fix, shown once it's picked. */
-        result: filledText,
-        colored: coloredSchema,
-      }),
-    )
-    .check(z.minLength(2)),
+  fixes: z.array(fixSchema).check(z.minLength(2)),
   /** Ways to stop it happening again. Several can be worth doing, so each has its trade-off. */
   preventions: z
     .array(
@@ -76,6 +74,8 @@ export const incidentTextShape = z.object({
       }),
     )
     .check(z.minLength(2)),
+  /** Who it hurt and how much, in a sentence or two. */
+  impact: filledText,
   explanation: filledText,
   bestPractice: filledText,
   timeline: z.array(z.object({ at: momentSchema, text: filledText })).check(z.minLength(1)),
@@ -83,8 +83,18 @@ export const incidentTextShape = z.object({
   lessons: z.array(slug),
 });
 
+const fixTestSchema = z.object({ name: filledText, passed: z.boolean() });
+
 const recordingShape = z.extend(incidentTextShape, {
   version: z.literal(1),
+  fixes: z
+    .array(
+      z.extend(fixSchema, {
+        /** What the Hidden tests said about this fix, failed ones first. */
+        tests: z.array(fixTestSchema).check(z.minLength(1)),
+      }),
+    )
+    .check(z.minLength(2)),
   files: z
     .array(z.object({ path: filledText, lines: z.array(z.string()), colored: coloredSchema }))
     .check(z.minLength(1)),
@@ -112,6 +122,7 @@ export const incidentRecordingSchema = recordingShape;
 export type IncidentRecording = z.infer<typeof incidentRecordingSchema>;
 export type Evidence = z.infer<typeof evidenceSchema>;
 export type EvidenceGuide = IncidentRecording['guide'];
+export type FixTest = z.infer<typeof fixTestSchema>;
 export type LogLine = IncidentRecording['logs'][number];
 export type EvidenceTable = IncidentRecording['tables'][number];
 export type Deploy = IncidentRecording['deploys'][number];

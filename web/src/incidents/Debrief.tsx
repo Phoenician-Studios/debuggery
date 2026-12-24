@@ -32,6 +32,9 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
   const preventions = [...incident.preventions].sort(
     (a, b) => bestFirst.indexOf(a.worth) - bestFirst.indexOf(b.worth),
   );
+  const isShown = ({ id, worth }: Prevention) => worth === 'best' || id === preventionId;
+  const shown = preventions.filter(isShown);
+  const others = preventions.filter((prevention) => !isShown(prevention));
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -52,10 +55,13 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
         </>
       )}
 
-      <h3>What went wrong</h3>
+      <h3>Impact</h3>
+      <p>{incident.impact}</p>
+
+      <h3>Cause</h3>
       <p>{incident.explanation}</p>
 
-      <h3>How it happened</h3>
+      <h3>Timeline</h3>
       {days.map(({ day, items }) => (
         <div key={day} className="timeline">
           {days.length > 1 && <h4>{day}</h4>}
@@ -70,26 +76,21 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
         </div>
       ))}
 
-      <h3>The fix</h3>
+      <h3>Fix</h3>
       {incident.fixDiff.map((diff) => (
         <DiffView key={diff.path} diff={diff} />
       ))}
 
-      <h3>Stopping it happening again</h3>
-      <ul className="preventions">
-        {preventions.map(({ id, summary, worth, tradeoff }) => (
-          <li key={id} data-worth={worth}>
-            <p className="preventions__verdict">
-              {verdicts[worth]}
-              {id === preventionId && <span> · Your pick</span>}
-            </p>
-            <p className="preventions__summary">{summary}</p>
-            <p>{tradeoff}</p>
-          </li>
-        ))}
-      </ul>
+      <h3>Prevention</h3>
+      <PreventionList preventions={shown} pickedId={preventionId} />
+      {others.length > 0 && (
+        <details>
+          <summary>The other options</summary>
+          <PreventionList preventions={others} pickedId={preventionId} />
+        </details>
+      )}
 
-      <h3>Next time</h3>
+      <h3>What to remember</h3>
       <p>{incident.bestPractice}</p>
 
       {lessons.length > 0 && (
@@ -117,5 +118,27 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
         copiedMessage="Copied. It doesn’t give away the answer."
       />
     </section>
+  );
+}
+
+interface PreventionListProps {
+  preventions: readonly Prevention[];
+  pickedId: string | null;
+}
+
+function PreventionList({ preventions, pickedId }: PreventionListProps) {
+  return (
+    <ul className="preventions">
+      {preventions.map(({ id, summary, worth, tradeoff }) => (
+        <li key={id} data-worth={worth}>
+          <p className="preventions__verdict">
+            {verdicts[worth]}
+            {id === pickedId && <span> · Your pick</span>}
+          </p>
+          <p className="preventions__summary">{summary}</p>
+          <p>{tradeoff}</p>
+        </li>
+      ))}
+    </ul>
   );
 }

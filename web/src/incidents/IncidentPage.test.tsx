@@ -73,10 +73,17 @@ describe('an incident', () => {
     await user.click(rollBack);
     expect(rollBack).toBeDisabled();
     expect(within(rollBack).getByText(/the customer still pays twice/)).toBeInTheDocument();
+    const results = screen.getByRole('region', {
+      name: 'We ran 5 more tests on that fix. 1 failed.',
+    });
+    expect(within(results).getAllByRole('listitem')[0]).toHaveTextContent(
+      "Fail when the answer gets lost, the customer isn't charged again",
+    );
     await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('button', { name: /Make the key once/ }));
     expect(screen.getByRole('heading', { name: /What would you do first/ })).toHaveFocus();
+    expect(screen.getByRole('region', { name: /5 more tests.*All passed/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Send an alert/ }));
 
     expect(screen.getByRole('heading', { name: 'Resolved, 75/100' })).toHaveFocus();

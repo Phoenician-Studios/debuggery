@@ -14,24 +14,24 @@ async function buyOrchid(...behaviors: Behavior[]) {
   return shop;
 }
 
-test('a slow answer still means one charge', async () => {
+test("a slow answer doesn't lead to a second charge", async () => {
   const { provider } = await buyOrchid({ answersAfterMs: 2_700 }, { answersAfterMs: 600 });
   assert.equal(provider.charges.length, 1);
 });
 
-test('a charge whose answer gets lost is not made again', async () => {
+test("when the answer gets lost, the customer isn't charged again", async () => {
   const { provider, orders } = await buyOrchid({ loses: 'answer' });
   assert.equal(provider.charges.length, 1);
   assert.equal(orders.get('F-2040').status, 'paid');
 });
 
-test('a request that never arrived is still tried again', async () => {
+test('when the request itself gets lost, the payment is still tried again', async () => {
   const { provider, orders } = await buyOrchid({ loses: 'request' });
   assert.equal(provider.charges.length, 1);
   assert.equal(orders.get('F-2040').status, 'paid');
 });
 
-test('buying the same thing twice on purpose is two charges', async () => {
+test('somebody who buys the same thing twice pays for both', async () => {
   const { checkout, clock, provider } = openTestShop();
   void checkout.pay(orchid);
   await clock.finish();
@@ -40,7 +40,7 @@ test('buying the same thing twice on purpose is two charges', async () => {
   assert.equal(provider.charges.length, 2);
 });
 
-test('replaying the evening charges every paid order once', async () => {
+test('in a replay of the evening, every paid order is charged once', async () => {
   const { charges, db } = await runEvening();
   const paid = db.prepare(`SELECT id FROM orders WHERE status = 'paid' ORDER BY id`).all();
   assert.deepEqual(
