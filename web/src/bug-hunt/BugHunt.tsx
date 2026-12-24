@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { Loading } from '../Loading.tsx';
 import { earnedGalaxies, openGalaxiesFor } from '../galaxy/access.ts';
 import { AdminScreen } from '../galaxy/AdminScreen.tsx';
 import { chartGalaxies } from '../galaxy/chart.ts';
@@ -172,7 +173,7 @@ export function BugHunt({
     );
     return (
       <LoadBoundary>
-        <Suspense fallback={<p className="notice">Loading…</p>}>
+        <Suspense fallback={<Loading shape="workspace" />}>
           <IncidentPage
             key={incident.id}
             incidentId={incident.id}

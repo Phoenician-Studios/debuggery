@@ -8,7 +8,7 @@
 }
 
 .practice-list--wide {
-  max-width: 64rem;
+  max-width: 72rem;
 }
 
 .practice-list--wide > :is(h2, section:not(:first-of-type)) {

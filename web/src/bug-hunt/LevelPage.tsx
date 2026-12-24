@@ -1,3 +1,4 @@
+import { Loading } from '../Loading.tsx';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { loadedRecording, loadRecording } from '../levels/loadRecording.ts';
 import type { LevelSummary } from '../levels/recording.ts';
@@ -21,6 +22,6 @@ function LoadedLevel({ level, ...rest }: LevelPageProps) {
     () => loadPageFile(`level.${level.id}`, () => loadRecording(level.id)),
     loadedRecording(level.id),
   );
-  if (!recording) return <p className="notice">Loading…</p>;
+  if (!recording) return <Loading shape="workspace" />;
   return <LevelScreen level={recording} {...rest} />;
 }
