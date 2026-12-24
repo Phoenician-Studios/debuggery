@@ -59,7 +59,7 @@ describe('an incident', () => {
   });
 
   it('can be solved from the cause to the debrief', async () => {
-    const { user, store, onProgress, container } = await openIncident();
+    const { user, store, onProgress } = await openIncident();
     await user.click(screen.getByRole('tab', { name: 'Code' }));
     await user.click(screen.getByRole('button', { name: 'config.ts' }));
     await user.click(screen.getByRole('button', { name: /paymentTimeoutMs = 2_000/ }));
@@ -83,7 +83,6 @@ describe('an incident', () => {
     expect(within(results).getAllByRole('listitem')[0]).toHaveTextContent(
       "Fail when the answer gets lost, the customer isn't charged again",
     );
-    await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('button', { name: /Make the key once/ }));
     expect(screen.getByRole('heading', { name: /What would you do first/ })).toHaveFocus();
@@ -99,6 +98,22 @@ describe('an incident', () => {
     expect(loadBestScores(store)).toEqual({ 'charged-twice': 75 });
     expect(onProgress).toHaveBeenCalled();
     expect(loadTravelLog(store).unlockedIds).toEqual([]);
+  });
+
+  it('has accessible test results after a wrong fix', async () => {
+    const store = inMemoryStore();
+    const incident = await loadIncident('charged-twice');
+    const wrongFix = incident.fixes.find(({ correct }) => !correct);
+    if (!wrongFix) throw new Error('charged-twice needs a wrong fix');
+    saveCaseFile(store, incident, {
+      actions: [
+        { type: 'accuse-line', line: incident.fault },
+        { type: 'choose-fix', fixId: wrongFix.id },
+      ],
+      notes: '',
+    });
+    const { container } = await openIncident(store);
+    expect(screen.getByRole('region', { name: /1 failed/ })).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
@@ -221,10 +236,11 @@ describe('an incident', () => {
       ],
       notes: 'The provider is slow.',
     });
-    const { onProgress } = await openIncident(store);
+    const { onProgress, container } = await openIncident(store);
     expect(screen.getByRole('heading', { name: 'What you thought' })).toBeInTheDocument();
     expect(screen.getByText('The provider is slow.')).toBeInTheDocument();
     expect(onProgress).not.toHaveBeenCalled();
+    await expectNoAxeViolations(container);
   });
 
   it('has a page for an incident that does not exist', () => {
