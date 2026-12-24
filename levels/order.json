@@ -13,6 +13,7 @@
   "lost-this-callback",
   "customer-search-injection",
   "someone-elses-invoice",
+  "token-in-the-log",
   "cart-count-as-cast",
   "shared-default-settings",
   "renewal-date-overflow",
