@@ -82,17 +82,6 @@ describe('the list', () => {
     expect(window.location.hash).toBe('#/dsa/python');
   });
 
-  it('comes back from a topic in the language it was in', async () => {
-    await open('#/dsa/java');
-    await userEvent.click(screen.getByRole('link', { name: /^Tries/ }));
-    await userEvent.click(
-      await screen.findByRole('link', { name: '← Data structures and algorithms' }),
-    );
-    expect(
-      await screen.findByRole('heading', { name: 'Data structures and algorithms in Java' }),
-    ).toBeInTheDocument();
-  });
-
   it('keeps Big O on a list of its own', async () => {
     const { container } = await open('#/big-o');
     expect(screen.getByRole('heading', { name: 'Big O in TypeScript' })).toHaveFocus();
@@ -116,6 +105,17 @@ describe('a topic', () => {
     expect(screen.getByRole('radio', { name: /TypeScript/ })).toBeChecked();
     expect(screen.getByRole('heading', { name: 'In TypeScript 7.1' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('leads back to the list in the language it is in', async () => {
+    await open('#/dsa/java');
+    await userEvent.click(screen.getByRole('link', { name: /^Tries/ }));
+    await userEvent.click(
+      await screen.findByRole('link', { name: '← Data structures and algorithms' }),
+    );
+    expect(
+      await screen.findByRole('heading', { name: 'Data structures and algorithms in Java' }),
+    ).toBeInTheDocument();
   });
 
   it('switches language, changes the address and remembers the choice', async () => {
