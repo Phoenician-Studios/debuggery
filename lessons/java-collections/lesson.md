@@ -11,12 +11,12 @@ Declare the variable with the interface, such as `Map` or `List`. Then the rest 
 
 ## What each one costs
 
-| Class            | Built on         | Find                         | Add                             |
-| ---------------- | ---------------- | ---------------------------- | ------------------------------- |
-| ArrayList        | an array         | by index O(1), by value O(n) | at the end O(1), elsewhere O(n) |
-| HashMap, HashSet | a hash table     | O(1)                         | O(1)                            |
-| TreeMap, TreeSet | a red-black tree | O(log n)                     | O(log n)                        |
-| ArrayDeque       | a circular array | at either end O(1)           | at either end O(1)              |
+| Class            | Built on         | Find                         | Add                        |
+| ---------------- | ---------------- | ---------------------------- | -------------------------- |
+| ArrayList        | an array         | by index O(1), by value O(n) | at the end O(1), else O(n) |
+| HashMap, HashSet | a hash table     | O(1)                         | O(1)                       |
+| TreeMap, TreeSet | a red-black tree | O(log n)                     | O(log n)                   |
+| ArrayDeque       | a circular array | at either end O(1)           | at either end O(1)         |
 
 The O(1) of a hash table is an average, and adding to an array-based one is **amortized** O(1): now and then it's full and copies everything to a bigger array.
 
