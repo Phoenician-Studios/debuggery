@@ -1,7 +1,7 @@
 {
   "id": "react-testing",
   "track": "react",
-  "order": 8,
+  "order": 11,
   "stage": "real-screens",
   "buildsOn": ["react-state", "react-effects"],
   "title": "Testing React components",

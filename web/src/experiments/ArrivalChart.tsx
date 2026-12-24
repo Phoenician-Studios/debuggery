@@ -1,15 +1,27 @@
-import { barCount, callsIn, type Bars } from './retryWaits.ts';
+/** What happened to the calls of one moment. */
+export interface Arrivals {
+  answered: number;
+  turnedAway: number;
+}
+
+interface ArrivalChartProps {
+  /** How much time the whole chart covers. */
+  seconds: number;
+  bars: readonly Arrivals[];
+  /** How long the busiest moment is, such as "a second". */
+  moment: string;
+}
 
 const width = 300;
 const height = 90;
 const gap = 0.4;
 
 /** When the calls arrive, and how many of them the service turned away. */
-export function ArrivalChart({ seconds, busiest }: Bars) {
-  const most = Math.max(1, ...busiest.map(callsIn));
-  const barWidth = width / barCount;
+export function ArrivalChart({ seconds, bars, moment }: ArrivalChartProps) {
+  const most = Math.max(1, ...bars.map(({ answered, turnedAway }) => answered + turnedAway));
+  const barWidth = width / bars.length;
   const tall = (calls: number) => (calls / most) * height;
-  const busiestMoment = `${most.toLocaleString('en-US')} in a tenth of a second`;
+  const busiestMoment = `${most.toLocaleString('en-US')} in ${moment}`;
 
   return (
     <figure className="arrivals">
@@ -24,7 +36,7 @@ export function ArrivalChart({ seconds, busiest }: Bars) {
         role="img"
         aria-label={`Calls over ${seconds} seconds. The busiest moment had ${busiestMoment}.`}
       >
-        {busiest.map(({ answered, turnedAway }, bar) => {
+        {bars.map(({ answered, turnedAway }, bar) => {
           const x = bar * barWidth;
           const answeredTop = height - tall(answered);
           return (

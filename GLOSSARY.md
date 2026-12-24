@@ -28,13 +28,15 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Play**: one start or one solve of a Level, Incident, Problem or lab, counted once per browser. We keep daily totals and nothing about who. _Avoid:_ event, session, conversion.
 
+**Crash**: our own code breaking in a visitor's browser. An error in code the player wrote isn't one. _Avoid:_ bug (that's in a Level), incident, exception.
+
 **Probe**: a point in a Level's code where the player can look at what really happened, such as a variable's value or how many queries had run. Using one costs points in a scored round. On screen the button says _Inspect_, the word debuggers use. _Avoid:_ hint (a probe shows facts, not advice).
 
 **Hit**: one time the program passed a Probe while it was recorded. A Probe can have zero, one or many Hits, each with a step number so their order is visible.
 
 **Recording**: the file CI writes for each Level after running its real code: the code to show, every Probe's Hits and the Fix options, plus the project and its tests on Levels that run in the browser. The game only ever plays back Recordings. _Avoid:_ snapshot, fixture.
 
-**Fault**: the line where the bug is. The player names it before choosing a fix.
+**Fault**: the line where the bug is. The player names it before choosing a fix. In an Incident, other lines of the same statement can count too: its _accepted lines_.
 
 **Fix option**: one of the fixes offered in Quick mode. Exactly one is correct. The others are near-misses that CI has proven still fail.
 

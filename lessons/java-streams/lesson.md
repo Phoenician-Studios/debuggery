@@ -112,7 +112,7 @@ LIZ
 no nickname
 ```
 
-Avoid `get()`, which throws when it's empty. Use `orElse`, or `orElseThrow` when a missing value really is an error. `Optional` is meant for return values. For a field or a parameter, it adds a second way to say "nothing" next to null.
+Avoid `get()`, which throws when it's empty. Use `orElse`, or `orElseThrow` when a missing value really is an error. Java works out the argument of `orElse` first, even when it isn't needed. If the other value has to be loaded or created, use `orElseGet`, which takes a function and calls it only when the `Optional` is empty. `Optional` is meant for return values. For a field or a parameter, it adds a second way to say "nothing" next to null.
 
 ## When a loop is better
 

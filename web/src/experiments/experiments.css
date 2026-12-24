@@ -142,3 +142,110 @@
   color: var(--ink-soft);
   font-size: 0.8125rem;
 }
+
+/* Tall enough for a pool of 100. */
+.slots {
+  min-height: 9rem;
+  margin: 1rem 0 0;
+}
+
+@container (width < 32rem) {
+  .slots {
+    min-height: 15.5rem;
+  }
+}
+
+.slots figcaption {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.slots strong {
+  display: block;
+  color: var(--ink);
+  font-size: 1.05rem;
+}
+
+.slots__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin: 0.25rem 0 0.75rem;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  list-style: none;
+}
+
+.slots__key li::before {
+  content: '';
+  display: inline-block;
+  margin-right: 0.4rem;
+}
+
+.slots__grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.slots__grid span,
+.slots__key li::before {
+  box-sizing: border-box;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 2px;
+}
+
+.slots__grid [data-slot='querying'],
+.slots__key [data-slot='querying']::before {
+  background: var(--signal);
+}
+
+.slots__grid [data-slot='held'],
+.slots__key [data-slot='held']::before {
+  background: var(--bad);
+}
+
+.slots__grid [data-slot='free'],
+.slots__key [data-slot='free']::before {
+  border: 1px solid var(--code-muted);
+}
+
+.turns__buttons {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+}
+
+/* Still a button, so that whoever just pressed it keeps their place on the page. */
+.turns__buttons .button[aria-disabled='true'] {
+  border-color: transparent;
+  background: none;
+  color: var(--ink-soft);
+  cursor: default;
+}
+
+/* Room for the six steps it takes when a save is refused. */
+.turns {
+  min-height: 13rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.turns li {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0.3rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.turns__stored {
+  flex: none;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}

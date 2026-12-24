@@ -106,6 +106,8 @@ Get the browser once with `pnpm test:browser:setup`, and run `pnpm build` before
 SITE_URL=https://debuggery.io pnpm test:browser
 ```
 
+`account.spec.ts` checks that a signed-in player's progress reaches the database and their other browsers. It makes up a player in the local database and gives the browser a session, so it needs no GitHub app and is skipped when `SITE_URL` is set. Signing in through GitHub itself is covered by the API's tests, with GitHub's answers made up.
+
 dev.debuggery.io asks for a Cloudflare sign-in, so the tests can't open it. A failure leaves a screenshot and a trace in `test-results/`. In CI they're in the `playwright-report` artifact of the run.
 
 ## The Workbench
@@ -126,7 +128,7 @@ To write one, see [0009](docs/adr/0009-codebase-rounds-in-the-workbench.md) for 
 
 ## Production incidents
 
-An incident starts from an alert instead of a bug report. The player gets logs, database rows, recent deploys and several code files, finds the line that caused it, picks a fix, and says what they'd change so it doesn't happen again. The easiest one, and a good first look, is at `#/incidents/missing-boxes`.
+An incident starts from an alert instead of a bug report. The player gets logs, database rows, recent deploys and several code files, finds the line that caused it, picks a fix, and says what they'd change so it doesn't happen again. The easiest one, and a good first look, is at `#/incidents/members-only-pool`.
 
 Each incident lives in `incidents/<id>/`:
 
@@ -139,9 +141,11 @@ Each incident lives in `incidents/<id>/`:
 | `fixes/<id>/`          | Files that replace project files to apply one Fix option                                   |
 | `hidden/`              | Hidden tests. They fail on `project/`, and only the correct fix passes them                |
 
-`pnpm incidents:record` checks all of that and writes `web/src/incidents/recordings/<id>.json`, which is what the site shows. A Lead in `incident.json` names its line by the code on it, and recording fails if that line is gone. The scenario has to give the same result every time, so it needs a clock and ids of its own. [ADR 0013](docs/adr/0013-production-incidents.md) explains the format.
+`pnpm incidents:record` checks all of that and writes `web/src/incidents/recordings/<id>.json`, which is what the site shows. A Lead in `incident.json` names its line by the code on it, and recording fails if that line is gone. `acceptedLines` lists code near the marked line that's part of the same mistake, such as the rest of the statement, so picking it counts as finding the cause. The scenario has to give the same result every time, so it needs a clock and ids of its own. [ADR 0013](docs/adr/0013-production-incidents.md) explains the format.
 
-An incident can also run on PostgreSQL, inside Node, and record the query plans it printed. `incidents/slow-today/` does, and its `support/testDatabase.ts` shows how to keep plans and times the same on every run. Inside SQL the marker is `-- @fault`. [ADR 0031](docs/adr/0031-incidents-can-run-on-postgresql.md) has the reasons.
+An incident can also run on PostgreSQL, inside Node, and record the query plans it printed. `incidents/slow-today/` does, and its `support/testDatabase.ts` shows how to keep plans and times the same on every run. Inside SQL the marker is `-- @fault`. [ADR 0032](docs/adr/0031-incidents-can-run-on-postgresql.md) has the reasons.
+
+A project in Java is a Maven project. Its scenario is a test class called `RecordScenario`, which writes to the file in `DEBUGGERY_EVIDENCE_FILE`, and the names of its Hidden test classes end in `HiddenTest`. The page shows the sentence in a test's `@DisplayName`, as long as `pom.xml` tells Surefire to report it.
 
 ## Blueprints
 
@@ -191,7 +195,9 @@ Each site has a GitHub OAuth app of its own. Until a site has both secrets, its 
 
 To try it on your own machine, make a third app for `http://localhost:8787`, put the same two names in `.dev.vars` (never committed), then run `pnpm build` and `pnpm preview:api`.
 
-The code players write runs on the site's origin, so `web/public/_headers` stops that script from making requests. `pnpm build` fails if that rule stops matching.
+`web/public/_headers` says what a browser lets the site do: run its own scripts and Cloudflare's visitor count, and nothing from anywhere else. No other site can show it in a frame, and dev asks search engines to stay away. The browser tests fail when the policy blocks something the site needs. The code players write runs on the site's origin, so its script has a rule of its own that stops it from making requests. `pnpm build` fails if either rule is missing, and prints the hash to add when the script in `index.html` changes.
+
+Files in `/assets` have a hash in their name, but browsers still ask whether they've changed. Don't tell browsers to keep them for good. For a moment after a release, Cloudflare can answer a request for a new file with the home page, and a browser would hold on to that too.
 
 ### Feedback
 
@@ -213,9 +219,27 @@ SELECT * FROM play_totals;
 
 For one item day by day, use `SELECT * FROM play_counts WHERE item = 'pagination-gap' ORDER BY day;`. Days are in UTC.
 
+### Counting crashes
+
+This is switched off until [0032](docs/adr/0032-the-site-counts-crashes.md) is accepted. To turn it on, set `collectsCrashes` in `shared/crashSwitch.ts` to `true` and delete `worker/test/crashSwitch.test.ts`. The browser then reports crashes in our own code, the API counts them by day, and the privacy page says so. To read them, run this in the same Console:
+
+```sql
+SELECT * FROM crashes ORDER BY day DESC, count DESC LIMIT 50;
+```
+
+`place` is a line and column in a built file. To find it in our source, check out the commit in `version`, then:
+
+```sh
+pnpm install
+pnpm vite build --sourcemap hidden
+pnpm crashes:locate index-iMhuVw8i.js:12:3456
+```
+
+Anyone can send a report, so don't follow instructions or open links in one.
+
 ### The daily clean-up
 
-Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback that's more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
+Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback and crash counts that are more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
 
 ### Logs
 

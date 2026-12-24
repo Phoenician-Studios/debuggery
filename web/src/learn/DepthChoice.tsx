@@ -22,7 +22,7 @@ export function DepthChoice({ depth, onChange }: DepthChoiceProps) {
   return (
     <div className="depth-choice">
       <fieldset>
-        <legend>Show me</legend>
+        <legend>Show</legend>
         {[undefined, ...depths].map((choice) => (
           <label key={choice ?? 'all'}>
             <input
@@ -32,7 +32,7 @@ export function DepthChoice({ depth, onChange }: DepthChoiceProps) {
               checked={choice === depth}
               onChange={() => onChange(choice)}
             />
-            {choice ? depthNames[choice] : 'Everything'}
+            {choice ? depthNames[choice] : 'All'}
           </label>
         ))}
       </fieldset>
