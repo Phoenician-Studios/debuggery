@@ -102,16 +102,6 @@ const dataStructures: Subject = {
   pages: structuresAndAlgorithms.map((topic) => topicPage(topic)),
 };
 
-/** Python has no lessons of its own yet, but every data structure and algorithm is there in it. */
-const python: Subject = {
-  id: 'python',
-  name: 'Python',
-  about: 'Data structures and algorithms in Python.',
-  href: topicsHref('dsa', 'python'),
-  unit: 'pages',
-  pages: structuresAndAlgorithms.map((topic) => topicPage(topic, 'python')),
-};
-
 /** A track with a category to itself, with a link to each of its stages. */
 function trackCategory(id: TrackId, color: string): Category {
   const main = trackSubject(id);
@@ -130,7 +120,7 @@ export const categories: readonly Category[] = [
     id: 'languages',
     name: 'Languages',
     color: 'var(--signal)',
-    subjects: [trackSubject('javascript'), trackSubject('java'), python],
+    subjects: (['javascript', 'java', 'python'] as const).map(trackSubject),
     groups: [],
   },
   {
@@ -153,7 +143,8 @@ export const categories: readonly Category[] = [
   trackCategory('math', 'var(--good)'),
 ];
 
-/** Every subject once, for the search. Python's pages are the same ones in another language. */
-export const searchedSubjects: readonly Subject[] = categories
-  .flatMap(({ main, subjects }) => [...(main ? [main] : []), ...subjects])
-  .filter((subject) => subject !== python);
+/** Every subject once, for the search. */
+export const searchedSubjects: readonly Subject[] = categories.flatMap(({ main, subjects }) => [
+  ...(main ? [main] : []),
+  ...subjects,
+]);

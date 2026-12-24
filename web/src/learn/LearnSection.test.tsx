@@ -64,14 +64,17 @@ describe('Learn', () => {
     );
   });
 
-  it("shows a language's data structures on its page", () => {
-    render(<LearnSection track="java" store={inMemoryStore()} />);
+  it.each([
+    ['java', 'Java'],
+    ['python', 'Python'],
+  ] as const)("shows %s's data structures on its page", (track, name) => {
+    render(<LearnSection track={track} store={inMemoryStore()} />);
     const topics = within(
-      screen.getByRole('region', { name: 'Data structures and algorithms in Java' }),
+      screen.getByRole('region', { name: `Data structures and algorithms in ${name}` }),
     );
     expect(topics.getByRole('link', { name: 'Hash maps' })).toHaveAttribute(
       'href',
-      '#/dsa/hash-map/java',
+      `#/dsa/hash-map/${track}`,
     );
     expect(topics.queryByRole('link', { name: 'Recursion' })).not.toBeInTheDocument();
   });

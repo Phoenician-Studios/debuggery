@@ -8,6 +8,7 @@ export const trackIds = [
   'math',
   'system-design',
   'java',
+  'python',
   'spring',
   'react',
   'angular',
@@ -34,7 +35,7 @@ interface Track {
   /** The track to read first, for somebody new to both. */
   after?: TrackId;
   /** What a lesson's code blocks are marked with. */
-  codeBlock: 'ts' | 'tsx' | 'java' | 'sql';
+  codeBlock: 'ts' | 'tsx' | 'java' | 'python' | 'sql';
   language: CodeLanguage;
   /** Only the browser's own language runs on the site. CI runs the rest. */
   runsInBrowser: boolean;
@@ -184,6 +185,21 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         name: 'Threads and memory',
         goal: 'Share data between threads safely, and find what keeps memory from coming back.',
         depth: 'deep',
+      },
+    ],
+  },
+  python: {
+    name: 'Python',
+    about: 'The language itself. Every example is a whole program for Python 3.15.',
+    codeBlock: 'python',
+    language: 'python',
+    runsInBrowser: false,
+    stages: [
+      {
+        id: 'the-basics',
+        name: 'The basics',
+        goal: 'Read a small program, and write one of your own.',
+        depth: 'basics',
       },
     ],
   },

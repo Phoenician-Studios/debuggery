@@ -1,0 +1,12 @@
+{
+  "id": "python-functions",
+  "track": "python",
+  "order": 5,
+  "stage": "the-basics",
+  "buildsOn": ["python-variables", "python-lists"],
+  "title": "Functions",
+  "summary": "Arguments, defaults, and what a function can change.",
+  "terms": ["def", "lambda", "*args", "**kwargs", "keyword arguments", "default arguments"],
+  "minutes": 7,
+  "concepts": ["functions"]
+}
