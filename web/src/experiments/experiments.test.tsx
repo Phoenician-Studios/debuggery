@@ -62,9 +62,58 @@ describe('the experiments', () => {
     expect(experiment.getByRole('img')).toHaveAccessibleName(
       'Calls over 120 seconds. The busiest moment had 1,000 in a tenth of a second.',
     );
-    await userEvent.click(screen.getByLabelText(/with jitter/));
+    await userEvent.click(screen.getByLabelText(/full jitter/));
     expect(experiment.getByRole('img')).toHaveAccessibleName(/^Calls over 10 seconds/);
     await expectNoAxeViolations(container);
+  });
+
+  it('show what a new minute on the clock lets through', async () => {
+    const { container, experiment, result } = await open('rate-limits');
+    expect(result).toHaveTextContent('200 requests got through within 60 seconds.');
+    expect(experiment.getByRole('img')).toHaveAccessibleName(/^Calls over 120 seconds/);
+    await expectNoAxeViolations(container);
+    await userEvent.click(screen.getByLabelText(/^Sliding window/));
+    expect(result).toHaveTextContent('100 requests got through within 60 seconds.');
+    await userEvent.click(screen.getByLabelText(/^Token bucket/));
+    await type('Comes after', '30');
+    expect(result).toHaveTextContent('150 requests got through within 60 seconds.');
+    expect(result).toHaveTextContent('and the second got 50.');
+  });
+
+  it('let the reader pick the order in which two people save', async () => {
+    const { container, experiment, result } = await open('lost-updates');
+    expect(result).toHaveTextContent('Ana’s change is lost. The database says 7 jars.');
+    await expectNoAxeViolations(container);
+
+    await userEvent.click(screen.getByLabelText(/^Optimistic lock/));
+    expect(result).toHaveTextContent('Ben has to read again');
+    await userEvent.click(experiment.getByRole('button', { name: 'Ben reads again' }));
+    await userEvent.click(experiment.getByRole('button', { name: 'Ben saves' }));
+    expect(result).toHaveTextContent('Both changes are saved. The database says 6 jars.');
+    expect(experiment.getAllByRole('listitem')).toHaveLength(6);
+
+    const done = experiment.getByRole('button', { name: 'Ben is done' });
+    expect(done).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.click(done);
+    expect(experiment.getAllByRole('listitem')).toHaveLength(6);
+
+    await userEvent.click(experiment.getByRole('button', { name: 'Start over' }));
+    expect(experiment.queryAllByRole('listitem')).toHaveLength(0);
+    expect(result).toHaveTextContent('They aren’t finished yet. The database says 10 jars.');
+    await expectNoAxeViolations(container);
+  });
+
+  it('show that a connection held during a slow call is what empties the pool', async () => {
+    const { container, experiment, result } = await open('connection-pool');
+    expect(result).toHaveTextContent('890 of 1,200 requests in a minute got no connection.');
+    expect(result).toHaveTextContent(
+      '20 requests a second × 2.05 seconds each = 41 needed at once on average.',
+    );
+    expect(experiment.getByText('10 held during the call')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    await userEvent.click(screen.getByLabelText('Before the transaction'));
+    expect(result).toHaveTextContent('All 1,200 requests in a minute got a connection.');
+    expect(experiment.getByText('9 free')).toBeInTheDocument();
   });
 
   it('say so when some clients never get an answer', async () => {
