@@ -768,13 +768,60 @@ main {
   opacity: 0;
 }
 
-.map-controls {
+/* The map's own bottom corner: it's 62svh tall here, and at least 20rem. */
+.map-corner {
   position: absolute;
-  /* The map's own bottom corner: it's 62svh tall here, and at least 20rem. */
   top: calc(max(62svh, 20rem) - 6.75rem);
   right: 1rem;
+  z-index: 2;
+}
+
+.map-controls {
   display: grid;
+  grid-template-columns: auto auto;
+  grid-auto-flow: column;
+  grid-template-rows: auto auto;
   gap: 0.5rem;
+}
+
+.map-key {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 0.75rem);
+  /* As tall as the page above the controls, which matters on a short phone. */
+  max-height: calc(max(62svh, 20rem) - 8.25rem);
+  overflow-y: auto;
+  width: 17rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.map-key ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.map-key li {
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.map-key .lock-mark {
+  margin: 0;
+  justify-self: center;
+}
+
+.map-key p {
+  margin: 0.9rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
 }
 
 .map-controls button {
@@ -786,6 +833,19 @@ main {
   color: var(--ink);
   font-size: 1.3rem;
   line-height: 1;
+}
+
+.map-controls svg {
+  width: 1.05rem;
+  margin: auto;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.map-controls [aria-expanded='true'] {
+  border-color: var(--starlight);
+  color: var(--starlight);
 }
 
 .map-controls button:hover {
@@ -1177,10 +1237,22 @@ main {
     scrollbar-color: var(--line) transparent;
   }
 
-  .map-controls {
+  .map-corner {
     top: auto;
     right: 1.5rem;
     bottom: 1.5rem;
+  }
+
+  .map-controls {
+    grid-template-columns: auto;
+    grid-template-rows: none;
+    grid-auto-flow: row;
+  }
+
+  .map-key {
+    right: calc(100% + 0.75rem);
+    bottom: 0;
+    max-height: none;
   }
 }
 

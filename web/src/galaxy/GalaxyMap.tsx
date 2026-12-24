@@ -9,6 +9,7 @@ import { project, type Lens, type ScreenPoint } from './camera.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { galaxies } from './galaxies.ts';
 import { lightsFor } from './lights.ts';
+import { MapControls } from './MapControls.tsx';
 import { nameOffset, placeNames, type NameSlot } from './placeNames.ts';
 import { buildSky } from './sky/particles.ts';
 import { GalaxyScene } from './scene.ts';
@@ -45,6 +46,8 @@ const flightTimes: Record<MapView['kind'], number> = {
 const labelGap = 34;
 /** Seconds the camera gets to pull back before a newly lit star goes off. */
 const ignitionDelay = 1.2;
+/** How long the camera takes to find its way back after the player moved it. */
+const resetTime = 700;
 const dragThreshold = 5;
 const radiansPerPixel = 0.005;
 /** The star index lists every Incident. The map shows as many as it has room for. */
@@ -152,6 +155,15 @@ export function GalaxyMap({
       () => latest.current.onArrive(view),
     );
   }, [view, chart, hasMotion]);
+
+  /** Replaces a flight that's still going, so it has to announce the arrival too. */
+  function resetView() {
+    sceneRef.current?.flyTo(
+      (area) => poseFor(view, chart, area),
+      resetTime,
+      () => onArrive(view),
+    );
+  }
 
   function startDrag(event: PointerEvent) {
     drag.current = { isDown: true, hasMoved: false, x: event.clientX, y: event.clientY };
@@ -305,14 +317,7 @@ export function GalaxyMap({
           )}
         </div>
       </div>
-      <div className="map-controls" role="group" aria-label="Map zoom">
-        <button type="button" onClick={() => sceneRef.current?.zoom(0.75)} aria-label="Zoom in">
-          +
-        </button>
-        <button type="button" onClick={() => sceneRef.current?.zoom(1.33)} aria-label="Zoom out">
-          −
-        </button>
-      </div>
+      <MapControls onZoom={(factor) => sceneRef.current?.zoom(factor)} onReset={resetView} />
     </>
   );
 }

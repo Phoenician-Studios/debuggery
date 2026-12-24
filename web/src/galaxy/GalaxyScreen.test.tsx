@@ -218,6 +218,19 @@ describe('inside a galaxy', () => {
     await waitFor(() => expect(window.location.hash).toBe(levelHref(level.id)), { timeout: 3000 });
   });
 
+  it('still opens the Level when the view is reset on the way there', async () => {
+    turnMotionOn();
+    const user = userEvent.setup();
+    const level = required(homeLevels[0], 'a Level');
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(galaxyHref('javascript'));
+    await user.click(
+      required(document.getElementById(`star-${level.id}`), 'the row for the Level'),
+    );
+    await user.click(screen.getByRole('button', { name: 'Fit the view again' }));
+    await waitFor(() => expect(window.location.hash).toBe(levelHref(level.id)), { timeout: 3000 });
+  });
+
   it('forgets a flight when the player goes somewhere else', async () => {
     turnMotionOn();
     const user = userEvent.setup();
