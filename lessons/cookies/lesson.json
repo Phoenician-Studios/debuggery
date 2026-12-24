@@ -1,0 +1,21 @@
+{
+  "id": "cookies",
+  "track": "javascript",
+  "order": 21,
+  "stage": "talking-to-a-server",
+  "buildsOn": ["http"],
+  "title": "Cookies and sessions",
+  "summary": "How a site remembers who you are between two requests, and how to keep that safe.",
+  "terms": [
+    "session",
+    "HttpOnly",
+    "SameSite",
+    "CSRF",
+    "XSS",
+    "JWT",
+    "session vs token",
+    "authentication"
+  ],
+  "minutes": 7,
+  "concepts": ["security", "http-apis"]
+}

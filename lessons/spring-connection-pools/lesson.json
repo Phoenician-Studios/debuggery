@@ -6,7 +6,7 @@
   "buildsOn": ["spring-transactions"],
   "title": "Connection pools",
   "summary": "Why a server that does almost nothing stops answering.",
-  "terms": ["HikariCP", "pool exhaustion", "connection leak"],
+  "terms": ["HikariCP", "pool exhaustion", "connection leak", "Little's law"],
   "minutes": 8,
   "concepts": ["resilience", "transactions", "concurrency"]
 }

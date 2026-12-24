@@ -106,6 +106,8 @@ Get the browser once with `pnpm test:browser:setup`, and run `pnpm build` before
 SITE_URL=https://debuggery.io pnpm test:browser
 ```
 
+`account.spec.ts` checks that a signed-in player's progress reaches the database and their other browsers. It makes up a player in the local database and gives the browser a session, so it needs no GitHub app and is skipped when `SITE_URL` is set. Signing in through GitHub itself is covered by the API's tests, with GitHub's answers made up.
+
 dev.debuggery.io asks for a Cloudflare sign-in, so the tests can't open it. A failure leaves a screenshot and a trace in `test-results/`. In CI they're in the `playwright-report` artifact of the run.
 
 ## The Workbench
@@ -126,7 +128,7 @@ To write one, see [0009](docs/adr/0009-codebase-rounds-in-the-workbench.md) for 
 
 ## Production incidents
 
-An incident starts from an alert instead of a bug report. The player gets logs, database rows, recent deploys and several code files, finds the line that caused it, picks a fix, and says what they'd change so it doesn't happen again. The easiest one, and a good first look, is at `#/incidents/missing-boxes`.
+An incident starts from an alert instead of a bug report. The player gets logs, database rows, recent deploys and several code files, finds the line that caused it, picks a fix, and says what they'd change so it doesn't happen again. The easiest one, and a good first look, is at `#/incidents/members-only-pool`.
 
 Each incident lives in `incidents/<id>/`:
 
@@ -139,7 +141,7 @@ Each incident lives in `incidents/<id>/`:
 | `fixes/<id>/`          | Files that replace project files to apply one Fix option                                   |
 | `hidden/`              | Hidden tests. They fail on `project/`, and only the correct fix passes them                |
 
-`pnpm incidents:record` checks all of that and writes `web/src/incidents/recordings/<id>.json`, which is what the site shows. A Lead in `incident.json` names its line by the code on it, and recording fails if that line is gone. The scenario has to give the same result every time, so it needs a clock and ids of its own. [ADR 0013](docs/adr/0013-production-incidents.md) explains the format.
+`pnpm incidents:record` checks all of that and writes `web/src/incidents/recordings/<id>.json`, which is what the site shows. A Lead in `incident.json` names its line by the code on it, and recording fails if that line is gone. `acceptedLines` lists code near the marked line that's part of the same mistake, such as the rest of the statement, so picking it counts as finding the cause. The scenario has to give the same result every time, so it needs a clock and ids of its own. [ADR 0013](docs/adr/0013-production-incidents.md) explains the format.
 
 An incident can also run on PostgreSQL, inside Node, and record the query plans it printed. `incidents/slow-today/` does, and its `support/testDatabase.ts` shows how to keep plans and times the same on every run. Inside SQL the marker is `-- @fault`. [ADR 0032](docs/adr/0031-incidents-can-run-on-postgresql.md) has the reasons.
 
@@ -147,7 +149,7 @@ A project in Java is a Maven project. Its scenario is a test class called `Recor
 
 ## Blueprints
 
-A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening or morning against it in their browser. There are two: a ticket sale at `#/blueprints/ticket-sale` and a link shortener at `#/blueprints/short-links`. `#/labs` leads to both. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
+A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening, morning or afternoon against it in their browser. There are three: a ticket sale at `#/blueprints/ticket-sale`, a link shortener at `#/blueprints/short-links` and order confirmations at `#/blueprints/order-confirmations`. `#/labs` leads to all of them. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
 
 The shared simulation is in `web/src/blueprints/engine/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. The page every Blueprint shares is in `web/src/blueprints/lab/`: the steps, the replay, the charts and the list of runs. Each Blueprint has a folder of its own with its model, targets and wording, and describes itself to that page with a `Lab` (see `ticketSaleLab.ts`). `designs.test.ts` there proves that the first design fails, that different good designs pass both rushes, and that each weak choice misses the target it should. Run it after changing any number in the model, and raise `modelVersion` in its `sessionFormat.ts` if designs now get other results ([ADR 0024](docs/adr/0024-a-lab-keeps-every-run-as-a-design.md)).
 
@@ -267,12 +269,12 @@ Rolling back doesn't undo a migration. If one damaged data, D1's Time Travel can
 
 Each Level lives in `levels/<id>/`:
 
-| Path              | What it is                                                                                                                       |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `level.json`      | Title, Concepts, minutes, Bug report, which files to show, the Fix options, the explanation, the Pattern and best-practice notes |
-| `project/`        | A small runnable project with the bug and a Visible test that reproduces it                                                      |
-| `fixes/<fix-id>/` | Files that replace project files to apply one Fix option                                                                         |
-| `hidden/`         | Hidden tests, copied in when a fix is checked                                                                                    |
+| Path              | What it is                                                                                                                                                    |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `level.json`      | Title, Concepts, the Lessons that explain it, minutes, Bug report, which files to show, the Fix options, the explanation, the Pattern and best-practice notes |
+| `project/`        | A small runnable project with the bug and a Visible test that reproduces it                                                                                   |
+| `fixes/<fix-id>/` | Files that replace project files to apply one Fix option                                                                                                      |
+| `hidden/`         | Hidden tests, copied in when a fix is checked                                                                                                                 |
 
 The page splits an explanation into paragraphs of two sentences. Put blank lines in it (`\n\n` in the JSON) to choose the paragraphs yourself, for example to keep a cause next to its effect. Incidents work the same way.
 
@@ -282,6 +284,8 @@ Two marker comments in `project/` sources are stripped before anyone sees the co
 - `// @probe <id> "<label>": <expression>` on its own line. The Probe is shown on the next code line and records the expression's value each time the program reaches it, just before that line runs.
 
 A Level can also list `leads` in `level.json`: wrong lines that a good engineer might suspect, each with a reply. A lead costs less than another wrong line. The reply says what the line does and why it isn't the bug, and never points at the faulty one. `line` is the code on that line, and recording fails if it isn't there exactly once.
+
+Some bugs are on more than one line, such as a sum of decimals and the comparison that trusts it. List the code of those other lines in `acceptedLines`, and picking one counts as finding the bug. The marked line is still the one the page shows afterwards.
 
 `pnpm levels:record` copies each Level to a temporary folder and runs its real tests (`node --test` or `mvn test`). It fails unless the Visible tests fail on the buggy code, the correct Fix option passes the Visible and Hidden tests, and every other Fix option still fails. Then it runs the code once more with the Probes switched on and writes `web/src/levels/recordings/<id>.json`, the only thing the site reads. The map gets each Level's title and topics from the build, and the rest downloads when the Level opens.
 

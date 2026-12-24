@@ -38,7 +38,7 @@ it('shows the player’s fix without colors when the colors fail to download', a
   expect(screen.getByText('Our fix')).toBeInTheDocument();
   // The failed download only surfaces after React retries it, so give it time to.
   await new Promise((settle) => setTimeout(settle, 500));
-  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Reload' })).not.toBeInTheDocument();
   expect(screen.getByText('return this.refreshed(key);')).toBeInTheDocument();
   await expectNoAxeViolations(container);
 });

@@ -91,3 +91,18 @@ keep both: [ 'tent', 'stove', 'map', 'rope' ]
 - **Practice it.** Block the traffic between two copies on a test system and watch. The way back together is where most surprises are.
 
 **Try it:** add a five-copy split of 4 and 1. How many data centers can you lose with five copies, and what do you pay for that every day?
+
+## Explain it
+
+Answer out loud before you open the points: **what does the CAP theorem say?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- When a network partition separates the servers, a system has to choose. It can stay consistent and refuse some requests, or answer all of them and risk being wrong.
+- "Pick two out of three" is misleading, because you can't choose to have no partitions.
+- While the network works, you can have both.
+- With a quorum, only the side that reaches more than half of the copies goes on.
+- Choose for each feature: a product list can be out of date, and the last seat can't be sold twice.
+
+</details>

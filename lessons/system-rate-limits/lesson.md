@@ -4,7 +4,7 @@ One customer's script has a bug, and it's asking your API for the same report hu
 
 With a rate limit for each caller, the script is refused after its share, and the others don't notice. Refusing a request costs next to nothing.
 
-## A bucket of tokens
+## The token bucket
 
 Think of a bucket that holds ten tokens and gets two new ones every second. Each request takes a token. When the bucket is empty, the answer is no. There's no need for a timer to fill it, because you can work out how many tokens have arrived since last time.
 
@@ -44,6 +44,18 @@ The two numbers do different jobs. The refill rate is what a caller gets in the 
 
 A quiet minute doesn't earn more than a full bucket. Without `Math.min`, someone could stay away all night and arrive in the morning with thousands of tokens.
 
+## Other ways to count
+
+A **token bucket** is one of a few common algorithms. The simplest is a **fixed window**: keep one number for each caller, and set it back to zero when a new minute starts on the clock. It's cheap, but it has a weak spot. A caller can use up the whole limit in the last second of one minute, and all of it again in the first second of the next.
+
+A **sliding window log** has no such edge. It keeps the time of every request and counts the ones from the last 60 seconds. That's exact, and it costs memory for every request. A **sliding window counter** comes close with only two numbers: it adds the count of this minute to a share of the count of the last one. It assumes that last minute's requests were evenly spread, so it's an estimate.
+
+```experiment
+rate-limits
+```
+
+A token bucket limits the average and not each single minute. Someone who empties it can still use the tokens that arrive afterwards. In any one minute, that's up to the bucket's size plus a minute of refills. If that's too much, make the bucket smaller than the limit.
+
 ## More than one server
 
 That bucket lives in one server's memory. Put four servers behind a load balancer and each one has its own.
@@ -80,7 +92,7 @@ So a server also needs a limit of its own: how many requests it works on at once
 
 - **Who counts as one caller?** An account or an API key is best. A whole office can share one IP address, and an attacker can have thousands. Before sign-in, though, the address may be all you have.
 - **What if the shared count can't be reached?** Letting everyone through keeps the site up and leaves it unprotected. Refusing everyone does the opposite. For a page of reports, let them through. For guesses at a password, don't.
-- **Say when to come back.** Send `Retry-After` with the 429. A client that knows will wait, and one that doesn't will hammer away.
+- **Say when to come back.** Send `Retry-After` with the 429. A client that knows will wait, and one that doesn't will keep trying.
 - **Do all requests cost the same?** A search across ten years of data isn't one name lookup. Let the expensive ones take more tokens.
 - **Watch before you enforce.** Log what the limit would have refused for a week first. You'll often find a good customer in there.
 

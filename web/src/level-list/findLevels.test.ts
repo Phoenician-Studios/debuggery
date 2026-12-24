@@ -8,6 +8,7 @@ const level = (changes: Partial<ListedLevel> & { id: string }): ListedLevel => (
   difficulty: 'easy',
   topics: [],
   concepts: ['dates'],
+  lessons: [],
   minutes: 5,
   bugReport: 'Something is off.',
   ...changes,

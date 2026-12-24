@@ -12,6 +12,9 @@
   "concepts": [
     "rate-limiting"
   ],
+  "lessons": [
+    "system-rate-limits"
+  ],
   "minutes": 10,
   "bugReport": "Our public API promises at most 5 requests per second for each API key, and a partner's import script is getting past it. Our logs show 10 requests from key-orchard accepted within 180 ms, all just before and just after 14:02:07. At other times of the day the same script gets refused after 5, as it should.",
   "files": [
@@ -56,6 +59,16 @@
     "file": "src/rateLimiter.ts",
     "line": 21
   },
+  "acceptedLines": [
+    {
+      "file": "src/rateLimiter.ts",
+      "line": 23
+    },
+    {
+      "file": "src/rateLimiter.ts",
+      "line": 24
+    }
+  ],
   "probes": [
     {
       "id": "window",

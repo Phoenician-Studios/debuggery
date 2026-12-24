@@ -1,0 +1,12 @@
+{
+  "id": "db-group-by",
+  "track": "databases",
+  "order": 3,
+  "stage": "asking-for-rows",
+  "buildsOn": ["db-select"],
+  "title": "GROUP BY and aggregates",
+  "summary": "How to count and add up rows, for each group separately.",
+  "terms": ["aggregate function", "COUNT", "SUM", "AVG", "HAVING vs WHERE", "DISTINCT", "count(*)"],
+  "minutes": 6,
+  "concepts": ["queries"]
+}

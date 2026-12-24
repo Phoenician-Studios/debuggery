@@ -6,13 +6,18 @@
   "difficulty": "medium",
   "topics": ["transactions", "Spring proxies"],
   "concepts": ["transactions", "proxies"],
+  "lessons": ["spring-proxies", "spring-transactions"],
   "minutes": 8,
   "bugReport": "Support ticket #4471: a customer's card was declined, but the mug she tried to buy is now showing as out of stock, and the warehouse dashboard lists her order as PENDING. We've had a few of these this week. Every one of them was a declined card.",
   "show": ["src/main/java/com/example/shop/OrderService.java"],
+  "acceptedLines": [
+    "@Transactional",
+    "public ShopOrder placeOrder(String sku, int quantity, String cardNumber) {"
+  ],
   "fixes": [
     {
       "id": "transactional-entry-point",
-      "summary": "Put @Transactional on placeOrder, the method other beans call, and make reserveAndCharge a private helper.",
+      "summary": "Move @Transactional to placeOrder, the method that other beans call.",
       "snippet": "@Transactional\npublic ShopOrder placeOrder(String sku, int quantity, String cardNumber) {\n  ...\n  return reserveAndCharge(sku, quantity, cardNumber);\n}\n\nprivate ShopOrder reserveAndCharge(...) { ... }",
       "correct": true
     },

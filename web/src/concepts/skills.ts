@@ -46,6 +46,7 @@ const skillByConcept: Record<ConceptId, SkillId> = {
   equality: 'fundamentals',
   exceptions: 'fundamentals',
   generics: 'fundamentals',
+  debugging: 'debugging',
   testing: 'debugging',
   timers: 'concurrency',
   async: 'concurrency',

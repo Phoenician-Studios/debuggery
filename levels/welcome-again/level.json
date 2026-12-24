@@ -6,6 +6,7 @@
   "difficulty": "medium",
   "topics": ["Optional", "side effects", "lambdas"],
   "concepts": ["functions", "control-flow"],
+  "lessons": ["java-streams"],
   "minutes": 5,
   "bugReport": "Our bakery's customers get the \"Welcome, nice to meet you\" email every time they sign in. One of them has 31 of them and asked if we've forgotten her. She can still see all her orders, so she does get her own account. It started when we shortened the sign-in code last Tuesday. Since then our list of accounts has grown from 8,000 to 61,000, and we certainly don't have that many customers.",
   "show": [

@@ -31,6 +31,7 @@
     "payments": "Money that was taken off a gift card, and the request it was for.",
     "bookings": "The seats people really got, and the payment each booking belongs to."
   },
+  "acceptedLines": ["public void book(BookingRequest request) throws SeatsTakenException {"],
   "leads": [
     {
       "file": "src/main/java/com/example/theater/SeatsTakenException.java",

@@ -88,3 +88,18 @@ console.log(settings.volume + 1);
 ```
 
 The type says number and the value is a string, so `+` joined them. Data from outside your program needs a check that runs, such as `typeof`, `Number(...)` or a library like Zod.
+
+## Explain it
+
+Answer out loud before you open the points: **what is a discriminated union, and how do you make sure that you've handled every case?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- A union of object types that share a field, and the value of that field says which one it is.
+- Checking the field, often in a `switch`, narrows the value to one type, so only that type's properties are allowed.
+- In the `default` case, assign the value to a variable of type `never`. It compiles only if no case is left.
+- Somebody who adds a new case later gets an error at every such place. That's exhaustiveness checking.
+- It holds for your own code. Data from outside still needs a check that runs.
+
+</details>

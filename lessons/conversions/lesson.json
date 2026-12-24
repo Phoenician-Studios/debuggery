@@ -1,0 +1,12 @@
+{
+  "id": "conversions",
+  "track": "javascript",
+  "order": 8,
+  "stage": "values-and-functions",
+  "buildsOn": ["variables", "strings"],
+  "title": "Type conversion and coercion",
+  "summary": "How a value turns into another type, on purpose or without asking you.",
+  "terms": ["type coercion", "casting", "truthy and falsy", "== vs ===", "parseInt", "Number"],
+  "minutes": 7,
+  "concepts": ["conversions", "equality"]
+}

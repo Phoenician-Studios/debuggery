@@ -6,6 +6,7 @@
   "difficulty": "medium",
   "topics": ["security", "logging", "HTTP headers"],
   "concepts": ["security", "strings"],
+  "lessons": ["strings"],
   "minutes": 6,
   "bugReport": "Alder Tools, one of our partners, asked why somebody had used their API token from an address they don't know. We keep tokens in a password manager, and only two people can open it. Then we searched our logs for the token and found it 14 times, all from the afternoon when Alder's server was down. Everyone in the company can read the logs. In the same log lines, other secrets do say [hidden].",
   "show": ["src/stockSync.ts", "src/redact.ts"],

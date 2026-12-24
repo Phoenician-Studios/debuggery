@@ -28,6 +28,12 @@
     "Today at Airport": "The newest and busiest site. Its Today page is quick.",
     "Month at Elm Road": "The same site as the first plan, but the page that shows the whole month."
   },
+  "acceptedLines": [
+    "return this.db.query<Session>(",
+    "`select charger, started_at::text as \"startedAt\", kwh::float",
+    "from charging_sessions",
+    "[siteId, day],"
+  ],
   "leads": [
     {
       "file": "src/refresh.ts",
@@ -113,7 +119,7 @@
   "preventions": [
     {
       "id": "years-of-data-test",
-      "summary": "Add a test that fills a database with a year and a half of sessions, and checks how many blocks the Today page reads from disk.",
+      "summary": "Add a test with a year and a half of sessions that checks how many blocks the Today page reads.",
       "worth": "best",
       "tradeoff": "The tests only ever had a handful of sessions, and with those every query is quick. Counting blocks gives the same answer on every computer, which timing doesn't. It takes some work to make the data, but any other page can use it too."
     },

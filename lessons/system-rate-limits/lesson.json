@@ -1,7 +1,7 @@
 {
   "id": "system-rate-limits",
   "track": "system-design",
-  "order": 6,
+  "order": 7,
   "stage": "when-traffic-grows",
   "title": "Rate limiting",
   "summary": "Keeping one busy customer from slowing down everyone else.",

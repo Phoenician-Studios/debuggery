@@ -6,9 +6,17 @@
   "difficulty": "medium",
   "topics": ["async/await", "promises", "error handling"],
   "concepts": ["async", "exceptions"],
+  "lessons": ["async"],
   "minutes": 6,
   "bugReport": "The profile service went down for 20 minutes this afternoon and took the account page with it. Every visit was a 500 with \"Error: profile service unavailable\" in the logs. The page is supposed to fall back to the guest view when that service is down. There's a try/catch around the call for exactly this, and there's a test for it, but the test mocks the service throwing.",
   "show": ["src/profile.js"],
+  "leads": [
+    {
+      "file": "src/profile.js",
+      "line": "} catch (error) {",
+      "reply": "This catches everything that's thrown while the try block runs. Is the block still running when the service fails?"
+    }
+  ],
   "fixes": [
     {
       "id": "return-await",

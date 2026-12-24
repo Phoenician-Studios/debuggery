@@ -12,6 +12,9 @@
   "concepts": [
     "references"
   ],
+  "lessons": [
+    "regular-expressions"
+  ],
   "minutes": 6,
   "bugReport": "Customers with two coupons say the second one is always rejected, and support can make it work by asking them to remove the first. One customer pasted the same code three times in a row while chatting with us: it worked, failed, then worked again. Every code they tried is valid and live in the pricing service.",
   "files": [
@@ -39,6 +42,13 @@
     "file": "src/coupons.js",
     "line": 3
   },
+  "leads": [
+    {
+      "file": "src/coupons.js",
+      "line": 7,
+      "reply": "This is the right way to ask. But the same coupon gets a different answer each time, so something changes between two calls. What is it?"
+    }
+  ],
   "probes": [
     {
       "id": "last-index",
