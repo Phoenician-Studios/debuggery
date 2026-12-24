@@ -1,10 +1,10 @@
-import { universeHref } from './bug-hunt/useHashRoute.ts';
+import { homeHref } from './bug-hunt/useHashRoute.ts';
 import { usePageHeading } from './practice/usePageHeading.ts';
 
 interface LostScreenProps {
   /** What was looked for, such as "There’s no problem called “sort-it”." */
   message?: string;
-  /** Somewhere closer than the map to carry on from. */
+  /** Somewhere closer than the home page to carry on from. */
   nearby?: { name: string; href: string };
 }
 
@@ -22,8 +22,8 @@ export function LostScreen({
       </h1>
       <p>{message} The link may be old or missing a letter.</p>
       <p className="notice__actions">
-        <a className="button" href={universeHref}>
-          Go to the map
+        <a className="button" href={homeHref}>
+          Go to the home page
         </a>
         {nearby && <a href={nearby.href}>{nearby.name}</a>}
       </p>

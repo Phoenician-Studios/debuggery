@@ -50,7 +50,7 @@ function Failure({ heading, reason, isOnline }: FailureProps) {
         {isHome(address) ? (
           <a href={universeHref}>Go to the map</a>
         ) : (
-          <a href={homeHref}>Home page</a>
+          <a href={homeHref}>Go to the home page</a>
         )}
       </p>
     </section>

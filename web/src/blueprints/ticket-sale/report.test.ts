@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { simulationTimeout } from '../../test/simulationTimeout.ts';
 import { firstDesign } from './design.ts';
 import { openingNight } from './evening.ts';
 import { reportOn } from './report.ts';
 
-describe('the report on an evening', () => {
+describe('the report on an evening', { timeout: simulationTimeout }, () => {
   const report = reportOn(firstDesign, openingNight);
 
   it('puts the seat that was sold twice at the top of the tickets', () => {

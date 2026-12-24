@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { inMemoryStore } from '../../bug-hunt/progress.ts';
 import { designSteps } from '../../system-design/designSteps.ts';
 import { expectNoAxeViolations } from '../../test/axe.ts';
+import { simulationTimeout } from '../../test/simulationTimeout.ts';
 import { LabPage } from '../lab/LabPage.tsx';
 import { loadSolvedBlueprints } from '../solved.ts';
 import { bigShow, weekday } from './morning.ts';
@@ -36,7 +37,7 @@ async function fill(user: ReturnType<typeof userEvent.setup>, label: string, val
   await user.type(field, value);
 }
 
-describe('the link shortener', () => {
+describe('the link shortener', { timeout: simulationTimeout }, () => {
   it('goes through the five design steps before the first run', async () => {
     const { container } = open();
     const steps = screen

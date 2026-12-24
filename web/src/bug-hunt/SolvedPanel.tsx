@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { CopyableText } from '../CopyableText.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
 import { StarGlyph } from '../galaxy/StarGlyph.tsx';
-import { LessonLinks } from '../lessons/LessonLinks.tsx';
+import { LateLessonLinks } from '../lessons/LateLessonLinks.tsx';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { Prose } from '../parts/Prose.tsx';
@@ -81,7 +81,7 @@ export function SolvedPanel({
           <p className="solved__topics">{level.topics.join(', ')}</p>
         </>
       )}
-      <LessonLinks lessonIds={level.lessons} />
+      <LateLessonLinks lessonIds={level.lessons} />
 
       <NextStopLink next={next} />
       {isFirstBug && next && (

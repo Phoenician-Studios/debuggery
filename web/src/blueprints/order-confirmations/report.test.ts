@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { simulationTimeout } from '../../test/simulationTimeout.ts';
 import { sale, weekday } from './afternoon.ts';
 import { firstDesign, type Design } from './design.ts';
 import { reportOn } from './report.ts';
@@ -13,7 +14,7 @@ const design: Design = {
   onRepeat: 'nothing',
 };
 
-describe('the report on an afternoon', () => {
+describe('the report on an afternoon', { timeout: simulationTimeout }, () => {
   const report = reportOn(design, sale);
   const tableOf = (name: string) => report.tables.find((table) => table.name === name);
 

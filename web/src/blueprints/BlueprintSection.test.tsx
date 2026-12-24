@@ -30,6 +30,6 @@ it('starts each lab with its own design when you go straight from one to another
 
 it('says when there is no such Blueprint', async () => {
   const { container } = render(<BlueprintSection blueprintId="nope" store={inMemoryStore()} />);
-  expect(screen.getByText(/There’s no blueprint called “nope”/)).toBeInTheDocument();
+  expect(screen.getByText(/There’s no lab called “nope”/)).toBeInTheDocument();
   await expectNoAxeViolations(container);
 });
