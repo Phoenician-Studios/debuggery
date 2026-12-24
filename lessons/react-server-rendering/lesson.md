@@ -41,6 +41,8 @@ after hydration: Likes: 5
 the same button: true
 ```
 
+`renderToString` returns the whole page at once. Real servers use a function that streams, such as `renderToPipeableStream`, or leave it to a framework.
+
 The HTML has no trace of `onClick`, because a function can't be sent as text. So the first click did nothing. Hydration ran the component again in the browser, kept the button and connected the handler.
 
 That's the weak spot of server-side rendering. The page looks ready before it is, and everything it needs for hydration still has to be downloaded and run. Effects don't run on the server at all, only in the browser after hydration.
@@ -92,7 +94,9 @@ Welcome back, Ana
   mismatch: false - kept the HTML: true
 ```
 
-Both end with the same text. In the first, React threw the server's HTML away and rendered again, so the work on the server was wasted. React recovers from some mismatches and not from others, so treat each one as a bug.
+Both end with the same text. In the first, React threw the server's HTML away and rendered again, so the work on the server was wasted. It does that up to the nearest `Suspense`, and the rest of the page stays.
+
+If only an attribute differs, such as a class, React keeps the server's value and the page stays wrong. It says so in the console, and only in development. So treat every mismatch as a bug.
 
 These are the usual causes:
 
@@ -101,7 +105,7 @@ These are the usual causes:
 - Something only the browser knows, such as `localStorage` or the width of the window.
 - HTML that isn't valid, such as a `<div>` inside a `<p>`. The browser repairs it, and then it's no longer what React expects.
 
-`Careful` renders what the server rendered first, and changes it in an effect. The visitor may see the change. If the server can know the answer, let it: a [cookie](/#/lessons/cookies) arrives with the request and `localStorage` doesn't. For a part that makes no sense on the server, such as a map, React 19.3 has `use(browser())`. The server then sends the fallback of the nearest `Suspense` instead.
+`Careful` renders what the server rendered first, and changes it in an effect. The visitor may see the change. For one text that always differs, such as a time, `suppressHydrationWarning` tells React to keep the server's text. If the server can know the answer, let it: a [cookie](/#/lessons/cookies) arrives with the request and `localStorage` doesn't. For a part that makes no sense on the server, such as a map, React 19.3 has `use(browser())`. The server then sends the fallback of the nearest `Suspense` instead.
 
 ## Where to make the HTML
 
@@ -112,6 +116,8 @@ These are the usual causes:
 | **Static site generation** (SSG) | Once, in the build | A change needs a new build             |
 
 Client-side rendering suits tools behind a sign-in, server-side rendering suits pages that differ for each visitor, and static generation suits articles and documentation.
+
+Interviewers use the names of the [measurements](/#/lessons/browser-rendering) here. HTML from a server improves **First Contentful Paint** (FCP), the moment when the first text or image shows. The work of hydration can make **Interaction to Next Paint** (INP) worse, which is how long the slowest click or key press takes to show.
 
 A static page is the fastest of the three, because a CDN can send it from nearby. Frameworks also mix them. Next.js can make a static page again after a set time, which it calls **incremental static regeneration**.
 
@@ -125,7 +131,9 @@ Hydration has a cost: the code of every component goes to the browser, even of o
 
 It can't use state, effects or event handlers. For those you need a **Client Component**, in a file that starts with `'use client'`. That line marks where the browser's part begins, and everything the file imports belongs to it too. So put it as far down as you can: on the button, not on the page.
 
-The name misleads people. Client Components are rendered on the server as well, for the first HTML, and then hydrated. Server Components need a framework that supports them, such as Next.js.
+The border follows imports, not nesting. A Client Component can show a Server Component that it gets as `children`. Props that cross the border have to be **serializable**, which means React can send them as data. An ordinary function isn't.
+
+The name "Client Component" misleads people. Client Components are rendered on the server as well, for the first HTML, and then hydrated. Server Components need a framework that supports them, such as Next.js.
 
 ## Explain it
 
