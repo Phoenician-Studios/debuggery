@@ -247,6 +247,21 @@ Migrations are the numbered SQL files in `worker/migrations`. One that merges to
 
 The old code keeps running for a moment after a migration, and comes back if a release is rolled back. So each migration has to work with the release before it: add a column in one release, and remove the old one in a later release.
 
+### Knowing when the live site breaks
+
+`.github/workflows/live-site.yml` checks debuggery.io once an hour and after every release: the home page and its scripts load, the API can read its database, and the page names the commit at the head of `production`. After a release it also runs the browser tests against the site. It tries for ten minutes before it fails, so a slow deploy or one lost request doesn't raise an alarm.
+
+A failed run makes GitHub email whoever last changed the workflow's schedule, or after a release, whoever merged it. That needs "Actions" switched on under [notification settings](https://github.com/settings/notifications). The run names what failed. GitHub stops the schedule when a public repo has had no activity for 60 days.
+
+To stop the emails, open Actions > Live site on GitHub and choose Disable workflow. None of these checks count as plays, because the site leaves automated browsers out. To run the same check yourself, use `pnpm site:check https://debuggery.io <commit>`.
+
+When it fails:
+
+- **It serves the wrong commit.** The deploy failed or is still running. Look at the build in Cloudflare, under the Worker's Deployments. The old release is still up, so there's nothing to roll back. After a rollback in Cloudflare this is expected, until `production` is reverted too.
+- **Scripts or pages are missing, or the browser tests fail, right after a release.** The release is bad. Roll it back.
+- **Nothing answers, and there was no release.** Look at [Cloudflare's status page](https://www.cloudflarestatus.com) first. Rolling back won't help if the trouble is theirs.
+- **Only `/api/health` fails.** The database or a migration is the problem. The game still works without the API, so take the time to read the Worker's logs.
+
 ### Rolling back a release
 
 1. In Cloudflare, open Workers & Pages, then the site's Worker, then Deployments. On the version before the broken one, choose the three dots, then Rollback. Check the two version ids and confirm. The old build is live within seconds.

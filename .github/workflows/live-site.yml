@@ -1,0 +1,41 @@
+name: Live site
+
+# When this fails, GitHub emails whoever released (after a release) or whoever last changed the
+# schedule below (the rest of the time). The README says what to do then.
+on:
+  push:
+    branches: [production]
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-site
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check that debuggery.io is up and serves the production branch
+        run: |
+          commit=$(git ls-remote origin refs/heads/production | cut -f1)
+          pnpm site:check https://debuggery.io "$commit"
+      - name: Play the new release in a real browser
+        if: github.event_name == 'push'
+        env:
+          SITE_URL: https://debuggery.io
+        run: |
+          pnpm test:browser:setup
+          pnpm test:browser --retries=1
