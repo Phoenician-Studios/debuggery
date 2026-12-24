@@ -8,6 +8,8 @@ import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
 import { nextStop } from '../galaxy/nextStop.ts';
 import { loadTravelLog, persistTravelLog, withUnlocked } from '../galaxy/travelLog.ts';
 import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
+import { loadSolvedBlueprints } from '../blueprints/solved.ts';
+import { forgetBlueprints, startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
 import { forgetRead, loadRead } from '../lessons/readLessons.ts';
 import { loadSolved } from '../problems/notebook.ts';
 import { forgetCaseFiles, startedIncidentIds } from '../incidents/caseFile.ts';
@@ -126,6 +128,7 @@ export function BugHunt({
     replaceProgress(store, noProgress);
     forgetRead(store);
     forgetCaseFiles(store);
+    forgetBlueprints(store);
     setBestScores({});
     // Admin view is a setting, not progress, so it stays.
     setTravelLog({ ...travelLog, unlockedIds: [] });
@@ -178,7 +181,9 @@ export function BugHunt({
           travelLog.unlockedIds.length > 0 ||
           loadSolved(store).length > 0 ||
           loadRead(store).length > 0 ||
-          startedIncidentIds(store).length > 0
+          startedIncidentIds(store).length > 0 ||
+          loadSolvedBlueprints(store).length > 0 ||
+          startedBlueprintIds(store).length > 0
         }
         onReset={resetProgress}
         account={account}
