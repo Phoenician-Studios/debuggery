@@ -23,7 +23,9 @@ const nearMissCode = import.meta.glob<string>('../../../problems/*/near-misses/*
 const timeLimit = 30_000;
 
 describe('the coding problems in the browser runner', () => {
-  it.concurrent.each(wholeProblems.map((problem) => [problem.id, problem] as const))(
+  // One at a time, because Node can run timers out of order when Problems share them on a busy
+  // machine. It handles every overdue timer of one length before the next length, whichever was due first.
+  it.each(wholeProblems.map((problem) => [problem.id, problem] as const))(
     'accepts the solution to %s and nothing else',
     async (id, problem) => {
       const solved = await runInPlace(projectFor(problem, problem.solution));
