@@ -513,7 +513,8 @@ main {
 
 .galaxy-map__clearing {
   position: absolute;
-  inset: var(--header-height) 0 1rem;
+  /* Stops above the row of buttons. */
+  inset: var(--header-height) 0 4.25rem;
 }
 
 .galaxy-map__lines line {
@@ -646,7 +647,15 @@ main {
   }
 }
 
-/* The smallest ones don't have room for that name either. */
+/* A short or very narrow one doesn't have room for that name either. */
+@media (width < 60rem) {
+  [data-layout='small'] .map-signal .map-signal__name,
+  [data-layout='wide'] .map-signal .map-signal__name {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 @media (max-width: 22rem) {
   .map-signal .map-signal__name {
     opacity: 0;
@@ -787,16 +796,14 @@ main {
 /* The map's own bottom corner: it's 62svh tall here, and at least 20rem. */
 .map-corner {
   position: absolute;
-  top: calc(max(62svh, 20rem) - 6.75rem);
+  top: calc(max(62svh, 20rem) - 3.5rem);
   right: 1rem;
   z-index: 2;
 }
 
 .map-controls {
   display: grid;
-  grid-template-columns: auto auto;
   grid-auto-flow: column;
-  grid-template-rows: auto auto;
   gap: 0.5rem;
 }
 
@@ -805,7 +812,7 @@ main {
   right: 0;
   bottom: calc(100% + 0.75rem);
   /* As tall as the page above the controls, which matters on a short phone. */
-  max-height: calc(max(62svh, 20rem) - 8.25rem);
+  max-height: calc(max(62svh, 20rem) - 5rem);
   overflow-y: auto;
   width: 17rem;
   padding: 1rem 1.25rem;
@@ -1249,8 +1256,6 @@ main {
   }
 
   .map-controls {
-    grid-template-columns: auto;
-    grid-template-rows: none;
     grid-auto-flow: row;
   }
 

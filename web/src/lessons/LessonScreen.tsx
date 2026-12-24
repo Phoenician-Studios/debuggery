@@ -1,5 +1,6 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { relatedBy } from '../concepts/concepts.ts';
+import { ExperimentSlot } from '../experiments/ExperimentSlot.tsx';
 import { problemHref, trackHref } from '../practice/practiceRoute.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
@@ -44,6 +45,8 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
           <ProseHtml key={index} html={part.html} />
         ) : part.kind === 'walkthrough' ? (
           <LessonDrawing key={index} name={part.name} />
+        ) : part.kind === 'experiment' ? (
+          <ExperimentSlot key={index} name={part.name} />
         ) : !track.runsInBrowser ? (
           <ReadOnlyExample
             key={index}
