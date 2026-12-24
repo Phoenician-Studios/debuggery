@@ -1,7 +1,7 @@
 {
   "id": "db-lost-updates",
   "track": "databases",
-  "order": 4,
+  "order": 5,
   "stage": "two-people-at-once",
   "buildsOn": ["db-constraints"],
   "title": "Lost updates",
