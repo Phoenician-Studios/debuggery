@@ -29,9 +29,11 @@ import {
   incidentsHref,
   levelHref,
   universeHref,
-  useHashRoute,
+  parseRoute,
+  useHash,
 } from './useHashRoute.ts';
 
+const LevelListScreen = lazy(() => import('../level-list/LevelListScreen.tsx'));
 const IncidentPage = lazy(() => import('../incidents/IncidentPage.tsx'));
 
 const chart = chartGalaxies(chartedGalaxies, levels);
@@ -65,7 +67,8 @@ export function BugHunt({
   onReset,
   account,
 }: BugHuntProps) {
-  const route = useHashRoute();
+  const hash = useHash();
+  const route = parseRoute(hash);
   const [store] = useState(() => givenStore ?? browserStore());
   const [bestScores, setBestScores] = useState(() => loadProgress(store).bestScores);
   const [travelLog, setTravelLog] = useState(() => loadProgress(store).travelLog);
@@ -77,6 +80,10 @@ export function BugHunt({
     setTravelLog(loaded.travelLog);
   }
   const [lastLevelId, setLastLevelId] = useState<string>();
+  /** The list with its filters, if the player came to a Level from there. */
+  const [listHref, setListHref] = useState<string>();
+  if (route.screen === 'list' && listHref !== hash) setListHref(hash);
+  if (route.screen === 'map' && listHref) setListHref(undefined);
   /** A star lit for the first time, until the map has shown it going off. */
   const [newlyLitLevelId, setNewlyLitLevelId] = useState<string>();
   const openGalaxies = useMemo(
@@ -133,6 +140,21 @@ export function BugHunt({
   }
 
   if (route.screen === 'lost') return <LostScreen />;
+
+  if (route.screen === 'list') {
+    return (
+      <LoadBoundary>
+        <Suspense fallback={<Loading shape="list" />}>
+          <LevelListScreen
+            chart={chart}
+            openGalaxies={openGalaxies}
+            bestScores={bestScores}
+            cameFromLevelId={lastLevelId}
+          />
+        </Suspense>
+      </LoadBoundary>
+    );
+  }
 
   if (route.screen === 'map') {
     if (route.galaxyId && !findGalaxy(route.galaxyId)) {
@@ -198,16 +220,15 @@ export function BugHunt({
   const home = chart.find(({ stars }) => stars.some((star) => star.level === level));
   // A shared link can lead into a galaxy this player hasn't opened yet.
   const canGoHome = home && openGalaxies.includes(home.galaxy);
+  const wayToMap = canGoHome
+    ? { name: home.galaxy.name, href: galaxyHref(home.galaxy.id) }
+    : { name: 'All galaxies', href: universeHref };
   return (
     <LevelPage
       // A fresh round whenever the player switches Level.
       key={level.id}
       level={level}
-      wayBack={
-        canGoHome
-          ? { name: home.galaxy.name, href: galaxyHref(home.galaxy.id) }
-          : { name: 'All galaxies', href: universeHref }
-      }
+      wayBack={listHref ? { name: 'All bugs', href: listHref } : wayToMap}
       next={nextStop(chart, openGalaxies, bestScores, level.id)}
       onSolved={recordSolve}
     />

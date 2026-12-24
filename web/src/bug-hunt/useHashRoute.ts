@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 /** Where in Bug Hunt the player is, read from the URL's hash. */
 export type Route =
   | { screen: 'map'; galaxyId?: string }
+  | { screen: 'list' }
   | { screen: 'level'; levelId: string }
   | { screen: 'incident'; incidentId: string }
   | { screen: 'admin' }
@@ -14,6 +15,8 @@ const galaxyPath = /^#\/galaxy\/([a-z0-9-]+)$/;
 
 export const homeHref = '#/';
 export const universeHref = '#/bug-hunt';
+/** Every Level in a list. Its filters come after a question mark. */
+export const levelListHref = '#/bugs';
 export const incidentsHref = '#/incidents';
 export const adminHref = '#/admin';
 export const privacyHref = '#/privacy';
@@ -32,6 +35,7 @@ export function incidentHref(incidentId: string): string {
 
 /** An address that leads nowhere is `lost`, which has a page of its own. */
 export function parseRoute(hash: string): Route {
+  if (hash.split('?')[0] === levelListHref) return { screen: 'list' };
   if (hash === adminHref) return { screen: 'admin' };
   const levelId = levelPath.exec(hash)?.[1];
   if (levelId) return { screen: 'level', levelId };

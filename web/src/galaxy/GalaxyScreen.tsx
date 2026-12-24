@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { findLevel, firstLevelId } from '../bug-hunt/catalog.ts';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { difficultyColors } from '../difficulty/difficulty.ts';
@@ -12,8 +11,9 @@ import { findGalaxy, type ChartedGalaxy } from './galaxies.ts';
 import { GalaxyMap } from './GalaxyMap.tsx';
 import { LockedGalaxyDialog } from './LockedGalaxyDialog.tsx';
 import { loadRecording } from '../levels/loadRecording.ts';
-import { nextStop, type NextStop } from './nextStop.ts';
+import { nextStop } from './nextStop.ts';
 import { GalaxyIndex, UniverseIndex } from './StarIndex.tsx';
+import { suggestedLevel } from './suggestedLevel.ts';
 import type { MapView } from './views.ts';
 
 /** Long enough to fly in, watch the star go off and take it in. */
@@ -129,10 +129,9 @@ export function GalaxyScreen({
       openGalaxies,
       bestScores,
     );
-  const firstLevel = Object.keys(bestScores).length === 0 ? findLevel(firstLevelId) : undefined;
-  const next: NextStop<LevelSummary> | null = firstLevel
-    ? { kind: 'star', level: firstLevel }
-    : (nextHere ?? nextStop(chart, openGalaxies, bestScores));
+  const isNewcomer = Object.keys(bestScores).length === 0;
+  const nextLevel =
+    (isNewcomer ? undefined : nextHere?.level) ?? suggestedLevel(chart, openGalaxies, bestScores);
   const links = {
     onHighlight: setHighlightedLevelId,
     onTravel: hasMotion ? travelTo : null,
@@ -168,7 +167,7 @@ export function GalaxyScreen({
             galaxy={galaxy}
             chart={chart}
             bestScores={bestScores}
-            next={next}
+            next={nextLevel}
             links={links}
             openConstellationId={openConstellationId}
             onOpenConstellation={zoomTo}
@@ -178,7 +177,7 @@ export function GalaxyScreen({
             chart={chart}
             openGalaxyIds={openGalaxyIds}
             bestScores={bestScores}
-            next={next}
+            next={nextLevel}
             links={links}
             isAdmin={isAdmin}
             hasProgress={hasProgress}

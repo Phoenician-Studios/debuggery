@@ -11,6 +11,7 @@ import {
   homeHref,
   incidentsHref,
   levelHref,
+  levelListHref,
   universeHref,
 } from './bug-hunt/useHashRoute.ts';
 import { progressHref } from './menu/places.ts';
@@ -67,6 +68,7 @@ describe('App', () => {
 
   it.each<[string, string, string]>([
     [universeHref, 'Find the bug', 'Bug Hunt'],
+    [levelListHref, 'Bug Hunt', 'Bug Hunt'],
     [incidentsHref, 'Incidents', 'Incidents'],
     [labsHref, 'Labs', 'Labs'],
     [learnHref, 'Learn', 'Learn'],
@@ -78,7 +80,8 @@ describe('App', () => {
     goTo(address);
     const { container } = render(<App />);
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
-    const current = container.querySelectorAll('nav [aria-current]');
+    const menu = screen.getByRole('navigation', { name: 'Main' });
+    const current = menu.querySelectorAll('[aria-current]');
     expect([...current].map(({ textContent }) => textContent)).toEqual([section]);
     await expectNoAxeViolations(container);
   });
