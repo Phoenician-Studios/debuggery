@@ -1,3 +1,6 @@
+import type { Following } from './following.ts';
+import { NamedText } from './NamedText.tsx';
+import { rowMentions } from './names.ts';
 import { PinButton } from './PinButton.tsx';
 import { cellText, rowPin, type PinBoard } from './pins.ts';
 import type { EvidenceTable } from './recording.ts';
@@ -6,9 +9,10 @@ interface DatabaseEvidenceProps {
   about: string;
   tables: readonly EvidenceTable[];
   pinBoard: PinBoard;
+  following: Following;
 }
 
-export function DatabaseEvidence({ about, tables, pinBoard }: DatabaseEvidenceProps) {
+export function DatabaseEvidence({ about, tables, pinBoard, following }: DatabaseEvidenceProps) {
   return (
     <>
       <p className="evidence__about">{about}</p>
@@ -40,7 +44,13 @@ export function DatabaseEvidence({ about, tables, pinBoard }: DatabaseEvidencePr
                 {table.rows.map((row) => {
                   const pin = rowPin(table, row);
                   return (
-                    <tr key={pin.id} data-pinned={pinBoard.isPinned(pin.id)}>
+                    <tr
+                      key={pin.id}
+                      data-pinned={pinBoard.isPinned(pin.id)}
+                      data-followed={
+                        following.current !== null && rowMentions(row, following.current)
+                      }
+                    >
                       <td>
                         <PinButton
                           isPinned={pinBoard.isPinned(pin.id)}
@@ -50,7 +60,11 @@ export function DatabaseEvidence({ about, tables, pinBoard }: DatabaseEvidencePr
                       </td>
                       {row.map((value, index) => (
                         <td key={table.columns[index]} data-empty={value === null}>
-                          {cellText(value)}
+                          {typeof value === 'string' ? (
+                            <NamedText text={value} following={following} />
+                          ) : (
+                            cellText(value)
+                          )}
                         </td>
                       ))}
                     </tr>

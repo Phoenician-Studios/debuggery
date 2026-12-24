@@ -82,6 +82,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Pin**: a log line, row or deploy the player keeps beside the steps. Pins are never scored.
 
+**Trail**: everything in an Incident's Evidence that mentions the name the player follows and has a time, in order. It never says what matters. _Avoid:_ timeline (that's the debrief's account of what happened).
+
 **Prevention**: a change that would stop an Incident happening again, or catch it sooner. Several can be worth doing, so each one explains its trade-off.
 
 **Blueprint**: a system design problem you can run. The player repairs a weak design, a simulation plays a busy evening against it, and the results show what broke. Not a Level, not scored, and it opens no Galaxy. _Avoid:_ diagram, simulation (that's the part that plays the evening), Problem (those are code).

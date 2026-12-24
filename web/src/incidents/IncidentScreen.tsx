@@ -11,6 +11,8 @@ import { DatabaseEvidence } from './DatabaseEvidence.tsx';
 import { Debrief } from './Debrief.tsx';
 import { DeploysEvidence } from './DeploysEvidence.tsx';
 import { describeLatest, isMiss } from './feedback.ts';
+import { FollowBar } from './FollowBar.tsx';
+import type { Following } from './following.ts';
 import { HintList } from './HintList.tsx';
 import {
   currentScore,
@@ -22,11 +24,13 @@ import {
 } from './investigation.ts';
 import { LogsEvidence } from './LogsEvidence.tsx';
 import { dayAndTime } from './moments.ts';
+import { buildTrail, countMentions, findNames } from './names.ts';
 import { PinList } from './PinList.tsx';
 import type { PinBoard } from './pins.ts';
 import type { IncidentRecording } from './recording.ts';
 import { costs } from './scoring.ts';
 import { Steps } from './Steps.tsx';
+import { Trail } from './Trail.tsx';
 import { Tabs, type Tab } from '../evidence/Tabs.tsx';
 import './incidents.css';
 
@@ -46,6 +50,8 @@ export function IncidentScreen({ incident, wayBack, easierBug, onResolved }: Inc
     newInvestigation,
   );
   const [evidence, setEvidence] = useState<EvidenceKind>('logs');
+  const [followed, setFollowed] = useState<string | null>(null);
+  const names = useMemo(() => findNames(incident), [incident]);
   const headingRef = usePageHeading();
   const { stage, moves } = investigation;
   const score = currentScore(investigation);
@@ -62,27 +68,48 @@ export function IncidentScreen({ incident, wayBack, easierBug, onResolved }: Inc
     isPinned: (pinId) => isPinned(investigation, pinId),
     toggle: (pin) => dispatch({ type: 'toggle-pin', pin }),
   };
+  const following: Following = {
+    names,
+    current: followed,
+    toggle: (name) => setFollowed(name === followed ? null : name),
+  };
+  const mentions = followed === null ? null : countMentions(incident, followed);
+  const mentionsIn = (kind: Exclude<EvidenceKind, 'code'>) =>
+    mentions ? { value: mentions[kind], of: `with ${followed}` } : undefined;
   const tabs: Tab<EvidenceKind>[] = [
     {
       id: 'logs',
       name: 'Logs',
-      content: <LogsEvidence guide={incident.guide} logs={incident.logs} pinBoard={pinBoard} />,
+      count: mentionsIn('logs'),
+      content: (
+        <LogsEvidence
+          guide={incident.guide}
+          logs={incident.logs}
+          pinBoard={pinBoard}
+          following={following}
+        />
+      ),
     },
     {
       id: 'database',
       name: 'Database',
+      count: mentionsIn('database'),
       content: (
         <DatabaseEvidence
           about={incident.guide.database}
           tables={incident.tables}
           pinBoard={pinBoard}
+          following={following}
         />
       ),
     },
     {
       id: 'deploys',
       name: 'Deploys',
-      content: <DeploysEvidence deploys={incident.deploys} pinBoard={pinBoard} />,
+      count: mentionsIn('deploys'),
+      content: (
+        <DeploysEvidence deploys={incident.deploys} pinBoard={pinBoard} following={following} />
+      ),
     },
     {
       id: 'code',
@@ -135,7 +162,9 @@ export function IncidentScreen({ incident, wayBack, easierBug, onResolved }: Inc
           <h2 id="evidence-heading" className="visually-hidden">
             Evidence
           </h2>
+          <FollowBar {...following} />
           <Tabs label="Evidence" tabs={tabs} current={evidence} onChange={setEvidence} />
+          {followed !== null && <Trail name={followed} entries={buildTrail(incident, followed)} />}
         </section>
       </div>
 

@@ -104,7 +104,7 @@ describe('an incident', () => {
   it('keeps the filter while the player looks at other evidence', async () => {
     const { user } = await openIncident();
     await user.type(screen.getByLabelText('Show lines with'), 'nothing like this');
-    expect(screen.getByText(/No lines contain all of that/)).toBeInTheDocument();
+    expect(screen.getByText(/No lines match all of that/)).toBeInTheDocument();
 
     const logs = screen.getByRole('tab', { name: 'Logs' });
     await user.click(logs);
@@ -115,6 +115,56 @@ describe('an incident', () => {
     await user.keyboard('{ArrowRight}');
     expect(logs).toHaveFocus();
     expect(screen.getByLabelText('Show lines with')).toHaveValue('nothing like this');
+  });
+
+  it('follows a name through all the evidence, in time order', async () => {
+    const { user, container } = await openIncident();
+    await user.type(screen.getByLabelText('Show lines with'), 'F-2046');
+    const [name] = screen.getAllByRole('button', { name: 'F-2046' });
+    if (!name) throw new Error('F-2046 has to be in the logs');
+    await user.click(name);
+
+    expect(name).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('combobox', { name: 'Follow a name' })).toHaveValue('F-2046');
+    expect(screen.getByRole('tab', { name: 'Database 4 with F-2046' })).toBeInTheDocument();
+    const trail = screen.getByRole('region', { name: 'F-2046, in time order' });
+    const times = within(trail)
+      .getAllByRole('listitem')
+      .map((item) => item.querySelector('time')?.dateTime ?? '');
+    expect(times).toEqual([...times].sort());
+
+    await user.click(screen.getByRole('tab', { name: /^Database/ }));
+    expect(screen.getByRole('row', { name: /ch_707/ })).toHaveAttribute('data-followed', 'true');
+    expect(screen.getByRole('row', { name: /ch_701 F-2040/ })).toHaveAttribute(
+      'data-followed',
+      'false',
+    );
+    await expectNoAxeViolations(container);
+  });
+
+  it('follows a name with the keyboard alone, and stops again', async () => {
+    const { user } = await openIncident();
+    const list = screen.getByRole('combobox', { name: 'Follow a name' });
+    await user.selectOptions(list, 'F-2046');
+    expect(screen.getByRole('heading', { name: 'F-2046, in time order' })).toBeInTheDocument();
+    for (const name of screen.getAllByRole('button', { name: 'F-2046' })) {
+      expect(name).toHaveAttribute('tabindex', '-1');
+    }
+
+    await user.click(screen.getByRole('button', { name: 'Stop following' }));
+    expect(screen.queryByRole('heading', { name: /in time order/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Database' })).toBeInTheDocument();
+    await user.selectOptions(list, 'F-2046');
+    await user.selectOptions(list, '');
+    expect(screen.queryByRole('heading', { name: /in time order/ })).not.toBeInTheDocument();
+  });
+
+  it('can show only the warnings and errors', async () => {
+    const { user } = await openIncident();
+    expect(screen.getAllByText('INFO').length).toBeGreaterThan(0);
+    await user.click(screen.getByRole('checkbox', { name: 'Only warnings and errors' }));
+    expect(screen.queryByText('INFO')).not.toBeInTheDocument();
+    expect(screen.getAllByText('WARN').length).toBeGreaterThan(0);
   });
 
   it('has a page for an incident that does not exist', () => {
