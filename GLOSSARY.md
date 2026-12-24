@@ -18,6 +18,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Signal**: an Incident's place on the map, outside every Galaxy. It sends out rings until the Incident is resolved. _Avoid:_ star, alert (that's the message an Incident opens with).
 
+**Level list**: every Level in one list, to search and filter. The other way to see Bug Hunt besides the map. _Avoid:_ catalog, table, Star index (that's the list beside the map).
+
 **Star index**: the list beside the map, with every link the map has. _Avoid:_ sidebar, menu.
 
 **Bug report**: what a user or teammate saw go wrong, written the way they would file it. It describes symptoms, never the cause.
@@ -67,6 +69,10 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 **Skill**: one of the areas an engineer gets better at, such as Databases. Every Concept belongs to one, and an item trains the Skill of its first Concept. The list is in `web/src/concepts/skills.ts`. _Avoid:_ category, competency.
 
 **Runner**: the part of the site that runs the player's code and its tests in their own browser.
+
+**Practice**: playing a Level in Quick mode with nothing scored. Probes and wrong guesses are free, and solving it still lights the Star. _Avoid:_ easy mode, training.
+
+**Scored round**: playing a Level in Quick mode for a best score out of 100. _Avoid:_ challenge, ranked.
 
 **Quick mode**: playing a Level in the browser with Probes, then a Fix option or a Written fix. Trains diagnosis.
 

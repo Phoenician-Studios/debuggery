@@ -1,6 +1,6 @@
 import type { BestScores } from '../bug-hunt/progress.ts';
 import type { ChartedConstellation } from './chart.ts';
-import { chartedGalaxies, type ChartedGalaxy } from './galaxies.ts';
+import { chartedGalaxies, findChartedGalaxy, type ChartedGalaxy } from './galaxies.ts';
 
 type Chart = readonly ChartedConstellation<{ id: string }>[];
 
@@ -45,4 +45,26 @@ export function openGalaxiesFor(
   return chartedGalaxies.filter(
     ({ id, unlock }) => !unlock || isAdmin || unlockedIds.includes(id) || earned.includes(id),
   );
+}
+
+/** What still has to happen before a galaxy opens. */
+export interface Lock extends GalaxyProgress {
+  /** The name of the galaxy to finish. */
+  byFinishing: string;
+}
+
+/** What keeps a Level closed, or null when the player can go there. */
+export function lockOn(
+  levelId: string,
+  chart: Chart,
+  openGalaxies: readonly ChartedGalaxy[],
+  scores: BestScores,
+): Lock | null {
+  const home = chart.find(({ stars }) => stars.some(({ level }) => level.id === levelId))?.galaxy;
+  if (!home?.unlock || openGalaxies.includes(home)) return null;
+  const { byFinishing } = home.unlock;
+  return {
+    byFinishing: findChartedGalaxy(byFinishing)?.name ?? byFinishing,
+    ...progressIn(byFinishing, chart, scores),
+  };
 }

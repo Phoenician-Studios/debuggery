@@ -4,11 +4,13 @@ import { comfortAfter, describeLatest } from './feedback.ts';
 const withProbes = { hasUnopenedProbes: true };
 
 it('says what a lead costs and why the line is fine', () => {
-  expect(describeLatest({ moves: ['lead'], reply: 'It has to ship.' })).toBe(
+  expect(describeLatest({ moves: ['lead'], reply: 'It has to ship.' }, true)).toBe(
     'Not quite. −5. It has to ship.',
   );
-  expect(describeLatest({ moves: ['wrong-line'], reply: null })).toBe('That line is fine. −15.');
-  expect(describeLatest({ moves: [], reply: null })).toBe('');
+  expect(describeLatest({ moves: ['wrong-line'], reply: null }, true)).toBe(
+    'That line is fine. −15.',
+  );
+  expect(describeLatest({ moves: [], reply: null }, true)).toBe('');
 });
 
 it('is kind on the second miss only, whatever came in between', () => {
@@ -33,5 +35,16 @@ it('suggests something the player can still do', () => {
   expect(comfortAfter(misses, { hasUnopenedProbes: false })).toMatch(/what the probes show/);
   expect(comfortAfter(['wrong-line', 'right-line', 'wrong-fix'], withProbes)).toMatch(
     /a case the fix misses/,
+  );
+});
+
+it('leaves the price out in practice', () => {
+  const said = (move: 'probe' | 'wrong-line' | 'wrong-fix') =>
+    describeLatest({ moves: [move], reply: null }, false);
+  expect(said('probe')).toBe('Probe opened.');
+  expect(said('wrong-line')).toBe('That line is fine.');
+  expect(said('wrong-fix')).toBe('That fix still fails the hidden tests.');
+  expect(describeLatest({ moves: ['lead'], reply: 'Look again.' }, false)).toBe(
+    'Not quite. Look again.',
   );
 });

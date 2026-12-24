@@ -37,6 +37,8 @@ async function findTheBug(onLevel: Recording = level) {
   const onSolved = vi.fn();
   const { container } = render(
     <LevelScreen
+      startsScored
+      onScoredChange={() => undefined}
       level={onLevel}
       wayBack={{ name: 'Map', href: '#/' }}
       next={null}
@@ -169,6 +171,8 @@ describe('Writing your own fix', () => {
     const onSolved = vi.fn();
     render(
       <LevelScreen
+        startsScored
+        onScoredChange={() => undefined}
         level={level}
         wayBack={{ name: 'Map', href: '#/' }}
         next={null}
