@@ -20,6 +20,8 @@ export interface EveningReport {
   targets: TargetResult[];
   weakSpots: WeakSpot[];
   samples: Sample[];
+  /** 95 of 100 requests took this many seconds or less. */
+  answeredWithin: number;
   stories: Story[];
   logs: LogLine[];
   tables: Table[];
@@ -53,6 +55,7 @@ export function reportOn(design: Design, evening: Evening): EveningReport {
     targets,
     weakSpots: findWeakSpots(outcome, targets),
     samples: outcome.samples,
+    answeredWithin: outcome.answeredWithin,
     stories,
     logs: logsToShow(outcome, stories),
     tables: [ticketsTable(outcome), seatsTable(outcome)],

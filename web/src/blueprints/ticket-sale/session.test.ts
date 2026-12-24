@@ -15,6 +15,7 @@ const reportWith = (isMet: boolean): EveningReport => ({
   targets: [{ id: 'sells', isMet, actual: 0 }],
   weakSpots: [],
   samples: [],
+  answeredWithin: 0,
   stories: [],
   logs: [],
   tables: [],
