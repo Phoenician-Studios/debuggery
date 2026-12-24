@@ -1,12 +1,19 @@
+import { AccountPanel } from '../account/AccountPanel.tsx';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
+import type { Account } from '../progress-sync/useAccount.ts';
 import { overviewOf, type Activity } from './activities.ts';
 import '../practice/practice.css';
 import './progress.css';
 
+interface ProgressScreenProps {
+  store: KeyValueStore;
+  account: Pick<Account, 'session' | 'saveStatus' | 'signOut'>;
+}
+
 /** What the player has solved and read, what they left half done and what comes next. */
-export default function ProgressScreen({ store }: { store: KeyValueStore }) {
+export default function ProgressScreen({ store, account }: ProgressScreenProps) {
   const headingRef = usePageHeading();
   const { unfinished, practice, reading } = overviewOf(store);
   const hasStarted = [...practice, reading].some(({ parts }) => parts.some(({ isDone }) => isDone));
@@ -17,9 +24,13 @@ export default function ProgressScreen({ store }: { store: KeyValueStore }) {
       </h1>
       <p>
         {hasStarted || unfinished.length > 0
-          ? 'Every light is something you’ve finished. It’s saved in this browser.'
-          : 'Nothing finished yet. Each thing you solve or read lights up here, saved in this browser.'}
+          ? 'Every light is something you’ve finished.'
+          : 'Nothing finished yet. Each thing you solve or read lights up here.'}{' '}
+        {account.session?.player
+          ? 'Your account keeps your scores and solved problems. Labs, lessons and anything half done stay in this browser.'
+          : 'It’s saved in this browser.'}
       </p>
+      <AccountPanel account={account} />
       {unfinished.length > 0 && (
         <section aria-labelledby="unfinished-heading">
           <h2 id="unfinished-heading">Left half done</h2>
