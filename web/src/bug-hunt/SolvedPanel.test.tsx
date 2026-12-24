@@ -52,12 +52,12 @@ describe('SolvedPanel', () => {
     const { container } = renderPanel(cleanRound, named);
     expect(screen.getByText('Kind of bug: Off-by-one error.')).toBeInTheDocument();
     expect(screen.getByText(definition)).toBeInTheDocument();
-    expect(screen.queryByText('What this one was about')).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Topics' })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
     cleanup();
 
     renderPanel(cleanRound, { ...level, pattern: undefined });
-    expect(screen.getByText('What this one was about')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Topics' })).toBeInTheDocument();
     expect(screen.getByText(level.topics.join(', '))).toBeInTheDocument();
     expect(screen.queryByText(/^Kind of bug/)).not.toBeInTheDocument();
   });
@@ -73,7 +73,7 @@ describe('SolvedPanel', () => {
   it('says when nothing cost any points', () => {
     renderPanel();
     expect(screen.getByRole('heading', { name: 'Solved, 100/100' })).toHaveFocus();
-    expect(screen.getByText('No Probes and no wrong guesses.')).toBeInTheDocument();
+    expect(screen.getByText('Nothing inspected, no wrong guesses.')).toBeInTheDocument();
   });
 
   it('explains a score that would have been lower than the least a solve is worth', () => {

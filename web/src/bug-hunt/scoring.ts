@@ -25,15 +25,14 @@ export interface Charge {
 /** What the score lost points for, leaving out anything that cost nothing. */
 export function chargesFor({ probesOpened, leads, wrongLines, wrongFixes }: RoundCosts): Charge[] {
   return [
-    charge(probesOpened, 'Probe', scoringRules.perProbe),
-    charge(leads, 'reasonable guess', scoringRules.perLead),
+    charge(probesOpened, 'value inspected', scoringRules.perProbe, 'values inspected'),
+    charge(leads, 'reasonable guess', scoringRules.perLead, 'reasonable guesses'),
     charge(wrongLines, 'wrong line', scoringRules.perWrongLine),
-    charge(wrongFixes, 'wrong fix', scoringRules.perWrongFix),
+    charge(wrongFixes, 'wrong fix', scoringRules.perWrongFix, 'wrong fixes'),
   ].filter(({ points }) => points > 0);
 }
 
-function charge(count: number, name: string, pointsEach: number): Charge {
-  const plural = /[sx]$/.test(name) ? `${name}es` : `${name}s`;
+function charge(count: number, name: string, pointsEach: number, plural = `${name}s`): Charge {
   return { what: `${count} ${count === 1 ? name : plural}`, points: count * pointsEach };
 }
 

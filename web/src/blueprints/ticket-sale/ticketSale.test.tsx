@@ -102,6 +102,15 @@ describe('the ticket sale', () => {
     expect(folds()).toEqual([false, false, false]);
   });
 
+  it('gives what broke its official name, but only after a run', async () => {
+    const { user } = open();
+    expect(screen.queryByText('a double booking')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    const findings = await screen.findByRole('region', { name: 'What broke, in order' });
+    expect(findings).toHaveTextContent('This is called saturation.');
+    expect(findings).toHaveTextContent('This is called a double booking.');
+  });
+
   it('checks an estimate, and puts it next to the run', async () => {
     const { user, store, container, unmount } = open();
     await user.type(screen.getByLabelText(/^Requests a second in the first/), '200');

@@ -19,7 +19,10 @@ export function EstimateSheet({ onCheck, answer, children }: EstimateSheetProps)
       }}
     >
       <h3>Your estimate</h3>
-      <p>Work these out before you run anything. It isn’t scored, and you can skip it.</p>
+      <p>
+        This is a <strong>back-of-the-envelope estimate</strong>: round numbers that are close
+        enough to choose a design. It isn’t scored, and you can skip it.
+      </p>
       {children}
       <button type="submit" className="button button--quiet">
         Check my estimate
