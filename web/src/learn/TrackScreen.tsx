@@ -12,6 +12,7 @@ import {
   trackHref,
 } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
+import { DesignSteps } from '../system-design/DesignSteps.tsx';
 import { depthNames } from './depthNames.ts';
 import { byStage, readingTime, type StageLessons } from './stages.ts';
 
@@ -54,6 +55,7 @@ export function TrackScreen({ track, stageId, readIds }: TrackScreenProps) {
         </a>
       )}
       <StageLinks track={track} groups={groups} readIds={readIds} />
+      {track === 'system-design' && <DesignSteps />}
       {groups.map((group) => (
         <StageSection key={group.stage.id} {...group} readIds={readIds} />
       ))}

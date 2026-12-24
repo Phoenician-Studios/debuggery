@@ -1,0 +1,12 @@
+{
+  "id": "system-five-steps",
+  "track": "system-design",
+  "order": 13,
+  "stage": "putting-it-together",
+  "buildsOn": ["system-queues", "system-message-order"],
+  "title": "Five steps to a design",
+  "summary": "The order to work in when somebody says “design this”, and how to know when each step is done.",
+  "terms": ["requirements", "high-level design", "bottlenecks", "trade-offs"],
+  "minutes": 11,
+  "concepts": ["estimating"]
+}
