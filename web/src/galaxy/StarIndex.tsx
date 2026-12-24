@@ -2,6 +2,7 @@ import { resultText, type BestScores } from '../bug-hunt/progress.ts';
 import {
   galaxyHref,
   incidentHref,
+  reviewsHref,
   levelHref,
   privacyHref,
   universeHref,
@@ -82,12 +83,25 @@ export function UniverseIndex({
         })}
       </ul>
       <IncidentList bestScores={bestScores} />
+      <ReviewLink />
       <ResetProgress hasProgress={hasProgress} onReset={onReset} />
       <p className="star-index__links">
         <a href={feedbackHref()}>Feedback</a>
         <a href={privacyHref}>Privacy</a>
       </p>
     </>
+  );
+}
+
+function ReviewLink() {
+  return (
+    <section aria-labelledby="reviews-heading">
+      <h2 id="reviews-heading">Code review</h2>
+      <p className="star-index__about">
+        Read a pull request and say what you’d change.{' '}
+        <a href={reviewsHref}>See the pull requests</a>
+      </p>
+    </section>
   );
 }
 

@@ -26,7 +26,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Feedback**: what a visitor sends us about the site from the form at `#/feedback`. If there's something to do about it, it becomes a ticket. _Avoid:_ Bug report (that's part of a Level), review, contact form.
 
-**Play**: one start or one solve of a Level, Incident, Problem or lab, counted once per browser. We keep daily totals and nothing about who. _Avoid:_ event, session, conversion.
+**Play**: one start or one solve of a Level, Incident, Code review, Problem or lab, counted once per browser. We keep daily totals and nothing about who. _Avoid:_ event, session, conversion.
 
 **Crash**: our own code breaking in a visitor's browser. An error in code the player wrote isn't one. _Avoid:_ bug (that's in a Level), incident, exception.
 
@@ -103,6 +103,16 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 **Trail**: everything in an Incident's Evidence that mentions the name the player follows and has a time, in order. It never says what matters. _Avoid:_ timeline (that's the debrief's account of what happened).
 
 **Prevention**: a change that would stop an Incident happening again, or catch it sooner. Several can be worth doing, so each one explains its trade-off.
+
+**Code review**: a colleague's pull request to read, comment on, and approve or request changes to. The player then compares it with what a senior reviewer would write. Not a Level, and not on the map. In code it's a `Review`. _Avoid:_ PR game, audit, and Feedback (that's what visitors send us).
+
+**Planted problem**: something in a Code review's pull request that a good reviewer would mention. CI proves each one is real, unless it's a nit. In code it's a `point`. _Avoid:_ Fault (a Level or an Incident has one), mistake, trap.
+
+**Decoy**: a line in a Code review that looks wrong and is right, with a Hidden test that shows it. _Avoid:_ Lead (that one is wrong and only not the cause), trick.
+
+**Comment kind**: what a comment in a Code review is about: correctness, security, performance, a missing test or taste. The player picks one for every comment.
+
+**Severity**: whether a merge should wait for a comment, in the words reviewers use: _blocking_, _non-blocking_ or _nit_. A nit is something small that the author can ignore. _Avoid:_ priority, difficulty.
 
 **Blueprint**: a system design problem you can run. The player repairs a weak design, a simulation plays a Rush against it, and the results show what broke. Not a Level, not scored, and it opens no Galaxy. _Avoid:_ diagram, simulation (that's the part that plays the Rush), Problem (those are code).
 

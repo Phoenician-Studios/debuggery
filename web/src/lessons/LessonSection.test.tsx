@@ -39,7 +39,7 @@ describe('Lessons', () => {
       expect(screen.queryByRole('button', { name: 'Run it' })).not.toBeInTheDocument();
       expect(screen.getByRole('link', { name: /^Next lesson: / })).toHaveAttribute(
         'href',
-        `#/lessons/${required(second, 'a second lesson').id}`,
+        `/#/lessons/${required(second, 'a second lesson').id}`,
       );
       await expectNoAxeViolations(container);
     },
@@ -69,7 +69,7 @@ describe('Lessons', () => {
     expect(screen.getByRole('link', { name: /^Next lesson: / })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: '← JavaScript and TypeScript' })).toHaveAttribute(
       'href',
-      '#/lessons/track/javascript/values-and-functions',
+      '/#/lessons/track/javascript/values-and-functions',
     );
   });
 
@@ -81,7 +81,7 @@ describe('Lessons', () => {
     const { id, title } = required(first, 'a Level about it');
     expect(await screen.findByRole('link', { name: bug })).toHaveAttribute(
       'href',
-      `#/bug-hunt/${id}`,
+      `/#/bug-hunt/${id}`,
     );
     expect(screen.queryByText(title)).not.toBeInTheDocument();
     await expectNoAxeViolations(container);

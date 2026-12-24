@@ -101,7 +101,7 @@ All three servers share that database. When it stumbles, they all fail the check
 
 ## What to weigh up
 
-- **How many can you lose?** With three servers at 80%, losing one leaves two that would need to run at 120%. Leave enough room for one to go. [Queueing: why busy servers slow down](#/lessons/math-queues) shows why you want even more room than that.
+- **How many can you lose?** With three servers at 80%, losing one leaves two that would need to run at 120%. Leave enough room for one to go. [Queueing: why busy servers slow down](/#/lessons/math-queues) shows why you want even more room than that.
 - **Let a server finish.** Before a restart, stop sending it new requests and wait for the ones it has. Otherwise every release drops a few.
 - **Start gently.** A server that has just started has cold caches. Give it a small share at first.
 - **Who balances the load balancer?** One of them is one thing that can fail. The ones you rent usually come as several. If you run your own, run two.

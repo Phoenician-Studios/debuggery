@@ -1,0 +1,81 @@
+{
+  "id": "split-a-bill",
+  "title": "Split a bill evenly",
+  "stack": "TypeScript",
+  "difficulty": "easy",
+  "concepts": ["remainders"],
+  "minutes": 8,
+  "summary": "Friends who eat out together can see who owes what, without a calculator.",
+  "author": "Tomás",
+  "project": "An app for friends who eat out together. One of them pays, and the others pay them back.",
+  "description": {
+    "intro": "Until now everyone worked out their own part and typed it in, and the parts rarely added up to the bill. This works them out.",
+    "points": [
+      "Everyone pays the same, and cents that are left over go to the first people on the list, one each.",
+      "The one who paid also ate, so they carry their own part. Only the others owe something.",
+      "Someone whose part is nothing isn't shown.",
+      "Tips and uneven splits come later."
+    ]
+  },
+  "takeaway": "Sometimes a pull request is fine, and saying so is part of the job. Check it like any other: go through the rules in the description, and look for the line that keeps each one and the test that would notice. When they're all there, approve it.",
+  "lessons": ["math-remainders", "math-decimals"],
+  "points": [
+    {
+      "id": "test-called-works",
+      "kind": "taste",
+      "severity": "nit",
+      "title": "A test called \"works\" doesn't say what it checks",
+      "lines": [
+        {
+          "file": "test/bill.test.ts",
+          "code": "test('works', () => {"
+        }
+      ],
+      "comment": "nit: could the name say what this checks, such as \"gives a leftover cent to the first one on the list\"? When it fails one day, \"works\" won't tell us what broke.",
+      "explanation": "You can approve and still leave a comment like this. Google's guide for reviewers calls it LGTM with comments, where LGTM is short for \"looks good to me\". It fits when the comment is minor, or when you trust the author to deal with it, and the merge doesn't have to wait for you."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "rounded-down",
+      "lines": [
+        {
+          "file": "src/bill.ts",
+          "code": "const each = Math.floor(totalCents / people.length);"
+        },
+        {
+          "file": "src/bill.ts",
+          "code": "const leftoverCents = totalCents % people.length;"
+        },
+        {
+          "file": "src/bill.ts",
+          "code": "cents: index < leftoverCents ? each + 1 : each,"
+        }
+      ],
+      "reply": "Rounding down loses cents, so it's worth checking where they go. The remainder on the next line is exactly what was lost. It's always smaller than the number of people, so one extra cent each is enough to hand it out. The number of people can't be zero either, because newBill refuses a bill without the one who paid.",
+      "passingTest": "the parts add up to the bill, for one person and for seven"
+    },
+    {
+      "id": "own-part",
+      "lines": [
+        {
+          "file": "src/bill.ts",
+          "code": "return splitEvenly(bill).filter(({ name, cents }) => name !== bill.paidBy && cents > 0);"
+        }
+      ],
+      "reply": "It can look as if the payer's part gets lost here. The bill is split among everyone first, so what this leaves out is the part they carry themselves. Leaving them out before the split would be the mistake, because the others would then pay for the whole bill.",
+      "passingTest": "the one who paid carries their own part"
+    },
+    {
+      "id": "divided-for-display",
+      "lines": [
+        {
+          "file": "src/billPage.ts",
+          "code": "return `$${(cents / 100).toFixed(2)}`;"
+        }
+      ],
+      "reply": "Dollars kept as a floating-point number are a good reason to stop, because most amounts with cents can't be stored exactly and the errors add up. Here all the counting is done in whole cents. This result is only rounded to two digits and shown, and nothing is calculated with it.",
+      "passingTest": "every amount is shown to the exact cent"
+    }
+  ]
+}

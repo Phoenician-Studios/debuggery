@@ -102,7 +102,7 @@ hey!!
 oak
 ```
 
-`String::strip` is a method reference, a shorter way to write `text -> text.strip()`. [Streams](#/lessons/java-streams) are built on this.
+`String::strip` is a method reference, a shorter way to write `text -> text.strip()`. [Streams](/#/lessons/java-streams) are built on this.
 
 ## static
 

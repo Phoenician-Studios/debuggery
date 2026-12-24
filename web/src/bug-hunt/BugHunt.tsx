@@ -6,6 +6,7 @@ import { chartGalaxies } from '../galaxy/chart.ts';
 import { chartedGalaxies, findGalaxy } from '../galaxy/galaxies.ts';
 import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
 import { nextStop } from '../galaxy/nextStop.ts';
+import { Starlight } from '../galaxy/Starlight.tsx';
 import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
 import { loadSolvedBlueprints } from '../blueprints/solved.ts';
 import { forgetBlueprints, startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
@@ -16,6 +17,8 @@ import { forgetInterviews, startedInterviewIds } from '../interviews/answers.ts'
 import { forgetCaseFiles, startedIncidentIds } from '../incidents/caseFile.ts';
 import { findIncident } from '../incidents/catalog.ts';
 import { loadPageFile } from '../loadPageFile.ts';
+import { findReview } from '../reviews/catalog.ts';
+import { forgetReviews, startedReviewIds } from '../reviews/savedReviews.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { findLevel, levels } from './catalog.ts';
 import { LostScreen } from '../LostScreen.tsx';
@@ -32,11 +35,12 @@ import { loadIsScored, offersScore, saveIsScored } from './scoredChoice.ts';
 import {
   galaxyHref,
   incidentsHref,
+  reviewsHref,
   levelHref,
   levelListHref,
   universeHref,
   parseRoute,
-  useHash,
+  useAddress,
 } from './useHashRoute.ts';
 
 const LevelListScreen = lazy(() =>
@@ -45,6 +49,7 @@ const LevelListScreen = lazy(() =>
 const IncidentPage = lazy(() =>
   loadPageFile('incident', () => import('../incidents/IncidentPage.tsx')),
 );
+const ReviewPage = lazy(() => loadPageFile('review', () => import('../reviews/ReviewPage.tsx')));
 
 const chart = chartGalaxies(chartedGalaxies, levels);
 
@@ -65,8 +70,8 @@ export function BugHunt({
   onProgress,
   onReset,
 }: BugHuntProps) {
-  const hash = useHash();
-  const route = parseRoute(hash);
+  const address = useAddress();
+  const route = parseRoute(address);
   const [store] = useState(() => givenStore ?? browserStore());
   const [bestScores, setBestScores] = useState(() => loadBestScores(store));
   const [shownVersion, setShownVersion] = useState(storeVersion);
@@ -79,12 +84,15 @@ export function BugHunt({
   const [lastLevelId, setLastLevelId] = useState<string>();
   /** The list with its filters, if the player came to a Level from there. */
   const [listHref, setListHref] = useState<string>();
-  if (route.screen === 'list' && listHref !== hash) setListHref(hash);
+  if (route.screen === 'list' && listHref !== address) setListHref(address);
   if (route.screen === 'map' && listHref) setListHref(undefined);
   /** A star lit for the first time, until the map has shown it going off. */
   const [newlyLitLevelId, setNewlyLitLevelId] = useState<string>();
 
-  /** Saves a Level's or an incident's score if it's the best yet. */
+  /** The Level the player just flew to, whose star is still shining. */
+  const [landedLevelId, setLandedLevelId] = useState<string>();
+
+  /** Saves the score of a Level, an incident or a code review if it's the best yet. */
   function saveScore(id: string, score: number) {
     // Another tab may have saved progress since this one loaded, so fold that in first.
     const updated = withScore(mergeBestScores(loadBestScores(store), bestScores), id, score);
@@ -92,10 +100,10 @@ export function BugHunt({
     persistBestScores(store, updated);
   }
 
-  /** An incident isn't a Star, so it lights nothing. */
-  function recordResolved(incidentId: string, score: number) {
-    countSolve(store, incidentId);
-    saveScore(incidentId, score);
+  /** Incidents and code reviews have no Star, so they light nothing. */
+  function recordFinished(id: string, score: number) {
+    countSolve(store, id);
+    saveScore(id, score);
     onProgress?.();
   }
 
@@ -106,10 +114,16 @@ export function BugHunt({
     onProgress?.();
   }
 
+  function rememberIsScored(choice: boolean) {
+    setIsScored(choice);
+    saveIsScored(store, choice);
+  }
+
   function resetProgress() {
     replaceProgress(store, noProgress);
     forgetRead(store);
     forgetCaseFiles(store);
+    forgetReviews(store);
     forgetBlueprints(store);
     forgetInterviews(store);
     forgetMarks(store);
@@ -148,11 +162,13 @@ export function BugHunt({
         cameFromLevelId={lastLevelId}
         newlyLitLevelId={newlyLitLevelId}
         onIgnite={() => setNewlyLitLevelId(undefined)}
+        onLand={setLandedLevelId}
         hasProgress={
           Object.keys(bestScores).length > 0 ||
           loadSolved(store).length > 0 ||
           loadRead(store).length > 0 ||
           startedIncidentIds(store).length > 0 ||
+          startedReviewIds(store).length > 0 ||
           loadSolvedBlueprints(store).length > 0 ||
           startedBlueprintIds(store).length > 0 ||
           startedInterviewIds(store).length > 0
@@ -185,7 +201,37 @@ export function BugHunt({
             wayBack={{ name: 'All incidents', href: incidentsHref }}
             easierBug={easierBug ? { href: levelHref(easierBug.id) } : null}
             onAction={() => countStart(store, incident.id)}
-            onResolved={recordResolved}
+            onResolved={recordFinished}
+          />
+        </Suspense>
+      </LoadBoundary>
+    );
+  }
+
+  if (route.screen === 'review') {
+    const review = findReview(route.reviewId);
+    const wayBack = { name: 'All code reviews', href: reviewsHref };
+    if (!review) {
+      return (
+        <LostScreen
+          message={`There’s no code review called “${route.reviewId}”.`}
+          nearby={wayBack}
+        />
+      );
+    }
+    return (
+      <LoadBoundary>
+        <Suspense fallback={<Loading shape="workspace" />}>
+          <ReviewPage
+            key={review.id}
+            reviewId={review.id}
+            store={store}
+            wayBack={wayBack}
+            startsScored={isScored}
+            offersScore={offersScore(isScored, bestScores)}
+            onScoredChange={rememberIsScored}
+            onAction={() => countStart(store, review.id)}
+            onSent={recordFinished}
           />
         </Suspense>
       </LoadBoundary>
@@ -207,20 +253,26 @@ export function BugHunt({
     ? { name: home.galaxy.name, href: galaxyHref(home.galaxy.id) }
     : { name: 'All galaxies', href: universeHref };
   return (
-    <LevelPage
-      // A fresh round whenever the player switches Level.
-      key={level.id}
-      level={level}
-      wayBack={listHref ? { name: 'All bugs', href: listHref } : wayToMap}
-      next={nextStop(chart, bestScores, level.id)}
-      startsScored={isScored}
-      offersScore={offersScore(isScored, bestScores)}
-      onScoredChange={(choice) => {
-        setIsScored(choice);
-        saveIsScored(store, choice);
-      }}
-      onAction={() => countStart(store, level.id)}
-      onSolved={recordSolve}
-    />
+    <>
+      {landedLevelId === level.id && (
+        <Starlight
+          difficulty={level.difficulty}
+          phase="fading"
+          onDone={() => setLandedLevelId(undefined)}
+        />
+      )}
+      <LevelPage
+        // A fresh round whenever the player switches Level.
+        key={level.id}
+        level={level}
+        wayBack={listHref ? { name: 'All bugs', href: listHref } : wayToMap}
+        next={nextStop(chart, bestScores, level.id)}
+        startsScored={isScored}
+        offersScore={offersScore(isScored, bestScores)}
+        onScoredChange={rememberIsScored}
+        onAction={() => countStart(store, level.id)}
+        onSolved={recordSolve}
+      />
+    </>
   );
 }

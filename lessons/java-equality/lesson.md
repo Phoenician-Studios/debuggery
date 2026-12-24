@@ -46,7 +46,7 @@ Lists and maps can only hold objects, so numbers you take out of them are boxed.
 
 A class you write inherits an `equals` that works like `==`. If you override it, you have to override `hashCode` as well, because the two have a contract: **equal objects must have equal hash codes**. The other way round isn't required. Different objects may share a hash code.
 
-A [`HashMap`](#/lessons/java-collections) keeps its entries in many small groups, called buckets. It uses the hash code to pick one, and only then calls `equals` on what's in it. Two equal keys with different hashes end up in different buckets.
+A [`HashMap`](/#/lessons/java-collections) keeps its entries in many small groups, called buckets. It uses the hash code to pick one, and only then calls `equals` on what's in it. Two equal keys with different hashes end up in different buckets.
 
 ```java
 class Seat {

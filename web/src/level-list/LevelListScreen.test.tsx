@@ -5,7 +5,12 @@ import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 import { App } from '../App.tsx';
 import { levels } from '../bug-hunt/catalog.ts';
 import { persistBestScores } from '../bug-hunt/progress.ts';
-import { levelHref, levelListHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import {
+  currentAddress,
+  levelHref,
+  levelListHref,
+  universeHref,
+} from '../bug-hunt/useHashRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
 import { required } from '../test/required.ts';
@@ -76,26 +81,24 @@ it('keeps the filters in the address, and Clear takes them out', async () => {
   const user = userEvent.setup();
   const { container } = render(<App />);
   await user.selectOptions(await screen.findByLabelText('Difficulty'), 'Hard');
-  await waitFor(() => expect(window.location.hash).toBe('#/bugs?difficulty=hard'));
+  await waitFor(() => expect(currentAddress()).toBe('/#/bugs?difficulty=hard'));
   const hardLevels = levels.filter(({ difficulty }) => difficulty === 'hard');
   await waitFor(() => expect(rows()).toHaveLength(hardLevels.length));
 
   await user.type(screen.getByLabelText('Search'), 'nothing like this');
   expect(status()).toMatch(/No bugs match/);
-  await waitFor(() =>
-    expect(window.location.hash).toBe('#/bugs?q=nothing+like+this&difficulty=hard'),
-  );
+  await waitFor(() => expect(currentAddress()).toBe('/#/bugs?q=nothing+like+this&difficulty=hard'));
   await expectNoAxeViolations(container);
 
   await user.click(screen.getByRole('button', { name: 'Clear filters' }));
-  await waitFor(() => expect(window.location.hash).toBe(levelListHref));
+  await waitFor(() => expect(currentAddress()).toBe(levelListHref));
   await waitFor(() => expect(status()).toBe(`${levels.length} bugs`));
   expect(screen.getByLabelText('Search')).toHaveValue('');
   expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull();
 });
 
 it('opens with the filters of a shared address', async () => {
-  goTo('#/bugs?q=cart&language=typescript');
+  goTo('/#/bugs?q=cart&language=typescript');
   render(<App />);
   expect(await screen.findByLabelText('Search')).toHaveValue('cart');
   expect(screen.getByLabelText('Language')).toHaveValue('typescript');
@@ -103,7 +106,7 @@ it('opens with the filters of a shared address', async () => {
 });
 
 it('leads back from a Level to the same row of the same list', async () => {
-  const filtered = '#/bugs?difficulty=easy';
+  const filtered = '/#/bugs?difficulty=easy';
   goTo(filtered);
   render(<App />);
   await screen.findByLabelText('Search');
@@ -129,12 +132,12 @@ it('keeps what was just typed when a Level is opened right away', async () => {
   const user = userEvent.setup();
   render(<App />);
   await user.type(await screen.findByLabelText('Search'), 'shipping');
-  expect(window.location.hash).toBe(levelListHref);
+  expect(currentAddress()).toBe(levelListHref);
   await user.click(screen.getByRole('link', { name: /^Free shipping.*Everything/ }));
   goTo(levelHref('free-shipping-zero'));
   expect(await screen.findByRole('link', { name: '← All bugs' })).toHaveAttribute(
     'href',
-    '#/bugs?q=shipping',
+    '/#/bugs?q=shipping',
   );
 });
 

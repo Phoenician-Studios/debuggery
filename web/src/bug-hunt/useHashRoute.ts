@@ -1,53 +1,66 @@
 import { useSyncExternalStore } from 'react';
 
-/** Where in Bug Hunt the player is, read from the URL's hash. */
+/** Where in Bug Hunt the player is, read from the address. */
 export type Route =
   | { screen: 'map'; galaxyId?: string }
   | { screen: 'list' }
   | { screen: 'level'; levelId: string }
   | { screen: 'incident'; incidentId: string }
+  | { screen: 'review'; reviewId: string }
   | { screen: 'admin' }
   | { screen: 'lost' };
 
-const levelPath = /^#\/bug-hunt\/([a-z0-9-]+)$/;
-const incidentPath = /^#\/incidents\/([a-z0-9-]+)$/;
-const galaxyPath = /^#\/galaxy\/([a-z0-9-]+)$/;
+const levelPath = /^\/#\/bug-hunt\/([a-z0-9-]+)$/;
+const incidentPath = /^\/#\/incidents\/([a-z0-9-]+)$/;
+const reviewPath = /^\/#\/reviews\/([a-z0-9-]+)$/;
+const galaxyPath = /^\/#\/galaxy\/([a-z0-9-]+)$/;
 
-export const homeHref = '#/';
-export const universeHref = '#/bug-hunt';
+/**
+ * Links start from the root of the site. A bare `#/...` would stay on the page it's on, and not
+ * every page is the root.
+ */
+export const homeHref = '/#/';
+export const universeHref = '/#/bug-hunt';
 /** Every Level in a list. Its filters come after a question mark. */
-export const levelListHref = '#/bugs';
-export const incidentsHref = '#/incidents';
-export const adminHref = '#/admin';
-export const privacyHref = '#/privacy';
+export const levelListHref = '/#/bugs';
+export const incidentsHref = '/#/incidents';
+export const reviewsHref = '/#/reviews';
+export const adminHref = '/#/admin';
+export const privacyHref = '/#/privacy';
 
 export function galaxyHref(galaxyId: string): string {
-  return `#/galaxy/${galaxyId}`;
+  return `/#/galaxy/${galaxyId}`;
 }
 
 export function levelHref(levelId: string): string {
-  return `#/bug-hunt/${levelId}`;
+  return `/#/bug-hunt/${levelId}`;
 }
 
 export function incidentHref(incidentId: string): string {
-  return `#/incidents/${incidentId}`;
+  return `/#/incidents/${incidentId}`;
+}
+
+export function reviewHref(reviewId: string): string {
+  return `${reviewsHref}/${reviewId}`;
 }
 
 /** An address that leads nowhere is `lost`, which has a page of its own. */
-export function parseRoute(hash: string): Route {
-  if (hash.split('?')[0] === levelListHref) return { screen: 'list' };
-  if (hash === adminHref) return { screen: 'admin' };
-  const levelId = levelPath.exec(hash)?.[1];
+export function parseRoute(address: string): Route {
+  if (address.split('?')[0] === levelListHref) return { screen: 'list' };
+  if (address === adminHref) return { screen: 'admin' };
+  const levelId = levelPath.exec(address)?.[1];
   if (levelId) return { screen: 'level', levelId };
-  const incidentId = incidentPath.exec(hash)?.[1];
+  const incidentId = incidentPath.exec(address)?.[1];
   if (incidentId) return { screen: 'incident', incidentId };
-  const galaxyId = galaxyPath.exec(hash)?.[1];
+  const reviewId = reviewPath.exec(address)?.[1];
+  if (reviewId) return { screen: 'review', reviewId };
+  const galaxyId = galaxyPath.exec(address)?.[1];
   if (galaxyId) return { screen: 'map', galaxyId };
-  return hash === universeHref ? { screen: 'map' } : { screen: 'lost' };
+  return address === universeHref ? { screen: 'map' } : { screen: 'lost' };
 }
 
-export function isHome(hash: string): boolean {
-  return ['', '#', homeHref].includes(hash);
+export function isHome(address: string): boolean {
+  return address === '/' || address === homeHref;
 }
 
 function subscribe(onChange: () => void): () => void {
@@ -55,18 +68,28 @@ function subscribe(onChange: () => void): () => void {
   return () => window.removeEventListener('hashchange', onChange);
 }
 
-/** The part of the address after the #, kept up to date. */
-export function useHash(): string {
-  return useSyncExternalStore(subscribe, () => window.location.hash);
+/** The address the visitor is at, in the form our links have: `/#/bugs`, or `/` with nothing after it. */
+export function currentAddress(): string {
+  return `/${window.location.hash}`;
+}
+
+/** The current address, kept up to date. */
+export function useAddress(): string {
+  return useSyncExternalStore(subscribe, currentAddress);
+}
+
+/** Goes to a page as a link would, with a step for the Back button. */
+export function openAddress(address: string): void {
+  window.location.href = address;
 }
 
 /** Changes the address without adding a step for the Back button. */
-export function replaceHash(hash: string): void {
-  window.history.replaceState(window.history.state, '', hash);
-  // The browser stays quiet about this kind of change, so tell `useHash` ourselves.
+export function replaceAddress(address: string): void {
+  window.history.replaceState(window.history.state, '', address);
+  // The browser stays quiet about this kind of change, so tell `useAddress` ourselves.
   window.dispatchEvent(new HashChangeEvent('hashchange'));
 }
 
 export function useHashRoute(): Route {
-  return parseRoute(useHash());
+  return parseRoute(useAddress());
 }

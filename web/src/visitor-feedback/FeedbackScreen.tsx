@@ -28,7 +28,7 @@ export default function FeedbackScreen({ page }: FeedbackScreenProps) {
   const [isSent, setIsSent] = useState(false);
   return (
     <article className="feedback-page">
-      <a className="back-link" href={page ? `#${page}` : homeHref}>
+      <a className="back-link" href={page ? `/#${page}` : homeHref}>
         ← {page ? 'Back to where you were' : 'Home'}
       </a>
       <h1 ref={headingRef} tabIndex={-1}>

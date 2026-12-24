@@ -1,6 +1,7 @@
 import { CodeText } from '../bug-hunt/CodeText.tsx';
-import { FileTab } from '../code/FileTab.tsx';
-import type { FileDiff } from './recording.ts';
+import './diff.css';
+import type { FileDiff } from './fileDiff.ts';
+import { FileTab } from './FileTab.tsx';
 
 const kinds: Record<string, { name: string; spoken?: string }> = {
   '+': { name: 'added', spoken: 'Added: ' },

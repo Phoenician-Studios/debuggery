@@ -35,8 +35,8 @@ const choices = {
 } as const;
 
 /** Reads the filters in an address. A value nobody could have picked counts as no filter. */
-export function parseFilters(hash: string): LevelFilters {
-  const params = new URLSearchParams(hash.slice(levelListHref.length));
+export function parseFilters(address: string): LevelFilters {
+  const params = new URLSearchParams(address.slice(levelListHref.length));
   const chosen = <T extends string>(name: string, allowed: readonly T[]): T | undefined =>
     allowed.find((value) => value === params.get(name));
   return {

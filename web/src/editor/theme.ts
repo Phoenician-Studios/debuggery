@@ -5,7 +5,8 @@ import { syntaxClasses } from './syntaxClasses.ts';
 const surface = EditorView.theme(
   {
     '&': { backgroundColor: 'var(--code-bg)', color: 'var(--ink)' },
-    '&.cm-focused': { outline: '3px solid #8fc1ff', outlineOffset: '2px' },
+    // The box around the editor has the outline.
+    '&.cm-focused': { outline: 'none' },
     '.cm-scroller': { fontFamily: 'var(--mono)', fontSize: '0.875rem', lineHeight: '1.6' },
     '.cm-content': { caretColor: 'var(--starlight)', padding: '0.75rem 0' },
     '.cm-cursor': { borderLeftColor: 'var(--starlight)' },

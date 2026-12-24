@@ -385,14 +385,14 @@ describe('Bug Hunt', () => {
 
   it('says so when a Level id is unknown', () => {
     render(<BugHunt store={scoringStore()} />);
-    goTo('#/bug-hunt/no-such-bug');
+    goTo('/#/bug-hunt/no-such-bug');
     expect(screen.getByText(/no bug called/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'All bugs' })).toHaveAttribute('href', levelListHref);
   });
 
-  it.each(['#/nowhere', '#/galaxy/no-such-galaxy'])('has a way back from %s', async (hash) => {
+  it.each(['/#/nowhere', '/#/galaxy/no-such-galaxy'])('has a way back from %s', async (address) => {
     const { container } = render(<BugHunt store={scoringStore()} />);
-    goTo(hash);
+    goTo(address);
     expect(screen.getByRole('heading', { name: 'Page not found' })).toHaveFocus();
     expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute(
       'href',

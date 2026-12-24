@@ -4,14 +4,14 @@ import { pageAt } from '../../../shared/sitePage.ts';
 export interface Surroundings {
   /** The site's own address, such as `https://debuggery.io`. */
   origin: string;
-  hash: string;
+  address: string;
   version: string;
 }
 
 /** The crash to count, or null when it wasn't in our code or says nothing we can use. */
 export function describeCrash(
   thrown: unknown,
-  { origin, hash, version }: Surroundings,
+  { origin, address, version }: Surroundings,
 ): Crash | null {
   const error = rootCause(thrown);
   // Scripts from elsewhere only leave "Script error." without an error object.
@@ -22,7 +22,7 @@ export function describeCrash(
     name: /^[a-z]{1,40}$/i.test(error.name) ? error.name : 'Error',
     message: cleanCrashMessage(error.message),
     place,
-    page: pageAt(hash),
+    page: pageAt(address),
     version,
   };
   return crashSchema.safeParse(crash).data ?? null;
