@@ -72,7 +72,7 @@ describe('the universe', () => {
     expect(
       screen.getByRole('link', { name: /JavaScript & TypeScript\s*1 of/ }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Python\s*Locked/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Python\s*Not built yet/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Next up/ })).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
@@ -125,7 +125,7 @@ describe('inside a galaxy', () => {
       const row = required(document.getElementById(`star-${level.id}`), `a row for ${level.id}`);
       expect(row).toHaveAttribute('href', levelHref(level.id));
       expect(row).toHaveTextContent(level.difficulty);
-      expect(row).toHaveTextContent(level === solved ? 'Best: 80/100' : 'Not solved yet');
+      expect(row).toHaveTextContent(level === solved ? 'Best: 80/100' : 'Not solved');
     }
     await expectNoAxeViolations(container);
   });

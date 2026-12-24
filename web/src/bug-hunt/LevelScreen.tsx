@@ -21,6 +21,8 @@ import {
   type RoundStage,
   type RoundState,
 } from './round.ts';
+import { practicedScore } from './progress.ts';
+import { ScoredChoice } from './ScoredChoice.tsx';
 import { scoringRules } from './scoring.ts';
 import { SolvedPanel } from './SolvedPanel.tsx';
 import { WriteFix } from './WriteFix.tsx';
@@ -32,18 +34,30 @@ export interface LevelScreenProps {
   wayBack: { name: string; href: string };
   /** Where the solved panel sends the player, or null when nothing is left. */
   next: NextStop<LevelSummary> | null;
+  /** Whether the player last chose to play for a score, or to practice. */
+  startsScored: boolean;
+  onScoredChange: (isScored: boolean) => void;
   onSolved: (levelId: string, score: number) => void;
   /** Tests pass a fake Runner here. */
   startRun?: StartRun | undefined;
 }
 
-export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelScreenProps) {
+export function LevelScreen({
+  level,
+  wayBack,
+  next,
+  startsScored,
+  onScoredChange,
+  onSolved,
+  startRun,
+}: LevelScreenProps) {
   const [round, dispatch] = useReducer(
     (state: RoundState, action: RoundAction) => playMove(level, state, action),
     newRound,
   );
+  const [isScored, setIsScored] = useState(startsScored);
   const fixes = useMemo(() => shuffleFixes(level.fixes, level.id), [level]);
-  const score = currentScore(round);
+  const score = isScored ? currentScore(round) : practicedScore;
   const comfort = comfortAfter(round.moves, {
     hasUnopenedProbes: round.openedProbeIds.length < level.probes.length,
   });
@@ -68,6 +82,7 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
       file={file}
       probes={level.probes.filter((probe) => probe.file === file.path)}
       round={round}
+      isScored={isScored}
       fault={level.fault}
       onMove={dispatch}
     />
@@ -75,6 +90,7 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
   const choices = (
     <FixChoices
       fixes={fixes}
+      isScored={isScored}
       rejectedFixIds={round.wrongFixIds}
       onChoose={(fixId) => dispatch({ type: 'choose-fix', fixId })}
     />
@@ -102,7 +118,21 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
             <blockquote>{level.bugReport}</blockquote>
           </section>
           {round.stage !== 'solved' && (
-            <LevelSteps stage={round.stage} canWriteFix={level.project !== undefined} />
+            <>
+              <LevelSteps
+                stage={round.stage}
+                canWriteFix={level.project !== undefined}
+                isScored={isScored}
+              />
+              <ScoredChoice
+                isScored={isScored}
+                isSettled={round.moves.length > 0}
+                onChange={(choice) => {
+                  setIsScored(choice);
+                  onScoredChange(choice);
+                }}
+              />
+            </>
           )}
         </>
       }
@@ -111,19 +141,33 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
           <div className={isPlaying && !isWriting ? 'status-bar status-bar--pinned' : 'status-bar'}>
             {isPlaying && (
               <p className="status-bar__score">
-                Score if you solve it now: <strong>{score}</strong>
+                {isScored ? (
+                  <>
+                    Score if you solve it now: <strong>{score}</strong>
+                  </>
+                ) : (
+                  'Practice, not scored'
+                )}
               </p>
             )}
             <p role="status" className="feedback">
               {/* A new element per move, so two wrong lines in a row are shown and announced twice. */}
               <span key={round.moves.length} className="feedback__message">
                 {comfort && <MissPhrase />}
-                {describeLatest(round)}
+                {describeLatest(round, isScored)}
                 {comfort && <span className="feedback__comfort"> {comfort}</span>}
               </span>
             </p>
           </div>
-          {round.stage === 'solved' && <SolvedPanel level={level} round={round} next={next} />}
+          {round.stage === 'solved' && (
+            <SolvedPanel
+              level={level}
+              round={round}
+              isScored={isScored}
+              next={next}
+              onScoredChange={onScoredChange}
+            />
+          )}
           {round.stage === 'pick-the-fix' && (
             <FixPanel
               foundLine={
@@ -138,8 +182,9 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
                   {fixTab === 'write' && (
                     <p className="hint">
                       Change the code so the tests pass. The Visible tests run first, then Hidden
-                      tests check cases they don’t. Running costs nothing until the Visible tests
-                      pass and a Hidden one fails.
+                      tests check cases they don’t.
+                      {isScored &&
+                        ' Running costs nothing until the Visible tests pass and a Hidden one fails.'}
                     </p>
                   )}
                   <FixTabPanel id={tabsId} tab="pick" selected={fixTab}>
@@ -154,7 +199,7 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
         </>
       }
     >
-      <p className="level__prompt">{promptFor(round.stage, level)}</p>
+      <p className="level__prompt">{promptFor(round.stage, level, isScored)}</p>
       {level.files.map((file) => {
         const isFaulty = file.path === level.fault.file;
         if (!isFaulty || !level.project || round.stage !== 'pick-the-fix') return codeFile(file);
@@ -179,14 +224,20 @@ export function LevelScreen({ level, wayBack, next, onSolved, startRun }: LevelS
 }
 
 /** What the code is there for right now. There's always one, so the code below it stays put. */
-function promptFor(stage: RoundStage, { fault, leads }: Recording) {
+function promptFor(stage: RoundStage, { fault, leads }: Recording, isScored: boolean) {
   switch (stage) {
     case 'find-the-line':
       return (
         <>
-          <strong>Click the line with the bug.</strong> A wrong line costs{' '}
-          {scoringRules.perWrongLine} points
-          {leads && `, or ${scoringRules.perLead} if there was good reason to suspect it`}.
+          <strong>Click the line with the bug.</strong>{' '}
+          {isScored ? (
+            <>
+              A wrong line costs {scoringRules.perWrongLine} points
+              {leads && `, or ${scoringRules.perLead} if there was good reason to suspect it`}.
+            </>
+          ) : (
+            'A wrong line costs nothing.'
+          )}
         </>
       );
     case 'pick-the-fix':

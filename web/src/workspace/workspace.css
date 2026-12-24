@@ -51,7 +51,8 @@
     grid-area: side;
     flex-direction: column;
     align-self: start;
-    max-height: calc(100svh - 3rem);
+    /* Ends above the fold even before the page is scrolled. */
+    max-height: calc(100svh - var(--header-height) - 2rem);
     overflow-y: auto;
   }
 

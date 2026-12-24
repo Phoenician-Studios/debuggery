@@ -13,10 +13,12 @@ import { feedbackHref } from '../visitor-feedback/feedbackRoute.ts';
 interface SolvedPanelProps {
   level: Recording;
   round: RoundState;
+  isScored: boolean;
   next: NextStop<LevelSummary> | null;
+  onScoredChange: (isScored: boolean) => void;
 }
 
-export function SolvedPanel({ level, round, next }: SolvedPanelProps) {
+export function SolvedPanel({ level, round, isScored, next, onScoredChange }: SolvedPanelProps) {
   const { moves } = round;
   const score = currentScore(round);
   const levelUrl = new URL(levelHref(level.id), window.location.href).href;
@@ -36,13 +38,13 @@ export function SolvedPanel({ level, round, next }: SolvedPanelProps) {
           <StarGlyph
             difficulty={level.difficulty}
             isLit
-            isPerfect={score === scoringRules.startingScore}
+            isPerfect={isScored && score === scoringRules.startingScore}
           />
         </span>
         <h2 id="solved-heading" ref={headingRef} tabIndex={-1}>
-          Solved, {score}/100
+          {isScored ? `Solved, ${score}/100` : 'Solved'}
         </h2>
-        <Charges costs={costsOf(round)} />
+        {isScored ? <Charges costs={costsOf(round)} /> : <p>In practice, so there’s no score.</p>}
       </header>
 
       <BugAndFix level={level} writtenFix={round.writtenFix} />
@@ -52,20 +54,27 @@ export function SolvedPanel({ level, round, next }: SolvedPanelProps) {
       <p>{level.bestPractice}</p>
 
       <NextStopLink next={next} />
-      <CopyableText
-        text={buildShareText({ levelTitle: level.title, levelUrl, score, moves })}
-        preview={resultLine(moves, score)}
-        label="Your result"
-        copiedMessage="Copied. It doesn’t give away the answer."
-      />
-      <p>
-        <a className="solved__feedback" href={feedbackHref(levelHref(level.id))}>
-          Something wrong with this one?
+      {!isScored && next && (
+        <a className="solved__aside" href={hrefOf(next)} onClick={() => onScoredChange(true)}>
+          Or play the next one for a score
         </a>
-      </p>
+      )}
+      {isScored && (
+        <CopyableText
+          text={buildShareText({ levelTitle: level.title, levelUrl, score, moves })}
+          preview={resultLine(moves, score)}
+          label="Your result"
+          copiedMessage="Copied. It doesn’t give away the answer."
+        />
+      )}
+      <a className="solved__aside" href={feedbackHref(levelHref(level.id))}>
+        Something wrong with this one?
+      </a>
     </section>
   );
 }
+
+const hrefOf = ({ level }: NextStop<LevelSummary>) => levelHref(level.id);
 
 /** Where the points went. */
 function Charges({ costs }: { costs: RoundCosts }) {

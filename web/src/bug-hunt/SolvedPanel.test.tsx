@@ -17,7 +17,15 @@ const cleanRound: RoundState = {
 };
 
 const renderPanel = (round: RoundState = cleanRound) =>
-  render(<SolvedPanel level={level} round={round} next={null} />);
+  render(
+    <SolvedPanel
+      isScored
+      level={level}
+      round={round}
+      next={null}
+      onScoredChange={() => undefined}
+    />,
+  );
 
 afterEach(() => {
   cleanup();
@@ -35,6 +43,14 @@ describe('SolvedPanel', () => {
     expect(code).toEqual([faultLine(level), fix.snippet]);
     expect(screen.getByText(fix.summary)).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('has a way to say something is wrong with the Level', () => {
+    renderPanel();
+    expect(screen.getByRole('link', { name: 'Something wrong with this one?' })).toHaveAttribute(
+      'href',
+      `#/feedback/bug-hunt/${level.id}`,
+    );
   });
 
   it('says when nothing cost any points', () => {

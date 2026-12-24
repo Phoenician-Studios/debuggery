@@ -861,6 +861,34 @@ main {
   list-style: none;
 }
 
+/* The galaxy or the list. */
+.view-switch {
+  display: flex;
+  width: fit-content;
+  margin-bottom: 1rem;
+  padding: 0.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.view-switch a {
+  padding: 0.35rem 1rem;
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.view-switch a:hover {
+  color: var(--ink);
+}
+
+.view-switch a[aria-current] {
+  background: var(--panel-raised);
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .star-index__intro,
 .star-index__progress {
   margin: 0 0 1.25rem;
@@ -1281,6 +1309,68 @@ main {
 
 .level__prompt {
   margin: 0 0 0.75rem;
+}
+
+.scored-choice {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.scored-choice__options {
+  display: flex;
+  width: fit-content;
+  padding: 0.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.scored-choice label {
+  position: relative;
+  padding: 0.35rem 1rem;
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.scored-choice label:hover {
+  color: var(--ink);
+}
+
+.scored-choice label:has(:checked) {
+  background: var(--panel-raised);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.scored-choice label:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Only what was chosen is left once the round has begun. */
+.scored-choice:disabled label {
+  cursor: default;
+}
+
+.scored-choice:disabled label:not(:has(:checked)) {
+  visibility: hidden;
+}
+
+.scored-choice p {
+  margin: 0.5rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+/* A laptop has the feedback under the brief. Pinned, a wrong line is answered in plain sight. */
+@media (64rem <= width < 76rem) {
+  .level[data-desk-first='false'] .workspace__desk {
+    position: sticky;
+    bottom: 0;
+    background: var(--space);
+  }
 }
 
 .steps {
@@ -1906,6 +1996,18 @@ main {
     padding-inline: calc(1.5rem - 3px) 0.5rem;
     border-radius: 0;
   }
+}
+
+.solved__aside {
+  display: block;
+  width: fit-content;
+  margin: 0.75rem 0 0;
+  padding: 0.35rem 0;
+  color: var(--ink-soft);
+}
+
+.solved__aside:hover {
+  color: var(--ink);
 }
 
 .solved__next {

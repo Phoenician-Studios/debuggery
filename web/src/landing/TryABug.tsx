@@ -39,6 +39,7 @@ export function TryABug({ nextHref }: TryABugProps) {
         probes={[]}
         round={{ stage: isFound ? 'solved' : 'find-the-line', openedProbeIds: [], wrongLines }}
         fault={fault}
+        isScored={false}
         onMove={(move) => move.type === 'accuse-line' && accuse(move.line)}
       />
       {isFound ? (
