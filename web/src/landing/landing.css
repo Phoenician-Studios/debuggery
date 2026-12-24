@@ -166,7 +166,7 @@
   overflow-wrap: anywhere;
 }
 
-/* The four ways in */
+/* The ways in */
 
 .ways {
   padding: 1rem var(--gutter) 3rem;
@@ -215,6 +215,15 @@
 
 .ways [data-section='learn'] {
   color: var(--signal);
+}
+
+.ways [data-section='interviews'] {
+  color: var(--good);
+}
+
+/* The one after the menu's four has a row to itself. */
+.ways li:last-child {
+  grid-column: 1 / -1;
 }
 
 .ways__name {
