@@ -154,7 +154,7 @@ lost-updates
 
 Use the first whenever the change fits in one statement. Use a version when people edit things, and when clashes are rare. Use `for update` when clashes are common, or when running into one means redoing a lot of work.
 
-A stricter isolation level can help too. At `repeatable read`, PostgreSQL refuses the second update with an error, and your code has to run the transaction again. MySQL uses the same name for a level that lets the update through, so check what yours does.
+A stricter [isolation level](#/lessons/db-isolation) can help too. At `repeatable read`, PostgreSQL refuses the second update with an error, and your code has to run the transaction again. MySQL uses the same name for a level that lets the update through, so check what yours does.
 
 ## Explain it
 
@@ -165,7 +165,7 @@ Answer out loud before you open the points: **what's the difference between opti
 
 - Pessimistic locking locks the row when it's read, so others wait. In SQL that's `select ... for update`.
 - Optimistic locking locks nothing. It keeps a version on the row and saves only if the version is still the same.
-- Pessimistic suits frequent conflicts and short transactions. It costs waiting, and it can cause deadlocks.
+- Pessimistic suits frequent conflicts and short transactions. It costs waiting, and it can cause [deadlocks](#/lessons/db-deadlocks), where two transactions wait for each other.
 - Optimistic suits rare conflicts and long edits, such as an open form. The code has to handle the case where nothing was saved.
 - If the change fits in one `update`, neither is needed.
 

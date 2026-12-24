@@ -1,7 +1,7 @@
 {
   "id": "system-load-balancing",
   "track": "system-design",
-  "order": 4,
+  "order": 5,
   "stage": "when-traffic-grows",
   "title": "Load balancing",
   "summary": "Why people get signed out at random, and how to share out the work.",
