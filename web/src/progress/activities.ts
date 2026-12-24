@@ -1,0 +1,122 @@
+import { blueprints } from '../blueprints/catalog.ts';
+import { loadSolvedBlueprints } from '../blueprints/solved.ts';
+import { levels } from '../bug-hunt/catalog.ts';
+import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { incidentHref, incidentsHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import type { Difficulty } from '../difficulty/difficulty.ts';
+import { openGalaxiesFor } from '../galaxy/access.ts';
+import { chartGalaxies } from '../galaxy/chart.ts';
+import { chartedGalaxies } from '../galaxy/galaxies.ts';
+import { nextStop } from '../galaxy/nextStop.ts';
+import { loadTravelLog } from '../galaxy/travelLog.ts';
+import { incidents } from '../incidents/catalog.ts';
+import { whereYouStopped } from '../learn/whereYouStopped.ts';
+import { lessons } from '../lessons/catalog.ts';
+import { loadRead } from '../lessons/readLessons.ts';
+import {
+  blueprintHref,
+  labsHref,
+  learnHref,
+  lessonHref,
+  problemHref,
+  problemsHref,
+} from '../practice/practiceRoute.ts';
+import { problems } from '../problems/catalog.ts';
+import { loadDraft, loadLastEdited, loadSolved } from '../problems/notebook.ts';
+import { whereToGo } from '../problems/whereToGo.ts';
+
+export interface PageLink {
+  title: string;
+  href: string;
+}
+
+export interface Activity extends PageLink {
+  /** Every part of it, in order. The ones without a difficulty have no color of their own. */
+  parts: readonly { id: string; difficulty?: Difficulty; isDone: boolean }[];
+  /** What to do next, or undefined when it's all done. */
+  next: PageLink | undefined;
+}
+
+export interface ProgressOverview {
+  /** Things that were started and left. */
+  unfinished: readonly PageLink[];
+  /** Solving things and reading about them are kept apart, because one doesn't show the other. */
+  practice: readonly Activity[];
+  reading: Activity;
+}
+
+/** Everything this browser knows about what the player has done. */
+export function overviewOf(store: KeyValueStore): ProgressOverview {
+  const scores = loadBestScores(store);
+  const solvedProblems = loadSolved(store);
+  const solvedLabs = loadSolvedBlueprints(store);
+  const readLessons = loadRead(store);
+
+  const hasScore = (id: string) => scores[id] !== undefined;
+  const chart = chartGalaxies(chartedGalaxies, levels);
+  const level = nextStop(
+    chart,
+    openGalaxiesFor(chart, scores, loadTravelLog(store)),
+    scores,
+  )?.level;
+  const incident = incidents.find(({ id }) => !hasScore(id));
+  const problem = whereToGo(problems, solvedProblems, loadLastEdited(store));
+  const lab = blueprints.find(({ id }) => !solvedLabs.includes(id));
+  const lesson =
+    whereYouStopped(readLessons) ?? lessons.find(({ id }) => !readLessons.includes(id));
+
+  const startedProblems = problems.filter(
+    ({ id }) => !solvedProblems.includes(id) && loadDraft(store, id) !== null,
+  );
+
+  return {
+    unfinished: startedProblems.map((each) => linkTo(each, problemHref)),
+    practice: [
+      {
+        title: 'Bug Hunt',
+        href: universeHref,
+        parts: partsOf(levels, hasScore),
+        next: level && linkTo(level, levelHref),
+      },
+      {
+        title: 'Incidents',
+        href: incidentsHref,
+        parts: partsOf(incidents, hasScore),
+        next: incident && linkTo(incident, incidentHref),
+      },
+      {
+        title: 'Problems',
+        href: problemsHref,
+        parts: partsOf(problems, (id) => solvedProblems.includes(id)),
+        next: problem && linkTo(problem, problemHref),
+      },
+      {
+        title: 'Labs',
+        href: labsHref,
+        parts: partsOf(blueprints, (id) => solvedLabs.includes(id)),
+        next: lab && linkTo(lab, blueprintHref),
+      },
+    ],
+    reading: {
+      title: 'Lessons',
+      href: learnHref,
+      parts: partsOf(lessons, (id) => readLessons.includes(id)),
+      next: lesson && linkTo(lesson, lessonHref),
+    },
+  };
+}
+
+function linkTo({ id, title }: { id: string; title: string }, hrefOf: (id: string) => string) {
+  return { title, href: hrefOf(id) };
+}
+
+function partsOf(
+  items: readonly { id: string; difficulty?: Difficulty }[],
+  isDone: (id: string) => boolean,
+): Activity['parts'] {
+  return items.map(({ id, difficulty }) => ({
+    id,
+    ...(difficulty && { difficulty }),
+    isDone: isDone(id),
+  }));
+}

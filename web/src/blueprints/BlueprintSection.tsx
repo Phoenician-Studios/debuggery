@@ -1,6 +1,6 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { LostScreen } from '../LostScreen.tsx';
-import { problemsHref } from '../practice/practiceRoute.ts';
+import { labsHref } from '../practice/practiceRoute.ts';
 import { ticketSale } from './catalog.ts';
 import type { StartEvening } from './ticket-sale/runEvening.ts';
 import { TicketSalePage } from './ticket-sale/TicketSalePage.tsx';
@@ -24,7 +24,7 @@ export default function BlueprintSection({
   return (
     <LostScreen
       message={`There’s no blueprint called “${blueprintId}”.`}
-      nearby={{ name: 'All problems', href: problemsHref }}
+      nearby={{ name: 'All labs', href: labsHref }}
     />
   );
 }

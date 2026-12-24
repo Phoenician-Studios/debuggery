@@ -580,3 +580,29 @@ html:has(.run-bar) {
     scrollbar-color: var(--line) transparent;
   }
 }
+
+/* The Labs page */
+
+.lab {
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+}
+
+.lab h2 {
+  margin: 0;
+}
+
+.lab .system {
+  margin-top: 2rem;
+}
+
+.lab__done {
+  color: var(--good);
+}
+
+.lab__caption {
+  margin-bottom: 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}

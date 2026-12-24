@@ -6,7 +6,15 @@ import userEvent from '@testing-library/user-event';
 import type { ProgressUpdate } from '../../shared/progress.ts';
 import { recordings } from './test/recordings.ts';
 import { bestScoresKey, loadBestScores, persistBestScores } from './bug-hunt/progress.ts';
-import { galaxyHref, homeHref, levelHref, universeHref } from './bug-hunt/useHashRoute.ts';
+import {
+  galaxyHref,
+  homeHref,
+  incidentsHref,
+  levelHref,
+  universeHref,
+} from './bug-hunt/useHashRoute.ts';
+import { progressHref } from './menu/places.ts';
+import { labsHref, learnHref, problemsHref } from './practice/practiceRoute.ts';
 import { noProgress } from './progress-sync/browserProgress.ts';
 import { App } from './App.tsx';
 import { expectNoAxeViolations } from './test/axe.ts';
@@ -21,6 +29,9 @@ beforeAll(async () => {
     import('./lessons/LessonSection.tsx'),
     import('./learn/LearnSection.tsx'),
     import('./dsa/DsaSection.tsx'),
+    import('./incidents/IncidentsScreen.tsx'),
+    import('./blueprints/LabsScreen.tsx'),
+    import('./progress/ProgressScreen.tsx'),
   ]);
 });
 
@@ -54,28 +65,22 @@ describe('App', () => {
     expect(links(new DOMParser().parseFromString(html, 'text/html'))).toEqual(links(document));
   });
 
-  it('moves between Bug Hunt, Problems and Learn', async () => {
-    goTo(universeHref);
+  it.each<[string, string, string]>([
+    [universeHref, 'Find the bug', 'Bug Hunt'],
+    [incidentsHref, 'Incidents', 'Incidents'],
+    [labsHref, 'Labs', 'Labs'],
+    [learnHref, 'Learn', 'Learn'],
+    ['#/lessons', 'Learn', 'Learn'],
+    [problemsHref, 'Problems', 'Learn'],
+    ['#/dsa', 'Data structures and algorithms', 'Learn'],
+    [progressHref, 'Progress', 'Progress'],
+  ])('opens %s and marks its section in the menu', async (address, heading, section) => {
+    goTo(address);
     const { container } = render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Find the bug' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Bug Hunt' })).toHaveAttribute('aria-current');
-
-    goTo('#/problems');
-    expect(await screen.findByRole('heading', { name: 'Problems' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Problems' })).toHaveAttribute('aria-current');
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    const current = container.querySelectorAll('nav [aria-current]');
+    expect([...current].map(({ textContent }) => textContent)).toEqual([section]);
     await expectNoAxeViolations(container);
-
-    goTo('#/lessons');
-    expect(await screen.findByRole('heading', { name: 'Learn' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current');
-    expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
-
-    goTo('#/dsa');
-    expect(
-      await screen.findByRole('heading', { name: 'Data structures and algorithms' }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current');
-    expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
   });
 
   it('opens on the home page, and the logo leads back to it', async () => {

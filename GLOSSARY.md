@@ -44,7 +44,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the JavaScript, TypeScript, Math and System design ones. It never uses or names a Level. _Avoid:_ tutorial, course, post.
 
-**Learn**: the section of the site for reading. It lists every Track. _Avoid:_ Resources, academy.
+**Learn**: the section of the site for reading. It lists every Track and leads to the Problems. _Avoid:_ Resources, academy.
 
 **Track**: the Lessons or other pages about one subject, such as Java or data structures, in the order to read them. The Lessons' ones are listed in `web/src/lessons/tracks.ts`. _Avoid:_ category, course, module.
 
@@ -85,6 +85,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 **Prevention**: a change that would stop an Incident happening again, or catch it sooner. Several can be worth doing, so each one explains its trade-off.
 
 **Blueprint**: a system design problem you can run. The player repairs a weak design, a simulation plays a busy evening against it, and the results show what broke. Not a Level, not scored, and it opens no Galaxy. _Avoid:_ diagram, simulation (that's the part that plays the evening), Problem (those are code).
+
+**Labs**: the section of the site where the Blueprints are. The player sees the word lab, and the code says Blueprint.
 
 **Target**: something a Blueprint's design has to manage, such as answering 99 of 100 requests within 2 seconds. A Blueprint is solved when one design meets every Target on both nights.
 

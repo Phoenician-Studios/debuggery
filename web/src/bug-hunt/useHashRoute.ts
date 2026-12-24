@@ -14,6 +14,7 @@ const galaxyPath = /^#\/galaxy\/([a-z0-9-]+)$/;
 
 export const homeHref = '#/';
 export const universeHref = '#/bug-hunt';
+export const incidentsHref = '#/incidents';
 export const adminHref = '#/admin';
 export const privacyHref = '#/privacy';
 
