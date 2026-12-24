@@ -5,6 +5,7 @@ import { loadSession, saveSession } from './lab/savedSession.ts';
 import { newSession, play } from './lab/session.ts';
 import { loadSolvedBlueprints, saveSolvedBlueprint } from './solved.ts';
 import { forgetBlueprints, startedBlueprintIds } from './startedBlueprints.ts';
+import { orderConfirmationsFormat } from './order-confirmations/sessionFormat.ts';
 import { shortLinksFormat } from './short-links/sessionFormat.ts';
 import { ticketSaleFormat as format } from './ticket-sale/sessionFormat.ts';
 
@@ -48,6 +49,19 @@ it('knows every Blueprint in the catalog', () => {
       type: 'finish',
       run: {
         design: shortLinksFormat.firstDesign,
+        rush: 'first',
+        guess: null,
+        result: { targets: [], answeredWithin: 1 },
+      },
+    }),
+  );
+  saveSession(
+    store,
+    orderConfirmationsFormat,
+    play(newSession(orderConfirmationsFormat.firstDesign), {
+      type: 'finish',
+      run: {
+        design: orderConfirmationsFormat.firstDesign,
         rush: 'first',
         guess: null,
         result: { targets: [], answeredWithin: 1 },

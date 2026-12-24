@@ -21,5 +21,12 @@ export const shortLinks: BlueprintSummary = {
   minutes: 25,
 };
 
+export const orderConfirmations: BlueprintSummary = {
+  id: 'order-confirmations',
+  title: 'Confirm 15,000 orders while email is slow',
+  about: 'Repair the checkout of a plant shop, then send a big sale through it.',
+  minutes: 25,
+};
+
 /** In the order to play them. */
-export const blueprints: readonly BlueprintSummary[] = [ticketSale, shortLinks];
+export const blueprints: readonly BlueprintSummary[] = [ticketSale, shortLinks, orderConfirmations];
