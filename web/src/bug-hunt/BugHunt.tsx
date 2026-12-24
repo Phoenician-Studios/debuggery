@@ -6,6 +6,7 @@ import { chartGalaxies } from '../galaxy/chart.ts';
 import { chartedGalaxies, findGalaxy } from '../galaxy/galaxies.ts';
 import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
 import { nextStop } from '../galaxy/nextStop.ts';
+import { Starlight } from '../galaxy/Starlight.tsx';
 import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
 import { loadSolvedBlueprints } from '../blueprints/solved.ts';
 import { forgetBlueprints, startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
@@ -82,6 +83,9 @@ export function BugHunt({
   /** A star lit for the first time, until the map has shown it going off. */
   const [newlyLitLevelId, setNewlyLitLevelId] = useState<string>();
 
+  /** The Level the player just flew to, whose star is still shining. */
+  const [landedLevelId, setLandedLevelId] = useState<string>();
+
   /** Saves a Level's or an incident's score if it's the best yet. */
   function saveScore(id: string, score: number) {
     // Another tab may have saved progress since this one loaded, so fold that in first.
@@ -140,6 +144,7 @@ export function BugHunt({
         cameFromLevelId={lastLevelId}
         newlyLitLevelId={newlyLitLevelId}
         onIgnite={() => setNewlyLitLevelId(undefined)}
+        onLand={setLandedLevelId}
         hasProgress={
           Object.keys(bestScores).length > 0 ||
           loadSolved(store).length > 0 ||
@@ -194,20 +199,29 @@ export function BugHunt({
     ? { name: home.galaxy.name, href: galaxyHref(home.galaxy.id) }
     : { name: 'All galaxies', href: universeHref };
   return (
-    <LevelPage
-      // A fresh round whenever the player switches Level.
-      key={level.id}
-      level={level}
-      wayBack={listHref ? { name: 'All bugs', href: listHref } : wayToMap}
-      next={nextStop(chart, bestScores, level.id)}
-      startsScored={isScored}
-      offersScore={offersScore(isScored, bestScores)}
-      onScoredChange={(choice) => {
-        setIsScored(choice);
-        saveIsScored(store, choice);
-      }}
-      onAction={() => countStart(store, level.id)}
-      onSolved={recordSolve}
-    />
+    <>
+      {landedLevelId === level.id && (
+        <Starlight
+          difficulty={level.difficulty}
+          phase="fading"
+          onDone={() => setLandedLevelId(undefined)}
+        />
+      )}
+      <LevelPage
+        // A fresh round whenever the player switches Level.
+        key={level.id}
+        level={level}
+        wayBack={listHref ? { name: 'All bugs', href: listHref } : wayToMap}
+        next={nextStop(chart, bestScores, level.id)}
+        startsScored={isScored}
+        offersScore={offersScore(isScored, bestScores)}
+        onScoredChange={(choice) => {
+          setIsScored(choice);
+          saveIsScored(store, choice);
+        }}
+        onAction={() => countStart(store, level.id)}
+        onSolved={recordSolve}
+      />
+    </>
   );
 }

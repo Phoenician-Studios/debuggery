@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
-import { difficultyColors } from '../difficulty/difficulty.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import { usePageTitle } from '../pageTitle.ts';
 import { useReducedMotion } from '../useMediaQuery.ts';
@@ -10,6 +9,7 @@ import { findGalaxy } from './galaxies.ts';
 import { GalaxyMap } from './GalaxyMap.tsx';
 import { loadRecording } from '../levels/loadRecording.ts';
 import { nextStop } from './nextStop.ts';
+import { Starlight } from './Starlight.tsx';
 import { GalaxyIndex, UniverseIndex } from './StarIndex.tsx';
 import { suggestedLevel } from './suggestedLevel.ts';
 import { UnbuiltGalaxyDialog } from './UnbuiltGalaxyDialog.tsx';
@@ -29,6 +29,8 @@ interface GalaxyScreenProps {
   newlyLitLevelId: string | undefined;
   /** Called once that star has been set off, so it only happens once. */
   onIgnite: () => void;
+  /** Called when the camera has flown into a star, right before its Level opens. */
+  onLand: (levelId: string) => void;
   hasProgress: boolean;
   onReset: () => void;
 }
@@ -40,6 +42,7 @@ export function GalaxyScreen({
   cameFromLevelId,
   newlyLitLevelId,
   onIgnite,
+  onLand,
   hasProgress,
   onReset,
 }: GalaxyScreenProps) {
@@ -146,7 +149,9 @@ export function GalaxyScreen({
         onTravel={travelTo}
         onOpenConstellation={zoomTo}
         onArrive={(reached) => {
-          if (reached.kind === 'star') window.location.hash = levelHref(reached.levelId);
+          if (reached.kind !== 'star') return;
+          onLand(reached.levelId);
+          window.location.hash = levelHref(reached.levelId);
         }}
       />
       <div ref={indexRef} className="star-index">
@@ -171,12 +176,7 @@ export function GalaxyScreen({
           />
         )}
       </div>
-      {destination && (
-        <div
-          className="arrival-flash"
-          style={{ background: difficultyColors[destination.difficulty] }}
-        />
-      )}
+      {destination && <Starlight difficulty={destination.difficulty} phase="rising" />}
       {requested?.kind === 'uncharted' && (
         <UnbuiltGalaxyDialog
           key={requested.id}
