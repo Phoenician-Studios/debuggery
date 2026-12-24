@@ -137,6 +137,117 @@
   background: var(--probe);
 }
 
+/* Following a name */
+
+.follow-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.follow-bar label {
+  font-weight: 600;
+}
+
+.follow-bar select {
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--code-muted);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.follow-bar p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: inherit;
+  text-decoration: underline dotted var(--code-muted);
+  text-underline-offset: 0.25em;
+  overflow-wrap: anywhere;
+}
+
+.name:hover {
+  text-decoration: underline solid var(--accent);
+}
+
+.name[aria-pressed='true'] {
+  border-radius: 0.2rem;
+  outline: 0.15rem solid var(--accent);
+  background: var(--accent);
+  color: var(--on-light);
+  text-decoration: none;
+}
+
+/* A shadow and not a border, so nothing moves. */
+:is(.log-line, .data-table tr, .deploy)[data-followed='true'] {
+  box-shadow: inset 3px 0 var(--accent);
+}
+
+.trail {
+  margin-top: 1.5rem;
+}
+
+.trail > p {
+  max-width: 72ch;
+  margin: 0 0 0.75rem;
+  color: var(--ink-soft);
+}
+
+.trail__scroll {
+  max-height: 26rem;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--code-bg);
+  scrollbar-color: var(--line) transparent;
+}
+
+.trail h3 {
+  margin: 0;
+  padding: 0.5rem 1.25rem;
+  background: var(--panel);
+  font-size: 0.9rem;
+}
+
+.trail ol {
+  margin: 0;
+  padding: 0.4rem 0;
+  list-style: none;
+}
+
+.trail li {
+  display: grid;
+  grid-template-columns: 7rem 9rem 1fr;
+  gap: 0 1rem;
+  padding: 0.3rem 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.8125rem;
+  line-height: 1.35rem;
+}
+
+.trail :is(time, .trail__source) {
+  color: var(--ink-soft);
+}
+
+.trail__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .pin-button {
   min-height: 1.75rem;
   padding: 0.1rem 0.6rem;
@@ -346,6 +457,14 @@
   .log-line .pin-button {
     grid-column: 2;
     grid-row: 1 / span 2;
+  }
+
+  .trail li {
+    grid-template-columns: auto 1fr;
+  }
+
+  .trail__text {
+    grid-column: 1 / -1;
   }
 
   .timeline li {

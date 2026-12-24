@@ -27,7 +27,7 @@ const colored: ColoredLine[] = [
     ['1', value],
     [';', punctuation],
   ],
-  comparison('>', '10'),
+  comparison('>', '  '),
   [
     ['  ', ''],
     ['return', keyword],
@@ -58,19 +58,15 @@ export const sampleBug = {
     4: 'That line is fine. It hands back what the lines above worked out.',
     5: 'That’s only the closing bracket.',
   } as Readonly<Record<number, string>>,
-  /** Ways to write the faulty line, and what happened when each was run. */
-  fixes: [
-    { line: comparison('===', '10', ''), failure: 'The eleventh coffee isn’t free.' },
-    { line: comparison('>', '11', ''), failure: 'The tenth coffee isn’t free.' },
-    { line: comparison('>=', '10', ''), failure: null },
-  ],
+  /** The faulty line, written the way it should have been. */
+  fix: comparison('>='),
 };
 
 export function textOf(line: ColoredLine): string {
   return line.map(([text]) => text).join('');
 }
 
-function comparison(operator: string, right: string, indent = '  '): ColoredLine {
+function comparison(operator: string, indent = ''): ColoredLine {
   return [
     [indent, ''],
     ['const', keyword],
@@ -79,7 +75,7 @@ function comparison(operator: string, right: string, indent = '  '): ColoredLine
     [' stamps ', ''],
     [operator, punctuation],
     [' ', ''],
-    [right, value],
+    ['10', value],
     [';', punctuation],
   ];
 }

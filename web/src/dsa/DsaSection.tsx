@@ -1,4 +1,6 @@
 import { lazy, Suspense, useState } from 'react';
+import { Loading } from '../Loading.tsx';
+import { LostScreen } from '../LostScreen.tsx';
 import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { replaceHash } from '../bug-hunt/useHashRoute.ts';
 import { loadPageFile } from '../loadPageFile.ts';
@@ -36,10 +38,10 @@ export default function DsaSection({
   const topic = findTopic(route.topicId);
   if (!topic) {
     return (
-      <p className="notice">
-        There’s no page called “{route.topicId}”.{' '}
-        <a href={topicsHref(route.subject)}>See them all</a>.
-      </p>
+      <LostScreen
+        message={`There’s no page called “${route.topicId}”.`}
+        nearby={{ name: subjects[route.subject].title, href: topicsHref(route.subject) }}
+      />
     );
   }
 
@@ -50,7 +52,7 @@ export default function DsaSection({
   };
 
   return (
-    <Suspense fallback={<p className="notice">Loading…</p>}>
+    <Suspense fallback={<Loading shape="article" />}>
       <TopicScreen
         key={topic.id}
         topic={topic}

@@ -143,6 +143,11 @@ button:disabled {
   transform: translateX(-50%);
 }
 
+/* Keeps a page that reaches up behind the header from pulling all of main along. */
+main {
+  display: flow-root;
+}
+
 .site-header {
   position: relative;
   z-index: 2;
@@ -184,6 +189,14 @@ button:disabled {
 
 .site-header__nav a[aria-current] {
   box-shadow: 0 2px 0 var(--accent);
+}
+
+.section-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .site-header__nav svg {
@@ -235,11 +248,6 @@ button:disabled {
     display: block;
     width: 1.5rem;
     height: 1.5rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.5;
   }
 
   .site-header__nav a[aria-current] svg {
@@ -278,6 +286,103 @@ button:disabled {
   max-width: 38rem;
   margin: 0 auto;
   padding: 2rem 1.5rem;
+}
+
+/* A page that's still downloading. */
+.loading {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 4rem;
+}
+
+.loading[data-shape='article'] {
+  max-width: 44rem;
+}
+
+/* The map comes first on a phone, and beside the text on a wide screen. */
+.loading[data-shape='map'] {
+  max-width: none;
+  padding-top: 62svh;
+}
+
+.loading span {
+  display: block;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.loading__text {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  max-width: 34rem;
+}
+
+.loading .loading__title {
+  width: 60%;
+  height: 2.5rem;
+  margin-block: 0.75rem;
+}
+
+.loading__line {
+  height: 1rem;
+}
+
+.loading__line:last-child {
+  width: 75%;
+}
+
+.loading__parts {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+.loading__parts span {
+  height: 6.5rem;
+  border-radius: var(--radius-card);
+}
+
+.loading[data-shape='article'] .loading__parts span {
+  height: 14rem;
+}
+
+.loading[data-shape='workspace'] .loading__parts span {
+  height: 60svh;
+}
+
+@media (min-width: 64rem) {
+  .loading[data-shape='map'] {
+    padding-top: 1.25rem;
+  }
+
+  .loading[data-shape='map'] .loading__text {
+    max-width: 22rem;
+  }
+
+  .loading[data-shape='workspace'] {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 2.5rem;
+    max-width: 100rem;
+    padding-inline: 1.25rem;
+  }
+
+  .loading[data-shape='workspace'] .loading__parts {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loading {
+    animation: appear 0.3s 0.2s both;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
 .notice__actions {
@@ -1085,13 +1190,6 @@ button:disabled {
 
 /* Level screen */
 
-.level {
-  position: relative;
-  max-width: 88rem;
-  margin: 0 auto;
-  padding: 0.5rem 1.25rem 5rem;
-}
-
 /* The star you flew to, still shining over the corner of the page. */
 .level::before {
   content: '';
@@ -1122,11 +1220,6 @@ button:disabled {
   from {
     opacity: 1;
   }
-}
-
-.level__header h1 {
-  margin: 0.5rem 0 0;
-  font-size: clamp(1.85rem, 1.5rem + 1.3vw, 2.4rem);
 }
 
 .level__meta {
@@ -1274,11 +1367,6 @@ button:disabled {
 }
 
 @media (width < 64rem) {
-  /* Lets the score bar stick for the whole Level, not only while the briefing is on screen. */
-  .level__briefing {
-    display: contents;
-  }
-
   .status-bar--pinned {
     position: sticky;
     top: 0;
@@ -1289,30 +1377,37 @@ button:disabled {
     background: var(--space);
   }
 
-  .level__work {
-    margin-top: 1.25rem;
-  }
-
   /* Keeps whatever takes focus clear of the pinned score bar. */
-  .level__work :is(button, a, h2) {
+  .level .workspace__work :is(button, a, h2) {
     scroll-margin-top: 6rem;
   }
 }
 
 @media (min-width: 64rem) {
-  .level {
+  /* Room for the longest prompt, so the code below doesn't move when a shorter one takes over. */
+  .level__prompt {
     display: grid;
-    grid-template-columns: minmax(18rem, 25rem) minmax(0, 1fr);
-    gap: 3rem;
-    padding-inline: 1.5rem;
+    align-content: end;
+    min-height: 3rem;
   }
 
-  .level__briefing {
-    position: sticky;
-    top: 1.5rem;
-    align-self: start;
-    max-height: calc(100svh - 3rem);
-    overflow-y: auto;
+  .status-bar + :is(.fix-panel, .solved) {
+    margin-top: 1.25rem;
+  }
+
+  .level[data-desk-first='true'] .status-bar {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* With a column of its own there's nothing above the score to set it apart from. */
+@media (min-width: 76rem) {
+  .level .status-bar {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
   }
 }
 
@@ -1535,7 +1630,7 @@ button:disabled {
 }
 
 /* Side by side at every width, so both ways stay in sight on a phone. */
-.fix-tabs__list {
+.fix-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.25rem;
@@ -1779,7 +1874,7 @@ button:disabled {
 }
 
 /* A phone needs the panel's whole width to fit most names on one line. */
-@media (max-width: 30rem) {
+@media (max-width: 30rem) or (min-width: 64rem) {
   .solved .bug-and-fix {
     margin-inline: -1.5rem;
   }

@@ -1,23 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { findLevel, firstLevelId, levels } from '../bug-hunt/catalog.ts';
+import { firstLevelId } from '../bug-hunt/catalog.ts';
 import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { incidentHref, levelHref, privacyHref, universeHref } from '../bug-hunt/useHashRoute.ts';
-import { incidents } from '../incidents/catalog.ts';
-import { learnHref, problemsHref } from '../practice/practiceRoute.ts';
-import { problems } from '../problems/catalog.ts';
+import { progressHref } from '../menu/places.ts';
 import { usePageTitle } from '../pageTitle.ts';
-import { Difference } from './Difference.tsx';
+import { IncidentPreview } from './IncidentPreview.tsx';
+import { LabPreview } from './LabPreview.tsx';
+import { incidentId } from './orderLogs.ts';
 import { TryABug } from './TryABug.tsx';
+import { WaysIn } from './WaysIn.tsx';
 import './landing.css';
 
 const firstLevelHref = levelHref(firstLevelId);
-/** One Level of each difficulty, all in the galaxy that's open from the start. */
-const examples = [firstLevelId, 'stale-search-results', 'oversold-last-item'].flatMap(
-  (id) => findLevel(id) ?? [],
-);
-const [incident] = incidents;
 
-/** The home page: what Debuggery is, a bug to try right away, and where to go next. */
+/** The home page: something to solve right away, easy or hard, and the four ways in. */
 export function LandingScreen({ store }: { store: KeyValueStore }) {
   const [isReturning] = useState(() => Object.keys(loadBestScores(store)).length > 0);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -32,24 +28,29 @@ export function LandingScreen({ store }: { store: KeyValueStore }) {
       <div className="landing__hero">
         <div className="landing__pitch">
           <h1 ref={headingRef} tabIndex={-1}>
-            Get good at finding bugs
+            Think like an engineer.
           </h1>
           <p>
-            Debuggery is a place to practice reading code and working out what’s wrong with it. AI
-            can write a lot of code for you. Someone still has to notice when it’s wrong.
+            Investigate production failures, debug real-world code, and discover how systems behave
+            under pressure.
           </p>
           <div className="landing__actions">
             {isReturning ? (
-              <a className="button" href={universeHref}>
-                Back to the map →
-              </a>
+              <>
+                <a className="button" href={universeHref}>
+                  Back to the map →
+                </a>
+                <a className="button button--quiet" href={progressHref}>
+                  See your progress
+                </a>
+              </>
             ) : (
               <>
                 <a className="button" href={firstLevelHref}>
                   Start with an easy bug →
                 </a>
-                <a className="button button--quiet" href={universeHref}>
-                  See the map
+                <a className="button button--quiet" href={incidentHref(incidentId)}>
+                  Try a hard incident
                 </a>
               </>
             )}
@@ -59,73 +60,17 @@ export function LandingScreen({ store }: { store: KeyValueStore }) {
         <TryABug nextHref={firstLevelHref} />
       </div>
 
-      <Difference examples={examples} />
-
-      <section className="landing__start" aria-labelledby="start-heading">
-        <h2 id="start-heading">Pick where to start</h2>
-        <ul>
-          <StartingPoint
-            href={universeHref}
-            name="Find a bug"
-            count={`${levels.length} bugs`}
-            about="Read a bug report, find the line that causes it and fix it. The easy ones take a few minutes."
-          />
-          <StartingPoint
-            href={problemsHref}
-            name="Write some code"
-            count={`${problems.length} problems`}
-            about="Write a function in TypeScript and run it against tests, right in your browser."
-          />
-          <StartingPoint
-            href={learnHref}
-            name="Learn something first"
-            count="Short lessons"
-            about="JavaScript, Java, Spring, React, Angular, databases, system design, data structures and math."
-          />
-          {incident && (
-            <StartingPoint
-              href={incidentHref(incident.id)}
-              name="Take on an incident"
-              count={`About ${incident.minutes} minutes`}
-              about={`${incident.title}, and you have the logs, the database and the code. Best once the easy bugs feel easy.`}
-            />
-          )}
-        </ul>
-      </section>
-
-      <section className="landing__sky" aria-labelledby="sky-heading">
-        <h2 id="sky-heading">Every bug you solve lights a star</h2>
-        <p>
-          The bugs live on a map of galaxies, one for each language. Your progress is saved in this
-          browser.
-        </p>
-        <a className="button" href={universeHref}>
-          Open the map →
-        </a>
-      </section>
+      <WaysIn />
+      <IncidentPreview />
+      <LabPreview />
 
       <footer className="landing__footer">
+        <p>
+          The people and companies are made up. The logs, values and results are what came out when
+          we ran the code.
+        </p>
         <a href={privacyHref}>Privacy</a>
       </footer>
     </div>
-  );
-}
-
-interface StartingPointProps {
-  href: string;
-  name: string;
-  count: string;
-  about: string;
-}
-
-function StartingPoint({ href, name, count, about }: StartingPointProps) {
-  return (
-    <li>
-      <a href={href}>
-        <span className="landing__start-name">{name}</span>
-        <span className="landing__start-count">{count}</span>
-        <span className="landing__start-about">{about}</span>
-      </a>
-    </li>
   );
 }

@@ -10,6 +10,11 @@ export function fieldsText({ fields }: Pick<LogLine, 'fields'>): string {
     .join(' ');
 }
 
+/** Warnings and errors: the lines a service writes when something isn't as it should be. */
+export function isTrouble({ level }: Pick<LogLine, 'level'>): boolean {
+  return level !== 'info';
+}
+
 /** The lines that contain every word of the filter, whatever the case and order. */
 export function filterLogs(logs: readonly LogLine[], filter: string): LogLine[] {
   const words = filter.toLowerCase().split(/\s+/).filter(Boolean);

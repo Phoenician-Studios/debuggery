@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useRef, type KeyboardEvent, type ReactNode } from 'react';
 
 const tabs = [
   { key: 'write', label: 'Write the fix' },
@@ -6,29 +6,24 @@ const tabs = [
 ] as const;
 export type FixTab = (typeof tabs)[number]['key'];
 
-interface FixTabsProps extends Record<FixTab, ReactNode> {
-  initial: FixTab;
+interface FixTabsProps {
+  /** Ties the tabs to their panels, which are in different parts of the page. */
+  id: string;
+  selected: FixTab;
   onSelect: (tab: FixTab) => void;
 }
 
 /**
  * Two tabs, following the WAI-ARIA tabs pattern: Tab reaches the selected one, arrow keys,
- * Home and End move between them. Both panels stay mounted, so code written in one survives a
- * look at the other.
+ * Home and End move between them.
  */
-export function FixTabs({ initial, onSelect, ...panels }: FixTabsProps) {
-  const [selected, setSelectedTab] = useState<FixTab>(initial);
-  const setSelected = (tab: FixTab) => {
-    setSelectedTab(tab);
-    onSelect(tab);
-  };
+export function FixTabs({ id, selected, onSelect }: FixTabsProps) {
   const tabRefs = useRef<Partial<Record<FixTab, HTMLButtonElement | null>>>({});
-  const id = useId();
 
   function select(index: number) {
     const tab = tabs[(index + tabs.length) % tabs.length];
     if (!tab) return;
-    setSelected(tab.key);
+    onSelect(tab.key);
     tabRefs.current[tab.key]?.focus();
   }
 
@@ -46,40 +41,46 @@ export function FixTabs({ initial, onSelect, ...panels }: FixTabsProps) {
   }
 
   return (
-    <div className="fix-tabs">
-      <div role="tablist" aria-label="Ways to fix it" className="fix-tabs__list">
-        {tabs.map(({ key, label }, index) => (
-          <button
-            key={key}
-            ref={(element) => {
-              tabRefs.current[key] = element;
-            }}
-            type="button"
-            role="tab"
-            id={`${id}-${key}-tab`}
-            aria-selected={selected === key}
-            aria-controls={`${id}-${key}-panel`}
-            tabIndex={selected === key ? 0 : -1}
-            className="fix-tabs__tab"
-            onClick={() => setSelected(key)}
-            onKeyDown={(event) => onKeyDown(event, index)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {tabs.map(({ key }) => (
-        <div
+    <div role="tablist" aria-label="Ways to fix it" className="fix-tabs">
+      {tabs.map(({ key, label }, index) => (
+        <button
           key={key}
-          role="tabpanel"
-          id={`${id}-${key}-panel`}
-          aria-labelledby={`${id}-${key}-tab`}
-          hidden={selected !== key}
-          className="fix-tabs__panel"
+          ref={(element) => {
+            tabRefs.current[key] = element;
+          }}
+          type="button"
+          role="tab"
+          id={`${id}-${key}-tab`}
+          aria-selected={selected === key}
+          aria-controls={`${id}-${key}-panel`}
+          tabIndex={selected === key ? 0 : -1}
+          className="fix-tabs__tab"
+          onClick={() => onSelect(key)}
+          onKeyDown={(event) => onKeyDown(event, index)}
         >
-          {panels[key]}
-        </div>
+          {label}
+        </button>
       ))}
+    </div>
+  );
+}
+
+interface FixTabPanelProps extends Pick<FixTabsProps, 'id' | 'selected'> {
+  tab: FixTab;
+  children: ReactNode;
+}
+
+/** Stays mounted while the other one is open, so code written in it survives. */
+export function FixTabPanel({ id, tab, selected, children }: FixTabPanelProps) {
+  return (
+    <div
+      role="tabpanel"
+      id={`${id}-${tab}-panel`}
+      aria-labelledby={`${id}-${tab}-tab`}
+      hidden={selected !== tab}
+      className="fix-tabs__panel"
+    >
+      {children}
     </div>
   );
 }

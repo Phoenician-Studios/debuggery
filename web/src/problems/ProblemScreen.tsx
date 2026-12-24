@@ -1,3 +1,4 @@
+import { Workspace } from '../workspace/Workspace.tsx';
 import { useState } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { conceptName, relatedBy } from '../concepts/concepts.ts';
@@ -70,76 +71,77 @@ export function ProblemScreen({
   }
 
   return (
-    <article className="problem">
-      <div className="problem__brief">
-        <a className="back-link" href={problemsHref}>
-          ← All problems
-        </a>
-        <h1 ref={headingRef} tabIndex={-1}>
-          {problem.title}
-        </h1>
-        <p className="practice-card__meta">
-          <DifficultyLabel difficulty={problem.difficulty} /> ·{' '}
-          {problem.concepts.map(conceptName).join(', ')}
-        </p>
-        <Prose markdown={problem.brief} />
-        <RelatedLessons problem={problem} />
-        <Hints hints={problem.hints} />
+    <Workspace
+      className="problem"
+      brief={
+        <>
+          <a className="back-link" href={problemsHref}>
+            ← All problems
+          </a>
+          <h1 ref={headingRef} tabIndex={-1}>
+            {problem.title}
+          </h1>
+          <p className="practice-card__meta">
+            <DifficultyLabel difficulty={problem.difficulty} /> ·{' '}
+            {problem.concepts.map(conceptName).join(', ')}
+          </p>
+          <Prose markdown={problem.brief} />
+          <RelatedLessons problem={problem} />
+          <Hints hints={problem.hints} />
+        </>
+      }
+    >
+      <p className="problem__prompt">
+        <strong>Write your code here, then run the tests.</strong> Nothing is scored, so run them as
+        often as you like.
+      </p>
+      <CodeEditor
+        key={restarts}
+        label="Your code"
+        fileName={solutionPath}
+        initialCode={code}
+        onChange={edit}
+        onRun={() => void runTests()}
+        marks={types.status === 'checked' && types.code === code ? types.errors : undefined}
+      />
+      <TypeErrors report={types} />
+      <div className="problem__actions">
+        <button type="button" className="button" onClick={() => void runTests()}>
+          Run the tests
+        </button>
+        <button
+          type="button"
+          className="button button--quiet"
+          onClick={startOver}
+          disabled={code === problem.starter}
+        >
+          Start over
+        </button>
       </div>
 
-      <div className="problem__work">
-        <p className="problem__prompt">
-          <strong>Write your code here, then run the tests.</strong> Nothing is scored, so run them
-          as often as you like.
-        </p>
-        <CodeEditor
-          key={restarts}
-          label="Your code"
-          fileName={solutionPath}
-          initialCode={code}
-          onChange={edit}
-          onRun={() => void runTests()}
-          marks={types.status === 'checked' && types.code === code ? types.errors : undefined}
-        />
-        <TypeErrors report={types} />
-        <div className="problem__actions">
-          <button type="button" className="button" onClick={() => void runTests()}>
-            Run the tests
-          </button>
-          <button
-            type="button"
-            className="button button--quiet"
-            onClick={startOver}
-            disabled={code === problem.starter}
-          >
-            Start over
-          </button>
-        </div>
-
-        <p role="status" className="problem__status">
-          {isRunning && 'Running…'}
-          {!isRunning && result && (
-            <>
-              {!isSolved && getsThePhrase(failedRuns) && <MissPhrase />}
-              <span>{summarize(result)}</span>{' '}
-              <span className="problem__next-step">{nextStep(result)}</span>
-            </>
-          )}
-        </p>
+      <p role="status" className="problem__status">
+        {isRunning && 'Running…'}
         {!isRunning && result && (
           <>
-            <StoppedEarly outcome={result.outcome} />
-            <TestResults tests={result.tests} hints={problem.testHints} />
-            <ConsoleOutput logs={result.logs} />
+            {!isSolved && getsThePhrase(failedRuns) && <MissPhrase />}
+            <span>{summarize(result)}</span>{' '}
+            <span className="problem__next-step">{nextStep(result)}</span>
           </>
         )}
-        {isSolved && <NextProblem currentId={problem.id} solved={loadSolved(store)} />}
-        <div className="problem__extras">
-          <VisibleTests code={problem.visibleTest} />
-          <Solution problem={problem} />
-        </div>
+      </p>
+      {!isRunning && result && (
+        <>
+          <StoppedEarly outcome={result.outcome} />
+          <TestResults tests={result.tests} hints={problem.testHints} />
+          <ConsoleOutput logs={result.logs} />
+        </>
+      )}
+      {isSolved && <NextProblem currentId={problem.id} solved={loadSolved(store)} />}
+      <div className="problem__extras">
+        <VisibleTests code={problem.visibleTest} />
+        <Solution problem={problem} />
       </div>
-    </article>
+    </Workspace>
   );
 }
 

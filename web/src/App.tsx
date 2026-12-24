@@ -4,8 +4,9 @@ import { browserStore, type KeyValueStore } from './bug-hunt/progress.ts';
 import { incidentsHref, isHome, privacyHref, useHash } from './bug-hunt/useHashRoute.ts';
 import { parseDsaRoute } from './dsa/dsaRoute.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
+import { Loading } from './Loading.tsx';
 import { loadPageFile } from './loadPageFile.ts';
-import { progressHref } from './menu/places.ts';
+import { progressHref, shapeOf } from './menu/places.ts';
 import { SiteHeader } from './menu/SiteHeader.tsx';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { labsHref, parsePracticeRoute } from './practice/practiceRoute.ts';
@@ -57,7 +58,7 @@ export function App() {
       <SiteHeader hash={hash} />
       <main>
         <LoadBoundary page={hash}>
-          <Suspense fallback={<p className="notice">Loading…</p>}>
+          <Suspense fallback={<Loading shape={shapeOf(hash)} />}>
             <Page hash={hash} store={store} account={account} />
           </Suspense>
         </LoadBoundary>

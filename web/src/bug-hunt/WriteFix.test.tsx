@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
-import { FixPanel } from './FixPanel.tsx';
+import { LevelScreen } from './LevelScreen.tsx';
 
 vi.mock('./WrittenFixEditor.tsx', () => ({
   default: () => {
@@ -17,7 +17,6 @@ const level = required(
   recordings.find(({ id }) => id === 'lru-cache-read'),
   'the lru-cache-read Level',
 );
-const project = required(level.project, 'its project');
 
 afterEach(() => {
   cleanup();
@@ -27,22 +26,16 @@ afterEach(() => {
 it('still lets the player pick a fix when the editor fails to load', async () => {
   // React reports the error it caught. That's expected here.
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
-  const onChoose = vi.fn();
   const { container } = render(
-    <FixPanel
-      foundLine={null}
-      fixes={level.fixes}
-      rejectedFixIds={[]}
-      onChoose={onChoose}
-      writing={{
-        startOn: 'write',
-        onTabChange: vi.fn(),
-        project,
-        file: level.fault.file,
-        faultLine: level.fault.line,
-        onTested: vi.fn(),
-      }}
+    <LevelScreen
+      level={level}
+      wayBack={{ name: 'Map', href: '#/' }}
+      next={null}
+      onSolved={vi.fn()}
     />,
+  );
+  await userEvent.click(
+    screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}: `) }),
   );
 
   expect(await screen.findByRole('alert')).toHaveTextContent(/The editor didn’t load/);
@@ -51,7 +44,10 @@ it('still lets the player pick a fix when the editor fails to load', async () =>
   await expectNoAxeViolations(container);
 
   await userEvent.click(screen.getByRole('tab', { name: 'Pick a fix' }));
-  const fix = required(level.fixes[0], 'a Fix option');
+  const fix = required(
+    level.fixes.find(({ correct }) => correct),
+    'the fix that works',
+  );
   await userEvent.click(required(screen.getByText(fix.summary).closest('button'), 'its button'));
-  expect(onChoose).toHaveBeenCalledWith(fix.id);
+  expect(screen.getByRole('heading', { name: 'Solved, 100/100' })).toBeInTheDocument();
 });

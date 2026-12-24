@@ -8,11 +8,15 @@ The first game is **Bug Hunt**: read a short program and a bug report, spend Pro
 
 ## The home page
 
-`web/src/landing/` is what a new visitor sees at `#/`: what Debuggery is, a tiny bug to solve, and where to start. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` and `universe.webp` are screenshots of the map without its labels, so take new ones when its look changes.
+`web/src/landing/` is what a new visitor sees at `#/`: a tiny bug to solve, the four ways in, one order from an Incident's logs and two runs of the ticket sale. The last two are copies, because their sources are too large for this page, and `featured.test.ts` compares them. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` is a screenshot of the map without its labels, so take a new one when its look changes.
 
 ## The menu
 
 The site has five sections: Bug Hunt, Incidents, Labs, Learn and Progress. `web/src/menu/places.ts` lists them and decides which one an address belongs to. [ADR 0018](docs/adr/0018-five-sections.md) explains them, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
+
+## The workspace
+
+`web/src/workspace/Workspace.tsx` lays out whatever there is to solve: a brief, the work and a desk to answer at. Wide screens have them side by side, a laptop has the desk and the brief in one column, and a phone has them all in one. Nothing that appears on the desk can move the work, so put anything that comes and goes there.
 
 ## The galaxy map
 

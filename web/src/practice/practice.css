@@ -8,7 +8,7 @@
 }
 
 .practice-list--wide {
-  max-width: 64rem;
+  max-width: 72rem;
 }
 
 .practice-list--wide > :is(h2, section:not(:first-of-type)) {
@@ -157,19 +157,6 @@
   margin-top: 0.35rem;
 }
 
-.problem {
-  display: grid;
-  gap: 1.5rem;
-  max-width: 90rem;
-  margin: 0 auto;
-  padding: 0.5rem 1.5rem 4rem;
-}
-
-/* Lets long lines of code scroll inside their column instead of widening it. */
-.problem > * {
-  min-width: 0;
-}
-
 .problem h1,
 .lesson__end {
   display: flex;
@@ -186,21 +173,6 @@
 .lesson h1 {
   margin: 0.75rem 0 0.25rem;
   font-size: 2.1rem;
-}
-
-@media (min-width: 60rem) {
-  .problem {
-    grid-template-columns: minmax(20rem, 2fr) 3fr;
-    gap: 2.5rem;
-  }
-
-  .problem__brief {
-    position: sticky;
-    top: 1rem;
-    align-self: start;
-    max-height: calc(100svh - 2rem);
-    overflow-y: auto;
-  }
 }
 
 .editor__code {
