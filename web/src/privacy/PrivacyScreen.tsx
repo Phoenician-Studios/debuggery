@@ -1,3 +1,4 @@
+import { collectsCrashes } from '../../../shared/crashSwitch.ts';
 import { storedData, storedFeedback } from '../../../shared/storedData.ts';
 import { universeHref } from '../bug-hunt/useHashRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
@@ -35,6 +36,17 @@ export function PrivacyScreen({ account }: { account: Account }) {
         day, and we keep those totals without anything that says who played.
       </p>
 
+      {collectsCrashes && (
+        <>
+          <h2>Counting crashes</h2>
+          <p>
+            If the site breaks in your browser, it tells us the error, where in our code it
+            happened, the page you were on and the version of the site. It doesn’t say who you are
+            or include anything you typed, and we delete these counts after 90 days.
+          </p>
+        </>
+      )}
+
       <h2>If you sign in with GitHub</h2>
       <p>We keep this in our database, so your progress follows you between devices:</p>
       <StoredList items={storedData} />
@@ -63,8 +75,8 @@ export function PrivacyScreen({ account }: { account: Account }) {
         whom.
       </p>
       <p>
-        To stop floods, Cloudflare counts how many messages and plays come from your IP address in a
-        minute. We don’t store the address.
+        To stop floods, Cloudflare counts how many messages and counts come from your IP address in
+        a minute. We don’t store the address.
       </p>
 
       <h2>How long we keep it</h2>
