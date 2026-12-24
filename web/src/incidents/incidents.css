@@ -1,10 +1,3 @@
-.incident {
-  position: relative;
-  max-width: 92rem;
-  margin: 0 auto;
-  padding: 0.5rem 1.25rem 5rem;
-}
-
 /* A warm glow over the corner of the page, like the one behind a Level's star. */
 .incident::before {
   content: '';
@@ -19,29 +12,18 @@
   pointer-events: none;
 }
 
-.incident h1 {
-  margin: 0.5rem 0 0;
-  font-size: clamp(1.85rem, 1.5rem + 1.3vw, 2.4rem);
-}
-
 .incident h2 {
   margin: 0 0 0.5rem;
   font-size: 1.15rem;
 }
 
-.incident__header p {
-  max-width: 72ch;
-  margin: 0.6rem 0 0;
+.incident__about {
+  margin: 0.6rem 0 1.5rem;
   color: var(--ink-soft);
 }
 
-.incident__brief {
-  display: grid;
-  gap: 1.5rem;
-  margin: 1.5rem 0;
-}
-
 .alert {
+  margin-bottom: 1.5rem;
   padding: 1rem 1.25rem 1.1rem;
   border-radius: var(--radius-card);
   background: var(--panel-raised);
@@ -61,16 +43,19 @@
   margin: 0.4rem 0 0;
 }
 
-.incident__desk {
-  display: grid;
-  gap: 1.5rem;
+.incident .workspace__brief > :last-child {
+  margin-bottom: 1.5rem;
 }
 
-.incident__desk p {
+.incident .workspace__desk > * + * {
+  margin-top: 1.5rem;
+}
+
+.incident .workspace__desk p {
   margin: 0;
 }
 
-.incident__desk .fix-choices__list {
+.incident .workspace__desk .fix-choices__list {
   margin: 1rem 0 0;
 }
 
@@ -80,6 +65,10 @@
 }
 
 /* Steps */
+
+.incident__status {
+  scroll-margin-top: 1rem;
+}
 
 .incident__score strong {
   margin-left: 0.25rem;
@@ -164,8 +153,8 @@
 
 /* Notes and starting over */
 
-.incident__desk .notes p,
-.incident__desk .start-over p {
+.incident .workspace__desk .notes p,
+.incident .workspace__desk .start-over p {
   margin: 0.5rem 0 0;
   color: var(--ink-soft);
   font-size: 0.9rem;
@@ -200,6 +189,10 @@
   padding: 0.4rem 0;
   color: var(--ink-soft);
   cursor: pointer;
+}
+
+.debrief__topics {
+  color: var(--ink-soft);
 }
 
 .debrief__notes {
@@ -550,16 +543,18 @@
 }
 
 @media (width < 64rem) {
-  .incident__desk {
-    display: contents;
+  .incident {
+    display: flex;
+    flex-direction: column;
   }
 
-  .incident__desk > * {
-    margin-top: 1.75rem;
+  /* The evidence comes first, because the desk gets longer with every note and pin. */
+  .incident .workspace__desk > * {
+    order: 1;
   }
 
   /* Its place is under the evidence. Until the player gets there, it stays in view. */
-  .incident__status[data-pinned='true'] {
+  .incident__status {
     position: sticky;
     bottom: 0;
     z-index: 1;
@@ -570,7 +565,7 @@
   }
 
   /* Keeps whatever takes focus clear of it. */
-  .incident__work :is(button, input, summary) {
+  .incident .workspace__work :is(button, input, summary) {
     scroll-margin-bottom: 10rem;
   }
 }
@@ -578,40 +573,5 @@
 @media (pointer: coarse) {
   .pin-button {
     min-height: 2.25rem;
-  }
-}
-
-@media (min-width: 64rem) {
-  .incident {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(19rem, 25rem);
-    grid-template-rows: auto auto 1fr;
-    grid-template-areas: 'header header' 'work brief' 'work desk';
-    column-gap: 2.5rem;
-    padding-inline: 1.5rem;
-  }
-
-  .incident__header {
-    grid-area: header;
-  }
-
-  .incident__brief {
-    grid-area: brief;
-  }
-
-  .incident__work {
-    grid-area: work;
-    margin-top: 1.5rem;
-  }
-
-  /* The alert scrolls away, and what the player is working on stays. */
-  .incident__desk {
-    grid-area: desk;
-    position: sticky;
-    top: 1.5rem;
-    align-self: start;
-    max-height: calc(100svh - 3rem);
-    overflow-y: auto;
-    scrollbar-color: var(--line) transparent;
   }
 }

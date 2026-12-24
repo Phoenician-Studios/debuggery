@@ -8,16 +8,14 @@ export function describeLatest({ moves, reply }: Pick<Investigation, 'moves' | '
   return [verdicts[move], costs[move] > 0 && `−${costs[move]}.`, reply].filter(Boolean).join(' ');
 }
 
-const verdicts: Record<Move, string> = {
+/** Preventions have none, because the debrief opens right after one is picked. */
+const verdicts: Partial<Record<Move, string>> = {
   hint: 'Hint opened.',
   lead: 'Not quite.',
   'wrong-line': 'That line is fine.',
   'right-line': 'That’s the cause. Now pick a fix.',
   'wrong-fix': 'That fix still fails the hidden tests.',
   'right-fix': 'Fixed. All the tests pass.',
-  'prevention-best': 'Resolved.',
-  'prevention-helps': 'Resolved.',
-  'prevention-weak': 'Resolved.',
 };
 
 export function isMiss(move: Move | undefined): boolean {

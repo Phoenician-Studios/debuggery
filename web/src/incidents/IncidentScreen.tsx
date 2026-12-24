@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
@@ -36,6 +36,7 @@ import { StartOver } from './StartOver.tsx';
 import { Steps } from './Steps.tsx';
 import { Trail } from './Trail.tsx';
 import { Tabs, type Tab } from '../evidence/Tabs.tsx';
+import { Workspace } from '../workspace/Workspace.tsx';
 import './incidents.css';
 
 export interface IncidentScreenProps {
@@ -72,6 +73,7 @@ export function IncidentScreen({
   const { stage, moves } = investigation;
   const [firstStage] = useState(stage);
   const score = currentScore(investigation);
+  const statusRef = useRef<HTMLDivElement>(null);
   const triedFix = latestFix(incident, investigation);
   const misses = moves.filter(isMiss).length;
   const isLatestPhrased = isMiss(moves.at(-1)) && getsThePhrase(misses);
@@ -87,6 +89,11 @@ export function IncidentScreen({
     // Saving is only due when one of these changes, whatever the callback is by then.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actions, notes]);
+
+  // The player may have picked from the end of a long list, with the answer out of view above it.
+  useEffect(() => {
+    if (triedFix) statusRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [triedFix]);
 
   const pinBoard: PinBoard = {
     isPinned: (pinId) => isPinned(investigation, pinId),
@@ -149,80 +156,83 @@ export function IncidentScreen({
   ];
 
   return (
-    <article className="incident" style={{ '--star': difficultyColors[incident.difficulty] }}>
-      <header className="incident__header">
-        <a className="back-link" href={wayBack.href}>
-          ← {wayBack.name}
-        </a>
-        <h1 ref={headingRef} tabIndex={-1}>
-          {incident.title}
-        </h1>
-        <p>
-          <DifficultyLabel difficulty={incident.difficulty} /> · about {incident.minutes} min. You
-          don’t need to have been on call before, and looking around is free.
-          {easierBug && (
-            <>
-              {' '}
-              New here? <a href={easierBug.href}>Start with a smaller bug</a>.
-            </>
-          )}
-        </p>
-      </header>
-
-      <div className="incident__brief">
-        <section className="alert" aria-label="The alert">
-          <p className="alert__from">
-            <span>{incident.alert.from}</span>
-            <span>{dayAndTime(incident.alert.at)}</span>
+    <Workspace
+      className="incident"
+      style={{ '--star': difficultyColors[incident.difficulty] }}
+      isDeskFirst={stage !== 'find-the-cause'}
+      brief={
+        <>
+          <a className="back-link" href={wayBack.href}>
+            ← {wayBack.name}
+          </a>
+          <h1 ref={headingRef} tabIndex={-1}>
+            {incident.title}
+          </h1>
+          <p className="incident__about">
+            <DifficultyLabel difficulty={incident.difficulty} /> · about {incident.minutes} min. You
+            don’t need to have been on call before, and looking around is free.
+            {easierBug && (
+              <>
+                {' '}
+                New here? <a href={easierBug.href}>Start with a smaller bug</a>.
+              </>
+            )}
           </p>
-          <blockquote>{incident.alert.message}</blockquote>
-        </section>
-        <Steps stage={stage} />
-      </div>
-
-      <div className="incident__work">
-        {stage === 'resolved' && (
-          <Debrief incident={incident} investigation={investigation} notes={notes} />
-        )}
-        <section aria-labelledby="evidence-heading">
-          <h2 id="evidence-heading" className="visually-hidden">
-            Evidence
-          </h2>
-          <FollowBar {...following} />
-          <Tabs label="Evidence" tabs={tabs} current={evidence} onChange={setEvidence} />
-          {followed !== null && <Trail name={followed} entries={buildTrail(incident, followed)} />}
-        </section>
-      </div>
-
-      <div className="incident__desk">
-        <div className="incident__status" data-pinned={stage !== 'resolved'}>
-          {stage !== 'resolved' && (
-            <p className="incident__score">
-              Score if you solve it now: <strong>{score}</strong>
+          <section className="alert" aria-label="The alert">
+            <p className="alert__from">
+              <span>{incident.alert.from}</span>
+              <span>{dayAndTime(incident.alert.at)}</span>
             </p>
+            <blockquote>{incident.alert.message}</blockquote>
+          </section>
+          <Steps stage={stage} />
+        </>
+      }
+      desk={
+        <>
+          {stage !== 'resolved' && (
+            <div ref={statusRef} className="incident__status">
+              <p className="incident__score">
+                Score if you solve it now: <strong>{score}</strong>
+              </p>
+              <p role="status" className="feedback">
+                {/* A new element per move, so two of the same in a row are both announced. */}
+                <span key={moves.length} className="feedback__message">
+                  {isLatestPhrased && <MissPhrase />}
+                  {describeLatest(investigation)}
+                </span>
+              </p>
+            </div>
           )}
-          <p role="status" className="feedback">
-            {/* A new element per move, so two of the same in a row are both announced. */}
-            <span key={moves.length} className="feedback__message">
-              {isLatestPhrased && <MissPhrase />}
-              {describeLatest(investigation)}
-            </span>
-          </p>
-        </div>
-        {triedFix && <FixTests key={triedFix.id} tests={triedFix.tests} />}
-        <Question incident={incident} investigation={investigation} dispatch={dispatch} />
-        {stage !== 'resolved' && <Notes notes={notes} onChange={setNotes} />}
-        <PinList pins={investigation.pins} onRemove={pinBoard.toggle} />
-        {stage === 'find-the-cause' && (
-          <HintList
-            hints={incident.hints}
-            openedCount={investigation.hintsOpened}
-            onOpen={() => dispatch({ type: 'open-hint' })}
-          />
-        )}
-        {hasStarted({ actions, notes }) && <StartOver onConfirm={onStartOver} />}
-      </div>
-    </article>
+          {triedFix && <FixTests tests={triedFix.tests} />}
+          <Question incident={incident} investigation={investigation} dispatch={dispatch} />
+          {stage !== 'resolved' && <Notes notes={notes} onChange={setNotes} />}
+          {(stage !== 'resolved' || investigation.pins.length > 0) && (
+            <PinList pins={investigation.pins} onRemove={pinBoard.toggle} />
+          )}
+          {stage === 'find-the-cause' && (
+            <HintList
+              hints={incident.hints}
+              openedCount={investigation.hintsOpened}
+              onOpen={() => dispatch({ type: 'open-hint' })}
+            />
+          )}
+          {hasStarted({ actions, notes }) && <StartOver onConfirm={onStartOver} />}
+        </>
+      }
+    >
+      {stage === 'resolved' && (
+        <Debrief incident={incident} investigation={investigation} notes={notes} />
+      )}
+      <section aria-labelledby="evidence-heading">
+        <h2 id="evidence-heading" className="visually-hidden">
+          Evidence
+        </h2>
+        <FollowBar {...following} />
+        <Tabs label="Evidence" tabs={tabs} current={evidence} onChange={setEvidence} />
+        {followed !== null && <Trail name={followed} entries={buildTrail(incident, followed)} />}
+      </section>
+    </Workspace>
   );
 }
 
