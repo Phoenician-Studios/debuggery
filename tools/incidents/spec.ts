@@ -10,7 +10,7 @@ const allUnique = (values: readonly string[]) => new Set(values).size === values
 export const incidentSpecSchema = z
   .object({
     ...incidentTextShape.shape,
-    language: z.enum(['javascript', 'typescript']),
+    language: z.enum(['java', 'javascript', 'typescript']),
     /** Project files shown to the player, relative to the project folder. */
     show: z.array(z.string().min(1)).min(1),
     /** A sentence about each table the scenario records, by its name. */

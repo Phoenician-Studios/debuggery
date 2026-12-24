@@ -13,11 +13,9 @@ import {
 import { locateLead } from '../leads.ts';
 import { copyTree, listFiles } from '../levels/files.ts';
 import { parseSource, stripMarkers } from '../levels/markers.ts';
-import { exec } from '../levels/runners/exec.ts';
 import { runnerFor } from '../levels/runners/index.ts';
-import type { Runner } from '../levels/runners/types.ts';
 import { diffFiles } from './fileDiff.ts';
-import { hiddenTestResults, reportingEnv } from './hiddenTests.ts';
+import { hiddenTestResults, incidentLanguages } from './languages.ts';
 import { readIncidentSpec, type IncidentSpec } from './spec.ts';
 
 export class IncidentError extends Error {}
@@ -80,10 +78,13 @@ async function checkTests(
   folders: IncidentFolders,
   log: Log,
 ): Promise<TestCheck> {
-  const runner = runnerFor(spec.language);
+  const language = incidentLanguages[spec.language];
   const hidden = join(folders.incident, 'hidden');
-  const run = (name: string, overlays: string[]) =>
-    runLayers([folders.shipped, ...overlays], join(folders.scratch, name), runner);
+  const run = async (name: string, overlays: string[]) => {
+    const target = join(folders.scratch, name);
+    for (const layer of [folders.shipped, ...overlays]) await copyTree(layer, target);
+    return runnerFor(spec.language).run(target, language.testEnv(target));
+  };
   const problems: string[] = [];
   const fixTests: TestCheck['fixTests'] = {};
 
@@ -104,7 +105,7 @@ async function checkTests(
       continue;
     }
     const { passed, output } = await run(`fix-${fix.id}`, [fixDir, hidden]);
-    fixTests[fix.id] = await hiddenTestResults(join(folders.scratch, `fix-${fix.id}`));
+    fixTests[fix.id] = await hiddenTestResults(language, join(folders.scratch, `fix-${fix.id}`));
     if (fix.correct && !passed) {
       problems.push(`${spec.id}: the correct Fix option "${fix.id}" fails the tests\n${output}`);
     }
@@ -115,21 +116,13 @@ async function checkTests(
   return { problems, fixTests };
 }
 
-async function runLayers(layers: readonly string[], target: string, runner: Runner) {
-  for (const layer of layers) await copyTree(layer, target);
-  return runner.run(target, reportingEnv(target));
-}
-
 /** The project's record script plays the incident through the shipped code and writes what it left. */
 async function runScenario(
   { language }: IncidentSpec,
   { shipped, scratch }: IncidentFolders,
 ): Promise<Evidence> {
-  const script = `scenario/record.${language === 'typescript' ? 'ts' : 'js'}`;
   const evidenceFile = join(scratch, 'evidence.json');
-  const { code, output } = await exec(process.execPath, [script, evidenceFile], {
-    cwd: shipped,
-  });
+  const { code, output } = await incidentLanguages[language].playScenario(shipped, evidenceFile);
   if (code !== 0) throw new IncidentError(`The scenario doesn't run:\n${output}`);
   return evidenceSchema.parse(JSON.parse(await readFile(evidenceFile, 'utf8')));
 }
