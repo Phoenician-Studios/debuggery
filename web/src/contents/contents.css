@@ -1,0 +1,76 @@
+.contents {
+  margin-bottom: 1.25rem;
+}
+
+.contents summary {
+  width: fit-content;
+  padding: 0.6rem 0;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.contents ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.contents .text-button {
+  padding: 0.5rem 0;
+  text-align: left;
+}
+
+/* A lesson's own page can be read without scripts, but these buttons need them. */
+@media (scripting: none) {
+  .contents {
+    display: none;
+  }
+}
+
+@media (min-width: 78rem) {
+  /* In the margin, for as long as the page scrolls. Taking no height keeps the text where it is. */
+  .contents {
+    position: sticky;
+    top: 5.5rem;
+    left: 100%;
+    float: right;
+    width: 13rem;
+    height: 0;
+    margin: 0 -15rem 0 0;
+  }
+
+  /* The build doesn't know how wide the window is, so its pages come with the folded list. */
+  .contents details {
+    display: none;
+  }
+
+  .contents p {
+    margin: 0 0 0.5rem;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+
+  .contents ul {
+    border-left: 1px solid var(--line);
+  }
+
+  .contents .text-button {
+    margin-left: -1px;
+    padding: 0.3rem 0 0.3rem 0.9rem;
+    border-left: 2px solid transparent;
+    border-radius: 0;
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .contents .text-button:hover {
+    color: var(--ink);
+  }
+
+  .contents .text-button[aria-current] {
+    border-left-color: var(--accent);
+    color: var(--ink);
+  }
+}

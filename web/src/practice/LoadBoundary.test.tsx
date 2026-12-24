@@ -31,7 +31,7 @@ describe('LoadBoundary', () => {
     expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
     expect(links()).toEqual([
       ['Tell us what happened', '/#/feedback/bug-hunt/pagination-gap'],
-      ['Home page', '/#/'],
+      ['Go to the home page', '/#/'],
     ]);
     await expectNoAxeViolations(container);
   });
@@ -67,7 +67,7 @@ describe('LoadBoundary', () => {
 
     goTo('/#/feedback/learn');
     render(<LoadBoundary children={broken} />);
-    expect(links()).toEqual([['Home page', '/#/']]);
+    expect(links()).toEqual([['Go to the home page', '/#/']]);
   });
 
   it('tries again when the player goes to another page', () => {

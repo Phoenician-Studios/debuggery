@@ -11,18 +11,22 @@ import { findTrack, trackIds } from './tracks.ts';
 describe('parseLesson', () => {
   it('splits prose from examples and keeps them in order', () => {
     const parts = parseLesson(
-      'Hello `there`.\n\n```ts\nconsole.log(1);\n```\n\n```output\n1\n```\n\n## After\n',
+      'Hello `there`.\n\n```ts\nconsole.log(1);\n```\n\n```output\n1\n```\n\n## After that\n',
       { codeBlock: 'ts', language: 'typescript' },
     );
     expect(parts).toEqual([
-      { kind: 'prose', html: '<p>Hello <code>there</code>.</p>\n' },
+      { kind: 'prose', html: '<p>Hello <code>there</code>.</p>\n', sections: [] },
       {
         kind: 'example',
         code: 'console.log(1);',
         colored: colorCode('console.log(1);', 'typescript'),
         output: '1',
       },
-      { kind: 'prose', html: '<h2>After</h2>\n' },
+      {
+        kind: 'prose',
+        html: '<h2 id="section-after-that" tabindex="-1">After that</h2>\n',
+        sections: [{ id: 'after-that', title: 'After that' }],
+      },
     ]);
   });
 
@@ -32,9 +36,9 @@ describe('parseLesson', () => {
       language: 'typescript',
     });
     expect(kinds).toEqual([
-      { kind: 'prose', html: '<p>One</p>\n' },
+      { kind: 'prose', html: '<p>One</p>\n', sections: [] },
       { kind, name: 'swap' },
-      { kind: 'prose', html: '<p>Two</p>\n' },
+      { kind: 'prose', html: '<p>Two</p>\n', sections: [] },
     ]);
   });
 
@@ -85,6 +89,16 @@ describe('the lessons', () => {
       ({ first }) => first?.kind !== 'prose' || !opensWithDefinition(first.html),
     );
     expect(without.map(({ id }) => id)).toEqual([]);
+  });
+
+  it('give each section a title of its own, in plain text', async () => {
+    const texts = await Promise.all(lessons.map(loadLessonParts));
+    for (const parts of texts) {
+      const sections = parts.flatMap((part) => (part.kind === 'prose' ? part.sections : []));
+      const titles = sections.map(({ title }) => title);
+      expect(new Set(sections.map(({ id }) => id)).size).toBe(sections.length);
+      expect(titles.filter((title) => /[`*_&<]/.test(title))).toEqual([]);
+    }
   });
 
   it('name every column of their tables', async () => {

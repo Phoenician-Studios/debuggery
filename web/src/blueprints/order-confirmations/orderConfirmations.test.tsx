@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { inMemoryStore } from '../../bug-hunt/progress.ts';
 import { expectNoAxeViolations } from '../../test/axe.ts';
+import { simulationTimeout } from '../../test/simulationTimeout.ts';
 import { LabPage } from '../lab/LabPage.tsx';
 import { loadSolvedBlueprints } from '../solved.ts';
 import { sale, weekday } from './afternoon.ts';
@@ -29,7 +30,7 @@ function open(startRun: StartAfternoon = playHere, store = inMemoryStore()) {
 
 const runAfternoon = () => screen.getByRole('button', { name: 'Run the afternoon' });
 
-describe('the order confirmations', () => {
+describe('the order confirmations', { timeout: simulationTimeout }, () => {
   it('starts from a shop that doesn’t use its queue', async () => {
     const { container } = open();
     expect(screen.getByRole('status')).toHaveTextContent('Not run yet');

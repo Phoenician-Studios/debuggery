@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { simulationTimeout } from '../../test/simulationTimeout.ts';
 import { firstDesign } from './design.ts';
 import { bigShow, weekday } from './morning.ts';
 import { reportOn } from './report.ts';
 
-describe('the report on a morning', () => {
+describe('the report on a morning', { timeout: simulationTimeout }, () => {
   const report = reportOn({ ...firstDesign, keepSeconds: 300, servers: 12 }, weekday);
   const tableOf = (name: string) => report.tables.find((table) => table.name === name);
 

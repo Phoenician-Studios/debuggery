@@ -48,17 +48,17 @@ describe('a system design interview', () => {
       one.hasAttribute('open'),
     );
     expect(opened).toEqual([true, false, false, false, false]);
-    expect(screen.queryByText('A strong answer')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Start again' })).not.toBeInTheDocument();
+    expect(screen.queryByText('A good answer')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Start over' })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
-  it('shows a strong answer beside what the player wrote, and moves focus to it', async () => {
+  it('shows a good answer beside what the player wrote, and moves focus to it', async () => {
     const { container } = open();
     const { inside } = step('Requirements');
     await userEvent.type(inside.getByLabelText('Your answer'), 'Posting and reading');
     await compare('Requirements');
-    expect(inside.getByRole('heading', { name: 'A strong answer' })).toHaveFocus();
+    expect(inside.getByRole('heading', { name: 'A good answer' })).toHaveFocus();
     expect(inside.getByRole('heading', { name: 'Your answer' })).toBeInTheDocument();
     expect(inside.getByText('Posting and reading')).toBeInTheDocument();
     expect(inside.getAllByRole('checkbox')).toHaveLength(newsFeed.steps[1].points.length);
@@ -88,7 +88,7 @@ describe('a system design interview', () => {
     await compare('Requirements');
     const { inside } = step('Requirements');
     expect(inside.queryByRole('heading', { name: 'Your answer' })).not.toBeInTheDocument();
-    expect(inside.getByRole('heading', { name: 'A strong answer' })).toBeInTheDocument();
+    expect(inside.getByRole('heading', { name: 'A good answer' })).toBeInTheDocument();
   });
 
   it('goes through all five steps to a list of what to practice', async () => {
@@ -128,12 +128,12 @@ describe('a system design interview', () => {
   it('asks before it deletes the answers', async () => {
     const { container } = open();
     await userEvent.type(step('Requirements').inside.getByLabelText('Your answer'), 'Posts');
-    await userEvent.click(screen.getByRole('button', { name: 'Start again' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
     await expectNoAxeViolations(container);
     await userEvent.click(screen.getByRole('button', { name: 'Keep my answers' }));
     expect(step('Requirements').inside.getByLabelText('Your answer')).toHaveValue('Posts');
-    await userEvent.click(screen.getByRole('button', { name: 'Start again' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Delete and start again' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Start over' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Delete and start over' }));
     expect(step('Requirements').inside.getByLabelText('Your answer')).toHaveValue('');
   });
 

@@ -6,6 +6,7 @@ import { inMemoryStore } from '../../bug-hunt/progress.ts';
 import { designSteps } from '../../system-design/designSteps.ts';
 import { countedPlays } from '../../test/countedPlays.ts';
 import { expectNoAxeViolations } from '../../test/axe.ts';
+import { simulationTimeout } from '../../test/simulationTimeout.ts';
 import { LabPage } from '../lab/LabPage.tsx';
 import { loadSolvedBlueprints } from '../solved.ts';
 import { openingNight, secondNight } from './evening.ts';
@@ -56,7 +57,7 @@ function numberOf(name: string) {
   return tile;
 }
 
-describe('the ticket sale', () => {
+describe('the ticket sale', { timeout: simulationTimeout }, () => {
   it('starts from a design that hasn’t been run', async () => {
     const { container } = open();
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
@@ -199,7 +200,7 @@ describe('the ticket sale', () => {
 
     await user.click(screen.getByRole('button', { name: 'Play' }));
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '19:06:11' }));
+    await user.click(screen.getByRole('button', { name: 'Show 19:06:11 in the replay' }));
     expect(time).toHaveFocus();
     expect(time).toHaveAttribute('aria-valuetext', '19:06:20');
     expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();

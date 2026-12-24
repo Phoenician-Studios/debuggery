@@ -4,9 +4,27 @@ The home page may download **125 kB** compressed before it can be used. That cov
 
 The map isn't part of it. Its code downloads in the background once the home page is on screen, or when someone opens a page in Bug Hunt.
 
-If a change goes over, look first for something the home page doesn't need and load it on the page that does. Raise the budget only when the home page itself needs the extra, and say why in the pull request.
+A page in Bug Hunt has a budget too: the scripts a bug, an incident, a code review and a lab wait for before they show anything. `pnpm build` adds up a page's script and everything it imports, and leaves out what an `import()` fetches later. The budgets are `pageBudgetsKb` in `tools/site/pageScripts.ts`.
+
+If a change goes over, look first for something the page doesn't need yet and load it when it does. The links to lessons on a solved bug are an example: they bring the titles of every lesson, so they download while the player reads the bug (`web/src/lessons/LateLessonLinks.tsx`). Raise a budget only when the page itself needs the extra, and say why in the pull request.
 
 Code that runs in the browser checks its data with `zod/mini`, which is 20 kB smaller than `zod`. Lint enforces that in `web/` and `shared/`. The checks that come up most are in `web/src/schemas.ts`.
+
+## Measurements, 24 December 2026
+
+The median of five visits to a production build in Chromium, over HTTP/2 with brotli. The phone is emulated: an iPhone 13 screen, 4 times slower processor, 1.6 Mbit/s with a 150 ms delay. A page is readable when its heading is on screen. The scripts include what a page fetches after that.
+
+| Page                      | Scripts | Readable after |
+| ------------------------- | ------- | -------------- |
+| The home page             | 144 kB  | 1.2 s          |
+| A Level                   | 161 kB  | 2.1 s          |
+| An incident               | 178 kB  | 2.5 s          |
+| A lab                     | 139 kB  | 1.9 s          |
+| A lesson with an editor   | 288 kB  | 2.0 s          |
+| Learn                     | 137 kB  | 1.8 s          |
+| A System design interview | 139 kB  | 1.7 s          |
+
+After that the pages stay responsive. Only the lesson is busy again, for its editor, which is ready after 3.4 seconds.
 
 ## Measurements, 23 December 2026
 

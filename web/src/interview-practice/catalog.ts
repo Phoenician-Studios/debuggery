@@ -16,6 +16,7 @@ export function subjectName(subject: QuestionSubject): string {
 const learnOrder: readonly QuestionSubject[] = [
   'debugging',
   'javascript',
+  'browser',
   'java',
   'python',
   'dsa',

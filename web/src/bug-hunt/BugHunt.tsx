@@ -10,7 +10,7 @@ import { Starlight } from '../galaxy/Starlight.tsx';
 import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
 import { loadSolvedBlueprints } from '../blueprints/solved.ts';
 import { forgetBlueprints, startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
-import { forgetMarks } from '../interview-practice/selfMarks.ts';
+import { forgetMarks, hasMarks } from '../interview-practice/selfMarks.ts';
 import { forgetRead, loadRead } from '../lessons/readLessons.ts';
 import { loadSolved } from '../problems/notebook.ts';
 import { forgetInterviews, startedInterviewIds } from '../interviews/answers.ts';
@@ -37,6 +37,7 @@ import {
   incidentsHref,
   reviewsHref,
   levelHref,
+  levelListHref,
   universeHref,
   parseRoute,
   useAddress,
@@ -146,7 +147,12 @@ export function BugHunt({
 
   if (route.screen === 'map') {
     if (route.galaxyId && !findGalaxy(route.galaxyId)) {
-      return <LostScreen message={`There’s no galaxy called “${route.galaxyId}”.`} />;
+      return (
+        <LostScreen
+          message={`There’s no galaxy called “${route.galaxyId}”.`}
+          nearby={{ name: 'Bug Hunt', href: universeHref }}
+        />
+      );
     }
     return (
       <GalaxyScreen
@@ -165,7 +171,8 @@ export function BugHunt({
           startedReviewIds(store).length > 0 ||
           loadSolvedBlueprints(store).length > 0 ||
           startedBlueprintIds(store).length > 0 ||
-          startedInterviewIds(store).length > 0
+          startedInterviewIds(store).length > 0 ||
+          hasMarks(store)
         }
         onReset={resetProgress}
       />
@@ -234,7 +241,12 @@ export function BugHunt({
 
   const level = findLevel(route.levelId);
   if (!level) {
-    return <LostScreen message={`There’s no bug called “${route.levelId}”.`} />;
+    return (
+      <LostScreen
+        message={`There’s no bug called “${route.levelId}”.`}
+        nearby={{ name: 'All bugs', href: levelListHref }}
+      />
+    );
   }
   if (lastLevelId !== level.id) setLastLevelId(level.id);
   const home = chart.find(({ stars }) => stars.some((star) => star.level === level));

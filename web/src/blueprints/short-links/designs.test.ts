@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { simulationTimeout } from '../../test/simulationTimeout.ts';
 import { firstDesign, type Design } from './design.ts';
 import { bigShow, weekday, type Morning } from './morning.ts';
 import { simulate } from './simulate.ts';
@@ -29,7 +30,7 @@ function play(design: Design, morning: Morning) {
 
 const works = { missed: [], broke: [] };
 
-describe('the link shortener', () => {
+describe('the link shortener', { timeout: simulationTimeout }, () => {
   it('starts from a design that loses links, is easy to guess and can’t answer', () => {
     expect(play(firstDesign, weekday)).toEqual({
       missed: ['keeps-links', 'hard-to-guess', 'answers'],

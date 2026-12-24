@@ -161,6 +161,6 @@ And how would you know? Watch the share of stations whose latest reading is over
 - **Share out the time.** Spend about a fifth of it on the first two steps together, a fifth on the third, a fifth on the fourth and the rest on the fifth. That's where the interesting decisions are.
 - **Say it out loud.** The people around you can only correct a guess they've heard.
 
-Ready for a whole one? [Design a news feed](/#/interviews/news-feed) and [Design a chat app](/#/interviews/chat-app) ask the question the way an interviewer would, and show a strong answer after each step.
+Ready for a whole one? [Design a news feed](/#/interviews/news-feed) and [Design a chat app](/#/interviews/chat-app) ask the question the way an interviewer would, and show a good answer after each step.
 
 **Try it:** now the stations send wind too, every second instead of every minute. Go through the five steps again. Which is the first one with a different answer, and does the drawing change?
