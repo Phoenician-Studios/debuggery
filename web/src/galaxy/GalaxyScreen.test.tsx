@@ -211,13 +211,22 @@ describe('inside a galaxy', () => {
     turnMotionOn();
     const user = userEvent.setup();
     const level = required(homeLevels[0], 'a Level');
-    render(<BugHunt store={inMemoryStore()} />);
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
     goTo(galaxyHref('javascript'));
     await user.click(
       required(document.getElementById(`star-${level.id}`), 'the row for the Level'),
     );
     expect(currentAddress()).toBe(galaxyHref('javascript'));
+    expect(container.querySelector('.starlight--rising')).toBeInTheDocument();
     await waitFor(() => expect(currentAddress()).toBe(levelHref(level.id)), { timeout: 3000 });
+    expect(container.querySelector('.starlight--fading')).toBeInTheDocument();
+  });
+
+  it('opens a Level without the light of a star when nobody flew there', () => {
+    turnMotionOn();
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(required(homeLevels[0], 'a Level').id));
+    expect(container.querySelector('.starlight')).not.toBeInTheDocument();
   });
 
   it('still opens the Level when the view is reset on the way there', async () => {
