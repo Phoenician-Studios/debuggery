@@ -1,8 +1,8 @@
-Most classes need other objects to do their work. A trip planner needs something that knows the weather. The objects a class needs are its dependencies.
+> **Dependency injection** is a design pattern in which an object receives the objects it depends on from outside, usually through its constructor, instead of creating them or looking them up itself.
 
-> **Dependency injection** means an object receives the objects it depends on from outside, usually through its constructor, instead of creating them or looking them up itself.
+The objects a class needs to do its work are its dependencies. A trip planner that looks at the forecast depends on a weather service.
 
-It's a way of writing classes, and it works without a framework. This is plain Java:
+The pattern works without a framework. This is plain Java:
 
 ```java
 class PlainPlanner {
