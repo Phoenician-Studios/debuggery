@@ -30,6 +30,8 @@ test('plays the first Level from the home page to the explanation', async ({ pag
   await page.getByRole('button', { name: fix?.summary ?? '' }).click();
   await expect(page.getByRole('heading', { name: 'Solved' })).toBeInViewport();
   await expect(page.getByRole('heading', { name: 'Root cause' })).toBeVisible();
+  // On a phone the menu makes room while a Level is being solved, and then it's back.
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   await expectNoAxeViolations(page);
 
   await page.goto('/#/progress');

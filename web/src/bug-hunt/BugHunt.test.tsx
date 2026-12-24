@@ -212,7 +212,7 @@ describe('Bug Hunt', () => {
     expect(screen.getByText('Practice, not scored')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Inspect: total when returned/ }));
-    expect(screen.getByText('Value shown.')).toBeInTheDocument();
+    expect(screen.getByText(/^Value shown\. Steps count/)).toBeInTheDocument();
     expect(practice).toBeDisabled();
     await guessLine(user, screen.getByRole('button', { name: /^Line 5:/ }));
     await guessLine(
