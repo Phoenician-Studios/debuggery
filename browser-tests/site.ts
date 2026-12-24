@@ -8,12 +8,15 @@ const axeSource = readFileSync(
   'utf8',
 );
 
-/** A test that also fails when the page throws an error nobody caught. */
-export const test = base.extend<{ uncaughtErrors: string[] }>({
-  uncaughtErrors: [
+/** A test that also fails on an error nobody caught, or on anything `_headers` made the browser block. */
+export const test = base.extend<{ pageErrors: string[] }>({
+  pageErrors: [
     async ({ page }, use) => {
       const errors: string[] = [];
       page.on('pageerror', ({ message }) => errors.push(message));
+      page.on('console', (message) => {
+        if (message.text().includes('Content Security Policy')) errors.push(message.text());
+      });
       await use(errors);
       expect(errors).toEqual([]);
     },
