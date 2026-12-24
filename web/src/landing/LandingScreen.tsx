@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { findLevel, firstLevelId, levels } from '../bug-hunt/catalog.ts';
 import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { incidentHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
@@ -7,7 +7,6 @@ import { progressHref } from '../menu/places.ts';
 import { usePageTitle } from '../pageTitle.ts';
 import { IncidentPreview } from './IncidentPreview.tsx';
 import { LabPreview } from './LabPreview.tsx';
-import { incidentId } from './orderLogs.ts';
 import { TryABug } from './TryABug.tsx';
 import { WaysIn } from './WaysIn.tsx';
 import { whereYouAre } from './whereYouAre.ts';
@@ -18,7 +17,7 @@ const firstLevelMinutes = findLevel(firstLevelId)?.minutes;
 
 /** The home page: something to solve right away, easy or hard, and the four ways in. */
 export function LandingScreen({ store }: { store: KeyValueStore }) {
-  const [{ solvedBugs, next }] = useState(() => whereYouAre(loadBestScores(store)));
+  const { solvedBugs, next, nextIncident } = whereYouAre(loadBestScores(store));
   const isReturning = solvedBugs > 0;
   const headingRef = useRef<HTMLHeadingElement>(null);
   usePageTitle();
@@ -35,8 +34,8 @@ export function LandingScreen({ store }: { store: KeyValueStore }) {
             Think like an engineer.
           </h1>
           <p>
-            Investigate production failures, debug real-world code, and discover how systems behave
-            under pressure.
+            Practice debugging real code, investigating production incidents and designing systems,
+            for your job or your next interview.
           </p>
           <div className="landing__actions">
             {isReturning ? (
@@ -51,9 +50,15 @@ export function LandingScreen({ store }: { store: KeyValueStore }) {
                 <a className="button" href={firstLevelHref}>
                   Start with an easy bug →
                 </a>
-                <a className="button button--quiet" href={incidentHref(incidentId)}>
-                  Try a hard incident
-                </a>
+                {nextIncident && (
+                  <a className="button button--quiet" href={incidentHref(nextIncident.id)}>
+                    Try{' '}
+                    {nextIncident.difficulty === 'easy'
+                      ? 'an easy'
+                      : `a ${nextIncident.difficulty}`}{' '}
+                    incident
+                  </a>
+                )}
               </>
             )}
           </div>

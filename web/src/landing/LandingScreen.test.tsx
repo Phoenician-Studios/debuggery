@@ -30,9 +30,9 @@ describe('LandingScreen', () => {
       'href',
       levelHref(firstLevelId),
     );
-    expect(screen.getByRole('link', { name: 'Try a hard incident' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Try an easy incident' })).toHaveAttribute(
       'href',
-      incidentHref(incidentId),
+      incidentHref(whereYouAre({}).nextIncident?.id ?? ''),
     );
     await expectNoAxeViolations(container);
   });
@@ -52,6 +52,14 @@ describe('LandingScreen', () => {
     expect(screen.getByText(`You’ve solved 1 of ${levels.length} bugs.`)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Start with|first bug/ })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('keeps up when another tab or the account adds a solved bug', () => {
+    const store = inMemoryStore();
+    const { rerender } = render(<LandingScreen store={store} />);
+    persistBestScores(store, { [firstLevelId]: 80 });
+    rerender(<LandingScreen store={store} />);
+    expect(screen.getByText(`You’ve solved 1 of ${levels.length} bugs.`)).toBeInTheDocument();
   });
 
   it('leads back to the map once every bug is solved', () => {

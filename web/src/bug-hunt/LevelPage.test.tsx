@@ -18,6 +18,7 @@ function renderLevel() {
   return render(
     <LevelPage
       startsScored
+      offersScore
       onScoredChange={() => undefined}
       level={level}
       wayBack={{ name: 'All galaxies', href: '#/' }}

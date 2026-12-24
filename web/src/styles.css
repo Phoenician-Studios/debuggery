@@ -2145,6 +2145,10 @@ main {
   color: var(--ink);
 }
 
+.solved > .solved__new {
+  margin: 1.5rem 0 0;
+}
+
 .solved__next {
   margin-top: 0.5rem;
 }
