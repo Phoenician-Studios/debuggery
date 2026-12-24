@@ -124,29 +124,6 @@ button:disabled {
   text-transform: uppercase;
 }
 
-.lock-mark {
-  display: inline-block;
-  position: relative;
-  width: 0.7em;
-  height: 0.52em;
-  margin: 0 0.15em;
-  border-radius: 0.1em;
-  background: currentColor;
-}
-
-.lock-mark::before {
-  content: '';
-  position: absolute;
-  bottom: 90%;
-  left: 50%;
-  width: 0.46em;
-  height: 0.4em;
-  border: 0.1em solid currentColor;
-  border-bottom: 0;
-  border-radius: 0.3em 0.3em 0 0;
-  transform: translateX(-50%);
-}
-
 /* Keeps a page that reaches up behind the header from pulling all of main along. */
 main {
   display: flow-root;
@@ -554,10 +531,6 @@ main {
   font-weight: 650;
 }
 
-.map-galaxy__name .lock-mark {
-  margin: 0 0 0 0.6em;
-}
-
 .map-galaxy:hover .map-galaxy__name {
   position: absolute;
   bottom: 0;
@@ -817,11 +790,6 @@ main {
   gap: 0.75rem;
 }
 
-.map-key .lock-mark {
-  margin: 0;
-  justify-self: center;
-}
-
 .map-key p {
   margin: 0.9rem 0 0;
   color: var(--ink-soft);
@@ -1005,12 +973,6 @@ main {
   font-weight: 650;
   font-size: 1.05rem;
   line-height: 1.3;
-}
-
-.star-index__admin {
-  margin: 1.5rem 0 0;
-  color: var(--ink-soft);
-  font-size: 0.9rem;
 }
 
 .account {

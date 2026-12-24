@@ -3,19 +3,17 @@ import type { KeyValueStore } from '../bug-hunt/progress.ts';
 
 export const travelLogKey = 'debuggery.travel-log';
 
+/**
+ * Galaxies used to be locked, and this browser and the player's account remember which ones were
+ * opened. Every galaxy is open now, so nothing depends on it. It's only carried along.
+ */
 const travelLogSchema = z.object({
-  /** Galaxies the player has earned a way into. */
   unlockedIds: z.array(z.string()),
-  /**
-   * Opens every galaxy that has Levels. It's a convenience for reviewing them, not a
-   * permission: the site is static and every Level already ships to every browser.
-   */
-  isAdmin: z.boolean(),
 });
 
 export type TravelLog = Readonly<z.infer<typeof travelLogSchema>>;
 
-const emptyLog: TravelLog = { unlockedIds: [], isAdmin: false };
+const emptyLog: TravelLog = { unlockedIds: [] };
 
 /** What this browser remembers. Unreadable or tampered data counts as a fresh start. */
 export function loadTravelLog(store: KeyValueStore): TravelLog {

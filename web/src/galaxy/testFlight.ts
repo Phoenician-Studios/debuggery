@@ -46,13 +46,7 @@ export function startTestFlight({ canvas, size, detail, chart, onLanding }: Test
     },
   });
   scene.resize(size, { left: 0, top: 0, ...size });
-  scene.setLights(
-    lightsFor(
-      chart,
-      galaxies.map(({ id }) => id),
-      {},
-    ),
-  );
+  scene.setLights(lightsFor(chart, {}));
   scene.jumpTo(poseFromAfar);
 
   const fly = ([view, ...rest]: readonly MapView[]) => {

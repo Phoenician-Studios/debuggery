@@ -66,9 +66,6 @@ function MapKey({ id }: { id: string }) {
         <li>
           <SignalGlyph difficulty="medium" isResolved={false} /> An incident
         </li>
-        <li>
-          <span className="lock-mark" /> Finish another galaxy first
-        </li>
       </ul>
       <p>Blue-white stars are easy, gold ones are medium and red ones are hard.</p>
       <p>Drag to turn the map.</p>

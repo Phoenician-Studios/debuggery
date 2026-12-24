@@ -92,10 +92,12 @@ it('lists a lab as unfinished from its first Run until it is solved', () => {
   expect(overviewOf(store).unfinished).toEqual([]);
 });
 
-it('never sends someone to a Level in a galaxy that is still locked', () => {
+it('sends someone on to Java once the first galaxy is done', () => {
   const store = inMemoryStore();
-  const open = levels.filter(({ language }) => language !== 'java');
-  persistBestScores(store, Object.fromEntries(open.slice(1).map(({ id }) => [id, 50])));
+  const [java, others] = [true, false].map((isJava) =>
+    levels.filter(({ language }) => (language === 'java') === isJava),
+  );
+  persistBestScores(store, Object.fromEntries((others ?? []).map(({ id }) => [id, 50])));
   const bugHunt = required(overviewOf(store).practice[0], 'Bug Hunt');
-  expect(bugHunt.next?.title).toBe(open[0]?.title);
+  expect(java?.map(({ title }) => title)).toContain(bugHunt.next?.title);
 });

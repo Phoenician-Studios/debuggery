@@ -7,28 +7,26 @@ export type NextStop<L> =
 
 /**
  * Where to go next: an unlit star in the same constellation, then the same galaxy, then
- * another open galaxy. Null when every star within reach is lit.
+ * another galaxy. Null when every star is lit.
  */
 export function nextStop<L extends { id: string }>(
   chart: readonly ChartedConstellation<L>[],
-  openGalaxies: readonly ChartedGalaxy[],
   scores: BestScores,
   currentLevelId?: string,
 ): NextStop<L> | null {
   const current = chart.find(({ stars }) => stars.some(({ level }) => level.id === currentLevelId));
-  const reachable = chart.filter(({ galaxy }) => openGalaxies.includes(galaxy));
   const firstUnlit = (constellations: readonly ChartedConstellation<L>[]) =>
     constellations
       .flatMap(({ stars }) => stars)
       .find(({ level }) => level.id !== currentLevelId && scores[level.id] === undefined)?.level;
 
   const nearby =
-    firstUnlit(reachable.filter((each) => each === current)) ??
-    firstUnlit(reachable.filter(({ galaxy }) => !current || galaxy === current.galaxy));
+    firstUnlit(chart.filter((each) => each === current)) ??
+    firstUnlit(chart.filter(({ galaxy }) => !current || galaxy === current.galaxy));
   if (nearby) return { kind: 'star', level: nearby };
 
-  const level = firstUnlit(reachable);
-  const galaxy = reachable.find(({ stars }) => stars.some((star) => star.level === level))?.galaxy;
+  const level = firstUnlit(chart);
+  const galaxy = chart.find(({ stars }) => stars.some((star) => star.level === level))?.galaxy;
   if (!level || !galaxy) return null;
   return current ? { kind: 'galaxy', galaxy, level } : { kind: 'star', level };
 }

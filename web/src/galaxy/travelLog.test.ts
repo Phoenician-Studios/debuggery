@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { loadTravelLog, persistTravelLog, withUnlocked } from './travelLog.ts';
 
-const emptyLog = { unlockedIds: [], isAdmin: false };
+const emptyLog = { unlockedIds: [] };
 
 describe('travel log', () => {
   it('comes back as it was saved', () => {
     const store = inMemoryStore();
-    const log = { unlockedIds: ['java'], isAdmin: true };
+    const log = { unlockedIds: ['java'] };
     persistTravelLog(store, log);
     expect(loadTravelLog(store)).toEqual(log);
   });

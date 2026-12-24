@@ -52,7 +52,7 @@ it('shows a few Levels of each difficulty, every one on request, and where to st
   await expectNoAxeViolations(container);
 });
 
-it('says what’s solved, and what opens a locked Level', async () => {
+it('says what’s solved, and has every Java Level open', async () => {
   const user = userEvent.setup();
   solve('pagination-gap');
   render(<App />);
@@ -60,24 +60,16 @@ it('says what’s solved, and what opens a locked Level', async () => {
   const easy = screen.getByRole('region', { name: /^easy 1 of \d+ solved$/i });
   expect(within(easy).queryByRole('link', { name: /^The products nobody/ })).toBeNull();
   await user.click(within(easy).getByRole('button', { name: /^Show all/ }));
-  await user.click(screen.getByRole('button', { name: /^Show all \d+ medium/ }));
   expect(screen.getByRole('link', { name: /^The products nobody could find/ })).toHaveTextContent(
     'Best: 85/100',
   );
-  const locked = required(
-    rows().find((row) => row.textContent.includes("Nobody called O'Malley")),
-    'the row of a Java Level',
-  );
-  expect(locked).toHaveTextContent(
-    /Opens when every star in JavaScript & TypeScript is lit\. 1 of/,
-  );
-  expect(within(locked).queryByRole('link')).toBeNull();
+  expect(screen.getByRole('link', { name: /^Nobody called O'Malley/ })).toBeInTheDocument();
 });
 
 it('says so when everything is solved', async () => {
   solve(...levels.map(({ id }) => id));
   render(<App />);
-  expect(await screen.findByText(/solved every bug that’s open to you/)).toBeInTheDocument();
+  expect(await screen.findByText(/solved every bug/)).toBeInTheDocument();
 });
 
 it('keeps the filters in the address, and Clear takes them out', async () => {
@@ -123,8 +115,8 @@ it('leads back from a Level to the same row of the same list', async () => {
 
 it('shows the row of the Level that was left, even among the hidden ones', async () => {
   const last = required(
-    levels.findLast(({ difficulty, language }) => difficulty === 'easy' && language !== 'java'),
-    'an easy Level that isn’t locked',
+    levels.findLast(({ difficulty }) => difficulty === 'easy'),
+    'an easy Level',
   );
   goTo(levelHref(last.id));
   render(<App />);

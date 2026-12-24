@@ -4,9 +4,7 @@ import type { BestScores } from '../bug-hunt/progress.ts';
 import { levelHref } from '../bug-hunt/useHashRoute.ts';
 import { difficulties } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
-import { lockOn } from '../galaxy/access.ts';
 import type { ChartedConstellation } from '../galaxy/chart.ts';
-import type { ChartedGalaxy } from '../galaxy/galaxies.ts';
 import { suggestedLevel } from '../galaxy/suggestedLevel.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import type { LevelSummary } from '../levels/recording.ts';
@@ -29,7 +27,6 @@ const listed: readonly ListedLevel[] = levels.map((level) => ({
 
 interface LevelListScreenProps {
   chart: readonly ChartedConstellation<LevelSummary>[];
-  openGalaxies: readonly ChartedGalaxy[];
   bestScores: BestScores;
   /** The Level the player just left, so they carry on where they were in the list. */
   cameFromLevelId: string | undefined;
@@ -38,7 +35,6 @@ interface LevelListScreenProps {
 /** Every Level in one list, to search and filter. */
 export default function LevelListScreen({
   chart,
-  openGalaxies,
   bestScores,
   cameFromLevelId,
 }: LevelListScreenProps) {
@@ -57,7 +53,7 @@ export default function LevelListScreen({
 
   const { filters, changeFilters, saveSearch } = useFilters();
   const found = findLevels(listed, filters, bestScores);
-  const next = suggestedLevel(chart, openGalaxies, bestScores);
+  const next = suggestedLevel(chart, bestScores);
   const solvedCount = listed.filter(({ id }) => bestScores[id] !== undefined).length;
 
   const rowsOf = (group: readonly ListedLevel[], showsDifficulty: boolean) => (
@@ -66,12 +62,7 @@ export default function LevelListScreen({
         const best = bestScores[level.id];
         return (
           <li key={level.id}>
-            <LevelRow
-              level={level}
-              best={best}
-              showsDifficulty={showsDifficulty}
-              lock={best === undefined ? lockOn(level.id, chart, openGalaxies, bestScores) : null}
-            />
+            <LevelRow level={level} best={best} showsDifficulty={showsDifficulty} />
           </li>
         );
       })}
@@ -103,7 +94,7 @@ export default function LevelListScreen({
           <span className="next-up__title">{next.title}</span>
         </a>
       ) : (
-        <p className="next-up next-up--done">You’ve solved every bug that’s open to you.</p>
+        <p className="next-up next-up--done">You’ve solved every bug.</p>
       )}
       <FilterBar levels={listed} filters={filters} onChange={changeFilters} />
       <div className="level-list__count">

@@ -6,7 +6,6 @@ import { BugHunt } from '../bug-hunt/BugHunt.tsx';
 import { inMemoryStore, loadBestScores } from '../bug-hunt/progress.ts';
 import { incidentHref, levelHref } from '../bug-hunt/useHashRoute.ts';
 import { levels } from '../bug-hunt/catalog.ts';
-import { loadTravelLog } from '../galaxy/travelLog.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { goTo } from '../test/goTo.ts';
@@ -100,7 +99,6 @@ describe('an incident', () => {
     expect(screen.getByText(/about: payments, retries, timeouts/)).toBeInTheDocument();
     expect(loadBestScores(store)).toEqual({ 'charged-twice': 75 });
     expect(onProgress).toHaveBeenCalled();
-    expect(loadTravelLog(store).unlockedIds).toEqual([]);
   });
 
   it('has accessible test results after a wrong fix', async () => {

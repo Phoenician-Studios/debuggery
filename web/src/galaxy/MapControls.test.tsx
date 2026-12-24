@@ -35,7 +35,7 @@ it('opens and closes the key with its button', async () => {
   await user.click(toggle);
   expect(toggle).toHaveAttribute('aria-expanded', 'true');
   expect(screen.getByRole('region', { name: 'Map key' })).toHaveTextContent(
-    'Finish another galaxy first',
+    'A bug you haven’t solved',
   );
   await expectNoAxeViolations(container);
 
