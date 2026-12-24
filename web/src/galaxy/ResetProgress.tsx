@@ -35,9 +35,9 @@ export function ResetProgress({ hasProgress, onReset }: ResetProgressProps) {
           <div className="modal__content">
             <h2 id="reset-heading">Reset your progress?</h2>
             <p>
-              This deletes your scores and lab runs, marks every problem as unsolved and every
-              lesson as unread, and locks the galaxies you’ve opened. If you’re signed in, it clears
-              your account too. You can’t undo it.
+              This deletes your scores, lab runs and incident notes, marks every problem as unsolved
+              and every lesson as unread, and locks the galaxies you’ve opened. If you’re signed in,
+              it clears your account too. You can’t undo it.
             </p>
             <div className="modal__actions">
               <button type="button" className="button" onClick={() => setStep('idle')}>

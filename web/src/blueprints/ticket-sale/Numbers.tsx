@@ -38,7 +38,7 @@ export function Numbers({ run, compared }: NumbersProps) {
         <NumberTile
           name="95 of 100 answers within"
           value={run && seconds(run.result.answeredWithin)}
-          goal={`No goal. ${seconds(timings.patience)} is a timeout`}
+          goal={`No goal. After ${seconds(timings.patience)}, people give up`}
           before={compared && `Run ${compared.number}: ${seconds(compared.result.answeredWithin)}`}
         />
       </ul>

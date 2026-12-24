@@ -74,7 +74,7 @@ export function ReplayCharts({ report, compared, now }: ReplayChartsProps) {
   const key = [
     toReach && `The cross marks ${count(toReach.value)} seats at ${shortTime(toReach.at)}.`,
     compared && `The faint line is run ${compared.number}.`,
-    marks.length > 0 && 'The numbers along the top are what broke, in order.',
+    marks.length > 0 && 'The numbers along the top match the list of what broke.',
   ].filter(Boolean);
 
   return (

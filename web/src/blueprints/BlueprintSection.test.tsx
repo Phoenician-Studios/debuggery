@@ -89,7 +89,7 @@ describe('the ticket sale', () => {
     expect(await screen.findByRole('img')).toHaveAccessibleName(
       /^Requests in 10 seconds .* slow or failed\.$/,
     );
-    expect(screen.getByText(/The numbers along the top are what broke/)).toBeInTheDocument();
+    expect(screen.getByText(/The numbers along the top match the list/)).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Seats sold' }));
     expect(screen.getByRole('img')).toHaveAccessibleName(/^Seats sold over the evening/);
     expect(screen.getByText(/^The cross marks 1,350 seats at 19:30/)).toBeInTheDocument();
@@ -195,7 +195,7 @@ describe('the ticket sale', () => {
     expect(screen.getByLabelText('For a set time')).toBeChecked();
     expect(await screen.findByRole('slider', { name: 'Time' })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: 'Start over' }));
+    await user.click(screen.getByRole('button', { name: 'Delete my runs and start over' }));
     expect(screen.getByRole('status')).toHaveTextContent('Not run yet');
     expect(screen.getByLabelText('Until it’s paid for')).toBeChecked();
   });
@@ -204,14 +204,16 @@ describe('the ticket sale', () => {
     const start = vi.fn(playHere);
     const { user } = open(start);
     await user.click(screen.getByRole('button', { name: 'Run the evening' }));
-    expect(await screen.findByRole('button', { name: 'Start over' })).toBeEnabled();
+    expect(
+      await screen.findByRole('button', { name: 'Delete my runs and start over' }),
+    ).toBeEnabled();
     start.mockImplementationOnce(() => ({
       report: new Promise(() => undefined),
       stop: () => undefined,
     }));
     await user.click(screen.getByLabelText('For a set time'));
     await user.click(screen.getByRole('button', { name: 'Run the evening' }));
-    expect(screen.getByRole('button', { name: 'Start over' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Delete my runs and start over' })).toBeDisabled();
   });
 
   it('still shows the results when an old evening can’t be played again', async () => {

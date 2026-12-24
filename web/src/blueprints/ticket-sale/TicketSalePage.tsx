@@ -153,8 +153,8 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
     </section>
   ) : (
     <section aria-labelledby="targets-heading">
-      <h2 id="targets-heading">What must never happen</h2>
-      <p>However busy it gets. The other three targets are goals for the numbers.</p>
+      <h2 id="targets-heading">What must always be true</h2>
+      <p>However busy it gets. The other three targets are the goals next to the numbers.</p>
       <TargetList />
     </section>
   );
@@ -226,7 +226,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
                 goToDesign();
               }}
             >
-              Start over
+              Delete my runs and start over
             </button>
           </>
         )}
