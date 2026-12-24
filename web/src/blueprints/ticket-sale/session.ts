@@ -1,4 +1,5 @@
 import { firstDesign, type Design } from './design.ts';
+import type { Estimate } from './estimate.ts';
 import type { EveningReport } from './report.ts';
 import type { WeakSpotId } from './weakSpots.ts';
 
@@ -20,6 +21,8 @@ export interface Run {
 
 export interface Session {
   design: Design;
+  /** Null until the player has worked out the load. */
+  estimate: Estimate | null;
   guess: Guess | null;
   /** The newest run is last. */
   runs: readonly Run[];
@@ -29,6 +32,7 @@ export interface Session {
 
 export type SessionAction =
   | { type: 'change'; change: Partial<Design> }
+  | { type: 'estimate'; estimate: Estimate }
   | { type: 'guess'; guess: Guess }
   | { type: 'finish'; run: Omit<Run, 'number'> }
   | { type: 'compare'; with: number }
@@ -36,6 +40,7 @@ export type SessionAction =
 
 export const newSession: Session = {
   design: firstDesign,
+  estimate: null,
   guess: null,
   runs: [],
   comparedWith: null,
@@ -48,6 +53,8 @@ export function play(session: Session, action: SessionAction): Session {
   switch (action.type) {
     case 'change':
       return { ...session, design: { ...session.design, ...action.change } };
+    case 'estimate':
+      return { ...session, estimate: action.estimate };
     case 'guess':
       return { ...session, guess: action.guess };
     case 'finish': {

@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { designSteps } from '../system-design/designSteps.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import BlueprintSection from './BlueprintSection.tsx';
 import { loadSolvedBlueprints } from './solved.ts';
@@ -59,6 +60,50 @@ describe('the ticket sale', () => {
     expect(numberOf('Seats sold')).toHaveTextContent(/Not run yet.*Goal: 1,350 or more$/);
     expect(numberOf('Cost')).toHaveTextContent(/Goal: \$300 or less$/);
     await expectNoAxeViolations(container);
+  });
+
+  it('goes through the five design steps in order', () => {
+    open();
+    const steps = screen
+      .getAllByRole('heading', { level: 2 })
+      .map(({ textContent }) => textContent)
+      .filter((text) => /^\d\. /.test(text));
+    expect(steps).toEqual(
+      designSteps.map(({ name, action }, index) => `${index + 1}. ${name}: ${action}`),
+    );
+  });
+
+  it('checks an estimate, and puts it next to the run', async () => {
+    const { user, store, container, unmount } = open();
+    await user.type(screen.getByLabelText(/^Requests a second in the first/), '200');
+    await user.type(screen.getByLabelText(/^Requests a second one server/), '10');
+    expect(screen.queryByText(/10,000 people × 2/)).not.toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    expect(screen.getByText(/10,000 people × 2/)).toHaveTextContent(/^Close enough/);
+    expect(screen.getByText(/6 ÷ 0.1 is 60/)).toHaveTextContent(/^That’s less than half/);
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    const check = await screen.findByRole('region', { name: 'Your estimate and this run' });
+    expect(within(check).getByRole('row', { name: /^At the peak/ })).toHaveTextContent(
+      'At the peak200222457',
+    );
+    expect(check).toHaveTextContent('Someone whose seat was taken looks again');
+    await expectNoAxeViolations(container);
+    unmount();
+
+    open(playHere, store);
+    expect(screen.getByLabelText(/^Requests a second in the first/)).toHaveDisplayValue('200');
+  });
+
+  it('shows no estimate to someone who skipped it', async () => {
+    const { user } = open();
+    await user.click(screen.getByRole('button', { name: 'Go straight to the design' }));
+    await user.tab();
+    expect(screen.getByLabelText('How many')).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await screen.findByRole('region', { name: 'What broke, in order' });
+    expect(screen.queryByText('Your estimate and this run')).not.toBeInTheDocument();
   });
 
   it('shows what broke, and answers the guess', async () => {
