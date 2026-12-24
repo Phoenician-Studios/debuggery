@@ -35,6 +35,7 @@ import type { PinBoard } from './pins.ts';
 import type { IncidentRecording } from './recording.ts';
 import { costs } from './scoring.ts';
 import { StartOver } from './StartOver.tsx';
+import { QueryPlans } from './QueryPlans.tsx';
 import { Steps } from './Steps.tsx';
 import { Trail } from './Trail.tsx';
 import { Tabs, type Tab } from '../evidence/Tabs.tsx';
@@ -134,12 +135,22 @@ export function IncidentScreen({
       name: 'Database',
       count: mentionsIn('database'),
       content: (
-        <DatabaseEvidence
-          about={incident.guide.database}
-          tables={incident.tables}
-          pinBoard={pinBoard}
-          following={following}
-        />
+        <>
+          <DatabaseEvidence
+            about={incident.guide.database}
+            tables={incident.tables}
+            pinBoard={pinBoard}
+            following={following}
+          />
+          {incident.plans && (
+            <QueryPlans
+              about={incident.guide.plans}
+              plans={incident.plans}
+              pinBoard={pinBoard}
+              following={following}
+            />
+          )}
+        </>
       ),
     },
     {
@@ -274,7 +285,7 @@ function Question({ incident, investigation, dispatch }: QuestionProps) {
       return (
         <ChoiceList
           key="fix"
-          question="How would you fix it?"
+          question="How would you fix the cause?"
           choices={fixes}
           ruledOut={Object.fromEntries(
             incident.fixes
@@ -283,7 +294,10 @@ function Question({ incident, investigation, dispatch }: QuestionProps) {
           )}
           onChoose={(fixId) => dispatch({ type: 'choose-fix', fixId })}
         >
-          We ran the code with each of these. A wrong pick costs {costs['wrong-fix']} points.
+          Pick the one that fixes it for good. We ran the code with each of them, and a wrong pick
+          costs {costs['wrong-fix']} points. On a real call, rolling back is often the right first
+          move, because it buys you time. It doesn’t help if the old code can’t work with a database
+          change you’ve made since, and it doesn’t repair data that’s already wrong.
         </ChoiceList>
       );
     case 'prevent-it':

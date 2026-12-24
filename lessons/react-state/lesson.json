@@ -1,11 +1,12 @@
 {
   "id": "react-state",
   "track": "react",
-  "order": 1,
+  "order": 4,
   "stage": "state-on-a-page",
+  "buildsOn": ["react-events"],
   "title": "State",
   "summary": "Why the new value isn't there yet, and why changing an array does nothing.",
-  "terms": ["useState"],
-  "minutes": 7,
+  "terms": ["useState", "batching", "updater function", "lifting state up", "immutability"],
+  "minutes": 8,
   "concepts": ["state"]
 }

@@ -76,6 +76,10 @@ class ApiErrors {
 
 `ProblemDetail` is a standard shape for errors in JSON, so callers can handle all of yours in one place.
 
+## Accept only what callers may change
+
+`Booking` lists exactly what a request may contain. A record or class like this is called a **DTO**, a data transfer object. It's tempting to accept the class you store instead, because it has all the fields already. Then a caller can also send the ones your page never shows, such as `isAdmin` or `price`, and you may save them. This is called **mass assignment**. The fields that callers can't change belong in the stored class only.
+
 ## Two kinds of wrong
 
 "Guests has to be at least 1" is about the request on its own. You can check it without looking anything up, so it goes on the record and answers 400. "There's no table for 9" depends on what else is going on. It's a rule of the business, so it belongs in the service, as an exception with a name.

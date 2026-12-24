@@ -1,12 +1,18 @@
 {
   "id": "db-lost-updates",
   "track": "databases",
-  "order": 4,
+  "order": 11,
   "stage": "two-people-at-once",
   "buildsOn": ["db-constraints"],
   "title": "Lost updates",
   "summary": "Two people save, and one of them loses their work.",
-  "terms": ["race conditions", "optimistic locking", "select for update"],
-  "minutes": 6,
+  "terms": [
+    "race conditions",
+    "optimistic locking",
+    "select for update",
+    "pessimistic locking",
+    "atomic update"
+  ],
+  "minutes": 7,
   "concepts": ["transactions", "concurrency", "locks"]
 }

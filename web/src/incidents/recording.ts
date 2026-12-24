@@ -30,10 +30,14 @@ const tableSchema = z.object({
   rows: z.array(z.array(z.union([z.string(), z.number(), z.null()]))),
 });
 
+/** How PostgreSQL ran a query, in its own words. */
+const planSchema = z.object({ name: filledText, query: filledText, text: filledText });
+
 /** What a run of the real code leaves behind. */
 export const evidenceSchema = z.object({
   logs: z.array(logLineSchema).check(z.minLength(1)),
   tables: z.array(tableSchema).check(z.minLength(1)),
+  plans: z.optional(z.array(planSchema).check(z.minLength(1))),
 });
 
 const fixSchema = z.object({
@@ -60,7 +64,13 @@ export const incidentTextShape = z.object({
   minutes: positiveInt,
   alert: z.object({ from: filledText, at: momentSchema, message: filledText }),
   /** How to read this incident's evidence, for someone who has never looked at any. */
-  guide: z.object({ logs: filledText, filterExample: filledText, database: filledText }),
+  guide: z.object({
+    logs: filledText,
+    filterExample: filledText,
+    database: filledText,
+    /** Only for an incident with query plans. */
+    plans: z.optional(filledText),
+  }),
   /** Opened one at a time, from where to look to what's wrong. */
   hints: z.array(filledText).check(z.minLength(1)),
   fixes: z.array(fixSchema).check(z.minLength(2)),
@@ -101,10 +111,13 @@ const recordingShape = z.extend(incidentTextShape, {
     .check(z.minLength(1)),
   /** The line with the cause. */
   fault: lineRefSchema,
+  /** Lines that count as the cause too, such as the rest of the statement it's in. */
+  acceptedLines: z.optional(z.array(lineRefSchema)),
   /** Believable wrong lines that get a reply of their own. */
   leads: z.array(z.extend(lineRefSchema, { reply: filledText })),
   ...evidenceSchema.shape,
   tables: z.array(z.extend(tableSchema, { about: filledText })).check(z.minLength(1)),
+  plans: z.optional(z.array(z.extend(planSchema, { about: filledText })).check(z.minLength(1))),
   deploys: z.array(
     z.object({
       id: filledText,
@@ -126,6 +139,7 @@ export type EvidenceGuide = IncidentRecording['guide'];
 export type FixTest = z.infer<typeof fixTestSchema>;
 export type LogLine = IncidentRecording['logs'][number];
 export type EvidenceTable = IncidentRecording['tables'][number];
+export type QueryPlan = NonNullable<IncidentRecording['plans']>[number];
 export type Deploy = IncidentRecording['deploys'][number];
 export type FileDiff = z.infer<typeof diffSchema>;
 export type Prevention = IncidentRecording['preventions'][number];

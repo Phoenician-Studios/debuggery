@@ -41,9 +41,9 @@ try {
 NG0200: Circular dependency detected for `Session`. Source: DynamicTestModule. Path: Session -> ActivityLog -> Session.
 ```
 
-NG0200 is the number to look up. In a real project the circle is rarely two services long. One asks for another, which asks for a third, and the third wants the first again. The error lists the path.
+NG0200 is the number to look up. In a real project the cycle is rarely two services long. One asks for another, which asks for a third, and the third wants the first again. The error lists the path.
 
-`forwardRef` only lets you mention a class before the line where it's defined. It doesn't break the circle.
+`forwardRef` only lets you mention a class before the line where it's defined. It doesn't break the cycle.
 
 ## Pass it in
 
@@ -123,8 +123,8 @@ nobody is here
 
 ## Asking later
 
-You can also inject the `Injector` and call `injector.get(Session)` inside the method. By then both exist, so there's no error. The circle is still there, and the two still can't be understood or tested apart. The usual place where it's hard to avoid is an HTTP interceptor, a function that every request goes through, when it needs a service that makes requests itself.
+You can also inject the `Injector` and call `injector.get(Session)` inside the method. By then both exist, so there's no error. The cycle is still there, and the two still can't be understood or tested apart. The usual place where it's hard to avoid is an HTTP interceptor, a function that every request goes through, when it needs a service that makes requests itself.
 
-## Circles between files
+## Cycles between files
 
 Two files that import each other are a different problem with the same name. The error is often `Cannot access 'X' before initialization`, or something that's `undefined` when it clearly isn't. A frequent cause is an `index.ts` that exports a whole folder, imported from inside that same folder. Import the file directly there, and let `madge --circular` or the lint rule `import/no-cycle` find the rest.

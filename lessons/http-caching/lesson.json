@@ -1,0 +1,20 @@
+{
+  "id": "http-caching",
+  "track": "javascript",
+  "order": 20,
+  "stage": "talking-to-a-server",
+  "buildsOn": ["http"],
+  "title": "HTTP caching",
+  "summary": "How a browser knows that it can use the copy it already has.",
+  "terms": [
+    "Cache-Control",
+    "ETag",
+    "max-age",
+    "no-cache vs no-store",
+    "304",
+    "CDN",
+    "cache busting"
+  ],
+  "minutes": 6,
+  "concepts": ["http-apis"]
+}

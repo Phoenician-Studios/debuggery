@@ -13,6 +13,9 @@
     "sorting",
     "conversions"
   ],
+  "lessons": [
+    "sorting"
+  ],
   "minutes": 4,
   "bugReport": "We shipped 1.10.0 of the desktop app this morning, and users on 1.10.0 are seeing an \"Update available\" banner offering them 1.9.2. Before this release the banner always offered the newest version.",
   "files": [
@@ -36,6 +39,13 @@
     "file": "src/releases.ts",
     "line": 3
   },
+  "leads": [
+    {
+      "file": "src/releases.ts",
+      "line": 9,
+      "reply": "The last one is the newest, if they're sorted from oldest to newest. Are they?"
+    }
+  ],
   "probes": [
     {
       "id": "sorted",

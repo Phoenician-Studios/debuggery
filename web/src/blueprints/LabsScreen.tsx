@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { blueprintHref, trackHref } from '../practice/practiceRoute.ts';
+import { interviews } from '../interviews/catalog.ts';
+import { blueprintHref, interviewHref, trackHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import { shortLinks, ticketSale, type BlueprintSummary } from './catalog.ts';
+import { orderConfirmations, shortLinks, ticketSale, type BlueprintSummary } from './catalog.ts';
+import { firstDesign as firstOrderConfirmations } from './order-confirmations/design.ts';
+import { SystemDiagram as OrderConfirmationsDiagram } from './order-confirmations/SystemDiagram.tsx';
 import { firstDesign as firstShortLinks } from './short-links/design.ts';
 import { SystemDiagram as ShortLinksDiagram } from './short-links/SystemDiagram.tsx';
 import { loadSolvedBlueprints } from './solved.ts';
@@ -31,10 +34,26 @@ export default function LabsScreen({ store }: { store: KeyValueStore }) {
         <LabCard lab={shortLinks} isSolved={solved.includes(shortLinks.id)}>
           <ShortLinksDiagram design={firstShortLinks} />
         </LabCard>
+        <LabCard lab={orderConfirmations} isSolved={solved.includes(orderConfirmations.id)}>
+          <OrderConfirmationsDiagram design={firstOrderConfirmations} />
+        </LabCard>
       </div>
+      <section className="practice-interviews" aria-labelledby="practice-interviews">
+        <h2 id="practice-interviews">Practice interview</h2>
+        <p>One open question, as an interviewer would ask it. You answer in your own words.</p>
+        {interviews.map(({ id, title, question }) => (
+          <article key={id}>
+            <h3 id={`${id}-heading`}>{title}</h3>
+            <p>{question}</p>
+            <a className="button" href={interviewHref(id)} aria-describedby={`${id}-heading`}>
+              Start the interview&nbsp;→
+            </a>
+          </article>
+        ))}
+      </section>
       <p>
         The <a href={trackHref('system-design')}>System design lessons</a> explain the ideas behind
-        them: queues, limits, retries and data in more than one place.
+        both: queues, limits, retries and data in more than one place.
       </p>
     </div>
   );

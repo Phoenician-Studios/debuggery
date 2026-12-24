@@ -1,0 +1,177 @@
+{
+  "id": "empty-gift-card",
+  "title": "The gift card is empty, but there is no ticket",
+  "language": "java",
+  "stack": "Java, Spring Boot, H2",
+  "difficulty": "medium",
+  "topics": ["transactions", "exceptions"],
+  "concepts": ["transactions", "exceptions"],
+  "minutes": 15,
+  "alert": {
+    "from": "Lena, box office",
+    "at": "2026-12-11T10:20:00Z",
+    "message": "Tickets for the winter show went on sale at ten, and two people have called me already. Both picked seats, and the website said somebody had just taken them and that they hadn't paid anything. So they picked other seats, and then it said their gift card has too little money on it. One of them had 50 dollars on card GC-1187 this morning. I looked it up, and there are 2 dollars left. They don't have a ticket. Where did the money go?"
+  },
+  "guide": {
+    "logs": "What the server wrote down in the first minutes of the sale, oldest first. Every press of the Book button is a request with a number of its own, such as R-301. A transaction is a group of database changes that are saved together: \"committed\" means that they were saved, and \"rolled back\" that they were undone.",
+    "filterExample": "R-302, or failed",
+    "database": "What was saved after those minutes. A payment is money that left a gift card, and a booking is what the customer got for it. All amounts are in cents, and a seat costs 2400."
+  },
+  "show": [
+    "src/main/java/com/example/theater/BookingController.java",
+    "src/main/java/com/example/theater/BookingService.java",
+    "src/main/java/com/example/theater/GiftCards.java",
+    "src/main/java/com/example/theater/SeatPlan.java",
+    "src/main/java/com/example/theater/SeatsTakenException.java",
+    "src/main/java/com/example/theater/UnknownSeatException.java",
+    "src/main/java/com/example/theater/SeatMap.java"
+  ],
+  "tables": {
+    "gift_cards": "Every gift card used this morning: what was on it before the sale, and what is on it now.",
+    "payments": "Money that was taken off a gift card, and the request it was for.",
+    "bookings": "The seats people really got, and the payment each booking belongs to."
+  },
+  "acceptedLines": ["public void book(BookingRequest request) throws SeatsTakenException {"],
+  "leads": [
+    {
+      "file": "src/main/java/com/example/theater/SeatsTakenException.java",
+      "line": "public class SeatsTakenException extends Exception {",
+      "reply": "You're very close. Compare it with UnknownSeatException: after that one the payment was undone, and after this one it wasn't. But an exception doesn't decide what gets saved. Which line hands that decision to Spring?"
+    },
+    {
+      "file": "src/main/java/com/example/theater/SeatPlan.java",
+      "line": "if (free.size() < seats.size()) throw new SeatsTakenException(seats);",
+      "reply": "This is where the booking stops, and it should: the seats are gone. The payment was made a moment earlier, in the same transaction. Who decides what happens to it now?"
+    },
+    {
+      "file": "src/main/java/com/example/theater/BookingController.java",
+      "line": "return ResponseEntity.status(status).body(message + \" You haven't paid anything.\");",
+      "reply": "The message makes a promise that isn't always true, and it's why people tried again right away. But it only says something. The money was gone before this line ran."
+    },
+    {
+      "file": "src/main/java/com/example/theater/BookingService.java",
+      "line": "int paymentId = giftCards.pay(request, SEAT_CENTS * request.seats().size());",
+      "reply": "Paying comes first because a seat is given to a payment, so there has to be one. That's fine as long as the payment is undone when a later step fails. For R-304 it was."
+    },
+    {
+      "file": "src/main/java/com/example/theater/SeatMap.java",
+      "line": "static final int REFRESH_SECONDS = 60;",
+      "reply": "This explains why it happens so much more today. People look at a list that's up to a minute old, so they pick seats that are gone. But that should cost them a click, not 48 dollars."
+    }
+  ],
+  "deploys": [
+    {
+      "id": "131",
+      "title": "Tell people that a failed booking costs nothing",
+      "author": "Yusuf",
+      "at": "2026-12-03T13:15:00Z"
+    },
+    {
+      "id": "132",
+      "title": "Refresh the free seats less often, to take load off the database",
+      "author": "Mira",
+      "at": "2026-12-09T15:40:00Z"
+    },
+    {
+      "id": "133",
+      "title": "Say so when somebody asks for a seat in row K, which is gone",
+      "author": "Yusuf",
+      "at": "2026-12-10T09:05:00Z"
+    }
+  ],
+  "hints": [
+    "Look for payments that have no booking. Which requests were they for, and what do the logs give as the reason for each?",
+    "Compare R-302 and R-304 in the logs. Both bookings failed after the payment. What does the line about the transaction say in each?",
+    "SeatPlan throws both exceptions, but they extend different classes. When an exception leaves a @Transactional method, Spring's default is to roll back for some kinds of exception and to commit for others."
+  ],
+  "fixes": [
+    {
+      "id": "roll-back-for-every-exception",
+      "summary": "Tell Spring to roll this transaction back for every exception.",
+      "snippet": "@Transactional(rollbackFor = Exception.class)\npublic void book(BookingRequest request)\n    throws SeatsTakenException {",
+      "correct": true,
+      "result": "Whatever goes wrong in book, the payment, the seats and the booking are saved together or not at all. The controller still gets the SeatsTakenException and can tell people what happened."
+    },
+    {
+      "id": "answer-instead-of-throw",
+      "summary": "Catch the exception inside book and return false, so nothing goes wrong as far as Spring can tell.",
+      "snippet": "try {\n  seatPlan.give(request.seats(), paymentId);\n} catch (SeatsTakenException e) {\n  return false;\n}",
+      "correct": false,
+      "result": "That's exactly the trouble: as far as Spring can tell, nothing went wrong. A method that returns normally gets committed, and the payment with it."
+    },
+    {
+      "id": "transaction-on-the-seats",
+      "summary": "Put @Transactional on SeatPlan.give as well, since that's where it fails.",
+      "snippet": "@Transactional\npublic void give(List<String> seats, int paymentId)\n    throws SeatsTakenException {",
+      "correct": false,
+      "result": "Nothing would change. By default the call joins the transaction that's already open, and the same rule applies to the same exception. The payment is still committed."
+    },
+    {
+      "id": "pay-it-back",
+      "summary": "When the seats are taken, put the money back on the card in the controller.",
+      "snippet": "} catch (SeatsTakenException e) {\n  giftCards.giveBack(request, SEAT_CENTS * seats);\n  return failed(\"seats taken\", ...);\n}",
+      "correct": false,
+      "result": "The website would look right, but by then the payment has been committed. If the server stops in between, the money is still gone, and a customer who tries again quickly can still be told the card is empty. The phone at the box office uses book too, and it wouldn't give anything back."
+    }
+  ],
+  "preventions": [
+    {
+      "id": "roll-back-by-default",
+      "summary": "Make rolling back for every exception the default in the whole application.",
+      "worth": "best",
+      "tradeoff": "It's one setting, @EnableTransactionManagement(rollbackOn = ALL_EXCEPTIONS), and Spring's own documentation recommends it. The next @Transactional method is safe even if its author has never heard of this rule. Somebody has to check first that no method relies on committing when it throws."
+    },
+    {
+      "id": "failure-tests",
+      "summary": "For every way a booking can fail, add a test that compares the gift card before and after.",
+      "worth": "helps",
+      "tradeoff": "The tests did cover taken seats, but only that the seat wasn't sold twice. One more line would have found this. It protects this method, and only against the failures somebody thinks of."
+    },
+    {
+      "id": "fresh-seats",
+      "summary": "Go back to refreshing the free seats every 5 seconds.",
+      "worth": "weak",
+      "tradeoff": "Fewer people would pick a seat that's gone, so fewer would lose money. Two people can still press Book in the same second, and one of them would pay for nothing."
+    },
+    {
+      "id": "weekly-refunds",
+      "summary": "Once a week, look for payments without a booking and refund them.",
+      "worth": "weak",
+      "tradeoff": "People would get their money back, up to a week late, and couldn't use it in the meantime. As an alert the same query would be useful, because it finds other causes too. As a repair, it hides them."
+    }
+  ],
+  "impact": "Three customers paid 120 dollars for seats they didn't get. One of them hasn't noticed.",
+  "explanation": "The book method runs in a transaction, so the payment and the seats should be saved together or not at all. That's called atomicity. What happens when a method with @Transactional throws depends on the kind of exception.\n\nBy default Spring rolls back when an unchecked exception leaves the method, which is one that extends RuntimeException, and when an Error does. When a checked exception leaves it, one the compiler makes you declare or catch, Spring commits what was done so far. UnknownSeatException is unchecked, so R-304 was rolled back, and no money left the card. SeatsTakenException is checked, so the payments of R-302, R-307 and R-310 were saved without a booking.\n\nThe code has done this since the first day. It took a busy sale to show it, and deploy 132 made it more likely, because the list of free seats could now be a minute old.",
+  "bestPractice": "When a method does several things that belong together, say what should happen for every way it can fail. In Spring that's a rollback rule, such as rollbackFor = Exception.class. Since Spring 6.2 you can also change the default for the whole application.\n\nMaking SeatsTakenException unchecked would work just as well. The price is that the compiler no longer reminds callers to handle it.\n\nGiving out the seats before taking the money would help with this one failure. It leaves the next checked exception with the same trap, so it doesn't replace the rule.",
+  "timeline": [
+    {
+      "at": "2026-12-09T15:40:00Z",
+      "text": "Deploy 132 lets the list of free seats get up to a minute old."
+    },
+    {
+      "at": "2026-12-11T10:00:04Z",
+      "text": "The sale starts, and the first request books C4 and C5."
+    },
+    {
+      "at": "2026-12-11T10:00:31Z",
+      "text": "R-302 asks for C5 and C6. The payment is saved, the booking isn't, and 48 dollars are gone."
+    },
+    {
+      "at": "2026-12-11T10:01:42Z",
+      "text": "R-304 asks for seats in row K. This time the payment is undone."
+    },
+    {
+      "at": "2026-12-11T10:03:12Z",
+      "text": "R-307 loses 24 dollars the same way as R-302."
+    },
+    {
+      "at": "2026-12-11T10:06:15Z",
+      "text": "R-310 loses 48 dollars. There's enough left on the card for other seats, so the customer doesn't notice."
+    },
+    {
+      "at": "2026-12-11T10:20:00Z",
+      "text": "Lena has had two calls and looks up the card."
+    }
+  ],
+  "lessons": ["spring-transactions", "spring-propagation"]
+}

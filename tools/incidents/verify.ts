@@ -1,7 +1,8 @@
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, symlink } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import {
   evidenceSchema,
   incidentRecordingSchema,
@@ -9,17 +10,17 @@ import {
   type FixTest,
   type IncidentRecording,
 } from '../../web/src/incidents/recording.ts';
-import { locateLead } from '../leads.ts';
+import { locateAcceptedLine, locateLead } from '../leads.ts';
 import { copyTree, listFiles } from '../levels/files.ts';
 import { parseSource, stripMarkers } from '../levels/markers.ts';
-import { exec } from '../levels/runners/exec.ts';
 import { runnerFor } from '../levels/runners/index.ts';
-import type { Runner } from '../levels/runners/types.ts';
 import { diffFiles } from './fileDiff.ts';
-import { hiddenTestResults, reportingEnv } from './hiddenTests.ts';
+import { hiddenTestResults, incidentLanguages } from './languages.ts';
 import { readIncidentSpec, type IncidentSpec } from './spec.ts';
 
 export class IncidentError extends Error {}
+
+const packagesDir = fileURLToPath(new URL('../../node_modules', import.meta.url));
 
 type Log = (message: string) => void;
 
@@ -49,6 +50,8 @@ export async function recordIncident(
     scratch,
   };
   try {
+    // Packages such as PostgreSQL are found from the scratch folder like they are from the repo.
+    await symlink(packagesDir, join(scratch, 'node_modules'));
     await copyTree(folders.project, folders.shipped, stripMarkers);
     const { problems, fixTests } = await checkTests(spec, folders, log);
     if (problems.length > 0) throw new IncidentError(problems.join('\n'));
@@ -75,10 +78,13 @@ async function checkTests(
   folders: IncidentFolders,
   log: Log,
 ): Promise<TestCheck> {
-  const runner = runnerFor(spec.language);
+  const language = incidentLanguages[spec.language];
   const hidden = join(folders.incident, 'hidden');
-  const run = (name: string, overlays: string[]) =>
-    runLayers([folders.shipped, ...overlays], join(folders.scratch, name), runner);
+  const run = async (name: string, overlays: string[]) => {
+    const target = join(folders.scratch, name);
+    for (const layer of [folders.shipped, ...overlays]) await copyTree(layer, target);
+    return runnerFor(spec.language).run(target, language.testEnv(target));
+  };
   const problems: string[] = [];
   const fixTests: TestCheck['fixTests'] = {};
 
@@ -99,7 +105,7 @@ async function checkTests(
       continue;
     }
     const { passed, output } = await run(`fix-${fix.id}`, [fixDir, hidden]);
-    fixTests[fix.id] = await hiddenTestResults(join(folders.scratch, `fix-${fix.id}`));
+    fixTests[fix.id] = await hiddenTestResults(language, join(folders.scratch, `fix-${fix.id}`));
     if (fix.correct && !passed) {
       problems.push(`${spec.id}: the correct Fix option "${fix.id}" fails the tests\n${output}`);
     }
@@ -110,21 +116,13 @@ async function checkTests(
   return { problems, fixTests };
 }
 
-async function runLayers(layers: readonly string[], target: string, runner: Runner) {
-  for (const layer of layers) await copyTree(layer, target);
-  return runner.run(target, reportingEnv(target));
-}
-
 /** The project's record script plays the incident through the shipped code and writes what it left. */
 async function runScenario(
   { language }: IncidentSpec,
   { shipped, scratch }: IncidentFolders,
 ): Promise<Evidence> {
-  const script = `scenario/record.${language === 'typescript' ? 'ts' : 'js'}`;
   const evidenceFile = join(scratch, 'evidence.json');
-  const { code, output } = await exec(process.execPath, [script, evidenceFile], {
-    cwd: shipped,
-  });
+  const { code, output } = await incidentLanguages[language].playScenario(shipped, evidenceFile);
   if (code !== 0) throw new IncidentError(`The scenario doesn't run:\n${output}`);
   return evidenceSchema.parse(JSON.parse(await readFile(evidenceFile, 'utf8')));
 }
@@ -135,6 +133,9 @@ async function buildRecording(
   { evidence, fixTests }: { evidence: Evidence } & Pick<TestCheck, 'fixTests'>,
 ): Promise<IncidentRecording> {
   const { files, fault } = await readShownFiles(spec, folders.project);
+  const acceptedLines = spec.acceptedLines?.map((line) =>
+    locateAcceptedLine(line, { files, fault }),
+  );
   const correctFix = spec.fixes.find(({ correct }) => correct);
   if (!correctFix) throw new IncidentError(`${spec.id}: no correct Fix option`);
 
@@ -145,15 +146,25 @@ async function buildRecording(
     fixes: spec.fixes.map((fix) => ({ ...fix, tests: fixTests[fix.id] })),
     files,
     fault,
-    leads: spec.leads.map((lead) => locateLead(lead, { files, fault })),
-    tables: evidence.tables.map((table) => {
-      const about = spec.tables[table.name];
-      if (!about) throw new IncidentError(`${spec.id}: say what the table "${table.name}" is`);
-      return { ...table, about };
-    }),
+    acceptedLines,
+    leads: spec.leads.map((lead) => locateLead(lead, { files, fault, acceptedLines })),
+    tables: evidence.tables.map((table) => describe(spec, 'tables', table)),
+    plans: evidence.plans?.map((plan) => describe(spec, 'plans', plan)),
     deploys: await Promise.all(spec.deploys.map((deploy) => withChanges(deploy, folders))),
     fixDiff: await changesFrom(folders.shipped, join(folders.incident, 'fixes', correctFix.id)),
   });
+}
+
+/** Adds the sentence that incident.json has about a table or a query plan. */
+function describe<Item extends { name: string }>(
+  spec: IncidentSpec,
+  kind: 'tables' | 'plans',
+  item: Item,
+): Item & { about: string } {
+  const about = spec[kind]?.[item.name];
+  const what = kind === 'tables' ? 'table' : 'query plan';
+  if (!about) throw new IncidentError(`${spec.id}: say what the ${what} "${item.name}" is`);
+  return { ...item, about };
 }
 
 type ShownFiles = Pick<IncidentRecording, 'files' | 'fault'>;

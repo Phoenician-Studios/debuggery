@@ -1,4 +1,20 @@
+# What the browser lets a page do. Scripts come from this site, plus Cloudflare's visitor count (ADR
+# 0011). The hash is the script written into index.html: `pnpm build` fails and prints the new one
+# when that changes. Styles can be inline, because the map and the editor set them from code. Signing
+# in posts a form that redirects to GitHub.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-RgYMAu2/OLeryRfeudoNGmbObnY7fd3eMhop8dW1SlY=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; form-action 'self' https://github.com; frame-ancestors 'none'; base-uri 'none'; object-src 'none'
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+
 # The code players write runs in this script, on the site's own origin. It may not make requests,
-# or it could change a signed-in player's saved progress. See docs/adr/0006.
+# or it could change a signed-in player's saved progress. See docs/adr/0006. It gets no other policy,
+# because it turns text into code, which the one above forbids.
 /assets/worker-*
+  ! Content-Security-Policy
   Content-Security-Policy: connect-src 'none'
+
+# Unfinished work shouldn't turn up in a search.
+https://dev.debuggery.io/*
+  X-Robots-Tag: noindex

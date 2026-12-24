@@ -28,7 +28,7 @@ Each day is added once and taken away once. It's the same amount of work whether
 
 ## When the length can change
 
-Sometimes you want the longest stretch that follows a rule. Keep two positions, `start` and `end`. Move `end` along one item at a time, and whenever the rule breaks, move `start` until it holds again.
+Sometimes you want the longest stretch that follows a rule. Keep two positions, `start` and `end`. This is a form of the **two pointers** technique. Move `end` along one item at a time, and whenever the rule breaks, move `start` until it holds again.
 
 How many chapters in a row can you read in 60 minutes?
 

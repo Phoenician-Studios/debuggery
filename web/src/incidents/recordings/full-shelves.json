@@ -30,7 +30,7 @@
   "fixes": [
     {
       "id": "count-once",
-      "summary": "Save the order's number together with the new stock, in one transaction. If the number is already there, leave the stock alone and go on with the labels.",
+      "summary": "Save the order's number with the new stock in one transaction, and count each number once.",
       "snippet": "BEGIN;\nINSERT OR IGNORE INTO counted_orders VALUES (:order);\n-- only if that added a row:\nUPDATE stock SET boxes_now = boxes_now - :boxes\n  WHERE tea = :tea;\nCOMMIT;",
       "correct": true,
       "result": "The worker can stop anywhere now. Either the number and the stock were both saved or neither was. And because the number has to be unique, it even works when two workers get the same message at the same moment.",

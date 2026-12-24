@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { highestEstimate } from './estimates.ts';
+import './estimate.css';
 
 interface EstimateSheetProps {
   onCheck: () => void;

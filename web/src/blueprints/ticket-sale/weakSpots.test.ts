@@ -34,6 +34,16 @@ describe('findWeakSpots', () => {
     expect(weakSpotsOf({ ...firstDesign, servers: 12 })[0]?.id).toBe('database');
   });
 
+  it('says when an old map is what keeps the servers busy', () => {
+    const openDoors = { ...solid, letInPerMinute: null, servers: 8, database: 'medium' } as const;
+    const spotsWith = (mapAgeSeconds: number) =>
+      weakSpotsOf({ ...openDoors, mapAgeSeconds }).map(({ id }) => id);
+    expect(spotsWith(5)).toEqual(['servers', 'old map']);
+    expect(spotsWith(60)).toEqual(['servers', 'old map']);
+    // Here the map is fine, and there are too few servers.
+    expect(weakSpotsOf({ ...openDoors, servers: 4 }).map(({ id }) => id)).toEqual(['servers']);
+  });
+
   it.each<[WeakSpotId, Partial<Design>]>([
     ['servers', { servers: 1 }],
     ['database', { letInPerMinute: null, servers: 8, mapAgeSeconds: 0 }],

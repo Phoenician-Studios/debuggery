@@ -1,12 +1,18 @@
 {
   "id": "react-forms",
   "track": "react",
-  "order": 5,
+  "order": 8,
   "stage": "real-screens",
   "buildsOn": ["react-state"],
   "title": "Forms and actions",
   "summary": "What is typed, what is being sent, and pressing the button twice.",
-  "terms": ["useOptimistic", "useActionState"],
+  "terms": [
+    "useOptimistic",
+    "useActionState",
+    "controlled input",
+    "uncontrolled input",
+    "optimistic update"
+  ],
   "minutes": 6,
   "concepts": ["forms", "async"]
 }

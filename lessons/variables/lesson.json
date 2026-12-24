@@ -5,7 +5,18 @@
   "stage": "the-basics",
   "title": "Variables and types",
   "summary": "What let, const and a type do, and which of them exist while the code runs.",
-  "terms": ["let", "const", "any", "unknown", "undefined", "primitive types"],
+  "terms": [
+    "let",
+    "const",
+    "any",
+    "unknown",
+    "undefined",
+    "primitive types",
+    "var",
+    "block scope",
+    "temporal dead zone",
+    "type inference"
+  ],
   "minutes": 6,
   "concepts": ["variables"]
 }

@@ -72,6 +72,24 @@ Round 2
 
 Pass `shout`, not `shout()`. With the parentheses you call it yourself, and pass on what it returned.
 
+`map` calls your function with three arguments: the item, its position and the whole array. If your function has a second parameter, it gets the position.
+
+```ts
+function shout(word: string, marks = 3): string {
+  return word.toUpperCase() + '!'.repeat(marks);
+}
+
+console.log(['stop', 'look', 'listen'].map(shout));
+console.log(['stop', 'look', 'listen'].map((word) => shout(word)));
+```
+
+```output
+[ 'STOP', 'LOOK!', 'LISTEN!!' ]
+[ 'STOP!!!', 'LOOK!!!', 'LISTEN!!!' ]
+```
+
+The first line used 0, 1 and 2 as the number of marks. TypeScript didn't object, because a position is a number too. Pass a function of someone else's directly only if you know all its parameters. Otherwise, wrap it in an arrow function that passes on what you mean.
+
 ## What a function can change
 
 Arguments are passed by value, so the function gets a copy. For an array or an object, what's copied is the reference, and it leads to the same object. So a function can change an object you gave it, but it can't make your variable point to another one.

@@ -13,11 +13,11 @@ export function describeLatest(
     case undefined:
       return '';
     case 'probe':
-      return `Value shown.${cost(scoringRules.perProbe)}`;
+      return `Value shown.${cost(scoringRules.perProbe)}${isFirst(moves, 'probe') ? ' Steps count in the order the code ran.' : ''}`;
     case 'lead':
       return `Not quite.${cost(scoringRules.perLead)} ${reply ?? ''}`.trim();
     case 'wrong-line':
-      return `That line is fine.${cost(scoringRules.perWrongLine)}`;
+      return `That isn’t the line that causes it.${cost(scoringRules.perWrongLine)}`;
     case 'right-line':
       return 'That’s the line. Now fix it.';
     case 'wrong-fix':
@@ -25,6 +25,11 @@ export function describeLatest(
     case 'right-fix':
       return 'Fixed. All the tests pass.';
   }
+}
+
+/** Whether the latest move is the first of its kind, so that an explanation comes only once. */
+function isFirst(moves: readonly RoundMove[], kind: RoundMove): boolean {
+  return moves.indexOf(kind) === moves.length - 1;
 }
 
 /**

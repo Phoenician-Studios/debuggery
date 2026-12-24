@@ -67,12 +67,37 @@ describe('recordIncident', () => {
     await expect(recordIncident(dir)).rejects.toThrow('"ring-at-limit" fails the tests');
   });
 
+  it('records the lines that count as the cause too, and refuses a lead on one', async () => {
+    const dir = await copyFixture();
+    const [line] = (await recordIncident(fixture)).files[0]?.lines.slice(2, 3) ?? [];
+    if (!line) throw new Error('The fixture needs a line above the faulty one');
+    await editSpec(dir, (spec) => (spec.acceptedLines = [line.trim()]));
+    expect((await recordIncident(dir)).acceptedLines).toEqual([{ file: 'src/bell.js', line: 3 }]);
+
+    await editSpec(dir, (spec) => {
+      spec.leads = [{ file: 'src/bell.js', line: line.trim(), reply: 'No.' }];
+    });
+    await expect(recordIncident(dir)).rejects.toThrow("a lead can't be the faulty line");
+  });
+
   it('refuses a lead whose line is gone', async () => {
     const dir = await copyFixture();
     await editSpec(dir, (spec) => {
       spec.leads = [{ file: 'src/bell.js', line: 'gone();', reply: 'No.' }];
     });
     await expect(recordIncident(dir)).rejects.toThrow('has it 0 times: gone();');
+  });
+
+  it('records a query plan with what incident.json says about it', async () => {
+    const dir = await copyFixture();
+    const script = join(dir, 'project/scenario/record.js');
+    const plan = { name: 'All visits', query: 'select * from visits', text: 'Seq Scan on visits' };
+    const source = await readFile(script, 'utf8');
+    await writeFile(script, source.replace('tables:', `plans: [${JSON.stringify(plan)}], tables:`));
+    await expect(recordIncident(dir)).rejects.toThrow('say what the query plan "All visits" is');
+
+    await editSpec(dir, (spec) => (spec.plans = { 'All visits': 'Every one.' }));
+    expect((await recordIncident(dir)).plans).toEqual([{ ...plan, about: 'Every one.' }]);
   });
 
   it('refuses a table nobody explains and a deploy that changes nothing', async () => {

@@ -15,6 +15,9 @@
     "async",
     "concurrency"
   ],
+  "lessons": [
+    "system-caching"
+  ],
   "minutes": 10,
   "bugReport": "The profile service team says our discussion page sends them up to twelve identical requests per person on every load, and they've started rate limiting us. We added ProfileCache last sprint for exactly this, and in local testing a second call for the same person never hits the network. It only goes wrong on the real page, where the header, the comment list and the mentions popover all render at once.",
   "files": [

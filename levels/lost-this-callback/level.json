@@ -6,13 +6,21 @@
   "difficulty": "easy",
   "topics": ["this", "classes", "callbacks"],
   "concepts": ["closures", "references"],
+  "lessons": ["this"],
   "minutes": 5,
   "bugReport": "The loading-dock screen crashes whenever someone scans a whole pallet at once. Scanning parcels one by one works fine. The error on screen says \"TypeError: Cannot read properties of undefined (reading 'parcelCount')\". The manifest object is definitely there. We can see it in the debugger right before the scan.",
   "show": ["src/manifest.ts"],
+  "leads": [
+    {
+      "file": "src/manifest.ts",
+      "line": "this.parcelCount += 1;",
+      "reply": "This is where it crashes, because this is undefined here. It works when parcels are scanned one by one, though. What's different about the call?"
+    }
+  ],
   "fixes": [
     {
       "id": "arrow-wrapper",
-      "summary": "Pass forEach an arrow function that calls this.addParcel, so the method is called on the manifest.",
+      "summary": "Pass forEach an arrow function that calls this.addParcel on the manifest.",
       "snippet": "parcels.forEach((parcel) => this.addParcel(parcel));",
       "correct": true
     },

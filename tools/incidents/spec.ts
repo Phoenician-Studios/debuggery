@@ -10,12 +10,16 @@ const allUnique = (values: readonly string[]) => new Set(values).size === values
 export const incidentSpecSchema = z
   .object({
     ...incidentTextShape.shape,
-    language: z.enum(['javascript', 'typescript']),
+    language: z.enum(['java', 'javascript', 'typescript']),
     /** Project files shown to the player, relative to the project folder. */
     show: z.array(z.string().min(1)).min(1),
     /** A sentence about each table the scenario records, by its name. */
     tables: z.record(z.string(), z.string().min(1)),
+    /** The same for each query plan it records. */
+    plans: z.optional(z.record(z.string(), z.string().min(1))),
     leads: z.array(leadSpecSchema),
+    /** Code on lines near the faulty one that are part of the same mistake. */
+    acceptedLines: z.array(z.string().min(1)).optional(),
     /** What each deploy replaced is in deploys/<id>/before/. */
     deploys: z.array(
       z.object({

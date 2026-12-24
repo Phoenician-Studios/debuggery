@@ -4,7 +4,7 @@ The sign of that number decides:
 
 - Below zero: `a` comes first.
 - Above zero: `b` comes first.
-- Zero: they're equal, so they keep the order they had.
+- Zero: they're equal, so they keep the order they had. A sort that does this is called **stable**, and JavaScript's has to be.
 
 ```ts
 const scores = [82, 9, 100];
@@ -59,3 +59,18 @@ console.log(table.map((player) => player.name));
 `sort` reorders the array you call it on and returns that same array. If someone else is using it, they'll see the new order. `toSorted` returns a sorted copy and is the safer habit. In older code you'll see `[...items].sort(...)`, which does the same.
 
 Sorting is also a way to make a harder problem easy. Once items are in order, the ones that are related sit next to each other, and one pass can often finish the job. It costs O(n log n), which is worth saying when an interviewer asks.
+
+## Explain it
+
+Answer out loud before you open the points: **what does `[10, 9, 1].sort()` return, and why?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- `[1, 10, 9]`. Without a comparator, `sort` turns every item into text and compares the text.
+- Pass a comparator, such as `(a, b) => a - b`. A negative result puts `a` first, a positive one puts `b` first, and 0 keeps their order.
+- Keeping the order of equal items is called being stable, and JavaScript's sort has to be.
+- `sort` changes the array itself. `toSorted` returns a sorted copy.
+- Sorting n items takes O(n log n) time.
+
+</details>

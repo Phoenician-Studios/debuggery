@@ -1,12 +1,19 @@
 {
   "id": "graphs",
   "track": "javascript",
-  "order": 18,
+  "order": 26,
   "stage": "patterns",
   "buildsOn": ["maps-and-sets", "recursion"],
   "title": "Graphs in JavaScript",
   "summary": "Friends, links and roads, and how to walk through them without getting lost.",
-  "terms": ["breadth-first search"],
-  "minutes": 7,
+  "terms": [
+    "breadth-first search",
+    "depth-first search",
+    "adjacency list",
+    "directed graph",
+    "cycle",
+    "topological sort"
+  ],
+  "minutes": 8,
   "concepts": ["graphs", "maps-and-sets"]
 }

@@ -1,12 +1,20 @@
 {
   "id": "db-query-plans",
   "track": "databases",
-  "order": 3,
+  "order": 10,
   "stage": "finding-rows-fast",
   "buildsOn": ["db-indexes"],
   "title": "Query plans",
   "summary": "What the database is really doing when a query is slow.",
-  "terms": ["explain", "sequential scan"],
-  "minutes": 6,
+  "terms": [
+    "explain",
+    "sequential scan",
+    "query optimizer",
+    "hash join",
+    "nested loop",
+    "merge join",
+    "cardinality"
+  ],
+  "minutes": 7,
   "concepts": ["queries"]
 }

@@ -39,7 +39,7 @@ It isn't free. "Who ran the furthest this week?" now has to ask all four and com
 
 `user % 4` works until you need five. [Remainders and modulo](#/lessons/math-remainders) shows what happens then: change the number you divide by, and most things land somewhere new. While the data is on the move, everything is slow.
 
-Consistent hashing avoids that. Picture a circle, like a clock face. Each database gets a lot of spots on it, picked by a hash, which turns any text into a number that looks random. A user also gets a spot, and belongs to the first database you meet going clockwise. A new database only takes over the stretches just before its own spots, and everyone else stays where they were.
+**Consistent hashing** avoids that. Picture a circle, like a clock face, called the hash ring. Each database gets a lot of spots on it, called virtual nodes. They're picked by a hash, which turns any text into a number that looks random. A user also gets a spot, and belongs to the first database you meet going clockwise. A new database only takes over the stretches just before its own spots, and everyone else stays where they were.
 
 ```ts
 function hash(text: string) {
@@ -79,6 +79,14 @@ moved with a circle: 2202
 
 The new database should end up with a fifth of the users, so about 2,000 have to move whatever you do. The circle comes close to that. The remainder moves four times as many.
 
+```experiment
+add-shard
+```
+
+With one virtual node for each shard, few users move, but some shards end up with far more than others. Many nodes even that out, because each shard then owns many small stretches of the ring instead of one that may be large.
+
+**Rendezvous hashing** gets the same result without a circle: for each user, hash the user together with each database's name, and pick the database with the highest number.
+
 There's a simpler way that many systems use. Cut the data into far more parts than you have databases, say 1,000, and keep a small table that says which database holds which part. A user's part never changes. Growing means handing some whole parts to the new database and updating the table.
 
 ## One very popular key
@@ -112,3 +120,18 @@ Treat such a key differently. Cache it, or give it a database to itself, or keep
 - **Could you split by feature first?** Moving the chat messages to a database of their own may buy years, and nothing else has to change.
 
 **Try it:** in the second example, give each database 1 spot and not 100. Print who the users belonged to before they moved. Why would you rather have many spots?
+
+## Explain it
+
+Answer out loud before you open the points: **how would you choose a shard key?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- It should spread the writes evenly. Splitting by date sends all of today's work to one shard.
+- It should keep data that's read together on one shard, so the most common query asks only one.
+- Queries that don't use the key have to ask every shard.
+- One very popular key can still overload a shard, so handle it separately.
+- Changing the key later means moving the data. First check whether an index, a cache or a bigger machine is enough.
+
+</details>

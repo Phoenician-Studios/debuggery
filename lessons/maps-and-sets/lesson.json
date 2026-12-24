@@ -1,11 +1,11 @@
 {
   "id": "maps-and-sets",
   "track": "javascript",
-  "order": 8,
+  "order": 9,
   "stage": "values-and-functions",
   "title": "Map and Set",
   "summary": "Three ways to look things up, and when each one is the right pick.",
-  "terms": ["hash map"],
+  "terms": ["hash map", "lookup table", "frequency count"],
   "minutes": 5,
   "concepts": ["maps-and-sets"]
 }

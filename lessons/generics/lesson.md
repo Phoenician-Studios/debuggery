@@ -20,7 +20,7 @@ You write `last(['tea'])`, and TypeScript fills in `Item` as `string`. A type pa
 
 ## Ask for what you use
 
-Inside the function, `Item` could be anything, so you can't touch its properties. `extends` says what it must have at least.
+Inside the function, `Item` could be anything, so you can't touch its properties. `extends` says what it must have at least, which is called a **constraint**.
 
 ```ts
 interface HasId {
@@ -72,7 +72,7 @@ console.log(pluck(films, 'director'));
 
 ## Types made from types
 
-With the same pieces you can derive one type from another, so they never drift apart. The common ones are built in. `Omit` leaves a property out, `Partial` makes them all optional, and `Record` is an object with these keys and that kind of value.
+With the same pieces you can derive one type from another, so they never drift apart. The common ones are built in, and called **utility types**. `Omit` leaves a property out, `Partial` makes them all optional, and `Record` is an object with these keys and that kind of value.
 
 ```ts
 interface Recipe {
@@ -104,3 +104,18 @@ Add a field to `Recipe`, and TypeScript points at `labels` until it has one too.
 
 - **Types are gone when the code runs.** `parse<User>(text)` checks nothing if all it does is `JSON.parse(text) as User`. It only makes a guess look like a fact. Data from outside needs a real check.
 - **A generic isn't always better.** If you're on your third type parameter, two plain functions are probably easier to read.
+
+## Explain it
+
+Answer out loud before you open the points: **when would you make a function generic, and when wouldn't you?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- When two places have to agree on a type, such as a parameter and the result. The type parameter connects them.
+- With `unknown` instead, the caller would lose the type.
+- A constraint, written with `extends`, says what the type must have at least.
+- If the type parameter appears only once, it connects nothing, and you don't need it.
+- Types are gone when the code runs, so `parse<User>(text)` doesn't check the data.
+
+</details>

@@ -1,0 +1,12 @@
+{
+  "id": "regular-expressions",
+  "track": "javascript",
+  "order": 18,
+  "stage": "data-in-and-out",
+  "buildsOn": ["strings"],
+  "title": "Regular expressions",
+  "summary": "Patterns for text, and why one with a g flag gives two answers.",
+  "terms": ["regex", "lastIndex", "greedy", "lazy", "ReDoS", "capture group"],
+  "minutes": 7,
+  "concepts": ["strings"]
+}

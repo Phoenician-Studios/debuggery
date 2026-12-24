@@ -43,10 +43,10 @@ The first three try the middle of each group, where nobody makes mistakes. The b
 ## Which cases?
 
 1. **An ordinary one**, so you know that it works at all.
-2. **Both sides of every edge.** Here that's 3 and 4, 12 and 13, 64 and 65.
+2. **Both sides of every edge.** Here that's 3 and 4, 12 and 13, 64 and 65. Testers call this boundary value analysis.
 3. **Nothing**: an empty list, an empty text, zero.
 4. **What people really send**: the same thing twice, spaces around a name, a list in the wrong order.
-5. **Every bug you fix.** Write the test first, watch it fail, and then fix the bug. Now it can't come back without anybody noticing.
+5. **Every bug you fix.** Write the test first, watch it fail, and then fix the bug. Now it can't come back without anybody noticing. That's called a **regression test**.
 
 Give each test a name that says what should happen. When it fails in half a year, the name is the first thing somebody reads.
 
@@ -139,3 +139,18 @@ So see every new test fail once. Break the code on purpose, watch the test go re
 Coverage tells you which lines ran during the tests. A line that never ran is certainly not tested. A line that did run may still not be checked by anything, so use the number to find gaps and not as a grade.
 
 Put the most tests where the rules are: prices, dates, permissions. Code that only passes a value along needs few or none.
+
+## Explain it
+
+Answer out loud before you open the points: **what makes a good unit test?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- It would catch a mistake that somebody could really make.
+- It tests what the code does, not how, so it still passes after you rewrite the inside.
+- It covers an ordinary case, both sides of every edge, and empty input.
+- Its name says what should happen, because that's what you read when it fails.
+- You've seen it fail once. A test that can't fail proves nothing.
+
+</details>

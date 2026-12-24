@@ -1,12 +1,12 @@
 {
   "id": "testing-fakes",
   "track": "javascript",
-  "order": 20,
+  "order": 28,
   "stage": "tests",
   "buildsOn": ["async", "testing"],
   "title": "Test doubles: stubs, fakes and mocks",
   "summary": "Testing code that depends on the time, chance or somebody else's service.",
-  "terms": ["mocks", "stubs"],
+  "terms": ["mocks", "stubs", "fakes", "spies", "dependency injection", "test double"],
   "minutes": 6,
   "concepts": ["testing", "async"]
 }

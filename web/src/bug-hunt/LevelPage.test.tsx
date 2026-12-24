@@ -18,6 +18,7 @@ function renderLevel() {
   return render(
     <LevelPage
       startsScored
+      offersScore
       onScoredChange={() => undefined}
       level={level}
       wayBack={{ name: 'All galaxies', href: '#/' }}
@@ -64,7 +65,7 @@ describe('LevelPage', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     vi.mocked(recordingLoader.loadRecording).mockRejectedValue(new Error('Offline'));
     const { container } = renderLevel();
-    expect(await screen.findByRole('alert')).toHaveTextContent('You’re offline');
+    expect(await screen.findByRole('heading', { name: 'You’re offline' })).toHaveFocus();
     await expectNoAxeViolations(container);
   });
 });

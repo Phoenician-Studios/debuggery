@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { comfortAfter, describeLatest } from './feedback.ts';
+import type { RoundMove } from './round.ts';
 
 const withProbes = { hasUnopenedProbes: true };
 
@@ -8,7 +9,7 @@ it('says what a lead costs and why the line is fine', () => {
     'Not quite. −5. It has to ship.',
   );
   expect(describeLatest({ moves: ['wrong-line'], reply: null }, true)).toBe(
-    'That line is fine. −15.',
+    'That isn’t the line that causes it. −15.',
   );
   expect(describeLatest({ moves: [], reply: null }, true)).toBe('');
 });
@@ -38,11 +39,16 @@ it('suggests something the player can still do', () => {
   );
 });
 
+it('explains what a step is the first time a value is shown', () => {
+  const said = (moves: RoundMove[]) => describeLatest({ moves, reply: null }, false);
+  expect(said(['probe'])).toBe('Value shown. Steps count in the order the code ran.');
+  expect(said(['probe', 'wrong-line', 'probe'])).toBe('Value shown.');
+});
+
 it('leaves the price out in practice', () => {
-  const said = (move: 'probe' | 'wrong-line' | 'wrong-fix') =>
+  const said = (move: 'wrong-line' | 'wrong-fix') =>
     describeLatest({ moves: [move], reply: null }, false);
-  expect(said('probe')).toBe('Value shown.');
-  expect(said('wrong-line')).toBe('That line is fine.');
+  expect(said('wrong-line')).toBe('That isn’t the line that causes it.');
   expect(said('wrong-fix')).toBe('That fix still fails the hidden tests.');
   expect(describeLatest({ moves: ['lead'], reply: 'Look again.' }, false)).toBe(
     'Not quite. Look again.',

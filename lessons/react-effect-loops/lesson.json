@@ -1,12 +1,12 @@
 {
   "id": "react-effect-loops",
   "track": "react",
-  "order": 10,
+  "order": 13,
   "stage": "drawing-too-often",
   "buildsOn": ["react-effects", "react-memo"],
   "title": "Infinite effect loops",
   "summary": "Why the same request goes out again and again.",
-  "terms": ["useEffect"],
+  "terms": ["useEffect", "infinite loop", "stale closure", "useEffectEvent"],
   "minutes": 5,
   "concepts": ["effects", "references"]
 }

@@ -1,12 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
-import type { Recording } from '../web/src/levels/recording.ts';
+import { readRecording } from './levels.ts';
 import { expectNoAxeViolations, test } from './site.ts';
-
-function readRecording(levelId: string): Recording {
-  const file = new URL(`../web/src/levels/recordings/${levelId}.json`, import.meta.url);
-  return JSON.parse(readFileSync(file, 'utf8')) as Recording;
-}
 
 test('plays the first Level from the home page to the explanation', async ({ page }) => {
   await page.goto('/');
@@ -30,8 +24,12 @@ test('plays the first Level from the home page to the explanation', async ({ pag
   await page.getByRole('button', { name: fix?.summary ?? '' }).click();
   await expect(page.getByRole('heading', { name: 'Solved' })).toBeInViewport();
   await expect(page.getByRole('heading', { name: 'Root cause' })).toBeVisible();
+  // On a phone the menu makes room while a Level is being solved, and then it's back.
+  await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
   await expectNoAxeViolations(page);
 
   await page.goto('/#/progress');
-  await expect(page.getByText(/^1 of \d+ solved$/)).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Practice' }).getByText(/^1 of \d+ solved$/),
+  ).toBeVisible();
 });

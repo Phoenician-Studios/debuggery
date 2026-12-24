@@ -1,0 +1,761 @@
+{
+  "id": "slow-today",
+  "title": "The Today page gets slower every month",
+  "stack": "Node, TypeScript, PostgreSQL",
+  "difficulty": "medium",
+  "topics": [
+    "databases",
+    "slow queries"
+  ],
+  "concepts": [
+    "queries"
+  ],
+  "minutes": 15,
+  "alert": {
+    "from": "Marit, Elm Road",
+    "at": "2026-12-10T08:15:00Z",
+    "message": "I run the charging site at Elm Road. It's the smallest one we have, about 60 cars a day, and the Today page now takes two seconds every time it loads. It was instant when we opened in 2023. I think it's been getting slower ever since, a little at a time, so nobody ever reported it. My colleague at the airport gets four times as many cars and her page is instant. Did something break?"
+  },
+  "guide": {
+    "logs": "What the server wrote down this morning, oldest first. Each \"page shown\" line has the page, the site, how many cars were on it and how long it took in milliseconds (ms). A page that takes more than a second is a warning.",
+    "filterExample": "Elm Road, or Month",
+    "database": "Every site, and how long the Today page took on some mornings since 2023. Somebody timed it twice a year.",
+    "plans": "A query plan is PostgreSQL's own account of how it ran a query. Open one to read it. The most indented step ran first, and each step hands its rows to the one above it. PostgreSQL keeps its data in blocks of 8 kB, and \"shared read\" says how many of them weren't in its cache and had to be fetched, here from disk. On this small server that takes about half a millisecond each."
+  },
+  "hints": [
+    "Look at today_page_times. The number of cars on the page is the same each time. What is different about Elm Road in 2026, compared with Elm Road in 2023 and with Airport?",
+    "Open the plan for Today at Elm Road and find Rows Removed by Filter. Then look for that line in the plan for Month at Elm Road.",
+    "Both queries are in src/sessions.ts and use the same index. One compares started_at itself with a start and an end. The other first turns started_at into something else, for every row."
+  ],
+  "fixes": [
+    {
+      "id": "whole-day-range",
+      "summary": "Ask for everything from the start of the day up to, but not including, the start of the next day.",
+      "snippet": "where site_id = $1\n  and started_at >= $2::date\n  and started_at < $2::date + interval '1 day'",
+      "correct": true,
+      "result": "The index is sorted by site and then by start time, so today's sessions are next to each other. PostgreSQL goes straight to the first one and stops after the last, however many years come before.",
+      "tests": [
+        {
+          "name": "Today reads as little for an old site as for a new one",
+          "passed": true
+        },
+        {
+          "name": "a car that starts at midnight is on one day only",
+          "passed": true
+        },
+        {
+          "name": "a car that just plugged in is there the next time Today loads",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "between-days",
+      "summary": "Ask for everything between the start of the day and the start of the next day.",
+      "snippet": "where site_id = $1\n  and started_at between $2::date\n    and $2::date + interval '1 day'",
+      "correct": false,
+      "result": "It would be just as quick, but between includes both ends. A car that plugs in at exactly midnight would be on the list for two days, and its energy would be counted twice.",
+      "tests": [
+        {
+          "name": "a car that starts at midnight is on one day only",
+          "passed": false
+        },
+        {
+          "name": "Today reads as little for an old site as for a new one",
+          "passed": true
+        },
+        {
+          "name": "a car that just plugged in is there the next time Today loads",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "index-on-start",
+      "summary": "Add an index on started_at, since that's the column the page searches by.",
+      "snippet": "create index sessions_by_start\n  on charging_sessions (started_at);",
+      "correct": false,
+      "result": "Nothing would get quicker. The query asks about started_at::date, and this index holds started_at, so PostgreSQL can't use it for that either. Every new session would now have one more index to update.",
+      "tests": [
+        {
+          "name": "Today reads as little for an old site as for a new one",
+          "passed": false
+        },
+        {
+          "name": "a car that starts at midnight is on one day only",
+          "passed": true
+        },
+        {
+          "name": "a car that just plugged in is there the next time Today loads",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "keep-in-memory",
+      "summary": "Keep each site's list in memory for a minute, so most loads don't need the database.",
+      "snippet": "const kept = this.kept.get(site.id);\nif (kept && now.getTime() < kept.until) {\n  return kept.page;\n}",
+      "correct": false,
+      "result": "Most loads would be quick, but one a minute would still read the whole history, and that one keeps getting slower. The page is also up to a minute behind, so a car that just plugged in isn't there yet.",
+      "tests": [
+        {
+          "name": "Today reads as little for an old site as for a new one",
+          "passed": false
+        },
+        {
+          "name": "a car that just plugged in is there the next time Today loads",
+          "passed": false
+        },
+        {
+          "name": "a car that starts at midnight is on one day only",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "preventions": [
+    {
+      "id": "years-of-data-test",
+      "summary": "Add a test with a year and a half of sessions that checks how many blocks the Today page reads.",
+      "worth": "best",
+      "tradeoff": "The tests only ever had a handful of sessions, and with those every query is quick. Counting blocks gives the same answer on every computer, which timing doesn't. It takes some work to make the data, but any other page can use it too."
+    },
+    {
+      "id": "slow-query-alert",
+      "summary": "Send an alert when a page takes longer than half a second, for each site separately.",
+      "worth": "helps",
+      "tradeoff": "It would have told us in early 2025, long before Marit did. It also catches slow pages nobody thought of testing. But it only speaks up once the page is slow for somebody. It has to be per site, because an average would hide Elm Road behind the busy ones."
+    },
+    {
+      "id": "delete-sooner",
+      "summary": "Only keep one year of sessions.",
+      "worth": "weak",
+      "tradeoff": "The page would stop getting slower, but it would still read a whole year to show one day. And we can't: the tax office can ask for sessions from ten years back."
+    },
+    {
+      "id": "bigger-server",
+      "summary": "Move the database to a server with more memory, so it reads less from disk.",
+      "worth": "weak",
+      "tradeoff": "The page would be quick again for a while, and we'd pay for that every month. The query would still go through every session the site ever had, and there are more of them each day."
+    }
+  ],
+  "impact": "At four of the five sites the Today page took between 1.4 and 1.9 seconds, every time it loaded. At Elm Road that's 47 times as long as in June 2023.",
+  "explanation": "The index is a composite index: it's sorted by site, and by start time within each site. But the Today page didn't compare the start time itself. It turned it into a date first, with a cast (started_at::date), and the index doesn't hold that date. PostgreSQL could use the index to find the site, but not the day.\n\nSo it read every session Elm Road ever had, 85,880 of them, to show 20. The plan says so in two lines. An index condition (Index Cond) decides which part of the index is read, and so which rows are fetched from the table. A filter (Filter) is checked on each row after it has been fetched, and throws away the ones that don't match.\n\nThat's why the page got slower as the history grew, and why the busiest site was quick: Airport has only been open for five weeks. No deploy did this. The query was written this way from the start, and with a few weeks of data nobody could tell.",
+  "bestPractice": "Compare the column itself with a start and an end, and leave out the end: at or after today, and before tomorrow. A condition that can use an index this way is called sargable, short for \"search argument able\". Putting the column inside a cast or a function usually takes that away.\n\nIf you really have to search by a calculated value, you can put an index on the expression. Here that would be (site_id, (started_at::date)). It works because the column is a timestamp. For a timestamptz PostgreSQL refuses, because the date depends on the time zone.\n\nTo check a query, run it with explain (analyze, buffers) on as much data as the real table has, and look for a large number after Rows Removed by Filter.",
+  "timeline": [
+    {
+      "at": "2023-01-09T00:00:00Z",
+      "text": "Elm Road opens. The query behind the Today page already has the cast in it."
+    },
+    {
+      "at": "2023-06-01T09:00:00Z",
+      "text": "The page takes 41 ms, with less than five months of sessions to go through."
+    },
+    {
+      "at": "2025-12-01T09:00:00Z",
+      "text": "Somebody times the page again, and it takes more than a second. Nobody looks into it."
+    },
+    {
+      "at": "2026-11-02T00:00:00Z",
+      "text": "Airport opens. It has four times as many cars, but no history yet, so its page is quick."
+    },
+    {
+      "at": "2026-12-02T09:30:00Z",
+      "text": "Deploy 74 loads the page three times as often. Each load takes as long as before, but there are more of them to wait for."
+    },
+    {
+      "at": "2026-12-10T08:15:00Z",
+      "text": "Marit compares notes with her colleague at the airport, and writes to us."
+    }
+  ],
+  "lessons": [
+    "db-query-plans",
+    "db-indexes"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "src/pages.ts",
+      "lines": [
+        "import type { Clock } from './clock.ts';",
+        "import type { Log } from './log.ts';",
+        "import type { Session, Sessions } from './sessions.ts';",
+        "",
+        "export interface Site {",
+        "  id: number;",
+        "  name: string;",
+        "}",
+        "",
+        "export interface PagesDeps {",
+        "  sessions: Sessions;",
+        "  clock: Clock;",
+        "  log: Log;",
+        "}",
+        "",
+        "export interface Page {",
+        "  cars: Session[];",
+        "  totalKwh: number;",
+        "}",
+        "",
+        "const slowAfterMs = 1_000;",
+        "",
+        "/** The two pages the people at a site look at. */",
+        "export class Pages {",
+        "  private readonly deps: PagesDeps;",
+        "",
+        "  constructor(deps: PagesDeps) {",
+        "    this.deps = deps;",
+        "  }",
+        "",
+        "  today(site: Site): Promise<Page> {",
+        "    const day = this.deps.clock.now().toISOString().slice(0, 10);",
+        "    return this.show('Today', site, () => this.deps.sessions.onDay(site.id, day));",
+        "  }",
+        "",
+        "  month(site: Site): Promise<Page> {",
+        "    const month = this.deps.clock.now().toISOString().slice(0, 7);",
+        "    return this.show('Month', site, () => this.deps.sessions.inMonth(site.id, month));",
+        "  }",
+        "",
+        "  private async show(page: string, site: Site, load: () => Promise<Session[]>): Promise<Page> {",
+        "    const { clock, log } = this.deps;",
+        "    const start = clock.now().getTime();",
+        "    const cars = await load();",
+        "    const ms = clock.now().getTime() - start;",
+        "    const write = ms > slowAfterMs ? log.warn : log.info;",
+        "    write('page shown', { page, site: site.name, cars: cars.length, ms });",
+        "    return { cars, totalKwh: cars.reduce((sum, { kwh }) => sum + kwh, 0) };",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/sessions.ts",
+      "lines": [
+        "import type { Database } from './database.ts';",
+        "",
+        "export interface Session {",
+        "  charger: number;",
+        "  startedAt: string;",
+        "  kwh: number;",
+        "}",
+        "",
+        "/** Reads what was charged at one site. Days and months look like 2026-12-10 and 2026-12. */",
+        "export class Sessions {",
+        "  private readonly db: Database;",
+        "",
+        "  constructor(db: Database) {",
+        "    this.db = db;",
+        "  }",
+        "",
+        "  onDay(siteId: number, day: string): Promise<Session[]> {",
+        "    return this.db.query<Session>(",
+        "      `select charger, started_at::text as \"startedAt\", kwh::float",
+        "       from charging_sessions",
+        "       where site_id = $1 and started_at::date = $2::date",
+        "       order by started_at`,",
+        "      [siteId, day],",
+        "    );",
+        "  }",
+        "",
+        "  inMonth(siteId: number, month: string): Promise<Session[]> {",
+        "    return this.db.query<Session>(",
+        "      `select charger, started_at::text as \"startedAt\", kwh::float",
+        "       from charging_sessions",
+        "       where site_id = $1 and started_at >= $2::date and started_at < $2::date + interval '1 month'",
+        "       order by started_at`,",
+        "      [siteId, `${month}-01`],",
+        "    );",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/schema.ts",
+      "lines": [
+        "/** Every site is in a country on UTC all year, so times have no zone. */",
+        "export const schema = `",
+        "  create table sites (",
+        "    id integer primary key,",
+        "    name text not null,",
+        "    opened_on date not null",
+        "  );",
+        "",
+        "  create table charging_sessions (",
+        "    id bigint generated always as identity primary key,",
+        "    site_id integer not null references sites,",
+        "    charger integer not null,",
+        "    started_at timestamp not null,",
+        "    ended_at timestamp not null,",
+        "    kwh numeric not null,",
+        "    tariff text not null",
+        "  );",
+        "",
+        "  create index sessions_by_site_and_start on charging_sessions (site_id, started_at);",
+        "`;"
+      ]
+    },
+    {
+      "path": "src/refresh.ts",
+      "lines": [
+        "import type { Clock } from './clock.ts';",
+        "import type { Pages, Site } from './pages.ts';",
+        "",
+        "/** An open Today page asks for a new list this often. */",
+        "export const refreshAfterMs = 10_000;",
+        "",
+        "/** Keeps a site's Today page up to date while it's on a screen. Returns a way to stop. */",
+        "export function keepFresh(pages: Pages, site: Site, clock: Clock): () => void {",
+        "  return clock.every(refreshAfterMs, async () => void (await pages.today(site)));",
+        "}"
+      ]
+    },
+    {
+      "path": "src/cleanUp.ts",
+      "lines": [
+        "import type { Database } from './database.ts';",
+        "import type { Log } from './log.ts';",
+        "",
+        "/** The tax office can ask about any session this far back. */",
+        "export const keepYears = 10;",
+        "",
+        "/** Deletes the sessions nobody has to keep any more. Runs every night. */",
+        "export async function cleanUp(db: Database, log: Log, today: string): Promise<void> {",
+        "  const deleted = await db.query(",
+        "    `delete from charging_sessions",
+        "     where started_at < $1::date - make_interval(years => $2)",
+        "     returning id`,",
+        "    [today, keepYears],",
+        "  );",
+        "  log.info('clean-up done', { keep_years: keepYears, deleted: deleted.length });",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/sessions.ts",
+    "line": 21
+  },
+  "acceptedLines": [
+    {
+      "file": "src/sessions.ts",
+      "line": 18
+    },
+    {
+      "file": "src/sessions.ts",
+      "line": 19
+    },
+    {
+      "file": "src/sessions.ts",
+      "line": 20
+    },
+    {
+      "file": "src/sessions.ts",
+      "line": 23
+    }
+  ],
+  "leads": [
+    {
+      "file": "src/refresh.ts",
+      "line": 5,
+      "reply": "Asking three times as often is more work for the database, so it's worth a look. But it doesn't explain why one load takes two seconds, or why it already took more than one second a year ago. This changed last week."
+    },
+    {
+      "file": "src/cleanUp.ts",
+      "line": 5,
+      "reply": "This decides how much history there is, and you're right that history matters here. But no site is even four years old, so neither limit has deleted anything yet. Why would a page about today care how much history there is?"
+    },
+    {
+      "file": "src/schema.ts",
+      "line": 19,
+      "reply": "The index has the right columns in the right order, and the Month page is quick because of it. All three plans use it. Compare the Index Cond lines: how much of the index does each query get to use?"
+    },
+    {
+      "file": "src/pages.ts",
+      "line": 48,
+      "reply": "This adds up 20 numbers, which takes no time at all. The Month page does the same with 560."
+    },
+    {
+      "file": "src/sessions.ts",
+      "line": 31,
+      "reply": "This is the Month page, and it's quick. It's a good one to compare with, though. What does it ask for that the Today page doesn't?"
+    }
+  ],
+  "logs": [
+    {
+      "at": "2026-12-10T02:00:00.000Z",
+      "level": "info",
+      "message": "clean-up done",
+      "fields": {
+        "keep_years": 10,
+        "deleted": 0
+      }
+    },
+    {
+      "at": "2026-12-10T08:00:12.132Z",
+      "level": "info",
+      "message": "page shown",
+      "fields": {
+        "page": "Today",
+        "site": "Airport",
+        "cars": 80,
+        "ms": 132
+      }
+    },
+    {
+      "at": "2026-12-10T08:01:04.384Z",
+      "level": "warn",
+      "message": "page shown",
+      "fields": {
+        "page": "Today",
+        "site": "Station Square",
+        "cars": 47,
+        "ms": 1384
+      }
+    },
+    {
+      "at": "2026-12-10T08:02:21.948Z",
+      "level": "warn",
+      "message": "page shown",
+      "fields": {
+        "page": "Today",
+        "site": "Elm Road",
+        "cars": 20,
+        "ms": 1948
+      }
+    },
+    {
+      "at": "2026-12-10T08:02:33.896Z",
+      "level": "warn",
+      "message": "page shown",
+      "fields": {
+        "page": "Today",
+        "site": "Elm Road",
+        "cars": 20,
+        "ms": 1948
+      }
+    },
+    {
+      "at": "2026-12-10T08:02:45.844Z",
+      "level": "warn",
+      "message": "page shown",
+      "fields": {
+        "page": "Today",
+        "site": "Elm Road",
+        "cars": 20,
+        "ms": 1948
+      }
+    },
+    {
+      "at": "2026-12-10T08:02:57.792Z",
+      "level": "warn",
+      "message": "page shown",
+      "fields": {
+        "page": "Today",
+        "site": "Elm Road",
+        "cars": 20,
+        "ms": 1948
+      }
+    },
+    {
+      "at": "2026-12-10T08:03:41.032Z",
+      "level": "info",
+      "message": "page shown",
+      "fields": {
+        "page": "Month",
+        "site": "Elm Road",
+        "cars": 560,
+        "ms": 32
+      }
+    },
+    {
+      "at": "2026-12-10T08:04:30.034Z",
+      "level": "info",
+      "message": "page shown",
+      "fields": {
+        "page": "Month",
+        "site": "Airport",
+        "cars": 2240,
+        "ms": 34
+      }
+    },
+    {
+      "at": "2026-12-10T08:05:03.737Z",
+      "level": "warn",
+      "message": "page shown",
+      "fields": {
+        "page": "Today",
+        "site": "Harbour",
+        "cars": 37,
+        "ms": 1737
+      }
+    },
+    {
+      "at": "2026-12-10T08:05:47.132Z",
+      "level": "info",
+      "message": "page shown",
+      "fields": {
+        "page": "Today",
+        "site": "Airport",
+        "cars": 80,
+        "ms": 132
+      }
+    },
+    {
+      "at": "2026-12-10T08:06:16.901Z",
+      "level": "warn",
+      "message": "page shown",
+      "fields": {
+        "page": "Today",
+        "site": "Old Mill",
+        "cars": 27,
+        "ms": 1901
+      }
+    },
+    {
+      "at": "2026-12-10T08:07:09.031Z",
+      "level": "info",
+      "message": "page shown",
+      "fields": {
+        "page": "Month",
+        "site": "Old Mill",
+        "cars": 747,
+        "ms": 31
+      }
+    },
+    {
+      "at": "2026-12-10T08:08:31.948Z",
+      "level": "warn",
+      "message": "page shown",
+      "fields": {
+        "page": "Today",
+        "site": "Elm Road",
+        "cars": 20,
+        "ms": 1948
+      }
+    }
+  ],
+  "tables": [
+    {
+      "name": "sites",
+      "columns": [
+        "id",
+        "name",
+        "opened_on",
+        "sessions"
+      ],
+      "rows": [
+        [
+          1,
+          "Elm Road",
+          "2023-01-09",
+          85880
+        ],
+        [
+          2,
+          "Old Mill",
+          "2023-09-04",
+          95467
+        ],
+        [
+          3,
+          "Harbour",
+          "2024-06-03",
+          101237
+        ],
+        [
+          4,
+          "Station Square",
+          "2025-03-10",
+          89647
+        ],
+        [
+          5,
+          "Airport",
+          "2026-11-02",
+          9200
+        ]
+      ],
+      "about": "The charging sites, and how many charging sessions are saved for each. A session is one car, from plugging in to leaving."
+    },
+    {
+      "name": "today_page_times",
+      "columns": [
+        "measured_at",
+        "site",
+        "cars",
+        "ms"
+      ],
+      "rows": [
+        [
+          "2023-06-01T09:00:00Z",
+          "Elm Road",
+          22,
+          41
+        ],
+        [
+          "2023-12-01T09:00:00Z",
+          "Elm Road",
+          22,
+          125
+        ],
+        [
+          "2024-06-01T09:00:00Z",
+          "Elm Road",
+          22,
+          245
+        ],
+        [
+          "2024-12-01T09:00:00Z",
+          "Elm Road",
+          22,
+          458
+        ],
+        [
+          "2025-06-01T09:00:00Z",
+          "Elm Road",
+          22,
+          826
+        ],
+        [
+          "2025-12-01T09:00:00Z",
+          "Elm Road",
+          22,
+          1181
+        ],
+        [
+          "2026-06-01T09:00:00Z",
+          "Elm Road",
+          22,
+          1534
+        ],
+        [
+          "2026-12-01T09:00:00Z",
+          "Elm Road",
+          22,
+          1921
+        ],
+        [
+          "2026-12-01T09:00:00Z",
+          "Airport",
+          90,
+          102
+        ]
+      ],
+      "about": "How long the Today page took at nine in the morning, and how many cars were on it."
+    }
+  ],
+  "plans": [
+    {
+      "name": "Today at Elm Road",
+      "query": "select charger, started_at::text as \"startedAt\", kwh::float\nfrom charging_sessions\nwhere site_id = 1 and started_at::date = '2026-12-10'::date\norder by started_at",
+      "text": "Sort (actual rows=20.00 loops=1)\n  Sort Key: started_at\n  Sort Method: quicksort  Memory: 26kB\n  Buffers: shared read=3896\n  ->  Bitmap Heap Scan on charging_sessions (actual rows=20.00 loops=1)\n        Recheck Cond: (site_id = 1)\n        Filter: ((started_at)::date = '2026-12-10'::date)\n        Rows Removed by Filter: 85860\n        Heap Blocks: exact=3565\n        Buffers: shared read=3896\n        ->  Bitmap Index Scan on sessions_by_site_and_start (actual rows=85880.00 loops=1)\n              Index Cond: (site_id = 1)\n              Index Searches: 1\n              Buffers: shared read=331",
+      "about": "The oldest site. Its Today page is slow."
+    },
+    {
+      "name": "Today at Airport",
+      "query": "select charger, started_at::text as \"startedAt\", kwh::float\nfrom charging_sessions\nwhere site_id = 5 and started_at::date = '2026-12-10'::date\norder by started_at",
+      "text": "Sort (actual rows=80.00 loops=1)\n  Sort Key: started_at\n  Sort Method: quicksort  Memory: 29kB\n  Buffers: shared read=264\n  ->  Bitmap Heap Scan on charging_sessions (actual rows=80.00 loops=1)\n        Recheck Cond: (site_id = 5)\n        Filter: ((started_at)::date = '2026-12-10'::date)\n        Rows Removed by Filter: 9120\n        Heap Blocks: exact=226\n        Buffers: shared read=264\n        ->  Bitmap Index Scan on sessions_by_site_and_start (actual rows=9200.00 loops=1)\n              Index Cond: (site_id = 5)\n              Index Searches: 1\n              Buffers: shared read=38",
+      "about": "The newest and busiest site. Its Today page is quick."
+    },
+    {
+      "name": "Month at Elm Road",
+      "query": "select charger, started_at::text as \"startedAt\", kwh::float\nfrom charging_sessions\nwhere site_id = 1 and started_at >= '2026-12-01'::date and started_at < '2026-12-01'::date + interval '1 month'\norder by started_at",
+      "text": "Sort (actual rows=560.00 loops=1)\n  Sort Key: started_at\n  Sort Method: quicksort  Memory: 55kB\n  Buffers: shared read=61\n  ->  Bitmap Heap Scan on charging_sessions (actual rows=560.00 loops=1)\n        Recheck Cond: ((site_id = 1) AND (started_at >= '2026-12-01'::date) AND (started_at < '2027-01-01 00:00:00'::timestamp without time zone))\n        Heap Blocks: exact=56\n        Buffers: shared read=61\n        ->  Bitmap Index Scan on sessions_by_site_and_start (actual rows=560.00 loops=1)\n              Index Cond: ((site_id = 1) AND (started_at >= '2026-12-01'::date) AND (started_at < '2027-01-01 00:00:00'::timestamp without time zone))\n              Index Searches: 1\n              Buffers: shared read=5",
+      "about": "The same site as the first plan, but the page that shows the whole month."
+    }
+  ],
+  "deploys": [
+    {
+      "id": "61",
+      "title": "Keep sessions for 10 years, for the tax office",
+      "author": "Jonas",
+      "at": "2025-11-18T10:20:00Z",
+      "changes": [
+        {
+          "path": "src/cleanUp.ts",
+          "lines": [
+            "@@ -1,8 +1,8 @@",
+            " import type { Database } from './database.ts';",
+            " import type { Log } from './log.ts';",
+            " ",
+            "-/** Long enough for anyone who asks about an old bill. */",
+            "-export const keepYears = 3;",
+            "+/** The tax office can ask about any session this far back. */",
+            "+export const keepYears = 10;",
+            " ",
+            " /** Deletes the sessions nobody has to keep any more. Runs every night. */",
+            " export async function cleanUp(db: Database, log: Log, today: string): Promise<void> {"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "74",
+      "title": "Refresh the Today page every 10 seconds",
+      "author": "Priya",
+      "at": "2026-12-02T09:30:00Z",
+      "changes": [
+        {
+          "path": "src/refresh.ts",
+          "lines": [
+            "@@ -2,7 +2,7 @@ import type { Clock } from './clock.ts';",
+            " import type { Pages, Site } from './pages.ts';",
+            " ",
+            " /** An open Today page asks for a new list this often. */",
+            "-export const refreshAfterMs = 30_000;",
+            "+export const refreshAfterMs = 10_000;",
+            " ",
+            " /** Keeps a site's Today page up to date while it's on a screen. Returns a way to stop. */",
+            " export function keepFresh(pages: Pages, site: Site, clock: Clock): () => void {"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "75",
+      "title": "Show the total energy below the list",
+      "author": "Jonas",
+      "at": "2026-12-08T14:10:00Z",
+      "changes": [
+        {
+          "path": "src/pages.ts",
+          "lines": [
+            "@@ -15,6 +15,7 @@ export interface PagesDeps {",
+            " ",
+            " export interface Page {",
+            "   cars: Session[];",
+            "+  totalKwh: number;",
+            " }",
+            " ",
+            " const slowAfterMs = 1_000;",
+            "@@ -44,6 +45,6 @@ export class Pages {",
+            "     const ms = clock.now().getTime() - start;",
+            "     const write = ms > slowAfterMs ? log.warn : log.info;",
+            "     write('page shown', { page, site: site.name, cars: cars.length, ms });",
+            "-    return { cars };",
+            "+    return { cars, totalKwh: cars.reduce((sum, { kwh }) => sum + kwh, 0) };",
+            "   }",
+            " }"
+          ]
+        }
+      ]
+    }
+  ],
+  "fixDiff": [
+    {
+      "path": "src/sessions.ts",
+      "lines": [
+        "@@ -18,7 +18,7 @@ export class Sessions {",
+        "     return this.db.query<Session>(",
+        "       `select charger, started_at::text as \"startedAt\", kwh::float",
+        "        from charging_sessions",
+        "-       where site_id = $1 and started_at::date = $2::date",
+        "+       where site_id = $1 and started_at >= $2::date and started_at < $2::date + interval '1 day'",
+        "        order by started_at`,",
+        "       [siteId, day],",
+        "     );"
+      ]
+    }
+  ]
+}

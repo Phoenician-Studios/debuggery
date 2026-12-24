@@ -1,12 +1,12 @@
 {
   "id": "this",
   "track": "javascript",
-  "order": 14,
-  "stage": "typescript",
+  "order": 12,
+  "stage": "values-and-functions",
   "buildsOn": ["references", "closures"],
   "title": "The this keyword",
   "summary": "Four ways to call a function, and the callback that forgets its object.",
-  "terms": ["bind", "arrow functions"],
-  "minutes": 5,
+  "terms": ["bind", "arrow functions", "call", "unbound method"],
+  "minutes": 6,
   "concepts": ["closures", "references"]
 }

@@ -6,6 +6,7 @@
   "difficulty": "medium",
   "topics": ["security", "access control", "API data"],
   "concepts": ["security", "http-apis"],
+  "lessons": ["spring-security"],
   "minutes": 7,
   "bugReport": "A customer changed the last digit in the link to her invoice, from 2041 to 2040, and got one that belongs to another company, with their address and prices on it. We tried it ourselves, and it works with any number as long as you're signed in. The list of invoices has only ever shown people their own.",
   "show": ["src/invoices.ts"],

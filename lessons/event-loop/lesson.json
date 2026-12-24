@@ -1,12 +1,12 @@
 {
   "id": "event-loop",
   "track": "javascript",
-  "order": 21,
+  "order": 29,
   "stage": "busy-code",
   "buildsOn": ["async"],
   "title": "The event loop",
   "summary": "One thread, two queues, and why the page freezes.",
-  "terms": ["event loop", "microtasks"],
-  "minutes": 6,
+  "terms": ["event loop", "microtasks", "task queue", "macrotasks", "call stack", "Web Worker"],
+  "minutes": 7,
   "concepts": ["async", "timers"]
 }

@@ -15,7 +15,7 @@ import {
   persistBestScores,
   type KeyValueStore,
 } from './progress.ts';
-import { saveIsScored } from './scoredChoice.ts';
+import { saveIsScored, scoredChoiceKey } from './scoredChoice.ts';
 import { galaxyHref, levelHref, universeHref } from './useHashRoute.ts';
 import { required } from '../test/required.ts';
 
@@ -96,7 +96,7 @@ describe('Bug Hunt', () => {
     });
     expect(line).toHaveTextContent(/^5 \S/);
     await guessLine(user, line);
-    expect(screen.getByText(/That line is fine/)).toBeInTheDocument();
+    expect(screen.getByText(/That isn’t the line that causes it/)).toBeInTheDocument();
 
     await guessLine(
       user,
@@ -177,7 +177,7 @@ describe('Bug Hunt', () => {
     await user.click(lineFive);
     expect(lineFive).toHaveAttribute('aria-pressed', 'true');
     expect(faultyLine).toHaveAttribute('aria-pressed', 'false');
-    expect(screen.queryByText(/That line is fine/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/That isn’t the line that causes it/)).not.toBeInTheDocument();
     expect(screen.getByText('100')).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Practice' })).toBeEnabled();
     await expectNoAxeViolations(container);
@@ -207,13 +207,12 @@ describe('Bug Hunt', () => {
     const user = userEvent.setup();
     const { container } = render(<BugHunt store={inMemoryStore()} />);
     goTo(levelHref(level.id));
-    const practice = screen.getByRole('radio', { name: 'Practice' });
-    expect(practice).toBeChecked();
+    // The choice comes after the first solved bug.
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
     expect(screen.getByText('Practice, not scored')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Inspect: total when returned/ }));
-    expect(screen.getByText('Value shown.')).toBeInTheDocument();
-    expect(practice).toBeDisabled();
+    expect(screen.getByText(/^Value shown\. Steps count/)).toBeInTheDocument();
     await guessLine(user, screen.getByRole('button', { name: /^Line 5:/ }));
     await guessLine(
       user,
@@ -227,9 +226,13 @@ describe('Bug Hunt', () => {
     expect(screen.queryByLabelText('Your result')).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
 
+    expect(screen.getByText('That’s your first bug.')).toBeInTheDocument();
+    expect(screen.getByText(/^From now on you can also play for a score/)).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Or play the next one for a score' }));
     goTo(galaxyHref('javascript'));
-    expect(screen.getByText(/^1 of \d+ stars lit$/)).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Stars by difficulty' })).toHaveTextContent(
+      /1 of \d+ solved/,
+    );
     expect(screen.getByText('Solved in practice')).toBeInTheDocument();
     goTo(levelHref('pagination-gap'));
     expect(screen.getByRole('radio', { name: 'For a score' })).toBeChecked();
@@ -260,7 +263,7 @@ describe('Bug Hunt', () => {
   it('keeps every best score for the visit even when storage refuses to save', async () => {
     const user = userEvent.setup();
     const fullStore: KeyValueStore = {
-      getItem: () => null,
+      getItem: (key) => (key === scoredChoiceKey ? 'yes' : null),
       setItem: () => {
         throw new Error('QuotaExceededError');
       },
@@ -268,7 +271,6 @@ describe('Bug Hunt', () => {
     render(<BugHunt store={fullStore} />);
     for (const each of recordings.filter(({ language }) => language === 'javascript').slice(0, 2)) {
       goTo(levelHref(each.id));
-      await user.click(screen.getByRole('radio', { name: 'For a score' }));
       await solveCleanly(each, user);
     }
     goTo(galaxyHref('javascript'));
@@ -304,11 +306,13 @@ describe('Bug Hunt', () => {
       .filter((line) => !line.getAttribute('aria-label')?.startsWith(`Line ${level.fault.line}:`));
 
     await guessLine(user, required(firstWrong, 'a wrong line'));
-    const firstReply = screen.getByText(/That line is fine/);
+    const firstReply = screen.getByText(/That isn’t the line that causes it/);
     await guessLine(user, required(secondWrong, 'a second wrong line'));
 
     expect(firstReply).not.toBeInTheDocument();
-    expect(within(screen.getByRole('status')).getByText(/That line is fine/)).toBeInTheDocument();
+    expect(
+      within(screen.getByRole('status')).getByText(/That isn’t the line that causes it/),
+    ).toBeInTheDocument();
   });
 
   it('answers a reasonable wrong line and charges less for it', async () => {

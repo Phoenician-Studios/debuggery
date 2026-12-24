@@ -1,11 +1,18 @@
 {
   "id": "closures",
   "track": "javascript",
-  "order": 10,
+  "order": 11,
   "stage": "values-and-functions",
   "title": "Closures",
   "summary": "How a function can keep its own private state between calls.",
-  "terms": ["private state"],
-  "minutes": 5,
+  "terms": [
+    "private state",
+    "lexical scope",
+    "memoize",
+    "debounce",
+    "throttle",
+    "factory function"
+  ],
+  "minutes": 6,
   "concepts": ["closures"]
 }

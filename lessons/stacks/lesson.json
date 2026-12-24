@@ -1,11 +1,11 @@
 {
   "id": "stacks",
   "track": "javascript",
-  "order": 15,
+  "order": 23,
   "stage": "patterns",
   "title": "Stacks in JavaScript",
   "summary": "The small structure behind undo, nesting and matching pairs.",
-  "terms": ["LIFO"],
+  "terms": ["LIFO", "call stack", "push", "pop"],
   "minutes": 3,
   "concepts": ["stacks", "arrays"]
 }

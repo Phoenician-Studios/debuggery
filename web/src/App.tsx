@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { FallbackBoundary } from './bug-hunt/FallbackBoundary.tsx';
 import { browserStore, type KeyValueStore } from './bug-hunt/progress.ts';
 import { incidentsHref, isHome, privacyHref, useHash } from './bug-hunt/useHashRoute.ts';
 import { parseDsaRoute } from './dsa/dsaRoute.ts';
@@ -7,6 +8,7 @@ import { loadLastView, saveLastView, viewAt, viewHrefs } from './level-list/last
 import { Loading } from './Loading.tsx';
 import { loadPageFile } from './loadPageFile.ts';
 import { progressHref, shapeOf } from './menu/places.ts';
+import { PlainHeader } from './menu/PlainHeader.tsx';
 import { SiteFooter } from './menu/SiteFooter.tsx';
 import { SiteHeader } from './menu/SiteHeader.tsx';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
@@ -26,6 +28,9 @@ const ProblemSection = lazy(() =>
 );
 const BlueprintSection = lazy(() =>
   loadPageFile('blueprint', () => import('./blueprints/BlueprintSection.tsx')),
+);
+const InterviewSection = lazy(() =>
+  loadPageFile('interview', () => import('./interviews/InterviewSection.tsx')),
 );
 const LessonSection = lazy(() =>
   loadPageFile('lesson', () => import('./lessons/LessonSection.tsx')),
@@ -48,6 +53,14 @@ const FeedbackScreen = lazy(() =>
 );
 
 export function App() {
+  return (
+    <LoadBoundary page={useHash()} isWholeSite>
+      <Site />
+    </LoadBoundary>
+  );
+}
+
+function Site() {
   const [store] = useState(browserStore);
   const account = useAccount(store);
   const hash = useHash();
@@ -64,7 +77,9 @@ export function App() {
 
   return (
     <>
-      <SiteHeader hash={hash} bugHuntHref={viewHrefs[lastView]} session={account.session} />
+      <FallbackBoundary fallback={<PlainHeader />}>
+        <SiteHeader hash={hash} bugHuntHref={viewHrefs[lastView]} session={account.session} />
+      </FallbackBoundary>
       <main>
         <LoadBoundary page={hash}>
           <Suspense fallback={<Loading shape={shapeOf(hash)} />}>
@@ -72,7 +87,9 @@ export function App() {
           </Suspense>
         </LoadBoundary>
       </main>
-      <SiteFooter hash={hash} />
+      <FallbackBoundary fallback={null}>
+        <SiteFooter hash={hash} />
+      </FallbackBoundary>
     </>
   );
 }
@@ -111,6 +128,8 @@ function Page({ hash, store, account }: PageProps) {
       return <ProblemSection problemId={route.problemId} store={store} onProgress={account.save} />;
     case 'blueprint':
       return <BlueprintSection blueprintId={route.blueprintId} store={store} />;
+    case 'interview':
+      return <InterviewSection interviewId={route.interviewId} store={store} />;
     case undefined:
       return (
         <BugHunt

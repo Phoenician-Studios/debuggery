@@ -1,10 +1,18 @@
 {
   "id": "db-indexes",
   "track": "databases",
-  "order": 2,
+  "order": 9,
   "stage": "finding-rows-fast",
   "title": "Indexes",
   "summary": "Finding one row without reading them all, and when an index is no help.",
-  "minutes": 6,
+  "terms": [
+    "B-tree",
+    "composite index",
+    "covering index",
+    "clustered index",
+    "leftmost prefix",
+    "full table scan"
+  ],
+  "minutes": 8,
   "concepts": ["queries"]
 }

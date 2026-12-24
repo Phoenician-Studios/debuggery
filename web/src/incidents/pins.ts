@@ -1,7 +1,7 @@
 import type { Pin } from './investigation.ts';
 import { fieldsText } from './logLines.ts';
 import { clockTime } from './moments.ts';
-import type { Deploy, EvidenceTable, LogLine } from './recording.ts';
+import type { Deploy, EvidenceTable, LogLine, QueryPlan } from './recording.ts';
 
 /** What the evidence tabs need to show pins and change them. */
 export interface PinBoard {
@@ -17,6 +17,10 @@ export function logPin(line: LogLine): Pin {
 export function rowPin(table: EvidenceTable, row: EvidenceTable['rows'][number]): Pin {
   const text = row.map(cellText).join(' · ');
   return { id: `row ${table.name} ${text}`, source: `Row in ${table.name}`, text };
+}
+
+export function planPin({ name }: QueryPlan): Pin {
+  return { id: `plan ${name}`, source: 'Query plan', text: name };
 }
 
 export function deployPin({ id, title }: Deploy): Pin {

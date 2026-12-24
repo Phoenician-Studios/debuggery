@@ -11,8 +11,10 @@ import { loadSolvedBlueprints } from '../blueprints/solved.ts';
 import { forgetBlueprints, startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
 import { forgetRead, loadRead } from '../lessons/readLessons.ts';
 import { loadSolved } from '../problems/notebook.ts';
+import { forgetInterviews, startedInterviewIds } from '../interviews/answers.ts';
 import { forgetCaseFiles, startedIncidentIds } from '../incidents/caseFile.ts';
 import { findIncident } from '../incidents/catalog.ts';
+import { loadPageFile } from '../loadPageFile.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { findLevel, levels } from './catalog.ts';
 import { LostScreen } from '../LostScreen.tsx';
@@ -25,7 +27,7 @@ import {
   withScore,
   type KeyValueStore,
 } from './progress.ts';
-import { loadIsScored, saveIsScored } from './scoredChoice.ts';
+import { loadIsScored, offersScore, saveIsScored } from './scoredChoice.ts';
 import {
   galaxyHref,
   incidentsHref,
@@ -35,8 +37,12 @@ import {
   useHash,
 } from './useHashRoute.ts';
 
-const LevelListScreen = lazy(() => import('../level-list/LevelListScreen.tsx'));
-const IncidentPage = lazy(() => import('../incidents/IncidentPage.tsx'));
+const LevelListScreen = lazy(() =>
+  loadPageFile('level-list', () => import('../level-list/LevelListScreen.tsx')),
+);
+const IncidentPage = lazy(() =>
+  loadPageFile('incident', () => import('../incidents/IncidentPage.tsx')),
+);
 
 const chart = chartGalaxies(chartedGalaxies, levels);
 
@@ -103,6 +109,7 @@ export function BugHunt({
     forgetRead(store);
     forgetCaseFiles(store);
     forgetBlueprints(store);
+    forgetInterviews(store);
     setBestScores({});
     onReset?.();
   }
@@ -139,7 +146,8 @@ export function BugHunt({
           loadRead(store).length > 0 ||
           startedIncidentIds(store).length > 0 ||
           loadSolvedBlueprints(store).length > 0 ||
-          startedBlueprintIds(store).length > 0
+          startedBlueprintIds(store).length > 0 ||
+          startedInterviewIds(store).length > 0
         }
         onReset={resetProgress}
       />
@@ -193,6 +201,7 @@ export function BugHunt({
       wayBack={listHref ? { name: 'All bugs', href: listHref } : wayToMap}
       next={nextStop(chart, bestScores, level.id)}
       startsScored={isScored}
+      offersScore={offersScore(isScored, bestScores)}
       onScoredChange={(choice) => {
         setIsScored(choice);
         saveIsScored(store, choice);

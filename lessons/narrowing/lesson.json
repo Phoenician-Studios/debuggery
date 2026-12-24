@@ -1,11 +1,17 @@
 {
   "id": "narrowing",
   "track": "javascript",
-  "order": 12,
+  "order": 14,
   "stage": "typescript",
   "title": "Type narrowing",
   "summary": "How a check in your code tells TypeScript what a value can be.",
-  "terms": ["type guards", "discriminated unions"],
+  "terms": [
+    "type guards",
+    "discriminated unions",
+    "exhaustiveness checking",
+    "never",
+    "type assertion"
+  ],
   "minutes": 6,
   "concepts": ["narrowing"]
 }

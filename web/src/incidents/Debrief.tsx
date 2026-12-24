@@ -1,10 +1,9 @@
 import { useEffect, useRef } from 'react';
 import { incidentHref } from '../bug-hunt/useHashRoute.ts';
 import { CopyableText } from '../CopyableText.tsx';
-import { findLesson } from '../lessons/catalog.ts';
+import { LessonLinks } from '../lessons/LessonLinks.tsx';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { Prose } from '../parts/Prose.tsx';
-import { lessonHref } from '../practice/practiceRoute.ts';
 import { DiffView } from './DiffView.tsx';
 import { currentScore, type Investigation } from './investigation.ts';
 import { clockTime, groupByDay } from './moments.ts';
@@ -30,7 +29,6 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
   const { moves, preventionId } = investigation;
   const score = currentScore(investigation);
   const days = groupByDay(incident.timeline);
-  const lessons = incident.lessons.flatMap((id) => findLesson(id) ?? []);
   const preventions = [...incident.preventions].sort(
     (a, b) => bestFirst.indexOf(a.worth) - bestFirst.indexOf(b.worth),
   );
@@ -110,18 +108,7 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
       <Prose>{incident.bestPractice}</Prose>
       <p className="debrief__topics">Topics: {incident.topics.join(', ')}.</p>
 
-      {lessons.length > 0 && (
-        <>
-          <h3>Read more</h3>
-          <ul>
-            {lessons.map(({ id, title }) => (
-              <li key={id}>
-                <a href={lessonHref(id)}>{title}</a>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <LessonLinks lessonIds={incident.lessons} />
 
       <CopyableText
         text={buildShareText({

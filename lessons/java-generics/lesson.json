@@ -6,7 +6,15 @@
   "buildsOn": ["java-collections"],
   "title": "Generics",
   "summary": "Why a list of integers is not a list of numbers.",
-  "terms": ["wildcards", "erasure"],
-  "minutes": 6,
+  "terms": [
+    "wildcards",
+    "erasure",
+    "type erasure",
+    "PECS",
+    "invariance",
+    "bounded type parameter",
+    "heap pollution"
+  ],
+  "minutes": 7,
   "concepts": ["generics"]
 }

@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { recordingSchema, type Recording } from '../../web/src/levels/recording.ts';
-import { locateLead } from '../leads.ts';
+import { locateAcceptedLine, locateLead } from '../leads.ts';
 import { browserProject, runsInBrowser } from './browserProject.ts';
 import { copyTree } from './files.ts';
 import { judgeRuns } from './judge.ts';
@@ -89,7 +89,9 @@ async function recordProbeHits(folders: LevelFolders, runner: Runner): Promise<P
   await copyTree(folders.project, instrumentedDir, (source) =>
     instrument(source, runner.probeCall),
   );
-  await copyTree(runner.supportDir, instrumentedDir);
+  for (const supportDir of await runner.supportDirs(folders.project)) {
+    await copyTree(supportDir, instrumentedDir);
+  }
   const hitsFile = join(folders.scratch, 'hits.jsonl');
   await runner.run(instrumentedDir, { DEBUGGERY_PROBE_FILE: hitsFile });
   return readProbeHits(hitsFile);
@@ -138,7 +140,10 @@ async function buildRecording(
     throw new LevelError(`${spec.id}: duplicate Probe ids`);
   }
 
-  const shown = { files, fault };
+  const acceptedLines = spec.acceptedLines?.map((line) =>
+    locateAcceptedLine(line, { files, fault }),
+  );
+  const shown = { files, fault, acceptedLines };
   return recordingSchema.parse({
     version: 1,
     id: spec.id,
@@ -148,10 +153,12 @@ async function buildRecording(
     difficulty: spec.difficulty,
     topics: spec.topics,
     concepts: spec.concepts,
+    lessons: spec.lessons,
     minutes: spec.minutes,
     bugReport: spec.bugReport,
     files,
     fault,
+    acceptedLines,
     leads: spec.leads?.map((lead) => locateLead(lead, shown)),
     probes,
     fixes: spec.fixes,

@@ -1,12 +1,12 @@
 {
   "id": "react-context",
   "track": "react",
-  "order": 11,
+  "order": 14,
   "stage": "drawing-too-often",
   "buildsOn": ["react-custom-hooks", "react-memo"],
   "title": "Context",
   "summary": "Sharing a value with the whole tree, and what renders again when it changes.",
-  "terms": ["useContext"],
-  "minutes": 5,
+  "terms": ["useContext", "prop drilling", "provider"],
+  "minutes": 6,
   "concepts": ["state", "components"]
 }

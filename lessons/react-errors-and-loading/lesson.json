@@ -1,12 +1,12 @@
 {
   "id": "react-errors-and-loading",
   "track": "react",
-  "order": 6,
+  "order": 9,
   "stage": "real-screens",
   "buildsOn": ["react-state", "react-effects"],
   "title": "Error boundaries and Suspense",
   "summary": "Error boundaries, Suspense, and keeping the rest of the page.",
-  "terms": ["error boundary"],
+  "terms": ["error boundary", "Suspense", "lazy loading", "code splitting"],
   "minutes": 5,
   "concepts": ["components", "exceptions", "async"]
 }

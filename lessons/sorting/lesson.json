@@ -1,10 +1,11 @@
 {
   "id": "sorting",
   "track": "javascript",
-  "order": 9,
+  "order": 10,
   "stage": "values-and-functions",
   "title": "Sorting with a comparator",
   "summary": "What sort does without help, and how to tell it what you mean.",
+  "terms": ["stable sort", "localeCompare", "toSorted"],
   "minutes": 4,
   "concepts": ["sorting"]
 }
