@@ -3,6 +3,11 @@
   "title": "Split a mailing into batches",
   "difficulty": "easy",
   "concepts": ["arrays", "references"],
+  "pattern": {
+    "name": "Chunking",
+    "definition": "Splitting a list into consecutive parts of a fixed size, where the last one may be smaller."
+  },
+  "terms": ["chunk", "batching"],
   "hints": [
     "`slice(start, end)` copies part of an array and doesn't complain when `end` runs past the last item.",
     "Move the start forward by the batch size each time, and stop once it reaches the end of the list.",

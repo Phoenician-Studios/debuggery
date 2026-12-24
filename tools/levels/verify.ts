@@ -157,6 +157,7 @@ async function buildRecording(
     fixes: spec.fixes,
     explanation: spec.explanation,
     bestPractice: spec.bestPractice,
+    pattern: spec.pattern,
     project: runsInBrowser(spec) ? await browserProject(levelDir) : undefined,
   });
 }

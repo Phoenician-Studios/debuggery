@@ -3,6 +3,11 @@
   "title": "Collect results from every page",
   "difficulty": "medium",
   "concepts": ["async"],
+  "pattern": {
+    "name": "Cursor-based pagination",
+    "definition": "Loading a long list in pages, where each page comes with a pointer to the next."
+  },
+  "terms": ["cursor pagination"],
   "hints": [
     "Each page tells you where the next one starts, so you can't fetch them all at once. Loop and `await`.",
     "The last page still has items on it.",

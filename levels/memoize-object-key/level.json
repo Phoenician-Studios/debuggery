@@ -29,6 +29,10 @@
       "correct": false
     }
   ],
-  "explanation": "join turns each argument into a string, and the default string for a plain object is \"[object Object]\". Every parcel produces the same key, so the first quote is saved and handed to every caller after it. The key probe shows \"[object Object]\" for both the 1 kg and the 12 kg parcel. Joining with a pipe has the same problem, because String(parcel) is still \"[object Object]\" whatever the separator. Keying on the first argument object fixes the visible case but ignores every other argument, so add(1, 2) and add(1, 5) share a result, and it never reuses a result for an equal parcel built as a new object, which is what checkout does on each render.",
+  "explanation": "join turns each argument into a string, and the default string for a plain object is \"[object Object]\". Every parcel produces the same key, so the first quote is saved and handed to every caller after it. The recorded key is \"[object Object]\" for both the 1 kg and the 12 kg parcel. Joining with a pipe has the same problem, because String(parcel) is still \"[object Object]\" whatever the separator. Keying on the first argument object fixes the visible case but ignores every other argument, so add(1, 2) and add(1, 5) share a result, and it never reuses a result for an equal parcel built as a new object, which is what checkout does on each render.",
+  "pattern": {
+    "name": "Cache key collision",
+    "definition": "Two different inputs get the same cache key, so one receives the answer meant for the other."
+  },
   "bestPractice": "A cache key has to capture everything the result depends on. JSON.stringify(args) works for plain data; for anything else, write the key by hand from the fields that matter. When a cached function gives the same answer for different inputs, log the key it built."
 }

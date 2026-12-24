@@ -127,8 +127,12 @@
       "correct": false
     }
   ],
-  "explanation": "slice(start, end) includes the item at start and stops before end. The code works out end as the index of the last item it wants, start + pageSize - 1, then passes that to slice, which leaves it out. Every page comes back one item short, and with 10 per page that's items 10, 20 and 30. The probes for page 1 show start 0, end 9 and 9 ids returned. Shifting the start or adding an extra page moves the gap somewhere else.",
+  "explanation": "slice(start, end) includes the item at start and stops before end. The code works out end as the index of the last item it wants, start + pageSize - 1, then passes that to slice, which leaves it out. Every page comes back one item short, and with 10 per page that's items 10, 20 and 30. The recorded values for page 1 show start 0, end 9 and 9 ids returned. Shifting the start or adding an extra page moves the gap somewhere else.",
   "bestPractice": "Pick one way of writing ranges and use it everywhere; slice and most libraries treat the end as exclusive, so end minus start is the page size. Test the first page, a part-full last page, a page past the end and a page size of 1.",
+  "pattern": {
+    "name": "Off-by-one error",
+    "definition": "A boundary is one too high or one too low."
+  },
   "project": {
     "files": {
       "src/paginate.js": "/**\n * Splits search results into pages for the product grid.\n * Pages are numbered from 1, the way they appear in the URL (?page=2).\n */\nexport function paginate(items, page, pageSize) {\n  const start = (page - 1) * pageSize;\n  const end = start + pageSize - 1;\n  const pageItems = items.slice(start, end);\n  return {\n    page,\n    totalPages: Math.ceil(items.length / pageSize),\n    items: pageItems,\n  };\n}\n",

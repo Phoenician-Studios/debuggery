@@ -35,6 +35,10 @@
       "correct": false
     }
   ],
-  "explanation": "TypeScript's types exist only while the code compiles. They're removed before anything runs, so body as Cart doesn't check or convert anything; it tells the compiler to take your word for it. The new pricing service sends quantity as the string \"2\" instead of the number 2. When the badge adds 0 + \"2\", JavaScript joins them as text and gets \"02\", then \"023\". The body probe shows the strings coming in. From there on the Cart type is wrong and the compiler can't see it. Response.json() returns any, and the compiler stops checking an any value, so satisfies and a plain type annotation both let it through. Converting the quantity in itemCount fixes the badge, but the subtotal still gets strings.",
+  "explanation": "TypeScript's types exist only while the code compiles. They're removed before anything runs, so body as Cart doesn't check or convert anything; it tells the compiler to take your word for it. The new pricing service sends quantity as the string \"2\" instead of the number 2. When the badge adds 0 + \"2\", JavaScript joins them as text and gets \"02\", then \"023\". The recorded body shows the strings coming in. From there on the Cart type is wrong and the compiler can't see it. Response.json() returns any, and the compiler stops checking an any value, so satisfies and a plain type annotation both let it through. Converting the quantity in itemCount fixes the badge, but the subtotal still gets strings.",
+  "pattern": {
+    "name": "Unsafe type assertion",
+    "definition": "Telling the compiler that a value has a type without checking it, so a wrong value goes unnoticed."
+  },
   "bestPractice": "Type data from outside your program (API responses, JSON, localStorage, form fields) as unknown and parse it into your own types where it comes in, by hand or with a library like Zod. Watch for any; typescript-eslint's no-unsafe-* rules flag where it leaks into typed code."
 }

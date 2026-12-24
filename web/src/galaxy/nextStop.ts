@@ -3,7 +3,8 @@ import type { ChartedConstellation } from './chart.ts';
 import type { ChartedGalaxy } from './galaxies.ts';
 
 export type NextStop<L> =
-  { kind: 'star'; level: L } | { kind: 'galaxy'; galaxy: ChartedGalaxy; level: L };
+  | { kind: 'star'; level: L }
+  | { kind: 'galaxy'; galaxy: ChartedGalaxy; level: L; finished: ChartedGalaxy };
 
 /**
  * Where to go next: an unlit star in the same constellation, then the same galaxy, then
@@ -28,5 +29,7 @@ export function nextStop<L extends { id: string }>(
   const level = firstUnlit(chart);
   const galaxy = chart.find(({ stars }) => stars.some((star) => star.level === level))?.galaxy;
   if (!level || !galaxy) return null;
-  return current ? { kind: 'galaxy', galaxy, level } : { kind: 'star', level };
+  return current
+    ? { kind: 'galaxy', galaxy, level, finished: current.galaxy }
+    : { kind: 'star', level };
 }

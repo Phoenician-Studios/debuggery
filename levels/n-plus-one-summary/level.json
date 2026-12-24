@@ -38,6 +38,10 @@
       "correct": false
     }
   ],
-  "explanation": "findAll() fetches the orders in one query. Each order's lines are lazy, so the first time the loop touches order.getLines(), Hibernate goes back to the database for that order's lines, then again for the next order, and the next. One query for the list plus one per order is the N+1 problem, and the cost grows with every order, which is why the page slowed down as the business grew. The probes count it: 1 query after loading the orders, 21 after summarizing 20 of them. Making the collection EAGER doesn't help, because a JPQL query like findAll() still loads eager collections one order at a time. @Fetch(FetchMode.JOIN) only applies when Hibernate loads one entity by id. Asking a line repository for each order's lines is the same N+1 written out by hand.",
+  "explanation": "findAll() fetches the orders in one query. Each order's lines are lazy, so the first time the loop touches order.getLines(), Hibernate goes back to the database for that order's lines, then again for the next order, and the next. One query for the list plus one per order is the N+1 problem, and the cost grows with every order, which is why the page slowed down as the business grew. The recorded counts show it: 1 query after loading the orders, 21 after summarizing 20 of them. Making the collection EAGER doesn't help, because a JPQL query like findAll() still loads eager collections one order at a time. @Fetch(FetchMode.JOIN) only applies when Hibernate loads one entity by id. Asking a line repository for each order's lines is the same N+1 written out by hand.",
+  "pattern": {
+    "name": "N+1 query problem",
+    "definition": "One query loads a list, and then one more query runs for each item in it."
+  },
   "bestPractice": "Fetch everything a screen needs in one query, with a fetch join or an @EntityGraph on a method written for that screen. When you see a loop that touches a lazy collection, count the queries."
 }

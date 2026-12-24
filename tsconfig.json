@@ -22,6 +22,8 @@
     "web",
     "tools",
     "shared",
+    "browser-tests",
+    "playwright.config.ts",
     "vite.config.ts",
     "worker/vitest.config.ts",
     "eslint.config.js"

@@ -3,6 +3,11 @@
   "title": "Find the longest stretch without a repeat",
   "difficulty": "medium",
   "concepts": ["sliding-window", "maps-and-sets"],
+  "pattern": {
+    "name": "Sliding window",
+    "definition": "Moving the two ends of a range along a sequence, so that each item enters and leaves the range at most once."
+  },
+  "terms": ["longest substring without repeating characters"],
   "hints": [
     "Keep a stretch that has no repeats, and add one song at a time to its end.",
     "When the next song is already in the stretch, you don't have to start over. Drop songs from the front until the earlier copy is gone.",

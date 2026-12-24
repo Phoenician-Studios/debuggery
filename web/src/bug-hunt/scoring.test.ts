@@ -17,8 +17,8 @@ describe('scoreRound', () => {
 
 describe('chargesFor', () => {
   it('says what each kind of help or mistake cost', () => {
-    expect(chargesFor({ probesOpened: 1, leads: 2, wrongLines: 2, wrongFixes: 2 })).toEqual([
-      { what: '1 Probe', points: 10 },
+    expect(chargesFor({ probesOpened: 2, leads: 2, wrongLines: 2, wrongFixes: 2 })).toEqual([
+      { what: '2 values inspected', points: 20 },
       { what: '2 reasonable guesses', points: 10 },
       { what: '2 wrong lines', points: 30 },
       { what: '2 wrong fixes', points: 40 },
