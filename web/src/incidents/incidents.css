@@ -203,6 +203,26 @@
   background: var(--probe);
 }
 
+.query-plans > h3 {
+  margin: 2.25rem 0 0.4rem;
+  font-size: 1.25rem;
+}
+
+.query-plan__label {
+  margin: 0.9rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+/* Wrapped, so there's nothing to scroll sideways that a keyboard can't reach. */
+.query-plans .output {
+  margin: 0.3rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 /* Following a name */
 
 .follow-bar {
@@ -259,7 +279,7 @@
 }
 
 /* A shadow and not a border, so nothing moves. */
-:is(.log-line, .data-table tr, .deploy)[data-followed='true'] {
+:is(.log-line, .data-table tr, .evidence-card)[data-followed='true'] {
   box-shadow: inset 3px 0 var(--accent);
 }
 
@@ -336,7 +356,7 @@
   color: var(--on-light);
 }
 
-.deploys {
+.evidence-cards {
   display: grid;
   gap: 0.75rem;
   margin-block: 0 1.25rem;
@@ -344,35 +364,35 @@
   list-style: none;
 }
 
-.deploy {
+.evidence-card {
   position: relative;
   padding: 0.9rem 1rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
 }
 
-.deploy summary {
+.evidence-card summary {
   padding-right: 5rem;
   cursor: pointer;
 }
 
-.deploy__title {
+.evidence-card__title {
   font-weight: 650;
 }
 
-.deploy__meta {
+.evidence-card__meta {
   display: block;
   color: var(--ink-soft);
   font-size: 0.9rem;
 }
 
-.deploy .pin-button {
+.evidence-card .pin-button {
   position: absolute;
   top: 0.9rem;
   right: 1rem;
 }
 
-.deploy .code-file {
+.evidence-card .code-file {
   margin: 1rem 0 0;
 }
 

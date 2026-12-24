@@ -1,4 +1,4 @@
-> A **Map** is a collection that stores values under unique keys of any type. A **Set** is a collection of unique values. Both find an entry without looking through all the others. In practice that takes constant time on average.
+> A **Map** is a collection that stores values under unique keys of any type. A **Set** is a collection of unique values. Both find an entry without looking through all the others, in constant time on average.
 
 A lot of interview answers come down to remembering what you've already seen. JavaScript gives you two containers made for that.
 
@@ -78,3 +78,18 @@ true
 When you need to look something up by its contents, build a string from the parts that matter and use that as the key.
 
 A Map and a Set both remember the order things were added, so looping over one gives you the first item first.
+
+## Explain it
+
+Answer out loud before you open the points: **when do you use a `Map`, and when a plain object?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- A `Map` for a collection whose keys come from data. It takes any type as a key and knows its `size`.
+- An object for a fixed set of known properties, such as a user with a name and an email.
+- An object inherits from `Object.prototype`, so names such as `constructor` seem to be there already.
+- An object turns its keys into strings, so `1` and `'1'` are the same.
+- A `Map` compares objects by identity. Two that look the same are two keys.
+
+</details>

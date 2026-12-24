@@ -31,7 +31,7 @@ second: 1
 done
 ```
 
-It started twice, once for each subscriber. With `HttpClient` that means two requests. If a page asks the server for the same thing twice, look for two subscriptions, often two `async` pipes in one template.
+It started twice, once for each subscriber. An observable that starts anew for each subscriber is called **cold**. One that sends the same values to everyone, whether or not anybody listens, is **hot**, such as a `Subject` or mouse clicks. The requests from `HttpClient` are cold, so two subscribers mean two requests. If a page asks the server for the same thing twice, look for two subscriptions, often two `async` pipes in one template. `shareReplay` lets them share one.
 
 ## Search as you type
 
@@ -129,3 +129,18 @@ A request from `HttpClient` ends by itself after one answer. Streams such as `va
 ## Observable or signal?
 
 Use a signal for a value that always exists, such as the selected tab or the list on the screen. Use an observable for events over time, when you need to wait, combine or cancel. `toSignal` turns the end of a stream into a signal for your template, and it unsubscribes for you too.
+
+## Explain it
+
+Answer out loud before you open the points: **which operator would you use for a search box, and which for a pay button?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- `switchMap` for the search: a new value makes the old request useless, so it's dropped.
+- `debounceTime` before it, so that not every key press sends a request.
+- `exhaustMap` for the pay button: a second press is ignored while the first is on its way.
+- `concatMap` when every value counts and the order matters. `mergeMap` when the order doesn't.
+- `switchMap` stops listening. It doesn't undo what the server has already done.
+
+</details>

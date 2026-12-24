@@ -21,6 +21,11 @@ describe('parseSource', () => {
     expect(parsed.probes[0]?.line).toBe(2);
   });
 
+  it('finds the Fault in a line of SQL', () => {
+    const parsed = parseSource('select 1\nwhere false -- @fault', 'f.ts');
+    expect(parsed).toMatchObject({ lines: ['select 1', 'where false'], faultLine: 2 });
+  });
+
   it('has no Fault when the file has no @fault marker', () => {
     expect(parseSource('let a = 1;', 'f.js').faultLine).toBeNull();
   });

@@ -4,6 +4,8 @@ import { difficultyColors } from '../difficulty/difficulty.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
 import { overviewOf, type Activity } from './activities.ts';
+import { SkillList } from './SkillList.tsx';
+import { skillProgressOf } from './skillProgress.ts';
 import '../practice/practice.css';
 import './progress.css';
 
@@ -57,6 +59,7 @@ export default function ProgressScreen({ store, account }: ProgressScreenProps) 
           <ActivityRow activity={reading} done="read" />
         </ul>
       </section>
+      <SkillList skills={skillProgressOf(store)} />
     </div>
   );
 }

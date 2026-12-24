@@ -17,7 +17,7 @@ public class OrderSummaryService {
   @Transactional(readOnly = true)
   public List<OrderSummary> summaries() {
     List<CustomerOrder> all = orders.findAll(); // @fault
-    // @probe loaded "queries so far": dev.debuggery.probe.Probe.queryCount()
+    // @probe loaded "queries so far": dev.debuggery.probe.DatabaseProbe.queryCount()
     List<OrderSummary> summaries = new ArrayList<>();
     for (CustomerOrder order : all) {
       int totalCents = 0;
@@ -28,7 +28,7 @@ public class OrderSummaryService {
           new OrderSummary(
               order.getId(), order.getCustomerName(), order.getLines().size(), totalCents));
     }
-    // @probe summarized "queries so far": dev.debuggery.probe.Probe.queryCount()
+    // @probe summarized "queries so far": dev.debuggery.probe.DatabaseProbe.queryCount()
     return summaries;
   }
 }

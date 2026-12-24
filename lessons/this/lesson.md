@@ -58,7 +58,7 @@ true
 
 ## Arrow functions don't have one
 
-An arrow function has no `this` of its own. It uses the one from around it, like any other outside variable. That makes it right for callbacks, and wrong for methods of an object literal.
+An arrow function has no `this` of its own. It uses the one from around it, like any other outside variable, which is called **lexical** `this`. That makes it right for callbacks, and wrong for methods of an object literal.
 
 ```ts
 class Cart {
@@ -91,3 +91,18 @@ The arrow in `reduce` finds the cart because `total` was called on it. `describe
 4. `f()`: `undefined`, or the whole window in old scripts that aren't modules.
 
 An arrow function ignores all four.
+
+## Explain it
+
+Answer out loud before you open the points: **why is `this` undefined when you pass a method as a callback?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- `this` is set by the call, not by where the method is written.
+- `watch.tick()` is called on `watch`. Passed as a value, it's later called as a plain function, with nothing to the left of a dot.
+- In a module or a class that makes `this` `undefined`.
+- Pass an arrow function that calls the method, or a bound one: `watch.tick.bind(watch)`.
+- An arrow function has no `this` of its own and uses the one around it.
+
+</details>

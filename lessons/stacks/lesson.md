@@ -21,7 +21,7 @@ Popping an empty stack gives `undefined` instead of an error. TypeScript knows t
 
 ## When to reach for one
 
-Use a stack when things nest: folders in folders, tags in tags, calls inside calls. Whatever opened last has to finish before the thing around it can.
+Use a stack when things nest: folders in folders, tags in tags, calls inside calls. Programs run on one themselves: the **call stack** holds the functions that have been called and haven't returned yet. Whatever opened last has to finish before the thing around it can.
 
 Here's an outline where each line is indented under its parent. The stack holds the headings we're currently inside.
 
@@ -47,4 +47,4 @@ Garden > Shed
 
 When `Shed` arrives at depth 1, the loop pops `Tomatoes` and then `Beds`, and `Garden` is left on top as its parent.
 
-`push` and `pop` both take the same short time however long the array is. `shift` and `unshift` work on the front instead, and they may have to move every other item.
+`push` and `pop` both take the same short time however long the array is, O(1) on average. `shift` and `unshift` work on the front instead, and they may have to move every other item.

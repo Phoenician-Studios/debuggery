@@ -16,13 +16,13 @@ false
 true
 ```
 
-Two string literals often are the same object, because Java shares them. That's what makes this bug nasty: `==` works in a quick test and stops working when one of the strings comes from a file or a request.
+Two equal string literals are the same object, because Java keeps one copy of each in the **string pool**. So `==` works in a quick test, and stops working when one of the strings comes from a file or a request.
 
 If either side can be null, use `Objects.equals(a, b)`. It never throws.
 
 ## Boxed numbers do it too
 
-`int` is a plain value, and `==` is right for it. `Integer` is an object. Java keeps one shared copy of each `Integer` from -128 to 127, so `==` looks fine until the numbers grow.
+`int` is a primitive, and `==` is right for it. `Integer` is an object. Java turns one into the other when it has to, which is called **autoboxing**. Boxing uses one shared copy of each `Integer` from -128 to 127, so `==` gives the right answer until the numbers grow.
 
 ```java
 void main() {
@@ -44,7 +44,9 @@ Lists and maps can only hold objects, so numbers you take out of them are boxed.
 
 ## equals and hashCode go together
 
-A class you write inherits an `equals` that works like `==`. If you replace it, you have to replace `hashCode` as well. A `HashMap` uses the hash to pick a bucket, and only then calls `equals` on what's in that bucket. Two equal keys with different hashes end up in different buckets.
+A class you write inherits an `equals` that works like `==`. If you override it, you have to override `hashCode` as well, because the two have a contract: **equal objects must have equal hash codes**. The other way round isn't required. Different objects may share a hash code, which is a collision.
+
+A `HashMap` uses the hash to pick a bucket, and only then calls `equals` on what's in that bucket. Two equal keys with different hashes end up in different buckets.
 
 ```java
 class Seat {
@@ -81,6 +83,22 @@ false
 true
 ```
 
+`equals` has rules of its own. It has to be reflexive (`a.equals(a)`), symmetric (if `a.equals(b)`, then `b.equals(a)`), transitive (if `a` equals `b` and `b` equals `c`, then `a` equals `c`) and consistent (the same answer while nothing changes), and `a.equals(null)` is false. Subclasses that add a field to the comparison usually break symmetry.
+
 A `record` writes `equals`, `hashCode` and `toString` for you, from all of its fields. For a key in a map, or anything else that is only data, start with a record.
 
 One more trap: a key mustn't change while it's in the map. If a field that counts toward the hash changes, the map looks in the wrong bucket and can't find the key again. Records help here too, because their fields are final.
+
+## Explain it
+
+Answer out loud before you open the points: **why do you have to override `hashCode` when you override `equals`?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- The contract says that equal objects have equal hash codes.
+- `HashMap` and `HashSet` choose a bucket by hash code first, and call `equals` only inside that bucket.
+- Without a matching `hashCode`, an equal key lands in another bucket. `get` returns null, and a set holds duplicates.
+- A hash code that's the same for unequal objects is allowed. It only makes the map slower.
+
+</details>

@@ -75,6 +75,18 @@ describe('recordIncident', () => {
     await expect(recordIncident(dir)).rejects.toThrow('has it 0 times: gone();');
   });
 
+  it('records a query plan with what incident.json says about it', async () => {
+    const dir = await copyFixture();
+    const script = join(dir, 'project/scenario/record.js');
+    const plan = { name: 'All visits', query: 'select * from visits', text: 'Seq Scan on visits' };
+    const source = await readFile(script, 'utf8');
+    await writeFile(script, source.replace('tables:', `plans: [${JSON.stringify(plan)}], tables:`));
+    await expect(recordIncident(dir)).rejects.toThrow('say what the query plan "All visits" is');
+
+    await editSpec(dir, (spec) => (spec.plans = { 'All visits': 'Every one.' }));
+    expect((await recordIncident(dir)).plans).toEqual([{ ...plan, about: 'Every one.' }]);
+  });
+
   it('refuses a table nobody explains and a deploy that changes nothing', async () => {
     const unexplained = await copyFixture();
     await editSpec(unexplained, (spec) => (spec.tables = {}));

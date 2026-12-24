@@ -89,7 +89,9 @@ async function recordProbeHits(folders: LevelFolders, runner: Runner): Promise<P
   await copyTree(folders.project, instrumentedDir, (source) =>
     instrument(source, runner.probeCall),
   );
-  await copyTree(runner.supportDir, instrumentedDir);
+  for (const supportDir of await runner.supportDirs(folders.project)) {
+    await copyTree(supportDir, instrumentedDir);
+  }
   const hitsFile = join(folders.scratch, 'hits.jsonl');
   await runner.run(instrumentedDir, { DEBUGGERY_PROBE_FILE: hitsFile });
   return readProbeHits(hitsFile);
