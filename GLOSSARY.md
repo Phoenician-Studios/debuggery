@@ -96,7 +96,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Blueprint**: a system design problem you can run. The player repairs a weak design, a simulation plays a busy evening against it, and the results show what broke. Not a Level, not scored, and it opens no Galaxy. _Avoid:_ diagram, simulation (that's the part that plays the evening), Problem (those are code).
 
-**Design step**: one of the five steps for working through any system design: agree what it does, size it, name the data and the calls, draw the simplest design that works, break it. A Lesson teaches them, and the names are in `web/src/system-design/designSteps.ts`. _Avoid:_ phase, stage (a Track has those), framework (in copy).
+**Design step**: one of the five steps for working through any system design: requirements, rough numbers, API and data, overall design, bottlenecks and trade-offs. A Lesson teaches them, and the names are in `web/src/system-design/designSteps.ts`. _Avoid:_ phase, stage (a Track has those), framework (in copy).
 
 **Labs**: the section of the site where the Blueprints are. The player sees the word lab, and the code says Blueprint.
 

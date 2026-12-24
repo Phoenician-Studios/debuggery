@@ -8,9 +8,12 @@ export function DesignSteps() {
     <section className="design-steps" aria-labelledby="design-steps">
       <h2 id="design-steps">Five steps for any design</h2>
       <ol>
-        {designSteps.map(({ name, result }) => (
+        {designSteps.map(({ name, action, result }) => (
           <li key={name}>
-            <strong>{name}.</strong> {result}
+            <strong>
+              {name}: {action}.
+            </strong>{' '}
+            {result}
           </li>
         ))}
       </ol>
