@@ -7,13 +7,13 @@ export function StartAgain({ onStartAgain }: { onStartAgain: () => void }) {
   return (
     <>
       <button type="button" className="text-button" onClick={() => setIsAsking(true)}>
-        Start again
+        Start over
       </button>
       {isAsking && (
         <ModalDialog labelledBy="start-again" onClose={() => setIsAsking(false)}>
           <div className="modal__content">
-            <h2 id="start-again">Start this interview again?</h2>
-            <p>This deletes what you wrote and ticked. You can’t undo it.</p>
+            <h2 id="start-again">Start this interview over?</h2>
+            <p>This deletes what you wrote and checked off. You can’t undo it.</p>
             <div className="modal__actions">
               <button type="button" className="button" onClick={() => setIsAsking(false)}>
                 Keep my answers
@@ -26,7 +26,7 @@ export function StartAgain({ onStartAgain }: { onStartAgain: () => void }) {
                   onStartAgain();
                 }}
               >
-                Delete and start again
+                Delete and start over
               </button>
             </div>
           </div>

@@ -37,6 +37,7 @@ import {
   incidentsHref,
   reviewsHref,
   levelHref,
+  levelListHref,
   universeHref,
   parseRoute,
   useAddress,
@@ -146,7 +147,12 @@ export function BugHunt({
 
   if (route.screen === 'map') {
     if (route.galaxyId && !findGalaxy(route.galaxyId)) {
-      return <LostScreen message={`There’s no galaxy called “${route.galaxyId}”.`} />;
+      return (
+        <LostScreen
+          message={`There’s no galaxy called “${route.galaxyId}”.`}
+          nearby={{ name: 'Bug Hunt', href: universeHref }}
+        />
+      );
     }
     return (
       <GalaxyScreen
@@ -234,7 +240,12 @@ export function BugHunt({
 
   const level = findLevel(route.levelId);
   if (!level) {
-    return <LostScreen message={`There’s no bug called “${route.levelId}”.`} />;
+    return (
+      <LostScreen
+        message={`There’s no bug called “${route.levelId}”.`}
+        nearby={{ name: 'All bugs', href: levelListHref }}
+      />
+    );
   }
   if (lastLevelId !== level.id) setLastLevelId(level.id);
   const home = chart.find(({ stars }) => stars.some((star) => star.level === level));
