@@ -25,9 +25,27 @@ describe('LineChart', () => {
     );
   });
 
-  it('compares the peak with the run before', () => {
-    render(<LineChart {...shared} now={10} before={[{ at: 10, value: 40 }]} />);
-    expect(screen.getByRole('img')).toHaveAccessibleName(/8, and 40 the run before\.$/);
+  it('compares the peak with another run', () => {
+    render(
+      <LineChart
+        {...shared}
+        now={10}
+        compared={{ name: 'run 3', points: [{ at: 10, value: 40 }] }}
+      />,
+    );
+    expect(screen.getByRole('img')).toHaveAccessibleName(/8, and in run 3 it was 40\.$/);
+  });
+
+  it('says how much of the line went wrong', () => {
+    const part = { name: 'failed', points: shared.points.map(({ at }) => ({ at, value: 1 })) };
+    render(<LineChart {...shared} now={20} part={part} />);
+    expect(screen.getByText('1 failed')).toBeInTheDocument();
+    expect(screen.getByRole('img')).toHaveAccessibleName(/8, with up to 1 failed\.$/);
+  });
+
+  it('numbers the moments it marks', () => {
+    render(<LineChart {...shared} now={10} marks={[{ at: 15, label: '1–2' }]} />);
+    expect(screen.getByText('1–2')).toHaveStyle({ left: '50%' });
   });
 
   it('can draw an evening with nothing in it', () => {

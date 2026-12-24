@@ -1,42 +1,38 @@
 import type { Run } from './session.ts';
-import type { TargetResult } from './targets.ts';
-import { targetWording } from './wording.ts';
-
-/** What a design has to reach, before there's a run to judge. */
-export function TargetGoals() {
-  return (
-    <ul className="targets targets--goals">
-      {Object.entries(targetWording).map(([id, { goal }]) => (
-        <li key={id}>{goal}</li>
-      ))}
-    </ul>
-  );
-}
+import { promiseIds } from './targets.ts';
+import { promiseWording } from './wording.ts';
 
 interface TargetListProps {
-  targets: readonly TargetResult[];
-  before?: Run | undefined;
+  /** Left out before the first run, when there's nothing to judge. */
+  run?: Run | undefined;
+  compared?: Run | undefined;
 }
 
-export function TargetList({ targets, before }: TargetListProps) {
+/** The targets that aren't a number to reach. The others are with the numbers. */
+export function TargetList({ run, compared }: TargetListProps) {
   return (
     <ul className="targets">
-      {targets.map(({ id, isMet, actual }) => {
-        const { goal, actual: inWords } = targetWording[id];
-        const last = before?.result.targets.find((target) => target.id === id);
+      {promiseIds.map((id) => {
+        const { goal, actual } = promiseWording[id];
+        const targetIn = (from: Run | undefined) =>
+          from?.result.targets.find((target) => target.id === id);
+        const target = targetIn(run);
+        const before = targetIn(compared);
         return (
-          <li key={id} data-met={isMet}>
-            <span className="targets__verdict">{isMet ? 'Met' : 'Missed'}</span>
+          <li key={id} data-met={target?.isMet}>
+            {target && <span className="targets__verdict">{target.isMet ? 'Met' : 'Missed'}</span>}
             <span className="targets__goal">{goal}</span>
-            <span className="targets__actual">
-              <strong>{inWords(actual)}</strong>
-              {last && (
-                <span className="targets__before">
-                  {' '}
-                  Run {before?.number}: {inWords(last.actual)}
-                </span>
-              )}
-            </span>
+            {target && (
+              <span className="targets__actual">
+                <strong>{actual(target.actual)}</strong>
+                {before && (
+                  <span className="targets__before">
+                    {' '}
+                    Run {compared?.number}: {actual(before.actual)}
+                  </span>
+                )}
+              </span>
+            )}
           </li>
         );
       })}

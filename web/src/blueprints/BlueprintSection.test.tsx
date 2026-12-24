@@ -40,6 +40,15 @@ async function repair(user: ReturnType<typeof userEvent.setup>) {
   await fill('Let in', '400');
 }
 
+function numberOf(name: string) {
+  const numbers = screen.getByRole('region', { name: 'The numbers' });
+  const tile = within(numbers)
+    .getAllByRole('listitem')
+    .find((item) => item.textContent.startsWith(name));
+  if (!tile) throw new Error(`There is no number called ${name}`);
+  return tile;
+}
+
 describe('the ticket sale', () => {
   it('starts from a design that hasn’t been run', async () => {
     const { container } = open();
@@ -47,6 +56,8 @@ describe('the ticket sale', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Not run yet');
     expect(screen.getByRole('heading', { name: '1 server' })).toBeInTheDocument();
     expect(screen.getByText('No seat is sold twice')).toBeInTheDocument();
+    expect(numberOf('Seats sold')).toHaveTextContent(/Not run yet.*Goal: 1,350 or more$/);
+    expect(numberOf('Cost')).toHaveTextContent(/Goal: \$300 or less$/);
     await expectNoAxeViolations(container);
   });
 
@@ -60,6 +71,28 @@ describe('the ticket sale', () => {
     expect(findings).toHaveTextContent('You thought: the database.');
     expect(within(findings).getAllByRole('listitem')[0]).toHaveTextContent('The servers');
     expect(screen.getByLabelText('The database')).not.toBeChecked();
+    await expectNoAxeViolations(container);
+  });
+
+  it('puts each number next to its goal', async () => {
+    const { user } = open();
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await screen.findByRole('heading', { name: /2 of 5 targets met/ });
+    expect(numberOf('Seats sold')).toHaveTextContent(/915Missed\. Goal: 1,350 or more$/);
+    expect(numberOf('Cost')).toHaveTextContent(/\$60Met\. Goal: \$300 or less$/);
+    expect(numberOf('95 of 100')).toHaveTextContent('No goal');
+  });
+
+  it('shows one chart at a time, with what broke on it', async () => {
+    const { user, container } = open();
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    expect(await screen.findByRole('img')).toHaveAccessibleName(
+      /^Requests in 10 seconds .* slow or failed\.$/,
+    );
+    expect(screen.getByText(/The numbers along the top are what broke/)).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Seats sold' }));
+    expect(screen.getByRole('img')).toHaveAccessibleName(/^Seats sold over the evening/);
+    expect(screen.getByText(/^The cross marks 1,350 seats at 19:30/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
@@ -140,10 +173,10 @@ describe('the ticket sale', () => {
       await user.click(runButton);
       await screen.findByText(`Run ${count}`);
     }
-    expect(screen.getByText(/^The cross marks/)).toHaveTextContent('The faint line is run 2.');
+    expect(await screen.findByText(/^The faint line is run 2\./)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Compare with run 1' }));
-    expect(screen.getByText(/^The cross marks/)).toHaveTextContent('The faint line is run 1.');
-    expect(screen.getByText('Run 1: 915 sold')).toBeInTheDocument();
+    expect(screen.getByText(/^The faint line is run 1\./)).toBeInTheDocument();
+    expect(numberOf('Seats sold')).toHaveTextContent(/Run 1: 915$/);
 
     await user.click(screen.getByRole('button', { name: 'Use the design of run 1' }));
     expect(servers).toHaveDisplayValue('1');

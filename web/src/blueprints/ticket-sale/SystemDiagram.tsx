@@ -18,6 +18,9 @@ export function SystemDiagram({ design, sample }: SystemDiagramProps) {
   const { servers, database, letInPerMinute } = design;
   return (
     <ol className="system" aria-label="The design, in the order a request passes through it">
+      <Box name="Customers" setup="Come when the doors open">
+        {sample && <State>{count(sample.arrivals)} came in these 10 seconds</State>}
+      </Box>
       {letInPerMinute !== null && (
         <Box name="Waiting room" setup={`Lets in ${count(letInPerMinute)} a minute`}>
           {sample && <State>{count(sample.inWaitingRoom)} waiting outside</State>}
@@ -42,6 +45,11 @@ export function SystemDiagram({ design, sample }: SystemDiagramProps) {
           <State>
             {percent(sample.serversBusy)} busy, {count(sample.waitingForServers)} waiting
             {sample.serversUp < servers && `, ${sample.serversUp} still up`}
+          </State>
+        )}
+        {sample && design.mapAgeSeconds > 0 && sample.mapsSent > 0 && (
+          <State>
+            {count(sample.mapsFromCopy)} of {count(sample.mapsSent)} maps came from a copy
           </State>
         )}
       </Box>

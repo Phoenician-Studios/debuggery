@@ -1,34 +1,55 @@
 import { databaseQueries, type Design } from './design.ts';
-import { budget, seatsToSell, sellWithinMinutes, type TargetId } from './targets.ts';
+import {
+  budget,
+  mostPoorRequests,
+  seatsToSell,
+  sellWithinMinutes,
+  type NumberId,
+  type PromiseId,
+} from './targets.ts';
+import { timings } from './timings.ts';
 import type { WeakSpotId } from './weakSpots.ts';
 import { count, percent } from './words.ts';
 
-export const targetWording: Record<TargetId, { goal: string; actual: (value: number) => string }> =
-  {
-    'one-ticket-per-seat': {
-      goal: 'No seat is sold twice',
-      actual: (seats) => (seats === 1 ? '1 seat sold twice' : `${count(seats)} seats sold twice`),
-    },
-    'keeps-paid-seats': {
-      goal: 'Nobody pays for a seat they’ve lost',
-      actual: (people) =>
-        people === 1
-          ? '1 person paid for a lost seat'
-          : `${count(people)} people paid for a lost seat`,
-    },
-    answers: {
-      goal: '99 of 100 requests get an answer within 2 seconds',
-      actual: (share) => `${percent(share)} slow or failed`,
-    },
-    sells: {
-      goal: `${count(seatsToSell)} seats are sold within ${sellWithinMinutes} minutes`,
-      actual: (seats) => `${count(seats)} sold`,
-    },
-    budget: {
-      goal: `The evening costs $${budget} or less`,
-      actual: (dollars) => `$${count(dollars)}`,
-    },
-  };
+/** The targets about what must never happen. */
+export const promiseWording: Record<
+  PromiseId,
+  { goal: string; actual: (value: number) => string }
+> = {
+  'one-ticket-per-seat': {
+    goal: 'No seat is sold twice',
+    actual: (seats) => (seats === 1 ? '1 seat sold twice' : `${count(seats)} seats sold twice`),
+  },
+  'keeps-paid-seats': {
+    goal: 'Nobody pays for a seat they’ve lost',
+    actual: (people) =>
+      people === 1
+        ? '1 person paid for a lost seat'
+        : `${count(people)} people paid for a lost seat`,
+  },
+};
+
+/** The targets with a number to reach, or to stay under. */
+export const numberWording: Record<
+  NumberId,
+  { name: string; goal: string; actual: (value: number) => string }
+> = {
+  sells: {
+    name: `Seats sold in ${sellWithinMinutes} minutes`,
+    goal: `Goal: ${count(seatsToSell)} or more`,
+    actual: count,
+  },
+  answers: {
+    name: `Requests failed or over ${timings.quickAnswer} s`,
+    goal: `Goal: ${percent(mostPoorRequests)} or less`,
+    actual: percent,
+  },
+  budget: {
+    name: 'Cost of the evening',
+    goal: `Goal: $${budget} or less`,
+    actual: (dollars) => `$${count(dollars)}`,
+  },
+};
 
 interface WeakSpotWording {
   /** Short, for picking a guess. */

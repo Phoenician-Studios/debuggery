@@ -90,6 +90,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Labs**: the section of the site where the Blueprints are. The player sees the word lab, and the code says Blueprint.
 
+**Run**: one evening played against one design. The player can compare the latest Run with an earlier one, or start again from its design.
+
 **Target**: something a Blueprint's design has to manage, such as answering 99 of 100 requests within 2 seconds. A Blueprint is solved when one design meets every Target on both nights.
 
 **Reference fix**: the correct Fix option, shown with the best-practice notes after a Level is solved.

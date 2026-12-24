@@ -17,7 +17,7 @@ interface RunListProps {
 export function RunList({ runs, comparable, compared, onCompare, onReuse }: RunListProps) {
   return (
     <section className="run-list" aria-labelledby="run-list-heading">
-      <h3 id="run-list-heading">Your runs</h3>
+      <h2 id="run-list-heading">Your runs</h2>
       <ol reversed>
         {runs.toReversed().map((run, index) => (
           <li key={run.number}>
