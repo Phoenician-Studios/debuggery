@@ -1,0 +1,21 @@
+import { expect, it } from 'vitest';
+import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { forgetMarks, loadMarks, saveMarks, withMark } from './selfMarks.ts';
+
+const noMarks = { had: [], again: [] };
+
+it('gives a question one mark, the latest, at the end of its list', () => {
+  const first = withMark(withMark(noMarks, 'a', 'again'), 'b', 'again');
+  expect(first).toEqual({ had: [], again: ['a', 'b'] });
+  expect(withMark(first, 'a', 'again')).toEqual({ had: [], again: ['b', 'a'] });
+  expect(withMark(first, 'a', 'had')).toEqual({ had: ['a'], again: ['b'] });
+});
+
+it('keeps the marks in the browser until they’re reset', () => {
+  const store = inMemoryStore();
+  expect(loadMarks(store)).toEqual(noMarks);
+  saveMarks(store, { had: ['a'], again: ['b'] });
+  expect(loadMarks(store)).toEqual({ had: ['a'], again: ['b'] });
+  forgetMarks(store);
+  expect(loadMarks(store)).toEqual(noMarks);
+});

@@ -70,7 +70,7 @@ export function Walkthrough() {
       <h3>Now say it out loud</h3>
       <p>
         An interviewer gives you one sentence, and no form to fill in. Try the same five steps on
-        another system in the practice interview{' '}
+        another system in the interview{' '}
         <a href={interviewHref(newsFeedSummary.id)}>{newsFeedSummary.title}</a>.
       </p>
     </section>

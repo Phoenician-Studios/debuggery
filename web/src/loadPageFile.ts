@@ -1,3 +1,4 @@
+import { currentAddress } from './bug-hunt/useHashRoute.ts';
 import { NotLoaded } from './notLoaded.ts';
 
 /** The parts of the browser this needs, so tests can stand in for them. */
@@ -14,7 +15,7 @@ const browserHost: PageHost = {
   get storage() {
     return window.sessionStorage;
   },
-  address: () => window.location.hash,
+  address: currentAddress,
   isOnline: () => navigator.onLine,
   reload: () => window.location.reload(),
 };

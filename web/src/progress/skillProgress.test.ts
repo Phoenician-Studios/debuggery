@@ -7,7 +7,7 @@ import { markRead } from '../lessons/readLessons.ts';
 import { required } from '../test/required.ts';
 import { countSkills, isStarted, skillProgressOf, type SkillProgress } from './skillProgress.ts';
 
-const link = { title: 'Find a bug', href: '#/bugs' };
+const link = { title: 'Find a bug', href: '/#/bugs' };
 const toSolve = (skill: SkillId, isDone = false) => ({ skill, isDone, link });
 const toRead = (skill: SkillId, isDone = false) => ({ skill, isDone });
 const find = (all: readonly SkillProgress[], id: SkillId) =>
@@ -55,7 +55,7 @@ it('reads what this browser has solved and read, and doesn’t say which bug fit
   expect(databases.reading.done).toBe(1);
   expect(databases.suggestion).toEqual({
     title: 'Find a bug',
-    href: '#/bugs?skill=databases&progress=unsolved',
+    href: '/#/bugs?skill=databases&progress=unsolved',
   });
 
   const level = required(

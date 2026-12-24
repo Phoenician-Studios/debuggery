@@ -5,17 +5,20 @@ export type PracticeRoute =
   | { screen: 'problems' }
   | { screen: 'problem'; problemId: string }
   | { screen: 'blueprint'; blueprintId: string }
+  | { screen: 'interview-practice' }
+  /** The id names the page the question is from, as in "lesson/closures". */
+  | { screen: 'question'; questionId: string }
   | { screen: 'interview'; interviewId: string }
   | { screen: 'learn' }
   | { screen: 'track'; track: TrackId; stage?: string }
   | { screen: 'lesson'; lessonId: string };
 
-export const problemsHref = '#/problems';
-export const learnHref = '#/learn';
+export const problemsHref = '/#/problems';
+export const learnHref = '/#/learn';
 /** The section for Blueprints. */
-export const labsHref = '#/labs';
+export const labsHref = '/#/labs';
 
-const lessonsPath = '#/lessons';
+const lessonsPath = '/#/lessons';
 
 export function problemHref(problemId: string): string {
   return `${problemsHref}/${problemId}`;
@@ -31,31 +34,43 @@ export function trackHref(track: TrackId, stage?: string): string {
 }
 
 export function blueprintHref(blueprintId: string): string {
-  return `#/blueprints/${blueprintId}`;
+  return `/#/blueprints/${blueprintId}`;
+}
+
+/** Questions to answer out loud, and the system design interviews. */
+export const interviewPracticeHref = '/#/interviews';
+
+export function questionHref(questionId: string): string {
+  return `${interviewPracticeHref}/questions/${questionId}`;
 }
 
 export function interviewHref(interviewId: string): string {
-  return `#/interviews/${interviewId}`;
+  return `${interviewPracticeHref}/${interviewId}`;
 }
 
-const interviewPath = /^#\/interviews\/([a-z0-9-]+)\/?$/;
-const blueprintPath = /^#\/blueprints\/([a-z0-9-]+)\/?$/;
-const trackPath = /^#\/lessons\/track\/([a-z-]+)(?:\/([a-z0-9-]+))?\/?$/;
-const learnPath = /^#\/(learn|lessons)\/?$/;
-const practicePath = /^#\/(problems|lessons)(?:\/([a-z0-9-]+))?\/?$/;
+const interviewPracticePath = /^\/#\/interviews\/?$/;
+const questionPath = /^\/#\/interviews\/questions\/((?:lesson|topic)\/[a-z0-9-]+)\/?$/;
+const interviewPath = /^\/#\/interviews\/([a-z0-9-]+)\/?$/;
+const blueprintPath = /^\/#\/blueprints\/([a-z0-9-]+)\/?$/;
+const trackPath = /^\/#\/lessons\/track\/([a-z-]+)(?:\/([a-z0-9-]+))?\/?$/;
+const learnPath = /^\/#\/(learn|lessons)\/?$/;
+const practicePath = /^\/#\/(problems|lessons)(?:\/([a-z0-9-]+))?\/?$/;
 
 /** Null when the address belongs to another part of the site. */
-export function parsePracticeRoute(hash: string): PracticeRoute | null {
-  const [, trackId, stage] = trackPath.exec(hash) ?? [];
+export function parsePracticeRoute(address: string): PracticeRoute | null {
+  const [, trackId, stage] = trackPath.exec(address) ?? [];
   const track = trackIdSchema.safeParse(trackId);
   if (track.success) return { screen: 'track', track: track.data, ...(stage && { stage }) };
   // Lessons had a page of their own before Learn, and links to it are still around.
-  if (learnPath.test(hash)) return { screen: 'learn' };
-  const blueprintId = blueprintPath.exec(hash)?.[1];
+  if (learnPath.test(address)) return { screen: 'learn' };
+  const blueprintId = blueprintPath.exec(address)?.[1];
   if (blueprintId) return { screen: 'blueprint', blueprintId };
-  const interviewId = interviewPath.exec(hash)?.[1];
+  if (interviewPracticePath.test(address)) return { screen: 'interview-practice' };
+  const questionId = questionPath.exec(address)?.[1];
+  if (questionId) return { screen: 'question', questionId };
+  const interviewId = interviewPath.exec(address)?.[1];
   if (interviewId) return { screen: 'interview', interviewId };
-  const [, section, id] = practicePath.exec(hash) ?? [];
+  const [, section, id] = practicePath.exec(address) ?? [];
   if (section === 'problems')
     return id ? { screen: 'problem', problemId: id } : { screen: section };
   if (section === 'lessons' && id) return { screen: 'lesson', lessonId: id };

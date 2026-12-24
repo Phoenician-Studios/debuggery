@@ -6,9 +6,11 @@ import { chartGalaxies } from '../galaxy/chart.ts';
 import { chartedGalaxies, findGalaxy } from '../galaxy/galaxies.ts';
 import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
 import { nextStop } from '../galaxy/nextStop.ts';
+import { Starlight } from '../galaxy/Starlight.tsx';
 import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
 import { loadSolvedBlueprints } from '../blueprints/solved.ts';
 import { forgetBlueprints, startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
+import { forgetMarks } from '../interview-practice/selfMarks.ts';
 import { forgetRead, loadRead } from '../lessons/readLessons.ts';
 import { loadSolved } from '../problems/notebook.ts';
 import { forgetInterviews, startedInterviewIds } from '../interviews/answers.ts';
@@ -34,7 +36,7 @@ import {
   levelHref,
   universeHref,
   parseRoute,
-  useHash,
+  useAddress,
 } from './useHashRoute.ts';
 
 const LevelListScreen = lazy(() =>
@@ -63,8 +65,8 @@ export function BugHunt({
   onProgress,
   onReset,
 }: BugHuntProps) {
-  const hash = useHash();
-  const route = parseRoute(hash);
+  const address = useAddress();
+  const route = parseRoute(address);
   const [store] = useState(() => givenStore ?? browserStore());
   const [bestScores, setBestScores] = useState(() => loadBestScores(store));
   const [shownVersion, setShownVersion] = useState(storeVersion);
@@ -77,10 +79,13 @@ export function BugHunt({
   const [lastLevelId, setLastLevelId] = useState<string>();
   /** The list with its filters, if the player came to a Level from there. */
   const [listHref, setListHref] = useState<string>();
-  if (route.screen === 'list' && listHref !== hash) setListHref(hash);
+  if (route.screen === 'list' && listHref !== address) setListHref(address);
   if (route.screen === 'map' && listHref) setListHref(undefined);
   /** A star lit for the first time, until the map has shown it going off. */
   const [newlyLitLevelId, setNewlyLitLevelId] = useState<string>();
+
+  /** The Level the player just flew to, whose star is still shining. */
+  const [landedLevelId, setLandedLevelId] = useState<string>();
 
   /** Saves a Level's or an incident's score if it's the best yet. */
   function saveScore(id: string, score: number) {
@@ -110,6 +115,7 @@ export function BugHunt({
     forgetCaseFiles(store);
     forgetBlueprints(store);
     forgetInterviews(store);
+    forgetMarks(store);
     setBestScores({});
     onReset?.();
   }
@@ -140,6 +146,7 @@ export function BugHunt({
         cameFromLevelId={lastLevelId}
         newlyLitLevelId={newlyLitLevelId}
         onIgnite={() => setNewlyLitLevelId(undefined)}
+        onLand={setLandedLevelId}
         hasProgress={
           Object.keys(bestScores).length > 0 ||
           loadSolved(store).length > 0 ||
@@ -194,20 +201,29 @@ export function BugHunt({
     ? { name: home.galaxy.name, href: galaxyHref(home.galaxy.id) }
     : { name: 'All galaxies', href: universeHref };
   return (
-    <LevelPage
-      // A fresh round whenever the player switches Level.
-      key={level.id}
-      level={level}
-      wayBack={listHref ? { name: 'All bugs', href: listHref } : wayToMap}
-      next={nextStop(chart, bestScores, level.id)}
-      startsScored={isScored}
-      offersScore={offersScore(isScored, bestScores)}
-      onScoredChange={(choice) => {
-        setIsScored(choice);
-        saveIsScored(store, choice);
-      }}
-      onAction={() => countStart(store, level.id)}
-      onSolved={recordSolve}
-    />
+    <>
+      {landedLevelId === level.id && (
+        <Starlight
+          difficulty={level.difficulty}
+          phase="fading"
+          onDone={() => setLandedLevelId(undefined)}
+        />
+      )}
+      <LevelPage
+        // A fresh round whenever the player switches Level.
+        key={level.id}
+        level={level}
+        wayBack={listHref ? { name: 'All bugs', href: listHref } : wayToMap}
+        next={nextStop(chart, bestScores, level.id)}
+        startsScored={isScored}
+        offersScore={offersScore(isScored, bestScores)}
+        onScoredChange={(choice) => {
+          setIsScored(choice);
+          saveIsScored(store, choice);
+        }}
+        onAction={() => countStart(store, level.id)}
+        onSolved={recordSolve}
+      />
+    </>
   );
 }

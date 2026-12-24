@@ -424,7 +424,8 @@
   --gap: 0.75rem;
   display: block;
   position: relative;
-  padding: 0 2px 0 calc(var(--gutter) + var(--gap));
+  padding: 0 2px 0 calc(var(--gutter) + var(--gap) + var(--hang));
+  text-indent: calc(-1 * var(--hang));
   counter-increment: line;
   white-space: break-spaces;
   overflow-wrap: anywhere;
@@ -438,6 +439,7 @@
   width: var(--gutter);
   color: var(--code-muted);
   text-align: right;
+  text-indent: 0;
 }
 
 /* Counts the space under the editor as part of its height. */
