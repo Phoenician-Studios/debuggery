@@ -3,7 +3,9 @@ import { blueprints } from '../blueprints/catalog.ts';
 import { saveSolvedBlueprint } from '../blueprints/solved.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
+import { emptyCaseFile, saveCaseFile } from '../incidents/caseFile.ts';
 import { incidents } from '../incidents/catalog.ts';
+import { loadIncident } from '../incidents/loadIncident.ts';
 import { lessons } from '../lessons/catalog.ts';
 import { markRead } from '../lessons/readLessons.ts';
 import { problems } from '../problems/catalog.ts';
@@ -51,6 +53,17 @@ it('lists a Problem as unfinished until it is solved', () => {
   saveDraft(store, problem.id, '// half done');
   expect(overviewOf(store).unfinished.map(({ title }) => title)).toEqual([problem.title]);
   saveSolved(store, problem.id);
+  expect(overviewOf(store).unfinished).toEqual([]);
+});
+
+it('lists an incident as unfinished until it is resolved', async () => {
+  const store = inMemoryStore();
+  const incident = await loadIncident(required(incidents[0], 'an incident').id);
+  saveCaseFile(store, incident, emptyCaseFile);
+  expect(overviewOf(store).unfinished).toEqual([]);
+  saveCaseFile(store, incident, { actions: [{ type: 'open-hint' }], notes: '' });
+  expect(overviewOf(store).unfinished.map(({ title }) => title)).toEqual([incident.title]);
+  persistBestScores(store, { [incident.id]: 100 });
   expect(overviewOf(store).unfinished).toEqual([]);
 });
 

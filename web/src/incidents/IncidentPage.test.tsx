@@ -9,14 +9,15 @@ import { levels } from '../bug-hunt/catalog.ts';
 import { loadTravelLog } from '../galaxy/travelLog.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
+import { saveCaseFile } from './caseFile.ts';
+import { loadIncident } from './loadIncident.ts';
 
 afterEach(() => {
   cleanup();
   goTo('');
 });
 
-async function openIncident() {
-  const store = inMemoryStore();
+async function openIncident(store = inMemoryStore()) {
   const onProgress = vi.fn();
   goTo(incidentHref('charged-twice'));
   const { container } = render(<BugHunt store={store} onProgress={onProgress} />);
@@ -165,6 +166,50 @@ describe('an incident', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Only warnings and errors' }));
     expect(screen.queryByText('INFO')).not.toBeInTheDocument();
     expect(screen.getAllByText('WARN').length).toBeGreaterThan(0);
+  });
+
+  it('opens where the player left it, and can be started over', async () => {
+    const { user, store } = await openIncident();
+    expect(screen.queryByText('Start over')).not.toBeInTheDocument();
+    const question = 'What do you think is going on?';
+    await user.type(screen.getByLabelText(question), 'Two charges, two keys.');
+    await user.click(screen.getByRole('button', { name: 'Show a hint' }));
+    await user.click(screen.getByRole('tab', { name: 'Database' }));
+    await user.click(screen.getByRole('button', { name: 'Pin charges row ch_707' }));
+    cleanup();
+
+    const { container } = await openIncident(store);
+    expect(screen.getByLabelText(question)).toHaveValue('Two charges, two keys.');
+    expect(screen.getByRole('button', { name: 'Show the next hint' })).toBeInTheDocument();
+    const pins = screen.getByRole('region', { name: 'Pinned' });
+    expect(within(pins).getByText(/ch_707/)).toBeInTheDocument();
+    await user.click(screen.getByText('Start over'));
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: 'Clear them and start over' }));
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    expect(screen.getByLabelText(question)).toHaveValue('');
+    expect(screen.queryByText('Start over')).not.toBeInTheDocument();
+  });
+
+  it('shows what the player thought in the debrief, and scores a resolved incident once', async () => {
+    const store = inMemoryStore();
+    const incident = await loadIncident('charged-twice');
+    const [prevention] = incident.preventions;
+    const fix = incident.fixes.find(({ correct }) => correct);
+    if (!prevention || !fix) throw new Error('charged-twice needs a fix and a prevention');
+    saveCaseFile(store, incident, {
+      actions: [
+        { type: 'accuse-line', line: incident.fault },
+        { type: 'choose-fix', fixId: fix.id },
+        { type: 'choose-prevention', preventionId: prevention.id },
+      ],
+      notes: 'The provider is slow.',
+    });
+    const { onProgress } = await openIncident(store);
+    expect(screen.getByRole('heading', { name: 'What you thought' })).toBeInTheDocument();
+    expect(screen.getByText('The provider is slow.')).toBeInTheDocument();
+    expect(onProgress).not.toHaveBeenCalled();
   });
 
   it('has a page for an incident that does not exist', () => {
