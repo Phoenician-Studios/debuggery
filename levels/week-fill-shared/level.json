@@ -29,6 +29,10 @@
       "correct": false
     }
   ],
-  "explanation": "fill takes one value and puts that same value in every slot. When the value is an array, all seven slots hold the same array. Pushing Monday's yoga into week[0] pushes it into the one array every day shares, so each day shows every class. The probes show Monday's list growing with every booking, whatever its day, and week[0] === week[6] is true. Spreading first doesn't change what fill does. [].slice() makes one copy before fill runs, and fill then shares that copy across all seven days.",
+  "explanation": "fill takes one value and puts that same value in every slot. When the value is an array, all seven slots hold the same array. Pushing Monday's yoga into week[0] pushes it into the one array every day shares, so each day shows every class. The recorded values show Monday's list growing with every booking, whatever its day, and week[0] === week[6] is true. Spreading first doesn't change what fill does. [].slice() makes one copy before fill runs, and fill then shares that copy across all seven days.",
+  "pattern": {
+    "name": "Aliasing",
+    "definition": "Several names or slots refer to the same object, so a change through one is visible through all of them."
+  },
   "bestPractice": "To fill an array with objects or arrays, use Array.from({ length: n }, () => []) so the function runs once per slot. Keep fill for numbers, strings and other values that can't be changed in place."
 }

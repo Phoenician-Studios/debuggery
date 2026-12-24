@@ -5,3 +5,10 @@ declare module 'virtual:problem-summaries' {
   const summaries: readonly ProblemSummary[];
   export default summaries;
 }
+
+declare module 'virtual:problem-terms' {
+  import type { ProblemTerms } from './problem.ts';
+
+  const terms: readonly ProblemTerms[];
+  export default terms;
+}

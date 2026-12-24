@@ -39,6 +39,30 @@ jobs:
           pnpm exec wrangler deploy --dry-run --env=""
           pnpm exec wrangler deploy --dry-run --env dev
 
+  # Not one of the checks a merge needs yet. The ruleset on GitHub decides that.
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm test:browser:setup
+      - name: Play the built site in a real browser
+        run: pnpm test:browser
+      - name: Keep the screenshots and traces of what failed
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
   lessons:
     runs-on: ubuntu-latest
     timeout-minutes: 15

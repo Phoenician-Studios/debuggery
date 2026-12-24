@@ -3,6 +3,11 @@
   "title": "Add up a day of payments",
   "difficulty": "easy",
   "concepts": ["narrowing"],
+  "pattern": {
+    "name": "Discriminated union",
+    "definition": "A union type whose members share a field with a different literal value in each, so checking that field narrows the type."
+  },
+  "terms": ["tagged union", "exhaustiveness check"],
   "hints": [
     "Each event has a `type` that says which other fields it has. Inside `case 'charge':`, TypeScript knows you're looking at a charge.",
     "Handle each type separately, even the one you ignore. It shows you thought about it.",

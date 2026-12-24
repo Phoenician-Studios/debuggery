@@ -4,7 +4,7 @@ import type { Plugin } from 'vite';
 import { z } from 'zod/mini';
 import { incidentSummarySchema } from '../../web/src/incidents/recording.ts';
 import { levelReportSchema, levelSummarySchema } from '../../web/src/levels/recording.ts';
-import { problemSummarySchema } from '../../web/src/problems/problem.ts';
+import { problemTermsSchema, problemSummarySchema } from '../../web/src/problems/problem.ts';
 import { inOrder } from './inOrder.ts';
 
 interface SummaryList {
@@ -46,16 +46,28 @@ export function incidentSummaries(repoRoot: string): Plugin {
 
 /** Gives the Problems page every title and difficulty without the hints, tests and solutions. */
 export function problemSummaries(repoRoot: string): Plugin {
-  const folder = path.join(repoRoot, 'problems');
   return summaries({
     moduleId: 'virtual:problem-summaries',
-    listFiles: () =>
-      readdirSync(folder, { withFileTypes: true })
-        .filter((entry) => entry.isDirectory())
-        .map(({ name }) => path.join(folder, name, 'problem.json')),
+    listFiles: () => problemJsonFiles(repoRoot),
     schema: problemSummarySchema,
-    orderFile: path.join(folder, 'order.json'),
+    orderFile: path.join(repoRoot, 'problems/order.json'),
   });
+}
+
+/** Gives the search in Learn the names of each Problem's pattern, apart from what the lists show. */
+export function problemTerms(repoRoot: string): Plugin {
+  return summaries({
+    moduleId: 'virtual:problem-terms',
+    listFiles: () => problemJsonFiles(repoRoot),
+    schema: problemTermsSchema,
+  });
+}
+
+function problemJsonFiles(repoRoot: string): string[] {
+  const folder = path.join(repoRoot, 'problems');
+  return readdirSync(folder, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map(({ name }) => path.join(folder, name, 'problem.json'));
 }
 
 function jsonFilesIn(folder: string): string[] {

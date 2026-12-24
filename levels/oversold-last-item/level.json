@@ -41,6 +41,10 @@
       "correct": false
     }
   ],
-  "explanation": "The stock check and the stock update are separated by an await. While the first shopper's card is being charged, the second shopper's order arrives, sees the same last print still in stock, and is charged too. The probes show both orders saw 1 in stock, and stock ending at -1. JavaScript runs one piece of code at a time, but every await is a point where another request can run in between. Checking again after the charge stops the stock going negative, but by then the second customer has already paid for nothing. Taking the item before charging closes the gap, but a declined card would then lose the item for good. The fix holds the item before the await and gives it back if the charge fails.",
+  "explanation": "The stock check and the stock update are separated by an await. While the first shopper's card is being charged, the second shopper's order arrives, sees the same last print still in stock, and is charged too. The recorded values show both orders saw 1 in stock, and stock ending at -1. JavaScript runs one piece of code at a time, but every await is a point where another request can run in between. Checking again after the charge stops the stock going negative, but by then the second customer has already paid for nothing. Taking the item before charging closes the gap, but a declined card would then lose the item for good. The fix holds the item before the await and gives it back if the charge fails.",
+  "pattern": {
+    "name": "Race condition",
+    "definition": "The result can depend on the timing of operations that overlap. This kind, where the state changes between the check and the action, is called time-of-check to time-of-use, or TOCTOU."
+  },
   "bestPractice": "Check and claim in one step with nothing that can yield in between, then do the slow work. If the slow work fails, undo the claim. In a database the same idea is a conditional update, such as UPDATE ... SET stock = stock - 1 WHERE stock > 0, checking how many rows changed. Never take a customer's money before you know you can deliver."
 }

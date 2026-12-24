@@ -3,6 +3,11 @@
   "title": "Put tasks in an order that works",
   "difficulty": "medium",
   "concepts": ["graphs", "recursion"],
+  "pattern": {
+    "name": "Topological sort",
+    "definition": "Ordering the nodes of a directed graph so that each comes after everything it depends on. It exists only if the graph has no cycle."
+  },
+  "terms": ["dependency graph", "cycle detection"],
   "hints": [
     "To place a task, first place everything it waits for. That's the same job again, on a smaller piece.",
     "Two tasks can wait for the same third one. Skip a task you've already placed.",

@@ -24,8 +24,8 @@ export default function ProgressScreen({ store, account }: ProgressScreenProps) 
       </h1>
       <p>
         {hasStarted || unfinished.length > 0
-          ? 'Every light is something you’ve finished.'
-          : 'Nothing finished yet. Each thing you solve or read lights up here.'}{' '}
+          ? 'Every filled circle is something you’ve finished.'
+          : 'Nothing finished yet. Each thing you solve or read shows up here.'}{' '}
         {account.session?.player
           ? 'Your account keeps your scores and solved problems. Labs, lessons and anything half done stay in this browser.'
           : 'It’s saved in this browser.'}

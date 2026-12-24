@@ -3,6 +3,11 @@
   "title": "Retry a request that sometimes fails",
   "difficulty": "medium",
   "concepts": ["async", "timers", "retries"],
+  "pattern": {
+    "name": "Exponential backoff",
+    "definition": "Multiplying the wait after each failed attempt, for example by two."
+  },
+  "terms": ["retry with backoff"],
   "hints": [
     "A `for` loop with `await` inside waits for each attempt before starting the next one.",
     "`return send()` hands back a promise without waiting for it, so a `catch` around it never sees the failure.",

@@ -3,6 +3,11 @@
   "title": "Count the puddles on a floor plan",
   "difficulty": "medium",
   "concepts": ["graphs", "recursion"],
+  "pattern": {
+    "name": "Flood fill",
+    "definition": "Starting from one cell and marking every connected cell that matches."
+  },
+  "terms": ["number of islands", "connected components"],
   "hints": [
     "Go through the plan square by square. When you find a wet one you haven't seen, that's a new puddle.",
     "Before you go on, mark every square of that puddle as seen. Then none of them can start another one.",

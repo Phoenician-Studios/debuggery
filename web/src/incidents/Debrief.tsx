@@ -65,7 +65,7 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
       <Prose>{incident.impact}</Prose>
 
       <PartHeading kind="report" level={3}>
-        Cause
+        Root cause
       </PartHeading>
       <Prose>{incident.explanation}</Prose>
 
@@ -105,10 +105,10 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
       )}
 
       <PartHeading kind="clue" level={3}>
-        What to remember
+        Key takeaway
       </PartHeading>
       <Prose>{incident.bestPractice}</Prose>
-      <p className="debrief__topics">What this one was about: {incident.topics.join(', ')}.</p>
+      <p className="debrief__topics">Topics: {incident.topics.join(', ')}.</p>
 
       {lessons.length > 0 && (
         <>
