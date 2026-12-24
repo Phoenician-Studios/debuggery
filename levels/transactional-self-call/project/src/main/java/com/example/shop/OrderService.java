@@ -22,7 +22,7 @@ public class OrderService {
 
   @Transactional
   public ShopOrder reserveAndCharge(String sku, int quantity, String cardNumber) {
-    // @probe in-transaction "transaction open?": dev.debuggery.probe.Probe.inTransaction()
+    // @probe in-transaction "transaction open?": dev.debuggery.probe.DatabaseProbe.inTransaction()
     Stock item = stock.findById(sku).orElseThrow();
     item.reserve(quantity);
     stock.save(item);
