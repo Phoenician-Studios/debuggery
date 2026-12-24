@@ -113,6 +113,36 @@ print(trees)
 
 `key` is called once for each item, and the list is sorted by what it returns. Give a function a proper name with `def` as soon as it does more than this.
 
+## Names are looked up when the function runs
+
+A function can use a variable from around it. It doesn't keep the value the variable had when the function was made. It looks the variable up each time it runs, which is called **late binding**.
+
+```python
+rate = 10
+
+
+def discount(price):
+    return price * rate / 100
+
+
+rate = 25
+print(discount(80))
+
+buttons = [lambda: size for size in ["S", "M", "L"]]
+print([button() for button in buttons])
+
+buttons = [lambda size=size: size for size in ["S", "M", "L"]]
+print([button() for button in buttons])
+```
+
+```output
+20.0
+['L', 'L', 'L']
+['S', 'M', 'L']
+```
+
+The three functions in the first list share one variable, `size`, and it holds `"L"` once the loop is done. In the second list, `size=size` stores the value as a default. Defaults are evaluated when the function is made, so this time each function has its own.
+
 ## Explain it
 
 Answer out loud before you open the points: **what's wrong with `def add(item, items=[])`?**

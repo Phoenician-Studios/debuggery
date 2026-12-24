@@ -1,7 +1,6 @@
 import { countSolve, countStart } from '../play-counts/countPlay.ts';
 import { lazy, Suspense, useState } from 'react';
 import { Loading } from '../Loading.tsx';
-import { AdminScreen } from '../galaxy/AdminScreen.tsx';
 import { chartGalaxies } from '../galaxy/chart.ts';
 import { chartedGalaxies, findGalaxy } from '../galaxy/galaxies.ts';
 import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
@@ -44,6 +43,7 @@ import {
   useAddress,
 } from './useHashRoute.ts';
 
+const AdminScreen = lazy(() => loadPageFile('admin', () => import('../galaxy/AdminScreen.tsx')));
 const LevelListScreen = lazy(() =>
   loadPageFile('level-list', () => import('../level-list/LevelListScreen.tsx')),
 );
@@ -133,7 +133,15 @@ export function BugHunt({
     onReset?.();
   }
 
-  if (route.screen === 'admin') return <AdminScreen chart={chart} />;
+  if (route.screen === 'admin') {
+    return (
+      <LoadBoundary>
+        <Suspense fallback={<Loading shape="article" />}>
+          <AdminScreen chart={chart} />
+        </Suspense>
+      </LoadBoundary>
+    );
+  }
 
   if (route.screen === 'lost') return <LostScreen />;
 
