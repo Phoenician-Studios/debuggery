@@ -20,3 +20,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0014](0014-a-home-page-before-the-map.md)               | A home page before the map                                                       | Accepted |
 | [0015](0015-learn-shows-how-deep-each-part-goes.md)      | Learn shows how deep each part goes                                              | Accepted |
 | [0016](0016-blueprints-play-a-design-in-the-browser.md)  | Blueprints play a design in the player's browser                                 | Proposed |
+| [0017](0017-a-map-to-explore-and-a-place-to-work.md)     | A map to explore, and a place to work                                            | Accepted |

@@ -55,7 +55,7 @@
   width: 100%;
   min-height: 1.75rem;
   margin: 0.5rem 0;
-  accent-color: var(--starlight);
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
@@ -64,7 +64,7 @@
   width: 100%;
   height: auto;
   margin: 0.5rem 0 1rem;
-  border-radius: 0.75rem;
+  border-radius: var(--radius-card);
   background: var(--panel);
 }
 
