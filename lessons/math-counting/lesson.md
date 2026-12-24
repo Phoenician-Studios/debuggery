@@ -1,4 +1,4 @@
-> **Combinatorics** is counting in how many ways something can happen without listing them all. When you make several choices one after the other, you multiply the number of options for each.
+> **Combinatorics** is the part of mathematics that's mostly about counting: in how many ways can something happen, without listing them all? When you make several choices one after the other, you multiply the number of options for each.
 
 A settings page has 3 themes, 2 layouts and 4 languages, and it looks different when you're signed in. Someone asks if you've tested every combination. Before you answer, it helps to know how many there are.
 
