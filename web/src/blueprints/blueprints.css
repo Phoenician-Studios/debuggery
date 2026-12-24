@@ -650,7 +650,7 @@ html:has(.run-bar) {
   display: grid;
   margin-block: 2.5rem 1.5rem;
   gap: 1.5rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
 }
 
 /* Each part of a card shares its row with the same part of the card beside it. */
@@ -708,13 +708,4 @@ html:has(.run-bar) {
 .lab__caption {
   color: var(--ink-soft);
   font-size: 0.9375rem;
-}
-
-.practice-interviews h3 {
-  margin: 1.25rem 0 0;
-  font-size: 1.15rem;
-}
-
-.practice-interviews p {
-  max-width: 40rem;
 }

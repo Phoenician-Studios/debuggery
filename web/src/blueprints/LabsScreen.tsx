@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { interviews } from '../interviews/catalog.ts';
-import { blueprintHref, interviewHref, trackHref } from '../practice/practiceRoute.ts';
+import { blueprintHref, interviewPracticeHref, trackHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { orderConfirmations, shortLinks, ticketSale, type BlueprintSummary } from './catalog.ts';
 import { firstDesign as firstOrderConfirmations } from './order-confirmations/design.ts';
@@ -38,22 +37,10 @@ export default function LabsScreen({ store }: { store: KeyValueStore }) {
           <OrderConfirmationsDiagram design={firstOrderConfirmations} />
         </LabCard>
       </div>
-      <section className="practice-interviews" aria-labelledby="practice-interviews">
-        <h2 id="practice-interviews">Practice interview</h2>
-        <p>One open question, as an interviewer would ask it. You answer in your own words.</p>
-        {interviews.map(({ id, title, question }) => (
-          <article key={id}>
-            <h3 id={`${id}-heading`}>{title}</h3>
-            <p>{question}</p>
-            <a className="button" href={interviewHref(id)} aria-describedby={`${id}-heading`}>
-              Start the interview&nbsp;→
-            </a>
-          </article>
-        ))}
-      </section>
       <p>
         The <a href={trackHref('system-design')}>System design lessons</a> explain the ideas behind
-        both: queues, limits, retries and data in more than one place.
+        them: queues, limits, retries and data in more than one place. To answer an open design
+        question in your own words, go to <a href={interviewPracticeHref}>Interview practice</a>.
       </p>
     </div>
   );
