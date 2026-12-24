@@ -6,8 +6,13 @@ import { ticketSale } from '../blueprints/catalog.ts';
 import { firstLevelId, levels } from '../bug-hunt/catalog.ts';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { incidentHref, levelHref, reviewsHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { saveChoice } from '../interview-plan/choice.ts';
 import { sections } from '../menu/places.ts';
-import { blueprintHref, interviewPracticeHref } from '../practice/practiceRoute.ts';
+import {
+  blueprintHref,
+  interviewPlanHref,
+  interviewPracticeHref,
+} from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { LandingScreen } from './LandingScreen.tsx';
@@ -51,6 +56,20 @@ describe('LandingScreen', () => {
     ]);
     expect(screen.getByText(`You’ve solved 1 of ${levels.length} bugs.`)).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Start with|first bug/ })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it.each([
+    ['a newcomer', {}, /^Start with an easy bug/],
+    ['someone who has solved a bug', { [firstLevelId]: 80 }, /^Next bug: /],
+  ])('takes %s back to their interview plan first', async (_who, scores, otherwise) => {
+    const store = inMemoryStore();
+    persistBestScores(store, scores);
+    saveChoice(store, { job: 'backend', stack: 'typescript', days: 3, minutesPerDay: 60 });
+    const { container } = render(<LandingScreen store={store} />);
+    const plan = screen.getByRole('link', { name: /^Continue your plan/ });
+    expect(plan).toHaveAttribute('href', interviewPlanHref);
+    expect(plan.nextElementSibling).toHaveAccessibleName(otherwise);
     await expectNoAxeViolations(container);
   });
 

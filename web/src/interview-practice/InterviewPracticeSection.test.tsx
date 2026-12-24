@@ -66,7 +66,7 @@ describe('the start of interview practice', () => {
   it('starts with the question marked for later', () => {
     saveMarks(store, { had: [], again: [id] });
     open();
-    expect(screen.getByRole('status')).toHaveTextContent('starting with the 1 you marked');
+    expect(screen.getByRole('status')).toHaveTextContent('starting with the one you marked');
     expect(link(/^Start with a question/)).toHaveAttribute('href', questionHref(id));
   });
 });
