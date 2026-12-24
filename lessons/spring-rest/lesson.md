@@ -82,7 +82,7 @@ A search that finds nothing returns an empty list and 200. Asking for one trail 
 
 ## Status codes worth knowing
 
-| Code | Say it when                                                                    |
+| Code | Meaning                                                                        |
 | ---- | ------------------------------------------------------------------------------ |
 | 200  | OK. It worked, and the answer is in the body.                                  |
 | 201  | Created. Something new exists, and the `Location` header says where.           |
