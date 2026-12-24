@@ -29,6 +29,6 @@
       "correct": false
     }
   ],
-  "explanation": "JSON.stringify only writes an object's own enumerable properties. A Map keeps its entries somewhere else, so stringify sees an object with no properties and writes {}. loadCart reads {} back and builds an empty Map from it. The saved probe shows the {} that went into storage. The replacer and spacing arguments change how the output is laid out; the Map still comes out as {}. Casting the parsed JSON to Cart tells TypeScript it's a Map, but at run time it's a plain object with no get or size.",
+  "explanation": "JSON.stringify only writes an object's own enumerable properties. A Map keeps its entries somewhere else, so stringify sees an object with no properties and writes {}. loadCart reads {} back and builds an empty Map from it. The recorded value of saved shows the {} that went into storage. The replacer and spacing arguments change how the output is laid out; the Map still comes out as {}. Casting the parsed JSON to Cart tells TypeScript it's a Map, but at run time it's a plain object with no get or size.",
   "bestPractice": "Before saving a Map or Set as JSON, convert it to something JSON understands, like Object.fromEntries(map) or [...map], and convert it back when you load. Check what was written with a quick look at storage or a round-trip test."
 }

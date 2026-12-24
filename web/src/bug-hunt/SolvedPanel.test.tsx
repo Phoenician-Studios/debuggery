@@ -2,6 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Recording } from '../levels/recording.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
@@ -16,11 +17,11 @@ const cleanRound: RoundState = {
   moves: ['right-line', 'right-fix'],
 };
 
-const renderPanel = (round: RoundState = cleanRound) =>
+const renderPanel = (round: RoundState = cleanRound, shown: Recording = level) =>
   render(
     <SolvedPanel
       isScored
-      level={level}
+      level={shown}
       round={round}
       next={null}
       onScoredChange={() => undefined}
@@ -43,6 +44,22 @@ describe('SolvedPanel', () => {
     expect(code).toEqual([faultLine(level), fix.snippet]);
     expect(screen.getByText(fix.summary)).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('names the kind of bug, or lists the topics when it has no name', async () => {
+    const definition = 'A boundary is one too high or one too low.';
+    const named = { ...level, pattern: { name: 'Off-by-one error', definition } };
+    const { container } = renderPanel(cleanRound, named);
+    expect(screen.getByText('Kind of bug: Off-by-one error.')).toBeInTheDocument();
+    expect(screen.getByText(definition)).toBeInTheDocument();
+    expect(screen.queryByText('What this one was about')).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    cleanup();
+
+    renderPanel(cleanRound, { ...level, pattern: undefined });
+    expect(screen.getByText('What this one was about')).toBeInTheDocument();
+    expect(screen.getByText(level.topics.join(', '))).toBeInTheDocument();
+    expect(screen.queryByText(/^Kind of bug/)).not.toBeInTheDocument();
   });
 
   it('has a way to say something is wrong with the Level', () => {

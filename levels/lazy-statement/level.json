@@ -38,6 +38,10 @@
       "correct": false
     }
   ],
-  "explanation": "findById runs in a short transaction of its own and returns a Customer whose invoices haven't been loaded. Hibernate leaves a lazy placeholder there. By the time the loop calls customer.getInvoices(), that transaction and its session have closed, so Hibernate can't run the query and throws LazyInitializationException. The probe shows the invoices were never loaded. The old app got away with it because Open Session in View kept a session open for the whole web request, and a scheduled job has no web request. Hibernate.initialize needs an open session too. A @Transactional helper called from the same class skips Spring's proxy, so it never opens one.",
+  "explanation": "findById runs in a short transaction of its own and returns a Customer whose invoices haven't been loaded. Hibernate leaves a lazy placeholder there. By the time the loop calls customer.getInvoices(), that transaction and its session have closed, so Hibernate can't run the query and throws LazyInitializationException. The recorded values show that the invoices were never loaded. The old app got away with it because Open Session in View kept a session open for the whole web request, and a scheduled job has no web request. Hibernate.initialize needs an open session too. A @Transactional helper called from the same class skips Spring's proxy, so it never opens one.",
+  "pattern": {
+    "name": "LazyInitializationException",
+    "definition": "Hibernate throws it when code reads lazily loaded data after the session that could load it has closed."
+  },
   "bestPractice": "Load what a job needs in the query you write for that job, with a fetch join or an @EntityGraph on its own repository method. Leave Open Session in View off; it only covers web requests and holds a database connection for the whole request."
 }

@@ -3,6 +3,11 @@
   "title": "Keep only what was used lately",
   "difficulty": "medium",
   "concepts": ["maps-and-sets", "caching"],
+  "pattern": {
+    "name": "LRU cache",
+    "definition": "A cache of limited size that removes the least recently used entry when it's full."
+  },
+  "terms": ["least recently used", "eviction"],
   "hints": [
     "A `Map` remembers the order its keys were added, so the first key is the one that's been there longest.",
     "Setting a key that's already in the Map doesn't move it. Deleting it first does.",

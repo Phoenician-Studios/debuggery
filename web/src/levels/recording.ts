@@ -2,6 +2,7 @@ import { z } from 'zod/mini';
 import { coloredLineSchema } from '../code/coloredLine.ts';
 import { conceptIdSchema } from '../concepts/concepts.ts';
 import { difficultySchema } from '../difficulty/difficulty.ts';
+import { patternSchema } from '../patterns/pattern.ts';
 import { filledText, positiveInt, slug } from '../schemas.ts';
 
 /** One time the program passed a Probe while it was recorded. */
@@ -71,6 +72,8 @@ const recordingShape = z.object({
   fixes: z.array(fixOptionSchema).check(z.minLength(2)),
   explanation: filledText,
   bestPractice: filledText,
+  /** What people call this kind of bug. */
+  pattern: z.optional(patternSchema),
   /** Only on JavaScript and TypeScript Levels whose tests run in the browser. */
   project: z.optional(levelProjectSchema),
 });

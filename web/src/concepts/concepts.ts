@@ -52,7 +52,7 @@ const concepts = {
   },
   percentiles: {
     name: 'Percentiles',
-    about: 'The value that a given share of the measurements don't exceed.',
+    about: 'The value that a given share of the measurements stay at or below.',
   },
   logarithms: {
     name: 'Logarithms',
@@ -89,7 +89,7 @@ const concepts = {
   configuration: { name: 'Configuration', about: 'Settings that differ between environments.' },
   persistence: { name: 'Persistence', about: 'Storing objects in a database.' },
   transactions: { name: 'Transactions', about: 'Changes that are all saved or none of them.' },
-  state: { name: 'State', about: 'The data a component remembers while it's on the screen.' },
+  state: { name: 'State', about: 'The data a component keeps while it is on the screen.' },
   effects: { name: 'Effects', about: 'Keeping something outside in step with the state.' },
   components: { name: 'Components', about: 'The parts a user interface is built from.' },
   generics: {

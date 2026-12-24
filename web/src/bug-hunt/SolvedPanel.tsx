@@ -5,6 +5,7 @@ import { StarGlyph } from '../galaxy/StarGlyph.tsx';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { Prose } from '../parts/Prose.tsx';
+import { PatternNote } from '../patterns/PatternNote.tsx';
 import { BugAndFix } from './BugAndFix.tsx';
 import { costsOf, currentScore, type RoundState } from './round.ts';
 import { chargesFor, scoringRules, type RoundCosts } from './scoring.ts';
@@ -58,8 +59,14 @@ export function SolvedPanel({ level, round, isScored, next, onScoredChange }: So
         Next time
       </PartHeading>
       <Prose>{level.bestPractice}</Prose>
-      <h3>What this one was about</h3>
-      <p className="solved__topics">{level.topics.join(', ')}</p>
+      {level.pattern ? (
+        <PatternNote label="Kind of bug" pattern={level.pattern} />
+      ) : (
+        <>
+          <h3>What this one was about</h3>
+          <p className="solved__topics">{level.topics.join(', ')}</p>
+        </>
+      )}
 
       <NextStopLink next={next} />
       {!isScored && next && (

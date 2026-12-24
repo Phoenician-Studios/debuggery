@@ -3,6 +3,11 @@
   "title": "Merge busy times in a calendar",
   "difficulty": "medium",
   "concepts": ["sorting", "references"],
+  "pattern": {
+    "name": "Merging intervals",
+    "definition": "Sorting ranges by their start and joining each one with the previous range if they overlap."
+  },
+  "terms": ["merge intervals", "overlapping intervals"],
   "hints": [
     "Sort by start time first. After that, a meeting can only overlap the block you're building right now.",
     "A short meeting can sit entirely inside a long one. What should the block's end be then?",
