@@ -1,0 +1,57 @@
+{
+  "id": "someone-elses-invoice",
+  "title": "One digit away from a stranger's invoice",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "medium",
+  "topics": ["security", "access control", "API data"],
+  "concepts": ["security", "http-apis"],
+  "minutes": 7,
+  "bugReport": "A customer changed the last digit in the link to her invoice, from 2041 to 2040, and got one that belongs to another company, with their address and prices on it. We tried it ourselves, and it works with any number as long as you're signed in. The list of invoices has only ever shown people their own.",
+  "show": ["src/invoices.ts"],
+  "leads": [
+    {
+      "file": "src/invoices.ts",
+      "line": "if (!session) return { status: 401 };",
+      "reply": "This turns away people who aren't signed in, and it works. The customer in the report was signed in."
+    },
+    {
+      "file": "src/invoices.ts",
+      "line": "if (!invoice) return { status: 404 };",
+      "reply": "This is the right answer when there's no such invoice. In the report there was one, so think about which invoices should count."
+    },
+    {
+      "file": "src/invoices.ts",
+      "line": "return { status: 200, invoice };",
+      "reply": "Somebody has to get their invoice here. By this line the decision about whether they may see it should already have been made."
+    }
+  ],
+  "fixes": [
+    {
+      "id": "look-in-own-list",
+      "summary": "Look for the number among the invoices of the company that's signed in.",
+      "snippet": "const invoice = listInvoices(session, invoices).find(\n  ({ number }) => number === params.number,\n);",
+      "correct": true
+    },
+    {
+      "id": "account-in-address",
+      "summary": "Add the company to the link, and check that the invoice was sent to it.",
+      "snippet": "const account = query.account ?? session.accountId;\nif (!invoice || invoice.accountId !== account) return { status: 404 };",
+      "correct": false
+    },
+    {
+      "id": "only-who-ordered",
+      "summary": "Only show an invoice to the person who placed the order.",
+      "snippet": "if (!invoice || invoice.orderedBy !== session.userId) return { status: 404 };",
+      "correct": false
+    },
+    {
+      "id": "refuse-with-403",
+      "summary": "Check whose invoice it is, and answer 403 if it belongs to another company.",
+      "snippet": "if (invoice.accountId !== session.accountId) return { status: 403 };",
+      "correct": false
+    }
+  ],
+  "explanation": "The code checks that you're signed in, and never checks that the invoice is yours. Those are two different questions. The first Probe shows the bike shop asking and the bakery's invoice coming back, and the second shows that 2040 isn't on the bike shop's list. The list page filtered by company, so everyone looking at the site saw only their own, but the number in a link can be changed by hand. A company name in the link can be changed just as easily, so it proves nothing. Checking who placed the order locks out colleagues. A 403 keeps the invoice closed, but it still tells a stranger which numbers exist, and with numbers in a row that gives away how many invoices you send.",
+  "bestPractice": "Put the owner in the lookup itself, so there's no moment when you hold a record that isn't theirs. Take the owner from the session, never from the request. In a database that's one more condition in the WHERE. Then write a test in which one customer asks for another's record, for every route that takes an id. Ids that are hard to guess help, but links get forwarded, so they don't replace the check."
+}

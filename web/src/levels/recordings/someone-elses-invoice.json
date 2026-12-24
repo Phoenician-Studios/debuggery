@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "id": "someone-elses-invoice",
+  "title": "One digit away from a stranger's invoice",
+  "language": "typescript",
+  "stack": "Node, TypeScript",
+  "difficulty": "medium",
+  "topics": [
+    "security",
+    "access control",
+    "API data"
+  ],
+  "concepts": [
+    "security",
+    "http-apis"
+  ],
+  "minutes": 7,
+  "bugReport": "A customer changed the last digit in the link to her invoice, from 2041 to 2040, and got one that belongs to another company, with their address and prices on it. We tried it ourselves, and it works with any number as long as you're signed in. The list of invoices has only ever shown people their own.",
+  "files": [
+    {
+      "path": "src/invoices.ts",
+      "lines": [
+        "export interface Invoice {",
+        "  number: string;",
+        "  /** The company it was sent to. */",
+        "  accountId: string;",
+        "  /** Who placed the order. */",
+        "  orderedBy: string;",
+        "  totalInCents: number;",
+        "}",
+        "",
+        "/** Who is signed in. The server reads it from the session cookie. */",
+        "export interface Session {",
+        "  userId: string;",
+        "  accountId: string;",
+        "}",
+        "",
+        "export interface Request {",
+        "  session: Session | null;",
+        "  params: { number: string };",
+        "  query: Record<string, string | undefined>;",
+        "}",
+        "",
+        "export type Answer = { status: 200; invoice: Invoice } | { status: 401 | 404 };",
+        "",
+        "/** GET /invoices: everything sent to the company you work for. */",
+        "export function listInvoices(session: Session, invoices: Invoice[]): Invoice[] {",
+        "  return invoices.filter((invoice) => invoice.accountId === session.accountId);",
+        "}",
+        "",
+        "/**",
+        " * GET /invoices/:number: one of the invoices from that list. Every colleague can open it.",
+        " * Any other number gets a 404, so nobody can find out which ones exist.",
+        " */",
+        "export function showInvoice(request: Request, invoices: Invoice[]): Answer {",
+        "  const { session, params } = request;",
+        "  if (!session) return { status: 401 };",
+        "",
+        "  const invoice = invoices.find(({ number }) => number === params.number);",
+        "  if (!invoice) return { status: 404 };",
+        "  return { status: 200, invoice };",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/invoices.ts",
+    "line": 37
+  },
+  "leads": [
+    {
+      "file": "src/invoices.ts",
+      "line": 35,
+      "reply": "This turns away people who aren't signed in, and it works. The customer in the report was signed in."
+    },
+    {
+      "file": "src/invoices.ts",
+      "line": 38,
+      "reply": "This is the right answer when there's no such invoice. In the report there was one, so think about which invoices should count."
+    },
+    {
+      "file": "src/invoices.ts",
+      "line": 39,
+      "reply": "Somebody has to get their invoice here. By this line the decision about whether they may see it should already have been made."
+    }
+  ],
+  "probes": [
+    {
+      "id": "found",
+      "label": "who asked, and whose invoice it is",
+      "file": "src/invoices.ts",
+      "line": 38,
+      "hits": [
+        {
+          "step": 1,
+          "value": "{ askedBy: 'bike-shop', sentTo: 'bakery' }"
+        }
+      ]
+    },
+    {
+      "id": "listed",
+      "label": "numbers on this customer's list",
+      "file": "src/invoices.ts",
+      "line": 39,
+      "hits": [
+        {
+          "step": 2,
+          "value": "[ '2041' ]"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "look-in-own-list",
+      "summary": "Look for the number among the invoices of the company that's signed in.",
+      "snippet": "const invoice = listInvoices(session, invoices).find(\n  ({ number }) => number === params.number,\n);",
+      "correct": true
+    },
+    {
+      "id": "account-in-address",
+      "summary": "Add the company to the link, and check that the invoice was sent to it.",
+      "snippet": "const account = query.account ?? session.accountId;\nif (!invoice || invoice.accountId !== account) return { status: 404 };",
+      "correct": false
+    },
+    {
+      "id": "only-who-ordered",
+      "summary": "Only show an invoice to the person who placed the order.",
+      "snippet": "if (!invoice || invoice.orderedBy !== session.userId) return { status: 404 };",
+      "correct": false
+    },
+    {
+      "id": "refuse-with-403",
+      "summary": "Check whose invoice it is, and answer 403 if it belongs to another company.",
+      "snippet": "if (invoice.accountId !== session.accountId) return { status: 403 };",
+      "correct": false
+    }
+  ],
+  "explanation": "The code checks that you're signed in, and never checks that the invoice is yours. Those are two different questions. The first Probe shows the bike shop asking and the bakery's invoice coming back, and the second shows that 2040 isn't on the bike shop's list. The list page filtered by company, so everyone looking at the site saw only their own, but the number in a link can be changed by hand. A company name in the link can be changed just as easily, so it proves nothing. Checking who placed the order locks out colleagues. A 403 keeps the invoice closed, but it still tells a stranger which numbers exist, and with numbers in a row that gives away how many invoices you send.",
+  "bestPractice": "Put the owner in the lookup itself, so there's no moment when you hold a record that isn't theirs. Take the owner from the session, never from the request. In a database that's one more condition in the WHERE. Then write a test in which one customer asks for another's record, for every route that takes an id. Ids that are hard to guess help, but links get forwarded, so they don't replace the check.",
+  "project": {
+    "files": {
+      "src/invoices.ts": "export interface Invoice {\n  number: string;\n  /** The company it was sent to. */\n  accountId: string;\n  /** Who placed the order. */\n  orderedBy: string;\n  totalInCents: number;\n}\n\n/** Who is signed in. The server reads it from the session cookie. */\nexport interface Session {\n  userId: string;\n  accountId: string;\n}\n\nexport interface Request {\n  session: Session | null;\n  params: { number: string };\n  query: Record<string, string | undefined>;\n}\n\nexport type Answer = { status: 200; invoice: Invoice } | { status: 401 | 404 };\n\n/** GET /invoices: everything sent to the company you work for. */\nexport function listInvoices(session: Session, invoices: Invoice[]): Invoice[] {\n  return invoices.filter((invoice) => invoice.accountId === session.accountId);\n}\n\n/**\n * GET /invoices/:number: one of the invoices from that list. Every colleague can open it.\n * Any other number gets a 404, so nobody can find out which ones exist.\n */\nexport function showInvoice(request: Request, invoices: Invoice[]): Answer {\n  const { session, params } = request;\n  if (!session) return { status: 401 };\n\n  const invoice = invoices.find(({ number }) => number === params.number);\n  if (!invoice) return { status: 404 };\n  return { status: 200, invoice };\n}\n",
+      "test/invoices.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { showInvoice, type Invoice } from '../src/invoices.ts';\n\nconst invoices: Invoice[] = [\n  { number: '2040', accountId: 'bakery', orderedBy: 'rosa', totalInCents: 48_000 },\n  { number: '2041', accountId: 'bike-shop', orderedBy: 'theo', totalInCents: 12_500 },\n];\n\ntest(\"changing the number in the link doesn't open another company's invoice\", () => {\n  const answer = showInvoice(\n    {\n      session: { userId: 'theo', accountId: 'bike-shop' },\n      params: { number: '2040' },\n      query: {},\n    },\n    invoices,\n  );\n\n  assert.notEqual(answer.status, 200);\n});\n",
+      "test/invoices-hidden.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { showInvoice, type Invoice, type Session } from '../src/invoices.ts';\n\nconst bakeryInvoice: Invoice = {\n  number: '310',\n  accountId: 'bakery',\n  orderedBy: 'rosa',\n  totalInCents: 9_900,\n};\nconst invoices = [bakeryInvoice];\nconst rosa: Session = { userId: 'rosa', accountId: 'bakery' };\nconst theo: Session = { userId: 'theo', accountId: 'bike-shop' };\n\nconst open = (session: Session | null, number: string, query = {}) =>\n  showInvoice({ session, params: { number }, query }, invoices);\n\ntest('customers can still open their own invoice', () => {\n  assert.deepEqual(open(rosa, '310'), { status: 200, invoice: bakeryInvoice });\n});\n\ntest('a colleague who didn’t place the order can open it too', () => {\n  const colleague: Session = { userId: 'sam', accountId: 'bakery' };\n  assert.deepEqual(open(colleague, '310'), { status: 200, invoice: bakeryInvoice });\n});\n\ntest('naming the other company in the address changes nothing', () => {\n  assert.deepEqual(open(theo, '310', { account: 'bakery' }), { status: 404 });\n});\n\ntest(\"an invoice of another company looks the same as one that doesn't exist\", () => {\n  assert.deepEqual(open(theo, '310'), open(theo, '999'));\n  assert.deepEqual(open(theo, '999'), { status: 404 });\n});\n\ntest('you still have to be signed in', () => {\n  assert.deepEqual(open(null, '310'), { status: 401 });\n});\n"
+    },
+    "visibleTests": [
+      "test/invoices.test.ts"
+    ],
+    "hiddenTests": [
+      "test/invoices-hidden.test.ts"
+    ]
+  }
+}
