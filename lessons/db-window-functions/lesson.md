@@ -31,7 +31,7 @@ With `group by`, there would be three rows. Here, all five are still there, and 
 
 ## The best of each group
 
-"The best screening of each film" is one of the most common interview questions about SQL. Number the rows within each film, best first, and keep number 1.
+"The best screening of each film" is a common interview question. Number the rows within each film, best first, and keep number 1.
 
 ```sql
 create table screening (id int primary key, film text, hall text, sold int);
