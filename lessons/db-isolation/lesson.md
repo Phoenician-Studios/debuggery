@@ -1,4 +1,4 @@
-> An **isolation level** is the setting that decides how much a transaction notices of what other transactions do while it runs.
+> An **isolation level** is the setting that decides which changes by other transactions a transaction can see while it runs.
 
 A transaction groups steps, so that they all happen or none do. It starts with `begin`. `commit` makes its changes final and shows them to everyone, and `rollback` throws them away.
 

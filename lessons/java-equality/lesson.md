@@ -1,6 +1,6 @@
-> **Equality** in Java comes in two kinds. `==` is true when two references point to the same object, and `equals` is true when two objects represent the same value.
+> **Equality** in Java comes in two kinds. `==` is true when two references point to the same object. `equals` is true when two objects represent the same value, provided that their class defines what that means.
 
-Most of the time you want `equals`. Primitives such as `int` aren't objects, so for those `==` compares the values.
+Most of the time you want `equals`. `String`, `Integer`, `LocalDate` and records define it by value. A class that doesn't inherits `equals` from `Object`, which gives the same answer as `==`. Primitives such as `int` aren't objects, so for those `==` compares the values.
 
 ```java
 void main() {
