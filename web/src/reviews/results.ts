@@ -7,9 +7,11 @@ export function describeFound({ points }: Pick<Assessment, 'points'>): string {
   const problems = points.filter(({ point }) => point.severity !== 'nit');
   const found = problems.filter(({ outcome }) => outcome !== 'missed').length;
   if (problems.length === 0) return 'This pull request had no problems to find';
+  if (problems.length === 1 && found === 0) return 'There was one problem to find';
   if (found === problems.length) {
     return problems.length === 1 ? 'You found the problem' : `You found all ${found} problems`;
   }
+  if (found === 0) return `There were ${problems.length} problems to find`;
   return `You found ${found} of the ${problems.length} problems`;
 }
 

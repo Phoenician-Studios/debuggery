@@ -14,12 +14,18 @@ const assessed = (...comments: PlayerComment[]) => assess(sampleReview, { commen
 const clean = assess({ ...sampleReview, points: [] }, { comments: [] });
 
 it('says how many problems were found, without the nit', () => {
-  expect(describeFound(assessed())).toBe('You found 0 of the 2 problems');
+  expect(describeFound(assessed())).toBe('There were 2 problems to find');
   expect(describeFound(assessed(on(1, 'security'), on(3, 'taste')))).toBe(
     'You found 1 of the 2 problems',
   );
   expect(describeFound(assessed(on(1, 'correctness'), on(2, 'missing-test')))).toBe(
     'You found all 2 problems',
+  );
+  const [onlyPoint] = sampleReview.points;
+  const single = { ...sampleReview, points: onlyPoint ? [onlyPoint] : [] };
+  expect(describeFound(assess(single, { comments: [] }))).toBe('There was one problem to find');
+  expect(describeFound(assess(single, { comments: [on(1, 'correctness')] }))).toBe(
+    'You found the problem',
   );
   expect(describeFound(clean)).toBe('This pull request had no problems to find');
 });
