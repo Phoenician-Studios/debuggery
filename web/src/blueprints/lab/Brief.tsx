@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { lessonHref } from '../../practice/practiceRoute.ts';
 import { designStepsLessonId } from '../../system-design/designSteps.ts';
-import { FoldingStep, goToStep } from './StepSection.tsx';
+import { FoldingStep, goToStep } from '../../system-design/StepSection.tsx';
 
 interface BriefProps {
   /** After a run the player is busy with the design, so what they've read folds away. */

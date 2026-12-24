@@ -15,6 +15,8 @@ describe('parsePracticeRoute', () => {
     [problemsHref, { screen: 'problems' }],
     [problemHref('two-things'), { screen: 'problem', problemId: 'two-things' }],
     [blueprintHref('ticket-sale'), { screen: 'blueprint', blueprintId: 'ticket-sale' }],
+    ['#/interviews/news-feed', { screen: 'interview', interviewId: 'news-feed' }],
+    ['#/interviews', null],
     ['#/blueprints', null],
     [learnHref, { screen: 'learn' }],
     ['#/lessons', { screen: 'learn' }],

@@ -4,6 +4,7 @@ import { countSolve, countStart } from '../../play-counts/countPlay.ts';
 import { PartHeading } from '../../parts/PartHeading.tsx';
 import { labsHref } from '../../practice/practiceRoute.ts';
 import { usePageHeading } from '../../practice/usePageHeading.ts';
+import { Step } from '../../system-design/StepSection.tsx';
 import { Workspace } from '../../workspace/Workspace.tsx';
 import { saveSolvedBlueprint } from '../solved.ts';
 import { Brief } from './Brief.tsx';
@@ -26,7 +27,6 @@ import {
   type Session,
   type SessionAction,
 } from './session.ts';
-import { Step } from './StepSection.tsx';
 import { TargetList } from './TargetList.tsx';
 import { useReplay } from './useReplay.ts';
 import { useReports } from './useReports.ts';

@@ -73,6 +73,15 @@ describe('the ticket sale', () => {
     expect(missed({ ...waitingRoom, holdMinutes }, openingNight)).toEqual([]);
   });
 
+  it.each([8, 12])('is fine with open doors and a seat kept for %i minutes', (holdMinutes) => {
+    expect(missed({ ...openDoors, holdMinutes }, openingNight)).toEqual([]);
+    expect(missed({ ...openDoors, holdMinutes }, secondNight)).toEqual([]);
+  });
+
+  it('can’t keep a seat for 20 minutes with open doors, because the others have left by then', () => {
+    expect(missed({ ...openDoors, holdMinutes: 20 }, openingNight)).toEqual(['sells']);
+  });
+
   it('only shows on the second night that there was no spare server', () => {
     const noSpare = { ...waitingRoom, servers: 2 };
     expect(missed(noSpare, openingNight)).toEqual([]);
