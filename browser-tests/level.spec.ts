@@ -1,12 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
-import type { Recording } from '../web/src/levels/recording.ts';
+import { readRecording } from './levels.ts';
 import { expectNoAxeViolations, test } from './site.ts';
-
-function readRecording(levelId: string): Recording {
-  const file = new URL(`../web/src/levels/recordings/${levelId}.json`, import.meta.url);
-  return JSON.parse(readFileSync(file, 'utf8')) as Recording;
-}
 
 test('plays the first Level from the home page to the explanation', async ({ page }) => {
   await page.goto('/');
