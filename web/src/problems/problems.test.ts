@@ -74,3 +74,19 @@ describe('the question about time and space complexity', () => {
     );
   });
 });
+
+describe('the question at the end of a Problem', () => {
+  const complexity = '### Time and space complexity';
+  const followUp = '### A follow-up question';
+
+  it.each(wholeProblems.map(({ id, approach }) => [id, approach] as const))(
+    'comes last in %s, with its points folded away',
+    (_id, approach) => {
+      const last = approach.slice(approach.lastIndexOf('\n### ') + 1);
+      const isFollowUp = last.startsWith(followUp);
+      expect(isFollowUp || last.startsWith(complexity)).toBe(true);
+      expect(last).toMatch(/\?\*\*\n\n<details>\n<summary>What a good answer covers<\/summary>/);
+      expect(last.trimEnd()).toMatch(/<\/details>$/);
+    },
+  );
+});
