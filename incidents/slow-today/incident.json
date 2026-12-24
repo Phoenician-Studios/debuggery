@@ -28,6 +28,12 @@
     "Today at Airport": "The newest and busiest site. Its Today page is quick.",
     "Month at Elm Road": "The same site as the first plan, but the page that shows the whole month."
   },
+  "acceptedLines": [
+    "return this.db.query<Session>(",
+    "`select charger, started_at::text as \"startedAt\", kwh::float",
+    "from charging_sessions",
+    "[siteId, day],"
+  ],
   "leads": [
     {
       "file": "src/refresh.ts",

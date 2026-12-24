@@ -2,15 +2,18 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { firstLoadAssets, firstLoadBudgetKb, firstLoadProblem } from './firstLoad.ts';
+import { pagePolicyProblems } from './pagePolicy.ts';
 import { playerCodePolicyProblems } from './playerCodePolicy.ts';
 
 const dist = fileURLToPath(new URL('../../dist/', import.meta.url));
-const problems = playerCodePolicyProblems(
-  readFileSync(`${dist}_headers`, 'utf8'),
-  readdirSync(`${dist}assets`),
-);
+const headers = readFileSync(`${dist}_headers`, 'utf8');
+const html = readFileSync(`${dist}index.html`, 'utf8');
+const problems = [
+  ...playerCodePolicyProblems(headers, readdirSync(`${dist}assets`)),
+  ...pagePolicyProblems(headers, html),
+];
 
-const assets = firstLoadAssets(readFileSync(`${dist}index.html`, 'utf8'));
+const assets = firstLoadAssets(html);
 if (assets.length === 0) problems.push("Couldn't find any scripts or styles in index.html.");
 const firstLoadBytes = ['index.html', ...assets]
   .map((file) => gzipSync(readFileSync(dist + file)).length)

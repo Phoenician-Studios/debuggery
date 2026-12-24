@@ -47,6 +47,15 @@ describe('investigate', () => {
     expect(currentScore(guessed)).toBe(90);
   });
 
+  it('counts the rest of the faulty statement as the cause', () => {
+    const { file } = incident.fault;
+    const lines = incident.files.find(({ path }) => path === file)?.lines ?? [];
+    const line = lines.findIndex((code) => code.includes('provider.charge({')) + 1;
+    const state = play({ type: 'accuse-line', line: { file, line } });
+    expect(state.stage).toBe('pick-the-fix');
+    expect(currentScore(state)).toBe(100);
+  });
+
   it('charges once for the same wrong line or fix', () => {
     expect(currentScore(play(accuse(1), accuse(1)))).toBe(90);
     expect(currentScore(play(rightLine, wrongFix, wrongFix))).toBe(85);

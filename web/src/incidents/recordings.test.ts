@@ -103,4 +103,23 @@ describe('the numbers in an impact', () => {
     const sessions = Number(sites.find(({ name }) => name === 'Elm Road')?.sessions);
     expect(explanation).toContain(`${sessions.toLocaleString('en-US')} of them`);
   });
+
+  it('has what the theater owes people who paid for nothing', async () => {
+    const { impact, records: payments } = await rowsOf('empty-gift-card', 'payments');
+    const { records: bookings } = await rowsOf('empty-gift-card', 'bookings');
+    const forNothing = payments.filter(
+      ({ id }) => !bookings.some(({ payment_id }) => payment_id === id),
+    );
+    const cents = forNothing.reduce((sum, { amount_cents }) => sum + Number(amount_cents), 0);
+    expect(new Set(forNothing.map(({ card }) => card)).size).toBe(3);
+    expect(impact).toContain(`Three customers paid ${cents / 100} dollars`);
+  });
+
+  it('has how many people the pool turned away', async () => {
+    const { impact, logs } = await loadIncident('members-only-pool');
+    const refused = logs.filter(({ message }) => message === 'booking refused');
+    expect(refused).toHaveLength(5);
+    expect(refused.every(({ fields }) => fields.member === 'no')).toBe(true);
+    expect(impact).toMatch(/^Five people without a card/);
+  });
 });

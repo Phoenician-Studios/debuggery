@@ -1,7 +1,7 @@
 {
   "id": "react-memo",
   "track": "react",
-  "order": 9,
+  "order": 12,
   "stage": "drawing-too-often",
   "buildsOn": ["react-state"],
   "title": "Memoization",

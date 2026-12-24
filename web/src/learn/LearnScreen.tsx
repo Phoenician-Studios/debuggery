@@ -42,14 +42,16 @@ export function LearnScreen({ readIds, store }: LearnScreenProps) {
       </h1>
       <p>Short lessons, each about one idea. Every example shows what it prints.</p>
       {next && <KeepReading lesson={next} />}
-      <PageFinder
-        search={search}
-        onSearch={setSearch}
-        found={findPages(search, searchedSubjects)}
-        foundProblems={findProblems(search)}
-      />
-      <DepthChoice depth={depth} onChange={chooseDepth} />
-      {readIds.length === 0 && (!depth || depth === 'basics') && <FirstLesson />}
+      {readIds.length === 0 && <FirstLesson />}
+      <div className="learn__tools">
+        <PageFinder
+          search={search}
+          onSearch={setSearch}
+          found={findPages(search, searchedSubjects)}
+          foundProblems={findProblems(search)}
+        />
+        <DepthChoice depth={depth} onChange={chooseDepth} />
+      </div>
       <div className="categories">
         {categories.map((category) => (
           <CategoryPanel key={category.id} category={category} depth={depth} readIds={readIds} />
@@ -82,13 +84,13 @@ function KeepReading({ lesson }: { lesson: LessonSpec }) {
     <p className="learn__next">
       <span>You were reading {findTrack(lesson.track).name}.</span>
       <a className="button" href={lessonHref(lesson.id)}>
-        Continue with {lesson.title} →
+        Continue with {lesson.title}&nbsp;→
       </a>
     </p>
   );
 }
 
-/** For somebody who hasn't read anything. It's below the choice, which would move otherwise. */
+/** For somebody who hasn't read anything. */
 function FirstLesson() {
   const [first] = lessons;
   if (!first) return null;
@@ -96,7 +98,7 @@ function FirstLesson() {
     <p className="learn__next">
       <span>New to programming? Start at the beginning.</span>
       <a className="button" href={lessonHref(first.id)}>
-        Start with {first.title} →
+        Start with {first.title}&nbsp;→
       </a>
     </p>
   );

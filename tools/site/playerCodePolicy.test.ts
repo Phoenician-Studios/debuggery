@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { playerCodePolicyProblems } from './playerCodePolicy.ts';
 
-const rule = "/assets/worker-*\n  Content-Security-Policy: connect-src 'none'\n";
+const rule =
+  "/assets/worker-*\n  ! Content-Security-Policy\n  Content-Security-Policy: connect-src 'none'\n";
 const assets = ['index-abc.js', 'worker-abc.js'];
 
 describe('playerCodePolicyProblems', () => {
@@ -15,8 +16,15 @@ describe('playerCodePolicyProblems', () => {
 
   it.each([
     ['is missing', ''],
+    [
+      'keeps the policy of the pages',
+      "/assets/worker-*\n  Content-Security-Policy: connect-src 'none'\n",
+    ],
     ['is empty', '/assets/worker-*\n'],
-    ['allows requests', "/assets/worker-*\n  Content-Security-Policy: connect-src 'self'\n"],
+    [
+      'allows requests',
+      "/assets/worker-*\n  ! Content-Security-Policy\n  Content-Security-Policy: connect-src 'self'\n",
+    ],
     [
       'belongs to another path',
       "/assets/worker-*\n  X-Robots-Tag: none\n/other\n  Content-Security-Policy: connect-src 'none'\n",

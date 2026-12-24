@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
-import type { FixTest } from '../../web/src/incidents/recording.ts';
+import type { TestResult } from './testResult.ts';
 
 const reporter = fileURLToPath(new URL('./testReporter.mjs', import.meta.url));
 const resultsFile = 'test-results.ndjson';
@@ -22,14 +22,11 @@ export function reportingEnv(projectDir: string): Record<string, string> {
   };
 }
 
-/** What each Hidden test said in the last run, failed ones first. */
-export async function hiddenTestResults(projectDir: string): Promise<FixTest[]> {
+/** What each test said in the last run. */
+export async function nodeTestResults(projectDir: string): Promise<TestResult[]> {
   const written = await readFile(join(projectDir, resultsFile), 'utf8');
   return written
     .split('\n')
     .filter(Boolean)
-    .map((line) => resultSchema.parse(JSON.parse(line)))
-    .filter(({ file }) => file.includes('.hidden.test.'))
-    .map(({ name, passed }) => ({ name, passed }))
-    .sort((a, b) => Number(a.passed) - Number(b.passed));
+    .map((line) => resultSchema.parse(JSON.parse(line)));
 }

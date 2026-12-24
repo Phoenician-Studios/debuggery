@@ -1,7 +1,7 @@
 {
   "id": "react-forms",
   "track": "react",
-  "order": 5,
+  "order": 8,
   "stage": "real-screens",
   "buildsOn": ["react-state"],
   "title": "Forms and actions",

@@ -4,7 +4,7 @@
   "language": "typescript",
   "stack": "Node, TypeScript, SQLite",
   "difficulty": "medium",
-  "topics": ["databases", "two people at once"],
+  "topics": ["databases", "concurrency"],
   "concepts": ["transactions", "concurrency"],
   "minutes": 15,
   "alert": {
@@ -28,6 +28,7 @@
     "schedules": "The schedule everyone sees, as it is now. There's one row for each Saturday.",
     "saves": "A copy of the schedule after every save, and who saved it. version is the one the save made. based_on is the one that coordinator's page had when they made their changes."
   },
+  "acceptedLines": ["const { changes } = this.db", ".run(JSON.stringify(shifts), id);"],
   "leads": [
     {
       "file": "src/schedules.ts",
@@ -147,7 +148,7 @@
     }
   ],
   "impact": "Femi, Hana and Noor disappeared from Saturday's evening shift twice, and Jonah was back on the morning shift after being taken off it. The schedule for the Saturday before had lost Ines the same way.",
-  "explanation": "Nobody deleted anyone. Omar opened the schedule at 9:00 and left the page open. Lucia added three people from another computer. When Omar's page next saved, it sent the whole schedule as his page knew it, without Lucia's three, and the server put that in place of the newer one. The page did send the version it started from, and it knew what to do if the server said no. But the UPDATE never looked at that version, so the server never said no.",
+  "explanation": "Nobody deleted anyone. Omar opened the schedule at 9:00 and left the page open. Lucia added three people from another computer. When Omar's page next saved, it sent the whole schedule as his page knew it, without Lucia's three, and the server put that in place of the newer one. When one save overwrites another without anyone noticing, it's called a lost update. The page did send the version it started from, and it knew what to do if the server said no. But the UPDATE never looked at that version, so the server never said no.",
   "bestPractice": "When people can edit the same thing, a save should say which version it started from, and the database should refuse it if that isn't the newest one. Then decide what happens next: make the changes again on the new version, or show the person both. This is called optimistic locking.",
   "timeline": [
     {

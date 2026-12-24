@@ -6,7 +6,8 @@
   "topics": [
     "payments",
     "retries",
-    "timeouts"
+    "timeouts",
+    "idempotency"
   ],
   "concepts": [
     "idempotency",
@@ -173,7 +174,7 @@
     }
   ],
   "impact": "Priya, Lucia and Femi each paid twice for one order. Together they're owed $225.00.",
-  "explanation": "When we give up on a slow request, we stop waiting, but the provider doesn't stop working. No answer means we don't know what happened, not that nothing did. Trying again is only safe if the provider can tell it's the same payment, and that's the job of the idempotency key. Ours was made inside the loop, so each try looked like a new payment. With a 10-second limit almost every first try had time to answer, so nobody noticed. Deploy 413 cut the limit to 2 seconds, and a busy evening did the rest.",
+  "explanation": "When we give up on a slow request, we stop waiting, but the provider doesn't stop working. No answer means we don't know what happened, not that nothing did. Trying again is only safe if the provider can tell it's the same payment, and that's the job of the idempotency key. An operation is idempotent when doing it more than once has the same effect as doing it once. Ours was made inside the loop, so each try looked like a new payment. With a 10-second limit almost every first try had time to answer, so nobody noticed. Deploy 413 cut the limit to 2 seconds, and a busy evening did the rest.",
   "bestPractice": "Before you retry anything that costs money, sends something or adds a row, ask what happens if the first try worked and you never heard. Make the key when the work is decided, not when the request is sent, and reuse it for every try.",
   "timeline": [
     {
@@ -401,6 +402,12 @@
     "file": "src/payments.ts",
     "line": 35
   },
+  "acceptedLines": [
+    {
+      "file": "src/payments.ts",
+      "line": 31
+    }
+  ],
   "leads": [
     {
       "file": "src/config.ts",

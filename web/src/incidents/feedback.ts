@@ -12,7 +12,7 @@ export function describeLatest({ moves, reply }: Pick<Investigation, 'moves' | '
 const verdicts: Partial<Record<Move, string>> = {
   hint: 'Hint opened.',
   lead: 'Not quite.',
-  'wrong-line': 'That line is fine.',
+  'wrong-line': 'That isn’t the line that causes it.',
   'right-line': 'That’s the cause. Now pick a fix.',
   'wrong-fix': 'That fix still fails the hidden tests.',
   'right-fix': 'Fixed. All the tests pass.',
