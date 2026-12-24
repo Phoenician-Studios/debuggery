@@ -1,0 +1,85 @@
+import { useState } from 'react';
+import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import { LostScreen } from '../LostScreen.tsx';
+import { interviewPracticeHref, questionHref } from '../practice/practiceRoute.ts';
+import { findQuestion, questions, subjects } from './catalog.ts';
+import { InterviewPracticeScreen } from './InterviewPracticeScreen.tsx';
+import { nextQuestion, questionsAbout } from './practiceOrder.ts';
+import { questionId, type QuestionSubject } from './question.ts';
+import { QuestionScreen } from './QuestionScreen.tsx';
+import {
+  loadChosenSubjects,
+  loadMarks,
+  saveChosenSubjects,
+  saveMarks,
+  withMark,
+  type SelfMark,
+} from './selfMarks.ts';
+import '../practice/practice.css';
+import './interview-practice.css';
+
+interface InterviewPracticeSectionProps {
+  /** Which question is open. Without one, this is the page where practice starts. */
+  questionId?: string;
+  store: KeyValueStore;
+}
+
+/** Keeps track of one round of questions, from choosing the subjects to the last answer. */
+export default function InterviewPracticeSection({
+  questionId: openId,
+  store,
+}: InterviewPracticeSectionProps) {
+  const [chosen, setChosen] = useState<readonly QuestionSubject[]>(() => {
+    const saved = loadChosenSubjects(store);
+    return subjects.filter((subject) => saved.includes(subject));
+  });
+  const [marks, setMarks] = useState(() => loadMarks(store));
+  const [askedIds, setAskedIds] = useState<readonly string[]>([]);
+  const inRound = questionsAbout(questions, chosen);
+
+  if (openId === undefined) {
+    const isOver = askedIds.length > 0 && !nextQuestion(inRound, marks, askedIds);
+    const first = nextQuestion(inRound, marks, []);
+    return (
+      <InterviewPracticeScreen
+        chosen={chosen}
+        onChoose={(subjectIds) => {
+          setChosen(subjectIds);
+          setAskedIds([]);
+          saveChosenSubjects(store, subjectIds);
+        }}
+        questionCount={inRound.length}
+        againCount={inRound.filter((question) => marks.again.includes(questionId(question))).length}
+        isOver={isOver}
+        startHref={first ? questionHref(questionId(first)) : interviewPracticeHref}
+        onStart={() => setAskedIds([])}
+      />
+    );
+  }
+
+  const question = findQuestion(openId);
+  if (!question) {
+    return (
+      <LostScreen
+        message="There’s no question at this address."
+        nearby={{ name: 'Interview practice', href: interviewPracticeHref }}
+      />
+    );
+  }
+
+  const next = nextQuestion(inRound, marks, [...askedIds, openId]);
+  return (
+    <QuestionScreen
+      key={openId}
+      question={question}
+      nextHref={next && questionHref(questionId(next))}
+      onLeave={(mark?: SelfMark) => {
+        setAskedIds([...askedIds, openId]);
+        if (!mark) return;
+        const updated = withMark(marks, openId, mark);
+        setMarks(updated);
+        saveMarks(store, updated);
+      }}
+    />
+  );
+}

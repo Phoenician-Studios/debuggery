@@ -39,3 +39,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0033](0033-solved-bugs-lead-to-lessons.md)                 | A solved bug leads to its lesson, and a lesson leads to a bug                    | Accepted                        |
 | [0034](0034-interviews-are-compared-not-scored.md)          | A Practice interview is compared by the player, and never scored                 | Accepted                        |
 | [0035](0035-lessons-have-pages-of-their-own.md)             | Lessons have pages of their own, written by the build                            | Accepted                        |
+| [0036](0036-interview-practice.md)                          | Questions are practiced out loud, and the player marks how it went               | Accepted                        |

@@ -7,6 +7,7 @@ import {
   parsePracticeRoute,
   problemHref,
   problemsHref,
+  questionHref,
   trackHref,
 } from './practiceRoute.ts';
 
@@ -16,7 +17,9 @@ describe('parsePracticeRoute', () => {
     [problemHref('two-things'), { screen: 'problem', problemId: 'two-things' }],
     [blueprintHref('ticket-sale'), { screen: 'blueprint', blueprintId: 'ticket-sale' }],
     ['/#/interviews/news-feed', { screen: 'interview', interviewId: 'news-feed' }],
-    ['/#/interviews', null],
+    ['/#/interviews', { screen: 'interview-practice' }],
+    [questionHref('lesson/closures'), { screen: 'question', questionId: 'lesson/closures' }],
+    ['/#/interviews/questions/video/closures', null],
     ['/#/blueprints', null],
     [learnHref, { screen: 'learn' }],
     ['/#/lessons', { screen: 'learn' }],
