@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../../bug-hunt/progress.ts';
@@ -162,7 +162,7 @@ describe('the ticket sale', { timeout: simulationTimeout }, () => {
     await user.click(screen.getByLabelText('The database'));
     await user.click(screen.getByRole('button', { name: 'Run the evening' }));
     const heading = await screen.findByRole('heading', { name: /2 of 5 targets met/ });
-    expect(heading).toHaveFocus();
+    await waitFor(() => expect(heading).toHaveFocus());
     const findings = screen.getByRole('region', { name: 'What broke, in order' });
     expect(findings).toHaveTextContent('You thought: the database.');
     expect(within(findings).getAllByRole('listitem')[0]).toHaveTextContent('The servers');

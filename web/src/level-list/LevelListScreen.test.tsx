@@ -35,7 +35,8 @@ const solve = (...ids: string[]) =>
 it('shows a few Levels of each difficulty, every one on request, and where to start', async () => {
   const user = userEvent.setup();
   const { container } = render(<App />);
-  expect(await screen.findByRole('heading', { name: 'Bug Hunt' })).toHaveFocus();
+  const heading = await screen.findByRole('heading', { name: 'Bug Hunt' });
+  await waitFor(() => expect(heading).toHaveFocus());
   expect(rows().length).toBeLessThan(levels.length / 2);
   await expectNoAxeViolations(container);
 
@@ -113,7 +114,8 @@ it('leads back from a Level to the same row of the same list', async () => {
   goTo(levelHref('free-shipping-zero'));
   expect(await screen.findByRole('link', { name: '← All bugs' })).toHaveAttribute('href', filtered);
   goTo(filtered);
-  expect(await screen.findByRole('link', { name: /^Free shipping.*Everything/ })).toHaveFocus();
+  const link = await screen.findByRole('link', { name: /^Free shipping.*Everything/ });
+  await waitFor(() => expect(link).toHaveFocus());
 });
 
 it('shows the row of the Level that was left, even among the hidden ones', async () => {
@@ -125,7 +127,8 @@ it('shows the row of the Level that was left, even among the hidden ones', async
   render(<App />);
   await screen.findByRole('heading', { name: last.title });
   goTo(levelListHref);
-  expect(await screen.findByRole('link', { name: new RegExp(`^${last.title}`) })).toHaveFocus();
+  const link = await screen.findByRole('link', { name: new RegExp(`^${last.title}`) });
+  await waitFor(() => expect(link).toHaveFocus());
 });
 
 it('keeps what was just typed when a Level is opened right away', async () => {

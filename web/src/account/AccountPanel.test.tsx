@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { AccountPanel } from './AccountPanel.tsx';
@@ -67,7 +67,8 @@ describe('AccountPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     rerender(<AccountPanel account={signedOut} />);
 
-    expect(await screen.findByText('You’re signed out.')).toHaveFocus();
+    const message = await screen.findByText('You’re signed out.');
+    await waitFor(() => expect(message).toHaveFocus());
     expect(signOut).toHaveBeenCalledOnce();
   });
 
