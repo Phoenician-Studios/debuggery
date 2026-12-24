@@ -77,6 +77,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         depth: 'everyday',
       },
       {
+        id: 'talking-to-a-server',
+        name: 'Talking to a server',
+        goal: 'Send a request, read the answer, and explain cookies, caching and CORS.',
+        depth: 'everyday',
+      },
+      {
         id: 'patterns',
         name: 'Patterns for coding problems',
         goal: 'See which of four shapes a new problem has, and start from there.',
