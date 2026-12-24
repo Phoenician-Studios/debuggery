@@ -17,6 +17,7 @@ let log: ReturnType<typeof vi.spyOn>;
 beforeEach(async () => {
   log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
   await env.DB.prepare('DELETE FROM players').run();
+  await env.DB.prepare('DELETE FROM feedback').run();
 });
 
 afterEach(() => {
@@ -40,8 +41,20 @@ it('deletes players unused for two years, with their progress, and old sessions'
     event: 'clean-up',
     deletedPlayers: 1,
     deletedSessions: 2,
+    deletedFeedback: 0,
     durationMs: expect.any(Number),
   });
+});
+
+it('deletes feedback 90 days after it was sent', async () => {
+  await env.DB.exec(
+    "INSERT INTO feedback (id, kind, message, sent_at) VALUES ('old', 'idea', 'Hi', '2028-12-10T03:59:00.000Z'), ('recent', 'idea', 'Hi', '2028-12-10T04:01:00.000Z')",
+  );
+  await runCleanUp();
+
+  const { results } = await env.DB.prepare('SELECT id FROM feedback').all();
+  expect(results).toEqual([{ id: 'recent' }]);
+  expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toMatchObject({ deletedFeedback: 1 });
 });
 
 it('logs the failure and lets Cloudflare see it when the database is broken', async () => {

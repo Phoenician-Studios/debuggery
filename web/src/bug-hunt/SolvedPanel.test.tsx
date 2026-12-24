@@ -45,6 +45,14 @@ describe('SolvedPanel', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('has a way to say something is wrong with the Level', () => {
+    renderPanel();
+    expect(screen.getByRole('link', { name: 'Something wrong with this one?' })).toHaveAttribute(
+      'href',
+      `#/feedback/bug-hunt/${level.id}`,
+    );
+  });
+
   it('says when nothing cost any points', () => {
     renderPanel();
     expect(screen.getByRole('heading', { name: 'Solved, 100/100' })).toHaveFocus();

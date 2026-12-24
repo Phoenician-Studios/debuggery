@@ -203,6 +203,22 @@ main {
   display: none;
 }
 
+.site-footer__links {
+  display: flex;
+  justify-content: flex-end;
+  gap: 1.5rem;
+  padding: 1rem 1.5rem 1.5rem;
+}
+
+.site-footer__links a {
+  padding: 0.5rem 0;
+  color: var(--ink-soft);
+}
+
+.site-footer__links a:hover {
+  color: var(--ink);
+}
+
 /* The header in index.html. The web fonts would hold up the app on a slow connection. */
 .site-header--waiting * {
   font-family: system-ui, sans-serif;
@@ -212,6 +228,10 @@ main {
 @media (width < 48rem) {
   .site-header {
     padding: 0 1.25rem;
+  }
+
+  .site-footer__links {
+    padding-inline: 1.25rem;
   }
 
   .site-header__nav {
@@ -265,7 +285,8 @@ main {
     scroll-padding-bottom: calc(var(--menu-height) + 1rem);
   }
 
-  .site-header[data-workspace='false'] ~ main {
+  .site-header[data-workspace='false'] ~ main:last-child,
+  .site-footer {
     padding-bottom: var(--menu-height);
   }
 }
@@ -955,12 +976,14 @@ main {
   color: var(--ink-soft);
 }
 
-.star-index__privacy {
+.star-index__links {
+  display: flex;
+  gap: 1.5rem;
   margin: 1.5rem 0 0;
   font-size: 0.9rem;
 }
 
-.star-index__privacy a {
+.star-index__links a {
   color: var(--ink-soft);
 }
 
@@ -1979,7 +2002,7 @@ main {
   text-transform: uppercase;
 }
 
-.solved__scored {
+.solved__aside {
   display: block;
   width: fit-content;
   margin: 0.75rem 0 0;
@@ -1987,7 +2010,7 @@ main {
   color: var(--ink-soft);
 }
 
-.solved__scored:hover {
+.solved__aside:hover {
   color: var(--ink);
 }
 

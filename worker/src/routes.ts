@@ -7,6 +7,7 @@ import {
   signOut,
 } from './account.ts';
 import type { Env } from './env.ts';
+import { receiveFeedback } from './feedback.ts';
 import { health } from './health.ts';
 import { clearProgress, syncProgress } from './progress.ts';
 
@@ -27,6 +28,7 @@ const routes: Route[] = [
   { method: 'POST', path: '/api/account/delete', handle: deleteAccount },
   { method: 'POST', path: '/api/progress', handle: syncProgress },
   { method: 'POST', path: '/api/progress/reset', handle: clearProgress },
+  { method: 'POST', path: '/api/feedback', handle: receiveFeedback },
 ];
 
 export type Match =
