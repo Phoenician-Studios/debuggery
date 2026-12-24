@@ -1,4 +1,4 @@
-> A **DOM event** is a signal from the browser that something happened on the page, such as a click or a key press. It's sent to one element, and the elements around that one can hear it too.
+> A **DOM event** is a signal that something happened on the page, such as a click or a key press. It's sent to one element, and the elements around that one can hear it too.
 
 `addEventListener` registers a function, called a listener, for one type of event on one element. The browser calls it with an object that describes what happened.
 
@@ -101,9 +101,9 @@ Be careful with `stopPropagation()`. Code further up may rely on hearing every c
 
 ## What surprises people
 
-- **Not every event bubbles.** `focus`, `blur`, `mouseenter` and `mouseleave` don't. To delegate, listen for `focusin`, `focusout`, `mouseover` and `mouseout`, which do.
-- **Removing needs the same function.** `removeEventListener` with a new arrow function removes nothing, because it's a different function. Keep a reference to the first one, or pass a `signal` and abort it.
-- **Some listeners can't prevent anything.** For `touchstart`, `touchmove` and `wheel` on the window, the document or the body, browsers assume `{ passive: true }`, so that scrolling doesn't have to wait for your code. `preventDefault()` does nothing there unless you pass `{ passive: false }`.
+- **Not every event bubbles.** `focus`, `blur`, `mouseenter` and `mouseleave` don't. To delegate, listen for `focusin`, `focusout`, `mouseover` and `mouseout`, which do. Listening with `{ capture: true }` works as well, because only the way up is skipped.
+- **Removing needs the same function**, and the same `capture` value. `removeEventListener` with a new arrow function removes nothing, because it's a different function. Keep a reference to the first one, or pass a `signal` and abort it.
+- **Some listeners can't prevent anything.** For `touchstart`, `touchmove` and `wheel` on the window, the document, `<html>` or `<body>`, browsers assume `{ passive: true }`, so that scrolling doesn't have to wait for your code. `preventDefault()` does nothing there unless you pass `{ passive: false }`.
 
 ## Explain it
 
@@ -116,6 +116,6 @@ Answer out loud before you open the points: **what is event delegation, and why 
 - It works because most events bubble: after the target, every element around it hears the event as well.
 - `event.target` says where it started. `closest` finds the item, because the target can be an icon inside the button.
 - It also covers children that are added later, and there are fewer listeners to add and remove.
-- It fails for events that don't bubble, such as `focus`, and when a child calls `stopPropagation()`.
+- Events that don't bubble, such as `focus`, need `focusin` or a capturing listener. It also fails when a child calls `stopPropagation()`.
 
 </details>

@@ -35,7 +35,7 @@ Searching the comment for `<script>` wouldn't help. A script added with `innerHT
 | ------------- | ---------------------------------------------------------------------------------- | ------------------------------------------ |
 | **Stored**    | Saved by your server, such as a comment or a name                                  | Everyone who opens the page                |
 | **Reflected** | In the request, such as a search term. The server repeats it in its response       | Whoever opens a link the attacker prepared |
-| **DOM-based** | Read by your own JavaScript, for example from the address, and written to the page | Whoever opens a link the attacker prepared |
+| **DOM-based** | Read by your own JavaScript, for example from the address, and written to the page | Usually whoever opens such a link          |
 
 The last one can happen without the server ever seeing the input, because browsers don't send the part of an address after `#`.
 
@@ -71,7 +71,7 @@ about:blank
 https://example.com/tom
 ```
 
-The second line shows the limit. A `javascript:` address has nothing to escape, and in a link's `href` it still runs when somebody clicks. What's safe depends on where the value goes. Between tags and inside a quoted attribute, escaping is enough. An address also needs a check against the protocols you allow. Never put input inside a `<script>` or an attribute such as `onclick`.
+The second line shows the limit. A `javascript:` address has nothing to escape, and in a link's `href` it still runs when somebody clicks. What's safe depends on where the value goes. Between tags, and in a plain quoted attribute such as `title`, escaping is enough. An address also needs a check against the protocols you allow. Never put input into a `<script>`, or into attributes that hold code, such as `onclick`, `style` and `srcdoc`.
 
 Don't write `escapeHtml` yourself in a real project. Template engines and frameworks escape by default. Do it when you print the value, not when you save it: the same name also goes into emails and JSON, where the codes would be wrong.
 
@@ -83,13 +83,17 @@ React escapes every string you put in JSX, so `<p>{comment}</p>` is safe. React 
 
 - `dangerouslySetInnerHTML`, and `innerHTML` through a ref. Both skip the escaping, so sanitize first.
 - Addresses from users. React stops `javascript:`, but not a link to a fake sign-in page.
-- Data that your server writes into a `<script>` for the page to start with. `JSON.stringify` doesn't escape `</script>`, so a value containing it ends your script early.
+- Data that your server writes into a `<script>` for the page to start with. `JSON.stringify` doesn't escape `</script>`, so a value containing it ends your script early. Write every `<` in that JSON as `\u003c`, which means the same to JavaScript.
 
 ## A second layer
 
-A **Content Security Policy** (CSP) is a response header that tells the browser which scripts may run. The strict kind looks like `script-src 'nonce-…'`. The nonce is a random value that's new in every response, and only a script tag with the same value runs. The browser then refuses scripts that somebody injected, and attributes such as `onerror` as well.
+A **Content Security Policy** (CSP) is a response header that tells the browser which scripts may run. The strict kind looks like `script-src 'nonce-…'`. The nonce is a random value that's new in every response, and only a script tag with the same value runs. The browser then refuses an injected script tag, `javascript:` links and attributes such as `onerror`. It can't help when input ends up inside a script that has the nonce.
 
-It limits the damage when you've missed a spot. It doesn't fix that spot, so escaping comes first. The same goes for `HttpOnly` [cookies](/#/lessons/cookies): the injected code can't read the session, but it can still send requests with it.
+It limits the damage when you've missed a spot. It doesn't fix that spot, so escaping comes first. The same goes for `HttpOnly` [cookies](/#/lessons/cookies): the injected code can't read the session, but it can still send requests with it. A token in `localStorage` has no such protection, and any script on the page can copy it.
+
+## XSS or CSRF
+
+In cross-site request forgery (CSRF), another website makes the visitor's browser send a request to yours. It runs no code in your page and can't read the answer. XSS does both, so it also gets around most protection against CSRF: the injected code can read the secret token and send it along.
 
 ## Explain it
 
@@ -102,6 +106,7 @@ Answer out loud before you open the points: **what is cross-site scripting, and 
 - It's stored on the server, reflected from the request, or DOM-based, where the page's own JavaScript writes it.
 - The main defense is to escape on output, for the place where the value goes. Frameworks do that by default.
 - The gaps are `innerHTML`, `dangerouslySetInnerHTML` and addresses such as `javascript:`. Sanitize HTML that users write, and check the protocol of their links.
+- CSRF only sends a request from another site. XSS runs inside yours, so it can also read.
 - A Content Security Policy and `HttpOnly` cookies limit the damage. They don't remove the bug.
 
 </details>
