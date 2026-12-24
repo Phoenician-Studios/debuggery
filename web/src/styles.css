@@ -1975,6 +1975,10 @@ main {
   }
 }
 
+.solved__topics::first-letter {
+  text-transform: uppercase;
+}
+
 .solved__scored {
   display: block;
   width: fit-content;

@@ -161,6 +161,16 @@ describe('Bug Hunt', () => {
     expect(screen.getByRole('radio', { name: 'For a score' })).toBeChecked();
   });
 
+  it('names the topics only once the bug is found, because they hint at it', async () => {
+    const user = userEvent.setup();
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(level.id));
+    const topics = new RegExp(level.topics.join(', '), 'i');
+    expect(screen.queryByText(topics)).not.toBeInTheDocument();
+    await solveCleanly(level, user);
+    expect(screen.getByText(topics)).toBeInTheDocument();
+  });
+
   it('keeps a best score when the Level is practiced later', async () => {
     const user = userEvent.setup();
     const store = scoringStore();
