@@ -3,7 +3,7 @@ import path from 'node:path';
 import type { Plugin } from 'vite';
 import { z } from 'zod/mini';
 import { incidentSummarySchema } from '../../web/src/incidents/recording.ts';
-import { levelSummarySchema } from '../../web/src/levels/recording.ts';
+import { levelReportSchema, levelSummarySchema } from '../../web/src/levels/recording.ts';
 import { problemSummarySchema } from '../../web/src/problems/problem.ts';
 import { inOrder } from './inOrder.ts';
 
@@ -23,6 +23,15 @@ export function levelSummaries(repoRoot: string): Plugin {
     listFiles: () => jsonFilesIn(path.join(repoRoot, 'web/src/levels/recordings')),
     schema: levelSummarySchema,
     orderFile: path.join(repoRoot, 'levels/order.json'),
+  });
+}
+
+/** Gives the list of Levels every bug report. */
+export function levelReports(repoRoot: string): Plugin {
+  return summaries({
+    moduleId: 'virtual:level-reports',
+    listFiles: () => jsonFilesIn(path.join(repoRoot, 'web/src/levels/recordings')),
+    schema: levelReportSchema,
   });
 }
 

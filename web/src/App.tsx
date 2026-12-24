@@ -4,6 +4,7 @@ import { browserStore, type KeyValueStore } from './bug-hunt/progress.ts';
 import { incidentsHref, isHome, privacyHref, useHash } from './bug-hunt/useHashRoute.ts';
 import { parseDsaRoute } from './dsa/dsaRoute.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
+import { loadLastView, saveLastView, viewAt, viewHrefs } from './level-list/lastView.ts';
 import { Loading } from './Loading.tsx';
 import { loadPageFile } from './loadPageFile.ts';
 import { progressHref, shapeOf } from './menu/places.ts';
@@ -46,6 +47,10 @@ export function App() {
   const [store] = useState(browserStore);
   const account = useAccount(store);
   const hash = useHash();
+  const [lastView, setLastView] = useState(() => loadLastView(store));
+  const view = viewAt(hash) ?? lastView;
+  if (view !== lastView) setLastView(view);
+  useEffect(() => saveLastView(store, lastView), [store, lastView]);
   const isLanding = isHome(hash);
   useEffect(() => {
     // Most people go from the home page to the map, so have it ready. If this fails, opening the map
@@ -55,7 +60,7 @@ export function App() {
 
   return (
     <>
-      <SiteHeader hash={hash} />
+      <SiteHeader hash={hash} bugHuntHref={viewHrefs[lastView]} />
       <main>
         <LoadBoundary page={hash}>
           <Suspense fallback={<Loading shape={shapeOf(hash)} />}>

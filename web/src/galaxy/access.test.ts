@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { earnedGalaxies, isFinished, openGalaxiesFor, progressIn } from './access.ts';
+import { earnedGalaxies, isFinished, lockOn, openGalaxiesFor, progressIn } from './access.ts';
 import { chartGalaxies } from './chart.ts';
 import { chartedGalaxies } from './galaxies.ts';
 
@@ -38,5 +38,24 @@ describe('openGalaxiesFor', () => {
 
   it('opens everything that has Levels for an admin', () => {
     expect(idsOpenTo(chart, {}, { ...newcomer, isAdmin: true })).toEqual(['javascript', 'java']);
+  });
+});
+
+describe('lockOn', () => {
+  const open = (scores: Record<string, number>) => openGalaxiesFor(chart, scores, newcomer);
+
+  it('says which galaxy to finish and how far along it is', () => {
+    expect(lockOn('spring', chart, open({ js: 100 }), { js: 100 })).toEqual({
+      byFinishing: 'JavaScript & TypeScript',
+      lit: 1,
+      total: 2,
+    });
+  });
+
+  it('is null for a Level the player can go to', () => {
+    const finished = { js: 100, ts: 10 };
+    expect(lockOn('js', chart, open({}), {})).toBeNull();
+    expect(lockOn('spring', chart, open(finished), finished)).toBeNull();
+    expect(lockOn('nowhere', chart, open({}), {})).toBeNull();
   });
 });

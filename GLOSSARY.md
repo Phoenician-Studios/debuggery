@@ -18,6 +18,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Signal**: an Incident's place on the map, outside every Galaxy. It sends out rings until the Incident is resolved. _Avoid:_ star, alert (that's the message an Incident opens with).
 
+**Level list**: every Level in one list, to search and filter. The other way to see Bug Hunt besides the map. _Avoid:_ catalog, table, Star index (that's the list beside the map).
+
 **Star index**: the list beside the map, with every link the map has. _Avoid:_ sidebar, menu.
 
 **Bug report**: what a user or teammate saw go wrong, written the way they would file it. It describes symptoms, never the cause.

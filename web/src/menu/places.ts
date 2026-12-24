@@ -5,6 +5,7 @@ import {
   universeHref,
   isHome,
 } from '../bug-hunt/useHashRoute.ts';
+import { viewAt } from '../level-list/lastView.ts';
 import type { LoadingShape } from '../Loading.tsx';
 import { parseDsaRoute } from '../dsa/dsaRoute.ts';
 import { labsHref, learnHref, parsePracticeRoute } from '../practice/practiceRoute.ts';
@@ -33,7 +34,7 @@ export interface Place {
 export function shapeOf(hash: string): LoadingShape {
   const { section, isWorkspace } = placeOf(hash);
   if (isWorkspace) return 'workspace';
-  if (section === 'bug-hunt' && hash !== adminHref) return 'map';
+  if (section === 'bug-hunt' && viewAt(hash) === 'galaxy') return 'map';
   const practice = parsePracticeRoute(hash);
   const isText =
     section === null ||
@@ -47,7 +48,8 @@ export function shapeOf(hash: string): LoadingShape {
 export function placeOf(hash: string): Place {
   const listed = sections.find(({ href }) => href === hash);
   if (listed) return { section: listed.id, isWorkspace: false };
-  if (hash === adminHref) return { section: 'bug-hunt', isWorkspace: false };
+  if (hash === adminHref || viewAt(hash) === 'list')
+    return { section: 'bug-hunt', isWorkspace: false };
   if (parseDsaRoute(hash)) return { section: 'learn', isWorkspace: false };
 
   const practice = parsePracticeRoute(hash);

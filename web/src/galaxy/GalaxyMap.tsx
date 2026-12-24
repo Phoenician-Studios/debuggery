@@ -233,7 +233,9 @@ export function GalaxyMap({
             >
               <span className="map-galaxy__name">
                 {galaxy.name}
-                {!openGalaxyIds.includes(galaxy.id) && <span className="lock-mark" />}
+                {galaxy.kind === 'charted' && !openGalaxyIds.includes(galaxy.id) && (
+                  <span className="lock-mark" />
+                )}
               </span>
             </a>
           ))}

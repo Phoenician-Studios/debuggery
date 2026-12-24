@@ -7,6 +7,7 @@ import { lessonParts } from './tools/lessons/vitePlugin.ts';
 import { progressCatalogFile } from './tools/progress-catalog/vitePlugin.ts';
 import {
   incidentSummaries,
+  levelReports,
   levelSummaries,
   problemSummaries,
 } from './tools/summaries/vitePlugin.ts';
@@ -25,6 +26,7 @@ export default defineConfig({
     lessonParts(),
     incidentColors(),
     incidentSummaries(import.meta.dirname),
+    levelReports(import.meta.dirname),
     levelSummaries(import.meta.dirname),
     problemSummaries(import.meta.dirname),
     wholeProblems(),
