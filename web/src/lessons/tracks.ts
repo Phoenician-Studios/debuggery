@@ -307,10 +307,22 @@ const tracks: Readonly<Record<TrackId, Track>> = {
     runsInBrowser: false,
     stages: [
       {
+        id: 'asking-for-rows',
+        name: 'Asking for rows',
+        goal: 'Write a query that filters, joins and groups, and say what NULL does to it.',
+        depth: 'basics',
+      },
+      {
         id: 'rules-for-the-data',
         name: 'Rules for the data',
         goal: 'Refuse data that should never be saved, and never run input as SQL.',
         depth: 'basics',
+      },
+      {
+        id: 'harder-questions',
+        name: 'Harder questions',
+        goal: 'Answer a question in several steps, and rank or compare rows.',
+        depth: 'everyday',
       },
       {
         id: 'finding-rows-fast',

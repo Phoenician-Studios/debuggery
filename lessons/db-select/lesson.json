@@ -1,0 +1,12 @@
+{
+  "id": "db-select",
+  "track": "databases",
+  "order": 1,
+  "stage": "asking-for-rows",
+  "buildsOn": [],
+  "title": "SELECT",
+  "summary": "How to ask a database for the rows and columns you want.",
+  "terms": ["SQL", "WHERE", "ORDER BY", "LIMIT", "LIKE", "table row column", "order of execution"],
+  "minutes": 6,
+  "concepts": ["queries"]
+}
