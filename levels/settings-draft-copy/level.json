@@ -6,6 +6,7 @@
   "difficulty": "easy",
   "topics": ["objects", "copying"],
   "concepts": ["references"],
+  "lessons": ["references"],
   "minutes": 5,
   "bugReport": "On the account settings screen, if you uncheck email notifications and press Cancel, email notifications are off anyway. Changing your display name and pressing Cancel works fine. Muting a thread and cancelling also sticks.",
   "show": ["src/settingsDraft.ts"],

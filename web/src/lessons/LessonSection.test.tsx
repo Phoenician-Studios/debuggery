@@ -2,7 +2,8 @@
 import { cleanup, configure, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { levels } from '../bug-hunt/catalog.ts';
+import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -70,6 +71,26 @@ describe('Lessons', () => {
       'href',
       '/#/lessons/track/javascript/values-and-functions',
     );
+  });
+
+  it('sends the reader to a bug it explains without naming it, until it’s solved', async () => {
+    const store = inMemoryStore();
+    const bug = 'Find a bug that comes from this';
+    const { container } = render(<LessonSection lessonId="spring-fetching" store={store} />);
+    const [first] = levels.filter(({ lessons }) => lessons.includes('spring-fetching'));
+    const { id, title } = required(first, 'a Level about it');
+    expect(await screen.findByRole('link', { name: bug })).toHaveAttribute(
+      'href',
+      `#/bug-hunt/${id}`,
+    );
+    expect(screen.queryByText(title)).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    cleanup();
+    persistBestScores(store, Object.fromEntries(levels.map((level) => [level.id, 100])));
+    render(<LessonSection lessonId="spring-fetching" store={store} />);
+    expect(await screen.findByRole('button', { name: 'Mark as read' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: bug })).not.toBeInTheDocument();
   });
 
   it('remembers that a lesson is read, until told otherwise', async () => {
