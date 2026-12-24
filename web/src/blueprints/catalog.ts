@@ -14,4 +14,12 @@ export const ticketSale: BlueprintSummary = {
   minutes: 25,
 };
 
-export const blueprints: readonly BlueprintSummary[] = [ticketSale];
+export const shortLinks: BlueprintSummary = {
+  id: 'short-links',
+  title: 'Keep 300 million short links working',
+  about: 'Repair a link shortener, then read one of its links out on a big radio show.',
+  minutes: 25,
+};
+
+/** In the order to play them. */
+export const blueprints: readonly BlueprintSummary[] = [ticketSale, shortLinks];
