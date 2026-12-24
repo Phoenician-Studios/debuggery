@@ -93,7 +93,7 @@
   color: var(--ink-soft);
 }
 
-.page-finder__problems {
+.page-finder .page-finder__problems {
   margin: 1.5rem 0 0;
   font-size: 1rem;
 }

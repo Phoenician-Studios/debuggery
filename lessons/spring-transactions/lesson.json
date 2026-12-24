@@ -5,7 +5,7 @@
   "stage": "ready-for-users",
   "title": "Transactions",
   "summary": "What rolls back, what doesn't, and where to put the line.",
-  "terms": ["@Transactional", "rollback"],
-  "minutes": 6,
+  "terms": ["@Transactional", "rollback", "commit", "ACID", "optimistic locking"],
+  "minutes": 7,
   "concepts": ["transactions", "exceptions"]
 }

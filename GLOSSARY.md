@@ -66,6 +66,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Walkthrough**: a drawing that changes one step at a time, with a sentence for each step and Back and Next buttons. It lives in `web/src/steps/` and any page can show one. _Avoid:_ animation, slideshow.
 
+**Experiment**: a small model inside a Lesson. The reader changes a few settings and the result follows at once. It lives in `web/src/experiments/`. _Avoid:_ simulation, demo, widget. A Blueprint is bigger: it has targets, and it can be solved.
+
 **Language switch**: the bar on a data structure page that changes the language of its code. _Avoid:_ tabs, slider.
 
 **Concept**: an idea that Lessons, Problems, Levels and Incidents are tagged with, the main one first, such as Closures. The list is in `web/src/concepts/concepts.ts`. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
