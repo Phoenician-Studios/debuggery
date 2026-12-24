@@ -68,3 +68,51 @@
 .progress__unfinished li {
   padding: 0.35rem 0;
 }
+
+/* The name, then practice and reading beside each other, so one can't pass for the other. */
+.progress__skill {
+  grid-template-columns: 1.2fr 1fr 1fr;
+}
+
+.progress__skill h3 {
+  font-size: 1.05rem;
+}
+
+.progress__bar {
+  color: var(--ink-soft);
+}
+
+.progress__bar > span {
+  display: block;
+  height: 0.3rem;
+  margin-top: 0.4rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--panel-raised);
+}
+
+.progress__bar > span > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--starlight);
+}
+
+.progress__bar[data-kind='reading'] > span > span {
+  background: var(--signal);
+}
+
+.progress__not-started {
+  margin-top: 1rem;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 40rem) {
+  .progress__skill {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .progress__skill h3 {
+    grid-column: 1 / -1;
+  }
+}
