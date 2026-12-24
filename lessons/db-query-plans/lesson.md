@@ -33,7 +33,7 @@ Read it from the inside out:
 
 1. It read all 1,000 authors and kept one.
 2. It put that one in a hash table, which works like a `Map`.
-3. It read all 20,000 books and looked each one up there. Twenty matched.
+3. It read all 20,000 books and looked each one up there. Twenty matched. This way of joining is called a **hash join**.
 
 Steps 1 and 3 did a lot of work for very little. Look for that first: a step that handles far more rows than the ones it passes on.
 
@@ -70,14 +70,14 @@ INSERT 20000
                Index Searches: 1
 ```
 
-Now it finds the author, then that author's books, and touches 21 rows in place of 21,000. The two `Bitmap` steps belong together: the lower one collects from the index where the matching rows are, and the upper one fetches them. A `Nested Loop` runs its second step once for each row of the first. That's ideal for one author. For 100,000 of them a hash join is better, so neither is good or bad by itself. `loops=` tells you how often a step ran, and `rows=` is the average for each run.
+Now it finds the author, then that author's books, and touches 21 rows in place of 21,000. The two `Bitmap` steps belong together: the lower one collects from the index where the matching rows are, and the upper one fetches them. A `Nested Loop` runs its second step once for each row of the first. That's ideal for one author. For 100,000 of them a hash join is better, so neither is good or bad by itself. The third kind is a **merge join**, which walks through two inputs that are sorted by the same column, side by side. `loops=` tells you how often a step ran, and `rows=` is the average for each run.
 
-## When the guess is wrong
+## When the estimate is wrong
 
-The planner is the part of PostgreSQL that chooses the steps. Before anything runs, it guesses how many rows each step will give, from statistics it keeps about every table. Plain `explain analyze` shows both numbers, so you can compare them. If it expected 10 rows and got 400,000, it picked its plan for a different situation.
+The planner, which other databases call the query optimizer, chooses the steps. It works out a cost for each possible plan and takes the cheapest. For that it has to estimate how many rows each step will give, from statistics it keeps about every table. The number of rows is called the **cardinality**. Plain `explain analyze` shows both numbers, so you can compare them. If it expected 10 rows and got 400,000, it picked its plan for a different situation.
 
 - **The statistics are old**, often after a big import. Run `analyze` on the table.
-- **Two columns go together**, such as city and country. The planner treats them as unrelated and guesses too low.
+- **Two columns are correlated**, such as city and country. The planner treats them as unrelated and estimates too low. `create statistics` tells PostgreSQL to look at them together.
 
 ## A way to go about it
 
@@ -85,3 +85,18 @@ The planner is the part of PostgreSQL that chooses the steps. Before anything ru
 - `explain analyze` really runs the query. Put a `delete` or an `update` between `begin` and `rollback`.
 - Add `buffers` to see how much was read from memory and from disk. A query that's slow only the first time was waiting for the disk.
 - Check how often it runs as well. A quick query sent 500 times for one page is slower than one that takes its time.
+
+## Explain it
+
+Answer out loud before you open the points: **a query got slow. How do you find out why?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Run it with `explain analyze`, with the real values and on realistic data.
+- Look for a step that reads many rows and passes on few. An index may be missing, or the query can't use the one that's there.
+- Compare the estimated rows with the actual ones. A large difference means that the plan was chosen for the wrong situation, often because of old statistics.
+- Look at how many times a step runs, and how many times the application sends the query.
+- Change one thing, then look at the plan again.
+
+</details>
