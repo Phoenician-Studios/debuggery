@@ -1,3 +1,4 @@
+import { resultText } from '../bug-hunt/progress.ts';
 import { levelHref } from '../bug-hunt/useHashRoute.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { Lock } from '../galaxy/access.ts';
@@ -33,9 +34,7 @@ export function LevelRow({ level, best, lock }: LevelRowProps) {
             <span className="lock-mark" /> Locked
           </span>
         ) : (
-          <span data-solved={best !== undefined}>
-            {best === undefined ? 'Not solved' : `Best: ${best}/100`}
-          </span>
+          <span data-solved={best !== undefined}>{resultText(best)}</span>
         )}
       </span>
     </>

@@ -16,6 +16,8 @@ function renderLevel() {
   vi.mocked(recordingLoader.loadedRecording).mockReturnValue(undefined);
   return render(
     <LevelPage
+      startsScored
+      onScoredChange={() => undefined}
       level={level}
       wayBack={{ name: 'All galaxies', href: '#/' }}
       next={null}
