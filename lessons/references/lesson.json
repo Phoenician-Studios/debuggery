@@ -1,7 +1,7 @@
 {
   "id": "references",
   "track": "javascript",
-  "order": 1,
+  "order": 7,
   "stage": "values-and-functions",
   "title": "References and copies",
   "summary": "Why changing one array can change another, and how to stop it.",

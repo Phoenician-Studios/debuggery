@@ -1,7 +1,7 @@
 {
   "id": "testing",
   "track": "javascript",
-  "order": 13,
+  "order": 19,
   "stage": "tests",
   "title": "Unit tests",
   "summary": "Which cases to try, and how to tell whether a test is any good.",

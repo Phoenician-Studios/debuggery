@@ -1,0 +1,12 @@
+{
+  "id": "strings",
+  "track": "javascript",
+  "order": 2,
+  "stage": "the-basics",
+  "buildsOn": ["variables"],
+  "title": "Strings",
+  "summary": "Working with text, and why the original never changes.",
+  "terms": ["template literal", "split", "join", "immutable"],
+  "minutes": 5,
+  "concepts": ["strings"]
+}

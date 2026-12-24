@@ -1,0 +1,12 @@
+{
+  "id": "arrays",
+  "track": "javascript",
+  "order": 3,
+  "stage": "the-basics",
+  "buildsOn": ["variables"],
+  "title": "Arrays",
+  "summary": "Lists of values, and which methods change them.",
+  "terms": ["map", "filter", "reduce", "push"],
+  "minutes": 6,
+  "concepts": ["arrays"]
+}

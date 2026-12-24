@@ -1,7 +1,7 @@
 {
   "id": "java-memory",
   "track": "java",
-  "order": 12,
+  "order": 18,
   "stage": "threads-and-memory",
   "buildsOn": ["java-equality", "java-threads"],
   "title": "Garbage collection and memory leaks",

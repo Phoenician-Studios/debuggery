@@ -1,7 +1,7 @@
 {
   "id": "java-comparing",
   "track": "java",
-  "order": 4,
+  "order": 10,
   "stage": "objects-and-collections",
   "buildsOn": ["java-records-and-sealed-types"],
   "title": "Comparators and sorting",

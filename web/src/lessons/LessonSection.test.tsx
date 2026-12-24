@@ -7,7 +7,7 @@ import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
-import { lessons, lessonsIn } from './catalog.ts';
+import { findLesson, lessonsIn } from './catalog.ts';
 import LessonSection from './LessonSection.tsx';
 import { loadRead } from './readLessons.ts';
 import { findTrack, trackIds } from './tracks.ts';
@@ -16,7 +16,7 @@ import { findTrack, trackIds } from './tracks.ts';
 configure({ asyncUtilTimeout: 5_000 });
 vi.setConfig({ testTimeout: 20_000 });
 
-const lesson = required(lessons[0], 'a lesson');
+const lesson = required(findLesson('references'), 'the lesson on references');
 
 /** jsdom has no Workers, so these tests run the code right here. */
 const startRun: StartRun = (project) => ({ result: runInPlace(project), stop: () => undefined });

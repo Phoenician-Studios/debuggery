@@ -1,0 +1,11 @@
+{
+  "id": "java-arrays",
+  "track": "java",
+  "order": 3,
+  "stage": "the-basics",
+  "title": "Arrays and ArrayList",
+  "summary": "A fixed number of values, and the list you use when it has to grow.",
+  "terms": ["array", "List", "int[]"],
+  "minutes": 7,
+  "concepts": ["arrays"]
+}

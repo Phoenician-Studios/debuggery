@@ -1,0 +1,12 @@
+{
+  "id": "java-methods",
+  "track": "java",
+  "order": 5,
+  "stage": "the-basics",
+  "buildsOn": ["java-variables"],
+  "title": "Methods",
+  "summary": "Parameters, return values, and what a method can change.",
+  "terms": ["static", "overloading", "pass by value", "parameters"],
+  "minutes": 6,
+  "concepts": ["functions"]
+}

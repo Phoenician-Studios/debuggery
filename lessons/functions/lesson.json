@@ -1,0 +1,18 @@
+{
+  "id": "functions",
+  "track": "javascript",
+  "order": 5,
+  "stage": "the-basics",
+  "buildsOn": ["variables", "arrays"],
+  "title": "Functions",
+  "summary": "Parameters, return values, and functions you pass around like any other value.",
+  "terms": [
+    "arrow function",
+    "callback",
+    "higher-order function",
+    "default parameters",
+    "hoisting"
+  ],
+  "minutes": 6,
+  "concepts": ["functions"]
+}
