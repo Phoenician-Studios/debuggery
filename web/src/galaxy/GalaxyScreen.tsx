@@ -31,7 +31,6 @@ interface GalaxyScreenProps {
   onIgnite: () => void;
   hasProgress: boolean;
   onReset: () => void;
-  /** Signing in and out, if the page offers it. */
 }
 
 export function GalaxyScreen({

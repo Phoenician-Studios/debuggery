@@ -49,7 +49,6 @@ interface BugHuntProps {
   onProgress?: () => void;
   /** Called once the player's progress is cleared from the store. */
   onReset?: () => void;
-  /** Signing in and out, shown under the list of galaxies. */
 }
 
 export function BugHunt({
