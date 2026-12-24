@@ -140,8 +140,7 @@ describe('feedback that has no ticket yet', () => {
     await env.DB.exec(
       "INSERT INTO feedback (id, kind, message, sent_at) VALUES ('a', 'idea', 'Hi', '2029-01-01')",
     );
-    const { JIRA_API_TOKEN: _token, ...unconnected } = env;
-    await runDailyJobs(unconnected as typeof env);
+    await runDailyJobs({ ...env, JIRA_API_TOKEN: '' });
 
     expect(jira).not.toHaveBeenCalled();
     expect(await saved()).toMatchObject([{ id: 'a', filed_at: null }]);

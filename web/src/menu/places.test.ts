@@ -5,6 +5,7 @@ it.each<[string, Place['section'], boolean]>([
   ['', null, false],
   ['#/', null, false],
   ['#/privacy', null, false],
+  ['#/feedback/learn', null, false],
   ['#/nowhere', null, false],
   ['#/bug-hunt', 'bug-hunt', false],
   ['#/galaxy/java', 'bug-hunt', false],
@@ -35,6 +36,7 @@ it.each([
   ['#/lessons/track/java', 'article'],
   ['#/dsa', 'article'],
   ['#/privacy', 'article'],
+  ['#/feedback/bug-hunt/pagination-gap', 'article'],
   ['#/problems/mailing-batches', 'workspace'],
   ['#/incidents/charged-twice', 'workspace'],
 ])('%s loads as a %s', (hash, shape) => {

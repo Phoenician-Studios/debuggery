@@ -7,11 +7,13 @@ import { LandingScreen } from './landing/LandingScreen.tsx';
 import { Loading } from './Loading.tsx';
 import { loadPageFile } from './loadPageFile.ts';
 import { progressHref, shapeOf } from './menu/places.ts';
+import { SiteFooter } from './menu/SiteFooter.tsx';
 import { SiteHeader } from './menu/SiteHeader.tsx';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { labsHref, parsePracticeRoute } from './practice/practiceRoute.ts';
 import { PrivacyScreen } from './privacy/PrivacyScreen.tsx';
 import { useAccount, type Account } from './progress-sync/useAccount.ts';
+import { parseFeedbackRoute } from './visitor-feedback/feedbackRoute.ts';
 
 const loadBugHunt = () => import('./bug-hunt/BugHunt.tsx');
 const BugHunt = lazy(() =>
@@ -41,6 +43,9 @@ const LabsScreen = lazy(() => loadPageFile('labs', () => import('./blueprints/La
 const ProgressScreen = lazy(() =>
   loadPageFile('progress', () => import('./progress/ProgressScreen.tsx')),
 );
+const FeedbackScreen = lazy(() =>
+  loadPageFile('feedback', () => import('./visitor-feedback/FeedbackScreen.tsx')),
+);
 
 export function App() {
   const [store] = useState(browserStore);
@@ -63,6 +68,7 @@ export function App() {
           </Suspense>
         </LoadBoundary>
       </main>
+      <SiteFooter hash={hash} />
     </>
   );
 }
@@ -80,6 +86,9 @@ function Page({ hash, store, account }: PageProps) {
   if (hash === labsHref) return <LabsScreen store={store} />;
   if (hash === progressHref) return <ProgressScreen store={store} />;
   if (hash === privacyHref) return <PrivacyScreen account={account} />;
+
+  const feedbackRoute = parseFeedbackRoute(hash);
+  if (feedbackRoute) return <FeedbackScreen key={hash} page={feedbackRoute.page} />;
 
   const dsaRoute = parseDsaRoute(hash);
   if (dsaRoute) return <DsaSection route={dsaRoute} store={store} />;

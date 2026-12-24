@@ -9,6 +9,7 @@ import {
   universeHref,
 } from '../bug-hunt/useHashRoute.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
+import { feedbackHref } from '../visitor-feedback/feedbackRoute.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { SignalGlyph } from '../incidents/SignalGlyph.tsx';
 import type { LevelSummary } from '../levels/recording.ts';
@@ -98,7 +99,8 @@ export function UniverseIndex({
       )}
       {account}
       <ResetProgress hasProgress={hasProgress} onReset={onReset} />
-      <p className="star-index__privacy">
+      <p className="star-index__links">
+        <a href={feedbackHref()}>Feedback</a>
         <a href={privacyHref}>Privacy</a>
       </p>
     </>

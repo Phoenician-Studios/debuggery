@@ -22,6 +22,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Bug report**: what a user or teammate saw go wrong, written the way they would file it. It describes symptoms, never the cause.
 
+**Feedback**: what a visitor sends us about the site from the form at `#/feedback`. It becomes a ticket. _Avoid:_ Bug report (that's part of a Level), review, contact form.
+
 **Probe**: a point in a Level's code where the player can look at what really happened, such as a variable's value or how many queries had run. Using one costs points. _Avoid:_ hint (a probe shows facts, not advice).
 
 **Hit**: one time the program passed a Probe while it was recorded. A Probe can have zero, one or many Hits, each with a step number so their order is visible.

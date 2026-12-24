@@ -176,9 +176,22 @@ To try it on your own machine, make a third app for `http://localhost:8787`, put
 
 The code players write runs on the site's origin, so `web/public/_headers` stops that script from making requests. `pnpm build` fails if that rule stops matching.
 
+### Feedback
+
+The form at `#/feedback` saves a message in the database, and the Worker makes a ticket for it in Jira's DEB project with the label `visitor-feedback`. [0024](docs/adr/0024-feedback-becomes-a-jira-ticket.md) covers what's kept and the limits. Until a site has a token, messages wait in its database, and the daily job files up to 40 of them once it does.
+
+To connect a site:
+
+1. In Atlassian Administration, open Directory > Service accounts and create one that can use Jira. Give it access to the DEB project only.
+2. On the service account, choose Create credentials > API token. Pick the scope `write:jira-work` and nothing else.
+3. In Cloudflare, open the site's Worker, then Settings > Variables and Secrets, and add the token as the secret `JIRA_API_TOKEN`.
+4. Send some feedback on that site. The Worker's logs should have a `feedback-filed` line with the ticket's key.
+
+A token lasts a year at most. When it runs out, the logs show `feedback-not-filed` with `Jira answered 401`. Make a new one and replace the secret, and the daily job files whatever was waiting.
+
 ### The daily clean-up
 
-Once a day each site deletes accounts that nobody has used for two years, and sessions that have run out. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
+Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback that got its ticket more than 30 days ago. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. A `feedback-retry` line says how many waiting messages it filed. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
 
 ### Logs
 

@@ -18,6 +18,7 @@ it('offers a reload when a page fails', async () => {
   const { container } = render(<LoadBoundary children={<Broken />} />);
   expect(screen.getByRole('alert')).toHaveTextContent('This page didn’t load.');
   expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Tell us it’s broken' })).toBeInTheDocument();
   await expectNoAxeViolations(container);
 });
 

@@ -1,0 +1,88 @@
+.feedback-page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 3rem;
+}
+
+.feedback-page__kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.75rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.feedback-page__kinds legend,
+.feedback-page__label {
+  display: block;
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-weight: 650;
+}
+
+.feedback-page__kinds label {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.9rem 0 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+}
+
+.feedback-page__kinds label:hover {
+  background: var(--panel-raised);
+}
+
+.feedback-page__kinds label:has(:checked) {
+  border-color: var(--accent);
+}
+
+.feedback-page__kinds input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.feedback-page textarea {
+  display: block;
+  width: 100%;
+  min-height: 10rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--code-muted);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.feedback-page__note,
+.feedback-page__about {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.feedback-page__about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+}
+
+.feedback-page__about code {
+  overflow-wrap: anywhere;
+}
+
+.feedback-page__problem {
+  color: var(--bad);
+  font-weight: 650;
+}
+
+.feedback-page__problem:empty {
+  margin: 0;
+}

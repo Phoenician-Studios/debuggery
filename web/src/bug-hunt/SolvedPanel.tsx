@@ -8,6 +8,7 @@ import { costsOf, currentScore, type RoundState } from './round.ts';
 import { chargesFor, scoringRules, type RoundCosts } from './scoring.ts';
 import { buildShareText, resultLine } from './shareText.ts';
 import { galaxyHref, levelHref } from './useHashRoute.ts';
+import { feedbackHref } from '../visitor-feedback/feedbackRoute.ts';
 
 interface SolvedPanelProps {
   level: Recording;
@@ -57,6 +58,11 @@ export function SolvedPanel({ level, round, next }: SolvedPanelProps) {
         label="Your result"
         copiedMessage="Copied. It doesn’t give away the answer."
       />
+      <p>
+        <a className="solved__feedback" href={feedbackHref(levelHref(level.id))}>
+          Something wrong with this one?
+        </a>
+      </p>
     </section>
   );
 }
