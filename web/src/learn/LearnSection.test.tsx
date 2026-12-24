@@ -83,20 +83,18 @@ describe('Learn', () => {
     const store = inMemoryStore();
     const first = required(lessonsIn('javascript')[0], 'a first lesson');
     render(<LearnSection store={store} />);
-    expect(screen.getByRole('link', { name: `Start with ${first.title} →` })).toHaveAttribute(
-      'href',
-      lessonHref(first.id),
-    );
+    expect(
+      screen.getByRole('link', { name: new RegExp(`^Start with ${first.title}`) }),
+    ).toHaveAttribute('href', lessonHref(first.id));
     cleanup();
 
     const [read, next] = lessonsIn('java');
     markRead(store, required(read, 'a lesson').id, true);
     render(<LearnSection store={store} />);
     expect(screen.getByText('You were reading Java.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: `Continue with ${next?.title} →` })).toHaveAttribute(
-      'href',
-      lessonHref(required(next, 'a second lesson').id),
-    );
+    expect(
+      screen.getByRole('link', { name: new RegExp(`^Continue with ${next?.title}`) }),
+    ).toHaveAttribute('href', lessonHref(required(next, 'a second lesson').id));
     expect(screen.queryByRole('link', { name: /^Start with/ })).not.toBeInTheDocument();
   });
 
@@ -142,7 +140,7 @@ describe('Learn', () => {
     const user = userEvent.setup();
     const store = inMemoryStore();
     const { container } = render(<LearnSection store={store} />);
-    expect(screen.getByRole('radio', { name: 'Everything' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'All' })).toBeChecked();
     await user.click(screen.getByRole('radio', { name: 'Advanced' }));
 
     const math = screen.getByRole('link', { name: /^Math/ });
@@ -151,13 +149,14 @@ describe('Learn', () => {
     expect(screen.getByRole('link', { name: /^Big O/ })).toHaveTextContent(
       'Nothing under Advanced yet',
     );
-    expect(screen.queryByRole('link', { name: /^Start with/ })).not.toBeInTheDocument();
+    // It stays, or the choice would jump away from under the pointer.
+    expect(screen.getByRole('link', { name: /^Start with/ })).toBeInTheDocument();
     await expectNoAxeViolations(container);
     cleanup();
 
     render(<LearnSection store={store} />);
     expect(screen.getByRole('radio', { name: 'Advanced' })).toBeChecked();
-    await user.click(screen.getByRole('radio', { name: 'Everything' }));
+    await user.click(screen.getByRole('radio', { name: 'All' }));
     expect(screen.getByRole('link', { name: /^Math/ })).toHaveAttribute('href', trackHref('math'));
   });
 

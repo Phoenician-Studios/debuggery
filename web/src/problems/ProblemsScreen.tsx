@@ -1,10 +1,10 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { conceptName } from '../concepts/concepts.ts';
 import { difficulties, type Difficulty } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { learnHref, problemHref, trackHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from './catalog.ts';
+import { describeConcepts } from './ideas.ts';
 import { loadDraft, loadLastEdited, loadSolved } from './notebook.ts';
 import type { ProblemSummary } from './problem.ts';
 import { whereToGo } from './whereToGo.ts';
@@ -93,7 +93,7 @@ function ProblemGroup({ difficulty, members, solved, isStarted }: ProblemGroupPr
             <a className="practice-card" href={problemHref(problem.id)}>
               <span className="practice-card__title">{problem.title}</span>
               <span className="practice-card__meta">
-                {problem.concepts.map(conceptName).join(', ')}
+                {describeConcepts(problem, solved.includes(problem.id))}
               </span>
               {solved.includes(problem.id) && <span className="practice-card__done">Solved</span>}
               {isStarted(problem) && <span className="practice-card__started">Started</span>}

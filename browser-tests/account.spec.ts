@@ -1,0 +1,162 @@
+import { randomInt } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { expect, type Page } from '@playwright/test';
+import { readRecording } from './levels.ts';
+import {
+  addPlayer,
+  type LocalDatabase,
+  openLocalDatabase,
+  removePlayer,
+  rowsAbout,
+  savedProblems,
+  savedScores,
+  signIn,
+} from './localPlayers.ts';
+import { test as siteTest } from './site.ts';
+
+interface Fixtures {
+  db: LocalDatabase;
+  /** The GitHub id of a made-up player that no other test has. */
+  playerId: number;
+  /** The same site in another browser, with the player signed in. */
+  otherPage: Page;
+}
+
+const test = siteTest.extend<Fixtures>({
+  db: async ({ baseURL }, provide) => provide(await openLocalDatabase(baseURL ?? '')),
+  playerId: async ({ db }, provide) => {
+    const id = randomInt(1_000_000_000, 2_000_000_000);
+    await addPlayer(db, id);
+    await provide(id);
+    await removePlayer(db, id);
+  },
+  otherPage: async ({ browser, baseURL, db, playerId }, provide) => {
+    const context = await browser.newContext({ ...(baseURL && { baseURL }) });
+    await signIn(context, db, playerId);
+    await provide(await context.newPage());
+    await context.close();
+  },
+});
+
+test.skip(Boolean(process.env['SITE_URL']), 'Made-up players only go in a local database');
+
+const level = readRecording('free-shipping-zero');
+const otherLevel = readRecording('pagination-gap');
+
+/** Solves a Level for a score. Each Probe opened on the way costs ten points. */
+async function solve(page: Page, { id, fault, fixes }: typeof level, probes = 0): Promise<void> {
+  await page.goto(`/#/bug-hunt/${id}`);
+  await page.getByText('For a score', { exact: true }).click();
+  for (let opened = 0; opened < probes; opened += 1) {
+    await page
+      .getByRole('button', { name: /Inspect:/ })
+      .first()
+      .click();
+  }
+  await page.getByRole('button', { name: new RegExp(`^Line ${fault.line}:`) }).click();
+  await page.getByRole('button', { name: `Line ${fault.line} is the problem` }).click();
+  await page
+    .getByRole('button', { name: fixes.find(({ correct }) => correct)?.summary ?? '' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Solved' })).toBeVisible();
+}
+
+async function expectSolved(page: Page, count: number): Promise<void> {
+  await page.goto('/#/progress');
+  await expect(page.getByText(new RegExp(`^${count} of \\d+ solved$`)).first()).toBeVisible();
+}
+
+test('saves a solve and shows it in another browser', async ({ page, otherPage, db, playerId }) => {
+  await signIn(page.context(), db, playerId);
+  await solve(page, level);
+  await expect.poll(() => savedScores(db, playerId)).toEqual({ [level.id]: 100 });
+  await page.goto('/#/progress');
+  await expect(page.getByText('Your progress is saved.')).toBeVisible();
+
+  await expectSolved(otherPage, 1);
+});
+
+test('keeps what was solved before signing in', async ({ page, db, playerId }) => {
+  await solve(page, level, 1);
+  await signIn(page.context(), db, playerId);
+  await page.reload();
+  await expect.poll(() => savedScores(db, playerId)).toEqual({ [level.id]: 90 });
+  await expectSolved(page, 1);
+});
+
+test('keeps the better score, whichever browser it comes from', async ({
+  page,
+  otherPage,
+  db,
+  playerId,
+}) => {
+  await signIn(page.context(), db, playerId);
+  await solve(page, level, 1);
+  await expect.poll(() => savedScores(db, playerId)).toEqual({ [level.id]: 90 });
+
+  await solve(otherPage, level);
+  await expect.poll(() => savedScores(db, playerId)).toEqual({ [level.id]: 100 });
+
+  // The other Level shows when this browser's lower score has been sent as well.
+  await solve(page, otherLevel);
+  await expect
+    .poll(() => savedScores(db, playerId))
+    .toEqual({ [level.id]: 100, [otherLevel.id]: 100 });
+});
+
+test('saves a solved Problem', async ({ page, otherPage, db, playerId }) => {
+  await signIn(page.context(), db, playerId);
+  await page.goto('/#/problems/connect-once');
+  // `fill` can leave the starting code in place on a slow machine.
+  await page.getByRole('textbox', { name: 'Your code' }).press('ControlOrMeta+a');
+  await page.keyboard.insertText(
+    readFileSync(new URL('../problems/connect-once/solution.ts', import.meta.url), 'utf8'),
+  );
+  await page.getByRole('button', { name: /^Run/ }).click();
+  await expect.poll(() => savedProblems(db, playerId)).toEqual(['connect-once']);
+
+  await expectSolved(otherPage, 1);
+});
+
+test('clears a reset from the account and from the other browser', async ({
+  page,
+  otherPage,
+  db,
+  playerId,
+}) => {
+  await signIn(page.context(), db, playerId);
+  await solve(page, level);
+  await expect.poll(() => savedScores(db, playerId)).toEqual({ [level.id]: 100 });
+  await expectSolved(otherPage, 1);
+
+  await page.goto('/#/bug-hunt');
+  await page.getByRole('button', { name: 'Reset my progress' }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: /^Reset/ })
+    .click();
+  await expect.poll(() => savedScores(db, playerId)).toEqual({});
+
+  await otherPage.reload();
+  await expect(otherPage.getByText(/^Nothing finished yet\./)).toBeVisible();
+  expect(await savedScores(db, playerId)).toEqual({});
+});
+
+test('deletes the account, and leaves the progress in the browser', async ({
+  page,
+  db,
+  playerId,
+}) => {
+  await signIn(page.context(), db, playerId);
+  await solve(page, level);
+  await expect.poll(() => savedScores(db, playerId)).toEqual({ [level.id]: 100 });
+
+  await page.goto('/#/privacy');
+  await page.getByRole('button', { name: 'Delete my account' }).click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByText(/^Your account is deleted\./)).toBeVisible();
+  expect(await rowsAbout(db, playerId)).toBe(0);
+
+  await expectSolved(page, 1);
+  await expect(page.getByText(/^Signed in as/)).toHaveCount(0);
+});
