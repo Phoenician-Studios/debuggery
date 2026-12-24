@@ -1,0 +1,119 @@
+.interview-practice,
+.question {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 4rem;
+}
+
+.interview-practice section {
+  margin-top: 2.5rem;
+}
+
+.interview-practice section:first-of-type {
+  margin-top: 1.75rem;
+}
+
+.interview-practice h2 {
+  margin: 0;
+  font-size: 1.45rem;
+}
+
+.interview-practice__amount {
+  color: var(--ink-soft);
+}
+
+.subject-choice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.subject-choice legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 650;
+}
+
+.subject-choice label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.subject-choice label:hover {
+  background: var(--panel-raised);
+}
+
+.subject-choice label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-light);
+}
+
+.subject-choice label:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.interview-card {
+  margin-top: 1rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.interview-card h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.question__subject {
+  margin: 1.5rem 0 0.5rem;
+  color: var(--signal);
+  font-weight: 600;
+}
+
+/* A question is a sentence, not a title, so it's set for reading. */
+.question h1 {
+  margin: 0 0 1.25rem;
+  font-size: clamp(1.45rem, 1.2rem + 1.2vw, 1.9rem);
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.question__points {
+  margin-top: 2rem;
+}
+
+.question__points ul {
+  margin: 0 0 1.25rem;
+  padding-left: 1.25rem;
+}
+
+.question__points li + li {
+  margin-top: 0.6rem;
+}
+
+.question__marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.question__marks p {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 650;
+}

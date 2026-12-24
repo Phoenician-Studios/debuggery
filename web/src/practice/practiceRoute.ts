@@ -5,6 +5,9 @@ export type PracticeRoute =
   | { screen: 'problems' }
   | { screen: 'problem'; problemId: string }
   | { screen: 'blueprint'; blueprintId: string }
+  | { screen: 'interview-practice' }
+  /** The id names the page the question is from, as in "lesson/closures". */
+  | { screen: 'question'; questionId: string }
   | { screen: 'interview'; interviewId: string }
   | { screen: 'learn' }
   | { screen: 'track'; track: TrackId; stage?: string }
@@ -34,10 +37,19 @@ export function blueprintHref(blueprintId: string): string {
   return `#/blueprints/${blueprintId}`;
 }
 
-export function interviewHref(interviewId: string): string {
-  return `#/interviews/${interviewId}`;
+/** Questions to answer out loud, and the system design interviews. */
+export const interviewPracticeHref = '#/interviews';
+
+export function questionHref(questionId: string): string {
+  return `${interviewPracticeHref}/questions/${questionId}`;
 }
 
+export function interviewHref(interviewId: string): string {
+  return `${interviewPracticeHref}/${interviewId}`;
+}
+
+const interviewPracticePath = /^#\/interviews\/?$/;
+const questionPath = /^#\/interviews\/questions\/((?:lesson|topic)\/[a-z0-9-]+)\/?$/;
 const interviewPath = /^#\/interviews\/([a-z0-9-]+)\/?$/;
 const blueprintPath = /^#\/blueprints\/([a-z0-9-]+)\/?$/;
 const trackPath = /^#\/lessons\/track\/([a-z-]+)(?:\/([a-z0-9-]+))?\/?$/;
@@ -53,6 +65,9 @@ export function parsePracticeRoute(hash: string): PracticeRoute | null {
   if (learnPath.test(hash)) return { screen: 'learn' };
   const blueprintId = blueprintPath.exec(hash)?.[1];
   if (blueprintId) return { screen: 'blueprint', blueprintId };
+  if (interviewPracticePath.test(hash)) return { screen: 'interview-practice' };
+  const questionId = questionPath.exec(hash)?.[1];
+  if (questionId) return { screen: 'question', questionId };
   const interviewId = interviewPath.exec(hash)?.[1];
   if (interviewId) return { screen: 'interview', interviewId };
   const [, section, id] = practicePath.exec(hash) ?? [];

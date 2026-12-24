@@ -30,7 +30,7 @@ export interface InterviewStep {
   followUps: readonly FollowUp[];
 }
 
-/** What a list needs to know about a Practice interview. */
+/** What a list needs to know about a System design interview. */
 export interface InterviewSummary {
   id: string;
   title: string;

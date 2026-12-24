@@ -1,8 +1,11 @@
 import type { ReactNode } from 'react';
 import type { SectionId } from './places.ts';
 
+/** The sections in the menu, and Interview practice, which is part of Learn. */
+export type IconId = SectionId | 'interviews';
+
 /** The drawing next to a section's name, always the same one. Pages can show it in color. */
-export function SectionIcon({ section }: { section: SectionId }) {
+export function SectionIcon({ section }: { section: IconId }) {
   return (
     <svg className="section-icon" data-section={section} viewBox="0 0 24 24" aria-hidden="true">
       {icons[section]}
@@ -10,7 +13,7 @@ export function SectionIcon({ section }: { section: SectionId }) {
   );
 }
 
-const icons: Record<SectionId, ReactNode> = {
+const icons: Record<IconId, ReactNode> = {
   // A star, like the ones on the map.
   'bug-hunt': <path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" />,
   // The signal an incident sends out there.
@@ -27,5 +30,7 @@ const icons: Record<SectionId, ReactNode> = {
   learn: (
     <path d="M12 6.5C9.5 4.8 6.5 4.5 3.5 5v13.5c3-.5 6-.2 8.5 1.5 2.5-1.7 5.5-2 8.5-1.5V5c-3-.5-6-.2-8.5 1.5zM12 6.5V20" />
   ),
+  // Two people talking.
+  interviews: <path d="M3.5 4.5h11v7.5H8l-2.5 2.5V12h-2zM17.5 9.5h3V17h-2v2.5L16 17H9.5v-2" />,
   progress: <path d="M4 20V13M9.5 20V9M15 20v-6M20.5 20V4" />,
 };
