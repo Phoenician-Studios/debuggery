@@ -421,7 +421,7 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       {
         id: 'rules-for-the-data',
         name: 'Rules for the data',
-        goal: 'Refuse data that should never be saved, and never run input as SQL.',
+        goal: 'Split data into tables, refuse what should never be saved, and never run input as SQL.',
         depth: 'basics',
       },
       {

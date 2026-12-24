@@ -1,7 +1,7 @@
 {
   "id": "db-sql-injection",
   "track": "databases",
-  "order": 6,
+  "order": 7,
   "stage": "rules-for-the-data",
   "buildsOn": ["db-constraints"],
   "title": "SQL injection",
