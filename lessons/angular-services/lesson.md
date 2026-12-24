@@ -1,12 +1,12 @@
 > A **service** is a class for work that isn't about one screen, such as calling an API, holding who is signed in or keeping the rules. Classes that need one receive it through **dependency injection**: they get the objects they depend on from outside instead of creating them.
 
-In Angular, the part that hands them out is the injector. You ask it for a service with `inject`. With `providedIn: 'root'`, it creates the service the first time, and after that everyone gets the same one.
+In Angular, the part that hands them out is the injector. You ask it for a service with `inject`. The first time somebody asks for a class marked `@Service()`, it creates one, and after that everyone gets the same one. In older code you'll see `@Injectable({ providedIn: 'root' })`, which does the same.
 
 ```ts
-import { computed, Injectable, inject, signal, Component } from '@angular/core';
+import { Component, computed, inject, Service, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 class Playlist {
   private readonly songs = signal<readonly string[]>([]);
   readonly count = computed(() => this.songs().length);
@@ -49,10 +49,10 @@ The list itself is private, and only `count` and `add` are public. When somethin
 Because components ask for a service and don't create it, you can hand them a different one.
 
 ```ts
-import { Component, inject, Injectable } from '@angular/core';
+import { Component, inject, Service } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-@Injectable({ providedIn: 'root' })
+@Service()
 class Clock {
   hour(): number {
     return new Date().getHours();
@@ -86,10 +86,10 @@ The test passes at any time of day.
 Where you provide a service decides who shares it.
 
 ```ts
-import { Component, inject, Injectable } from '@angular/core';
+import { Component, inject, Service } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-@Injectable()
+@Service({ autoProvided: false })
 class Draft {
   text = '';
 }
@@ -109,8 +109,8 @@ console.log(JSON.stringify(second.draft.text));
 ""
 ```
 
-- `providedIn: 'root'` gives the whole application one. Start with this.
-- `providers` on a component gives each copy of the component its own, shared with the components inside it, and gone when it's gone.
+- `@Service()` gives the whole application one. Start with this.
+- `autoProvided: false` leaves it to you to provide the service. `providers` on a component gives each copy of the component its own, shared with the components inside it, and gone when it's gone.
 
 Angular looks for a provider on the component that asked, then its parents, then the application. If nobody has one, the error says `No provider found for ...`, and that list of places is where to look.
 
