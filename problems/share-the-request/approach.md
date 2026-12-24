@@ -18,6 +18,7 @@ Answer out loud before you open the points: **how would you turn this into a cac
 - **The change:** Keep the answer after the request is over, together with the time it arrived. Don't keep failures, or one bad moment lasts as long as the cache.
 - **How old may an answer be?** A menu can be an hour old. An account balance can't. You can also show the old answer at once and fetch a new one behind it, which is called **stale-while-revalidate**.
 - **What makes it wrong earlier?** When somebody changes their name, remove that entry. When they sign out, remove everything, or the next person on that computer sees it.
+- **What if a request is under way at that moment?** It may still bring the old name, and the cache would keep it. Give each entry a version that goes up with every change, and don't store an answer to a request that started before it.
 - **How large may it get?** Without a limit it only grows. A common rule is to drop what wasn't used for the longest time, called **least recently used** (LRU).
 - **Already true today:** Everyone gets the same object. If one caller changes it, the others see the change.
 

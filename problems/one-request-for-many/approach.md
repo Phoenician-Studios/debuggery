@@ -14,6 +14,6 @@ Answer out loud before you open the points: **what happens when a page asks for 
 - **The problem:** They all go into one request. Servers limit how long an address or a body may be, and databases limit how many values one query can have. The request can fail, and then all 5,000 calls do.
 - **The fix:** Give each request a maximum size, such as 100 ids, and start a new group when one is full. If a request fails, only its own ids are affected. Limit how many of them run at once, too.
 - **Waiting longer to collect more:** A few milliseconds would catch calls that come a little later, and it makes every single call slower.
-- **On a server:** Make a new loader for every incoming request. One loader for everybody would mix ids from several people into a request that's sent with one person's permissions.
+- **On a server:** Make a new loader for every incoming request. With one loader for everybody, ids from several people can end up in one request that's sent with one person's permissions. It happens only when their calls fall into the same moment, so it's hard to find. A loader that also remembers answers would hand them to the wrong people all the time.
 
 </details>

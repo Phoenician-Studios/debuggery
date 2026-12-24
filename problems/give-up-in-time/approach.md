@@ -16,8 +16,8 @@ Answer out loud before you open the points: **the work was a payment, and the ti
 <summary>What a good answer covers</summary>
 
 - **You can't know.** The request may never have arrived, or the payment went through and only the answer was slow. Aborting stops your side from waiting. It doesn't undo anything on the server.
-- **Don't just send it again.** The customer could pay twice. Send an **idempotency key** with the payment, the same one every time. The server then sees that it's the same payment, and does it once.
-- **Or ask first:** Look up the payment by your own order number before you try again. Until you know, tell the customer that it's being checked, not that it failed.
+- **Don't just send it again.** The customer could pay twice. Send an **idempotency key** with the payment, from the first try on, and the same one every time. A server that supports it then sees that it's the same payment, and does it once.
+- **Or ask first:** Look up the payment by your own order number before you try again. "Not found" can also mean "not there yet", so a new try still needs the same key. Until you know, tell the customer that it's being checked, not that it failed.
 - **How long to wait:** Measure how long the service normally takes, and set the limit above nearly all of those times. It should also be shorter than the time your own caller waits for you.
 
 </details>
