@@ -76,7 +76,7 @@ describe('the universe', () => {
     expect(
       screen.getByRole('link', { name: /JavaScript & TypeScript\s*1 of/ }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Python\s*Not built yet/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Rust\s*Not built yet/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Next up/ })).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
@@ -204,7 +204,7 @@ describe('inside a galaxy', () => {
       expect(scrollTo).toHaveBeenCalledWith(0, 0);
     }
     scrollTo.mockClear();
-    goTo(galaxyHref('python'));
+    goTo(galaxyHref('rust'));
     goTo(universeHref);
     expect(scrollTo).not.toHaveBeenCalled();
   });
@@ -276,15 +276,15 @@ describe('galaxies without Levels', () => {
   it('jokes about a price, then admits there is nothing there', async () => {
     const user = userEvent.setup();
     const { container } = render(<BugHunt store={inMemoryStore()} />);
-    goTo(galaxyHref('python'));
-    const dialog = within(screen.getByRole('dialog', { name: 'Python Premium' }));
+    goTo(galaxyHref('rust'));
+    const dialog = within(screen.getByRole('dialog', { name: 'Rust Premium' }));
     expect(dialog.getByText(/This is a joke/)).toBeInTheDocument();
     expect(dialog.queryByRole('textbox')).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
 
     await user.click(dialog.getByRole('button', { name: 'Take my money' }));
     expect(screen.getByRole('dialog', { name: 'It doesn’t exist yet' })).toBeInTheDocument();
-    expect(dialog.getByText(/There are no Python levels yet/)).toBeInTheDocument();
+    expect(dialog.getByText(/There are no Rust levels yet/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
     await user.click(dialog.getByRole('button', { name: 'Back to the map' }));

@@ -115,7 +115,7 @@ describe('a plan', () => {
   });
 
   it('says so when the site hasn’t got enough for all the days', () => {
-    openPlan({ job: 'frontend', stack: 'angular', days: 14, minutesPerDay: 120 });
+    openPlan({ job: 'backend', stack: 'python', days: 14, minutesPerDay: 120 });
     expect(screen.getByText(/^That’s everything we have for this job/)).toBeInTheDocument();
   });
 
