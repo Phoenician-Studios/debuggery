@@ -10,14 +10,22 @@ const color = (name: string) =>
 
 const surfaces = ['space', 'panel', 'panel-raised'];
 
-it.each(['ink', 'ink-soft', 'starlight', 'accent', 'good', 'bad'])(
-  '--%s is readable on the page and on every panel',
-  (name) => {
-    for (const surface of surfaces) {
-      expect(contrast(color(name), color(surface)), surface).toBeGreaterThanOrEqual(4.5);
-    }
-  },
-);
+it.each([
+  'ink',
+  'ink-soft',
+  'starlight',
+  'accent',
+  'good',
+  'bad',
+  'report',
+  'evidence',
+  'signal',
+  'probe-ink',
+])('--%s is readable on the page and on every panel', (name) => {
+  for (const surface of surfaces) {
+    expect(contrast(color(name), color(surface)), surface).toBeGreaterThanOrEqual(4.5);
+  }
+});
 
 it.each(difficulties)('%s is readable as text on every panel', (difficulty) => {
   for (const surface of surfaces) {

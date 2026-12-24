@@ -12,7 +12,11 @@ interface ScoredChoiceProps {
 export function ScoredChoice({ isScored, isSettled, onChange }: ScoredChoiceProps) {
   const id = useId();
   return (
-    <fieldset className="scored-choice" disabled={isSettled} aria-describedby={`${id}-about`}>
+    <fieldset
+      className="scored-choice"
+      disabled={isSettled}
+      aria-describedby={isScored ? `${id}-about` : undefined}
+    >
       <legend className="visually-hidden">How to play</legend>
       <div className="scored-choice__options">
         {[false, true].map((choice) => (
@@ -28,11 +32,11 @@ export function ScoredChoice({ isScored, isSettled, onChange }: ScoredChoiceProp
           </label>
         ))}
       </div>
-      <p id={`${id}-about`}>
-        {isScored
-          ? `You start with ${scoringRules.startingScore} points. Probes and wrong guesses cost some.`
-          : 'Probes are free and nothing is scored.'}
-      </p>
+      {isScored && (
+        <p id={`${id}-about`}>
+          You start with {scoringRules.startingScore} points. Probes and wrong guesses cost some.
+        </p>
+      )}
     </fieldset>
   );
 }

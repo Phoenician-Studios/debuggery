@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import type { SectionId } from './places.ts';
 
-/** The drawing next to a section's name, always the same one. */
+/** The drawing next to a section's name, always the same one. Pages can show it in color. */
 export function SectionIcon({ section }: { section: SectionId }) {
   return (
-    <svg className="section-icon" viewBox="0 0 24 24" aria-hidden="true">
+    <svg className="section-icon" data-section={section} viewBox="0 0 24 24" aria-hidden="true">
       {icons[section]}
     </svg>
   );

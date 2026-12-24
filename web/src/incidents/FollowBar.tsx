@@ -21,7 +21,7 @@ export function FollowBar({ names, current, toggle }: Following) {
         ))}
       </select>
       {current === null ? (
-        <p>Or click one in the logs or a table, to find it everywhere else.</p>
+        <p>Or click one in the logs or a table.</p>
       ) : (
         <button type="button" className="text-button" onClick={() => toggle(current)}>
           Stop following
