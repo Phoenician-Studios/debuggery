@@ -2,7 +2,7 @@ import { fieldsText } from './logLines.ts';
 import { cellText } from './pins.ts';
 import type { Deploy, EvidenceTable, IncidentRecording, LogLine } from './recording.ts';
 
-type EvidenceSources = Pick<IncidentRecording, 'logs' | 'tables' | 'deploys'>;
+type EvidenceSources = Pick<IncidentRecording, 'logs' | 'tables' | 'plans' | 'deploys'>;
 
 /** A stretch of text, and whether it's a name the player can follow. */
 export interface TextPart {
@@ -84,10 +84,15 @@ export function deployMentions({ title, changes }: Deploy, name: string): boolea
   return [title, ...changes.flatMap(({ lines }) => lines)].some((text) => mentions(text, name));
 }
 
-export function countMentions({ logs, tables, deploys }: EvidenceSources, name: string) {
+export function countMentions(
+  { logs, tables, plans = [], deploys }: EvidenceSources,
+  name: string,
+) {
   return {
     logs: logs.filter((line) => logMentions(line, name)).length,
-    database: tables.flatMap(({ rows }) => rows).filter((row) => rowMentions(row, name)).length,
+    database:
+      tables.flatMap(({ rows }) => rows).filter((row) => rowMentions(row, name)).length +
+      plans.filter((plan) => mentions(plan.name, name)).length,
     deploys: deploys.filter((deploy) => deployMentions(deploy, name)).length,
   };
 }

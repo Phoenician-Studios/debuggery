@@ -97,6 +97,11 @@ it('counts the lines, rows and deploys with a name', () => {
   expect(countMentions(evidence, 'library')).toEqual({ logs: 1, database: 2, deploys: 0 });
 });
 
+it('counts a query plan with the name as part of the database', () => {
+  const plans = [{ name: 'Visits by Devi', about: '', query: 'select 1', text: 'Result' }];
+  expect(countMentions({ ...evidence, plans }, 'Devi').database).toBe(3);
+});
+
 it('puts everything with a time in order, a row before the log line of the same moment', () => {
   expect(buildTrail(evidence, 'Devi').map(({ source, text }) => `${source}: ${text}`)).toEqual([
     'Deploy 7: Tidy up',
