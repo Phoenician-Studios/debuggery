@@ -6,11 +6,13 @@ export type Route =
   | { screen: 'list' }
   | { screen: 'level'; levelId: string }
   | { screen: 'incident'; incidentId: string }
+  | { screen: 'review'; reviewId: string }
   | { screen: 'admin' }
   | { screen: 'lost' };
 
 const levelPath = /^#\/bug-hunt\/([a-z0-9-]+)$/;
 const incidentPath = /^#\/incidents\/([a-z0-9-]+)$/;
+const reviewPath = /^#\/reviews\/([a-z0-9-]+)$/;
 const galaxyPath = /^#\/galaxy\/([a-z0-9-]+)$/;
 
 export const homeHref = '#/';
@@ -18,6 +20,7 @@ export const universeHref = '#/bug-hunt';
 /** Every Level in a list. Its filters come after a question mark. */
 export const levelListHref = '#/bugs';
 export const incidentsHref = '#/incidents';
+export const reviewsHref = '#/reviews';
 export const adminHref = '#/admin';
 export const privacyHref = '#/privacy';
 
@@ -33,6 +36,10 @@ export function incidentHref(incidentId: string): string {
   return `#/incidents/${incidentId}`;
 }
 
+export function reviewHref(reviewId: string): string {
+  return `${reviewsHref}/${reviewId}`;
+}
+
 /** An address that leads nowhere is `lost`, which has a page of its own. */
 export function parseRoute(hash: string): Route {
   if (hash.split('?')[0] === levelListHref) return { screen: 'list' };
@@ -41,6 +48,8 @@ export function parseRoute(hash: string): Route {
   if (levelId) return { screen: 'level', levelId };
   const incidentId = incidentPath.exec(hash)?.[1];
   if (incidentId) return { screen: 'incident', incidentId };
+  const reviewId = reviewPath.exec(hash)?.[1];
+  if (reviewId) return { screen: 'review', reviewId };
   const galaxyId = galaxyPath.exec(hash)?.[1];
   if (galaxyId) return { screen: 'map', galaxyId };
   return hash === universeHref ? { screen: 'map' } : { screen: 'lost' };

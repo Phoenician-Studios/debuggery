@@ -1,0 +1,209 @@
+import { useMemo, useState } from 'react';
+import { ScoredChoice } from '../bug-hunt/ScoredChoice.tsx';
+import { isSameLine, type LineRef } from '../bug-hunt/round.ts';
+import { practicedScore } from '../bug-hunt/progress.ts';
+import { useLineSelection } from '../bug-hunt/useLineSelection.ts';
+import { DiffView } from '../code/DiffView.tsx';
+import { difficultyColors } from '../difficulty/difficulty.ts';
+import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
+import { LessonLinks } from '../lessons/LessonLinks.tsx';
+import { PartHeading } from '../parts/PartHeading.tsx';
+import { usePageHeading } from '../practice/usePageHeading.ts';
+import { Workspace } from '../workspace/Workspace.tsx';
+import { assess } from './assessment.ts';
+import { CommentForm } from './CommentForm.tsx';
+import { DecoyComment, ReviewerComment, YourComment } from './Comments.tsx';
+import { DiffFile } from './DiffFile.tsx';
+import {
+  hasStarted,
+  withComment,
+  withDecision,
+  withoutComment,
+  type Decision,
+  type Draft,
+} from './draft.ts';
+import { FinishReview } from './FinishReview.tsx';
+import type { ReviewRecording } from './recording.ts';
+import { answerTo } from './results.ts';
+import { ReviewResults } from './ReviewResults.tsx';
+import { scoreReview } from './scoring.ts';
+import './reviews.css';
+
+export interface ReviewScreenProps {
+  review: ReviewRecording;
+  /** What the player had written when the page opened. */
+  draft: Draft;
+  wayBack: { name: string; href: string };
+  onChange: (draft: Draft) => void;
+  onScoredChange: (isScored: boolean) => void;
+  onStartOver: () => void;
+  /** Called for every line selected, the first of which starts the review. */
+  onAction: () => void;
+  onSent: (reviewId: string, score: number) => void;
+}
+
+/** A pull request to read, comment on and decide about. */
+export function ReviewScreen({
+  review,
+  draft: firstDraft,
+  wayBack,
+  onChange,
+  onScoredChange,
+  onStartOver,
+  onAction,
+  onSent,
+}: ReviewScreenProps) {
+  const [draft, setDraft] = useState(firstDraft);
+  const [wasSentBefore] = useState(firstDraft.decision !== null);
+  const headingRef = usePageHeading();
+  const selection = useLineSelection(onAction);
+  const { comments, decision, isScored } = draft;
+  const assessment = useMemo(() => assess(review, { comments }), [review, comments]);
+
+  function change(newDraft: Draft) {
+    setDraft(newDraft);
+    onChange(newDraft);
+  }
+
+  function send(newDecision: Decision) {
+    const sent = withDecision(draft, newDecision);
+    if (sent === draft) return;
+    selection.reset();
+    change(sent);
+    onSent(review.id, isScored ? scoreReview(assessment, newDecision) : practicedScore);
+  }
+
+  const below = (file: string) => (line: number) => {
+    const here = { file, line };
+    const yours = comments.filter((comment) => isSameLine(comment.line, here));
+    const isFirst = ({ lines }: { lines: readonly LineRef[] }) =>
+      lines[0] !== undefined && isSameLine(lines[0], here);
+    const { selected } = selection;
+    return (
+      <>
+        {yours.map((comment) => (
+          <YourComment
+            key={comment.kind}
+            comment={comment}
+            {...(decision
+              ? { answer: answerTo(comment, assessment) }
+              : { onRemove: () => change(withoutComment(draft, comment)) })}
+          />
+        ))}
+        {decision &&
+          assessment.points
+            .filter(({ point }) => isFirst(point))
+            .map((assessed) => <ReviewerComment key={assessed.point.id} assessed={assessed} />)}
+        {decision &&
+          assessment.decoys
+            .filter(({ decoy }) => isFirst(decoy))
+            .map((assessed) => <DecoyComment key={assessed.decoy.id} assessed={assessed} />)}
+        {selected && isSameLine(selected, here) && (
+          <CommentForm
+            onCancel={selection.cancel}
+            onAdd={(kind, note) => {
+              change(withComment(draft, { line: here, kind, note }));
+              selection.cancel();
+            }}
+          />
+        )}
+      </>
+    );
+  };
+
+  const answered = decision ? [...review.points, ...review.decoys] : [];
+  const commentedLines = (path: string) =>
+    [...comments.map(({ line }) => line), ...answered.flatMap(({ lines }) => lines.slice(0, 1))]
+      .filter(({ file }) => file === path)
+      .map(({ line }) => line);
+
+  return (
+    <Workspace
+      className="review"
+      style={{ '--star': difficultyColors[review.difficulty] }}
+      brief={
+        <>
+          <a className="back-link" href={wayBack.href}>
+            ← {wayBack.name}
+          </a>
+          <h1 ref={headingRef} tabIndex={-1}>
+            {review.title}
+          </h1>
+          <p className="level__meta">
+            {review.stack} · <DifficultyLabel difficulty={review.difficulty} /> · {review.minutes}{' '}
+            min
+          </p>
+          <p>{review.project}</p>
+          <section className="part-card" data-part="report" aria-labelledby="description-heading">
+            <PartHeading kind="report" id="description-heading">
+              What {review.author} wrote
+            </PartHeading>
+            <p>{review.description.intro}</p>
+            <ul>
+              {review.description.points.map((point) => (
+                <li key={point}>{point}</li>
+              ))}
+            </ul>
+          </section>
+          {!decision && (
+            <>
+              <p>
+                Its own tests pass. Select a line in the changes to comment on it. At the end,
+                approve the pull request or request changes. Some are fine as they are.
+              </p>
+              <ScoredChoice
+                isScored={isScored}
+                isSettled={hasStarted(draft)}
+                about="80 points for finding the problems and 20 for the right decision. A comment that isn’t about a problem costs up to 5."
+                onChange={(choice) => {
+                  change({ ...draft, isScored: choice });
+                  onScoredChange(choice);
+                }}
+              />
+            </>
+          )}
+        </>
+      }
+    >
+      {decision && (
+        <ReviewResults
+          review={review}
+          assessment={assessment}
+          decision={decision}
+          score={isScored ? scoreReview(assessment, decision) : null}
+          isNew={!wasSentBefore}
+        />
+      )}
+      <section aria-labelledby="changes-heading">
+        <PartHeading kind="evidence" id="changes-heading">
+          Files changed
+        </PartHeading>
+        {review.files.map((file) => (
+          <DiffFile
+            key={file.path}
+            file={file}
+            selection={decision ? null : selection}
+            commentedLines={commentedLines(file.path)}
+            below={below(file.path)}
+          />
+        ))}
+      </section>
+      {decision ? (
+        <>
+          <details>
+            <summary>What {review.author} changed after the review</summary>
+            {review.improvements.map((diff) => (
+              <DiffView key={diff.path} diff={diff} />
+            ))}
+          </details>
+          <LessonLinks lessonIds={review.lessons} />
+          <button type="button" className="button button--quiet" onClick={onStartOver}>
+            Review it again
+          </button>
+        </>
+      ) : (
+        <FinishReview draft={draft} files={review.files} onDecide={send} />
+      )}
+    </Workspace>
+  );
+}

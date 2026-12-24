@@ -13,6 +13,10 @@ import { lessons } from '../lessons/catalog.ts';
 import { markRead } from '../lessons/readLessons.ts';
 import { problems } from '../problems/catalog.ts';
 import { saveDraft, saveSolved } from '../problems/notebook.ts';
+import { reviews } from '../reviews/catalog.ts';
+import { newDraft } from '../reviews/draft.ts';
+import { loadReview } from '../reviews/loadReview.ts';
+import { saveDraft as saveReviewDraft } from '../reviews/savedReviews.ts';
 import { required } from '../test/required.ts';
 import { overviewOf, type Activity } from './activities.ts';
 
@@ -25,6 +29,7 @@ it('starts with nothing done and something to do in every part', () => {
   expect(practice.map(({ title, parts }) => [title, parts.length])).toEqual([
     ['Bug Hunt', levels.length],
     ['Incidents', incidents.length],
+    ['Code review', reviews.length],
     ['Problems', problems.length],
     ['Labs', blueprints.length],
   ]);
@@ -37,17 +42,17 @@ it('starts with nothing done and something to do in every part', () => {
 it('counts each kind of progress where it belongs', () => {
   const store = inMemoryStore();
   const idOf = (items: readonly { id: string }[]) => required(items[0], 'one of each').id;
-  const [level, incident] = [idOf(levels), idOf(incidents)];
+  const [level, incident, review] = [idOf(levels), idOf(incidents), idOf(reviews)];
   const lesson = idOf(lessons);
   const labs = blueprints.map(({ id }) => id);
   // A score from a Level that has since been removed counts for nothing.
-  persistBestScores(store, { [level]: 60, [incident]: 90, 'long-gone': 100 });
+  persistBestScores(store, { [level]: 60, [incident]: 90, [review]: 1, 'long-gone': 100 });
   saveSolved(store, problem.id);
   labs.forEach((id) => saveSolvedBlueprint(store, id));
   markRead(store, lesson, true);
 
   const { practice, reading } = overviewOf(store);
-  expect(practice.map(doneIn)).toEqual([[level], [incident], [problem.id], labs]);
+  expect(practice.map(doneIn)).toEqual([[level], [incident], [review], [problem.id], labs]);
   expect(doneIn(reading)).toEqual([lesson]);
   expect(practice.find(({ title }) => title === 'Labs')?.next).toBeUndefined();
 });
@@ -68,6 +73,18 @@ it('lists an incident as unfinished until it is resolved', async () => {
   saveCaseFile(store, incident, { actions: [{ type: 'open-hint' }], notes: '' });
   expect(overviewOf(store).unfinished.map(({ title }) => title)).toEqual([incident.title]);
   persistBestScores(store, { [incident.id]: 100 });
+  expect(overviewOf(store).unfinished).toEqual([]);
+});
+
+it('lists a code review as unfinished until it is sent', async () => {
+  const store = inMemoryStore();
+  const review = await loadReview(required(reviews[0], 'a review').id);
+  const comment = { line: { file: 'a.ts', line: 1 }, kind: 'taste', note: '' } as const;
+  saveReviewDraft(store, review, newDraft(false));
+  expect(overviewOf(store).unfinished).toEqual([]);
+  saveReviewDraft(store, review, { ...newDraft(false), comments: [comment] });
+  expect(overviewOf(store).unfinished.map(({ title }) => title)).toEqual([review.title]);
+  persistBestScores(store, { [review.id]: 80 });
   expect(overviewOf(store).unfinished).toEqual([]);
 });
 

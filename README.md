@@ -8,7 +8,7 @@ The first game is **Bug Hunt**: read a short program and a bug report, spend Pro
 
 ## The home page
 
-`web/src/landing/` is what a new visitor sees at `#/`: a tiny bug to solve, the four ways in, one order from an Incident's logs and two runs of the ticket sale. The last two are copies, because their sources are too large for this page, and `featured.test.ts` compares them. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` is a screenshot of the map without its labels, so take a new one when its look changes.
+`web/src/landing/` is what a new visitor sees at `#/`: a tiny bug to solve, the five ways in, one order from an Incident's logs and two runs of the ticket sale. The last two are copies, because their sources are too large for this page, and `featured.test.ts` compares them. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` is a screenshot of the map without its labels, so take a new one when its look changes.
 
 ## The menu
 
@@ -93,6 +93,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Practise a Level in the Workbench  | `pnpm workbench list`, see below                                |
 | Check every Round                  | `pnpm rounds:check`                                             |
 | Record or check every incident     | `pnpm incidents:record`, `pnpm incidents:check`                 |
+| Record or check every code review  | `pnpm reviews:record`, `pnpm reviews:check`                     |
 
 `pnpm build` fails when the home page's download goes over its budget. [docs/performance.md](docs/performance.md) has the numbers.
 
@@ -143,9 +144,32 @@ Each incident lives in `incidents/<id>/`:
 
 `pnpm incidents:record` checks all of that and writes `web/src/incidents/recordings/<id>.json`, which is what the site shows. A Lead in `incident.json` names its line by the code on it, and recording fails if that line is gone. `acceptedLines` lists code near the marked line that's part of the same mistake, such as the rest of the statement, so picking it counts as finding the cause. The scenario has to give the same result every time, so it needs a clock and ids of its own. [ADR 0013](docs/adr/0013-production-incidents.md) explains the format.
 
-An incident can also run on PostgreSQL, inside Node, and record the query plans it printed. `incidents/slow-today/` does, and its `support/testDatabase.ts` shows how to keep plans and times the same on every run. Inside SQL the marker is `-- @fault`. [ADR 0032](docs/adr/0031-incidents-can-run-on-postgresql.md) has the reasons.
+An incident can also run on PostgreSQL, inside Node, and record the query plans it printed. `incidents/slow-today/` does, and its `support/testDatabase.ts` shows how to keep plans and times the same on every run. Inside SQL the marker is `-- @fault`. [ADR 0031](docs/adr/0031-incidents-can-run-on-postgresql.md) has the reasons.
 
 A project in Java is a Maven project. Its scenario is a test class called `RecordScenario`, which writes to the file in `DEBUGGERY_EVIDENCE_FILE`, and the names of its Hidden test classes end in `HiddenTest`. The page shows the sentence in a test's `@DisplayName`, as long as `pom.xml` tells Surefire to report it.
+
+## Code reviews
+
+A code review shows a pull request from a colleague: what they wrote about it, and the diff. The player comments on lines, says what kind of problem each comment is about, and approves the pull request or requests changes. Then they see what a senior reviewer would have written. The list is at `#/reviews`.
+
+Each one lives in `reviews/<id>/`. Every folder holds only the files it changes, laid over the ones before it:
+
+| Path              | What it is                                                                                    |
+| ----------------- | --------------------------------------------------------------------------------------------- |
+| `review.json`     | The description, the problems, the decoys and what a senior reviewer says about each          |
+| `before/`         | The project before the pull request                                                           |
+| `pull-request/`   | The files the pull request changes. Its own tests pass, because that's how it got to a review |
+| `improved/`       | What the author changed after the review                                                      |
+| `hidden/`         | Hidden tests that prove what is wrong and what only looks wrong                               |
+| `without/<rule>/` | The pull request with one rule deleted, to show that none of its tests notice                 |
+
+`pnpm reviews:record` writes `web/src/reviews/recordings/<id>.json` once all of this holds:
+
+- Every problem has a Hidden test that fails on the pull request (`failingTest`), or is a missing test: the rule is deleted, and the pull request's own tests still pass (`untestedRule`). Only a nit goes without proof.
+- No other Hidden test fails, and all of them pass on `improved/`.
+- Every decoy names a Hidden test that passes (`passingTest`).
+
+`review.json` names a line by the code on it, which has to be in the file's diff exactly once. List every line where a good reviewer might leave the comment, with the best one first. Before merging a new one, have somebody review the pull request without seeing the answers. If they find something you didn't plan, fix it in the code or add it. [ADR 0035](docs/adr/0035-code-reviews-have-planted-problems.md) explains the format and the scoring.
 
 ## Blueprints
 
@@ -211,7 +235,7 @@ A message worth acting on becomes a ticket with the label `visitor-feedback`. Wr
 
 ### Counting plays
 
-The API adds up how often each Level, Incident, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. There's no page for them. In the same Console, run this for one line per item:
+The API adds up how often each Level, Incident, code review, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. There's no page for them. In the same Console, run this for one line per item:
 
 ```sql
 SELECT * FROM play_totals;

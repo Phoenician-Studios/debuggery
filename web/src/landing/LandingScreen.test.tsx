@@ -47,12 +47,13 @@ describe('LandingScreen', () => {
     expect(screen.queryByRole('link', { name: /Start with/ })).not.toBeInTheDocument();
   });
 
-  it('leads to the four things to do', () => {
+  it('leads to the four sections and to the code reviews', () => {
     render(<LandingScreen store={inMemoryStore()} />);
     const ways = screen.getByRole('navigation', { name: 'What you can do here' });
     const names = ['Bug Hunt', 'Incidents', 'Labs', 'Learn'];
     const links = within(ways).getAllByRole('link');
-    expect(links).toHaveLength(names.length);
+    expect(links).toHaveLength(names.length + 1);
+    expect(links.at(-1)).toHaveAttribute('href', '#/reviews');
     names.forEach((name, index) => {
       expect(links[index]).toHaveTextContent(name);
       expect(links[index]).toHaveAttribute('href', sections[index]?.href);

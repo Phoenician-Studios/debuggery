@@ -1,0 +1,471 @@
+{
+  "id": "renew-a-loan",
+  "title": "Let members renew a loan online",
+  "stack": "TypeScript, SQLite",
+  "difficulty": "medium",
+  "concepts": [
+    "http-apis",
+    "security"
+  ],
+  "minutes": 15,
+  "summary": "Members of a tool library can keep a drill two weeks longer without calling the desk.",
+  "author": "Noor",
+  "project": "A small library that lends drills and ladders for two weeks at a time. Members see what they have on the page \"My loans\".",
+  "description": {
+    "intro": "Members call the desk every day because they'd like to keep a tool a bit longer. This lets them renew it on \"My loans\".",
+    "points": [
+      "A renewal adds two weeks to the due date. A loan can be renewed twice.",
+      "An overdue tool has to come back first. A tool that's due today isn't overdue yet.",
+      "If other people are waiting for the tool, the answer is no, and the page says how many.",
+      "Somebody else's loan gets the same answer as one that doesn't exist, so nobody can find out which loan numbers are real.",
+      "The page sends the due date it's showing. If that has changed since, nothing happens, so two quick clicks count once.",
+      "The route and the button come in the next pull request."
+    ]
+  },
+  "takeaway": "Read the description first and make a list of its rules. Then find the line that keeps each rule, and the test that would fail without it. The two that block and the missing test all show up that way. Read for style last.",
+  "lessons": [
+    "testing",
+    "http"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "migrations/002-renewals.sql",
+      "lines": [
+        "+ALTER TABLE loans ADD COLUMN renewals INTEGER NOT NULL DEFAULT 0;"
+      ]
+    },
+    {
+      "path": "src/loanPage.ts",
+      "lines": [
+        "+import type { WaitingMember } from './loanStore.ts';",
+        "+",
+        " /** The line under each tool on \"My loans\". */",
+        " export function dueLine(dueOn: string): string {",
+        "   return `Due back on ${dueOn}`;",
+        " }",
+        "+",
+        "+/** What the page says when a tool can't be kept longer because of the waiting list. */",
+        "+export function waitingLine(waiting: WaitingMember[]): string {",
+        "+  const people = waiting.length === 1 ? '1 person is' : `${waiting.length} people are`;",
+        "+  return `${people} waiting for this tool, so you can't renew it.`;",
+        "+}"
+      ]
+    },
+    {
+      "path": "src/loanStore.ts",
+      "lines": [
+        " import type { DatabaseSync } from 'node:sqlite';",
+        " ",
+        " export interface Loan {",
+        "   id: string;",
+        "   toolId: string;",
+        "   memberId: string;",
+        "   dueOn: string;",
+        "   /** Null while the member still has the tool. */",
+        "   returnedOn: string | null;",
+        "+  renewals: number;",
+        " }",
+        " ",
+        " export interface WaitingMember {",
+        "   name: string;",
+        "   phone: string;",
+        " }",
+        " ",
+        "+const loanColumns = `id, tool_id AS toolId, member_id AS memberId, due_on AS dueOn,",
+        "+  returned_on AS returnedOn, renewals`;",
+        "+",
+        " export class LoanStore {",
+        "   private readonly db: DatabaseSync;",
+        " ",
+        "   constructor(db: DatabaseSync) {",
+        "     this.db = db;",
+        "   }",
+        " ",
+        "   /** Runs the work alone: nothing else can change the database until it's done. */",
+        "   inTransaction<Result>(work: () => Result): Result {",
+        "     this.db.exec('BEGIN IMMEDIATE');",
+        "     try {",
+        "       const result = work();",
+        "       this.db.exec('COMMIT');",
+        "       return result;",
+        "     } catch (error) {",
+        "       this.db.exec('ROLLBACK');",
+        "       throw error;",
+        "     }",
+        "   }",
+        " ",
+        "   find(id: string): Loan | undefined {",
+        "-    const row = this.db",
+        "-      .prepare(",
+        "-        `SELECT id, tool_id AS toolId, member_id AS memberId, due_on AS dueOn,",
+        "-          returned_on AS returnedOn FROM loans WHERE id = ?`,",
+        "-      )",
+        "-      .get(id);",
+        "+    const row = this.db.prepare(`SELECT ${loanColumns} FROM loans WHERE id = ?`).get(id);",
+        "     return row as Loan | undefined;",
+        "   }",
+        " ",
+        "   /** Who's next for a tool, for the desk to call when it comes back. */",
+        "   waitingFor(toolId: string): WaitingMember[] {",
+        "     const rows = this.db",
+        "       .prepare('SELECT name, phone FROM waiting_list WHERE tool_id = ? ORDER BY joined_on')",
+        "       .all(toolId);",
+        "     return rows as unknown as WaitingMember[];",
+        "   }",
+        "+",
+        "+  saveRenewal(id: string, d: string, n: number): void {",
+        "+    this.db.prepare('UPDATE loans SET due_on = ?, renewals = ? WHERE id = ?').run(d, n, id);",
+        "+  }",
+        " }"
+      ]
+    },
+    {
+      "path": "src/renewLoan.ts",
+      "lines": [
+        "+import { addDays, loanDays } from './dates.ts';",
+        "+import type { LoanStore } from './loanStore.ts';",
+        "+",
+        "+const maxRenewals = 2;",
+        "+",
+        "+export interface RenewRequest {",
+        "+  loanId: string;",
+        "+  /** The member who's signed in. It comes from the session, not from the page. */",
+        "+  memberId: string;",
+        "+  /** The due date the page was showing when the member pressed Renew. */",
+        "+  shownDueOn: string;",
+        "+}",
+        "+",
+        "+interface Library {",
+        "+  store: LoanStore;",
+        "+  /** Today's date where the library is. */",
+        "+  today: string;",
+        "+}",
+        "+",
+        "+/** Answers POST /loans/:id/renew. */",
+        "+export function renewLoan(request: RenewRequest, { store, today }: Library) {",
+        "+  return store.inTransaction(() => {",
+        "+    const loan = store.find(request.loanId);",
+        "+    if (!loan || loan.memberId !== request.memberId) {",
+        "+      return { status: 404, body: { reason: 'not-found' } };",
+        "+    }",
+        "+    if (loan.returnedOn !== null) return { status: 409, body: { reason: 'returned' } };",
+        "+    if (loan.dueOn !== request.shownDueOn) return { status: 409, body: { reason: 'changed' } };",
+        "+    if (loan.dueOn < today) return { status: 409, body: { reason: 'overdue' } };",
+        "+    if (loan.renewals >= maxRenewals) return { status: 409, body: { reason: 'no-renewals-left' } };",
+        "+",
+        "+    const waiting = store.waitingFor(loan.toolId);",
+        "+    if (waiting.length > 0) {",
+        "+      return { status: 409, body: { reason: 'others-waiting', waiting } };",
+        "+    }",
+        "+",
+        "+    const dueOn = addDays(today, loanDays);",
+        "+    store.saveRenewal(loan.id, dueOn, loan.renewals + 1);",
+        "+    return { status: 200, body: { dueOn } };",
+        "+  });",
+        "+}"
+      ]
+    },
+    {
+      "path": "test/renewLoan.test.ts",
+      "lines": [
+        "+import assert from 'node:assert/strict';",
+        "+import { test } from 'node:test';",
+        "+import { renewLoan } from '../src/renewLoan.ts';",
+        "+import { openLibrary } from '../support/openLibrary.ts';",
+        "+",
+        "+const today = '2026-03-10';",
+        "+",
+        "+/** A drill that Mina has to bring back today, unless the test says otherwise. */",
+        "+function lend({ dueOn = today, returnedOn = null as string | null, renewals = 0 } = {}) {",
+        "+  const library = openLibrary();",
+        "+  library.db",
+        "+    .prepare(",
+        "+      'INSERT INTO loans (id, tool_id, member_id, due_on, returned_on, renewals) VALUES (?, ?, ?, ?, ?, ?)',",
+        "+    )",
+        "+    .run('loan-1', 'drill', 'mina', dueOn, returnedOn, renewals);",
+        "+  return library;",
+        "+}",
+        "+",
+        "+const fromMina = { loanId: 'loan-1', memberId: 'mina', shownDueOn: today };",
+        "+",
+        "+test('gives the member two more weeks', () => {",
+        "+  const { store } = lend();",
+        "+  const { status, body } = renewLoan(fromMina, { store, today });",
+        "+  assert.equal(status, 200);",
+        "+  assert.deepEqual(body, { dueOn: '2026-03-24' });",
+        "+  assert.equal(store.find('loan-1')?.renewals, 1);",
+        "+});",
+        "+",
+        "+test('counts two quick clicks once', () => {",
+        "+  const { store } = lend();",
+        "+  renewLoan(fromMina, { store, today });",
+        "+  const { body } = renewLoan(fromMina, { store, today });",
+        "+  assert.deepEqual(body, { reason: 'changed' });",
+        "+  assert.equal(store.find('loan-1')?.renewals, 1);",
+        "+});",
+        "+",
+        "+test('says no to a third renewal', () => {",
+        "+  const { store } = lend({ renewals: 2 });",
+        "+  assert.deepEqual(renewLoan(fromMina, { store, today }).body, { reason: 'no-renewals-left' });",
+        "+});",
+        "+",
+        "+test('says no when the tool is overdue or already back', () => {",
+        "+  const overdue = lend({ dueOn: '2026-03-09' });",
+        "+  const late = { ...fromMina, shownDueOn: '2026-03-09' };",
+        "+  assert.deepEqual(renewLoan(late, { store: overdue.store, today }).body, { reason: 'overdue' });",
+        "+",
+        "+  const returned = lend({ returnedOn: today });",
+        "+  assert.deepEqual(renewLoan(fromMina, { store: returned.store, today }).body, {",
+        "+    reason: 'returned',",
+        "+  });",
+        "+});",
+        "+",
+        "+test(\"doesn't say whether somebody else's loan exists\", () => {",
+        "+  const { store } = lend();",
+        "+  const others = renewLoan({ ...fromMina, memberId: 'leo' }, { store, today });",
+        "+  const missing = renewLoan({ ...fromMina, loanId: 'loan-9' }, { store, today });",
+        "+  assert.equal(others.status, 404);",
+        "+  assert.deepEqual(others, missing);",
+        "+});"
+      ]
+    }
+  ],
+  "points": [
+    {
+      "id": "counted-from-today",
+      "kind": "correctness",
+      "severity": "blocking",
+      "title": "The two weeks start today, not on the due date",
+      "comment": "This counts from today, but the description says two weeks on top of the due date. If I renew five days early, I get nine extra days instead of 14, and on the day I borrow it I get none. Could we use addDays(loan.dueOn, loanDays)? The test only renews on the due date, where both give the same day, so please add one that renews early.",
+      "explanation": "The test passes with the wrong code because it renews on the one day where today and the due date are the same. Testers call that coincidental correctness. When a test passes, ask whether it would also pass with the mistake you're worried about.",
+      "lines": [
+        {
+          "file": "src/renewLoan.ts",
+          "line": 37
+        },
+        {
+          "file": "test/renewLoan.test.ts",
+          "line": 21
+        },
+        {
+          "file": "test/renewLoan.test.ts",
+          "line": 25
+        }
+      ],
+      "failingTest": "a loan that is due in five days gets 14 days on top of those five"
+    },
+    {
+      "id": "whole-waiting-list",
+      "kind": "security",
+      "severity": "blocking",
+      "title": "The response contains everyone's name and phone number",
+      "comment": "This sends the whole waiting list to the browser, so any member who has the tool can read the names and phone numbers of the people behind them. The page only needs to know how many there are. Could we send waiting.length instead?",
+      "explanation": "The page needs a number, and the list has a length, so passing the list along works and looks fine on the screen. But everything in a response can be read in the browser's network tab, shown or not. OWASP used to call this excessive data exposure. Since 2023 it's part of number 3 on its list of API risks, Broken Object Property Level Authorization. Build the response from the fields that the page needs, instead of passing on what the database returned.",
+      "lines": [
+        {
+          "file": "src/renewLoan.ts",
+          "line": 34
+        },
+        {
+          "file": "src/renewLoan.ts",
+          "line": 32
+        },
+        {
+          "file": "src/loanPage.ts",
+          "line": 9
+        },
+        {
+          "file": "src/loanPage.ts",
+          "line": 1
+        },
+        {
+          "file": "src/loanStore.ts",
+          "line": 53
+        },
+        {
+          "file": "src/loanStore.ts",
+          "line": 55
+        }
+      ],
+      "failingTest": "the answer about a waiting list has no names and no phone numbers"
+    },
+    {
+      "id": "waiting-rule-untested",
+      "kind": "missing-test",
+      "severity": "non-blocking",
+      "title": "Nothing tests the rule about the waiting list",
+      "comment": "Every rule in the description has a test except this one. Could you add a test where somebody is waiting for the tool? If this check gets lost one day, members would keep tools that others are waiting for, and we'd only hear about it from them.",
+      "explanation": "The way to find this is to go through the description and look for a test for each rule. Not everyone would block a merge over it alone, but a new rule should come with its test in the same pull request. Here that test would also have shown the phone numbers. Changing or deleting code on purpose, to see whether a test notices, is called mutation testing. A change that no test notices is a surviving mutant.",
+      "lines": [
+        {
+          "file": "src/renewLoan.ts",
+          "line": 33
+        },
+        {
+          "file": "src/renewLoan.ts",
+          "line": 32
+        },
+        {
+          "file": "src/renewLoan.ts",
+          "line": 34
+        },
+        {
+          "file": "src/loanPage.ts",
+          "line": 9
+        }
+      ],
+      "anywhereIn": "test/renewLoan.test.ts",
+      "isRuleUntested": true
+    },
+    {
+      "id": "short-names",
+      "kind": "taste",
+      "severity": "nit",
+      "title": "d and n don't say what they are",
+      "comment": "nit: could these be dueOn and renewals? Then whoever calls this doesn't have to read the SQL.",
+      "explanation": "Reviewers write nit, from nitpicking, before a comment that shouldn't hold up the merge. It tells the author what they can leave for later.",
+      "lines": [
+        {
+          "file": "src/loanStore.ts",
+          "line": 60
+        },
+        {
+          "file": "src/loanStore.ts",
+          "line": 61
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "id": "columns-in-the-query",
+      "lines": [
+        {
+          "file": "src/loanStore.ts",
+          "line": 48
+        },
+        {
+          "file": "src/loanStore.ts",
+          "line": 18
+        }
+      ],
+      "reply": "A value inside a query's text is a good reason to stop, because that's how SQL injection happens. Here it's a constant from a few lines up, and nothing a member types gets into it. The loan number goes in through the question mark, as it should."
+    },
+    {
+      "id": "not-found-for-others",
+      "lines": [
+        {
+          "file": "src/renewLoan.ts",
+          "line": 24
+        },
+        {
+          "file": "src/renewLoan.ts",
+          "line": 25
+        }
+      ],
+      "reply": "403 Forbidden would be the exact answer, but it would also confirm that the loan exists. The description says that's on purpose, and the HTTP standard allows 404 for this case."
+    },
+    {
+      "id": "date-from-the-page",
+      "lines": [
+        {
+          "file": "src/renewLoan.ts",
+          "line": 28
+        },
+        {
+          "file": "src/renewLoan.ts",
+          "line": 11
+        }
+      ],
+      "reply": "It's right to be careful with a date that comes from the page. This one is only compared with the date in the database and never saved, so a made-up one gets a no. Checking that nothing has changed since the page loaded is called optimistic concurrency control."
+    }
+  ],
+  "improvements": [
+    {
+      "path": "src/loanPage.ts",
+      "lines": [
+        "@@ -1,12 +1,10 @@",
+        "-import type { WaitingMember } from './loanStore.ts';",
+        "-",
+        " /** The line under each tool on \"My loans\". */",
+        " export function dueLine(dueOn: string): string {",
+        "   return `Due back on ${dueOn}`;",
+        " }",
+        " ",
+        " /** What the page says when a tool can't be kept longer because of the waiting list. */",
+        "-export function waitingLine(waiting: WaitingMember[]): string {",
+        "-  const people = waiting.length === 1 ? '1 person is' : `${waiting.length} people are`;",
+        "+export function waitingLine(waiting: number): string {",
+        "+  const people = waiting === 1 ? '1 person is' : `${waiting} people are`;",
+        "   return `${people} waiting for this tool, so you can't renew it.`;",
+        " }"
+      ]
+    },
+    {
+      "path": "src/loanStore.ts",
+      "lines": [
+        "@@ -51,7 +51,9 @@ export class LoanStore {",
+        "     return rows as unknown as WaitingMember[];",
+        "   }",
+        " ",
+        "-  saveRenewal(id: string, d: string, n: number): void {",
+        "-    this.db.prepare('UPDATE loans SET due_on = ?, renewals = ? WHERE id = ?').run(d, n, id);",
+        "+  saveRenewal(id: string, dueOn: string, renewals: number): void {",
+        "+    this.db",
+        "+      .prepare('UPDATE loans SET due_on = ?, renewals = ? WHERE id = ?')",
+        "+      .run(dueOn, renewals, id);",
+        "   }",
+        " }"
+      ]
+    },
+    {
+      "path": "src/renewLoan.ts",
+      "lines": [
+        "@@ -31,10 +31,10 @@ export function renewLoan(request: RenewRequest, { store, today }: Library) {",
+        " ",
+        "     const waiting = store.waitingFor(loan.toolId);",
+        "     if (waiting.length > 0) {",
+        "-      return { status: 409, body: { reason: 'others-waiting', waiting } };",
+        "+      return { status: 409, body: { reason: 'others-waiting', waiting: waiting.length } };",
+        "     }",
+        " ",
+        "-    const dueOn = addDays(today, loanDays);",
+        "+    const dueOn = addDays(loan.dueOn, loanDays);",
+        "     store.saveRenewal(loan.id, dueOn, loan.renewals + 1);",
+        "     return { status: 200, body: { dueOn } };",
+        "   });"
+      ]
+    },
+    {
+      "path": "test/renewLoan.test.ts",
+      "lines": [
+        "@@ -57,3 +57,24 @@ test(\"doesn't say whether somebody else's loan exists\", () => {",
+        "   assert.equal(others.status, 404);",
+        "   assert.deepEqual(others, missing);",
+        " });",
+        "+",
+        "+test('counts the two weeks from the due date, not from the day of the renewal', () => {",
+        "+  const { store } = lend({ dueOn: '2026-03-15' });",
+        "+  const early = { ...fromMina, shownDueOn: '2026-03-15' };",
+        "+  assert.deepEqual(renewLoan(early, { store, today }).body, { dueOn: '2026-03-29' });",
+        "+});",
+        "+",
+        "+test('says no when somebody is waiting for the tool, and only how many', () => {",
+        "+  const { db, store } = lend();",
+        "+  db.prepare('INSERT INTO waiting_list (tool_id, name, phone, joined_on) VALUES (?, ?, ?, ?)').run(",
+        "+    'drill',",
+        "+    'Ines',",
+        "+    '555-0142',",
+        "+    '2026-03-04',",
+        "+  );",
+        "+  assert.deepEqual(renewLoan(fromMina, { store, today }).body, {",
+        "+    reason: 'others-waiting',",
+        "+    waiting: 1,",
+        "+  });",
+        "+  assert.equal(store.find('loan-1')?.dueOn, today);",
+        "+});"
+      ]
+    }
+  ]
+}

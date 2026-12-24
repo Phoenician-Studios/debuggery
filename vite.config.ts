@@ -5,12 +5,14 @@ import { levelColors } from './tools/level-colors/vitePlugin.ts';
 import { topicContent } from './tools/dsa/vitePlugin.ts';
 import { lessonParts } from './tools/lessons/vitePlugin.ts';
 import { progressCatalogFile } from './tools/progress-catalog/vitePlugin.ts';
+import { reviewColors } from './tools/review-colors/vitePlugin.ts';
 import {
   incidentSummaries,
   levelReports,
   levelSummaries,
   problemTerms,
   problemSummaries,
+  reviewSummaries,
 } from './tools/summaries/vitePlugin.ts';
 import { siteVersionTag } from './tools/site-version/vitePlugin.ts';
 import { typescriptLibs } from './tools/typescript-libs/vitePlugin.ts';
@@ -32,6 +34,8 @@ export default defineConfig({
     levelSummaries(import.meta.dirname),
     problemTerms(import.meta.dirname),
     problemSummaries(import.meta.dirname),
+    reviewColors(),
+    reviewSummaries(import.meta.dirname),
     wholeProblems(),
     progressCatalogFile(import.meta.dirname),
     // Cloudflare sets this while it builds.
@@ -49,6 +53,7 @@ export default defineConfig({
   test: {
     root: '.',
     include: ['web/**/*.test.{ts,tsx}', 'tools/**/*.test.ts', 'shared/**/*.test.ts'],
+    exclude: ['**/node_modules/**', '**/__fixtures__/**'],
     environment: 'node',
     setupFiles: ['web/src/test/setup.ts'],
   },

@@ -1,7 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { FallbackBoundary } from './bug-hunt/FallbackBoundary.tsx';
 import { browserStore, type KeyValueStore } from './bug-hunt/progress.ts';
-import { incidentsHref, isHome, privacyHref, useHash } from './bug-hunt/useHashRoute.ts';
+import {
+  incidentsHref,
+  isHome,
+  privacyHref,
+  reviewsHref,
+  useHash,
+} from './bug-hunt/useHashRoute.ts';
 import { parseDsaRoute } from './dsa/dsaRoute.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
 import { loadLastView, saveLastView, viewAt, viewHrefs } from './level-list/lastView.ts';
@@ -40,6 +46,9 @@ const LearnSection = lazy(() => loadPageFile('learn', () => import('./learn/Lear
 
 const IncidentsScreen = lazy(() =>
   loadPageFile('incidents', () => import('./incidents/IncidentsScreen.tsx')),
+);
+const ReviewsScreen = lazy(() =>
+  loadPageFile('reviews', () => import('./reviews/ReviewsScreen.tsx')),
 );
 const LabsScreen = lazy(() => loadPageFile('labs', () => import('./blueprints/LabsScreen.tsx')));
 const ProgressScreen = lazy(() =>
@@ -101,6 +110,7 @@ interface PageProps {
 function Page({ hash, store, account }: PageProps) {
   if (isHome(hash)) return <LandingScreen store={store} />;
   if (hash === incidentsHref) return <IncidentsScreen store={store} />;
+  if (hash === reviewsHref) return <ReviewsScreen store={store} />;
   if (hash === labsHref) return <LabsScreen store={store} />;
   if (hash === progressHref) return <ProgressScreen store={store} account={account} />;
   if (hash === privacyHref) return <PrivacyScreen account={account} />;

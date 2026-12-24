@@ -3,7 +3,14 @@ import { loadSolvedBlueprints } from '../blueprints/solved.ts';
 import { startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { incidentHref, incidentsHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import {
+  incidentHref,
+  incidentsHref,
+  levelHref,
+  reviewHref,
+  reviewsHref,
+  universeHref,
+} from '../bug-hunt/useHashRoute.ts';
 import type { Difficulty } from '../difficulty/difficulty.ts';
 import { chartGalaxies } from '../galaxy/chart.ts';
 import { chartedGalaxies } from '../galaxy/galaxies.ts';
@@ -24,6 +31,8 @@ import {
 import { problems } from '../problems/catalog.ts';
 import { loadDraft, loadLastEdited, loadSolved } from '../problems/notebook.ts';
 import { whereToGo } from '../problems/whereToGo.ts';
+import { reviews } from '../reviews/catalog.ts';
+import { startedReviewIds } from '../reviews/savedReviews.ts';
 
 export interface PageLink {
   title: string;
@@ -55,6 +64,7 @@ export function overviewOf(store: KeyValueStore): ProgressOverview {
   const hasScore = (id: string) => scores[id] !== undefined;
   const level = nextStop(chartGalaxies(chartedGalaxies, levels), scores)?.level;
   const incident = incidents.find(({ id }) => !hasScore(id));
+  const review = reviews.find(({ id }) => !hasScore(id));
   const problem = whereToGo(problems, solvedProblems, loadLastEdited(store));
   const lab = blueprints.find(({ id }) => !solvedLabs.includes(id));
   const lesson =
@@ -62,6 +72,8 @@ export function overviewOf(store: KeyValueStore): ProgressOverview {
 
   const started = startedIncidentIds(store);
   const startedIncidents = incidents.filter(({ id }) => !hasScore(id) && started.includes(id));
+  const reviewIds = startedReviewIds(store);
+  const startedReviews = reviews.filter(({ id }) => !hasScore(id) && reviewIds.includes(id));
   const startedProblems = problems.filter(
     ({ id }) => !solvedProblems.includes(id) && loadDraft(store, id) !== null,
   );
@@ -74,6 +86,7 @@ export function overviewOf(store: KeyValueStore): ProgressOverview {
   return {
     unfinished: [
       ...startedIncidents.map((each) => linkTo(each, incidentHref)),
+      ...startedReviews.map((each) => linkTo(each, reviewHref)),
       ...startedProblems.map((each) => linkTo(each, problemHref)),
       ...startedLabs.map((each) => linkTo(each, blueprintHref)),
     ],
@@ -89,6 +102,12 @@ export function overviewOf(store: KeyValueStore): ProgressOverview {
         href: incidentsHref,
         parts: partsOf(incidents, hasScore),
         next: incident && linkTo(incident, incidentHref),
+      },
+      {
+        title: 'Code review',
+        href: reviewsHref,
+        parts: partsOf(reviews, hasScore),
+        next: review && linkTo(review, reviewHref),
       },
       {
         title: 'Problems',

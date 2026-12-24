@@ -166,7 +166,7 @@
   overflow-wrap: anywhere;
 }
 
-/* The four ways in */
+/* The ways in */
 
 .ways {
   padding: 1rem var(--gutter) 3rem;
@@ -220,6 +220,11 @@
 .ways__name {
   font-size: 1.25rem;
   font-weight: 650;
+}
+
+/* The fifth one has a row to itself. */
+.ways li:last-child {
+  grid-column: 1 / -1;
 }
 
 .ways__about,

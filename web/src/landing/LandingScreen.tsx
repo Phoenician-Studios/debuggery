@@ -13,7 +13,7 @@ import './landing.css';
 
 const firstLevelHref = levelHref(firstLevelId);
 
-/** The home page: something to solve right away, easy or hard, and the four ways in. */
+/** The home page: something to solve right away, easy or hard, and the ways in. */
 export function LandingScreen({ store }: { store: KeyValueStore }) {
   const [isReturning] = useState(() => Object.keys(loadBestScores(store)).length > 0);
   const headingRef = useRef<HTMLHeadingElement>(null);

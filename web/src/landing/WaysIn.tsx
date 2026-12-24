@@ -1,12 +1,14 @@
 import { blueprints } from '../blueprints/catalog.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { incidents } from '../incidents/catalog.ts';
-import { sections, type SectionId } from '../menu/places.ts';
-import { SectionIcon } from '../menu/SectionIcon.tsx';
+import { reviewsHref } from '../bug-hunt/useHashRoute.ts';
+import { sections } from '../menu/places.ts';
+import { SectionIcon, type IconId } from '../menu/SectionIcon.tsx';
 import { problems } from '../problems/catalog.ts';
+import { reviews } from '../reviews/catalog.ts';
 
 interface WayIn {
-  id: SectionId;
+  id: IconId;
   about: string;
   amount: string;
 }
@@ -32,20 +34,27 @@ const waysIn: readonly WayIn[] = [
     about: 'Read a short lesson, then write the code yourself.',
     amount: `Lessons and ${problems.length} problems`,
   },
+  {
+    id: 'reviews',
+    about: 'Read a pull request, comment on it and say what you’d change.',
+    amount: `${reviews.length} pull request, about ${reviews[0]?.minutes} minutes`,
+  },
 ];
 
-/** The four things to do here, the way the menu names them. */
+const reviewDoor = { name: 'Code review', href: reviewsHref };
+
+/** What there is to do here, the way the menu names it. Code reviews are in Bug Hunt. */
 export function WaysIn() {
   return (
     <nav className="ways" aria-label="What you can do here">
       <ul>
         {waysIn.map(({ id, about, amount }) => {
-          const section = sections.find((candidate) => candidate.id === id);
+          const place = id === 'reviews' ? reviewDoor : sections.find((each) => each.id === id);
           return (
             <li key={id}>
-              <a href={section?.href}>
+              <a href={place?.href}>
                 <SectionIcon section={id} />
-                <span className="ways__name">{section?.name}</span>
+                <span className="ways__name">{place?.name}</span>
                 <span className="ways__about">{about}</span>
                 <span className="ways__amount">{amount}</span>
               </a>

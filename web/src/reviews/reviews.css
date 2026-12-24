@@ -1,0 +1,238 @@
+.review .workspace__work > * + * {
+  margin-top: 1.5rem;
+}
+
+.review .part-card ul {
+  margin: 0.75rem 0 0;
+  padding-left: 1.2rem;
+}
+
+.review .part-card li + li {
+  margin-top: 0.4rem;
+}
+
+.review .part-card p {
+  margin: 0;
+}
+
+.review .part-card p + p {
+  margin-top: 0.5rem;
+}
+
+.review .code-file + .code-file {
+  margin-top: 1.25rem;
+}
+
+/* The diff */
+
+.review-line .code-line__number {
+  flex-basis: 2.75rem;
+  padding-right: 0.5rem;
+}
+
+.review-line .diff-line__sign {
+  flex-basis: 1.5rem;
+}
+
+.review-line[data-kind='added'] {
+  background: var(--good-shade);
+}
+
+.review-line[data-kind='removed'] {
+  background: var(--bad-shade);
+}
+
+/* A selected line looks selected, whatever happened to it. */
+.review-line.code-line--selected {
+  background: var(--accent-shade);
+}
+
+.review-row {
+  scroll-margin-block: 5rem;
+}
+
+.review-fold {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.35rem 1rem 0.35rem 4.25rem;
+  border: 0;
+  border-block: 1px solid var(--line);
+  background: var(--panel-raised);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.875rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.review-fold:hover {
+  color: var(--ink);
+}
+
+/* Under a line */
+
+.comment-form,
+.review-comment {
+  margin: 0.5rem 1rem 0.75rem 2.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.5;
+  white-space: normal;
+}
+
+.comment-form h3 {
+  margin: 0.9rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.comment-form label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.comment-form input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--space);
+  color: var(--ink);
+  font: inherit;
+}
+
+.comment-form__kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.comment-form__kinds button {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-raised);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.comment-form__kinds button:hover {
+  border-color: var(--accent);
+}
+
+.comment-form__kinds span {
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.review-comment > * {
+  margin: 0;
+  max-width: 46rem;
+}
+
+.review-comment > * + * {
+  margin-top: 0.6rem;
+}
+
+.review-comment[data-from='you'] {
+  border-left: 4px solid var(--accent);
+}
+
+.review-comment[data-from='reviewer'] {
+  border-left: 4px double var(--good);
+}
+
+.review-comment[data-from='decoy'] {
+  border-left: 4px dashed var(--ink-soft);
+}
+
+.review-comment blockquote {
+  font-weight: 600;
+}
+
+.review-comment__from,
+.review-comment__proof {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.review-comment__from strong {
+  color: var(--ink);
+}
+
+.review-comment__missed {
+  color: var(--bad);
+  font-weight: 650;
+}
+
+/* The end */
+
+.finish-review__decisions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.review .review-results__points {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review .review-results__points li {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 0 0.75rem;
+  margin: 0;
+}
+
+.review-results__outcome {
+  font-weight: 650;
+}
+
+[data-outcome='found'] > .review-results__outcome {
+  color: var(--good);
+}
+
+[data-outcome='missed'] > .review-results__outcome {
+  color: var(--bad);
+}
+
+.review-results__points button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.review-results__about {
+  grid-column: 2;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+@media (width < 40rem) {
+  .comment-form,
+  .review-comment {
+    margin-inline: 0.5rem;
+  }
+}

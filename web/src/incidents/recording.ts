@@ -1,5 +1,6 @@
 import { z } from 'zod/mini';
 import { coloredLineSchema } from '../code/coloredLine.ts';
+import { fileDiffSchema } from '../code/fileDiff.ts';
 import { conceptIdSchema } from '../concepts/concepts.ts';
 import { difficultySchema } from '../difficulty/difficulty.ts';
 import { filledText, positiveInt, slug } from '../schemas.ts';
@@ -10,12 +11,6 @@ const momentSchema = z.iso.datetime();
 const coloredSchema = z.optional(z.array(coloredLineSchema));
 
 const lineRefSchema = z.object({ file: filledText, line: positiveInt });
-
-const diffSchema = z.object({
-  path: filledText,
-  /** Lines of a unified diff, each starting with a space, +, - or @@. */
-  lines: z.array(z.string()).check(z.minLength(1)),
-});
 
 const logLineSchema = z.object({
   at: momentSchema,
@@ -124,11 +119,11 @@ const recordingShape = z.extend(incidentTextShape, {
       title: filledText,
       author: filledText,
       at: momentSchema,
-      changes: z.array(diffSchema).check(z.minLength(1)),
+      changes: z.array(fileDiffSchema).check(z.minLength(1)),
     }),
   ),
   /** The correct fix as a diff. */
-  fixDiff: z.array(diffSchema).check(z.minLength(1)),
+  fixDiff: z.array(fileDiffSchema).check(z.minLength(1)),
 });
 
 export const incidentRecordingSchema = recordingShape;
@@ -141,7 +136,6 @@ export type LogLine = IncidentRecording['logs'][number];
 export type EvidenceTable = IncidentRecording['tables'][number];
 export type QueryPlan = NonNullable<IncidentRecording['plans']>[number];
 export type Deploy = IncidentRecording['deploys'][number];
-export type FileDiff = z.infer<typeof diffSchema>;
 export type Prevention = IncidentRecording['preventions'][number];
 
 /** What lists and the map show without downloading the rest. */

@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { assess, rightDecisionFor } from './assessment.ts';
+import type { PlayerComment } from './draft.ts';
+import type { CommentKind } from './recording.ts';
+import { sampleReview } from './sampleReview.ts';
+
+const on = (line: number, kind: CommentKind, file = 'src/lamp.ts'): PlayerComment => ({
+  line: { file, line },
+  kind,
+  note: '',
+});
+
+const outcomes = (...comments: PlayerComment[]) =>
+  assess(sampleReview, { comments }).points.map(({ outcome }) => outcome);
+
+describe('assess', () => {
+  it('finds a problem by its line, and says when the kind was another one', () => {
+    expect(outcomes()).toEqual(['missed', 'missed', 'missed']);
+    expect(outcomes(on(1, 'correctness'), on(3, 'taste'))).toEqual(['found', 'missed', 'found']);
+    expect(outcomes(on(1, 'security'))).toEqual(['other-kind', 'missed', 'missed']);
+  });
+
+  it('goes by the kind where two problems share a line', () => {
+    expect(outcomes(on(1, 'missing-test'))).toEqual(['missed', 'found', 'missed']);
+  });
+
+  it('takes a comment anywhere in the file a problem names, if the kind is right', () => {
+    expect(outcomes(on(9, 'missing-test', 'test/lamp.test.ts'))[1]).toBe('found');
+    expect(outcomes(on(9, 'taste', 'test/lamp.test.ts'))[1]).toBe('missed');
+  });
+
+  it('keeps comments on something right apart from those we have no answer to', () => {
+    const onDecoy = on(4, 'security');
+    const elsewhere = on(5, 'performance');
+    const { decoys, unplanned } = assess(sampleReview, { comments: [onDecoy, elsewhere] });
+    expect(decoys[0]?.comments).toEqual([onDecoy]);
+    expect(unplanned).toEqual([elsewhere]);
+  });
+});
+
+it('asks for changes only when something blocks', () => {
+  expect(rightDecisionFor(sampleReview)).toBe('request-changes');
+  expect(rightDecisionFor({ points: sampleReview.points.slice(1) })).toBe('approve');
+  expect(rightDecisionFor({ points: [] })).toBe('approve');
+});
