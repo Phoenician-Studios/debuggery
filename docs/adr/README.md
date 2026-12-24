@@ -33,4 +33,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0027](0027-learn-is-organized-by-category.md)              | Learn is organized by category                                                   | Accepted                        |
 | [0028](0028-the-site-counts-plays.md)                       | The site counts how often things are started and solved                          | Accepted                        |
 | [0029](0029-lessons-can-have-experiments.md)                | A Lesson can have experiments that the reader changes                            | Accepted                        |
-| [0030](0030-the-site-counts-crashes.md)                     | The site counts crashes in its own code                                          | Proposed                        |
+| [0031](0031-the-site-counts-crashes.md)                     | The site counts crashes in its own code                                          | Proposed                        |

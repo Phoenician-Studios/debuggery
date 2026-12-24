@@ -200,7 +200,7 @@ For one item day by day, use `SELECT * FROM play_counts WHERE item = 'pagination
 
 ### Counting crashes
 
-This is switched off until [0030](docs/adr/0030-the-site-counts-crashes.md) is accepted. To turn it on, set `collectsCrashes` in `shared/crashSwitch.ts` to `true` and delete `worker/test/crashSwitch.test.ts`. The browser then reports crashes in our own code, the API counts them by day, and the privacy page says so. To read them, run this in the same Console:
+This is switched off until [0031](docs/adr/0031-the-site-counts-crashes.md) is accepted. To turn it on, set `collectsCrashes` in `shared/crashSwitch.ts` to `true` and delete `worker/test/crashSwitch.test.ts`. The browser then reports crashes in our own code, the API counts them by day, and the privacy page says so. To read them, run this in the same Console:
 
 ```sql
 SELECT * FROM crashes ORDER BY day DESC, count DESC LIMIT 50;
