@@ -65,7 +65,7 @@ false
 
 Spring reads `findByWaterEveryDaysLessThanOrderByName` and builds the query from it. It checks the name at startup, so a typo stops the application from starting. When a name gets too long to read, write the query yourself with `@Query`. The language is called JPQL. It looks like SQL, but it names classes and fields instead of tables and columns.
 
-JPA needs the empty constructor to build objects from rows. It's also why an entity can't be a record.
+JPA needs the empty constructor to build objects from rows, and it sets the fields afterwards. That's why an entity can't be a record: a record is final, its fields can't be reassigned, and it has no empty constructor unless you write one.
 
 ## The persistence context
 

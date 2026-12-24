@@ -4,6 +4,7 @@
   "depth": "basics",
   "title": "Queues",
   "summary": "First come, first served.",
+  "terms": ["FIFO", "circular buffer", "ring buffer"],
   "minutes": 9,
   "problems": ["fewest-stops", "upload-a-few"],
   "builds": [

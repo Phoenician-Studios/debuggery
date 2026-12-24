@@ -2,7 +2,7 @@
 
 It's how you'd solve a maze with a finger on the paper, or a sudoku with a pencil and an eraser.
 
-It tries everything, so it's slow by nature. What makes it usable is giving up early.
+It tries everything, so it's slow by nature. What makes it usable is giving up early, which is called **pruning**.
 
 Both builds answer the same question: which items on a price list add up to exactly 9?
 

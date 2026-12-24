@@ -1,6 +1,6 @@
 A `Map` is the notebook. When the answer depends on two things, join them into one key, because an array or object as a key never matches another one that looks the same.
 
-This finds the longest run of letters two words have in common, in order but not always side by side.
+This finds the length of the **longest common subsequence** of two words: the most letters they share in the same order, whether or not those are side by side.
 
 ```ts
 function longestShared(a: string, b: string): number {

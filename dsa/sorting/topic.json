@@ -5,6 +5,7 @@
   "depth": "basics",
   "title": "Sorting algorithms",
   "summary": "Three ways to put things in order, and what they trade.",
+  "terms": ["divide and conquer", "stable sort"],
   "minutes": 12,
   "problems": ["popular-tags"],
   "sizes": [

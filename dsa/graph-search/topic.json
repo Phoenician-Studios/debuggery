@@ -5,7 +5,7 @@
   "depth": "everyday",
   "title": "Breadth-first and depth-first search",
   "summary": "Two ways to walk through everything you can reach.",
-  "terms": ["BFS", "DFS", "breadth-first", "depth-first"],
+  "terms": ["BFS", "DFS", "breadth-first", "depth-first", "connected components"],
   "minutes": 10,
   "problems": ["fewest-stops", "plan-the-work"],
   "sizes": [

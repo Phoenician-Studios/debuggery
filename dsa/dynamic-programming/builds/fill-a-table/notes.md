@@ -1,4 +1,4 @@
-Start from zero and work up. By the time you get to 8, the answers for 7, 4 and 3 are already in the table. This is called working from the bottom up. There's no recursion, so nothing can run out of stack.
+Start from zero and work up. By the time you get to 8, the answers for 7, 4 and 3 are already in the table. This is called tabulation, or working from the bottom up. There's no recursion, so nothing can run out of stack.
 
 The order is what you have to get right. Every answer must be filled in before anything needs it. Here, smaller amounts first is enough.
 

@@ -5,7 +5,13 @@
   "depth": "deep",
   "title": "Dynamic programming",
   "summary": "Solve each small question once, and keep the answer.",
-  "terms": ["memoization"],
+  "terms": [
+    "memoization",
+    "tabulation",
+    "overlapping subproblems",
+    "optimal substructure",
+    "longest common subsequence"
+  ],
   "minutes": 12,
   "problems": [],
   "sizes": [
