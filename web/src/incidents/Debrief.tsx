@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { incidentHref } from '../bug-hunt/useHashRoute.ts';
 import { CopyableText } from '../CopyableText.tsx';
+import { DiffView } from '../code/DiffView.tsx';
 import { LateLessonLinks } from '../lessons/LateLessonLinks.tsx';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { Prose } from '../parts/Prose.tsx';
-import { DiffView } from './DiffView.tsx';
 import { currentScore, type Investigation } from './investigation.ts';
 import { clockTime, groupByDay } from './moments.ts';
 import type { IncidentRecording, Prevention } from './recording.ts';

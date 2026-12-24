@@ -5,6 +5,7 @@
 export const pageBudgetsKb: Readonly<Record<string, number>> = {
   BugHunt: 150,
   IncidentPage: 160,
+  ReviewPage: 160,
   BlueprintSection: 145,
 };
 

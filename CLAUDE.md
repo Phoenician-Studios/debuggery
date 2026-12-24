@@ -23,7 +23,7 @@ Statuses: To Do > In Progress > In Review > Done.
 
 ## Words and decisions
 
-- Use the terms in GLOSSARY.md in code, copy, tickets and pull requests: Level, Probe, Hit, Recording, Fault, Fix option, Quick mode, Workbench, Problem, Near-miss, Lesson, Track, Concept.
+- Use the terms in GLOSSARY.md in code, copy, tickets and pull requests: Level, Probe, Hit, Recording, Fault, Fix option, Quick mode, Workbench, Problem, Near-miss, Code review, Lesson, Track, Concept.
 - Decisions that shape the product are recorded in docs/adr. A change that departs from one, or makes a new one of the same weight, adds a new ADR in the same pull request.
 
 ## Names and tone

@@ -125,6 +125,9 @@ describe('an incident', () => {
     expect(screen.queryByText(/−5/)).not.toBeInTheDocument();
     expect(screen.queryByRole('region', { name: 'Pinned' })).not.toBeInTheDocument();
     expect(screen.getByText(/Topics: payments, retries, timeouts/)).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /^The lessons? behind it$/ }),
+    ).toBeInTheDocument();
     expect(loadBestScores(store)).toEqual({ 'charged-twice': 75 });
     expect(onProgress).toHaveBeenCalled();
     expect(plays).toEqual([

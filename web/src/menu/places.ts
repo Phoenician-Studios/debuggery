@@ -1,6 +1,7 @@
 import {
   adminHref,
   incidentsHref,
+  reviewsHref,
   parseRoute,
   universeHref,
   isHome,
@@ -50,7 +51,7 @@ export function shapeOf(address: string): LoadingShape {
 export function placeOf(address: string): Place {
   const listed = sections.find(({ href }) => href === address);
   if (listed) return { section: listed.id, isWorkspace: false };
-  if (address === adminHref || viewAt(address) === 'list')
+  if ([adminHref, reviewsHref].includes(address) || viewAt(address) === 'list')
     return { section: 'bug-hunt', isWorkspace: false };
   if (parseDsaRoute(address)) return { section: 'learn', isWorkspace: false };
 
@@ -62,5 +63,5 @@ export function placeOf(address: string): Place {
   const { screen } = parseRoute(address);
   if (screen === 'incident') return { section: 'incidents', isWorkspace: true };
   if (screen === 'lost') return { section: null, isWorkspace: false };
-  return { section: 'bug-hunt', isWorkspace: screen === 'level' };
+  return { section: 'bug-hunt', isWorkspace: screen === 'level' || screen === 'review' };
 }

@@ -224,6 +224,12 @@
   border-radius: var(--radius);
 }
 
+/* On the box and not on the editor in it, because the box cuts off what sticks out. */
+.editor__code:has(> div > .cm-focused) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .problem .editor__code .cm-content {
   min-height: 16rem;
 }

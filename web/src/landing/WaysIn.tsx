@@ -1,10 +1,12 @@
 import { blueprints } from '../blueprints/catalog.ts';
 import { levels } from '../bug-hunt/catalog.ts';
+import { reviewsHref } from '../bug-hunt/useHashRoute.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { sections } from '../menu/places.ts';
 import { SectionIcon, type IconId } from '../menu/SectionIcon.tsx';
 import { interviewPracticeHref } from '../practice/practiceRoute.ts';
 import { problems } from '../problems/catalog.ts';
+import { reviews } from '../reviews/catalog.ts';
 
 interface WayIn {
   id: IconId;
@@ -38,6 +40,13 @@ const waysIn: readonly WayIn[] = [
     amount: `Lessons and ${problems.length} problems`,
   },
   {
+    id: 'reviews',
+    name: 'Code review',
+    href: reviewsHref,
+    about: 'Read a pull request, comment on it and say what you’d change.',
+    amount: `${reviews.length} pull requests, from ${Math.min(...reviews.map(({ minutes }) => minutes))} minutes`,
+  },
+  {
     id: 'interviews',
     name: 'Interview practice',
     href: interviewPracticeHref,
@@ -46,7 +55,7 @@ const waysIn: readonly WayIn[] = [
   },
 ];
 
-/** What there is to do here: the menu's sections, and Interview practice. */
+/** What there is to do here: the menu's sections, code reviews and Interview practice. */
 export function WaysIn() {
   return (
     <nav className="ways" aria-label="What you can do here">

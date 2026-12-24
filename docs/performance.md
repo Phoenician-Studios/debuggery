@@ -4,7 +4,7 @@ The home page may download **125 kB** compressed before it can be used. That cov
 
 The map isn't part of it. Its code downloads in the background once the home page is on screen, or when someone opens a page in Bug Hunt.
 
-A page in Bug Hunt has a budget too: the scripts a bug, an incident and a lab wait for before they show anything. `pnpm build` adds up a page's script and everything it imports, and leaves out what an `import()` fetches later. The budgets are `pageBudgetsKb` in `tools/site/pageScripts.ts`.
+A page in Bug Hunt has a budget too: the scripts a bug, an incident, a code review and a lab wait for before they show anything. `pnpm build` adds up a page's script and everything it imports, and leaves out what an `import()` fetches later. The budgets are `pageBudgetsKb` in `tools/site/pageScripts.ts`.
 
 If a change goes over, look first for something the page doesn't need yet and load it when it does. The links to lessons on a solved bug are an example: they bring the titles of every lesson, so they download while the player reads the bug (`web/src/lessons/LateLessonLinks.tsx`). Raise a budget only when the page itself needs the extra, and say why in the pull request.
 

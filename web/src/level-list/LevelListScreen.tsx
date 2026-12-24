@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import reports from 'virtual:level-reports';
 import type { BestScores } from '../bug-hunt/progress.ts';
-import { levelHref } from '../bug-hunt/useHashRoute.ts';
+import { levelHref, reviewsHref } from '../bug-hunt/useHashRoute.ts';
 import { difficulties } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { ChartedConstellation } from '../galaxy/chart.ts';
@@ -96,6 +96,10 @@ export default function LevelListScreen({
       ) : (
         <p className="next-up next-up--done">You’ve solved every bug.</p>
       )}
+      <p className="level-list__reviews">
+        Reading somebody else’s changes is a skill of its own.{' '}
+        <a href={reviewsHref}>Review a pull request</a>.
+      </p>
       <FilterBar levels={listed} filters={filters} onChange={changeFilters} />
       <div className="level-list__count">
         <p role="status">{countText(found.length)}</p>

@@ -32,7 +32,9 @@
     "workbench": "tsx tools/workbench/cli.ts",
     "rounds:check": "tsx tools/rounds/check.ts",
     "incidents:record": "tsx tools/incidents/record.ts",
-    "incidents:check": "tsx tools/incidents/record.ts --check"
+    "incidents:check": "tsx tools/incidents/record.ts --check",
+    "reviews:record": "tsx tools/reviews/record.ts",
+    "reviews:check": "tsx tools/reviews/record.ts --check"
   },
   "devDependencies": {
     "@angular/common": "^22.3.4",

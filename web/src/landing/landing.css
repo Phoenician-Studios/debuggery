@@ -221,8 +221,8 @@
   color: var(--good);
 }
 
-/* The one after the menu's four has a row to itself. */
-.ways li:last-child {
+/* Those after the menu's four have a row each. */
+.ways li:nth-child(n + 5) {
   grid-column: 1 / -1;
 }
 
