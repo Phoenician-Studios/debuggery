@@ -1,0 +1,28 @@
+{
+  "id": "python-concurrency",
+  "track": "python",
+  "order": 11,
+  "stage": "everyday-python",
+  "buildsOn": ["python-functions"],
+  "title": "Threads, processes and asyncio",
+  "summary": "What the GIL does, and how to choose between the three ways to do several things at once.",
+  "terms": [
+    "GIL",
+    "global interpreter lock",
+    "threading",
+    "multiprocessing",
+    "async",
+    "await",
+    "coroutine",
+    "event loop",
+    "TaskGroup",
+    "race condition",
+    "lock",
+    "free threading",
+    "parallelism",
+    "I/O-bound",
+    "CPU-bound"
+  ],
+  "minutes": 10,
+  "concepts": ["concurrency", "async"]
+}
