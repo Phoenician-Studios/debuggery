@@ -49,6 +49,9 @@ const InterviewPracticeSection = lazy(() =>
     () => import('./interview-practice/InterviewPracticeSection.tsx'),
   ),
 );
+const InterviewPlanSection = lazy(() =>
+  loadPageFile('interview-plan', () => import('./interview-plan/PlanSection.tsx')),
+);
 const LessonSection = lazy(() =>
   loadPageFile('lesson', () => import('./lessons/LessonSection.tsx')),
 );
@@ -168,8 +171,16 @@ function Page({ address, store, account }: PageProps) {
       return <BlueprintSection blueprintId={route.blueprintId} store={store} />;
     case 'interview-practice':
       return <InterviewPracticeSection store={store} />;
+    case 'interview-plan':
+      return <InterviewPlanSection store={store} />;
     case 'question':
-      return <InterviewPracticeSection questionId={route.questionId} store={store} />;
+      return (
+        <InterviewPracticeSection
+          questionId={route.questionId}
+          isInPlan={route.isInPlan}
+          store={store}
+        />
+      );
     case 'interview':
       return <InterviewSection interviewId={route.interviewId} store={store} />;
     case undefined:

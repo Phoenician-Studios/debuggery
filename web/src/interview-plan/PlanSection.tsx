@@ -1,0 +1,50 @@
+import { useState } from 'react';
+import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import { usePageHeading } from '../practice/usePageHeading.ts';
+import { interviewPracticeHref } from '../practice/practiceRoute.ts';
+import { choiceAsText, firstChoice, loadChoice, saveChoice, type PlanChoice } from './choice.ts';
+import { finishedIn } from './finished.ts';
+import { PlanDays } from './PlanDays.tsx';
+import { PlanForm } from './PlanForm.tsx';
+import '../practice/practice.css';
+import './interview-plan.css';
+
+/** What to do each day until an interview, or the questions that decide it. */
+export default function PlanSection({ store }: { store: KeyValueStore }) {
+  const headingRef = usePageHeading();
+  const [choice, setChoice] = useState(() => loadChoice(store));
+  const [isChanging, setIsChanging] = useState(choice === null);
+
+  function make(chosen: PlanChoice) {
+    saveChoice(store, chosen);
+    setChoice(chosen);
+    setIsChanging(false);
+    // The button that had focus is gone by now.
+    window.scrollTo(0, 0);
+    headingRef.current?.focus({ preventScroll: true });
+  }
+
+  return (
+    <div className="plan">
+      <a className="back-link" href={interviewPracticeHref}>
+        ← Interview practice
+      </a>
+      <h1 ref={headingRef} tabIndex={-1}>
+        Interview plan
+      </h1>
+      {choice === null || isChanging ? (
+        <PlanForm initial={choice ?? firstChoice} onMake={make} />
+      ) : (
+        <>
+          <p className="plan__choice">
+            {choiceAsText(choice)}.{' '}
+            <button type="button" className="text-button" onClick={() => setIsChanging(true)}>
+              Change
+            </button>
+          </p>
+          <PlanDays choice={choice} finished={finishedIn(store)} />
+        </>
+      )}
+    </div>
+  );
+}

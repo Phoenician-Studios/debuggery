@@ -7,8 +7,9 @@ export type PracticeRoute =
   | { screen: 'problem'; problemId: string }
   | { screen: 'blueprint'; blueprintId: string }
   | { screen: 'interview-practice' }
+  | { screen: 'interview-plan' }
   /** The id names the page the question is from, as in "lesson/closures". */
-  | { screen: 'question'; questionId: string }
+  | { screen: 'question'; questionId: string; isInPlan?: true }
   | { screen: 'interview'; interviewId: string }
   | { screen: 'learn' }
   | { screen: 'track'; track: TrackId; stage?: string }
@@ -41,6 +42,14 @@ export function blueprintHref(blueprintId: string): string {
 /** Questions to answer out loud, and the system design interviews. */
 export const interviewPracticeHref = '/#/interviews';
 
+/** What to do each day until the interview. */
+export const interviewPlanHref = `${interviewPracticeHref}/plan`;
+
+/** A question that leads back to the plan. */
+export function planQuestionHref(questionId: string): string {
+  return `${interviewPlanHref}/${questionId}`;
+}
+
 export function questionHref(questionId: string): string {
   return `${interviewPracticeHref}/questions/${questionId}`;
 }
@@ -50,6 +59,7 @@ export function interviewHref(interviewId: string): string {
 }
 
 const interviewPracticePath = /^\/#\/interviews\/?$/;
+const interviewPlanPath = /^\/#\/interviews\/plan(?:\/((?:lesson|topic)\/[a-z0-9-]+))?\/?$/;
 const questionPath = /^\/#\/interviews\/questions\/((?:lesson|topic)\/[a-z0-9-]+)\/?$/;
 const interviewPath = /^\/#\/interviews\/([a-z0-9-]+)\/?$/;
 const blueprintPath = /^\/#\/blueprints\/([a-z0-9-]+)\/?$/;
@@ -68,6 +78,9 @@ export function parsePracticeRoute(address: string): PracticeRoute | null {
   const blueprintId = blueprintPath.exec(address)?.[1];
   if (blueprintId) return { screen: 'blueprint', blueprintId };
   if (interviewPracticePath.test(address)) return { screen: 'interview-practice' };
+  const inPlan = interviewPlanPath.exec(address);
+  if (inPlan?.[1]) return { screen: 'question', questionId: inPlan[1], isInPlan: true };
+  if (inPlan) return { screen: 'interview-plan' };
   const questionId = questionPath.exec(address)?.[1];
   if (questionId) return { screen: 'question', questionId };
   const interviewId = interviewPath.exec(address)?.[1];
