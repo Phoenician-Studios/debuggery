@@ -72,6 +72,14 @@ export function investigate(
   }
 }
 
+/** Does everything the player did again, from the start. */
+export function replay(
+  incident: IncidentRecording,
+  actions: readonly InvestigationAction[],
+): Investigation {
+  return actions.reduce((state, action) => investigate(incident, state, action), newInvestigation);
+}
+
 export function currentScore({ moves }: Investigation): number {
   return scoreInvestigation(moves);
 }
