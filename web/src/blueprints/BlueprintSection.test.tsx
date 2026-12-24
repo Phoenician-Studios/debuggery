@@ -200,6 +200,20 @@ describe('the ticket sale', () => {
     expect(screen.getByLabelText('Until it’s paid for')).toBeChecked();
   });
 
+  it('can’t start over while an evening runs, or its result would come back', async () => {
+    const start = vi.fn(playHere);
+    const { user } = open(start);
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    expect(await screen.findByRole('button', { name: 'Start over' })).toBeEnabled();
+    start.mockImplementationOnce(() => ({
+      report: new Promise(() => undefined),
+      stop: () => undefined,
+    }));
+    await user.click(screen.getByLabelText('For a set time'));
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    expect(screen.getByRole('button', { name: 'Start over' })).toBeDisabled();
+  });
+
   it('still shows the results when an old evening can’t be played again', async () => {
     const first = open();
     await first.user.click(screen.getByRole('button', { name: 'Run the evening' }));

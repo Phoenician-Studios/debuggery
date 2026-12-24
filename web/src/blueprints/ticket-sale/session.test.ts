@@ -92,4 +92,13 @@ describe('a long list of runs', () => {
     expect(session.runs).toHaveLength(mostRuns);
     expect(isSolved(session)).toBe(true);
   });
+
+  it('makes room for a new run when every run kept has solved it', () => {
+    let session = newSession;
+    for (let i = 0; i < mostRuns; i++) session = after(session, 'second', true);
+    session = after(session, 'opening', false);
+    expect(session.runs).toHaveLength(mostRuns);
+    expect(session.runs.at(-1)).toMatchObject({ number: mostRuns + 1, night: 'opening' });
+    expect(isSolved(session)).toBe(true);
+  });
 });

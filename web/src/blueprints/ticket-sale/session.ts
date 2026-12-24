@@ -61,10 +61,11 @@ export function play(session: Session, action: SessionAction): Session {
   }
 }
 
-/** Drops the oldest runs, but never the one that solved it. */
+/** Drops the oldest run, but keeps the first one that solved it. */
 function withinLimit(runs: readonly Run[]): readonly Run[] {
   if (runs.length <= mostRuns) return runs;
-  const oldest = runs.find((run) => !hasSolved(run));
+  const solving = runs.find(hasSolved);
+  const oldest = runs.find((run) => run !== solving);
   return runs.filter((run) => run !== oldest);
 }
 

@@ -220,6 +220,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
             <button
               type="button"
               className="button button--quiet"
+              disabled={status === 'running'}
               onClick={() => {
                 dispatch({ type: 'start over' });
                 goToDesign();
