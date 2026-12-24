@@ -37,8 +37,9 @@ The browser adds an `Origin` header to the request. The server decides, and answ
 const allowed = new Set(['https://cinema.example', 'https://tickets.example']);
 
 function corsHeaders(origin: string): Record<string, string> {
-  if (!allowed.has(origin)) return {};
-  return { 'Access-Control-Allow-Origin': origin, Vary: 'Origin' };
+  const headers = { Vary: 'Origin' };
+  if (!allowed.has(origin)) return headers;
+  return { ...headers, 'Access-Control-Allow-Origin': origin };
 }
 
 console.log(corsHeaders('https://tickets.example'));
@@ -47,13 +48,13 @@ console.log(corsHeaders('https://somebody-else.example'));
 
 ```output
 {
-  'Access-Control-Allow-Origin': 'https://tickets.example',
-  Vary: 'Origin'
+  Vary: 'Origin',
+  'Access-Control-Allow-Origin': 'https://tickets.example'
 }
-{}
+{ Vary: 'Origin' }
 ```
 
-`Vary: Origin` tells caches that the response depends on who asked. For data that anyone may read, the answer can simply be `*`.
+`Vary: Origin` tells caches that the response depends on who asked. Send it with a refusal too, or a cache may hand that refusal to a site you do allow. For data that anyone may read, the answer can simply be `*`.
 
 If the page sends cookies along, with `credentials: 'include'`, then `*` isn't enough. The server has to name the origin and add `Access-Control-Allow-Credentials: true`. Never do that for every origin that asks. It would let any website read what your users can see.
 
