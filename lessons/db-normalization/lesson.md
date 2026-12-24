@@ -41,11 +41,11 @@ If you know the course, you know the day. That's a **functional dependency**: th
 
 The rule to remember is that every other column depends on **the key, the whole key, and nothing but the key**. Each part of it is one of the normal forms.
 
-| Form    | The rule                                             | What breaks it here                          |
-| ------- | ---------------------------------------------------- | -------------------------------------------- |
-| **1NF** | Each field holds one value, and each row has a key   | A list such as `'Beginners, Diving'`         |
-| **2NF** | 1NF, and nothing depends on only a part of the key   | The day depends on the course, not the child |
-| **3NF** | 2NF, and nothing depends on a column outside the key | The phone depends on the teacher             |
+| Form    | The rule                                                  | What breaks it here                          |
+| ------- | --------------------------------------------------------- | -------------------------------------------- |
+| **1NF** | Each field holds one value, and each row has a key        | A list such as `'Beginners, Diving'`         |
+| **2NF** | 1NF, and nothing depends on only a part of the key        | The day depends on the course, not the child |
+| **3NF** | 2NF, and no column outside the key depends on another one | The phone depends on the teacher             |
 
 Beyond these there's **Boyce-Codd normal form** (BCNF), a stricter version of the third, and there are a fourth and a fifth. In practice, a design in third normal form is what people mean by "normalized".
 
