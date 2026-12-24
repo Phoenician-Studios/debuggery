@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useReducer, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { getsThePhrase } from '../miss/miss.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { hashString, seededRandom } from '../random.ts';
+import { hasStarted, type CaseFile } from './caseFile.ts';
 import { ChoiceList } from './ChoiceList.tsx';
 import { CodeEvidence } from './CodeEvidence.tsx';
 import { DatabaseEvidence } from './DatabaseEvidence.tsx';
@@ -16,19 +17,20 @@ import type { Following } from './following.ts';
 import { HintList } from './HintList.tsx';
 import {
   currentScore,
-  investigate,
   isPinned,
-  newInvestigation,
+  replay,
   type Investigation,
   type InvestigationAction,
 } from './investigation.ts';
 import { LogsEvidence } from './LogsEvidence.tsx';
 import { dayAndTime } from './moments.ts';
 import { buildTrail, countMentions, findNames } from './names.ts';
+import { Notes } from './Notes.tsx';
 import { PinList } from './PinList.tsx';
 import type { PinBoard } from './pins.ts';
 import type { IncidentRecording } from './recording.ts';
 import { costs } from './scoring.ts';
+import { StartOver } from './StartOver.tsx';
 import { Steps } from './Steps.tsx';
 import { Trail } from './Trail.tsx';
 import { Tabs, type Tab } from '../evidence/Tabs.tsx';
@@ -36,6 +38,10 @@ import './incidents.css';
 
 export interface IncidentScreenProps {
   incident: IncidentRecording;
+  /** What the player had done when the page opened. */
+  caseFile: CaseFile;
+  onChange: (caseFile: CaseFile) => void;
+  onStartOver: () => void;
   wayBack: { name: string; href: string };
   /** An easy bug for someone who'd rather start there, or null when they're all solved. */
   easierBug: { href: string } | null;
@@ -44,25 +50,40 @@ export interface IncidentScreenProps {
 
 type EvidenceKind = 'logs' | 'database' | 'deploys' | 'code';
 
-export function IncidentScreen({ incident, wayBack, easierBug, onResolved }: IncidentScreenProps) {
-  const [investigation, dispatch] = useReducer(
-    (state: Investigation, action: InvestigationAction) => investigate(incident, state, action),
-    newInvestigation,
-  );
+export function IncidentScreen({
+  incident,
+  caseFile,
+  onChange,
+  onStartOver,
+  wayBack,
+  easierBug,
+  onResolved,
+}: IncidentScreenProps) {
+  const [actions, setActions] = useState(caseFile.actions);
+  const [notes, setNotes] = useState(caseFile.notes);
+  const investigation = useMemo(() => replay(incident, actions), [incident, actions]);
+  const dispatch = (action: InvestigationAction) => setActions((earlier) => [...earlier, action]);
   const [evidence, setEvidence] = useState<EvidenceKind>('logs');
   const [followed, setFollowed] = useState<string | null>(null);
   const names = useMemo(() => findNames(incident), [incident]);
   const headingRef = usePageHeading();
   const { stage, moves } = investigation;
+  const [firstStage] = useState(stage);
   const score = currentScore(investigation);
   const misses = moves.filter(isMiss).length;
   const isLatestPhrased = isMiss(moves.at(-1)) && getsThePhrase(misses);
 
   useEffect(() => {
-    if (stage === 'resolved') onResolved(incident.id, score);
+    if (stage === 'resolved' && firstStage !== 'resolved') onResolved(incident.id, score);
     // Only the moment it's resolved matters. The score and the callback can't change after that.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
+
+  useEffect(() => {
+    onChange({ actions, notes });
+    // Saving is only due when one of these changes, whatever the callback is by then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [actions, notes]);
 
   const pinBoard: PinBoard = {
     isPinned: (pinId) => isPinned(investigation, pinId),
@@ -157,7 +178,9 @@ export function IncidentScreen({ incident, wayBack, easierBug, onResolved }: Inc
       </div>
 
       <div className="incident__work">
-        {stage === 'resolved' && <Debrief incident={incident} investigation={investigation} />}
+        {stage === 'resolved' && (
+          <Debrief incident={incident} investigation={investigation} notes={notes} />
+        )}
         <section aria-labelledby="evidence-heading">
           <h2 id="evidence-heading" className="visually-hidden">
             Evidence
@@ -184,6 +207,7 @@ export function IncidentScreen({ incident, wayBack, easierBug, onResolved }: Inc
           </p>
         </div>
         <Question incident={incident} investigation={investigation} dispatch={dispatch} />
+        {stage !== 'resolved' && <Notes notes={notes} onChange={setNotes} />}
         <PinList pins={investigation.pins} onRemove={pinBoard.toggle} />
         {stage === 'find-the-cause' && (
           <HintList
@@ -192,6 +216,7 @@ export function IncidentScreen({ incident, wayBack, easierBug, onResolved }: Inc
             onOpen={() => dispatch({ type: 'open-hint' })}
           />
         )}
+        {hasStarted({ actions, notes }) && <StartOver onConfirm={onStartOver} />}
       </div>
     </article>
   );
