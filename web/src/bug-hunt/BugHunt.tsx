@@ -10,6 +10,7 @@ import { Starlight } from '../galaxy/Starlight.tsx';
 import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
 import { loadSolvedBlueprints } from '../blueprints/solved.ts';
 import { forgetBlueprints, startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
+import { loadChoice, saveChoice } from '../interview-plan/choice.ts';
 import { forgetMarks, hasMarks } from '../interview-practice/selfMarks.ts';
 import { forgetRead, loadRead } from '../lessons/readLessons.ts';
 import { loadSolved } from '../problems/notebook.ts';
@@ -127,6 +128,7 @@ export function BugHunt({
     forgetBlueprints(store);
     forgetInterviews(store);
     forgetMarks(store);
+    saveChoice(store, null);
     setBestScores({});
     onReset?.();
   }
@@ -172,7 +174,8 @@ export function BugHunt({
           loadSolvedBlueprints(store).length > 0 ||
           startedBlueprintIds(store).length > 0 ||
           startedInterviewIds(store).length > 0 ||
-          hasMarks(store)
+          hasMarks(store) ||
+          loadChoice(store) !== null
         }
         onReset={resetProgress}
       />

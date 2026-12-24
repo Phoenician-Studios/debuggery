@@ -20,8 +20,8 @@ export function PrivacyScreen({ account }: { account: Account }) {
       </h1>
       <p>
         You can play without signing in. Your scores, solved problems, code, notes, lab runs,
-        interview answers and the lessons you’ve read then stay in your browser, and we don’t set
-        any cookies.
+        interview plan and answers, and the lessons you’ve read then stay in your browser, and we
+        don’t set any cookies.
       </p>
 
       <h2>Counting visits</h2>

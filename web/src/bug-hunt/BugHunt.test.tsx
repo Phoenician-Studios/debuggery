@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { firstChoice, loadChoice, saveChoice } from '../interview-plan/choice.ts';
 import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
 import { missPhrase } from '../miss/miss.ts';
 import { trackHref } from '../practice/practiceRoute.ts';
@@ -392,6 +393,16 @@ describe('Bug Hunt', () => {
     await player.click(screen.getByRole('button', { name: 'Reset my progress' }));
     await player.click(screen.getByRole('button', { name: 'Reset' }));
     expect(loadMarks(store)).toEqual({ had: [], again: [] });
+  });
+
+  it('clears an interview plan, even when it’s all there is', async () => {
+    const player = userEvent.setup();
+    const store = inMemoryStore();
+    saveChoice(store, firstChoice);
+    render(<BugHunt store={store} />);
+    await player.click(screen.getByRole('button', { name: 'Reset my progress' }));
+    await player.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(loadChoice(store)).toBeNull();
   });
 
   it('says so when a Level id is unknown', () => {
