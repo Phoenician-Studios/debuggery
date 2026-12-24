@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { comfortAfter, describeLatest } from './feedback.ts';
+import { comfortAfter, describeLatest, isStuck } from './feedback.ts';
 import type { RoundMove } from './round.ts';
 
 const withProbes = { hasUnopenedProbes: true };
@@ -53,4 +53,12 @@ it('leaves the price out in practice', () => {
   expect(describeLatest({ moves: ['lead'], reply: 'Look again.' }, false)).toBe(
     'Not quite. Look again.',
   );
+});
+
+it('counts somebody as stuck from the third wrong line, right after it', () => {
+  expect(isStuck([])).toBe(false);
+  expect(isStuck(['wrong-line', 'wrong-line'])).toBe(false);
+  expect(isStuck(['wrong-line', 'lead', 'wrong-line'])).toBe(true);
+  expect(isStuck(['wrong-line', 'lead', 'wrong-line', 'probe'])).toBe(false);
+  expect(isStuck(['wrong-line', 'wrong-line', 'right-line', 'wrong-fix'])).toBe(false);
 });
