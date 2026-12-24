@@ -22,7 +22,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Star index**: the list beside the map, with every link the map has. _Avoid:_ sidebar, menu.
 
-**Bug report**: what a user or teammate saw go wrong, written the way they would file it. It describes symptoms, never the cause.
+**Bug report**: what a user or teammate saw go wrong, written the way they would file it. It describes symptoms, never the cause. The list of Levels shows its first sentence alone, so that sentence says what goes wrong.
 
 **Feedback**: what a visitor sends us about the site from the form at `#/feedback`. If there's something to do about it, it becomes a ticket. _Avoid:_ Bug report (that's part of a Level), review, contact form.
 
