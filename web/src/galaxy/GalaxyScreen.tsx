@@ -5,15 +5,14 @@ import { difficultyColors } from '../difficulty/difficulty.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import { usePageTitle } from '../pageTitle.ts';
 import { useReducedMotion } from '../useMediaQuery.ts';
-import { progressIn } from './access.ts';
 import type { ChartedConstellation } from './chart.ts';
-import { findGalaxy, type ChartedGalaxy } from './galaxies.ts';
+import { findGalaxy } from './galaxies.ts';
 import { GalaxyMap } from './GalaxyMap.tsx';
-import { LockedGalaxyDialog } from './LockedGalaxyDialog.tsx';
 import { loadRecording } from '../levels/loadRecording.ts';
 import { nextStop } from './nextStop.ts';
 import { GalaxyIndex, UniverseIndex } from './StarIndex.tsx';
 import { suggestedLevel } from './suggestedLevel.ts';
+import { UnbuiltGalaxyDialog } from './UnbuiltGalaxyDialog.tsx';
 import type { MapView } from './views.ts';
 
 /** Long enough to fly in, watch the star go off and take it in. */
@@ -21,9 +20,8 @@ const showcaseMilliseconds = 3800;
 
 interface GalaxyScreenProps {
   chart: readonly ChartedConstellation<LevelSummary>[];
-  openGalaxies: readonly ChartedGalaxy[];
   bestScores: BestScores;
-  /** The galaxy in the URL, if any. A locked one shows its paywall instead. */
+  /** The galaxy in the URL, if any. One without Levels shows its paywall instead. */
   galaxyId: string | undefined;
   /** The Level the player just left, so the camera can pull back from its star. */
   cameFromLevelId: string | undefined;
@@ -31,7 +29,6 @@ interface GalaxyScreenProps {
   newlyLitLevelId: string | undefined;
   /** Called once that star has been set off, so it only happens once. */
   onIgnite: () => void;
-  isAdmin: boolean;
   hasProgress: boolean;
   onReset: () => void;
   /** Signing in and out, if the page offers it. */
@@ -40,13 +37,11 @@ interface GalaxyScreenProps {
 
 export function GalaxyScreen({
   chart,
-  openGalaxies,
   bestScores,
   galaxyId,
   cameFromLevelId,
   newlyLitLevelId,
   onIgnite,
-  isAdmin,
   hasProgress,
   onReset,
   account,
@@ -73,10 +68,9 @@ export function GalaxyScreen({
 
   const requested = findGalaxy(galaxyId);
   usePageTitle(requested && `${requested.name} · Bug Hunt`);
-  const galaxy = openGalaxies.find(({ id }) => id === galaxyId);
+  const galaxy = requested?.kind === 'charted' ? requested : undefined;
   const openConstellationId =
     galaxy && zoomedTo?.galaxyId === galaxy.id ? zoomedTo.constellationId : null;
-  const openGalaxyIds = useMemo(() => openGalaxies.map(({ id }) => id), [openGalaxies]);
 
   // A newly lit star goes off up close, and then the camera pulls back to the whole galaxy.
   const [showcaseLevelId, setShowcaseLevelId] = useState(hasMotion ? newlyLitLevelId : undefined);
@@ -103,7 +97,7 @@ export function GalaxyScreen({
   useEffect(() => {
     latest.current = { cameFromLevelId, newlyLitLevelId };
   });
-  // A locked galaxy only opens a dialog, so the list behind it stays where it is.
+  // A galaxy without Levels only opens a dialog, so the list behind it stays where it is.
   const openGalaxyId = galaxy?.id;
   const hasMovedOn = useRef(false);
   const firstGalaxyId = useRef(openGalaxyId);
@@ -126,12 +120,10 @@ export function GalaxyScreen({
     galaxy &&
     nextStop(
       chart.filter((each) => each.galaxy.id === galaxy.id),
-      openGalaxies,
       bestScores,
     );
   const isNewcomer = Object.keys(bestScores).length === 0;
-  const nextLevel =
-    (isNewcomer ? undefined : nextHere?.level) ?? suggestedLevel(chart, openGalaxies, bestScores);
+  const nextLevel = (isNewcomer ? undefined : nextHere?.level) ?? suggestedLevel(chart, bestScores);
   const links = {
     onHighlight: setHighlightedLevelId,
     onTravel: hasMotion ? travelTo : null,
@@ -146,7 +138,6 @@ export function GalaxyScreen({
     <div className="galaxy-screen">
       <GalaxyMap
         chart={chart}
-        openGalaxyIds={openGalaxyIds}
         bestScores={bestScores}
         view={view}
         startView={cameFromLevelId ? { kind: 'star', levelId: cameFromLevelId } : undefined}
@@ -175,11 +166,9 @@ export function GalaxyScreen({
         ) : (
           <UniverseIndex
             chart={chart}
-            openGalaxyIds={openGalaxyIds}
             bestScores={bestScores}
             next={nextLevel}
             links={links}
-            isAdmin={isAdmin}
             hasProgress={hasProgress}
             onReset={onReset}
             account={account}
@@ -192,15 +181,10 @@ export function GalaxyScreen({
           style={{ background: difficultyColors[destination.difficulty] }}
         />
       )}
-      {requested && !galaxy && (
-        <LockedGalaxyDialog
+      {requested?.kind === 'uncharted' && (
+        <UnbuiltGalaxyDialog
           key={requested.id}
           galaxy={requested}
-          unlockProgress={
-            requested.kind === 'charted' && requested.unlock
-              ? progressIn(requested.unlock.byFinishing, chart, bestScores)
-              : null
-          }
           onClose={() => {
             window.location.hash = universeHref;
           }}

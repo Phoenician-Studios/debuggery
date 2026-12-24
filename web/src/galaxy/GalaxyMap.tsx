@@ -20,7 +20,6 @@ import { poseFor, poseFromAfar, type MapView } from './views.ts';
 
 interface GalaxyMapProps {
   chart: readonly ChartedConstellation<LevelSummary>[];
-  openGalaxyIds: readonly string[];
   bestScores: BestScores;
   view: MapView;
   /** Where the camera begins. Left out, it flies in from far away. */
@@ -61,7 +60,6 @@ const wideLayout = '(min-width: 60rem)';
  */
 export function GalaxyMap({
   chart,
-  openGalaxyIds,
   bestScores,
   view,
   startView,
@@ -80,10 +78,7 @@ export function GalaxyMap({
   const overlayRef = useRef<HTMLDivElement>(null);
   const clearingRef = useRef<HTMLDivElement>(null);
   const sceneRef = useRef<GalaxyScene | null>(null);
-  const lights = useMemo(
-    () => lightsFor(chart, openGalaxyIds, bestScores),
-    [chart, openGalaxyIds, bestScores],
-  );
+  const lights = useMemo(() => lightsFor(chart, bestScores), [chart, bestScores]);
   const latest = useRef({ view, startView, newlyLitLevelId, onIgnite, onArrive });
   const drag = useRef({ isDown: false, hasMoved: false, x: 0, y: 0 });
 
@@ -243,12 +238,7 @@ export function GalaxyMap({
               tabIndex={-1}
               draggable={false}
             >
-              <span className="map-galaxy__name">
-                {galaxy.name}
-                {galaxy.kind === 'charted' && !openGalaxyIds.includes(galaxy.id) && (
-                  <span className="lock-mark" />
-                )}
-              </span>
+              <span className="map-galaxy__name">{galaxy.name}</span>
             </a>
           ))}
           {signaled.map(({ id, title, difficulty }) => {

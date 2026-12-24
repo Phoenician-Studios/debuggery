@@ -195,15 +195,6 @@ a.level-row:hover {
   font-weight: 600;
 }
 
-.level-row__lock {
-  color: var(--ink-soft);
-  font-size: 0.9375rem;
-}
-
-.level-row[data-locked='true'] .star-glyph {
-  opacity: 0.55;
-}
-
 @media (min-width: 48rem) {
   .level-filters {
     grid-template-columns: 1.1fr 1fr minmax(0, 1.6fr) 1.1fr 1.1fr;

@@ -99,7 +99,7 @@ function Charges({ costs }: { costs: RoundCosts }) {
 }
 
 function NextStopLink({ next }: { next: NextStop<LevelSummary> | null }) {
-  if (!next) return <p>You’ve lit every star that’s open to you.</p>;
+  if (!next) return <p>You’ve lit every star.</p>;
   if (next.kind === 'star') {
     return (
       <a className="button solved__next" href={levelHref(next.level.id)}>
