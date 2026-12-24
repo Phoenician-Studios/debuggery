@@ -9,14 +9,16 @@ Full isolation would mean that every transaction behaves as if it ran alone. Tha
 - A **phantom read** runs the same query twice and gets different rows, because another transaction added or removed some.
 - A **serialization anomaly** is a result you couldn't get by running the transactions one after the other, in any order.
 
-| Level              | Dirty read               | Non-repeatable read | Phantom read             | Serialization anomaly |
-| ------------------ | ------------------------ | ------------------- | ------------------------ | --------------------- |
-| `read uncommitted` | Allowed, not in Postgres | Possible            | Possible                 | Possible              |
-| `read committed`   | No                       | Possible            | Possible                 | Possible              |
-| `repeatable read`  | No                       | No                  | Allowed, not in Postgres | Possible              |
-| `serializable`     | No                       | No                  | No                       | No                    |
+Each level allows fewer of them:
 
-"Allowed, not in Postgres" means that the SQL standard permits it at that level, and PostgreSQL doesn't let it happen.
+| Level              | What can still happen                                           |
+| ------------------ | --------------------------------------------------------------- |
+| `read uncommitted` | All four                                                        |
+| `read committed`   | Non-repeatable reads, phantom reads and serialization anomalies |
+| `repeatable read`  | Phantom reads and serialization anomalies                       |
+| `serializable`     | None of them                                                    |
+
+That's what the SQL standard says. A database may be stricter, and PostgreSQL is: it never allows dirty reads, and its `repeatable read` allows no phantom reads.
 
 ## read committed: the default
 
