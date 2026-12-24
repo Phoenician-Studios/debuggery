@@ -133,6 +133,32 @@ describe('Problems', () => {
     expect(screen.getByText('Solved')).toBeInTheDocument();
   });
 
+  it('names the pattern only once the problem is solved', async () => {
+    const store = inMemoryStore();
+    const brackets = required(
+      wholeProblems.find(({ id }) => id === 'unclosed-bracket'),
+      'the unclosed-bracket problem',
+    );
+    const list = render(<ProblemsScreen store={store} />);
+    const card = () => screen.getByRole('link', { name: new RegExp(`^${brackets.title}`) });
+    expect(card()).not.toHaveTextContent('Stacks');
+    list.unmount();
+
+    const { container } = render(
+      <ProblemSection problemId={brackets.id} store={store} startRun={startRun} />,
+    );
+    expect(screen.queryByText(/Stacks/)).not.toBeInTheDocument();
+    type(brackets.solution);
+    await runTests();
+    expect(await screen.findByRole('link', { name: 'Stacks in JavaScript' })).toBeInTheDocument();
+    expect(screen.getByText(/· Stacks$/)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+    cleanup();
+
+    render(<ProblemsScreen store={store} />);
+    expect(card()).toHaveTextContent('Stacks');
+  });
+
   it('shows type errors without getting in the way of the tests', async () => {
     const error = { from: 0, to: 5, line: 1, message: "Type 'string' is not assignable." };
     const check = vi.fn<TypeChecker['check']>(async (code) => (code === 'wrong' ? [error] : []));
