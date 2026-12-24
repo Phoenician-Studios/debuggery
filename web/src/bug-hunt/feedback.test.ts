@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { comfortAfter, describeLatest } from './feedback.ts';
+import type { RoundMove } from './round.ts';
 
 const withProbes = { hasUnopenedProbes: true };
 
@@ -38,10 +39,15 @@ it('suggests something the player can still do', () => {
   );
 });
 
+it('explains what a step is the first time a value is shown', () => {
+  const said = (moves: RoundMove[]) => describeLatest({ moves, reply: null }, false);
+  expect(said(['probe'])).toBe('Value shown. Steps count in the order the code ran.');
+  expect(said(['probe', 'wrong-line', 'probe'])).toBe('Value shown.');
+});
+
 it('leaves the price out in practice', () => {
-  const said = (move: 'probe' | 'wrong-line' | 'wrong-fix') =>
+  const said = (move: 'wrong-line' | 'wrong-fix') =>
     describeLatest({ moves: [move], reply: null }, false);
-  expect(said('probe')).toBe('Value shown.');
   expect(said('wrong-line')).toBe('That isn’t the line that causes it.');
   expect(said('wrong-fix')).toBe('That fix still fails the hidden tests.');
   expect(describeLatest({ moves: ['lead'], reply: 'Look again.' }, false)).toBe(
