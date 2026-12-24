@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { SelfMarks } from '../interview-practice/selfMarks.ts';
+import { markOf, type SelfMarks } from '../interview-practice/selfMarks.ts';
 import { planQuestionHref } from '../practice/practiceRoute.ts';
 import { daysAsText, type PlanChoice } from './choice.ts';
 import { isAnswered, type Finished } from './finished.ts';
@@ -45,6 +45,7 @@ export function PlanDays({ choice, finished }: PlanDaysProps) {
         <ReviewDay
           number={dayCount}
           questions={questionsToRepeat(plan, finished.marks, choice.minutesPerDay)}
+          marks={finished.marks}
           practice={practiceLeft(plan, finished)}
           isOpen={current === studyDays.length}
         />
@@ -128,40 +129,60 @@ function TaskRow({ task, isDone }: { task: Task<PlanPage>; isDone: boolean }) {
 
 interface QuestionListProps {
   pages: readonly PlanPage[];
-  marks?: SelfMarks;
+  marks: SelfMarks;
 }
 
-/** The questions go by the names of their pages. */
 function QuestionList({ pages, marks }: QuestionListProps) {
   return (
     <ul className="plan-questions">
       {pages.map(({ questionId = '', title }) => (
         <li key={questionId}>
-          <a href={planQuestionHref(questionId)}>
-            <span className="visually-hidden">The question about</span> {title}
-          </a>
-          {marks && isAnswered(marks, questionId) && <span> Done</span>}
+          <QuestionLink questionId={questionId} title={title} />
+          {isAnswered(marks, questionId) && <span> Done</span>}
         </li>
       ))}
     </ul>
   );
 }
 
+/** The questions go by the names of their pages. */
+function QuestionLink({ questionId, title }: { questionId: string; title: string }) {
+  return (
+    <a href={planQuestionHref(questionId)}>
+      <span className="visually-hidden">The question about</span> {title}
+    </a>
+  );
+}
+
+function reasonToRepeat(marks: SelfMarks, questionId: string): string {
+  const mark = markOf(marks, questionId);
+  if (mark === undefined) return 'Not answered yet';
+  return mark === 'again' ? 'You wanted to see it again' : '';
+}
+
 interface ReviewDayProps {
   number: number;
   questions: readonly PlanPage[];
+  marks: SelfMarks;
   practice: readonly PlanPage[];
   isOpen: boolean;
 }
 
-function ReviewDay({ number, questions, practice, isOpen }: ReviewDayProps) {
+function ReviewDay({ number, questions, marks, practice, isOpen }: ReviewDayProps) {
   return (
     <Day number={number} minutes={questions.length * minutesPerQuestion} isOpen={isOpen}>
       <p>
-        Nothing new today. Answer these out loud again, starting with the ones you marked and the
-        ones you haven’t answered yet.
+        Nothing new today. Answer these out loud, from the top. When you’ve covered the points of
+        one, it goes to the end.
       </p>
-      <QuestionList pages={questions} />
+      <ol className="plan-review">
+        {questions.map(({ questionId = '', title }) => (
+          <li key={questionId}>
+            <QuestionLink questionId={questionId} title={title} />
+            <span>{reasonToRepeat(marks, questionId)}</span>
+          </li>
+        ))}
+      </ol>
       {practice.length > 0 && (
         <>
           <h3>Time left? Solve what’s still open, and talk while you work</h3>
