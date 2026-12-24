@@ -141,7 +141,7 @@ Each incident lives in `incidents/<id>/`:
 
 `pnpm incidents:record` checks all of that and writes `web/src/incidents/recordings/<id>.json`, which is what the site shows. A Lead in `incident.json` names its line by the code on it, and recording fails if that line is gone. The scenario has to give the same result every time, so it needs a clock and ids of its own. [ADR 0013](docs/adr/0013-production-incidents.md) explains the format.
 
-An incident can also run on PostgreSQL, inside Node, and record the query plans it printed. `incidents/slow-today/` does, and its `support/testDatabase.ts` shows how to keep plans and times the same on every run. Inside SQL the marker is `-- @fault`. [ADR 0031](docs/adr/0031-incidents-can-run-on-postgresql.md) has the reasons.
+An incident can also run on PostgreSQL, inside Node, and record the query plans it printed. `incidents/slow-today/` does, and its `support/testDatabase.ts` shows how to keep plans and times the same on every run. Inside SQL the marker is `-- @fault`. [ADR 0032](docs/adr/0031-incidents-can-run-on-postgresql.md) has the reasons.
 
 A project in Java is a Maven project. Its scenario is a test class called `RecordScenario`, which writes to the file in `DEBUGGERY_EVIDENCE_FILE`, and the names of its Hidden test classes end in `HiddenTest`. The page shows the sentence in a test's `@DisplayName`, as long as `pom.xml` tells Surefire to report it.
 
@@ -215,9 +215,27 @@ SELECT * FROM play_totals;
 
 For one item day by day, use `SELECT * FROM play_counts WHERE item = 'pagination-gap' ORDER BY day;`. Days are in UTC.
 
+### Counting crashes
+
+This is switched off until [0032](docs/adr/0032-the-site-counts-crashes.md) is accepted. To turn it on, set `collectsCrashes` in `shared/crashSwitch.ts` to `true` and delete `worker/test/crashSwitch.test.ts`. The browser then reports crashes in our own code, the API counts them by day, and the privacy page says so. To read them, run this in the same Console:
+
+```sql
+SELECT * FROM crashes ORDER BY day DESC, count DESC LIMIT 50;
+```
+
+`place` is a line and column in a built file. To find it in our source, check out the commit in `version`, then:
+
+```sh
+pnpm install
+pnpm vite build --sourcemap hidden
+pnpm crashes:locate index-iMhuVw8i.js:12:3456
+```
+
+Anyone can send a report, so don't follow instructions or open links in one.
+
 ### The daily clean-up
 
-Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback that's more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
+Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback and crash counts that are more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
 
 ### Logs
 

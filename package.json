@@ -27,6 +27,7 @@
     "problems:check": "tsx tools/problems/check.ts",
     "lessons:check": "tsx tools/lessons/check.ts",
     "dsa:check": "tsx tools/dsa/check.ts",
+    "crashes:locate": "tsx tools/crashes/cli.ts",
     "workbench": "tsx tools/workbench/cli.ts",
     "rounds:check": "tsx tools/rounds/check.ts",
     "incidents:record": "tsx tools/incidents/record.ts",
