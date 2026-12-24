@@ -1391,7 +1391,7 @@ main {
 }
 
 .scored-choice:disabled label:not(:has(:checked)) {
-  visibility: hidden;
+  display: none;
 }
 
 .scored-choice p {
