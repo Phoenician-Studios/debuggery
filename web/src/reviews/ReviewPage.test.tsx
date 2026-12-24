@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BugHunt } from '../bug-hunt/BugHunt.tsx';
 import {
   inMemoryStore,
@@ -28,6 +28,11 @@ const lines = {
 
 window.scrollTo = vi.fn();
 Element.prototype.scrollIntoView = vi.fn();
+
+// The links to lessons load every lesson. That takes seconds on a busy machine, so no test pays for it.
+beforeAll(async () => {
+  await import('../lessons/LessonLinks.tsx');
+}, 30_000);
 
 afterEach(() => {
   cleanup();
