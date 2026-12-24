@@ -48,20 +48,21 @@ export function Walkthrough() {
           <a href={lessonHref('math-collisions')}>collisions</a>.
         </li>
         <li>
-          <strong>Codes that don’t follow each other.</strong> A counter never causes a collision,
-          but anyone can count down from their own code and open every link before it.
+          <strong>Codes that don’t follow each other.</strong> Trying codes one after another is
+          called an enumeration attack. A counter never causes a collision, but anyone can count
+          down from their own code and open every link before it.
         </li>
         <li>
-          <strong>One request asks for everyone.</strong> When the cache restarts, about a thousand
-          people a second want the same link. If each of them asks the database, the reads for that
-          one link hold up all the others. This is called a cache stampede. See{' '}
-          <a href={lessonHref('system-caching')}>caching</a>.
+          <strong>One request asks for everyone.</strong> This is called request coalescing. When
+          the cache restarts, about a thousand people a second want the same link. If each of them
+          asks the database, the reads for that one link hold up all the others. This is called a
+          cache stampede. See <a href={lessonHref('system-caching')}>caching</a>.
         </li>
       </ul>
       <h3>What this leaves out</h3>
       <p>
         A real service would tell the cache when a link is taken down, so copies could be kept for
-        hours. It would have caches and servers in many countries, more than one database, and
+        hours. It would have caches and servers in many countries, more than one database, and rate
         limits on how many codes one visitor can try. Here the cache never answers slowly, and the
         numbers are made up, though they’re the size you’d see in practice.
       </p>

@@ -62,6 +62,7 @@ export const weakSpots: readonly (WeakSpotWording & { id: WeakSpotId })[] = [
   {
     id: 'servers',
     name: 'The servers',
+    term: 'saturation',
     finding:
       'More requests came in than the servers could work on. People gave up and clicked again, which made the line longer. Once it’s full, the servers turn requests away, and new links with them.',
     lesson: { id: 'system-load-balancing', name: 'load balancing' },
@@ -69,6 +70,7 @@ export const weakSpots: readonly (WeakSpotWording & { id: WeakSpotId })[] = [
   {
     id: 'database',
     name: 'The database',
+    term: 'a bottleneck',
     finding:
       'More links had to be read than the database can read. Each request waiting for it kept a place on a server, so the servers filled up and turned others away.',
     lesson: { id: 'system-caching', name: 'caching' },
@@ -76,6 +78,7 @@ export const weakSpots: readonly (WeakSpotWording & { id: WeakSpotId })[] = [
   {
     id: 'one link',
     name: 'One popular link',
+    term: 'a cache stampede',
     finding:
       'The database read the same link many times at once, and everything else had to wait behind those reads. Compare clicks and reads in the table of busiest links.',
     lesson: { id: 'system-caching', name: 'caching' },
@@ -83,6 +86,7 @@ export const weakSpots: readonly (WeakSpotWording & { id: WeakSpotId })[] = [
   {
     id: 'codes',
     name: 'Two links get one code',
+    term: 'a collision',
     finding:
       'New links got codes that already belonged to someone. The logs show what the servers did about it.',
     lesson: { id: 'math-collisions', name: 'collisions' },
@@ -90,12 +94,14 @@ export const weakSpots: readonly (WeakSpotWording & { id: WeakSpotId })[] = [
   {
     id: 'guessing',
     name: 'Codes are easy to guess',
+    term: 'an enumeration attack',
     finding: `Someone tried ${count(strangersGuesses)} codes and opened links that nobody had given them.`,
-    lesson: { id: 'math-counting', name: 'counting' },
+    lesson: { id: 'math-counting', name: 'combinatorics' },
   },
   {
     id: 'old copies',
     name: 'Links that were taken down',
+    term: 'a stale cache',
     finding:
       'A link was reported as a scam and taken down, and people were still sent there minutes later. Compare the two times in the table of links that were taken down.',
     lesson: { id: 'system-caching', name: 'caching' },
