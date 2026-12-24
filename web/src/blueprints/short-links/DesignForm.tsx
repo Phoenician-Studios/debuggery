@@ -1,5 +1,6 @@
-import { Choice, Cost, Decision } from '../lab/Decision.tsx';
-import { NumberField } from '../lab/NumberField.tsx';
+import { Choice, Decision } from '../../fields/Decision.tsx';
+import { NumberField } from '../../fields/NumberField.tsx';
+import { Cost } from '../lab/Cost.tsx';
 import { costOf, limits, prices, type CodeRule, type Design, type MissRule } from './design.ts';
 import { budget } from './targets.ts';
 import { codeWording, missWording } from './wording.ts';
