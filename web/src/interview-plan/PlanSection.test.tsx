@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore, persistBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
-import { markRead } from '../lessons/readLessons.ts';
+import { loadRead, markRead } from '../lessons/readLessons.ts';
 import { lessonHref, planQuestionHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { firstChoice, loadChoice, saveChoice, type PlanChoice } from './choice.ts';
@@ -122,5 +122,22 @@ describe('a plan', () => {
     openPlan();
     await userEvent.click(screen.getByRole('button', { name: 'Change' }));
     expect(screen.getByRole('radio', { name: '3 days' })).toBeChecked();
+  });
+
+  it('can be removed, after asking once', async () => {
+    markRead(store, 'db-indexes', true);
+    openPlan();
+    await userEvent.click(screen.getByRole('button', { name: 'Remove the plan' }));
+    const dialog = screen.getByRole('dialog', { name: 'Remove your plan?' });
+    await expectNoAxeViolations(dialog);
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Keep the plan' }));
+    expect(loadChoice(store)).toEqual(threeDays);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Remove the plan' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Remove it' }));
+    expect(loadChoice(store)).toBeNull();
+    expect(loadRead(store)).toEqual(['db-indexes']);
+    expect(screen.getByRole('button', { name: 'Make the plan' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Interview plan' })).toHaveFocus();
   });
 });

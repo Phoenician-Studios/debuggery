@@ -6,6 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { App } from './App.tsx';
 import { bestScoresKey, inMemoryStore } from './bug-hunt/progress.ts';
 import { levels } from './bug-hunt/catalog.ts';
+import { saveChoice } from './interview-plan/choice.ts';
 import { lastViewKey } from './level-list/lastView.ts';
 import { openBuiltLesson } from './lessons/openBuiltLesson.tsx';
 import { loadRead, markRead } from './lessons/readLessons.ts';
@@ -49,12 +50,14 @@ it('matches the page, even for a reader the build knows nothing about', async ()
     JSON.stringify(Object.fromEntries(levels.map(({ id }) => [id, 100]))),
   );
   window.localStorage.setItem(lastViewKey, 'list');
+  saveChoice(window.localStorage, { job: 'backend', stack: 'java', days: 3, minutesPerDay: 60 });
   const heading = screen.getByRole('heading', { level: 1 });
   expect(screen.queryByText('You’ve read this one.')).not.toBeInTheDocument();
 
   expect(await open()).toEqual([]);
   expect(screen.getByRole('heading', { level: 1 })).toBe(heading);
   expect(await screen.findByText('You’ve read this one.')).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Interview Plan' })).toBeInTheDocument();
 });
 
 it('leaves the reader where they are', async () => {
