@@ -13,7 +13,7 @@ import { MapControls } from './MapControls.tsx';
 import { nameOffset, nudgeOffButtons, placeNames, type Box, type NameSlot } from './placeNames.ts';
 import { buildSky } from './sky/particles.ts';
 import { GalaxyScene } from './scene.ts';
-import { isTallMap, nameNudge, signalPosition, signalRoom } from './signals.ts';
+import { layoutOf, nameNudge, signalPosition, signalRoom, type MapLayout } from './signals.ts';
 import { StarGlyph } from './StarGlyph.tsx';
 import { isPlainClick } from './isPlainClick.ts';
 import { poseFor, poseFromAfar, type MapView } from './views.ts';
@@ -96,7 +96,7 @@ export function GalaxyMap({
     ];
     if (!stage || !canvas || !overlay || !clearing) return;
 
-    const map: MapShape = { width: 0, isTall: false, buttons: null };
+    const map: MapShape = { width: 0, layout: 'wide', buttons: null };
     const isWide = window.matchMedia(wideLayout).matches;
     const scene = new GalaxyScene({
       canvas,
@@ -108,7 +108,8 @@ export function GalaxyMap({
       const { left, top, width, height } = stage.getBoundingClientRect();
       const free = clearing.getBoundingClientRect();
       map.width = width;
-      map.isTall = isTallMap(free);
+      map.layout = layoutOf(free);
+      overlay.dataset.layout = map.layout;
       const buttons = buttonsRef.current?.getBoundingClientRect();
       map.buttons = buttons
         ? {
@@ -337,7 +338,7 @@ function focusedGalaxy(
 /** Measured again when the page changes size, and read on every frame. */
 interface MapShape {
   width: number;
-  isTall: boolean;
+  layout: MapLayout;
   /** The space taken by the buttons in the corner. */
   buttons: Box | null;
 }
@@ -420,7 +421,7 @@ function overlayPlacer(
       element.style.setProperty('--reach', `${Math.min(900, galaxy.radius * scale).toFixed(1)}px`);
     }
     for (const { index, element } of signals) {
-      const position = signalPosition(index, map.isTall);
+      const position = signalPosition(index, map.layout);
       if (!element || !position) continue;
       const { x, y, isInFront } = project(position, lens);
       element.style.transform = `translate(${x}px, ${y}px)`;
