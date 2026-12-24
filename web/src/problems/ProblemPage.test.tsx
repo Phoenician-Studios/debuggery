@@ -30,6 +30,6 @@ it("says the player is offline when the Problem can't be downloaded", async () =
   vi.spyOn(console, 'error').mockReturnValue();
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
   const { container } = renderPage('never-uploaded');
-  expect(await screen.findByRole('alert')).toHaveTextContent('You’re offline');
+  expect(await screen.findByRole('heading', { name: 'You’re offline' })).toHaveFocus();
   await expectNoAxeViolations(container);
 });
