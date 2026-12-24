@@ -16,7 +16,7 @@ import {
   type KeyValueStore,
 } from './progress.ts';
 import { saveIsScored, scoredChoiceKey } from './scoredChoice.ts';
-import { galaxyHref, levelHref, universeHref } from './useHashRoute.ts';
+import { galaxyHref, homeHref, levelHref, levelListHref, universeHref } from './useHashRoute.ts';
 import { required } from '../test/required.ts';
 
 const level = required(
@@ -381,15 +381,16 @@ describe('Bug Hunt', () => {
     render(<BugHunt store={scoringStore()} />);
     goTo('#/bug-hunt/no-such-bug');
     expect(screen.getByText(/no bug called/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'All bugs' })).toHaveAttribute('href', levelListHref);
   });
 
   it.each(['#/nowhere', '#/galaxy/no-such-galaxy'])('has a way back from %s', async (hash) => {
     const { container } = render(<BugHunt store={scoringStore()} />);
     goTo(hash);
     expect(screen.getByRole('heading', { name: 'Page not found' })).toHaveFocus();
-    expect(screen.getByRole('link', { name: 'Go to the map' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute(
       'href',
-      universeHref,
+      homeHref,
     );
     await expectNoAxeViolations(container);
   });

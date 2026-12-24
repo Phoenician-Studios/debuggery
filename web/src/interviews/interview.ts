@@ -6,7 +6,7 @@ export interface PracticeLink {
   href: string;
 }
 
-/** One thing a strong answer covers. */
+/** One thing a good answer covers. */
 export interface AnswerPoint {
   /** Unique within its interview. Saved with the player's answers, so don't rename it. */
   id: string;

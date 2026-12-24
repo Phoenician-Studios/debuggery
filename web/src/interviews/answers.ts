@@ -8,7 +8,7 @@ import { stepNumbers, type AnswerPoint, type Interview, type PracticeLink } from
 export interface Answers {
   /** What they wrote, by step. */
   texts: Readonly<Partial<Record<StepNumber, string | undefined>>>;
-  /** The steps where they've looked at the strong answer. */
+  /** The steps where they've looked at the good answer. */
   compared: readonly StepNumber[];
   /** The ids of the points they had too. */
   had: readonly string[];

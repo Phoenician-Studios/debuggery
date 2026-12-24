@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { feedbackSchema, maxFeedbackLength, type FeedbackKind } from '../../../shared/feedback.ts';
-import { privacyHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { privacyHref, homeHref } from '../bug-hunt/useHashRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { sendFeedback, type SendOutcome } from './feedbackApi.ts';
 import './feedback.css';
@@ -28,8 +28,8 @@ export default function FeedbackScreen({ page }: FeedbackScreenProps) {
   const [isSent, setIsSent] = useState(false);
   return (
     <article className="feedback-page">
-      <a className="back-link" href={page ? `#${page}` : universeHref}>
-        ← {page ? 'Back to where you were' : 'Bug Hunt'}
+      <a className="back-link" href={page ? `#${page}` : homeHref}>
+        ← {page ? 'Back to where you were' : 'Home'}
       </a>
       <h1 ref={headingRef} tabIndex={-1}>
         Feedback

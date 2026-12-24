@@ -1,6 +1,6 @@
 import { collectsCrashes } from '../../../shared/crashSwitch.ts';
 import { storedData, storedFeedback } from '../../../shared/storedData.ts';
-import { universeHref } from '../bug-hunt/useHashRoute.ts';
+import { homeHref } from '../bug-hunt/useHashRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
 import { feedbackHref } from '../visitor-feedback/feedbackRoute.ts';
@@ -12,8 +12,8 @@ export function PrivacyScreen({ account }: { account: Account }) {
   const headingRef = usePageHeading();
   return (
     <article className="privacy">
-      <a className="back-link" href={universeHref}>
-        ← Bug Hunt
+      <a className="back-link" href={homeHref}>
+        ← Home
       </a>
       <h1 ref={headingRef} tabIndex={-1}>
         Privacy

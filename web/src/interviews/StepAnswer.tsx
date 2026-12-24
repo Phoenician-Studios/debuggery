@@ -13,14 +13,14 @@ interface StepAnswerProps {
   onTick: (point: string, isHad: boolean) => void;
 }
 
-/** What the interviewer asks, room for an answer, and later a strong answer to compare it with. */
+/** What the interviewer asks, room for an answer, and later a good answer to compare it with. */
 export function StepAnswer(props: StepAnswerProps) {
   const { step, text, isCompared, onWrite, onCompare } = props;
   const id = useId();
   const strongRef = useRef<HTMLHeadingElement>(null);
   const hasJustCompared = useRef(false);
   useEffect(() => {
-    // The button that had focus is gone, so the strong answer takes it.
+    // The button that had focus is gone, so the good answer takes it.
     if (!hasJustCompared.current) return;
     hasJustCompared.current = false;
     strongRef.current?.focus();
@@ -49,7 +49,7 @@ export function StepAnswer(props: StepAnswerProps) {
           />
           <div className="interview__compare">
             <button type="button" className="button" onClick={compare}>
-              Compare with a strong answer
+              Compare with a good answer
             </button>
             <p>Said it out loud? Then compare.</p>
           </div>
@@ -78,10 +78,10 @@ function Comparison({ step, text, had, onTick, strongRef }: ComparisonProps) {
         )}
         <section>
           <PartHeading kind="answer" level={3} ref={strongRef} tabIndex={-1}>
-            A strong answer
+            A good answer
           </PartHeading>
           <fieldset className="interview__points">
-            <legend>Tick what you had too.</legend>
+            <legend>Check off what you had too.</legend>
             {step.points.map((point) => (
               <Point
                 key={point.id}

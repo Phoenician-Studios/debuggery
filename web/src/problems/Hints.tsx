@@ -21,7 +21,7 @@ export function Hints({ hints }: { hints: readonly string[] }) {
           className="button button--quiet"
           onClick={() => setShownCount(shownCount + 1)}
         >
-          {shownCount === 0 ? 'Show a hint' : 'Show another hint'} ({left} left)
+          {shownCount === 0 ? 'Show a hint' : 'Show the next hint'} ({left} left)
         </button>
       )}
     </section>

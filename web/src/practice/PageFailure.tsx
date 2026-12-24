@@ -47,7 +47,11 @@ function Failure({ heading, reason, isOnline }: FailureProps) {
         {isOnline && !parseFeedbackRoute(hash) && (
           <a href={feedbackHref(hash)}>Tell us what happened</a>
         )}
-        {isHome(hash) ? <a href={universeHref}>Go to the map</a> : <a href={homeHref}>Home page</a>}
+        {isHome(hash) ? (
+          <a href={universeHref}>Go to the map</a>
+        ) : (
+          <a href={homeHref}>Go to the home page</a>
+        )}
       </p>
     </section>
   );
