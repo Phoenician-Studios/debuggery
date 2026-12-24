@@ -11,6 +11,7 @@ import {
   openAddress,
   parseRoute,
   replaceAddress,
+  reviewHref,
   universeHref,
 } from './useHashRoute.ts';
 
@@ -21,6 +22,7 @@ it.each([
   [galaxyHref('java'), { screen: 'map', galaxyId: 'java' }],
   [levelHref('pagination-gap'), { screen: 'level', levelId: 'pagination-gap' }],
   [incidentHref('charged-twice'), { screen: 'incident', incidentId: 'charged-twice' }],
+  [reviewHref('renew-a-loan'), { screen: 'review', reviewId: 'renew-a-loan' }],
   [adminHref, { screen: 'admin' }],
 ])('reads %j', (address, route) => {
   expect(parseRoute(address)).toEqual(route);

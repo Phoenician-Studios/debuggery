@@ -13,6 +13,8 @@ export const lessonSpecSchema = z.object({
   stage: filledText,
   /** Lessons whose ideas this one uses, by id. */
   buildsOn: z._default(z.array(filledText), []),
+  /** Which of the five design steps it helps with most, counted from 1. System design only. */
+  designStep: z.optional(z.int().check(z.gte(1), z.lte(5))),
   title: filledText,
   summary: filledText,
   /** Names a reader may look it up by that its title and summary don't use, such as "N+1". */

@@ -204,10 +204,13 @@ describe('Learn', () => {
     expect(screen.getByRole('link', { name: 'Design a news feed' })).toBeInTheDocument();
     const steps = screen.getByRole('region', { name: 'Five steps for any design' });
     expect(within(steps).getAllByRole('listitem')).toHaveLength(5);
-    expect(within(steps).getByRole('link')).toHaveAttribute(
-      'href',
-      lessonHref('system-five-steps'),
-    );
+    expect(
+      within(steps).getByRole('link', { name: 'See one design go through all five' }),
+    ).toHaveAttribute('href', lessonHref('system-five-steps'));
+    const [, , apiAndData] = within(steps).getAllByRole('listitem');
+    expect(
+      within(apiAndData as HTMLElement).getByRole('link', { name: 'API design' }),
+    ).toHaveAttribute('href', lessonHref('system-api-design'));
     await expectNoAxeViolations(container);
   });
 

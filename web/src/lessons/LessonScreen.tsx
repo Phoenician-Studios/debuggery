@@ -5,6 +5,7 @@ import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { StepPlayer } from '../steps/StepPlayer.tsx';
+import { findDesignStep } from '../system-design/designSteps.ts';
 import { findDrawing } from './drawings/drawings.ts';
 import { Example } from './Example.tsx';
 import type { LessonPart } from './lesson.ts';
@@ -37,6 +38,12 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
       </h1>
       <p className="practice-card__meta">
         {track.name} · {lesson.minutes} min
+        {lesson.designStep !== undefined && (
+          <>
+            {' '}
+            · Helps with step {lesson.designStep}, {findDesignStep(lesson.designStep).name}
+          </>
+        )}
       </p>
 
       {parts.map((part, index) =>

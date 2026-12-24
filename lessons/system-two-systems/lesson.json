@@ -1,8 +1,9 @@
 {
   "id": "system-two-systems",
   "track": "system-design",
-  "order": 12,
+  "order": 14,
   "stage": "when-data-is-in-two-places",
+  "designStep": 5,
   "buildsOn": ["system-idempotency", "system-queues"],
   "title": "Dual writes and the outbox pattern",
   "summary": "Keeping a database and everything it talks to in step when either can fail.",

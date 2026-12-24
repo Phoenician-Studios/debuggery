@@ -5,6 +5,7 @@ import {
   incidentsHref,
   isHome,
   privacyHref,
+  reviewsHref,
   universeHref,
   useAddress,
 } from './bug-hunt/useHashRoute.ts';
@@ -59,6 +60,9 @@ const LearnSection = lazy(() => loadPageFile('learn', () => import('./learn/Lear
 
 const IncidentsScreen = lazy(() =>
   loadPageFile('incidents', () => import('./incidents/IncidentsScreen.tsx')),
+);
+const ReviewsScreen = lazy(() =>
+  loadPageFile('reviews', () => import('./reviews/ReviewsScreen.tsx')),
 );
 const LabsScreen = lazy(() => loadPageFile('labs', () => import('./blueprints/LabsScreen.tsx')));
 const ProgressScreen = lazy(() =>
@@ -134,6 +138,7 @@ interface PageProps {
 function Page({ address, store, account }: PageProps) {
   if (isHome(address)) return <LandingScreen store={store} />;
   if (address === incidentsHref) return <IncidentsScreen store={store} />;
+  if (address === reviewsHref) return <ReviewsScreen store={store} />;
   if (address === labsHref) return <LabsScreen store={store} />;
   if (address === progressHref) return <ProgressScreen store={store} account={account} />;
   if (address === privacyHref) return <PrivacyScreen account={account} />;

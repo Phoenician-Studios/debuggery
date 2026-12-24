@@ -65,6 +65,24 @@ describe('a system design interview', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('says what the step should end with, until the player compares', async () => {
+    open();
+    const { inside } = step('Requirements');
+    const result = required(designSteps[0], 'the first step').result;
+    expect(inside.getByLabelText('Your answer')).toHaveAccessibleDescription(
+      expect.stringContaining(result),
+    );
+    await compare('Requirements');
+    expect(inside.queryByText(result)).not.toBeInTheDocument();
+  });
+
+  it('scrolls to the question, so the answer to compare with stays in view', async () => {
+    open();
+    const scroll = vi.spyOn(Element.prototype, 'scrollIntoView');
+    await compare('Requirements');
+    expect(scroll.mock.contexts.at(-1)).toHaveTextContent(newsFeed.steps[1].prompt);
+  });
+
   it('compares without a word when the player said it out loud', async () => {
     open();
     await compare('Requirements');

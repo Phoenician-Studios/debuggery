@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ticketSale } from '../blueprints/catalog.ts';
 import { firstLevelId, levels } from '../bug-hunt/catalog.ts';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
-import { incidentHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { incidentHref, levelHref, reviewsHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { sections } from '../menu/places.ts';
 import { blueprintHref, interviewPracticeHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -79,11 +79,15 @@ describe('LandingScreen', () => {
     );
   });
 
-  it('leads to the menu’s sections and to interview practice', () => {
+  it('leads to the menu’s sections, the code reviews and interview practice', () => {
     render(<LandingScreen store={inMemoryStore()} />);
     const ways = screen.getByRole('navigation', { name: 'What you can do here' });
-    const names = ['Bug Hunt', 'Incidents', 'Labs', 'Learn', 'Interview practice'];
-    const hrefs = [...sections.slice(0, 4).map(({ href }) => href), interviewPracticeHref];
+    const names = ['Bug Hunt', 'Incidents', 'Labs', 'Learn', 'Code review', 'Interview practice'];
+    const hrefs = [
+      ...sections.slice(0, 4).map(({ href }) => href),
+      reviewsHref,
+      interviewPracticeHref,
+    ];
     const links = within(ways).getAllByRole('link');
     expect(links).toHaveLength(names.length);
     names.forEach((name, index) => {

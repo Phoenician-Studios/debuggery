@@ -8,3 +8,10 @@
 .design-steps li::marker {
   color: var(--ink-soft);
 }
+
+.design-steps__lessons {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}

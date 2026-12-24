@@ -3,6 +3,7 @@
   "track": "system-design",
   "order": 7,
   "stage": "when-traffic-grows",
+  "designStep": 5,
   "title": "Rate limiting",
   "summary": "Keeping one busy customer from slowing down everyone else.",
   "minutes": 7,
