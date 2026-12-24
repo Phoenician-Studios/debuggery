@@ -2,12 +2,12 @@ import { CodeViewer } from '../code/CodeViewer.tsx';
 import { colorCode } from '../editor/colorCode.ts';
 import { PatternNote } from '../patterns/PatternNote.tsx';
 import { Prose } from '../practice/Prose.tsx';
-import { splitApproach } from './complexity.ts';
+import { splitApproach } from './lastQuestion.ts';
 import type { Problem } from './problem.ts';
 
 interface SolutionProps {
   problem: Problem;
-  /** A solved Problem's page already names the pattern and asks for the complexity. */
+  /** A solved Problem's page already names the pattern and asks the last question. */
   isSolved: boolean;
 }
 
