@@ -1,3 +1,6 @@
+import { firstDesign } from '../blueprints/ticket-sale/design.ts';
+import { saveSession } from '../blueprints/ticket-sale/savedSession.ts';
+import { newSession } from '../blueprints/ticket-sale/session.ts';
 import { expect, it } from 'vitest';
 import { blueprints } from '../blueprints/catalog.ts';
 import { saveSolvedBlueprint } from '../blueprints/solved.ts';
@@ -64,6 +67,28 @@ it('lists an incident as unfinished until it is resolved', async () => {
   saveCaseFile(store, incident, { actions: [{ type: 'open-hint' }], notes: '' });
   expect(overviewOf(store).unfinished.map(({ title }) => title)).toEqual([incident.title]);
   persistBestScores(store, { [incident.id]: 100 });
+  expect(overviewOf(store).unfinished).toEqual([]);
+});
+
+it('lists a lab as unfinished from its first Run until it is solved', () => {
+  const store = inMemoryStore();
+  const lab = required(blueprints[0], 'a lab');
+  saveSession(store, newSession);
+  expect(overviewOf(store).unfinished).toEqual([]);
+  saveSession(store, {
+    ...newSession,
+    runs: [
+      {
+        number: 1,
+        design: firstDesign,
+        night: 'opening',
+        guess: null,
+        result: { targets: [], answeredWithin: 10 },
+      },
+    ],
+  });
+  expect(overviewOf(store).unfinished.map(({ title }) => title)).toEqual([lab.title]);
+  saveSolvedBlueprint(store, lab.id);
   expect(overviewOf(store).unfinished).toEqual([]);
 });
 

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { firstLevelId } from '../bug-hunt/catalog.ts';
 import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { incidentHref, levelHref, privacyHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { incidentHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { progressHref } from '../menu/places.ts';
 import { usePageTitle } from '../pageTitle.ts';
 import { IncidentPreview } from './IncidentPreview.tsx';
@@ -64,13 +64,10 @@ export function LandingScreen({ store }: { store: KeyValueStore }) {
       <IncidentPreview />
       <LabPreview />
 
-      <footer className="landing__footer">
-        <p>
-          The people and companies are made up. The logs, values and results are what came out when
-          we ran the code.
-        </p>
-        <a href={privacyHref}>Privacy</a>
-      </footer>
+      <p className="landing__small-print">
+        The people and companies are made up. The logs, values and results are what came out when we
+        ran the code.
+      </p>
     </div>
   );
 }

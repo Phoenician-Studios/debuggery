@@ -1,4 +1,3 @@
-import type { z } from 'zod/mini';
 import {
   progressCatalogSchema,
   progressResetSchema,
@@ -10,9 +9,7 @@ import type { Env } from './env.ts';
 import { refusal } from './handledError.ts';
 import { playerRoute } from './playerRoute.ts';
 import { mergeProgress, resetProgress } from './progressStore.ts';
-
-/** Far more than every Level and Problem would take. */
-const maxBodyLength = 50_000;
+import { readBody } from './readBody.ts';
 
 /** Saves what a browser has and answers with everything saved, so one request does both ways. */
 export const syncProgress = playerRoute(async (request, env, player) => {
@@ -33,21 +30,4 @@ async function readUpdate(request: Request, env: Env): Promise<ProgressUpdate> {
     throw refusal(400, 'unknown-id', 'The progress named something the site does not have');
   }
   return update;
-}
-
-async function readBody<T>(request: Request, schema: z.ZodMiniType<T>): Promise<T> {
-  const body = await request.text();
-  if (body.length > maxBodyLength) throw refusal(413, 'too-large', 'The body was too large');
-
-  const { success, data } = schema.safeParse(parseJson(body));
-  if (!success) throw refusal(400, 'invalid-body', 'The body had the wrong shape');
-  return data;
-}
-
-function parseJson(text: string): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    return undefined;
-  }
 }

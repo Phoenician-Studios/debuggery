@@ -12,6 +12,9 @@ export class BoxOffice {
   readonly database: Station;
   /** Where claims wait when they go one at a time. */
   readonly saleLock: Station;
+  mapsSent = 0;
+  /** Maps that came from a server's copy, without asking the database. */
+  mapsFromCopy = 0;
   readonly #simulation: Simulation;
   readonly #design: Design;
   readonly #seats: Seats;
@@ -29,9 +32,13 @@ export class BoxOffice {
   /** Answers with the free seats, best first. They may be out of date. */
   readMap: Work<readonly number[]> = ({ map }, reply) => {
     const { mapAgeSeconds } = this.#design;
+    this.mapsSent++;
     const isRecent = this.#simulation.now - map.readAt <= mapAgeSeconds;
     // While one request reads a new copy, the others make do with the old one.
-    if (mapAgeSeconds > 0 && map.free && (isRecent || map.isBeingRead)) return reply(map.free);
+    if (mapAgeSeconds > 0 && map.free && (isRecent || map.isBeingRead)) {
+      this.mapsFromCopy++;
+      return reply(map.free);
+    }
     map.isBeingRead = true;
     this.database.visit(timings.readMap, () => {
       map.free = this.#seats.free();

@@ -12,29 +12,38 @@ export interface Replay {
   toggle: () => void;
 }
 
+interface Evening {
+  /** Tells evenings apart. Another one opens at its own start. */
+  id: number | undefined;
+  sampleCount: number;
+  start: number;
+}
+
 /** Steps through the samples of an evening, by hand or by itself. */
-export function useReplay(sampleCount: number, start: number): Replay {
-  const last = sampleCount - 1;
-  const [now, setNow] = useState(start);
-  const [wantsToPlay, setWantsToPlay] = useState(false);
+export function useReplay({ id, sampleCount, start }: Evening): Replay {
+  const last = Math.max(0, sampleCount - 1);
+  const atStart = { id, now: start, wantsToPlay: false };
+  const [position, setPosition] = useState(atStart);
+  const isAnother = position.id !== id;
+  // Forgotten right away, because numbers start again at 1 after starting over.
+  if (isAnother) setPosition(atStart);
+  const { now, wantsToPlay } = isAnother ? atStart : position;
   const isPlaying = wantsToPlay && now < last;
 
   useEffect(() => {
     if (!isPlaying) return;
-    const timer = setInterval(() => setNow((at) => Math.min(last, at + 1)), millisecondsPerSample);
+    const timer = setInterval(
+      () => setPosition((from) => ({ ...from, now: Math.min(last, from.now + 1) })),
+      millisecondsPerSample,
+    );
     return () => clearInterval(timer);
   }, [isPlaying, last]);
 
   return {
     now,
     isPlaying,
-    show: (sample) => {
-      setWantsToPlay(false);
-      setNow(sample);
-    },
-    toggle: () => {
-      if (!isPlaying && now >= last) setNow(0);
-      setWantsToPlay(!isPlaying);
-    },
+    show: (sample) => setPosition({ id, now: sample, wantsToPlay: false }),
+    toggle: () =>
+      setPosition({ id, now: !isPlaying && now >= last ? 0 : now, wantsToPlay: !isPlaying }),
   };
 }

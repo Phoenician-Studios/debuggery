@@ -1,28 +1,36 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { KeyValueStore } from '../../bug-hunt/progress.ts';
 import { labsHref } from '../../practice/practiceRoute.ts';
 import { usePageHeading } from '../../practice/usePageHeading.ts';
+import { Workspace } from '../../workspace/Workspace.tsx';
 import { ticketSale } from '../catalog.ts';
 import { saveSolvedBlueprint } from '../solved.ts';
 import { Brief } from './Brief.tsx';
 import { DesignForm } from './DesignForm.tsx';
-import { Results } from './Results.tsx';
-import { runEvening, type EveningRun, type StartEvening } from './runEvening.ts';
+import { Evidence } from './Evidence.tsx';
+import { Findings } from './Findings.tsx';
+import { GuessPicker } from './GuessPicker.tsx';
+import { momentToOpenAt, sampleAt } from './moments.ts';
+import { Numbers } from './Numbers.tsx';
+import { ReplayCharts } from './ReplayCharts.tsx';
+import { RunList } from './RunList.tsx';
+import { runEvening, type StartEvening } from './runEvening.ts';
+import { loadSession, saveSession } from './savedSession.ts';
 import {
+  comparableRuns,
+  comparedRun,
   isSameDesign,
   isSolved,
   meetsTargets,
-  newSession,
   nextNight,
   play,
-  previousRun,
-  type Guess,
 } from './session.ts';
 import { SystemDiagram } from './SystemDiagram.tsx';
-import { TargetGoals, TargetList } from './TargetList.tsx';
+import { TargetList } from './TargetList.tsx';
+import { useEvenings } from './useEvenings.ts';
+import { useReplay } from './useReplay.ts';
 import { Walkthrough } from './Walkthrough.tsx';
-import { weakSpotIds } from './weakSpots.ts';
-import { weakSpotWording } from './wording.ts';
+import { clockTime } from './words.ts';
 import '../blueprints.css';
 
 interface TicketSalePageProps {
@@ -32,104 +40,201 @@ interface TicketSalePageProps {
 
 export function TicketSalePage({ store, startEvening = runEvening }: TicketSalePageProps) {
   const headingRef = usePageHeading();
-  const [session, dispatch] = useReducer(play, newSession);
+  const [session, dispatch] = useReducer(play, store, loadSession);
   const [status, setStatus] = useState<'idle' | 'running' | 'failed'>('idle');
-  const evening = useRef<EveningRun | null>(null);
   const designRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLHeadingElement>(null);
   const { design, guess, runs } = session;
   const latest = runs.at(-1);
-  const before = previousRun(session);
+  const compared = comparedRun(session);
+  const onScreen = useMemo(() => [latest, compared].filter((run) => !!run), [latest, compared]);
+  const evenings = useEvenings(onScreen, startEvening);
+  const report = latest && evenings.reportOf(latest);
+  const comparedReport = compared && evenings.reportOf(compared);
+  const samples = report?.samples ?? [];
+  const replay = useReplay({
+    id: report && latest?.number,
+    sampleCount: samples.length,
+    start: report ? momentToOpenAt(report.samples, report.weakSpots) : 0,
+  });
+  const sample = samples[replay.now];
+  const timeRef = useRef<HTMLInputElement>(null);
   const night = nextNight(session);
   const solved = isSolved(session);
 
-  useEffect(() => () => evening.current?.stop(), []);
+  const finished = useRef(false);
   useEffect(() => {
-    // Focus alone may leave the heading at the bottom of the screen.
-    resultsRef.current?.focus({ preventScroll: true });
-    resultsRef.current?.scrollIntoView();
-  }, [runs.length]);
+    // Someone who comes back starts at the top of the page, not at their last results.
+    if (!finished.current) return;
+    finished.current = false;
+    focusAndShow(resultsRef.current);
+  }, [latest]);
   useEffect(() => {
     if (solved) saveSolvedBlueprint(store, ticketSale.id);
   }, [solved, store]);
+  useEffect(() => saveSession(store, session), [store, session]);
 
   async function run() {
     if (status === 'running') return;
     setStatus('running');
-    const next = startEvening({ design, night });
-    evening.current = next;
     try {
-      const report = await next.report;
+      const { targets, answeredWithin } = await evenings.play({ design, night });
       setStatus('idle');
-      dispatch({ type: 'finish', run: { design, night, guess, report } });
+      finished.current = true;
+      dispatch({
+        type: 'finish',
+        run: { design, night, guess, result: { targets, answeredWithin } },
+      });
     } catch {
       setStatus('failed');
     }
   }
 
+  function goToDesign() {
+    focusAndShow(designRef.current);
+  }
+
+  /** Moving to the slider also brings the diagram into view. */
+  function showMoment(at: number) {
+    replay.show(sampleAt(samples, at));
+    timeRef.current?.focus();
+  }
+
   const runName = night === 'second' ? 'Run the second night' : 'Run the evening';
-  const metCount = latest?.report.targets.filter(({ isMet }) => isMet).length ?? 0;
+  const isStale = latest !== undefined && !isSameDesign(design, latest.design);
+  const metCount = latest?.result.targets.filter(({ isMet }) => isMet).length ?? 0;
+
+  const brief = (
+    <>
+      <a className="back-link" href={labsHref}>
+        ← Labs
+      </a>
+      <h1 ref={headingRef} tabIndex={-1}>
+        {ticketSale.title}
+      </h1>
+      <p className="blueprint__about">
+        About {ticketSale.minutes} min. Change the design and run it as often as you like. Nothing
+        is scored.
+      </p>
+      <Brief />
+      <div className="blueprint__design" ref={designRef} tabIndex={-1}>
+        {/* Fixed while an evening runs, so the results always belong to what's on screen. */}
+        <fieldset className="blueprint__fields" disabled={status === 'running'}>
+          <legend className="visually-hidden">Design and guess</legend>
+          <DesignForm design={design} onChange={(change) => dispatch({ type: 'change', change })} />
+          <GuessPicker guess={guess} onGuess={(next) => dispatch({ type: 'guess', guess: next })} />
+        </fieldset>
+      </div>
+    </>
+  );
+
+  const desk = latest ? (
+    <section aria-labelledby="results-heading">
+      <h2 id="results-heading" ref={resultsRef} tabIndex={-1}>
+        {latest.night === 'second' ? 'The second night' : 'How the evening went'}: {metCount} of{' '}
+        {latest.result.targets.length} targets met
+      </h2>
+      <p className="blueprint__next">
+        {whatNext({
+          isPassed: meetsTargets(latest),
+          isSecond: latest.night === 'second',
+          isStale,
+        })}
+      </p>
+      <TargetList run={latest} compared={compared} />
+      {report ? (
+        <Findings weakSpots={report.weakSpots} guess={latest.guess} onShow={showMoment} />
+      ) : (
+        <p>
+          {evenings.hasFailed(latest)
+            ? 'This evening couldn’t be played again. Run it once more to see what happened.'
+            : 'Playing this evening again…'}
+        </p>
+      )}
+    </section>
+  ) : (
+    <section aria-labelledby="targets-heading">
+      <h2 id="targets-heading">What must always be true</h2>
+      <p>However busy it gets. The other three targets are the goals next to the numbers.</p>
+      <TargetList />
+    </section>
+  );
 
   return (
-    <article className="blueprint">
-      <header className="blueprint__header">
-        <a className="back-link" href={labsHref}>
-          ← Labs
-        </a>
-        <h1 ref={headingRef} tabIndex={-1}>
-          {ticketSale.title}
-        </h1>
-        <p>
-          About {ticketSale.minutes} min. Change the design and run it as often as you like. Nothing
-          is scored.
-        </p>
-      </header>
-      <Brief />
-
-      <div className="blueprint__work">
-        <div className="blueprint__design" ref={designRef} tabIndex={-1}>
-          {/* Fixed while an evening runs, so the results always belong to what's on screen. */}
-          <fieldset className="blueprint__fields" disabled={status === 'running'}>
-            <legend className="visually-hidden">Design and guess</legend>
-            <DesignForm
-              design={design}
-              onChange={(change) => dispatch({ type: 'change', change })}
-            />
-            <GuessPicker
-              guess={guess}
-              onGuess={(next) => dispatch({ type: 'guess', guess: next })}
-            />
-          </fieldset>
-        </div>
-
-        <div className="blueprint__outcome" data-empty={!latest}>
-          {latest ? (
-            <section aria-labelledby="results-heading">
-              <h2 id="results-heading" ref={resultsRef} tabIndex={-1}>
-                {latest.night === 'second' ? 'The second night' : 'How the evening went'}:{' '}
-                {metCount} of {latest.report.targets.length} targets met
-              </h2>
-              <p className="blueprint__next">
-                {whatNext({
-                  isPassed: meetsTargets(latest),
-                  isSecond: latest.night === 'second',
-                  isStale: !isSameDesign(design, latest.design),
-                })}
-              </p>
-              <TargetList targets={latest.report.targets} before={before?.report.targets} />
-              {solved && <Walkthrough />}
-              <Results key={runs.length} run={latest} before={before} />
-            </section>
-          ) : (
-            <section aria-labelledby="diagram-heading">
-              <h2 id="diagram-heading">What the team built</h2>
-              <SystemDiagram design={design} />
-              <h3>What it has to do</h3>
-              <TargetGoals />
-            </section>
+    <div className="blueprint">
+      <Workspace brief={brief} desk={desk} store={store}>
+        <Numbers run={latest} compared={compared} />
+        <section className="blueprint__system" aria-labelledby="diagram-heading">
+          <h2 id="diagram-heading">
+            {latest ? `The system in run ${latest.number}` : 'What the team built'}
+            {isStale && ', before your change'}
+          </h2>
+          {latest && report && (
+            <div className="replay__time">
+              <button type="button" className="button button--quiet" onClick={replay.toggle}>
+                {replay.isPlaying ? 'Pause' : 'Play'}
+              </button>
+              <strong>{clockTime(sample?.at ?? 0)}</strong>
+              <input
+                ref={timeRef}
+                type="range"
+                min={0}
+                max={samples.length - 1}
+                value={replay.now}
+                aria-label="Time"
+                aria-valuetext={clockTime(sample?.at ?? 0)}
+                onChange={(event) => replay.show(Number(event.target.value))}
+              />
+            </div>
           )}
-        </div>
-      </div>
+          <SystemDiagram design={latest?.design ?? design} sample={sample} isOutdated={isStale} />
+        </section>
+
+        {latest && report && (
+          <section aria-labelledby="charts-heading">
+            <h2 id="charts-heading">The whole evening</h2>
+            <ReplayCharts
+              report={report}
+              compared={
+                compared && comparedReport && { number: compared.number, report: comparedReport }
+              }
+              now={sample?.at ?? 0}
+            />
+          </section>
+        )}
+        {solved && <Walkthrough />}
+        {latest && report && (
+          <section aria-labelledby="evidence-heading">
+            <h2 id="evidence-heading">What the evening left behind</h2>
+            <Evidence key={latest.number} {...report} />
+          </section>
+        )}
+        {latest && (
+          <>
+            <RunList
+              runs={runs}
+              comparable={comparableRuns(session)}
+              compared={compared}
+              onCompare={(number) => dispatch({ type: 'compare', with: number })}
+              onReuse={(change) => {
+                dispatch({ type: 'change', change });
+                goToDesign();
+              }}
+            />
+            <button
+              type="button"
+              className="button button--quiet"
+              disabled={status === 'running'}
+              onClick={() => {
+                dispatch({ type: 'start over' });
+                goToDesign();
+              }}
+            >
+              Delete my runs and start over
+            </button>
+          </>
+        )}
+      </Workspace>
 
       <div className="run-bar">
         <p role="status" data-result={status === 'idle' && latest !== undefined}>
@@ -138,18 +243,11 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
             : status === 'failed'
               ? 'The simulation didn’t start. Check your connection, then try again.'
               : latest
-                ? `${metCount} of ${latest.report.targets.length} targets met`
+                ? `${metCount} of ${latest.result.targets.length} targets met`
                 : 'Not run yet'}
         </p>
         {latest && (
-          <button
-            type="button"
-            className="button button--quiet run-bar__back"
-            onClick={() => {
-              designRef.current?.focus({ preventScroll: true });
-              designRef.current?.scrollIntoView();
-            }}
-          >
+          <button type="button" className="button button--quiet run-bar__back" onClick={goToDesign}>
             Change the design
           </button>
         )}
@@ -162,7 +260,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
           {runName}
         </button>
       </div>
-    </article>
+    </div>
   );
 }
 
@@ -175,29 +273,21 @@ interface LastRunState {
 function whatNext({ isPassed, isSecond, isStale }: LastRunState): string {
   if (isStale) return 'You’ve changed the design since. Run it again to see the difference.';
   if (isPassed && isSecond)
-    return 'Your design survived both nights. That’s the whole problem solved.';
+    return 'Your design survived both nights. That’s the whole problem solved. Below the charts is how to think it through.';
   if (isPassed) {
     return 'Your design is ready for the second night. It’s busier, and something will stop working.';
   }
   if (isSecond) {
     return 'The first night went fine, and this one didn’t. Find out what changed, then repair the design.';
   }
-  return 'Find out why in the evening below, then change the design and run it again.';
+  return 'Find out why in the replay, then change the design and run it again.';
 }
 
-function GuessPicker({ guess, onGuess }: { guess: Guess | null; onGuess: (guess: Guess) => void }) {
-  return (
-    <fieldset className="decision guess">
-      <legend>What will break first?</legend>
-      <p>A guess, if you like. It isn’t scored.</p>
-      <div className="guess__choices">
-        {[...weakSpotIds, 'nothing' as const].map((id) => (
-          <label key={id} className="choice">
-            <input type="radio" name="guess" checked={guess === id} onChange={() => onGuess(id)} />
-            <span>{id === 'nothing' ? 'Nothing' : weakSpotWording[id].name}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
+/** Focus alone can leave something at the bottom of the screen, where only its first line shows. */
+function focusAndShow(element: HTMLElement | null) {
+  if (!element) return;
+  element.focus({ preventScroll: true });
+  const { top } = element.getBoundingClientRect();
+  const isNearTop = top >= 0 && top < window.innerHeight / 2;
+  if (!isNearTop) element.scrollIntoView();
 }

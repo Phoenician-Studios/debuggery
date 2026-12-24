@@ -29,6 +29,8 @@ export class WebServers {
   requests = 0;
   /** Requests that failed, or were too slow to feel right. */
   poorRequests = 0;
+  /** How long each request took, in seconds. One that failed counts as the longest anyone waits. */
+  readonly answerTimes: number[] = [];
   readonly #simulation: Simulation;
   readonly #note: Note;
   readonly #servers: Server[];
@@ -89,6 +91,7 @@ export class WebServers {
       isOver = true;
       const took = simulation.now - sentAt;
       this.requests++;
+      this.answerTimes.push(isAnswered ? took : timings.patience);
       if (!isAnswered || took > timings.quickAnswer) this.poorRequests++;
       then(took);
     };

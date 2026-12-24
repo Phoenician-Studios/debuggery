@@ -52,7 +52,8 @@ export const incidentTextShape = z.object({
   title: filledText,
   stack: filledText,
   difficulty: difficultySchema,
-  topics: z.array(filledText),
+  /** Shown in the debrief only, because they can give the cause away. */
+  topics: z.array(filledText).check(z.minLength(1)),
   /** What it trains, the main one first. */
   concepts: z.array(conceptIdSchema).check(z.minLength(1)),
   /** Roughly how long it takes. */
@@ -134,7 +135,6 @@ export const incidentSummarySchema = z.pick(recordingShape, {
   id: true,
   title: true,
   difficulty: true,
-  topics: true,
   concepts: true,
   minutes: true,
   alert: true,

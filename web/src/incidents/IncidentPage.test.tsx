@@ -59,7 +59,7 @@ describe('an incident', () => {
   });
 
   it('can be solved from the cause to the debrief', async () => {
-    const { user, store, onProgress, container } = await openIncident();
+    const { user, store, onProgress } = await openIncident();
     await user.click(screen.getByRole('tab', { name: 'Code' }));
     await user.click(screen.getByRole('button', { name: 'config.ts' }));
     await user.click(screen.getByRole('button', { name: /paymentTimeoutMs = 2_000/ }));
@@ -70,7 +70,11 @@ describe('an incident', () => {
     expect(screen.getByRole('heading', { name: 'How would you fix it?' })).toHaveFocus();
 
     const rollBack = screen.getByRole('button', { name: /Roll back deploy 413/ });
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView');
     await user.click(rollBack);
+    expect(scrolled.mock.contexts.at(-1)).toHaveTextContent(
+      /That fix still fails.*still pays twice/,
+    );
     expect(rollBack).toBeDisabled();
     expect(within(rollBack).getByText(/the customer still pays twice/)).toBeInTheDocument();
     const results = screen.getByRole('region', {
@@ -79,18 +83,37 @@ describe('an incident', () => {
     expect(within(results).getAllByRole('listitem')[0]).toHaveTextContent(
       "Fail when the answer gets lost, the customer isn't charged again",
     );
-    await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('button', { name: /Make the key once/ }));
     expect(screen.getByRole('heading', { name: /What would you do first/ })).toHaveFocus();
+    expect(scrolled.mock.contexts.at(-1)).toHaveTextContent(/Fixed. All the tests pass/);
     expect(screen.getByRole('region', { name: /5 more tests.*All passed/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Send an alert/ }));
 
     expect(screen.getByRole('heading', { name: 'Resolved, 75/100' })).toHaveFocus();
     expect(screen.getByText('· Your pick')).toBeInTheDocument();
+    expect(screen.queryByText(/−5/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Pinned' })).not.toBeInTheDocument();
+    expect(screen.getByText(/about: payments, retries, timeouts/)).toBeInTheDocument();
     expect(loadBestScores(store)).toEqual({ 'charged-twice': 75 });
     expect(onProgress).toHaveBeenCalled();
     expect(loadTravelLog(store).unlockedIds).toEqual([]);
+  });
+
+  it('has accessible test results after a wrong fix', async () => {
+    const store = inMemoryStore();
+    const incident = await loadIncident('charged-twice');
+    const wrongFix = incident.fixes.find(({ correct }) => !correct);
+    if (!wrongFix) throw new Error('charged-twice needs a wrong fix');
+    saveCaseFile(store, incident, {
+      actions: [
+        { type: 'accuse-line', line: incident.fault },
+        { type: 'choose-fix', fixId: wrongFix.id },
+      ],
+      notes: '',
+    });
+    const { container } = await openIncident(store);
+    expect(screen.getByRole('region', { name: /1 failed/ })).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
@@ -175,27 +198,35 @@ describe('an incident', () => {
     expect(screen.getAllByText('WARN').length).toBeGreaterThan(0);
   });
 
-  it('opens where the player left it, and can be started over', async () => {
+  it('opens where the player left it', async () => {
     const { user, store } = await openIncident();
-    expect(screen.queryByText('Start over')).not.toBeInTheDocument();
-    const question = 'What do you think is going on?';
-    await user.type(screen.getByLabelText(question), 'Two charges, two keys.');
+    await user.type(screen.getByLabelText('What do you think is going on?'), 'Two keys.');
     await user.click(screen.getByRole('button', { name: 'Show a hint' }));
     await user.click(screen.getByRole('tab', { name: 'Database' }));
     await user.click(screen.getByRole('button', { name: 'Pin charges row ch_707' }));
     cleanup();
 
-    const { container } = await openIncident(store);
-    expect(screen.getByLabelText(question)).toHaveValue('Two charges, two keys.');
+    await openIncident(store);
+    expect(screen.getByLabelText('What do you think is going on?')).toHaveValue('Two keys.');
     expect(screen.getByRole('button', { name: 'Show the next hint' })).toBeInTheDocument();
     const pins = screen.getByRole('region', { name: 'Pinned' });
     expect(within(pins).getByText(/ch_707/)).toBeInTheDocument();
+  });
+
+  it('can be started over', async () => {
+    const store = inMemoryStore();
+    saveCaseFile(store, await loadIncident('charged-twice'), {
+      actions: [{ type: 'open-hint' }],
+      notes: 'Two keys.',
+    });
+    const { user, container } = await openIncident(store);
     await user.click(screen.getByText('Start over'));
     await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('button', { name: 'Clear them and start over' }));
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
-    expect(screen.getByLabelText(question)).toHaveValue('');
+    expect(screen.getByLabelText('What do you think is going on?')).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Show a hint' })).toBeInTheDocument();
     expect(screen.queryByText('Start over')).not.toBeInTheDocument();
   });
 
@@ -213,10 +244,11 @@ describe('an incident', () => {
       ],
       notes: 'The provider is slow.',
     });
-    const { onProgress } = await openIncident(store);
+    const { onProgress, container } = await openIncident(store);
     expect(screen.getByRole('heading', { name: 'What you thought' })).toBeInTheDocument();
     expect(screen.getByText('The provider is slow.')).toBeInTheDocument();
     expect(onProgress).not.toHaveBeenCalled();
+    await expectNoAxeViolations(container);
   });
 
   it('has a page for an incident that does not exist', () => {

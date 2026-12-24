@@ -8,6 +8,7 @@ import { costsOf, currentScore, type RoundState } from './round.ts';
 import { chargesFor, scoringRules, type RoundCosts } from './scoring.ts';
 import { buildShareText, resultLine } from './shareText.ts';
 import { galaxyHref, levelHref } from './useHashRoute.ts';
+import { feedbackHref } from '../visitor-feedback/feedbackRoute.ts';
 
 interface SolvedPanelProps {
   level: Recording;
@@ -56,7 +57,7 @@ export function SolvedPanel({ level, round, isScored, next, onScoredChange }: So
 
       <NextStopLink next={next} />
       {!isScored && next && (
-        <a className="solved__scored" href={hrefOf(next)} onClick={() => onScoredChange(true)}>
+        <a className="solved__aside" href={hrefOf(next)} onClick={() => onScoredChange(true)}>
           Or play the next one for a score
         </a>
       )}
@@ -68,6 +69,9 @@ export function SolvedPanel({ level, round, isScored, next, onScoredChange }: So
           copiedMessage="Copied. It doesn’t give away the answer."
         />
       )}
+      <a className="solved__aside" href={feedbackHref(levelHref(level.id))}>
+        Something wrong with this one?
+      </a>
     </section>
   );
 }

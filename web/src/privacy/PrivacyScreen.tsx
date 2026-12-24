@@ -1,7 +1,8 @@
-import { storedData } from '../../../shared/storedData.ts';
+import { storedData, storedFeedback } from '../../../shared/storedData.ts';
 import { universeHref } from '../bug-hunt/useHashRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
+import { feedbackHref } from '../visitor-feedback/feedbackRoute.ts';
 import { DeleteAccount } from './DeleteAccount.tsx';
 import './privacy.css';
 
@@ -17,8 +18,8 @@ export function PrivacyScreen({ account }: { account: Account }) {
         Privacy
       </h1>
       <p>
-        You can play without signing in. Your scores, solved problems, code, notes and the lessons
-        you’ve read then stay in your browser, and we don’t set any cookies.
+        You can play without signing in. Your scores, solved problems, code, notes, lab runs and the
+        lessons you’ve read then stay in your browser, and we don’t set any cookies.
       </p>
 
       <h2>Counting visits</h2>
@@ -32,14 +33,7 @@ export function PrivacyScreen({ account }: { account: Account }) {
 
       <h2>If you sign in with GitHub</h2>
       <p>We keep this in our database, so your progress follows you between devices:</p>
-      <dl className="privacy__data">
-        {storedData.map(({ what, why }) => (
-          <div key={what}>
-            <dt>{what}</dt>
-            <dd>{why}</dd>
-          </div>
-        ))}
-      </dl>
+      <StoredList items={storedData} />
       <p>
         We only ask GitHub for your public profile. We don’t store your email address, your photo,
         your IP address, any code or notes you write or which lessons you’ve read.
@@ -47,6 +41,18 @@ export function PrivacyScreen({ account }: { account: Account }) {
       <p>
         One cookie keeps you signed in, and another lasts up to ten minutes while you’re signing in.
         Neither is used to track you.
+      </p>
+
+      <h2>If you send feedback</h2>
+      <p>You don’t have to sign in, and we don’t save who sent it. We keep this:</p>
+      <StoredList items={storedFeedback} />
+      <p>
+        We read it with the help of Claude, an AI assistant from Anthropic. If there’s something to
+        fix or build, we may copy what you wrote to our list of work in Jira, which Atlassian runs.
+      </p>
+      <p>
+        To stop floods of messages, Cloudflare counts how many come from your IP address in a
+        minute. We don’t store the address.
       </p>
 
       <h2>Who else sees it</h2>
@@ -62,6 +68,10 @@ export function PrivacyScreen({ account }: { account: Account }) {
         <li>You’re signed out 30 days after you last played.</li>
         <li>Your account is deleted when you delete it, or after two years without playing.</li>
         <li>
+          Feedback is deleted from our database 90 days after you send it. Anything we copied to
+          Jira stays there until we delete it.
+        </li>
+        <li>
           Deleted data stays in the database’s backups for up to seven days. After that it’s gone.
         </li>
       </ul>
@@ -72,9 +82,23 @@ export function PrivacyScreen({ account }: { account: Account }) {
       <h2>Questions</h2>
       <p>
         Ask in{' '}
-        <a href="https://github.com/Phoenician-Studios/debuggery/issues">an issue on GitHub</a>.
-        Issues are public, so leave out anything private.
+        <a href="https://github.com/Phoenician-Studios/debuggery/issues">an issue on GitHub</a> if
+        you’d like an answer. Issues are public, so leave out anything private. You can also{' '}
+        <a href={feedbackHref()}>send feedback</a>, but we can’t write back to you there.
       </p>
     </article>
+  );
+}
+
+function StoredList({ items }: { items: readonly { what: string; why: string }[] }) {
+  return (
+    <dl className="privacy__data">
+      {items.map(({ what, why }) => (
+        <div key={what}>
+          <dt>{what}</dt>
+          <dd>{why}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }

@@ -101,7 +101,7 @@ it('leads back from a Level to the same row of the same list', async () => {
   goTo(levelHref('free-shipping-zero'));
   expect(await screen.findByRole('link', { name: '← All bugs' })).toHaveAttribute('href', filtered);
   goTo(filtered);
-  expect(await screen.findByRole('link', { name: /^Free shipping.*For the/ })).toHaveFocus();
+  expect(await screen.findByRole('link', { name: /^Free shipping.*Everything/ })).toHaveFocus();
 });
 
 it('keeps what was just typed when a Level is opened right away', async () => {
@@ -109,7 +109,7 @@ it('keeps what was just typed when a Level is opened right away', async () => {
   render(<App />);
   await user.type(await screen.findByLabelText('Search'), 'shipping');
   expect(window.location.hash).toBe(levelListHref);
-  await user.click(screen.getByRole('link', { name: /^Free shipping.*For the/ }));
+  await user.click(screen.getByRole('link', { name: /^Free shipping.*Everything/ }));
   goTo(levelHref('free-shipping-zero'));
   expect(await screen.findByRole('link', { name: '← All bugs' })).toHaveAttribute(
     'href',

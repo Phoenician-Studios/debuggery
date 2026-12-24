@@ -18,8 +18,7 @@ const playHere: StartEvening = ({ design, night }) => ({
   stop: () => undefined,
 });
 
-function open(startEvening: StartEvening = playHere) {
-  const store = inMemoryStore();
+function open(startEvening: StartEvening = playHere, store = inMemoryStore()) {
   const view = render(
     <BlueprintSection blueprintId="ticket-sale" store={store} startEvening={startEvening} />,
   );
@@ -41,6 +40,15 @@ async function repair(user: ReturnType<typeof userEvent.setup>) {
   await fill('Let in', '400');
 }
 
+function numberOf(name: string) {
+  const numbers = screen.getByRole('region', { name: 'The numbers' });
+  const tile = within(numbers)
+    .getAllByRole('listitem')
+    .find((item) => item.textContent.startsWith(name));
+  if (!tile) throw new Error(`There is no number called ${name}`);
+  return tile;
+}
+
 describe('the ticket sale', () => {
   it('starts from a design that hasn’t been run', async () => {
     const { container } = open();
@@ -48,6 +56,8 @@ describe('the ticket sale', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Not run yet');
     expect(screen.getByRole('heading', { name: '1 server' })).toBeInTheDocument();
     expect(screen.getByText('No seat is sold twice')).toBeInTheDocument();
+    expect(numberOf('Seats sold')).toHaveTextContent(/Not run yet.*Goal: 1,350 or more$/);
+    expect(numberOf('Cost')).toHaveTextContent(/Goal: \$300 or less$/);
     await expectNoAxeViolations(container);
   });
 
@@ -61,6 +71,28 @@ describe('the ticket sale', () => {
     expect(findings).toHaveTextContent('You thought: the database.');
     expect(within(findings).getAllByRole('listitem')[0]).toHaveTextContent('The servers');
     expect(screen.getByLabelText('The database')).not.toBeChecked();
+    await expectNoAxeViolations(container);
+  });
+
+  it('puts each number next to its goal', async () => {
+    const { user } = open();
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await screen.findByRole('heading', { name: /2 of 5 targets met/ });
+    expect(numberOf('Seats sold')).toHaveTextContent(/915Missed\. Goal: 1,350 or more$/);
+    expect(numberOf('Cost')).toHaveTextContent(/\$60Met\. Goal: \$300 or less$/);
+    expect(numberOf('95 of 100')).toHaveTextContent('No goal');
+  });
+
+  it('shows one chart at a time, with what broke on it', async () => {
+    const { user, container } = open();
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    expect(await screen.findByRole('img')).toHaveAccessibleName(
+      /^Requests in 10 seconds .* slow or failed\.$/,
+    );
+    expect(screen.getByText(/The numbers along the top match the list/)).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'Seats sold' }));
+    expect(screen.getByRole('img')).toHaveAccessibleName(/^Seats sold over the evening/);
+    expect(screen.getByText(/^The cross marks 1,350 seats at 19:30/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
@@ -114,6 +146,9 @@ describe('the ticket sale', () => {
     await screen.findByRole('heading', { name: /targets met/ });
     await user.click(screen.getByLabelText(/^Lock the hall/));
     expect(screen.getByText(/^You’ve changed the design since/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'The system in run 1, before your change' }),
+    ).toBeInTheDocument();
   });
 
   it('is solved once a design survives both nights', async () => {
@@ -129,6 +164,72 @@ describe('the ticket sale', () => {
     expect(screen.getByRole('heading', { name: 'How to think it through' })).toBeInTheDocument();
     expect(loadSolvedBlueprints(store)).toEqual(['ticket-sale']);
     await expectNoAxeViolations(container);
+  });
+
+  it('compares the latest run with any earlier one', async () => {
+    const { user, container } = open();
+    const servers = screen.getByLabelText('How many');
+    const runButton = screen.getByRole('button', { name: 'Run the evening' });
+    for (const count of ['1', '2', '3']) {
+      await user.clear(servers);
+      await user.type(servers, count);
+      await user.click(runButton);
+      await screen.findByText(`Run ${count}`);
+    }
+    expect(await screen.findByText(/^The faint line is run 2\./)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Compare with run 1' }));
+    expect(screen.getByText(/^The faint line is run 1\./)).toBeInTheDocument();
+    expect(numberOf('Seats sold')).toHaveTextContent(/Run 1: 915$/);
+
+    await user.click(screen.getByRole('button', { name: 'Use the design of run 1' }));
+    expect(servers).toHaveDisplayValue('1');
+    await expectNoAxeViolations(container);
+  });
+
+  it('brings everything back after a reload, and forgets it when asked', async () => {
+    const { user, store, unmount } = open();
+    await user.click(screen.getByLabelText('For a set time'));
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await screen.findByText('Run 1');
+    unmount();
+
+    open(playHere, store);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
+    expect(screen.getByLabelText('For a set time')).toBeChecked();
+    expect(await screen.findByRole('slider', { name: 'Time' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Delete my runs and start over' }));
+    expect(screen.getByRole('status')).toHaveTextContent('Not run yet');
+    expect(screen.getByLabelText('Until it’s paid for')).toBeChecked();
+  });
+
+  it('can’t start over while an evening runs, or its result would come back', async () => {
+    const start = vi.fn(playHere);
+    const { user } = open(start);
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    expect(
+      await screen.findByRole('button', { name: 'Delete my runs and start over' }),
+    ).toBeEnabled();
+    start.mockImplementationOnce(() => ({
+      report: new Promise(() => undefined),
+      stop: () => undefined,
+    }));
+    await user.click(screen.getByLabelText('For a set time'));
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    expect(screen.getByRole('button', { name: 'Delete my runs and start over' })).toBeDisabled();
+  });
+
+  it('still shows the results when an old evening can’t be played again', async () => {
+    const first = open();
+    await first.user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await screen.findByText('Run 1');
+    first.unmount();
+    open(
+      () => ({ report: Promise.reject(new Error('offline')), stop: () => undefined }),
+      first.store,
+    );
+    expect(await screen.findByText(/couldn’t be played again/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /2 of 5 targets met/ })).toBeInTheDocument();
   });
 
   it('can’t be started twice, and stops when the player leaves', async () => {

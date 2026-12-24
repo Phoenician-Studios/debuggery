@@ -4,9 +4,16 @@ import type { Outcome } from './simulate.ts';
 export const budget = 300;
 export const seatsToSell = 1350;
 export const sellWithinMinutes = 30;
-const mostPoorRequests = 0.01;
+export const mostPoorRequests = 0.01;
 
-export type TargetId = 'one-ticket-per-seat' | 'keeps-paid-seats' | 'answers' | 'sells' | 'budget';
+/** What must never happen, however busy it gets. */
+export const promiseIds = ['one-ticket-per-seat', 'keeps-paid-seats'] as const;
+export type PromiseId = (typeof promiseIds)[number];
+/** What can be measured, and has a number to reach or to stay under. */
+export const numberIds = ['sells', 'answers', 'budget'] as const;
+export type NumberId = (typeof numberIds)[number];
+export const targetIds = [...promiseIds, ...numberIds] as const;
+export type TargetId = (typeof targetIds)[number];
 
 export interface TargetResult {
   id: TargetId;

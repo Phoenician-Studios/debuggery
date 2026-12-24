@@ -24,6 +24,11 @@ it('lists every incident and starts a newcomer on the easiest', async () => {
   await expectNoAxeViolations(container);
 });
 
+it('does not name the topics, which can give the cause away', () => {
+  render(<IncidentsScreen store={inMemoryStore()} />);
+  expect(screen.getByRole('list')).not.toHaveTextContent(/connection pools|early returns/);
+});
+
 it('marks a resolved one and offers the next', () => {
   const store = inMemoryStore();
   persistBestScores(store, { [required(easiest, 'an incident').id]: 85 });
