@@ -82,7 +82,7 @@
   "fixes": [
     {
       "id": "promise-all",
-      "summary": "Start every request, wait for all of them with Promise.all, then add up the results.",
+      "summary": "Start every request, await them with Promise.all, then add up.",
       "snippet": "const counts = await Promise.all(warehouses.map((warehouse) => fetchCount(warehouse)));\nreturn counts.reduce((total, count) => total + count, 0);",
       "correct": true
     },

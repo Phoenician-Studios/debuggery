@@ -71,7 +71,7 @@
   "fixes": [
     {
       "id": "whole-cents",
-      "summary": "Convert every amount to whole cents with Math.round(dollars * 100) and compare the cents.",
+      "summary": "Convert every amount to whole cents with Math.round, and compare those.",
       "snippet": "const toCents = (dollars) => Math.round(dollars * 100);\nconst paidCents = paymentsInDollars.reduce((sum, amount) => sum + toCents(amount), 0);\nreturn paidCents >= toCents(invoiceTotalInDollars);",
       "correct": true
     },

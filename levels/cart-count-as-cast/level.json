@@ -19,7 +19,7 @@
   "fixes": [
     {
       "id": "parse-at-the-boundary",
-      "summary": "Treat the response as unknown and parse it into a Cart, converting and checking each number, before anything else uses it.",
+      "summary": "Parse the response into a Cart first, checking and converting every number.",
       "snippet": "const body: unknown = await fetchJson(`/carts/${cartId}`);\nreturn parseCart(body); // checks items and converts quantity and priceCents to numbers",
       "correct": true
     },

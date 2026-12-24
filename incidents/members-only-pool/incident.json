@@ -67,14 +67,14 @@
   "fixes": [
     {
       "id": "check-at-startup",
-      "summary": "When the server starts, accept only true or false, and treat a missing setting as off.",
+      "summary": "Accept only true or false at startup, and treat a missing setting as off.",
       "snippet": "const value = settings[name] ?? 'false';\nif (value !== 'true' && value !== 'false') {\n  throw new Error(`${name} has to be true or false`);\n}\nreturn value === 'true';",
       "correct": true,
       "result": "The text becomes a real true or false in one place, and the rest of the code can trust it. If somebody types \"no\" or \"flase\", the server says so when it starts, not when a customer calls."
     },
     {
       "id": "remove-the-line",
-      "summary": "Take the new line out of the settings again.",
+      "summary": "Take the new line out of the settings again, as it was this morning.",
       "snippet": " POOL_NAME=\"Riverside Pool\"\n LANES=6\n-MEMBERS_ONLY=false",
       "correct": false,
       "result": "People could book again right away, so it's a good first step while you work on the real fix. But the code still reads \"false\" as yes. After the next swim meet, somebody changes true to false, and it happens again."
@@ -97,7 +97,7 @@
   "preventions": [
     {
       "id": "check-every-setting",
-      "summary": "Check every setting at startup, and don't start with one that makes no sense.",
+      "summary": "Check every setting at startup, and refuse to start on a bad one.",
       "worth": "best",
       "tradeoff": "A mistake in the settings then stops the deploy, and the old version keeps running. It takes a list of what each setting may be, which is also the best place to explain them."
     },

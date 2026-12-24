@@ -19,7 +19,7 @@
   "fixes": [
     {
       "id": "arrow-wrapper",
-      "summary": "Pass forEach an arrow function that calls this.addParcel, so the method is called on the manifest.",
+      "summary": "Pass forEach an arrow function that calls this.addParcel on the manifest.",
       "snippet": "parcels.forEach((parcel) => this.addParcel(parcel));",
       "correct": true
     },
