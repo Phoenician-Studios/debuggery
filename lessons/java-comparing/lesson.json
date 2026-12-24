@@ -5,8 +5,8 @@
   "stage": "objects-and-collections",
   "buildsOn": ["java-records-and-sealed-types"],
   "title": "Comparators and sorting",
-  "summary": "Comparators you can read, and the shortcuts that go wrong.",
-  "terms": ["Comparator"],
-  "minutes": 5,
+  "summary": "Comparable and Comparator, and the shortcuts that go wrong.",
+  "terms": ["Comparator", "Comparable", "natural order", "stable sort", "integer overflow"],
+  "minutes": 6,
   "concepts": ["sorting"]
 }
