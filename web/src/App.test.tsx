@@ -20,6 +20,7 @@ import { noProgress } from './progress-sync/browserProgress.ts';
 import { App } from './App.tsx';
 import { expectNoAxeViolations } from './test/axe.ts';
 import { goTo } from './test/goTo.ts';
+import { guessLine } from './test/guessLine.ts';
 
 // Loading a page for the first time can outlast the wait for its heading on a busy machine.
 beforeAll(async () => {
@@ -49,7 +50,8 @@ async function solve(level: (typeof recordings)[number]) {
   const user = userEvent.setup();
   goTo(levelHref(level.id));
   await user.click(await screen.findByRole('radio', { name: 'For a score' }));
-  await user.click(
+  await guessLine(
+    user,
     await screen.findByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }),
   );
   await user.click(screen.getByText(level.fixes.find((fix) => fix.correct)?.summary ?? ''));

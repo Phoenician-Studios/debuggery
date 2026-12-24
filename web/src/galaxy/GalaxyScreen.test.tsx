@@ -19,6 +19,7 @@ import { loadRead, markRead } from '../lessons/readLessons.ts';
 import { loadSolved, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
+import { guessLine } from '../test/guessLine.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
 import { loadTravelLog, persistTravelLog } from './travelLog.ts';
@@ -163,7 +164,8 @@ describe('inside a galaxy', () => {
     const level = required(homeLevels[0], 'a Level');
     render(<BugHunt store={inMemoryStore()} />);
     goTo(levelHref(level.id));
-    await userEvent.click(
+    await guessLine(
+      userEvent,
       screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}: `) }),
     );
     const rightFix = required(
@@ -215,6 +217,19 @@ describe('inside a galaxy', () => {
       required(document.getElementById(`star-${level.id}`), 'the row for the Level'),
     );
     expect(window.location.hash).toBe(galaxyHref('javascript'));
+    await waitFor(() => expect(window.location.hash).toBe(levelHref(level.id)), { timeout: 3000 });
+  });
+
+  it('still opens the Level when the view is reset on the way there', async () => {
+    turnMotionOn();
+    const user = userEvent.setup();
+    const level = required(homeLevels[0], 'a Level');
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(galaxyHref('javascript'));
+    await user.click(
+      required(document.getElementById(`star-${level.id}`), 'the row for the Level'),
+    );
+    await user.click(screen.getByRole('button', { name: 'Fit the view again' }));
     await waitFor(() => expect(window.location.hash).toBe(levelHref(level.id)), { timeout: 3000 });
   });
 
@@ -281,7 +296,8 @@ describe('locked galaxies', () => {
     const store = storeWithSolved(homeLevels.slice(1));
     render(<BugHunt store={store} />);
     goTo(levelHref(last.id));
-    await user.click(
+    await guessLine(
+      user,
       screen.getByRole('button', { name: new RegExp(`^Line ${last.fault.line}: `) }),
     );
     const rightFix = required(

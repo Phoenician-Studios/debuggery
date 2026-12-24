@@ -6,6 +6,7 @@ import { missPhrase } from '../miss/miss.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { loadTravelLog } from '../galaxy/travelLog.ts';
 import { goTo } from '../test/goTo.ts';
+import { guessLine } from '../test/guessLine.ts';
 import { BugHunt } from './BugHunt.tsx';
 import { recordings } from '../test/recordings.ts';
 import {
@@ -65,10 +66,11 @@ describe('Bug Hunt', () => {
       name: `Line 5: ${level.files[0]?.lines[4]?.trim()}`,
     });
     expect(line).toHaveTextContent(/^5 \S/);
-    await user.click(line);
+    await guessLine(user, line);
     expect(screen.getByText(/That line is fine/)).toBeInTheDocument();
 
-    await user.click(
+    await guessLine(
+      user,
       screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }),
     );
     expect(screen.getByRole('heading', { name: 'How would you fix it?' })).toHaveFocus();
@@ -109,6 +111,8 @@ describe('Bug Hunt', () => {
         }),
         user,
       );
+      expect(screen.getByRole('button', { name: confirmName(eachLevel.fault.line) })).toHaveFocus();
+      await user.keyboard('{Enter}');
       const rightFix = required(
         eachLevel.fixes.find((fix) => fix.correct),
         'a correct Fix option',
@@ -130,6 +134,46 @@ describe('Bug Hunt', () => {
     },
   );
 
+  it('counts a line only once the player confirms it', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<BugHunt store={scoringStore()} />);
+    goTo(levelHref(level.id));
+    const lineFive = screen.getByRole('button', { name: /^Line 5:/ });
+    const faultyLine = screen.getByRole('button', {
+      name: new RegExp(`^Line ${level.fault.line}:`),
+    });
+
+    await user.click(faultyLine);
+    expect(faultyLine).toHaveAttribute('aria-pressed', 'true');
+    await user.click(lineFive);
+    expect(lineFive).toHaveAttribute('aria-pressed', 'true');
+    expect(faultyLine).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.queryByText(/That line is fine/)).not.toBeInTheDocument();
+    expect(screen.getByText('100')).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Practice' })).toBeEnabled();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(lineFive).toHaveFocus();
+    expect(lineFive).toHaveAttribute('aria-pressed', 'false');
+
+    await user.keyboard('{Enter}');
+    expect(screen.getByRole('button', { name: confirmName(5) })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(lineFive).toHaveFocus();
+    await user.click(lineFive);
+    await user.keyboard('{Escape}');
+    expect(lineFive).toHaveAttribute('aria-pressed', 'false');
+    await user.click(lineFive);
+    await user.click(lineFive);
+    expect(screen.queryByRole('button', { name: confirmName(5) })).not.toBeInTheDocument();
+    expect(screen.getByText('100')).toBeInTheDocument();
+
+    await guessLine(user, lineFive);
+    expect(screen.getByText('85')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Your guess' })).toHaveFocus();
+  });
+
   it('lets someone new practice: nothing costs points, and the star still lights', async () => {
     const user = userEvent.setup();
     const { container } = render(<BugHunt store={inMemoryStore()} />);
@@ -141,8 +185,9 @@ describe('Bug Hunt', () => {
     await user.click(screen.getByRole('button', { name: /Probe: total when returned/ }));
     expect(screen.getByText('Probe opened.')).toBeInTheDocument();
     expect(practice).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: /^Line 5:/ }));
-    await user.click(
+    await guessLine(user, screen.getByRole('button', { name: /^Line 5:/ }));
+    await guessLine(
+      user,
       screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }),
     );
     await user.click(screen.getByRole('button', { name: new RegExp(escape(wrongFix.summary)) }));
@@ -241,9 +286,9 @@ describe('Bug Hunt', () => {
       .getAllByRole('button', { name: /^Line \d+:/ })
       .filter((line) => !line.getAttribute('aria-label')?.startsWith(`Line ${level.fault.line}:`));
 
-    await user.click(required(firstWrong, 'a wrong line'));
+    await guessLine(user, required(firstWrong, 'a wrong line'));
     const firstReply = screen.getByText(/That line is fine/);
-    await user.click(required(secondWrong, 'a second wrong line'));
+    await guessLine(user, required(secondWrong, 'a second wrong line'));
 
     expect(firstReply).not.toBeInTheDocument();
     expect(within(screen.getByRole('status')).getByText(/That line is fine/)).toBeInTheDocument();
@@ -260,7 +305,7 @@ describe('Bug Hunt', () => {
     goTo(levelHref(pagination.id));
 
     expect(screen.getByText(/or 5 if there was good reason to suspect it/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: new RegExp(`^Line ${lead.line}:`) }));
+    await guessLine(user, screen.getByRole('button', { name: new RegExp(`^Line ${lead.line}:`) }));
     expect(screen.getByRole('status')).toHaveTextContent(`Not quite. −5. ${lead.reply}`);
     expect(screen.getByText('95')).toBeInTheDocument();
     await expectNoAxeViolations(container);
@@ -275,13 +320,13 @@ describe('Bug Hunt', () => {
       .filter((line) => !line.getAttribute('aria-label')?.startsWith(`Line ${level.fault.line}:`));
     const reply = screen.getByRole('status');
 
-    await user.click(required(wrongLines[0], 'a wrong line'));
+    await guessLine(user, required(wrongLines[0], 'a wrong line'));
     expect(reply).not.toHaveTextContent(missPhrase);
-    await user.click(required(wrongLines[1], 'a second wrong line'));
+    await guessLine(user, required(wrongLines[1], 'a second wrong line'));
     expect(reply).toHaveTextContent(missPhrase);
     expect(reply).toHaveTextContent('It happens to everyone.');
     await expectNoAxeViolations(container);
-    await user.click(required(wrongLines[2], 'a third wrong line'));
+    await guessLine(user, required(wrongLines[2], 'a third wrong line'));
     expect(reply).not.toHaveTextContent(missPhrase);
   });
 
@@ -296,6 +341,7 @@ describe('Bug Hunt', () => {
     const shownView = () => container.querySelector('.galaxy-map')?.getAttribute('data-view');
     goTo(levelHref(level.id));
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }));
+    fireEvent.click(screen.getByRole('button', { name: confirmName(level.fault.line) }));
     fireEvent.click(screen.getByRole('button', { name: new RegExp(escape(correctFix.summary)) }));
 
     goTo(galaxyHref('javascript'));
@@ -328,11 +374,14 @@ describe('Bug Hunt', () => {
   });
 });
 
+const confirmName = (line: number) => `Line ${line} is the problem`;
+
 async function solveCleanly(
   eachLevel: (typeof recordings)[number],
   user: ReturnType<typeof userEvent.setup>,
 ) {
-  await user.click(
+  await guessLine(
+    user,
     screen.getByRole('button', { name: new RegExp(`^Line ${eachLevel.fault.line}: `) }),
   );
   const rightFix = required(
