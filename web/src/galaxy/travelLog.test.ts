@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
-import { loadTravelLog, persistTravelLog, withUnlocked } from './travelLog.ts';
+import { loadTravelLog, persistTravelLog, travelLogKey, withUnlocked } from './travelLog.ts';
 
 const emptyLog = { unlockedIds: [] };
 
@@ -10,6 +10,15 @@ describe('travel log', () => {
     const log = { unlockedIds: ['java'] };
     persistTravelLog(store, log);
     expect(loadTravelLog(store)).toEqual(log);
+  });
+
+  it('is saved in a shape that the versions with locks can still read', () => {
+    const store = inMemoryStore();
+    persistTravelLog(store, { unlockedIds: ['java'] });
+    expect(JSON.parse(store.getItem(travelLogKey) ?? '')).toEqual({
+      unlockedIds: ['java'],
+      isAdmin: false,
+    });
   });
 
   it.each([null, 'not json', '{"unlockedIds":"java"}'])('starts fresh from %j', (saved) => {
