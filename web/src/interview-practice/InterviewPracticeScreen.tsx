@@ -61,7 +61,9 @@ export function InterviewPracticeScreen({
         <p className="interview-practice__amount" role="status">
           {isOver && 'That was the last one. '}
           {count(questionCount)}
-          {againCount > 0 && `, starting with the ${againCount} you marked to see again`}.
+          {againCount > 0 &&
+            `, starting with the ${againCount === 1 ? 'one' : againCount} you marked to see again`}
+          .
         </p>
         <a className="button" href={startHref} onClick={onStart}>
           {isOver ? 'Go through them again' : 'Start with a question'}&nbsp;→

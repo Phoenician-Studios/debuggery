@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { findLevel, firstLevelId, levels } from '../bug-hunt/catalog.ts';
 import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { incidentHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
-import type { LevelSummary } from '../levels/recording.ts';
-import { progressHref } from '../menu/places.ts';
+import { levelHref } from '../bug-hunt/useHashRoute.ts';
+import { loadChoice } from '../interview-plan/choice.ts';
 import { usePageTitle } from '../pageTitle.ts';
+import { HeroActions, NextBug } from './HeroActions.tsx';
 import { IncidentPreview } from './IncidentPreview.tsx';
 import { LabPreview } from './LabPreview.tsx';
 import { TryABug } from './TryABug.tsx';
@@ -17,7 +17,8 @@ const firstLevelMinutes = findLevel(firstLevelId)?.minutes;
 
 /** The home page: something to solve right away, easy or hard, and the ways in. */
 export function LandingScreen({ store }: { store: KeyValueStore }) {
-  const { solvedBugs, next, nextIncident } = whereYouAre(loadBestScores(store));
+  const where = whereYouAre(loadBestScores(store));
+  const { solvedBugs, next } = where;
   const isReturning = solvedBugs > 0;
   const headingRef = useRef<HTMLHeadingElement>(null);
   usePageTitle();
@@ -38,29 +39,7 @@ export function LandingScreen({ store }: { store: KeyValueStore }) {
             for your job or your next interview.
           </p>
           <div className="landing__actions">
-            {isReturning ? (
-              <>
-                <NextBug next={next} />
-                <a className="button button--quiet" href={progressHref}>
-                  See your progress
-                </a>
-              </>
-            ) : (
-              <>
-                <a className="button" href={firstLevelHref}>
-                  Start with an easy bug →
-                </a>
-                {nextIncident && (
-                  <a className="button button--quiet" href={incidentHref(nextIncident.id)}>
-                    Try{' '}
-                    {nextIncident.difficulty === 'easy'
-                      ? 'an easy'
-                      : `a ${nextIncident.difficulty}`}{' '}
-                    incident
-                  </a>
-                )}
-              </>
-            )}
+            <HeroActions where={where} hasPlan={loadChoice(store) !== null} />
           </div>
           <p className="landing__terms">
             {isReturning
@@ -94,17 +73,5 @@ export function LandingScreen({ store }: { store: KeyValueStore }) {
         ran the code.
       </p>
     </div>
-  );
-}
-
-function NextBug({ next }: { next: LevelSummary | undefined }) {
-  return next ? (
-    <a className="button" href={levelHref(next.id)}>
-      Next bug: {next.title}&nbsp;→
-    </a>
-  ) : (
-    <a className="button" href={universeHref}>
-      Back to the map →
-    </a>
   );
 }
