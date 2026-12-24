@@ -192,13 +192,18 @@
   font-size: 0.9rem;
 }
 
-.system__box > :is(.racks, .places, .hall) {
+.system__picture {
   margin-block: 0.75rem 0.5rem;
 }
 
-.system__box .system__state {
+.system__box .system__state p {
   color: var(--ink);
   font-variant-numeric: tabular-nums;
+}
+
+/* Only the pictures fade, so the words stay readable. */
+.system[data-outdated='true'] .system__picture {
+  opacity: 0.4;
 }
 
 .racks {
@@ -598,23 +603,53 @@ html:has(.run-bar) {
   }
 }
 
-/* What a box says on the left, and its picture on the right. */
+/* What a box is, how it's doing, and its picture. Low, so the chart below fits on the screen too. */
 @container (min-width: 28rem) {
+  .system {
+    gap: 0.6rem;
+  }
+
   .system__box {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
-    column-gap: 1.5rem;
-    align-items: start;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr);
+    grid-template-areas: 'what state picture';
+    column-gap: 1rem;
+    align-items: center;
+    padding-block: 0.6rem;
   }
 
-  .system__box > * {
-    grid-column: 1;
+  .system__state {
+    grid-area: state;
   }
 
-  .system__box > :is(.racks, .places, .hall) {
-    grid-column: 2;
-    grid-row: 1 / span 4;
+  .system__picture {
+    display: grid;
+    grid-area: picture;
+    justify-items: end;
     margin-block: 0;
+  }
+
+  .hall {
+    width: 100%;
+  }
+
+  .racks {
+    gap: 0.25rem;
+    justify-content: flex-end;
+  }
+
+  .racks .places {
+    gap: 0.15rem;
+    padding: 0.25rem;
+  }
+
+  .racks .places > span {
+    width: 0.45rem;
+    height: 0.45rem;
+  }
+
+  .system__box + .system__box::before {
+    height: 0.6rem;
   }
 }
 
@@ -626,6 +661,7 @@ html:has(.run-bar) {
 
 @container (min-width: 62rem) {
   .system {
+    gap: 1.5rem;
     grid-auto-columns: 1fr;
     grid-auto-flow: column;
   }
@@ -634,8 +670,14 @@ html:has(.run-bar) {
     display: block;
   }
 
-  .system__box > :is(.racks, .places, .hall) {
+  .system__picture {
+    display: block;
+    justify-items: start;
     margin-block: 0.75rem 0.5rem;
+  }
+
+  .racks {
+    justify-content: flex-start;
   }
 
   .system__box + .system__box::before {
