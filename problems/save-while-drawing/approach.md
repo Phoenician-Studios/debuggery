@@ -5,3 +5,17 @@ There are two states: free, and in a pause. `waiting` holds the latest call that
 The last call matters most. A version that simply ignores calls during the pause is only a few lines long, and it loses the final stroke: the person stops drawing, and what they see isn't what was saved.
 
 Debouncing would wait until the drawing stops. Somebody who draws for ten minutes without a break would have nothing saved.
+
+### A follow-up question
+
+Answer out loud before you open the points: **the person closes the page while a drawing is still waiting. What happens to it?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- **It's lost.** The timer goes away with the page, so the last call never runs.
+- **Save at the last moment:** Listen for `visibilitychange`, and when the page becomes hidden, send what's waiting. It's the last event you can rely on, above all on phones. An ordinary request may be canceled along with the page, so use `fetch` with `keepalive: true`. Its body can't be larger than 64 KiB.
+- **A larger drawing:** Keep a copy in the browser after every stroke, for example in IndexedDB, and upload it on the next visit.
+- **Another gap:** `throttle` limits how often a save starts, not how long it takes. Two slow uploads can overlap, and the older one may arrive last. Wait for one before you start the next, or send a version number so that the server can refuse the older one.
+
+</details>
