@@ -9,7 +9,7 @@ interface AdminScreenProps {
 }
 
 /** Reached by typing #/admin. Tools for looking after the site. */
-export function AdminScreen({ chart }: AdminScreenProps) {
+export default function AdminScreen({ chart }: AdminScreenProps) {
   usePageTitle('Admin view');
   return (
     <section className="notice" aria-labelledby="admin-heading">
