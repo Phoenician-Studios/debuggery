@@ -45,7 +45,7 @@ Each Problem lives in `problems/<id>/`:
 | `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people                       |
 | `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                                               |
 
-Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`. The Lesson's `track` decides the language: `ts` for JavaScript, Math, System design and Angular, `tsx` for React, `java` for Java and Spring Boot, and `sql` for databases.
+Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`, and an `experiment` block shows that Experiment from `web/src/experiments/` ([ADR 0029](docs/adr/0029-lessons-can-have-experiments.md)). The Lesson's `track` decides the language: `ts` for JavaScript, Math, System design and Angular, `tsx` for React, `java` for Java and Spring Boot, and `sql` for databases.
 
 The first line of every Lesson, and of every data structure and algorithm page, is a definition: a quote with the term in bold, such as `> A **stack** is a collection where the last item added is the first one removed.` Write it so that someone who has read nothing else understands it and could say it in an interview. Use the real term, and get it exactly right. Everything else comes after it, including a story that shows why the idea matters. The rest of the page names each term once, explains it in plain words, and says what the idea costs. The tests refuse a page that starts any other way.
 
@@ -200,7 +200,7 @@ For one item day by day, use `SELECT * FROM play_counts WHERE item = 'pagination
 
 ### Counting crashes
 
-This is switched off until [0029](docs/adr/0029-the-site-counts-crashes.md) is accepted. To turn it on, set `collectsCrashes` in `shared/crashSwitch.ts` to `true` and delete `worker/test/crashSwitch.test.ts`. The browser then reports crashes in our own code, the API counts them by day, and the privacy page says so. To read them, run this in the same Console:
+This is switched off until [0030](docs/adr/0030-the-site-counts-crashes.md) is accepted. To turn it on, set `collectsCrashes` in `shared/crashSwitch.ts` to `true` and delete `worker/test/crashSwitch.test.ts`. The browser then reports crashes in our own code, the API counts them by day, and the privacy page says so. To read them, run this in the same Console:
 
 ```sql
 SELECT * FROM crashes ORDER BY day DESC, count DESC LIMIT 50;

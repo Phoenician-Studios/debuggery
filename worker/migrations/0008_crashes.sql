@@ -1,4 +1,4 @@
--- How often our own code breaks in visitors' browsers in a day. ADR 0029 says what's left out.
+-- How often our own code breaks in visitors' browsers in a day. ADR 0030 says what's left out.
 CREATE TABLE crashes (
   -- In UTC, such as 2026-12-24.
   day TEXT NOT NULL,
