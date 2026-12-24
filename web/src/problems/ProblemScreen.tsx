@@ -1,13 +1,13 @@
 import { Workspace } from '../workspace/Workspace.tsx';
 import { useState } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { conceptName, relatedBy } from '../concepts/concepts.ts';
 import { countSolve, countStart } from '../play-counts/countPlay.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { CodeViewer } from '../code/CodeViewer.tsx';
 import { CodeEditor } from '../editor/CodeEditor.tsx';
 import { colorCode } from '../editor/colorCode.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
+import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import { getsThePhrase } from '../miss/miss.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { lessonHref, problemHref, problemsHref } from '../practice/practiceRoute.ts';
@@ -21,6 +21,7 @@ import { TypeErrors } from '../typecheck/TypeErrors.tsx';
 import { useTypeErrors, type StartTypeChecker } from '../typecheck/useTypeErrors.ts';
 import { problems } from './catalog.ts';
 import { Hints } from './Hints.tsx';
+import { describeConcepts, lessonsBefore, lessonsBehind } from './ideas.ts';
 import { loadDraft, loadSolved, saveDraft, saveSolved } from './notebook.ts';
 import { nextStep } from './nextStep.ts';
 import { projectFor, solutionPath, type Problem } from './problem.ts';
@@ -51,6 +52,7 @@ export function ProblemScreen({
   const { result, isRunning, run, clear } = useProjectRunner(startRun);
   const types = useTypeErrors(code, startTypeChecker);
   const isSolved = result !== null && !isRunning && allPassed(result);
+  const everSolved = isSolved || loadSolved(store).includes(problem.id);
 
   function edit(newCode: string) {
     setCode(newCode);
@@ -85,11 +87,11 @@ export function ProblemScreen({
             {problem.title}
           </h1>
           <p className="practice-card__meta">
-            <DifficultyLabel difficulty={problem.difficulty} /> ·{' '}
-            {problem.concepts.map(conceptName).join(', ')}
+            <DifficultyLabel difficulty={problem.difficulty} />
+            {` · ${describeConcepts(problem, everSolved)}`}
           </p>
           <Prose markdown={problem.brief} />
-          <RelatedLessons problem={problem} />
+          <LessonsBefore problem={problem} />
           <Hints hints={problem.hints} />
         </>
       }
@@ -142,11 +144,16 @@ export function ProblemScreen({
           <ConsoleOutput logs={result.logs} />
         </>
       )}
-      {isSolved && problem.pattern && <PatternNote label="Pattern" pattern={problem.pattern} />}
+      {everSolved && (
+        <>
+          {problem.pattern && <PatternNote label="Pattern" pattern={problem.pattern} />}
+          <LessonsBehind problem={problem} />
+        </>
+      )}
       {isSolved && <NextProblem currentId={problem.id} solved={loadSolved(store)} />}
       <div className="problem__extras">
         <VisibleTests code={problem.visibleTest} />
-        <Solution problem={problem} showsPattern={!isSolved} />
+        <Solution problem={problem} showsPattern={!everSolved} />
       </div>
     </Workspace>
   );
@@ -161,21 +168,33 @@ function VisibleTests({ code }: { code: string }) {
   );
 }
 
-function RelatedLessons({ problem }: { problem: Problem }) {
-  const related = relatedBy(problem.concepts, lessonsIn('javascript'));
-  if (related.length === 0) return null;
+function LessonsBefore({ problem }: { problem: Problem }) {
+  const lessons = lessonsBefore(problem, lessonsIn('javascript'));
+  if (lessons.length === 0) return null;
   return (
     <p>
-      New to this? Read{' '}
-      {related.map(({ id, title }, index) => (
-        <span key={id}>
-          {index > 0 && ' or '}
-          <a href={lessonHref(id)}>{title}</a>
-        </span>
-      ))}
-      .
+      New to this? Read <LessonNames lessons={lessons} />.
     </p>
   );
+}
+
+function LessonsBehind({ problem }: { problem: Problem }) {
+  const lessons = lessonsBehind(problem, lessonsIn('javascript'));
+  if (lessons.length === 0) return null;
+  return (
+    <p>
+      Read about it: <LessonNames lessons={lessons} />.
+    </p>
+  );
+}
+
+function LessonNames({ lessons }: { lessons: readonly LessonSpec[] }) {
+  return lessons.map(({ id, title }, index) => (
+    <span key={id}>
+      {index > 0 && ' and '}
+      <a href={lessonHref(id)}>{title}</a>
+    </span>
+  ));
 }
 
 function NextProblem({ currentId, solved }: { currentId: string; solved: readonly string[] }) {

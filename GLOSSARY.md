@@ -36,7 +36,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Recording**: the file CI writes for each Level after running its real code: the code to show, every Probe's Hits and the Fix options, plus the project and its tests on Levels that run in the browser. The game only ever plays back Recordings. _Avoid:_ snapshot, fixture.
 
-**Fault**: the line where the bug is. The player names it before choosing a fix.
+**Fault**: the line where the bug is. The player names it before choosing a fix. Other lines that are part of the same mistake can count too: its _accepted lines_.
 
 **Fix option**: one of the fixes offered in Quick mode. Exactly one is correct. The others are near-misses that CI has proven still fail.
 
@@ -50,7 +50,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
 
-**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the JavaScript, TypeScript, Math and System design ones. It never uses or names a Level. _Avoid:_ tutorial, course, post.
+**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the JavaScript, TypeScript, Math and System design ones. It never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). _Avoid:_ tutorial, course, post.
 
 **Learn**: the section of the site for reading. It lists every Track and leads to the Problems. _Avoid:_ Resources, academy.
 
@@ -107,6 +107,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 **Design step**: one of the five steps for working through any system design: requirements, rough numbers, API and data, overall design, bottlenecks and trade-offs. A Lesson teaches them, a Blueprint is worked through in them, and the names are in `web/src/system-design/designSteps.ts`. _Avoid:_ phase, stage (a Track has those), framework (in copy).
 
 **Labs**: the section of the site where the Blueprints are. The player sees the word lab, and the code says Blueprint.
+
+**Practice interview**: an open system design question that the player answers in their own words, a Design step at a time, and then compares with a strong answer. Nothing is scored or solved. It lives in `web/src/interviews/`. _Avoid:_ mock interview, quiz, interview round (that's in the Workbench).
 
 **Rush**: the busy time a Blueprint plays against a design, such as an opening night. Every Blueprint has two, and the second is busier, with something breaking in the middle. The player sees its own name, such as the evening or the second night. _Avoid:_ round (that's a Workbench interview), load test.
 

@@ -1,7 +1,7 @@
 {
   "id": "event-loop",
   "track": "javascript",
-  "order": 24,
+  "order": 29,
   "stage": "busy-code",
   "buildsOn": ["async"],
   "title": "The event loop",

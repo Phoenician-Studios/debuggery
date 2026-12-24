@@ -105,3 +105,18 @@ A dead letter queue that nobody looks at is a slower way to lose work. Alert whe
 - **Order costs speed.** Keeping every message in order means one worker at a time. Usually you only need order within one customer or one video, and the rest can run side by side.
 
 **Try it:** in the first example, the burst ends after an hour and 80 videos a minute arrive from then on. How long until the queue is empty?
+
+## Explain it
+
+Answer out loud before you open the points: **when would you put work in a queue, and when not?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- When the person doesn't need the result now, such as an email or a video that has to be converted.
+- A queue also absorbs a burst, but it doesn't help when work always arrives faster than it gets done.
+- Not when the person needs the answer at once, such as when they sign in.
+- Messages usually arrive at least once, so the work has to be idempotent.
+- A message that keeps failing goes to a dead letter queue. Alert on that, and on how old the oldest message is.
+
+</details>

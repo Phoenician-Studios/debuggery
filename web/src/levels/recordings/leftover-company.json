@@ -15,6 +15,10 @@
     "exceptions",
     "security"
   ],
+  "lessons": [
+    "java-memory",
+    "java-exceptions"
+  ],
   "minutes": 8,
   "bugReport": "Someone who wasn't signed in sent us a screenshot of our shop. It shows olive oil for $31.00, the price that Harbor Foods negotiated. The public price is $42.00. They reloaded the page and got $42.00. It has happened four times this month, always within minutes of a failed order from Harbor Foods in the error log. A colleague has tried it a hundred times without a failed order and always got the public price.",
   "files": [

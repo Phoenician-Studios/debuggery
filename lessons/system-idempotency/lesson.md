@@ -30,7 +30,7 @@ Some already are. "Cancel booking 12" can run five times, and the booking is sti
 
 ## Give each attempt the same key
 
-The browser makes up a random key when the booking form opens, and sends that same key with every retry. The server remembers the keys it has handled, along with what it answered.
+The browser makes up a random key when the booking form opens, and sends that same key with every retry. It's called an **idempotency key**. The server remembers the keys it has handled, along with what it answered.
 
 ```ts
 const bookings: string[] = [];
@@ -105,3 +105,18 @@ Claiming first brings its own question: what if the server dies after claiming t
 - **Work that leaves your database.** A transaction can't cover someone else's payment service. Pass the key along to it. Most of them accept one for this very reason.
 
 **Try it:** in the second example, make `book` fail after the guest is added and before the answer is saved. What does a retry do, and what would a transaction change?
+
+## Explain it
+
+Answer out loud before you open the points: **a payment times out and the client sends it again. How do you avoid charging twice?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- The server can't tell from the timeout whether the first request worked, so repeating it has to be harmless.
+- The client creates an idempotency key, one for each payment the person means to make, and sends it with every try.
+- The server stores the key with the answer, and returns that answer when the key comes back.
+- A unique constraint on the key stops two copies that arrive at the same moment.
+- Save the key and the result in one transaction, and pass the key on to the payment provider.
+
+</details>

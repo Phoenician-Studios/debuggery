@@ -1,0 +1,1009 @@
+{
+  "id": "empty-gift-card",
+  "title": "The gift card is empty, but there is no ticket",
+  "stack": "Java, Spring Boot, H2",
+  "difficulty": "medium",
+  "topics": [
+    "transactions",
+    "exceptions"
+  ],
+  "concepts": [
+    "transactions",
+    "exceptions"
+  ],
+  "minutes": 15,
+  "alert": {
+    "from": "Lena, box office",
+    "at": "2026-12-11T10:20:00Z",
+    "message": "Tickets for the winter show went on sale at ten, and two people have called me already. Both picked seats, and the website said somebody had just taken them and that they hadn't paid anything. So they picked other seats, and then it said their gift card has too little money on it. One of them had 50 dollars on card GC-1187 this morning. I looked it up, and there are 2 dollars left. They don't have a ticket. Where did the money go?"
+  },
+  "guide": {
+    "logs": "What the server wrote down in the first minutes of the sale, oldest first. Every press of the Book button is a request with a number of its own, such as R-301. A transaction is a group of database changes that are saved together: \"committed\" means that they were saved, and \"rolled back\" that they were undone.",
+    "filterExample": "R-302, or failed",
+    "database": "What was saved after those minutes. A payment is money that left a gift card, and a booking is what the customer got for it. All amounts are in cents, and a seat costs 2400."
+  },
+  "hints": [
+    "Look for payments that have no booking. Which requests were they for, and what do the logs give as the reason for each?",
+    "Compare R-302 and R-304 in the logs. Both bookings failed after the payment. What does the line about the transaction say in each?",
+    "SeatPlan throws both exceptions, but they extend different classes. When an exception leaves a @Transactional method, Spring's default is to roll back for some kinds of exception and to commit for others."
+  ],
+  "fixes": [
+    {
+      "id": "roll-back-for-every-exception",
+      "summary": "Tell Spring to roll this transaction back for every exception.",
+      "snippet": "@Transactional(rollbackFor = Exception.class)\npublic void book(BookingRequest request)\n    throws SeatsTakenException {",
+      "correct": true,
+      "result": "Whatever goes wrong in book, the payment, the seats and the booking are saved together or not at all. The controller still gets the SeatsTakenException and can tell people what happened.",
+      "tests": [
+        {
+          "name": "when the seats are taken, no payment is saved, not even for a moment",
+          "passed": true
+        },
+        {
+          "name": "when the seats are taken, the website leaves the gift card as it was",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "answer-instead-of-throw",
+      "summary": "Catch the exception inside book and return false, so nothing goes wrong as far as Spring can tell.",
+      "snippet": "try {\n  seatPlan.give(request.seats(), paymentId);\n} catch (SeatsTakenException e) {\n  return false;\n}",
+      "correct": false,
+      "result": "That's exactly the trouble: as far as Spring can tell, nothing went wrong. A method that returns normally gets committed, and the payment with it.",
+      "tests": [
+        {
+          "name": "when the seats are taken, no payment is saved, not even for a moment",
+          "passed": false
+        },
+        {
+          "name": "when the seats are taken, the website leaves the gift card as it was",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "transaction-on-the-seats",
+      "summary": "Put @Transactional on SeatPlan.give as well, since that's where it fails.",
+      "snippet": "@Transactional\npublic void give(List<String> seats, int paymentId)\n    throws SeatsTakenException {",
+      "correct": false,
+      "result": "Nothing would change. By default the call joins the transaction that's already open, and the same rule applies to the same exception. The payment is still committed.",
+      "tests": [
+        {
+          "name": "when the seats are taken, no payment is saved, not even for a moment",
+          "passed": false
+        },
+        {
+          "name": "when the seats are taken, the website leaves the gift card as it was",
+          "passed": false
+        }
+      ]
+    },
+    {
+      "id": "pay-it-back",
+      "summary": "When the seats are taken, put the money back on the card in the controller.",
+      "snippet": "} catch (SeatsTakenException e) {\n  giftCards.giveBack(request, SEAT_CENTS * seats);\n  return failed(\"seats taken\", ...);\n}",
+      "correct": false,
+      "result": "The website would look right, but by then the payment has been committed. If the server stops in between, the money is still gone, and a customer who tries again quickly can still be told the card is empty. The phone at the box office uses book too, and it wouldn't give anything back.",
+      "tests": [
+        {
+          "name": "when the seats are taken, no payment is saved, not even for a moment",
+          "passed": false
+        },
+        {
+          "name": "when the seats are taken, the website leaves the gift card as it was",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "preventions": [
+    {
+      "id": "roll-back-by-default",
+      "summary": "Make rolling back for every exception the default in the whole application.",
+      "worth": "best",
+      "tradeoff": "It's one setting, @EnableTransactionManagement(rollbackOn = ALL_EXCEPTIONS), and Spring's own documentation recommends it. The next @Transactional method is safe even if its author has never heard of this rule. Somebody has to check first that no method relies on committing when it throws."
+    },
+    {
+      "id": "failure-tests",
+      "summary": "For every way a booking can fail, add a test that compares the gift card before and after.",
+      "worth": "helps",
+      "tradeoff": "The tests did cover taken seats, but only that the seat wasn't sold twice. One more line would have found this. It protects this method, and only against the failures somebody thinks of."
+    },
+    {
+      "id": "fresh-seats",
+      "summary": "Go back to refreshing the free seats every 5 seconds.",
+      "worth": "weak",
+      "tradeoff": "Fewer people would pick a seat that's gone, so fewer would lose money. Two people can still press Book in the same second, and one of them would pay for nothing."
+    },
+    {
+      "id": "weekly-refunds",
+      "summary": "Once a week, look for payments without a booking and refund them.",
+      "worth": "weak",
+      "tradeoff": "People would get their money back, up to a week late, and couldn't use it in the meantime. As an alert the same query would be useful, because it finds other causes too. As a repair, it hides them."
+    }
+  ],
+  "impact": "Three customers paid 120 dollars for seats they didn't get. One of them hasn't noticed.",
+  "explanation": "The book method runs in a transaction, so the payment and the seats should be saved together or not at all. That's called atomicity. What happens when a method with @Transactional throws depends on the kind of exception.\n\nBy default Spring rolls back when an unchecked exception leaves the method, which is one that extends RuntimeException, and when an Error does. When a checked exception leaves it, one the compiler makes you declare or catch, Spring commits what was done so far. UnknownSeatException is unchecked, so R-304 was rolled back, and no money left the card. SeatsTakenException is checked, so the payments of R-302, R-307 and R-310 were saved without a booking.\n\nThe code has done this since the first day. It took a busy sale to show it, and deploy 132 made it more likely, because the list of free seats could now be a minute old.",
+  "bestPractice": "When a method does several things that belong together, say what should happen for every way it can fail. In Spring that's a rollback rule, such as rollbackFor = Exception.class. Since Spring 6.2 you can also change the default for the whole application.\n\nMaking SeatsTakenException unchecked would work just as well. The price is that the compiler no longer reminds callers to handle it.\n\nGiving out the seats before taking the money would help with this one failure. It leaves the next checked exception with the same trap, so it doesn't replace the rule.",
+  "timeline": [
+    {
+      "at": "2026-12-09T15:40:00Z",
+      "text": "Deploy 132 lets the list of free seats get up to a minute old."
+    },
+    {
+      "at": "2026-12-11T10:00:04Z",
+      "text": "The sale starts, and the first request books C4 and C5."
+    },
+    {
+      "at": "2026-12-11T10:00:31Z",
+      "text": "R-302 asks for C5 and C6. The payment is saved, the booking isn't, and 48 dollars are gone."
+    },
+    {
+      "at": "2026-12-11T10:01:42Z",
+      "text": "R-304 asks for seats in row K. This time the payment is undone."
+    },
+    {
+      "at": "2026-12-11T10:03:12Z",
+      "text": "R-307 loses 24 dollars the same way as R-302."
+    },
+    {
+      "at": "2026-12-11T10:06:15Z",
+      "text": "R-310 loses 48 dollars. There's enough left on the card for other seats, so the customer doesn't notice."
+    },
+    {
+      "at": "2026-12-11T10:20:00Z",
+      "text": "Lena has had two calls and looks up the card."
+    }
+  ],
+  "lessons": [
+    "spring-transactions",
+    "spring-propagation"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "src/main/java/com/example/theater/BookingController.java",
+      "lines": [
+        "package com.example.theater;",
+        "",
+        "import org.slf4j.Logger;",
+        "import org.slf4j.LoggerFactory;",
+        "import org.slf4j.MDC;",
+        "import org.springframework.http.HttpStatus;",
+        "import org.springframework.http.ResponseEntity;",
+        "import org.springframework.web.bind.annotation.PostMapping;",
+        "import org.springframework.web.bind.annotation.RequestBody;",
+        "import org.springframework.web.bind.annotation.RestController;",
+        "",
+        "@RestController",
+        "public class BookingController {",
+        "  private static final Logger log = LoggerFactory.getLogger(BookingController.class);",
+        "",
+        "  private final BookingService bookings;",
+        "",
+        "  public BookingController(BookingService bookings) {",
+        "    this.bookings = bookings;",
+        "  }",
+        "",
+        "  @PostMapping(\"/bookings\")",
+        "  public ResponseEntity<String> book(@RequestBody BookingRequest request) {",
+        "    try (var inEveryLogLine = MDC.putCloseable(\"request\", request.id())) {",
+        "      return answer(request);",
+        "    }",
+        "  }",
+        "",
+        "  private ResponseEntity<String> answer(BookingRequest request) {",
+        "    log.atInfo()",
+        "        .addKeyValue(\"card\", request.giftCard())",
+        "        .addKeyValue(\"seats\", String.join(\", \", request.seats()))",
+        "        .log(\"booking asked for\");",
+        "    try {",
+        "      bookings.book(request);",
+        "      log.info(\"booking made\");",
+        "      return ResponseEntity.ok(\"Enjoy the show!\");",
+        "    } catch (SeatsTakenException e) {",
+        "      return failed(\"seats taken\", HttpStatus.CONFLICT, \"Somebody just took those seats.\");",
+        "    } catch (UnknownSeatException e) {",
+        "      return failed(\"no such seat\", HttpStatus.BAD_REQUEST, \"We don't have that seat any more.\");",
+        "    } catch (NotEnoughMoneyException e) {",
+        "      return failed(\"not enough money\", HttpStatus.PAYMENT_REQUIRED, \"Your card has too little.\");",
+        "    }",
+        "  }",
+        "",
+        "  private ResponseEntity<String> failed(String reason, HttpStatus status, String message) {",
+        "    log.atWarn().addKeyValue(\"reason\", reason).log(\"booking failed\");",
+        "    return ResponseEntity.status(status).body(message + \" You haven't paid anything.\");",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/theater/BookingService.java",
+      "lines": [
+        "package com.example.theater;",
+        "",
+        "import java.sql.Timestamp;",
+        "import java.time.Clock;",
+        "import org.springframework.jdbc.core.simple.JdbcClient;",
+        "import org.springframework.stereotype.Service;",
+        "import org.springframework.transaction.annotation.Transactional;",
+        "",
+        "/** Books seats, for the website and for the phone at the box office. */",
+        "@Service",
+        "public class BookingService {",
+        "  public static final int SEAT_CENTS = 24_00;",
+        "",
+        "  private final GiftCards giftCards;",
+        "  private final SeatPlan seatPlan;",
+        "  private final JdbcClient db;",
+        "  private final Clock clock;",
+        "",
+        "  public BookingService(GiftCards giftCards, SeatPlan seatPlan, JdbcClient db, Clock clock) {",
+        "    this.giftCards = giftCards;",
+        "    this.seatPlan = seatPlan;",
+        "    this.db = db;",
+        "    this.clock = clock;",
+        "  }",
+        "",
+        "  /** Takes the money off the gift card and gives the seats to that payment. */",
+        "  @Transactional",
+        "  public void book(BookingRequest request) throws SeatsTakenException {",
+        "    int paymentId = giftCards.pay(request, SEAT_CENTS * request.seats().size());",
+        "    seatPlan.give(request.seats(), paymentId);",
+        "    db.sql(\"insert into bookings (payment_id, request, seats, booked_at) values (?, ?, ?, ?)\")",
+        "        .params(",
+        "            paymentId,",
+        "            request.id(),",
+        "            String.join(\", \", request.seats()),",
+        "            Timestamp.from(clock.instant()))",
+        "        .update();",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/theater/GiftCards.java",
+      "lines": [
+        "package com.example.theater;",
+        "",
+        "import java.sql.Timestamp;",
+        "import java.time.Clock;",
+        "import org.springframework.jdbc.core.simple.JdbcClient;",
+        "import org.springframework.jdbc.support.GeneratedKeyHolder;",
+        "import org.springframework.stereotype.Component;",
+        "",
+        "@Component",
+        "public class GiftCards {",
+        "  private final JdbcClient db;",
+        "  private final Clock clock;",
+        "",
+        "  public GiftCards(JdbcClient db, Clock clock) {",
+        "    this.db = db;",
+        "    this.clock = clock;",
+        "  }",
+        "",
+        "  public int balance(String card) {",
+        "    return db.sql(\"select balance_cents from gift_cards where code = ?\")",
+        "        .param(card)",
+        "        .query(Integer.class)",
+        "        .single();",
+        "  }",
+        "",
+        "  /** Takes the money off the card and returns the id of the payment. */",
+        "  public int pay(BookingRequest request, int cents) {",
+        "    String card = request.giftCard();",
+        "    int changed =",
+        "        db.sql(",
+        "                \"update gift_cards set balance_cents = balance_cents - :cents\"",
+        "                    + \" where code = :card and balance_cents >= :cents\")",
+        "            .param(\"cents\", cents)",
+        "            .param(\"card\", card)",
+        "            .update();",
+        "    if (changed == 0) throw new NotEnoughMoneyException(balance(card));",
+        "",
+        "    var id = new GeneratedKeyHolder();",
+        "    db.sql(\"insert into payments (request, card, amount_cents, paid_at) values (?, ?, ?, ?)\")",
+        "        .params(request.id(), card, cents, Timestamp.from(clock.instant()))",
+        "        .update(id, \"id\");",
+        "    return id.getKey().intValue();",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/theater/SeatPlan.java",
+      "lines": [
+        "package com.example.theater;",
+        "",
+        "import java.util.List;",
+        "import org.springframework.jdbc.core.simple.JdbcClient;",
+        "import org.springframework.stereotype.Component;",
+        "",
+        "/** Who sits where. A seat is taken once it has a payment. */",
+        "@Component",
+        "public class SeatPlan {",
+        "  private final JdbcClient db;",
+        "",
+        "  public SeatPlan(JdbcClient db) {",
+        "    this.db = db;",
+        "  }",
+        "",
+        "  /** Gives the seats to whoever made this payment: all of them, or none. */",
+        "  public void give(List<String> seats, int paymentId) throws SeatsTakenException {",
+        "    seats.forEach(this::checkExists);",
+        "    List<String> free =",
+        "        db.sql(\"select name from seats where name in (:seats) and payment_id is null for update\")",
+        "            .param(\"seats\", seats)",
+        "            .query(String.class)",
+        "            .list();",
+        "    if (free.size() < seats.size()) throw new SeatsTakenException(seats);",
+        "",
+        "    db.sql(\"update seats set payment_id = :payment where name in (:seats)\")",
+        "        .param(\"payment\", paymentId)",
+        "        .param(\"seats\", seats)",
+        "        .update();",
+        "  }",
+        "",
+        "  private void checkExists(String seat) {",
+        "    boolean exists =",
+        "        db.sql(\"select count(*) > 0 from seats where name = ?\")",
+        "            .param(seat)",
+        "            .query(Boolean.class)",
+        "            .single();",
+        "    if (!exists) throw new UnknownSeatException(seat);",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/theater/SeatsTakenException.java",
+      "lines": [
+        "package com.example.theater;",
+        "",
+        "import java.util.List;",
+        "",
+        "/** Somebody else was faster. It's normal, so whoever books has to deal with it. */",
+        "public class SeatsTakenException extends Exception {",
+        "  public SeatsTakenException(List<String> seats) {",
+        "    super(\"Already taken: \" + String.join(\", \", seats));",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/theater/UnknownSeatException.java",
+      "lines": [
+        "package com.example.theater;",
+        "",
+        "/** The booking page asked for a seat that isn't in the hall. */",
+        "public class UnknownSeatException extends IllegalArgumentException {",
+        "  public UnknownSeatException(String seat) {",
+        "    super(\"There's no seat \" + seat);",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/theater/SeatMap.java",
+      "lines": [
+        "package com.example.theater;",
+        "",
+        "import java.util.List;",
+        "import org.springframework.jdbc.core.simple.JdbcClient;",
+        "import org.springframework.web.bind.annotation.GetMapping;",
+        "import org.springframework.web.bind.annotation.RestController;",
+        "",
+        "/** The free seats on the booking page. */",
+        "@RestController",
+        "public class SeatMap {",
+        "  /** An open booking page asks for the free seats this often. */",
+        "  static final int REFRESH_SECONDS = 60;",
+        "",
+        "  private final JdbcClient db;",
+        "",
+        "  public SeatMap(JdbcClient db) {",
+        "    this.db = db;",
+        "  }",
+        "",
+        "  public record FreeSeats(List<String> names, int askAgainAfterSeconds) {}",
+        "",
+        "  @GetMapping(\"/seats/free\")",
+        "  public FreeSeats free() {",
+        "    List<String> names =",
+        "        db.sql(\"select name from seats where payment_id is null order by name\")",
+        "            .query(String.class)",
+        "            .list();",
+        "    return new FreeSeats(names, REFRESH_SECONDS);",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/main/java/com/example/theater/BookingService.java",
+    "line": 27
+  },
+  "acceptedLines": [
+    {
+      "file": "src/main/java/com/example/theater/BookingService.java",
+      "line": 28
+    }
+  ],
+  "leads": [
+    {
+      "file": "src/main/java/com/example/theater/SeatsTakenException.java",
+      "line": 6,
+      "reply": "You're very close. Compare it with UnknownSeatException: after that one the payment was undone, and after this one it wasn't. But an exception doesn't decide what gets saved. Which line hands that decision to Spring?"
+    },
+    {
+      "file": "src/main/java/com/example/theater/SeatPlan.java",
+      "line": 24,
+      "reply": "This is where the booking stops, and it should: the seats are gone. The payment was made a moment earlier, in the same transaction. Who decides what happens to it now?"
+    },
+    {
+      "file": "src/main/java/com/example/theater/BookingController.java",
+      "line": 49,
+      "reply": "The message makes a promise that isn't always true, and it's why people tried again right away. But it only says something. The money was gone before this line ran."
+    },
+    {
+      "file": "src/main/java/com/example/theater/BookingService.java",
+      "line": 29,
+      "reply": "Paying comes first because a seat is given to a payment, so there has to be one. That's fine as long as the payment is undone when a later step fails. For R-304 it was."
+    },
+    {
+      "file": "src/main/java/com/example/theater/SeatMap.java",
+      "line": 12,
+      "reply": "This explains why it happens so much more today. People look at a list that's up to a minute old, so they pick seats that are gone. But that should cost them a click, not 48 dollars."
+    }
+  ],
+  "logs": [
+    {
+      "at": "2026-12-11T10:00:04Z",
+      "level": "info",
+      "message": "booking asked for",
+      "fields": {
+        "request": "R-301",
+        "card": "GC-2210",
+        "seats": "C4, C5"
+      }
+    },
+    {
+      "at": "2026-12-11T10:00:04.006Z",
+      "level": "info",
+      "message": "transaction committed",
+      "fields": {
+        "request": "R-301"
+      }
+    },
+    {
+      "at": "2026-12-11T10:00:04.012Z",
+      "level": "info",
+      "message": "booking made",
+      "fields": {
+        "request": "R-301"
+      }
+    },
+    {
+      "at": "2026-12-11T10:00:31Z",
+      "level": "info",
+      "message": "booking asked for",
+      "fields": {
+        "request": "R-302",
+        "card": "GC-1187",
+        "seats": "C5, C6"
+      }
+    },
+    {
+      "at": "2026-12-11T10:00:31.006Z",
+      "level": "info",
+      "message": "transaction committed",
+      "fields": {
+        "request": "R-302"
+      }
+    },
+    {
+      "at": "2026-12-11T10:00:31.012Z",
+      "level": "warn",
+      "message": "booking failed",
+      "fields": {
+        "request": "R-302",
+        "reason": "seats taken"
+      }
+    },
+    {
+      "at": "2026-12-11T10:01:10Z",
+      "level": "info",
+      "message": "booking asked for",
+      "fields": {
+        "request": "R-303",
+        "card": "GC-1187",
+        "seats": "D1, D2"
+      }
+    },
+    {
+      "at": "2026-12-11T10:01:10.006Z",
+      "level": "info",
+      "message": "transaction rolled back",
+      "fields": {
+        "request": "R-303"
+      }
+    },
+    {
+      "at": "2026-12-11T10:01:10.012Z",
+      "level": "warn",
+      "message": "booking failed",
+      "fields": {
+        "request": "R-303",
+        "reason": "not enough money"
+      }
+    },
+    {
+      "at": "2026-12-11T10:01:42Z",
+      "level": "info",
+      "message": "booking asked for",
+      "fields": {
+        "request": "R-304",
+        "card": "GC-3054",
+        "seats": "K1, K2"
+      }
+    },
+    {
+      "at": "2026-12-11T10:01:42.006Z",
+      "level": "info",
+      "message": "transaction rolled back",
+      "fields": {
+        "request": "R-304"
+      }
+    },
+    {
+      "at": "2026-12-11T10:01:42.012Z",
+      "level": "warn",
+      "message": "booking failed",
+      "fields": {
+        "request": "R-304",
+        "reason": "no such seat"
+      }
+    },
+    {
+      "at": "2026-12-11T10:02:05Z",
+      "level": "info",
+      "message": "booking asked for",
+      "fields": {
+        "request": "R-305",
+        "card": "GC-3054",
+        "seats": "J1, J2"
+      }
+    },
+    {
+      "at": "2026-12-11T10:02:05.006Z",
+      "level": "info",
+      "message": "transaction committed",
+      "fields": {
+        "request": "R-305"
+      }
+    },
+    {
+      "at": "2026-12-11T10:02:05.012Z",
+      "level": "info",
+      "message": "booking made",
+      "fields": {
+        "request": "R-305"
+      }
+    },
+    {
+      "at": "2026-12-11T10:02:50Z",
+      "level": "info",
+      "message": "booking asked for",
+      "fields": {
+        "request": "R-306",
+        "card": "GC-4471",
+        "seats": "E3, E4, E5"
+      }
+    },
+    {
+      "at": "2026-12-11T10:02:50.006Z",
+      "level": "info",
+      "message": "transaction committed",
+      "fields": {
+        "request": "R-306"
+      }
+    },
+    {
+      "at": "2026-12-11T10:02:50.012Z",
+      "level": "info",
+      "message": "booking made",
+      "fields": {
+        "request": "R-306"
+      }
+    },
+    {
+      "at": "2026-12-11T10:03:12Z",
+      "level": "info",
+      "message": "booking asked for",
+      "fields": {
+        "request": "R-307",
+        "card": "GC-2768",
+        "seats": "E4"
+      }
+    },
+    {
+      "at": "2026-12-11T10:03:12.006Z",
+      "level": "info",
+      "message": "transaction committed",
+      "fields": {
+        "request": "R-307"
+      }
+    },
+    {
+      "at": "2026-12-11T10:03:12.012Z",
+      "level": "warn",
+      "message": "booking failed",
+      "fields": {
+        "request": "R-307",
+        "reason": "seats taken"
+      }
+    },
+    {
+      "at": "2026-12-11T10:03:40Z",
+      "level": "info",
+      "message": "booking asked for",
+      "fields": {
+        "request": "R-308",
+        "card": "GC-2768",
+        "seats": "E6"
+      }
+    },
+    {
+      "at": "2026-12-11T10:03:40.006Z",
+      "level": "info",
+      "message": "transaction rolled back",
+      "fields": {
+        "request": "R-308"
+      }
+    },
+    {
+      "at": "2026-12-11T10:03:40.012Z",
+      "level": "warn",
+      "message": "booking failed",
+      "fields": {
+        "request": "R-308",
+        "reason": "not enough money"
+      }
+    },
+    {
+      "at": "2026-12-11T10:05:02Z",
+      "level": "info",
+      "message": "booking asked for",
+      "fields": {
+        "request": "R-309",
+        "card": "GC-3902",
+        "seats": "D1, D2, D3, D4"
+      }
+    },
+    {
+      "at": "2026-12-11T10:05:02.006Z",
+      "level": "info",
+      "message": "transaction committed",
+      "fields": {
+        "request": "R-309"
+      }
+    },
+    {
+      "at": "2026-12-11T10:05:02.012Z",
+      "level": "info",
+      "message": "booking made",
+      "fields": {
+        "request": "R-309"
+      }
+    },
+    {
+      "at": "2026-12-11T10:06:15Z",
+      "level": "info",
+      "message": "booking asked for",
+      "fields": {
+        "request": "R-310",
+        "card": "GC-6033",
+        "seats": "D4, D5"
+      }
+    },
+    {
+      "at": "2026-12-11T10:06:15.006Z",
+      "level": "info",
+      "message": "transaction committed",
+      "fields": {
+        "request": "R-310"
+      }
+    },
+    {
+      "at": "2026-12-11T10:06:15.012Z",
+      "level": "warn",
+      "message": "booking failed",
+      "fields": {
+        "request": "R-310",
+        "reason": "seats taken"
+      }
+    },
+    {
+      "at": "2026-12-11T10:06:50Z",
+      "level": "info",
+      "message": "booking asked for",
+      "fields": {
+        "request": "R-311",
+        "card": "GC-6033",
+        "seats": "F1, F2"
+      }
+    },
+    {
+      "at": "2026-12-11T10:06:50.006Z",
+      "level": "info",
+      "message": "transaction committed",
+      "fields": {
+        "request": "R-311"
+      }
+    },
+    {
+      "at": "2026-12-11T10:06:50.012Z",
+      "level": "info",
+      "message": "booking made",
+      "fields": {
+        "request": "R-311"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "name": "gift_cards",
+      "columns": [
+        "code",
+        "loaded_cents",
+        "balance_cents"
+      ],
+      "rows": [
+        [
+          "GC-1187",
+          5000,
+          200
+        ],
+        [
+          "GC-2210",
+          8000,
+          3200
+        ],
+        [
+          "GC-2768",
+          3000,
+          600
+        ],
+        [
+          "GC-3054",
+          10000,
+          5200
+        ],
+        [
+          "GC-3902",
+          9600,
+          0
+        ],
+        [
+          "GC-4471",
+          7200,
+          0
+        ],
+        [
+          "GC-6033",
+          20000,
+          10400
+        ]
+      ],
+      "about": "Every gift card used this morning: what was on it before the sale, and what is on it now."
+    },
+    {
+      "name": "payments",
+      "columns": [
+        "id",
+        "request",
+        "card",
+        "amount_cents",
+        "paid_at"
+      ],
+      "rows": [
+        [
+          1,
+          "R-301",
+          "GC-2210",
+          4800,
+          "2026-12-11T10:00:04.006Z"
+        ],
+        [
+          2,
+          "R-302",
+          "GC-1187",
+          4800,
+          "2026-12-11T10:00:31.006Z"
+        ],
+        [
+          4,
+          "R-305",
+          "GC-3054",
+          4800,
+          "2026-12-11T10:02:05.006Z"
+        ],
+        [
+          5,
+          "R-306",
+          "GC-4471",
+          7200,
+          "2026-12-11T10:02:50.006Z"
+        ],
+        [
+          6,
+          "R-307",
+          "GC-2768",
+          2400,
+          "2026-12-11T10:03:12.006Z"
+        ],
+        [
+          7,
+          "R-309",
+          "GC-3902",
+          9600,
+          "2026-12-11T10:05:02.006Z"
+        ],
+        [
+          8,
+          "R-310",
+          "GC-6033",
+          4800,
+          "2026-12-11T10:06:15.006Z"
+        ],
+        [
+          9,
+          "R-311",
+          "GC-6033",
+          4800,
+          "2026-12-11T10:06:50.006Z"
+        ]
+      ],
+      "about": "Money that was taken off a gift card, and the request it was for."
+    },
+    {
+      "name": "bookings",
+      "columns": [
+        "payment_id",
+        "request",
+        "seats",
+        "booked_at"
+      ],
+      "rows": [
+        [
+          1,
+          "R-301",
+          "C4, C5",
+          "2026-12-11T10:00:04.006Z"
+        ],
+        [
+          4,
+          "R-305",
+          "J1, J2",
+          "2026-12-11T10:02:05.006Z"
+        ],
+        [
+          5,
+          "R-306",
+          "E3, E4, E5",
+          "2026-12-11T10:02:50.006Z"
+        ],
+        [
+          7,
+          "R-309",
+          "D1, D2, D3, D4",
+          "2026-12-11T10:05:02.006Z"
+        ],
+        [
+          9,
+          "R-311",
+          "F1, F2",
+          "2026-12-11T10:06:50.006Z"
+        ]
+      ],
+      "about": "The seats people really got, and the payment each booking belongs to."
+    }
+  ],
+  "deploys": [
+    {
+      "id": "131",
+      "title": "Tell people that a failed booking costs nothing",
+      "author": "Yusuf",
+      "at": "2026-12-03T13:15:00Z",
+      "changes": [
+        {
+          "path": "src/main/java/com/example/theater/BookingController.java",
+          "lines": [
+            "@@ -46,6 +46,6 @@ public class BookingController {",
+            " ",
+            "   private ResponseEntity<String> failed(String reason, HttpStatus status, String message) {",
+            "     log.atWarn().addKeyValue(\"reason\", reason).log(\"booking failed\");",
+            "-    return ResponseEntity.status(status).body(message);",
+            "+    return ResponseEntity.status(status).body(message + \" You haven't paid anything.\");",
+            "   }",
+            " }"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "132",
+      "title": "Refresh the free seats less often, to take load off the database",
+      "author": "Mira",
+      "at": "2026-12-09T15:40:00Z",
+      "changes": [
+        {
+          "path": "src/main/java/com/example/theater/SeatMap.java",
+          "lines": [
+            "@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RestController;",
+            " @RestController",
+            " public class SeatMap {",
+            "   /** An open booking page asks for the free seats this often. */",
+            "-  static final int REFRESH_SECONDS = 5;",
+            "+  static final int REFRESH_SECONDS = 60;",
+            " ",
+            "   private final JdbcClient db;",
+            " "
+          ]
+        }
+      ]
+    },
+    {
+      "id": "133",
+      "title": "Say so when somebody asks for a seat in row K, which is gone",
+      "author": "Yusuf",
+      "at": "2026-12-10T09:05:00Z",
+      "changes": [
+        {
+          "path": "src/main/java/com/example/theater/SeatPlan.java",
+          "lines": [
+            "@@ -15,6 +15,7 @@ public class SeatPlan {",
+            " ",
+            "   /** Gives the seats to whoever made this payment: all of them, or none. */",
+            "   public void give(List<String> seats, int paymentId) throws SeatsTakenException {",
+            "+    seats.forEach(this::checkExists);",
+            "     List<String> free =",
+            "         db.sql(\"select name from seats where name in (:seats) and payment_id is null for update\")",
+            "             .param(\"seats\", seats)",
+            "@@ -27,4 +28,13 @@ public class SeatPlan {",
+            "         .param(\"seats\", seats)",
+            "         .update();",
+            "   }",
+            "+",
+            "+  private void checkExists(String seat) {",
+            "+    boolean exists =",
+            "+        db.sql(\"select count(*) > 0 from seats where name = ?\")",
+            "+            .param(seat)",
+            "+            .query(Boolean.class)",
+            "+            .single();",
+            "+    if (!exists) throw new UnknownSeatException(seat);",
+            "+  }",
+            " }"
+          ]
+        }
+      ]
+    }
+  ],
+  "fixDiff": [
+    {
+      "path": "src/main/java/com/example/theater/BookingService.java",
+      "lines": [
+        "@@ -24,7 +24,7 @@ public class BookingService {",
+        "   }",
+        " ",
+        "   /** Takes the money off the gift card and gives the seats to that payment. */",
+        "-  @Transactional",
+        "+  @Transactional(rollbackFor = Exception.class)",
+        "   public void book(BookingRequest request) throws SeatsTakenException {",
+        "     int paymentId = giftCards.pay(request, SEAT_CENTS * request.seats().size());",
+        "     seatPlan.give(request.seats(), paymentId);"
+      ]
+    }
+  ]
+}

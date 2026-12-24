@@ -592,6 +592,11 @@
     position: static;
   }
 
+  /* With no line selected, the bar would cover the answer to the last guess. */
+  .incident .confirm-line:not(:has(.button)) {
+    position: static;
+  }
+
   /* Keeps whatever takes focus clear of it. */
   .incident .workspace__work :is(button, input, summary) {
     scroll-margin-bottom: 10rem;

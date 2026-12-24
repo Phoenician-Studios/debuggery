@@ -1,7 +1,7 @@
 {
   "id": "recursion",
   "track": "javascript",
-  "order": 19,
+  "order": 24,
   "stage": "patterns",
   "buildsOn": ["stacks"],
   "title": "Recursion",

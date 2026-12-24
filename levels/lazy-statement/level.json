@@ -6,11 +6,19 @@
   "difficulty": "medium",
   "topics": ["JPA", "lazy loading", "transactions"],
   "concepts": ["persistence", "transactions"],
+  "lessons": ["spring-data-jpa", "spring-fetching"],
   "minutes": 8,
   "bugReport": "Monthly statement emails failed for every customer last night. The job log has the same error thousands of times: \"org.hibernate.LazyInitializationException: Cannot lazily initialize collection of role 'com.example.billing.Customer.invoices' with key '4182' (no session)\". The statements worked in the old app, which used Spring MVC with the default settings.",
   "show": [
     "src/main/java/com/example/billing/StatementService.java",
     "src/main/java/com/example/billing/CustomerRepository.java"
+  ],
+  "leads": [
+    {
+      "file": "src/main/java/com/example/billing/StatementService.java",
+      "line": "for (Invoice invoice : customer.getInvoices()) {",
+      "reply": "This is where it throws, because the invoices are only fetched when they're first used. The statement does need them. When was the last chance to fetch them?"
+    }
   ],
   "fixes": [
     {

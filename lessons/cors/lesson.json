@@ -1,0 +1,19 @@
+{
+  "id": "cors",
+  "track": "javascript",
+  "order": 22,
+  "stage": "talking-to-a-server",
+  "buildsOn": ["http", "cookies"],
+  "title": "CORS",
+  "summary": "Why the browser blocks a request to another site, and where to fix it.",
+  "terms": [
+    "cross-origin resource sharing",
+    "same-origin policy",
+    "preflight",
+    "Access-Control-Allow-Origin",
+    "OPTIONS",
+    "Failed to fetch"
+  ],
+  "minutes": 7,
+  "concepts": ["security", "http-apis"]
+}

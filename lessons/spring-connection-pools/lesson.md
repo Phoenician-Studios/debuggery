@@ -2,7 +2,7 @@
 
 Spring Boot uses a pool called HikariCP, which holds 10 connections by default. A transaction borrows one and returns it at the end. If all of them are out, the next request waits.
 
-How many are out at once depends on two things: the number of requests, and how long each one holds its connection. Multiply them. At 50 requests per second that hold one for 0.1 seconds, 5 are out on average. If they hold it for 2 seconds, it's 100, and a pool of 10 can't keep up. When every connection is out and requests queue for one, that's called **pool exhaustion**.
+How many are out at once depends on two things: the number of requests, and how long each one holds its connection. Multiply them. At 50 requests per second that hold one for 0.1 seconds, 5 are out on average. This is called **Little's law**. If they hold it for 2 seconds, it's 100, and a pool of 10 can't keep up. When every connection is out and requests queue for one, that's called **pool exhaustion**.
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -127,7 +127,11 @@ It gave up after a quarter of a second because the example says so. The default 
 
 Smaller than most people expect. A database can only run as many queries at once as it has processor cores, plus a few that wait for the disk. HikariCP's documentation suggests starting at twice the number of cores plus the number of disks, and measuring from there. A hundred connections mostly give the database a hundred queries to switch between, and each gets slower. Remember also that ten servers with a pool of 50 make 500 connections, and PostgreSQL allows 100 unless you change it.
 
-So when the pool runs out, look for what holds connections before you make it larger.
+So when the pool runs out, look for what holds connections before you make it larger. Try both:
+
+```experiment
+connection-pool
+```
 
 1. Find out what holds them for long. `spring.datasource.hikari.leak-detection-threshold=5000` logs the stack of any code that keeps one for more than five seconds.
 2. Watch the pool: Spring Boot's metrics have `hikaricp.connections.pending`, the number of threads waiting for a connection. It should be zero nearly always.

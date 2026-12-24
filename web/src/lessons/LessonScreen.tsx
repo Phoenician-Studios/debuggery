@@ -1,16 +1,15 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { relatedBy } from '../concepts/concepts.ts';
 import { ExperimentSlot } from '../experiments/ExperimentSlot.tsx';
-import { problemHref, trackHref } from '../practice/practiceRoute.ts';
+import { trackHref } from '../practice/practiceRoute.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { StepPlayer } from '../steps/StepPlayer.tsx';
 import { findDrawing } from './drawings/drawings.ts';
 import { Example } from './Example.tsx';
 import type { LessonPart } from './lesson.ts';
 import { LessonEnd } from './LessonEnd.tsx';
+import { LessonPractice } from './LessonPractice.tsx';
 import type { LessonSpec } from './lessonSpec.ts';
 import { ReadOnlyExample } from './ReadOnlyExample.tsx';
 import { findTrack } from './tracks.ts';
@@ -66,7 +65,7 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
         ),
       )}
 
-      {track.runsInBrowser && <PracticeLinks lesson={lesson} />}
+      <LessonPractice lesson={lesson} store={store} />
       <LessonEnd lesson={lesson} store={store} />
     </article>
   );
@@ -79,22 +78,5 @@ function LessonDrawing({ name }: { name: string }) {
       <figcaption>{drawing.title}</figcaption>
       <StepPlayer walkthrough={drawing} />
     </figure>
-  );
-}
-
-function PracticeLinks({ lesson }: { lesson: LessonSpec }) {
-  const related = relatedBy(lesson.concepts, problems);
-  if (related.length === 0) return null;
-  return (
-    <section>
-      <h2>Try it yourself</h2>
-      <ul>
-        {related.map(({ id, title }) => (
-          <li key={id}>
-            <a href={problemHref(id)}>{title}</a>
-          </li>
-        ))}
-      </ul>
-    </section>
   );
 }

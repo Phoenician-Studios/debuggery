@@ -139,3 +139,18 @@ So see every new test fail once. Break the code on purpose, watch the test go re
 Coverage tells you which lines ran during the tests. A line that never ran is certainly not tested. A line that did run may still not be checked by anything, so use the number to find gaps and not as a grade.
 
 Put the most tests where the rules are: prices, dates, permissions. Code that only passes a value along needs few or none.
+
+## Explain it
+
+Answer out loud before you open the points: **what makes a good unit test?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- It would catch a mistake that somebody could really make.
+- It tests what the code does, not how, so it still passes after you rewrite the inside.
+- It covers an ordinary case, both sides of every edge, and empty input.
+- Its name says what should happen, because that's what you read when it fails.
+- You've seen it fail once. A test that can't fail proves nothing.
+
+</details>

@@ -1,3 +1,4 @@
+import { mainCause } from '../lab/mainCause.ts';
 import type { TargetResult, WeakSpot } from '../lab/report.ts';
 import type { EventKind } from './log.ts';
 import type { Outcome, Sample } from './simulate.ts';
@@ -18,7 +19,7 @@ type MorningWeakSpot = WeakSpot & { id: WeakSpotId };
 /** A place that's busy this much of the time has a line that only grows. */
 const swamped = 0.9;
 /** Reading a link twice at once happens. This share of the reads means it's what fills the line. */
-const manyRepeats = 0.1;
+const manyRepeats = 0.08;
 
 /** What broke, earliest first. Empty when the design met every target it can miss by breaking. */
 export function findWeakSpots(
@@ -40,9 +41,8 @@ export function findWeakSpots(
     spots.push({ id: 'old copies', at: (late?.at ?? 0) + takenDownWithinSeconds });
   }
   if (isMissed('answers')) {
-    // One slow answer means nothing. This is where slowness set in.
-    const sample = outcome.samples.find((one) => one.poorRequests > one.requests * 0.05);
-    if (sample) spots.push({ id: bottleneck(sample), at: sample.at });
+    const cause = mainCause(outcome.samples, bottleneck);
+    if (cause) spots.push(cause);
   }
   return spots.sort((a, b) => a.at - b.at);
 }

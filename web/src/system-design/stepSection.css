@@ -1,0 +1,105 @@
+.step {
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.step.prose > summary {
+  padding: 0.6rem 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.step.prose > summary:hover {
+  text-decoration: none;
+}
+
+.step > summary {
+  scroll-margin-top: 1rem;
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+}
+
+.step > summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Points down while the step is folded, and up while it's open. */
+.step > summary::after {
+  content: '';
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  margin: 0 0.35rem 0.25rem;
+  border: solid var(--ink-soft);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.step[open] > summary::after {
+  margin-bottom: -0.25rem;
+  transform: rotate(225deg);
+}
+
+.step .step__heading {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+div.step > .step__heading {
+  margin-bottom: 0.75rem;
+}
+
+.step__number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.step__number svg {
+  width: 1.1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.step[open] .step__number,
+div.step .step__number {
+  background: var(--accent-shade);
+  color: var(--ink);
+}
+
+/* The few facts worth taking along to the design. */
+.step.prose strong {
+  color: var(--evidence);
+}
+
+div.step {
+  margin-top: 1.5rem;
+  padding-top: 0.9rem;
+}
+
+.step__action {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.step__action::first-letter {
+  text-transform: uppercase;
+}

@@ -17,7 +17,10 @@ const sentences: Record<EventKind, (event: LogEvent) => string> = {
   'let in': () => 'Was let in from the waiting room.',
   'saw the map': ({ took }) => `Saw the seat map${after(took)}.`,
   'got the seat': ({ seat, took }) => `Got ${name(seat)}${after(took)}.`,
-  'seat was taken': ({ seat }) => `Picked ${name(seat)}, but someone else had it.`,
+  'seat was taken': ({ seat, wasGone }) =>
+    wasGone
+      ? `Picked ${name(seat)}, which was gone already when the map was sent.`
+      : `Picked ${name(seat)}, but someone else had it by then.`,
   'no seats free': () => 'Found no free seats.',
   'request failed': ({ took = 0 }) =>
     took < 1 ? 'Was turned away, the server was full.' : `Got no answer in ${secondsText(took)}.`,

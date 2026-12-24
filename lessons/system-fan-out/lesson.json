@@ -1,0 +1,12 @@
+{
+  "id": "system-fan-out",
+  "track": "system-design",
+  "order": 11,
+  "stage": "when-data-is-in-two-places",
+  "buildsOn": ["system-queues", "system-splitting-data"],
+  "title": "Fan-out",
+  "summary": "Getting one post to a million followers, and when to do the work.",
+  "terms": ["fan-out on write", "fan-out on read", "news feed", "cursor pagination"],
+  "minutes": 9,
+  "concepts": ["caching", "message-queues"]
+}

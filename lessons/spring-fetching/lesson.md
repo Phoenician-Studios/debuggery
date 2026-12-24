@@ -126,3 +126,18 @@ One query for the choirs and one more for each of the four. That's why it's call
 **`FetchType.EAGER` isn't a fix.** It loads the relation every time, for every caller, and `findAll` still sends one query for each. `@ManyToOne` and `@OneToOne` are eager unless you say otherwise, so say `fetch = FetchType.LAZY` on them.
 
 **`LazyInitializationException`** means you touched a relation after the transaction had ended. Load what you need inside the service and return a record. Don't make the relation eager to get rid of the error.
+
+## Explain it
+
+Answer out loud before you open the points: **what is the N+1 query problem, and how do you fix it?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- One query loads a list, and then one more runs for each item, usually because of lazy loading.
+- It's fast with a little test data and slow in production, and no single query looks slow.
+- You find it by counting or logging the queries of one request.
+- Fix it with `join fetch` or an entity graph, by loading in batches, or with a query that returns only what the page needs.
+- Eager loading isn't a fix. It loads the data for every caller, and can still send one query for each item.
+
+</details>

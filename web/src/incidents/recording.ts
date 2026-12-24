@@ -111,6 +111,8 @@ const recordingShape = z.extend(incidentTextShape, {
     .check(z.minLength(1)),
   /** The line with the cause. */
   fault: lineRefSchema,
+  /** Lines that count as the cause too, such as the rest of the statement it's in. */
+  acceptedLines: z.optional(z.array(lineRefSchema)),
   /** Believable wrong lines that get a reply of their own. */
   leads: z.array(z.extend(lineRefSchema, { reply: filledText })),
   ...evidenceSchema.shape,

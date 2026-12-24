@@ -1,7 +1,7 @@
 {
   "id": "system-queues",
   "track": "system-design",
-  "order": 7,
+  "order": 8,
   "stage": "when-traffic-grows",
   "buildsOn": ["system-idempotency"],
   "title": "Message queues",

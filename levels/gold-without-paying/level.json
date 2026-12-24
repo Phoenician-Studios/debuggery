@@ -1,0 +1,71 @@
+{
+  "id": "gold-without-paying",
+  "title": "The upgrade nobody paid for",
+  "language": "java",
+  "stack": "Spring Boot 4, Spring MVC",
+  "difficulty": "medium",
+  "topics": ["security", "Spring MVC", "API data"],
+  "concepts": ["validation", "security", "http-apis"],
+  "lessons": ["spring-validation-and-errors"],
+  "minutes": 6,
+  "bugReport": "The climbing gym has 212 members on the Gold plan, and 209 of them have paid for it. The other three were on Basic. Each of them saved their profile shortly before the plan changed, and nobody at the front desk touched their accounts. The profile page only has boxes for a display name and a city.",
+  "show": [
+    "src/main/java/com/example/climbing/ProfileController.java",
+    "src/main/java/com/example/climbing/Profiles.java",
+    "src/main/java/com/example/climbing/Member.java"
+  ],
+  "leads": [
+    {
+      "file": "src/main/java/com/example/climbing/ProfileController.java",
+      "line": "@RequestHeader(\"X-Member\") String email, @RequestBody Member changes) {",
+      "reply": "This accepts everything a member has, including what the page has no box for. That's half of it. Which line writes it all to the account?"
+    },
+    {
+      "file": "src/main/java/com/example/climbing/ProfileController.java",
+      "line": "return profiles.update(email, changes);",
+      "reply": "This passes on the right account and what was sent. Follow it into the service and look at which values end up on the member."
+    },
+    {
+      "file": "src/main/java/com/example/climbing/Profiles.java",
+      "line": "return members.save(member);",
+      "reply": "By now the member already has the new plan, as the recorded values show. Where did it get it?"
+    },
+    {
+      "file": "src/main/java/com/example/climbing/Profiles.java",
+      "line": "Member member = members.find(email);",
+      "reply": "The email address comes from the gateway, so this is the caller's own account. They changed something on it that they shouldn't be able to."
+    }
+  ],
+  "fixes": [
+    {
+      "id": "profile-form",
+      "summary": "Accept a type that has only the two fields of the page, and set those two.",
+      "snippet": "record ProfileForm(String displayName, String city) {}\n\nmember.setDisplayName(form.displayName());\nmember.setCity(form.city());",
+      "correct": true
+    },
+    {
+      "id": "skip-plan",
+      "summary": "Leave the plan out of the copy, the way it's already done for the email address.",
+      "snippet": "BeanUtils.copyProperties(changes, member, \"email\", \"plan\");",
+      "correct": false
+    },
+    {
+      "id": "own-profile-only",
+      "summary": "Refuse the request unless the profile in it belongs to the person who is signed in.",
+      "snippet": "if (!email.equals(changes.getEmail())) {\n  throw new ResponseStatusException(FORBIDDEN);\n}",
+      "correct": false
+    },
+    {
+      "id": "known-plans",
+      "summary": "Check that the plan in the request is one that we sell, and answer 400 if it isn't.",
+      "snippet": "if (!PLANS.contains(changes.getPlan())) {\n  throw new ResponseStatusException(BAD_REQUEST);\n}",
+      "correct": false
+    }
+  ],
+  "explanation": "A web page only suggests what to send. Anyone can send a request of their own, with any fields they like. Here Spring fills a whole Member from the JSON, and copyProperties writes every field except the email address to the stored one. A request with \"plan\": \"gold\" is all it takes.\n\nLeaving out the plan stops these three members, but the number of guest passes can still be set, and so can the next field that somebody adds to Member. A list of what's forbidden has to be complete. A list of what's allowed is safe when you forget something.\n\nThe other two check the wrong thing. The members did change their own profile, and Gold is a plan that you sell.",
+  "pattern": {
+    "name": "Mass assignment",
+    "definition": "The code copies fields from a request onto a stored object without limiting which ones, so a caller can set fields they shouldn't control. It's CWE-915."
+  },
+  "bestPractice": "Give each request a type of its own that lists what the caller may change, often called a data transfer object, or DTO. Don't use the class you store as the body of a request.\n\nWhen you review an update, compare the fields the request can carry with the fields the page lets people edit. Test it by sending one that isn't on the page."
+}

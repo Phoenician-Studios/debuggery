@@ -116,6 +116,7 @@ function trackCategory(id: TrackId, color: string): Category {
 
 /** How the Learn page is organized. */
 export const categories: readonly Category[] = [
+  trackCategory('debugging', 'var(--bad)'),
   {
     id: 'languages',
     name: 'Languages',

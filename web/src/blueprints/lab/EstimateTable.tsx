@@ -1,3 +1,4 @@
+import './estimate.css';
 interface EstimateTableProps {
   /** What the numbers are, such as "Requests a second". */
   unit: string;

@@ -134,6 +134,7 @@ const concepts = {
     about: 'Measuring a running system, and alerting when it fails.',
   },
   replication: { name: 'Replication', about: 'Copies of the same data on several servers.' },
+  debugging: { name: 'Debugging', about: 'Finding the cause of a failure and correcting it.' },
   testing: { name: 'Testing', about: 'Code that checks other code.' },
   reactive: {
     name: 'Reactive programming',

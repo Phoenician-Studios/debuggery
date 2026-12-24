@@ -709,3 +709,12 @@ html:has(.run-bar) {
   color: var(--ink-soft);
   font-size: 0.9375rem;
 }
+
+.practice-interviews h3 {
+  margin: 1.25rem 0 0;
+  font-size: 1.15rem;
+}
+
+.practice-interviews p {
+  max-width: 40rem;
+}

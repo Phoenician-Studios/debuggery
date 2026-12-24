@@ -5,7 +5,7 @@
   "difficulty": "easy",
   "topics": [
     "scheduled jobs",
-    "loops"
+    "partial failure"
   ],
   "concepts": [
     "monitoring",
@@ -116,7 +116,7 @@
   "preventions": [
     {
       "id": "count-the-boxes",
-      "summary": "At the end of the job, compare the boxes packed with the customers due, and send an alert if some are unaccounted for.",
+      "summary": "Send an alert when the job packs fewer boxes than customers are due.",
       "worth": "best",
       "tradeoff": "The job said \"packing list ready\" and nobody had a reason to doubt it. This would have told you at 2:00 instead of 6:05, and it works whatever the cause is. The cost is one more thing to keep right: customers who are paused or have an office note have to count as accounted for."
     },
@@ -141,7 +141,7 @@
   ],
   "impact": "Six customers who should have had a box weren't on Thursday's packing list. Noor wasn't either, because no van goes to the harbor anymore. It was noticed two hours before the vans left.",
   "explanation": "The job goes through the day's customers one at a time. When no van goes to a customer, it should leave that one out and carry on. It used break, which leaves the whole loop, so everyone after that customer was left out too. Then it said the list was ready, because nothing had checked that it was complete. The code had been like that for a long time. It never mattered until deploy 88 took the harbor off the van list while one customer still lived there.",
-  "bestPractice": "When a job works through a list, decide what one bad row should cost. Usually it's that row and nothing else. And have the job count what it did against what it was given, because \"finished\" and \"finished everything\" look the same in a log.",
+  "bestPractice": "When a job works through a list, decide what one bad row should cost. Usually it's that row and nothing else. When some of the work succeeds and some doesn't, it's called a partial failure.\n\nAnd have the job compare what it did with what it was given, which is called reconciliation, because \"finished\" and \"finished everything\" look the same in a log.",
   "timeline": [
     {
       "at": "2026-10-07T02:00:00Z",

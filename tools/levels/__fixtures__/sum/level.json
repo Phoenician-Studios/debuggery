@@ -6,6 +6,7 @@
   "difficulty": "easy",
   "topics": ["loops"],
   "concepts": ["arrays"],
+  "lessons": [],
   "minutes": 4,
   "bugReport": "The total is always too small.",
   "show": ["src/sum.js"],
