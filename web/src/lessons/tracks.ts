@@ -5,6 +5,7 @@ import type { Depth } from '../learn/depth.ts';
 /** The subjects lessons are grouped by, in the order they're listed. */
 export const trackIds = [
   'javascript',
+  'debugging',
   'math',
   'system-design',
   'java',
@@ -76,6 +77,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         depth: 'everyday',
       },
       {
+        id: 'talking-to-a-server',
+        name: 'Talking to a server',
+        goal: 'Send a request, read the answer, and explain cookies, caching and CORS.',
+        depth: 'everyday',
+      },
+      {
         id: 'patterns',
         name: 'Patterns for coding problems',
         goal: 'See which of four shapes a new problem has, and start from there.',
@@ -92,6 +99,33 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         name: 'When a lot happens at once',
         goal: 'Explain what runs first, how many requests to send, and why memory keeps growing.',
         depth: 'deep',
+      },
+    ],
+  },
+  debugging: {
+    name: 'Debugging',
+    about: 'How to find the cause of a bug step by step, and make sure it stays fixed.',
+    codeBlock: 'ts',
+    language: 'typescript',
+    runsInBrowser: true,
+    stages: [
+      {
+        id: 'see-it-fail',
+        name: 'See it fail',
+        goal: 'Make a bug happen on purpose, and see what the program was doing.',
+        depth: 'basics',
+      },
+      {
+        id: 'find-the-cause',
+        name: 'Find the cause',
+        goal: 'Rule out most of the code, and test your explanation for the rest.',
+        depth: 'basics',
+      },
+      {
+        id: 'fix-it-for-good',
+        name: 'Fix it for good',
+        goal: 'Correct the mistake itself, and prove that the bug is gone.',
+        depth: 'basics',
       },
     ],
   },

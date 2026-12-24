@@ -38,6 +38,13 @@
     "file": "src/stock.js",
     "line": 7
   },
+  "leads": [
+    {
+      "file": "src/stock.js",
+      "line": 11,
+      "reply": "This is where you see it go wrong, because the total is still 0 here. Returning it is right. Why aren't the counts in yet?"
+    }
+  ],
   "probes": [
     {
       "id": "counted",
@@ -75,7 +82,7 @@
   "fixes": [
     {
       "id": "promise-all",
-      "summary": "Start every request, wait for all of them with Promise.all, then add up the results.",
+      "summary": "Start every request, await them with Promise.all, then add up.",
       "snippet": "const counts = await Promise.all(warehouses.map((warehouse) => fetchCount(warehouse)));\nreturn counts.reduce((total, count) => total + count, 0);",
       "correct": true
     },

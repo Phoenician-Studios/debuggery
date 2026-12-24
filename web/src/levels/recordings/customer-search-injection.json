@@ -60,6 +60,13 @@
     "file": "src/main/java/com/example/crm/CustomerSearch.java",
     "line": 29
   },
+  "leads": [
+    {
+      "file": "src/main/java/com/example/crm/CustomerSearch.java",
+      "line": 30,
+      "reply": "This is where the error comes from, but it only runs the SQL it's given. What does that SQL look like for O'Malley?"
+    }
+  ],
   "probes": [
     {
       "id": "sql",

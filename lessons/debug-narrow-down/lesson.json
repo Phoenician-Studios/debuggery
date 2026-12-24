@@ -1,0 +1,12 @@
+{
+  "id": "debug-narrow-down",
+  "track": "debugging",
+  "order": 4,
+  "stage": "find-the-cause",
+  "buildsOn": ["debug-look-inside"],
+  "title": "Narrowing it down",
+  "summary": "How to search a big program for a bug in a few steps, by halving it.",
+  "terms": ["isolate", "binary search", "git bisect", "divide and conquer", "fault localization"],
+  "minutes": 7,
+  "concepts": ["debugging"]
+}

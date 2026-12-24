@@ -1,7 +1,7 @@
 {
   "id": "sliding-windows",
   "track": "javascript",
-  "order": 20,
+  "order": 25,
   "stage": "patterns",
   "title": "Sliding windows",
   "summary": "Find the best stretch of a list without checking every stretch.",

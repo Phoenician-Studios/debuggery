@@ -1,0 +1,12 @@
+{
+  "id": "debug-read-errors",
+  "track": "debugging",
+  "order": 2,
+  "stage": "see-it-fail",
+  "buildsOn": ["debug-reproduce"],
+  "title": "Reading a stack trace",
+  "summary": "What an error message tells you, and which line of it to open first.",
+  "terms": ["stack trace", "traceback", "error message", "call stack", "exception"],
+  "minutes": 6,
+  "concepts": ["debugging", "exceptions"]
+}

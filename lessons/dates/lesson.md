@@ -47,7 +47,7 @@ console.log(birthday.toLocaleDateString('en-US', { timeZone: 'UTC' }));
 
 In New York it's still the evening before. Showing the date in UTC, the zone it was read in, gives the right day everywhere.
 
-To make it harder to remember, a date with a time and no `Z`, such as `'2026-08-20T00:00'`, is read in the computer's own zone.
+Careful: a date with a time and no `Z`, such as `'2026-08-20T00:00'`, is read in the computer's own zone.
 
 - **Something that happened**, such as an order or a login: store the moment in UTC, and use the reader's zone only to show it.
 - **A day**, such as a birthday or a holiday: keep the text `'2026-08-20'`, or use a type made for days.

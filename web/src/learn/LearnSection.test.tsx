@@ -44,6 +44,7 @@ describe('Learn', () => {
     render(<LearnSection store={store} />);
     const names = screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent);
     expect(names).toEqual([
+      'Debugging',
       'Languages',
       'Data structures and algorithms',
       'Frameworks',

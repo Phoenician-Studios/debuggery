@@ -65,6 +65,13 @@
     "file": "src/main/java/com/example/billing/StatementService.java",
     "line": 15
   },
+  "leads": [
+    {
+      "file": "src/main/java/com/example/billing/StatementService.java",
+      "line": 18,
+      "reply": "This is where it throws, because the invoices are only fetched when they're first used. The statement does need them. When was the last chance to fetch them?"
+    }
+  ],
   "probes": [
     {
       "id": "invoices-loaded",

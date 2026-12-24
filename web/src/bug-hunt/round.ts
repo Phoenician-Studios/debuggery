@@ -106,7 +106,7 @@ function openProbe(round: RoundState, probeId: string): RoundState {
 
 function accuseLine(level: Recording, round: RoundState, line: LineRef): RoundState {
   if (round.stage !== 'find-the-line') return round;
-  if (isSameLine(line, level.fault)) {
+  if (isCause(line, level)) {
     return {
       ...round,
       stage: 'pick-the-fix',

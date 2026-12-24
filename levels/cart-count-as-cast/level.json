@@ -9,10 +9,17 @@
   "minutes": 7,
   "bugReport": "Since the new pricing service went out this morning, the cart badge has been showing nonsense. Someone with 2 mugs and 3 boxes of tea sees \"023\" next to the cart icon, and the checkout totals look off too. We didn't change anything in the web app, and the TypeScript build passes.",
   "show": ["src/cart.ts"],
+  "leads": [
+    {
+      "file": "src/cart.ts",
+      "line": "const badgeCount = cart.items.reduce((count, item) => count + item.quantity, 0);",
+      "reply": "This is where 0 and 2 and 3 become \"023\". With numbers it would add them up. The type says they are numbers, so who promised that?"
+    }
+  ],
   "fixes": [
     {
       "id": "parse-at-the-boundary",
-      "summary": "Treat the response as unknown and parse it into a Cart, converting and checking each number, before anything else uses it.",
+      "summary": "Parse the response into a Cart first, checking and converting every number.",
       "snippet": "const body: unknown = await fetchJson(`/carts/${cartId}`);\nreturn parseCart(body); // checks items and converts quantity and priceCents to numbers",
       "correct": true
     },

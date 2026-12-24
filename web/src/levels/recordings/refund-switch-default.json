@@ -45,11 +45,10 @@
     "file": "src/fulfillment.ts",
     "line": 16
   },
-  "leads": [
+  "acceptedLines": [
     {
       "file": "src/fulfillment.ts",
-      "line": 17,
-      "reply": "Paid orders have to ship, and this is the line that ships them. Ask which other orders can get here."
+      "line": 17
     }
   ],
   "probes": [
@@ -81,7 +80,7 @@
   "fixes": [
     {
       "id": "exhaustive-switch",
-      "summary": "Give every status its own case, and make the default an exhaustiveness check that fails to compile when a status is missing and throws if an unknown one arrives.",
+      "summary": "Give every status its own case, and make the default fail for a status it doesn't know.",
       "snippet": "case 'paid':\n  return 'ship';\ncase 'failed':\ncase 'refunded':\n  return 'cancel';\ndefault: {\n  const unexpected: never = status;\n  throw new Error(`Unknown payment status: ${String(unexpected)}`);\n}",
       "correct": true
     },

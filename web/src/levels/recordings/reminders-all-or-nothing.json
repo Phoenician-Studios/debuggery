@@ -41,6 +41,13 @@
     "file": "src/reminders.js",
     "line": 11
   },
+  "leads": [
+    {
+      "file": "src/reminders.js",
+      "line": 12,
+      "reply": "Marking them after the emails went out is the right order. Is this line reached when one email fails?"
+    }
+  ],
   "probes": [
     {
       "id": "due",
