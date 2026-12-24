@@ -22,6 +22,7 @@ function renderLevel() {
       level={level}
       wayBack={{ name: 'All galaxies', href: '#/' }}
       next={null}
+      onAction={() => undefined}
       onSolved={() => undefined}
     />,
   );

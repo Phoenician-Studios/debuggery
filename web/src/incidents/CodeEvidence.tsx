@@ -9,15 +9,22 @@ import type { IncidentRecording } from './recording.ts';
 interface CodeEvidenceProps {
   incident: Pick<IncidentRecording, 'files' | 'fault'>;
   investigation: Pick<Investigation, 'stage' | 'wrongLines'>;
+  /** Called when a line is selected, before the player says it's the cause. */
+  onSelectLine: () => void;
   onAccuse: (line: LineRef) => void;
 }
 
-export function CodeEvidence({ incident, investigation, onAccuse }: CodeEvidenceProps) {
+export function CodeEvidence({
+  incident,
+  investigation,
+  onSelectLine,
+  onAccuse,
+}: CodeEvidenceProps) {
   const { files, fault } = incident;
   const { stage, wrongLines } = investigation;
   const isHunting = stage === 'find-the-cause';
   const [openPath, setOpenPath] = useState(files[0]?.path);
-  const selection = useLineSelection();
+  const selection = useLineSelection(onSelectLine);
   const file = files.find(({ path }) => path === openPath);
 
   return (

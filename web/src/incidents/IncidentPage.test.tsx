@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BugHunt } from '../bug-hunt/BugHunt.tsx';
 import { inMemoryStore, loadBestScores } from '../bug-hunt/progress.ts';
@@ -8,12 +8,14 @@ import { incidentHref, levelHref } from '../bug-hunt/useHashRoute.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
+import { countedPlays } from '../test/countedPlays.ts';
 import { goTo } from '../test/goTo.ts';
 import { saveCaseFile } from './caseFile.ts';
 import { loadIncident } from './loadIncident.ts';
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   goTo('');
 });
 
@@ -58,7 +60,33 @@ describe('an incident', () => {
     await expectNoAxeViolations(container);
   });
 
+  it.each<[string, (user: UserEvent) => Promise<void>]>([
+    [
+      'a pin',
+      async (user) => {
+        await user.click(screen.getByRole('tab', { name: 'Database' }));
+        await user.click(screen.getByRole('button', { name: 'Pin charges row ch_707' }));
+      },
+    ],
+    ['a note', (user) => user.type(screen.getByLabelText('What do you think is going on?'), 'x')],
+    ['a hint', (user) => user.click(screen.getByRole('button', { name: /hint/i }))],
+    [
+      'a selected line',
+      async (user) => {
+        await user.click(screen.getByRole('tab', { name: 'Code' }));
+        await user.click(screen.getByRole('button', { name: /^Line 1:/ }));
+      },
+    ],
+  ])('counts %s as the start', async (_, act) => {
+    const plays = countedPlays();
+    const { user } = await openIncident();
+    expect(plays).toEqual([]);
+    await act(user);
+    expect(plays).toEqual([{ item: 'charged-twice', event: 'start' }]);
+  });
+
   it('can be solved from the cause to the debrief', async () => {
+    const plays = countedPlays();
     const { user, store, onProgress } = await openIncident();
     await user.click(screen.getByRole('tab', { name: 'Code' }));
     await user.click(screen.getByRole('button', { name: 'config.ts' }));
@@ -99,6 +127,10 @@ describe('an incident', () => {
     expect(screen.getByText(/about: payments, retries, timeouts/)).toBeInTheDocument();
     expect(loadBestScores(store)).toEqual({ 'charged-twice': 75 });
     expect(onProgress).toHaveBeenCalled();
+    expect(plays).toEqual([
+      { item: 'charged-twice', event: 'start' },
+      { item: 'charged-twice', event: 'solve' },
+    ]);
   });
 
   it('has accessible test results after a wrong fix', async () => {
@@ -230,6 +262,7 @@ describe('an incident', () => {
       actions: [{ type: 'open-hint' }],
       notes: 'Two keys.',
     });
+    const plays = countedPlays();
     const { user, container } = await openIncident(store);
     await user.click(screen.getByText('Start over'));
     await expectNoAxeViolations(container);
@@ -239,6 +272,8 @@ describe('an incident', () => {
     expect(screen.getByLabelText('What do you think is going on?')).toHaveValue('');
     expect(screen.getByRole('button', { name: 'Show a hint' })).toBeInTheDocument();
     expect(screen.queryByText('Start over')).not.toBeInTheDocument();
+    // Neither coming back to saved work nor clearing it is a start.
+    expect(plays).toEqual([]);
   });
 
   it('shows what the player thought in the debrief, and scores a resolved incident once', async () => {
