@@ -6,6 +6,7 @@ import { inMemoryStore } from '../../bug-hunt/progress.ts';
 import { designSteps } from '../../system-design/designSteps.ts';
 import { countedPlays } from '../../test/countedPlays.ts';
 import { expectNoAxeViolations } from '../../test/axe.ts';
+import { simulationTimeout } from '../../test/simulationTimeout.ts';
 import { LabPage } from '../lab/LabPage.tsx';
 import { loadSolvedBlueprints } from '../solved.ts';
 import { openingNight, secondNight } from './evening.ts';
@@ -56,7 +57,7 @@ function numberOf(name: string) {
   return tile;
 }
 
-describe('the ticket sale', () => {
+describe('the ticket sale', { timeout: simulationTimeout }, () => {
   it('starts from a design that hasn’t been run', async () => {
     const { container } = open();
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();

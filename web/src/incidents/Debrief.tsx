@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { incidentHref } from '../bug-hunt/useHashRoute.ts';
 import { CopyableText } from '../CopyableText.tsx';
 import { DiffView } from '../code/DiffView.tsx';
-import { LessonLinks } from '../lessons/LessonLinks.tsx';
+import { LateLessonLinks } from '../lessons/LateLessonLinks.tsx';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { Prose } from '../parts/Prose.tsx';
 import { currentScore, type Investigation } from './investigation.ts';
@@ -108,7 +108,7 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
       <Prose>{incident.bestPractice}</Prose>
       <p className="debrief__topics">Topics: {incident.topics.join(', ')}.</p>
 
-      <LessonLinks lessonIds={incident.lessons} />
+      <LateLessonLinks lessonIds={incident.lessons} />
 
       <CopyableText
         text={buildShareText({
