@@ -4,7 +4,7 @@
   "order": 8,
   "stage": "ready-for-users",
   "buildsOn": ["spring-rest"],
-  "title": "Who may do what",
+  "title": "Authentication and authorization",
   "summary": "Signing in, roles, and the check that Spring can't do for you.",
   "terms": ["OAuth", "CSRF"],
   "minutes": 7,

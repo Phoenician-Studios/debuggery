@@ -1,4 +1,6 @@
-JavaScript does one thing at a time. When something finishes later, such as a timer or a request, its callback goes into a queue. It runs when the code that's running now has finished. That's the event loop: take the next job, run it to the end, take the next one.
+> The **event loop** is how JavaScript handles many things on one thread. It takes the next job from a queue, runs it to the end, and then takes the next one.
+
+When something finishes later, such as a timer or a request, its callback goes into a queue. It runs once the code that's running now has finished and the call stack is empty.
 
 There are two queues. Timers, clicks and network events wait in the ordinary one. What comes after an `await` or in a `.then` waits in the microtask queue, which is emptied first, every time.
 

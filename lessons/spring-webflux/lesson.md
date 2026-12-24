@@ -1,6 +1,8 @@
+> **WebFlux** is Spring's non-blocking web framework. A few threads handle all the requests, and a thread never waits for a slow answer. It works on another request in the meantime.
+
 In an ordinary Spring application, every request gets a thread. If it waits half a second for another service, the thread waits with it. A server with 200 threads can then have 200 requests waiting, and number 201 stands in line.
 
-WebFlux has about one thread for each processor. None of them ever waits. A thread starts the call to the other service and goes on with somebody else's request. When the answer arrives, a thread picks the first request up where it was left. It's the same idea as the event loop in JavaScript.
+WebFlux has about one thread for each processor. A thread starts the call to the other service and goes on with somebody else's request. When the answer arrives, a thread picks the first request up where it was left. It's the same idea as the event loop in JavaScript.
 
 ```java
 import java.time.Duration;

@@ -3,7 +3,7 @@
   "track": "databases",
   "order": 1,
   "stage": "rules-for-the-data",
-  "title": "Let the database refuse",
+  "title": "Constraints",
   "summary": "Rules that hold even when two requests arrive together.",
   "terms": ["unique", "foreign keys"],
   "minutes": 5,

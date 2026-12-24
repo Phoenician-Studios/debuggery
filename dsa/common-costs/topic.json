@@ -3,7 +3,7 @@
   "kind": "cost",
   "order": 2,
   "depth": "basics",
-  "title": "The costs you will meet",
+  "title": "Common time complexities",
   "summary": "Six of them cover nearly everything.",
   "minutes": 9,
   "chart": "growth",

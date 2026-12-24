@@ -4,7 +4,7 @@
   "order": 15,
   "stage": "webflux",
   "buildsOn": ["spring-rest", "spring-mono-and-flux"],
-  "title": "WebFlux and the event loop",
+  "title": "WebFlux",
   "summary": "A few threads for everyone, what happens if you block one, and whether you need it.",
   "minutes": 8,
   "concepts": ["reactive", "concurrency", "http-apis"]

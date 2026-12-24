@@ -231,8 +231,8 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       },
       {
         id: 'drawing-too-often',
-        name: 'When it draws too often',
-        goal: 'Find out why a component draws again, and stop an effect that never ends.',
+        name: 'When it renders too often',
+        goal: 'Find out why a component renders again, and stop an effect that never ends.',
         depth: 'deep',
       },
     ],

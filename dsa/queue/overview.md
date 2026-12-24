@@ -1,4 +1,6 @@
-A queue gives items back in the order they arrived. You add at the back and take from the front. It's what you want whenever work has to wait its turn: print jobs, messages between services, requests to a slow API.
+> A **queue** is a collection where the first item added is the first one removed, known as FIFO. You add at the back and take from the front.
+
+It's what you want whenever work has to wait its turn: print jobs, messages between services, requests to a slow API.
 
 The hard part is having two busy ends. An array is fast at its back and slow at its front, because taking item 0 moves everything else. Each build below gets around that in its own way.
 

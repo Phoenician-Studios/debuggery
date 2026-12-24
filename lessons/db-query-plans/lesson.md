@@ -1,4 +1,6 @@
-A slow query is a question with an answer you can look up. Put `explain analyze` in front of it. The output is a tree: each step gets its rows from the steps indented below it.
+> A **query plan** is the list of steps a database chooses to answer a query: how it reads each table, in what order, and how it joins them.
+
+To see it, put `explain analyze` in front of the query. The output is a tree: each step gets its rows from the steps indented below it.
 
 ```sql
 create table author (id int primary key, name text);

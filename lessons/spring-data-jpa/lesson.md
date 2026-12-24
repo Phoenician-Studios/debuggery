@@ -1,4 +1,6 @@
-An entity is a class whose objects are rows in a table. A repository is an interface you declare, and Spring writes the class behind it.
+> **JPA** is the Java standard for mapping objects to database tables. **Spring Data JPA** builds on it and writes the code for common queries, based on an interface you declare.
+
+An entity is a class whose objects are rows in a table. A repository is the interface you declare, and Spring creates the class behind it. The SQL itself comes from Hibernate, the JPA implementation that Spring Boot uses.
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -67,7 +69,7 @@ JPA needs the empty constructor to build objects from rows. It's also why an ent
 
 ## Changes save themselves
 
-Inside a transaction, JPA remembers every entity it gave you and what it looked like. When the transaction ends, it compares them and writes the differences.
+Inside a transaction, JPA keeps every entity it gave you in the persistence context, together with what it looked like when it was loaded. When the transaction ends, it compares the two and writes the differences. That's called dirty checking.
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -133,7 +135,7 @@ Joanna
 Joanna
 ```
 
-The first change was saved without anyone calling `save`. The second one wasn't, because it happened outside a transaction, on an object JPA had stopped watching. Both surprise people, in opposite directions.
+The first change was saved without anyone calling `save`. The second one wasn't, because it happened outside a transaction, on an object that JPA no longer managed. Such an entity is called detached. Both surprise people, in opposite directions.
 
 ## Habits that pay off
 

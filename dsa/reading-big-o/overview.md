@@ -1,4 +1,6 @@
-Big O describes how the work grows when the input grows. O(n), said "order n", means that twice the input is about twice the work. O(n²) means that twice the input is about four times the work.
+> **Big O notation** describes how the time or memory an algorithm needs grows when its input grows.
+
+O(n), said "order n", means that twice the input is about twice the work. O(n²) means that twice the input is about four times the work.
 
 It doesn't tell you how many seconds something takes. That depends on the machine, the language and the data. Growth doesn't, and that's what makes it useful for comparing two ideas before you've written either.
 

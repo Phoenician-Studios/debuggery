@@ -1,3 +1,5 @@
+> A **dual write** is one action that has to change two systems, such as a database and a message queue, with no transaction that covers both. If the program stops between the two, they disagree.
+
 A library's website lends out e-books. When someone borrows one, it saves the loan in its database and then sends a message that makes another service email the download link. Once in a while the server is restarted between those two steps.
 
 ```ts

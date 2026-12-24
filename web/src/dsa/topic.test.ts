@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { levels } from '../bug-hunt/catalog.ts';
 import { findLesson } from '../lessons/catalog.ts';
+import { opensWithDefinition } from '../lessons/definition.ts';
 import { findProblem } from '../problems/catalog.ts';
 import { getsNoEasier } from '../learn/depth.ts';
 import { loadTopicContent, topics } from './catalog.ts';
@@ -63,6 +64,15 @@ describe('the topics', () => {
   it('only point to problems that exist', () => {
     const ids = topics.flatMap(({ problems }) => problems);
     expect(ids.filter((id) => !findProblem(id))).toEqual([]);
+  });
+
+  it('open with a definition', async () => {
+    const without = await Promise.all(
+      topics.map(async ({ id }) =>
+        opensWithDefinition((await loadTopicContent(id)).overviewHtml) ? [] : [id],
+      ),
+    );
+    expect(without.flat()).toEqual([]);
   });
 
   it('only link to lessons that exist', async () => {

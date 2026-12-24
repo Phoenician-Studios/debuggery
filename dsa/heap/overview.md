@@ -1,6 +1,6 @@
-A heap keeps its smallest item on top and makes no promise about the rest. That's less work than sorting, and it's enough when the only question is "what's next?". It's the usual way to build a priority queue: a hospital waiting room, a list of timers, the next town to visit in a route planner.
+> A **heap** is a tree where every parent is smaller than its children, or equal to them, so the smallest item is always on top. That's a min-heap. A max-heap is the other way round, with the largest on top.
 
-Picture a tree where every parent is smaller than its children, or equal to them. The two children of a node can be in any order. Turn the rule around and you have a max-heap, with the largest on top.
+It makes no promise about the rest, and the two children of a node can be in any order. That's less work than sorting, and it's enough when the only question is "what's next?". A heap is the usual way to build a priority queue: a hospital waiting room, a list of timers, the next town to visit in a route planner.
 
 ## What matters most
 

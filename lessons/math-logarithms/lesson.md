@@ -1,3 +1,5 @@
+> A **logarithm** says how many times you have to multiply a base by itself to reach a number. With base 2, it's also how many times you can halve that number before you get to 1.
+
 The last release worked, this one doesn't, and there are 1,000 commits in between. Testing them one by one would take all week. `git bisect` checks the middle one, throws away the half that can't contain the culprit, and does it again. How many builds is that?
 
 ```ts

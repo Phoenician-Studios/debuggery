@@ -1,4 +1,6 @@
-A recipe site shows its ten most popular recipes on every page. Working out the list takes the database a while, and it hardly changes in an hour. So the site keeps a copy of the answer in memory and hands that out. That's a cache.
+> A **cache** is a copy of data kept where it's quicker to reach than the original, so the same answer doesn't have to be fetched or worked out every time.
+
+A recipe site shows its ten most popular recipes on every page. Working out the list takes the database a while, and it hardly changes in an hour. So the site keeps a copy of the answer in memory and hands that out.
 
 What counts is how often the cache has the answer, which is called its hit rate. The database gets everything else.
 

@@ -1,4 +1,6 @@
-A type such as `string | null` says a value could be either one. Before you can use it as a string, you have to rule out the `null`. When you write that check, TypeScript follows along and narrows the type.
+> **Narrowing** is how TypeScript works out a more specific type for a value from a check in your code, such as `typeof value === 'string'`.
+
+A type such as `string | null` says a value could be either one. Before you can use it as a string, you have to rule out the `null`.
 
 ```ts
 function initials(name: string | null): string {

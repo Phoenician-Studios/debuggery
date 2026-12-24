@@ -1,4 +1,6 @@
-Loading something by hand takes a signal for the data, one for the error, one for "is loading", and code that ignores answers to old questions. `resource` does all of it. You say what the request depends on and how to load it. When the signals it depends on change, it loads again.
+> A **resource** is Angular's way to load data into signals. It holds the value, the error and whether it's still loading, and it loads again when the signals it depends on change.
+
+Doing that by hand takes a signal for each, and code that ignores answers to old questions. With `resource`, you say what the request depends on and how to load it.
 
 ```ts
 import { Component, resource, signal } from '@angular/core';

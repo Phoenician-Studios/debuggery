@@ -1,4 +1,6 @@
-You don't need math to work out most costs. Find the line that runs most often and ask how many times it runs. A handful of rules gets you there.
+> The **time complexity** of a piece of code is how many times its most repeated line runs, expressed in the size of the input.
+
+You don't need math to work out most of them. Find the line that runs most often and ask how many times it runs. A handful of rules gets you there.
 
 ## In order
 

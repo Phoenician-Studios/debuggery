@@ -4,7 +4,7 @@
   "order": 15,
   "stage": "putting-it-together",
   "buildsOn": ["system-circuit-breakers", "system-load-balancing"],
-  "title": "Knowing it's healthy",
+  "title": "Monitoring and SLOs",
   "summary": "What to measure, how good is good enough, and when to wake someone up.",
   "terms": ["SLO", "error budget", "alerts", "observability"],
   "minutes": 9,

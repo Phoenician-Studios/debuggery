@@ -1,3 +1,5 @@
+> **Message ordering** is the guarantee that messages are handled in the order they were sent. A queue with several workers doesn't give it to you unless you arrange for it.
+
 You turn your heating up from your phone: 18 degrees, no, 22. The app shows 22. An hour later the house is cold, and the thermostat says 18.
 
 Each change was sent as a message, and two workers were taking messages from the queue. The one that got "18" was a little slower.

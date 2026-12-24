@@ -1,4 +1,6 @@
-JUnit is what nearly every Java project tests with. A test is a method with `@Test` in an ordinary class. It passes if it ends normally, and fails if it throws. The `assert` methods throw when something isn't what you expected.
+> **JUnit** is the testing framework that nearly every Java project uses. A test is a method marked `@Test`, which passes if it ends normally and fails if it throws.
+
+Tests go in ordinary classes. The `assert` methods throw when something isn't what you expected.
 
 Your build tool runs the tests with `mvn test` or `gradle test`. The lines under these examples have a ✓ or a ✗ for each one.
 

@@ -1,4 +1,6 @@
-A controller maps an address and a method, such as `GET /trails/7`, to one of your methods. Spring reads the values out of the request, calls the method, and turns what you return into JSON.
+> A **REST controller** is a class whose methods answer HTTP requests with data, usually JSON. In Spring, annotations such as `@GetMapping("/trails/{id}")` connect an HTTP method and an address to one of its methods.
+
+Spring reads the values out of the request, calls the method, and turns what you return into JSON.
 
 The example starts the application and then calls it over HTTP, the way a browser would.
 

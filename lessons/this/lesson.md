@@ -1,4 +1,6 @@
-In most languages, `this` belongs to the class a method is written in. In JavaScript it belongs to the call. Look at what's to the left of the dot when the function is called.
+> **`this`** is a value that JavaScript sets each time a function is called, usually to the object it was called on. It depends on how the function is called, not on where it's written.
+
+In most languages, `this` belongs to the class a method is written in. Here, look at what's to the left of the dot when the function is called. Arrow functions are the exception, because they use the `this` of the code around them.
 
 ```ts
 const lamp = {

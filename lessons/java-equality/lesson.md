@@ -1,4 +1,6 @@
-`==` on two objects asks whether they are the same object. `equals` asks whether they mean the same thing. Most of the time you want `equals`.
+> **Equality** in Java comes in two kinds. `==` is true when two references point to the same object, and `equals` is true when two objects represent the same value.
+
+Most of the time you want `equals`. Primitives such as `int` aren't objects, so for those `==` compares the values.
 
 ```java
 void main() {

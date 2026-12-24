@@ -1,4 +1,6 @@
-When every step costs the same, a breadth-first search finds the shortest path. Once roads have lengths, tickets have prices or connections have delays, a route with more steps can be cheaper. These two algorithms handle that. Both keep the best distance known so far for every place, and improve it whenever they find a better way.
+> A **shortest path algorithm** finds the cheapest route between two nodes of a graph whose edges have different costs. Dijkstra's algorithm and Bellman-Ford are the best known.
+
+When every step costs the same, a breadth-first search is enough. Once roads have lengths, tickets have prices or connections have delays, a route with more steps can be cheaper. Both algorithms keep the best distance known so far for every place, and improve it whenever they find a better way.
 
 ## When to reach for it
 

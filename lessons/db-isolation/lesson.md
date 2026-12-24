@@ -1,6 +1,8 @@
+> An **isolation level** is the setting that decides how much a transaction notices of what other transactions do while it runs.
+
 A transaction groups steps, so that they all happen or none do. It starts with `begin`. `commit` makes its changes final and shows them to everyone, and `rollback` throws them away.
 
-Your transaction isn't alone. The isolation level decides how much it notices of what others do while it runs. PostgreSQL starts you on the most relaxed one it has, `read committed`, and so do many other databases.
+PostgreSQL starts you on the most relaxed level it has, `read committed`, and so do many other databases.
 
 There, every statement sees whatever has been committed when that statement starts. Ask the same thing twice and you can get two answers. In the example, somebody makes a report while the front desk takes a new booking.
 
@@ -33,9 +35,9 @@ Report:
 Report: COMMIT
 ```
 
-For a page that shows one list, that's fine. For a report whose total has to match its rows, it isn't.
+The second count includes a row that wasn't there the first time. That's called a phantom read. When a row you've already read has a different value the second time, it's a non-repeatable read. For a page that shows one list, that's fine. For a report whose total has to match its rows, it isn't.
 
-You never see changes that haven't been committed. PostgreSQL doesn't do that at any level.
+Reading changes that haven't been committed yet is called a dirty read. PostgreSQL doesn't allow that at any level.
 
 ## repeatable read: one moment in time
 
@@ -170,11 +172,11 @@ Ben's transaction failed. When he tries again, he'll see that he's the only one 
 
 ## Choosing
 
-| Level             | What can still surprise you               | What your code has to do |
-| ----------------- | ----------------------------------------- | ------------------------ |
-| `read committed`  | Two reads disagree, updates get lost      | Lock, or update in place |
-| `repeatable read` | Rules that span several rows (write skew) | Retry on that error      |
-| `serializable`    | Nothing                                   | Retry on that error      |
+| Level             | What can still surprise you                          | What your code has to do |
+| ----------------- | ---------------------------------------------------- | ------------------------ |
+| `read committed`  | Non-repeatable reads, phantom reads and lost updates | Lock, or update in place |
+| `repeatable read` | Write skew                                           | Retry on that error      |
+| `serializable`    | Nothing                                              | Retry on that error      |
 
 Most applications stay on the default and protect the few places that matter with a constraint, a single `update` or `for update`. Reach for `serializable` when a rule covers several rows and you can't write it as a constraint.
 

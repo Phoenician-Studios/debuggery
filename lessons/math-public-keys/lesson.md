@@ -1,3 +1,5 @@
+> A **key exchange** is how two computers agree on a shared secret over a connection that anyone can read. Each keeps a private number, sends a value made from it, and combines what it receives with its own number to arrive at the same key.
+
 Your laptop is on the café's Wi-Fi, and you open a website you've never visited. The two agree on a secret key to encrypt everything, and every message they send to agree on it can be read by the whole café. How can they share a secret when nobody lets them whisper?
 
 ## Easy one way, hard the other

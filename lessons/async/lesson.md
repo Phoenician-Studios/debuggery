@@ -1,4 +1,6 @@
-Asking a server for something takes time, and JavaScript doesn't stop the page while it waits. A function that takes time returns a `Promise`, which stands for a result that isn't here yet. `await` pauses your function until the result arrives, and lets everything else carry on.
+> A **promise** is an object that stands for the result of work that hasn't finished yet. `await` pauses an `async` function until the promise has its result, and lets other code run in the meantime.
+
+Asking a server for something takes time, and JavaScript doesn't stop the page while it waits. Until the answer is there, the promise is pending. Then it's either fulfilled with a value or rejected with an error.
 
 ```ts
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

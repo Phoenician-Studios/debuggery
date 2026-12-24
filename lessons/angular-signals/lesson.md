@@ -1,4 +1,6 @@
-A signal is a value in a box. You read it by calling it, and change it with `set` or `update`. Angular notes who reads each signal, so when it changes, only what depends on it is updated.
+> A **signal** is a value that keeps track of who reads it, so when it changes, Angular updates only what depends on it.
+
+You read a signal by calling it, and change it with `set` or `update`.
 
 `computed` makes a signal out of other signals. It works out its value the first time someone reads it, and remembers the answer until something it read has changed.
 

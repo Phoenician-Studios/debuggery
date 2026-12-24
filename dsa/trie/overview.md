@@ -1,4 +1,6 @@
-A trie keeps words by their letters. Every node is one letter further into a word, so "car", "card" and "care" share the same first three steps. The name comes from "retrieval" and is usually said "try".
+> A **trie**, or prefix tree, is a tree that stores words letter by letter, so words with the same beginning share the same path from the root.
+
+"car", "card" and "care" share their first three steps. The name comes from "retrieval" and is usually said "try".
 
 A hash map can tell you whether it holds "card". It can't tell you which words start with "car" without looking at all of them. A trie walks three steps and everything below is your answer. That makes it a good fit for suggestions while someone types, routes in a web framework, and phone number prefixes.
 

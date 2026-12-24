@@ -1,4 +1,6 @@
-Most bugs in reactive code come from one thing: a `Mono` that nobody subscribes to does nothing, and says nothing.
+> **Subscribing** is what starts the work that a `Mono` or `Flux` describes. Most bugs in reactive code come from a step that nobody subscribes to.
+
+Such a step doesn't run, and there's no error to tell you.
 
 ```java
 import java.util.*;
