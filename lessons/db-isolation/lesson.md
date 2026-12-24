@@ -11,12 +11,12 @@ Full isolation would mean that every transaction behaves as if it ran alone. Tha
 
 Each level allows fewer of them:
 
-| Level              | What can still happen                                           |
-| ------------------ | --------------------------------------------------------------- |
-| `read uncommitted` | All four                                                        |
-| `read committed`   | Non-repeatable reads, phantom reads and serialization anomalies |
-| `repeatable read`  | Phantom reads and serialization anomalies                       |
-| `serializable`     | None of them                                                    |
+| Level            | What can still happen                                           |
+| ---------------- | --------------------------------------------------------------- |
+| Read uncommitted | All four                                                        |
+| Read committed   | Non-repeatable reads, phantom reads and serialization anomalies |
+| Repeatable read  | Phantom reads and serialization anomalies                       |
+| Serializable     | None of them                                                    |
 
 That's what the SQL standard says. A database may be stricter, and PostgreSQL is: it never allows dirty reads, and its `repeatable read` allows no phantom reads.
 
