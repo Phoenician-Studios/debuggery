@@ -5,12 +5,13 @@ import type { NextStop } from '../galaxy/nextStop.ts';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { Report } from '../parts/Report.tsx';
+import { trackHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { BuggyLine } from './BuggyLine.tsx';
 import { CodeFile } from './CodeFile.tsx';
 import { ConfirmLine } from './ConfirmLine.tsx';
-import { comfortAfter, describeLatest } from './feedback.ts';
+import { comfortAfter, describeLatest, isStuck } from './feedback.ts';
 import { FixChoices } from './FixChoices.tsx';
 import { FixPanel } from './FixPanel.tsx';
 import { FixTabPanel, FixTabs, type FixTab } from './FixTabs.tsx';
@@ -180,6 +181,12 @@ export function LevelScreen({
                 {comfort && <MissPhrase />}
                 {describeLatest(round, isScored)}
                 {comfort && <span className="feedback__comfort"> {comfort}</span>}
+                {isStuck(round.moves) && (
+                  <span className="feedback__comfort">
+                    {' '}
+                    Stuck? <a href={trackHref('debugging')}>Learn how to find a bug</a>
+                  </span>
+                )}
               </span>
             </p>
           </div>
