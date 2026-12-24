@@ -4,7 +4,7 @@ import {
   resultText,
   type KeyValueStore,
 } from '../bug-hunt/progress.ts';
-import { reviewHref } from '../bug-hunt/useHashRoute.ts';
+import { reviewHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { lessonHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
@@ -18,6 +18,9 @@ export default function ReviewsScreen({ store }: { store: KeyValueStore }) {
   const bestScores = loadBestScores(store);
   return (
     <div className="practice-list practice-list--wide">
+      <a className="back-link" href={universeHref}>
+        ← Bug Hunt
+      </a>
       <h1 ref={headingRef} tabIndex={-1}>
         Code review
       </h1>

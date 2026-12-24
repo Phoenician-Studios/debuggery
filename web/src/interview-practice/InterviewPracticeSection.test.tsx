@@ -6,7 +6,12 @@ import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { reviewsHref } from '../bug-hunt/useHashRoute.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { interviews } from '../interviews/catalog.ts';
-import { interviewPlanHref, problemsHref, questionHref } from '../practice/practiceRoute.ts';
+import {
+  interviewPlanHref,
+  learnHref,
+  problemsHref,
+  questionHref,
+} from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
 import { questions } from './catalog.ts';
@@ -33,6 +38,7 @@ describe('the start of interview practice', () => {
     const { container } = open();
     expect(screen.getByRole('checkbox', { name: 'All subjects' })).toBeChecked();
     expect(screen.getByRole('status')).toHaveTextContent(`${questions.length} questions.`);
+    expect(link('← Learn')).toHaveAttribute('href', learnHref);
     expect(link(/^Go to the problems/)).toHaveAttribute('href', problemsHref);
     expect(link(/^Go to the code reviews/)).toHaveAttribute('href', reviewsHref);
     for (const { title } of interviews) {

@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inMemoryStore, persistBestScores, practicedScore } from '../bug-hunt/progress.ts';
-import { reviewHref } from '../bug-hunt/useHashRoute.ts';
+import { reviewHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { lessons } from '../lessons/catalog.ts';
 import { lessonHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -18,6 +18,7 @@ const first = required(reviews[0], 'a review');
 it('lists every pull request to review', async () => {
   const { container } = render(<ReviewsScreen store={inMemoryStore()} />);
   expect(screen.getByRole('heading', { name: 'Code review' })).toHaveFocus();
+  expect(screen.getByRole('link', { name: '← Bug Hunt' })).toHaveAttribute('href', universeHref);
   expect(screen.getAllByRole('listitem')).toHaveLength(reviews.length);
   expect(screen.getByRole('link', { name: new RegExp(first.title) })).toHaveAttribute(
     'href',
