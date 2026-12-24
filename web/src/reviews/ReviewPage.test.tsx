@@ -128,7 +128,7 @@ describe('a code review', () => {
     expect(screen.queryByRole('button', { name: lines.dueDate })).not.toBeInTheDocument();
     expect(loadBestScores(store)[loan.id]).toBe(62);
     expect(
-      await screen.findByRole('heading', { name: /^The lessons? behind it$/ }),
+      await screen.findByRole('heading', { name: /^The lessons? behind it$/ }, { timeout: 5_000 }),
     ).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });

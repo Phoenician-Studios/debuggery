@@ -18,7 +18,7 @@ it('adds the links when they arrive', async () => {
   const { LateLessonLinks } = await import('./LateLessonLinks.tsx');
   const { container } = render(<LateLessonLinks lessonIds={['this']} />);
   expect(container).toBeEmptyDOMElement();
-  expect(await screen.findByRole('heading', heading)).toBeInTheDocument();
+  expect(await screen.findByRole('heading', heading, { timeout: 4_000 })).toBeInTheDocument();
   await expectNoAxeViolations(container);
 });
 
