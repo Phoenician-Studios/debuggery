@@ -1,7 +1,12 @@
 import { reviewsHref } from '../bug-hunt/useHashRoute.ts';
 import { choiceAsText, type PlanChoice } from '../interview-plan/choice.ts';
 import { interviews } from '../interviews/catalog.ts';
-import { interviewHref, interviewPlanHref, problemsHref } from '../practice/practiceRoute.ts';
+import {
+  interviewHref,
+  interviewPlanHref,
+  learnHref,
+  problemsHref,
+} from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { QuestionSubject } from './question.ts';
 import { SubjectChoice } from './SubjectChoice.tsx';
@@ -35,6 +40,9 @@ export function InterviewPracticeScreen({
   const headingRef = usePageHeading();
   return (
     <div className="interview-practice">
+      <a className="back-link" href={learnHref}>
+        ← Learn
+      </a>
       <h1 ref={headingRef} tabIndex={-1}>
         Interview practice
       </h1>
