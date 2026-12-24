@@ -109,6 +109,16 @@ const plan = {
   isShort: false,
 };
 
+it('only has days without practice in plans of 30 minutes a day, and none without a question', () => {
+  const onlyReading = choices.flatMap(({ choice }) =>
+    planFor(choice)
+      .studyDays.filter((tasks) => tasks.every(({ item }) => item.activity === 'read'))
+      .map((tasks) => ({ choice, tasks })),
+  );
+  expect(onlyReading.every(({ choice }) => choice.minutesPerDay === 30)).toBe(true);
+  expect(onlyReading.every(({ tasks }) => tasks.some(({ item }) => item.questionId))).toBe(true);
+});
+
 describe('currentDay', () => {
   it('is the first day with something left to do', () => {
     expect(currentDay(plan, finished())).toBe(0);

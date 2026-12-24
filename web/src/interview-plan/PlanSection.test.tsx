@@ -89,6 +89,12 @@ describe('a plan', () => {
     expect(screen.getAllByText('Continue').length).toBeGreaterThan(0);
   });
 
+  it('says what to do with a day that’s only reading', () => {
+    openPlan({ ...firstChoice, minutesPerDay: 30 });
+    expect(screen.getAllByText(/^Only reading today/)).not.toHaveLength(0);
+    expect(within(day(1)).queryByText(/^Only reading today/)).not.toBeInTheDocument();
+  });
+
   it('repeats on the last day, starting with the marked questions', () => {
     saveMarks(store, { had: ['lesson/db-indexes'], again: ['lesson/java-equality'] });
     openPlan();

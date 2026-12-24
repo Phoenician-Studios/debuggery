@@ -84,8 +84,15 @@ function Day({ number, minutes, note, isOpen, children }: DayProps) {
 
 function StudyList({ day, finished }: { day: StudyDay<PlanPage>; finished: Finished }) {
   const withQuestion = day.flatMap(({ item }) => (item.questionId ? [item] : []));
+  const isOnlyReading = day.every(({ item }) => item.activity === 'read');
   return (
     <>
+      {isOnlyReading && (
+        <p>
+          Only reading today, so the questions at the end are your practice. Say each answer out
+          loud before you open its points.
+        </p>
+      )}
       <ol className="plan-list">
         {day.map((task) => (
           <TaskRow key={task.item.id} task={task} isDone={finished.isDone(task.item)} />
