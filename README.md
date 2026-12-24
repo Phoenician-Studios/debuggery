@@ -128,7 +128,7 @@ Each incident lives in `incidents/<id>/`:
 
 ## Blueprints
 
-A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening or morning against it in their browser. The first one is at `#/blueprints/ticket-sale`, and `#/labs` leads to it. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
+A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening or morning against it in their browser. There are two: a ticket sale at `#/blueprints/ticket-sale` and a link shortener at `#/blueprints/short-links`. `#/labs` leads to both. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
 
 The shared simulation is in `web/src/blueprints/engine/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. The page every Blueprint shares is in `web/src/blueprints/lab/`: the steps, the replay, the charts and the list of runs. Each Blueprint has a folder of its own with its model, targets and wording, and describes itself to that page with a `Lab` (see `ticketSaleLab.ts`). `designs.test.ts` there proves that the first design fails, that different good designs pass both rushes, and that each weak choice misses the target it should. Run it after changing any number in the model, and raise `modelVersion` in its `sessionFormat.ts` if designs now get other results ([ADR 0024](docs/adr/0024-a-lab-keeps-every-run-as-a-design.md)).
 
