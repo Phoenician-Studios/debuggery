@@ -1,7 +1,7 @@
 {
   "id": "closures",
   "track": "javascript",
-  "order": 10,
+  "order": 11,
   "stage": "values-and-functions",
   "title": "Closures",
   "summary": "How a function can keep its own private state between calls.",
