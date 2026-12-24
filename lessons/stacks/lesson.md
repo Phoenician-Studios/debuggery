@@ -1,4 +1,6 @@
-A stack is a list where you only touch one end. You put things on top and take them off the top, so the last thing in is the first thing out. An array with `push` and `pop` is all you need.
+> A **stack** is a collection where the last item added is the first one removed, known as LIFO. You push items onto the top and pop them off the top.
+
+In JavaScript, an array with `push` and `pop` is all you need.
 
 ```ts
 const undo: string[] = [];

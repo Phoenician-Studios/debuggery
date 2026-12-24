@@ -1,3 +1,5 @@
+> **Probability** is how likely something is, as a number from 0 (it never happens) to 1 (it always does).
+
 "It's a one-in-a-million bug" sounds like something you can ignore. Your service handles five million requests a day.
 
 To get the chance that it happens at least once, work out the chance that it never happens, and take that from 1. Each request goes well with a chance of 0.999999. For all of them to go well, multiply that by itself once for every request.

@@ -1,4 +1,6 @@
-"How slow is it?" can mean three things. What's the worst that can happen? What happens on a normal day? And what does it come to if you do it a thousand times? Big O can describe any of them, so say which one you mean.
+> The **worst case** is the most work an operation can take, and the **average case** is what it takes on typical data. The **amortized cost** is the cost per operation when you spread the total over many of them.
+
+"How slow is it?" can mean any of the three. Big O can describe each of them, so say which one you mean.
 
 ## What matters most
 

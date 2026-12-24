@@ -4,7 +4,7 @@
   "order": 10,
   "stage": "patterns",
   "buildsOn": ["stacks"],
-  "title": "Recursion: functions that call themselves",
+  "title": "Recursion",
   "summary": "How to handle things inside things, however deep they go.",
   "minutes": 6,
   "concepts": ["recursion"]

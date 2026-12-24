@@ -1,8 +1,10 @@
-Context hands a value to every component below, without passing it through all the ones in between. You make one with `createContext`, put `<Theme value={...}>` around part of the page, and read it anywhere inside with `use(Theme)`. The part that gives the value is called the provider. It suits things many places need and that seldom change: the theme, the language, who is signed in.
+> **Context** is React's way to give a value to every component below a provider, without passing it through the props of all the ones in between.
 
-When the value changes, every component that reads it draws again, even if it's wrapped in `memo`. And "changes" means a different object.
+You make one with `createContext`, put `<Theme value={...}>` around part of the page, and read it anywhere inside with `use(Theme)`. The part that gives the value is the provider. Context suits things many places need and that seldom change: the theme, the language, who is signed in.
 
-The example has two contexts with the same name in them. `Loose` gets a new object on each draw, and `Steady` keeps the same one with `useMemo`.
+When the value changes, every component that reads it renders again, even if it's wrapped in `memo`. And "changes" means a different object.
+
+The example has two contexts with the same name in them. `Loose` gets a new object on each render, and `Steady` keeps the same one with `useMemo`.
 
 ```tsx
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -34,7 +36,7 @@ function Providers({ children }: { children: ReactNode }) {
   );
 }
 
-console.log('first draw');
+console.log('first render');
 render(
   <Providers>
     <LooseName />
@@ -46,18 +48,18 @@ fireEvent.click(screen.getByRole('button'));
 ```
 
 ```output
-first draw
+first render
   loose: Ines
   steady: Ines
 after a click that changes neither
   loose: Ines
 ```
 
-The name never changed, and still everyone who reads `Loose` had to draw. `use(Context)` is the newer way to write `useContext(Context)`, and can also be called inside an `if`.
+The name never changed, and still everyone who reads `Loose` had to render. `use(Context)` is the newer way to write `useContext(Context)`, and can also be called inside an `if`.
 
 ## Split what changes from what doesn't
 
-Often the same context holds a value and the function that changes it. A component that only needs the function then draws again for every new value. Give them a context each. The setter from `useState` and `dispatch` from `useReducer` are always the same function.
+Often the same context holds a value and the function that changes it. A component that only needs the function then renders again for every new value. Give them a context each. The setter from `useState` and `dispatch` from `useReducer` are always the same function.
 
 ```tsx
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -78,13 +80,13 @@ function CountProvider({ children }: { children: ReactNode }) {
 
 function Total() {
   const count = use(Count);
-  console.log(`total draws: ${count}`);
+  console.log(`total renders: ${count}`);
   return <p>{count}</p>;
 }
 
 function AddButton() {
   const addOne = use(AddOne);
-  console.log('button draws');
+  console.log('button renders');
   return <button onClick={addOne}>Add</button>;
 }
 
@@ -98,9 +100,9 @@ fireEvent.click(screen.getByRole('button'));
 ```
 
 ```output
-total draws: 0
-button draws
-total draws: 1
+total renders: 0
+button renders
+total renders: 1
 ```
 
 ## Do you need it?
@@ -108,6 +110,6 @@ total draws: 1
 - **Two levels down**: pass a prop. It's plain to see where the value comes from.
 - **Many levels that don't use it**: try passing a finished piece as `children` first. The component at the top can then give it the value directly.
 - **Data from a server**: use a library such as TanStack Query. It shares and also caches, reloads and handles errors.
-- **State that changes often and is read in many places**, such as an editor's document: use a small store such as Zustand. A component there picks the part it needs, and draws only when that part changes.
+- **State that changes often and is read in many places**, such as an editor's document: use a small store such as Zustand. A component there picks the part it needs, and renders only when that part changes.
 
 Put the provider as low as you can. State that only the checkout uses doesn't belong around the whole application.

@@ -4,7 +4,7 @@
   "order": 14,
   "stage": "tests",
   "buildsOn": ["async", "testing"],
-  "title": "Replacing the clock and the server",
+  "title": "Test doubles: stubs, fakes and mocks",
   "summary": "Testing code that depends on the time, chance or somebody else's service.",
   "terms": ["mocks", "stubs"],
   "minutes": 6,

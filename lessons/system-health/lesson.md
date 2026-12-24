@@ -1,3 +1,5 @@
+> **Monitoring** is measuring whether a system does what people need from it. A **service level objective** (SLO) is the target you set for that, such as "99.9% of sign-ins succeed".
+
 For forty minutes nobody could sign in to a language-learning app. Every light on the team's dashboard was green: all the servers were up, and they were hardly busy. They were hardly busy because nobody could get in. The team found out from a post by an angry teacher.
 
 The dashboard answered "are the machines running?" The question that matters is "are people getting what they came for?" So measure it where they'd notice: did the request work, and was it quick enough?

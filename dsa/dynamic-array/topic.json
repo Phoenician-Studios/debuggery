@@ -2,7 +2,7 @@
   "id": "dynamic-array",
   "order": 7,
   "depth": "basics",
-  "title": "Dynamic arrays",
+  "title": "Arrays",
   "summary": "Items side by side in memory, with room to grow.",
   "minutes": 8,
   "problems": ["mailing-batches"],

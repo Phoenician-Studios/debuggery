@@ -1,3 +1,5 @@
+> **System design** is deciding what parts a system has, how they work together and what each choice costs, so that the system does what's required of it.
+
 "Design a site for a network of garden weather stations." You have a whiteboard, an hour and four people looking at you. Where do you start?
 
 Most people start by drawing boxes. Then someone asks what happens when a station loses its connection, and the drawing has no answer, because nobody asked what the site has to promise.
@@ -147,11 +149,11 @@ And how would you know? Watch the share of stations whose latest reading is over
 
 ## Where each step goes deeper
 
-- **Requirements:** [Knowing it's healthy](#/lessons/system-health) turns a promise into a number you can check.
-- **Rough numbers:** [Numbers before boxes](#/lessons/system-estimating) does the sums for a bigger site.
-- **API and data:** [Splitting the data up](#/lessons/system-splitting-data) shows what happens when the calls and the data don't match.
-- **Overall design:** [More than one server](#/lessons/system-load-balancing), [Caching](#/lessons/system-caching) and [Queues](#/lessons/system-queues) are the boxes you'll reach for most, with what each one costs.
-- **Bottlenecks and trade-offs:** [Timeouts and retries](#/lessons/system-retries) and [Messages out of order](#/lessons/system-message-order) cover two of the most common ways.
+- **Requirements:** [Monitoring and SLOs](#/lessons/system-health) turns a promise into a number you can check.
+- **Rough numbers:** [Back-of-the-envelope estimation](#/lessons/system-estimating) does the sums for a bigger site.
+- **API and data:** [Sharding](#/lessons/system-splitting-data) shows what happens when the calls and the data don't match.
+- **Overall design:** [Load balancing](#/lessons/system-load-balancing), [Caching](#/lessons/system-caching) and [Message queues](#/lessons/system-queues) are the boxes you'll reach for most, with what each one costs.
+- **Bottlenecks and trade-offs:** [Timeouts and retries](#/lessons/system-retries) and [Message ordering](#/lessons/system-message-order) cover two of the most common ways.
 
 ## What to weigh up
 

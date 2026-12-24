@@ -4,7 +4,7 @@
   "order": 14,
   "stage": "systems-and-models",
   "buildsOn": ["math-remainders", "math-logarithms"],
-  "title": "How strangers share a secret",
+  "title": "Key exchange",
   "summary": "The remainders that let a browser and a server agree on a key in public.",
   "minutes": 7,
   "concepts": ["public-keys"]

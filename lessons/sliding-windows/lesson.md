@@ -1,4 +1,6 @@
-Plenty of questions ask about a stretch of items in a row: the wettest week, the longest run of good days. The slow answer adds up every possible stretch from scratch. But two stretches next to each other are almost the same, so you can move from one to the next by adding what comes in and removing what drops out.
+> A **sliding window** is a technique for questions about a run of consecutive items. It keeps the result for one run and updates it as the run moves, by adding the item that comes in and removing the one that drops out.
+
+Plenty of interview questions ask about one: the wettest week, the longest run of good days. The slow answer adds up every possible run from scratch. With a window, each item comes in once and drops out once, so the work is O(n).
 
 ## When the length is fixed
 

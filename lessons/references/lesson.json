@@ -3,7 +3,7 @@
   "track": "javascript",
   "order": 1,
   "stage": "values-and-functions",
-  "title": "Copies and references",
+  "title": "References and copies",
   "summary": "Why changing one array can change another, and how to stop it.",
   "terms": ["aliasing", "shallow copy", "deep copy", "structuredClone"],
   "minutes": 5,

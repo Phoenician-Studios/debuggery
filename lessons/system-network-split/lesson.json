@@ -4,7 +4,7 @@
   "order": 12,
   "stage": "when-data-is-in-two-places",
   "buildsOn": ["system-replicas"],
-  "title": "When the network splits",
+  "title": "Network partitions and the CAP theorem",
   "summary": "Two halves of a system that both work and can't hear each other.",
   "terms": ["CAP theorem", "quorum", "CRDT"],
   "minutes": 8,

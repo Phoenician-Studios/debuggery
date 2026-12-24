@@ -1,4 +1,6 @@
-A video file says it's 3,725 seconds long, and the player has to show 1:02:05. That takes a division and what's left over from it.
+> A **remainder** is what's left over when you divide one whole number by another. The `%` operator gives you the remainder, and is often called **modulo**.
+
+A video file says it's 3,725 seconds long, and the player has to show 1:02:05. That takes a division and a remainder.
 
 Divide 17 by 5 and you get 3, with 2 left over. `Math.floor(17 / 5)` gives you the 3, and `17 % 5` gives you the 2. Doing that with 3600 and then 60 splits the seconds up.
 

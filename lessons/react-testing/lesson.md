@@ -1,3 +1,5 @@
+> **React Testing Library** is a library for testing components the way people use them: find something on the page, interact with it, and check what the page shows.
+
 A person using your page doesn't know about state, props or class names. They see a button that says "Add", and they press it. If your tests do the same, they break when the page breaks, and keep working when you rewrite the component.
 
 Testing Library is built around that. `getByRole` finds things the way a screen reader names them. `userEvent` types and clicks like a person does, with every key press and focus change on the way. `fireEvent`, which other lessons use to stay short, sends one single event.

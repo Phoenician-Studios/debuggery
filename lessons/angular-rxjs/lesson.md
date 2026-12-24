@@ -1,4 +1,6 @@
-A promise gives you one answer. An observable can give you many over time, and does nothing until someone subscribes. Angular uses them for HTTP requests, route changes and form values.
+> An **observable** is a source of values that arrive over time, and it does nothing until something subscribes to it. **RxJS** is the library that provides observables and the operators to combine and change them.
+
+A promise gives you one answer, and an observable can give you many. Angular uses them for HTTP requests, route changes and form values.
 
 ```ts
 import { Observable } from 'rxjs';

@@ -1,3 +1,5 @@
+> A **percentile** is the value that a given share of the measurements don't go above. If the 95th percentile of a page's load time (p95) is 2 seconds, 95% of the requests took 2 seconds or less.
+
 The dashboard says a page takes 261 ms on average, and support keeps hearing that it takes seconds. Both are right. Here are twenty requests to that page.
 
 ```ts

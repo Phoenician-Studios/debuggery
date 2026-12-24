@@ -1,4 +1,6 @@
-Data goes down through inputs, and news comes back up through outputs. A component that only uses those two can be used anywhere, because it knows nothing about its parent.
+> An **input** is a value that a parent component passes down to its child. An **output** is an event that the child sends up to its parent.
+
+A component that only uses those two can be used anywhere, because it knows nothing about its parent.
 
 ```ts
 import { Component, input, output, signal } from '@angular/core';

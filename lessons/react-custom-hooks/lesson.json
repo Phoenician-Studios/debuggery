@@ -4,7 +4,7 @@
   "order": 7,
   "stage": "real-screens",
   "buildsOn": ["react-effects"],
-  "title": "Your own hooks",
+  "title": "Custom hooks",
   "summary": "Sharing behavior between components, and the rules hooks depend on.",
   "terms": ["custom hooks"],
   "minutes": 6,

@@ -3,7 +3,7 @@
   "kind": "algorithm",
   "order": 19,
   "depth": "everyday",
-  "title": "Searching a graph",
+  "title": "Breadth-first and depth-first search",
   "summary": "Two ways to walk through everything you can reach.",
   "terms": ["BFS", "DFS", "breadth-first", "depth-first"],
   "minutes": 10,

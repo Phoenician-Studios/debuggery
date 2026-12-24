@@ -1,6 +1,8 @@
-`@Transactional`, `@Cacheable`, `@Async` and `@PreAuthorize` all work the same way. Spring doesn't change your class. It makes another object that looks like yours, and gives that to everyone who asks. The stand-in does the extra work and then calls the real one. It's called a proxy.
+> A **proxy** is an object that stands in front of another one and has the same methods, so it can do extra work before or after passing a call on. Spring uses proxies for annotations such as `@Transactional` and `@Cacheable`.
 
-That explains the most confusing thing about these annotations: a call only gets the extra work if it goes through the proxy.
+Spring doesn't change your class. It creates a proxy for it, and injects the proxy wherever your bean is asked for. `@Async` and `@PreAuthorize` work this way too. Adding behavior around methods from the outside is called aspect-oriented programming (AOP).
+
+A call only gets the extra work if it goes through the proxy. When a method calls another one of the same object, it doesn't. That's called self-invocation, and it's the usual reason why one of these annotations seems to do nothing.
 
 The example uses `@Cacheable`. It keeps what a method returned, and the next time somebody asks with the same argument, it returns that without running the method.
 
@@ -60,7 +62,7 @@ called from inside
   drawing Oslo
 ```
 
-Rome was drawn once, and the second call got it from the cache. Oslo was drawn twice. Inside `drawTwice`, `draw(city)` means `this.draw(city)`, and `this` is the real object. The proxy never heard about it.
+Rome was drawn once, and the second call got it from the cache. Oslo was drawn twice. Inside `drawTwice`, `draw(city)` means `this.draw(city)`, and `this` is the real object, so the call doesn't go through the proxy.
 
 ## Getting it right
 

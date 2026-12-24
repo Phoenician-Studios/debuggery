@@ -1,3 +1,5 @@
+> **Concurrency** is having several operations in progress at the same time. A **concurrency limit** caps how many, so that a large batch of requests doesn't overwhelm the server that has to answer them.
+
 `Promise.all` starts everything together. That's perfect for three requests, and unkind for three thousand: the server may refuse you, and one failure throws away all the answers.
 
 ## Keep what worked

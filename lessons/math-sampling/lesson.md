@@ -1,3 +1,5 @@
+> An **A/B test** shows two versions of something to two random groups and compares the results. A difference is **statistically significant** when luck alone would rarely produce one that large.
+
 You try a new sign-up button. A thousand people see the old one and 100 of them click. Another thousand see the new one and 115 click. That's 15% more clicks. Do you ship it?
 
 ## The same button twice

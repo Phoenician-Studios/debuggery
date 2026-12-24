@@ -1,4 +1,6 @@
-Two services inject each other. To create the first, Angular needs the second. To create the second, it needs the first. It can't start anywhere, so it stops and says so.
+> A **circular dependency** is when two or more services need each other, directly or through others, so none of them can be created first.
+
+Say two services inject each other. To create the first, Angular needs the second. To create the second, it needs the first. So it stops with an error.
 
 ```ts
 import { Component, forwardRef, inject, Injectable } from '@angular/core';

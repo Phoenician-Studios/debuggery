@@ -1,6 +1,8 @@
-Java removes an object once nothing can reach it any more. It starts from what's certainly in use, which is mainly static fields and the local variables of running threads, and follows every reference from there. A leak is an object you're finished with that is still on one of those paths.
+> **Garbage collection** is how Java frees memory: it removes objects that the running program can no longer reach. A **memory leak** is an object the program is finished with that can still be reached, so it's never removed.
 
-It shows as a service that needs a restart every few days, or as an `OutOfMemoryError` in a place that has nothing to do with it.
+The collector starts from what's certainly in use, called the roots, which are mainly static fields and the local variables of running threads. It follows every reference from there, and whatever it can't reach is removed.
+
+A leak shows as a service that needs a restart every few days, or as an `OutOfMemoryError` in a place that has nothing to do with it.
 
 ## A static map
 

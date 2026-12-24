@@ -1,4 +1,6 @@
-A comparator answers one question about two values: which comes first? You rarely have to write one by hand. Say what to compare by, and what to do about ties.
+> A **comparator** is an object that decides the order of two values. Its `compare` method returns a negative number when the first comes before the second, a positive number when it comes after, and zero when they rank the same.
+
+You rarely have to write `compare` by hand. Say what to compare by, and what to do about ties.
 
 ```java
 record Runner(String name, int age, double seconds) {}

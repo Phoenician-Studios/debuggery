@@ -1,4 +1,6 @@
-You never free memory in JavaScript. The garbage collector, a part of the engine that runs now and then, removes whatever your running code can no longer reach. A leak is something you're done with that can still be reached, because something forgot to let go.
+> A **memory leak** is memory a program no longer needs but never frees. In JavaScript, that means an object you're done with that can still be reached, because something still refers to it.
+
+You never free memory yourself. The garbage collector, a part of the engine that runs now and then, removes whatever your running code can no longer reach.
 
 The usual sign is a page or a server that gets slower over hours, and is fine again after a restart.
 

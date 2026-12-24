@@ -4,7 +4,7 @@
   "order": 8,
   "stage": "real-screens",
   "buildsOn": ["react-state", "react-effects"],
-  "title": "Testing components",
+  "title": "Testing React components",
   "summary": "Find things the way people do, and wait for what comes later.",
   "minutes": 7,
   "concepts": ["testing", "components", "async"]

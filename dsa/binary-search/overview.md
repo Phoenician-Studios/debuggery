@@ -1,4 +1,6 @@
-To find a name in a printed phone book, you open it in the middle and see which half the name must be in. Then you do the same with that half. Binary search does exactly this. It works because the list is sorted, so one look rules out everything on one side.
+> **Binary search** finds a value in a sorted list by looking at the middle item and throwing away the half that can't contain it, again and again, until the value is found or nothing is left.
+
+It's how you'd look up a name in a printed phone book. It only works because the list is sorted. A million items take about 20 steps.
 
 ## When to reach for it
 

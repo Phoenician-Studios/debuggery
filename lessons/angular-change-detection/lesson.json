@@ -4,7 +4,7 @@
   "order": 8,
   "stage": "when-it-surprises-you",
   "buildsOn": ["angular-signals", "angular-components"],
-  "title": "Why didn't the page update?",
+  "title": "Change detection",
   "summary": "How Angular decides which components to look at again.",
   "terms": ["OnPush"],
   "minutes": 6,

@@ -1,3 +1,5 @@
+> A **load balancer** is a server that spreads incoming requests over several other servers, so that no single one has to handle them all.
+
 A forum has grown, so it gets a second server, with a load balancer in front that sends each request to one of the two. That evening people complain that they keep getting signed out. They reload and they're back in. They reload again and they're out.
 
 The forum remembers who's signed in, and it remembers it in the server's memory.
@@ -99,7 +101,7 @@ All three servers share that database. When it stumbles, they all fail the check
 
 ## What to weigh up
 
-- **How many can you lose?** With three servers at 80%, losing one leaves two that would need to run at 120%. Leave enough room for one to go. [Why busy servers slow down](#/lessons/math-queues) shows why you want even more room than that.
+- **How many can you lose?** With three servers at 80%, losing one leaves two that would need to run at 120%. Leave enough room for one to go. [Queueing: why busy servers slow down](#/lessons/math-queues) shows why you want even more room than that.
 - **Let a server finish.** Before a restart, stop sending it new requests and wait for the ones it has. Otherwise every release drops a few.
 - **Start gently.** A server that has just started has cold caches. Give it a small share at first.
 - **Who balances the load balancer?** One of them is one thing that can fail. The ones you rent usually come as several. If you run your own, run two.

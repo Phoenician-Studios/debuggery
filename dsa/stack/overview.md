@@ -1,4 +1,6 @@
-A stack only lets you touch one end, called the top. You push items on and pop them off, so they come back in the opposite order from how they went in. That's all it does, and it suits anything that nests: undo history, brackets, folders in folders, functions calling functions.
+> A **stack** is a collection where the last item added is the first one removed, known as LIFO. You push items onto the top and pop them off the top.
+
+Items come back in the opposite order from how they went in. That suits anything that nests: undo history, brackets, folders in folders, functions calling functions.
 
 Your program runs on one. Every call pushes a frame with its local variables, and returning pops it.
 

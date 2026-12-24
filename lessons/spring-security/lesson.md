@@ -1,4 +1,6 @@
-There are two questions. Who are you? That's authentication, and getting it wrong is a 401. Are you allowed to do this? That's authorization, and the answer is a 403.
+> **Authentication** is checking who someone is. **Authorization** is checking what they're allowed to do.
+
+In a web API, a request from someone who isn't signed in gets a 401, and a request for something they may not do gets a 403.
 
 Spring Security puts a chain of filters in front of your controllers. A filter sees each request first and can refuse it. You describe the rules in one place. Rules are read from top to bottom, and the first one that fits decides.
 

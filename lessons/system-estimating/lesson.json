@@ -4,7 +4,7 @@
   "order": 14,
   "stage": "putting-it-together",
   "buildsOn": ["system-five-steps", "system-splitting-data"],
-  "title": "Numbers before boxes",
+  "title": "Back-of-the-envelope estimation",
   "summary": "Working out how big a system has to be, before you argue about how to build it.",
   "terms": ["capacity planning", "back-of-the-envelope"],
   "minutes": 8,

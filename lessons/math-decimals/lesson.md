@@ -1,3 +1,5 @@
+> A **floating-point number** is how computers usually store fractions: with a fixed number of binary digits. Many decimals, such as 0.1, don't fit exactly and are rounded to the nearest number that does.
+
 A test adds 0.1 and 0.2, expects 0.3, and fails. Nothing is wrong with your code or with JavaScript. It comes from how computers store fractions.
 
 Try to write 1/3 as a decimal. You get 0.3333 and so on, and wherever you stop, it's slightly off. Computers have the same trouble with 1/10, because they write fractions in binary, out of halves, quarters, eighths and so on.

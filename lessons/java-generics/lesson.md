@@ -1,4 +1,6 @@
-`List<String>` says what's in the list, and the compiler holds everyone to it. You can do the same in your own code. A type parameter, usually one capital letter, connects what goes in with what comes out.
+> **Generics** let a class or method work with many types while the compiler still checks each use. The type is left open as a type parameter, such as the `E` in `List<E>`, and whoever uses it fills it in.
+
+`List<String>` fills it in with `String`, so adding a number to it doesn't compile. You can do the same in your own code. A type parameter, usually one capital letter, connects what goes in with what comes out.
 
 ```java
 <T extends Comparable<T>> T largest(List<T> items) {
