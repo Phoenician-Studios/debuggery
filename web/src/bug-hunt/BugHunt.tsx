@@ -9,6 +9,7 @@ import { nextStop } from '../galaxy/nextStop.ts';
 import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
 import { loadSolvedBlueprints } from '../blueprints/solved.ts';
 import { forgetBlueprints, startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
+import { forgetMarks } from '../interview-practice/selfMarks.ts';
 import { forgetRead, loadRead } from '../lessons/readLessons.ts';
 import { loadSolved } from '../problems/notebook.ts';
 import { forgetInterviews, startedInterviewIds } from '../interviews/answers.ts';
@@ -111,6 +112,7 @@ export function BugHunt({
     forgetCaseFiles(store);
     forgetBlueprints(store);
     forgetInterviews(store);
+    forgetMarks(store);
     setBestScores({});
     onReset?.();
   }

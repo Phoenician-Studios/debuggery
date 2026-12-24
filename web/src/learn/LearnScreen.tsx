@@ -3,7 +3,7 @@ import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { lessons } from '../lessons/catalog.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import { findTrack } from '../lessons/tracks.ts';
-import { lessonHref, problemsHref } from '../practice/practiceRoute.ts';
+import { interviewPracticeHref, lessonHref, problemsHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import { loadSolved } from '../problems/notebook.ts';
@@ -40,7 +40,10 @@ export function LearnScreen({ readIds, store }: LearnScreenProps) {
       <h1 ref={headingRef} tabIndex={-1}>
         Learn
       </h1>
-      <p>Short lessons, each about one idea. Every example shows what it prints.</p>
+      <p>
+        Short lessons, each about one idea. Interview coming up?{' '}
+        <a href={interviewPracticeHref}>Practice answering out loud</a>.
+      </p>
       {next && <KeepReading lesson={next} />}
       {readIds.length === 0 && <FirstLesson />}
       <div className="learn__tools">

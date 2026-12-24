@@ -14,6 +14,7 @@ import { useEffect, useId, useRef } from 'react';
 import { FileTab } from '../code/FileTab.tsx';
 import { markedLine, scrollToLine } from './markedLine.ts';
 import { editorTheme } from './theme.ts';
+import { wrappedLines } from './wrappedLines.ts';
 
 /** A stretch of code to underline, with what's wrong there. */
 export interface CodeMark {
@@ -84,7 +85,7 @@ export function CodeEditor({
           indentUnit.of('  '),
           javascript({ typescript: true }),
           // A long line wraps rather than running off the side of a phone, out of sight.
-          EditorView.lineWrapping,
+          wrappedLines,
           initial.current.lineToMark ? markedLine(initial.current.lineToMark) : [],
           editorTheme,
           EditorView.contentAttributes.of({

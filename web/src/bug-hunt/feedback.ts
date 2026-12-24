@@ -51,3 +51,12 @@ export function comfortAfter(
     ? 'It happens to everyone. Inspect a value to see what the code really did.'
     : 'It happens to everyone. Check the values you’ve inspected against the bug report.';
 }
+
+/** The second wrong line gets something kind. From the third on, it's time for a method. */
+const wrongLinesOfSomebodyStuck = 3;
+
+/** Whether the player has just pointed at one more wrong line after several others. */
+export function isStuck(moves: readonly RoundMove[]): boolean {
+  const isWrongLine = (move: RoundMove | undefined) => move === 'wrong-line' || move === 'lead';
+  return isWrongLine(moves.at(-1)) && moves.filter(isWrongLine).length >= wrongLinesOfSomebodyStuck;
+}

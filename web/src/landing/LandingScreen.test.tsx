@@ -7,7 +7,7 @@ import { firstLevelId, levels } from '../bug-hunt/catalog.ts';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { incidentHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { sections } from '../menu/places.ts';
-import { blueprintHref } from '../practice/practiceRoute.ts';
+import { blueprintHref, interviewPracticeHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { LandingScreen } from './LandingScreen.tsx';
@@ -79,15 +79,16 @@ describe('LandingScreen', () => {
     );
   });
 
-  it('leads to the four things to do', () => {
+  it('leads to the menu’s sections and to interview practice', () => {
     render(<LandingScreen store={inMemoryStore()} />);
     const ways = screen.getByRole('navigation', { name: 'What you can do here' });
-    const names = ['Bug Hunt', 'Incidents', 'Labs', 'Learn'];
+    const names = ['Bug Hunt', 'Incidents', 'Labs', 'Learn', 'Interview practice'];
+    const hrefs = [...sections.slice(0, 4).map(({ href }) => href), interviewPracticeHref];
     const links = within(ways).getAllByRole('link');
     expect(links).toHaveLength(names.length);
     names.forEach((name, index) => {
       expect(links[index]).toHaveTextContent(name);
-      expect(links[index]).toHaveAttribute('href', sections[index]?.href);
+      expect(links[index]).toHaveAttribute('href', hrefs[index]);
     });
   });
 

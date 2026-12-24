@@ -39,7 +39,7 @@ async function compare(name: string) {
   await userEvent.click(inside.getByRole('button', { name: /^Compare/ }));
 }
 
-describe('a practice interview', () => {
+describe('a system design interview', () => {
   it('starts with the question, and only the first step open', async () => {
     const { container } = open();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(newsFeed.title);
@@ -121,6 +121,6 @@ describe('a practice interview', () => {
 
   it('says so when there is no such interview', () => {
     render(<InterviewSection interviewId="nowhere" store={store} />);
-    expect(screen.getByText(/no practice interview called “nowhere”/)).toBeInTheDocument();
+    expect(screen.getByText(/no system design interview called “nowhere”/)).toBeInTheDocument();
   });
 });
