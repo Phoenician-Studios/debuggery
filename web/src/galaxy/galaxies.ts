@@ -95,6 +95,13 @@ const javascript: ChartedGalaxy = {
       holds: isAbout('security'),
     },
     {
+      id: 'react',
+      name: 'React',
+      about: 'State, props and what ends up on the screen',
+      angle: Math.PI * 0.05,
+      holds: isAbout('React'),
+    },
+    {
       id: 'types',
       name: 'Types',
       about: 'Where the types and the running code disagree',

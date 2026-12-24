@@ -1,5 +1,6 @@
 import { fileURLToPath } from 'node:url';
 import { exec } from './exec.ts';
+import { linkPackages, reactTestArgs, usesReact } from './react.ts';
 import { RunnerError, type Runner } from './types.ts';
 
 const supportDir = fileURLToPath(new URL('../support/node/', import.meta.url));
@@ -18,6 +19,11 @@ export const nodeRunner: Runner = {
   },
   async run(projectDir, env = {}) {
     const args = ['--test', '--experimental-test-isolation=none'];
+    if (await usesReact(projectDir)) {
+      await linkPackages(projectDir);
+      args.unshift(...reactTestArgs.before);
+      args.push(...reactTestArgs.files);
+    }
     if (env.DEBUGGERY_PROBE_FILE) args.unshift('--import', `${supportDir}probe-setup.mjs`);
     const { code, output } = await exec(process.execPath, args, { cwd: projectDir, env });
     if (DOES_NOT_LOAD.test(output)) {

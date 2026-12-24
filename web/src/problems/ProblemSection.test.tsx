@@ -11,6 +11,7 @@ import type { RunResult } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { TypeChecker } from '../typecheck/startTypeChecker.ts';
+import { complexityTitle } from './complexity.ts';
 import { saveDraft, saveSolved } from './notebook.ts';
 import ProblemsScreen from './ProblemsScreen.tsx';
 import { countedPlays } from '../test/countedPlays.ts';
@@ -167,6 +168,30 @@ describe('Problems', () => {
 
     render(<ProblemsScreen store={store} />);
     expect(card()).toHaveTextContent('Stacks');
+  });
+
+  it('asks for the complexity once the problem is solved, and only in the solution before', async () => {
+    const batches = required(
+      wholeProblems.find(({ id }) => id === 'mailing-batches'),
+      'a problem that asks for its complexity',
+    );
+    const complexity = () => screen.getByRole('heading', { name: complexityTitle, hidden: true });
+    const { container } = render(
+      <ProblemSection problemId={batches.id} store={inMemoryStore()} startRun={startRun} />,
+    );
+    await screen.findByRole('textbox', { name: 'Your code' });
+    expect(complexity().closest('details')).toContainElement(screen.getByText('Show a solution'));
+
+    type(batches.solution);
+    await runTests();
+    const solved = await screen.findByRole('region', { name: 'Solved' });
+    expect(solved).toContainElement(complexity());
+    expect(within(solved).getByText('What a good answer covers').closest('details')).toHaveProperty(
+      'open',
+      false,
+    );
+    expect(screen.getByText('See the tests').closest('details')).toHaveProperty('open', false);
+    await expectNoAxeViolations(container);
   });
 
   it('shows type errors without getting in the way of the tests', async () => {

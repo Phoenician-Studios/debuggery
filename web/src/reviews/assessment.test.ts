@@ -36,6 +36,19 @@ describe('assess', () => {
     expect(decoys[0]?.comments).toEqual([onDecoy]);
     expect(unplanned).toEqual([elsewhere]);
   });
+
+  it('answers a suspicion before a nit, where a line has both', () => {
+    const decoys = [{ id: 'fine', lines: [{ file: 'src/lamp.ts', line: 3 }], reply: 'It is.' }];
+    const suspicion = on(3, 'security');
+    const nit = on(3, 'taste');
+    const result = assess({ ...sampleReview, decoys }, { comments: [suspicion, nit] });
+    expect(result.decoys[0]?.comments).toEqual([suspicion]);
+    expect(result.points[2]?.comments).toEqual([nit]);
+  });
+
+  it('still counts a nit that was called something else', () => {
+    expect(outcomes(on(3, 'correctness'))[2]).toBe('other-kind');
+  });
 });
 
 it('asks for changes only when something blocks', () => {

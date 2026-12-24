@@ -18,3 +18,12 @@ it('colors SQL as SQL', () => {
   const [line] = colorDiff('migrations/1.sql', ['+ALTER TABLE loans;']);
   expect(line?.[0]).toEqual(['ALTER', 'syntax-keyword']);
 });
+
+it('colors Java as Java', () => {
+  const [line] = colorDiff('src/Menu.java', ['+boolean isOpen;']);
+  expect(line?.[0]).toEqual(['boolean', 'syntax-type']);
+});
+
+it('leaves a file it has no colors for as it is', () => {
+  expect(colorDiff('pom.xml', ['+<version>1</version>'])).toEqual([[['<version>1</version>', '']]]);
+});

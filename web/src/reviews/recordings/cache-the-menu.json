@@ -1,0 +1,565 @@
+{
+  "id": "cache-the-menu",
+  "title": "Keep the menu in memory",
+  "stack": "Java, Spring Boot",
+  "difficulty": "medium",
+  "concepts": [
+    "caching"
+  ],
+  "minutes": 15,
+  "summary": "On busy evenings the menu of a noodle bar opens without waiting for the database.",
+  "author": "Ilse",
+  "project": "A noodle bar. Guests open the menu with the QR code on their table. The kitchen makes a number of portions of each dish, and a dish that's sold out isn't on the menu.",
+  "description": {
+    "intro": "At seven everybody opens the menu at once, and the database answers the same question hundreds of times a minute. This keeps the answer in memory with Spring's cache.",
+    "points": [
+      "@Cacheable keeps what a method returned. There's one copy of the menu for each language.",
+      "@CacheEvict throws copies away after a method has run. Guests have to see every change to the menu right away, so there's no expiry time.",
+      "The controller picks the vegetarian dishes now, not the query. That way both kinds of guests share a copy.",
+      "Nothing outside KitchenService writes to these tables, and the application runs on one server, so a cache in its own memory is enough."
+    ]
+  },
+  "takeaway": "When a pull request adds a cache, make two lists: what the cached answer depends on, and everything that changes it. The gap between them is often in code the pull request doesn't touch. Then ask who chooses the keys, what keeps the cache from growing, and what removes a copy that nobody cleared.",
+  "lessons": [
+    "system-caching",
+    "spring-proxies"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "pom.xml",
+      "lines": [
+        " <?xml version=\"1.0\" encoding=\"UTF-8\"?>",
+        " <project xmlns=\"http://maven.apache.org/POM/4.0.0\"",
+        "          xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"",
+        "          xsi:schemaLocation=\"http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd\">",
+        "   <modelVersion>4.0.0</modelVersion>",
+        " ",
+        "   <parent>",
+        "     <groupId>org.springframework.boot</groupId>",
+        "     <artifactId>spring-boot-starter-parent</artifactId>",
+        "     <version>4.2.1</version>",
+        "     <relativePath/>",
+        "   </parent>",
+        " ",
+        "   <groupId>com.example</groupId>",
+        "   <artifactId>noodle-bar</artifactId>",
+        "   <version>1.0.0</version>",
+        " ",
+        "   <properties>",
+        "     <java.version>21</java.version>",
+        "   </properties>",
+        " ",
+        "   <dependencies>",
+        "     <dependency>",
+        "       <groupId>org.springframework.boot</groupId>",
+        "       <artifactId>spring-boot-starter-webmvc</artifactId>",
+        "     </dependency>",
+        "+    <dependency>",
+        "+      <groupId>org.springframework.boot</groupId>",
+        "+      <artifactId>spring-boot-starter-cache</artifactId>",
+        "+    </dependency>",
+        "     <dependency>",
+        "       <groupId>org.springframework.boot</groupId>",
+        "       <artifactId>spring-boot-starter-jdbc</artifactId>",
+        "     </dependency>",
+        "     <dependency>",
+        "       <groupId>com.h2database</groupId>",
+        "       <artifactId>h2</artifactId>",
+        "       <scope>runtime</scope>",
+        "     </dependency>",
+        "     <dependency>",
+        "       <groupId>org.springframework.boot</groupId>",
+        "       <artifactId>spring-boot-starter-test</artifactId>",
+        "       <scope>test</scope>",
+        "     </dependency>",
+        "   </dependencies>",
+        " ",
+        "   <build>",
+        "     <plugins>",
+        "       <plugin>",
+        "         <groupId>org.apache.maven.plugins</groupId>",
+        "         <artifactId>maven-surefire-plugin</artifactId>",
+        "         <configuration>",
+        "           <!-- Reports use the sentence in @DisplayName, not the method's name. -->",
+        "           <statelessTestsetReporter implementation=\"org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter\">",
+        "             <usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>",
+        "           </statelessTestsetReporter>",
+        "         </configuration>",
+        "       </plugin>",
+        "     </plugins>",
+        "   </build>",
+        " </project>"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/noodlebar/KitchenService.java",
+      "lines": [
+        " package com.example.noodlebar;",
+        " ",
+        "+import org.springframework.cache.annotation.CacheEvict;",
+        " import org.springframework.jdbc.core.simple.JdbcClient;",
+        " import org.springframework.stereotype.Service;",
+        " ",
+        " /** What the kitchen does on its tablet. */",
+        " @Service",
+        " public class KitchenService {",
+        "   private final JdbcClient db;",
+        " ",
+        "   public KitchenService(JdbcClient db) {",
+        "     this.db = db;",
+        "   }",
+        " ",
+        "   /** Puts a dish on the menu, with the portions there are today. */",
+        "+  @CacheEvict(cacheNames = \"menu\", allEntries = true)",
+        "   public void addDish(Dish dish, int portions) {",
+        "     db.sql(\"insert into dishes values (?, ?, ?, ?, ?)\")",
+        "         .params(dish.id(), dish.name(), dish.priceCents(), dish.vegetarian(), portions)",
+        "         .update();",
+        "   }",
+        " ",
+        "+  @CacheEvict(cacheNames = \"menu\", allEntries = true)",
+        "   public void translate(int dishId, String language, String name) {",
+        "     db.sql(\"merge into translations values (?, ?, ?)\").params(dishId, language, name).update();",
+        "   }",
+        " ",
+        "+  @CacheEvict(cacheNames = \"menu\", allEntries = true)",
+        "   public void changePrice(int dishId, int priceCents) {",
+        "     db.sql(\"update dishes set price_cents = ? where id = ?\").params(priceCents, dishId).update();",
+        "   }",
+        " ",
+        "   /** Counts one portion less when a dish is ordered. Says no if there's none left. */",
+        "   public boolean takePortion(int dishId) {",
+        "     return db.sql(\"update dishes set portions = portions - 1 where id = ? and portions > 0\")",
+        "             .param(dishId)",
+        "             .update()",
+        "         == 1;",
+        "   }",
+        " }"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/noodlebar/MenuController.java",
+      "lines": [
+        " package com.example.noodlebar;",
+        " ",
+        " import java.util.List;",
+        " import org.springframework.web.bind.annotation.GetMapping;",
+        " import org.springframework.web.bind.annotation.RequestParam;",
+        " import org.springframework.web.bind.annotation.RestController;",
+        " ",
+        " /** The menu that guests open with the QR code on their table. */",
+        " @RestController",
+        " public class MenuController {",
+        "   private final MenuService menus;",
+        " ",
+        "   public MenuController(MenuService menus) {",
+        "     this.menus = menus;",
+        "   }",
+        " ",
+        "   @GetMapping(\"/menu\")",
+        "   public List<Dish> menu(",
+        "       @RequestParam(defaultValue = \"en\") String language,",
+        "       @RequestParam(defaultValue = \"false\") boolean vegetarian) {",
+        "-    return menus.menu(language, vegetarian);",
+        "+    List<Dish> dishes = menus.menu(language);",
+        "+    return vegetarian ? dishes.stream().filter(Dish::vegetarian).toList() : dishes;",
+        "   }",
+        " }"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/noodlebar/MenuService.java",
+      "lines": [
+        " package com.example.noodlebar;",
+        " ",
+        " import java.util.List;",
+        "+import org.springframework.cache.annotation.Cacheable;",
+        " import org.springframework.jdbc.core.simple.JdbcClient;",
+        " import org.springframework.stereotype.Service;",
+        " ",
+        " /** What guests can order right now. */",
+        " @Service",
+        " public class MenuService {",
+        "   private final JdbcClient db;",
+        " ",
+        "   public MenuService(JdbcClient db) {",
+        "     this.db = db;",
+        "   }",
+        " ",
+        "   /** The dishes that aren't sold out. Names without a translation are in English. */",
+        "-  public List<Dish> menu(String language, boolean vegetarianOnly) {",
+        "+  @Cacheable(\"menu\")",
+        "+  public List<Dish> menu(String language) {",
+        "     return db.sql(",
+        "             \"\"\"",
+        "             select id, coalesce(translations.name, dishes.name) as name, price_cents, vegetarian",
+        "             from dishes",
+        "             left join translations on dish_id = id and language = :language",
+        "-            where portions > 0 and (vegetarian or not :vegetarianOnly)",
+        "+            where portions > 0",
+        "             order by id",
+        "             \"\"\")",
+        "         .param(\"language\", language)",
+        "-        .param(\"vegetarianOnly\", vegetarianOnly)",
+        "         .query(Dish.class)",
+        "         .list();",
+        "   }",
+        " }"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/noodlebar/NoodleBarApplication.java",
+      "lines": [
+        " package com.example.noodlebar;",
+        " ",
+        " import org.springframework.boot.SpringApplication;",
+        " import org.springframework.boot.autoconfigure.SpringBootApplication;",
+        "+import org.springframework.cache.annotation.EnableCaching;",
+        " ",
+        " @SpringBootApplication",
+        "+@EnableCaching",
+        " public class NoodleBarApplication {",
+        "   public static void main(String[] args) {",
+        "     SpringApplication.run(NoodleBarApplication.class, args);",
+        "   }",
+        " }"
+      ]
+    },
+    {
+      "path": "src/test/java/com/example/noodlebar/MenuCacheTest.java",
+      "lines": [
+        "+package com.example.noodlebar;",
+        "+",
+        "+import static org.assertj.core.api.Assertions.assertThat;",
+        "+",
+        "+import org.junit.jupiter.api.BeforeEach;",
+        "+import org.junit.jupiter.api.DisplayName;",
+        "+import org.junit.jupiter.api.Test;",
+        "+import org.springframework.beans.factory.annotation.Autowired;",
+        "+import org.springframework.boot.test.context.SpringBootTest;",
+        "+import org.springframework.jdbc.core.simple.JdbcClient;",
+        "+",
+        "+@SpringBootTest",
+        "+class MenuCacheTest {",
+        "+  @Autowired MenuController menu;",
+        "+  @Autowired KitchenService kitchen;",
+        "+  @Autowired JdbcClient db;",
+        "+",
+        "+  @BeforeEach",
+        "+  void openTheKitchen() {",
+        "+    db.sql(\"delete from translations\").update();",
+        "+    db.sql(\"delete from dishes\").update();",
+        "+    kitchen.addDish(new Dish(1, \"Beef noodle soup\", 14_50, false), 20);",
+        "+    kitchen.addDish(new Dish(2, \"Mushroom udon\", 13_00, true), 1);",
+        "+  }",
+        "+",
+        "+  @Test",
+        "+  @DisplayName(\"the second guest gets the menu without asking the database\")",
+        "+  void cached() {",
+        "+    var first = menu.menu(\"en\", false);",
+        "+    db.sql(\"delete from dishes\").update();",
+        "+    assertThat(menu.menu(\"en\", false)).isEqualTo(first).hasSize(2);",
+        "+  }",
+        "+",
+        "+  @Test",
+        "+  @DisplayName(\"a new price shows right away\")",
+        "+  void newPrice() {",
+        "+    menu.menu(\"en\", false);",
+        "+    kitchen.changePrice(1, 15_00);",
+        "+    assertThat(menu.menu(\"en\", false)).first().extracting(Dish::priceCents).isEqualTo(15_00);",
+        "+  }",
+        "+",
+        "+  @Test",
+        "+  @DisplayName(\"a new dish and a new translation show right away\")",
+        "+  void newDish() {",
+        "+    menu.menu(\"es\", false);",
+        "+    kitchen.addDish(new Dish(3, \"Iced tea\", 4_00, true), 50);",
+        "+    kitchen.translate(3, \"es\", \"Té helado\");",
+        "+    assertThat(menu.menu(\"es\", false)).last().extracting(Dish::name).isEqualTo(\"Té helado\");",
+        "+  }",
+        "+}"
+      ]
+    }
+  ],
+  "points": [
+    {
+      "id": "sold-out-stays",
+      "kind": "correctness",
+      "severity": "blocking",
+      "title": "A dish that sells out stays on the menu",
+      "comment": "The menu leaves out dishes with no portions left, and this is where the portions go down. It doesn't clear the cache, so a dish that sells out stays on the menu until somebody adds a dish, translates one or changes a price. Could it get a @CacheEvict too? And a test that opens the menu, takes the last portion and opens it again.",
+      "explanation": "The method isn't part of the change, which is why it's easy to read past. When a pull request adds a cache, look at the query behind it and write down every column it reads. Then look for all the code that writes to them, changed or not. Here portions is in the query, and this method changes it. Throwing a copy away because the original has changed is called cache invalidation, and a copy that's out of date is called stale. The test about the last portion still passes, because it opens the menu for the first time after the dish has sold out.\n\nWith the fix, every order clears the cache. That's fine as long as many more people open the menu than order. Clearing it only when the last portion goes would do less work, and it's one more condition to get right.",
+      "lines": [
+        {
+          "file": "src/main/java/com/example/noodlebar/KitchenService.java",
+          "line": 35
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/KitchenService.java",
+          "line": 36
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/KitchenService.java",
+          "line": 34
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuService.java",
+          "line": 27
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuService.java",
+          "line": 17
+        }
+      ],
+      "anywhereIn": "src/test/java/com/example/noodlebar/MenuCacheTest.java",
+      "failingTest": "a dish that sells out while people look at the menu disappears from it"
+    },
+    {
+      "id": "made-up-languages",
+      "kind": "performance",
+      "severity": "non-blocking",
+      "title": "Every made-up language keeps its own copy",
+      "comment": "The language comes straight from the address and becomes the key in the cache. For a language we don't have, the menu is in English, and it's kept once more under that name. Nothing limits how many there can be, so a script that tries names could fill the memory. Could we turn a language we don't know into \"en\" before we ask for the menu?",
+      "explanation": "What a method gets as arguments becomes the key, so whoever picks the arguments decides how many entries there are. Spring's built-in cache is a map in memory with no size limit, and this one has no expiry time either. Ask two things about every cache: who chooses the keys, and what makes it smaller again. Each of these copies is small and the next change in the kitchen clears them all, so not everyone would hold up the merge for this.",
+      "lines": [
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuController.java",
+          "line": 22
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuController.java",
+          "line": 19
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuService.java",
+          "line": 20
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/NoodleBarApplication.java",
+          "line": 8
+        }
+      ],
+      "failingTest": "made-up languages don't each keep a copy of the menu in memory"
+    },
+    {
+      "id": "stored-too-late",
+      "kind": "correctness",
+      "severity": "non-blocking",
+      "title": "An old menu can be stored after the cache was cleared",
+      "comment": "Clearing the cache can miss a copy that's about to be stored. A guest's request reads the menu, the kitchen changes a price and clears the cache, and then the first request stores the old menu. With no expiry time it stays until the next change. Could copies also expire after a minute? Then a mistake like this fixes itself.",
+      "explanation": "This is a race condition: what happens depends on which of two things finishes first. @Cacheable and @CacheEvict don't prevent it. The moment is short and it will be rare, so it wouldn't hold up the merge alone. An expiry time, also called a time to live or TTL, limits how long any mistake in a cache can last. Spring's built-in cache can't have one. That takes a library such as Caffeine, which can limit the size as well.",
+      "lines": [
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuService.java",
+          "line": 19
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/NoodleBarApplication.java",
+          "line": 8
+        },
+        {
+          "file": "pom.xml",
+          "line": 29
+        }
+      ],
+      "failingTest": "an old menu that's stored just after the cache was cleared goes away by itself"
+    },
+    {
+      "id": "name-written-four-times",
+      "kind": "taste",
+      "severity": "nit",
+      "title": "The name of the cache is written out four times",
+      "comment": "nit: could \"menu\" be a constant? A typo in one of them would clear a cache that nobody uses, and nothing would complain.",
+      "explanation": "By default Spring creates a cache when it first sees its name, so a wrong name isn't an error. It's a small thing here, where all four are right.",
+      "lines": [
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuService.java",
+          "line": 19
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/KitchenService.java",
+          "line": 17
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/KitchenService.java",
+          "line": 24
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/KitchenService.java",
+          "line": 29
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "id": "all-entries",
+      "lines": [
+        {
+          "file": "src/main/java/com/example/noodlebar/KitchenService.java",
+          "line": 17
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/KitchenService.java",
+          "line": 24
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/KitchenService.java",
+          "line": 29
+        }
+      ],
+      "reply": "Throwing everything away sounds like a lot for one price. But there's a copy of the menu for each language, and the price is in all of them. Clearing only one would leave the old price in the others."
+    },
+    {
+      "id": "filter-in-the-controller",
+      "lines": [
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuController.java",
+          "line": 23
+        }
+      ],
+      "reply": "Two things here are worth checking. Filtering in Java what the database could filter is often slow, but this is one short menu that's already in memory. And a cached list is shared by everybody, so changing it would change the menu for all guests. A stream leaves the list alone and makes a new one."
+    }
+  ],
+  "improvements": [
+    {
+      "path": "pom.xml",
+      "lines": [
+        "@@ -28,6 +28,10 @@",
+        "       <groupId>org.springframework.boot</groupId>",
+        "       <artifactId>spring-boot-starter-cache</artifactId>",
+        "     </dependency>",
+        "+    <dependency>",
+        "+      <groupId>com.github.ben-manes.caffeine</groupId>",
+        "+      <artifactId>caffeine</artifactId>",
+        "+    </dependency>",
+        "     <dependency>",
+        "       <groupId>org.springframework.boot</groupId>",
+        "       <artifactId>spring-boot-starter-jdbc</artifactId>"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/noodlebar/KitchenService.java",
+      "lines": [
+        "@@ -14,24 +14,25 @@ public class KitchenService {",
+        "   }",
+        " ",
+        "   /** Puts a dish on the menu, with the portions there are today. */",
+        "-  @CacheEvict(cacheNames = \"menu\", allEntries = true)",
+        "+  @CacheEvict(cacheNames = MenuService.CACHE, allEntries = true)",
+        "   public void addDish(Dish dish, int portions) {",
+        "     db.sql(\"insert into dishes values (?, ?, ?, ?, ?)\")",
+        "         .params(dish.id(), dish.name(), dish.priceCents(), dish.vegetarian(), portions)",
+        "         .update();",
+        "   }",
+        " ",
+        "-  @CacheEvict(cacheNames = \"menu\", allEntries = true)",
+        "+  @CacheEvict(cacheNames = MenuService.CACHE, allEntries = true)",
+        "   public void translate(int dishId, String language, String name) {",
+        "     db.sql(\"merge into translations values (?, ?, ?)\").params(dishId, language, name).update();",
+        "   }",
+        " ",
+        "-  @CacheEvict(cacheNames = \"menu\", allEntries = true)",
+        "+  @CacheEvict(cacheNames = MenuService.CACHE, allEntries = true)",
+        "   public void changePrice(int dishId, int priceCents) {",
+        "     db.sql(\"update dishes set price_cents = ? where id = ?\").params(priceCents, dishId).update();",
+        "   }",
+        " ",
+        "   /** Counts one portion less when a dish is ordered. Says no if there's none left. */",
+        "+  @CacheEvict(cacheNames = MenuService.CACHE, allEntries = true)",
+        "   public boolean takePortion(int dishId) {",
+        "     return db.sql(\"update dishes set portions = portions - 1 where id = ? and portions > 0\")",
+        "             .param(dishId)"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/noodlebar/MenuController.java",
+      "lines": [
+        "@@ -1,6 +1,7 @@",
+        " package com.example.noodlebar;",
+        " ",
+        " import java.util.List;",
+        "+import java.util.Set;",
+        " import org.springframework.web.bind.annotation.GetMapping;",
+        " import org.springframework.web.bind.annotation.RequestParam;",
+        " import org.springframework.web.bind.annotation.RestController;",
+        "@@ -8,6 +9,9 @@ import org.springframework.web.bind.annotation.RestController;",
+        " /** The menu that guests open with the QR code on their table. */",
+        " @RestController",
+        " public class MenuController {",
+        "+  /** The languages the kitchen translates to. Everything else gets the English menu. */",
+        "+  private static final Set<String> LANGUAGES = Set.of(\"en\", \"es\", \"vi\");",
+        "+",
+        "   private final MenuService menus;",
+        " ",
+        "   public MenuController(MenuService menus) {",
+        "@@ -18,7 +22,7 @@ public class MenuController {",
+        "   public List<Dish> menu(",
+        "       @RequestParam(defaultValue = \"en\") String language,",
+        "       @RequestParam(defaultValue = \"false\") boolean vegetarian) {",
+        "-    List<Dish> dishes = menus.menu(language);",
+        "+    List<Dish> dishes = menus.menu(LANGUAGES.contains(language) ? language : \"en\");",
+        "     return vegetarian ? dishes.stream().filter(Dish::vegetarian).toList() : dishes;",
+        "   }",
+        " }"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/noodlebar/MenuService.java",
+      "lines": [
+        "@@ -8,6 +8,8 @@ import org.springframework.stereotype.Service;",
+        " /** What guests can order right now. */",
+        " @Service",
+        " public class MenuService {",
+        "+  static final String CACHE = \"menu\";",
+        "+",
+        "   private final JdbcClient db;",
+        " ",
+        "   public MenuService(JdbcClient db) {",
+        "@@ -15,7 +17,7 @@ public class MenuService {",
+        "   }",
+        " ",
+        "   /** The dishes that aren't sold out. Names without a translation are in English. */",
+        "-  @Cacheable(\"menu\")",
+        "+  @Cacheable(CACHE)",
+        "   public List<Dish> menu(String language) {",
+        "     return db.sql(",
+        "             \"\"\""
+      ]
+    },
+    {
+      "path": "src/main/resources/application.properties",
+      "lines": [
+        "@@ -0,0 +1,2 @@",
+        "+# Clearing the cache can miss a copy that's stored a moment later, so no copy lives long.",
+        "+spring.cache.caffeine.spec=maximumSize=100,expireAfterWrite=1m"
+      ]
+    },
+    {
+      "path": "src/test/java/com/example/noodlebar/MenuCacheTest.java",
+      "lines": [
+        "@@ -47,4 +47,19 @@ class MenuCacheTest {",
+        "     kitchen.translate(3, \"es\", \"Té helado\");",
+        "     assertThat(menu.menu(\"es\", false)).last().extracting(Dish::name).isEqualTo(\"Té helado\");",
+        "   }",
+        "+",
+        "+  @Test",
+        "+  @DisplayName(\"a dish leaves the menu with its last portion\")",
+        "+  void lastPortion() {",
+        "+    menu.menu(\"en\", false);",
+        "+    kitchen.takePortion(2);",
+        "+    assertThat(menu.menu(\"en\", false)).extracting(Dish::name).containsExactly(\"Beef noodle soup\");",
+        "+  }",
+        "+",
+        "+  @Test",
+        "+  @DisplayName(\"a language we don't have gets the English menu\")",
+        "+  void unknownLanguage() {",
+        "+    kitchen.translate(1, \"xx\", \"Never shown\");",
+        "+    assertThat(menu.menu(\"xx\", false)).isEqualTo(menu.menu(\"en\", false));",
+        "+  }",
+        " }"
+      ]
+    }
+  ]
+}
