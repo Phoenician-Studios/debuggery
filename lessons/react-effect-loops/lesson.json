@@ -1,7 +1,7 @@
 {
   "id": "react-effect-loops",
   "track": "react",
-  "order": 13,
+  "order": 14,
   "stage": "drawing-too-often",
   "buildsOn": ["react-effects", "react-memo"],
   "title": "Infinite effect loops",
