@@ -8,6 +8,9 @@ export default defineConfig({
   testDir: 'browser-tests',
   forbidOnly: Boolean(process.env['CI']),
   fullyParallel: true,
+  // CI has no graphics card, so drawing the map takes it several seconds.
+  timeout: 60_000,
+  expect: { timeout: 20_000 },
   reporter: process.env['CI'] ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: deployedSite ?? localSite,
