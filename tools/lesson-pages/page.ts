@@ -55,7 +55,9 @@ function replaceOnce(html: string, place: RegExp, text: string): string {
 export function definitionIn(proseHtml: string): string {
   const [, paragraph] = /<p>([\s\S]*?)<\/p>/.exec(proseHtml) ?? [];
   if (!paragraph) throw new Error('A lesson has to open with its definition');
-  return unescapeText(paragraph.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ');
+  // What's between the tags. It's plain text from here on, and writePage escapes it.
+  const text = paragraph.split(/<[^>]*>/).join('');
+  return unescapeText(text).replace(/\s+/g, ' ');
 }
 
 /** The list of pages that search engines read. */
