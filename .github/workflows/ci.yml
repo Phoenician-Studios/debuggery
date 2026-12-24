@@ -120,3 +120,5 @@ jobs:
         run: pnpm rounds:check
       - name: Run every incident's real code and check the committed Recordings
         run: pnpm incidents:check
+      - name: Run every code review's project and check that its problems are real
+        run: pnpm reviews:check

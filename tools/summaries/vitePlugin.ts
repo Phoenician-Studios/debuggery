@@ -5,6 +5,7 @@ import { z } from 'zod/mini';
 import { incidentSummarySchema } from '../../web/src/incidents/recording.ts';
 import { levelReportSchema, levelSummarySchema } from '../../web/src/levels/recording.ts';
 import { problemTermsSchema, problemSummarySchema } from '../../web/src/problems/problem.ts';
+import { reviewSummarySchema } from '../../web/src/reviews/recording.ts';
 import { inOrder } from './inOrder.ts';
 
 interface SummaryList {
@@ -41,6 +42,15 @@ export function incidentSummaries(repoRoot: string): Plugin {
     moduleId: 'virtual:incident-summaries',
     listFiles: () => jsonFilesIn(path.join(repoRoot, 'web/src/incidents/recordings')),
     schema: incidentSummarySchema,
+  });
+}
+
+/** The same for code reviews, without the diffs. */
+export function reviewSummaries(repoRoot: string): Plugin {
+  return summaries({
+    moduleId: 'virtual:review-summaries',
+    listFiles: () => jsonFilesIn(path.join(repoRoot, 'web/src/reviews/recordings')),
+    schema: reviewSummarySchema,
   });
 }
 

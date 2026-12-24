@@ -1,0 +1,177 @@
+{
+  "id": "renew-a-loan",
+  "title": "Let members renew a loan online",
+  "stack": "TypeScript, SQLite",
+  "difficulty": "medium",
+  "concepts": ["http-apis", "security"],
+  "minutes": 15,
+  "summary": "Members of a tool library can keep a drill two weeks longer without calling the desk.",
+  "author": "Noor",
+  "project": "A small library that lends drills and ladders for two weeks at a time. Members see what they have on the page \"My loans\".",
+  "description": {
+    "intro": "Members call the desk every day because they'd like to keep a tool a bit longer. This lets them renew it on \"My loans\".",
+    "points": [
+      "A renewal adds two weeks to the due date. A loan can be renewed twice.",
+      "An overdue tool has to come back first. A tool that's due today isn't overdue yet.",
+      "If other people are waiting for the tool, the answer is no, and the page says how many.",
+      "Somebody else's loan gets the same answer as one that doesn't exist, so nobody can find out which loan numbers are real.",
+      "The page sends the due date it's showing. If that has changed since, nothing happens, so two quick clicks count once.",
+      "The route and the button come in the next pull request."
+    ]
+  },
+  "points": [
+    {
+      "id": "counted-from-today",
+      "kind": "correctness",
+      "severity": "blocking",
+      "title": "The two weeks start today, not on the due date",
+      "lines": [
+        {
+          "file": "src/renewLoan.ts",
+          "code": "const dueOn = addDays(today, loanDays);"
+        },
+        {
+          "file": "test/renewLoan.test.ts",
+          "code": "test('gives the member two more weeks', () => {"
+        },
+        {
+          "file": "test/renewLoan.test.ts",
+          "code": "assert.deepEqual(body, { dueOn: '2026-03-24' });"
+        }
+      ],
+      "comment": "This counts from today, but the description says two weeks on top of the due date. If I renew five days early, I get nine extra days instead of 14, and on the day I borrow it I get none. Could we use addDays(loan.dueOn, loanDays)? The test only renews on the due date, where both give the same day, so please add one that renews early.",
+      "explanation": "The test passes with the wrong code because it renews on the one day where today and the due date are the same. Testers call that coincidental correctness. When a test passes, ask whether it would also pass with the mistake you're worried about.",
+      "failingTest": "a loan that is due in five days gets 14 days on top of those five"
+    },
+    {
+      "id": "whole-waiting-list",
+      "kind": "security",
+      "severity": "blocking",
+      "title": "The response contains everyone's name and phone number",
+      "lines": [
+        {
+          "file": "src/renewLoan.ts",
+          "code": "return { status: 409, body: { reason: 'others-waiting', waiting } };"
+        },
+        {
+          "file": "src/renewLoan.ts",
+          "code": "const waiting = store.waitingFor(loan.toolId);"
+        },
+        {
+          "file": "src/loanPage.ts",
+          "code": "export function waitingLine(waiting: WaitingMember[]): string {"
+        },
+        {
+          "file": "src/loanPage.ts",
+          "code": "import type { WaitingMember } from './loanStore.ts';"
+        },
+        {
+          "file": "src/loanStore.ts",
+          "code": "waitingFor(toolId: string): WaitingMember[] {"
+        },
+        {
+          "file": "src/loanStore.ts",
+          "code": ".prepare('SELECT name, phone FROM waiting_list WHERE tool_id = ? ORDER BY joined_on')"
+        }
+      ],
+      "comment": "This sends the whole waiting list to the browser, so any member who has the tool can read the names and phone numbers of the people behind them. The page only needs to know how many there are. Could we send waiting.length instead?",
+      "explanation": "The page needs a number, and the list has a length, so passing the list along works and looks fine on the screen. But everything in a response can be read in the browser's network tab, shown or not. OWASP used to call this excessive data exposure. Since 2023 it's part of number 3 on its list of API risks, Broken Object Property Level Authorization. Build the response from the fields that the page needs, instead of passing on what the database returned.",
+      "failingTest": "the answer about a waiting list has no names and no phone numbers"
+    },
+    {
+      "id": "waiting-rule-untested",
+      "kind": "missing-test",
+      "severity": "non-blocking",
+      "title": "Nothing tests the rule about the waiting list",
+      "lines": [
+        {
+          "file": "src/renewLoan.ts",
+          "code": "if (waiting.length > 0) {"
+        },
+        {
+          "file": "src/renewLoan.ts",
+          "code": "const waiting = store.waitingFor(loan.toolId);"
+        },
+        {
+          "file": "src/renewLoan.ts",
+          "code": "return { status: 409, body: { reason: 'others-waiting', waiting } };"
+        },
+        {
+          "file": "src/loanPage.ts",
+          "code": "export function waitingLine(waiting: WaitingMember[]): string {"
+        }
+      ],
+      "anywhereIn": "test/renewLoan.test.ts",
+      "comment": "Every rule in the description has a test except this one. Could you add a test where somebody is waiting for the tool? If this check gets lost one day, members would keep tools that others are waiting for, and we'd only hear about it from them.",
+      "explanation": "The way to find this is to go through the description and look for a test for each rule. Not everyone would block a merge over it alone, but a new rule should come with its test in the same pull request. Here that test would also have shown the phone numbers. Changing or deleting code on purpose, to see whether a test notices, is called mutation testing. A change that no test notices is a surviving mutant.",
+      "untestedRule": "waiting-rule"
+    },
+    {
+      "id": "short-names",
+      "kind": "taste",
+      "severity": "nit",
+      "title": "d and n don't say what they are",
+      "lines": [
+        {
+          "file": "src/loanStore.ts",
+          "code": "saveRenewal(id: string, d: string, n: number): void {"
+        },
+        {
+          "file": "src/loanStore.ts",
+          "code": "this.db.prepare('UPDATE loans SET due_on = ?, renewals = ? WHERE id = ?').run(d, n, id);"
+        }
+      ],
+      "comment": "nit: could these be dueOn and renewals? Then whoever calls this doesn't have to read the SQL.",
+      "explanation": "Reviewers write nit, from nitpicking, before a comment that shouldn't hold up the merge. It tells the author what they can leave for later."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "columns-in-the-query",
+      "lines": [
+        {
+          "file": "src/loanStore.ts",
+          "code": "const row = this.db.prepare(`SELECT ${loanColumns} FROM loans WHERE id = ?`).get(id);"
+        },
+        {
+          "file": "src/loanStore.ts",
+          "code": "const loanColumns = `id, tool_id AS toolId, member_id AS memberId, due_on AS dueOn,"
+        }
+      ],
+      "reply": "A value inside a query's text is a good reason to stop, because that's how SQL injection happens. Here it's a constant from a few lines up, and nothing a member types gets into it. The loan number goes in through the question mark, as it should.",
+      "passingTest": "SQL in a loan number is only text"
+    },
+    {
+      "id": "not-found-for-others",
+      "lines": [
+        {
+          "file": "src/renewLoan.ts",
+          "code": "if (!loan || loan.memberId !== request.memberId) {"
+        },
+        {
+          "file": "src/renewLoan.ts",
+          "code": "return { status: 404, body: { reason: 'not-found' } };"
+        }
+      ],
+      "reply": "403 Forbidden would be the exact answer, but it would also confirm that the loan exists. The description says that's on purpose, and the HTTP standard allows 404 for this case.",
+      "passingTest": "somebody else's loan and a loan that doesn't exist get the same answer"
+    },
+    {
+      "id": "date-from-the-page",
+      "lines": [
+        {
+          "file": "src/renewLoan.ts",
+          "code": "if (loan.dueOn !== request.shownDueOn) return { status: 409, body: { reason: 'changed' } };"
+        },
+        {
+          "file": "src/renewLoan.ts",
+          "code": "shownDueOn: string;"
+        }
+      ],
+      "reply": "It's right to be careful with a date that comes from the page. This one is only compared with the date in the database and never saved, so a made-up one gets a no. Checking that nothing has changed since the page loaded is called optimistic concurrency control.",
+      "passingTest": "a due date made up by the page changes nothing"
+    }
+  ],
+  "takeaway": "Read the description first and make a list of its rules. Then find the line that keeps each rule, and the test that would fail without it. The two that block and the missing test all show up that way. Read for style last.",
+  "lessons": ["testing", "http"]
+}

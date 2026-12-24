@@ -1,0 +1,41 @@
+.review-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-list a {
+  display: grid;
+  gap: 0.35rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.review-list a:hover {
+  border-color: var(--ink-soft);
+  background: var(--panel-raised);
+}
+
+.review-list__title {
+  color: var(--ink);
+  font-size: 1.2rem;
+  font-weight: 650;
+}
+
+.review-list__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1.25rem;
+  font-size: 0.9375rem;
+}
+
+.review-list__done {
+  color: var(--good);
+  font-weight: 650;
+}

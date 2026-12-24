@@ -1,6 +1,6 @@
 import type { Following } from './following.ts';
 import { deployMentions } from './names.ts';
-import { DiffView } from './DiffView.tsx';
+import { DiffView } from '../code/DiffView.tsx';
 import { dayAndTime, spansYears } from './moments.ts';
 import { PinButton } from './PinButton.tsx';
 import { deployPin, type PinBoard } from './pins.ts';

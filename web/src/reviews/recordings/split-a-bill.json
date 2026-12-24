@@ -1,0 +1,239 @@
+{
+  "id": "split-a-bill",
+  "title": "Split a bill evenly",
+  "stack": "TypeScript",
+  "difficulty": "easy",
+  "concepts": [
+    "remainders"
+  ],
+  "minutes": 8,
+  "summary": "Friends who eat out together can see who owes what, without a calculator.",
+  "author": "Tomás",
+  "project": "An app for friends who eat out together. One of them pays, and the others pay them back.",
+  "description": {
+    "intro": "Until now everyone worked out their own part and typed it in, and the parts rarely added up to the bill. This works them out.",
+    "points": [
+      "Everyone pays the same, and cents that are left over go to the first people on the list, one each.",
+      "The one who paid also ate, so they carry their own part. Only the others owe something.",
+      "Someone whose part is nothing isn't shown.",
+      "Tips and uneven splits come later."
+    ]
+  },
+  "takeaway": "Sometimes a pull request is fine, and saying so is part of the job. Check it like any other: go through the rules in the description, and look for the line that keeps each one and the test that would notice. When they're all there, approve it.",
+  "lessons": [
+    "math-remainders",
+    "math-decimals"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "src/bill.ts",
+      "lines": [
+        " export interface Bill {",
+        "   /** In cents, so $12.50 is 1250. */",
+        "   totalCents: number;",
+        "   paidBy: string;",
+        "   /** Everyone who ate, with the one who paid. Nobody is on it twice. */",
+        "   people: string[];",
+        " }",
+        " ",
+        " export function newBill(totalCents: number, paidBy: string, people: string[]): Bill {",
+        "   if (!Number.isSafeInteger(totalCents) || totalCents <= 0) {",
+        "     throw new Error('A bill is a whole number of cents, and more than nothing');",
+        "   }",
+        "   if (new Set(people).size !== people.length) throw new Error('Somebody is on the bill twice');",
+        "   if (!people.includes(paidBy)) throw new Error('Whoever paid has to be on the bill');",
+        "   return { totalCents, paidBy, people };",
+        " }",
+        "+",
+        "+export interface Share {",
+        "+  name: string;",
+        "+  cents: number;",
+        "+}",
+        "+",
+        "+/** What each person's part of the bill is, in the order they're listed. */",
+        "+export function splitEvenly({ totalCents, people }: Bill): Share[] {",
+        "+  const each = Math.floor(totalCents / people.length);",
+        "+  const leftoverCents = totalCents % people.length;",
+        "+  return people.map((name, index) => ({",
+        "+    name,",
+        "+    cents: index < leftoverCents ? each + 1 : each,",
+        "+  }));",
+        "+}",
+        "+",
+        "+/** What everyone else owes the one who paid. */",
+        "+export function debtsOf(bill: Bill): Share[] {",
+        "+  return splitEvenly(bill).filter(({ name, cents }) => name !== bill.paidBy && cents > 0);",
+        "+}"
+      ]
+    },
+    {
+      "path": "src/billPage.ts",
+      "lines": [
+        "+import { debtsOf, type Bill } from './bill.ts';",
+        "+",
+        "+function dollars(cents: number): string {",
+        "+  return `$${(cents / 100).toFixed(2)}`;",
+        "+}",
+        "+",
+        "+/** The lines under a bill, such as \"Ben owes Ana $4.17\". The page shows them as plain text. */",
+        "+export function debtLines(bill: Bill): string[] {",
+        "+  const debts = debtsOf(bill);",
+        "+  if (debts.length === 0) return ['Nobody owes anything'];",
+        "+  return debts.map(({ name, cents }) => `${name} owes ${bill.paidBy} ${dollars(cents)}`);",
+        "+}"
+      ]
+    },
+    {
+      "path": "test/bill.test.ts",
+      "lines": [
+        " import assert from 'node:assert/strict';",
+        " import { test } from 'node:test';",
+        "-import { newBill } from '../src/bill.ts';",
+        "+import { debtsOf, newBill, splitEvenly } from '../src/bill.ts';",
+        " ",
+        " test('refuses a bill that makes no sense', () => {",
+        "   assert.throws(() => newBill(0, 'Ana', ['Ana']), /more than nothing/);",
+        "   assert.throws(() => newBill(12.5, 'Ana', ['Ana']), /whole number/);",
+        "   assert.throws(() => newBill(1250, 'Ana', ['Ana', 'Ben', 'Ben']), /twice/);",
+        "   assert.throws(() => newBill(1250, 'Ana', ['Ben']), /has to be on the bill/);",
+        "   assert.throws(() => newBill(1250, 'Ana', []), /has to be on the bill/);",
+        " });",
+        "+",
+        "+test('works', () => {",
+        "+  const shares = splitEvenly(newBill(1000, 'Ana', ['Ana', 'Ben', 'Cleo']));",
+        "+  assert.deepEqual(shares, [",
+        "+    { name: 'Ana', cents: 334 },",
+        "+    { name: 'Ben', cents: 333 },",
+        "+    { name: 'Cleo', cents: 333 },",
+        "+  ]);",
+        "+});",
+        "+",
+        "+test('splits a bill with nothing left over', () => {",
+        "+  const shares = splitEvenly(newBill(900, 'Ana', ['Ana', 'Ben', 'Cleo']));",
+        "+  assert.deepEqual(",
+        "+    shares.map(({ cents }) => cents),",
+        "+    [300, 300, 300],",
+        "+  );",
+        "+});",
+        "+",
+        "+test('gives two leftover cents to two people', () => {",
+        "+  const shares = splitEvenly(newBill(1001, 'Ana', ['Ana', 'Ben', 'Cleo']));",
+        "+  assert.deepEqual(",
+        "+    shares.map(({ cents }) => cents),",
+        "+    [334, 334, 333],",
+        "+  );",
+        "+});",
+        "+",
+        "+test('leaves out the one who paid', () => {",
+        "+  const debts = debtsOf(newBill(1000, 'Ben', ['Ana', 'Ben', 'Cleo']));",
+        "+  assert.deepEqual(debts, [",
+        "+    { name: 'Ana', cents: 334 },",
+        "+    { name: 'Cleo', cents: 333 },",
+        "+  ]);",
+        "+});",
+        "+",
+        "+test('leaves out anyone whose part is nothing', () => {",
+        "+  const debts = debtsOf(newBill(2, 'Ana', ['Ana', 'Ben', 'Cleo']));",
+        "+  assert.deepEqual(debts, [{ name: 'Ben', cents: 1 }]);",
+        "+});"
+      ]
+    },
+    {
+      "path": "test/billPage.test.ts",
+      "lines": [
+        "+import assert from 'node:assert/strict';",
+        "+import { test } from 'node:test';",
+        "+import { newBill } from '../src/bill.ts';",
+        "+import { debtLines } from '../src/billPage.ts';",
+        "+",
+        "+test('says who owes what', () => {",
+        "+  assert.deepEqual(debtLines(newBill(1251, 'Ana', ['Ana', 'Ben', 'Cleo'])), [",
+        "+    'Ben owes Ana $4.17',",
+        "+    'Cleo owes Ana $4.17',",
+        "+  ]);",
+        "+});",
+        "+",
+        "+test('shows both digits of the cents', () => {",
+        "+  assert.deepEqual(debtLines(newBill(900, 'Ana', ['Ana', 'Ben'])), ['Ben owes Ana $4.50']);",
+        "+});",
+        "+",
+        "+test('says so when nobody owes anything', () => {",
+        "+  assert.deepEqual(debtLines(newBill(1250, 'Ana', ['Ana'])), ['Nobody owes anything']);",
+        "+});"
+      ]
+    }
+  ],
+  "points": [
+    {
+      "id": "test-called-works",
+      "kind": "taste",
+      "severity": "nit",
+      "title": "A test called \"works\" doesn't say what it checks",
+      "comment": "nit: could the name say what this checks, such as \"gives a leftover cent to the first one on the list\"? When it fails one day, \"works\" won't tell us what broke.",
+      "explanation": "You can approve and still leave a comment like this. Google's guide for reviewers calls it LGTM with comments, where LGTM is short for \"looks good to me\". It fits when the comment is minor, or when you trust the author to deal with it, and the merge doesn't have to wait for you.",
+      "lines": [
+        {
+          "file": "test/bill.test.ts",
+          "line": 14
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "id": "rounded-down",
+      "lines": [
+        {
+          "file": "src/bill.ts",
+          "line": 25
+        },
+        {
+          "file": "src/bill.ts",
+          "line": 26
+        },
+        {
+          "file": "src/bill.ts",
+          "line": 29
+        }
+      ],
+      "reply": "Rounding down loses cents, so it's worth checking where they go. The remainder on the next line is exactly what was lost. It's always smaller than the number of people, so one extra cent each is enough to hand it out. The number of people can't be zero either, because newBill refuses a bill without the one who paid."
+    },
+    {
+      "id": "own-part",
+      "lines": [
+        {
+          "file": "src/bill.ts",
+          "line": 35
+        }
+      ],
+      "reply": "It can look as if the payer's part gets lost here. The bill is split among everyone first, so what this leaves out is the part they carry themselves. Leaving them out before the split would be the mistake, because the others would then pay for the whole bill."
+    },
+    {
+      "id": "divided-for-display",
+      "lines": [
+        {
+          "file": "src/billPage.ts",
+          "line": 4
+        }
+      ],
+      "reply": "Dollars kept as a floating-point number are a good reason to stop, because most amounts with cents can't be stored exactly and the errors add up. Here all the counting is done in whole cents. This result is only rounded to two digits and shown, and nothing is calculated with it."
+    }
+  ],
+  "improvements": [
+    {
+      "path": "test/bill.test.ts",
+      "lines": [
+        "@@ -10,7 +10,7 @@ test('refuses a bill that makes no sense', () => {",
+        "   assert.throws(() => newBill(1250, 'Ana', []), /has to be on the bill/);",
+        " });",
+        " ",
+        "-test('works', () => {",
+        "+test('gives a leftover cent to the first one on the list', () => {",
+        "   const shares = splitEvenly(newBill(1000, 'Ana', ['Ana', 'Ben', 'Cleo']));",
+        "   assert.deepEqual(shares, [",
+        "     { name: 'Ana', cents: 334 },"
+      ]
+    }
+  ]
+}
