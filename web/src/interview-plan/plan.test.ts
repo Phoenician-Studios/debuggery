@@ -1,0 +1,157 @@
+import { describe, expect, it } from 'vitest';
+import { levels } from '../bug-hunt/catalog.ts';
+import { minutesOf } from '../interviews/interview.ts';
+import { chatApp } from '../interviews/chat-app/chatApp.ts';
+import { newsFeed } from '../interviews/news-feed/newsFeed.ts';
+import { rateLimiter } from '../interviews/rate-limiter/rateLimiter.ts';
+import { lessons } from '../lessons/catalog.ts';
+import { dailyMinutes, dayCounts, firstChoice, jobs, type PlanChoice } from './choice.ts';
+import type { Finished } from './finished.ts';
+import { currentDay, gapsFor, pagesFor, planFor, questionsToRepeat } from './plan.ts';
+import { minutesOfDay } from './planDays.ts';
+import { interviewMinutes, type PlanPage } from './planItems.ts';
+
+const lists = jobs.flatMap(({ id: job, stacks }) =>
+  stacks.map(({ id: stack }) => ({ job, stack, name: `${job}, ${stack}` })),
+);
+const choices = lists.flatMap(({ job, stack, name }) =>
+  dayCounts.flatMap((days) =>
+    dailyMinutes.map((minutesPerDay) => ({
+      choice: { job, stack, days, minutesPerDay } satisfies PlanChoice,
+      name: `${name}, ${days} days, ${minutesPerDay} minutes`,
+    })),
+  ),
+);
+
+const lessonIds = (ids: readonly string[]) => ids.map((id) => `lesson:${id}`);
+// The lists the site shows leave the lessons of these out.
+const specs = import.meta.glob<{ lessons?: string[] }>(
+  ['../../../incidents/*/incident.json', '../../../reviews/*/review.json'],
+  { eager: true, import: 'default' },
+);
+/** What has to come before a page, if the plan has it. */
+const needs: Readonly<Record<string, readonly string[]>> = Object.fromEntries([
+  ...lessons.map(({ id, buildsOn }) => [`lesson:${id}`, lessonIds(buildsOn)]),
+  ...levels.map(({ id, lessons: ids }) => [`level:${id}`, lessonIds(ids)]),
+  ...Object.entries(specs).map(([path, { lessons: ids = [] }]) => {
+    const [, kind, id] = /(incident|review)s\/([a-z0-9-]+)\//.exec(path) ?? [];
+    return [`${kind}:${id}`, lessonIds(ids)];
+  }),
+]);
+
+describe.each(lists)('the list for $name', ({ job, stack }) => {
+  const ids = pagesFor(job, stack).map(({ id }) => id as string);
+
+  it('has nothing twice', () => {
+    expect(ids.filter((id, index) => ids.indexOf(id) !== index)).toEqual([]);
+  });
+
+  it('puts everything after what it builds on', () => {
+    const tooEarly = ids.flatMap((id, index) =>
+      (needs[id] ?? []).filter((need) => ids.indexOf(need) > index).map((need) => [id, need]),
+    );
+    expect(tooEarly).toEqual([]);
+  });
+
+  it('has a question for every data structure page, which is how it gets ticked off', () => {
+    const topicPages = pagesFor(job, stack).filter(({ id }) => id.startsWith('topic:'));
+    expect(topicPages.filter(({ questionId }) => !questionId)).toEqual([]);
+  });
+});
+
+describe.each(choices)('the plan for $name', ({ choice }) => {
+  const { studyDays, isShort } = planFor(choice);
+  const wanted = Math.max(1, choice.days - 1);
+  const activities = studyDays.map((day) => new Set(day.map(({ item }) => item.activity)));
+
+  it('keeps to the days and the time', () => {
+    expect(studyDays.length).toBeLessThanOrEqual(wanted);
+    expect(isShort).toBe(studyDays.length < wanted);
+    expect(studyDays.map(minutesOfDay).filter((time) => time > choice.minutesPerDay)).toEqual([]);
+  });
+
+  it('gives every page its whole time, and only once', () => {
+    const tasks = studyDays.flat();
+    const finishing = tasks.filter(({ isFinished }) => isFinished).map(({ item }) => item);
+    expect(new Set(finishing).size).toBe(finishing.length);
+    for (const item of finishing) {
+      const parts = tasks.filter((task) => task.item === item);
+      expect(parts.reduce((sum, { minutes }) => sum + minutes, 0)).toBe(item.minutes);
+    }
+    expect(tasks.every(({ item }) => finishing.includes(item))).toBe(true);
+  });
+
+  it('starts with something to say, and something to write or debug', () => {
+    expect(activities[0]).toEqual(new Set(['read', 'practice']));
+    expect(studyDays[0]?.some(({ item }) => item.questionId)).toBe(true);
+  });
+
+  it('never goes two days without practice', () => {
+    const without = activities.map((day) => !day.has('practice'));
+    expect(without.some((isMissing, day) => isMissing && without[day + 1])).toBe(false);
+    if (choice.minutesPerDay >= 60) expect(without).not.toContain(true);
+  });
+});
+
+const page = (id: PlanPage['id'], hasQuestion = false): PlanPage => ({
+  ...{ id, activity: 'read', action: 'Read', title: id, minutes: 10, href: '/' },
+  ...(hasQuestion && { questionId: id.replace(':', '/') }),
+});
+const day = (...items: PlanPage[]) =>
+  items.map((item) => ({ item, minutes: 10, isContinued: false, isFinished: true }));
+const finished = (...ids: string[]): Finished => ({
+  isDone: ({ id }) => ids.includes(id),
+  marks: { had: [], again: [] },
+});
+const plan = {
+  studyDays: [day(page('lesson:a', true), page('lesson:b')), day(page('lesson:c', true))],
+  hasReviewDay: true,
+  isShort: false,
+};
+
+describe('currentDay', () => {
+  it('is the first day with something left to do', () => {
+    expect(currentDay(plan, finished())).toBe(0);
+    expect(currentDay(plan, finished('lesson:a', 'lesson:c'))).toBe(0);
+    expect(currentDay(plan, finished('lesson:a', 'lesson:b'))).toBe(1);
+    expect(currentDay(plan, finished('lesson:a', 'lesson:b', 'lesson:c'))).toBe(2);
+  });
+
+  it('doesn’t wait for practice that goes on the next day', () => {
+    const started = [{ ...day(page('problem:a'))[0]!, isFinished: false }];
+    expect(currentDay({ ...plan, studyDays: [started, day(page('problem:a'))] }, finished())).toBe(
+      1,
+    );
+  });
+});
+
+describe('questionsToRepeat', () => {
+  const repeated = (marks: Finished['marks'], minutes = 30) =>
+    questionsToRepeat(plan, marks, minutes).map(({ id }) => id);
+
+  it('starts with the ones to see again, then the ones not answered', () => {
+    expect(repeated({ had: [], again: [] })).toEqual(['lesson:a', 'lesson:c']);
+    expect(repeated({ had: [], again: ['lesson/c'] })).toEqual(['lesson:c', 'lesson:a']);
+    expect(repeated({ had: ['lesson/a'], again: [] })).toEqual(['lesson:c']);
+    expect(repeated({ had: ['lesson/a', 'lesson/c'], again: [] })).toEqual([]);
+  });
+
+  it('keeps to the time', () => {
+    expect(repeated({ had: [], again: [] }, 3)).toEqual(['lesson:a']);
+    const long = planFor({ ...firstChoice, days: 14, minutesPerDay: 120 });
+    expect(questionsToRepeat(long, { had: [], again: [] }, 120)).toHaveLength(20);
+  });
+});
+
+describe('gapsFor', () => {
+  it('says what the site doesn’t have', () => {
+    expect(gapsFor('frontend', 'react')).toEqual([expect.stringMatching(/HTML, CSS/)]);
+    expect(gapsFor('backend', 'typescript')).toEqual([]);
+    expect(gapsFor('backend', 'java')).toEqual([expect.stringMatching(/solve them in Java/)]);
+    expect(gapsFor('backend', 'python')).toHaveLength(2);
+  });
+});
+
+it('gives a System design interview the time it takes', () => {
+  expect([rateLimiter, newsFeed, chatApp].map(minutesOf)).toEqual(Array(3).fill(interviewMinutes));
+});

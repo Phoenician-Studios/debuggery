@@ -1,0 +1,113 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { inMemoryStore, persistBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
+import { markRead } from '../lessons/readLessons.ts';
+import { lessonHref, planQuestionHref } from '../practice/practiceRoute.ts';
+import { expectNoAxeViolations } from '../test/axe.ts';
+import { firstChoice, loadChoice, saveChoice, type PlanChoice } from './choice.ts';
+import PlanSection from './PlanSection.tsx';
+
+let store: KeyValueStore;
+beforeAll(() => (window.scrollTo = vi.fn()));
+beforeEach(() => (store = inMemoryStore()));
+afterEach(cleanup);
+
+const open = () => render(<PlanSection store={store} />);
+const threeDays: PlanChoice = { ...firstChoice, days: 3, minutesPerDay: 30 };
+
+function openPlan(choice: PlanChoice = threeDays) {
+  saveChoice(store, choice);
+  return open();
+}
+
+const day = (number: number) => {
+  const heading = screen.getByRole('heading', { name: `Day ${number}` });
+  const box = heading.closest('details');
+  if (!box) throw new Error(`Day ${number} isn't something to open and close`);
+  return box;
+};
+const openDays = () => [1, 2, 3].filter((number) => day(number).open);
+
+describe('without a plan', () => {
+  it('asks what it depends on, then makes one and keeps it', async () => {
+    const { container } = open();
+    await userEvent.click(screen.getByRole('radio', { name: 'Frontend' }));
+    expect(screen.getByRole('radio', { name: 'React' })).toBeChecked();
+    expect(screen.queryByRole('radio', { name: 'Python' })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('radio', { name: 'Angular' }));
+    await userEvent.click(screen.getByRole('radio', { name: '3 days' }));
+    await userEvent.click(screen.getByRole('radio', { name: '2 hours' }));
+    await expectNoAxeViolations(container);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Make the plan' }));
+    expect(
+      screen.getByText(/^Frontend with Angular, 3 days, about 2 hours a day/),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/nothing yet on HTML, CSS/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Interview plan' })).toHaveFocus();
+    expect(loadChoice(store)).toMatchObject({ job: 'frontend', stack: 'angular', days: 3 });
+  });
+});
+
+describe('a plan', () => {
+  it('opens on the first day, with links to its pages and their questions', async () => {
+    const { container } = openPlan();
+    expect(openDays()).toEqual([1]);
+    const today = within(day(1));
+    expect(today.getByRole('link', { name: '== and equals' })).toHaveAttribute(
+      'href',
+      lessonHref('java-equality'),
+    );
+    expect(today.getByRole('link', { name: 'The question about == and equals' })).toHaveAttribute(
+      'href',
+      planQuestionHref('lesson/java-equality'),
+    );
+    await expectNoAxeViolations(container);
+  });
+
+  it('ticks off what the browser knows is done, and moves to the next day', async () => {
+    markRead(store, 'db-indexes', true);
+    openPlan();
+    expect(openDays()).toEqual([1]);
+    expect(within(day(1)).getByText(/1 of 3 done/)).toBeInTheDocument();
+    cleanup();
+
+    markRead(store, 'java-equality', true);
+    persistBestScores(store, { 'not-your-booking': 0 });
+    const { container } = open();
+    expect(openDays()).toEqual([2]);
+    expect(within(day(1)).getByText(/3 of 3 done/)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('says when something goes on the next day', () => {
+    openPlan({ job: 'frontend', stack: 'react', days: 14, minutesPerDay: 30 });
+    expect(screen.getAllByText(/the rest tomorrow/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Continue').length).toBeGreaterThan(0);
+  });
+
+  it('repeats on the last day, starting with the marked questions', () => {
+    saveMarks(store, { had: ['lesson/db-indexes'], again: ['lesson/java-equality'] });
+    openPlan();
+    const last = within(day(3));
+    expect(last.getByText(/^Nothing new today/)).toBeInTheDocument();
+    const names = last.getAllByRole('link').map((link) => link.textContent);
+    expect(names[0]).toMatch(/== and equals$/);
+    expect(names.some((name) => name.endsWith('Indexes'))).toBe(false);
+    expect(loadMarks(store).again).toEqual(['lesson/java-equality']);
+  });
+
+  it('says so when the site hasn’t got enough for all the days', () => {
+    openPlan({ job: 'frontend', stack: 'react', days: 14, minutesPerDay: 120 });
+    expect(screen.getByText(/^That’s everything we have for this job/)).toBeInTheDocument();
+  });
+
+  it('can be changed', async () => {
+    openPlan();
+    await userEvent.click(screen.getByRole('button', { name: 'Change' }));
+    expect(screen.getByRole('radio', { name: '3 days' })).toBeChecked();
+  });
+});

@@ -7,7 +7,7 @@ Practice for the parts of coding AI is wearing down: reading, debugging, designi
 - **Code review**: read a pull request, comment on what should be fixed, and approve it or request changes.
 - **Labs**: repair a system design and watch a busy night play against it.
 - **Learn**: Lessons from the basics up, data structures and algorithms in three languages, and Problems to write yourself.
-- **Interview practice**: answer interview questions out loud, one at a time or as a whole system design interview.
+- **Interview practice**: answer interview questions out loud, one at a time or as a whole system design interview, and get a plan for the days you have left.
 
 **Bug Hunt** was the first game: read a short program and a bug report, spend Probes to see what really happened, then name the faulty line and fix it, by writing the fix on JavaScript and TypeScript Levels or picking one. Each Level is also a small real project you can fix in your own editor (the Workbench). See [GLOSSARY.md](GLOSSARY.md) for the terms and [docs/adr](docs/adr) for the decisions.
 
@@ -194,6 +194,8 @@ The shared simulation is in `web/src/blueprints/engine/`: a clock that runs even
 ## Interview practice
 
 `#/interviews` asks the questions from the "Explain it" sections, one at a time, and leads to the System design interviews. `tools/interview-questions` reads the questions from the lessons and from `dsa/<id>/explain.md` when the site is built, so a new one shows up by itself. [ADR 0036](docs/adr/0036-interview-practice.md) has the reasons.
+
+`#/interviews/plan` makes an Interview plan: what to do each day until an interview. The lists behind it are in `web/src/interview-plan/priorities.ts`, one for each kind of job, most important first. Add new content there where it belongs in the order. The tests in `plan.test.ts` go through every choice somebody can make. [ADR 0037](docs/adr/0037-interview-plan.md) has the reasons.
 
 A System design interview is an open design question that the player answers in their own words, at `#/interviews/<id>`. Each one is data: `web/src/interviews/news-feed/newsFeed.ts` has the interviewer's prompts, the points of a good answer, the follow-ups and the common mistakes. To add one, write a file like it, add its summary to `catalog.ts` and its page to `InterviewSection.tsx`, and add it to `interview.test.ts`. [ADR 0034](docs/adr/0034-interviews-are-compared-not-scored.md) has the reasons.
 

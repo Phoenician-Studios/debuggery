@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { PartHeading } from '../parts/PartHeading.tsx';
-import { interviewPracticeHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { subjectName } from './catalog.ts';
 import type { PracticeQuestion } from './question.ts';
@@ -8,6 +7,8 @@ import type { SelfMark } from './selfMarks.ts';
 
 interface QuestionScreenProps {
   question: PracticeQuestion;
+  /** The page it was opened from. The last question leads back there. */
+  home: { name: string; href: string };
   /** The question after this one. Undefined for the last. */
   nextHref: string | undefined;
   /** Called when the player goes on, with how their answer went. A skipped question has no mark. */
@@ -15,7 +16,7 @@ interface QuestionScreenProps {
 }
 
 /** One question to answer out loud. The points stay closed until the player asks for them. */
-export function QuestionScreen({ question, nextHref, onLeave }: QuestionScreenProps) {
+export function QuestionScreen({ question, home, nextHref, onLeave }: QuestionScreenProps) {
   const headingRef = usePageHeading('Interview practice');
   const [isOpen, setIsOpen] = useState(false);
   const pointsRef = useRef<HTMLHeadingElement>(null);
@@ -23,12 +24,12 @@ export function QuestionScreen({ question, nextHref, onLeave }: QuestionScreenPr
     // The button that had focus is gone by now.
     if (isOpen) pointsRef.current?.focus({ preventScroll: true });
   }, [isOpen]);
-  const onwardHref = nextHref ?? interviewPracticeHref;
+  const onwardHref = nextHref ?? home.href;
 
   return (
     <article className="question">
-      <a className="back-link" href={interviewPracticeHref}>
-        ← Interview practice
+      <a className="back-link" href={home.href}>
+        ← {home.name}
       </a>
       <p className="question__subject">{subjectName(question.subject)}</p>
       <h1 ref={headingRef} tabIndex={-1} dangerouslySetInnerHTML={{ __html: question.question }} />
