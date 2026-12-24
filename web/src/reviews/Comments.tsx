@@ -39,7 +39,9 @@ export function ReviewerComment({ assessed }: { assessed: AssessedPoint }) {
       {outcome === 'missed' && <p className="review-comment__missed">You didn’t mention this.</p>}
       {outcome === 'skipped' && <p>You didn’t mention this, and that’s fine.</p>}
       <blockquote>{point.comment}</blockquote>
-      <p>{point.explanation}</p>
+      {point.explanation.split('\n\n').map((paragraph) => (
+        <p key={paragraph}>{paragraph}</p>
+      ))}
       {point.failingTest && (
         <p className="review-comment__proof">
           How we know: with this pull request, a hidden test fails. It’s called “{point.failingTest}

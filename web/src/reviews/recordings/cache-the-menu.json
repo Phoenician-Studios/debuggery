@@ -16,10 +16,10 @@
       "@Cacheable keeps what a method returned. There's one copy of the menu for each language.",
       "@CacheEvict throws copies away after a method has run. Guests have to see every change to the menu right away, so there's no expiry time.",
       "The controller picks the vegetarian dishes now, not the query. That way both kinds of guests share a copy.",
-      "The application runs on one server, so a cache in its own memory is enough."
+      "Nothing outside KitchenService writes to these tables, and the application runs on one server, so a cache in its own memory is enough."
     ]
   },
-  "takeaway": "When a pull request adds a cache, make two lists: what the cached answer depends on, and everything that changes it. The gap between them is often in code the pull request doesn't touch. Then ask who chooses the keys, and what keeps the cache from growing.",
+  "takeaway": "When a pull request adds a cache, make two lists: what the cached answer depends on, and everything that changes it. The gap between them is often in code the pull request doesn't touch. Then ask who chooses the keys, what keeps the cache from growing, and what removes a copy that nobody cleared.",
   "lessons": [
     "system-caching",
     "spring-proxies"
@@ -289,7 +289,7 @@
       "severity": "blocking",
       "title": "A dish that sells out stays on the menu",
       "comment": "The menu leaves out dishes with no portions left, and this is where the portions go down. It doesn't clear the cache, so a dish that sells out stays on the menu until somebody adds a dish, translates one or changes a price. Could it get a @CacheEvict too? And a test that opens the menu, takes the last portion and opens it again.",
-      "explanation": "The method isn't part of the change, which is why it's easy to read past. When a pull request adds a cache, look at the query behind it and write down every column it reads. Then look for all the code that writes to them, changed or not. Here portions is in the query, and this method changes it. Throwing a copy away because the original has changed is called cache invalidation, and a copy that's out of date is called stale. The test about the last portion still passes, because it opens the menu for the first time after the dish has sold out.",
+      "explanation": "The method isn't part of the change, which is why it's easy to read past. When a pull request adds a cache, look at the query behind it and write down every column it reads. Then look for all the code that writes to them, changed or not. Here portions is in the query, and this method changes it. Throwing a copy away because the original has changed is called cache invalidation, and a copy that's out of date is called stale. The test about the last portion still passes, because it opens the menu for the first time after the dish has sold out.\n\nWith the fix, every order clears the cache. That's fine as long as many more people open the menu than order. Clearing it only when the last portion goes would do less work, and it's one more condition to get right.",
       "lines": [
         {
           "file": "src/main/java/com/example/noodlebar/KitchenService.java",
@@ -306,10 +306,6 @@
         {
           "file": "src/main/java/com/example/noodlebar/MenuService.java",
           "line": 27
-        },
-        {
-          "file": "src/main/java/com/example/noodlebar/MenuService.java",
-          "line": 19
         },
         {
           "file": "src/main/java/com/example/noodlebar/MenuService.java",
@@ -345,6 +341,29 @@
         }
       ],
       "failingTest": "made-up languages don't each keep a copy of the menu in memory"
+    },
+    {
+      "id": "stored-too-late",
+      "kind": "correctness",
+      "severity": "non-blocking",
+      "title": "An old menu can be stored after the cache was cleared",
+      "comment": "Clearing the cache can miss a copy that's about to be stored. A guest's request reads the menu, the kitchen changes a price and clears the cache, and then the first request stores the old menu. With no expiry time it stays until the next change. Could copies also expire after a minute? Then a mistake like this fixes itself.",
+      "explanation": "This is a race condition: what happens depends on which of two things finishes first. @Cacheable and @CacheEvict don't prevent it. The moment is short and it will be rare, so it wouldn't hold up the merge alone. An expiry time, also called a time to live or TTL, limits how long any mistake in a cache can last. Spring's built-in cache can't have one. That takes a library such as Caffeine, which can limit the size as well.",
+      "lines": [
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuService.java",
+          "line": 19
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/NoodleBarApplication.java",
+          "line": 8
+        },
+        {
+          "file": "pom.xml",
+          "line": 29
+        }
+      ],
+      "failingTest": "an old menu that's stored just after the cache was cleared goes away by itself"
     },
     {
       "id": "name-written-four-times",
@@ -404,6 +423,22 @@
     }
   ],
   "improvements": [
+    {
+      "path": "pom.xml",
+      "lines": [
+        "@@ -28,6 +28,10 @@",
+        "       <groupId>org.springframework.boot</groupId>",
+        "       <artifactId>spring-boot-starter-cache</artifactId>",
+        "     </dependency>",
+        "+    <dependency>",
+        "+      <groupId>com.github.ben-manes.caffeine</groupId>",
+        "+      <artifactId>caffeine</artifactId>",
+        "+    </dependency>",
+        "     <dependency>",
+        "       <groupId>org.springframework.boot</groupId>",
+        "       <artifactId>spring-boot-starter-jdbc</artifactId>"
+      ]
+    },
     {
       "path": "src/main/java/com/example/noodlebar/KitchenService.java",
       "lines": [
@@ -491,6 +526,14 @@
         "   public List<Dish> menu(String language) {",
         "     return db.sql(",
         "             \"\"\""
+      ]
+    },
+    {
+      "path": "src/main/resources/application.properties",
+      "lines": [
+        "@@ -0,0 +1,2 @@",
+        "+# Clearing the cache can miss a copy that's stored a moment later, so no copy lives long.",
+        "+spring.cache.caffeine.spec=maximumSize=100,expireAfterWrite=1m"
       ]
     },
     {
