@@ -181,12 +181,16 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
+  [data-category='debugging'] {
+    grid-column: 1 / -1;
+  }
+
   [data-category='dsa'] {
     grid-row: span 2;
   }
 }
 
-/* The two that hold the most on top, and the four smaller ones below. */
+/* What the site is about across the top, then the two that hold the most, then the smaller ones. */
 @media (min-width: 68rem) {
   .categories {
     grid-template-columns: repeat(12, 1fr);
@@ -194,6 +198,10 @@
 
   .category {
     grid-column: span 3;
+  }
+
+  [data-category='debugging'] {
+    grid-column: 1 / -1;
   }
 
   [data-category='languages'] {
@@ -329,6 +337,13 @@
 
 [data-category]:not([data-category='dsa']) .page-links li {
   flex: 1 1 100%;
+}
+
+/* The one that goes all the way across has room for its stages side by side. */
+@media (min-width: 40rem) {
+  .category[data-category='debugging'] .page-links li {
+    flex: 1 1 0;
+  }
 }
 
 .track__topics h2 a {
