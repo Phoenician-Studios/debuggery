@@ -92,7 +92,7 @@ print(list(dict.fromkeys(["b", "a", "b", "c"])))
 
 - `{}` is an empty dictionary. An empty set is `set()`.
 - `name in names` goes through a whole list, but only looks in one place in a set. Inside a loop, that's the difference between O(n²) and O(n).
-- Adding or removing keys while you loop over a dictionary raises a `RuntimeError`. Loop over `list(stock)` instead.
+- Adding or removing keys while you loop over a dictionary raises a `RuntimeError`. Loop over `list(stock)` instead. Giving an existing key a new value is fine.
 - For ones that can't change, there's `frozenset`, and since Python 3.15 `frozendict`.
 
 ## Explain it

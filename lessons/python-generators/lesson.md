@@ -1,4 +1,4 @@
-> A **generator** is a function that uses `yield` to hand out values one at a time. Calling it runs none of its code. It returns an iterator, and each time you ask that for a value, the function runs on to its next `yield` and pauses there.
+> A **generator** is a function that uses `yield` to hand out values one at a time. Calling it runs none of its code. It returns an iterator, and each time you ask that iterator for a value, the function runs on to its next `yield` and pauses there.
 
 ```python
 def numbered(lines):
@@ -24,12 +24,14 @@ no more
 
 While it's paused, a generator keeps its local variables. Usually a `for` loop calls `next` for you.
 
+People use the word for two things: the **generator function**, here `numbered`, and the **generator iterator** that it returns, here `rows`. Each call returns a new one.
+
 ## Iterable and iterator
 
 - An **iterable** is anything you can loop over, such as a list, a string or a dictionary. `iter(...)` gives you an iterator for it.
 - An **iterator** gives you the next value with `next(...)`, and raises `StopIteration` when there are none left. It remembers where it is, and it only goes forward.
 
-A `for` loop calls `iter` once, then `next` until it gets `StopIteration`. A list is iterable but isn't an iterator, so you can loop over it as often as you like. A generator is an iterator, so it works **once**:
+A `for` loop calls `iter` once, then `next` until it gets `StopIteration`. A list is iterable but isn't an iterator, so you can loop over it as often as you like. What a generator function returns is an iterator, so it works **once**:
 
 ```python
 squares = (n * n for n in range(4))
@@ -61,6 +63,8 @@ print(sum(n for n in range(1_000_000)))
 True
 499999500000
 ```
+
+The real difference is larger, because `getsizeof` counts the list itself and not the numbers in it.
 
 That's how you go through a file that's larger than your memory: `for line in file` reads one line at a time. You can also chain generators, where each one works on what the one before hands out. And a generator may never end, if whoever uses it stops asking:
 

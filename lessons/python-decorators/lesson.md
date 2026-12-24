@@ -37,7 +37,7 @@ add
 
 ## When it runs
 
-The decorator itself runs once, when Python reads the `def`. Only the wrapper runs on every call.
+The decorator itself runs once, when Python runs the `def`. For most functions that's when their module is imported, so a decorator that does slow work makes the import slow. Only the wrapper runs on every call.
 
 ```python
 def announced(function):
@@ -105,6 +105,8 @@ print(forecast())
 attempt 1 failed
 sunny
 ```
+
+Real retries also wait between attempts, and longer each time, so that a service in trouble isn't flooded. Only retry a call that's safe to repeat, which is called **idempotent**. Otherwise a payment might go through twice.
 
 With several decorators, the one closest to the function is applied first.
 

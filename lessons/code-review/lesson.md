@@ -58,7 +58,7 @@ The author can't do anything with that. A useful comment says what happens, give
 
 ## When to approve
 
-**Approve** when the change makes the code better, even if it isn't perfect. If only small things are left, approve with comments and trust the author to handle them. **Request changes** when at least one comment is blocking.
+**Approve** when the change makes the code better, even if it isn't perfect. If only small things are left, approve with comments and trust the author to handle them. **Request changes** when at least one comment is blocking. You'll often see **LGTM** on an approval, which stands for "looks good to me".
 
 Don't approve what you don't understand. If the change is too large to follow, ask for smaller ones. And answer soon, within one working day, because somebody is waiting.
 

@@ -1,4 +1,4 @@
-> An **exception** is an object that Python raises when something goes wrong. It leaves the running code, and every function that called it, until an `except` catches it. A **context manager** is an object used in a `with` statement. It sets something up before the block and cleans up after it, even if the block raises.
+> An **exception** is an object that is raised when something goes wrong, by Python or by your own code with `raise`. It stops the current function, and then each function that called it, until an `except` catches it. A **context manager** is an object used in a `with` statement. It sets something up before the block and cleans up after it, even if the block raises.
 
 ```python
 def read_age(text):
@@ -25,11 +25,11 @@ not a number
 
 - `except` runs if the block raised an exception of that type.
 - `else` runs if nothing was raised. Code that belongs after the risky line goes here, so that its own errors aren't caught by accident.
-- `finally` always runs last, also after a `return`. Don't put a `return` in it, because that throws the exception away.
+- `finally` always runs last, also after a `return`. Don't put a `return` in it, because that throws the exception away. Since Python 3.14, you get a `SyntaxWarning` if you do.
 
 ## Catch what you can handle
 
-Name the exception you expect. A bare `except:` also catches a misspelled variable, and even Ctrl+C. An `except Exception: pass` leaves no trace of what went wrong.
+Name the exception you expect. `except Exception:` also catches your own mistakes, such as the `NameError` from a misspelled variable, and with `pass` it leaves no trace of them. A bare `except:` goes further. It catches `KeyboardInterrupt` and `SystemExit` too, so Ctrl+C may no longer stop the program.
 
 If you can't handle an error, let it go on. If the caller would need to know too much to understand it, raise one of your own and keep the original with `from`:
 
@@ -106,6 +106,6 @@ Answer out loud before you open the points: **what does `with` do that you'd oth
 - The cleanup is written once, in the context manager, and nobody who uses it can forget it.
 - Files, locks and database transactions are the usual examples.
 - Catch the specific exception, in the place where you can do something about it.
-- A bare `except:` hides mistakes. `raise ... from error` keeps the original cause visible.
+- `except Exception:` and a bare `except:` hide mistakes. `raise ... from error` keeps the original cause visible.
 
 </details>
