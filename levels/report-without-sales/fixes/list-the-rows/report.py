@@ -17,12 +17,12 @@ def euros(cents: int) -> str:
 def paid_sales(rows: Iterable[dict[str, str]]) -> Iterator[Sale]:
     """The sales that were paid. Refunds and open orders don't count."""
     for row in rows:
-        if row["status"].strip().lower() == "paid":
+        if row["status"] == "paid":
             yield Sale(row["item"], int(row["cents"]))
 
 
 def daily_report(rows: Iterable[dict[str, str]]) -> list[str]:
-    sales = paid_sales(rows)
+    sales = paid_sales(list(rows))
     total = sum(sale.cents for sale in sales)
     lines = [f"{sale.item}: {euros(sale.cents)}" for sale in sales]
     if not lines:
