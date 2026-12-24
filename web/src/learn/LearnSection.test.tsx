@@ -136,7 +136,7 @@ describe('Learn', () => {
     const stage = within(screen.getByRole('region', { name: 'Everyday numbers' }));
     expect(stage.getByText(/^Spot the number and condition bugs/)).toBeInTheDocument();
     expect(stage.getByRole('link', { name: /^Floating-point numbers/ })).toHaveTextContent(
-      'Uses Remainders and Binary',
+      'Uses Remainders and modulo and Binary numbers',
     );
     await expectNoAxeViolations(container);
   });

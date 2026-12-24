@@ -2,7 +2,7 @@
 
 The collector starts from what's certainly in use, called the roots, which are mainly static fields and the local variables of running threads. It follows every reference from there, and whatever it can't reach is removed.
 
-It shows as a service that needs a restart every few days, or as an `OutOfMemoryError` in a place that has nothing to do with it.
+A leak shows as a service that needs a restart every few days, or as an `OutOfMemoryError` in a place that has nothing to do with it.
 
 ## A static map
 
