@@ -21,6 +21,7 @@ import type { Checker, Example } from './example.ts';
 
 const checkers: Record<TrackId, Checker> = {
   javascript: checkJavaScript,
+  debugging: checkJavaScript,
   math: checkJavaScript,
   'system-design': checkJavaScript,
   java: checkJava,
