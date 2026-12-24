@@ -75,6 +75,14 @@ describe('the topics', () => {
     expect(without.flat()).toEqual([]);
   });
 
+  it('name every column of their tables', async () => {
+    const contents = await Promise.all(topics.map(({ id }) => loadTopicContent(id)));
+    const unnamed = topics.filter((_topic, index) =>
+      JSON.stringify(contents[index]).includes('<th></th>'),
+    );
+    expect(unnamed.map(({ id }) => id)).toEqual([]);
+  });
+
   it('only link to lessons that exist', async () => {
     const contents = await Promise.all(topics.map(({ id }) => loadTopicContent(id)));
     const links = JSON.stringify(contents).matchAll(/#\/lessons\/([a-z0-9-]+)/g);
