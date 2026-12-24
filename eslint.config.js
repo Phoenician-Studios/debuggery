@@ -8,6 +8,8 @@ export default tseslint.config(
     ignores: [
       'dist',
       '.wrangler',
+      'playwright-report',
+      'test-results',
       'levels/**/project',
       'levels/**/fixes',
       'levels/**/hidden',
