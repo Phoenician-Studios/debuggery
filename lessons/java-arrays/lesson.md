@@ -138,7 +138,7 @@ true
 
 ## Which one to use
 
-|              | Array                      | `ArrayList`                |
+| Difference   | Array                      | `ArrayList`                |
 | ------------ | -------------------------- | -------------------------- |
 | Length       | Fixed                      | Grows and shrinks          |
 | Holds        | Primitives or objects      | Objects only, so `Integer` |
