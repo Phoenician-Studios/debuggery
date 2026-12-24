@@ -20,7 +20,7 @@ AM ?
 
 After the first line, `name` can only be a string, so `name.split` is allowed. Take that line out and TypeScript complains before the code ever runs.
 
-`typeof`, `Array.isArray`, `instanceof` and the `in` operator all narrow types in the same way.
+`typeof`, `Array.isArray`, `instanceof` and the `in` operator all narrow types in the same way. A check like this is called a **type guard**. You can write your own: a function that returns `value is string` in place of `boolean`.
 
 ## Give each case a label
 
@@ -51,7 +51,7 @@ Inside `case 'circle'` there's no `width`, and asking for it is an error. You ca
 
 ## Let the compiler find what you missed
 
-`never` is the type with no possible values. Once every case is handled, that's the type that's left, so you can assign the value to a `never` variable. If a new case is added later, the assignment stops compiling.
+`never` is the type with no possible values. Once every case is handled, that's the type that's left, so you can assign the value to a `never` variable. If a new case is added later, the assignment stops compiling. This is called **exhaustiveness checking**.
 
 ```ts
 type Light = 'red' | 'amber' | 'green';
@@ -75,7 +75,7 @@ no rule for amber
 
 ## Types are gone when the code runs
 
-TypeScript checks your code and then removes the types. `as` doesn't convert or check anything. It tells the compiler to take your word for it.
+TypeScript checks your code and then removes the types. `as` is a **type assertion**. It doesn't convert or check anything. It tells the compiler to take your word for it.
 
 ```ts
 const saved = '{ "volume": "7" }';

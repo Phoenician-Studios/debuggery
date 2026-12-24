@@ -1,6 +1,6 @@
 > A **signal form** is an Angular form whose data lives in a signal. `form` puts a tree of fields around that data, with the validation rules for each field.
 
-Angular has had two ways to build forms for years: `ngModel` in the template, and `FormGroup` in the class. Since version 22 there's a third that's ready for use, built on signals. Start new forms with it. You'll still meet the other two in existing code.
+Angular has had two ways to build forms for years: **template-driven forms** with `ngModel` in the template, and **reactive forms** with `FormGroup` in the class. Since version 22 there's a third that's ready for use, built on signals. Start new forms with it. You'll still meet the other two in existing code.
 
 You keep your data in an ordinary signal. `form` puts a tree of fields around it, with the rules.
 
