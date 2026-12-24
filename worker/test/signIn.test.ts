@@ -215,8 +215,8 @@ describe('GET /api/session', () => {
   });
 
   it('says when this site has no GitHub app yet', async () => {
-    const { SITE, DB, ASSETS } = env;
-    const response = await worker.fetch(new Request(`${site}/api/session`), { SITE, DB, ASSETS });
+    const { GITHUB_CLIENT_SECRET: _secret, ...withoutGitHub } = env;
+    const response = await worker.fetch(new Request(`${site}/api/session`), withoutGitHub);
 
     expect(await response.json()).toEqual({ signInAvailable: false, player: null });
   });

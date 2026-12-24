@@ -1,7 +1,7 @@
-/**
- * Everything the database keeps about a player. The privacy page shows this list, and a test
- * fails when the database has a column that isn't on it.
- */
+// The privacy page shows both of these lists, and a test fails when the database has a column that
+// isn't on one of them.
+
+/** Everything the database keeps about a player. */
 export const storedData = [
   {
     what: 'Your GitHub user id',
@@ -44,5 +44,24 @@ export const storedData = [
     what: 'A scrambled copy of the key in your sign-in cookie, and when it expires',
     why: 'To keep you signed in, and to sign you out. The copy can’t be used to sign in.',
     columns: ['sessions.token_hash', 'sessions.expires_at'],
+  },
+] as const;
+
+/** Everything the database keeps when a visitor sends feedback. */
+export const storedFeedback = [
+  {
+    what: 'What you wrote, and whether it’s a problem, an idea or something else',
+    why: 'To read it and act on it.',
+    columns: ['feedback.message', 'feedback.kind'],
+  },
+  {
+    what: 'The page you were on, unless you take it off',
+    why: 'To find what you’re talking about.',
+    columns: ['feedback.page'],
+  },
+  {
+    what: 'A random id, when you sent it and when we copied it to our list of work',
+    why: 'To make sure each message gets there, and to delete our copy afterwards.',
+    columns: ['feedback.id', 'feedback.sent_at', 'feedback.filed_at'],
   },
 ] as const;
