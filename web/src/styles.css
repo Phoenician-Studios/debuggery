@@ -364,7 +364,7 @@ main {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
     gap: 2.5rem;
-    max-width: 88rem;
+    max-width: 100rem;
     padding-inline: 1.25rem;
   }
 
@@ -1190,13 +1190,6 @@ main {
 
 /* Level screen */
 
-.level {
-  position: relative;
-  max-width: 88rem;
-  margin: 0 auto;
-  padding: 0.5rem 1.25rem 5rem;
-}
-
 /* The star you flew to, still shining over the corner of the page. */
 .level::before {
   content: '';
@@ -1227,11 +1220,6 @@ main {
   from {
     opacity: 1;
   }
-}
-
-.level__header h1 {
-  margin: 0.5rem 0 0;
-  font-size: clamp(1.85rem, 1.5rem + 1.3vw, 2.4rem);
 }
 
 .level__meta {
@@ -1379,11 +1367,6 @@ main {
 }
 
 @media (width < 64rem) {
-  /* Lets the score bar stick for the whole Level, not only while the briefing is on screen. */
-  .level__briefing {
-    display: contents;
-  }
-
   .status-bar--pinned {
     position: sticky;
     top: 0;
@@ -1394,30 +1377,37 @@ main {
     background: var(--space);
   }
 
-  .level__work {
-    margin-top: 1.25rem;
-  }
-
   /* Keeps whatever takes focus clear of the pinned score bar. */
-  .level__work :is(button, a, h2) {
+  .level .workspace__work :is(button, a, h2) {
     scroll-margin-top: 6rem;
   }
 }
 
 @media (min-width: 64rem) {
-  .level {
+  /* Room for the longest prompt, so the code below doesn't move when a shorter one takes over. */
+  .level__prompt {
     display: grid;
-    grid-template-columns: minmax(18rem, 25rem) minmax(0, 1fr);
-    gap: 3rem;
-    padding-inline: 1.5rem;
+    align-content: end;
+    min-height: 3rem;
   }
 
-  .level__briefing {
-    position: sticky;
-    top: 1.5rem;
-    align-self: start;
-    max-height: calc(100svh - 3rem);
-    overflow-y: auto;
+  .status-bar + :is(.fix-panel, .solved) {
+    margin-top: 1.25rem;
+  }
+
+  .level[data-desk-first='true'] .status-bar {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+}
+
+/* With a column of its own there's nothing above the score to set it apart from. */
+@media (min-width: 76rem) {
+  .level .status-bar {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
   }
 }
 
@@ -1640,7 +1630,7 @@ main {
 }
 
 /* Side by side at every width, so both ways stay in sight on a phone. */
-.fix-tabs__list {
+.fix-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.25rem;
@@ -1884,7 +1874,7 @@ main {
 }
 
 /* A phone needs the panel's whole width to fit most names on one line. */
-@media (max-width: 30rem) {
+@media (max-width: 30rem) or (min-width: 64rem) {
   .solved .bug-and-fix {
     margin-inline: -1.5rem;
   }

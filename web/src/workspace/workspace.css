@@ -1,0 +1,117 @@
+.workspace {
+  --edge: 1.25rem;
+
+  position: relative;
+  max-width: 100rem;
+  margin: 0 auto;
+  padding: 0.5rem var(--edge) 5rem;
+}
+
+.workspace > * {
+  min-width: 0;
+}
+
+.workspace__divider {
+  display: none;
+}
+
+.workspace__brief h1 {
+  margin: 0.5rem 0 0;
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.2rem);
+}
+
+@media (width < 64rem) {
+  /* Lets what's pinned on the desk stay in view for the whole page. */
+  .workspace__desk {
+    display: contents;
+  }
+
+  .workspace__work {
+    margin-top: 1.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .workspace {
+    display: grid;
+    grid-template-columns: var(--brief-width) 1.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: 'brief divider work' 'desk divider work';
+  }
+
+  .workspace[data-desk-first='true'] {
+    grid-template-areas: 'desk divider work' 'brief divider work';
+  }
+
+  .workspace__brief {
+    grid-area: brief;
+  }
+
+  .workspace__work {
+    grid-area: work;
+    padding-left: 0.5rem;
+  }
+
+  .workspace__desk {
+    grid-area: desk;
+  }
+
+  .workspace[data-desk-first='true'] .workspace__brief {
+    margin-top: 2rem;
+  }
+
+  :is(.workspace__desk, .workspace[data-has-desk='false'] .workspace__brief) {
+    position: sticky;
+    top: 1.5rem;
+    align-self: start;
+    max-height: calc(100svh - 3rem);
+    overflow-y: auto;
+    scrollbar-color: var(--line) transparent;
+  }
+
+  .workspace__divider {
+    display: block;
+    grid-area: divider;
+    position: relative;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .workspace__divider::before {
+    content: '';
+    position: sticky;
+    display: block;
+    top: calc(50svh - 1.5rem);
+    width: 0.25rem;
+    height: 3rem;
+    margin: 0 auto;
+    border-radius: 1rem;
+    background: var(--line);
+  }
+
+  .workspace__divider:hover::before {
+    background: var(--accent);
+  }
+}
+
+@media (min-width: 76rem) {
+  .workspace[data-has-desk='true'] {
+    grid-template-columns: var(--brief-width) 1.5rem minmax(0, 1fr) clamp(20rem, 26vw, 26rem);
+    grid-template-areas: 'brief divider work desk';
+    grid-template-rows: auto;
+  }
+
+  .workspace[data-has-desk='true'] .workspace__work {
+    padding-right: 2rem;
+  }
+
+  .workspace[data-has-desk='true'] .workspace__brief {
+    position: sticky;
+    margin-top: 0;
+    top: 1.5rem;
+    align-self: start;
+    max-height: calc(100svh - 3rem);
+    overflow-y: auto;
+    scrollbar-color: var(--line) transparent;
+  }
+}
