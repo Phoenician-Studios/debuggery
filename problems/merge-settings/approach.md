@@ -14,8 +14,8 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 <summary>What a good answer covers</summary>
 
 - **Time:** O(n × d) at worst, where n is the number of values in both objects and d is how deep the groups are nested. The defaults are copied at the start, and a group inside them is copied again on each level the changes go down.
-- **Space:** O(n) for the result, which is a full copy, and O(d) for the calls that are still open. The copies made on the way can be cleaned up as soon as they're merged.
-- **The follow-up:** Copy the defaults once at the top. Then let an inner function write into that copy as it goes down. That makes it O(n).
+- **Space:** O(n × d) at worst too. While the deepest group is merged, every level above it still holds its own copy of that group. The result alone, which is a full copy, is O(n).
+- **The follow-up:** Copy the defaults once at the top. Then let an inner function write into that copy as it goes down. That makes both the time and the space O(n).
 
 New to costs like these? [Start with Big O](#/big-o/reading-big-o).
 
