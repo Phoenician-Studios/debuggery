@@ -1,4 +1,4 @@
-# 0037: An interview plan is one ordered list, cut into days
+# 0038: An interview plan is one ordered list, cut into days
 
 Status: Accepted (2026-12-24)
 
