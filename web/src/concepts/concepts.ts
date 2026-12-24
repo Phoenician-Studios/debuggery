@@ -96,6 +96,10 @@ const concepts = {
     about: 'Pages that work with a keyboard and with a screen reader.',
   },
   css: { name: 'CSS', about: 'Which styles apply, and where the boxes go.' },
+  rendering: {
+    name: 'Rendering',
+    about: 'How a page gets on the screen, and how long that takes.',
+  },
   events: { name: 'DOM events', about: 'Clicks and keys, and which elements hear about them.' },
   components: { name: 'Components', about: 'The parts a user interface is built from.' },
   generics: {

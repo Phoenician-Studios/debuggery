@@ -135,6 +135,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         goal: 'Show what a stranger typed without running it.',
         depth: 'everyday',
       },
+      {
+        id: 'a-page-that-is-fast',
+        name: 'A page that is fast',
+        goal: 'Explain how a page gets on the screen, and find what holds it up.',
+        depth: 'deep',
+      },
     ],
   },
   debugging: {

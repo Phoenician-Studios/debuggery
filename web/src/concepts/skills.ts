@@ -62,6 +62,7 @@ const skillByConcept: Record<ConceptId, SkillId> = {
   effects: 'frontend',
   accessibility: 'frontend',
   css: 'frontend',
+  rendering: 'frontend',
   events: 'frontend',
   components: 'frontend',
   forms: 'frontend',
