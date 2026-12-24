@@ -6,7 +6,16 @@
   "buildsOn": ["db-lost-updates"],
   "title": "Isolation levels",
   "summary": "What a transaction sees while others are writing.",
-  "terms": ["read committed", "serializable"],
-  "minutes": 7,
+  "terms": [
+    "read committed",
+    "serializable",
+    "dirty read",
+    "non-repeatable read",
+    "phantom read",
+    "write skew",
+    "snapshot",
+    "repeatable read"
+  ],
+  "minutes": 9,
   "concepts": ["transactions", "concurrency"]
 }

@@ -6,6 +6,14 @@
   "buildsOn": ["java-collections"],
   "title": "Streams",
   "summary": "Filtering, grouping and adding up, and when a loop is better.",
-  "minutes": 6,
+  "terms": [
+    "lazy",
+    "intermediate operation",
+    "terminal operation",
+    "short-circuiting",
+    "Optional",
+    "lambda"
+  ],
+  "minutes": 8,
   "concepts": ["arrays", "maps-and-sets"]
 }
