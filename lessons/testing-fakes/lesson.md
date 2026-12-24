@@ -2,7 +2,7 @@
 
 Some code is hard to test because of what it reaches for. It asks what time it is, picks at random, or sends a request. Then the test gives a different answer in the evening, or fails because a server on the other side of the world is down.
 
-The way out is to let the caller hand those things in.
+The way out is to let the caller hand those things in, which is called dependency injection.
 
 ```ts
 function isOpenNow(): boolean {
@@ -90,6 +90,7 @@ Look at what this can test that a real mail server can't: one full mailbox must 
 - A **stub** gives fixed answers.
 - A **fake** is a small version that really works, such as a store that keeps its data in a `Map`.
 - A **mock** remembers how it was called, so the test can check it. `vi.fn()` in Vitest makes one.
+- A **spy** also records the calls, and the real function still runs. `vi.spyOn(...)` makes one.
 
 Many people call all three mocks. The difference that matters is what the test checks. "One email went to Kai" is about the result. "`send` was called before `save`, with these four arguments" is about how the code is written, and breaks when you tidy up.
 

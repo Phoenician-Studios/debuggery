@@ -54,7 +54,7 @@ try {
 true
 ```
 
-You'd see "Maximum call stack size exceeded". It nearly always means that the stopping case is missing or never reached. The rest of the time the data really is thousands of levels deep, and then a loop with a stack of your own is the way out.
+This is a **stack overflow**, and the message is "Maximum call stack size exceeded". It nearly always means that the stopping case is missing or never reached. The rest of the time the data really is thousands of levels deep, and then a loop with a stack of your own is the way out.
 
 ## Values of any shape
 
@@ -100,3 +100,18 @@ console.log(menu.label);
 { label: 'OPEN', items: [] }
 File
 ```
+
+## Explain it
+
+Answer out loud before you open the points: **what does a recursive function need, and what can go wrong?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- A base case that it answers directly, without calling itself.
+- A recursive case that works on something smaller, so it always gets closer to the base case.
+- Every call that hasn't returned takes space on the call stack. Too many cause a stack overflow.
+- The fix for very deep data is a loop with a stack of your own.
+- It suits data that contains more of itself, such as trees.
+
+</details>

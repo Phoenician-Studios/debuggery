@@ -30,7 +30,7 @@ A promise is fulfilled when it worked and rejected when it failed. Use `allSettl
 
 ## A few at a time
 
-This comes up at work and in interviews. Start a fixed number of workers. Each takes the next item from a shared list until none are left.
+This comes up at work and in interviews. Start a fixed number of workers. Each takes the next item from a shared list until none are left. This is called a **worker pool**.
 
 ```ts
 async function mapWithLimit<Item, Result>(

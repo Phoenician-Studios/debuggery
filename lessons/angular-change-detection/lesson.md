@@ -112,3 +112,18 @@ Don't hide it with `setTimeout`. Ask who owns the value. Most of the time it sho
 ## Where does the time go?
 
 Every method in a template runs each time its component is looked at, so `{{ total() }}` should be a `computed` and not a loop. When something is slow, record it with the Angular tab in Chrome's performance panel before you change anything.
+
+## Explain it
+
+Answer out loud before you open the points: **your data changed, but the page didn't. Why?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Angular only looks at a component when it has a reason: a signal it reads changed, an input got a different value, or an event was handled in it.
+- Changing a plain field from a timer or a request is none of these.
+- Changing something inside an object isn't either, because the object is still the same one.
+- Keep what the template shows in signals, and replace objects instead of changing them.
+- This behavior is called `OnPush`. It's the default since Angular 22.
+
+</details>

@@ -229,7 +229,9 @@ describe('Bug Hunt', () => {
 
     await user.click(screen.getByRole('link', { name: 'Or play the next one for a score' }));
     goTo(galaxyHref('javascript'));
-    expect(screen.getByText(/^1 of \d+ stars lit$/)).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Stars by difficulty' })).toHaveTextContent(
+      /1 of \d+ solved/,
+    );
     expect(screen.getByText('Solved in practice')).toBeInTheDocument();
     goTo(levelHref('pagination-gap'));
     expect(screen.getByRole('radio', { name: 'For a score' })).toBeChecked();

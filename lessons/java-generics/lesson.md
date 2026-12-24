@@ -22,11 +22,11 @@ void main() {
 PLUM
 ```
 
-`T extends Comparable<T>` asks for the one thing the method needs: that items can be compared. Nothing was cast, and `largest(List.of(new Object()))` doesn't compile.
+`T extends Comparable<T>` is a **bounded type parameter**. It asks for the one thing the method needs: that items can be compared. Nothing was cast, and `largest(List.of(new Object()))` doesn't compile.
 
 ## A list of Integer isn't a list of Number
 
-An `Integer` is a `Number`, so this rule surprises people. If Java allowed it, you could put a `Double` into someone's list of integers. A wildcard, written `?`, says which direction you need.
+An `Integer` is a `Number`, but a `List<Integer>` isn't a `List<Number>`. Generic types are **invariant**. If Java allowed it, you could put a `Double` into someone's list of integers. (Arrays do allow it, and fail with an `ArrayStoreException` when the program runs.) A **wildcard**, written `?`, says which direction you need.
 
 ```java
 double sum(List<? extends Number> numbers) {
@@ -58,11 +58,11 @@ void main() {
 - `? extends Number` is a list you read numbers from. You can't add to it, because you don't know which kind it holds.
 - `? super Integer` is a list you put integers in. What you read from it is only an `Object`.
 
-People remember it as "producer extends, consumer super". If you do both with the same list, don't use a wildcard.
+This is known as **PECS**: producer extends, consumer super. If you do both with the same list, don't use a wildcard.
 
 ## Gone when the program runs
 
-The compiler checks generics and then removes them. This is called erasure. At runtime both of these are just an `ArrayList`.
+The compiler checks generics and then removes them, putting in casts where they're needed. This is called **type erasure**. It let Java 5 add generics without breaking older code. At runtime both of these are just an `ArrayList`.
 
 ```java
 void main() {
@@ -89,4 +89,18 @@ now it has
 
 That's why you can't write `new T()` or `item instanceof List<String>`, and why a library that turns JSON into objects wants a `TypeReference` when you ask for a list.
 
-It's also what an "unchecked" warning is about. The compiler can't promise the type any more, and the error will come later, in a line that did nothing wrong. Read those warnings before you silence them.
+It's also what an "unchecked" warning is about. The compiler can't promise the type any more. A list that holds something other than its type says is called **heap pollution**, and the `ClassCastException` comes later, in a line that did nothing wrong. Find out what a warning is about before you suppress it.
+
+## Explain it
+
+Answer out loud before you open the points: **what is type erasure, and what can't you do because of it?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- The compiler uses type arguments to check the code, then removes them and inserts casts.
+- At runtime a `List<String>` and a `List<Integer>` have the same class.
+- So `new T()`, `new T[10]` and `item instanceof List<String>` don't compile, and two methods that differ only in a type argument clash.
+- Code that needs the type at runtime has to be given it, for example as a `Class<T>`.
+
+</details>

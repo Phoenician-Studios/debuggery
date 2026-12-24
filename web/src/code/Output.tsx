@@ -1,3 +1,5 @@
+import './output.css';
+
 /** How much further in the rest of a wrapped line starts, in characters. */
 const wrapIndent = 2;
 /** The line a database draws under the names of its columns. */
