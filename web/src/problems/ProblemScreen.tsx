@@ -144,16 +144,16 @@ export function ProblemScreen({
           <ConsoleOutput logs={result.logs} />
         </>
       )}
-      {isSolved && (
+      {everSolved && (
         <>
           {problem.pattern && <PatternNote label="Pattern" pattern={problem.pattern} />}
           <LessonsBehind problem={problem} />
-          <NextProblem currentId={problem.id} solved={loadSolved(store)} />
         </>
       )}
+      {isSolved && <NextProblem currentId={problem.id} solved={loadSolved(store)} />}
       <div className="problem__extras">
         <VisibleTests code={problem.visibleTest} />
-        <Solution problem={problem} showsPattern={!isSolved} />
+        <Solution problem={problem} showsPattern={!everSolved} />
       </div>
     </Workspace>
   );

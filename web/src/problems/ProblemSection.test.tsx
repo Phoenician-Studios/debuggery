@@ -160,6 +160,11 @@ describe('Problems', () => {
     await expectNoAxeViolations(container);
     cleanup();
 
+    // Coming back later, they don't have to run it again to find the lesson.
+    render(<ProblemSection problemId={brackets.id} store={store} startRun={startRun} />);
+    expect(screen.getByRole('link', { name: 'Stacks in JavaScript' })).toBeInTheDocument();
+    cleanup();
+
     render(<ProblemsScreen store={store} />);
     expect(card()).toHaveTextContent('Stacks');
   });
