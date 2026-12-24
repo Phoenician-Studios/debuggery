@@ -1,4 +1,4 @@
-# 0031: The site counts crashes in its own code
+# 0032: The site counts crashes in its own code
 
 Status: Proposed. It's built and switched off (`shared/crashSwitch.ts`), and nothing is collected until this is accepted.
 
