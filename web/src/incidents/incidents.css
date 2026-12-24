@@ -550,8 +550,8 @@
     position: sticky;
     bottom: 0;
     z-index: 1;
-    margin: 0 -1.25rem;
-    padding: 0.6rem 1.25rem;
+    margin: 0 calc(-1 * var(--edge));
+    padding: 0.6rem var(--edge);
     border-top: 1px solid var(--line);
     background: var(--space);
   }

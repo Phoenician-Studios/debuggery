@@ -504,7 +504,7 @@ html:has(.run-bar) {
   gap: 1rem;
   align-items: center;
   justify-content: space-between;
-  padding: 0.75rem max(1.25rem, 50% - 48.75rem);
+  padding: 0.75rem max(var(--edge), 50% - 50rem + var(--edge));
   border-top: 1px solid var(--line);
   background: var(--space);
 }

@@ -31,6 +31,8 @@
   --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --header-height: 4rem;
   --menu-height: 3.75rem;
+  /* The space between a page and the side of the screen. */
+  --edge: 1.25rem;
 
   color-scheme: dark;
   font-family: 'Hanken Grotesk Variable', system-ui, sans-serif;
@@ -39,6 +41,12 @@
   line-height: 1.5;
   color: var(--ink);
   background: var(--space);
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --edge: 1.5rem;
+  }
 }
 
 * {
@@ -137,7 +145,7 @@ main {
   display: flex;
   align-items: center;
   height: var(--header-height);
-  padding: 0 1.5rem;
+  padding: 0 var(--edge);
   background: linear-gradient(var(--space), transparent);
   pointer-events: none;
 }
@@ -250,7 +258,7 @@ main {
   flex-wrap: wrap;
   gap: 0.5rem 1.5rem;
   align-items: center;
-  padding: 1rem 1.5rem 1.5rem;
+  padding: 1rem var(--edge) 1.5rem;
 }
 
 .site-footer__links {
@@ -275,14 +283,6 @@ main {
 
 /* On a phone the menu is a bar at the bottom, where a thumb reaches it. */
 @media (width < 48rem) {
-  .site-header {
-    padding: 0 1.25rem;
-  }
-
-  .site-footer {
-    padding-inline: 1.25rem;
-  }
-
   .site-header__nav {
     position: fixed;
     inset: auto 0 0;
@@ -361,7 +361,7 @@ main {
 .notice {
   max-width: 38rem;
   margin: 0 auto;
-  padding: 2rem 1.5rem;
+  padding: 2rem var(--edge);
 }
 
 /* A page that's still downloading. */
@@ -370,7 +370,7 @@ main {
   min-height: 100svh;
   max-width: 72rem;
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 4rem;
+  padding: 1.5rem var(--edge) 4rem;
 }
 
 .loading[data-shape='article'] {
@@ -443,7 +443,6 @@ main {
     grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
     gap: 2.5rem;
     max-width: 100rem;
-    padding-inline: 1.25rem;
   }
 
   .loading[data-shape='workspace'] .loading__parts {
@@ -473,7 +472,7 @@ main {
 .lost {
   max-width: 34rem;
   margin: 0 auto;
-  padding: 14svh 1.5rem 4rem;
+  padding: 14svh var(--edge) 4rem;
 }
 
 /* A star that has gone out, alone in the dark. */
@@ -989,7 +988,7 @@ main {
 
 .star-index {
   position: relative;
-  padding: 0.5rem 1.25rem 4rem;
+  padding: 0.5rem var(--edge) 4rem;
 }
 
 .star-index h1 {
@@ -1615,8 +1614,8 @@ main {
     position: sticky;
     top: 0;
     z-index: 1;
-    margin-inline: -1.25rem;
-    padding: 0.5rem 1.25rem;
+    margin-inline: calc(-1 * var(--edge));
+    padding: 0.5rem var(--edge);
     border-bottom: 1px solid var(--line);
     background: var(--space);
   }
