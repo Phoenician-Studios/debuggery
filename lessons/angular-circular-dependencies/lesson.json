@@ -6,6 +6,7 @@
   "buildsOn": ["angular-services"],
   "title": "Circular dependencies",
   "summary": "What \"circular dependency\" means, and how to cut the circle.",
+  "terms": ["forwardRef", "NG0200"],
   "minutes": 5,
   "concepts": ["dependency-injection"]
 }

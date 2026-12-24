@@ -6,7 +6,7 @@
   "buildsOn": ["angular-signals", "angular-components"],
   "title": "Change detection",
   "summary": "How Angular decides which components to look at again.",
-  "terms": ["OnPush"],
-  "minutes": 6,
+  "terms": ["OnPush", "markForCheck", "ExpressionChangedAfterItHasBeenCheckedError"],
+  "minutes": 7,
   "concepts": ["state", "components"]
 }

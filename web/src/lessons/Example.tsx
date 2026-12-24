@@ -3,7 +3,7 @@ import type { ColoredLine } from '../code/coloredLine.ts';
 import { EditorWhenLoaded } from '../editor/EditorWhenLoaded.tsx';
 import { StoppedEarly } from '../runner/RunReport.tsx';
 import { useProjectRunner, type StartRun } from '../runner/useProjectRunner.ts';
-import { Output } from './Output.tsx';
+import { Output } from '../code/Output.tsx';
 
 const examplePath = 'example.ts';
 

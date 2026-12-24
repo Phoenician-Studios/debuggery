@@ -4,6 +4,8 @@ import { difficultyColors } from '../difficulty/difficulty.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
 import { overviewOf, type Activity } from './activities.ts';
+import { SkillList } from './SkillList.tsx';
+import { skillProgressOf } from './skillProgress.ts';
 import '../practice/practice.css';
 import './progress.css';
 
@@ -24,8 +26,8 @@ export default function ProgressScreen({ store, account }: ProgressScreenProps) 
       </h1>
       <p>
         {hasStarted || unfinished.length > 0
-          ? 'Every light is something you’ve finished.'
-          : 'Nothing finished yet. Each thing you solve or read lights up here.'}{' '}
+          ? 'Every filled circle is something you’ve finished.'
+          : 'Nothing finished yet. Each thing you solve or read shows up here.'}{' '}
         {account.session?.player
           ? 'Your account keeps your scores and solved problems. Labs, lessons and anything half done stay in this browser.'
           : 'It’s saved in this browser.'}
@@ -57,6 +59,7 @@ export default function ProgressScreen({ store, account }: ProgressScreenProps) 
           <ActivityRow activity={reading} done="read" />
         </ul>
       </section>
+      <SkillList skills={skillProgressOf(store)} />
     </div>
   );
 }

@@ -1,5 +1,7 @@
 > **Context** is React's way to give a value to every component below a provider, without passing it through the props of all the ones in between.
 
+Passing a prop through components that don't use it, only so that one far below can, is called **prop drilling**. Context avoids it.
+
 You make one with `createContext`, put `<Theme value={...}>` around part of the page, and read it anywhere inside with `use(Theme)`. The part that gives the value is the provider. Context suits things many places need and that seldom change: the theme, the language, who is signed in.
 
 When the value changes, every component that reads it renders again, even if it's wrapped in `memo`. And "changes" means a different object.
@@ -113,3 +115,18 @@ total renders: 1
 - **State that changes often and is read in many places**, such as an editor's document: use a small store such as Zustand. A component there picks the part it needs, and renders only when that part changes.
 
 Put the provider as low as you can. State that only the checkout uses doesn't belong around the whole application.
+
+## Explain it
+
+Answer out loud before you open the points: **what does context solve, and what does it cost?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- It gives a value to components far below without prop drilling.
+- Every component that reads it renders again when the value changes, and `memo` doesn't prevent that.
+- An object made in the provider's render counts as a change each time. `useMemo` keeps it the same.
+- Splitting it in two helps: one context for the value, one for the function that changes it.
+- It passes a value on. The state itself still lives in `useState` or `useReducer`.
+
+</details>

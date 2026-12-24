@@ -1,6 +1,6 @@
 import type { ColoredLine } from '../code/coloredLine.ts';
 import { CodeViewer } from '../code/CodeViewer.tsx';
-import { Output } from './Output.tsx';
+import { Output } from '../code/Output.tsx';
 
 interface ReadOnlyExampleProps {
   /** Names the example for screen readers, such as "Example 2". */

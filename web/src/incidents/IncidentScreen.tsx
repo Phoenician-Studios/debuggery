@@ -35,6 +35,7 @@ import type { PinBoard } from './pins.ts';
 import type { IncidentRecording } from './recording.ts';
 import { costs } from './scoring.ts';
 import { StartOver } from './StartOver.tsx';
+import { QueryPlans } from './QueryPlans.tsx';
 import { Steps } from './Steps.tsx';
 import { Trail } from './Trail.tsx';
 import { Tabs, type Tab } from '../evidence/Tabs.tsx';
@@ -134,12 +135,22 @@ export function IncidentScreen({
       name: 'Database',
       count: mentionsIn('database'),
       content: (
-        <DatabaseEvidence
-          about={incident.guide.database}
-          tables={incident.tables}
-          pinBoard={pinBoard}
-          following={following}
-        />
+        <>
+          <DatabaseEvidence
+            about={incident.guide.database}
+            tables={incident.tables}
+            pinBoard={pinBoard}
+            following={following}
+          />
+          {incident.plans && (
+            <QueryPlans
+              about={incident.guide.plans}
+              plans={incident.plans}
+              pinBoard={pinBoard}
+              following={following}
+            />
+          )}
+        </>
       ),
     },
     {

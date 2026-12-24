@@ -59,7 +59,7 @@ describe('Learn', () => {
     expect(hrefIn('Data structures and algorithms', 'Hash maps')).toBe('#/dsa/hash-map');
     expect(hrefIn('Data structures and algorithms', 'Recursion')).toBe(lessonHref('recursion'));
     expect(hrefIn('Data structures and algorithms', 'Python')).toBe('#/dsa/python');
-    expect(hrefIn('Databases', 'Finding rows fast Everyday work')).toBe(
+    expect(hrefIn('Databases', 'Finding rows fast Intermediate')).toBe(
       trackHref('databases', 'finding-rows-fast'),
     );
   });
@@ -143,20 +143,20 @@ describe('Learn', () => {
     const store = inMemoryStore();
     const { container } = render(<LearnSection store={store} />);
     expect(screen.getByRole('radio', { name: 'Everything' })).toBeChecked();
-    await user.click(screen.getByRole('radio', { name: 'Hard parts' }));
+    await user.click(screen.getByRole('radio', { name: 'Advanced' }));
 
     const math = screen.getByRole('link', { name: /^Math/ });
     expect(math).toHaveAttribute('href', trackHref('math', 'systems-and-models'));
     expect(math).toHaveTextContent('First: Queueing: why busy servers slow down');
     expect(screen.getByRole('link', { name: /^Big O/ })).toHaveTextContent(
-      'Nothing under Hard parts yet',
+      'Nothing under Advanced yet',
     );
     expect(screen.queryByRole('link', { name: /^Start with/ })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
     cleanup();
 
     render(<LearnSection store={store} />);
-    expect(screen.getByRole('radio', { name: 'Hard parts' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Advanced' })).toBeChecked();
     await user.click(screen.getByRole('radio', { name: 'Everything' }));
     expect(screen.getByRole('link', { name: /^Math/ })).toHaveAttribute('href', trackHref('math'));
   });
@@ -165,7 +165,7 @@ describe('Learn', () => {
     const store = inMemoryStore();
     markRead(store, 'math-queues', true);
     render(<LearnSection store={store} />);
-    await userEvent.click(screen.getByRole('radio', { name: 'Hard parts' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Advanced' }));
     expect(screen.getByRole('link', { name: /^Math/ })).toHaveTextContent(
       /Next: A\/B tests and sampling.* 1 read$/,
     );
@@ -218,7 +218,7 @@ describe('Learn', () => {
     const stages = within(screen.getByRole('navigation', { name: 'Stages' }));
     const measuring = stages.getByRole('link', { name: /^Measuring/ });
     expect(measuring).toHaveAttribute('href', trackHref('math', 'measuring'));
-    expect(measuring).toHaveTextContent('Everyday work · 3 lessons');
+    expect(measuring).toHaveTextContent('Intermediate · 3 lessons');
     await userEvent.click(measuring);
     expect(screen.getByRole('heading', { name: 'Measuring' })).toHaveFocus();
   });

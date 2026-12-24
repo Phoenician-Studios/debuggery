@@ -83,6 +83,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Install                            | `pnpm install`                                                  |
 | Dev server                         | `pnpm dev`                                                      |
 | Typecheck, lint, format, tests     | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` |
+| Play the built site in a browser   | `pnpm test:browser`, see below                                  |
 | Build the static site              | `pnpm build` (output in `dist/`)                                |
 | Try the built site with its API    | `pnpm build`, then `pnpm preview:api`                           |
 | Deploy to Cloudflare               | `pnpm run deploy:dev`, `pnpm run deploy:production`             |
@@ -94,6 +95,18 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Record or check every incident     | `pnpm incidents:record`, `pnpm incidents:check`                 |
 
 `pnpm build` fails when the home page's download goes over its budget. [docs/performance.md](docs/performance.md) has the numbers.
+
+## Browser tests
+
+The component tests run in jsdom, which draws nothing, so they can all pass while the built site is blank. The Playwright tests in `browser-tests/` open the site in Chromium at a phone and a desktop size. They play the first Level, open every section, check accessibility on each screen, and check that the site still works when analytics and the API are blocked.
+
+Get the browser once with `pnpm test:browser:setup`, and run `pnpm build` before testing a change. `pnpm test:browser` then serves `dist/` with its API and plays that. To play a deployed site instead, give its address:
+
+```sh
+SITE_URL=https://debuggery.io pnpm test:browser
+```
+
+dev.debuggery.io asks for a Cloudflare sign-in, so the tests can't open it. A failure leaves a screenshot and a trace in `test-results/`. In CI they're in the `playwright-report` artifact of the run.
 
 ## The Workbench
 
@@ -127,6 +140,8 @@ Each incident lives in `incidents/<id>/`:
 | `hidden/`              | Hidden tests. They fail on `project/`, and only the correct fix passes them                |
 
 `pnpm incidents:record` checks all of that and writes `web/src/incidents/recordings/<id>.json`, which is what the site shows. A Lead in `incident.json` names its line by the code on it, and recording fails if that line is gone. The scenario has to give the same result every time, so it needs a clock and ids of its own. [ADR 0013](docs/adr/0013-production-incidents.md) explains the format.
+
+An incident can also run on PostgreSQL, inside Node, and record the query plans it printed. `incidents/slow-today/` does, and its `support/testDatabase.ts` shows how to keep plans and times the same on every run. Inside SQL the marker is `-- @fault`. [ADR 0031](docs/adr/0031-incidents-can-run-on-postgresql.md) has the reasons.
 
 ## Blueprints
 
