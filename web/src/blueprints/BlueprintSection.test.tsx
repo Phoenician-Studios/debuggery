@@ -146,6 +146,9 @@ describe('the ticket sale', () => {
     await screen.findByRole('heading', { name: /targets met/ });
     await user.click(screen.getByLabelText(/^Lock the hall/));
     expect(screen.getByText(/^You’ve changed the design since/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { name: 'The system in run 1, before your change' }),
+    ).toBeInTheDocument();
   });
 
   it('is solved once a design survives both nights', async () => {
