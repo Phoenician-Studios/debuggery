@@ -16,11 +16,10 @@ export const brief = {
       </p>
       <p>
         People have to be able to shorten a link, open a short one, and report a scam so it’s taken
-        down. Three things must always be true.{' '}
-        <strong>Every new link is saved, and none replaces another</strong>. Someone who tries{' '}
-        {count(strangersGuesses)} codes finds <strong>at most {mostGuessesThatOpen} links</strong>,
-        because some are private. And a link that’s taken down{' '}
-        <strong>stops within {takenDownWithinSeconds / 60} minutes</strong>.
+        down. Three things must always be true. <strong>Every new link is saved</strong>, and none
+        replaces another. Someone who tries {count(strangersGuesses)} codes finds{' '}
+        <strong>at most {mostGuessesThatOpen} links</strong>, because some are private. And a link
+        that’s taken down <strong>stops within {takenDownWithinSeconds / 60} minutes</strong>.
       </p>
       <p>
         There are also goals for how fast links open, what the morning costs and how long a code is.
