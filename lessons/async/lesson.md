@@ -1,4 +1,4 @@
-> A **promise** is an object that stands for the result of work that hasn't finished yet. `await` pauses an `async` function until the promise has its result, and lets other code run in the meantime.
+> A **promise** is an object that stands for the result of work that may not have finished yet, and that can succeed or fail. `await` pauses an `async` function until the promise settles, and lets other code run in the meantime.
 
 Asking a server for something takes time, and JavaScript doesn't stop the page while it waits. Until the answer is there, the promise is pending. Then it's either fulfilled with a value or rejected with an error.
 

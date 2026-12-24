@@ -34,6 +34,7 @@ it('still lets the player pick a fix when the editor fails to load', async () =>
       level={level}
       wayBack={{ name: 'Map', href: '#/' }}
       next={null}
+      onAction={() => undefined}
       onSolved={vi.fn()}
     />,
   );

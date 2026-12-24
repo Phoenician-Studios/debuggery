@@ -1,4 +1,4 @@
-> An **infinite effect loop** is an effect that sets state, which causes a render, which makes the effect run again, without end.
+> An **infinite effect loop** is an effect that sets state, which causes a render in which one of the effect's own dependencies has changed. So the effect runs again, without end.
 
 You notice it when the fan spins up and the network tab fills with the same request.
 

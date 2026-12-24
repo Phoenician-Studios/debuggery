@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { missPhrase } from '../miss/miss.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { countedPlays } from '../test/countedPlays.ts';
 import { goTo } from '../test/goTo.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { BugHunt } from './BugHunt.tsx';
@@ -42,10 +43,39 @@ beforeEach(() => goTo(universeHref));
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   goTo('');
 });
 
 describe('Bug Hunt', () => {
+  it('counts a Level once it’s started and once it’s solved, in practice too', async () => {
+    const plays = countedPlays();
+    const user = userEvent.setup();
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(level.id));
+    expect(plays).toEqual([]);
+
+    await user.click(
+      screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }),
+    );
+    expect(plays).toEqual([{ item: level.id, event: 'start' }]);
+
+    await user.click(screen.getByRole('button', { name: /is the problem$/ }));
+    await user.click(screen.getByRole('button', { name: new RegExp(`^${correctFix.summary}`) }));
+    expect(plays).toEqual([
+      { item: level.id, event: 'start' },
+      { item: level.id, event: 'solve' },
+    ]);
+  });
+
+  it('counts a Probe as the start of a Level', async () => {
+    const plays = countedPlays();
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(levelHref(level.id));
+    await userEvent.click(screen.getByRole('button', { name: /Probe: total when returned/ }));
+    expect(plays).toEqual([{ item: level.id, event: 'start' }]);
+  });
+
   it('plays a Level from bug report to share card', async () => {
     const user = userEvent.setup();
     const store = scoringStore();
