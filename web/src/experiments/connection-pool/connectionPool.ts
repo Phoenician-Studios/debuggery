@@ -75,11 +75,11 @@ export function playPool(settings: PoolSettings): PoolReport {
     });
   };
 
+  // A call that doesn't need the connection happens before anyone asks for one.
+  const secondsBeforeAsking = callsInside ? 0 : callSeconds;
   const requests = requestsPerSecond * playedSeconds;
   for (let request = 0; request < requests; request += 1) {
-    const at = request / requestsPerSecond;
-    // A call that doesn't need the connection happens before anyone asks for one.
-    simulation.after(callsInside ? at : at + callSeconds, askForConnection);
+    simulation.after(request / requestsPerSecond + secondsBeforeAsking, askForConnection);
   }
 
   const looks: Pick<PoolReport, 'inUse' | 'querying' | 'waiting'>[] = [];
@@ -88,7 +88,8 @@ export function playPool(settings: PoolSettings): PoolReport {
     simulation.runUntil(at);
     looks.push({ inUse: pool.busy, querying, waiting });
   }
-  simulation.runUntil(playedSeconds + patienceSeconds);
+  // Until the last request has a connection or has given up.
+  simulation.runUntil(playedSeconds + secondsBeforeAsking + patienceSeconds);
 
   const average = (key: 'inUse' | 'querying' | 'waiting') =>
     looks.reduce((total, look) => total + look[key], 0) / looks.length;

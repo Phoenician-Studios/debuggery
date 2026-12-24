@@ -27,6 +27,12 @@ describe('playPool', () => {
     expect(report.inUse).toBeCloseTo(0.95, 1);
   });
 
+  it('counts the failures of the last requests, whose call comes first', () => {
+    const report = playPool({ requestsPerSecond: 200, poolSize: 1, callsInside: false });
+    // The connection serves 20 a second, from the first call's end until the last request gives up.
+    expect(report.requests - report.failed).toBe(20 * 63);
+  });
+
   it('can’t be saved by the largest pool once enough requests come', () => {
     const busy = { requestsPerSecond: 60, poolSize: 100 };
     expect(playPool({ ...busy, callsInside: true }).failed).toBeGreaterThan(0);
