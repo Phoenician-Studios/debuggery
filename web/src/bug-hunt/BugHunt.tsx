@@ -10,7 +10,7 @@ import { loadTravelLog, persistTravelLog, withUnlocked } from '../galaxy/travelL
 import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
 import { forgetRead, loadRead } from '../lessons/readLessons.ts';
 import { loadSolved } from '../problems/notebook.ts';
-import { forgetCaseFiles } from '../incidents/caseFile.ts';
+import { forgetCaseFiles, startedIncidentIds } from '../incidents/caseFile.ts';
 import { findIncident } from '../incidents/catalog.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { findLevel, levels } from './catalog.ts';
@@ -152,7 +152,8 @@ export function BugHunt({
           Object.keys(bestScores).length > 0 ||
           travelLog.unlockedIds.length > 0 ||
           loadSolved(store).length > 0 ||
-          loadRead(store).length > 0
+          loadRead(store).length > 0 ||
+          startedIncidentIds(store).length > 0
         }
         onReset={resetProgress}
         account={account}
