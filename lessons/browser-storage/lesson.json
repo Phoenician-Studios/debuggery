@@ -14,9 +14,12 @@
     "origin",
     "same origin",
     "storage event",
+    "session cookie",
+    "structured clone",
+    "BroadcastChannel",
     "QuotaExceededError",
     "Cache API"
   ],
-  "minutes": 9,
+  "minutes": 10,
   "concepts": ["persistence", "security"]
 }
