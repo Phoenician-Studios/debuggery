@@ -3,6 +3,11 @@
   "title": "Find the next departure in a huge timetable",
   "difficulty": "medium",
   "concepts": ["arrays", "logarithms"],
+  "pattern": {
+    "name": "Binary search",
+    "definition": "Finding a position in a sorted list by halving the range that can still contain it. This variant, the first item that isn't smaller, is called the lower bound."
+  },
+  "terms": ["lower bound", "bisect"],
   "hints": [
     "The list is sorted. If you look at the one in the middle, what do you know about everything to its left?",
     "Keep two positions, and hold on to one promise: the answer is somewhere between them. Each look halves the distance.",
