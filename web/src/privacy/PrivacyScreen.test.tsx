@@ -7,7 +7,7 @@ import type { Account } from '../progress-sync/useAccount.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { PrivacyScreen } from './PrivacyScreen.tsx';
 
-const theSwitch = vi.hoisted(() => ({ collectsCrashes: false }));
+const theSwitch = vi.hoisted(() => ({ collectsCrashes: true }));
 vi.mock('../../../shared/crashSwitch.ts', () => theSwitch);
 
 const signedOut: Account = {
@@ -50,16 +50,16 @@ describe('PrivacyScreen', () => {
   });
 
   it('mentions crashes only while the site counts them', async () => {
-    render(<PrivacyScreen account={signedOut} />);
-    expect(screen.queryByText(/If the site breaks/)).not.toBeInTheDocument();
-    cleanup();
-
-    theSwitch.collectsCrashes = true;
     const { container } = render(<PrivacyScreen account={signedOut} />);
     expect(screen.getByRole('heading', { name: 'Counting crashes' })).toBeInTheDocument();
     expect(screen.getByText(/doesn’t say who you are/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
+    cleanup();
+
     theSwitch.collectsCrashes = false;
+    render(<PrivacyScreen account={signedOut} />);
+    expect(screen.queryByText(/If the site breaks/)).not.toBeInTheDocument();
+    theSwitch.collectsCrashes = true;
   });
 
   it('deletes the account once the player confirms', async () => {

@@ -42,8 +42,10 @@ export function PrivacyScreen({ account }: { account: Account }) {
           <h2>Counting crashes</h2>
           <p>
             If the site breaks in your browser, it tells us the error, where in our code it
-            happened, the page you were on and the version of the site. It doesn’t say who you are
-            or include anything you typed, and we delete these counts after 90 days.
+            happened, the page you were on and the version of the site. We count how often each one
+            happens in a day. The report doesn’t say who you are or include anything you typed, and
+            we don’t keep a cookie, an id or your IP address with it. We delete these counts after
+            90 days.
           </p>
         </>
       )}

@@ -1,5 +1,5 @@
 /**
- * Whether the site counts crashes in visitors' browsers. While it's off, nothing is sent, the API has
- * no route for it and the privacy page doesn't mention it. ADR 0032 has to be accepted first.
+ * Whether the site counts crashes in visitors' browsers, as ADR 0032 describes. Turn it off and nothing
+ * is sent, the API has no route for it and the privacy page doesn't mention it.
  */
-export const collectsCrashes: boolean = false;
+export const collectsCrashes: boolean = true;
