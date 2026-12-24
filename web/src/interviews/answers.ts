@@ -4,7 +4,7 @@ import type { StepNumber } from '../system-design/StepSection.tsx';
 import { interviews } from './catalog.ts';
 import { stepNumbers, type AnswerPoint, type Interview, type PracticeLink } from './interview.ts';
 
-/** What the player wrote and ticked in one Practice interview. */
+/** What the player wrote and ticked in one System design interview. */
 export interface Answers {
   /** What they wrote, by step. */
   texts: Readonly<Partial<Record<StepNumber, string | undefined>>>;
