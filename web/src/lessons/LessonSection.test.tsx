@@ -81,7 +81,7 @@ describe('Lessons', () => {
     const { id, title } = required(first, 'a Level about it');
     expect(await screen.findByRole('link', { name: bug })).toHaveAttribute(
       'href',
-      `#/bug-hunt/${id}`,
+      `/#/bug-hunt/${id}`,
     );
     expect(screen.queryByText(title)).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
