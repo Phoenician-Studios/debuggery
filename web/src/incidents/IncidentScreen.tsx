@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
+import { useLessonLinksAhead } from '../lessons/LateLessonLinks.tsx';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { getsThePhrase } from '../miss/miss.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
@@ -79,6 +80,7 @@ export function IncidentScreen({
   const [followed, setFollowed] = useState<string | null>(null);
   const names = useMemo(() => findNames(incident), [incident]);
   const headingRef = usePageHeading();
+  useLessonLinksAhead();
   const { stage, moves } = investigation;
   const [firstStage] = useState(stage);
   const score = currentScore(investigation);
