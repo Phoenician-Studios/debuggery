@@ -28,6 +28,7 @@
   "n-plus-one-summary",
   "lazy-statement",
   "transactional-self-call",
+  "leftover-company",
   "lru-cache-read",
   "rate-limit-window",
   "profile-fetch-stampede",

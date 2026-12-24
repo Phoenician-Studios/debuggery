@@ -1,0 +1,70 @@
+{
+  "id": "leftover-company",
+  "title": "A stranger got our best customer's price",
+  "language": "java",
+  "stack": "Spring Boot 4, Spring MVC",
+  "difficulty": "medium",
+  "topics": ["ThreadLocal", "servlet filters", "exceptions"],
+  "concepts": ["concurrency", "exceptions", "security"],
+  "minutes": 8,
+  "bugReport": "Someone who wasn't signed in sent us a screenshot of our shop. It shows olive oil for $31.00, the price that Harbor Foods negotiated. The public price is $42.00. They reloaded the page and got $42.00. It has happened four times this month, always within minutes of a failed order from Harbor Foods in the error log. A colleague has tried it a hundred times without a failed order and always got the public price.",
+  "show": [
+    "src/main/java/com/example/wholesale/PriceList.java",
+    "src/main/java/com/example/wholesale/CompanyFilter.java",
+    "src/main/java/com/example/wholesale/CurrentCompany.java"
+  ],
+  "leads": [
+    {
+      "file": "src/main/java/com/example/wholesale/CompanyFilter.java",
+      "line": "chain.doFilter(request, response);",
+      "reply": "This runs the rest of the request, and an order can fail in there. A failed order is allowed to throw. What does this thread still hold once it has?"
+    },
+    {
+      "file": "src/main/java/com/example/wholesale/CompanyFilter.java",
+      "line": "if (company != null) {",
+      "reply": "A visitor has no company, so there's nothing to set. Look at the recorded value before this: the thread already had one."
+    },
+    {
+      "file": "src/main/java/com/example/wholesale/PriceList.java",
+      "line": "return agreements.priceInCents(company, product);",
+      "reply": "This is the right price for the company it was given. The question is why a visitor had a company at all."
+    },
+    {
+      "file": "src/main/java/com/example/wholesale/CurrentCompany.java",
+      "line": "private static final ThreadLocal<String> ID = new ThreadLocal<>();",
+      "reply": "Each thread has its own value here, so two requests at the same moment can't mix. But a server uses the same thread again for the next request. Who empties it in between?"
+    }
+  ],
+  "fixes": [
+    {
+      "id": "finally-clear",
+      "summary": "Clear the company in a finally block, so that it happens however the request ends.",
+      "snippet": "try {\n  chain.doFilter(request, response);\n} finally {\n  CurrentCompany.clear();\n}",
+      "correct": true
+    },
+    {
+      "id": "catch-and-clear",
+      "summary": "Catch the exception of a failed request, clear the company and throw the exception again.",
+      "snippet": "try {\n  chain.doFilter(request, response);\n} catch (RuntimeException e) {\n  CurrentCompany.clear();\n  throw e;\n}\nCurrentCompany.clear();",
+      "correct": false
+    },
+    {
+      "id": "not-found-handler",
+      "summary": "Answer an unknown product code with a 404, so the exception never reaches the filter.",
+      "snippet": "@ExceptionHandler\nProblemDetail unknownProduct(UnknownProductException e) {\n  return ProblemDetail.forStatusAndDetail(NOT_FOUND, e.getMessage());\n}",
+      "correct": false
+    },
+    {
+      "id": "use-once",
+      "summary": "Remove the company from the thread as soon as it has been read.",
+      "snippet": "public static String id() {\n  String companyId = ID.get();\n  ID.remove();\n  return companyId;\n}",
+      "correct": false
+    }
+  ],
+  "explanation": "A server keeps a pool of threads and uses each one for many requests. A ThreadLocal belongs to the thread, so its value stays there until somebody removes it.\n\nWhen Harbor Foods' order failed, doFilter threw an exception and the filter's last line never ran. The next request on that thread came from a visitor. The recorded value before the header is read shows harbor-foods, although the visitor's header is empty.\n\nCatching RuntimeException doesn't help, because Spring wraps the controller's exception in a ServletException, which is checked. Answering an unknown product with a 404 stops this failure, and the next one, such as an order for more than is in stock, leaks the company again. Removing the value when it's read only works if the request gets that far, and this order failed before any price was looked up.",
+  "pattern": {
+    "name": "Improper cleanup on thrown exception",
+    "definition": "An exception skips the code that puts things back in order, so the program carries on with what was left behind."
+  },
+  "bestPractice": "Whatever sets a ThreadLocal should also remove it, in a finally block around the code that needs it. Spring Security does the same with the signed-in user.\n\nIf you can, pass the value as a parameter. Then nothing is left on the thread, and the code says what it depends on."
+}
