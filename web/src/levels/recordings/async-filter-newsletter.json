@@ -38,6 +38,13 @@
     "file": "src/recipients.js",
     "line": 6
   },
+  "leads": [
+    {
+      "file": "src/recipients.js",
+      "line": 7,
+      "reply": "This asks the right question and waits for the answer, once for each customer. Who's waiting for this function, though?"
+    }
+  ],
   "probes": [
     {
       "id": "answer",
@@ -75,7 +82,7 @@
   "fixes": [
     {
       "id": "await-all-then-filter",
-      "summary": "Ask about every customer first and wait for all the answers with Promise.all, then filter with a normal, synchronous callback.",
+      "summary": "Wait for every answer with Promise.all, then filter with a normal callback.",
       "snippet": "const answers = await Promise.all(customers.map((customer) => isSubscribed(customer.id)));\nreturn customers.filter((customer, index) => answers[index]);",
       "correct": true
     },

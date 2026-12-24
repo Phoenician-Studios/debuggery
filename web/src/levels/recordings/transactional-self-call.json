@@ -60,6 +60,16 @@
     "file": "src/main/java/com/example/shop/OrderService.java",
     "line": 20
   },
+  "acceptedLines": [
+    {
+      "file": "src/main/java/com/example/shop/OrderService.java",
+      "line": 23
+    },
+    {
+      "file": "src/main/java/com/example/shop/OrderService.java",
+      "line": 18
+    }
+  ],
   "probes": [
     {
       "id": "in-transaction",

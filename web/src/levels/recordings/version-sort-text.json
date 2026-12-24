@@ -36,6 +36,13 @@
     "file": "src/releases.ts",
     "line": 3
   },
+  "leads": [
+    {
+      "file": "src/releases.ts",
+      "line": 9,
+      "reply": "The last one is the newest, if they're sorted from oldest to newest. Are they?"
+    }
+  ],
   "probes": [
     {
       "id": "sorted",

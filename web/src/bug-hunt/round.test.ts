@@ -44,6 +44,14 @@ describe('playMove', () => {
     expect(round.stage).toBe('find-the-line');
   });
 
+  it('counts an accepted line as the bug', () => {
+    const accepted = { file: level.fault.file, line: level.fault.line + 1 };
+    const accuse = (acceptedLines: (typeof accepted)[]) =>
+      playMove({ ...level, acceptedLines }, newRound, { type: 'accuse-line', line: accepted });
+    expect(accuse([]).moves).toEqual(['wrong-line']);
+    expect(accuse([accepted])).toMatchObject({ stage: 'pick-the-fix', moves: ['right-line'] });
+  });
+
   it('answers a lead with its reply, at a lower cost than another wrong line', () => {
     const line = { file: level.fault.file, line: 1 };
     const withLead = { ...level, leads: [{ ...line, reply: 'It only names the function.' }] };

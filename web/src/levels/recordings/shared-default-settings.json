@@ -46,6 +46,13 @@
     "file": "src/settings.js",
     "line": 9
   },
+  "leads": [
+    {
+      "file": "src/settings.js",
+      "line": 14,
+      "reply": "This does what it says: it turns email off in the settings it's given. Whose settings are they?"
+    }
+  ],
   "probes": [
     {
       "id": "shared",

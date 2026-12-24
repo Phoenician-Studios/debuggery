@@ -56,6 +56,13 @@
     "file": "src/lruCache.ts",
     "line": 15
   },
+  "leads": [
+    {
+      "file": "src/lruCache.ts",
+      "line": 22,
+      "reply": "This picks the first key, and that's right as long as the keys are in order of when they were last used. Are they?"
+    }
+  ],
   "probes": [
     {
       "id": "order",

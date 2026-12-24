@@ -36,6 +36,12 @@
     "file": "src/invoice.js",
     "line": 8
   },
+  "acceptedLines": [
+    {
+      "file": "src/invoice.js",
+      "line": 7
+    }
+  ],
   "probes": [
     {
       "id": "paid",

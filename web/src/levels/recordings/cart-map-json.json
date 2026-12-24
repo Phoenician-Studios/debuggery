@@ -49,6 +49,13 @@
     "file": "src/cartStorage.ts",
     "line": 14
   },
+  "leads": [
+    {
+      "file": "src/cartStorage.ts",
+      "line": 21,
+      "reply": "This turns what was saved back into a Map, and it does that well. Look at what it was given."
+    }
+  ],
   "probes": [
     {
       "id": "saved",

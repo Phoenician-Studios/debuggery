@@ -30,7 +30,7 @@
   "fixes": [
     {
       "id": "check-at-startup",
-      "summary": "Read the setting once when the server starts. Accept true or false, treat a missing setting as off, and don't start with anything else.",
+      "summary": "When the server starts, accept only true or false, and treat a missing setting as off.",
       "snippet": "const value = settings[name] ?? 'false';\nif (value !== 'true' && value !== 'false') {\n  throw new Error(`${name} has to be true or false`);\n}\nreturn value === 'true';",
       "correct": true,
       "result": "The text becomes a real true or false in one place, and the rest of the code can trust it. If somebody types \"no\" or \"flase\", the server says so when it starts, not when a customer calls.",
@@ -116,7 +116,7 @@
   "preventions": [
     {
       "id": "check-every-setting",
-      "summary": "Check all settings when the server starts, and don't start if a required one is missing or any of them makes no sense.",
+      "summary": "Check every setting at startup, and don't start with one that makes no sense.",
       "worth": "best",
       "tradeoff": "A mistake in the settings then stops the deploy, and the old version keeps running. It takes a list of what each setting may be, which is also the best place to explain them."
     },

@@ -38,6 +38,13 @@
     "file": "src/shipping.js",
     "line": 9
   },
+  "leads": [
+    {
+      "file": "src/shipping.js",
+      "line": 10,
+      "reply": "This compares the right things, and an order at the threshold ships for free. What's the threshold for this store?"
+    }
+  ],
   "probes": [
     {
       "id": "threshold",

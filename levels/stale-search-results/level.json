@@ -9,6 +9,13 @@
   "minutes": 7,
   "bugReport": "The search dropdown in the header sometimes shows results for something you didn't type. I typed \"cat\" quickly and got candles and a copper kettle, which looks like the results for just \"c\". If I type slowly it's fine. It happens more on mobile and on slow connections.",
   "show": ["src/searchBox.ts"],
+  "leads": [
+    {
+      "file": "src/searchBox.ts",
+      "line": "const found = await this.searchApi(query);",
+      "reply": "Every keystroke has to ask, and waiting is right. But several of these can be on their way at once. What happens to an answer that comes late?"
+    }
+  ],
   "fixes": [
     {
       "id": "ignore-stale-responses",

@@ -38,6 +38,13 @@
     "file": "src/stock.js",
     "line": 7
   },
+  "leads": [
+    {
+      "file": "src/stock.js",
+      "line": 11,
+      "reply": "This is where you see it go wrong, because the total is still 0 here. Returning it is right. Why aren't the counts in yet?"
+    }
+  ],
   "probes": [
     {
       "id": "counted",

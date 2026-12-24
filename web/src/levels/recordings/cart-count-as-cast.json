@@ -55,6 +55,13 @@
     "file": "src/cart.ts",
     "line": 16
   },
+  "leads": [
+    {
+      "file": "src/cart.ts",
+      "line": 21,
+      "reply": "This is where 0 and 2 and 3 become \"023\". With numbers it would add them up. The type says they are numbers, so who promised that?"
+    }
+  ],
   "probes": [
     {
       "id": "body",

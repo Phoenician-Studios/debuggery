@@ -51,6 +51,13 @@
     "file": "src/searchBox.ts",
     "line": 22
   },
+  "leads": [
+    {
+      "file": "src/searchBox.ts",
+      "line": 21,
+      "reply": "Every keystroke has to ask, and waiting is right. But several of these can be on their way at once. What happens to an answer that comes late?"
+    }
+  ],
   "probes": [
     {
       "id": "arrived",
