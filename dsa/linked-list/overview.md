@@ -1,4 +1,6 @@
-A linked list puts each item in a small object of its own, called a node. A node holds the item and a link to the next node. The nodes can be anywhere in memory, and the links are what put them in order.
+> A **linked list** is a sequence of nodes, where each node holds an item and a link to the next node.
+
+The nodes can be anywhere in memory, and the links are what put them in order.
 
 So nothing has to move when you add or remove an item. You change a link or two. The price is that there's no way to jump to item 500 without going through the 499 before it.
 

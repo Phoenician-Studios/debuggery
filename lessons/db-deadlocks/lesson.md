@@ -1,3 +1,5 @@
+> A **deadlock** is when two or more transactions each hold a lock that another one needs, so none of them can go on.
+
 A transaction keeps every row it has changed locked until it ends. Now let two of them want the same two rows, in opposite order.
 
 ```walkthrough

@@ -30,6 +30,10 @@ export function PrivacyScreen({ account }: { account: Account }) {
         type of device. It doesn’t use cookies, and Cloudflare says it doesn’t follow individual
         visitors. We only see totals. If you block the script, everything here still works.
       </p>
+      <p>
+        We also count how many times each bug, incident, problem and lab is started and solved each
+        day, and we keep those totals without anything that says who played.
+      </p>
 
       <h2>If you sign in with GitHub</h2>
       <p>We keep this in our database, so your progress follows you between devices:</p>
@@ -50,10 +54,6 @@ export function PrivacyScreen({ account }: { account: Account }) {
         We read it with the help of Claude, an AI assistant from Anthropic. If there’s something to
         fix or build, we may copy what you wrote to our list of work in Jira, which Atlassian runs.
       </p>
-      <p>
-        To stop floods of messages, Cloudflare counts how many come from your IP address in a
-        minute. We don’t store the address.
-      </p>
 
       <h2>Who else sees it</h2>
       <p>
@@ -61,6 +61,10 @@ export function PrivacyScreen({ account }: { account: Account }) {
         database for us, so your requests pass through its servers, and GitHub knows that you signed
         in here. Our own logs say which part of the site was used and whether it worked, but not by
         whom.
+      </p>
+      <p>
+        To stop floods, Cloudflare counts how many messages and plays come from your IP address in a
+        minute. We don’t store the address.
       </p>
 
       <h2>How long we keep it</h2>

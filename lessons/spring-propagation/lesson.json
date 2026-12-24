@@ -4,7 +4,7 @@
   "order": 11,
   "stage": "behind-the-annotations",
   "buildsOn": ["spring-transactions", "spring-proxies"],
-  "title": "Transactions inside transactions",
+  "title": "Transaction propagation",
   "summary": "What happens when one transactional method calls another.",
   "terms": ["REQUIRES_NEW", "propagation"],
   "minutes": 6,

@@ -1,4 +1,6 @@
-A function can use the variables around it, and it keeps that access after the code around it has finished. The function together with those variables is called a closure.
+> A **closure** is a function together with the variables of the scope it was created in. It can still read and change them after the code around it has finished.
+
+JavaScript has lexical scope: which variables a function can see depends on where it's written, not on where it's called.
 
 ```ts
 function createCounter() {

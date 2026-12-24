@@ -1,6 +1,6 @@
-An effect keeps something outside React in step with your component: a timer, a subscription, a request. It runs after React has updated the page.
+> An **effect** is code that React runs after it has updated the page, to keep something outside React in step with the component: a timer, a subscription, a request.
 
-The array at the end lists the values the effect uses. When one of them changes, React cleans up the old effect and runs a new one.
+You write one with `useEffect`. The array at the end lists the values the effect uses, which are its dependencies. When one of them changes, React cleans up the old effect and runs a new one.
 
 ```tsx
 import { render } from '@testing-library/react';
@@ -27,17 +27,17 @@ join garden
 leave garden
 ```
 
-The second draw had the same name, so nothing happened. Every join has its leave. If you can say what the effect starts, the function you return should stop it.
+The second render had the same name, so nothing happened. Every join has its leave. If you can say what the effect starts, the function you return should stop it.
 
 - `[name]` runs it when `name` changes.
 - `[]` runs it once, after the component first appears.
-- No array at all runs it after every draw. That's rarely what you want.
+- No array at all runs it after every render. That's rarely what you want.
 
 While you develop, `StrictMode` runs each new effect, cleans it up and runs it again. If that breaks something, the cleanup is missing or incomplete.
 
 ## Don't leave values out
 
-Every value from the component that the effect uses belongs in the array. Leave one out and the effect goes on using the value from an old draw.
+Every value from the component that the effect uses belongs in the array. Leave one out and the effect goes on using the value from an old render.
 
 ```tsx
 import { fireEvent, render } from '@testing-library/react';
@@ -117,6 +117,6 @@ Oslo's answer came last and was ignored. Without the flag, the page would show O
 
 ## You might not need one
 
-- **To work something out from props or state**, do it while drawing.
+- **To work something out from props or state**, do it while rendering.
 - **To respond to a click**, do it in the click handler. An effect knows that something changed. The handler knows why.
 - **To reset a form when the person changes**, give the form a `key`. The next lesson is about that.

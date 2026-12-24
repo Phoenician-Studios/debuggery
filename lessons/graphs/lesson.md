@@ -1,4 +1,6 @@
-A graph is a set of things and the connections between them: people and who they know, pages and where they link. Interview questions rarely say "graph". They say "depends on", "is connected to" or "can reach".
+> A **graph** is a set of nodes connected by edges. It describes anything made of relationships, such as people who know each other, pages that link to each other or tasks that depend on other tasks.
+
+Interview questions rarely say "graph". They say "depends on", "is connected to" or "can reach".
 
 In code, a `Map` from each thing to its neighbors is usually enough.
 

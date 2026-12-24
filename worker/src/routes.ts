@@ -9,6 +9,7 @@ import {
 import type { Env } from './env.ts';
 import { receiveFeedback } from './feedback.ts';
 import { health } from './health.ts';
+import { countPlay } from './plays.ts';
 import { clearProgress, syncProgress } from './progress.ts';
 
 export type Handler = (request: Request, env: Env) => Promise<Response>;
@@ -29,6 +30,7 @@ const routes: Route[] = [
   { method: 'POST', path: '/api/progress', handle: syncProgress },
   { method: 'POST', path: '/api/progress/reset', handle: clearProgress },
   { method: 'POST', path: '/api/feedback', handle: receiveFeedback },
+  { method: 'POST', path: '/api/plays', handle: countPlay },
 ];
 
 export type Match =

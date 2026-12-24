@@ -1,4 +1,6 @@
-A test runs your code with an input you chose, and complains if the answer isn't the one you expected. It's worth having if it would catch a mistake that somebody could really make. A hundred tests that would never fail are worth nothing.
+> A **unit test** is code that runs a small part of your program with an input you chose, and fails if the result isn't the one you expected.
+
+A test is worth having if it would catch a mistake that somebody could really make. A hundred tests that would never fail are worth nothing.
 
 Projects use a test runner such as Vitest or Jest. It finds your tests, runs them and shows which ones failed. To keep the examples here complete, they bring a tiny one of their own.
 

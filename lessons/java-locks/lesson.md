@@ -1,4 +1,6 @@
-The classes in `java.util.concurrent` make a single step safe. When a rule covers several fields, you need a lock. Only one thread can hold it, and the others wait.
+> A **lock** is something only one thread can hold at a time. Other threads that want it have to wait, so the code it protects is run by one thread at a time.
+
+The classes in `java.util.concurrent` make a single operation safe. When a rule covers several fields, you need a lock.
 
 Every object in Java can be used as a lock. A `synchronized` method takes the lock of the object it's called on, and gives it back at the end.
 

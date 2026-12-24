@@ -1,3 +1,5 @@
+> The **Java Collections Framework** is the set of interfaces and classes for groups of objects. `List`, `Set`, `Map` and `Deque` say what a collection can do, and classes such as `ArrayList` and `HashMap` decide how it does it and how fast.
+
 Four questions cover most choices.
 
 - **Do you look things up by a key?** `HashMap`. If you need the keys sorted, or the nearest key to a value, `TreeMap`.

@@ -4,7 +4,7 @@
   "order": 7,
   "stage": "ready-for-users",
   "buildsOn": ["spring-data-jpa"],
-  "title": "Too many queries",
+  "title": "The N+1 query problem",
   "summary": "One page, a hundred questions to the database.",
   "terms": ["N+1", "join fetch"],
   "minutes": 6,

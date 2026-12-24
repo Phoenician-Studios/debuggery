@@ -3,7 +3,7 @@
   "track": "react",
   "order": 1,
   "stage": "state-on-a-page",
-  "title": "State is a snapshot",
+  "title": "State",
   "summary": "Why the new value isn't there yet, and why changing an array does nothing.",
   "terms": ["useState"],
   "minutes": 7,

@@ -1,3 +1,5 @@
+> A **logarithm** is the power you have to raise a base to in order to get a number: log₂ 8 is 3, because 2³ is 8. With base 2, it's also how many times you can halve that number before you get to 1.
+
 The last release worked, this one doesn't, and there are 1,000 commits in between. Testing them one by one would take all week. `git bisect` checks the middle one, throws away the half that can't contain the culprit, and does it again. How many builds is that?
 
 ```ts

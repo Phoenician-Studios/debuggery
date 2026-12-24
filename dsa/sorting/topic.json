@@ -3,7 +3,7 @@
   "kind": "algorithm",
   "order": 18,
   "depth": "basics",
-  "title": "Sorting",
+  "title": "Sorting algorithms",
   "summary": "Three ways to put things in order, and what they trade.",
   "minutes": 12,
   "problems": ["popular-tags"],

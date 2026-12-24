@@ -1,3 +1,5 @@
+> A **network partition** is when servers that are all running can't reach each other. The **CAP theorem** says that until it's over, a system can keep its data consistent or answer every request, but not both.
+
 A cooking school takes bookings from two data centers, one on each coast, and each has a copy of everything. A backhoe cuts the cable between them. Both sides are running fine. They just can't hear each other, and each one thinks the other is down.
 
 There's one place left in Saturday's bread class, and someone on each coast wants it.

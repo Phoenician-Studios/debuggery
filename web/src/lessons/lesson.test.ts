@@ -3,6 +3,7 @@ import { levels } from '../bug-hunt/catalog.ts';
 import { colorCode } from '../editor/colorCode.ts';
 import { getsNoEasier } from '../learn/depth.ts';
 import { lessons, lessonsIn } from './catalog.ts';
+import { opensWithDefinition } from './definition.ts';
 import { parseLesson } from './lesson.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
 import { findTrack, trackIds } from './tracks.ts';
@@ -74,6 +75,16 @@ describe('the lessons', () => {
       const unknown = buildsOn.filter((wanted) => !earlier.some((lesson) => lesson.id === wanted));
       expect(unknown, id).toEqual([]);
     }
+  });
+
+  it('open with a definition, so the first line says what the thing is', async () => {
+    const openings = await Promise.all(
+      lessons.map(async (lesson) => ({ id: lesson.id, first: (await loadLessonParts(lesson))[0] })),
+    );
+    const without = openings.filter(
+      ({ first }) => first?.kind !== 'prose' || !opensWithDefinition(first.html),
+    );
+    expect(without.map(({ id }) => id)).toEqual([]);
   });
 
   it('only link to lessons that exist', async () => {

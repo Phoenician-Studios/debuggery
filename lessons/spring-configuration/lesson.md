@@ -1,4 +1,6 @@
-The same build should run on your laptop and in production. What differs, such as addresses, limits and passwords, comes from outside the code. Spring Boot collects it from several places, and the most specific one wins.
+> **Externalized configuration** means that settings which differ between environments, such as addresses, limits and passwords, are kept outside the code. The same build can then run on your laptop and in production.
+
+Spring Boot collects settings from several places, and the most specific one wins.
 
 From weakest to strongest, the ones you'll meet most:
 

@@ -4,7 +4,7 @@
   "order": 15,
   "stage": "busy-code",
   "buildsOn": ["async"],
-  "title": "What runs first?",
+  "title": "The event loop",
   "summary": "One thread, two queues, and why the page freezes.",
   "terms": ["event loop", "microtasks"],
   "minutes": 6,

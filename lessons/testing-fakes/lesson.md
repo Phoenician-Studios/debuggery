@@ -1,3 +1,5 @@
+> A **test double** is an object or function that takes the place of something real in a test, such as the clock, a server or a random number. Stubs, fakes and mocks are kinds of test double.
+
 Some code is hard to test because of what it reaches for. It asks what time it is, picks at random, or sends a request. Then the test gives a different answer in the evening, or fails because a server on the other side of the world is down.
 
 The way out is to let the caller hand those things in.

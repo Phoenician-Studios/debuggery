@@ -4,7 +4,7 @@
   "order": 8,
   "stage": "typescript",
   "buildsOn": ["references", "closures"],
-  "title": "What is this?",
+  "title": "The this keyword",
   "summary": "Four ways to call a function, and the callback that forgets its object.",
   "terms": ["bind", "arrow functions"],
   "minutes": 5,

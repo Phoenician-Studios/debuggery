@@ -1,3 +1,5 @@
+> **Quadratic growth** means that twice the input takes about four times the work, as when everything is compared with everything else. **Exponential growth** means that each step multiplies the amount, for example by two.
+
 In a small video call, each person can send their picture straight to everyone else. It works well for four people. With fifty, the laptops can't keep up. The number of connections shows why.
 
 ```ts

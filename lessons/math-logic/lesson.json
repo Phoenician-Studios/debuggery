@@ -3,7 +3,7 @@
   "track": "math",
   "order": 2,
   "stage": "everyday-numbers",
-  "title": "True and false",
+  "title": "Boolean logic",
   "summary": "Combining conditions, turning them around, and counting the cases to test.",
   "terms": ["De Morgan"],
   "minutes": 6,

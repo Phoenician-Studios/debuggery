@@ -3,7 +3,7 @@
   "kind": "cost",
   "order": 4,
   "depth": "basics",
-  "title": "Memory costs too",
+  "title": "Space complexity",
   "summary": "How much extra room code needs while it runs.",
   "minutes": 7,
   "problems": [],

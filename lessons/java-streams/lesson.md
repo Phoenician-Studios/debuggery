@@ -1,4 +1,6 @@
-A stream passes values through a line of steps. You say what should happen to each value, and a last step collects the result.
+> A **stream** is a sequence of values that goes through a pipeline of operations, such as `filter` and `map`, and ends in one that produces a result. It doesn't store the values or change the collection they came from.
+
+The steps along the way are called intermediate operations. The last one, which collects the result, is the terminal operation.
 
 ```java
 record Book(String title, String genre, int pages) {}
@@ -36,7 +38,7 @@ void main() {
 
 ## Nothing happens until the last step
 
-`filter` and `map` only describe the work. The last step, such as `toList` or `findFirst`, pulls values through one at a time and stops when it has enough.
+Streams are lazy. Intermediate operations such as `filter` and `map` only describe the work. The terminal operation, such as `toList` or `findFirst`, pulls values through one at a time and stops when it has enough.
 
 ```java
 void main() {

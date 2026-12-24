@@ -1,3 +1,5 @@
+> A **timeout** is a limit on how long a caller waits for an answer. A **retry** is sending a request again after it failed.
+
 A train company's website asks another service which platform each train leaves from. That service normally answers in a tenth of a second. This morning it takes ten seconds, and the whole website is down, including the pages that never mention platforms.
 
 A server can only work on so many requests at once. While one waits for an answer, it keeps its place. So the time each request takes decides how many the server can handle.

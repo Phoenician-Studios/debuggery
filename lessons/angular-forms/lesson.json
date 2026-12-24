@@ -4,7 +4,7 @@
   "order": 6,
   "stage": "real-data",
   "buildsOn": ["angular-signals", "angular-components"],
-  "title": "Forms with signals",
+  "title": "Signal forms",
   "summary": "The rules in one place, and messages at the right moment.",
   "minutes": 6,
   "concepts": ["forms", "validation", "state"]

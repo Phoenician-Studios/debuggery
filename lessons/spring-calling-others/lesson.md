@@ -1,4 +1,6 @@
-When you call another service, it will be slow one day. That's worse than being down, because your threads wait with it. A client without a time limit can wait for minutes.
+> A **timeout** is a limit on how long a call may take before the caller gives up. Every call to another service needs one, because the threads that wait for a slow answer can't do anything else.
+
+A service that's slow does more harm than one that's down, because your application slows down with it. A client without a time limit can wait for minutes.
 
 Set two limits: one for getting a connection and one for waiting for the answer. `RestClient` is Spring's way to send a request. Here it calls a controller in the same program that never answers in time.
 

@@ -1,4 +1,6 @@
-When a list changes, React has to match the old rows with the new ones, so each row keeps its own state. It does that by `key`. If you use the position in the array as the key, React believes that the first row is always the same row.
+> A **key** is a value that tells React which item of a list is which from one render to the next, so each one keeps its own state. It has to be unique in the list and stay the same for the same item.
+
+When a list changes, React compares the new version with the old one to find out what to update. That's called reconciliation, and it matches the rows by `key`. If you use the position in the array as the key, React believes that the first row is always the same row.
 
 Here every row has a box to type in. Someone writes a note next to Ana, then Zoe is added at the top.
 
@@ -51,7 +53,7 @@ id as key: Ana has "likes tea"
 
 With the index, Ana's note jumped to Zoe. Nothing crashed and nobody got a warning, which is why this one reaches production.
 
-A key should come from the data and stay the same for as long as the thing exists. An id from the database is ideal. `Math.random()` is the worst choice, because every row is thrown away and rebuilt on every draw, and whoever is typing loses their place. The index is fine for a list that never changes order, never loses a row and holds no state.
+A key should come from the data and stay the same for as long as the thing exists. An id from the database is ideal. `Math.random()` is the worst choice, because every row is thrown away and rebuilt on every render, and whoever is typing loses their place. The index is fine for a list that never changes order, never loses a row and holds no state.
 
 ## A key can also start something over
 

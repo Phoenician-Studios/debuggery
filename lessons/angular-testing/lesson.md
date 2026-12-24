@@ -1,4 +1,6 @@
-A service that only needs plain values is a class like any other. Make one in the test and call it. When Angular is involved, `TestBed` sets up a small application for each test: it knows what to inject and puts components on a page.
+> **`TestBed`** is Angular's tool for tests. It sets up a small application for each test, which injects services and puts components on a page.
+
+You don't always need it. A service that only takes plain values is a class like any other, so make one in the test and call it.
 
 New projects run their tests with Vitest. The examples here print what they find, and in a real test you'd write `expect(...)` there.
 

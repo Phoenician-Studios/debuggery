@@ -1,6 +1,8 @@
+> **Sharding** is splitting the data of one database into parts, called shards, that live on different servers. Each server then stores, and writes, only its own part.
+
 A running app saves every run its users make, with the route and the time for each kilometer. It has replicas for reading, and a cache. Then the first warm Sunday of spring comes, and saving a run takes ten seconds. Every run has to be saved on the one primary, and adding replicas doesn't change that.
 
-When a single database can't keep up with the saving, each one has to hold only a part of the data. That's called sharding, and each part is a shard. What decides everything is how you choose the part a run goes to.
+When a single database can't keep up with the writes, it's time to shard. What decides everything is how you choose the shard a run goes to. The value you choose it by is called the shard key.
 
 ```ts
 const runs = Array.from({ length: 1000 }, (_, id) => ({ user: (id * 7) % 400, month: 4 }));
@@ -35,7 +37,7 @@ It isn't free. "Who ran the furthest this week?" now has to ask all four and com
 
 ## Adding a fifth database
 
-`user % 4` works until you need five. [Remainders](#/lessons/math-remainders) shows what happens then: change the number you divide by, and most things land somewhere new. While the data is on the move, everything is slow.
+`user % 4` works until you need five. [Remainders and modulo](#/lessons/math-remainders) shows what happens then: change the number you divide by, and most things land somewhere new. While the data is on the move, everything is slow.
 
 Consistent hashing avoids that. Picture a circle, like a clock face. Each database gets a lot of spots on it, picked by a hash, which turns any text into a number that looks random. A user also gets a spot, and belongs to the first database you meet going clockwise. A new database only takes over the stretches just before its own spots, and everyone else stays where they were.
 
