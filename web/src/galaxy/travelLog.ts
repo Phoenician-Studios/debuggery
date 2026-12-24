@@ -3,19 +3,17 @@ import type { KeyValueStore } from '../bug-hunt/progress.ts';
 
 export const travelLogKey = 'debuggery.travel-log';
 
+/**
+ * Galaxies used to be locked, and this browser and the player's account remember which ones were
+ * opened. Every galaxy is open now, so nothing depends on it. It's only carried along.
+ */
 const travelLogSchema = z.object({
-  /** Galaxies the player has earned a way into. */
   unlockedIds: z.array(z.string()),
-  /**
-   * Opens every galaxy that has Levels. It's a convenience for reviewing them, not a
-   * permission: the site is static and every Level already ships to every browser.
-   */
-  isAdmin: z.boolean(),
 });
 
 export type TravelLog = Readonly<z.infer<typeof travelLogSchema>>;
 
-const emptyLog: TravelLog = { unlockedIds: [], isAdmin: false };
+const emptyLog: TravelLog = { unlockedIds: [] };
 
 /** What this browser remembers. Unreadable or tampered data counts as a fresh start. */
 export function loadTravelLog(store: KeyValueStore): TravelLog {
@@ -27,10 +25,16 @@ export function loadTravelLog(store: KeyValueStore): TravelLog {
   }
 }
 
+/**
+ * Versions with locks also kept whether the admin view was on, and ignore a log that doesn't say.
+ * One of them can still be open in another tab, or come back with a rollback.
+ */
+const fieldsForOlderVersions = { isAdmin: false };
+
 /** Saves for next time. If storage is full or blocked, the log only lasts for this visit. */
 export function persistTravelLog(store: KeyValueStore, log: TravelLog): void {
   try {
-    store.setItem(travelLogKey, JSON.stringify(log));
+    store.setItem(travelLogKey, JSON.stringify({ ...log, ...fieldsForOlderVersions }));
   } catch {
     // The log in memory is still right for this visit.
   }

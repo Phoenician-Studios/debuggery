@@ -19,9 +19,9 @@ import { loadRead, markRead } from '../lessons/readLessons.ts';
 import { loadSolved, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
+import { guessLine } from '../test/guessLine.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
-import { loadTravelLog, persistTravelLog } from './travelLog.ts';
 
 const homeLevels = recordings.filter(({ language }) => language !== 'java');
 const javaLevel = required(
@@ -112,7 +112,7 @@ describe('the universe', () => {
 
   it('congratulates the player when nothing is left', () => {
     render(<BugHunt store={storeWithSolved(recordings)} />);
-    expect(screen.getByText(/lit every star that’s open to you/)).toBeInTheDocument();
+    expect(screen.getByText(/lit every star/)).toBeInTheDocument();
   });
 });
 
@@ -163,7 +163,8 @@ describe('inside a galaxy', () => {
     const level = required(homeLevels[0], 'a Level');
     render(<BugHunt store={inMemoryStore()} />);
     goTo(levelHref(level.id));
-    await userEvent.click(
+    await guessLine(
+      userEvent,
       screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}: `) }),
     );
     const rightFix = required(
@@ -218,6 +219,19 @@ describe('inside a galaxy', () => {
     await waitFor(() => expect(window.location.hash).toBe(levelHref(level.id)), { timeout: 3000 });
   });
 
+  it('still opens the Level when the view is reset on the way there', async () => {
+    turnMotionOn();
+    const user = userEvent.setup();
+    const level = required(homeLevels[0], 'a Level');
+    render(<BugHunt store={inMemoryStore()} />);
+    goTo(galaxyHref('javascript'));
+    await user.click(
+      required(document.getElementById(`star-${level.id}`), 'the row for the Level'),
+    );
+    await user.click(screen.getByRole('button', { name: 'Fit the view again' }));
+    await waitFor(() => expect(window.location.hash).toBe(levelHref(level.id)), { timeout: 3000 });
+  });
+
   it('forgets a flight when the player goes somewhere else', async () => {
     turnMotionOn();
     const user = userEvent.setup();
@@ -246,7 +260,7 @@ describe('inside a galaxy', () => {
   });
 });
 
-describe('locked galaxies', () => {
+describe('galaxies without Levels', () => {
   it('jokes about a price, then admits there is nothing there', async () => {
     const user = userEvent.setup();
     const { container } = render(<BugHunt store={inMemoryStore()} />);
@@ -265,23 +279,14 @@ describe('locked galaxies', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 
-  it('says how to open Java, and how far along the player is', async () => {
-    const user = userEvent.setup();
-    render(<BugHunt store={storeWithSolved(homeLevels.slice(0, 1))} />);
-    goTo(galaxyHref('java'));
-    await user.click(screen.getByRole('button', { name: 'Take my money' }));
-    expect(
-      screen.getByText(new RegExp(`You’ve lit 1 of ${homeLevels.length}`)),
-    ).toBeInTheDocument();
-  });
-
-  it('opens Java after the last home star and offers to travel there', async () => {
+  it('offers to travel to Java after the last star of the first galaxy', async () => {
     const user = userEvent.setup();
     const last = required(homeLevels[0], 'a Level');
     const store = storeWithSolved(homeLevels.slice(1));
     render(<BugHunt store={store} />);
     goTo(levelHref(last.id));
-    await user.click(
+    await guessLine(
+      user,
       screen.getByRole('button', { name: new RegExp(`^Line ${last.fault.line}: `) }),
     );
     const rightFix = required(
@@ -293,28 +298,27 @@ describe('locked galaxies', () => {
       'href',
       galaxyHref('java'),
     );
-
-    // It stays open on the next visit, even if more Levels have arrived by then.
-    cleanup();
-    persistBestScores(store, {});
-    render(<BugHunt store={store} />);
-    goTo(galaxyHref('java'));
-    expect(screen.getByRole('heading', { name: 'Java' })).toBeInTheDocument();
   });
 
-  it('still lets a shared link open a Level inside', () => {
-    render(<BugHunt store={inMemoryStore()} />);
+  it('has Java open for someone who has solved nothing', async () => {
+    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    expect(screen.getByRole('link', { name: /^Java\s*0 of \d+ lit$/ })).toBeInTheDocument();
+    goTo(galaxyHref('java'));
+    expect(screen.getByRole('heading', { name: 'Java' })).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
     goTo(levelHref(javaLevel.id));
-    expect(screen.getByRole('heading', { name: javaLevel.title })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /All galaxies/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '← Java' })).toHaveAttribute(
+      'href',
+      galaxyHref('java'),
+    );
   });
 });
 
 describe('resetting progress', () => {
-  it('puts out every star and locks Java again, for good', async () => {
+  it('puts out every star, for good', async () => {
     const user = userEvent.setup();
     const store = storeWithSolved(homeLevels);
-    persistTravelLog(store, { unlockedIds: ['java'], isAdmin: false });
     const { container } = render(<BugHunt store={store} />);
     await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
     expect(screen.getByRole('dialog', { name: 'Reset your progress?' })).toBeInTheDocument();
@@ -330,7 +334,6 @@ describe('resetting progress', () => {
     expect(
       screen.getByRole('link', { name: /JavaScript & TypeScript\s*0 of/ }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Java\s*Locked/ })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reset my progress' })).not.toBeInTheDocument();
   });
 
@@ -386,39 +389,9 @@ describe('resetting progress', () => {
     await user.click(screen.getByRole('button', { name: 'Reset' }));
     expect(onReset).toHaveBeenCalledOnce();
   });
-
-  it('leaves admin view on', async () => {
-    const user = userEvent.setup();
-    const store = storeWithSolved(homeLevels.slice(0, 1));
-    persistTravelLog(store, { unlockedIds: [], isAdmin: true });
-    render(<BugHunt store={store} />);
-    await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
-    await user.click(screen.getByRole('button', { name: 'Reset' }));
-    expect(loadTravelLog(store)).toEqual({ unlockedIds: [], isAdmin: true });
-  });
 });
 
 describe('admin view', () => {
-  it('opens Java, is remembered, and can be turned off again', async () => {
-    const user = userEvent.setup();
-    const store = inMemoryStore();
-    const { container } = render(<BugHunt store={store} />);
-    goTo(adminHref);
-    await expectNoAxeViolations(container);
-    await user.click(screen.getByRole('button', { name: 'Turn on' }));
-    expect(screen.getByText('Admin view is on.')).toBeInTheDocument();
-
-    cleanup();
-    render(<BugHunt store={store} />);
-    goTo(galaxyHref('java'));
-    expect(document.getElementById(`star-${javaLevel.id}`)).toBeInTheDocument();
-
-    goTo(adminHref);
-    await user.click(screen.getByRole('button', { name: 'Turn off' }));
-    goTo(galaxyHref('java'));
-    expect(screen.getByRole('dialog', { name: 'Java Premium' })).toBeInTheDocument();
-  });
-
   it('says so when the smoothness test has nothing to time', async () => {
     const user = userEvent.setup();
     const { container } = render(<BugHunt store={inMemoryStore()} />);
@@ -437,13 +410,15 @@ describe('admin view', () => {
 });
 
 describe('progress from the player’s account', () => {
-  it('lights stars and opens galaxies once it is in the store', () => {
+  it('lights stars once it is in the store', () => {
     const store = inMemoryStore();
     const { rerender } = render(<BugHunt store={store} storeVersion={0} />);
-    expect(screen.getByRole('link', { name: /Java\s*Locked/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /TypeScript\s*0 of/ })).toBeInTheDocument();
 
-    persistBestScores(store, Object.fromEntries(homeLevels.map(({ id }) => [id, 80])));
+    persistBestScores(store, Object.fromEntries(homeLevels.slice(1).map(({ id }) => [id, 80])));
     rerender(<BugHunt store={store} storeVersion={1} />);
-    expect(screen.getByRole('link', { name: /Java\s*0 of/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole('link', { name: new RegExp(`TypeScript\\s*${homeLevels.length - 1} of`) }),
+    ).toBeInTheDocument();
   });
 });

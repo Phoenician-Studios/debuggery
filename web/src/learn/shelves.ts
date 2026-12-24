@@ -37,6 +37,8 @@ export interface Subject {
 
 export interface Shelf {
   name: string;
+  /** The color of its heading and of the stars on its cards. */
+  color: string;
   subjects: readonly Subject[];
 }
 
@@ -90,11 +92,17 @@ const dataStructures: Subject = {
 export const shelves: readonly Shelf[] = [
   {
     name: 'Languages and frameworks',
+    color: 'var(--signal)',
     subjects: (['javascript', 'java', 'spring', 'react', 'angular'] as const).map(trackSubject),
   },
-  { name: 'Foundations', subjects: [bigO, trackSubject('math'), dataStructures] },
+  {
+    name: 'Foundations',
+    color: 'var(--accent)',
+    subjects: [bigO, trackSubject('math'), dataStructures],
+  },
   {
     name: 'Designing systems',
+    color: 'var(--evidence)',
     subjects: (['databases', 'system-design'] as const).map(trackSubject),
   },
 ];

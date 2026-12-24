@@ -5,11 +5,9 @@ import { levels } from '../bug-hunt/catalog.ts';
 import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { incidentHref, incidentsHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import type { Difficulty } from '../difficulty/difficulty.ts';
-import { openGalaxiesFor } from '../galaxy/access.ts';
 import { chartGalaxies } from '../galaxy/chart.ts';
 import { chartedGalaxies } from '../galaxy/galaxies.ts';
 import { nextStop } from '../galaxy/nextStop.ts';
-import { loadTravelLog } from '../galaxy/travelLog.ts';
 import { startedIncidentIds } from '../incidents/caseFile.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { whereYouStopped } from '../learn/whereYouStopped.ts';
@@ -55,12 +53,7 @@ export function overviewOf(store: KeyValueStore): ProgressOverview {
   const readLessons = loadRead(store);
 
   const hasScore = (id: string) => scores[id] !== undefined;
-  const chart = chartGalaxies(chartedGalaxies, levels);
-  const level = nextStop(
-    chart,
-    openGalaxiesFor(chart, scores, loadTravelLog(store)),
-    scores,
-  )?.level;
+  const level = nextStop(chartGalaxies(chartedGalaxies, levels), scores)?.level;
   const incident = incidents.find(({ id }) => !hasScore(id));
   const problem = whereToGo(problems, solvedProblems, loadLastEdited(store));
   const lab = blueprints.find(({ id }) => !solvedLabs.includes(id));

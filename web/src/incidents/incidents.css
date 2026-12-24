@@ -24,9 +24,6 @@
 
 .alert {
   margin-bottom: 1.5rem;
-  padding: 1rem 1.25rem 1.1rem;
-  border-radius: var(--radius-card);
-  background: var(--panel-raised);
 }
 
 .alert__from {
@@ -412,6 +409,12 @@
   border-radius: 0;
 }
 
+.tabs__panel > .confirm-line {
+  padding-inline: var(--inset);
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
 /* Diffs */
 
 .diff-line {
@@ -562,6 +565,11 @@
     padding: 0.6rem 1.25rem;
     border-top: 1px solid var(--line);
     background: var(--space);
+  }
+
+  /* The question about the selected line takes its place until it's answered. */
+  .incident:has(.tabs__panel:not([hidden]) .confirm-line .button) .incident__status {
+    position: static;
   }
 
   /* Keeps whatever takes focus clear of it. */

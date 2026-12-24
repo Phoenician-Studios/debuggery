@@ -1,3 +1,4 @@
+import { PartHeading } from '../parts/PartHeading.tsx';
 import type { Pin } from './investigation.ts';
 
 /** The evidence the player kept, together in one place so it can be compared. */
@@ -10,9 +11,11 @@ export function PinList({
 }) {
   return (
     <section className="pins" aria-labelledby="pins-heading">
-      <h2 id="pins-heading">Pinned</h2>
+      <PartHeading kind="clue" id="pins-heading">
+        Pinned
+      </PartHeading>
       {pins.length === 0 ? (
-        <p>Pin a log line, a row or a deploy to keep it here while you look at the rest.</p>
+        <p>Pin a log line, a row or a deploy to keep it here.</p>
       ) : (
         <ul>
           {pins.map((pin) => (

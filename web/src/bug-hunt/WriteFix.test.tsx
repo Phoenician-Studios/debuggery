@@ -3,6 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { guessLine } from '../test/guessLine.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
 import { LevelScreen } from './LevelScreen.tsx';
@@ -36,7 +37,8 @@ it('still lets the player pick a fix when the editor fails to load', async () =>
       onSolved={vi.fn()}
     />,
   );
-  await userEvent.click(
+  await guessLine(
+    userEvent,
     screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}: `) }),
   );
 

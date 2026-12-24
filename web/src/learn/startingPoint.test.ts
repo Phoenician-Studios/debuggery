@@ -47,7 +47,7 @@ describe('startingPoint', () => {
 describe('sortForDepth', () => {
   const costs = subject('costs', page('costs', 'basics'));
   const scale = subject('scale', page('scale', 'deep'), page('sizes', 'basics'));
-  const shelf = { name: 'Shelf', subjects: [costs, language, scale] };
+  const shelf = { name: 'Shelf', color: 'red', subjects: [costs, language, scale] };
 
   it('keeps the usual order when everything is shown', () => {
     expect(sortForDepth(shelf, undefined)).toEqual([costs, language, scale]);

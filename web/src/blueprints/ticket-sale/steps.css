@@ -1,0 +1,87 @@
+.step {
+  margin-top: 0.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.step summary {
+  scroll-margin-top: 1rem;
+}
+
+/* The arrow stays on the line of the name. */
+.blueprint .step summary h2 {
+  display: inline;
+}
+
+.blueprint .step h2 {
+  font-size: 1.15rem;
+}
+
+div.step {
+  padding-top: 0.75rem;
+}
+
+.step__action {
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+  font-weight: 400;
+}
+
+.estimate__field {
+  display: grid;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.estimate__field input {
+  width: 8rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--code-muted);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.estimate__answer dt {
+  font-weight: 650;
+}
+
+.estimate__answer dd {
+  margin: 0 0 0.75rem;
+}
+
+/* The table is narrow, but a big number can still push it past the edge of a phone. */
+.estimate-check__scroll {
+  overflow-x: auto;
+}
+
+.estimate-check table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.estimate-check :is(th, td) {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.estimate-check thead th {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+/* Closer to the field than to the next question. */
+.blueprint .estimate__field summary {
+  padding: 0.4rem 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.estimate__field details p {
+  margin: 0 0 0.4rem;
+}

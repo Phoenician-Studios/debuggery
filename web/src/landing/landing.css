@@ -117,6 +117,11 @@
   border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
 }
 
+.try .confirm-line {
+  position: static;
+  background: none;
+}
+
 .try__reply {
   min-height: 1.5em;
   font-weight: 650;
@@ -198,6 +203,18 @@
   align-self: center;
   width: 1.75rem;
   color: var(--accent);
+}
+
+.ways [data-section='incidents'] {
+  color: var(--report);
+}
+
+.ways [data-section='labs'] {
+  color: var(--evidence);
+}
+
+.ways [data-section='learn'] {
+  color: var(--signal);
 }
 
 .ways__name {

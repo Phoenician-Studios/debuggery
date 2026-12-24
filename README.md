@@ -20,14 +20,14 @@ The site has five sections: Bug Hunt, Incidents, Labs, Learn and Progress. `web/
 
 ## The galaxy map
 
-Levels are Stars, grouped into Constellations by the kind of problem, inside one Galaxy per language. Solving a Level lights its Star, and lighting every Star in JavaScript & TypeScript opens Java.
+Levels are Stars, grouped into Constellations by the kind of problem, inside one Galaxy per language. Solving a Level lights its Star. Every Galaxy with Levels is open from the start.
 
 - **Adding a Level** needs no map work. Its language and topics decide its Constellation; the rules are in `web/src/galaxy/galaxies.ts`.
 - **How the sky is drawn**: `web/src/galaxy/sky/` has one file per layer, and `skyRenderer.ts` puts them together. Progress becomes light in `lights.ts`.
-- **Opening a new Galaxy** means giving it `languages`, `constellations` and an `unlock` rule in the same file.
-- **Reviewing a locked Galaxy**: open `#/admin` and turn the admin view on. It's remembered in that browser.
+- **Opening a new Galaxy** means giving it `languages` and `constellations` in the same file.
+- **Checking that the map is smooth** on a phone or laptop: open `#/admin` and run the test.
 
-[ADR 0003](docs/adr/0003-levels-live-on-a-galaxy-map.md) explains why it works this way.
+[ADR 0003](docs/adr/0003-levels-live-on-a-galaxy-map.md) explains why it works this way, and [ADR 0026](docs/adr/0026-every-galaxy-is-open.md) why nothing is locked.
 
 ## Problems and Learn
 

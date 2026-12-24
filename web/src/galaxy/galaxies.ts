@@ -53,8 +53,6 @@ export interface ChartedGalaxy extends GalaxyBase {
    * the other way round: the broadest group, which takes whatever is left, is where to start.
    */
   constellations: readonly Constellation[];
-  /** Stays locked until every star in this other galaxy is lit. */
-  unlock?: { byFinishing: string; joke: PaywallJoke };
 }
 
 /** A galaxy with no Levels yet. The paywall is the only thing there. */
@@ -125,13 +123,6 @@ const java: ChartedGalaxy = {
   name: 'Java',
   kind: 'charted',
   languages: ['java'],
-  unlock: {
-    byFinishing: 'javascript',
-    joke: {
-      price: '3 FactoryBeans',
-      pitch: 'Billed yearly, in a single transaction.',
-    },
-  },
   center: [17.5, 3, -10],
   radius: 7.5,
   tilt: [0.18, -0.22],

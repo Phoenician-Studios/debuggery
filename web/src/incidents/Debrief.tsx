@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react';
 import { incidentHref } from '../bug-hunt/useHashRoute.ts';
 import { CopyableText } from '../CopyableText.tsx';
 import { findLesson } from '../lessons/catalog.ts';
+import { PartHeading } from '../parts/PartHeading.tsx';
+import { Prose } from '../parts/Prose.tsx';
 import { lessonHref } from '../practice/practiceRoute.ts';
 import { DiffView } from './DiffView.tsx';
 import { currentScore, type Investigation } from './investigation.ts';
@@ -50,18 +52,26 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
 
       {notes.trim() !== '' && (
         <>
-          <h3>What you thought</h3>
+          <PartHeading kind="task" level={3}>
+            What you thought
+          </PartHeading>
           <p className="debrief__notes">{notes.trim()}</p>
         </>
       )}
 
-      <h3>Impact</h3>
-      <p>{incident.impact}</p>
+      <PartHeading kind="report" level={3}>
+        Impact
+      </PartHeading>
+      <Prose>{incident.impact}</Prose>
 
-      <h3>Cause</h3>
-      <p>{incident.explanation}</p>
+      <PartHeading kind="report" level={3}>
+        Cause
+      </PartHeading>
+      <Prose>{incident.explanation}</Prose>
 
-      <h3>Timeline</h3>
+      <PartHeading kind="evidence" level={3}>
+        Timeline
+      </PartHeading>
       {days.map(({ day, items }) => (
         <div key={day} className="timeline">
           {days.length > 1 && <h4>{day}</h4>}
@@ -76,12 +86,16 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
         </div>
       ))}
 
-      <h3>Fix</h3>
+      <PartHeading kind="answer" level={3}>
+        Fix
+      </PartHeading>
       {incident.fixDiff.map((diff) => (
         <DiffView key={diff.path} diff={diff} />
       ))}
 
-      <h3>Prevention</h3>
+      <PartHeading kind="answer" level={3}>
+        Prevention
+      </PartHeading>
       <PreventionList preventions={shown} pickedId={preventionId} />
       {others.length > 0 && (
         <details>
@@ -90,8 +104,10 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
         </details>
       )}
 
-      <h3>What to remember</h3>
-      <p>{incident.bestPractice}</p>
+      <PartHeading kind="clue" level={3}>
+        What to remember
+      </PartHeading>
+      <Prose>{incident.bestPractice}</Prose>
       <p className="debrief__topics">What this one was about: {incident.topics.join(', ')}.</p>
 
       {lessons.length > 0 && (

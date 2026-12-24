@@ -3,6 +3,8 @@ import { CopyableText } from '../CopyableText.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
 import { StarGlyph } from '../galaxy/StarGlyph.tsx';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
+import { PartHeading } from '../parts/PartHeading.tsx';
+import { Prose } from '../parts/Prose.tsx';
 import { BugAndFix } from './BugAndFix.tsx';
 import { costsOf, currentScore, type RoundState } from './round.ts';
 import { chargesFor, scoringRules, type RoundCosts } from './scoring.ts';
@@ -48,10 +50,14 @@ export function SolvedPanel({ level, round, isScored, next, onScoredChange }: So
       </header>
 
       <BugAndFix level={level} writtenFix={round.writtenFix} />
-      <h3>What went wrong</h3>
-      <p>{level.explanation}</p>
-      <h3>Next time</h3>
-      <p>{level.bestPractice}</p>
+      <PartHeading kind="report" level={3}>
+        What went wrong
+      </PartHeading>
+      <Prose>{level.explanation}</Prose>
+      <PartHeading kind="answer" level={3}>
+        Next time
+      </PartHeading>
+      <Prose>{level.bestPractice}</Prose>
       <h3>What this one was about</h3>
       <p className="solved__topics">{level.topics.join(', ')}</p>
 
@@ -93,7 +99,7 @@ function Charges({ costs }: { costs: RoundCosts }) {
 }
 
 function NextStopLink({ next }: { next: NextStop<LevelSummary> | null }) {
-  if (!next) return <p>You’ve lit every star that’s open to you.</p>;
+  if (!next) return <p>You’ve lit every star.</p>;
   if (next.kind === 'star') {
     return (
       <a className="button solved__next" href={levelHref(next.level.id)}>

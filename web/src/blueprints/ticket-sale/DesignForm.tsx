@@ -27,7 +27,7 @@ export function DesignForm({ design, onChange }: DesignFormProps) {
   const cost = costOf(design);
   return (
     <section className="design-form" aria-labelledby="design-heading">
-      <h2 id="design-heading">Your design</h2>
+      <h3 id="design-heading">Your design</h3>
       <p data-over={cost > budget}>
         <strong>${cost}</strong> for the evening, of ${budget}
         {cost > budget && '. That’s over budget.'}

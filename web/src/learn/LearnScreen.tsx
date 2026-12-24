@@ -51,7 +51,7 @@ export function LearnScreen({ readIds, store }: LearnScreenProps) {
       <DepthChoice depth={depth} onChange={chooseDepth} />
       {readIds.length === 0 && (!depth || depth === 'basics') && <FirstLesson />}
       {shelves.map((shelf) => (
-        <section key={shelf.name}>
+        <section key={shelf.name} className="shelf" style={{ '--shelf': shelf.color }}>
           <h2>{shelf.name}</h2>
           <ul className="learn__subjects">
             {sortForDepth(shelf, depth).map((subject) => (

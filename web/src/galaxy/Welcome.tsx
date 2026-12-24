@@ -14,7 +14,7 @@ export function Welcome({ firstLevel, links }: WelcomeProps) {
       <h1 tabIndex={-1}>Find the bug</h1>
       <p className="star-index__intro">
         Every star here is a small program with a bug like the ones you meet at work. Read the code,
-        click the line that’s wrong and choose the fix. You don’t need an account.
+        select the line that’s wrong and choose the fix. You don’t need an account.
       </p>
       <a
         className="button welcome__start"
