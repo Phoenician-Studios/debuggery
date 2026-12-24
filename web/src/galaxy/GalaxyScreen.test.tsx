@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { loadSolvedBlueprints, saveSolvedBlueprint } from '../blueprints/solved.ts';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +12,9 @@ import {
   levelHref,
   universeHref,
 } from '../bug-hunt/useHashRoute.ts';
+import { saveCaseFile, startedIncidentIds } from '../incidents/caseFile.ts';
 import { incidents } from '../incidents/catalog.ts';
+import { loadIncident } from '../incidents/loadIncident.ts';
 import { loadRead, markRead } from '../lessons/readLessons.ts';
 import { loadSolved, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -350,6 +353,27 @@ describe('resetting progress', () => {
     await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
     await user.click(screen.getByRole('button', { name: 'Reset' }));
     expect(loadRead(store)).toEqual([]);
+  });
+
+  it('forgets an unfinished incident, even when nothing else has been done', async () => {
+    const user = userEvent.setup();
+    const store = inMemoryStore();
+    const incident = await loadIncident(required(incidents[0], 'an incident').id);
+    saveCaseFile(store, incident, { actions: [], notes: 'Vans?' });
+    render(<BugHunt store={store} />);
+    await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(startedIncidentIds(store)).toEqual([]);
+  });
+
+  it('forgets labs and their runs, even when nothing else has been done', async () => {
+    const user = userEvent.setup();
+    const store = inMemoryStore();
+    saveSolvedBlueprint(store, 'ticket-sale');
+    render(<BugHunt store={store} />);
+    await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(loadSolvedBlueprints(store)).toEqual([]);
   });
 
   it('marks problems as unsolved and tells the page, even when no star is lit', async () => {

@@ -1,5 +1,6 @@
 import { blueprints } from '../blueprints/catalog.ts';
 import { loadSolvedBlueprints } from '../blueprints/solved.ts';
+import { startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { incidentHref, incidentsHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
@@ -9,6 +10,7 @@ import { chartGalaxies } from '../galaxy/chart.ts';
 import { chartedGalaxies } from '../galaxy/galaxies.ts';
 import { nextStop } from '../galaxy/nextStop.ts';
 import { loadTravelLog } from '../galaxy/travelLog.ts';
+import { startedIncidentIds } from '../incidents/caseFile.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { whereYouStopped } from '../learn/whereYouStopped.ts';
 import { lessons } from '../lessons/catalog.ts';
@@ -65,12 +67,23 @@ export function overviewOf(store: KeyValueStore): ProgressOverview {
   const lesson =
     whereYouStopped(readLessons) ?? lessons.find(({ id }) => !readLessons.includes(id));
 
+  const started = startedIncidentIds(store);
+  const startedIncidents = incidents.filter(({ id }) => !hasScore(id) && started.includes(id));
   const startedProblems = problems.filter(
     ({ id }) => !solvedProblems.includes(id) && loadDraft(store, id) !== null,
   );
 
+  const labIds = startedBlueprintIds(store);
+  const startedLabs = blueprints.filter(
+    ({ id }) => !solvedLabs.includes(id) && labIds.includes(id),
+  );
+
   return {
-    unfinished: startedProblems.map((each) => linkTo(each, problemHref)),
+    unfinished: [
+      ...startedIncidents.map((each) => linkTo(each, incidentHref)),
+      ...startedProblems.map((each) => linkTo(each, problemHref)),
+      ...startedLabs.map((each) => linkTo(each, blueprintHref)),
+    ],
     practice: [
       {
         title: 'Bug Hunt',

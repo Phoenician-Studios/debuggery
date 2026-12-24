@@ -8,8 +8,11 @@ import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
 import { nextStop } from '../galaxy/nextStop.ts';
 import { loadTravelLog, persistTravelLog, withUnlocked } from '../galaxy/travelLog.ts';
 import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
+import { loadSolvedBlueprints } from '../blueprints/solved.ts';
+import { forgetBlueprints, startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
 import { forgetRead, loadRead } from '../lessons/readLessons.ts';
 import { loadSolved } from '../problems/notebook.ts';
+import { forgetCaseFiles, startedIncidentIds } from '../incidents/caseFile.ts';
 import { findIncident } from '../incidents/catalog.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { findLevel, levels } from './catalog.ts';
@@ -114,6 +117,8 @@ export function BugHunt({
   function resetProgress() {
     replaceProgress(store, noProgress);
     forgetRead(store);
+    forgetCaseFiles(store);
+    forgetBlueprints(store);
     setBestScores({});
     // Admin view is a setting, not progress, so it stays.
     setTravelLog({ ...travelLog, unlockedIds: [] });
@@ -150,7 +155,10 @@ export function BugHunt({
           Object.keys(bestScores).length > 0 ||
           travelLog.unlockedIds.length > 0 ||
           loadSolved(store).length > 0 ||
-          loadRead(store).length > 0
+          loadRead(store).length > 0 ||
+          startedIncidentIds(store).length > 0 ||
+          loadSolvedBlueprints(store).length > 0 ||
+          startedBlueprintIds(store).length > 0
         }
         onReset={resetProgress}
         account={account}
@@ -177,6 +185,7 @@ export function BugHunt({
           <IncidentPage
             key={incident.id}
             incidentId={incident.id}
+            store={store}
             wayBack={{ name: 'All incidents', href: incidentsHref }}
             easierBug={easierBug ? { href: levelHref(easierBug.id) } : null}
             onResolved={recordResolved}

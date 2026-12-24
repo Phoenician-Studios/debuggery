@@ -17,8 +17,8 @@ export function PrivacyScreen({ account }: { account: Account }) {
         Privacy
       </h1>
       <p>
-        You can play without signing in. Your scores, solved problems, code and the lessons you’ve
-        read then stay in your browser, and we don’t set any cookies.
+        You can play without signing in. Your scores, solved problems, code, notes, lab runs and the
+        lessons you’ve read then stay in your browser, and we don’t set any cookies.
       </p>
 
       <h2>Counting visits</h2>
@@ -42,7 +42,7 @@ export function PrivacyScreen({ account }: { account: Account }) {
       </dl>
       <p>
         We only ask GitHub for your public profile. We don’t store your email address, your photo,
-        your IP address, any code you write or which lessons you’ve read.
+        your IP address, any code or notes you write or which lessons you’ve read.
       </p>
       <p>
         One cookie keeps you signed in, and another lasts up to ten minutes while you’re signing in.

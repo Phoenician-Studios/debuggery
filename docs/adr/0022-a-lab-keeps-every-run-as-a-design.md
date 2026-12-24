@@ -1,4 +1,4 @@
-# 0021: A lab keeps every Run as a design, and plays it again when it's needed
+# 0022: A lab keeps every Run as a design, and plays it again when it's needed
 
 Status: Proposed (2026-12-24)
 

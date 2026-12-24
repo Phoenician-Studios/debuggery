@@ -1,9 +1,14 @@
+import { firstDesign } from '../blueprints/ticket-sale/design.ts';
+import { saveSession } from '../blueprints/ticket-sale/savedSession.ts';
+import { newSession } from '../blueprints/ticket-sale/session.ts';
 import { expect, it } from 'vitest';
 import { blueprints } from '../blueprints/catalog.ts';
 import { saveSolvedBlueprint } from '../blueprints/solved.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
+import { emptyCaseFile, saveCaseFile } from '../incidents/caseFile.ts';
 import { incidents } from '../incidents/catalog.ts';
+import { loadIncident } from '../incidents/loadIncident.ts';
 import { lessons } from '../lessons/catalog.ts';
 import { markRead } from '../lessons/readLessons.ts';
 import { problems } from '../problems/catalog.ts';
@@ -51,6 +56,39 @@ it('lists a Problem as unfinished until it is solved', () => {
   saveDraft(store, problem.id, '// half done');
   expect(overviewOf(store).unfinished.map(({ title }) => title)).toEqual([problem.title]);
   saveSolved(store, problem.id);
+  expect(overviewOf(store).unfinished).toEqual([]);
+});
+
+it('lists an incident as unfinished until it is resolved', async () => {
+  const store = inMemoryStore();
+  const incident = await loadIncident(required(incidents[0], 'an incident').id);
+  saveCaseFile(store, incident, emptyCaseFile);
+  expect(overviewOf(store).unfinished).toEqual([]);
+  saveCaseFile(store, incident, { actions: [{ type: 'open-hint' }], notes: '' });
+  expect(overviewOf(store).unfinished.map(({ title }) => title)).toEqual([incident.title]);
+  persistBestScores(store, { [incident.id]: 100 });
+  expect(overviewOf(store).unfinished).toEqual([]);
+});
+
+it('lists a lab as unfinished from its first Run until it is solved', () => {
+  const store = inMemoryStore();
+  const lab = required(blueprints[0], 'a lab');
+  saveSession(store, newSession);
+  expect(overviewOf(store).unfinished).toEqual([]);
+  saveSession(store, {
+    ...newSession,
+    runs: [
+      {
+        number: 1,
+        design: firstDesign,
+        night: 'opening',
+        guess: null,
+        result: { targets: [], answeredWithin: 10 },
+      },
+    ],
+  });
+  expect(overviewOf(store).unfinished.map(({ title }) => title)).toEqual([lab.title]);
+  saveSolvedBlueprint(store, lab.id);
   expect(overviewOf(store).unfinished).toEqual([]);
 });
 
