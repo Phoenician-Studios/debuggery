@@ -81,7 +81,7 @@ export function gapsFor(stack: StackId): string[] {
   if (stack === 'angular')
     gaps.push('We have no bugs in Angular yet. The ones here are in plain TypeScript.');
   if (stack === 'python')
-    gaps.push('We have no bugs in Python yet. The ones here are in other languages.');
+    gaps.push('We only have a few bugs in Python so far. The rest are in other languages.');
   if (stack === 'java' || stack === 'python') {
     const language = stack === 'java' ? 'Java' : 'Python';
     gaps.push(
