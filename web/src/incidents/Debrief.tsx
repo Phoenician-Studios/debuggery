@@ -19,10 +19,12 @@ const bestFirst: Prevention['worth'][] = ['best', 'helps', 'weak'];
 interface DebriefProps {
   incident: IncidentRecording;
   investigation: Investigation;
+  /** What the player wrote down along the way. */
+  notes: string;
 }
 
 /** What a team would write down afterwards: what happened, the fix, and what to change. */
-export function Debrief({ incident, investigation }: DebriefProps) {
+export function Debrief({ incident, investigation, notes }: DebriefProps) {
   const { moves, preventionId } = investigation;
   const score = currentScore(investigation);
   const days = groupByDay(incident.timeline);
@@ -42,6 +44,13 @@ export function Debrief({ incident, investigation }: DebriefProps) {
       <h2 id="debrief-heading" ref={headingRef} tabIndex={-1}>
         Resolved, {score}/100
       </h2>
+
+      {notes.trim() !== '' && (
+        <>
+          <h3>What you thought</h3>
+          <p className="debrief__notes">{notes.trim()}</p>
+        </>
+      )}
 
       <h3>What went wrong</h3>
       <p>{incident.explanation}</p>

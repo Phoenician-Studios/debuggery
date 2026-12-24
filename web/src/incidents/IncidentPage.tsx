@@ -1,13 +1,45 @@
+import { useState } from 'react';
+import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { Loading } from '../Loading.tsx';
 import { useLoaded } from '../useLoaded.ts';
+import { emptyCaseFile, loadCaseFile, saveCaseFile } from './caseFile.ts';
 import { IncidentScreen, type IncidentScreenProps } from './IncidentScreen.tsx';
 import { loadIncident } from './loadIncident.ts';
+import type { IncidentRecording } from './recording.ts';
 
-type IncidentPageProps = Omit<IncidentScreenProps, 'incident'> & { incidentId: string };
+type PassedOn = Omit<IncidentScreenProps, 'incident' | 'caseFile' | 'onChange' | 'onStartOver'>;
+
+interface IncidentPageProps extends PassedOn {
+  incidentId: string;
+  store: KeyValueStore;
+}
 
 /** Opens an incident once its Recording has arrived. */
 export default function IncidentPage({ incidentId, ...rest }: IncidentPageProps) {
   const incident = useLoaded(() => loadIncident(incidentId));
   if (!incident) return <Loading shape="workspace" />;
-  return <IncidentScreen incident={incident} {...rest} />;
+  return <SavedIncident incident={incident} {...rest} />;
+}
+
+interface SavedIncidentProps extends PassedOn {
+  incident: IncidentRecording;
+  store: KeyValueStore;
+}
+
+/** Opens the incident where the player left it, and keeps what they do from there. */
+function SavedIncident({ incident, store, ...rest }: SavedIncidentProps) {
+  const [restarts, setRestarts] = useState(0);
+  return (
+    <IncidentScreen
+      key={restarts}
+      incident={incident}
+      caseFile={loadCaseFile(store, incident)}
+      onChange={(caseFile) => saveCaseFile(store, incident, caseFile)}
+      onStartOver={() => {
+        saveCaseFile(store, incident, emptyCaseFile);
+        setRestarts(restarts + 1);
+      }}
+      {...rest}
+    />
+  );
 }
