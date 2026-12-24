@@ -319,17 +319,21 @@ export function simulate(design: Design, afternoon: Afternoon): Outcome {
     ),
     scarceSold: sold,
     oversold: Math.max(0, sold - afternoon.scarce.stock),
-    lost: saved.filter(
-      (order) =>
-        order.emails === 0 &&
-        !order.isSetAside &&
-        // An order that keeps going round will never work, and nobody hears about it.
-        (order.isBroken
-          ? order.invoiceFailures > triesBeforeSetAside || order.pending === 0
-          : order.pending === 0 && !isSweptUp(design)),
-    ),
+    lost: saved.filter((order) => isLost(order, design)),
     wrongEmails: countWrongEmails(orders),
   };
+}
+
+/** Whether the customer will never hear about an order, and nobody in the shop will either. */
+function isLost(order: Order, design: Design): boolean {
+  if (order.emails > 0 || order.isSetAside) return false;
+  // A job that's acknowledged first is gone when it fails, so it never gets as far as that.
+  const setsAside = design.acknowledge === 'after' && design.onFailure === 'set-aside';
+  if (order.isBroken && !setsAside) {
+    // It can keep going round, but it will never work.
+    return order.pending === 0 || order.invoiceFailures > triesBeforeSetAside;
+  }
+  return order.pending === 0 && !isSweptUp(design);
 }
 
 const isSweptUp = ({ beforeAnswer, handover }: Design) =>

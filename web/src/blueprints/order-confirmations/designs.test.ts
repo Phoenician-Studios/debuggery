@@ -97,6 +97,21 @@ describe('the plant shop', () => {
     expect(simulate(outbox, sale).log.countOf('job lost in crash')).toBe(0);
   });
 
+  it('doesn’t call an order lost while its jobs can still be set aside', () => {
+    // The search sends jobs again that are only late, so an order's jobs fail more than five times.
+    const late = { ...sweep, workers: 11 };
+    expect(simulate(late, sale).orders.some(({ invoiceFailures }) => invoiceFailures > 5)).toBe(
+      true,
+    );
+    expect(play(late, sale)).toEqual({ missed: ['confirmation'], broke: ['workers'] });
+  });
+
+  it('calls an order lost when it goes round for good', () => {
+    const { lost } = simulate({ ...sweep, acknowledge: 'before' }, sale);
+    expect(lost.length).toBeGreaterThan(0);
+    expect(lost.every(({ isBroken }) => isBroken)).toBe(true);
+  });
+
   it('sets aside exactly the orders whose invoice can’t be made', () => {
     const { orders } = simulate(outbox, sale);
     const setAside = orders.filter(({ isSetAside }) => isSetAside);
