@@ -9,7 +9,7 @@ const typingPause = 300;
  * The filters in the address. Picking one adds a step for the Back button. Typing doesn't, or going
  * back would take a press per letter.
  */
-export function useFilters(): [LevelFilters, (changes: Partial<LevelFilters>) => void] {
+export function useFilters() {
   const hash = useHash();
   const saved = parseFilters(hash);
   const [box, setBox] = useState({ search: saved.search, saved: saved.search });
@@ -19,22 +19,24 @@ export function useFilters(): [LevelFilters, (changes: Partial<LevelFilters>) =>
 
   const href = filtersHref(filters);
   const { search } = filters;
+  /** Puts what was typed in the address now. A click on a Level can't wait for the pause. */
+  const saveSearch = () => {
+    if (search.trim() === box.saved) return;
+    setBox({ search, saved: search.trim() });
+    replaceHash(href);
+  };
+  // Every key press starts the wait again.
   useEffect(() => {
-    if (search.trim() === box.saved) return undefined;
-    const timer = setTimeout(() => {
-      setBox({ search, saved: search.trim() });
-      replaceHash(href);
-    }, typingPause);
+    const timer = setTimeout(saveSearch, typingPause);
     return () => clearTimeout(timer);
-  }, [search, box.saved, href]);
+  });
 
-  return [
-    filters,
-    (changes) => {
-      const changed = { ...filters, ...changes };
-      const isTyping = Object.keys(changes).join() === 'search';
-      setBox({ search: changed.search, saved: box.saved });
-      if (!isTyping) window.location.hash = filtersHref(changed);
-    },
-  ];
+  function changeFilters(changes: Partial<LevelFilters>) {
+    const changed = { ...filters, ...changes };
+    const isTyping = Object.keys(changes).join() === 'search';
+    setBox({ search: changed.search, saved: box.saved });
+    if (!isTyping) window.location.hash = filtersHref(changed);
+  }
+
+  return { filters, changeFilters, saveSearch };
 }

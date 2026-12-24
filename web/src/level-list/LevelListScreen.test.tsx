@@ -104,6 +104,19 @@ it('leads back from a Level to the same row of the same list', async () => {
   expect(await screen.findByRole('link', { name: /^Free shipping.*For the/ })).toHaveFocus();
 });
 
+it('keeps what was just typed when a Level is opened right away', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.type(await screen.findByLabelText('Search'), 'shipping');
+  expect(window.location.hash).toBe(levelListHref);
+  await user.click(screen.getByRole('link', { name: /^Free shipping.*For the/ }));
+  goTo(levelHref('free-shipping-zero'));
+  expect(await screen.findByRole('link', { name: '← All bugs' })).toHaveAttribute(
+    'href',
+    '#/bugs?q=shipping',
+  );
+});
+
 it('makes the menu open Bug Hunt the way it was last seen', async () => {
   render(<App />);
   await screen.findByLabelText('Search');
