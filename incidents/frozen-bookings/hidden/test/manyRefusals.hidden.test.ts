@@ -19,7 +19,7 @@ test('the page still loads after many people wanted a slot that was taken', asyn
   assert.deepEqual(await resultOf(server.showCourt('court-1'), clock), ['Thu 18:00']);
 });
 
-test('nobody waits for a connection when the week is replayed', async () => {
+test('in a replay of the week, nobody waits for a connection', async () => {
   const { lines } = await runOneWeek();
   assert.deepEqual(
     lines.filter(({ message }) => message === 'no free connection, waiting'),
@@ -27,7 +27,7 @@ test('nobody waits for a connection when the week is replayed', async () => {
   );
 });
 
-test('a query that fails does not cost a connection', async () => {
+test("a query that fails doesn't use up a connection", async () => {
   const clock = new SimulatedClock('2026-12-07T06:00:00Z');
   const log = { info: () => {}, warn: () => {} };
   const connect = () => ({ query: () => Promise.reject(new Error('The database went away')) });

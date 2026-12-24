@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   currentScore,
   isPinned,
+  latestFix,
   newInvestigation,
   replay,
   type InvestigationAction,
@@ -77,6 +78,15 @@ describe('investigate', () => {
     expect(pinned.moves).toEqual([]);
     const unpinned = play({ type: 'toggle-pin', pin }, { type: 'toggle-pin', pin });
     expect(isPinned(unpinned, pin.id)).toBe(false);
+  });
+
+  it('knows which fix was tried last, until the incident is resolved', () => {
+    const idAfter = (...actions: InvestigationAction[]) =>
+      latestFix(incident, play(...actions))?.id;
+    expect(idAfter(rightLine)).toBeUndefined();
+    expect(idAfter(rightLine, wrongFix)).toBe('restore-timeout');
+    expect(idAfter(rightLine, wrongFix, rightFix)).toBe('key-per-order');
+    expect(idAfter(rightLine, rightFix, prevent('lost-answer-test'))).toBeUndefined();
   });
 
   it('ignores moves from another step, and choices that do not exist', () => {

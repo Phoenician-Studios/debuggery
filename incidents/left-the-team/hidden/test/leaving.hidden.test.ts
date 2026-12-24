@@ -25,7 +25,7 @@ test('somebody who leaves a team can no longer open any of its folders', () => {
   }
 });
 
-test('signing in again does not open the folders either', () => {
+test("signing in again doesn't bring the access back", () => {
   const { files } = removeDevi();
   const session = files.signIn('Devi');
   for (const folder of libraryFolders) {
@@ -33,7 +33,7 @@ test('signing in again does not open the folders either', () => {
   }
 });
 
-test('a folder that was shared with them stays shared', () => {
+test('a folder shared with somebody who left the team stays shared', () => {
   const { files } = removeDevi();
   assert.equal(files.openFolder(files.signIn('Devi'), 'site-photos'), 'opened');
 });

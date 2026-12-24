@@ -38,7 +38,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Visible test**: the test a Level ships with. It reproduces the Bug report and fails until the bug is fixed.
 
-**Hidden test**: a test whose code the player doesn't see, used to check that a fix or a solution is right and not only that it makes the Visible test pass. In a Problem its name is shown, so a failure says what to think about.
+**Hidden test**: a test whose code the player doesn't see, used to check that a fix or a solution is right and not only that it makes the Visible test pass. In a Problem and an Incident its name is shown, so a failure says what to think about.
 
 **Problem**: a function to write yourself, with a short brief, starter code and tests. Bug Hunt has Levels; the Problems page has Problems. _Avoid:_ challenge, kata, exercise.
 
