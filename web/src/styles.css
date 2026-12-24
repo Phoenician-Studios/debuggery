@@ -19,6 +19,9 @@
   --signal: #8fc1ff;
   --code-bg: #10131f;
   --code-muted: #9094ad;
+  /* What went wrong, and what the system left behind. The other parts use colors from above. */
+  --report: #ff9fbf;
+  --evidence: #5fe0d2;
   --probe: #2c2719;
   --probe-ink: #ffdf96;
   /* A Level or an incident sets this to the color of its difficulty. */
@@ -1360,10 +1363,8 @@ main {
   font-size: 1.05rem;
 }
 
-.bug-report h2 {
-  margin: 1.75rem 0 0.5rem;
-  color: var(--star);
-  font-size: 1.15rem;
+.bug-report {
+  margin-top: 1.25rem;
 }
 
 .bug-report blockquote {

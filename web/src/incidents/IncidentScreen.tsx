@@ -3,6 +3,8 @@ import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { getsThePhrase } from '../miss/miss.ts';
+import { PartHeading } from '../parts/PartHeading.tsx';
+import { Report } from '../parts/Report.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { hashString, seededRandom } from '../random.ts';
 import { hasStarted, type CaseFile } from './caseFile.ts';
@@ -169,21 +171,23 @@ export function IncidentScreen({
             {incident.title}
           </h1>
           <p className="incident__about">
-            <DifficultyLabel difficulty={incident.difficulty} /> · about {incident.minutes} min. You
-            don’t need to have been on call before, and looking around is free.
+            <DifficultyLabel difficulty={incident.difficulty} /> · about {incident.minutes} min
             {easierBug && (
               <>
                 {' '}
-                New here? <a href={easierBug.href}>Start with a smaller bug</a>.
+                · <a href={easierBug.href}>Start with a smaller bug</a>
               </>
             )}
           </p>
-          <section className="alert" aria-label="The alert">
+          <section className="alert part-card" data-part="report" aria-labelledby="alert-heading">
+            <PartHeading kind="report" id="alert-heading">
+              The alert
+            </PartHeading>
             <p className="alert__from">
               <span>{incident.alert.from}</span>
               <span>{dayAndTime(incident.alert.at)}</span>
             </p>
-            <blockquote>{incident.alert.message}</blockquote>
+            <Report>{incident.alert.message}</Report>
           </section>
           <Steps stage={stage} />
         </>

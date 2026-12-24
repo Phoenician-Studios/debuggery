@@ -1,3 +1,5 @@
+import { PartHeading } from '../parts/PartHeading.tsx';
+
 interface HintListProps {
   hints: readonly string[];
   openedCount: number;
@@ -9,7 +11,9 @@ export function HintList({ hints, openedCount, onOpen }: HintListProps) {
   const remaining = hints.length - openedCount;
   return (
     <section className="hints" aria-labelledby="hints-heading">
-      <h2 id="hints-heading">Stuck?</h2>
+      <PartHeading kind="clue" id="hints-heading">
+        Stuck?
+      </PartHeading>
       {openedCount > 0 && (
         <ol>
           {hints.slice(0, openedCount).map((hint) => (

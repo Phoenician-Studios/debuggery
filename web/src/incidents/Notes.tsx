@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { PartHeading } from '../parts/PartHeading.tsx';
 
 interface NotesProps {
   notes: string;
@@ -10,9 +11,9 @@ export function Notes({ notes, onChange }: NotesProps) {
   const id = useId();
   return (
     <section className="notes">
-      <h2>
+      <PartHeading kind="task">
         <label htmlFor={id}>What do you think is going on?</label>
-      </h2>
+      </PartHeading>
       <textarea
         id={id}
         rows={4}
@@ -20,9 +21,7 @@ export function Notes({ notes, onChange }: NotesProps) {
         aria-describedby={`${id}-about`}
         onChange={(event) => onChange(event.target.value)}
       />
-      <p id={`${id}-about`}>
-        Only for you, and never scored. At the end you’ll see it next to what really happened.
-      </p>
+      <p id={`${id}-about`}>Only for you, never scored.</p>
     </section>
   );
 }

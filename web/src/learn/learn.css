@@ -233,6 +233,10 @@
   padding-top: 0;
 }
 
+.shelf h2 {
+  color: var(--shelf);
+}
+
 .constellation {
   grid-area: 1 / 2 / 3;
   width: 100%;
@@ -240,13 +244,13 @@
 }
 
 .constellation line {
-  stroke: var(--line);
+  stroke: color-mix(in srgb, var(--shelf, var(--line)) 35%, var(--line));
   stroke-width: 0.45;
   transition: stroke 0.25s;
 }
 
 .constellation circle {
-  fill: var(--unread);
+  fill: color-mix(in srgb, var(--shelf, var(--unread)) 70%, var(--unread));
 }
 
 .constellation .is-lit {

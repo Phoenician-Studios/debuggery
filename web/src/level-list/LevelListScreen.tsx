@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import reports from 'virtual:level-reports';
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { levelHref } from '../bug-hunt/useHashRoute.ts';
+import { difficulties } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { lockOn } from '../galaxy/access.ts';
 import type { ChartedConstellation } from '../galaxy/chart.ts';
@@ -13,6 +14,7 @@ import { usePageTitle } from '../pageTitle.ts';
 import { FilterBar } from './FilterBar.tsx';
 import { isFiltered, noFilters } from './filters.ts';
 import { findLevels, type ListedLevel } from './findLevels.ts';
+import { LevelGroup } from './LevelGroup.tsx';
 import { LevelRow, levelRowId } from './LevelRow.tsx';
 import { useFilters } from './useFilters.ts';
 import { ViewSwitch } from './ViewSwitch.tsx';
@@ -58,6 +60,24 @@ export default function LevelListScreen({
   const next = suggestedLevel(chart, openGalaxies, bestScores);
   const solvedCount = listed.filter(({ id }) => bestScores[id] !== undefined).length;
 
+  const rowsOf = (group: readonly ListedLevel[], showsDifficulty: boolean) => (
+    <ul className="level-list__rows" data-shows-difficulty={showsDifficulty}>
+      {group.map((level) => {
+        const best = bestScores[level.id];
+        return (
+          <li key={level.id}>
+            <LevelRow
+              level={level}
+              best={best}
+              showsDifficulty={showsDifficulty}
+              lock={best === undefined ? lockOn(level.id, chart, openGalaxies, bestScores) : null}
+            />
+          </li>
+        );
+      })}
+    </ul>
+  );
+
   return (
     <div
       className="practice-list practice-list--wide level-list"
@@ -94,20 +114,24 @@ export default function LevelListScreen({
           </button>
         )}
       </div>
-      <ul className="level-list__rows">
-        {found.map((level) => {
-          const best = bestScores[level.id];
-          return (
-            <li key={level.id}>
-              <LevelRow
-                level={level}
-                best={best}
-                lock={best === undefined ? lockOn(level.id, chart, openGalaxies, bestScores) : null}
+      {filters.search.trim() === ''
+        ? difficulties.map((difficulty) => {
+            const group = found.filter((level) => level.difficulty === difficulty);
+            if (group.length === 0) return null;
+            return (
+              <LevelGroup
+                key={difficulty}
+                difficulty={difficulty}
+                levels={group}
+                bestScores={bestScores}
+                isShort={!isFiltered(filters)}
+                mustShowId={cameFromLevelId}
+                renderRows={(shown) => rowsOf(shown, false)}
               />
-            </li>
-          );
-        })}
-      </ul>
+            );
+          })
+        : // The best match comes first, whatever its difficulty.
+          rowsOf(found, true)}
     </div>
   );
 }
