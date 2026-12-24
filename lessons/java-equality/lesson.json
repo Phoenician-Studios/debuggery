@@ -4,8 +4,8 @@
   "order": 7,
   "stage": "objects-and-collections",
   "title": "== and equals",
-  "summary": "When two values are the same, and why a HashMap needs you to say so.",
-  "terms": ["hashCode"],
-  "minutes": 5,
+  "summary": "== and equals, and why equals and hashCode have to agree.",
+  "terms": ["hashCode", "string pool", "autoboxing", "Integer cache", "equals contract"],
+  "minutes": 6,
   "concepts": ["equality"]
 }

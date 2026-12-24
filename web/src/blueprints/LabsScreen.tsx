@@ -18,7 +18,7 @@ export default function LabsScreen({ store }: { store: KeyValueStore }) {
   return (
     <div className="practice-list practice-list--wide">
       <h1 ref={headingRef} tabIndex={-1}>
-        Labs
+        System design labs
       </h1>
       <p>
         Change how a system is built, put it under load and see what breaks. It runs in your

@@ -3,6 +3,11 @@
   "title": "Undo and redo in an editor",
   "difficulty": "easy",
   "concepts": ["stacks", "closures"],
+  "pattern": {
+    "name": "Stack",
+    "definition": "A collection where the last item added is the first one removed. Here, one stack holds the steps to undo and another the steps to redo. Saving whole states to go back to is also known as the memento pattern."
+  },
+  "terms": ["undo stack", "history"],
   "hints": [
     "Keep what came before the current state in one stack, and what you've undone in another.",
     "Undo moves the current state onto the redo stack and takes the last one from the undo stack. Redo does the opposite.",

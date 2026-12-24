@@ -17,9 +17,9 @@ test('plays the first Level from the home page to the explanation', async ({ pag
   const level = readRecording(page.url().split('/').at(-1) ?? '');
   await expect(page.getByRole('heading', { level: 1, name: level.title })).toBeVisible();
 
-  const probe = page.getByRole('button', { name: /Probe:/ }).first();
+  const probe = page.getByRole('button', { name: /Inspect:/ }).first();
   await probe.click();
-  await expect(page.getByRole('group', { name: /^Probe:/ })).toBeVisible();
+  await expect(page.getByRole('group', { name: /^Inspected:/ })).toBeVisible();
   await expectNoAxeViolations(page);
 
   await page.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }).click();
@@ -29,9 +29,11 @@ test('plays the first Level from the home page to the explanation', async ({ pag
   const fix = level.fixes.find(({ correct }) => correct);
   await page.getByRole('button', { name: fix?.summary ?? '' }).click();
   await expect(page.getByRole('heading', { name: 'Solved' })).toBeInViewport();
-  await expect(page.getByRole('heading', { name: 'What went wrong' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Root cause' })).toBeVisible();
   await expectNoAxeViolations(page);
 
   await page.goto('/#/progress');
-  await expect(page.getByText(/^1 of \d+ solved$/)).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Practice' }).getByText(/^1 of \d+ solved$/),
+  ).toBeVisible();
 });

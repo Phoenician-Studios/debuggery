@@ -6,6 +6,7 @@
   "buildsOn": ["db-lost-updates"],
   "title": "Deadlocks",
   "summary": "Two transactions, each waiting for the other.",
-  "minutes": 5,
+  "terms": ["deadlock detection", "lock ordering"],
+  "minutes": 6,
   "concepts": ["locks", "concurrency", "transactions"]
 }

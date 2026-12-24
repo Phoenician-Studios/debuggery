@@ -18,7 +18,7 @@ export function DifficultyKey({ levels, bestScores }: DifficultyKeyProps) {
           <StarGlyph difficulty={difficulty} isLit />
           <DifficultyLabel difficulty={difficulty} />
           <span className="difficulty-key__count">
-            {lit} of {total} lit
+            {lit} of {total} solved
           </span>
         </li>
       ))}

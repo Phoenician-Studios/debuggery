@@ -3,6 +3,7 @@
   "title": "Turn a flat list of posts into threads",
   "difficulty": "medium",
   "concepts": ["maps-and-sets", "references"],
+  "terms": ["build a tree from a flat list", "nested comments"],
   "hints": [
     "Make a new object with an empty `replies` list for every post first. Connect them in a second pass.",
     "A `Map` from id to that new object finds a post's parent without searching the list.",

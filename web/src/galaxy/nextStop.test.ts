@@ -30,6 +30,7 @@ describe('nextStop', () => {
     expect(nextStop(chart, scores, 'dates')).toMatchObject({
       kind: 'galaxy',
       galaxy: { id: 'java' },
+      finished: { id: 'javascript' },
     });
     expect(nextStop(chart, { ...scores, spring: 80 }, 'dates')).toBeNull();
   });
