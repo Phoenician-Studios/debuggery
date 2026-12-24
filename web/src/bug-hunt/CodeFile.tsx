@@ -10,6 +10,7 @@ interface CodeFileProps {
   /** The Probes that sit in this file. */
   probes: readonly Probe[];
   round: Pick<RoundState, 'stage' | 'openedProbeIds' | 'wrongLines'>;
+  isScored: boolean;
   fault: LineRef;
   onMove: (action: RoundAction) => void;
 }
@@ -19,7 +20,7 @@ interface CodeFileProps {
  * Lines already ruled out are marked, and once the bug is found its line is highlighted.
  * After solving, every Probe opens so the player can see what each one would have shown.
  */
-export function CodeFile({ file, probes, round, fault, onMove }: CodeFileProps) {
+export function CodeFile({ file, probes, round, isScored, fault, onMove }: CodeFileProps) {
   const { path, lines, colored } = file;
   const isHunting = round.stage === 'find-the-line';
 
@@ -50,6 +51,7 @@ export function CodeFile({ file, probes, round, fault, onMove }: CodeFileProps) 
                   probe={probe}
                   isOpen={round.stage === 'solved' || round.openedProbeIds.includes(probe.id)}
                   canOpen={round.stage !== 'solved'}
+                  isScored={isScored}
                   onOpen={(probeId) => onMove({ type: 'open-probe', probeId })}
                 />
               ))}

@@ -70,6 +70,10 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Runner**: the part of the site that runs the player's code and its tests in their own browser.
 
+**Practice**: playing a Level in Quick mode with nothing scored. Probes and wrong guesses are free, and solving it still lights the Star. _Avoid:_ easy mode, training.
+
+**Scored round**: playing a Level in Quick mode for a best score out of 100. _Avoid:_ challenge, ranked.
+
 **Quick mode**: playing a Level in the browser with Probes, then a Fix option or a Written fix. Trains diagnosis.
 
 **Workbench**: playing a Level in your own editor: you write the fix and a regression test, then check it against the Hidden tests. Trains the live-coding loop.

@@ -47,6 +47,7 @@ afterEach(() => {
 async function solve(level: (typeof recordings)[number]) {
   const user = userEvent.setup();
   goTo(levelHref(level.id));
+  await user.click(await screen.findByRole('radio', { name: 'For a score' }));
   await user.click(
     await screen.findByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }),
   );

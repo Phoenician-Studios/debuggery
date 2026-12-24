@@ -5,11 +5,12 @@ interface ProbeMarkerProps {
   probe: Probe;
   isOpen: boolean;
   canOpen: boolean;
+  isScored: boolean;
   onOpen: (probeId: string) => void;
 }
 
-/** A Probe sits just above the line it watches. Opening it costs points and shows each Hit. */
-export function ProbeMarker({ probe, isOpen, canOpen, onOpen }: ProbeMarkerProps) {
+/** A Probe sits just above the line it watches. Opening it shows each Hit, and costs points in a scored round. */
+export function ProbeMarker({ probe, isOpen, canOpen, isScored, onOpen }: ProbeMarkerProps) {
   if (!isOpen) {
     return (
       <button
@@ -18,7 +19,8 @@ export function ProbeMarker({ probe, isOpen, canOpen, onOpen }: ProbeMarkerProps
         disabled={!canOpen}
         onClick={() => onOpen(probe.id)}
       >
-        🔍 Probe: {probe.label} <span className="probe__cost">−{scoringRules.perProbe}</span>
+        🔍 Probe: {probe.label}
+        {isScored && <span className="probe__cost"> −{scoringRules.perProbe}</span>}
       </button>
     );
   }
