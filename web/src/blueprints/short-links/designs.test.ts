@@ -82,6 +82,12 @@ describe('the link shortener', () => {
     expect(play(design, bigShow)).toEqual({ missed, broke: [spot] });
   });
 
+  it('names the popular link, even when something else was slow for a moment before it', () => {
+    const design: Design = { ...freshCopies, onMiss: 'everyone-asks' };
+    expect(play(design, bigShow).broke).toEqual(['one link']);
+    expect(play({ ...design, servers: 5, keepSeconds: 60 }, bigShow).broke).toContain('one link');
+  });
+
   it('counts a new link as lost when the servers turn it away', () => {
     const { log, notSaved } = simulate({ ...smallCache, servers: 2 }, weekday);
     expect(notSaved).toBeGreaterThan(0);

@@ -11,6 +11,7 @@ import { loadSolvedBlueprints } from '../blueprints/solved.ts';
 import { forgetBlueprints, startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
 import { forgetRead, loadRead } from '../lessons/readLessons.ts';
 import { loadSolved } from '../problems/notebook.ts';
+import { forgetInterviews, startedInterviewIds } from '../interviews/answers.ts';
 import { forgetCaseFiles, startedIncidentIds } from '../incidents/caseFile.ts';
 import { findIncident } from '../incidents/catalog.ts';
 import { loadPageFile } from '../loadPageFile.ts';
@@ -118,6 +119,7 @@ export function BugHunt({
     forgetCaseFiles(store);
     forgetReviews(store);
     forgetBlueprints(store);
+    forgetInterviews(store);
     setBestScores({});
     onReset?.();
   }
@@ -155,7 +157,8 @@ export function BugHunt({
           startedIncidentIds(store).length > 0 ||
           startedReviewIds(store).length > 0 ||
           loadSolvedBlueprints(store).length > 0 ||
-          startedBlueprintIds(store).length > 0
+          startedBlueprintIds(store).length > 0 ||
+          startedInterviewIds(store).length > 0
         }
         onReset={resetProgress}
       />

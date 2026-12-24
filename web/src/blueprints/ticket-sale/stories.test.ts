@@ -74,6 +74,17 @@ describe('pickStories', () => {
     ]);
   });
 
+  it('tells a seat that went first from one that an old map still showed', () => {
+    const [story] = storiesFrom([
+      event(10, 'seat was taken', 1, { seat: 0, wasGone: false }),
+      event(30, 'seat was taken', 1, { seat: 1, wasGone: true }),
+    ]);
+    expect(story?.moments.map(({ text }) => text)).toEqual([
+      'Picked row 1, seat 1, but someone else had it by then.',
+      'Picked row 1, seat 2, which was gone already when the map was sent.',
+    ]);
+  });
+
   it('picks who was refused most and who waited longest', () => {
     const stories = storiesFrom([
       event(0, 'arrived', 1),

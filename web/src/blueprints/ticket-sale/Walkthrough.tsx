@@ -1,5 +1,6 @@
+import { newsFeedSummary } from '../../interviews/catalog.ts';
 import { PartHeading } from '../../parts/PartHeading.tsx';
-import { lessonHref } from '../../practice/practiceRoute.ts';
+import { interviewHref, lessonHref } from '../../practice/practiceRoute.ts';
 
 /** Shown once a design survives both nights. */
 export function Walkthrough() {
@@ -41,9 +42,11 @@ export function Walkthrough() {
         </li>
         <li>
           <strong>Keep a seat a little longer than the slowest payer needs.</strong> A hold like
-          this is a reservation with a timeout. The slowest payer needs 7½ minutes here, so anything
-          from 8 to about 20 works. Shorter takes seats from people who are paying. Much longer
-          leaves them with people who’ve gone.
+          this is a reservation with a timeout. The slowest payer needs 7½ minutes here, so 8 is the
+          least. Shorter takes seats from people who are paying. Much longer leaves them with people
+          who’ve gone. With the waiting room, anything up to about 20 works. With open doors it’s
+          about 12, because everyone comes at once and most have left by the time a seat is free
+          again.
         </li>
         <li>
           <strong>Don’t let the map get old when it’s busy.</strong> A copy of a minute ago sends
@@ -54,10 +57,21 @@ export function Walkthrough() {
       </ul>
       <h3>What this leaves out</h3>
       <p>
+        How long people wait outside isn’t one of the targets. At 400 a minute, the last of 20,000
+        would wait 50 minutes, so a real waiting room tells everyone as soon as the show is sold
+        out.
+      </p>
+      <p>
         Real sales also deal with bots, payment companies that stop answering, slow networks and a
         database that goes down. Here every server is equally fast, and the numbers are made up,
         though they’re the size you’d see in practice. For what to do when the payment company goes
         quiet, read about <a href={lessonHref('system-retries')}>retries</a>.
+      </p>
+      <h3>Now say it out loud</h3>
+      <p>
+        An interviewer gives you one sentence, and no form to fill in. Try the same five steps on
+        another system in the practice interview{' '}
+        <a href={interviewHref(newsFeedSummary.id)}>{newsFeedSummary.title}</a>.
       </p>
     </section>
   );

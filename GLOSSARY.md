@@ -118,6 +118,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Labs**: the section of the site where the Blueprints are. The player sees the word lab, and the code says Blueprint.
 
+**Practice interview**: an open system design question that the player answers in their own words, a Design step at a time, and then compares with a strong answer. Nothing is scored or solved. It lives in `web/src/interviews/`. _Avoid:_ mock interview, quiz, interview round (that's in the Workbench).
+
 **Rush**: the busy time a Blueprint plays against a design, such as an opening night. Every Blueprint has two, and the second is busier, with something breaking in the middle. The player sees its own name, such as the evening or the second night. _Avoid:_ round (that's a Workbench interview), load test.
 
 **Run**: one Rush played against one design. The player can compare the latest Run with an earlier one, or start again from its design.

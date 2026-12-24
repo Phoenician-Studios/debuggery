@@ -17,11 +17,14 @@ import { chartedGalaxies } from '../galaxy/galaxies.ts';
 import { nextStop } from '../galaxy/nextStop.ts';
 import { startedIncidentIds } from '../incidents/caseFile.ts';
 import { incidents } from '../incidents/catalog.ts';
+import { unfinishedInterviewIds } from '../interviews/answers.ts';
+import { interviews } from '../interviews/catalog.ts';
 import { whereYouStopped } from '../learn/whereYouStopped.ts';
 import { lessons } from '../lessons/catalog.ts';
 import { loadRead } from '../lessons/readLessons.ts';
 import {
   blueprintHref,
+  interviewHref,
   labsHref,
   learnHref,
   lessonHref,
@@ -83,12 +86,16 @@ export function overviewOf(store: KeyValueStore): ProgressOverview {
     ({ id }) => !solvedLabs.includes(id) && labIds.includes(id),
   );
 
+  const interviewIds = unfinishedInterviewIds(store);
+  const unfinishedInterviews = interviews.filter(({ id }) => interviewIds.includes(id));
+
   return {
     unfinished: [
       ...startedIncidents.map((each) => linkTo(each, incidentHref)),
       ...startedReviews.map((each) => linkTo(each, reviewHref)),
       ...startedProblems.map((each) => linkTo(each, problemHref)),
       ...startedLabs.map((each) => linkTo(each, blueprintHref)),
+      ...unfinishedInterviews.map((each) => linkTo(each, interviewHref)),
     ],
     practice: [
       {
