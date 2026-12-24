@@ -72,6 +72,14 @@ export const weakSpots: readonly (WeakSpotWording & { id: WeakSpotId })[] = [
     lesson: { id: 'system-caching', name: 'caching' },
   },
   {
+    id: 'old map',
+    name: 'An old seat map',
+    term: 'a stale cache',
+    finding:
+      'Many people picked a seat that was gone already when they were sent the map. Each of them had to look again and pick again, which is two more requests for the servers.',
+    lesson: { id: 'system-caching', name: 'caching' },
+  },
+  {
     id: 'claims',
     name: 'Two people get one seat',
     term: 'a double booking',

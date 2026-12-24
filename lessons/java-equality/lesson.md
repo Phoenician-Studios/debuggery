@@ -91,11 +91,13 @@ One more trap: a key mustn't change while it's in the map. If a field that count
 
 ## Explain it
 
-Answer out loud before you open the points: **why do you have to override `hashCode` when you override `equals`?**
+Answer out loud before you open the points: **what's the difference between `==` and `equals`, and why does overriding `equals` mean overriding `hashCode` too?**
 
 <details>
 <summary>What a good answer covers</summary>
 
+- `==` asks whether two variables point to the same object. `equals` asks whether two objects count as equal, and a class decides that by overriding it.
+- Strings show why it matters. `==` seems to work for literals, because they share one object in the string pool, and fails for text from a file or a request.
 - The contract says that equal objects have equal hash codes.
 - `HashMap` and `HashSet` choose a bucket by hash code first, and call `equals` only inside that bucket.
 - Without a matching `hashCode`, an equal key lands in another bucket. `get` returns null, and a set holds duplicates.

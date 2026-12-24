@@ -17,6 +17,7 @@ it.each<[string, Place['section'], boolean]>([
   ['/#/incidents/charged-twice', 'incidents', true],
   ['/#/labs', 'labs', false],
   ['/#/blueprints/ticket-sale', 'labs', true],
+  ['/#/interviews/news-feed', 'labs', false],
   ['/#/learn', 'learn', false],
   ['/#/lessons', 'learn', false],
   ['/#/lessons/closures', 'learn', false],
@@ -25,8 +26,8 @@ it.each<[string, Place['section'], boolean]>([
   ['/#/problems', 'learn', false],
   ['/#/problems/mailing-batches', 'learn', true],
   ['/#/progress', 'progress', false],
-])('%s belongs to %s, workspace: %s', (address, section, isWorkspace) => {
-  expect(placeOf(address)).toEqual({ section, isWorkspace });
+])('%s belongs to %s, workspace: %s', (hash, section, isWorkspace) => {
+  expect(placeOf(hash)).toEqual({ section, isWorkspace });
 });
 
 it.each([
@@ -38,10 +39,11 @@ it.each([
   ['/#/lessons/closures', 'article'],
   ['/#/lessons/track/java', 'article'],
   ['/#/dsa', 'article'],
+  ['/#/interviews/news-feed', 'article'],
   ['/#/privacy', 'article'],
   ['/#/feedback/bug-hunt/pagination-gap', 'article'],
   ['/#/problems/mailing-batches', 'workspace'],
   ['/#/incidents/charged-twice', 'workspace'],
-])('%s loads as a %s', (address, shape) => {
-  expect(shapeOf(address)).toBe(shape);
+])('%s loads as a %s', (hash, shape) => {
+  expect(shapeOf(hash)).toBe(shape);
 });

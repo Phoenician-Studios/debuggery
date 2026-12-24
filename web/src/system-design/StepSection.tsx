@@ -1,35 +1,51 @@
 import type { ReactNode } from 'react';
-import { designSteps } from '../../system-design/designSteps.ts';
-import './steps.css';
+import { designSteps } from './designSteps.ts';
+import './stepSection.css';
+
+/** Counts from 1. */
+export type StepNumber = 1 | 2 | 3 | 4 | 5;
 
 interface StepProps {
-  /** Counts from 1. */
-  number: 1 | 2 | 3 | 4 | 5;
+  number: StepNumber;
   children: ReactNode;
 }
 
+interface StepNameProps {
+  number: StepNumber;
+  note?: string;
+  isDone?: boolean;
+}
+
 /** One of the five design steps, as the Lesson and the track name them. */
-function StepName({ number }: { number: StepProps['number'] }) {
+function StepName({ number, note, isDone = false }: StepNameProps) {
   const step = designSteps[number - 1];
   return (
     <h2 className="step__heading">
       <span className="step__number">
-        {number}
+        {isDone && (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m5 12.5 4.5 4.5L19 7.5" />
+          </svg>
+        )}
+        <span className={isDone ? 'visually-hidden' : undefined}>{number}</span>
         <span className="visually-hidden">.</span>
       </span>{' '}
       <span className="step__name">
         {step?.name}
         <span className="visually-hidden">:</span>{' '}
-        <span className="step__action">{step?.action}</span>
+        <span className="step__action">
+          {step?.action}
+          {note && ` · ${note}`}
+        </span>
       </span>
     </h2>
   );
 }
 
-const summaryId = (number: StepProps['number']) => `step-${number}`;
+const summaryId = (number: StepNumber) => `step-${number}`;
 
 /** Moves to a step's name, so the keyboard and screen readers carry on from there. */
-export function goToStep(number: StepProps['number']): void {
+export function goToStep(number: StepNumber): void {
   const summary = document.getElementById(summaryId(number));
   summary?.focus({ preventScroll: true });
   summary?.scrollIntoView();
@@ -38,12 +54,17 @@ export function goToStep(number: StepProps['number']): void {
 interface FoldingStepProps extends StepProps {
   isOpen: boolean;
   onToggle: (isOpen: boolean) => void;
-  /** Folds this step and goes to the one after it. */
-  onNext: () => void;
+  /** Something short beside the name, such as how long the step takes. */
+  note?: string;
+  /** Shows a check mark in place of the number. The note says in words what is done. */
+  isDone?: boolean;
+  /** Folds this step and goes to the one after it. Without it there's no way on yet. */
+  onNext?: () => void;
 }
 
 /** A step to read. It folds away, so nobody has to scroll past what they've read. */
-export function FoldingStep({ number, isOpen, onToggle, onNext, children }: FoldingStepProps) {
+export function FoldingStep(props: FoldingStepProps) {
+  const { number, note, isDone = false, isOpen, onToggle, onNext, children } = props;
   return (
     <details
       className="step prose"
@@ -54,12 +75,14 @@ export function FoldingStep({ number, isOpen, onToggle, onNext, children }: Fold
       }}
     >
       <summary id={summaryId(number)}>
-        <StepName number={number} />
+        <StepName number={number} isDone={isDone} {...(note && { note })} />
       </summary>
       {children}
-      <button type="button" className="button button--quiet" onClick={onNext}>
-        Next: {designSteps[number]?.name}
-      </button>
+      {onNext && (
+        <button type="button" className="button button--quiet" onClick={onNext}>
+          Next: {designSteps[number]?.name}
+        </button>
+      )}
     </details>
   );
 }

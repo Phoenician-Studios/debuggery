@@ -15,6 +15,8 @@ describe('parsePracticeRoute', () => {
     [problemsHref, { screen: 'problems' }],
     [problemHref('two-things'), { screen: 'problem', problemId: 'two-things' }],
     [blueprintHref('ticket-sale'), { screen: 'blueprint', blueprintId: 'ticket-sale' }],
+    ['/#/interviews/news-feed', { screen: 'interview', interviewId: 'news-feed' }],
+    ['/#/interviews', null],
     ['/#/blueprints', null],
     [learnHref, { screen: 'learn' }],
     ['/#/lessons', { screen: 'learn' }],
@@ -26,8 +28,8 @@ describe('parsePracticeRoute', () => {
     ['/#/', null],
     ['/#/bug-hunt/problems', null],
     ['/#/problems/Not Valid', null],
-  ])('reads %s', (address, route) => {
-    expect(parsePracticeRoute(address)).toEqual(route);
+  ])('reads %s', (hash, route) => {
+    expect(parsePracticeRoute(hash)).toEqual(route);
   });
 
   it.each(trackIds)("reads the %s track's own address", (track) => {

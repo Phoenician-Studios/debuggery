@@ -37,3 +37,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0031](0031-incidents-can-run-on-postgresql.md)             | An incident can run on PostgreSQL and show its query plans                       | Accepted                        |
 | [0032](0032-the-site-counts-crashes.md)                     | The site counts crashes in its own code                                          | Proposed                        |
 | [0033](0033-solved-bugs-lead-to-lessons.md)                 | A solved bug leads to its lesson, and a lesson leads to a bug                    | Accepted                        |
+| [0034](0034-interviews-are-compared-not-scored.md)          | A Practice interview is compared by the player, and never scored                 | Accepted                        |

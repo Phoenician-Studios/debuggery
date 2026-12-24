@@ -40,6 +40,8 @@ export interface LevelScreenProps {
   next: NextStop<LevelSummary> | null;
   /** Whether the player last chose to play for a score, or to practice. */
   startsScored: boolean;
+  /** Whether the player gets that choice yet. */
+  offersScore: boolean;
   onScoredChange: (isScored: boolean) => void;
   /** Called for every Probe opened and line selected, the first of which starts the round. */
   onAction: () => void;
@@ -53,6 +55,7 @@ export function LevelScreen({
   wayBack,
   next,
   startsScored,
+  offersScore,
   onScoredChange,
   onAction,
   onSolved,
@@ -64,6 +67,8 @@ export function LevelScreen({
   );
   const selection = useLineSelection(onAction);
   const [isScored, setIsScored] = useState(startsScored);
+  // Solving the first bug brings the choice, but this round has been played without it.
+  const [hasChoice] = useState(offersScore);
   const fixes = useMemo(() => shuffleFixes(level.fixes, level.id), [level]);
   const score = isScored ? currentScore(round) : practicedScore;
   const comfort = comfortAfter(round.moves, {
@@ -141,14 +146,16 @@ export function LevelScreen({
                 canWriteFix={level.project !== undefined}
                 isScored={isScored}
               />
-              <ScoredChoice
-                isScored={isScored}
-                isSettled={round.moves.length > 0}
-                onChange={(choice) => {
-                  setIsScored(choice);
-                  onScoredChange(choice);
-                }}
-              />
+              {hasChoice && (
+                <ScoredChoice
+                  isScored={isScored}
+                  isSettled={round.moves.length > 0}
+                  onChange={(choice) => {
+                    setIsScored(choice);
+                    onScoredChange(choice);
+                  }}
+                />
+              )}
             </>
           )}
         </>
@@ -181,6 +188,7 @@ export function LevelScreen({
               level={level}
               round={round}
               isScored={isScored}
+              isFirstBug={!hasChoice}
               next={next}
               onScoredChange={onScoredChange}
             />

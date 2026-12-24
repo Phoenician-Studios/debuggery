@@ -5,6 +5,7 @@ export type PracticeRoute =
   | { screen: 'problems' }
   | { screen: 'problem'; problemId: string }
   | { screen: 'blueprint'; blueprintId: string }
+  | { screen: 'interview'; interviewId: string }
   | { screen: 'learn' }
   | { screen: 'track'; track: TrackId; stage?: string }
   | { screen: 'lesson'; lessonId: string };
@@ -33,6 +34,11 @@ export function blueprintHref(blueprintId: string): string {
   return `/#/blueprints/${blueprintId}`;
 }
 
+export function interviewHref(interviewId: string): string {
+  return `/#/interviews/${interviewId}`;
+}
+
+const interviewPath = /^\/#\/interviews\/([a-z0-9-]+)\/?$/;
 const blueprintPath = /^\/#\/blueprints\/([a-z0-9-]+)\/?$/;
 const trackPath = /^\/#\/lessons\/track\/([a-z-]+)(?:\/([a-z0-9-]+))?\/?$/;
 const learnPath = /^\/#\/(learn|lessons)\/?$/;
@@ -47,6 +53,8 @@ export function parsePracticeRoute(address: string): PracticeRoute | null {
   if (learnPath.test(address)) return { screen: 'learn' };
   const blueprintId = blueprintPath.exec(address)?.[1];
   if (blueprintId) return { screen: 'blueprint', blueprintId };
+  const interviewId = interviewPath.exec(address)?.[1];
+  if (interviewId) return { screen: 'interview', interviewId };
   const [, section, id] = practicePath.exec(address) ?? [];
   if (section === 'problems')
     return id ? { screen: 'problem', problemId: id } : { screen: section };
