@@ -15,7 +15,7 @@ export interface NamedStar {
   side: NameSlot['side'];
 }
 
-interface Box {
+export interface Box {
   left: number;
   right: number;
   top: number;
@@ -85,6 +85,11 @@ function placeInOrder(
 /** How far a name's nearest edge is from the middle of its star. */
 export function nameOffset(slot: NameSlot, height: number): number {
   return starToName + slot.row * (height + gap);
+}
+
+/** How far to move a constellation's name sideways, so that the map's buttons don't cover it. */
+export function nudgeOffButtons(name: Box, buttons: Box): number {
+  return overlaps(name, buttons) ? buttons.left - gap - name.right : 0;
 }
 
 function slotsFor({ side }: NamedStar): NameSlot[] {

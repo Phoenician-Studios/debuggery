@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { nameOffset, placeNames, type NamedStar, type NameSlot } from './placeNames.ts';
+import {
+  nameOffset,
+  nudgeOffButtons,
+  placeNames,
+  type NamedStar,
+  type NameSlot,
+} from './placeNames.ts';
 
 function star(id: string, x: number, side: NameSlot['side'] = 'below'): NamedStar {
   return { id, x, y: 100, width: 120, height: 40, side };
@@ -62,5 +68,18 @@ describe('nameOffset', () => {
   it('puts the second row past the first', () => {
     const first = nameOffset({ side: 'below', row: 0 }, 40);
     expect(nameOffset({ side: 'below', row: 1 }, 40)).toBeGreaterThanOrEqual(first + 40);
+  });
+});
+
+describe('nudgeOffButtons', () => {
+  const buttons = { left: 280, right: 380, top: 400, bottom: 500 };
+
+  it('moves a name to the left of the buttons it would sit under', () => {
+    expect(nudgeOffButtons({ left: 220, right: 320, top: 390, bottom: 420 }, buttons)).toBe(-46);
+  });
+
+  it('leaves a name alone above the buttons or beside them', () => {
+    expect(nudgeOffButtons({ left: 220, right: 320, top: 300, bottom: 330 }, buttons)).toBe(0);
+    expect(nudgeOffButtons({ left: 100, right: 200, top: 390, bottom: 420 }, buttons)).toBe(0);
   });
 });
