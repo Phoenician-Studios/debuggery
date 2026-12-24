@@ -12,4 +12,6 @@ export interface Env {
   FEEDBACK_LIMIT: RateLimit;
   /** Slows down one address that keeps counting plays. */
   PLAYS_LIMIT: RateLimit;
+  /** Slows down one address that keeps reporting crashes. */
+  CRASHES_LIMIT: RateLimit;
 }
