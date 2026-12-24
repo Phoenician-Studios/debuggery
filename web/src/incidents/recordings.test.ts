@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { difficulties } from '../difficulty/difficulty.ts';
 import { findLesson } from '../lessons/catalog.ts';
+import { required } from '../test/required.ts';
 import { incidents } from './catalog.ts';
 import { loadIncident } from './loadIncident.ts';
 import { logPin, rowPin } from './pins.ts';
@@ -24,5 +25,44 @@ describe.each(incidents.map(({ id }) => id))('%s', (id) => {
       ...tables.flatMap((table) => table.rows.map((row) => rowPin(table, row))),
     ].map((pin) => pin.id);
     expect(pins.filter((pin, index) => pins.indexOf(pin) !== index)).toEqual([]);
+  });
+});
+
+/** The impact is written by hand, so these fail when a changed scenario leaves its numbers behind. */
+describe('the numbers in an impact', () => {
+  const rowsOf = async (id: string, tableName: string) => {
+    const { tables, impact } = await loadIncident(id);
+    const { columns, rows } = required(
+      tables.find(({ name }) => name === tableName),
+      tableName,
+    );
+    const records = rows.map((row) =>
+      Object.fromEntries(columns.map((column, index) => [column, row[index]])),
+    );
+    return { impact, records };
+  };
+
+  it('has what the customers who paid twice are owed', async () => {
+    const { impact, records } = await rowsOf('charged-twice', 'charges');
+    const paidAgain = records.filter(
+      ({ order_id }, index) => records.findIndex((each) => each.order_id === order_id) < index,
+    );
+    const cents = paidAgain.reduce((sum, { amount_cents }) => sum + Number(amount_cents), 0);
+    const owed = (cents / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+    expect(impact).toContain(owed);
+  });
+
+  it('has how many customers should have been on the packing list', async () => {
+    const { impact, records: customers } = await rowsOf('missing-boxes', 'subscriptions');
+    const { records: packed } = await rowsOf('missing-boxes', 'packing_list');
+    const leftOut = customers.filter(
+      ({ id, weekday, paused_until, neighborhood }) =>
+        weekday === 'Thu' &&
+        paused_until === null &&
+        neighborhood !== 'Harbor' &&
+        !packed.some(({ subscription_id }) => subscription_id === id),
+    );
+    expect(leftOut).toHaveLength(6);
+    expect(impact).toMatch(/^Six customers/);
   });
 });
