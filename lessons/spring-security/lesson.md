@@ -2,7 +2,7 @@
 
 In a web API, a request from someone who isn't signed in gets a 401, and a request for something they may not do gets a 403.
 
-Spring Security puts a chain of filters in front of your controllers. A filter sees each request first and can refuse it. You describe the rules in one place. Rules are read from top to bottom, and the first one that fits decides.
+Spring Security puts a **filter chain** in front of your controllers. Each filter sees the request before they do and can refuse it. One of them finds out who is asking, and the result is called the **principal**. You describe the rules in one place. Rules are read from top to bottom, and the first one that fits decides.
 
 The rules are in `SecurityRules`. The rest of the example makes two users and tries every address as nobody, as a reader and as a keeper.
 
@@ -92,13 +92,13 @@ class LibraryController {
 
 End with `anyRequest().authenticated()` or `denyAll()`. A new address that nobody wrote a rule for is then closed, and someone notices. The other way round, it's open, and nobody does.
 
-In a real project you add `spring-boot-starter-security`. From then on everything needs a login until you say otherwise. Store passwords with `PasswordEncoderFactories.createDelegatingPasswordEncoder()`, which hashes them, or let people sign in with an account they have elsewhere through `oauth2Login()`.
+In a real project you add `spring-boot-starter-security`. From then on everything needs a login until you say otherwise. Never store a password, only its hash: `PasswordEncoderFactories.createDelegatingPasswordEncoder()` uses bcrypt, which is slow on purpose and mixes a random salt into each one, so stolen hashes are hard to turn back into passwords. Or let people sign in with an account they have elsewhere through `oauth2Login()`.
 
 ## Is it yours?
 
 Now the reader is signed in and asks for `/loans/41`. The rules above say yes. But loan 41 is someone else's.
 
-No filter can know that, because only your code knows what belongs to whom. It's among the most common security holes in web APIs, and one of the easiest to try: change the number in the address.
+No filter can know that, because only your code knows what belongs to whom. A missing check here is called **broken object level authorization**, or an insecure direct object reference (IDOR). OWASP lists it as the first of its top ten API security risks, and trying it takes no skill: change the number in the address.
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -152,9 +152,16 @@ Optional[Emma]
 
 Put the owner in the query. Then there's no way to forget the check after loading. Take the owner from the session, with `@AuthenticationPrincipal` or a `Principal` parameter, and never from the request, where anyone can write what they like. Answer 404 for someone else's loan, so you don't even confirm that it exists.
 
+## Staying signed in
+
+After signing in, each request has to show who it's from. There are two usual ways.
+
+- With a **session**, the server remembers the user and gives the browser a cookie with a random id. Signing someone out is easy: forget the session.
+- With a **token**, often a JWT, the client sends signed data that says who it is. The server only checks the signature, and doesn't have to remember anything. The price is that a token stays valid until it expires, so keep that short.
+
 ## About CSRF
 
-CSRF stands for cross-site request forgery: another website makes your user's browser send a request to yours, and the browser adds the user's cookie to it. To stop that, Spring Security refuses a `POST` without a secret token that only your own pages have. Many people's first move is to switch that off. Think about how your users prove who they are. If it's a cookie, you need the protection. If your client adds an `Authorization` header to every request, another site can't, and `csrf(csrf -> csrf.disable())` is fine.
+CSRF stands for cross-site request forgery: another website makes your user's browser send a request to yours, and the browser adds the user's cookie to it. To stop that, Spring Security refuses a `POST` without a secret token that only your own pages have. Whether you can switch that off depends on how your users prove who they are. If it's a cookie, you need the protection. If your client adds an `Authorization` header to every request, another site can't, and `csrf(csrf -> csrf.disable())` is fine.
 
 ## Test it
 
