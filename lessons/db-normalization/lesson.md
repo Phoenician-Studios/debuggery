@@ -1,4 +1,4 @@
-> **Normalization** is splitting data into tables so that each fact is stored in one place. The rules for it are called **normal forms**, and each one rules out a kind of repetition.
+> **Normalization** is splitting data into tables so that each fact is stored in one place. The rules for it are called **normal forms**, and each one rules out a kind of problem.
 
 A swimming school keeps its sign-ups in one table. A course has one day and one teacher, and a teacher has one phone number. A child can take several courses.
 
@@ -46,6 +46,8 @@ The rule to remember is that every other column depends on **the key, the whole 
 | **1NF** | Each field holds one value, and each row has a key        | A list such as `'Beginners, Diving'`         |
 | **2NF** | 1NF, and nothing depends on only a part of the key        | The day depends on the course, not the child |
 | **3NF** | 2NF, and no column outside the key depends on another one | The phone depends on the teacher             |
+
+The steps come in that order. Move the day, the teacher and the phone to a table of courses, and you have the second form. The phone is still repeated for every course that Mr. Lund teaches, because it depends on the course only by way of the teacher. That's a **transitive dependency**. The third form moves the phone to a table of teachers.
 
 Beyond these there's **Boyce-Codd normal form** (BCNF), a stricter version of the third, and there are a fourth and a fifth. In practice, a design in third normal form is what people mean by "normalized".
 
@@ -96,19 +98,23 @@ One update, and every sign-up shows the new number. "Lifesaving" exists before a
 
 `signup` connects children and courses. A child can take many courses and a course has many children, which is a **many-to-many** relationship. It always needs a table in between, often called a junction table. A one-to-many relationship, such as a teacher and their courses, only needs a foreign key on the side of the many.
 
-The example uses names as keys to stay short. In a real design, give each table an `id`. Two children can be called Ana, and a name can change.
+The primary key of `signup` has an index that starts with `child`. To find everyone in a course quickly, add an [index](/#/lessons/db-indexes) on `course`.
+
+The example uses names as keys to stay short. In a real design, give children, courses and teachers an `id`, because two children can be called Ana, and a name can change. Keep the rules on the real columns too. If `signup` gets an `id`, it still needs `unique (child_id, course_id)`, or the same child can sign up for a course twice.
 
 ## A copy that isn't a repetition
 
 An order stores the price of each item, although the product has a price too. That isn't a mistake. The product's price is what it costs today, and the order's is what the customer paid. They're two different facts, and the second one must not change when the first does. The same goes for the address an invoice was sent to.
 
-Ask yourself: if the original changes, should the copy change? If not, store it.
+Ask yourself: if the original changes, should the copy change? If not, store the value. If it should, store a reference.
 
 ## When to go back
 
 **Denormalization** is storing a fact twice on purpose, to make reading faster. For example, a post keeps the number of its comments, so that a list of fifty posts doesn't have to count them.
 
-You pay for it with every write. Each one has to change all the copies, in one transaction, or they drift apart. So start with a normalized design. If a query is too slow, look at [its plan](/#/lessons/db-query-plans) and add an index first. Joins on indexed keys are fast, and "joins are slow" isn't a reason by itself.
+You pay for it with every write. Every one of them has to update the copies too: in the same transaction if they must always be right, or a little later if they may be behind for a moment. On a busy post, all new comments also wait for each other to change the same counter. A **materialized view** is a copy that the database makes from a query, and that it refreshes when you tell it to.
+
+So start with a normalized design. If a query is too slow, look at [its plan](/#/lessons/db-query-plans) and add an index first. Joins on indexed keys are fast, and "joins are slow" isn't a reason by itself.
 
 Tables for reports are often denormalized from the start. They're filled from the normalized ones, read all day, and never edited by hand.
 
@@ -122,7 +128,7 @@ Answer out loud before you open the points: **what is normalization, and when wo
 - Each fact is stored in one place, and foreign keys connect the tables.
 - It prevents anomalies: a change that reaches only some copies, a fact that can't be stored without another, and one that's lost when a row is deleted.
 - First normal form: one value in each field. Second: every column depends on the whole key. Third: on nothing but the key.
-- Denormalizing stores a fact twice to make reads faster. Every write then has to keep the copies the same.
+- Denormalizing stores a fact twice to make reads faster. Every write then has to update the copies, at once or a little later.
 - Do it after measuring, when an index isn't enough.
 - A price saved with an order isn't a repetition. It's what the customer paid, and it must not change.
 

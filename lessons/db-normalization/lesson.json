@@ -13,12 +13,14 @@
     "3NF",
     "functional dependency",
     "update anomaly",
+    "transitive dependency",
     "denormalization",
+    "materialized view",
     "schema design",
     "redundancy",
     "many-to-many",
     "junction table"
   ],
-  "minutes": 8,
+  "minutes": 9,
   "concepts": ["queries", "validation"]
 }
