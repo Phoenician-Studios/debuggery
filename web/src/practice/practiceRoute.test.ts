@@ -28,8 +28,8 @@ describe('parsePracticeRoute', () => {
     ['/#/', null],
     ['/#/bug-hunt/problems', null],
     ['/#/problems/Not Valid', null],
-  ])('reads %s', (hash, route) => {
-    expect(parsePracticeRoute(hash)).toEqual(route);
+  ])('reads %s', (address, route) => {
+    expect(parsePracticeRoute(address)).toEqual(route);
   });
 
   it.each(trackIds)("reads the %s track's own address", (track) => {

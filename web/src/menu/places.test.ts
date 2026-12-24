@@ -26,8 +26,8 @@ it.each<[string, Place['section'], boolean]>([
   ['/#/problems', 'learn', false],
   ['/#/problems/mailing-batches', 'learn', true],
   ['/#/progress', 'progress', false],
-])('%s belongs to %s, workspace: %s', (hash, section, isWorkspace) => {
-  expect(placeOf(hash)).toEqual({ section, isWorkspace });
+])('%s belongs to %s, workspace: %s', (address, section, isWorkspace) => {
+  expect(placeOf(address)).toEqual({ section, isWorkspace });
 });
 
 it.each([
@@ -44,6 +44,6 @@ it.each([
   ['/#/feedback/bug-hunt/pagination-gap', 'article'],
   ['/#/problems/mailing-batches', 'workspace'],
   ['/#/incidents/charged-twice', 'workspace'],
-])('%s loads as a %s', (hash, shape) => {
-  expect(shapeOf(hash)).toBe(shape);
+])('%s loads as a %s', (address, shape) => {
+  expect(shapeOf(address)).toBe(shape);
 });
