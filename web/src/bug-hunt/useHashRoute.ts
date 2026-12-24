@@ -14,7 +14,7 @@ const incidentPath = /^\/#\/incidents\/([a-z0-9-]+)$/;
 const galaxyPath = /^\/#\/galaxy\/([a-z0-9-]+)$/;
 
 /**
- * Links start from the root of the site. A bare `/#/...` would stay on the page it's on, and not
+ * Links start from the root of the site. A bare `#/...` would stay on the page it's on, and not
  * every page is the root.
  */
 export const homeHref = '/#/';
