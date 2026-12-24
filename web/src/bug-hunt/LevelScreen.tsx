@@ -41,6 +41,8 @@ export interface LevelScreenProps {
   /** Whether the player last chose to play for a score, or to practice. */
   startsScored: boolean;
   onScoredChange: (isScored: boolean) => void;
+  /** Called for every Probe opened and line selected, the first of which starts the round. */
+  onAction: () => void;
   onSolved: (levelId: string, score: number) => void;
   /** Tests pass a fake Runner here. */
   startRun?: StartRun | undefined;
@@ -52,6 +54,7 @@ export function LevelScreen({
   next,
   startsScored,
   onScoredChange,
+  onAction,
   onSolved,
   startRun,
 }: LevelScreenProps) {
@@ -59,7 +62,7 @@ export function LevelScreen({
     (state: RoundState, action: RoundAction) => playMove(level, state, action),
     newRound,
   );
-  const selection = useLineSelection();
+  const selection = useLineSelection(onAction);
   const [isScored, setIsScored] = useState(startsScored);
   const fixes = useMemo(() => shuffleFixes(level.fixes, level.id), [level]);
   const score = isScored ? currentScore(round) : practicedScore;
@@ -90,7 +93,10 @@ export function LevelScreen({
       isScored={isScored}
       fault={level.fault}
       selection={selection}
-      onOpenProbe={(probeId) => dispatch({ type: 'open-probe', probeId })}
+      onOpenProbe={(probeId) => {
+        dispatch({ type: 'open-probe', probeId });
+        onAction();
+      }}
     />
   );
   const choices = (

@@ -17,14 +17,19 @@ export interface LineSelection {
 }
 
 /** The line the player has in mind. It counts for nothing until they say it's the problem. */
-export function useLineSelection(): LineSelection {
+export function useLineSelection(onSelect?: () => void): LineSelection {
   const [selected, setSelected] = useState<SelectedLine | null>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   return {
     selected,
     toggle: (line, button) => {
       buttonRef.current = button;
-      setSelected(selected && isSameLine(selected, line) ? null : line);
+      if (selected && isSameLine(selected, line)) {
+        setSelected(null);
+        return;
+      }
+      setSelected(line);
+      onSelect?.();
     },
     cancel: () => {
       setSelected(null);
