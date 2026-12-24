@@ -118,6 +118,11 @@ describe('Lessons', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('says which design step a system design lesson helps with', async () => {
+    render(<LessonSection lessonId="system-api-design" />);
+    expect(await screen.findByText(/Helps with step 3, API and data/)).toBeInTheDocument();
+  });
+
   it('says so when a lesson is unknown', () => {
     render(<LessonSection lessonId="nope" />);
     expect(screen.getByText(/no lesson called “nope”/)).toBeInTheDocument();

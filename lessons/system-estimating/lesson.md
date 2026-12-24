@@ -51,7 +51,7 @@ titles and places: 18 GB a year
 photos after a year, at 2 cents a GB: 2190 dollars a month
 ```
 
-The text fits on a laptop, and the photos are 6,000 times bigger. They don't belong in the same place. Text goes in the database. Photos go in file storage made for it, and the database keeps only their addresses.
+The text fits on a laptop, and the photos are 6,000 times bigger. They don't belong in the same place. Text goes in the database. Photos go in **object storage**, a service that keeps whole files and gives each one an address, such as Amazon S3. The database keeps only those addresses.
 
 There's a bill in there as well. It grows by the same amount every year, for as long as nobody deletes anything. Someone should know that before the app is free forever.
 
@@ -76,7 +76,7 @@ the original: 2784 megabits a second
 a small version: 186 megabits a second
 ```
 
-A server with a connection of 1,000 megabits can't send the originals to everyone on a Sunday evening. This is what would have broken first, and it wasn't on anyone's list. The fix is an old one: make a small version of each photo when it's uploaded, and let a content delivery network (CDN) hand them out from close by.
+A server with a connection of 1,000 megabits can't send the originals to everyone on a Sunday evening. This is what would have broken first, and it wasn't on anyone's list. The fix is an old one: make a small version of each photo when it's uploaded, and let a **content delivery network** (CDN) hand them out. That's a group of servers in many places that keep copies of files, so each one comes from somewhere near the person who asks.
 
 That's what estimating is for. You're looking for the one number that's too big, so you can spend your effort there and keep the rest simple.
 

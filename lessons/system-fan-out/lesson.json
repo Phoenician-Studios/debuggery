@@ -1,8 +1,9 @@
 {
   "id": "system-fan-out",
   "track": "system-design",
-  "order": 11,
+  "order": 13,
   "stage": "when-data-is-in-two-places",
+  "designStep": 5,
   "buildsOn": ["system-queues", "system-splitting-data"],
   "title": "Fan-out",
   "summary": "Getting one post to a million followers, and when to do the work.",
