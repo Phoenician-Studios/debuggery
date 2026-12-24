@@ -110,8 +110,7 @@ export function LevelScreen({
             {level.title}
           </h1>
           <p className="level__meta">
-            {level.stack} · <DifficultyLabel difficulty={level.difficulty} /> ·{' '}
-            {level.topics.join(', ')}
+            {level.stack} · <DifficultyLabel difficulty={level.difficulty} /> · {level.minutes} min
           </p>
           <section className="bug-report" aria-labelledby="bug-report-heading">
             <h2 id="bug-report-heading">Bug report</h2>
