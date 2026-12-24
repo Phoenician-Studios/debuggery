@@ -173,6 +173,21 @@ describe('a topic', () => {
     expect(screen.getByRole('heading', { name: 'What it costs' })).toHaveFocus();
   });
 
+  it('ends with the question an interviewer might ask', async () => {
+    const { container } = await open('/#/dsa/stack');
+    Element.prototype.scrollIntoView = vi.fn();
+    await userEvent.click(await screen.findByRole('button', { name: 'Explain it' }));
+    expect(screen.getByRole('heading', { name: 'Explain it' })).toHaveFocus();
+    expect(screen.getByText(/which problems call for a stack/)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('leaves the question out for a topic without one', async () => {
+    await open('/#/big-o/memory');
+    expect(await screen.findByRole('heading', { name: 'Two examples' })).toBeInTheDocument();
+    expect(screen.queryByText('Explain it')).not.toBeInTheDocument();
+  });
+
   it('says so when there is no such topic', async () => {
     const { container } = await open('/#/dsa/pancake');
     expect(screen.getByText(/no page called “pancake”/)).toBeInTheDocument();

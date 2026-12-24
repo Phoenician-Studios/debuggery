@@ -1,11 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { explainIt } from './explainIt.ts';
 
-const texts = import.meta.glob<string>('../../../lessons/*/lesson.md', {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-});
+const texts = import.meta.glob<string>(
+  ['../../../lessons/*/lesson.md', '../../../dsa/*/explain.md'],
+  { query: '?raw', import: 'default', eager: true },
+);
 
 const section = (body: string) => `Some text.\n\n## Explain it\n\n${body}`;
 const asks = 'Answer out loud before you open the points: **why is `x` 1?**\n\n';
@@ -36,7 +35,7 @@ describe('explainIt', () => {
   });
 });
 
-describe('the questions in the lessons', () => {
+describe('the questions in the lessons and topics', () => {
   const questions = Object.values(texts).flatMap((text) => explainIt(text) ?? []);
 
   it('have three to six points each', () => {

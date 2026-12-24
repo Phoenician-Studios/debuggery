@@ -46,7 +46,9 @@ const otherLevel = readRecording('pagination-gap');
 /** Solves a Level for a score. Each Probe opened on the way costs ten points. */
 async function solve(page: Page, { id, fault, fixes }: typeof level, probes = 0): Promise<void> {
   await page.goto(`/#/bug-hunt/${id}`);
-  await page.getByText('For a score', { exact: true }).click();
+  // A new player practices the first one, so choose a score for them.
+  await page.evaluate(() => localStorage.setItem('debuggery.bug-hunt.scored', 'yes'));
+  await page.reload();
   for (let opened = 0; opened < probes; opened += 1) {
     await page
       .getByRole('button', { name: /Inspect:/ })

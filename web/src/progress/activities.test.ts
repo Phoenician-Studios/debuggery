@@ -9,6 +9,9 @@ import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { emptyCaseFile, saveCaseFile } from '../incidents/caseFile.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { loadIncident } from '../incidents/loadIncident.ts';
+import { noAnswers, saveAnswers } from '../interviews/answers.ts';
+import { interviews } from '../interviews/catalog.ts';
+import { stepNumbers } from '../interviews/interview.ts';
 import { lessons } from '../lessons/catalog.ts';
 import { markRead } from '../lessons/readLessons.ts';
 import { problems } from '../problems/catalog.ts';
@@ -101,4 +104,15 @@ it('sends someone on to Java once the first galaxy is done', () => {
   persistBestScores(store, Object.fromEntries((others ?? []).map(({ id }) => [id, 50])));
   const bugHunt = required(overviewOf(store).practice[0], 'Bug Hunt');
   expect(java?.map(({ title }) => title)).toContain(bugHunt.next?.title);
+});
+
+it('lists an interview as unfinished from the first answer until every step is compared', () => {
+  const store = inMemoryStore();
+  const { id, title } = required(interviews[0], 'an interview');
+  saveAnswers(store, id, noAnswers);
+  expect(overviewOf(store).unfinished).toEqual([]);
+  saveAnswers(store, id, { ...noAnswers, texts: { 1: 'Posts' } });
+  expect(overviewOf(store).unfinished.map((each) => each.title)).toEqual([title]);
+  saveAnswers(store, id, { ...noAnswers, compared: [...stepNumbers] });
+  expect(overviewOf(store).unfinished).toEqual([]);
 });

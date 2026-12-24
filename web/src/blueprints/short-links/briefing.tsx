@@ -69,7 +69,8 @@ export const brief = {
         </li>
         <li>
           The cache keeps copies of links in memory, and answers right away when it has the one you
-          ask for.
+          ask for. Nothing tells it when a link is taken down, so it uses a copy until the copy is
+          too old.
         </li>
       </ul>
     </>

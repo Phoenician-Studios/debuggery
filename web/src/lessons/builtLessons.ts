@@ -2,7 +2,7 @@ import type { TrackId } from './tracks.ts';
 
 /**
  * The tracks whose lessons the build writes as pages of their own, at addresses that search engines
- * can read. See docs/adr/0034-lessons-have-pages-of-their-own.md.
+ * can read. See docs/adr/0035-lessons-have-pages-of-their-own.md.
  */
 export const builtTracks: readonly TrackId[] = ['java'];
 

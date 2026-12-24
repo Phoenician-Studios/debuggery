@@ -1,11 +1,12 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
 import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import type { ProgressUpdate } from '../../shared/progress.ts';
 import { recordings } from './test/recordings.ts';
 import { bestScoresKey, loadBestScores, persistBestScores } from './bug-hunt/progress.ts';
+import { scoredChoiceKey } from './bug-hunt/scoredChoice.ts';
 import {
   galaxyHref,
   homeHref,
@@ -38,6 +39,9 @@ beforeAll(async () => {
   ]);
 });
 
+// Somebody who plays for a score, which a new player isn't offered yet.
+beforeEach(() => window.localStorage.setItem(scoredChoiceKey, 'yes'));
+
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
@@ -49,7 +53,6 @@ afterEach(() => {
 async function solve(level: (typeof recordings)[number]) {
   const user = userEvent.setup();
   goTo(levelHref(level.id));
-  await user.click(await screen.findByRole('radio', { name: 'For a score' }));
   await guessLine(
     user,
     await screen.findByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }),

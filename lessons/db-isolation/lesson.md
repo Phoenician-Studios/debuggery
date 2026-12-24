@@ -188,11 +188,11 @@ Ben's transaction failed. When he tries again, he'll see that he's the only one 
 
 ## Choosing
 
-A higher level isn't free. With `repeatable read` and `serializable`, your code has to be ready to run a transaction again when it's refused. With `read committed`, you have to prevent [lost updates](/#/lessons/db-lost-updates) yourself.
+A higher level isn't free. With PostgreSQL's `repeatable read` and `serializable`, your code has to be ready to run a transaction again when it's refused. With `read committed`, you have to prevent [lost updates](/#/lessons/db-lost-updates) yourself.
 
 Most applications stay on the default and protect the few places that matter with a constraint, a single `update` or `for update`. Reach for `serializable` when a rule covers several rows and you can't write it as a constraint.
 
-The names are standard and the behavior isn't. MySQL starts on its own version of `repeatable read`, which works differently. Look yours up before you rely on it.
+The names are standard and the behavior isn't. MySQL starts on its own version of `repeatable read`, which works differently. It doesn't refuse an update to a row that has changed since the snapshot, so a lost update can get through. Look yours up before you rely on it.
 
 ## Explain it
 
@@ -204,7 +204,7 @@ Answer out loud before you open the points: **what's the difference between `rep
 - With `repeatable read`, a transaction sees one snapshot, so what it has read doesn't change under it.
 - Two transactions can still each make a decision from that snapshot that the other makes wrong. That's write skew.
 - `serializable` guarantees the same result as running them one after the other.
-- Both can refuse a transaction, so the code has to retry it.
+- In PostgreSQL both can refuse a transaction, so the code has to retry it. MySQL's `repeatable read` doesn't refuse, and lets lost updates through.
 - The standard allows phantom reads at `repeatable read`. PostgreSQL prevents them.
 
 </details>

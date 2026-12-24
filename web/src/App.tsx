@@ -39,6 +39,9 @@ const ProblemSection = lazy(() =>
 const BlueprintSection = lazy(() =>
   loadPageFile('blueprint', () => import('./blueprints/BlueprintSection.tsx')),
 );
+const InterviewSection = lazy(() =>
+  loadPageFile('interview', () => import('./interviews/InterviewSection.tsx')),
+);
 const LessonSection = lazy(() =>
   loadPageFile('lesson', () => import('./lessons/LessonSection.tsx')),
 );
@@ -152,6 +155,8 @@ function Page({ address, store, account }: PageProps) {
       return <ProblemSection problemId={route.problemId} store={store} onProgress={account.save} />;
     case 'blueprint':
       return <BlueprintSection blueprintId={route.blueprintId} store={store} />;
+    case 'interview':
+      return <InterviewSection interviewId={route.interviewId} store={store} />;
     case undefined:
       return (
         <BugHunt

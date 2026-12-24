@@ -1,4 +1,4 @@
-# 0034: Lessons have pages of their own, written by the build
+# 0035: Lessons have pages of their own, written by the build
 
 Status: Accepted (2026-12-24)
 

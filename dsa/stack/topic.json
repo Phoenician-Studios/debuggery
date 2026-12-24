@@ -20,7 +20,7 @@
   "costs": [
     {
       "operation": "Push",
-      "costs": ["O(1) on average", "O(1)"],
+      "costs": ["O(1) amortized", "O(1)"],
       "why": "The array has to grow now and then. A new node never moves the others."
     },
     {

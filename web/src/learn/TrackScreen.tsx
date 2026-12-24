@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { ticketSale } from '../blueprints/catalog.ts';
 import { topicsHref } from '../dsa/dsaRoute.ts';
 import { findLanguage, type LanguageId } from '../dsa/languages.ts';
+import { newsFeedSummary } from '../interviews/catalog.ts';
 import { keptPosition } from '../keptPosition.ts';
 import { findLesson, lessonsIn } from '../lessons/catalog.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
@@ -9,6 +10,7 @@ import { readingProgress } from '../lessons/readLessons.ts';
 import { findTrack, type TrackId } from '../lessons/tracks.ts';
 import {
   blueprintHref,
+  interviewHref,
   learnHref,
   lessonHref,
   problemsHref,
@@ -69,7 +71,8 @@ export function TrackScreen({ track, stageId, readIds }: TrackScreenProps) {
       {track === 'system-design' && (
         <p>
           Ready to try it? <a href={blueprintHref(ticketSale.id)}>{ticketSale.title}</a>, and watch
-          a busy evening hit your design.
+          a busy evening hit your design. Or answer an open question in your own words, as in an
+          interview: <a href={interviewHref(newsFeedSummary.id)}>{newsFeedSummary.title}</a>.
         </p>
       )}
       {track === 'javascript' && (

@@ -15,7 +15,7 @@ import {
   persistBestScores,
   type KeyValueStore,
 } from './progress.ts';
-import { saveIsScored } from './scoredChoice.ts';
+import { saveIsScored, scoredChoiceKey } from './scoredChoice.ts';
 import { galaxyHref, levelHref, universeHref } from './useHashRoute.ts';
 import { required } from '../test/required.ts';
 
@@ -207,13 +207,12 @@ describe('Bug Hunt', () => {
     const user = userEvent.setup();
     const { container } = render(<BugHunt store={inMemoryStore()} />);
     goTo(levelHref(level.id));
-    const practice = screen.getByRole('radio', { name: 'Practice' });
-    expect(practice).toBeChecked();
+    // The choice comes after the first solved bug.
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
     expect(screen.getByText('Practice, not scored')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Inspect: total when returned/ }));
-    expect(screen.getByText('Value shown.')).toBeInTheDocument();
-    expect(practice).toBeDisabled();
+    expect(screen.getByText(/^Value shown\. Steps count/)).toBeInTheDocument();
     await guessLine(user, screen.getByRole('button', { name: /^Line 5:/ }));
     await guessLine(
       user,
@@ -227,6 +226,8 @@ describe('Bug Hunt', () => {
     expect(screen.queryByLabelText('Your result')).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
 
+    expect(screen.getByText('That’s your first bug.')).toBeInTheDocument();
+    expect(screen.getByText(/^From now on you can also play for a score/)).toBeInTheDocument();
     await user.click(screen.getByRole('link', { name: 'Or play the next one for a score' }));
     goTo(galaxyHref('javascript'));
     expect(screen.getByRole('list', { name: 'Stars by difficulty' })).toHaveTextContent(
@@ -262,7 +263,7 @@ describe('Bug Hunt', () => {
   it('keeps every best score for the visit even when storage refuses to save', async () => {
     const user = userEvent.setup();
     const fullStore: KeyValueStore = {
-      getItem: () => null,
+      getItem: (key) => (key === scoredChoiceKey ? 'yes' : null),
       setItem: () => {
         throw new Error('QuotaExceededError');
       },
@@ -270,7 +271,6 @@ describe('Bug Hunt', () => {
     render(<BugHunt store={fullStore} />);
     for (const each of recordings.filter(({ language }) => language === 'javascript').slice(0, 2)) {
       goTo(levelHref(each.id));
-      await user.click(screen.getByRole('radio', { name: 'For a score' }));
       await solveCleanly(each, user);
     }
     goTo(galaxyHref('javascript'));
