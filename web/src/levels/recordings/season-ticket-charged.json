@@ -1,0 +1,194 @@
+{
+  "version": 1,
+  "id": "season-ticket-charged",
+  "title": "Paid for the month, charged at the gate",
+  "language": "java",
+  "stack": "Java 21",
+  "difficulty": "easy",
+  "topics": [
+    "equals and hashCode",
+    "HashSet",
+    "contracts"
+  ],
+  "concepts": [
+    "equality",
+    "maps-and-sets"
+  ],
+  "minutes": 5,
+  "bugReport": "About one in five members with a season ticket is asked to pay when they leave the car park. The camera reads their plate correctly, and the plate is on the list of season tickets. Support compared the two plates with equals and got true. Members who typed their plate in capitals without a space have never had the problem.",
+  "files": [
+    {
+      "path": "src/main/java/com/example/parking/Barrier.java",
+      "lines": [
+        "package com.example.parking;",
+        "",
+        "/** Works out what a driver pays on the way out. */",
+        "public class Barrier {",
+        "  private static final int CENTS_PER_HOUR = 300;",
+        "",
+        "  private final SeasonTickets seasonTickets;",
+        "",
+        "  public Barrier(SeasonTickets seasonTickets) {",
+        "    this.seasonTickets = seasonTickets;",
+        "  }",
+        "",
+        "  /** The camera reads plates in capitals, without spaces or dashes. */",
+        "  public int feeInCents(String readByCamera, int hours) {",
+        "    Plate plate = new Plate(readByCamera);",
+        "    boolean covered = seasonTickets.covers(plate);",
+        "    return covered ? 0 : hours * CENTS_PER_HOUR;",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/parking/SeasonTickets.java",
+      "lines": [
+        "package com.example.parking;",
+        "",
+        "import java.util.HashSet;",
+        "import java.util.Set;",
+        "",
+        "/** The plates that are paid for this month. */",
+        "public class SeasonTickets {",
+        "  private final Set<Plate> plates = new HashSet<>();",
+        "",
+        "  /** Takes the plate as the member typed it. */",
+        "  public void add(String typed) {",
+        "    plates.add(new Plate(typed));",
+        "  }",
+        "",
+        "  public boolean covers(Plate plate) {",
+        "    return plates.contains(plate);",
+        "  }",
+        "",
+        "  public int count() {",
+        "    return plates.size();",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/main/java/com/example/parking/Plate.java",
+      "lines": [
+        "package com.example.parking;",
+        "",
+        "/** A license plate. \"KLM 482\", \"klm482\" and \"KLM-482\" are the same plate. */",
+        "public final class Plate {",
+        "  private final String text;",
+        "",
+        "  public Plate(String text) {",
+        "    this.text = text;",
+        "  }",
+        "",
+        "  @Override",
+        "  public boolean equals(Object other) {",
+        "    return other instanceof Plate plate && normalized().equals(plate.normalized());",
+        "  }",
+        "",
+        "  @Override",
+        "  public int hashCode() {",
+        "    return text.hashCode();",
+        "  }",
+        "",
+        "  @Override",
+        "  public String toString() {",
+        "    return text;",
+        "  }",
+        "",
+        "  private String normalized() {",
+        "    return text.toUpperCase().replaceAll(\"[^A-Z0-9]\", \"\");",
+        "  }",
+        "}"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/main/java/com/example/parking/Plate.java",
+    "line": 18
+  },
+  "leads": [
+    {
+      "file": "src/main/java/com/example/parking/SeasonTickets.java",
+      "line": 16,
+      "reply": "This is where the plate isn't found, although an equal one is in the set. What does a HashSet look at before it calls equals?"
+    },
+    {
+      "file": "src/main/java/com/example/parking/Plate.java",
+      "line": 13,
+      "reply": "This gives the right answer for both spellings. Is it called at all when the set looks for the plate?"
+    },
+    {
+      "file": "src/main/java/com/example/parking/SeasonTickets.java",
+      "line": 12,
+      "reply": "Keeping the plate the way the member typed it is fine, as long as the class treats every spelling as the same plate. Does all of it?"
+    },
+    {
+      "file": "src/main/java/com/example/parking/Barrier.java",
+      "line": 15,
+      "reply": "The camera's text is correct. The member's plate is spelled differently, and the class says that this shouldn't matter."
+    }
+  ],
+  "probes": [
+    {
+      "id": "covered",
+      "label": "has a season ticket",
+      "file": "src/main/java/com/example/parking/Barrier.java",
+      "line": 17,
+      "hits": [
+        {
+          "step": 3,
+          "value": "false"
+        }
+      ]
+    },
+    {
+      "id": "hash",
+      "label": "hash of this plate",
+      "file": "src/main/java/com/example/parking/Plate.java",
+      "line": 18,
+      "hits": [
+        {
+          "step": 1,
+          "value": "\"klm482 -> -1128608894\""
+        },
+        {
+          "step": 2,
+          "value": "\"KLM482 -> -2075247710\""
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "hash-normalized",
+      "summary": "Compute the hash code from the normalized plate, which is what equals compares.",
+      "snippet": "return normalized().hashCode();",
+      "correct": true
+    },
+    {
+      "id": "hash-capitals",
+      "summary": "Compute the hash code from the text in capitals, so upper and lower case agree.",
+      "snippet": "return text.toUpperCase().hashCode();",
+      "correct": false
+    },
+    {
+      "id": "objects-hash",
+      "summary": "Use Objects.hash, the standard way to build a hash code from the fields of a class.",
+      "snippet": "return Objects.hash(text);",
+      "correct": false
+    },
+    {
+      "id": "capitals-at-sign-up",
+      "summary": "Save the plate in capitals when a member signs up, because that's what the camera reads.",
+      "snippet": "plates.add(new Plate(typed.trim().toUpperCase()));",
+      "correct": false
+    }
+  ],
+  "explanation": "A HashSet uses the hash code to choose where to look, and calls equals only on what it finds there. The two plates are equal, but their hash codes came from the text as it was typed. klm482 and KLM482 have different ones, so the set looked in the wrong place and never compared them.\n\nequals and hashCode have a contract: equal objects must have equal hash codes. equals ignores case, spaces and dashes, so hashCode has to ignore them too. The simplest way is to compute both from the same value.\n\nCapitals alone fix klm482 and leave KLM 482 with a space. That's true for the hash code and for the sign-up form. Objects.hash still starts from the typed text, so equal plates still get different numbers.",
+  "bestPractice": "Whenever you change equals, change hashCode with it, and compute both from the same fields. Test them together: two equal objects have the same hash code, and a HashSet that holds one contains the other.\n\nIt's easier still to normalize the value once, in the constructor, and keep only the result. A record that does this gets a matching equals and hashCode for free.",
+  "pattern": {
+    "name": "Broken hashCode contract",
+    "definition": "Two objects are equal but have different hash codes, so a HashMap or HashSet can't find one when given the other."
+  }
+}
