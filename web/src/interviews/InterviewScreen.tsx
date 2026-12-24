@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { labsHref, lessonHref } from '../practice/practiceRoute.ts';
+import { interviewPracticeHref, lessonHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { designSteps, designStepsLessonId } from '../system-design/designSteps.ts';
 import { FoldingStep, goToStep, type StepNumber } from '../system-design/StepSection.tsx';
@@ -52,8 +52,8 @@ export function InterviewScreen({ interview, store }: InterviewScreenProps) {
   const finished = isFinished(answers);
   return (
     <div className="interview">
-      <a className="back-link" href={labsHref}>
-        ← Labs
+      <a className="back-link" href={interviewPracticeHref}>
+        ← Interview practice
       </a>
       <h1 ref={headingRef} tabIndex={-1}>
         {interview.title}

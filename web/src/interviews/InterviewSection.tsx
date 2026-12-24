@@ -1,6 +1,6 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { LostScreen } from '../LostScreen.tsx';
-import { labsHref } from '../practice/practiceRoute.ts';
+import { interviewPracticeHref } from '../practice/practiceRoute.ts';
 import { InterviewScreen } from './InterviewScreen.tsx';
 import { newsFeed } from './news-feed/newsFeed.ts';
 
@@ -15,7 +15,7 @@ export default function InterviewSection({ interviewId, store }: InterviewSectio
   return (
     <LostScreen
       message={`There’s no practice interview called “${interviewId}”.`}
-      nearby={{ name: 'All labs', href: labsHref }}
+      nearby={{ name: 'Interview practice', href: interviewPracticeHref }}
     />
   );
 }
