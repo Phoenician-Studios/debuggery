@@ -198,27 +198,35 @@ describe('an incident', () => {
     expect(screen.getAllByText('WARN').length).toBeGreaterThan(0);
   });
 
-  it('opens where the player left it, and can be started over', async () => {
+  it('opens where the player left it', async () => {
     const { user, store } = await openIncident();
-    expect(screen.queryByText('Start over')).not.toBeInTheDocument();
-    const question = 'What do you think is going on?';
-    await user.type(screen.getByLabelText(question), 'Two charges, two keys.');
+    await user.type(screen.getByLabelText('What do you think is going on?'), 'Two keys.');
     await user.click(screen.getByRole('button', { name: 'Show a hint' }));
     await user.click(screen.getByRole('tab', { name: 'Database' }));
     await user.click(screen.getByRole('button', { name: 'Pin charges row ch_707' }));
     cleanup();
 
-    const { container } = await openIncident(store);
-    expect(screen.getByLabelText(question)).toHaveValue('Two charges, two keys.');
+    await openIncident(store);
+    expect(screen.getByLabelText('What do you think is going on?')).toHaveValue('Two keys.');
     expect(screen.getByRole('button', { name: 'Show the next hint' })).toBeInTheDocument();
     const pins = screen.getByRole('region', { name: 'Pinned' });
     expect(within(pins).getByText(/ch_707/)).toBeInTheDocument();
+  });
+
+  it('can be started over', async () => {
+    const store = inMemoryStore();
+    saveCaseFile(store, await loadIncident('charged-twice'), {
+      actions: [{ type: 'open-hint' }],
+      notes: 'Two keys.',
+    });
+    const { user, container } = await openIncident(store);
     await user.click(screen.getByText('Start over'));
     await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('button', { name: 'Clear them and start over' }));
     expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
-    expect(screen.getByLabelText(question)).toHaveValue('');
+    expect(screen.getByLabelText('What do you think is going on?')).toHaveValue('');
+    expect(screen.getByRole('button', { name: 'Show a hint' })).toBeInTheDocument();
     expect(screen.queryByText('Start over')).not.toBeInTheDocument();
   });
 
