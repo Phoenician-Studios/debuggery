@@ -59,7 +59,7 @@ function LabCard({ lab, isSolved, children }: LabCardProps) {
       <a className="button" href={blueprintHref(lab.id)} aria-describedby={headingId}>
         {isSolved ? 'Try another design' : 'Open the lab'}&nbsp;→
       </a>
-      {children}
+      <div className="lab__design">{children}</div>
       <p className="lab__caption">The design the team starts with.</p>
     </section>
   );
