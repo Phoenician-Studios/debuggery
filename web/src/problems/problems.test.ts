@@ -53,3 +53,26 @@ describe('concepts', () => {
     expect(unused).toEqual([]);
   });
 });
+
+describe('the question about time and space complexity', () => {
+  const heading = '### Time and space complexity';
+  const asked = wholeProblems.filter(({ approach }) => approach.includes(heading));
+
+  it('is there after most Problems', () => {
+    expect(asked.length).toBeGreaterThanOrEqual(18);
+  });
+
+  it.each(asked.map(({ id, approach }) => [id, approach] as const))(
+    'has a time, a space and a follow-up in %s',
+    (_id, approach) => {
+      const section = approach.split(heading)[1];
+      expect(section).toMatch(/\*\*what's the time and space complexity\?\*\* .+: \*\*.+\?\*\*\n/);
+      const [question, answer] =
+        section?.split('<summary>What a good answer covers</summary>') ?? [];
+      expect(question).not.toContain('O(');
+      expect(answer).toMatch(
+        /- \*\*Time:\*\* `?.*O\(.+\n- \*\*Space:\*\* .*O\(.+\n- \*\*The follow-up:\*\* /,
+      );
+    },
+  );
+});
