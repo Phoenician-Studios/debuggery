@@ -19,6 +19,10 @@
   margin-top: 0.5rem;
 }
 
+.review .code-file {
+  position: relative;
+}
+
 .review .code-file + .code-file {
   margin-top: 1.25rem;
 }
@@ -67,6 +71,27 @@
 
 .review-fold:hover {
   color: var(--ink);
+}
+
+/* Only a keyboard needs it, so it shows up when it has focus. */
+.skip-file {
+  position: absolute;
+  inset: 0.25rem 0.25rem auto auto;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel-raised);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.skip-file:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* Under a line */
@@ -172,7 +197,7 @@
 }
 
 .review-comment__missed {
-  color: var(--bad);
+  color: var(--ink-soft);
   font-weight: 650;
 }
 
@@ -222,10 +247,7 @@
   color: var(--good);
 }
 
-[data-outcome='missed'] > .review-results__outcome {
-  color: var(--bad);
-}
-
+[data-outcome='missed'] > .review-results__outcome,
 [data-outcome='skipped'] > .review-results__outcome {
   color: var(--ink-soft);
 }
