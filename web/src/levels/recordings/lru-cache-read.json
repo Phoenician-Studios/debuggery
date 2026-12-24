@@ -13,6 +13,9 @@
     "caching",
     "maps-and-sets"
   ],
+  "lessons": [
+    "maps-and-sets"
+  ],
   "minutes": 10,
   "bugReport": "The homepage is slow again, because it keeps dropping out of the page cache. It's the most viewed page on the shop and should almost never miss, but the logs show a miss on it every few minutes during busy hours. The cache holds 500 pages and evicts the least recently used one when it's full. Quieter product pages seem to stay cached longer than the homepage does.",
   "files": [

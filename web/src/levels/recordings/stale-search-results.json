@@ -14,6 +14,9 @@
     "async",
     "concurrency"
   ],
+  "lessons": [
+    "many-requests"
+  ],
   "minutes": 7,
   "bugReport": "The search dropdown in the header sometimes shows results for something you didn't type. I typed \"cat\" quickly and got candles and a copper kettle, which looks like the results for just \"c\". If I type slowly it's fine. It happens more on mobile and on slow connections.",
   "files": [

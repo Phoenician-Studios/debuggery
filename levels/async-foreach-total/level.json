@@ -6,6 +6,7 @@
   "difficulty": "easy",
   "topics": ["async/await", "promises"],
   "concepts": ["async", "arrays"],
+  "lessons": ["async"],
   "minutes": 4,
   "bugReport": "Since the warehouse integration went live, every product page says \"Out of stock\". The warehouses all show plenty of stock on their own dashboards, and our logs show the app calling their APIs. Those calls succeed. We just never seem to use what comes back.",
   "show": ["src/stock.js"],

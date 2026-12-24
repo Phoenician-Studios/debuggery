@@ -14,6 +14,7 @@
     "conversions",
     "arrays"
   ],
+  "lessons": [],
   "minutes": 4,
   "bugReport": "The weekly stock import only gets Monday right. Several other days show up blank on the dashboard, and the import log is full of NaN. Now and then a day comes through as a tiny number instead. The mug export says 10 on Thursday and we imported 3. The CSV files look fine when we open them in a spreadsheet.",
   "files": [

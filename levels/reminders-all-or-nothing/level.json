@@ -6,6 +6,7 @@
   "difficulty": "medium",
   "topics": ["promises", "error handling", "background jobs"],
   "concepts": ["async", "exceptions"],
+  "lessons": ["many-requests"],
   "minutes": 6,
   "bugReport": "A dental clinic says its patients got tomorrow's appointment reminder nine times yesterday, once an hour from 9 a.m. until the clinic called us at 6 p.m. Our mail provider shows every one of those emails delivered. The job's log for each run has the same error, \"mailbox does not exist\", for a single patient whose address is out of date.",
   "show": ["src/reminders.js"],

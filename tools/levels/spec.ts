@@ -13,6 +13,8 @@ export const levelSpecSchema = z
     topics: z.array(z.string().min(1)),
     /** What it trains, the main one first. */
     concepts: z.array(conceptIdSchema).min(1),
+    /** The lessons that explain its cause, the best one first. Empty when none does yet. */
+    lessons: z.array(z.string().min(1)),
     /** Roughly how long it takes. */
     minutes: z.int().positive(),
     bugReport: z.string().min(1),

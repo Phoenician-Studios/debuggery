@@ -13,6 +13,7 @@
     "maps-and-sets",
     "references"
   ],
+  "lessons": [],
   "minutes": 8,
   "bugReport": "People say their replies on product reviews disappear. The reply is saved, it comes back from the comments API, and the reply count on the review is right, but the reply isn't on the page. It happens more on reviews that were edited after someone replied. The API team says the list is sorted by last updated, newest first.",
   "files": [

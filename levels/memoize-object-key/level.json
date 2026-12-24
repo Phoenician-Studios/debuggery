@@ -6,6 +6,7 @@
   "difficulty": "medium",
   "topics": ["memoization", "objects"],
   "concepts": ["caching", "references"],
+  "lessons": ["maps-and-sets"],
   "minutes": 8,
   "bugReport": "Since we memoized the shipping quote to speed up checkout, every customer gets the same shipping price as whoever checked out first after the last deploy. A 12 kg parcel to W9 was quoted £4.20, which is the price for 1 kg to N4. Restarting the server changes the price everyone sees, but it's still the same for everyone.",
   "show": ["src/memoize.ts", "src/shipping.ts"],

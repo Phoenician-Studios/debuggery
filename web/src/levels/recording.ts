@@ -52,6 +52,8 @@ const recordingShape = z.object({
   topics: z.array(filledText),
   /** What it trains, the main one first. */
   concepts: z.array(conceptIdSchema).check(z.minLength(1)),
+  /** The lessons that explain its cause, by id. Shown once it's solved. */
+  lessons: z.array(slug),
   /** Roughly how long it takes. */
   minutes: positiveInt,
   bugReport: filledText,
@@ -95,6 +97,7 @@ export const levelSummarySchema = z.pick(recordingShape, {
   difficulty: true,
   topics: true,
   concepts: true,
+  lessons: true,
   minutes: true,
 });
 export type LevelSummary = z.infer<typeof levelSummarySchema>;
