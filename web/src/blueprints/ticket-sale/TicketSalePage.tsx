@@ -44,6 +44,8 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
   const headingRef = usePageHeading();
   const [session, dispatch] = useReducer(play, store, loadSession);
   const [status, setStatus] = useState<'idle' | 'running' | 'failed'>('idle');
+  /** Counts fresh starts, so a new one also empties the fields nobody has checked yet. */
+  const [fresh, setFresh] = useState(0);
   const designRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLHeadingElement>(null);
   const { design, estimate, guess, runs } = session;
@@ -119,6 +121,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
         is scored.
       </p>
       <Brief
+        key={fresh}
         hasRun={runs.length > 0}
         estimate={estimate}
         onEstimate={(next) => dispatch({ type: 'estimate', estimate: next })}
@@ -257,6 +260,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
               disabled={status === 'running'}
               onClick={() => {
                 dispatch({ type: 'start over' });
+                setFresh((count) => count + 1);
                 goToDesign();
               }}
             >

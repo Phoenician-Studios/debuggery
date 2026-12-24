@@ -18,14 +18,40 @@ function StepName({ number }: { number: StepProps['number'] }) {
   );
 }
 
+const summaryId = (number: StepProps['number']) => `step-${number}`;
+
+/** Moves to a step's name, so the keyboard and screen readers carry on from there. */
+export function goToStep(number: StepProps['number']): void {
+  const summary = document.getElementById(summaryId(number));
+  summary?.focus({ preventScroll: true });
+  summary?.scrollIntoView();
+}
+
+interface FoldingStepProps extends StepProps {
+  isOpen: boolean;
+  onToggle: (isOpen: boolean) => void;
+  /** Folds this step and goes to the one after it. */
+  onNext: () => void;
+}
+
 /** A step to read. It folds away, so nobody has to scroll past what they've read. */
-export function FoldingStep({ number, isOpen, children }: StepProps & { isOpen: boolean }) {
+export function FoldingStep({ number, isOpen, onToggle, onNext, children }: FoldingStepProps) {
   return (
-    <details className="step prose" open={isOpen}>
-      <summary>
+    <details
+      className="step prose"
+      open={isOpen}
+      onToggle={(event) => {
+        // The hints inside a step fold too, and their events come through here.
+        if (event.target === event.currentTarget) onToggle(event.currentTarget.open);
+      }}
+    >
+      <summary id={summaryId(number)}>
         <StepName number={number} />
       </summary>
       {children}
+      <button type="button" className="button button--quiet" onClick={onNext}>
+        Next: {designSteps[number]?.name}
+      </button>
     </details>
   );
 }

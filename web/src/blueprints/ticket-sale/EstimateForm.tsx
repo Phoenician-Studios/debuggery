@@ -1,4 +1,5 @@
 import { useId, useState } from 'react';
+import { lessonHref } from '../../practice/practiceRoute.ts';
 import { closeness, highestEstimate, sums, type Closeness, type Estimate } from './estimate.ts';
 import { requestsPerServer, timings } from './timings.ts';
 import { count } from './words.ts';
@@ -25,11 +26,13 @@ export function EstimateForm({ estimate, onEstimate }: EstimateFormProps) {
       <p>Work these out before you run anything. It isn’t scored, and you can skip it.</p>
       <EstimateField
         label="Requests a second in the first minute and a half"
+        hint="How many people, how many requests each, over how many seconds?"
         value={peak}
         onChange={setPeak}
       />
       <EstimateField
-        label="Requests a second one server can answer"
+        label="Map requests a second one server can answer, if the database keeps up"
+        hint="How long does one request take, and how many can a server work on at once?"
         value={perServer}
         onChange={setPerServer}
       />
@@ -43,11 +46,13 @@ export function EstimateForm({ estimate, onEstimate }: EstimateFormProps) {
 
 interface EstimateFieldProps {
   label: string;
+  /** How to think about it, without any numbers. */
+  hint: string;
   value: string;
   onChange: (value: string) => void;
 }
 
-function EstimateField({ label, value, onChange }: EstimateFieldProps) {
+function EstimateField({ label, hint, value, onChange }: EstimateFieldProps) {
   const id = useId();
   return (
     <div className="estimate__field">
@@ -63,6 +68,10 @@ function EstimateField({ label, value, onChange }: EstimateFieldProps) {
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />
+      <details>
+        <summary>How do I work this out?</summary>
+        <p>{hint}</p>
+      </details>
     </div>
   );
 }
@@ -77,17 +86,19 @@ function Answer({ estimate }: { estimate: Estimate }) {
   const { people, withinSeconds, requestsEach, secondsEach } = sums;
   return (
     <dl className="estimate__answer">
-      <dt>You said {count(estimate.peak)} a second at the start</dt>
+      <dt>Peak load: you said {count(estimate.peak)} a second</dt>
       <dd>
         {verdicts[closeness(estimate.peak, sums.peak)]} {count(people)} people × {requestsEach}{' '}
-        requests ÷ {withinSeconds} seconds is about {sums.peak} a second.
+        requests ÷ {withinSeconds} seconds is about {sums.peak} a second. Some of the second
+        requests come a little later, so the sum is slightly high.
       </dd>
-      <dt>You said {count(estimate.perServer)} a second for one server</dt>
+      <dt>One server’s throughput: you said {count(estimate.perServer)} a second</dt>
       <dd>
         {verdicts[closeness(estimate.perServer, sums.perServer)]} A request for the map takes{' '}
         {timings.serverWork} + {timings.readMap} = {secondsEach} seconds, and a server works on{' '}
         {requestsPerServer} at a time. {requestsPerServer} ÷ {secondsEach} is {sums.perServer} a
-        second.
+        second. That’s <a href={lessonHref('math-queues')}>Little’s law</a>: throughput is the
+        requests in progress divided by the time each one takes.
       </dd>
     </dl>
   );

@@ -1,9 +1,11 @@
+import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { lessonHref } from '../../practice/practiceRoute.ts';
 import { designStepsLessonId } from '../../system-design/designSteps.ts';
 import { databaseQueries } from './design.ts';
 import type { Estimate } from './estimate.ts';
 import { EstimateForm } from './EstimateForm.tsx';
-import { FoldingStep } from './StepSection.tsx';
+import { FoldingStep, goToStep } from './StepSection.tsx';
 import { requestsPerServer, timings } from './timings.ts';
 import { hallSize } from './words.ts';
 
@@ -15,8 +17,36 @@ interface BriefProps {
   onSkip: () => void;
 }
 
+/** The steps to read. The other two are where the player works. */
+type ReadingStep = 1 | 2 | 3;
+
 /** The first three design steps: everything to work out on paper before running a design. */
 export function Brief({ hasRun, estimate, onEstimate, onSkip }: BriefProps) {
+  const [open, setOpen] = useState<readonly ReadingStep[]>(hasRun ? [] : [1]);
+  const [hadRun, setHadRun] = useState(hasRun);
+  if (hasRun !== hadRun) {
+    setHadRun(hasRun);
+    setOpen(hasRun ? [] : [1]);
+  }
+
+  const toggle = (step: ReadingStep, isOpen: boolean) =>
+    setOpen((steps) => [...steps.filter((other) => other !== step), ...(isOpen ? [step] : [])]);
+
+  const stepProps = (step: ReadingStep, next: ReadingStep | null) => ({
+    number: step,
+    isOpen: open.includes(step),
+    onToggle: (isOpen: boolean) => toggle(step, isOpen),
+    onNext: () => {
+      // Folding a long step moves everything below it, so the page has to do that before it scrolls.
+      flushSync(() => {
+        toggle(step, false);
+        if (next !== null) toggle(next, true);
+      });
+      if (next === null) onSkip();
+      else goToStep(next);
+    },
+  });
+
   return (
     <div className="blueprint__brief">
       <p>
@@ -26,7 +56,7 @@ export function Brief({ hasRun, estimate, onEstimate, onSkip }: BriefProps) {
       <button type="button" className="text-button" onClick={onSkip}>
         Go straight to the design
       </button>
-      <FoldingStep number={1} isOpen={!hasRun}>
+      <FoldingStep {...stepProps(1, 2)}>
         <p>
           The Paper Lanterns are playing one night, in a hall with {hallSize} seats. When a show
           like this last went on sale, the site stopped answering, and two people were sold the same
@@ -44,7 +74,10 @@ export function Brief({ hasRun, estimate, onEstimate, onSkip }: BriefProps) {
           middle of it.
         </p>
       </FoldingStep>
-      <FoldingStep number={2} isOpen={!hasRun}>
+      <FoldingStep {...stepProps(2, 3)}>
+        <p>
+          Work out how many requests come in when it’s busiest, and how many one server can answer.
+        </p>
         <h3>The visitors</h3>
         <ul>
           <li>About 20,000 people come. Half of them are there in the first minute and a half.</li>
@@ -83,7 +116,7 @@ export function Brief({ hasRun, estimate, onEstimate, onSkip }: BriefProps) {
         </ul>
         <EstimateForm estimate={estimate} onEstimate={onEstimate} />
       </FoldingStep>
-      <FoldingStep number={3} isOpen={!hasRun}>
+      <FoldingStep {...stepProps(3, null)}>
         <p>The site has three calls:</p>
         <ul>
           <li>

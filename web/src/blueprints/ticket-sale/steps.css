@@ -1,5 +1,10 @@
 .step {
+  margin-top: 0.5rem;
   border-top: 1px solid var(--line);
+}
+
+.step summary {
+  scroll-margin-top: 1rem;
 }
 
 /* The arrow stays on the line of the name. */
@@ -67,4 +72,16 @@ div.step {
   color: var(--ink-soft);
   font-size: 0.9rem;
   font-weight: 400;
+}
+
+/* Closer to the field than to the next question. */
+.blueprint .estimate__field summary {
+  padding: 0.4rem 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-weight: 400;
+}
+
+.estimate__field details p {
+  margin: 0 0 0.4rem;
 }

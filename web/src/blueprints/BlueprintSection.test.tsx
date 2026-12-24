@@ -73,10 +73,33 @@ describe('the ticket sale', () => {
     );
   });
 
+  it('opens one step at a time, and folds them all after a run', async () => {
+    const { user, container } = open();
+    const folds = () =>
+      [...container.querySelectorAll<HTMLDetailsElement>('details.step')].map((step) => step.open);
+    expect(folds()).toEqual([true, false, false]);
+    await user.click(screen.getByRole('button', { name: 'Next: Rough numbers' }));
+    expect(folds()).toEqual([false, true, false]);
+    expect(
+      screen.getByText('Rough numbers', { exact: false, selector: 'h2' }).parentElement,
+    ).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Next: API and data' }));
+    await user.click(screen.getByRole('button', { name: 'Next: Overall design' }));
+    expect(folds()).toEqual([false, false, false]);
+    await user.tab();
+    expect(screen.getByLabelText('How many')).toHaveFocus();
+
+    await user.click(screen.getByText('Requirements', { exact: false, selector: 'h2' }));
+    expect(folds()).toEqual([true, false, false]);
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await screen.findByRole('heading', { name: /targets met/ });
+    expect(folds()).toEqual([false, false, false]);
+  });
+
   it('checks an estimate, and puts it next to the run', async () => {
     const { user, store, container, unmount } = open();
     await user.type(screen.getByLabelText(/^Requests a second in the first/), '200');
-    await user.type(screen.getByLabelText(/^Requests a second one server/), '10');
+    await user.type(screen.getByLabelText(/^Map requests a second one server/), '10');
     expect(screen.queryByText(/10,000 people × 2/)).not.toBeInTheDocument();
     await user.keyboard('{Enter}');
     expect(screen.getByText(/10,000 people × 2/)).toHaveTextContent(/^Close enough/);
@@ -94,6 +117,18 @@ describe('the ticket sale', () => {
 
     open(playHere, store);
     expect(screen.getByLabelText(/^Requests a second in the first/)).toHaveDisplayValue('200');
+  });
+
+  it('empties the estimate when the player starts over', async () => {
+    const { user } = open();
+    const peak = () => screen.getByLabelText(/^Requests a second in the first/);
+    await user.type(peak(), '200');
+    await user.type(screen.getByLabelText(/^Map requests a second one server/), '60');
+    await user.keyboard('{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await user.click(await screen.findByRole('button', { name: 'Delete my runs and start over' }));
+    expect(peak()).toHaveDisplayValue('');
+    expect(screen.queryByText(/10,000 people × 2/)).not.toBeInTheDocument();
   });
 
   it('shows no estimate to someone who skipped it', async () => {

@@ -67,6 +67,10 @@ describe('why a run differs from the sum', () => {
     expect(whyThePeakDiffers(asExpected, design)).toMatch(/waiting room/);
   });
 
+  it('explains a server that did more than the sum', () => {
+    expect(whyAServerDiffers({ ...asExpected, perServer: 86 })).toMatch(/quicker/);
+  });
+
   it('tells a server with time left from one that waits', () => {
     expect(whyAServerDiffers({ ...asExpected, perServer: 30, busy: 0.4 })).toMatch(/time left/);
     expect(whyAServerDiffers({ ...asExpected, perServer: 30 })).toMatch(/waits for the database/);
