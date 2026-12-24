@@ -686,19 +686,15 @@ main {
   transition: opacity 0.15s;
 }
 
-@media (hover: hover) {
-  .map-signal:hover {
-    z-index: 1;
-  }
-
-  .map-signal:hover .map-signal__name {
-    opacity: 1;
+/* A short or very narrow map doesn't have room for that name either. */
+@media (width < 60rem) {
+  [data-layout='small'] .map-signal .map-signal__name {
+    opacity: 0;
+    pointer-events: none;
   }
 }
 
-/* A short or very narrow one doesn't have room for that name either. */
-@media (width < 60rem) {
-  [data-layout='small'] .map-signal .map-signal__name,
+@media (width < 60rem) and (height < 40rem) {
   [data-layout='wide'] .map-signal .map-signal__name {
     opacity: 0;
     pointer-events: none;
@@ -709,6 +705,16 @@ main {
   .map-signal .map-signal__name {
     opacity: 0;
     pointer-events: none;
+  }
+}
+
+@media (hover: hover) {
+  .map-signal:hover {
+    z-index: 1;
+  }
+
+  [data-layout] .map-signal:hover .map-signal__name {
+    opacity: 1;
   }
 }
 
