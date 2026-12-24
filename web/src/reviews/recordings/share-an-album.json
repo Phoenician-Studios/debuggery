@@ -1,0 +1,567 @@
+{
+  "id": "share-an-album",
+  "title": "Let members share photos with a link",
+  "stack": "TypeScript, SQLite",
+  "difficulty": "hard",
+  "concepts": [
+    "security",
+    "http-apis"
+  ],
+  "minutes": 20,
+  "summary": "Members of a photo album app can show a few photos to people who don't have an account.",
+  "author": "Idris",
+  "project": "A small app where members keep photo albums. Until now, only the owner of an album could see it. Its pages are HTML that the server puts together.",
+  "description": {
+    "intro": "Members ask for a way to show a few photos to family without making everyone sign up. This lets them pick photos and get a link.",
+    "points": [
+      "Everyone who has the link can see the chosen photos and the album's title, without an account. They never see the other photos.",
+      "Only the owner of an album can share it or turn off its links. Everyone else gets the same answer as for an album that doesn't exist.",
+      "A link works until it's turned off.",
+      "The shared page has no captions under the photos. They're the alternative text instead, for people who use a screen reader.",
+      "escapeText moved to a file of its own, because two pages use it now.",
+      "The routes, the buttons and a list of an album's links come in the next pull request. The routes check that every number is a whole number and that 1 to 100 photos were picked. The one that sends a shared photo will look up the link and ask chosenPhotosIn too."
+    ]
+  },
+  "takeaway": "For security, seeing that there is some protection isn't enough. Ask what exactly it protects, and compare that with what the code changes or shows. Both serious problems here have protection right next to them: one looks at the album and not at the link, and one is made for a different place in the page.",
+  "lessons": [
+    "browser-xss",
+    "testing"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "migrations/002-share-links.sql",
+      "lines": [
+        "+CREATE TABLE share_links (",
+        "+  id INTEGER PRIMARY KEY,",
+        "+  album_id INTEGER NOT NULL REFERENCES albums (id) ON DELETE CASCADE,",
+        "+  token TEXT NOT NULL UNIQUE,",
+        "+  -- A JSON list of the chosen photos, such as [11, 13].",
+        "+  photo_ids TEXT NOT NULL",
+        "+);"
+      ]
+    },
+    {
+      "path": "src/albumPage.ts",
+      "lines": [
+        " import type { Album, Photo } from './albumStore.ts';",
+        "+import { escapeText } from './html.ts';",
+        " ",
+        " /** An album the way its owner sees it, with the caption under each photo. */",
+        " export function albumPage(album: Album, photos: Photo[]): string {",
+        "   const figures = photos.map(",
+        "     ({ id, caption }) =>",
+        "       `<figure><img src=\"/photos/${id}\" alt=\"\"><figcaption>${escapeText(caption)}</figcaption></figure>`,",
+        "   );",
+        "   return `<h1>${escapeText(album.title)}</h1>\\n${figures.join('\\n')}`;",
+        " }",
+        "-",
+        "-/** Makes text safe to put between two tags. */",
+        "-function escapeText(text: string): string {",
+        "-  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');",
+        "-}"
+      ]
+    },
+    {
+      "path": "src/albumStore.ts",
+      "lines": [
+        " import type { DatabaseSync } from 'node:sqlite';",
+        " ",
+        " export interface Album {",
+        "   id: number;",
+        "   memberId: string;",
+        "   title: string;",
+        " }",
+        " ",
+        " export interface Photo {",
+        "   id: number;",
+        "   caption: string;",
+        " }",
+        " ",
+        "+export interface ShareLink {",
+        "+  id: number;",
+        "+  albumId: number;",
+        "+  photoIds: number[];",
+        "+}",
+        "+",
+        " export class AlbumStore {",
+        "   private readonly db: DatabaseSync;",
+        " ",
+        "   constructor(db: DatabaseSync) {",
+        "     this.db = db;",
+        "   }",
+        " ",
+        "   find(id: number): Album | undefined {",
+        "     const row = this.db",
+        "       .prepare('SELECT id, member_id AS memberId, title FROM albums WHERE id = ?')",
+        "       .get(id);",
+        "     return row as Album | undefined;",
+        "   }",
+        " ",
+        "   photosIn(albumId: number): Photo[] {",
+        "     const rows = this.db",
+        "       .prepare('SELECT id, caption FROM photos WHERE album_id = ? ORDER BY taken_on, id')",
+        "       .all(albumId);",
+        "     return rows as unknown as Photo[];",
+        "   }",
+        "+",
+        "+  /** The chosen photos, as long as they're in this album. */",
+        "+  chosenPhotosIn(albumId: number, photoIds: number[]): Photo[] {",
+        "+    const marks = photoIds.map(() => '?').join(', ');",
+        "+    const rows = this.db",
+        "+      .prepare(",
+        "+        `SELECT id, caption FROM photos",
+        "+          WHERE album_id = ? AND id IN (${marks}) ORDER BY taken_on, id`,",
+        "+      )",
+        "+      .all(albumId, ...photoIds);",
+        "+    return rows as unknown as Photo[];",
+        "+  }",
+        "+",
+        "+  /** Returns the new link's number, which the owner needs to turn it off. */",
+        "+  addLink(albumId: number, token: string, photoIds: number[]): number {",
+        "+    const { lastInsertRowid } = this.db",
+        "+      .prepare('INSERT INTO share_links (album_id, token, photo_ids) VALUES (?, ?, ?)')",
+        "+      .run(albumId, token, JSON.stringify(photoIds));",
+        "+    return Number(lastInsertRowid);",
+        "+  }",
+        "+",
+        "+  findLink(token: string): ShareLink | undefined {",
+        "+    const row = this.db",
+        "+      .prepare('SELECT id, album_id, photo_ids FROM share_links WHERE token = ?')",
+        "+      .get(token);",
+        "+    if (!row) return undefined;",
+        "+    return {",
+        "+      id: Number(row.id),",
+        "+      albumId: Number(row.album_id),",
+        "+      photoIds: JSON.parse(String(row.photo_ids)) as number[],",
+        "+    };",
+        "+  }",
+        "+",
+        "+  removeLink(id: number): void {",
+        "+    this.db.prepare('DELETE FROM share_links WHERE id = ?').run(id);",
+        "+  }",
+        " }"
+      ]
+    },
+    {
+      "path": "src/html.ts",
+      "lines": [
+        "+/** Makes text safe to put between two tags. */",
+        "+export function escapeText(text: string): string {",
+        "+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');",
+        "+}"
+      ]
+    },
+    {
+      "path": "src/shareLinks.ts",
+      "lines": [
+        "+import { randomBytes } from 'node:crypto';",
+        "+import type { AlbumStore } from './albumStore.ts';",
+        "+import { sharedPage } from './sharedPage.ts';",
+        "+",
+        "+interface OwnerRequest {",
+        "+  albumId: number;",
+        "+  /** The member who's signed in. It comes from the session, not from the page. */",
+        "+  memberId: string;",
+        "+}",
+        "+",
+        "+interface ShareRequest extends OwnerRequest {",
+        "+  photoIds: number[];",
+        "+}",
+        "+",
+        "+interface TurnOffRequest extends OwnerRequest {",
+        "+  linkId: number;",
+        "+}",
+        "+",
+        "+/** Answers POST /albums/:albumId/links. */",
+        "+export function shareAlbum(request: ShareRequest, store: AlbumStore) {",
+        "+  const album = findOwnAlbum(request, store);",
+        "+  if (!album) return { status: 404, body: { reason: 'not-found' } };",
+        "+",
+        "+  const token = randomBytes(16).toString('base64url');",
+        "+  const linkId = store.addLink(album.id, token, request.photoIds);",
+        "+  return { status: 201, body: { linkId, path: `/shared/${token}` } };",
+        "+}",
+        "+",
+        "+/** Answers DELETE /albums/:albumId/links/:linkId. */",
+        "+export function turnOffLink(request: TurnOffRequest, store: AlbumStore) {",
+        "+  const album = findOwnAlbum(request, store);",
+        "+  if (!album) return { status: 404, body: { reason: 'not-found' } };",
+        "+",
+        "+  store.removeLink(request.linkId);",
+        "+  return { status: 204 };",
+        "+}",
+        "+",
+        "+/** Answers GET /shared/:token. */",
+        "+export function openLink(token: string, store: AlbumStore) {",
+        "+  const link = store.findLink(token);",
+        "+  const album = link && store.find(link.albumId);",
+        "+  if (!album) return { status: 404, html: '<h1>This link is turned off</h1>' };",
+        "+",
+        "+  const photos = store.chosenPhotosIn(album.id, link.photoIds);",
+        "+  return { status: 200, html: sharedPage(album, token, photos) };",
+        "+}",
+        "+",
+        "+function findOwnAlbum({ albumId, memberId }: OwnerRequest, store: AlbumStore) {",
+        "+  const album = store.find(albumId);",
+        "+  return album?.memberId === memberId ? album : undefined;",
+        "+}"
+      ]
+    },
+    {
+      "path": "src/sharedPage.ts",
+      "lines": [
+        "+import type { Album, Photo } from './albumStore.ts';",
+        "+import { escapeText } from './html.ts';",
+        "+",
+        "+/** What people see when they open a link: a wall of photos, without the captions under them. */",
+        "+export function sharedPage(album: Album, token: string, photos: Photo[]): string {",
+        "+  const images = photos.map(",
+        "+    ({ id, caption }) => `<img src=\"/shared/${token}/photos/${id}\" alt=\"${escapeText(caption)}\">`,",
+        "+  );",
+        "+  return `<h1>${escapeText(album.title)}</h1>\\n${images.join('\\n')}`;",
+        "+}"
+      ]
+    },
+    {
+      "path": "test/shareLinks.test.ts",
+      "lines": [
+        "+import assert from 'node:assert/strict';",
+        "+import { test } from 'node:test';",
+        "+import { openLink, shareAlbum, turnOffLink } from '../src/shareLinks.ts';",
+        "+import { openAlbums } from '../support/openAlbums.ts';",
+        "+",
+        "+/** Ona shares two of the three photos in an album. */",
+        "+function shareTwoPhotos() {",
+        "+  const { store } = openAlbums();",
+        "+  const { body } = shareAlbum({ albumId: 1, memberId: 'ona', photoIds: [11, 13] }, store);",
+        "+  const { linkId, path } = body as { linkId: number; path: string };",
+        "+  return { store, linkId, token: path.replace('/shared/', '') };",
+        "+}",
+        "+",
+        "+test('shows the chosen photos and no others', () => {",
+        "+  const { store, token } = shareTwoPhotos();",
+        "+  const { status, html } = openLink(token, store);",
+        "+  assert.equal(status, 200);",
+        "+  assert.match(html, /alt=\"The jetty at sunrise\"/);",
+        "+  assert.match(html, /alt=\"Everyone in the boat\"/);",
+        "+  assert.doesNotMatch(html, /Pancakes/);",
+        "+});",
+        "+",
+        "+test('makes a different link every time', () => {",
+        "+  assert.notEqual(shareTwoPhotos().token, shareTwoPhotos().token);",
+        "+});",
+        "+",
+        "+test('shows a tag in a caption as text', () => {",
+        "+  const { db, store } = openAlbums();",
+        "+  db.exec(\"UPDATE photos SET caption = '<script>alert(1)</script>' WHERE id = 11\");",
+        "+  store.addLink(1, 'a-token', [11]);",
+        "+  assert.doesNotMatch(openLink('a-token', store).html, /<script>/);",
+        "+});",
+        "+",
+        "+test('stops working once the link is turned off', () => {",
+        "+  const { store, linkId, token } = shareTwoPhotos();",
+        "+  assert.equal(turnOffLink({ albumId: 1, linkId, memberId: 'ona' }, store).status, 204);",
+        "+  assert.equal(openLink(token, store).status, 404);",
+        "+});"
+      ]
+    }
+  ],
+  "points": [
+    {
+      "id": "any-link",
+      "kind": "security",
+      "severity": "blocking",
+      "title": "The owner of any album can turn off everyone's links",
+      "comment": "We check that the album belongs to the member, but then delete the link by its number alone. If I send my own album's number with somebody else's link number, the check passes and their link is gone. The numbers count up from 1, so I could go through all of them. Could removeLink take the album's number too, delete only where both match, and tell us whether it deleted anything? If it didn't, the answer should be the 404.",
+      "explanation": "There is a check, and it's correct, but it's about the album, while the change is to the link. Nothing makes sure that the two belong together. This is Broken Object Level Authorization: the server doesn't check whether this person may touch this particular object. It's number 1 on OWASP's 2023 list of API risks, and many people know it as IDOR, for insecure direct object reference. When a request has two ids, ask of each one what ties it to the person who's signed in.\n\nLink numbers that are hard to guess would make this harder to abuse, but they wouldn't replace the check.",
+      "lines": [
+        {
+          "file": "src/shareLinks.ts",
+          "line": 34
+        },
+        {
+          "file": "src/albumStore.ts",
+          "line": 73
+        },
+        {
+          "file": "src/albumStore.ts",
+          "line": 74
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "line": 30
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "line": 16
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "line": 29
+        }
+      ],
+      "failingTest": "a member can't turn off a link to somebody else's album through an album of their own"
+    },
+    {
+      "id": "quote-in-a-caption",
+      "kind": "security",
+      "severity": "blocking",
+      "title": "A quote in a caption can add code to the page",
+      "comment": "escapeText leaves quotes alone, which is fine between two tags. Here the caption is inside alt=\"...\", so a quote in it ends the attribute, and the rest becomes new attributes. A caption like \" onload=\"alert(1) runs as code for everyone who opens the link. Could we escape quotes as well when text goes into an attribute? A test with a quote in the caption would show it.",
+      "explanation": "This is stored cross-site scripting, or stored XSS: one person saves the text, and it runs in other people's browsers. If one of them is signed in to the app, it can do what they can do there.\n\nWhat has to be escaped depends on where the text goes, which is called context-aware output encoding: HTML encoding between two tags, and attribute encoding inside a quoted attribute. The function was safe where it came from, and its comment still says where that is. The test with a script tag passes, because it tries the one trick that this function was written for. Many template engines and frameworks, React included, escape text in both places on their own.",
+      "lines": [
+        {
+          "file": "src/sharedPage.ts",
+          "line": 7
+        },
+        {
+          "file": "src/html.ts",
+          "line": 3
+        },
+        {
+          "file": "src/html.ts",
+          "line": 1
+        },
+        {
+          "file": "src/html.ts",
+          "line": 2
+        },
+        {
+          "file": "src/sharedPage.ts",
+          "line": 2
+        }
+      ],
+      "failingTest": "a quote in a caption can't add an attribute to the photo"
+    },
+    {
+      "id": "only-the-owner-tested",
+      "kind": "missing-test",
+      "severity": "non-blocking",
+      "title": "No test asks as somebody who isn't the owner",
+      "comment": "Every request in these tests comes from Ona, who owns the album. Could you add one where another member tries to share it, and one where they try to turn off its link? If the check in findOwnAlbum gets lost, all of these tests still pass.",
+      "explanation": "Tests about permissions need somebody who isn't allowed. With only the owner in them, they show that the feature works, and not that it's closed to everyone else. A test that checks that something is refused is called a negative test. The second one you ask for, with the other member's own album in the request, would also have found that they can turn off somebody else's link.",
+      "lines": [
+        {
+          "file": "src/shareLinks.ts",
+          "line": 50
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "line": 48
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "line": 22
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "line": 32
+        }
+      ],
+      "anywhereIn": "test/shareLinks.test.ts",
+      "isRuleUntested": true
+    },
+    {
+      "id": "same-answer-twice",
+      "kind": "taste",
+      "severity": "nit",
+      "title": "The same 404 is written out twice",
+      "comment": "nit: this answer has to be the same everywhere, so could it be a constant called notFound?",
+      "explanation": "Two copies aren't a problem yet. It's worth a nit here because the description wants these answers to be the same, and one constant keeps them that way.",
+      "lines": [
+        {
+          "file": "src/shareLinks.ts",
+          "line": 22
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "line": 32
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "id": "query-from-parts",
+      "lines": [
+        {
+          "file": "src/albumStore.ts",
+          "line": 47
+        },
+        {
+          "file": "src/albumStore.ts",
+          "line": 43
+        },
+        {
+          "file": "src/albumStore.ts",
+          "line": 49
+        }
+      ],
+      "reply": "Putting a query together from pieces is how SQL injection usually starts, so it's right to stop here. The only thing that goes into this text is a row of question marks, one for each photo. The photo numbers themselves are passed separately, as values. SQLite has no single placeholder for a whole list, so this is a common way to write IN."
+    },
+    {
+      "id": "photos-of-others",
+      "lines": [
+        {
+          "file": "src/shareLinks.ts",
+          "line": 25
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "line": 12
+        },
+        {
+          "file": "src/albumStore.ts",
+          "line": 17
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "line": 44
+        },
+        {
+          "file": "src/albumStore.ts",
+          "line": 42
+        }
+      ],
+      "reply": "It's a good question: nothing checks these numbers when the link is made, so a member can save the number of somebody else's photo. But chosenPhotosIn only returns photos of the shared album, so that photo never shows up. Checking when it's read also covers a photo that is moved or deleted later. An error when the link is made would be friendlier, but nothing leaks without it."
+    },
+    {
+      "id": "no-account-needed",
+      "lines": [
+        {
+          "file": "src/shareLinks.ts",
+          "line": 39
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "line": 38
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "line": 24
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "line": 40
+        }
+      ],
+      "reply": "This is the one page that nobody has to sign in for, and the description says that's what it's for. The link itself is the key. It has 128 random bits from randomBytes, which is made for secrets, so trying out links leads nowhere. Math.random would have been a real problem here. Storing only a hash of the token would be a fair extra, so that somebody who reads the database can't open the links."
+    }
+  ],
+  "improvements": [
+    {
+      "path": "src/albumStore.ts",
+      "lines": [
+        "@@ -70,7 +70,11 @@ export class AlbumStore {",
+        "     };",
+        "   }",
+        " ",
+        "-  removeLink(id: number): void {",
+        "-    this.db.prepare('DELETE FROM share_links WHERE id = ?').run(id);",
+        "+  /** Says whether the album had that link. */",
+        "+  removeLink(albumId: number, id: number): boolean {",
+        "+    const { changes } = this.db",
+        "+      .prepare('DELETE FROM share_links WHERE id = ? AND album_id = ?')",
+        "+      .run(id, albumId);",
+        "+    return changes > 0;",
+        "   }",
+        " }"
+      ]
+    },
+    {
+      "path": "src/html.ts",
+      "lines": [
+        "@@ -2,3 +2,8 @@",
+        " export function escapeText(text: string): string {",
+        "   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');",
+        " }",
+        "+",
+        "+/** Makes text safe to put in an attribute that's written between double quotes. */",
+        "+export function escapeAttribute(text: string): string {",
+        "+  return escapeText(text).replaceAll('\"', '&quot;');",
+        "+}"
+      ]
+    },
+    {
+      "path": "src/shareLinks.ts",
+      "lines": [
+        "@@ -2,6 +2,8 @@ import { randomBytes } from 'node:crypto';",
+        " import type { AlbumStore } from './albumStore.ts';",
+        " import { sharedPage } from './sharedPage.ts';",
+        " ",
+        "+const notFound = { status: 404, body: { reason: 'not-found' } };",
+        "+",
+        " interface OwnerRequest {",
+        "   albumId: number;",
+        "   /** The member who's signed in. It comes from the session, not from the page. */",
+        "@@ -19,7 +21,7 @@ interface TurnOffRequest extends OwnerRequest {",
+        " /** Answers POST /albums/:albumId/links. */",
+        " export function shareAlbum(request: ShareRequest, store: AlbumStore) {",
+        "   const album = findOwnAlbum(request, store);",
+        "-  if (!album) return { status: 404, body: { reason: 'not-found' } };",
+        "+  if (!album) return notFound;",
+        " ",
+        "   const token = randomBytes(16).toString('base64url');",
+        "   const linkId = store.addLink(album.id, token, request.photoIds);",
+        "@@ -29,10 +31,9 @@ export function shareAlbum(request: ShareRequest, store: AlbumStore) {",
+        " /** Answers DELETE /albums/:albumId/links/:linkId. */",
+        " export function turnOffLink(request: TurnOffRequest, store: AlbumStore) {",
+        "   const album = findOwnAlbum(request, store);",
+        "-  if (!album) return { status: 404, body: { reason: 'not-found' } };",
+        "+  if (!album) return notFound;",
+        " ",
+        "-  store.removeLink(request.linkId);",
+        "-  return { status: 204 };",
+        "+  return store.removeLink(album.id, request.linkId) ? { status: 204 } : notFound;",
+        " }",
+        " ",
+        " /** Answers GET /shared/:token. */"
+      ]
+    },
+    {
+      "path": "src/sharedPage.ts",
+      "lines": [
+        "@@ -1,10 +1,11 @@",
+        " import type { Album, Photo } from './albumStore.ts';",
+        "-import { escapeText } from './html.ts';",
+        "+import { escapeAttribute, escapeText } from './html.ts';",
+        " ",
+        " /** What people see when they open a link: a wall of photos, without the captions under them. */",
+        " export function sharedPage(album: Album, token: string, photos: Photo[]): string {",
+        "   const images = photos.map(",
+        "-    ({ id, caption }) => `<img src=\"/shared/${token}/photos/${id}\" alt=\"${escapeText(caption)}\">`,",
+        "+    ({ id, caption }) =>",
+        "+      `<img src=\"/shared/${token}/photos/${id}\" alt=\"${escapeAttribute(caption)}\">`,",
+        "   );",
+        "   return `<h1>${escapeText(album.title)}</h1>\\n${images.join('\\n')}`;",
+        " }"
+      ]
+    },
+    {
+      "path": "test/shareLinks.test.ts",
+      "lines": [
+        "@@ -36,3 +36,19 @@ test('stops working once the link is turned off', () => {",
+        "   assert.equal(turnOffLink({ albumId: 1, linkId, memberId: 'ona' }, store).status, 204);",
+        "   assert.equal(openLink(token, store).status, 404);",
+        " });",
+        "+",
+        "+test('keeps a quote in a caption inside the description of the photo', () => {",
+        "+  const { db, store } = openAlbums();",
+        "+  db.exec(`UPDATE photos SET caption = 'The \"good\" boat' WHERE id = 13`);",
+        "+  store.addLink(1, 'a-token', [13]);",
+        "+  assert.match(openLink('a-token', store).html, /alt=\"The &quot;good&quot; boat\"/);",
+        "+});",
+        "+",
+        "+test(\"doesn't let anyone else share an album or turn off its links\", () => {",
+        "+  const { store, linkId, token } = shareTwoPhotos();",
+        "+  const asFelix = { albumId: 1, memberId: 'felix' };",
+        "+  assert.equal(shareAlbum({ ...asFelix, photoIds: [11] }, store).status, 404);",
+        "+  assert.equal(turnOffLink({ ...asFelix, linkId }, store).status, 404);",
+        "+  assert.equal(turnOffLink({ ...asFelix, albumId: 2, linkId }, store).status, 404);",
+        "+  assert.equal(openLink(token, store).status, 200);",
+        "+});"
+      ]
+    }
+  ]
+}
