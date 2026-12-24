@@ -1,0 +1,53 @@
+{
+  "id": "price-from-before",
+  "title": "$140 for a flat tire",
+  "language": "typescript",
+  "stack": "React 19, TypeScript",
+  "difficulty": "medium",
+  "topics": ["React", "state", "props"],
+  "concepts": ["state", "components"],
+  "lessons": ["react-keys", "react-state"],
+  "minutes": 6,
+  "bugReport": "A customer just paid $140 for a flat tire at our bike shop. It should have been $15. I had the tandem with the new gearbox open, clicked on the city bike, saw \"Flat tire\" and pressed Save price. I didn't type anything. It only started last week, when the list of repairs moved next to the form. Before that, every repair opened on a page of its own.",
+  "show": ["src/RepairDesk.tsx"],
+  "acceptedLines": ["<PriceForm repair={openRepair} savePrice={savePrice} />"],
+  "leads": [
+    {
+      "file": "src/RepairDesk.tsx",
+      "line": "const openRepair = repairs.find(({ id }) => id === openId);",
+      "reply": "This finds the repair whose button was clicked, and the title on the page did change. Which part of the page didn't?"
+    },
+    {
+      "file": "src/RepairDesk.tsx",
+      "line": "savePrice(repair.id, Number(price));",
+      "reply": "The price went to the repair that's open, so the id is right. When did the other value get its content?"
+    }
+  ],
+  "fixes": [
+    {
+      "id": "effect-on-price",
+      "summary": "Copy the price into the state again in an effect that runs when repair.price changes.",
+      "snippet": "useEffect(() => {\n  setPrice(String(repair.price));\n}, [repair.price]);",
+      "correct": false
+    },
+    {
+      "id": "key-per-repair",
+      "summary": "Give the form the repair's id as its key, so that each repair has a form of its own.",
+      "snippet": "<PriceForm\n  key={openRepair.id}\n  repair={openRepair}\n  savePrice={savePrice}\n/>",
+      "correct": true
+    },
+    {
+      "id": "lazy-start",
+      "summary": "Pass useState a function, so that the price is read from the repair that's open.",
+      "snippet": "const [price, setPrice] =\n  useState(() => String(repair.price));",
+      "correct": false
+    }
+  ],
+  "explanation": "useState uses its argument once, when the component first appears. When the desk opens another repair, React finds a PriceForm in the same place as before, so it keeps that component and its state and only passes new props. The title and the work come from the props and change. The price is a copy in the state, and stays at 140. When every repair had its own page, each one started a new form, so nobody noticed. With the repair's id as key, React treats each repair's form as a different component and starts it with that repair's price. A function in useState also runs only the first time. An effect on repair.price misses two repairs with the same price: what was typed for one stays in the box for the next.",
+  "pattern": {
+    "name": "Mirroring props in state",
+    "definition": "Copying a prop into state, where the copy no longer follows the prop."
+  },
+  "bestPractice": "Use props directly where you can, because a copy in the state doesn't follow them. If a form needs its own copy to edit, give it a key that says which record it's editing. An effect on the id works too, but it first renders the old value, and you have to remember it for every piece of state in the form.",
+  "runsInBrowser": false
+}
