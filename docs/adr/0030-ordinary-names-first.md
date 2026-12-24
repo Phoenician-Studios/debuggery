@@ -11,8 +11,8 @@ The other side is real too. A name can give a bug away, so it can't appear befor
 ## Decision
 
 1. Whatever has a name in the field goes by that name, with a plain explanation the first time.
-2. Before something is solved, the page describes the symptom or the task. Only the last hint may name the pattern. Afterwards the page names the cause and the pattern.
-3. A name counts when the official docs, a textbook or a catalog such as CWE uses it. Something without such a name goes without one, because a made-up name is worse than none in an interview.
+2. Before something is solved, the page describes the symptom or the task. Only the last hint may name the pattern. After solving or giving up, the page names the pattern or the kind of bug, with a one-sentence definition. The search on Learn finds a Problem by its pattern without showing the name.
+3. A name counts when the official docs, a textbook or a catalog such as CWE or OWASP uses it. Something without such a name goes without one, because a made-up name is worse than none in an interview.
 4. A word that's needed to use the site is an ordinary one.
 5. Theme words stay on the map. They never carry an instruction or a result by themselves.
 
