@@ -22,7 +22,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Star index**: the list beside the map, with every link the map has. _Avoid:_ sidebar, menu.
 
-**Bug report**: what a user or teammate saw go wrong, written the way they would file it. It describes symptoms, never the cause.
+**Bug report**: what a user or teammate saw go wrong, written the way they would file it. It describes symptoms, never the cause. The list of Levels shows its first sentence alone, so that sentence says what goes wrong.
 
 **Probe**: a point in a Level's code where the player can look at what really happened, such as a variable's value or how many queries had run. Using one costs points. _Avoid:_ hint (a probe shows facts, not advice).
 
