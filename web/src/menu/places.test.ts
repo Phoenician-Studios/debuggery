@@ -8,6 +8,8 @@ it.each<[string, Place['section'], boolean]>([
   ['#/nowhere', null, false],
   ['#/bug-hunt', 'bug-hunt', false],
   ['#/galaxy/java', 'bug-hunt', false],
+  ['#/bugs', 'bug-hunt', false],
+  ['#/bugs?language=java', 'bug-hunt', false],
   ['#/admin', 'bug-hunt', false],
   ['#/bug-hunt/pagination-gap', 'bug-hunt', true],
   ['#/incidents', 'incidents', false],
@@ -29,6 +31,7 @@ it.each<[string, Place['section'], boolean]>([
 it.each([
   ['#/bug-hunt', 'map'],
   ['#/admin', 'list'],
+  ['#/bugs?q=cart', 'list'],
   ['#/incidents', 'list'],
   ['#/learn', 'list'],
   ['#/lessons/closures', 'article'],

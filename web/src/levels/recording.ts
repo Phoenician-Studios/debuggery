@@ -98,3 +98,7 @@ export const levelSummarySchema = z.pick(recordingShape, {
   minutes: true,
 });
 export type LevelSummary = z.infer<typeof levelSummarySchema>;
+
+/** What the list of Levels shows on top of the summary. The home page can do without it. */
+export const levelReportSchema = z.pick(recordingShape, { id: true, bugReport: true });
+export type LevelReport = z.infer<typeof levelReportSchema>;

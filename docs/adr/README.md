@@ -48,3 +48,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0019](0019-the-home-page-shows-the-work.md)                | The home page shows the work                                                     | Accepted                        |
 | [0020](0020-follow-a-name-through-an-incident.md)           | Players follow a name through an incident, and the page never says what matters  | Accepted                        |
 | [0021](0021-an-unfinished-incident-stays-in-the-browser.md) | An unfinished incident stays in the browser, as what the player did              | Accepted                        |
+| [0022](0022-bug-hunt-as-a-list.md)                          | Bug Hunt is a map and a list                                                     | Accepted                        |

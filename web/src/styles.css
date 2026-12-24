@@ -840,6 +840,34 @@ main {
   list-style: none;
 }
 
+/* The galaxy or the list. */
+.view-switch {
+  display: flex;
+  width: fit-content;
+  margin-bottom: 1rem;
+  padding: 0.2rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.view-switch a {
+  padding: 0.35rem 1rem;
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.view-switch a:hover {
+  color: var(--ink);
+}
+
+.view-switch a[aria-current] {
+  background: var(--panel-raised);
+  color: var(--ink);
+  font-weight: 600;
+}
+
 .star-index__intro,
 .star-index__progress {
   margin: 0 0 1.25rem;

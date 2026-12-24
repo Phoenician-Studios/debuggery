@@ -73,7 +73,7 @@ describe('the universe', () => {
     expect(
       screen.getByRole('link', { name: /JavaScript & TypeScript\s*1 of/ }),
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Python\s*Locked/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Python\s*Not built yet/ })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Next up/ })).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
