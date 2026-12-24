@@ -1,6 +1,7 @@
 import { z } from 'zod/mini';
 import type { KeyValueStore } from '../../bug-hunt/progress.ts';
 import { limits } from './design.ts';
+import { highestEstimate } from './estimate.ts';
 import { newSession, type Session } from './session.ts';
 import { targetIds } from './targets.ts';
 import { weakSpotIds } from './weakSpots.ts';
@@ -22,11 +23,17 @@ const designSchema = z.object({
   letInPerMinute: z.nullable(within(limits.letInPerMinute)),
 });
 
+const estimatedNumber = within({ min: 1, max: highestEstimate });
 const guessSchema = z.nullable(z.enum([...weakSpotIds, 'nothing']));
 
 const savedSchema = z.object({
   modelVersion: z.literal(modelVersion),
   design: designSchema,
+  /** Missing from sessions saved before there was one. */
+  estimate: z._default(
+    z.nullable(z.object({ peak: estimatedNumber, perServer: estimatedNumber })),
+    null,
+  ),
   guess: guessSchema,
   comparedWith: z.nullable(z.int()),
   runs: z.array(
@@ -50,8 +57,8 @@ export function loadSession(store: KeyValueStore): Session {
   try {
     const parsed = savedSchema.safeParse(JSON.parse(store.getItem(sessionKey) ?? 'null'));
     if (!parsed.success) return newSession;
-    const { design, guess, comparedWith, runs } = parsed.data;
-    return { design, guess, comparedWith, runs };
+    const { design, estimate, guess, comparedWith, runs } = parsed.data;
+    return { design, estimate, guess, comparedWith, runs };
   } catch {
     return newSession;
   }

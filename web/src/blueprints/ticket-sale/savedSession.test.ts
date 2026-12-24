@@ -8,6 +8,7 @@ const key = 'debuggery.blueprints.ticket-sale';
 
 const played: Session = {
   design: { ...firstDesign, servers: 4, holdMinutes: 9 },
+  estimate: { peak: 200, perServer: 60 },
   guess: 'nothing',
   comparedWith: 1,
   runs: [
@@ -30,6 +31,13 @@ describe('the saved session', () => {
     const store = inMemoryStore();
     saveSession(store, played);
     expect(loadSession(store)).toEqual(played);
+  });
+
+  it('keeps a session from before there were estimates', () => {
+    const store = inMemoryStore();
+    // JSON leaves out what's undefined.
+    store.setItem(key, JSON.stringify({ ...played, estimate: undefined, modelVersion: 1 }));
+    expect(loadSession(store)).toEqual({ ...played, estimate: null });
   });
 
   it.each([

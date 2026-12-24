@@ -3,6 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { designSteps } from '../system-design/designSteps.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import BlueprintSection from './BlueprintSection.tsx';
 import { loadSolvedBlueprints } from './solved.ts';
@@ -59,6 +60,85 @@ describe('the ticket sale', () => {
     expect(numberOf('Seats sold')).toHaveTextContent(/Not run yet.*Goal: 1,350 or more$/);
     expect(numberOf('Cost')).toHaveTextContent(/Goal: \$300 or less$/);
     await expectNoAxeViolations(container);
+  });
+
+  it('goes through the five design steps in order', () => {
+    open();
+    const steps = screen
+      .getAllByRole('heading', { level: 2 })
+      .map(({ textContent }) => textContent)
+      .filter((text) => /^\d\. /.test(text));
+    expect(steps).toEqual(
+      designSteps.map(({ name, action }, index) => `${index + 1}. ${name}: ${action}`),
+    );
+  });
+
+  it('opens one step at a time, and folds them all after a run', async () => {
+    const { user, container } = open();
+    const folds = () =>
+      [...container.querySelectorAll<HTMLDetailsElement>('details.step')].map((step) => step.open);
+    expect(folds()).toEqual([true, false, false]);
+    await user.click(screen.getByRole('button', { name: 'Next: Rough numbers' }));
+    expect(folds()).toEqual([false, true, false]);
+    expect(
+      screen.getByText('Rough numbers', { exact: false, selector: 'h2' }).parentElement,
+    ).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Next: API and data' }));
+    await user.click(screen.getByRole('button', { name: 'Next: Overall design' }));
+    expect(folds()).toEqual([false, false, false]);
+    await user.tab();
+    expect(screen.getByLabelText('How many')).toHaveFocus();
+
+    await user.click(screen.getByText('Requirements', { exact: false, selector: 'h2' }));
+    expect(folds()).toEqual([true, false, false]);
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await screen.findByRole('heading', { name: /targets met/ });
+    expect(folds()).toEqual([false, false, false]);
+  });
+
+  it('checks an estimate, and puts it next to the run', async () => {
+    const { user, store, container, unmount } = open();
+    await user.type(screen.getByLabelText(/^Requests a second in the first/), '200');
+    await user.type(screen.getByLabelText(/^Map requests a second one server/), '10');
+    expect(screen.queryByText(/10,000 people × 2/)).not.toBeInTheDocument();
+    await user.keyboard('{Enter}');
+    expect(screen.getByText(/10,000 people × 2/)).toHaveTextContent(/^Close enough/);
+    expect(screen.getByText(/6 ÷ 0.1 is 60/)).toHaveTextContent(/^That’s less than half/);
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    const check = await screen.findByRole('region', { name: 'Your estimate and this run' });
+    expect(within(check).getByRole('row', { name: /^At the peak/ })).toHaveTextContent(
+      'At the peak200222457',
+    );
+    expect(check).toHaveTextContent('Someone whose seat was taken looks again');
+    await expectNoAxeViolations(container);
+    unmount();
+
+    open(playHere, store);
+    expect(screen.getByLabelText(/^Requests a second in the first/)).toHaveDisplayValue('200');
+  });
+
+  it('empties the estimate when the player starts over', async () => {
+    const { user } = open();
+    const peak = () => screen.getByLabelText(/^Requests a second in the first/);
+    await user.type(peak(), '200');
+    await user.type(screen.getByLabelText(/^Map requests a second one server/), '60');
+    await user.keyboard('{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await user.click(await screen.findByRole('button', { name: 'Delete my runs and start over' }));
+    expect(peak()).toHaveDisplayValue('');
+    expect(screen.queryByText(/10,000 people × 2/)).not.toBeInTheDocument();
+  });
+
+  it('shows no estimate to someone who skipped it', async () => {
+    const { user } = open();
+    await user.click(screen.getByRole('button', { name: 'Go straight to the design' }));
+    await user.tab();
+    expect(screen.getByLabelText('How many')).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await screen.findByRole('region', { name: 'What broke, in order' });
+    expect(screen.queryByText('Your estimate and this run')).not.toBeInTheDocument();
   });
 
   it('shows what broke, and answers the guess', async () => {
