@@ -43,6 +43,7 @@ async function findTheBug(onLevel: Recording = level) {
       level={onLevel}
       wayBack={{ name: 'Map', href: '#/' }}
       next={null}
+      onAction={() => undefined}
       onSolved={onSolved}
       startRun={startRun}
     />,
@@ -178,6 +179,7 @@ describe('Writing your own fix', () => {
         level={level}
         wayBack={{ name: 'Map', href: '#/' }}
         next={null}
+        onAction={() => undefined}
         onSolved={onSolved}
         startRun={slowRun}
       />,

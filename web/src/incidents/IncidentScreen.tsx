@@ -50,6 +50,8 @@ export interface IncidentScreenProps {
   wayBack: { name: string; href: string };
   /** An easy bug for someone who'd rather start there, or null when they're all solved. */
   easierBug: { href: string } | null;
+  /** Called for everything the player does that's worth keeping, the first of which is the start. */
+  onAction: () => void;
   onResolved: (incidentId: string, score: number) => void;
 }
 
@@ -62,12 +64,16 @@ export function IncidentScreen({
   onStartOver,
   wayBack,
   easierBug,
+  onAction,
   onResolved,
 }: IncidentScreenProps) {
   const [actions, setActions] = useState(caseFile.actions);
   const [notes, setNotes] = useState(caseFile.notes);
   const investigation = useMemo(() => replay(incident, actions), [incident, actions]);
-  const dispatch = (action: InvestigationAction) => setActions((earlier) => [...earlier, action]);
+  function dispatch(action: InvestigationAction) {
+    setActions((earlier) => [...earlier, action]);
+    onAction();
+  }
   const [evidence, setEvidence] = useState<EvidenceKind>('logs');
   const [followed, setFollowed] = useState<string | null>(null);
   const names = useMemo(() => findNames(incident), [incident]);
@@ -151,6 +157,7 @@ export function IncidentScreen({
         <CodeEvidence
           incident={incident}
           investigation={investigation}
+          onSelectLine={onAction}
           onAccuse={(line) => dispatch({ type: 'accuse-line', line })}
         />
       ),
@@ -210,7 +217,15 @@ export function IncidentScreen({
           )}
           {triedFix && <FixTests tests={triedFix.tests} />}
           <Question incident={incident} investigation={investigation} dispatch={dispatch} />
-          {stage !== 'resolved' && <Notes notes={notes} onChange={setNotes} />}
+          {stage !== 'resolved' && (
+            <Notes
+              notes={notes}
+              onChange={(newNotes) => {
+                setNotes(newNotes);
+                onAction();
+              }}
+            />
+          )}
           {(stage !== 'resolved' || investigation.pins.length > 0) && (
             <PinList pins={investigation.pins} onRemove={pinBoard.toggle} />
           )}
