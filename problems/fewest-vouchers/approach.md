@@ -14,8 +14,8 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 <summary>What a good answer covers</summary>
 
 - **Time:** O(a × v), where a is the amount and v is how many voucher values there are. For each amount up to a, it tries each voucher once. Without storing the answers, the time would be exponential.
-- **Space:** O(a) for the list of answers. The result is one number.
-- **The follow-up:** No. A step only looks back as far as the largest voucher, so that many answers are enough. If you also want to know which vouchers to use, keep one choice for each amount, and the space is O(a) again.
+- **Space:** O(a + v). The list of answers takes a, and `options` holds v numbers for a moment on every step. Keeping only the smallest one so far would do without the second list. The result is one number.
+- **The follow-up:** No. A step only looks back as far as the largest voucher, so that many answers are enough. If you also want to know which vouchers to use, keep one choice for each amount, and that takes O(a) space again.
 
 New to costs like these? [Start with Big O](#/big-o/reading-big-o).
 
