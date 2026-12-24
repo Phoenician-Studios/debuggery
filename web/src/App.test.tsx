@@ -33,6 +33,7 @@ beforeAll(async () => {
     import('./incidents/IncidentsScreen.tsx'),
     import('./blueprints/LabsScreen.tsx'),
     import('./progress/ProgressScreen.tsx'),
+    import('./visitor-feedback/FeedbackScreen.tsx'),
   ]);
 });
 
@@ -187,5 +188,14 @@ describe('App', () => {
     goTo('#/privacy');
     expect(screen.getByRole('heading', { name: 'Privacy' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('opens the feedback form from a lesson, with the lesson’s address', async () => {
+    const user = userEvent.setup();
+    goTo('#/lessons/closures');
+    render(<App />);
+    await user.click(screen.getByRole('link', { name: 'Feedback' }));
+    expect(await screen.findByRole('heading', { name: 'Feedback' })).toHaveFocus();
+    expect(screen.getByText('/lessons/closures')).toBeInTheDocument();
   });
 });

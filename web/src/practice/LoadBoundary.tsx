@@ -1,5 +1,6 @@
 import { Component, type ReactNode } from 'react';
 import { useIsOnline } from '../useIsOnline.ts';
+import { feedbackHref } from '../visitor-feedback/feedbackRoute.ts';
 
 interface LoadBoundaryProps {
   children: ReactNode;
@@ -35,9 +36,12 @@ function LoadFailure() {
       </p>
       {/* Offline, a reload would swap the whole site for the browser's error page. */}
       {isOnline && (
-        <button type="button" className="button" onClick={() => window.location.reload()}>
-          Reload
-        </button>
+        <p className="notice__actions">
+          <button type="button" className="button" onClick={() => window.location.reload()}>
+            Reload
+          </button>
+          <a href={feedbackHref(window.location.hash)}>Tell us it’s broken</a>
+        </p>
       )}
     </div>
   );

@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
-import { storedData } from '../../shared/storedData.ts';
+import { storedData, storedFeedback } from '../../shared/storedData.ts';
 
 it('lists every column of the database on the privacy page', async () => {
   const { results } = await env.DB.prepare(
@@ -11,6 +11,6 @@ it('lists every column of the database on the privacy page', async () => {
   ).all<{ name: string }>();
 
   expect(results.map(({ name }) => name).sort()).toEqual(
-    storedData.flatMap(({ columns }) => [...columns]).sort(),
+    [...storedData, ...storedFeedback].flatMap(({ columns }) => [...columns]).sort(),
   );
 });
