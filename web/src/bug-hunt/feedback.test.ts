@@ -31,8 +31,8 @@ it('stays quiet when the latest move was not a miss', () => {
 
 it('suggests something the player can still do', () => {
   const misses = ['wrong-line', 'wrong-line'] as const;
-  expect(comfortAfter(misses, withProbes)).toMatch(/A probe shows/);
-  expect(comfortAfter(misses, { hasUnopenedProbes: false })).toMatch(/what the probes show/);
+  expect(comfortAfter(misses, withProbes)).toMatch(/Inspect a value/);
+  expect(comfortAfter(misses, { hasUnopenedProbes: false })).toMatch(/the values you’ve inspected/);
   expect(comfortAfter(['wrong-line', 'right-line', 'wrong-fix'], withProbes)).toMatch(
     /a case the fix misses/,
   );
@@ -41,7 +41,7 @@ it('suggests something the player can still do', () => {
 it('leaves the price out in practice', () => {
   const said = (move: 'probe' | 'wrong-line' | 'wrong-fix') =>
     describeLatest({ moves: [move], reply: null }, false);
-  expect(said('probe')).toBe('Probe opened.');
+  expect(said('probe')).toBe('Value shown.');
   expect(said('wrong-line')).toBe('That line is fine.');
   expect(said('wrong-fix')).toBe('That fix still fails the hidden tests.');
   expect(describeLatest({ moves: ['lead'], reply: 'Look again.' }, false)).toBe(
