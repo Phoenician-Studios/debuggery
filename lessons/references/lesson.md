@@ -50,7 +50,7 @@ Some array methods change the array and some return a new one. It pays to know w
 
 ## A copy goes one level deep
 
-Spreading an array or object makes a new outer container. Whatever is nested inside is still shared.
+Spreading an array or object makes a new outer container. Whatever is nested inside is still shared. This is called a **shallow copy**.
 
 ```ts
 const original = { name: 'Trip', stops: ['Rome'] };
@@ -65,7 +65,7 @@ console.log(original);
 { name: 'Trip', stops: [ 'Rome', 'Paris' ] }
 ```
 
-The name is safe because `copy` has its own. The `stops` array was never copied, so both objects lead to the same one. You can copy that level as well, or use `structuredClone`, which copies all the way down.
+The name is safe because `copy` has its own. The `stops` array was never copied, so both objects lead to the same one. You can copy that level as well, or use `structuredClone`, which copies all the way down and makes a **deep copy**.
 
 ```ts
 const original = { name: 'Trip', stops: ['Rome'] };
@@ -81,3 +81,18 @@ console.log(original.stops, byHand.stops, deep.stops);
 ```
 
 Copying only the level you're about to change is usually enough, and it's how React expects state to be updated.
+
+## Explain it
+
+Answer out loud before you open the points: **what's the difference between a shallow copy and a deep copy?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- A variable holds a reference to an array or object. Assigning it copies the reference and no data.
+- A shallow copy, such as `{ ...item }` or `[...list]`, makes a new outer object. What's nested inside is shared.
+- So changing a nested array through the copy changes the original too.
+- A deep copy, such as `structuredClone(item)`, copies every level.
+- Often it's enough to copy just the levels that you're about to change.
+
+</details>

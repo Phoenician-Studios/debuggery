@@ -102,3 +102,18 @@ void main() {
 ```
 
 A comparator that returns 0 only for equal values is called **consistent with equals**. For sorting a list it doesn't matter. For a sorted set or map, it decides what gets lost.
+
+## Explain it
+
+Answer out loud before you open the points: **what's the difference between `Comparable` and `Comparator`?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- `Comparable` is implemented by the class itself, with `compareTo`. It defines the natural order, and there's only one.
+- `Comparator` is a separate object with `compare`. You can have many, and for classes you didn't write.
+- Both return a negative number, zero or a positive number.
+- Build one with `Comparator.comparing(...)` and `thenComparing(...)`. Don't subtract, because it can overflow.
+- A `TreeSet` treats two values as the same when the comparison gives 0, whatever `equals` says.
+
+</details>

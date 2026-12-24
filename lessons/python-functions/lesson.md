@@ -112,3 +112,17 @@ print(trees)
 ```
 
 `key` is called once for each item, and the list is sorted by what it returns. Give a function a proper name with `def` as soon as it does more than this.
+
+## Explain it
+
+Answer out loud before you open the points: **what's wrong with `def add(item, items=[])`?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Python evaluates the default once, when it runs the `def`, and not on every call.
+- So every call that leaves `items` out shares the same list, and items from earlier calls are still in it.
+- Use `items=None`, and create the list inside the function.
+- The same goes for every default that can change, such as a dictionary or a set.
+
+</details>
