@@ -3,7 +3,7 @@
   "track": "javascript",
   "order": 4,
   "stage": "values-and-functions",
-  "title": "Closures: functions that remember",
+  "title": "Closures",
   "summary": "How a function can keep its own private state between calls.",
   "terms": ["private state"],
   "minutes": 5,

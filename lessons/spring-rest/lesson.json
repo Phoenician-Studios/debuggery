@@ -3,7 +3,7 @@
   "track": "spring",
   "order": 2,
   "stage": "a-working-api",
-  "title": "A REST controller",
+  "title": "REST controllers",
   "summary": "Turning requests into method calls, and answering with the right status.",
   "minutes": 6,
   "concepts": ["http-apis"]

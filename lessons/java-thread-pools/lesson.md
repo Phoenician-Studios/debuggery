@@ -1,4 +1,6 @@
-A pool is a number of threads and a queue. You hand it tasks. A free thread takes the next one, and the rest wait.
+> A **thread pool** is a group of threads that take tasks from a shared queue. It lets a program reuse threads, and limits how many run at once, instead of starting a new one for every task.
+
+You submit a task. A free thread takes it, and if there isn't one, the task waits in the queue.
 
 What people forget is the queue. `Executors.newFixedThreadPool(2)` has one without an end. If tasks come in faster than they're done, it grows until the memory is full, and every task waits longer than the one before. So say how much may wait.
 

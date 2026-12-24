@@ -1,4 +1,6 @@
-A graph is a set of nodes and the connections between them, which are called edges. Towns and roads, people and who they follow, packages and what they depend on. Trees and linked lists are graphs too, with stricter rules about what can connect to what.
+> A **graph** is a set of nodes and the edges that connect them. It describes anything made of relationships.
+
+Towns and roads, people and who they follow, packages and what they depend on. Trees and linked lists are graphs too, with stricter rules about what can connect to what.
 
 The hard part is usually noticing that you have one. "Can I get from here to there", "what has to happen first" and "which of these belong together" are all questions about graphs.
 

@@ -1,4 +1,6 @@
-Most code falls into one of six groups. From cheapest to most expensive: O(1), O(log n), O(n), O(n log n), O(n²) and O(2ⁿ). Once you can place your code in one of them, you know roughly how large an input it can take.
+> **Time complexity** is how the number of steps an algorithm takes grows with the size of its input.
+
+Most code has one of six. From cheapest to most expensive: O(1), O(log n), O(n), O(n log n), O(n²) and O(2ⁿ). Once you know which one your code has, you know roughly how large an input it can take.
 
 ## What matters most
 

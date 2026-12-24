@@ -4,7 +4,7 @@
   "order": 16,
   "stage": "systems-and-models",
   "buildsOn": ["math-percentiles", "math-vectors"],
-  "title": "Going downhill",
+  "title": "Gradient descent",
   "summary": "How a model learns: measure the error, find the slope, take a step.",
   "terms": ["gradient descent"],
   "minutes": 7,

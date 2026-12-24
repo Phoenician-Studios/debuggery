@@ -4,7 +4,7 @@
   "order": 4,
   "stage": "objects-and-collections",
   "buildsOn": ["java-records-and-sealed-types"],
-  "title": "Sorting and comparing",
+  "title": "Comparators and sorting",
   "summary": "Comparators you can read, and the shortcuts that go wrong.",
   "terms": ["Comparator"],
   "minutes": 5,

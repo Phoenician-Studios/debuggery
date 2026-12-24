@@ -1,3 +1,5 @@
+> **Boolean logic** is working with values that are either true or false, combined with and (`&&`), or (`||`) and not (`!`).
+
 You're building an editor where an article can be published once it has a title and an author: `hasTitle && hasAuthor`. Now the Publish button needs the opposite, a condition for when it's disabled.
 
 `&&` needs both sides to be true, `||` needs at least one, and `!` flips the answer. So it's tempting to put a `!` in front of each part and leave the `&&` alone. With two conditions there are only four cases, so you can check them all.

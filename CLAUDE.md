@@ -39,6 +39,7 @@ Statuses: To Do > In Progress > In Review > Done.
 - Every Problem needs at least one Near-miss that its tests catch. Run `pnpm problems:check`.
 - Every test in a Problem has a hint in `testHints`. It says what to think about, never the code.
 - Write briefs, code and tests from scratch. Never copy them from a course, book, site or employer.
+- The first line of a Lesson or topic page is a precise definition with the term in bold. See the README.
 - A Lesson never uses a Level's code, story or numbers, and never names a Level.
 - The output under a Lesson's example is what the code printed. Run `pnpm lessons:check`.
 - Lessons use the latest stable version of each language and framework.

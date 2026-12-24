@@ -1,6 +1,8 @@
+> A **message queue** holds tasks that one program sends until another program, called a worker, is ready to do them. The sender doesn't have to wait for the work.
+
 Someone uploads a video of their holiday, and your site makes three smaller versions of it. That takes 40 seconds. If the upload request does it, the page hangs for 40 seconds, and when the server restarts halfway the work is lost.
 
-So the request only writes down what has to be done, and answers. The note goes into a queue, and a separate program called a worker takes the notes out one at a time. The person sees "We're getting your video ready", and the work survives a restart.
+So the request only writes down what has to be done, and answers. The note goes into a queue, and a worker takes the notes out one at a time. The person sees "We're getting your video ready", and the work survives a restart.
 
 ## A queue buys time
 

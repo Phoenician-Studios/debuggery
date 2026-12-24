@@ -1,3 +1,5 @@
+> **Utilization** is the share of the time that a server is busy. As it gets close to 100%, requests spend more and more time waiting in line, even though the work itself takes no longer.
+
 A server spends 10 ms on a request on average. Many are quicker, and a few take much longer. At lunchtime it's busy half of the time and answers in about 20 ms. By evening there's 1.9 times as much traffic, it's busy 95% of the time, and answers take 200 ms. Nothing broke. Nearly all of that is waiting in line.
 
 ## Where the line comes from
@@ -76,7 +78,7 @@ console.log(averageTime(10, 0.45).toFixed(0));
 18
 ```
 
-Twice the servers made it more than five times as fast. It works in the other direction too. Lose one of two servers that are each 60% busy, and the one that's left would have to be 120% busy. Then the line grows for as long as the traffic lasts. [Queues](#/lessons/system-queues) covers what to do with a backlog like that.
+Twice the servers made it more than five times as fast. It works in the other direction too. Lose one of two servers that are each 60% busy, and the one that's left would have to be 120% busy. Then the line grows for as long as the traffic lasts. [Message queues](#/lessons/system-queues) covers what to do with a backlog like that.
 
 ## How many at once
 

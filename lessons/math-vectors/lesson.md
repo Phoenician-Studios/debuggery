@@ -1,3 +1,5 @@
+> A **vector** is an ordered list of numbers, and a **matrix** is a grid of them. Search engines and AI models turn text into vectors, so that a program can compare what two texts mean.
+
 Someone types "get my money back" into your help center. The right page is called "Refund policy", and it doesn't contain any of those words. A search that compares letters won't find it. A search that compares meanings can, because it turns every text into a list of numbers first.
 
 ## Meaning as a list of numbers

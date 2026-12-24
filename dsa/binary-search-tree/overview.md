@@ -1,4 +1,6 @@
-In a binary search tree every node holds a value and has up to two children. Everything on the left of a node is smaller than it, and everything on the right is larger. To find a value, compare it with the node you're at and go left or right. Each comparison rules out a whole side.
+> A **binary search tree** is a tree where every node has up to two children, everything in its left branch is smaller than the node, and everything in its right branch is larger.
+
+To find a value, compare it with the node you're at and go left or right. If the tree is balanced, each comparison rules out about half of what's left.
 
 A sorted array can be searched just as fast, but adding to it moves items over. A hash map adds quickly, but it has no order. A search tree gives you both order and quick changes, and that's why databases and sorted maps are built on trees.
 

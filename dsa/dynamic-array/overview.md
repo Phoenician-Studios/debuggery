@@ -1,6 +1,8 @@
-An array keeps its items next to each other in one block of memory. Every slot is the same size, so the computer can work out where item 500 is with one multiplication and one addition. Reading item 500 takes as long as reading item 0.
+> An **array** is a collection of items stored next to each other in memory, so any item can be read by its position in constant time. A **dynamic array** is one that grows as you add items.
 
-The block has a fixed size, though. A dynamic array hides that. It asks for more slots than it needs, fills them as you add items, and moves to a bigger block when it runs out. This is the list you use every day in TypeScript, Java and Python.
+Every slot is the same size, so the computer can work out where item 500 is with one multiplication and one addition. Reading item 500 takes as long as reading item 0.
+
+That block has a fixed size, though. A dynamic array hides that. It asks for more slots than it needs, fills them as you add items, and moves to a bigger block when it runs out. This is the list you use every day in TypeScript, Java and Python.
 
 ## What matters most
 

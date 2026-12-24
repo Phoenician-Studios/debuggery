@@ -1,6 +1,8 @@
-Most of your rules don't need Spring to be tested. If a service gets what it needs through its constructor, a test can call `new PriceService(...)` and be done in a millisecond. Start Spring when Spring's part of the work is what you want to check: addresses, JSON, validation, queries.
+> A **test slice** is a test that starts only the part of a Spring application it needs, such as one controller or the database layer. A **full application test**, marked `@SpringBootTest`, starts all of it.
 
-You can start only a slice of it. `@WebMvcTest` starts one controller and everything between it and the browser, without services or a database.
+Most of your rules don't need Spring to be tested at all. If a service gets what it needs through its constructor, a test can call `new PriceService(...)` and be done in a millisecond. Start Spring when Spring's part of the work is what you want to check: addresses, JSON, validation, queries.
+
+The slice for a controller is `@WebMvcTest`. It starts one controller and everything between it and the browser, without services or a database.
 
 ```java
 import static org.assertj.core.api.Assertions.assertThat;

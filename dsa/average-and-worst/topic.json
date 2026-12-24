@@ -3,7 +3,7 @@
   "kind": "cost",
   "order": 5,
   "depth": "everyday",
-  "title": "Worst case, average, and over time",
+  "title": "Worst, average and amortized cost",
   "summary": "Three answers to “how slow is it?”",
   "minutes": 8,
   "problems": [],

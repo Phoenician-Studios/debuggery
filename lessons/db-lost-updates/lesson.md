@@ -1,4 +1,6 @@
-Reading a value, changing it in your code and writing it back takes three steps. If someone else does the same in between, one of the two changes disappears. Nobody gets an error.
+> A **lost update** is when two people or processes read the same value, both change it, and the second write overwrites the first. Nobody gets an error.
+
+It can happen whenever your code reads a value, changes it and writes it back, because someone else can do the same in between. It's a kind of race condition.
 
 ```walkthrough
 lost-update

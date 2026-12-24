@@ -1,4 +1,6 @@
-Your code checks things before it saves them. But other code writes to the same tables: an import script, an older version that's still running, a colleague fixing something by hand. A constraint is a rule that the database checks on every write, whoever sends it.
+> A **constraint** is a rule that the database checks on every write, such as "no two members have the same email". A write that breaks it is refused.
+
+Your code checks things before it saves them. But other code writes to the same tables: an import script, an older version that's still running, a colleague fixing something by hand. A constraint holds for all of them.
 
 In this example, `unique` means that no two members can have the same email. `references member` means that a loan has to belong to a member who exists, which makes `member_id` a foreign key. `check` is any rule you like about the row.
 

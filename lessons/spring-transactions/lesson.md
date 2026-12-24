@@ -1,4 +1,6 @@
-Some changes only make sense together. If you move points from one player to another, taking them and giving them has to be one step. A transaction makes it one. Either everything in it is saved, or nothing is.
+> A **transaction** is a group of database changes that succeed or fail together: either all of them are saved, or none are.
+
+If you move points from one player to another, taking them and giving them has to be one step. When something fails halfway, the changes made so far are undone, which is called a rollback.
 
 In Spring you put `@Transactional` on the method that does the whole job. If an unchecked exception leaves the method, the database goes back to how it was.
 

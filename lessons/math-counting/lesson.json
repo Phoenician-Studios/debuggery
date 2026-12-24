@@ -4,7 +4,7 @@
   "order": 8,
   "stage": "chance",
   "buildsOn": ["math-logic", "math-growth"],
-  "title": "Counting without listing",
+  "title": "Counting possibilities",
   "summary": "How many cases there are to test, and how many codes there are to guess.",
   "terms": ["combinations", "factorial"],
   "minutes": 6,

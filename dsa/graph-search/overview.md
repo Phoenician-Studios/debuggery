@@ -1,4 +1,6 @@
-Searching a graph means starting at one node and following connections until you've seen everything you can reach. The only real choice is which node to look at next. Take the one that has waited longest and you spread out in rings. Take the newest and you follow one path to its end before trying another.
+> **Breadth-first search** (BFS) visits a graph in rings: everything one step from the start, then everything two steps away. **Depth-first search** (DFS) follows one path to its end before it goes back and tries another.
+
+Both start at one node and follow edges until they've seen everything they can reach. The only difference is which node they look at next: the one that has waited longest, or the newest.
 
 ## When to reach for it
 

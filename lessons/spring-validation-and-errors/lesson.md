@@ -1,4 +1,6 @@
-Anything can arrive in a request. Put the rules on the record that receives it, and add `@Valid` to the parameter. If a rule is broken, Spring answers 400 and your method never runs.
+> **Validation** is checking that incoming data follows your rules before your code uses it. In Spring, the rules go on the record that receives the request, and `@Valid` on the parameter makes Spring check them.
+
+If a rule is broken, Spring answers 400 and your method never runs.
 
 A class marked `@RestControllerAdvice` turns exceptions into answers for every controller, so none of them needs its own `try` and `catch`.
 

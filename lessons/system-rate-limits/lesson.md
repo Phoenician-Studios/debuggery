@@ -1,6 +1,8 @@
+> A **rate limit** is a cap on how many requests a caller may make in a period of time. Requests above it are refused, usually with the status 429 Too Many Requests.
+
 One customer's script has a bug, and it's asking your API for the same report hundreds of times a second. Nothing has crashed, but every other customer's pages are slow. They did nothing wrong, and they're paying for it.
 
-A rate limit decides how much each caller may ask for. Past that, the API answers 429 Too Many Requests, which costs next to nothing to send.
+With a rate limit for each caller, the script is refused after its share, and the others don't notice. Refusing a request costs next to nothing.
 
 ## A bucket of tokens
 

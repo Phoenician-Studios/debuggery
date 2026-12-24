@@ -1,4 +1,6 @@
-Space is counted like time: how does the memory you need grow when the input grows? A few counters are O(1). A copy of the input, or a set of everything you've seen, is O(n).
+> **Space complexity** is how the memory an algorithm needs grows with the size of its input.
+
+It's written in Big O, like time. A few counters are O(1). A copy of the input, or a set of everything you've seen, is O(n).
 
 People usually mean the extra memory, on top of the input. Whether the answer itself counts differs, so say which you mean: "O(n) for the result, and O(1) besides that."
 

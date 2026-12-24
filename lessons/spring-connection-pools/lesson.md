@@ -1,4 +1,6 @@
-Opening a database connection is slow, so Spring Boot keeps a small number open and lends them out. The library is called HikariCP, and by default the pool holds 10. A transaction borrows one and returns it at the end. If all of them are out, the next request waits.
+> A **connection pool** is a set of open database connections that an application keeps and reuses, because opening a new one for every request is slow.
+
+Spring Boot uses a pool called HikariCP, which holds 10 connections by default. A transaction borrows one and returns it at the end. If all of them are out, the next request waits.
 
 So the question isn't how many requests you have. It's how long each one holds its connection.
 

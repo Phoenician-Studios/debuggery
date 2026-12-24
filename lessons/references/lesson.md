@@ -1,4 +1,6 @@
-Assigning an array to a second variable doesn't copy it. Both names lead to the same array, so a change made through one shows up through the other.
+> A **reference** is a value that points to an object. JavaScript variables hold references to arrays and objects, not the arrays and objects themselves, so assigning one to another variable copies only the reference.
+
+Both names then lead to the same array, so a change made through one shows up through the other.
 
 ```ts
 const planned = ['Mon', 'Wed'];

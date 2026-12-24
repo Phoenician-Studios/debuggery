@@ -4,7 +4,7 @@
   "order": 4,
   "stage": "real-screens",
   "buildsOn": ["react-state"],
-  "title": "Reducers and impossible states",
+  "title": "Reducers",
   "summary": "Four booleans allow sixteen situations. You wanted four.",
   "terms": ["useReducer"],
   "minutes": 5,

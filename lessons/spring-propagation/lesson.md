@@ -1,4 +1,6 @@
-When a method with `@Transactional` calls another one, what happens to the transaction? The setting for that is called propagation. Normally there's still one transaction, and the second method joins it. That's `REQUIRED`, the default, and usually what you want: everything succeeds or fails together.
+> **Propagation** is the setting that decides what happens when a method marked `@Transactional` is called while a transaction is already running. It can join that one, start its own, or refuse to run.
+
+The default is `REQUIRED`: the method joins the running transaction, or starts one if there isn't any. That's usually what you want, because everything succeeds or fails together.
 
 It has a surprising side. If the inner method fails, the shared transaction is marked as failed. Catching the exception doesn't take that back.
 

@@ -4,7 +4,7 @@
   "order": 6,
   "stage": "real-screens",
   "buildsOn": ["react-state", "react-effects"],
-  "title": "When a part fails or is late",
+  "title": "Error boundaries and Suspense",
   "summary": "Error boundaries, Suspense, and keeping the rest of the page.",
   "terms": ["error boundary"],
   "minutes": 5,

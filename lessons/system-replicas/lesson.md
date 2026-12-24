@@ -1,6 +1,8 @@
+> **Replication** is keeping copies of a database on several servers. In the usual setup, writes go to one of them, the primary, which passes them on to the others, the replicas.
+
 You rename a playlist and press Save. The page reloads, and the old name is back. You rename it again, reload again, and now it's right. Nothing was lost, and there's no error in the logs.
 
-One database can only answer so many questions, so many sites keep copies of it, called replicas. Changes go to the main database, the primary, which passes them on. Reads can go to any copy. Passing a change on takes a moment, and here the page read from a copy that hadn't heard yet.
+One database can only answer so many questions, so this site sends its reads to replicas. Passing a change on to them takes a moment, which is called replication lag, and here the page read from a copy that hadn't heard yet.
 
 ```ts
 const primary = ['Road trip']; // every name the playlist has had, in order
