@@ -136,7 +136,7 @@ openings: []
 attempts: [{WHO=Max}]
 ```
 
-It has a price. The first transaction keeps its database connection while it's suspended, so the thread now needs two. Under load, that can use up the [connection pool](/#/lessons/spring-connection-pools). The new transaction also can't see what the first one hasn't committed yet. And if both change the same row, the new one waits for a lock that the first can't release until the new one is done.
+It has a price. The first transaction keeps its database connection while it's suspended, so the thread now needs two. Under load, that can use up the [connection pool](/lessons/spring-connection-pools). The new transaction also can't see what the first one hasn't committed yet. And if both change the same row, the new one waits for a lock that the first can't release until the new one is done.
 
 ## After it's saved
 

@@ -17,6 +17,13 @@ export interface PageFiles {
   scripts: string[];
 }
 
+/** The one module that the build made of a folder, such as an experiment. */
+export function moduleOf(manifest: Manifest, folder: string): string {
+  const [name, ...others] = Object.keys(manifest).filter((key) => key.startsWith(`${folder}/`));
+  if (!name || others.length > 0) throw new Error(`Expected one module in ${folder}`);
+  return name;
+}
+
 /** The scripts and styles that some modules need, without the ones that `entry` has loaded. */
 export function filesFor(manifest: Manifest, modules: readonly string[], entry: string): PageFiles {
   const loaded = withImports(manifest, [entry]);

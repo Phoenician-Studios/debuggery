@@ -57,7 +57,7 @@ The lines between them are blurry. PostgreSQL can store documents in a column, a
 
 ## Start with a relational one
 
-For the clinic, choose the relational database. It answers all three calls, and "no slot may be booked twice" is a rule the database can enforce by itself, with a [unique constraint](/#/lessons/db-constraints) on the vet and the start of the slot. If visits could start at any minute, 9:00 to 9:30 and 9:15 to 9:45 would both get past that. PostgreSQL has an **exclusion constraint** for it, which refuses time ranges that overlap. Most apps are like this. One server handles thousands of simple queries a second, and [indexes](/#/lessons/db-indexes), replicas and a cache take it further.
+For the clinic, choose the relational database. It answers all three calls, and "no slot may be booked twice" is a rule the database can enforce by itself, with a [unique constraint](/lessons/db-constraints) on the vet and the start of the slot. If visits could start at any minute, 9:00 to 9:30 and 9:15 to 9:45 would both get past that. PostgreSQL has an **exclusion constraint** for it, which refuses time ranges that overlap. Most apps are like this. One server handles thousands of simple queries a second, and [indexes](/lessons/db-indexes), replicas and a cache take it further.
 
 What would change that is a number or a promise from the first two steps of the design:
 

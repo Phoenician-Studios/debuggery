@@ -316,3 +316,10 @@
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
+
+/* A lesson makes sense without its experiment, which can't do anything without scripts. */
+@media (scripting: none) {
+  .experiment {
+    display: none;
+  }
+}

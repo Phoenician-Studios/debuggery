@@ -4,9 +4,16 @@ import { colorCode } from '../editor/colorCode.ts';
 import { getsNoEasier } from '../learn/depth.ts';
 import { lessons, lessonsIn } from './catalog.ts';
 import { opensWithDefinition } from './definition.ts';
-import { parseLesson } from './lesson.ts';
+import { experimentsIn, parseLesson } from './lesson.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
 import { findTrack, trackIds } from './tracks.ts';
+
+it('names the experiments in a lesson', () => {
+  const experiment = { kind: 'experiment', name: 'retry-storm' } as const;
+  expect(experimentsIn([{ kind: 'prose', html: '', sections: [] }, experiment])).toEqual([
+    'retry-storm',
+  ]);
+});
 
 describe('parseLesson', () => {
   it('splits prose from examples and keeps them in order', () => {
@@ -110,7 +117,7 @@ describe('the lessons', () => {
 
   it('only link to lessons that exist', async () => {
     const texts = await Promise.all(lessons.map(loadLessonParts));
-    const links = [...JSON.stringify(texts).matchAll(/#\/lessons\/([a-z0-9-]+)/g)];
+    const links = [...JSON.stringify(texts).matchAll(/\/lessons\/([a-z0-9-]+)/g)];
     const ids = lessons.map(({ id }) => id);
     expect(links.map(([, id]) => id).filter((id) => !id || !ids.includes(id))).toEqual([]);
   });

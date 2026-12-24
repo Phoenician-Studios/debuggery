@@ -99,3 +99,7 @@ export function parseLesson(
   endProse();
   return parts;
 }
+
+/** The names of the experiments in a lesson. */
+export const experimentsIn = (parts: readonly LessonPart[]): string[] =>
+  parts.flatMap((part) => (part.kind === 'experiment' ? [part.name] : []));

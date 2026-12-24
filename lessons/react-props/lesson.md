@@ -66,7 +66,7 @@ console.log(container.querySelector('p')?.textContent);
 2 tickets
 ```
 
-`Tickets` holds the number. `Stepper` shows a button and reports what was clicked. It doesn't know where the number is kept, so you can use it anywhere. [State](/#/lessons/react-state) explains `useState`.
+`Tickets` holds the number. `Stepper` shows a button and reports what was clicked. It doesn't know where the number is kept, so you can use it anywhere. [State](/lessons/react-state) explains `useState`.
 
 | Question                      | Props                       | State                       |
 | ----------------------------- | --------------------------- | --------------------------- |
@@ -105,7 +105,7 @@ console.log(container.innerHTML);
 
 Building bigger components by putting smaller ones inside them is called **composition**. It's how React code is shared, rather than with inheritance.
 
-It also helps against **prop drilling**, where a value passes through many components that don't use it, only to reach one far below. Often the page can create that inner component itself and hand it down as `children`. For values that are needed everywhere, such as the signed-in person, there's [context](/#/lessons/react-context).
+It also helps against **prop drilling**, where a value passes through many components that don't use it, only to reach one far below. Often the page can create that inner component itself and hand it down as `children`. For values that are needed everywhere, such as the signed-in person, there's [context](/lessons/react-context).
 
 ## Explain it
 

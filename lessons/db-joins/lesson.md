@@ -119,7 +119,7 @@ INSERT 3
 
 ## Rows that multiply
 
-Joining one film to two other tables at once can multiply rows: 3 screenings and 4 reviews make 12 pairs. A sum over them counts everything several times. If a total looks too high after you've added a join, look at the rows before they're added up. The way out is to add up each table by itself first, in a [subquery](/#/lessons/db-subqueries).
+Joining one film to two other tables at once can multiply rows: 3 screenings and 4 reviews make 12 pairs. A sum over them counts everything several times. If a total looks too high after you've added a join, look at the rows before they're added up. The way out is to add up each table by itself first, in a [subquery](/lessons/db-subqueries).
 
 ## Explain it
 

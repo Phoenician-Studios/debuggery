@@ -1,6 +1,8 @@
+import type { ComponentType } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { Contents } from '../contents/Contents.tsx';
 import { ExperimentSlot } from '../experiments/ExperimentSlot.tsx';
+import type { LoadedExperiments } from '../experiments/loadExperiments.ts';
 import { trackHref } from '../practice/practiceRoute.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
@@ -21,12 +23,20 @@ interface LessonScreenProps {
   parts: readonly LessonPart[];
   store: KeyValueStore;
   startRun?: StartRun | undefined;
+  /** The ones that are here already. The rest download once the lesson is on the screen. */
+  experiments?: LoadedExperiments;
 }
 
 /** With fewer sections than this, a list of them is no help. */
 const fewestToList = 3;
 
-export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenProps) {
+export function LessonScreen({
+  lesson,
+  parts,
+  store,
+  startRun,
+  experiments = {},
+}: LessonScreenProps) {
   const track = findTrack(lesson.track);
   const headingRef = usePageHeading(track.name);
   const sections = parts.flatMap((part) => (part.kind === 'prose' ? part.sections : []));
@@ -59,7 +69,7 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
         ) : part.kind === 'walkthrough' ? (
           <LessonDrawing key={index} name={part.name} />
         ) : part.kind === 'experiment' ? (
-          <ExperimentSlot key={index} name={part.name} />
+          <LessonExperiment key={index} name={part.name} ready={experiments[part.name]} />
         ) : !track.runsInBrowser ? (
           <ReadOnlyExample
             key={index}
@@ -83,6 +93,16 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
       <LessonEnd lesson={lesson} store={store} />
     </article>
   );
+}
+
+function LessonExperiment({
+  name,
+  ready: Ready,
+}: {
+  name: string;
+  ready?: ComponentType | undefined;
+}) {
+  return Ready ? <Ready /> : <ExperimentSlot name={name} />;
 }
 
 function LessonDrawing({ name }: { name: string }) {

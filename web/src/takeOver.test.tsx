@@ -20,12 +20,7 @@ beforeEach(async () => {
   window.history.replaceState(null, '', address);
   vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')));
   root = document.createElement('div');
-  const builtPage = await openBuiltLesson(lessonId);
-  root.innerHTML = renderToString(
-    <StrictMode>
-      <App builtPage={builtPage} />
-    </StrictMode>,
-  );
+  await build(lessonId);
   document.body.replaceChildren(root);
 });
 
@@ -34,6 +29,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
+
+/** Puts a lesson's page there the way the build writes it. */
+async function build(id: string): Promise<void> {
+  const builtPage = await openBuiltLesson(id);
+  root.innerHTML = renderToString(
+    <StrictMode>
+      <App builtPage={builtPage} />
+    </StrictMode>,
+  );
+}
 
 /** Takes the page over and gives what React had to correct, which should be nothing. */
 async function open(id = lessonId): Promise<unknown[]> {
@@ -56,6 +61,16 @@ it('matches the page, even for a reader the build knows nothing about', async ()
   expect(screen.getByRole('heading', { level: 1 })).toBe(heading);
   expect(await screen.findByText('You’ve read this one.')).toBeInTheDocument();
 });
+
+it.each(['db-lost-updates', 'spring-connection-pools', 'react-state', 'python-lists'])(
+  'matches the page of %s, with its drawing and experiment there from the start',
+  async (id) => {
+    window.history.replaceState(null, '', `/lessons/${id}`);
+    await build(id);
+    expect(screen.queryByText('Loading an experiment…')).not.toBeInTheDocument();
+    expect(await open(id)).toEqual([]);
+  },
+);
 
 it('leaves the reader where they are', async () => {
   await open();
