@@ -6,14 +6,21 @@ const scripts = '**/assets/*.js';
 
 const markAsRead = (page: Page) => page.getByRole('button', { name: 'Mark as read' });
 
-/** Where each part of the page is, to compare before and after the app takes over. */
+const sectionList = (page: Page) => page.getByRole('navigation', { name: 'On this page' });
+
+/**
+ * Where each part of the page is, to compare before and after the app takes over. The list of
+ * sections is left out, because on a wide screen it only appears then, in the empty margin.
+ */
 function layout(page: Page) {
   return page.evaluate(() =>
-    [...document.querySelectorAll('header, h1, h2, p, pre, li, .button, footer')].map((element) => {
-      const { x, y, width, height } = element.getBoundingClientRect();
-      const text = element.textContent.trim().slice(0, 30);
-      return [text, ...[x, y + scrollY, width, height].map(Math.round)].join(' ');
-    }),
+    [...document.querySelectorAll('header, h1, h2, p, pre, li, .button, footer')]
+      .filter((element) => element.closest('.contents') === null)
+      .map((element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        const text = element.textContent.trim().slice(0, 30);
+        return [text, ...[x, y + scrollY, width, height].map(Math.round)].join(' ');
+      }),
   );
 }
 
@@ -36,6 +43,9 @@ for (const width of [320, 1280]) {
     await expect(page.getByRole('contentinfo')).toBeVisible();
     await expect(markAsRead(page)).toBeHidden();
     await page.evaluate(() => document.fonts.ready);
+    await expect(sectionList(page).getByText('On this page')).toBeVisible({
+      visible: width < 1248,
+    });
     const before = await layout(page);
 
     // The reader is halfway down with some text selected, and neither may be lost.
@@ -48,6 +58,7 @@ for (const width of [320, 1280]) {
 
     release();
     await expect(markAsRead(page)).toBeVisible();
+    await expect(sectionList(page).getByText('On this page')).toBeVisible();
     expect(await layout(page)).toEqual(before);
     expect(await page.evaluate(() => scrollY)).toBe(900);
     expect(await page.evaluate(() => getSelection()?.toString())).toBe(selected);
@@ -65,6 +76,7 @@ test.describe('with scripts blocked', () => {
     await expect(page.getByRole('group', { name: 'Example 1, code' })).toContainText('int[]');
     await expect(page.getByRole('link', { name: /^Next lesson: / })).toBeVisible();
     await expect(markAsRead(page)).toBeHidden();
+    await expect(sectionList(page)).toBeHidden();
   });
 });
 
