@@ -68,14 +68,18 @@ function subscribe(onChange: () => void): () => void {
   return () => window.removeEventListener('hashchange', onChange);
 }
 
-/** The address the visitor is at, in the form our links have: `/#/bugs`, or `/` with nothing after it. */
+/**
+ * The address the visitor is at, in the form our links have: `/#/bugs`, `/lessons/java-arrays`, or `/`
+ * for the home page.
+ */
 export function currentAddress(): string {
-  return `/${window.location.hash}`;
+  const { pathname, hash } = window.location;
+  return pathname === '/' || /^#\//.test(hash) ? `/${hash}` : pathname;
 }
 
-/** The current address, kept up to date. */
-export function useAddress(): string {
-  return useSyncExternalStore(subscribe, currentAddress);
+/** The current address, kept up to date. A page that the build writes gives its own to start from. */
+export function useAddress(builtAddress?: string): string {
+  return useSyncExternalStore(subscribe, currentAddress, () => builtAddress ?? currentAddress());
 }
 
 /** Goes to a page as a link would, with a step for the Back button. */

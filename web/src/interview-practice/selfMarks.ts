@@ -19,6 +19,11 @@ export function loadMarks(store: KeyValueStore): SelfMarks {
   return { had: loadIds(store, keys.had), again: loadIds(store, keys.again) };
 }
 
+export function hasMarks(store: KeyValueStore): boolean {
+  const { had, again } = loadMarks(store);
+  return had.length > 0 || again.length > 0;
+}
+
 export function saveMarks(store: KeyValueStore, marks: SelfMarks): void {
   saveIds(store, keys.had, marks.had);
   saveIds(store, keys.again, marks.again);
