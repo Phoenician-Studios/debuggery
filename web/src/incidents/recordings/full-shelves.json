@@ -1,0 +1,1962 @@
+{
+  "id": "full-shelves",
+  "title": "The shop says sold out, but the shelves are full",
+  "stack": "Node, TypeScript, SQLite, a message queue",
+  "difficulty": "hard",
+  "topics": [
+    "message queues",
+    "crashes"
+  ],
+  "concepts": [
+    "message-queues",
+    "idempotency"
+  ],
+  "minutes": 20,
+  "alert": {
+    "from": "Rafi, warehouse",
+    "at": "2026-12-09T13:40:00Z",
+    "message": "The website says Earl Grey, Chamomile and Oolong are sold out, but I'm looking at 10, 12 and 16 boxes of them. I counted every tea on Monday evening and typed in the numbers myself, so they were right then. Some teas still match the shelf. The ones that don't are always too low, never too high. Is something selling our tea twice?"
+  },
+  "guide": {
+    "logs": "What the worker wrote down on Tuesday and Wednesday, oldest first. The worker is a program that gets new orders ready to pack. Orders reach it as messages from a queue, and delivery says how many times the queue has given out that message. exit_code=137 means the computer stopped the worker for using too much memory, which happens above 512 MB.",
+    "filterExample": "An order number, or worker",
+    "database": "What was saved, and the queue's own record. Click an order number to see everything about it."
+  },
+  "hints": [
+    "Start with Oolong. Take its orders off Monday's count and compare that with boxes_now. How many boxes are missing, and is there an order for exactly that many?",
+    "Follow that order through the logs. Then follow T-507, which came in the same moment, was given out twice as well, and has a right count. How far had the worker got with each of them when it stopped?",
+    "Open src/worker.ts and go through the steps for one order. Suppose the worker stops while it makes the labels, and a new one starts again from the top. Which step should not happen a second time?"
+  ],
+  "fixes": [
+    {
+      "id": "count-once",
+      "summary": "Save the order's number together with the new stock, in one transaction. If the number is already there, leave the stock alone and go on with the labels.",
+      "snippet": "BEGIN;\nINSERT OR IGNORE INTO counted_orders VALUES (:order);\n-- only if that added a row:\nUPDATE stock SET boxes_now = boxes_now - :boxes\n  WHERE tea = :tea;\nCOMMIT;",
+      "correct": true,
+      "result": "The worker can stop anywhere now. Either the number and the stock were both saved or neither was. And because the number has to be unique, it even works when two workers get the same message at the same moment.",
+      "tests": [
+        {
+          "name": "when the worker stops halfway through an order, the stock goes down once",
+          "passed": true
+        },
+        {
+          "name": "when the worker stops halfway through an order, the labels still get made",
+          "passed": true
+        },
+        {
+          "name": "an order that was still waiting when the worker stopped is counted",
+          "passed": true
+        },
+        {
+          "name": "a stop just before the message is confirmed does not count the order twice",
+          "passed": true
+        },
+        {
+          "name": "two orders for the same tea and the same number of boxes both count",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "confirm-first",
+      "summary": "Confirm the message before doing the work, so the queue never gives it out again.",
+      "snippet": "await queue.confirm(message.id);\nstock.take(order.tea, order.boxes);\nawait labels.make(order);",
+      "correct": false,
+      "result": "The stock would be right, but the order would be lost. When the worker stops halfway, the queue thinks it's done, nobody makes the labels, and the first to notice is the customer. This is called at-most-once delivery: never twice, sometimes not at all.",
+      "tests": [
+        {
+          "name": "when the worker stops halfway through an order, the labels still get made",
+          "passed": false
+        },
+        {
+          "name": "when the worker stops halfway through an order, the stock goes down once",
+          "passed": true
+        },
+        {
+          "name": "an order that was still waiting when the worker stopped is counted",
+          "passed": true
+        },
+        {
+          "name": "a stop just before the message is confirmed does not count the order twice",
+          "passed": true
+        },
+        {
+          "name": "two orders for the same tea and the same number of boxes both count",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "first-delivery-only",
+      "summary": "Only lower the stock the first time the queue gives out a message.",
+      "snippet": "if (message.delivery === 1) {\n  stock.take(order.tea, order.boxes);\n}",
+      "correct": false,
+      "result": "A second delivery doesn't mean the first one got anywhere. T-507 was still waiting its turn when the worker stopped, so its boxes would never be counted, and the website would sell tea that isn't there.",
+      "tests": [
+        {
+          "name": "an order that was still waiting when the worker stopped is counted",
+          "passed": false
+        },
+        {
+          "name": "when the worker stops halfway through an order, the stock goes down once",
+          "passed": true
+        },
+        {
+          "name": "when the worker stops halfway through an order, the labels still get made",
+          "passed": true
+        },
+        {
+          "name": "a stop just before the message is confirmed does not count the order twice",
+          "passed": true
+        },
+        {
+          "name": "two orders for the same tea and the same number of boxes both count",
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "stock-last",
+      "summary": "Undo deploy 315, so the stock goes down after the labels are made.",
+      "snippet": "await labels.make(order);\nstock.take(order.tea, order.boxes);\nawait queue.confirm(message.id);",
+      "correct": false,
+      "result": "The slow step would no longer come in between, so this would happen far less often, and that makes it harder to find. A worker that stops between the last two lines still counts the order twice.",
+      "tests": [
+        {
+          "name": "a stop just before the message is confirmed does not count the order twice",
+          "passed": false
+        },
+        {
+          "name": "when the worker stops halfway through an order, the stock goes down once",
+          "passed": true
+        },
+        {
+          "name": "when the worker stops halfway through an order, the labels still get made",
+          "passed": true
+        },
+        {
+          "name": "an order that was still waiting when the worker stopped is counted",
+          "passed": true
+        },
+        {
+          "name": "two orders for the same tea and the same number of boxes both count",
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "preventions": [
+    {
+      "id": "stop-everywhere-test",
+      "summary": "Add a test that stops the worker after every step, starts a new one, and checks the stock and the labels.",
+      "worth": "best",
+      "tradeoff": "The queue says that messages can arrive more than once, and no test ever tried it. This one would have failed on the first day, and it also covers the step somebody adds next year. It needs a stand-in for the queue that gives messages out again, which is an afternoon's work."
+    },
+    {
+      "id": "nightly-check",
+      "summary": "Every night, compare the stock with the last count minus the orders, and send an alert when they differ.",
+      "worth": "helps",
+      "tradeoff": "It would have found Oolong on Tuesday night, before a tea was sold out by mistake. It finds any cause, including ones nobody has thought of. But the number has been wrong for hours by then, and somebody still has to work out why."
+    },
+    {
+      "id": "more-memory",
+      "summary": "Give the worker twice the memory.",
+      "worth": "weak",
+      "tradeoff": "It would run out less than half as often, but it still would, because the sheets are never thrown away. And the first wrong count came from a deploy, not from the memory. Every deploy stops the worker, and some of them will catch it halfway."
+    },
+    {
+      "id": "exactly-once",
+      "summary": "Move to a queue that promises to deliver every message exactly once.",
+      "worth": "weak",
+      "tradeoff": "That promise covers what happens inside the queue. It can't know that the worker had already lowered the stock in our database when it stopped. It would be a lot of work, and the gap would still be there."
+    }
+  ],
+  "impact": "The website counted 88 boxes too few. It called three teas sold out while 38 boxes of them were on the shelf.",
+  "explanation": "For each order the worker lowers the stock, makes the labels and then confirms the message, which is called an acknowledgement. If it stops before that, the queue can't know how far it got, so it gives the message out again. That's a redelivery.\n\nMost queues work this way, and it's called at-least-once delivery: no message is lost, but some arrive twice. The next worker started from the top and lowered the stock a second time. That happened to four orders.\n\nThe orders behind them in line were redelivered too. The worker hadn't started on those, so they were counted once.\n\nIf you noticed the memory, you were right. Deploy 317 keeps every label sheet and never lets go, which is a memory leak. It's a second bug, and it stopped the worker three times on Wednesday. But Tuesday's stop was an ordinary deploy, and the stock was wrong after that one too.",
+  "bestPractice": "With at-least-once delivery, every step has to be safe to run again. A worker like that is called an idempotent consumer. Making the labels already is safe, because a second sheet replaces the first. Taking 16 off a number isn't.\n\nFor a step like that, save the order's number in the same transaction as the change, in a column with a unique constraint, and let the database refuse the second one. If you look first and save later, two workers can both look before either has saved.",
+  "timeline": [
+    {
+      "at": "2026-12-08T07:50:00Z",
+      "text": "Deploy 315 moves the stock ahead of the labels, so the website is up to date a few seconds sooner."
+    },
+    {
+      "at": "2026-12-08T14:05:00Z",
+      "text": "Deploy 317 stops the worker while it makes the labels for T-506. Its 16 boxes of Oolong are already off the stock."
+    },
+    {
+      "at": "2026-12-08T14:14:55Z",
+      "text": "The queue gives out T-506 again, and the next worker takes off another 16."
+    },
+    {
+      "at": "2026-12-09T08:45:40Z",
+      "text": "The worker has kept every label sheet since deploy 317 and runs out of memory in the middle of T-512. That's 12 boxes of Chamomile."
+    },
+    {
+      "at": "2026-12-09T11:40:19Z",
+      "text": "It runs out again, during T-519. Assam is now 24 boxes too low, but nobody notices, because it isn't sold out."
+    },
+    {
+      "at": "2026-12-09T12:51:00Z",
+      "text": "And again, during T-522. Earl Grey goes to 26 below zero."
+    },
+    {
+      "at": "2026-12-09T13:40:00Z",
+      "text": "Rafi looks at the website, and then at the shelf."
+    }
+  ],
+  "lessons": [
+    "system-queues",
+    "system-idempotency"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "src/worker.ts",
+      "lines": [
+        "import { messagesPerVisit } from './config.ts';",
+        "import type { Labels } from './labels.ts';",
+        "import type { Log } from './log.ts';",
+        "import type { Orders } from './orders.ts';",
+        "import type { Message, Queue } from './queue.ts';",
+        "import type { Stock } from './stock.ts';",
+        "",
+        "export interface WorkerDeps {",
+        "  queue: Queue;",
+        "  orders: Orders;",
+        "  stock: Stock;",
+        "  labels: Labels;",
+        "  log: Log;",
+        "}",
+        "",
+        "/** Gets new orders ready for the packers. There's always one of these running. */",
+        "export class Worker {",
+        "  private readonly deps: WorkerDeps;",
+        "",
+        "  constructor(deps: WorkerDeps) {",
+        "    this.deps = deps;",
+        "  }",
+        "",
+        "  async run(): Promise<never> {",
+        "    const { queue, log } = this.deps;",
+        "    while (true) {",
+        "      const messages = await queue.receive(messagesPerVisit);",
+        "      for (const { id, orderId, delivery } of messages) {",
+        "        log.info('message received', { message: id, order: orderId, delivery });",
+        "      }",
+        "      for (const message of messages) await this.prepare(message);",
+        "    }",
+        "  }",
+        "",
+        "  private async prepare(message: Message): Promise<void> {",
+        "    const { queue, orders, stock, labels, log } = this.deps;",
+        "    const order = orders.get(message.orderId);",
+        "",
+        "    stock.take(order.tea, order.boxes);",
+        "    await labels.make(order);",
+        "",
+        "    await queue.confirm(message.id);",
+        "    log.info('message confirmed', { message: message.id, order: order.id });",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/stock.ts",
+      "lines": [
+        "import type { DatabaseSync } from 'node:sqlite';",
+        "",
+        "/** How many boxes of each tea we have. The website shows these numbers. */",
+        "export class Stock {",
+        "  private readonly db: DatabaseSync;",
+        "",
+        "  constructor(db: DatabaseSync) {",
+        "    this.db = db;",
+        "  }",
+        "",
+        "  /** Sets a tea to what somebody counted on the shelf. */",
+        "  count(tea: string, boxes: number): void {",
+        "    this.db.prepare('INSERT INTO stock VALUES (?, ?, ?)').run(tea, boxes, boxes);",
+        "  }",
+        "",
+        "  take(tea: string, boxes: number): void {",
+        "    this.db.prepare('UPDATE stock SET boxes_now = boxes_now - ? WHERE tea = ?').run(boxes, tea);",
+        "  }",
+        "",
+        "  boxesOf(tea: string): number {",
+        "    const row = this.db.prepare('SELECT boxes_now AS boxes FROM stock WHERE tea = ?').get(tea);",
+        "    if (!row) throw new Error(`We don't sell ${tea}`);",
+        "    return Number(row.boxes);",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/labels.ts",
+      "lines": [
+        "import type { DatabaseSync } from 'node:sqlite';",
+        "import type { Clock } from './clock.ts';",
+        "import type { Log } from './log.ts';",
+        "import type { Order } from './orders.ts';",
+        "",
+        "/** A page for the printer with a label for every box, photo included. */",
+        "export interface LabelSheet {",
+        "  labels: number;",
+        "  megabytes: number;",
+        "}",
+        "",
+        "export interface LabelsDeps {",
+        "  db: DatabaseSync;",
+        "  clock: Clock;",
+        "  log: Log;",
+        "  /** Draws a sheet, which takes about half a second for each box. */",
+        "  draw: (order: Order) => Promise<LabelSheet>;",
+        "  /** How much memory the worker is using. */",
+        "  memoryMb: () => number;",
+        "  /** The sheets made so far, by order. */",
+        "  sheets: Map<string, LabelSheet>;",
+        "}",
+        "",
+        "/** Makes the labels that the packers stick on the boxes. */",
+        "export class Labels {",
+        "  private readonly deps: LabelsDeps;",
+        "",
+        "  constructor(deps: LabelsDeps) {",
+        "    this.deps = deps;",
+        "  }",
+        "",
+        "  async make(order: Order): Promise<void> {",
+        "    const { db, clock, log, draw, memoryMb, sheets } = this.deps;",
+        "    const sheet = await draw(order);",
+        "    sheets.set(order.id, sheet);",
+        "    db.prepare('INSERT OR REPLACE INTO label_sheets VALUES (?, ?, ?)').run(",
+        "      order.id,",
+        "      sheet.labels,",
+        "      clock.now().toISOString(),",
+        "    );",
+        "    log.info('labels ready', { order: order.id, labels: sheet.labels, memory_mb: memoryMb() });",
+        "  }",
+        "",
+        "  /** For when the printer eats a page. */",
+        "  async reprint(order: Order): Promise<LabelSheet> {",
+        "    return this.deps.sheets.get(order.id) ?? this.deps.draw(order);",
+        "  }",
+        "}"
+      ]
+    },
+    {
+      "path": "src/queue.ts",
+      "lines": [
+        "/** One order that has to be packed. */",
+        "export interface Message {",
+        "  id: string;",
+        "  orderId: string;",
+        "  /** 1 the first time the queue gives this message out, 2 the next time, and so on. */",
+        "  delivery: number;",
+        "}",
+        "",
+        "/**",
+        " * The queue service we rent. It promises that every message arrives at least once.",
+        " *",
+        " * A message stays in the queue until somebody confirms it. If that doesn't happen in time,",
+        " * the queue assumes the worker is gone and gives the message out again.",
+        " */",
+        "export interface Queue {",
+        "  /** Waits until there are messages, then gives out as many as there are, up to `max`. */",
+        "  receive(max: number): Promise<Message[]>;",
+        "",
+        "  /** Takes a message out of the queue for good. */",
+        "  confirm(messageId: string): Promise<void>;",
+        "}"
+      ]
+    },
+    {
+      "path": "src/config.ts",
+      "lines": [
+        "/** How many messages the worker fetches from the queue at a time. */",
+        "export const messagesPerVisit = 5;",
+        "",
+        "/** How long the queue waits for a message to be confirmed before it gives it out again. */",
+        "export const giveAgainAfterMs = 2 * 60_000;"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/worker.ts",
+    "line": 39
+  },
+  "leads": [
+    {
+      "file": "src/config.ts",
+      "line": 5,
+      "reply": "The queue did what it promises: nobody confirmed the message, so it gave it out again. This only decides how soon. T-506 was counted twice on Tuesday, when the wait was still 10 minutes."
+    },
+    {
+      "file": "src/worker.ts",
+      "line": 42,
+      "reply": "Confirming at the end is right. If the worker confirmed first and then stopped, nobody would ever make the labels. What has already happened when a worker stops just before this line?"
+    },
+    {
+      "file": "src/worker.ts",
+      "line": 40,
+      "reply": "This is the slow step, so it's where the worker usually is when it stops. The labels get made again the next time, and that does no harm, because the new page replaces the old one. Is that true for every step?"
+    },
+    {
+      "file": "src/labels.ts",
+      "line": 35,
+      "reply": "You found why the worker keeps running out of memory, and that needs fixing too. But Oolong has been wrong since Tuesday, when the worker was stopped to put this very line live. A worker can stop for many reasons, and the stock should survive all of them."
+    },
+    {
+      "file": "src/stock.ts",
+      "line": 17,
+      "reply": "This does what it's told: it takes the boxes off once, each time it's called. Who calls it, and could that happen more than once for the same order?"
+    }
+  ],
+  "logs": [
+    {
+      "at": "2026-12-08T07:50:00.000Z",
+      "level": "info",
+      "message": "worker started",
+      "fields": {
+        "memory_mb": 110
+      }
+    },
+    {
+      "at": "2026-12-08T08:30:12.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-71",
+        "order": "T-501",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-08T08:30:12.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-72",
+        "order": "T-502",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-08T08:30:12.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-73",
+        "order": "T-503",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-08T08:30:18.000Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-501",
+        "labels": 12,
+        "memory_mb": 110
+      }
+    },
+    {
+      "at": "2026-12-08T08:30:18.040Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-71",
+        "order": "T-501"
+      }
+    },
+    {
+      "at": "2026-12-08T08:30:23.040Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-502",
+        "labels": 10,
+        "memory_mb": 110
+      }
+    },
+    {
+      "at": "2026-12-08T08:30:23.080Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-72",
+        "order": "T-502"
+      }
+    },
+    {
+      "at": "2026-12-08T08:30:33.080Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-503",
+        "labels": 20,
+        "memory_mb": 110
+      }
+    },
+    {
+      "at": "2026-12-08T08:30:33.120Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-73",
+        "order": "T-503"
+      }
+    },
+    {
+      "at": "2026-12-08T09:40:00.000Z",
+      "level": "info",
+      "message": "worker stopped",
+      "fields": {
+        "reason": "deploy"
+      }
+    },
+    {
+      "at": "2026-12-08T09:40:05.000Z",
+      "level": "info",
+      "message": "worker started",
+      "fields": {
+        "memory_mb": 110
+      }
+    },
+    {
+      "at": "2026-12-08T10:15:40.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-74",
+        "order": "T-504",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-08T10:15:40.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-75",
+        "order": "T-505",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-08T10:15:44.000Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-504",
+        "labels": 8,
+        "memory_mb": 110
+      }
+    },
+    {
+      "at": "2026-12-08T10:15:44.040Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-74",
+        "order": "T-504"
+      }
+    },
+    {
+      "at": "2026-12-08T10:15:47.040Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-505",
+        "labels": 6,
+        "memory_mb": 110
+      }
+    },
+    {
+      "at": "2026-12-08T10:15:47.080Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-75",
+        "order": "T-505"
+      }
+    },
+    {
+      "at": "2026-12-08T14:04:55.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-76",
+        "order": "T-506",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-08T14:04:55.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-77",
+        "order": "T-507",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-08T14:04:55.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-78",
+        "order": "T-508",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-08T14:05:00.000Z",
+      "level": "info",
+      "message": "worker stopped",
+      "fields": {
+        "reason": "deploy"
+      }
+    },
+    {
+      "at": "2026-12-08T14:05:05.000Z",
+      "level": "info",
+      "message": "worker started",
+      "fields": {
+        "memory_mb": 110
+      }
+    },
+    {
+      "at": "2026-12-08T14:14:55.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-76",
+        "order": "T-506",
+        "delivery": 2
+      }
+    },
+    {
+      "at": "2026-12-08T14:14:55.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-77",
+        "order": "T-507",
+        "delivery": 2
+      }
+    },
+    {
+      "at": "2026-12-08T14:14:55.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-78",
+        "order": "T-508",
+        "delivery": 2
+      }
+    },
+    {
+      "at": "2026-12-08T14:15:03.000Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-506",
+        "labels": 16,
+        "memory_mb": 190
+      }
+    },
+    {
+      "at": "2026-12-08T14:15:03.040Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-76",
+        "order": "T-506"
+      }
+    },
+    {
+      "at": "2026-12-08T14:15:08.040Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-507",
+        "labels": 10,
+        "memory_mb": 240
+      }
+    },
+    {
+      "at": "2026-12-08T14:15:08.080Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-77",
+        "order": "T-507"
+      }
+    },
+    {
+      "at": "2026-12-08T14:15:12.080Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-508",
+        "labels": 8,
+        "memory_mb": 280
+      }
+    },
+    {
+      "at": "2026-12-08T14:15:12.120Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-78",
+        "order": "T-508"
+      }
+    },
+    {
+      "at": "2026-12-08T16:20:08.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-79",
+        "order": "T-509",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-08T16:20:08.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-80",
+        "order": "T-510",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-08T16:20:20.000Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-509",
+        "labels": 24,
+        "memory_mb": 400
+      }
+    },
+    {
+      "at": "2026-12-08T16:20:20.040Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-79",
+        "order": "T-509"
+      }
+    },
+    {
+      "at": "2026-12-08T16:20:23.040Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-510",
+        "labels": 6,
+        "memory_mb": 430
+      }
+    },
+    {
+      "at": "2026-12-08T16:20:23.080Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-80",
+        "order": "T-510"
+      }
+    },
+    {
+      "at": "2026-12-09T08:45:30.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-81",
+        "order": "T-511",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-09T08:45:30.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-82",
+        "order": "T-512",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-09T08:45:30.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-83",
+        "order": "T-513",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-09T08:45:30.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-84",
+        "order": "T-514",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-09T08:45:37.000Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-511",
+        "labels": 14,
+        "memory_mb": 500
+      }
+    },
+    {
+      "at": "2026-12-09T08:45:37.040Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-81",
+        "order": "T-511"
+      }
+    },
+    {
+      "at": "2026-12-09T08:45:40.040Z",
+      "level": "error",
+      "message": "worker stopped",
+      "fields": {
+        "exit_code": 137
+      }
+    },
+    {
+      "at": "2026-12-09T08:45:50.040Z",
+      "level": "info",
+      "message": "worker started",
+      "fields": {
+        "memory_mb": 110
+      }
+    },
+    {
+      "at": "2026-12-09T08:55:30.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-82",
+        "order": "T-512",
+        "delivery": 2
+      }
+    },
+    {
+      "at": "2026-12-09T08:55:30.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-83",
+        "order": "T-513",
+        "delivery": 2
+      }
+    },
+    {
+      "at": "2026-12-09T08:55:30.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-84",
+        "order": "T-514",
+        "delivery": 2
+      }
+    },
+    {
+      "at": "2026-12-09T08:55:36.000Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-512",
+        "labels": 12,
+        "memory_mb": 170
+      }
+    },
+    {
+      "at": "2026-12-09T08:55:36.040Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-82",
+        "order": "T-512"
+      }
+    },
+    {
+      "at": "2026-12-09T08:55:40.040Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-513",
+        "labels": 8,
+        "memory_mb": 210
+      }
+    },
+    {
+      "at": "2026-12-09T08:55:40.080Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-83",
+        "order": "T-513"
+      }
+    },
+    {
+      "at": "2026-12-09T08:55:44.580Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-514",
+        "labels": 9,
+        "memory_mb": 255
+      }
+    },
+    {
+      "at": "2026-12-09T08:55:44.620Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-84",
+        "order": "T-514"
+      }
+    },
+    {
+      "at": "2026-12-09T10:30:00.000Z",
+      "level": "info",
+      "message": "worker stopped",
+      "fields": {
+        "reason": "deploy"
+      }
+    },
+    {
+      "at": "2026-12-09T10:30:05.000Z",
+      "level": "info",
+      "message": "worker started",
+      "fields": {
+        "memory_mb": 110
+      }
+    },
+    {
+      "at": "2026-12-09T11:05:17.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-85",
+        "order": "T-515",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-09T11:05:17.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-86",
+        "order": "T-516",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-09T11:05:30.000Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-515",
+        "labels": 26,
+        "memory_mb": 240
+      }
+    },
+    {
+      "at": "2026-12-09T11:05:30.040Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-85",
+        "order": "T-515"
+      }
+    },
+    {
+      "at": "2026-12-09T11:05:45.040Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-516",
+        "labels": 30,
+        "memory_mb": 390
+      }
+    },
+    {
+      "at": "2026-12-09T11:05:45.080Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-86",
+        "order": "T-516"
+      }
+    },
+    {
+      "at": "2026-12-09T11:40:02.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-87",
+        "order": "T-517",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-09T11:40:02.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-88",
+        "order": "T-518",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-09T11:40:02.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-89",
+        "order": "T-519",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-09T11:40:02.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-90",
+        "order": "T-520",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-09T11:40:11.000Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-517",
+        "labels": 18,
+        "memory_mb": 480
+      }
+    },
+    {
+      "at": "2026-12-09T11:40:11.040Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-87",
+        "order": "T-517"
+      }
+    },
+    {
+      "at": "2026-12-09T11:40:13.540Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-518",
+        "labels": 5,
+        "memory_mb": 505
+      }
+    },
+    {
+      "at": "2026-12-09T11:40:13.580Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-88",
+        "order": "T-518"
+      }
+    },
+    {
+      "at": "2026-12-09T11:40:19.580Z",
+      "level": "error",
+      "message": "worker stopped",
+      "fields": {
+        "exit_code": 137
+      }
+    },
+    {
+      "at": "2026-12-09T11:40:29.580Z",
+      "level": "info",
+      "message": "worker started",
+      "fields": {
+        "memory_mb": 110
+      }
+    },
+    {
+      "at": "2026-12-09T11:42:02.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-89",
+        "order": "T-519",
+        "delivery": 2
+      }
+    },
+    {
+      "at": "2026-12-09T11:42:02.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-90",
+        "order": "T-520",
+        "delivery": 2
+      }
+    },
+    {
+      "at": "2026-12-09T11:42:14.000Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-519",
+        "labels": 24,
+        "memory_mb": 230
+      }
+    },
+    {
+      "at": "2026-12-09T11:42:14.040Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-89",
+        "order": "T-519"
+      }
+    },
+    {
+      "at": "2026-12-09T11:42:19.040Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-520",
+        "labels": 10,
+        "memory_mb": 280
+      }
+    },
+    {
+      "at": "2026-12-09T11:42:19.080Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-90",
+        "order": "T-520"
+      }
+    },
+    {
+      "at": "2026-12-09T12:50:44.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-91",
+        "order": "T-521",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-09T12:50:44.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-92",
+        "order": "T-522",
+        "delivery": 1
+      }
+    },
+    {
+      "at": "2026-12-09T12:50:51.500Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-521",
+        "labels": 15,
+        "memory_mb": 355
+      }
+    },
+    {
+      "at": "2026-12-09T12:50:51.540Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-91",
+        "order": "T-521"
+      }
+    },
+    {
+      "at": "2026-12-09T12:51:00.540Z",
+      "level": "error",
+      "message": "worker stopped",
+      "fields": {
+        "exit_code": 137
+      }
+    },
+    {
+      "at": "2026-12-09T12:51:10.540Z",
+      "level": "info",
+      "message": "worker started",
+      "fields": {
+        "memory_mb": 110
+      }
+    },
+    {
+      "at": "2026-12-09T12:52:44.000Z",
+      "level": "info",
+      "message": "message received",
+      "fields": {
+        "message": "m-92",
+        "order": "T-522",
+        "delivery": 2
+      }
+    },
+    {
+      "at": "2026-12-09T12:53:02.000Z",
+      "level": "info",
+      "message": "labels ready",
+      "fields": {
+        "order": "T-522",
+        "labels": 36,
+        "memory_mb": 290
+      }
+    },
+    {
+      "at": "2026-12-09T12:53:02.040Z",
+      "level": "info",
+      "message": "message confirmed",
+      "fields": {
+        "message": "m-92",
+        "order": "T-522"
+      }
+    }
+  ],
+  "tables": [
+    {
+      "name": "stock",
+      "columns": [
+        "tea",
+        "counted_monday",
+        "boxes_now"
+      ],
+      "rows": [
+        [
+          "Assam",
+          96,
+          18
+        ],
+        [
+          "Chamomile",
+          40,
+          0
+        ],
+        [
+          "Darjeeling",
+          52,
+          22
+        ],
+        [
+          "Earl Grey",
+          120,
+          -26
+        ],
+        [
+          "Oolong",
+          37,
+          0
+        ],
+        [
+          "Rooibos",
+          60,
+          20
+        ],
+        [
+          "Sencha",
+          74,
+          30
+        ]
+      ],
+      "about": "How many boxes there are of each tea: what Rafi counted on Monday evening, and what the website goes by now."
+    },
+    {
+      "name": "orders",
+      "columns": [
+        "id",
+        "tea",
+        "boxes",
+        "placed_at"
+      ],
+      "rows": [
+        [
+          "T-501",
+          "Assam",
+          12,
+          "2026-12-08T08:30:12.000Z"
+        ],
+        [
+          "T-502",
+          "Sencha",
+          10,
+          "2026-12-08T08:30:12.000Z"
+        ],
+        [
+          "T-503",
+          "Earl Grey",
+          20,
+          "2026-12-08T08:30:12.000Z"
+        ],
+        [
+          "T-504",
+          "Rooibos",
+          8,
+          "2026-12-08T10:15:40.000Z"
+        ],
+        [
+          "T-505",
+          "Chamomile",
+          6,
+          "2026-12-08T10:15:40.000Z"
+        ],
+        [
+          "T-506",
+          "Oolong",
+          16,
+          "2026-12-08T14:04:55.000Z"
+        ],
+        [
+          "T-507",
+          "Assam",
+          10,
+          "2026-12-08T14:04:55.000Z"
+        ],
+        [
+          "T-508",
+          "Sencha",
+          8,
+          "2026-12-08T14:04:55.000Z"
+        ],
+        [
+          "T-509",
+          "Earl Grey",
+          24,
+          "2026-12-08T16:20:08.000Z"
+        ],
+        [
+          "T-510",
+          "Darjeeling",
+          6,
+          "2026-12-08T16:20:08.000Z"
+        ],
+        [
+          "T-511",
+          "Rooibos",
+          14,
+          "2026-12-09T08:45:30.000Z"
+        ],
+        [
+          "T-512",
+          "Chamomile",
+          12,
+          "2026-12-09T08:45:30.000Z"
+        ],
+        [
+          "T-513",
+          "Assam",
+          8,
+          "2026-12-09T08:45:30.000Z"
+        ],
+        [
+          "T-514",
+          "Darjeeling",
+          9,
+          "2026-12-09T08:45:30.000Z"
+        ],
+        [
+          "T-515",
+          "Sencha",
+          26,
+          "2026-12-09T11:05:17.000Z"
+        ],
+        [
+          "T-516",
+          "Earl Grey",
+          30,
+          "2026-12-09T11:05:17.000Z"
+        ],
+        [
+          "T-517",
+          "Rooibos",
+          18,
+          "2026-12-09T11:40:02.000Z"
+        ],
+        [
+          "T-518",
+          "Oolong",
+          5,
+          "2026-12-09T11:40:02.000Z"
+        ],
+        [
+          "T-519",
+          "Assam",
+          24,
+          "2026-12-09T11:40:02.000Z"
+        ],
+        [
+          "T-520",
+          "Chamomile",
+          10,
+          "2026-12-09T11:40:02.000Z"
+        ],
+        [
+          "T-521",
+          "Darjeeling",
+          15,
+          "2026-12-09T12:50:44.000Z"
+        ],
+        [
+          "T-522",
+          "Earl Grey",
+          36,
+          "2026-12-09T12:50:44.000Z"
+        ]
+      ],
+      "about": "Every order since the count. All of them were packed and sent once."
+    },
+    {
+      "name": "label_sheets",
+      "columns": [
+        "order_id",
+        "labels",
+        "saved_at"
+      ],
+      "rows": [
+        [
+          "T-501",
+          12,
+          "2026-12-08T08:30:18.000Z"
+        ],
+        [
+          "T-502",
+          10,
+          "2026-12-08T08:30:23.040Z"
+        ],
+        [
+          "T-503",
+          20,
+          "2026-12-08T08:30:33.080Z"
+        ],
+        [
+          "T-504",
+          8,
+          "2026-12-08T10:15:44.000Z"
+        ],
+        [
+          "T-505",
+          6,
+          "2026-12-08T10:15:47.040Z"
+        ],
+        [
+          "T-506",
+          16,
+          "2026-12-08T14:15:03.000Z"
+        ],
+        [
+          "T-507",
+          10,
+          "2026-12-08T14:15:08.040Z"
+        ],
+        [
+          "T-508",
+          8,
+          "2026-12-08T14:15:12.080Z"
+        ],
+        [
+          "T-509",
+          24,
+          "2026-12-08T16:20:20.000Z"
+        ],
+        [
+          "T-510",
+          6,
+          "2026-12-08T16:20:23.040Z"
+        ],
+        [
+          "T-511",
+          14,
+          "2026-12-09T08:45:37.000Z"
+        ],
+        [
+          "T-512",
+          12,
+          "2026-12-09T08:55:36.000Z"
+        ],
+        [
+          "T-513",
+          8,
+          "2026-12-09T08:55:40.040Z"
+        ],
+        [
+          "T-514",
+          9,
+          "2026-12-09T08:55:44.580Z"
+        ],
+        [
+          "T-515",
+          26,
+          "2026-12-09T11:05:30.000Z"
+        ],
+        [
+          "T-516",
+          30,
+          "2026-12-09T11:05:45.040Z"
+        ],
+        [
+          "T-517",
+          18,
+          "2026-12-09T11:40:11.000Z"
+        ],
+        [
+          "T-518",
+          5,
+          "2026-12-09T11:40:13.540Z"
+        ],
+        [
+          "T-519",
+          24,
+          "2026-12-09T11:42:14.000Z"
+        ],
+        [
+          "T-520",
+          10,
+          "2026-12-09T11:42:19.040Z"
+        ],
+        [
+          "T-521",
+          15,
+          "2026-12-09T12:50:51.500Z"
+        ],
+        [
+          "T-522",
+          36,
+          "2026-12-09T12:53:02.000Z"
+        ]
+      ],
+      "about": "The page of labels for each order, with one label for every box."
+    },
+    {
+      "name": "queue_deliveries",
+      "columns": [
+        "message",
+        "order_id",
+        "delivery",
+        "given_at",
+        "confirmed_at"
+      ],
+      "rows": [
+        [
+          "m-71",
+          "T-501",
+          1,
+          "2026-12-08T08:30:12.000Z",
+          "2026-12-08T08:30:18.040Z"
+        ],
+        [
+          "m-72",
+          "T-502",
+          1,
+          "2026-12-08T08:30:12.000Z",
+          "2026-12-08T08:30:23.080Z"
+        ],
+        [
+          "m-73",
+          "T-503",
+          1,
+          "2026-12-08T08:30:12.000Z",
+          "2026-12-08T08:30:33.120Z"
+        ],
+        [
+          "m-74",
+          "T-504",
+          1,
+          "2026-12-08T10:15:40.000Z",
+          "2026-12-08T10:15:44.040Z"
+        ],
+        [
+          "m-75",
+          "T-505",
+          1,
+          "2026-12-08T10:15:40.000Z",
+          "2026-12-08T10:15:47.080Z"
+        ],
+        [
+          "m-76",
+          "T-506",
+          1,
+          "2026-12-08T14:04:55.000Z",
+          null
+        ],
+        [
+          "m-77",
+          "T-507",
+          1,
+          "2026-12-08T14:04:55.000Z",
+          null
+        ],
+        [
+          "m-78",
+          "T-508",
+          1,
+          "2026-12-08T14:04:55.000Z",
+          null
+        ],
+        [
+          "m-76",
+          "T-506",
+          2,
+          "2026-12-08T14:14:55.000Z",
+          "2026-12-08T14:15:03.040Z"
+        ],
+        [
+          "m-77",
+          "T-507",
+          2,
+          "2026-12-08T14:14:55.000Z",
+          "2026-12-08T14:15:08.080Z"
+        ],
+        [
+          "m-78",
+          "T-508",
+          2,
+          "2026-12-08T14:14:55.000Z",
+          "2026-12-08T14:15:12.120Z"
+        ],
+        [
+          "m-79",
+          "T-509",
+          1,
+          "2026-12-08T16:20:08.000Z",
+          "2026-12-08T16:20:20.040Z"
+        ],
+        [
+          "m-80",
+          "T-510",
+          1,
+          "2026-12-08T16:20:08.000Z",
+          "2026-12-08T16:20:23.080Z"
+        ],
+        [
+          "m-81",
+          "T-511",
+          1,
+          "2026-12-09T08:45:30.000Z",
+          "2026-12-09T08:45:37.040Z"
+        ],
+        [
+          "m-82",
+          "T-512",
+          1,
+          "2026-12-09T08:45:30.000Z",
+          null
+        ],
+        [
+          "m-83",
+          "T-513",
+          1,
+          "2026-12-09T08:45:30.000Z",
+          null
+        ],
+        [
+          "m-84",
+          "T-514",
+          1,
+          "2026-12-09T08:45:30.000Z",
+          null
+        ],
+        [
+          "m-82",
+          "T-512",
+          2,
+          "2026-12-09T08:55:30.000Z",
+          "2026-12-09T08:55:36.040Z"
+        ],
+        [
+          "m-83",
+          "T-513",
+          2,
+          "2026-12-09T08:55:30.000Z",
+          "2026-12-09T08:55:40.080Z"
+        ],
+        [
+          "m-84",
+          "T-514",
+          2,
+          "2026-12-09T08:55:30.000Z",
+          "2026-12-09T08:55:44.620Z"
+        ],
+        [
+          "m-85",
+          "T-515",
+          1,
+          "2026-12-09T11:05:17.000Z",
+          "2026-12-09T11:05:30.040Z"
+        ],
+        [
+          "m-86",
+          "T-516",
+          1,
+          "2026-12-09T11:05:17.000Z",
+          "2026-12-09T11:05:45.080Z"
+        ],
+        [
+          "m-87",
+          "T-517",
+          1,
+          "2026-12-09T11:40:02.000Z",
+          "2026-12-09T11:40:11.040Z"
+        ],
+        [
+          "m-88",
+          "T-518",
+          1,
+          "2026-12-09T11:40:02.000Z",
+          "2026-12-09T11:40:13.580Z"
+        ],
+        [
+          "m-89",
+          "T-519",
+          1,
+          "2026-12-09T11:40:02.000Z",
+          null
+        ],
+        [
+          "m-90",
+          "T-520",
+          1,
+          "2026-12-09T11:40:02.000Z",
+          null
+        ],
+        [
+          "m-89",
+          "T-519",
+          2,
+          "2026-12-09T11:42:02.000Z",
+          "2026-12-09T11:42:14.040Z"
+        ],
+        [
+          "m-90",
+          "T-520",
+          2,
+          "2026-12-09T11:42:02.000Z",
+          "2026-12-09T11:42:19.080Z"
+        ],
+        [
+          "m-91",
+          "T-521",
+          1,
+          "2026-12-09T12:50:44.000Z",
+          "2026-12-09T12:50:51.540Z"
+        ],
+        [
+          "m-92",
+          "T-522",
+          1,
+          "2026-12-09T12:50:44.000Z",
+          null
+        ],
+        [
+          "m-92",
+          "T-522",
+          2,
+          "2026-12-09T12:52:44.000Z",
+          "2026-12-09T12:53:02.040Z"
+        ]
+      ],
+      "about": "The queue's own record of each time it gave out a message, and when the worker confirmed it. confirmed_at is null if that never happened."
+    }
+  ],
+  "deploys": [
+    {
+      "id": "315",
+      "title": "Show the new stock on the website sooner",
+      "author": "Emil",
+      "at": "2026-12-08T07:50:00Z",
+      "changes": [
+        {
+          "path": "src/worker.ts",
+          "lines": [
+            "@@ -36,8 +36,8 @@ export class Worker {",
+            "     const { queue, orders, stock, labels, log } = this.deps;",
+            "     const order = orders.get(message.orderId);",
+            " ",
+            "-    await labels.make(order);",
+            "     stock.take(order.tea, order.boxes);",
+            "+    await labels.make(order);",
+            " ",
+            "     await queue.confirm(message.id);",
+            "     log.info('message confirmed', { message: message.id, order: order.id });"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "316",
+      "title": "Say when only a few boxes are left",
+      "author": "Emil",
+      "at": "2026-12-08T09:40:00Z",
+      "changes": [
+        {
+          "path": "src/website.ts",
+          "lines": [
+            "@@ -1,5 +1,6 @@",
+            " /** What the website says about a tea. */",
+            " export function stockText(boxes: number): string {",
+            "   if (boxes <= 0) return 'Sold out';",
+            "+  if (boxes < 10) return `Only ${boxes} left`;",
+            "   return 'In stock';",
+            " }"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "317",
+      "title": "Keep label sheets, so a reprint is instant",
+      "author": "Noor",
+      "at": "2026-12-08T14:05:00Z",
+      "changes": [
+        {
+          "path": "src/labels.ts",
+          "lines": [
+            "@@ -17,6 +17,8 @@ export interface LabelsDeps {",
+            "   draw: (order: Order) => Promise<LabelSheet>;",
+            "   /** How much memory the worker is using. */",
+            "   memoryMb: () => number;",
+            "+  /** The sheets made so far, by order. */",
+            "+  sheets: Map<string, LabelSheet>;",
+            " }",
+            " ",
+            " /** Makes the labels that the packers stick on the boxes. */",
+            "@@ -28,8 +30,9 @@ export class Labels {",
+            "   }",
+            " ",
+            "   async make(order: Order): Promise<void> {",
+            "-    const { db, clock, log, draw, memoryMb } = this.deps;",
+            "+    const { db, clock, log, draw, memoryMb, sheets } = this.deps;",
+            "     const sheet = await draw(order);",
+            "+    sheets.set(order.id, sheet);",
+            "     db.prepare('INSERT OR REPLACE INTO label_sheets VALUES (?, ?, ?)').run(",
+            "       order.id,",
+            "       sheet.labels,",
+            "@@ -40,6 +43,6 @@ export class Labels {",
+            " ",
+            "   /** For when the printer eats a page. */",
+            "   async reprint(order: Order): Promise<LabelSheet> {",
+            "-    return this.deps.draw(order);",
+            "+    return this.deps.sheets.get(order.id) ?? this.deps.draw(order);",
+            "   }",
+            " }"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "318",
+      "title": "Try a message again after 2 minutes instead of 10",
+      "author": "Noor",
+      "at": "2026-12-09T10:30:00Z",
+      "changes": [
+        {
+          "path": "src/config.ts",
+          "lines": [
+            "@@ -2,4 +2,4 @@",
+            " export const messagesPerVisit = 5;",
+            " ",
+            " /** How long the queue waits for a message to be confirmed before it gives it out again. */",
+            "-export const giveAgainAfterMs = 10 * 60_000;",
+            "+export const giveAgainAfterMs = 2 * 60_000;"
+          ]
+        }
+      ]
+    }
+  ],
+  "fixDiff": [
+    {
+      "path": "src/database.ts",
+      "lines": [
+        "@@ -13,6 +13,9 @@ export function createTables(db: DatabaseSync): void {",
+        "       boxes INTEGER NOT NULL,",
+        "       placed_at TEXT NOT NULL",
+        "     );",
+        "+    CREATE TABLE counted_orders (",
+        "+      order_id TEXT PRIMARY KEY",
+        "+    );",
+        "     CREATE TABLE label_sheets (",
+        "       order_id TEXT PRIMARY KEY,",
+        "       labels INTEGER NOT NULL,"
+      ]
+    },
+    {
+      "path": "src/stock.ts",
+      "lines": [
+        "@@ -1,4 +1,5 @@",
+        " import type { DatabaseSync } from 'node:sqlite';",
+        "+import type { Order } from './orders.ts';",
+        " ",
+        " /** How many boxes of each tea we have. The website shows these numbers. */",
+        " export class Stock {",
+        "@@ -13,8 +14,21 @@ export class Stock {",
+        "     this.db.prepare('INSERT INTO stock VALUES (?, ?, ?)').run(tea, boxes, boxes);",
+        "   }",
+        " ",
+        "-  take(tea: string, boxes: number): void {",
+        "-    this.db.prepare('UPDATE stock SET boxes_now = boxes_now - ? WHERE tea = ?').run(boxes, tea);",
+        "+  /** Lowers the stock for an order. Calling it again for the same order changes nothing. */",
+        "+  takeFor({ id, tea, boxes }: Order): void {",
+        "+    this.db.exec('BEGIN');",
+        "+    try {",
+        "+      const { changes } = this.db",
+        "+        .prepare('INSERT OR IGNORE INTO counted_orders VALUES (?)')",
+        "+        .run(id);",
+        "+      if (changes === 1) {",
+        "+        this.db.prepare('UPDATE stock SET boxes_now = boxes_now - ? WHERE tea = ?').run(boxes, tea);",
+        "+      }",
+        "+      this.db.exec('COMMIT');",
+        "+    } catch (error) {",
+        "+      this.db.exec('ROLLBACK');",
+        "+      throw error;",
+        "+    }",
+        "   }",
+        " ",
+        "   boxesOf(tea: string): number {"
+      ]
+    },
+    {
+      "path": "src/worker.ts",
+      "lines": [
+        "@@ -36,7 +36,7 @@ export class Worker {",
+        "     const { queue, orders, stock, labels, log } = this.deps;",
+        "     const order = orders.get(message.orderId);",
+        " ",
+        "-    stock.take(order.tea, order.boxes);",
+        "+    stock.takeFor(order);",
+        "     await labels.make(order);",
+        " ",
+        "     await queue.confirm(message.id);"
+      ]
+    }
+  ]
+}

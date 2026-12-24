@@ -1,0 +1,175 @@
+{
+  "id": "full-shelves",
+  "title": "The shop says sold out, but the shelves are full",
+  "language": "typescript",
+  "stack": "Node, TypeScript, SQLite, a message queue",
+  "difficulty": "hard",
+  "topics": ["message queues", "crashes"],
+  "concepts": ["message-queues", "idempotency"],
+  "minutes": 20,
+  "alert": {
+    "from": "Rafi, warehouse",
+    "at": "2026-12-09T13:40:00Z",
+    "message": "The website says Earl Grey, Chamomile and Oolong are sold out, but I'm looking at 10, 12 and 16 boxes of them. I counted every tea on Monday evening and typed in the numbers myself, so they were right then. Some teas still match the shelf. The ones that don't are always too low, never too high. Is something selling our tea twice?"
+  },
+  "guide": {
+    "logs": "What the worker wrote down on Tuesday and Wednesday, oldest first. The worker is a program that gets new orders ready to pack. Orders reach it as messages from a queue, and delivery says how many times the queue has given out that message. exit_code=137 means the computer stopped the worker for using too much memory, which happens above 512 MB.",
+    "filterExample": "An order number, or worker",
+    "database": "What was saved, and the queue's own record. Click an order number to see everything about it."
+  },
+  "show": ["src/worker.ts", "src/stock.ts", "src/labels.ts", "src/queue.ts", "src/config.ts"],
+  "tables": {
+    "stock": "How many boxes there are of each tea: what Rafi counted on Monday evening, and what the website goes by now.",
+    "orders": "Every order since the count. All of them were packed and sent once.",
+    "label_sheets": "The page of labels for each order, with one label for every box.",
+    "queue_deliveries": "The queue's own record of each time it gave out a message, and when the worker confirmed it. confirmed_at is null if that never happened."
+  },
+  "leads": [
+    {
+      "file": "src/config.ts",
+      "line": "export const giveAgainAfterMs = 2 * 60_000;",
+      "reply": "The queue did what it promises: nobody confirmed the message, so it gave it out again. This only decides how soon. T-506 was counted twice on Tuesday, when the wait was still 10 minutes."
+    },
+    {
+      "file": "src/worker.ts",
+      "line": "await queue.confirm(message.id);",
+      "reply": "Confirming at the end is right. If the worker confirmed first and then stopped, nobody would ever make the labels. What has already happened when a worker stops just before this line?"
+    },
+    {
+      "file": "src/worker.ts",
+      "line": "await labels.make(order);",
+      "reply": "This is the slow step, so it's where the worker usually is when it stops. The labels get made again the next time, and that does no harm, because the new page replaces the old one. Is that true for every step?"
+    },
+    {
+      "file": "src/labels.ts",
+      "line": "sheets.set(order.id, sheet);",
+      "reply": "You found why the worker keeps running out of memory, and that needs fixing too. But Oolong has been wrong since Tuesday, when the worker was stopped to put this very line live. A worker can stop for many reasons, and the stock should survive all of them."
+    },
+    {
+      "file": "src/stock.ts",
+      "line": "this.db.prepare('UPDATE stock SET boxes_now = boxes_now - ? WHERE tea = ?').run(boxes, tea);",
+      "reply": "This does what it's told: it takes the boxes off once, each time it's called. Who calls it, and could that happen more than once for the same order?"
+    }
+  ],
+  "deploys": [
+    {
+      "id": "315",
+      "title": "Show the new stock on the website sooner",
+      "author": "Emil",
+      "at": "2026-12-08T07:50:00Z"
+    },
+    {
+      "id": "316",
+      "title": "Say when only a few boxes are left",
+      "author": "Emil",
+      "at": "2026-12-08T09:40:00Z"
+    },
+    {
+      "id": "317",
+      "title": "Keep label sheets, so a reprint is instant",
+      "author": "Noor",
+      "at": "2026-12-08T14:05:00Z"
+    },
+    {
+      "id": "318",
+      "title": "Try a message again after 2 minutes instead of 10",
+      "author": "Noor",
+      "at": "2026-12-09T10:30:00Z"
+    }
+  ],
+  "hints": [
+    "Start with Oolong. Take its orders off Monday's count and compare that with boxes_now. How many boxes are missing, and is there an order for exactly that many?",
+    "Follow that order through the logs. Then follow T-507, which came in the same moment, was given out twice as well, and has a right count. How far had the worker got with each of them when it stopped?",
+    "Open src/worker.ts and go through the steps for one order. Suppose the worker stops while it makes the labels, and a new one starts again from the top. Which step should not happen a second time?"
+  ],
+  "fixes": [
+    {
+      "id": "count-once",
+      "summary": "Save the order's number together with the new stock, in one transaction. If the number is already there, leave the stock alone and go on with the labels.",
+      "snippet": "BEGIN;\nINSERT OR IGNORE INTO counted_orders VALUES (:order);\n-- only if that added a row:\nUPDATE stock SET boxes_now = boxes_now - :boxes\n  WHERE tea = :tea;\nCOMMIT;",
+      "correct": true,
+      "result": "The worker can stop anywhere now. Either the number and the stock were both saved or neither was. And because the number has to be unique, it even works when two workers get the same message at the same moment."
+    },
+    {
+      "id": "confirm-first",
+      "summary": "Confirm the message before doing the work, so the queue never gives it out again.",
+      "snippet": "await queue.confirm(message.id);\nstock.take(order.tea, order.boxes);\nawait labels.make(order);",
+      "correct": false,
+      "result": "The stock would be right, but the order would be lost. When the worker stops halfway, the queue thinks it's done, nobody makes the labels, and the first to notice is the customer. This is called at-most-once delivery: never twice, sometimes not at all."
+    },
+    {
+      "id": "first-delivery-only",
+      "summary": "Only lower the stock the first time the queue gives out a message.",
+      "snippet": "if (message.delivery === 1) {\n  stock.take(order.tea, order.boxes);\n}",
+      "correct": false,
+      "result": "A second delivery doesn't mean the first one got anywhere. T-507 was still waiting its turn when the worker stopped, so its boxes would never be counted, and the website would sell tea that isn't there."
+    },
+    {
+      "id": "stock-last",
+      "summary": "Undo deploy 315, so the stock goes down after the labels are made.",
+      "snippet": "await labels.make(order);\nstock.take(order.tea, order.boxes);\nawait queue.confirm(message.id);",
+      "correct": false,
+      "result": "The slow step would no longer come in between, so this would happen far less often, and that makes it harder to find. A worker that stops between the last two lines still counts the order twice."
+    }
+  ],
+  "preventions": [
+    {
+      "id": "stop-everywhere-test",
+      "summary": "Add a test that stops the worker after every step, starts a new one, and checks the stock and the labels.",
+      "worth": "best",
+      "tradeoff": "The queue says that messages can arrive more than once, and no test ever tried it. This one would have failed on the first day, and it also covers the step somebody adds next year. It needs a stand-in for the queue that gives messages out again, which is an afternoon's work."
+    },
+    {
+      "id": "nightly-check",
+      "summary": "Every night, compare the stock with the last count minus the orders, and send an alert when they differ.",
+      "worth": "helps",
+      "tradeoff": "It would have found Oolong on Tuesday night, before a tea was sold out by mistake. It finds any cause, including ones nobody has thought of. But the number has been wrong for hours by then, and somebody still has to work out why."
+    },
+    {
+      "id": "more-memory",
+      "summary": "Give the worker twice the memory.",
+      "worth": "weak",
+      "tradeoff": "It would run out less than half as often, but it still would, because the sheets are never thrown away. And the first wrong count came from a deploy, not from the memory. Every deploy stops the worker, and some of them will catch it halfway."
+    },
+    {
+      "id": "exactly-once",
+      "summary": "Move to a queue that promises to deliver every message exactly once.",
+      "worth": "weak",
+      "tradeoff": "That promise covers what happens inside the queue. It can't know that the worker had already lowered the stock in our database when it stopped. It would be a lot of work, and the gap would still be there."
+    }
+  ],
+  "impact": "The website counted 88 boxes too few. It called three teas sold out while 38 boxes of them were on the shelf.",
+  "explanation": "For each order the worker lowers the stock, makes the labels and then confirms the message, which is called an acknowledgement. If it stops before that, the queue can't know how far it got, so it gives the message out again. That's a redelivery.\n\nMost queues work this way, and it's called at-least-once delivery: no message is lost, but some arrive twice. The next worker started from the top and lowered the stock a second time. That happened to four orders.\n\nThe orders behind them in line were redelivered too. The worker hadn't started on those, so they were counted once.\n\nIf you noticed the memory, you were right. Deploy 317 keeps every label sheet and never lets go, which is a memory leak. It's a second bug, and it stopped the worker three times on Wednesday. But Tuesday's stop was an ordinary deploy, and the stock was wrong after that one too.",
+  "bestPractice": "With at-least-once delivery, every step has to be safe to run again. A worker like that is called an idempotent consumer. Making the labels already is safe, because a second sheet replaces the first. Taking 16 off a number isn't.\n\nFor a step like that, save the order's number in the same transaction as the change, in a column with a unique constraint, and let the database refuse the second one. If you look first and save later, two workers can both look before either has saved.",
+  "timeline": [
+    {
+      "at": "2026-12-08T07:50:00Z",
+      "text": "Deploy 315 moves the stock ahead of the labels, so the website is up to date a few seconds sooner."
+    },
+    {
+      "at": "2026-12-08T14:05:00Z",
+      "text": "Deploy 317 stops the worker while it makes the labels for T-506. Its 16 boxes of Oolong are already off the stock."
+    },
+    {
+      "at": "2026-12-08T14:14:55Z",
+      "text": "The queue gives out T-506 again, and the next worker takes off another 16."
+    },
+    {
+      "at": "2026-12-09T08:45:40Z",
+      "text": "The worker has kept every label sheet since deploy 317 and runs out of memory in the middle of T-512. That's 12 boxes of Chamomile."
+    },
+    {
+      "at": "2026-12-09T11:40:19Z",
+      "text": "It runs out again, during T-519. Assam is now 24 boxes too low, but nobody notices, because it isn't sold out."
+    },
+    {
+      "at": "2026-12-09T12:51:00Z",
+      "text": "And again, during T-522. Earl Grey goes to 26 below zero."
+    },
+    {
+      "at": "2026-12-09T13:40:00Z",
+      "text": "Rafi looks at the website, and then at the shelf."
+    }
+  ],
+  "lessons": ["system-queues", "system-idempotency"]
+}
