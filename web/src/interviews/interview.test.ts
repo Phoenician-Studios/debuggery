@@ -6,8 +6,9 @@ import { chatApp } from './chat-app/chatApp.ts';
 import { interviews } from './catalog.ts';
 import { minutesOf, stepNumbers } from './interview.ts';
 import { newsFeed } from './news-feed/newsFeed.ts';
+import { rateLimiter } from './rate-limiter/rateLimiter.ts';
 
-describe.each([newsFeed, chatApp])('$title', (interview) => {
+describe.each([rateLimiter, newsFeed, chatApp])('$title', (interview) => {
   const steps = stepNumbers.map((step) => interview.steps[step]);
   const points = steps.flatMap((step) => step.points);
 
