@@ -2,7 +2,7 @@ import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { recordReview } from './verify.ts';
 
 const fixture = fileURLToPath(new URL('./__fixtures__/dim-a-lamp/', import.meta.url));
@@ -22,6 +22,9 @@ async function edit(dir: string, path: string, from: string, to: string) {
   expect(text).toContain(from);
   await writeFile(file, text.replace(from, to));
 }
+
+// Every test runs the compiler three times and the project's tests up to seven times.
+vi.setConfig({ testTimeout: 60_000 });
 
 afterEach(async () => {
   await Promise.all(dirs.map((dir) => rm(dir, { recursive: true, force: true })));

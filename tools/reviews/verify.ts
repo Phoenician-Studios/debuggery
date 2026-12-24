@@ -65,15 +65,15 @@ export async function recordReview(
 
 /** Every version has to look finished: it type-checks, and its own tests pass. */
 async function checkVersions(versions: Versions, log: Log): Promise<string[]> {
-  const problems: string[] = [];
-  for (const [name, folder] of Object.entries(versions)) {
+  const check = async ([name, folder]: [string, string]) => {
     log(`checking the project (${name})`);
-    const types = await typecheck(folder);
-    if (types.code !== 0) problems.push(`${name} doesn't type-check\n${types.output}`);
-    const { passed, output } = await nodeRunner.run(folder);
-    if (!passed) problems.push(`the tests of ${name} should pass\n${output}`);
-  }
-  return problems;
+    const [types, tests] = await Promise.all([typecheck(folder), nodeRunner.run(folder)]);
+    return [
+      ...(types.code === 0 ? [] : [`${name} doesn't type-check\n${types.output}`]),
+      ...(tests.passed ? [] : [`the tests of ${name} should pass\n${tests.output}`]),
+    ];
+  };
+  return (await Promise.all(Object.entries(versions).map(check))).flat();
 }
 
 function typecheck(folder: string) {
