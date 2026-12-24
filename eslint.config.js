@@ -43,4 +43,20 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    files: ['web/src/**'],
+    ignores: ['**/*.test.*'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        ...[
+          'Literal[value=/^#\\u002F/]',
+          'TemplateElement:first-child[value.raw=/^#(\\u002F|$)/]',
+        ].map((selector) => ({
+          selector,
+          message: 'Start links from the root of the site: /#/...',
+        })),
+      ],
+    },
+  },
 );

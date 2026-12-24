@@ -38,7 +38,7 @@ eventual: 120 or 90 or 50
 
 Read-your-writes and monotonic reads give the same numbers here, because Ana has seen her own gift. A visitor who gave nothing and has seen 90 only has the second promise.
 
-The two in the middle are what people notice. Both belong to the **session guarantees**, which hold for one person's visit. They're much cheaper than strong consistency. [Replication](#/lessons/system-replicas) shows ways to keep them.
+The two in the middle are what people notice. Both belong to the **session guarantees**, which hold for one person's visit. They're much cheaper than strong consistency. [Replication](/#/lessons/system-replicas) shows ways to keep them.
 
 ## What it costs on a good day
 
@@ -72,9 +72,9 @@ The rule alone isn't quite strong consistency. A write that has reached only som
 
 ## CAP, and the rest of the time
 
-The [CAP theorem](#/lessons/system-network-split) is about the bad day. When servers can't reach each other, you give up either consistency or availability. **PACELC** adds the ordinary day to it: if there's a partition (P), choose availability or consistency (A or C), else (E), choose latency or consistency (L or C). Partitions are rare. The second choice is made on every request.
+The [CAP theorem](/#/lessons/system-network-split) is about the bad day. When servers can't reach each other, you give up either consistency or availability. **PACELC** adds the ordinary day to it: if there's a partition (P), choose availability or consistency (A or C), else (E), choose latency or consistency (L or C). Partitions are rare. The second choice is made on every request.
 
-The C in CAP means strong consistency: every read sees the latest write. The C in [ACID](#/lessons/db-constraints) is something else. It means a transaction leaves the data valid by your own rules, such as no gift without a giver. A database on a single server can have the second without ever facing the first.
+The C in CAP means strong consistency: every read sees the latest write. The C in [ACID](/#/lessons/db-constraints) is something else. It means a transaction leaves the data valid by your own rules, such as no gift without a giver. A database on a single server can have the second without ever facing the first.
 
 ## Choose for each read
 
@@ -88,7 +88,7 @@ The same page can make several promises.
 
 - **What happens if this read is old?** Ask it for each screen. If the answer is "nothing", take the cheap one. If somebody loses money or a seat, don't.
 - **How old is old?** "Eventual" has no number in it. Measure how far the copies are behind, and alert when it's more than people would accept.
-- **Reading isn't deciding.** Even a strong read can be out of date by the time you act on it. If you read and then write, do both in one transaction, or make the write check again. [Lost updates](#/lessons/db-lost-updates) shows what happens otherwise.
+- **Reading isn't deciding.** Even a strong read can be out of date by the time you act on it. If you read and then write, do both in one transaction, or make the write check again. [Lost updates](/#/lessons/db-lost-updates) shows what happens otherwise.
 - **Check the default.** Some databases read from any copy unless you ask for more. DynamoDB's reads are eventually consistent by default, and you ask for a strong one with each request.
 - **A cache is a copy too.** Putting one in front of a strongly consistent database makes the reads eventual again, at best. A copy that nobody clears stays wrong until it expires.
 

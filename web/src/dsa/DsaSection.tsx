@@ -2,7 +2,7 @@ import { lazy, Suspense, useState } from 'react';
 import { Loading } from '../Loading.tsx';
 import { LostScreen } from '../LostScreen.tsx';
 import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { replaceHash } from '../bug-hunt/useHashRoute.ts';
+import { replaceAddress } from '../bug-hunt/useHashRoute.ts';
 import { loadPageFile } from '../loadPageFile.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { findTopic } from './catalog.ts';
@@ -41,7 +41,7 @@ export default function DsaSection({
         language={chosen}
         onLanguageChange={(language) => {
           saveLanguage(store, language);
-          replaceHash(topicsHref(route.subject, language));
+          replaceAddress(topicsHref(route.subject, language));
         }}
       />
     );
@@ -63,7 +63,7 @@ export default function DsaSection({
   const changeLanguage = (language: LanguageId) => {
     saveLanguage(store, language);
     // Replaces the address, so Back leaves the page instead of going through every language.
-    replaceHash(topicHref(topic, language));
+    replaceAddress(topicHref(topic, language));
   };
 
   return (

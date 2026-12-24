@@ -88,4 +88,4 @@ console.log(answer.age + 1);
 411
 ```
 
-`as` told TypeScript to believe us, and we were wrong. For data you haven't checked, use the type `unknown`, which won't let you do anything until you've looked at what it is. The type `any` turns the checks off. [Type narrowing](#/lessons/narrowing) shows how to do that check.
+`as` told TypeScript to believe us, and we were wrong. For data you haven't checked, use the type `unknown`, which won't let you do anything until you've looked at what it is. The type `any` turns the checks off. [Type narrowing](/#/lessons/narrowing) shows how to do that check.

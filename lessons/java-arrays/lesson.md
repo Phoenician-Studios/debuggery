@@ -148,4 +148,4 @@ true
 
 `List.of("oak", "ash")` makes a list that can't change. `add` on it throws an `UnsupportedOperationException`.
 
-[Arrays in Java](#/dsa/dynamic-array/java) shows how an array grows, and what each operation costs.
+[Arrays in Java](/#/dsa/dynamic-array/java) shows how an array grows, and what each operation costs.

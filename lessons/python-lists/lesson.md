@@ -128,7 +128,7 @@ Taking a tuple apart into names is called unpacking. Use a tuple for a few value
 
 `append`, `pop()` and reading by position are fast, however long the list is. `insert(0, …)`, `pop(0)` and `in` get slower as it grows, because Python moves or looks at the items one by one. For a queue use `collections.deque`, and for many `in` checks use a `set`.
 
-[Arrays in Python](#/dsa/dynamic-array/python) shows how a list grows. Python also has an `array` module and NumPy, for large amounts of numbers of one type.
+[Arrays in Python](/#/dsa/dynamic-array/python) shows how a list grows. Python also has an `array` module and NumPy, for large amounts of numbers of one type.
 
 ## Explain it
 

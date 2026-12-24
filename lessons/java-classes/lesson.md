@@ -35,7 +35,7 @@ Bo has 0 cents
 
 `Account(String owner)` is the constructor, which sets up a new object. `this` is the object the code is running for. Each object has its own `cents`.
 
-Two accounts with the same owner and amount aren't equal, unless the class says so by overriding `equals`. [== and equals](#/lessons/java-equality) shows how.
+Two accounts with the same owner and amount aren't equal, unless the class says so by overriding `equals`. [== and equals](/#/lessons/java-equality) shows how.
 
 ## Who can see what
 

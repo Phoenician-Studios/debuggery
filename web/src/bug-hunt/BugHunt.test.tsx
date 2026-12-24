@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { missPhrase } from '../miss/miss.ts';
+import { trackHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { countedPlays } from '../test/countedPlays.ts';
 import { goTo } from '../test/goTo.ts';
@@ -343,12 +344,17 @@ describe('Bug Hunt', () => {
 
     await guessLine(user, required(wrongLines[0], 'a wrong line'));
     expect(reply).not.toHaveTextContent(missPhrase);
+    expect(reply).not.toHaveTextContent('Stuck?');
     await guessLine(user, required(wrongLines[1], 'a second wrong line'));
     expect(reply).toHaveTextContent(missPhrase);
     expect(reply).toHaveTextContent('It happens to everyone.');
     await expectNoAxeViolations(container);
     await guessLine(user, required(wrongLines[2], 'a third wrong line'));
     expect(reply).not.toHaveTextContent(missPhrase);
+    expect(within(reply).getByRole('link', { name: 'Learn how to find a bug' })).toHaveAttribute(
+      'href',
+      trackHref('debugging'),
+    );
   });
 
   it('shows a newly lit star up close once, then the whole galaxy', () => {
@@ -379,13 +385,13 @@ describe('Bug Hunt', () => {
 
   it('says so when a Level id is unknown', () => {
     render(<BugHunt store={scoringStore()} />);
-    goTo('#/bug-hunt/no-such-bug');
+    goTo('/#/bug-hunt/no-such-bug');
     expect(screen.getByText(/no bug called/)).toBeInTheDocument();
   });
 
-  it.each(['#/nowhere', '#/galaxy/no-such-galaxy'])('has a way back from %s', async (hash) => {
+  it.each(['/#/nowhere', '/#/galaxy/no-such-galaxy'])('has a way back from %s', async (address) => {
     const { container } = render(<BugHunt store={scoringStore()} />);
-    goTo(hash);
+    goTo(address);
     expect(screen.getByRole('heading', { name: 'Page not found' })).toHaveFocus();
     expect(screen.getByRole('link', { name: 'Go to the map' })).toHaveAttribute(
       'href',
