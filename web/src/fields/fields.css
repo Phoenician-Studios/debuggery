@@ -76,3 +76,47 @@
   color: var(--ink-soft);
   font-size: 0.9rem;
 }
+
+/* Short choices side by side, as radio buttons or checkboxes. */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem;
+  padding: 0;
+  border: 0;
+}
+
+.chips legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 650;
+}
+
+.chips label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chips label:hover {
+  background: var(--panel-raised);
+}
+
+.chips label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-light);
+}
+
+.chips label:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}

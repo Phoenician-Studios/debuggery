@@ -1,11 +1,14 @@
 import { reviewsHref } from '../bug-hunt/useHashRoute.ts';
+import { choiceAsText, type PlanChoice } from '../interview-plan/choice.ts';
 import { interviews } from '../interviews/catalog.ts';
-import { interviewHref, problemsHref } from '../practice/practiceRoute.ts';
+import { interviewHref, interviewPlanHref, problemsHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { QuestionSubject } from './question.ts';
 import { SubjectChoice } from './SubjectChoice.tsx';
 
 interface InterviewPracticeScreenProps {
+  /** What the player's interview plan is for, if they've made one. */
+  plan: PlanChoice | null;
   /** None means every subject. */
   chosen: readonly QuestionSubject[];
   onChoose: (chosen: QuestionSubject[]) => void;
@@ -20,6 +23,7 @@ interface InterviewPracticeScreenProps {
 
 /** Where somebody with an interview coming up starts: questions to say out loud, code, reviews and designs. */
 export function InterviewPracticeScreen({
+  plan,
   chosen,
   onChoose,
   questionCount,
@@ -38,6 +42,18 @@ export function InterviewPracticeScreen({
         Answer out loud, the way you would in the interview. Then compare your answer with the
         points a good one covers.
       </p>
+
+      <section aria-labelledby="plan-heading">
+        <h2 id="plan-heading">A plan until your interview</h2>
+        <p>
+          {plan
+            ? `${choiceAsText(plan)}.`
+            : 'Say what job it is and how many days you have. You get a list for each day.'}
+        </p>
+        <a className="button button--quiet" href={interviewPlanHref}>
+          {plan ? 'Open your plan' : 'Make a plan'}&nbsp;→
+        </a>
+      </section>
 
       <section aria-labelledby="questions-heading">
         <h2 id="questions-heading">One question at a time</h2>

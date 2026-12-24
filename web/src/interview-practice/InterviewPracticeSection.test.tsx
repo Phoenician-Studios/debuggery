@@ -4,8 +4,9 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { reviewsHref } from '../bug-hunt/useHashRoute.ts';
+import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { interviews } from '../interviews/catalog.ts';
-import { problemsHref, questionHref } from '../practice/practiceRoute.ts';
+import { interviewPlanHref, problemsHref, questionHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
 import { questions } from './catalog.ts';
@@ -40,6 +41,16 @@ describe('the start of interview practice', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('leads to the interview plan, and says what it’s for once there is one', () => {
+    open();
+    expect(link(/^Make a plan/)).toHaveAttribute('href', interviewPlanHref);
+    cleanup();
+    saveChoice(store, firstChoice);
+    open();
+    expect(screen.getByText(/^Backend with Java and Spring, 7 days/)).toBeInTheDocument();
+    expect(link(/^Open your plan/)).toHaveAttribute('href', interviewPlanHref);
+  });
+
   it('keeps to the chosen subjects, also next time', async () => {
     open();
     await userEvent.click(screen.getByRole('checkbox', { name: 'Python' }));
@@ -61,6 +72,15 @@ describe('the start of interview practice', () => {
 });
 
 describe('a question', () => {
+  it('leads back to the plan it was opened from', async () => {
+    render(<InterviewPracticeSection store={store} questionId={id} isInPlan />);
+    expect(link('← Interview plan')).toHaveAttribute('href', interviewPlanHref);
+    await userEvent.click(screen.getByRole('button', { name: 'Show the points' }));
+    expect(link('Ask me again later')).toHaveAttribute('href', interviewPlanHref);
+    await userEvent.click(link('Ask me again later'));
+    expect(loadMarks(store).again).toEqual([id]);
+  });
+
   it('keeps the points closed until they’re asked for, then takes a mark', async () => {
     const { container } = open(id);
     expect(screen.queryByText('What a good answer covers')).not.toBeInTheDocument();
