@@ -156,6 +156,15 @@ export function GalaxyMap({
     );
   }, [view, chart, hasMotion]);
 
+  /** Replaces a flight that's still going, so it has to announce the arrival too. */
+  function resetView() {
+    sceneRef.current?.flyTo(
+      (area) => poseFor(view, chart, area),
+      resetTime,
+      () => onArrive(view),
+    );
+  }
+
   function startDrag(event: PointerEvent) {
     drag.current = { isDown: true, hasMoved: false, x: event.clientX, y: event.clientY };
   }
@@ -308,10 +317,7 @@ export function GalaxyMap({
           )}
         </div>
       </div>
-      <MapControls
-        onZoom={(factor) => sceneRef.current?.zoom(factor)}
-        onReset={() => sceneRef.current?.flyTo((area) => poseFor(view, chart, area), resetTime)}
-      />
+      <MapControls onZoom={(factor) => sceneRef.current?.zoom(factor)} onReset={resetView} />
     </>
   );
 }
