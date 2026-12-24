@@ -6,7 +6,7 @@ Start there. Write down the calls the app needs, and how often each one comes:
 
 - When a pet walks in, the vet opens all of its visits.
 - Every morning, each vet prints their own visits for the day.
-- The front desk books a visit, and no vet may have two at the same time.
+- The front desk books one of the vet's half-hour slots, and no slot may be booked twice.
 
 Here's the same data stored in two ways. In the first, each pet is a document that contains its visits. In the second, visits are rows in a table, with an index for each question.
 
@@ -57,7 +57,7 @@ The lines between them are blurry. PostgreSQL can store documents in a column, a
 
 ## Start with a relational one
 
-For the clinic, choose the relational database. It answers all three calls, and "no vet may have two visits at the same time" is a rule the database can enforce by itself, with a [unique constraint](#/lessons/db-constraints) on the vet and the start time. Most apps are like this. One server handles thousands of simple queries a second, and [indexes](#/lessons/db-indexes), replicas and a cache take it further.
+For the clinic, choose the relational database. It answers all three calls, and "no slot may be booked twice" is a rule the database can enforce by itself, with a [unique constraint](#/lessons/db-constraints) on the vet and the start of the slot. If visits could start at any minute, 9:00 to 9:30 and 9:15 to 9:45 would both get past that. PostgreSQL has an **exclusion constraint** for it, which refuses time ranges that overlap. Most apps are like this. One server handles thousands of simple queries a second, and [indexes](#/lessons/db-indexes), replicas and a cache take it further.
 
 What would change that is a number or a promise from the first two steps of the design:
 
