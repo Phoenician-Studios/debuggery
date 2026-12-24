@@ -186,10 +186,11 @@ describe('practiceLeft', () => {
 
 describe('gapsFor', () => {
   it('says what the site doesn’t have', () => {
-    expect(gapsFor('frontend', 'react')).toEqual([expect.stringMatching(/HTML, CSS/)]);
-    expect(gapsFor('backend', 'typescript')).toEqual([]);
-    expect(gapsFor('backend', 'java')).toEqual([expect.stringMatching(/solve them in Java/)]);
-    expect(gapsFor('backend', 'python')).toHaveLength(2);
+    expect(gapsFor('react')).toEqual([]);
+    expect(gapsFor('angular')).toEqual([expect.stringMatching(/no bugs in Angular/)]);
+    expect(gapsFor('typescript')).toEqual([]);
+    expect(gapsFor('java')).toEqual([expect.stringMatching(/solve them in Java/)]);
+    expect(gapsFor('python')).toHaveLength(2);
   });
 });
 
