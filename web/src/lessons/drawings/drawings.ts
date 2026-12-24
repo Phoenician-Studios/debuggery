@@ -1,4 +1,5 @@
 import type { Walkthrough } from '../../steps/scene.ts';
+import { authorizationCode } from './authorizationCode.ts';
 import { deadlock } from './deadlock.ts';
 import { eventLoop } from './eventLoop.ts';
 import { lostUpdate } from './lostUpdate.ts';
@@ -8,6 +9,7 @@ export const lessonDrawings: Readonly<Record<string, Walkthrough>> = {
   'lost-update': lostUpdate,
   deadlock,
   'event-loop': eventLoop,
+  'authorization-code': authorizationCode,
 };
 
 export function findDrawing(name: string): Walkthrough {

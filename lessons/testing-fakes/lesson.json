@@ -1,7 +1,7 @@
 {
   "id": "testing-fakes",
   "track": "javascript",
-  "order": 28,
+  "order": 30,
   "stage": "tests",
   "buildsOn": ["async", "testing"],
   "title": "Test doubles: stubs, fakes and mocks",
