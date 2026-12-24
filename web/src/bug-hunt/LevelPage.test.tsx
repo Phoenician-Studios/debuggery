@@ -65,7 +65,8 @@ describe('LevelPage', () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     vi.mocked(recordingLoader.loadRecording).mockRejectedValue(new Error('Offline'));
     const { container } = renderLevel();
-    expect(await screen.findByRole('heading', { name: 'You’re offline' })).toHaveFocus();
+    const heading = await screen.findByRole('heading', { name: 'You’re offline' });
+    await waitFor(() => expect(heading).toHaveFocus());
     await expectNoAxeViolations(container);
   });
 });

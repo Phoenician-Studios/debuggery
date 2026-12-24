@@ -516,3 +516,32 @@
   text-align: left;
   vertical-align: top;
 }
+
+/* How an answer given out loud went, in Interview practice and under "Explain it". */
+.answer-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.answer-marks p {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 650;
+}
+
+.answer-marks [aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-shade);
+}
+
+.answer-marks .answer-marks__saved {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.answer-marks__saved:empty {
+  display: none;
+}

@@ -174,11 +174,32 @@ main {
   box-shadow: 0 2px 0 var(--accent);
 }
 
+.site-header__plan {
+  flex: none;
+  margin-left: auto;
+  padding: 0.5rem 0 0.5rem 1rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.site-header__plan:hover {
+  color: var(--ink);
+}
+
 /* The account arrives after the page does. At the far end it moves nothing else. */
 .site-header__sign-in,
 .site-header__player {
   margin-left: auto;
   pointer-events: auto;
+}
+
+.site-header__plan ~ .site-header__sign-in {
+  margin-left: 0.75rem;
+}
+
+.site-header__plan ~ .site-header__player {
+  margin-left: 0;
 }
 
 .site-header__sign-in button {
@@ -224,11 +245,18 @@ main {
   display: none;
 }
 
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  padding: 1rem 1.5rem 1.5rem;
+}
+
 .site-footer__links {
   display: flex;
-  justify-content: flex-end;
   gap: 1.5rem;
-  padding: 1rem 1.5rem 1.5rem;
+  margin-left: auto;
 }
 
 .site-footer__links a {
@@ -251,7 +279,7 @@ main {
     padding: 0 1.25rem;
   }
 
-  .site-footer__links {
+  .site-footer {
     padding-inline: 1.25rem;
   }
 
@@ -309,9 +337,12 @@ main {
   }
 
   .site-header[data-workspace='false'] ~ main:last-child,
-  main:has(.solved):last-child,
-  .site-footer {
+  main:has(.solved):last-child {
     padding-bottom: var(--menu-height);
+  }
+
+  .site-footer {
+    padding-bottom: calc(var(--menu-height) + 1.5rem);
   }
 }
 
