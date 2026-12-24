@@ -4,7 +4,7 @@ import { findLesson } from '../lessons/catalog.ts';
 import { required } from '../test/required.ts';
 import { incidents } from './catalog.ts';
 import { loadIncident } from './loadIncident.ts';
-import { logPin, rowPin } from './pins.ts';
+import { logPin, planPin, rowPin } from './pins.ts';
 
 it('lists the easiest incidents first', () => {
   const order = incidents.map(({ difficulty }) => difficulties.indexOf(difficulty));
@@ -19,10 +19,11 @@ describe.each(incidents.map(({ id }) => id))('%s', (id) => {
   });
 
   it('has no two pieces of evidence that would share a pin', async () => {
-    const { logs, tables } = await loadIncident(id);
+    const { logs, tables, plans = [] } = await loadIncident(id);
     const pins = [
       ...logs.map(logPin),
       ...tables.flatMap((table) => table.rows.map((row) => rowPin(table, row))),
+      ...plans.map(planPin),
     ].map((pin) => pin.id);
     expect(pins.filter((pin, index) => pins.indexOf(pin) !== index)).toEqual([]);
   });
@@ -64,5 +65,42 @@ describe('the numbers in an impact', () => {
     );
     expect(leftOut).toHaveLength(6);
     expect(impact).toMatch(/^Six customers/);
+  });
+
+  it('has how many boxes the website had lost, and how many were really there', async () => {
+    const { impact, records: stock } = await rowsOf('full-shelves', 'stock');
+    const { records: orders } = await rowsOf('full-shelves', 'orders');
+    const teas = stock.map(({ tea, counted_monday, boxes_now }) => {
+      const ordered = orders.filter((order) => order.tea === tea);
+      const onShelf =
+        Number(counted_monday) - ordered.reduce((sum, { boxes }) => sum + Number(boxes), 0);
+      return { onShelf, shown: Number(boxes_now) };
+    });
+    const soldOut = teas.filter(({ shown }) => shown <= 0);
+    const total = (counts: number[]) => counts.reduce((sum, count) => sum + count, 0);
+    expect(soldOut).toHaveLength(3);
+    expect(impact).toContain(
+      `${total(teas.map(({ onShelf, shown }) => onShelf - shown))} boxes too few`,
+    );
+    expect(impact).toContain(`while ${total(soldOut.map(({ onShelf }) => onShelf))} boxes`);
+  });
+
+  it('has how long the Today page took, and how much longer than in 2023', async () => {
+    const { impact, records: times } = await rowsOf('slow-today', 'today_page_times');
+    const { logs } = await loadIncident('slow-today');
+    const slow = logs.filter(({ level }) => level === 'warn').map(({ fields }) => fields);
+    const seconds = slow.map(({ ms }) => (Number(ms) / 1000).toFixed(1)).toSorted();
+    expect(new Set(slow.map(({ site }) => site)).size).toBe(4);
+    expect(impact).toContain(`between ${seconds.at(0)} and ${seconds.at(-1)} seconds`);
+    const atElmRoad = slow.find(({ site }) => site === 'Elm Road');
+    const longer = Math.floor(Number(atElmRoad?.ms) / Number(times[0]?.ms));
+    expect(impact).toContain(`${longer} times as long`);
+  });
+
+  it('has how many sessions the slow page went through', async () => {
+    const { records: sites } = await rowsOf('slow-today', 'sites');
+    const { explanation } = await loadIncident('slow-today');
+    const sessions = Number(sites.find(({ name }) => name === 'Elm Road')?.sessions);
+    expect(explanation).toContain(`${sessions.toLocaleString('en-US')} of them`);
   });
 });

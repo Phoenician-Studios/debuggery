@@ -18,7 +18,7 @@ export function LostScreen({
     <section className="lost" aria-labelledby="lost-heading">
       <span className="lost__star" aria-hidden="true" />
       <h1 id="lost-heading" ref={headingRef} tabIndex={-1}>
-        No star here
+        Page not found
       </h1>
       <p>{message} The link may be old or missing a letter.</p>
       <p className="notice__actions">

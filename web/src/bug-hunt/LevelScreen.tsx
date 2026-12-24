@@ -267,6 +267,6 @@ function promptFor(stage: RoundStage, { fault, leads }: Recording, isScored: boo
     case 'pick-the-fix':
       return <strong>You found it on line {fault.line}.</strong>;
     case 'solved':
-      return 'The code as it was, with everything the Probes would have shown.';
+      return 'The code as it was, with every value recorded when it ran.';
   }
 }

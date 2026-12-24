@@ -4,7 +4,7 @@ The sign of that number decides:
 
 - Below zero: `a` comes first.
 - Above zero: `b` comes first.
-- Zero: they're equal, so they keep the order they had.
+- Zero: they're equal, so they keep the order they had. A sort that does this is called **stable**, and JavaScript's has to be.
 
 ```ts
 const scores = [82, 9, 100];

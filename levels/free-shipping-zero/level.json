@@ -29,6 +29,10 @@
       "correct": false
     }
   ],
-  "explanation": "a || b gives you b whenever a is falsy. The falsy values you'll meet are false, 0, the empty string, null, undefined and NaN. A threshold of 0 counts as no threshold, and the $50 default takes over. The threshold probe shows 5000 though the store asked for 0. An if (value) check has the same problem. Checking only for undefined fixes the 0 case but lets null through as a threshold, and subtotalCents >= null treats null as 0, so every order ships free.",
+  "explanation": "a || b gives you b whenever a is falsy. The falsy values you'll meet are false, 0, the empty string, null, undefined and NaN. A threshold of 0 counts as no threshold, and the $50 default takes over. The recorded threshold is 5000 though the store asked for 0. An if (value) check has the same problem. Checking only for undefined fixes the 0 case but lets null through as a threshold, and subtotalCents >= null treats null as 0, so every order ships free.",
+  "pattern": {
+    "name": "Falsy value",
+    "definition": "A value that counts as false in a condition: false, 0, the empty string, null, undefined, NaN and a few rarer ones. || replaces all of them with the default, and ?? replaces only null and undefined."
+  },
   "bestPractice": "Use ?? for defaults; it falls back only on null or undefined, so 0, false and the empty string survive. Watch for the same trap in quantity || 1, page || 1 and enabled || true."
 }

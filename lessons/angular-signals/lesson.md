@@ -2,7 +2,7 @@
 
 You read a signal by calling it, and change it with `set` or `update`.
 
-`computed` makes a signal out of other signals. It works out its value the first time someone reads it, and remembers the answer until something it read has changed.
+`computed` makes a signal out of other signals. It's **lazy**, which means that it works out its value the first time someone reads it. It's also **memoized**: it remembers the answer until something it read has changed.
 
 ```ts
 import { computed, signal } from '@angular/core';
@@ -74,7 +74,7 @@ console.log(page.querySelector('p')?.textContent);
 2 tickets, 24 euros
 ```
 
-Older Angular used a library called Zone.js to find out that something might have happened, and then checked every component. New projects don't include it. A plain field that changes after a request or a timer won't update the page by itself, and a signal will.
+Older Angular used a library called Zone.js to find out that something might have happened, and then checked every component. New projects don't include it, which is called **zoneless** change detection. A plain field that changes after a request or a timer won't update the page by itself, and a signal will.
 
 ## Same object, no change
 
@@ -105,3 +105,18 @@ Make a new array or object instead, as you would in React.
 ## effect is for the outside world
 
 `effect` runs a function when the signals it reads change. Use it to save to `localStorage`, draw on a canvas or write a log line. If you're about to set another signal in one, you probably want `computed`. For a value that is derived but that people can also edit, there's `linkedSignal`.
+
+## Explain it
+
+Answer out loud before you open the points: **what's the difference between a signal, a `computed` and an `effect`?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- A signal holds a value. You read it by calling it and change it with `set` or `update`.
+- A `computed` derives a value from other signals. It's read-only, lazy and memoized.
+- An `effect` runs a function when a signal it reads changes. It's for things outside Angular, such as `localStorage`.
+- All of them find out what they depend on by noticing which signals are read.
+- Setting a signal in an effect to derive a value is a sign that you want `computed`.
+
+</details>

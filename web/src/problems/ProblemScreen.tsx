@@ -11,6 +11,7 @@ import { lessonsIn } from '../lessons/catalog.ts';
 import { getsThePhrase } from '../miss/miss.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { lessonHref, problemHref, problemsHref } from '../practice/practiceRoute.ts';
+import { PatternNote } from '../patterns/PatternNote.tsx';
 import { Prose } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { allPassed } from '../runner/project.ts';
@@ -141,10 +142,11 @@ export function ProblemScreen({
           <ConsoleOutput logs={result.logs} />
         </>
       )}
+      {isSolved && problem.pattern && <PatternNote label="Pattern" pattern={problem.pattern} />}
       {isSolved && <NextProblem currentId={problem.id} solved={loadSolved(store)} />}
       <div className="problem__extras">
         <VisibleTests code={problem.visibleTest} />
-        <Solution problem={problem} />
+        <Solution problem={problem} showsPattern={!isSolved} />
       </div>
     </Workspace>
   );

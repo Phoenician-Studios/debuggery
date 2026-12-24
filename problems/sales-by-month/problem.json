@@ -3,6 +3,11 @@
   "title": "Turn a list of sales into a table",
   "difficulty": "easy",
   "concepts": ["maps-and-sets", "arrays"],
+  "pattern": {
+    "name": "Pivot table",
+    "definition": "A table that turns the values of one column into columns of their own and sums up the rows behind each cell."
+  },
+  "terms": ["pivot", "group by"],
   "hints": [
     "You need the full list of months before you can fill in a single row.",
     "Collect the amounts per product first, in a `Map` from month to amount.",

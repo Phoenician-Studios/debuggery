@@ -16,7 +16,7 @@ Lisbon has 50 seats
 
 You rarely have to write the type. TypeScript works it out from the value, which is called type inference. Write types on the parameters of functions, where there's no value to look at.
 
-Use `const` unless the variable has to change. You'll see `var` in old code. It ignores the block it's written in, so don't use it in new code.
+Use `const` unless the variable has to change. You'll see `var` in old code. It belongs to the whole function and ignores the block it's written in, so don't use it in new code. `let` and `const` are **block scoped**, and using one above the line that declares it throws a `ReferenceError`. That stretch of code is called the **temporal dead zone**.
 
 ## The types
 

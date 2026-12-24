@@ -23,7 +23,7 @@ console.log(next(), next(), next());
 
 ## Every call makes a new one
 
-Each call to `createCounter` runs `let count = 0` again, so each counter has its own.
+Each call to `createCounter` runs `let count = 0` again, so each counter has its own. A function that makes others like this is called a **factory**.
 
 ```ts
 function createCounter() {
@@ -46,7 +46,7 @@ Move `let count` above the function and both counters would share it. Where you 
 
 ## Wrapping a function
 
-Interview questions like to ask for a function that takes a function and returns a better one. They all have the same shape: remember something outside, and use it inside.
+Interview questions like to ask for a function that takes a function and returns a better one. They all have the same shape: remember something outside, and use it inside. **Memoize** keeps earlier results, **debounce** waits until the calls have stopped, and **throttle** lets one through in each period.
 
 ```ts
 function countCalls<Args extends unknown[], Result>(run: (...args: Args) => Result) {
@@ -76,6 +76,8 @@ call 2
 
 A closure doesn't take a snapshot of the value. It reads the variable when it runs.
 
+That's behind a well-known question: callbacks made in a `for (var i = 0; i < 3; i++)` loop all print 3, because they share one `i`. With `let`, each round of the loop has its own `i`, and they print 0, 1 and 2.
+
 ```ts
 let greeting = 'Hello';
 const greet = () => `${greeting}, Ana`;
@@ -86,3 +88,18 @@ console.log(greet());
 ```output
 Good evening, Ana
 ```
+
+## Explain it
+
+Answer out loud before you open the points: **what is a closure, and what would you use one for?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- A function together with the variables of the scope it was created in.
+- It can use them after the outer function has returned, and it sees their current value, not a copy.
+- Private state is one use: a counter that can only be changed through the function.
+- Others are memoize, debounce, and callbacks that need to remember something.
+- The cost: whatever the function uses stays in memory for as long as the function does.
+
+</details>

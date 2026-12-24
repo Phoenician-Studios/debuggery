@@ -3,6 +3,11 @@
   "title": "Merge saved settings into the defaults",
   "difficulty": "hard",
   "concepts": ["recursion", "references"],
+  "pattern": {
+    "name": "Deep merge",
+    "definition": "Combining two objects key by key, and doing the same for the objects nested inside them."
+  },
+  "terms": ["deep clone", "prototype pollution"],
   "hints": [
     "When both sides have a group under the same key, merging those two groups is the same job again. Let the function call itself.",
     "`typeof` says 'object' for groups, lists and `null`. Only groups get merged.",

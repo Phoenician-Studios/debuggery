@@ -20,7 +20,7 @@ You write `last(['tea'])`, and TypeScript fills in `Item` as `string`. A type pa
 
 ## Ask for what you use
 
-Inside the function, `Item` could be anything, so you can't touch its properties. `extends` says what it must have at least.
+Inside the function, `Item` could be anything, so you can't touch its properties. `extends` says what it must have at least, which is called a **constraint**.
 
 ```ts
 interface HasId {
@@ -72,7 +72,7 @@ console.log(pluck(films, 'director'));
 
 ## Types made from types
 
-With the same pieces you can derive one type from another, so they never drift apart. The common ones are built in. `Omit` leaves a property out, `Partial` makes them all optional, and `Record` is an object with these keys and that kind of value.
+With the same pieces you can derive one type from another, so they never drift apart. The common ones are built in, and called **utility types**. `Omit` leaves a property out, `Partial` makes them all optional, and `Record` is an object with these keys and that kind of value.
 
 ```ts
 interface Recipe {

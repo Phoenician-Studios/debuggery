@@ -14,7 +14,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Constellation**: the Levels in a Galaxy that are about the same kind of problem, such as Async. _Avoid:_ category, chapter.
 
-**Star**: a Level's place on the map. It's _lit_ once the Level is solved. Its colour, size and rays show the Level's difficulty: blue-white for easy, gold for medium, red for hard.
+**Star**: a Level's place on the map. It's _lit_ once the Level is solved, and the page says "solved". Its colour, size and rays show the Level's difficulty: blue-white for easy, gold for medium, red for hard.
 
 **Signal**: an Incident's place on the map, outside every Galaxy. It sends out rings until the Incident is resolved. _Avoid:_ star, alert (that's the message an Incident opens with).
 
@@ -28,7 +28,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Play**: one start or one solve of a Level, Incident, Problem or lab, counted once per browser. We keep daily totals and nothing about who. _Avoid:_ event, session, conversion.
 
-**Probe**: a point in a Level's code where the player can look at what really happened, such as a variable's value or how many queries had run. Using one costs points. _Avoid:_ hint (a probe shows facts, not advice).
+**Probe**: a point in a Level's code where the player can look at what really happened, such as a variable's value or how many queries had run. Using one costs points in a scored round. On screen the button says _Inspect_, the word debuggers use. _Avoid:_ hint (a probe shows facts, not advice).
 
 **Hit**: one time the program passed a Probe while it was recorded. A Probe can have zero, one or many Hits, each with a step number so their order is visible.
 
@@ -56,7 +56,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Stage**: a step in a Track, with a line on what the reader can do after it. Every Lesson belongs to one. Nothing is locked. _Avoid:_ level, chapter, unit.
 
-**Depth**: how far a Stage or a data structure page goes into its subject: _basics_ is where the subject starts, _everyday_ is what most work with it needs, and _deep_ is for when the usual way isn't enough. It rates the material and never the reader. _Avoid:_ level, difficulty (a Level or a Problem has one), beginner, expert.
+**Depth**: how far a Stage or a data structure page goes into its subject: _basics_ is where the subject starts, _everyday_ is what most work with it needs, and _deep_ is for when the usual way isn't enough. On screen they're Basics, Intermediate and Advanced. It rates the material and never the reader. _Avoid:_ level (that's a puzzle), difficulty (a Level or a Problem has one), beginner, expert.
 
 **Data structure page**: a page under `#/dsa` that explains one data structure or algorithm once and shows its code in TypeScript, Java or Python. In code it's a `Topic`. _Avoid:_ lesson (a Lesson has one language).
 
@@ -71,6 +71,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 **Language switch**: the bar on a data structure page that changes the language of its code. _Avoid:_ tabs, slider.
 
 **Concept**: an idea that Lessons, Problems, Levels and Incidents are tagged with, the main one first, such as Closures. The list is in `web/src/concepts/concepts.ts`. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
+
+**Pattern**: what people call the idea behind a Problem or the kind of bug in a Level, such as Debouncing or Off-by-one error, with a one-sentence definition. Only names from official docs, a textbook or a catalog such as CWE. The player sees it after solving or giving up. _Avoid:_ Concept (that's what an item is tagged with), topic.
 
 **Skill**: one of the areas an engineer gets better at, such as Databases. Every Concept belongs to one, and an item trains the Skill of its first Concept. The list is in `web/src/concepts/skills.ts`. _Avoid:_ category, competency.
 
@@ -88,7 +90,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Incident**: something going wrong on a live service, played from its alert. The player reads the Evidence, finds the Fault, picks a fix and picks a Prevention. Not a Level, and it opens no Galaxy. _Avoid:_ outage, scenario (that's the script that records one).
 
-**Evidence**: what an Incident gives the player to look through: logs, database tables, recent deploys and code. Reading it is free. CI records the logs and tables by running the code.
+**Evidence**: what an Incident gives the player to look through: logs, database tables, sometimes query plans, recent deploys and code. Reading it is free. CI records the logs, tables and plans by running the code.
 
 **Lead**: a wrong line in a Level or an Incident that a good engineer might well suspect. It gets a reply of its own and costs less than other wrong lines.
 
