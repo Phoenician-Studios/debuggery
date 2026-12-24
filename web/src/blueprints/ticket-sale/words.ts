@@ -37,4 +37,9 @@ export function percent(share: number): string {
   return `${Math.round(share * 100)}%`;
 }
 
+/** `0.09 s` and `3.4 s`: two digits are as many as anyone compares. */
+export function seconds(value: number): string {
+  return `${Number(value.toFixed(value < 1 ? 2 : 1))} s`;
+}
+
 export const hallSize = count(seatCount);
