@@ -9,6 +9,7 @@ const shared = {
   period: 'evening',
   title: 'Seats sold',
   format: String,
+  clockTime: (seconds: number) => `19:00:${seconds}`,
   times: ['19:00', '19:30', '20:00'] as const,
   points: [
     { at: 10, value: 2 },
@@ -22,7 +23,7 @@ describe('LineChart', () => {
     render(<LineChart {...shared} now={30} />);
     expect(screen.getByText('5')).toBeInTheDocument();
     expect(screen.getByRole('img')).toHaveAccessibleName(
-      'Seats sold over the evening. The highest was 8.',
+      'Seats sold over the evening. The highest was 8 at 19:00:20.',
     );
   });
 
@@ -34,14 +35,16 @@ describe('LineChart', () => {
         compared={{ name: 'run 3', points: [{ at: 10, value: 40 }] }}
       />,
     );
-    expect(screen.getByRole('img')).toHaveAccessibleName(/8, and in run 3 it was 40\.$/);
+    expect(screen.getByRole('img')).toHaveAccessibleName(
+      /8 at 19:00:20, and in run 3 it was 40\.$/,
+    );
   });
 
   it('says how much of the line went wrong', () => {
     const part = { name: 'failed', points: shared.points.map(({ at }) => ({ at, value: 1 })) };
     render(<LineChart {...shared} now={20} part={part} />);
     expect(screen.getByText('1 failed')).toBeInTheDocument();
-    expect(screen.getByRole('img')).toHaveAccessibleName(/8, with up to 1 failed\.$/);
+    expect(screen.getByRole('img')).toHaveAccessibleName(/8 at 19:00:20, with up to 1 failed\.$/);
   });
 
   it('numbers the moments it marks', () => {
@@ -52,5 +55,6 @@ describe('LineChart', () => {
   it('can draw an evening with nothing in it', () => {
     render(<LineChart {...shared} points={[]} now={0} />);
     expect(screen.getByText('0')).toBeInTheDocument();
+    expect(screen.getByRole('img')).toHaveAccessibleName(/The highest was 0\.$/);
   });
 });
