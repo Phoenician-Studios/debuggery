@@ -87,7 +87,7 @@ nothing has complained yet
 now it has
 ```
 
-That's why you can't write `new T()` or `item instanceof List<String>`, and why a library that turns JSON into objects wants a `TypeReference` when you ask for a list.
+That's why you can't write `new T()`, or `item instanceof List<String>` when `item` is an `Object`, and why a library that turns JSON into objects wants a `TypeReference` when you ask for a list.
 
 It's also what an "unchecked" warning is about. The compiler can't promise the type any more. A list that holds something other than its type says is called **heap pollution**, and the `ClassCastException` comes later, in a line that did nothing wrong. Find out what a warning is about before you suppress it.
 
@@ -100,7 +100,7 @@ Answer out loud before you open the points: **what is type erasure, and what can
 
 - The compiler uses type arguments to check the code, then removes them and inserts casts.
 - At runtime a `List<String>` and a `List<Integer>` have the same class.
-- So `new T()`, `new T[10]` and `item instanceof List<String>` don't compile, and two methods that differ only in a type argument clash.
+- So `new T()` and `new T[10]` don't compile, and neither does `item instanceof List<String>` when `item` is an `Object`. Two methods that differ only in a type argument clash.
 - Code that needs the type at runtime has to be given it, for example as a `Class<T>`.
 
 </details>

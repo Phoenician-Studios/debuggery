@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -30,6 +30,25 @@ describe('readTopicContent', () => {
       expect(() => readTopicContent(topicDir)).toThrow(/ENOENT/);
     },
   );
+
+  it('reads the interview question without its heading', () => {
+    const { explainHtml } = readTopicContent(topicDir);
+    expect(explainHtml).toMatch(/^<p>Answer out loud/);
+    expect(explainHtml).toContain('<summary>What a good answer covers</summary>');
+  });
+
+  it('leaves the question out when a topic has none', () => {
+    rmSync(join(topicDir, 'explain.md'));
+    expect(readTopicContent(topicDir)).not.toHaveProperty('explainHtml');
+  });
+
+  it.each([
+    ['another heading', '## Say it\n\n- One.', /has to start with/],
+    ['no question', '## Explain it\n\n- One.', /needs a question/],
+  ])('fails when the question has %s', (_name, text, message) => {
+    writeFileSync(join(topicDir, 'explain.md'), text);
+    expect(() => readTopicContent(topicDir)).toThrow(message);
+  });
 
   it("fails when a build isn't listed", () => {
     mkdirSync(join(topicDir, 'builds/forgotten'));
