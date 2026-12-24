@@ -1,3 +1,4 @@
+import { lessonPageSchema } from '../../shared/lessonPage.ts';
 import { clearCookie, cookieNames, readCookie, setCookie } from './cookies.ts';
 import type { Env } from './env.ts';
 import { authorizeUrl, fetchPlayer, type OAuthApp } from './github.ts';
@@ -37,12 +38,14 @@ export async function beginSignIn(request: Request, env: Env): Promise<Response>
   const app = oauthApp(request, env);
   if (!app) return backToSite('failed');
 
+  const form = await request.formData().catch(() => null);
+  const { data: lessonPage = '' } = lessonPageSchema.safeParse(form?.get('page'));
   const state = randomToken();
   const codeVerifier = randomToken();
   const response = redirect(await authorizeUrl(app, state, codeVerifier));
   response.headers.append(
     'Set-Cookie',
-    setCookie(cookieNames.signIn, `${state}.${codeVerifier}`, signInSeconds),
+    setCookie(cookieNames.signIn, [state, codeVerifier, lessonPage].join('.'), signInSeconds),
   );
   return response;
 }
@@ -50,7 +53,8 @@ export async function beginSignIn(request: Request, env: Env): Promise<Response>
 /** Where GitHub sends the player afterwards, whether or not they approved. */
 export async function finishSignIn(request: Request, env: Env): Promise<Response> {
   const params = new URL(request.url).searchParams;
-  const [state, codeVerifier] = readCookie(request, cookieNames.signIn)?.split('.') ?? [];
+  const [state, codeVerifier, lessonPage] =
+    readCookie(request, cookieNames.signIn)?.split('.') ?? [];
   const app = oauthApp(request, env);
 
   // The state proves this browser started the sign-in, so nobody can be signed in by a planted link.
@@ -64,7 +68,8 @@ export async function finishSignIn(request: Request, env: Env): Promise<Response
   try {
     const player = await fetchPlayer(app, code, codeVerifier);
     const token = await startSession(env.DB, player, new Date());
-    const response = backToSite('done');
+    // The cookie can be edited by whoever holds it, so the address in it is checked again.
+    const response = backToSite('done', lessonPageSchema.safeParse(lessonPage).data);
     response.headers.append('Set-Cookie', setCookie(cookieNames.session, token, sessionSeconds));
     return response;
   } catch (error) {
@@ -101,12 +106,12 @@ function oauthApp(request: Request, env: Env): OAuthApp | null {
 }
 
 /** The page with the player's account, which also says why signing in didn't work. */
-const progressPage = '#/progress';
+const progressPage = '/#/progress';
 
 /** Every way back from GitHub spends the sign-in cookie, so an old answer can't be used again. */
-function backToSite(outcome: 'done' | 'cancelled' | 'failed'): Response {
+function backToSite(outcome: 'done' | 'cancelled' | 'failed', page = progressPage): Response {
   const response = redirect(
-    outcome === 'done' ? `/${progressPage}` : `/?sign-in=${outcome}${progressPage}`,
+    outcome === 'done' ? page : `/?sign-in=${outcome}${progressPage.slice(1)}`,
   );
   response.headers.append('Set-Cookie', clearCookie(cookieNames.signIn));
   return response;
