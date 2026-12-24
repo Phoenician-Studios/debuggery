@@ -21,6 +21,7 @@ const renderPanel = (round: RoundState = cleanRound, shown: Recording = level) =
   render(
     <SolvedPanel
       isScored
+      isFirstBug={false}
       level={shown}
       round={round}
       next={null}
