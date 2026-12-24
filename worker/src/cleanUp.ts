@@ -1,6 +1,6 @@
 /** ADR 0006 and the privacy page both promise this. */
 const yearsKept = 2;
-/** ADR 0024 and the privacy page both promise this. */
+/** ADR 0025 and the privacy page both promise this. */
 const feedbackDaysKept = 90;
 
 export interface CleanUpResult {

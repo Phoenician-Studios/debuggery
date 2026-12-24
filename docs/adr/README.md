@@ -27,4 +27,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0021](0021-an-unfinished-incident-stays-in-the-browser.md) | An unfinished incident stays in the browser, as what the player did              | Accepted                        |
 | [0022](0022-bug-hunt-as-a-list.md)                          | Bug Hunt is a map and a list                                                     | Accepted                        |
 | [0023](0023-practice-without-a-score.md)                    | Levels can be practiced without a score                                          | Accepted                        |
-| [0024](0024-visitors-can-send-feedback.md)                  | Visitors can send feedback without an account                                    | Accepted                        |
+| [0025](0025-visitors-can-send-feedback.md)                  | Visitors can send feedback without an account                                    | Accepted                        |

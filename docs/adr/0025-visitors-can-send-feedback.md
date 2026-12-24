@@ -1,4 +1,4 @@
-# 0024: Visitors can send feedback without an account
+# 0025: Visitors can send feedback without an account
 
 Status: Accepted (2026-12-23)
 

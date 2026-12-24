@@ -178,7 +178,7 @@ The code players write runs on the site's origin, so `web/public/_headers` stops
 
 ### Feedback
 
-The form at `#/feedback` saves each message in the site's own database for 90 days. [0024](docs/adr/0024-visitors-can-send-feedback.md) covers what's kept and the limits. The API can't read messages back. To see them, open Storage & databases > D1 in Cloudflare, choose `debuggery`, and run this in its Console:
+The form at `#/feedback` saves each message in the site's own database for 90 days. [0025](docs/adr/0025-visitors-can-send-feedback.md) covers what's kept and the limits. The API can't read messages back. To see them, open Storage & databases > D1 in Cloudflare, choose `debuggery`, and run this in its Console:
 
 ```sql
 SELECT * FROM feedback ORDER BY sent_at DESC LIMIT 50;
