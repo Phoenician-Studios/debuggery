@@ -327,6 +327,14 @@
   fill: var(--starlight);
 }
 
+.landing__end {
+  padding: 2rem var(--gutter) 3rem;
+}
+
+.landing__end :is(h2, p) {
+  margin: 0 0 1rem;
+}
+
 .landing__small-print {
   margin: 0;
   padding: 3rem var(--gutter) 1rem;
