@@ -1,0 +1,12 @@
+{
+  "id": "debug-hypothesis",
+  "track": "debugging",
+  "order": 5,
+  "stage": "find-the-cause",
+  "buildsOn": ["debug-narrow-down"],
+  "title": "Testing a hypothesis",
+  "summary": "How to turn a guess about the cause into something you can check.",
+  "terms": ["hypothesis", "scientific method", "prediction", "experiment", "rubber duck debugging"],
+  "minutes": 6,
+  "concepts": ["debugging"]
+}

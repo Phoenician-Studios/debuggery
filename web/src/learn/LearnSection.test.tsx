@@ -47,6 +47,7 @@ describe('Learn', () => {
       'Languages',
       'Data structures and algorithms',
       'Frameworks',
+      'Debugging',
       'Databases',
       'System design',
       'Math',

@@ -1,0 +1,12 @@
+{
+  "id": "debug-regression-test",
+  "track": "debugging",
+  "order": 7,
+  "stage": "fix-it-for-good",
+  "buildsOn": ["debug-fix-cause"],
+  "title": "Writing a regression test",
+  "summary": "How to prove that a bug is fixed, and find out if it ever comes back.",
+  "terms": ["regression", "regression testing", "red green", "test first"],
+  "minutes": 6,
+  "concepts": ["debugging", "testing"]
+}

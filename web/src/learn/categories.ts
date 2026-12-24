@@ -138,6 +138,7 @@ export const categories: readonly Category[] = [
     subjects: (['react', 'angular', 'spring'] as const).map(trackSubject),
     groups: [],
   },
+  trackCategory('debugging', 'var(--bad)'),
   trackCategory('databases', 'var(--evidence)'),
   trackCategory('system-design', 'var(--starlight)'),
   trackCategory('math', 'var(--good)'),
