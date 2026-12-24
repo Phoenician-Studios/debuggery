@@ -18,6 +18,8 @@ export const incidentSpecSchema = z
     /** The same for each query plan it records. */
     plans: z.optional(z.record(z.string(), z.string().min(1))),
     leads: z.array(leadSpecSchema),
+    /** Code on lines near the faulty one that are part of the same mistake. */
+    acceptedLines: z.array(z.string().min(1)).optional(),
     /** What each deploy replaced is in deploys/<id>/before/. */
     deploys: z.array(
       z.object({

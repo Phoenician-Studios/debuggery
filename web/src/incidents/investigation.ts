@@ -1,4 +1,4 @@
-import { isSameLine, type LineRef } from '../bug-hunt/round.ts';
+import { isCause, isSameLine, type LineRef } from '../bug-hunt/round.ts';
 import type { IncidentRecording, Prevention } from './recording.ts';
 import { scoreInvestigation } from './scoring.ts';
 
@@ -118,7 +118,7 @@ function accuseLine(
   line: LineRef,
 ): Investigation {
   if (state.stage !== 'find-the-cause') return state;
-  if (isSameLine(line, incident.fault)) {
+  if (isCause(line, incident)) {
     return withMove(state, 'right-line', { stage: 'pick-the-fix' });
   }
   if (state.wrongLines.some((wrong) => isSameLine(wrong, line))) return state;

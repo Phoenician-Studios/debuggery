@@ -114,4 +114,12 @@ describe('the numbers in an impact', () => {
     expect(new Set(forNothing.map(({ card }) => card)).size).toBe(3);
     expect(impact).toContain(`Three customers paid ${cents / 100} dollars`);
   });
+
+  it('has how many people the pool turned away', async () => {
+    const { impact, logs } = await loadIncident('members-only-pool');
+    const refused = logs.filter(({ message }) => message === 'booking refused');
+    expect(refused).toHaveLength(5);
+    expect(refused.every(({ fields }) => fields.member === 'no')).toBe(true);
+    expect(impact).toMatch(/^Five people without a card/);
+  });
 });
