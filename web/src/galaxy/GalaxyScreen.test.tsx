@@ -410,7 +410,7 @@ describe('admin view', () => {
     goTo(adminHref);
     vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
     try {
-      await user.click(screen.getByRole('button', { name: 'Test the map' }));
+      await user.click(await screen.findByRole('button', { name: 'Test the map' }));
       expect(screen.getByText('Testing…')).toBeInTheDocument();
       act(() => vi.advanceTimersByTime(12_000));
       expect(screen.getByText(/couldn’t draw the map/)).toBeInTheDocument();
