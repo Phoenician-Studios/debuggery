@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { simulationTimeout } from '../../test/simulationTimeout.ts';
 import { sale, weekday, type Afternoon } from './afternoon.ts';
 import { firstDesign, type Design } from './design.ts';
 import { simulate } from './simulate.ts';
@@ -26,7 +27,7 @@ function play(design: Design, afternoon: Afternoon) {
 
 const works = { missed: [], broke: [] };
 
-describe('the plant shop', () => {
+describe('the plant shop', { timeout: simulationTimeout }, () => {
   it('starts from a design that loses confirmations and can’t check people out', () => {
     expect(play(firstDesign, weekday)).toEqual({
       missed: ['none-lost', 'checkout'],

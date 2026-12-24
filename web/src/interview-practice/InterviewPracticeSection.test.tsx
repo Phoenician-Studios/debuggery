@@ -3,6 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { reviewsHref } from '../bug-hunt/useHashRoute.ts';
 import { interviews } from '../interviews/catalog.ts';
 import { problemsHref, questionHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -27,11 +28,12 @@ const open = (openId?: string) =>
 const link = (name: RegExp | string) => screen.getByRole('link', { name });
 
 describe('the start of interview practice', () => {
-  it('offers every question, the problems and the design interviews', async () => {
+  it('offers every question, the problems, the code reviews and the design interviews', async () => {
     const { container } = open();
     expect(screen.getByRole('checkbox', { name: 'All subjects' })).toBeChecked();
     expect(screen.getByRole('status')).toHaveTextContent(`${questions.length} questions.`);
     expect(link(/^Go to the problems/)).toHaveAttribute('href', problemsHref);
+    expect(link(/^Go to the code reviews/)).toHaveAttribute('href', reviewsHref);
     for (const { title } of interviews) {
       expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
     }

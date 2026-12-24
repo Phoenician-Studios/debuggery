@@ -2,6 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
 import { missPhrase } from '../miss/miss.ts';
 import { trackHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -17,7 +18,7 @@ import {
   type KeyValueStore,
 } from './progress.ts';
 import { saveIsScored, scoredChoiceKey } from './scoredChoice.ts';
-import { galaxyHref, levelHref, universeHref } from './useHashRoute.ts';
+import { galaxyHref, homeHref, levelHref, levelListHref, universeHref } from './useHashRoute.ts';
 import { required } from '../test/required.ts';
 
 const level = required(
@@ -383,19 +384,30 @@ describe('Bug Hunt', () => {
     vi.useRealTimers();
   });
 
+  it('clears interview question marks, even when they’re all there is', async () => {
+    const player = userEvent.setup();
+    const store = inMemoryStore();
+    saveMarks(store, { had: ['a'], again: ['b'] });
+    render(<BugHunt store={store} />);
+    await player.click(screen.getByRole('button', { name: 'Reset my progress' }));
+    await player.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(loadMarks(store)).toEqual({ had: [], again: [] });
+  });
+
   it('says so when a Level id is unknown', () => {
     render(<BugHunt store={scoringStore()} />);
     goTo('/#/bug-hunt/no-such-bug');
     expect(screen.getByText(/no bug called/)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'All bugs' })).toHaveAttribute('href', levelListHref);
   });
 
   it.each(['/#/nowhere', '/#/galaxy/no-such-galaxy'])('has a way back from %s', async (address) => {
     const { container } = render(<BugHunt store={scoringStore()} />);
     goTo(address);
     expect(screen.getByRole('heading', { name: 'Page not found' })).toHaveFocus();
-    expect(screen.getByRole('link', { name: 'Go to the map' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute(
       'href',
-      universeHref,
+      homeHref,
     );
     await expectNoAxeViolations(container);
   });

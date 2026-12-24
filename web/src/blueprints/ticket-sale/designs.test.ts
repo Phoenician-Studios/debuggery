@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { simulationTimeout } from '../../test/simulationTimeout.ts';
 import { firstDesign, type Design } from './design.ts';
 import { openingNight, secondNight, type Evening } from './evening.ts';
 import { simulate } from './simulate.ts';
@@ -28,7 +29,7 @@ function missed(design: Design, evening: Evening): TargetId[] {
     .map(({ id }) => id);
 }
 
-describe('the ticket sale', () => {
+describe('the ticket sale', { timeout: simulationTimeout }, () => {
   it("starts from a design that sells a seat twice, can't answer and doesn't sell out", () => {
     expect(missed(firstDesign, openingNight)).toEqual(['one-ticket-per-seat', 'answers', 'sells']);
   });

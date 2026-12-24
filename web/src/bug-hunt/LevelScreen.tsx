@@ -28,6 +28,7 @@ import {
 import { practicedScore } from './progress.ts';
 import { ScoredChoice } from './ScoredChoice.tsx';
 import { scoringRules } from './scoring.ts';
+import { useLessonLinksAhead } from '../lessons/LateLessonLinks.tsx';
 import { SolvedPanel } from './SolvedPanel.tsx';
 import { useLineSelection } from './useLineSelection.ts';
 import { WriteFix } from './WriteFix.tsx';
@@ -83,6 +84,7 @@ export function LevelScreen({
   const isWriting =
     round.stage === 'pick-the-fix' && level.project !== undefined && fixTab === 'write';
   const headingRef = usePageHeading();
+  useLessonLinksAhead();
 
   useEffect(() => {
     if (round.stage === 'solved') onSolved(level.id, score);

@@ -6,7 +6,7 @@ import { useLineSelection } from '../bug-hunt/useLineSelection.ts';
 import { DiffView } from '../code/DiffView.tsx';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
-import { LessonLinks } from '../lessons/LessonLinks.tsx';
+import { LateLessonLinks, useLessonLinksAhead } from '../lessons/LateLessonLinks.tsx';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { Workspace } from '../workspace/Workspace.tsx';
@@ -59,6 +59,7 @@ export function ReviewScreen({
   const [draft, setDraft] = useState(firstDraft);
   const [wasSentBefore] = useState(firstDraft.decision !== null);
   const headingRef = usePageHeading();
+  useLessonLinksAhead();
   const selection = useLineSelection(onAction);
   const { comments, decision, isScored } = draft;
   const assessment = useMemo(() => assess(review, { comments }), [review, comments]);
@@ -201,7 +202,7 @@ export function ReviewScreen({
               <DiffView key={diff.path} diff={diff} />
             ))}
           </details>
-          <LessonLinks lessonIds={review.lessons} />
+          <LateLessonLinks lessonIds={review.lessons} />
           <button type="button" className="button button--quiet" onClick={onStartOver}>
             Review it again
           </button>

@@ -80,7 +80,7 @@ describe('Problems', () => {
     saveDraft(store, problem.id, '// half done');
     const { container, unmount: leave } = render(<ProblemsScreen store={store} />);
     const carryOn = screen.getByRole('link', {
-      name: new RegExp(`^Carry on with ${problem.title}`),
+      name: new RegExp(`^Continue with ${problem.title}`),
     });
     expect(carryOn).toHaveAttribute('href', problemHref(problem.id));
     expect(screen.getAllByText('Started')).toHaveLength(1);
@@ -90,7 +90,7 @@ describe('Problems', () => {
     for (const { id } of problems) saveSolved(store, id);
     render(<ProblemsScreen store={store} />);
     expect(screen.queryByText('Started')).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /^(Start|Carry on|Next)/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^(Start|Continue|Next)/ })).not.toBeInTheDocument();
   });
 
   it('says what to try after a failed run, and asks what the debuggery it is once', async () => {

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { simulationTimeout } from '../../test/simulationTimeout.ts';
 import { firstDesign, type Design } from './design.ts';
 import { openingNight } from './evening.ts';
 import { simulate } from './simulate.ts';
@@ -19,7 +20,7 @@ function weakSpotsOf(design: Design) {
   return findWeakSpots(outcome, checkTargets(design, outcome));
 }
 
-describe('findWeakSpots', () => {
+describe('findWeakSpots', { timeout: simulationTimeout }, () => {
   it('finds nothing in a design that works', () => {
     expect(weakSpotsOf(solid)).toEqual([]);
   });

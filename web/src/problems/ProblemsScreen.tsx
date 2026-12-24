@@ -54,7 +54,7 @@ interface NextProblemProps {
 
 function NextProblem({ problem, isStarted, isFirst }: NextProblemProps) {
   const [note, action] = isStarted
-    ? ['Your code is still there.', 'Carry on with']
+    ? ['Your code is still there.', 'Continue with']
     : isFirst
       ? ['Not sure where to start? This is one of the easiest.', 'Start with']
       : ['Ready for another?', 'Next:'];

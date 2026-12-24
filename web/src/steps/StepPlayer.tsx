@@ -54,7 +54,7 @@ export function StepPlayer({ walkthrough }: { walkthrough: Walkthrough }) {
           className="button"
           onClick={index === last ? () => setIndex(0) : goOn}
         >
-          {index === last ? 'Start again' : 'Next'}
+          {index === last ? 'Start over' : 'Next'}
         </button>
       </div>
     </div>

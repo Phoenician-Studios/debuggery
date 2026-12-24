@@ -24,7 +24,7 @@ export default function BlueprintSection({ blueprintId, store }: BlueprintSectio
     return <LabPage key={blueprintId} lab={orderConfirmationsLab} store={store} />;
   return (
     <LostScreen
-      message={`There’s no blueprint called “${blueprintId}”.`}
+      message={`There’s no lab called “${blueprintId}”.`}
       nearby={{ name: 'All labs', href: labsHref }}
     />
   );
