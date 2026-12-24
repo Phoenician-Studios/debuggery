@@ -18,7 +18,7 @@
     "python-decorators"
   ],
   "minutes": 7,
-  "bugReport": "Ida called the clinic. She got 14 text messages today, and they all say \"Hi Ida, see you tomorrow at 14:00\". They came at different times, and each time was right for another patient's reminder. None of those patients got a text. Ida is the last one on the list we plan from. A day with one appointment works.",
+  "bugReport": "Ida called the clinic. She got 14 text messages today, and they all say \"Hi Ida, see you tomorrow at 14:00\". They came at different times, when each of tomorrow's patients should have got one. The other 13 got nothing. A day with one appointment works.",
   "files": [
     {
       "path": "reminders.py",
@@ -148,7 +148,7 @@
       "correct": false
     }
   ],
-  "explanation": "The lambda doesn't store the appointment. It stores where to find the variable called appointment, and looks it up when it runs. The jobs run hours after the loop has ended, and by then the variable holds the last appointment, Ida's. The time was right because day_before is passed to at right away. Another variable inside the loop doesn't help: in Python a loop has no scope of its own, so patient is also one variable for the whole function. This is different from const in a JavaScript loop. A def looks its variables up late as well. The list was never changed, so a copy of it makes no difference. partial receives the phone number and the text as arguments, and arguments are evaluated during the loop.",
+  "explanation": "The lambda doesn't store the appointment. It keeps a link to the variable called appointment, and reads it when it runs. The jobs run hours after the loop has ended, and by then the variable holds the last appointment, Ida's. The time was right because day_before is passed to at right away. Another variable inside the loop doesn't help: in Python a loop has no scope of its own, so patient is also one variable for the whole function. This is different from const in a JavaScript loop. A def looks its variables up late as well. The list was never changed, so a copy of it makes no difference. partial receives the phone number and the text as arguments, and arguments are evaluated during the loop.",
   "bestPractice": "When a loop creates functions that run later, pass them the values: with functools.partial, with a default such as lambda appointment=appointment: ..., or by making each function in a helper that takes the value as a parameter. Ruff reports this one as B023, function-uses-loop-variable.",
   "pattern": {
     "name": "Late binding",

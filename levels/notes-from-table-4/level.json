@@ -8,7 +8,7 @@
   "concepts": ["functions", "references"],
   "lessons": ["python-functions"],
   "minutes": 5,
-  "bugReport": "The kitchen gets notes that nobody gave. Table 7 ordered one tomato soup, and the ticket said \"with fries, no nuts, with bread\". Nobody there has an allergy. The first ticket after this morning's restart was right, and the notes have been getting longer since. When a server types a note for a dish, that dish comes out right.",
+  "bugReport": "The kitchen gets notes that nobody gave. The first ticket after this morning's restart was right. The second was a tomato soup for table 7, and it said \"with fries, no nuts, with bread\". Nobody there has an allergy. The notes have been getting longer since. When a server types a note for a dish, that dish comes out right.",
   "show": ["tickets.py"],
   "leads": [
     {
