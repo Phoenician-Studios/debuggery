@@ -1,7 +1,7 @@
 /** ADR 0006 and the privacy page both promise this. */
 const yearsKept = 2;
-/** ADR 0024 and the privacy page promise this one. By then the ticket has everything. */
-const filedFeedbackDaysKept = 30;
+/** ADR 0024 and the privacy page both promise this. */
+const feedbackDaysKept = 90;
 
 export interface CleanUpResult {
   deletedPlayers: number;
@@ -9,12 +9,12 @@ export interface CleanUpResult {
   deletedFeedback: number;
 }
 
-/** Deletes unused accounts, sessions that have run out and feedback that's safely in Jira. */
+/** Deletes unused accounts, sessions that have run out and old feedback. */
 export async function cleanUp(db: D1Database, now: Date): Promise<CleanUpResult> {
   const cutOff = new Date(now);
   cutOff.setUTCFullYear(cutOff.getUTCFullYear() - yearsKept);
   const feedbackCutOff = new Date(now);
-  feedbackCutOff.setUTCDate(feedbackCutOff.getUTCDate() - filedFeedbackDaysKept);
+  feedbackCutOff.setUTCDate(feedbackCutOff.getUTCDate() - feedbackDaysKept);
   const [sessions, players, feedback] = await db.batch([
     db
       .prepare('DELETE FROM sessions WHERE expires_at <= ? RETURNING github_id')
@@ -24,7 +24,7 @@ export async function cleanUp(db: D1Database, now: Date): Promise<CleanUpResult>
       .prepare('DELETE FROM players WHERE last_played_at <= ? RETURNING github_id')
       .bind(cutOff.toISOString()),
     db
-      .prepare('DELETE FROM feedback WHERE filed_at <= ? RETURNING id')
+      .prepare('DELETE FROM feedback WHERE sent_at <= ? RETURNING id')
       .bind(feedbackCutOff.toISOString()),
   ]);
   return {

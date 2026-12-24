@@ -15,8 +15,6 @@ export default defineConfig(async () => ({
           MIGRATIONS: await readD1Migrations(here('migrations')),
           GITHUB_CLIENT_ID: 'test-client',
           GITHUB_CLIENT_SECRET: 'test-secret',
-          JIRA_API: 'https://jira.test',
-          JIRA_API_TOKEN: 'test-token',
         },
       },
     }),

@@ -1,6 +1,5 @@
 import { cleanUp } from './cleanUp.ts';
 import type { Env } from './env.ts';
-import { fileWaitingFeedback } from './feedback.ts';
 import { HandledError } from './handledError.ts';
 import { describeError, logRequest } from './requestLog.ts';
 import { matchRoute } from './routes.ts';
@@ -36,7 +35,7 @@ function failure(status: number, code: string): Response {
   return Response.json({ error: code }, { status });
 }
 
-/** Everything under `/api`, and the daily jobs. Pages and assets don't run any of this. */
+/** Everything under `/api`, and the daily clean-up. Pages and assets don't run any of this. */
 export default {
   async fetch(request, env) {
     const startedAt = Date.now();
@@ -56,26 +55,16 @@ export default {
     return response;
   },
 
-  /** Runs once a day, on the schedule in wrangler.jsonc. One job failing doesn't stop the other. */
+  /** Runs once a day, on the schedule in wrangler.jsonc. */
   async scheduled({ scheduledTime }, env) {
-    const now = new Date(scheduledTime);
-    const jobs = await Promise.allSettled([
-      runJob('clean-up', () => cleanUp(env.DB, now)),
-      runJob('feedback-retry', () => fileWaitingFeedback(env, now)),
-    ]);
-    const failed = jobs.find((job) => job.status === 'rejected');
-    if (failed) throw failed.reason;
+    const startedAt = Date.now();
+    const event = 'clean-up';
+    try {
+      const result = await cleanUp(env.DB, new Date(scheduledTime));
+      console.log(JSON.stringify({ event, ...result, durationMs: Date.now() - startedAt }));
+    } catch (error) {
+      console.error(JSON.stringify({ event, error: describeError(error) }));
+      throw error;
+    }
   },
 } satisfies ExportedHandler<Env>;
-
-/** Runs a daily job and logs what it did. A failure is logged and passed on, so Cloudflare sees it. */
-async function runJob(event: string, job: () => Promise<object>): Promise<void> {
-  const startedAt = Date.now();
-  try {
-    const result = await job();
-    console.log(JSON.stringify({ event, ...result, durationMs: Date.now() - startedAt }));
-  } catch (error) {
-    console.error(JSON.stringify({ event, error: describeError(error) }));
-    throw error;
-  }
-}

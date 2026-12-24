@@ -47,9 +47,12 @@ export function PrivacyScreen({ account }: { account: Account }) {
       <p>You don’t have to sign in, and we don’t save who sent it. We keep this:</p>
       <StoredList items={storedFeedback} />
       <p>
-        We copy it to our list of work in Jira, which Atlassian runs for us. To stop floods of
-        messages, Cloudflare counts how many come from your IP address in a minute. We don’t store
-        the address.
+        We read it with the help of Claude, an AI assistant from Anthropic. If there’s something to
+        fix or build, we may copy what you wrote to our list of work in Jira, which Atlassian runs.
+      </p>
+      <p>
+        To stop floods of messages, Cloudflare counts how many come from your IP address in a
+        minute. We don’t store the address.
       </p>
 
       <h2>Who else sees it</h2>
@@ -65,8 +68,8 @@ export function PrivacyScreen({ account }: { account: Account }) {
         <li>You’re signed out 30 days after you last played.</li>
         <li>Your account is deleted when you delete it, or after two years without playing.</li>
         <li>
-          Feedback is deleted from our database 30 days after it’s copied to Jira. The copy in Jira
-          stays until we delete it.
+          Feedback is deleted from our database 90 days after you send it. Anything we copied to
+          Jira stays there until we delete it.
         </li>
         <li>
           Deleted data stays in the database’s backups for up to seven days. After that it’s gone.

@@ -178,20 +178,17 @@ The code players write runs on the site's origin, so `web/public/_headers` stops
 
 ### Feedback
 
-The form at `#/feedback` saves a message in the database, and the Worker makes a ticket for it in Jira's DEB project with the label `visitor-feedback`. [0024](docs/adr/0024-feedback-becomes-a-jira-ticket.md) covers what's kept and the limits. Until a site has a token, messages wait in its database, and the daily job files up to 40 of them once it does.
+The form at `#/feedback` saves each message in the site's own database for 90 days. [0024](docs/adr/0024-visitors-can-send-feedback.md) covers what's kept and the limits. The API can't read messages back. To see them, open Storage & databases > D1 in Cloudflare, choose `debuggery`, and run this in its Console:
 
-To connect a site:
+```sql
+SELECT * FROM feedback ORDER BY sent_at DESC LIMIT 50;
+```
 
-1. In Atlassian Administration, open Directory > Service accounts and create one that can use Jira. Give it access to the DEB project only.
-2. On the service account, choose Create credentials > API token. Pick the scope `write:jira-work` and nothing else.
-3. In Cloudflare, open the site's Worker, then Settings > Variables and Secrets, and add the token as the secret `JIRA_API_TOKEN`.
-4. Send some feedback on that site. The Worker's logs should have a `feedback-filed` line with the ticket's key.
-
-A token lasts a year at most. When it runs out, the logs show `feedback-not-filed` with `Jira answered 401`. Make a new one and replace the secret, and the daily job files whatever was waiting.
+A message worth acting on becomes a ticket with the label `visitor-feedback`. Write the ticket in your own words and quote only what's needed.
 
 ### The daily clean-up
 
-Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback that got its ticket more than 30 days ago. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. A `feedback-retry` line says how many waiting messages it filed. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
+Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback that's more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
 
 ### Logs
 

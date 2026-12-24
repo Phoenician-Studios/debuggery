@@ -60,8 +60,8 @@ export const storedFeedback = [
     columns: ['feedback.page'],
   },
   {
-    what: 'A random id, when you sent it and when we copied it to our list of work',
-    why: 'To make sure each message gets there, and to delete our copy afterwards.',
-    columns: ['feedback.id', 'feedback.sent_at', 'feedback.filed_at'],
+    what: 'A random id, and when you sent it',
+    why: 'To tell messages apart, and to know when to delete them.',
+    columns: ['feedback.id', 'feedback.sent_at'],
   },
 ] as const;

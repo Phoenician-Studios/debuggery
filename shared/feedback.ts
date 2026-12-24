@@ -15,7 +15,7 @@ export const feedbackSchema = z.object({
   message: z.string().check(
     z.trim(),
     z.maxLength(maxFeedbackLength),
-    // Something a person can read, because Jira refuses a ticket without any text.
+    // At least one character that a person can see.
     z.regex(/[^\s\p{Cc}]/u),
   ),
   /** Null when it isn't about one page. */
