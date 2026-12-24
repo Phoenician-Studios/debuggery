@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useReducer, useState } from 'react';
 import { loadChoice } from './interview-plan/choice.ts';
 import { FallbackBoundary } from './bug-hunt/FallbackBoundary.tsx';
 import { browserStore, type KeyValueStore } from './bug-hunt/progress.ts';
@@ -89,6 +89,12 @@ function Site() {
   useEffect(() => saveLastView(store, lastView), [store, lastView]);
   const isLanding = isHome(address);
   const hasPlan = loadChoice(store) !== null;
+  // A reset takes the plan away, and the header has to notice.
+  const [, showPlanAgain] = useReducer((resets: number) => resets + 1, 0);
+  const reset = () => {
+    account.reset();
+    showPlanAgain();
+  };
   useEffect(() => {
     // Most people go from the home page to the map, so have it ready. If this fails, opening the map
     // tries again.
@@ -108,7 +114,7 @@ function Site() {
       <main>
         <LoadBoundary page={address}>
           <Suspense fallback={<Loading shape={shapeOf(address)} />}>
-            <Page address={address} store={store} account={account} />
+            <Page address={address} store={store} account={{ ...account, reset }} />
           </Suspense>
         </LoadBoundary>
       </main>
