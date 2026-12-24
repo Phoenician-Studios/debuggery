@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { linesUnder } from './headersFile.ts';
 
-const inlineScript = /<script>([\s\S]*?)<\/script>/g;
+const inlineScript = /<script>([\s\S]*?)<\/script[^>]*>/gi;
 
 /** Finds out if a build would leave a page without its policy, or block a script written into it. */
 export function pagePolicyProblems(headers: string, html: string): string[] {
