@@ -78,3 +78,10 @@ export function saveSession<Design, Estimate>(
     // What's on the page is still right.
   }
 }
+
+export function forgetSession<Design, Estimate>(
+  store: KeyValueStore,
+  format: SessionFormat<Design, Estimate>,
+): void {
+  saveSession(store, format, newSession(format.firstDesign));
+}

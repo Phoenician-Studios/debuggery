@@ -723,6 +723,13 @@ html:has(.run-bar) {
 
 /* The Labs page */
 
+.labs {
+  display: grid;
+  margin-bottom: 1.5rem;
+  gap: 1.5rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+
 .lab {
   padding: 1.5rem;
   border: 1px solid var(--line);
