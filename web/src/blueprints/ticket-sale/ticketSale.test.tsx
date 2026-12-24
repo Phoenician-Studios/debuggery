@@ -200,7 +200,7 @@ describe('the ticket sale', { timeout: simulationTimeout }, () => {
 
     await user.click(screen.getByRole('button', { name: 'Play' }));
     expect(screen.getByRole('button', { name: 'Pause' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: '19:06:11' }));
+    await user.click(screen.getByRole('button', { name: 'Show 19:06:11 in the replay' }));
     expect(time).toHaveFocus();
     expect(time).toHaveAttribute('aria-valuetext', '19:06:20');
     expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();

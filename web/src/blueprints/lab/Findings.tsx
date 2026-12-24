@@ -39,7 +39,12 @@ export function Findings({ wording, weakSpots, guess, clockTime, onShow }: Findi
             return (
               <li key={id}>
                 <strong>{name}</strong>, at{' '}
-                <button type="button" className="text-button" onClick={() => onShow(at)}>
+                <button
+                  type="button"
+                  className="text-button"
+                  aria-label={`Show ${clockTime(at)} in the replay`}
+                  onClick={() => onShow(at)}
+                >
                   {clockTime(at)}
                 </button>
                 .{' '}
