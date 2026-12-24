@@ -86,7 +86,7 @@ describe('findPages', () => {
     ['useEffect', 'Effects'],
   ])('knows what people usually call it: %s', (search, title) => {
     const titles = findPages(search, searchedSubjects).map(({ page }) => page.title);
-    // Once, although Python lists the same pages.
+    // Once, although some subjects share pages.
     expect(titles.filter((each) => each === title)).toHaveLength(1);
   });
 });

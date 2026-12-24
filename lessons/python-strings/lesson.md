@@ -48,7 +48,7 @@ oak / birch / ash
 
 ## f-strings
 
-An `f` before the quotes lets you put any expression in curly brackets. After a colon comes the format.
+An `f` before the quotes lets you put any expression in curly braces. After a colon comes the format.
 
 ```python
 tree, height = "birch", 14.257

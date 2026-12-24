@@ -26,6 +26,7 @@ export interface LinkGroup {
 const trackLanguages: Partial<Record<TrackId, LanguageId>> = {
   javascript: 'typescript',
   java: 'java',
+  python: 'python',
 };
 
 export function languageOf(track: TrackId): LanguageId | undefined {

@@ -3,7 +3,7 @@
   "track": "python",
   "order": 3,
   "stage": "the-basics",
-  "title": "Lists and tuples",
+  "title": "Arrays: lists and tuples",
   "summary": "The array you use in Python, the kind that can’t change, and how copies go wrong.",
   "terms": ["array", "list", "tuple", "slice", "list comprehension"],
   "minutes": 7,

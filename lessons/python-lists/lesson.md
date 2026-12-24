@@ -104,7 +104,7 @@ park
 'tuple' object does not support item assignment
 ```
 
-Taking a tuple apart into names is called unpacking. Use a tuple for a few values that belong together, or when you need a key for a dictionary, because a list can't be one. A tuple with one item needs a comma: `(3,)`.
+Taking a tuple apart into names is called unpacking. Use a tuple for a few values that belong together, or when you need a key for a dictionary, because a key has to be hashable and a list isn't. A list inside a tuple can still change, and then the tuple isn't hashable either. A tuple with one item needs a comma: `(3,)`.
 
 ## What it costs
 
