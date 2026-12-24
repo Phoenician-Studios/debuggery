@@ -1,7 +1,7 @@
 {
   "type": "module",
   "scripts": {
-    "test": "node --import ../../../tools/levels/support/react/setup.mjs --test \"test/**/*.test.tsx\""
+    "test": "node --import ../../../tools/levels/support/react/setup.mjs --test \"{src,test,tests}/**/*.test.{ts,tsx}\""
   },
   "dependencies": {
     "react": "^19.3.1",

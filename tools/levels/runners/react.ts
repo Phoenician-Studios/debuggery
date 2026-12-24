@@ -23,4 +23,7 @@ export async function linkPackages(projectDir: string): Promise<void> {
 }
 
 /** What `node --test` needs in front of it, and the files to run: it doesn't look for .tsx itself. */
-export const reactTestArgs = { before: ['--import', setupFile], files: ['test/**/*.test.tsx'] };
+export const reactTestArgs = {
+  before: ['--import', setupFile],
+  files: ['{src,test,tests}/**/*.test.{ts,tsx}'],
+};
