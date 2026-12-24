@@ -76,13 +76,10 @@ export function practiceLeft({ studyDays }: Plan, { isDone }: Finished): PlanPag
 }
 
 /** What somebody has to look for elsewhere, or do differently. */
-export function gapsFor(job: JobId, stack: StackId): string[] {
+export function gapsFor(stack: StackId): string[] {
   const gaps: string[] = [];
-  if (job === 'frontend') {
-    gaps.push(
-      'We have nothing yet on HTML, CSS, accessibility or how a browser draws a page. Interviewers ask about all of them, so prepare those somewhere else.',
-    );
-  }
+  if (stack === 'angular')
+    gaps.push('We have no bugs in Angular yet. The ones here are in plain TypeScript.');
   if (stack === 'python')
     gaps.push('We have no bugs in Python yet. The ones here are in other languages.');
   if (stack === 'java' || stack === 'python') {

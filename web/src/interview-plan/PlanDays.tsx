@@ -20,7 +20,7 @@ export function PlanDays({ choice, finished }: PlanDaysProps) {
   const dayCount = studyDays.length + (hasReviewDay ? 1 : 0);
   return (
     <>
-      {gapsFor(choice.job, choice.stack).map((gap) => (
+      {gapsFor(choice.stack).map((gap) => (
         <p key={gap} className="plan__gap">
           {gap}
         </p>

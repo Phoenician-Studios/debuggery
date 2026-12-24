@@ -145,6 +145,7 @@ const concepts = {
   },
   replication: { name: 'Replication', about: 'Copies of the same data on several servers.' },
   debugging: { name: 'Debugging', about: 'Finding the cause of a failure and correcting it.' },
+  'code-review': { name: 'Code review', about: 'Reading a change before it is merged.' },
   testing: { name: 'Testing', about: 'Code that checks other code.' },
   reactive: {
     name: 'Reactive programming',

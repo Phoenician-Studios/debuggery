@@ -3,6 +3,8 @@ import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inMemoryStore, persistBestScores, practicedScore } from '../bug-hunt/progress.ts';
 import { reviewHref } from '../bug-hunt/useHashRoute.ts';
+import { lessons } from '../lessons/catalog.ts';
+import { lessonHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
 import { reviews } from './catalog.ts';
@@ -22,6 +24,15 @@ it('lists every pull request to review', async () => {
     reviewHref(first.id),
   );
   await expectNoAxeViolations(container);
+});
+
+it('leads somebody new to the lesson about reviewing', () => {
+  render(<ReviewsScreen store={inMemoryStore()} />);
+  expect(screen.getByRole('link', { name: /^what to look for/ })).toHaveAttribute(
+    'href',
+    lessonHref('code-review'),
+  );
+  expect(lessons.map(({ id }) => id)).toContain('code-review');
 });
 
 it.each([

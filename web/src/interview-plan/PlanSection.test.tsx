@@ -46,7 +46,7 @@ describe('without a plan', () => {
     expect(
       screen.getByText(/^Frontend with Angular, 3 days, about 2 hours a day/),
     ).toBeInTheDocument();
-    expect(screen.getByText(/nothing yet on HTML, CSS/)).toBeInTheDocument();
+    expect(screen.getByText(/no bugs in Angular yet/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Interview plan' })).toHaveFocus();
     expect(loadChoice(store)).toMatchObject({ job: 'frontend', stack: 'angular', days: 3 });
   });
@@ -114,7 +114,7 @@ describe('a plan', () => {
   });
 
   it('says so when the site hasn’t got enough for all the days', () => {
-    openPlan({ job: 'frontend', stack: 'react', days: 14, minutesPerDay: 120 });
+    openPlan({ job: 'frontend', stack: 'angular', days: 14, minutesPerDay: 120 });
     expect(screen.getByText(/^That’s everything we have for this job/)).toBeInTheDocument();
   });
 

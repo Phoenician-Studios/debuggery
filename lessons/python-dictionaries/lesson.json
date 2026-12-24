@@ -1,0 +1,22 @@
+{
+  "id": "python-dictionaries",
+  "track": "python",
+  "order": 5,
+  "stage": "the-basics",
+  "buildsOn": ["python-control-flow"],
+  "title": "Dictionaries and sets",
+  "summary": "Finding a value by its key, counting and grouping, and what can be a key.",
+  "terms": [
+    "dict",
+    "set",
+    "hash map",
+    "hash table",
+    "hashable",
+    "Counter",
+    "defaultdict",
+    "frozendict",
+    "KeyError"
+  ],
+  "minutes": 8,
+  "concepts": ["maps-and-sets"]
+}

@@ -1,7 +1,7 @@
 {
   "id": "python-classes",
   "track": "python",
-  "order": 6,
+  "order": 7,
   "stage": "the-basics",
   "buildsOn": ["python-functions"],
   "title": "Classes and objects",
