@@ -6,7 +6,7 @@ import {
   isHome,
   privacyHref,
   reviewsHref,
-  useHash,
+  useAddress,
 } from './bug-hunt/useHashRoute.ts';
 import { parseDsaRoute } from './dsa/dsaRoute.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
@@ -69,7 +69,7 @@ const FeedbackScreen = lazy(() =>
 
 export function App() {
   return (
-    <LoadBoundary page={useHash()} isWholeSite>
+    <LoadBoundary page={useAddress()} isWholeSite>
       <Site />
     </LoadBoundary>
   );
@@ -78,12 +78,12 @@ export function App() {
 function Site() {
   const [store] = useState(browserStore);
   const account = useAccount(store);
-  const hash = useHash();
+  const address = useAddress();
   const [lastView, setLastView] = useState(() => loadLastView(store));
-  const view = viewAt(hash) ?? lastView;
+  const view = viewAt(address) ?? lastView;
   if (view !== lastView) setLastView(view);
   useEffect(() => saveLastView(store, lastView), [store, lastView]);
-  const isLanding = isHome(hash);
+  const isLanding = isHome(address);
   useEffect(() => {
     // Most people go from the home page to the map, so have it ready. If this fails, opening the map
     // tries again.
@@ -93,44 +93,44 @@ function Site() {
   return (
     <>
       <FallbackBoundary fallback={<PlainHeader />}>
-        <SiteHeader hash={hash} bugHuntHref={viewHrefs[lastView]} session={account.session} />
+        <SiteHeader address={address} bugHuntHref={viewHrefs[lastView]} session={account.session} />
       </FallbackBoundary>
       <main>
-        <LoadBoundary page={hash}>
-          <Suspense fallback={<Loading shape={shapeOf(hash)} />}>
-            <Page hash={hash} store={store} account={account} />
+        <LoadBoundary page={address}>
+          <Suspense fallback={<Loading shape={shapeOf(address)} />}>
+            <Page address={address} store={store} account={account} />
           </Suspense>
         </LoadBoundary>
       </main>
       <FallbackBoundary fallback={null}>
-        <SiteFooter hash={hash} />
+        <SiteFooter address={address} />
       </FallbackBoundary>
     </>
   );
 }
 
 interface PageProps {
-  hash: string;
+  address: string;
   store: KeyValueStore;
   account: Account;
 }
 
 /** The page at an address. Bug Hunt gets the ones nobody else claims, and says so when it's lost. */
-function Page({ hash, store, account }: PageProps) {
-  if (isHome(hash)) return <LandingScreen store={store} />;
-  if (hash === incidentsHref) return <IncidentsScreen store={store} />;
-  if (hash === reviewsHref) return <ReviewsScreen store={store} />;
-  if (hash === labsHref) return <LabsScreen store={store} />;
-  if (hash === progressHref) return <ProgressScreen store={store} account={account} />;
-  if (hash === privacyHref) return <PrivacyScreen account={account} />;
+function Page({ address, store, account }: PageProps) {
+  if (isHome(address)) return <LandingScreen store={store} />;
+  if (address === incidentsHref) return <IncidentsScreen store={store} />;
+  if (address === reviewsHref) return <ReviewsScreen store={store} />;
+  if (address === labsHref) return <LabsScreen store={store} />;
+  if (address === progressHref) return <ProgressScreen store={store} account={account} />;
+  if (address === privacyHref) return <PrivacyScreen account={account} />;
 
-  const feedbackRoute = parseFeedbackRoute(hash);
-  if (feedbackRoute) return <FeedbackScreen key={hash} page={feedbackRoute.page} />;
+  const feedbackRoute = parseFeedbackRoute(address);
+  if (feedbackRoute) return <FeedbackScreen key={address} page={feedbackRoute.page} />;
 
-  const dsaRoute = parseDsaRoute(hash);
+  const dsaRoute = parseDsaRoute(address);
   if (dsaRoute) return <DsaSection route={dsaRoute} store={store} />;
 
-  const route = parsePracticeRoute(hash);
+  const route = parsePracticeRoute(address);
   switch (route?.screen) {
     case 'learn':
       return <LearnSection store={store} />;

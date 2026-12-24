@@ -26,6 +26,7 @@ it('tells a newcomer what will show up, and where to start', async () => {
   const { container } = render(<ProgressScreen store={inMemoryStore()} account={signedOut} />);
   expect(screen.getByText(/^Nothing finished yet/)).toBeInTheDocument();
   expect(screen.getAllByText(/^Start with/)).toHaveLength(6);
+  expect(screen.getByText(/^0 of \d+ reviewed$/)).toBeInTheDocument();
   expect(screen.queryByText('Left half done')).not.toBeInTheDocument();
   expect(screen.queryByRole('region', { name: 'Skills' })).not.toBeInTheDocument();
   await expectNoAxeViolations(container);

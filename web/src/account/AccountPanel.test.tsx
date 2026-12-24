@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { AccountPanel } from './AccountPanel.tsx';
+import { currentAddress } from '../bug-hunt/useHashRoute.ts';
 
 type PanelAccount = Parameters<typeof AccountPanel>[0]['account'];
 
@@ -33,7 +34,7 @@ describe('AccountPanel', () => {
     expect(form).toHaveAttribute('method', 'post');
     expect(screen.getByRole('link', { name: 'What we store' })).toHaveAttribute(
       'href',
-      '#/privacy',
+      '/#/privacy',
     );
     await expectNoAxeViolations(container);
   });
@@ -84,7 +85,7 @@ describe('AccountPanel', () => {
 
     expect(screen.getByRole('status')).toHaveTextContent('You cancelled signing in.');
     expect(window.location.search).toBe('');
-    expect(window.location.hash).toBe('#/');
+    expect(currentAddress()).toBe('/#/');
     await expectNoAxeViolations(container);
   });
 });

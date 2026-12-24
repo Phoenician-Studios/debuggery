@@ -67,7 +67,7 @@ describe('SolvedPanel', () => {
     renderPanel();
     expect(screen.getByRole('link', { name: 'Something wrong with this one?' })).toHaveAttribute(
       'href',
-      `#/feedback/bug-hunt/${level.id}`,
+      `/#/feedback/bug-hunt/${level.id}`,
     );
   });
 

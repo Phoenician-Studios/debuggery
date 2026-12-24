@@ -43,6 +43,8 @@ export interface PageLink {
 }
 
 export interface Activity extends PageLink {
+  /** What a finished one is called, as in "2 of 9 solved". */
+  done: 'solved' | 'reviewed' | 'read';
   /** Every part of it, in order. The ones without a difficulty have no color of their own. */
   parts: readonly { id: string; difficulty?: Difficulty; isDone: boolean }[];
   /** What to do next, or undefined when it's all done. */
@@ -101,30 +103,35 @@ export function overviewOf(store: KeyValueStore): ProgressOverview {
       {
         title: 'Bug Hunt',
         href: universeHref,
+        done: 'solved',
         parts: partsOf(levels, hasScore),
         next: level && linkTo(level, levelHref),
       },
       {
         title: 'Incidents',
         href: incidentsHref,
+        done: 'solved',
         parts: partsOf(incidents, hasScore),
         next: incident && linkTo(incident, incidentHref),
       },
       {
         title: 'Code review',
         href: reviewsHref,
+        done: 'reviewed',
         parts: partsOf(reviews, hasScore),
         next: review && linkTo(review, reviewHref),
       },
       {
         title: 'Problems',
         href: problemsHref,
+        done: 'solved',
         parts: partsOf(problems, (id) => solvedProblems.includes(id)),
         next: problem && linkTo(problem, problemHref),
       },
       {
         title: 'Labs',
         href: labsHref,
+        done: 'solved',
         parts: partsOf(blueprints, (id) => solvedLabs.includes(id)),
         next: lab && linkTo(lab, blueprintHref),
       },
@@ -132,6 +139,7 @@ export function overviewOf(store: KeyValueStore): ProgressOverview {
     reading: {
       title: 'Lessons',
       href: learnHref,
+      done: 'read',
       parts: partsOf(lessons, (id) => readLessons.includes(id)),
       next: lesson && linkTo(lesson, lessonHref),
     },

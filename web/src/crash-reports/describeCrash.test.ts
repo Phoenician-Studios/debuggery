@@ -3,7 +3,7 @@ import { describeCrash } from './describeCrash.ts';
 
 const here = {
   origin: 'https://debuggery.io',
-  hash: '#/problems/chunk?tab=notes',
+  address: '/#/problems/chunk?tab=notes',
   version: '508654d0a1b2',
 };
 const ours = 'https://debuggery.io/assets/index-iMhuVw8i.js:12:3456';

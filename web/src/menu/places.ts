@@ -11,7 +11,7 @@ import type { LoadingShape } from '../Loading.tsx';
 import { parseDsaRoute } from '../dsa/dsaRoute.ts';
 import { labsHref, learnHref, parsePracticeRoute } from '../practice/practiceRoute.ts';
 
-export const progressHref = '#/progress';
+export const progressHref = '/#/progress';
 
 /** The menu, in order. */
 export const sections = [
@@ -32,14 +32,14 @@ export interface Place {
 }
 
 /** What to show in place of the page at an address while it downloads. */
-export function shapeOf(hash: string): LoadingShape {
-  const { section, isWorkspace } = placeOf(hash);
+export function shapeOf(address: string): LoadingShape {
+  const { section, isWorkspace } = placeOf(address);
   if (isWorkspace) return 'workspace';
-  if (section === 'bug-hunt' && viewAt(hash) === 'galaxy') return 'map';
-  const practice = parsePracticeRoute(hash);
+  if (section === 'bug-hunt' && viewAt(address) === 'galaxy') return 'map';
+  const practice = parsePracticeRoute(address);
   const isText =
     section === null ||
-    parseDsaRoute(hash) ||
+    parseDsaRoute(address) ||
     practice?.screen === 'lesson' ||
     practice?.screen === 'interview' ||
     practice?.screen === 'question' ||
@@ -48,19 +48,19 @@ export function shapeOf(hash: string): LoadingShape {
 }
 
 /** Where an address is in the menu. */
-export function placeOf(hash: string): Place {
-  const listed = sections.find(({ href }) => href === hash);
+export function placeOf(address: string): Place {
+  const listed = sections.find(({ href }) => href === address);
   if (listed) return { section: listed.id, isWorkspace: false };
-  if ([adminHref, reviewsHref].includes(hash) || viewAt(hash) === 'list')
+  if ([adminHref, reviewsHref].includes(address) || viewAt(address) === 'list')
     return { section: 'bug-hunt', isWorkspace: false };
-  if (parseDsaRoute(hash)) return { section: 'learn', isWorkspace: false };
+  if (parseDsaRoute(address)) return { section: 'learn', isWorkspace: false };
 
-  const practice = parsePracticeRoute(hash);
+  const practice = parsePracticeRoute(address);
   if (practice?.screen === 'blueprint') return { section: 'labs', isWorkspace: true };
   if (practice) return { section: 'learn', isWorkspace: practice.screen === 'problem' };
-  if (isHome(hash)) return { section: null, isWorkspace: false };
+  if (isHome(address)) return { section: null, isWorkspace: false };
 
-  const { screen } = parseRoute(hash);
+  const { screen } = parseRoute(address);
   if (screen === 'incident') return { section: 'incidents', isWorkspace: true };
   if (screen === 'lost') return { section: null, isWorkspace: false };
   return { section: 'bug-hunt', isWorkspace: screen === 'level' || screen === 'review' };
