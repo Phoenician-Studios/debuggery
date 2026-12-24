@@ -5,7 +5,7 @@
   "difficulty": "hard",
   "topics": [
     "connection pools",
-    "early returns"
+    "resource leaks"
   ],
   "concepts": [
     "resilience",
@@ -140,7 +140,7 @@
     }
   ],
   "impact": "The booking page stopped loading on five days, for about half an hour each time, until somebody restarted the server.",
-  "explanation": "The server shares five connections to the database. Booking a court takes one and gives it back at the end. Deploy 211 added a check at the top: if somebody already has the slot, return right away. That return skips the line that gives the connection back, so each refused booking cost one connection until the next restart. After five of them there were none left, and every page waited forever. It looked like an afternoon problem because on a busy day about five people wanted a slot that was taken, and the fifth came after lunch. Deploy 212 made it happen sooner, and the newsletter brought more people who wanted the same slots.",
+  "explanation": "The server shares five connections to the database, which is called a connection pool. Booking a court takes one and gives it back at the end. Deploy 211 added a check at the top: if somebody already has the slot, return right away. That return skips the line that gives the connection back, so each refused booking cost one connection until the next restart. That's a connection leak. After five of them the pool was exhausted: no connection was free, and every page waited forever. It looked like an afternoon problem because on a busy day about five people wanted a slot that was taken, and the fifth came after lunch. Deploy 212 made it happen sooner, and the newsletter brought more people who wanted the same slots.",
   "bestPractice": "Whatever you take, such as a connection, a file or a lock, decide on the same line how it gets given back. A finally block or a helper does that for every way out, including the one somebody adds next year. And when a restart fixes something, ask what the server was slowly running out of.",
   "timeline": [
     {

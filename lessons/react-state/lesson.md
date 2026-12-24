@@ -1,8 +1,6 @@
 > **State** is data that a component remembers between renders. Changing it with its setter makes React render the component again with the new value.
 
-A component is a function, and rendering means that React calls it to find out what the screen should look like. Each render sees its own fixed values, like a snapshot.
-
-The examples in these lessons use Testing Library to stand in for a person: `render` puts a component on a page and `fireEvent` clicks it.
+Rendering means that React calls the component's function to find out what the screen should look like. Each render sees its own fixed values, like a snapshot.
 
 ```tsx
 import { fireEvent, render, screen } from '@testing-library/react';

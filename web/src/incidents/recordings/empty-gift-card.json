@@ -424,6 +424,12 @@
     "file": "src/main/java/com/example/theater/BookingService.java",
     "line": 27
   },
+  "acceptedLines": [
+    {
+      "file": "src/main/java/com/example/theater/BookingService.java",
+      "line": 28
+    }
+  ],
   "leads": [
     {
       "file": "src/main/java/com/example/theater/SeatsTakenException.java",

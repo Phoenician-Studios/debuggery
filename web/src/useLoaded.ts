@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { NotLoaded } from './notLoaded.ts';
 
 /**
  * What `load` fetched, or undefined while it's on its way. A failed download is thrown while
@@ -15,8 +16,7 @@ export function useLoaded<T>(load: () => Promise<T>, alreadyLoaded?: T): T | und
     let isCurrent = true;
     initialLoad().then(
       (loaded) => isCurrent && setContent(() => loaded),
-      (reason: unknown) =>
-        isCurrent && setFailure(new Error('The page did not load', { cause: reason })),
+      (reason: unknown) => isCurrent && setFailure(new NotLoaded(reason)),
     );
     return () => {
       isCurrent = false;

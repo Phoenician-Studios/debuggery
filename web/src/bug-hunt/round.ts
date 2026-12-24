@@ -84,6 +84,16 @@ export function isSameLine(a: LineRef, b: LineRef): boolean {
   return a.file === b.file && a.line === b.line;
 }
 
+interface Cause {
+  fault: LineRef;
+  acceptedLines?: readonly LineRef[] | undefined;
+}
+
+/** True for the faulty line, and for the lines that belong to the same mistake. */
+export function isCause(line: LineRef, { fault, acceptedLines = [] }: Cause): boolean {
+  return [fault, ...acceptedLines].some((accepted) => isSameLine(accepted, line));
+}
+
 function openProbe(round: RoundState, probeId: string): RoundState {
   if (round.stage === 'solved' || round.openedProbeIds.includes(probeId)) return round;
   return {

@@ -1,0 +1,20 @@
+{
+  "id": "db-joins",
+  "track": "databases",
+  "order": 2,
+  "stage": "asking-for-rows",
+  "buildsOn": ["db-select"],
+  "title": "Joins",
+  "summary": "How to put together rows from two tables, and which rows go missing.",
+  "terms": [
+    "INNER JOIN",
+    "LEFT JOIN",
+    "FULL JOIN",
+    "foreign key",
+    "ON vs WHERE",
+    "cross join",
+    "anti join"
+  ],
+  "minutes": 7,
+  "concepts": ["queries"]
+}

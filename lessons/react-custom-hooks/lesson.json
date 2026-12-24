@@ -1,7 +1,7 @@
 {
   "id": "react-custom-hooks",
   "track": "react",
-  "order": 7,
+  "order": 10,
   "stage": "real-screens",
   "buildsOn": ["react-effects"],
   "title": "Custom hooks",
