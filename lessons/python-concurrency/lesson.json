@@ -23,6 +23,6 @@
     "I/O-bound",
     "CPU-bound"
   ],
-  "minutes": 9,
+  "minutes": 10,
   "concepts": ["concurrency", "async"]
 }

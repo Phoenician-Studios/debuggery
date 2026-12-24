@@ -1,4 +1,4 @@
-> **Concurrency** is having several tasks in progress during the same time. Python has three ways to do it. **Threads** share the memory of one process, **processes** each have their own, and **asyncio** runs many tasks on a single thread.
+> **Concurrency** is having several tasks in progress during the same time. Python has three usual ways to do it. **Threads** share the memory of one process, **processes** each have their own, and **asyncio** runs many tasks on a single thread.
 
 Which one fits depends on what the task spends its time on. An **I/O-bound** task mostly waits, for a network, a disk or a database. A **CPU-bound** task mostly calculates.
 
@@ -9,11 +9,16 @@ The **global interpreter lock** (GIL) is a lock inside CPython, the usual Python
 - **Threads don't make a calculation faster.** Two threads that calculate take turns, even on a machine with eight cores.
 - **Threads do help with waiting.** Python releases the GIL while a thread waits for a network or a disk, so the others go on. Some libraries written in C, such as NumPy, also release it during long calculations.
 
-Since version 3.13 there's a second build of Python without the GIL, called **free-threaded**. Its threads can calculate at the same time on several cores. It isn't the default, and code that runs on one thread is a little slower in it.
+There are two newer ways around it:
+
+- A second build of Python has no GIL. It's called **free-threaded**, and it's officially supported since Python 3.14. Its threads can calculate at the same time on several cores. It isn't the default, and code that runs on one thread is a little slower in it.
+- Since Python 3.14, one process can also run several interpreters, each with a GIL of its own, through an `InterpreterPoolExecutor`.
 
 ## Threads still need locks
 
-The GIL protects Python's own data, not yours. Python can switch to another thread between any two steps, and `visits += 1` is several: read, add and store. If two threads both read 5, both store 6. This example forces that order, so that it happens every time.
+The GIL protects Python's own data, not yours. `visits += 1` is several steps: read, add and store. If two threads both read 5, both store 6.
+
+Python doesn't promise where it switches between threads. In the usual build, this may work every time you try it, and it still isn't safe. The example forces the bad order, so that you can see it.
 
 ```python
 from threading import Barrier, Lock, Thread
@@ -126,7 +131,7 @@ A waiting task needs much less memory than a thread, so one process can keep tho
 
 ## One blocking call stops everything
 
-The event loop can only switch at an `await`. A call that blocks, such as `time.sleep` or a database library without async support, holds up every other task.
+The event loop can only switch at an `await`, and only if what you wait for isn't ready yet. A call that blocks, such as `time.sleep` or a database library without async support, holds up every other task.
 
 ```python
 import asyncio
@@ -169,7 +174,9 @@ async_pause
   b 2
 ```
 
-With the blocking pause, `b` doesn't get a turn until `a` is done. In a web server, that means one slow request delays all the others. Use a library made for asyncio, or run the call in a thread with `await asyncio.to_thread(function)`.
+With the blocking pause, `b` doesn't get a turn until `a` is done. In a web server, that means one slow request delays all the others. Use a library made for asyncio, or run the call in a thread with `await asyncio.to_thread(function)`. For a long calculation, use a process pool, because a thread would compete with the event loop for the GIL.
+
+Cheap tasks can also be too many. A thousand of them that all need the database wait for the same few connections, or overload the service they call. An `asyncio.Semaphore` limits how many run at once.
 
 A race condition can still happen. Between two `await`s nobody interrupts you, but whatever you read before an `await` may have changed after it.
 
@@ -181,7 +188,7 @@ A race condition can still happen. Between two `await`s nobody interrupts you, b
 | Waiting, for a few things | A pool of threads | Works with ordinary, blocking libraries |
 | Waiting, for thousands    | asyncio           | A waiting task is cheap                 |
 
-Web servers often combine them: several processes, to use all cores, and threads or an event loop in each. The processes share no memory, so a count or a cache in a variable is different in each one. Keep it in a database or in Redis.
+Web servers often combine them: several processes, to use all cores, and threads or an event loop in each. The processes share no memory, so a variable has a different value in each one. That's fine for a [cache](/#/lessons/system-caching) whose copies may disagree for a while. A count, or anything else that has to agree, belongs in a database or in Redis.
 
 ## Explain it
 
@@ -194,7 +201,6 @@ Answer out loud before you open the points: **what is the GIL, and when do threa
 - So threads don't speed up calculations. Use processes, because each has a GIL of its own.
 - It's released while a thread waits for a network or a disk. That's why threads help with I/O-bound work.
 - It doesn't make your code thread-safe. `count += 1` is several steps, so it still needs a lock.
-- asyncio handles many waiting tasks on one thread, as long as nothing blocks the event loop.
-- Since Python 3.13 there's a free-threaded build without the GIL, which isn't the default.
+- There's also a free-threaded build without the GIL. It isn't the default.
 
 </details>
