@@ -18,8 +18,9 @@ export function DeploysEvidence({ deploys, pinBoard, following }: DeploysEvidenc
   return (
     <>
       <p className="evidence__about">
-        What changed on the live site lately, newest first. Open one to see its code. A deploy just
-        before the trouble is worth a look, but that doesn’t make it the cause.
+        A deploy puts a new version of the program live. These are the latest ones, newest first.
+        Open one to see what changed. A deploy just before the trouble is worth a look, but that
+        doesn’t make it the cause.
       </p>
       <ul className="evidence-cards">
         {newestFirst.map((deploy) => {

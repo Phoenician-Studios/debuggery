@@ -10,7 +10,7 @@ import {
   type FixTest,
   type IncidentRecording,
 } from '../../web/src/incidents/recording.ts';
-import { locateLead } from '../leads.ts';
+import { locateAcceptedLine, locateLead } from '../leads.ts';
 import { copyTree, listFiles } from '../levels/files.ts';
 import { parseSource, stripMarkers } from '../levels/markers.ts';
 import { runnerFor } from '../levels/runners/index.ts';
@@ -133,6 +133,9 @@ async function buildRecording(
   { evidence, fixTests }: { evidence: Evidence } & Pick<TestCheck, 'fixTests'>,
 ): Promise<IncidentRecording> {
   const { files, fault } = await readShownFiles(spec, folders.project);
+  const acceptedLines = spec.acceptedLines?.map((line) =>
+    locateAcceptedLine(line, { files, fault }),
+  );
   const correctFix = spec.fixes.find(({ correct }) => correct);
   if (!correctFix) throw new IncidentError(`${spec.id}: no correct Fix option`);
 
@@ -143,7 +146,8 @@ async function buildRecording(
     fixes: spec.fixes.map((fix) => ({ ...fix, tests: fixTests[fix.id] })),
     files,
     fault,
-    leads: spec.leads.map((lead) => locateLead(lead, { files, fault })),
+    acceptedLines,
+    leads: spec.leads.map((lead) => locateLead(lead, { files, fault, acceptedLines })),
     tables: evidence.tables.map((table) => describe(spec, 'tables', table)),
     plans: evidence.plans?.map((plan) => describe(spec, 'plans', plan)),
     deploys: await Promise.all(spec.deploys.map((deploy) => withChanges(deploy, folders))),

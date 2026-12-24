@@ -67,6 +67,19 @@ describe('recordIncident', () => {
     await expect(recordIncident(dir)).rejects.toThrow('"ring-at-limit" fails the tests');
   });
 
+  it('records the lines that count as the cause too, and refuses a lead on one', async () => {
+    const dir = await copyFixture();
+    const [line] = (await recordIncident(fixture)).files[0]?.lines.slice(2, 3) ?? [];
+    if (!line) throw new Error('The fixture needs a line above the faulty one');
+    await editSpec(dir, (spec) => (spec.acceptedLines = [line.trim()]));
+    expect((await recordIncident(dir)).acceptedLines).toEqual([{ file: 'src/bell.js', line: 3 }]);
+
+    await editSpec(dir, (spec) => {
+      spec.leads = [{ file: 'src/bell.js', line: line.trim(), reply: 'No.' }];
+    });
+    await expect(recordIncident(dir)).rejects.toThrow("a lead can't be the faulty line");
+  });
+
   it('refuses a lead whose line is gone', async () => {
     const dir = await copyFixture();
     await editSpec(dir, (spec) => {
