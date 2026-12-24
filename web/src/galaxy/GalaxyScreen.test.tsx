@@ -19,6 +19,7 @@ import { loadRead, markRead } from '../lessons/readLessons.ts';
 import { loadSolved, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
+import { guessLine } from '../test/guessLine.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
 import { loadTravelLog, persistTravelLog } from './travelLog.ts';
@@ -163,7 +164,8 @@ describe('inside a galaxy', () => {
     const level = required(homeLevels[0], 'a Level');
     render(<BugHunt store={inMemoryStore()} />);
     goTo(levelHref(level.id));
-    await userEvent.click(
+    await guessLine(
+      userEvent,
       screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}: `) }),
     );
     const rightFix = required(
@@ -281,7 +283,8 @@ describe('locked galaxies', () => {
     const store = storeWithSolved(homeLevels.slice(1));
     render(<BugHunt store={store} />);
     goTo(levelHref(last.id));
-    await user.click(
+    await guessLine(
+      user,
       screen.getByRole('button', { name: new RegExp(`^Line ${last.fault.line}: `) }),
     );
     const rightFix = required(

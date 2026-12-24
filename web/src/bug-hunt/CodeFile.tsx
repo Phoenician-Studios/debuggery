@@ -3,7 +3,8 @@ import { FileTab } from '../code/FileTab.tsx';
 import type { Probe, Recording } from '../levels/recording.ts';
 import { CodeText } from './CodeText.tsx';
 import { ProbeMarker } from './ProbeMarker.tsx';
-import { isSameLine, type LineRef, type RoundAction, type RoundState } from './round.ts';
+import { isSameLine, type LineRef, type RoundState } from './round.ts';
+import type { LineSelection } from './useLineSelection.ts';
 
 interface CodeFileProps {
   file: Recording['files'][number];
@@ -12,15 +13,24 @@ interface CodeFileProps {
   round: Pick<RoundState, 'stage' | 'openedProbeIds' | 'wrongLines'>;
   isScored: boolean;
   fault: LineRef;
-  onMove: (action: RoundAction) => void;
+  selection: LineSelection;
+  onOpenProbe?: (probeId: string) => void;
 }
 
 /**
- * One source file. While the player is hunting, every line is a button they can accuse.
+ * One source file. While the player is hunting, every line is a button that selects it.
  * Lines already ruled out are marked, and once the bug is found its line is highlighted.
  * After solving, every Probe opens so the player can see what each one would have shown.
  */
-export function CodeFile({ file, probes, round, isScored, fault, onMove }: CodeFileProps) {
+export function CodeFile({
+  file,
+  probes,
+  round,
+  isScored,
+  fault,
+  selection,
+  onOpenProbe,
+}: CodeFileProps) {
   const { path, lines, colored } = file;
   const isHunting = round.stage === 'find-the-line';
 
@@ -35,10 +45,13 @@ export function CodeFile({ file, probes, round, isScored, fault, onMove }: CodeF
           const probesHere = probes.filter((probe) => probe.line === ref.line);
           const isRuledOut = round.wrongLines.some((wrong) => isSameLine(wrong, ref));
           const isFoundFault = !isHunting && isSameLine(ref, fault);
+          const isSelected =
+            isHunting && selection.selected !== null && isSameLine(ref, selection.selected);
           const lineClass = [
             'code-line',
             isRuledOut && 'code-line--ruled-out',
             isFoundFault && 'code-line--fault',
+            isSelected && 'code-line--selected',
           ]
             .filter(Boolean)
             .join(' ');
@@ -52,7 +65,7 @@ export function CodeFile({ file, probes, round, isScored, fault, onMove }: CodeF
                   isOpen={round.stage === 'solved' || round.openedProbeIds.includes(probe.id)}
                   canOpen={round.stage !== 'solved'}
                   isScored={isScored}
-                  onOpen={(probeId) => onMove({ type: 'open-probe', probeId })}
+                  onOpen={(probeId) => onOpenProbe?.(probeId)}
                 />
               ))}
               <LineContent
@@ -60,8 +73,11 @@ export function CodeFile({ file, probes, round, isScored, fault, onMove }: CodeF
                 text={text}
                 colored={colored?.[index]}
                 className={lineClass}
-                canAccuse={isHunting && !isRuledOut && text.trim() !== ''}
-                onAccuse={() => onMove({ type: 'accuse-line', line: ref })}
+                canSelect={isHunting && !isRuledOut && text.trim() !== ''}
+                isSelected={isSelected}
+                onSelect={(button, isByKeyboard) =>
+                  selection.toggle({ ...ref, isByKeyboard }, button)
+                }
               />
             </li>
           );
@@ -76,11 +92,20 @@ interface LineContentProps {
   text: string;
   colored: ColoredLine | undefined;
   className: string;
-  canAccuse: boolean;
-  onAccuse: () => void;
+  canSelect: boolean;
+  isSelected: boolean;
+  onSelect: (button: HTMLButtonElement, isByKeyboard: boolean) => void;
 }
 
-function LineContent({ number, text, colored, className, canAccuse, onAccuse }: LineContentProps) {
+function LineContent({
+  number,
+  text,
+  colored,
+  className,
+  canSelect,
+  isSelected,
+  onSelect,
+}: LineContentProps) {
   const content = (
     <>
       <span className="code-line__number" aria-hidden="true">
@@ -91,13 +116,15 @@ function LineContent({ number, text, colored, className, canAccuse, onAccuse }: 
       </code>
     </>
   );
-  if (!canAccuse) return <div className={className}>{content}</div>;
+  if (!canSelect) return <div className={className}>{content}</div>;
   return (
     <button
       type="button"
-      className={`${className} code-line--accusable`}
+      className={`${className} code-line--selectable`}
       aria-label={`Line ${number}: ${text.trim()}`}
-      onClick={onAccuse}
+      aria-pressed={isSelected}
+      // A click from the keyboard has no count.
+      onClick={(event) => onSelect(event.currentTarget, event.detail === 0)}
     >
       {content}
     </button>
