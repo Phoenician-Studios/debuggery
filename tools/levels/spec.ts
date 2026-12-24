@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { conceptIdSchema } from '../../web/src/concepts/concepts.ts';
-import { leadSpecSchema } from '../leads.ts';
+import { acceptedLineSchema, leadSpecSchema } from '../leads.ts';
 
 /** The hand-written part of a Level: levels/<id>/level.json. */
 export const levelSpecSchema = z
@@ -22,7 +22,7 @@ export const levelSpecSchema = z
     show: z.array(z.string().min(1)).min(1),
     leads: z.array(leadSpecSchema).optional(),
     /** Code on lines near the faulty one that are part of the same mistake. */
-    acceptedLines: z.array(z.string().min(1)).optional(),
+    acceptedLines: z.array(acceptedLineSchema).optional(),
     /** Each fix's files live in fixes/<id>/ and overlay the project. */
     fixes: z
       .array(

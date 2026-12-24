@@ -76,6 +76,8 @@
       "lines": [
         "package com.example.parking;",
         "",
+        "import java.util.Locale;",
+        "",
         "/** A license plate. \"KLM 482\", \"klm482\" and \"KLM-482\" are the same plate. */",
         "public final class Plate {",
         "  private final String text;",
@@ -100,7 +102,7 @@
         "  }",
         "",
         "  private String normalized() {",
-        "    return text.toUpperCase().replaceAll(\"[^A-Z0-9]\", \"\");",
+        "    return text.toUpperCase(Locale.ROOT).replaceAll(\"[^A-Z0-9]\", \"\");",
         "  }",
         "}"
       ]
@@ -108,7 +110,7 @@
   ],
   "fault": {
     "file": "src/main/java/com/example/parking/Plate.java",
-    "line": 18
+    "line": 20
   },
   "leads": [
     {
@@ -118,8 +120,13 @@
     },
     {
       "file": "src/main/java/com/example/parking/Plate.java",
-      "line": 13,
+      "line": 15,
       "reply": "This gives the right answer for both spellings. Is it called at all when the set looks for the plate?"
+    },
+    {
+      "file": "src/main/java/com/example/parking/Plate.java",
+      "line": 10,
+      "reply": "This keeps the plate as it was typed, so two equal plates can hold different text. equals allows for that. Does everything else that a HashSet uses?"
     },
     {
       "file": "src/main/java/com/example/parking/SeasonTickets.java",
@@ -149,7 +156,7 @@
       "id": "hash",
       "label": "hash of this plate",
       "file": "src/main/java/com/example/parking/Plate.java",
-      "line": 18,
+      "line": 20,
       "hits": [
         {
           "step": 1,
@@ -172,7 +179,7 @@
     {
       "id": "hash-capitals",
       "summary": "Compute the hash code from the text in capitals, so upper and lower case agree.",
-      "snippet": "return text.toUpperCase().hashCode();",
+      "snippet": "return text.toUpperCase(Locale.ROOT).hashCode();",
       "correct": false
     },
     {
@@ -184,7 +191,7 @@
     {
       "id": "capitals-at-sign-up",
       "summary": "Save the plate in capitals when a member signs up, because that's what the camera reads.",
-      "snippet": "plates.add(new Plate(typed.trim().toUpperCase()));",
+      "snippet": "plates.add(new Plate(typed.trim().toUpperCase(Locale.ROOT)));",
       "correct": false
     }
   ],
