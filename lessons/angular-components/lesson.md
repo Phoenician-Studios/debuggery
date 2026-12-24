@@ -43,12 +43,12 @@ console.log(page.textContent?.replaceAll(/\s/g, ''));
 ★★★
 ```
 
-- `[value]="rating()"` sets an input. The square brackets mean "this is an expression". Without them you'd pass the text itself.
-- `(rated)="..."` listens to an output, the same way you listen to a click.
+- `[value]="rating()"` sets an input. The square brackets mean "this is an expression", and it's called **property binding**. Without them you'd pass the text itself.
+- `(rated)="..."` listens to an output, the same way you listen to a click. That's **event binding**.
 - An input is a signal the component can read and not set. `Stars` asks for a change, and `Film` decides.
-- `imports` lists the components the template uses. In older code you'll see that done in an `NgModule`.
+- `imports` lists the components the template uses. A component that does this itself is **standalone**, which is the default. In older code you'll see it done in an `NgModule`.
 
-When a child really should change the value, as a text box does, `model()` is an input and an output in one, and the parent writes `[(value)]="rating"`.
+When a child really should change the value, as a text box does, `model()` is an input and an output in one, and the parent writes `[(value)]="rating"`. This is **two-way binding**.
 
 ## if, for and nothing to show
 
@@ -106,7 +106,7 @@ console.log(lines());
 
 ## Putting content inside
 
-A component can leave a gap for its parent to fill, with `<ng-content />` in its template. Cards, dialogs and page layouts work this way. The parent writes `<app-card><p>Hello</p></app-card>`, and the card decides where the paragraph goes.
+A component can leave a gap for its parent to fill, with `<ng-content />` in its template. This is called **content projection**. Cards, dialogs and page layouts work this way. The parent writes `<app-card><p>Hello</p></app-card>`, and the card decides where the paragraph goes.
 
 ## A few habits
 

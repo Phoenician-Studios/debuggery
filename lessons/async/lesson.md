@@ -92,3 +92,18 @@ await pause(50);
 ```output
 buy milk
 ```
+
+## Explain it
+
+Answer out loud before you open the points: **what's the difference between `await` in a loop and `Promise.all`?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- `await` in a loop starts each step after the one before has finished, so the times add up.
+- `Promise.all` waits for work that has been started together. It takes about as long as the slowest.
+- The results come in the order you passed the promises, not the order they finished.
+- `Promise.all` rejects at the first failure, and the others carry on. `Promise.allSettled` reports on every one.
+- Use the loop when a step needs the result of the last one.
+
+</details>

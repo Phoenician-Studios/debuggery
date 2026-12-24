@@ -29,6 +29,10 @@
       "correct": false
     }
   ],
-  "explanation": "JavaScript numbers are binary floating point, and most decimal amounts like 10.10 can't be stored exactly. Each one is off by a tiny amount, and adding them adds the errors. 10.1 + 10.2 + 10.3 comes out as 30.599999999999998, which is less than 30.6, so the invoice looks unpaid. The paid probe shows the total that was compared. Number.EPSILON is the gap between 1 and the next number up, so it's far too small once amounts get into the hundreds or thousands. Math.round rounds to whole dollars, so a payment a cent short passes.",
+  "explanation": "JavaScript numbers are binary floating point, and most decimal amounts like 10.10 can't be stored exactly. Each one is off by a tiny amount, and adding them adds the errors. 10.1 + 10.2 + 10.3 comes out as 30.599999999999998, which is less than 30.6, so the invoice looks unpaid. The recorded value of paid shows the total that was compared. Number.EPSILON is the gap between 1 and the next number up, so it's far too small once amounts get into the hundreds or thousands. Math.round rounds to whole dollars, so a payment a cent short passes.",
+  "pattern": {
+    "name": "Floating-point rounding error",
+    "definition": "The difference between a number and the nearest value that floating point can store. Calculations can add these differences up."
+  },
   "bestPractice": "Keep money in whole cents, as integers, and convert at the edges when amounts come in or go out. If you have to take dollars from an API, turn them into cents once with Math.round(dollars * 100) before doing any arithmetic."
 }

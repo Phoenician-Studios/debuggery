@@ -7,7 +7,7 @@ import { markRead } from '../lessons/readLessons.ts';
 import { topicsHref } from '../dsa/dsaRoute.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
 import { findTrack, trackIds } from '../lessons/tracks.ts';
-import { lessonHref, trackHref } from '../practice/practiceRoute.ts';
+import { lessonHref, problemHref, trackHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
 import LearnSection from './LearnSection.tsx';
@@ -59,7 +59,7 @@ describe('Learn', () => {
     expect(hrefIn('Data structures and algorithms', 'Hash maps')).toBe('#/dsa/hash-map');
     expect(hrefIn('Data structures and algorithms', 'Recursion')).toBe(lessonHref('recursion'));
     expect(hrefIn('Data structures and algorithms', 'Python')).toBe('#/dsa/python');
-    expect(hrefIn('Databases', 'Finding rows fast Everyday work')).toBe(
+    expect(hrefIn('Databases', 'Finding rows fast Intermediate')).toBe(
       trackHref('databases', 'finding-rows-fast'),
     );
   });
@@ -124,25 +124,39 @@ describe('Learn', () => {
     expect(within(screen.getByRole('search')).queryByRole('link')).not.toBeInTheDocument();
   });
 
+  it('finds a problem by its pattern, and keeps the name to itself', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<LearnSection store={inMemoryStore()} />);
+    await user.type(screen.getByRole('searchbox', { name: 'Look something up' }), 'debounce');
+    const finder = within(screen.getByRole('search'));
+    expect(finder.getByRole('link', { name: /^Wait until the typing stops/ })).toHaveAttribute(
+      'href',
+      problemHref('search-as-you-type'),
+    );
+    expect(finder.getByRole('status')).toHaveTextContent(/1 problem$/);
+    expect(finder.queryByText(/debounc/i)).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
   it('points every subject at the depth the reader chose, and remembers it', async () => {
     const user = userEvent.setup();
     const store = inMemoryStore();
     const { container } = render(<LearnSection store={store} />);
     expect(screen.getByRole('radio', { name: 'Everything' })).toBeChecked();
-    await user.click(screen.getByRole('radio', { name: 'Hard parts' }));
+    await user.click(screen.getByRole('radio', { name: 'Advanced' }));
 
     const math = screen.getByRole('link', { name: /^Math/ });
     expect(math).toHaveAttribute('href', trackHref('math', 'systems-and-models'));
     expect(math).toHaveTextContent('First: Queueing: why busy servers slow down');
     expect(screen.getByRole('link', { name: /^Big O/ })).toHaveTextContent(
-      'Nothing under Hard parts yet',
+      'Nothing under Advanced yet',
     );
     expect(screen.queryByRole('link', { name: /^Start with/ })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
     cleanup();
 
     render(<LearnSection store={store} />);
-    expect(screen.getByRole('radio', { name: 'Hard parts' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Advanced' })).toBeChecked();
     await user.click(screen.getByRole('radio', { name: 'Everything' }));
     expect(screen.getByRole('link', { name: /^Math/ })).toHaveAttribute('href', trackHref('math'));
   });
@@ -151,7 +165,7 @@ describe('Learn', () => {
     const store = inMemoryStore();
     markRead(store, 'math-queues', true);
     render(<LearnSection store={store} />);
-    await userEvent.click(screen.getByRole('radio', { name: 'Hard parts' }));
+    await userEvent.click(screen.getByRole('radio', { name: 'Advanced' }));
     expect(screen.getByRole('link', { name: /^Math/ })).toHaveTextContent(
       /Next: A\/B tests and sampling.* 1 read$/,
     );
@@ -204,7 +218,7 @@ describe('Learn', () => {
     const stages = within(screen.getByRole('navigation', { name: 'Stages' }));
     const measuring = stages.getByRole('link', { name: /^Measuring/ });
     expect(measuring).toHaveAttribute('href', trackHref('math', 'measuring'));
-    expect(measuring).toHaveTextContent('Everyday work · 3 lessons');
+    expect(measuring).toHaveTextContent('Intermediate · 3 lessons');
     await userEvent.click(measuring);
     expect(screen.getByRole('heading', { name: 'Measuring' })).toHaveFocus();
   });

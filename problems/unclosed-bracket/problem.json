@@ -3,6 +3,11 @@
   "title": "Find the bracket that doesn't match",
   "difficulty": "easy",
   "concepts": ["stacks"],
+  "pattern": {
+    "name": "Stack",
+    "definition": "A collection where the last item added is the first one removed. Interviewers call this problem \"valid parentheses\"."
+  },
+  "terms": ["valid parentheses", "balanced brackets"],
   "hints": [
     "The bracket that closes next has to match the one opened most recently. An array with `push` and `pop` keeps track of that.",
     "You need to report a position, so store where each bracket was opened along with which one it was.",

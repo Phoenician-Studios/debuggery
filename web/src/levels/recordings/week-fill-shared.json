@@ -89,8 +89,12 @@
       "correct": false
     }
   ],
-  "explanation": "fill takes one value and puts that same value in every slot. When the value is an array, all seven slots hold the same array. Pushing Monday's yoga into week[0] pushes it into the one array every day shares, so each day shows every class. The probes show Monday's list growing with every booking, whatever its day, and week[0] === week[6] is true. Spreading first doesn't change what fill does. [].slice() makes one copy before fill runs, and fill then shares that copy across all seven days.",
+  "explanation": "fill takes one value and puts that same value in every slot. When the value is an array, all seven slots hold the same array. Pushing Monday's yoga into week[0] pushes it into the one array every day shares, so each day shows every class. The recorded values show Monday's list growing with every booking, whatever its day, and week[0] === week[6] is true. Spreading first doesn't change what fill does. [].slice() makes one copy before fill runs, and fill then shares that copy across all seven days.",
   "bestPractice": "To fill an array with objects or arrays, use Array.from({ length: n }, () => []) so the function runs once per slot. Keep fill for numbers, strings and other values that can't be changed in place.",
+  "pattern": {
+    "name": "Aliasing",
+    "definition": "Several names or slots refer to the same object, so a change through one is visible through all of them."
+  },
   "project": {
     "files": {
       "src/timetable.js": "const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];\n\n/**\n * Groups a week's class bookings by day for the studio's timetable screen.\n * Each booking has a dayIndex from 0 (Monday) to 6 (Sunday).\n */\nexport function bookingsByDay(bookings) {\n  const week = new Array(7).fill([]);\n  for (const booking of bookings) {\n    week[booking.dayIndex].push(booking.className);\n  }\n  return DAYS.map((day, index) => ({ day, classes: week[index] }));\n}\n",

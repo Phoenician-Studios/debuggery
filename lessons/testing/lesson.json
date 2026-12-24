@@ -5,7 +5,7 @@
   "stage": "tests",
   "title": "Unit tests",
   "summary": "Which cases to try, and how to tell whether a test is any good.",
-  "terms": ["unit tests", "coverage"],
+  "terms": ["unit tests", "coverage", "regression test", "edge cases"],
   "minutes": 7,
   "concepts": ["testing"]
 }

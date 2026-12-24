@@ -9,6 +9,7 @@ import {
   incidentSummaries,
   levelReports,
   levelSummaries,
+  problemTerms,
   problemSummaries,
 } from './tools/summaries/vitePlugin.ts';
 import { typescriptLibs } from './tools/typescript-libs/vitePlugin.ts';
@@ -28,6 +29,7 @@ export default defineConfig({
     incidentSummaries(import.meta.dirname),
     levelReports(import.meta.dirname),
     levelSummaries(import.meta.dirname),
+    problemTerms(import.meta.dirname),
     problemSummaries(import.meta.dirname),
     wholeProblems(),
     progressCatalogFile(import.meta.dirname),

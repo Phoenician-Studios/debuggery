@@ -1,6 +1,6 @@
 > A **lost update** is when two people or processes read the same value, both change it, and the second write overwrites the first. Nobody gets an error.
 
-It can happen whenever your code reads a value, changes it and writes it back, because someone else can do the same in between. It's a kind of race condition.
+It can happen whenever your code reads a value, changes it and writes it back, because someone else can do the same in between. This is called a **read-modify-write** cycle, and the bug is a kind of race condition.
 
 ```walkthrough
 lost-update
@@ -43,11 +43,11 @@ Ben:
 
 Ana took one jar and Ben took three. Six should be left, and the shelf says seven. A transaction is a group of steps between `begin` and `commit` that succeed or fail together. Putting one around each person's steps wouldn't change anything here. By default, it doesn't stop others from working in between.
 
-There are three good ways out.
+There are three usual ways to prevent it.
 
 ## 1. Let the database do the arithmetic
 
-Send the change, not the result.
+Send the change, not the result. This is an **atomic update**: reading and writing are one step, and nobody can get in between.
 
 ```sql
 create table shelf (item text primary key, jars int);
@@ -120,7 +120,7 @@ Ben: UPDATE 1
 Ben: COMMIT
 ```
 
-Ben's read had to wait, and then gave him the new number. This is called a pessimistic lock. Keep the transaction short, since everyone who wants that row is standing in line behind you.
+Ben's read had to wait, and then gave him the new number. This is **pessimistic locking**: it assumes that there will be a conflict and prevents it. Keep the transaction short, since everyone who wants that row is standing in line behind you.
 
 ## 3. Notice that it changed
 
@@ -142,7 +142,7 @@ Ana: UPDATE 1
 Ben: UPDATE 0
 ```
 
-Ben changed no rows. Your code sees the 0 and can tell him that the page was edited in the meantime. This is an optimistic lock, and it's what `@Version` does in JPA, Java's usual way to work with a database.
+Ben changed no rows. Your code sees the 0 and can tell him that the page was edited in the meantime. This is **optimistic locking**: it assumes that conflicts are rare and checks when it saves. It's what `@Version` does in JPA, Java's usual way to work with a database.
 
 Try all three on the same two people:
 
@@ -153,3 +153,20 @@ lost-updates
 ## Which one?
 
 Use the first whenever the change fits in one statement. Use a version when people edit things, and when clashes are rare. Use `for update` when clashes are common, or when running into one means redoing a lot of work.
+
+A stricter isolation level can help too. At `repeatable read`, PostgreSQL refuses the second update with an error, and your code has to run the transaction again. MySQL uses the same name for a level that lets the update through, so check what yours does.
+
+## Explain it
+
+Answer out loud before you open the points: **what's the difference between optimistic and pessimistic locking, and when do you use each?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Pessimistic locking locks the row when it's read, so others wait. In SQL that's `select ... for update`.
+- Optimistic locking locks nothing. It keeps a version on the row and saves only if the version is still the same.
+- Pessimistic suits frequent conflicts and short transactions. It costs waiting, and it can cause deadlocks.
+- Optimistic suits rare conflicts and long edits, such as an open form. The code has to handle the case where nothing was saved.
+- If the change fits in one `update`, neither is needed.
+
+</details>

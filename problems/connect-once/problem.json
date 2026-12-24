@@ -3,6 +3,11 @@
   "title": "Do the setup only once",
   "difficulty": "easy",
   "concepts": ["closures"],
+  "pattern": {
+    "name": "Lazy initialization",
+    "definition": "Creating a value the first time it's needed, and keeping it for every later use."
+  },
+  "terms": ["once", "singleton"],
   "hints": [
     "A variable declared in `once`, outside the function you return, survives between calls.",
     "What if the setup returns `undefined`? Checking the saved value can't tell that apart from never having run.",
