@@ -62,9 +62,13 @@ one visitor, 27 database calls
 
 The database was too busy, and the answer to that was 27 times the work. This is called a retry storm, and it can keep a system down long after the first problem has gone. Retry in one layer, usually the one closest to the call that failed, and let the others pass the error on.
 
+```experiment
+retry-storm
+```
+
 ## Don't all come back together
 
-When a service restarts, everyone it dropped notices at the same moment. If they all wait one second and try again, they arrive together and knock it over again. Waiting longer after each failure helps (1 second, then 2, then 4), and so does adding some luck to each wait, which is called jitter.
+When a service restarts, everyone it dropped notices at the same moment. If they all wait one second and try again, they arrive together and knock it over again. This is called a thundering herd. **Exponential backoff** means waiting longer after each failure: 1 second, then 2, then 4. It gives the service more time between the crowds. **Jitter** is adding some luck to each wait, and that's what breaks up the crowd.
 
 This example counts how many of 1,000 clients come back in the busiest tenth of a second. It spreads the luck evenly, so that it prints the same thing every time. Real code would use `Math.random()`.
 
@@ -101,12 +105,18 @@ up to 1 second: 100
 up to 4 seconds: 25
 ```
 
+Those clients all get in the next time. A service that can't take the whole crowd turns some of them away, and they have to wait again. Without jitter, longer waits only move the crowd to a later moment, where it's as big as before.
+
+```experiment
+retry-waits
+```
+
 ## What to weigh up
 
 - **Retry only what could go differently.** A timeout, a dropped connection or a 503 might work next time. A 400 means the request itself is wrong, and it will be wrong again. If the answer has a `Retry-After` header, wait that long.
 - **A short timeout gives up on calls that would have worked.** A long one holds places that other requests need. Someone looking at a page will wait a second or two. A nightly job can wait a minute.
 - **Retries hide problems.** Count them. A service that only works on the second try is already half broken.
-- **Cap the total.** Allowing retries for at most one request in ten keeps a bad day from becoming a much worse one.
+- **Set a retry budget.** That's a cap on all retries together. Allowing them for at most one request in ten keeps a bad day from becoming a much worse one.
 - **A timeout doesn't mean it didn't happen.** The other side may have done the work and lost only the answer. The next lesson is about that.
 
 **Try it:** let only `stock` make three tries, so `orders` and `page` call the layer below once. How many calls does the database get now, and how many would it get with four layers that all retry?

@@ -1,0 +1,78 @@
+/* What a reader or player sets: a card for each thing, with choices or numbers in it. */
+
+.decision {
+  min-width: 0;
+  margin: 0.75rem 0 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.decision legend {
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-weight: 650;
+}
+
+.decision > :nth-child(2) {
+  clear: both;
+}
+
+.decision > p {
+  margin: 0 0 0.4rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.choice {
+  display: flex;
+  gap: 0.65rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-block: 0.25rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+/* What's chosen reads first. */
+.choice:has(:checked) {
+  color: var(--ink);
+}
+
+.choice input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.number-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  align-items: center;
+  padding-top: 0.4rem;
+}
+
+.number-field input {
+  width: 6rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--code-muted);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.number-field input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+.number-field__range {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
