@@ -132,7 +132,7 @@ Dependabot opens one pull request a week for npm, and one a month each for Maven
 The Workbench is the same bug as a real project, fixed in your own editor, the way a live-coding interview works. Java Levels need JDK 21 and Maven.
 
 1. `pnpm workbench start <id>` copies the Level into `.workbench/<id>/project` and starts the clock.
-2. Read the bug report, run the tests (`mvn test` or `node --test`), find the bug and fix it.
+2. Read the bug report, run the tests (`mvn test`, `node --test`, or `npm test` for React), find the bug and fix it.
 3. Add a regression test in a new test file. It should fail without your fix.
 4. `pnpm workbench check <id>` runs your code against the Hidden tests, replays your new test on the buggy code to see if it catches the bug, and then shows the reference fix and notes.
 5. Stuck? `pnpm workbench reveal <id>`. Start over with `start <id> --fresh`.
@@ -353,3 +353,5 @@ Some bugs are on more than one line, such as a sum of decimals and the compariso
 Give a new Level a place in `levels/order.json` too. Within a difficulty, the gentlest comes first, on the map and in lists.
 
 TypeScript Levels run on the same Node runner: Node 22.18+ strips the types and runs `.ts` files directly, with no build step. So a TypeScript Level must use only syntax that can be erased (no `enum`, `namespace` or constructor parameter properties). Imports name the `.ts` file, and the project ships a `tsconfig.json` with `erasableSyntaxOnly` on, so editors and `tsc` hold it to the same rule. The recorder doesn't type-check yet, so run `npx tsc -p levels/<id>/project` before recording.
+
+A Level can be written in React: list `react` under `dependencies` in the project's `package.json`, and use `.tsx` files. The tests are `.test.tsx` files, still with `node:test`, and they render with Testing Library. The runner compiles them and gives them a page from jsdom. Set `runsInBrowser` to `false` in `level.json`, because the site's own Runner has no page to render on ([0005](docs/adr/0005-player-code-runs-in-the-browser.md)), so players pick a Fix option. The project has a `test` script for the Workbench.

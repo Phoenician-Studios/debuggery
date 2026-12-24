@@ -1,5 +1,5 @@
-const TEST_TREE = [/(^|\/)src\/test\//, /(^|\/)tests?\//, /\.test\.[cm]?[jt]s$/];
-const CODE_FILE = /\.(java|[cm]?[jt]s)$/;
+const TEST_TREE = [/(^|\/)src\/test\//, /(^|\/)tests?\//, /\.test\.[cm]?[jt]sx?$/];
+const CODE_FILE = /\.(java|[cm]?[jt]sx?)$/;
 
 function normalize(path: string): string {
   return path.replaceAll('\\', '/');
