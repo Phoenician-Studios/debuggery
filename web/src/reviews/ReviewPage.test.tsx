@@ -77,6 +77,18 @@ describe('a code review', () => {
     expect(screen.queryByText('Your comment')).not.toBeInTheDocument();
   });
 
+  it('lets a keyboard skip a file instead of going through its lines', async () => {
+    const { user } = await openReview();
+    // The page puts focus on its heading when it opens. This has to come after that.
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+    const [skip] = screen.getAllByRole('button', { name: 'Skip this file' });
+    skip?.focus();
+    await user.keyboard('{Enter}');
+    expect(screen.getByText('End of migrations/002-renewals.sql')).toHaveFocus();
+    await user.tab();
+    expect(screen.getAllByRole('button', { name: 'Skip this file' })[1]).toHaveFocus();
+  });
+
   it('can be played with the keyboard alone', async () => {
     const { user } = await openReview();
     const line = screen.getByRole('button', { name: lines.dueDate });
