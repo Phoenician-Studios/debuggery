@@ -42,6 +42,7 @@ test('the run at the end of a pause starts a new one', async () => {
   assert.deepEqual(saved, ['line', 'circle'], 'the circle was saved a moment ago');
 
   await until(() => saved.length === 3);
+  await pause(250); // Long enough for another save to show up.
   assert.deepEqual(saved, ['line', 'circle', 'house']);
 });
 

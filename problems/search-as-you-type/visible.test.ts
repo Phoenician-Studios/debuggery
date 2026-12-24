@@ -19,5 +19,6 @@ test('runs once, with the arguments of the last call', async () => {
   assert.deepEqual(searches, [], 'nothing should run before the wait is over');
 
   await until(() => searches.length > 0);
+  await pause(80); // Long enough for a second run to show up.
   assert.deepEqual(searches, ['debug']);
 });

@@ -19,6 +19,7 @@ test('a new call starts the wait again', async () => {
   const calledAt = performance.now();
   await until(() => searches.length > 0);
   const waited = performance.now() - calledAt;
+  await pause(250); // Long enough for a second run to show up.
   assert.deepEqual(searches, ['ab']);
   assert.ok(waited > 190, `it should wait 200 ms after the second call, and waited ${waited} ms`);
 });
@@ -31,6 +32,7 @@ test('it can run again after it has run', async () => {
   await until(() => searches.length === 1);
   search('second');
   await until(() => searches.length === 2);
+  await pause(60);
   assert.deepEqual(searches, ['first', 'second']);
 });
 
@@ -46,6 +48,7 @@ test('cancel drops the call that is waiting', async () => {
 
   search('back');
   await until(() => searches.length > 0);
+  await pause(60);
   assert.deepEqual(searches, ['back']);
 });
 
@@ -57,5 +60,6 @@ test("two debounced functions don't get in each other's way", async () => {
   save();
   search();
   await until(() => calls.length === 2);
+  await pause(60);
   assert.deepEqual(calls.sort(), ['save', 'search']);
 });

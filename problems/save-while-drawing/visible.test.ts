@@ -25,5 +25,6 @@ test('of the calls during a pause, only the last one runs', async () => {
   assert.deepEqual(saved, ['line'], 'the others have to wait');
 
   await until(() => saved.length > 1);
+  await pause(100); // Long enough for another save to show up.
   assert.deepEqual(saved, ['line', 'house']);
 });
