@@ -72,14 +72,20 @@ describe('a plan', () => {
     markRead(store, 'db-indexes', true);
     openPlan();
     expect(openDays()).toEqual([1]);
-    expect(within(day(1)).getByText(/1 of 3 done/)).toBeInTheDocument();
+    expect(within(day(1)).getByText(/1 of 5 done/)).toBeInTheDocument();
     cleanup();
 
     markRead(store, 'java-equality', true);
     persistBestScores(store, { 'not-your-booking': 0 });
+    open();
+    expect(openDays()).toEqual([1]);
+    expect(within(day(1)).getByText(/3 of 5 done/)).toBeInTheDocument();
+    cleanup();
+
+    saveMarks(store, { had: ['lesson/db-indexes'], again: ['lesson/java-equality'] });
     const { container } = open();
     expect(openDays()).toEqual([2]);
-    expect(within(day(1)).getByText(/3 of 3 done/)).toBeInTheDocument();
+    expect(within(day(1)).getByText(/5 of 5 done/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 

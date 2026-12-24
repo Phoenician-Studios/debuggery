@@ -54,9 +54,14 @@ export function PlanDays({ choice, finished }: PlanDaysProps) {
   );
 }
 
-function doneNote(day: StudyDay<PlanPage>, { isDone }: Finished): string {
-  const count = day.filter(({ item }) => isDone(item)).length;
-  return count === 0 ? '' : `${count} of ${day.length} done`;
+/** Counts the pages and their questions, because a day has both. */
+function doneNote(day: StudyDay<PlanPage>, { isDone, marks }: Finished): string {
+  const parts = day.flatMap(({ item }) => [
+    isDone(item),
+    ...(item.questionId ? [isAnswered(marks, item.questionId)] : []),
+  ]);
+  const count = parts.filter(Boolean).length;
+  return count === 0 ? '' : `${count} of ${parts.length} done`;
 }
 
 interface DayProps {

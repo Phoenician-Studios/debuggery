@@ -28,8 +28,8 @@
 }
 
 .plan-day summary {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   gap: 0 1rem;
   align-items: baseline;
   padding: 0.9rem 1.1rem;
@@ -41,7 +41,6 @@
 .plan-day summary::after {
   width: 0.5rem;
   height: 0.5rem;
-  margin-left: auto;
   border: solid var(--ink-soft);
   border-width: 0 2px 2px 0;
   transform: translateY(-0.2rem) rotate(45deg);
