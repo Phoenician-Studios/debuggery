@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { describeLatest } from './feedback.ts';
 import { fieldsText, filterLogs, isTrouble } from './logLines.ts';
-import { clockTime, dayAndTime, groupByDay, preciseTime } from './moments.ts';
+import { clockTime, dayAndTime, groupByDay, preciseTime, spansYears } from './moments.ts';
 import type { LogLine } from './recording.ts';
 import { buildShareText } from './shareText.ts';
 
@@ -54,6 +54,16 @@ it('groups moments by their day in UTC', () => {
     { day: 'Fri, Nov 13', items: [next] },
   ]);
   expect(groupByDay([])).toEqual([]);
+});
+
+it('adds the year when things span more than one', () => {
+  const [last, first] = [{ at: '2025-11-13T09:00:00Z' }, { at: '2026-11-13T09:00:00Z' }];
+  expect(groupByDay([last, first]).map(({ day }) => day)).toEqual([
+    'Thu, Nov 13, 2025',
+    'Fri, Nov 13, 2026',
+  ]);
+  expect([spansYears([last, first]), spansYears([first, first])]).toEqual([true, false]);
+  expect(dayAndTime(first.at, { withYear: true })).toBe('Fri, Nov 13, 2026, 09:00');
 });
 
 describe('describeLatest', () => {

@@ -88,7 +88,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Incident**: something going wrong on a live service, played from its alert. The player reads the Evidence, finds the Fault, picks a fix and picks a Prevention. Not a Level, and it opens no Galaxy. _Avoid:_ outage, scenario (that's the script that records one).
 
-**Evidence**: what an Incident gives the player to look through: logs, database tables, recent deploys and code. Reading it is free. CI records the logs and tables by running the code.
+**Evidence**: what an Incident gives the player to look through: logs, database tables, sometimes query plans, recent deploys and code. Reading it is free. CI records the logs, tables and plans by running the code.
 
 **Lead**: a wrong line in a Level or an Incident that a good engineer might well suspect. It gets a reply of its own and costs less than other wrong lines.
 

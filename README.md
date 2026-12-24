@@ -141,6 +141,8 @@ Each incident lives in `incidents/<id>/`:
 
 `pnpm incidents:record` checks all of that and writes `web/src/incidents/recordings/<id>.json`, which is what the site shows. A Lead in `incident.json` names its line by the code on it, and recording fails if that line is gone. The scenario has to give the same result every time, so it needs a clock and ids of its own. [ADR 0013](docs/adr/0013-production-incidents.md) explains the format.
 
+An incident can also run on PostgreSQL, inside Node, and record the query plans it printed. `incidents/slow-today/` does, and its `support/testDatabase.ts` shows how to keep plans and times the same on every run. Inside SQL the marker is `-- @fault`. [ADR 0031](docs/adr/0031-incidents-can-run-on-postgresql.md) has the reasons.
+
 ## Blueprints
 
 A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening or morning against it in their browser. There are two: a ticket sale at `#/blueprints/ticket-sale` and a link shortener at `#/blueprints/short-links`. `#/labs` leads to both. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.

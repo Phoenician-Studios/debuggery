@@ -1,7 +1,7 @@
 /**
  * Level sources carry two kinds of marker comments that the player never sees:
  *
- *   // @fault                      at the end of the faulty line
+ *   // @fault                      at the end of the faulty line, or -- @fault inside SQL
  *   // @probe <id> "<label>": expr on its own line; shown on the next code line,
  *                                  and evaluated just before that line runs
  */
@@ -23,7 +23,7 @@ export interface ParsedSource {
 }
 
 const PROBE = /^\s*\/\/\s*@probe\s+([a-z0-9-]+)\s+"([^"]+)"\s*:\s*(.+?)\s*$/;
-const FAULT = /\s*\/\/\s*@fault\s*$/;
+const FAULT = /\s*(?:\/\/|--)\s*@fault\s*$/;
 
 /**
  * An if, else, for, while or do header with no brace, whose body is the next statement.
