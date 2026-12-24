@@ -11,23 +11,28 @@ import { lastViewKey } from './level-list/lastView.ts';
 import { openBuiltLesson } from './lessons/openBuiltLesson.tsx';
 import { loadRead, markRead } from './lessons/readLessons.ts';
 import { takeOver } from './takeOver.tsx';
+import { required } from './test/required.ts';
 
 const lessonId = 'java-arrays';
-const address = `/lessons/${lessonId}`;
 
 let root: HTMLElement;
 
-beforeEach(async () => {
-  window.history.replaceState(null, '', address);
-  vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')));
+/** Shows a lesson's page the way the build wrote it. */
+async function arriveAt(id: string) {
+  window.history.replaceState(null, '', `/lessons/${id}`);
   root = document.createElement('div');
-  const builtPage = await openBuiltLesson(lessonId);
+  const builtPage = await openBuiltLesson(id);
   root.innerHTML = renderToString(
     <StrictMode>
       <App builtPage={builtPage} />
     </StrictMode>,
   );
   document.body.replaceChildren(root);
+}
+
+beforeEach(async () => {
+  vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')));
+  await arriveAt(lessonId);
 });
 
 afterEach(() => {
@@ -64,6 +69,13 @@ it('leaves the reader where they are', async () => {
   await open();
   expect(window.scrollTo).not.toHaveBeenCalled();
   expect(document.body).toHaveFocus();
+});
+
+it('asks how an answer went when its points were opened before the app arrived', async () => {
+  await arriveAt('java-equality');
+  required(root.querySelector<HTMLDetailsElement>('.prose details'), 'the points').open = true;
+  expect(await open('java-equality')).toEqual([]);
+  expect(screen.getByRole('group', { name: 'Did you cover the points?' })).toBeInTheDocument();
 });
 
 it('makes the button work', async () => {

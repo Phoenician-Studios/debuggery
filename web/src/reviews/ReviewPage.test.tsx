@@ -26,6 +26,9 @@ const lines = {
   loanColumns: /^Added line 42: const row = this\.db\.prepare/,
 };
 
+// A review has a button for every changed line, so finding them by name takes a busy machine a while.
+vi.setConfig({ testTimeout: 20_000 });
+
 window.scrollTo = vi.fn();
 Element.prototype.scrollIntoView = vi.fn();
 

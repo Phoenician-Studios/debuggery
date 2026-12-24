@@ -21,6 +21,9 @@ test('makes a plan, and ticks off a question answered from it', async ({ page })
 
   await page.getByRole('link', { name: 'Closures', exact: true }).first().click();
   await expect(page.getByRole('heading', { level: 1, name: 'Closures' })).toBeVisible();
+  await page.getByText('What a good answer covers').click();
+  await page.getByRole('button', { name: 'Ask me again later' }).click();
+  await expect(page.getByText('Interview practice will ask you this one again.')).toBeVisible();
   await page.getByRole('link', { name: 'Back to your plan' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Interview plan' })).toBeFocused();
 
