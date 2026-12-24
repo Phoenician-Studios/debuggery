@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { KeyValueStore } from '../../bug-hunt/progress.ts';
 import { labsHref } from '../../practice/practiceRoute.ts';
 import { usePageHeading } from '../../practice/usePageHeading.ts';
@@ -7,19 +7,22 @@ import { saveSolvedBlueprint } from '../solved.ts';
 import { Brief } from './Brief.tsx';
 import { DesignForm } from './DesignForm.tsx';
 import { Results } from './Results.tsx';
-import { runEvening, type EveningRun, type StartEvening } from './runEvening.ts';
+import { RunList } from './RunList.tsx';
+import { runEvening, type StartEvening } from './runEvening.ts';
+import { loadSession, saveSession } from './savedSession.ts';
 import {
+  comparableRuns,
+  comparedRun,
   isSameDesign,
   isSolved,
   meetsTargets,
-  newSession,
   nextNight,
   play,
-  previousRun,
   type Guess,
 } from './session.ts';
 import { SystemDiagram } from './SystemDiagram.tsx';
 import { TargetGoals, TargetList } from './TargetList.tsx';
+import { useEvenings } from './useEvenings.ts';
 import { Walkthrough } from './Walkthrough.tsx';
 import { weakSpotIds } from './weakSpots.ts';
 import { weakSpotWording } from './wording.ts';
@@ -32,43 +35,57 @@ interface TicketSalePageProps {
 
 export function TicketSalePage({ store, startEvening = runEvening }: TicketSalePageProps) {
   const headingRef = usePageHeading();
-  const [session, dispatch] = useReducer(play, newSession);
+  const [session, dispatch] = useReducer(play, store, loadSession);
   const [status, setStatus] = useState<'idle' | 'running' | 'failed'>('idle');
-  const evening = useRef<EveningRun | null>(null);
   const designRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLHeadingElement>(null);
   const { design, guess, runs } = session;
   const latest = runs.at(-1);
-  const before = previousRun(session);
+  const compared = comparedRun(session);
+  const onScreen = useMemo(() => [latest, compared].filter((run) => !!run), [latest, compared]);
+  const evenings = useEvenings(onScreen, startEvening);
+  const report = latest && evenings.reportOf(latest);
+  const comparedReport = compared && evenings.reportOf(compared);
   const night = nextNight(session);
   const solved = isSolved(session);
 
-  useEffect(() => () => evening.current?.stop(), []);
+  const finished = useRef(false);
   useEffect(() => {
+    // Someone who comes back starts at the top of the page, not at their last results.
+    if (!finished.current) return;
+    finished.current = false;
     // Focus alone may leave the heading at the bottom of the screen.
     resultsRef.current?.focus({ preventScroll: true });
     resultsRef.current?.scrollIntoView();
-  }, [runs.length]);
+  }, [latest]);
   useEffect(() => {
     if (solved) saveSolvedBlueprint(store, ticketSale.id);
   }, [solved, store]);
+  useEffect(() => saveSession(store, session), [store, session]);
 
   async function run() {
     if (status === 'running') return;
     setStatus('running');
-    const next = startEvening({ design, night });
-    evening.current = next;
     try {
-      const report = await next.report;
+      const { targets, answeredWithin } = await evenings.play({ design, night });
       setStatus('idle');
-      dispatch({ type: 'finish', run: { design, night, guess, report } });
+      finished.current = true;
+      dispatch({
+        type: 'finish',
+        run: { design, night, guess, result: { targets, answeredWithin } },
+      });
     } catch {
       setStatus('failed');
     }
   }
 
+  function goToDesign() {
+    designRef.current?.focus({ preventScroll: true });
+    designRef.current?.scrollIntoView();
+  }
+
   const runName = night === 'second' ? 'Run the second night' : 'Run the evening';
-  const metCount = latest?.report.targets.filter(({ isMet }) => isMet).length ?? 0;
+  const metCount = latest?.result.targets.filter(({ isMet }) => isMet).length ?? 0;
 
   return (
     <article className="blueprint">
@@ -107,7 +124,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
             <section aria-labelledby="results-heading">
               <h2 id="results-heading" ref={resultsRef} tabIndex={-1}>
                 {latest.night === 'second' ? 'The second night' : 'How the evening went'}:{' '}
-                {metCount} of {latest.report.targets.length} targets met
+                {metCount} of {latest.result.targets.length} targets met
               </h2>
               <p className="blueprint__next">
                 {whatNext({
@@ -116,9 +133,42 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
                   isStale: !isSameDesign(design, latest.design),
                 })}
               </p>
-              <TargetList targets={latest.report.targets} before={before?.report.targets} />
+              <TargetList targets={latest.result.targets} before={compared} />
               {solved && <Walkthrough />}
-              <Results key={runs.length} run={latest} before={before} />
+              {report ? (
+                <Results
+                  key={latest.number}
+                  run={latest}
+                  report={report}
+                  compared={compared && comparedReport && { run: compared, report: comparedReport }}
+                />
+              ) : (
+                <p>
+                  {evenings.hasFailed(latest)
+                    ? 'This evening couldn’t be played again. Run it once more to see what happened.'
+                    : 'Playing this evening again…'}
+                </p>
+              )}
+              <RunList
+                runs={runs}
+                comparable={comparableRuns(session)}
+                compared={compared}
+                onCompare={(number) => dispatch({ type: 'compare', with: number })}
+                onReuse={(change) => {
+                  dispatch({ type: 'change', change });
+                  goToDesign();
+                }}
+              />
+              <button
+                type="button"
+                className="button button--quiet"
+                onClick={() => {
+                  dispatch({ type: 'start over' });
+                  goToDesign();
+                }}
+              >
+                Start over
+              </button>
             </section>
           ) : (
             <section aria-labelledby="diagram-heading">
@@ -138,18 +188,11 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
             : status === 'failed'
               ? 'The simulation didn’t start. Check your connection, then try again.'
               : latest
-                ? `${metCount} of ${latest.report.targets.length} targets met`
+                ? `${metCount} of ${latest.result.targets.length} targets met`
                 : 'Not run yet'}
         </p>
         {latest && (
-          <button
-            type="button"
-            className="button button--quiet run-bar__back"
-            onClick={() => {
-              designRef.current?.focus({ preventScroll: true });
-              designRef.current?.scrollIntoView();
-            }}
-          >
+          <button type="button" className="button button--quiet run-bar__back" onClick={goToDesign}>
             Change the design
           </button>
         )}

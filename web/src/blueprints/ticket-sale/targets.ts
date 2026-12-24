@@ -6,7 +6,14 @@ export const seatsToSell = 1350;
 export const sellWithinMinutes = 30;
 const mostPoorRequests = 0.01;
 
-export type TargetId = 'one-ticket-per-seat' | 'keeps-paid-seats' | 'answers' | 'sells' | 'budget';
+export const targetIds = [
+  'one-ticket-per-seat',
+  'keeps-paid-seats',
+  'answers',
+  'sells',
+  'budget',
+] as const;
+export type TargetId = (typeof targetIds)[number];
 
 export interface TargetResult {
   id: TargetId;

@@ -1,4 +1,4 @@
-import type { Design } from './design.ts';
+import { databaseQueries, type Design } from './design.ts';
 import { budget, seatsToSell, sellWithinMinutes, type TargetId } from './targets.ts';
 import type { WeakSpotId } from './weakSpots.ts';
 import { count, percent } from './words.ts';
@@ -82,3 +82,16 @@ export const claimWording: Record<Design['claim'], string> = {
   'save-if-free': 'Save it on condition that it’s free',
   'one-at-a-time': 'Lock the hall while one person claims',
 };
+
+/** The six decisions in one line, for telling runs apart. */
+export function designWording(design: Design): string {
+  const { servers, database, mapAgeSeconds, claim, holdMinutes, letInPerMinute } = design;
+  return [
+    servers === 1 ? '1 server' : `${servers} servers`,
+    `${databaseQueries[database]} queries at a time`,
+    mapAgeSeconds === 0 ? 'map always read' : `map up to ${mapAgeSeconds} s old`,
+    claimWording[claim].charAt(0).toLowerCase() + claimWording[claim].slice(1),
+    holdMinutes === null ? 'seats kept until paid for' : `seats kept ${holdMinutes} min`,
+    letInPerMinute === null ? 'no waiting room' : `${count(letInPerMinute)} let in a minute`,
+  ].join(' · ');
+}

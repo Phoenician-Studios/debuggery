@@ -5,6 +5,7 @@ import { LineChart, type Point } from '../LineChart.tsx';
 import { CustomerStories } from './CustomerStories.tsx';
 import { DatabaseTables } from './DatabaseTables.tsx';
 import { ServerLogs } from './ServerLogs.tsx';
+import type { EveningReport } from './report.ts';
 import type { Guess, Run } from './session.ts';
 import type { Sample } from './simulate.ts';
 import { SystemDiagram } from './SystemDiagram.tsx';
@@ -16,9 +17,16 @@ import { clockTime, count } from './words.ts';
 
 type EvidenceKind = 'customers' | 'database' | 'logs';
 
+interface ResultsProps {
+  run: Run;
+  report: EveningReport;
+  /** An earlier run to draw behind this one, once its evening is known. */
+  compared?: { run: Run; report: EveningReport } | undefined;
+}
+
 /** Why an evening went the way it did. Mount it anew for every run. */
-export function Results({ run, before }: { run: Run; before?: Run | undefined }) {
-  const { weakSpots, samples, stories, logs, tables } = run.report;
+export function Results({ run, report, compared }: ResultsProps) {
+  const { weakSpots, samples, stories, logs, tables } = report;
   const [start] = useState(() => worstMoment(samples, weakSpots));
   const { now, isPlaying, show, toggle } = useReplay(samples.length, start);
   const timeRef = useRef<HTMLInputElement>(null);
@@ -31,7 +39,7 @@ export function Results({ run, before }: { run: Run; before?: Run | undefined })
     <LineChart
       title={title}
       points={line(value)}
-      before={before && line(value, before.report.samples)}
+      before={compared && line(value, compared.report.samples)}
       {...(target && { target })}
       now={sample?.at ?? 0}
       format={count}
@@ -83,7 +91,7 @@ export function Results({ run, before }: { run: Run; before?: Run | undefined })
         <p className="charts__key">
           The cross marks {count(seatsToSell)} seats at{' '}
           {clockTime(sellWithinMinutes * 60).slice(0, 5)}.
-          {before && ' The faint line is your last run.'}
+          {compared && ` The faint line is run ${compared.run.number}.`}
         </p>
       </section>
 

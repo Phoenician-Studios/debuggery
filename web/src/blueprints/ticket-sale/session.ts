@@ -6,11 +6,16 @@ export type Night = 'opening' | 'second';
 /** What the player thinks will break first. */
 export type Guess = WeakSpotId | 'nothing';
 
+/** What the list of runs shows. The rest of a report can be worked out again from the design. */
+export type RunResult = Pick<EveningReport, 'targets' | 'answeredWithin'>;
+
 export interface Run {
+  /** Counts from 1, and stays the same when older runs are dropped. */
+  number: number;
   design: Design;
   night: Night;
   guess: Guess | null;
-  report: EveningReport;
+  result: RunResult;
 }
 
 export interface Session {
@@ -18,14 +23,26 @@ export interface Session {
   guess: Guess | null;
   /** The newest run is last. */
   runs: readonly Run[];
+  /** The number of the run to compare with. Null compares with the one before. */
+  comparedWith: number | null;
 }
 
 export type SessionAction =
   | { type: 'change'; change: Partial<Design> }
   | { type: 'guess'; guess: Guess }
-  | { type: 'finish'; run: Run };
+  | { type: 'finish'; run: Omit<Run, 'number'> }
+  | { type: 'compare'; with: number }
+  | { type: 'start over' };
 
-export const newSession: Session = { design: firstDesign, guess: null, runs: [] };
+export const newSession: Session = {
+  design: firstDesign,
+  guess: null,
+  runs: [],
+  comparedWith: null,
+};
+
+/** Enough to look back on, without a list that never ends. */
+export const mostRuns = 20;
 
 export function play(session: Session, action: SessionAction): Session {
   switch (action.type) {
@@ -33,19 +50,46 @@ export function play(session: Session, action: SessionAction): Session {
       return { ...session, design: { ...session.design, ...action.change } };
     case 'guess':
       return { ...session, guess: action.guess };
-    case 'finish':
-      return { ...session, guess: null, runs: [...session.runs, action.run] };
+    case 'finish': {
+      const run = { ...action.run, number: (session.runs.at(-1)?.number ?? 0) + 1 };
+      return { ...session, guess: null, runs: withinLimit([...session.runs, run]) };
+    }
+    case 'compare':
+      return { ...session, comparedWith: action.with };
+    case 'start over':
+      return newSession;
   }
 }
 
-export function meetsTargets({ report }: Run): boolean {
-  return report.targets.every(({ isMet }) => isMet);
+/** Drops the oldest runs, but never the one that solved it. */
+function withinLimit(runs: readonly Run[]): readonly Run[] {
+  if (runs.length <= mostRuns) return runs;
+  const oldest = runs.find((run) => !hasSolved(run));
+  return runs.filter((run) => run !== oldest);
 }
 
-/** The run before this one on the same night. Another night is no comparison. */
-export function previousRun({ runs }: Session): Run | undefined {
+export function meetsTargets({ result }: Run): boolean {
+  return result.targets.every(({ isMet }) => isMet);
+}
+
+function hasSolved(run: Run): boolean {
+  return run.night === 'second' && meetsTargets(run);
+}
+
+export function isSolved({ runs }: Session): boolean {
+  return runs.some(hasSolved);
+}
+
+/** Earlier runs on the same night as the latest. Another night is no comparison. */
+export function comparableRuns({ runs }: Session): readonly Run[] {
   const latest = runs.at(-1);
-  return runs.slice(0, -1).findLast(({ night }) => night === latest?.night);
+  return runs.slice(0, -1).filter(({ night }) => night === latest?.night);
+}
+
+/** The run shown beside the latest: the one the player picked, or else the one before. */
+export function comparedRun(session: Session): Run | undefined {
+  const candidates = comparableRuns(session);
+  return candidates.find(({ number }) => number === session.comparedWith) ?? candidates.at(-1);
 }
 
 export function isSameDesign(a: Design, b: Design): boolean {
@@ -57,8 +101,4 @@ export function nextNight({ design, runs }: Session): Night {
   const latest = runs.at(-1);
   if (!latest || !isSameDesign(design, latest.design)) return 'opening';
   return latest.night === 'opening' && meetsTargets(latest) ? 'second' : 'opening';
-}
-
-export function isSolved({ runs }: Session): boolean {
-  return runs.some((run) => run.night === 'second' && meetsTargets(run));
 }
