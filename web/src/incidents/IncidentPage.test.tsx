@@ -70,7 +70,11 @@ describe('an incident', () => {
     expect(screen.getByRole('heading', { name: 'How would you fix it?' })).toHaveFocus();
 
     const rollBack = screen.getByRole('button', { name: /Roll back deploy 413/ });
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView');
     await user.click(rollBack);
+    expect(scrolled.mock.contexts.at(-1)).toHaveTextContent(
+      /That fix still fails.*still pays twice/,
+    );
     expect(rollBack).toBeDisabled();
     expect(within(rollBack).getByText(/the customer still pays twice/)).toBeInTheDocument();
     const results = screen.getByRole('region', {
@@ -83,11 +87,14 @@ describe('an incident', () => {
 
     await user.click(screen.getByRole('button', { name: /Make the key once/ }));
     expect(screen.getByRole('heading', { name: /What would you do first/ })).toHaveFocus();
+    expect(scrolled.mock.contexts.at(-1)).toHaveTextContent(/Fixed. All the tests pass/);
     expect(screen.getByRole('region', { name: /5 more tests.*All passed/ })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Send an alert/ }));
 
     expect(screen.getByRole('heading', { name: 'Resolved, 75/100' })).toHaveFocus();
     expect(screen.getByText('· Your pick')).toBeInTheDocument();
+    expect(screen.queryByText(/−5/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Pinned' })).not.toBeInTheDocument();
     expect(screen.getByText(/about: payments, retries, timeouts/)).toBeInTheDocument();
     expect(loadBestScores(store)).toEqual({ 'charged-twice': 75 });
     expect(onProgress).toHaveBeenCalled();

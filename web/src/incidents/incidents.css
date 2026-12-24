@@ -66,6 +66,10 @@
 
 /* Steps */
 
+.incident__status {
+  scroll-margin-top: 1rem;
+}
+
 .incident__score strong {
   margin-left: 0.25rem;
   color: var(--starlight);
@@ -550,7 +554,7 @@
   }
 
   /* Its place is under the evidence. Until the player gets there, it stays in view. */
-  .incident__status[data-pinned='true'] {
+  .incident__status {
     position: sticky;
     bottom: 0;
     z-index: 1;

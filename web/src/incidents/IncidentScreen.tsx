@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
@@ -73,6 +73,7 @@ export function IncidentScreen({
   const { stage, moves } = investigation;
   const [firstStage] = useState(stage);
   const score = currentScore(investigation);
+  const statusRef = useRef<HTMLDivElement>(null);
   const triedFix = latestFix(incident, investigation);
   const misses = moves.filter(isMiss).length;
   const isLatestPhrased = isMiss(moves.at(-1)) && getsThePhrase(misses);
@@ -88,6 +89,11 @@ export function IncidentScreen({
     // Saving is only due when one of these changes, whatever the callback is by then.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [actions, notes]);
+
+  // The player may have picked from the end of a long list, with the answer out of view above it.
+  useEffect(() => {
+    if (triedFix) statusRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [triedFix]);
 
   const pinBoard: PinBoard = {
     isPinned: (pinId) => isPinned(investigation, pinId),
@@ -184,24 +190,26 @@ export function IncidentScreen({
       }
       desk={
         <>
-          <div className="incident__status" data-pinned={stage !== 'resolved'}>
-            {stage !== 'resolved' && (
+          {stage !== 'resolved' && (
+            <div ref={statusRef} className="incident__status">
               <p className="incident__score">
                 Score if you solve it now: <strong>{score}</strong>
               </p>
-            )}
-            <p role="status" className="feedback">
-              {/* A new element per move, so two of the same in a row are both announced. */}
-              <span key={moves.length} className="feedback__message">
-                {isLatestPhrased && <MissPhrase />}
-                {describeLatest(investigation)}
-              </span>
-            </p>
-          </div>
-          {triedFix && <FixTests key={triedFix.id} tests={triedFix.tests} />}
+              <p role="status" className="feedback">
+                {/* A new element per move, so two of the same in a row are both announced. */}
+                <span key={moves.length} className="feedback__message">
+                  {isLatestPhrased && <MissPhrase />}
+                  {describeLatest(investigation)}
+                </span>
+              </p>
+            </div>
+          )}
+          {triedFix && <FixTests tests={triedFix.tests} />}
           <Question incident={incident} investigation={investigation} dispatch={dispatch} />
           {stage !== 'resolved' && <Notes notes={notes} onChange={setNotes} />}
-          <PinList pins={investigation.pins} onRemove={pinBoard.toggle} />
+          {(stage !== 'resolved' || investigation.pins.length > 0) && (
+            <PinList pins={investigation.pins} onRemove={pinBoard.toggle} />
+          )}
           {stage === 'find-the-cause' && (
             <HintList
               hints={incident.hints}
