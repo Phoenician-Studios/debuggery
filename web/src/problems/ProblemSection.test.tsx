@@ -11,7 +11,7 @@ import type { RunResult } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { TypeChecker } from '../typecheck/startTypeChecker.ts';
-import { complexityTitle } from './complexity.ts';
+import { complexityTitle, followUpTitle } from './lastQuestion.ts';
 import { saveDraft, saveSolved } from './notebook.ts';
 import ProblemsScreen from './ProblemsScreen.tsx';
 import { countedPlays } from '../test/countedPlays.ts';
@@ -170,29 +170,34 @@ describe('Problems', () => {
     expect(card()).toHaveTextContent('Stacks');
   });
 
-  it('asks for the complexity once the problem is solved, and only in the solution before', async () => {
-    const batches = required(
-      wholeProblems.find(({ id }) => id === 'mailing-batches'),
-      'a problem that asks for its complexity',
-    );
-    const complexity = () => screen.getByRole('heading', { name: complexityTitle, hidden: true });
-    const { container } = render(
-      <ProblemSection problemId={batches.id} store={inMemoryStore()} startRun={startRun} />,
-    );
-    await screen.findByRole('textbox', { name: 'Your code' });
-    expect(complexity().closest('details')).toContainElement(screen.getByText('Show a solution'));
+  it.each([
+    ['mailing-batches', complexityTitle],
+    ['connect-once', followUpTitle],
+  ])(
+    'asks the last question of %s once it is solved, and before only in the solution',
+    async (id, title) => {
+      const asking = required(
+        wholeProblems.find((each) => each.id === id),
+        id,
+      );
+      const question = () => screen.getByRole('heading', { name: title, hidden: true });
+      const { container } = render(
+        <ProblemSection problemId={id} store={inMemoryStore()} startRun={startRun} />,
+      );
+      await screen.findByRole('textbox', { name: 'Your code' });
+      expect(question().closest('details')).toContainElement(screen.getByText('Show a solution'));
 
-    type(batches.solution);
-    await runTests();
-    const solved = await screen.findByRole('region', { name: 'Solved' });
-    expect(solved).toContainElement(complexity());
-    expect(within(solved).getByText('What a good answer covers').closest('details')).toHaveProperty(
-      'open',
-      false,
-    );
-    expect(screen.getByText('See the tests').closest('details')).toHaveProperty('open', false);
-    await expectNoAxeViolations(container);
-  });
+      type(asking.solution);
+      await runTests();
+      const solved = await screen.findByRole('region', { name: 'Solved' });
+      expect(solved).toContainElement(question());
+      expect(
+        within(solved).getByText('What a good answer covers').closest('details'),
+      ).toHaveProperty('open', false);
+      expect(screen.getByText('See the tests').closest('details')).toHaveProperty('open', false);
+      await expectNoAxeViolations(container);
+    },
+  );
 
   it('shows type errors without getting in the way of the tests', async () => {
     const error = { from: 0, to: 5, line: 1, message: "Type 'string' is not assignable." };
