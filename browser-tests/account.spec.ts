@@ -23,21 +23,21 @@ interface Fixtures {
 
 const test = siteTest.extend<Fixtures>({
   // eslint-disable-next-line no-empty-pattern
-  db: async ({}, use) => {
+  db: async ({}, provide) => {
     const { db, close } = await openLocalDatabase();
-    await use(db);
+    await provide(db);
     await close();
   },
-  playerId: async ({ db }, use) => {
+  playerId: async ({ db }, provide) => {
     const id = randomInt(1_000_000_000, 2_000_000_000);
     await addPlayer(db, id);
-    await use(id);
+    await provide(id);
     await db.prepare('DELETE FROM players WHERE github_id = ?').bind(id).run();
   },
-  otherPage: async ({ browser, baseURL, db, playerId }, use) => {
+  otherPage: async ({ browser, baseURL, db, playerId }, provide) => {
     const context = await browser.newContext({ ...(baseURL && { baseURL }) });
     await signIn(context, db, playerId);
-    await use(await context.newPage());
+    await provide(await context.newPage());
     await context.close();
   },
 });
