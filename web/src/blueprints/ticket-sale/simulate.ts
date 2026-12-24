@@ -10,7 +10,7 @@ import { WaitingRoom } from './waitingRoom.ts';
 import { WebServers } from './webServers.ts';
 
 export const eveningMinutes = 60;
-const secondsPerSample = 10;
+export const secondsPerSample = 10;
 /** Looking for a seat this many times without getting one is enough for anyone. */
 const mostDisappointments = 8;
 

@@ -1,4 +1,4 @@
-> **WebFlux** is Spring's non-blocking web framework. A few threads handle all the requests, and a thread never waits for a slow answer. It works on another request in the meantime.
+> **WebFlux** is Spring's non-blocking web framework. A few threads handle all the requests: instead of waiting for a slow answer, a thread works on another request. That only holds while your own code never blocks a thread.
 
 In an ordinary Spring application, every request gets a thread. If it waits half a second for another service, the thread waits with it. A server with 200 threads can then have 200 requests waiting, and number 201 stands in line.
 

@@ -54,7 +54,7 @@ export default function TopicScreen({
 
   return (
     <article className="lesson topic" ref={pageRef}>
-      <a className="back-link" href={topicsHref(subject.id)}>
+      <a className="back-link" href={topicsHref(subject.id, language)}>
         ← {subject.title}
       </a>
       <h1 ref={headingRef} tabIndex={-1}>

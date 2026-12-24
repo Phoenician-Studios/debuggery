@@ -80,7 +80,7 @@ void main() {
 3.14
 ```
 
-The loop doesn't know which shape it has. Java calls the right `area` for each object while the program runs. (A record is a short way to write a class that only holds data.)
+The loop doesn't know which shape it has. Java picks the right `area` for each object while the program runs, which is called dynamic dispatch. (A record is a short way to write a class that only holds data.)
 
 ## Extending a class
 

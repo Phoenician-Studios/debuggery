@@ -16,7 +16,7 @@ console.log(degrees[10]);
 undefined
 ```
 
-Reading a position that isn't there gives `undefined`, without an error. `at(-1)` is the last item.
+Reading a position that isn't there gives `undefined`, without an error. TypeScript doesn't warn you either, unless `noUncheckedIndexedAccess` is on in its settings. `at(-1)` is the last item.
 
 ## map, filter and reduce
 
@@ -48,7 +48,7 @@ true false
 
 ## Which methods change the array
 
-This matters more than anything else on this page. If two parts of your code hold the same array, a change by one shows up in the other.
+If two parts of your code hold the same array, a change by one shows up in the other. So it matters whether a method changes the array or returns a new one.
 
 | Changes the array            | Returns a new one         |
 | ---------------------------- | ------------------------- |
@@ -75,7 +75,7 @@ console.log(original);
 
 ## Comparing arrays
 
-`===` asks whether two names lead to the same array. Two arrays with the same items aren't equal by it.
+`===` asks whether both sides refer to the same array. Two arrays with the same items aren't equal by it.
 
 ```ts
 const first = [1, 2];

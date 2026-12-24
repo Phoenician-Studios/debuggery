@@ -1,4 +1,4 @@
-> **Big O notation** describes how the time or memory an algorithm needs grows when its input grows.
+> **Big O notation** gives an upper limit on how fast the time or memory an algorithm needs grows as its input grows. Constant factors are left out.
 
 O(n), said "order n", means that twice the input is about twice the work. O(n²) means that twice the input is about four times the work.
 

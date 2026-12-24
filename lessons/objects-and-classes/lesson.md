@@ -23,7 +23,7 @@ Taking properties out with `{ title }` is called destructuring. `{ ...film }` ma
 
 ## Describing the shape
 
-An **interface** lists the properties an object must have. TypeScript only looks at the shape: any object with the right properties will do, wherever it came from. This is called structural typing.
+An **interface** lists the properties an object must have. TypeScript only looks at the shape: any object with the right properties will do, wherever it came from. This is called structural typing. There's one extra check: an object written right where it's needed may not have properties that the interface doesn't list, which catches typos.
 
 ```ts
 interface Place {
