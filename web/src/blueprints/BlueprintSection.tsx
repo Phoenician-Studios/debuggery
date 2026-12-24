@@ -1,8 +1,9 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { labsHref } from '../practice/practiceRoute.ts';
-import { ticketSale } from './catalog.ts';
+import { shortLinks, ticketSale } from './catalog.ts';
 import { LabPage } from './lab/LabPage.tsx';
+import { shortLinksLab } from './short-links/shortLinksLab.ts';
 import { ticketSaleLab } from './ticket-sale/ticketSaleLab.ts';
 import '../practice/practice.css';
 
@@ -13,7 +14,11 @@ interface BlueprintSectionProps {
 
 /** The page of one Blueprint. */
 export default function BlueprintSection({ blueprintId, store }: BlueprintSectionProps) {
-  if (blueprintId === ticketSale.id) return <LabPage lab={ticketSaleLab} store={store} />;
+  // The key gives every lab a page of its own. Without it, one lab would take over another's design.
+  if (blueprintId === ticketSale.id)
+    return <LabPage key={blueprintId} lab={ticketSaleLab} store={store} />;
+  if (blueprintId === shortLinks.id)
+    return <LabPage key={blueprintId} lab={shortLinksLab} store={store} />;
   return (
     <LostScreen
       message={`There’s no blueprint called “${blueprintId}”.`}
