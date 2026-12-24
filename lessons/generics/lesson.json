@@ -6,6 +6,7 @@
   "buildsOn": ["narrowing"],
   "title": "Generics",
   "summary": "Functions that work for many types and forget none of them.",
+  "terms": ["type parameter", "constraint", "keyof", "utility types"],
   "minutes": 6,
   "concepts": ["generics", "narrowing"]
 }

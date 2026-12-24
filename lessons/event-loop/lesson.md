@@ -2,7 +2,7 @@
 
 When something finishes later, such as a timer or a request, its callback goes into a queue. It runs once the code that's running now has finished and the call stack is empty.
 
-There are two queues. Timers, clicks and network events wait in the ordinary one. What comes after an `await` or in a `.then` waits in the microtask queue, which is emptied first, every time.
+There are two queues. Timers, clicks and network events wait in the **task queue**, which many people call the macrotask queue. What comes after an `await` or in a `.then` waits in the **microtask queue**, which is emptied first, every time.
 
 ```ts
 setTimeout(() => console.log('4. timer'), 0);
@@ -62,7 +62,7 @@ the 10 ms timer had to wait
 
 ## Give others a turn
 
-Split long work into pieces, and let the ordinary queue run between them. An `await` on a finished promise isn't enough: it only goes to the microtask queue, which is emptied before anything else gets a turn.
+Split long work into pieces, and let the task queue run between them. An `await` on a finished promise isn't enough: it only goes to the microtask queue, which is emptied before anything else gets a turn.
 
 ```ts
 const nextTurn = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -100,3 +100,18 @@ awaiting a timer
 ```
 
 For really heavy work, use a Web Worker. It runs beside the page with an event loop of its own, and the page stays quick however long the work takes. This site runs your code in one.
+
+## Explain it
+
+Answer out loud before you open the points: **what gets printed first, a promise's `then` or a `setTimeout` with 0 milliseconds?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- All the code that's running now finishes first, up to an empty call stack.
+- The promise's callback is a microtask, and the whole microtask queue is emptied next.
+- Then the event loop takes one task, such as the timer's callback.
+- So the promise comes first, even if the timer was set earlier.
+- The 0 is the shortest wait and not a guarantee.
+
+</details>

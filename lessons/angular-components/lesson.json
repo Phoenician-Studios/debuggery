@@ -6,7 +6,16 @@
   "buildsOn": ["angular-signals"],
   "title": "Component inputs and outputs",
   "summary": "How components talk to each other, and how a template makes choices.",
-  "terms": ["input()", "output()"],
-  "minutes": 7,
+  "terms": [
+    "input()",
+    "output()",
+    "input",
+    "output",
+    "two-way binding",
+    "content projection",
+    "standalone components",
+    "NgModule"
+  ],
+  "minutes": 8,
   "concepts": ["components"]
 }

@@ -5,7 +5,7 @@
   "stage": "values-and-functions",
   "title": "Promises and async/await",
   "summary": "What await does, when to run things together, and where errors go.",
-  "terms": ["async/await", "Promise.all"],
-  "minutes": 6,
+  "terms": ["async/await", "Promise.all", "promise", "pending, fulfilled, rejected", "setTimeout"],
+  "minutes": 7,
   "concepts": ["async", "timers"]
 }

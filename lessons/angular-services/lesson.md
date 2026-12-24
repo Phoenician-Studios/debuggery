@@ -112,6 +112,21 @@ console.log(JSON.stringify(second.draft.text));
 - `@Service()` gives the whole application one. Start with this.
 - `autoProvided: false` leaves it to you to provide the service. `providers` on a component gives each copy of the component its own, shared with the components inside it, and gone when it's gone.
 
-Angular looks for a provider on the component that asked, then its parents, then the application. If nobody has one, the error says `No provider found for ...`, and that list of places is where to look.
+Angular looks for a provider on the component that asked, then its parents, then the application. This is called **hierarchical dependency injection**. If nobody has one, the error says `No provider found for ...`, and that list of places is where to look.
 
 If you know Spring, this is the same idea, and `root` is a singleton bean.
+
+## Explain it
+
+Answer out loud before you open the points: **how does Angular decide which instance of a service a component gets?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- The component asks for the class with `inject`. It doesn't create it.
+- Angular looks for a provider on the component, then on its parents, then in the application.
+- `@Service()`, or `providedIn: 'root'` in older code, gives the whole application one instance, a singleton.
+- A provider on a component gives every copy of that component its own instance, which is destroyed with it.
+- A test can provide a different object, because the component never names the way it's made.
+
+</details>
