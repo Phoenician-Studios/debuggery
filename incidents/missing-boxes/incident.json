@@ -113,7 +113,7 @@
   "preventions": [
     {
       "id": "count-the-boxes",
-      "summary": "Send an alert if the job packs fewer boxes than there are customers due.",
+      "summary": "Send an alert when the job packs fewer boxes than customers are due.",
       "worth": "best",
       "tradeoff": "The job said \"packing list ready\" and nobody had a reason to doubt it. This would have told you at 2:00 instead of 6:05, and it works whatever the cause is. The cost is one more thing to keep right: customers who are paused or have an office note have to count as accounted for."
     },
