@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
-import { forgetMarks, loadMarks, saveMarks, withMark } from './selfMarks.ts';
+import { forgetMarks, hasMarks, loadMarks, saveMarks, withMark } from './selfMarks.ts';
 
 const noMarks = { had: [], again: [] };
 
@@ -18,4 +18,14 @@ it('keeps the marks in the browser until they’re reset', () => {
   expect(loadMarks(store)).toEqual({ had: ['a'], again: ['b'] });
   forgetMarks(store);
   expect(loadMarks(store)).toEqual(noMarks);
+});
+
+it.each([
+  [{ had: ['a'], again: [] }, true],
+  [{ had: [], again: ['b'] }, true],
+  [noMarks, false],
+])('knows whether anything is marked: %j', (marks, expected) => {
+  const store = inMemoryStore();
+  saveMarks(store, marks);
+  expect(hasMarks(store)).toBe(expected);
 });
