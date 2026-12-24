@@ -186,6 +186,14 @@ button:disabled {
   box-shadow: 0 2px 0 var(--accent);
 }
 
+.section-icon {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 .site-header__nav svg {
   display: none;
 }
@@ -235,11 +243,6 @@ button:disabled {
     display: block;
     width: 1.5rem;
     height: 1.5rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.5;
   }
 
   .site-header__nav a[aria-current] svg {

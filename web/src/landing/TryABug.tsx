@@ -48,11 +48,7 @@ export function TryABug({ nextHref }: TryABugProps) {
           </p>
           <p>Ten isn’t more than ten, so the tenth stamp never counts. This fixes it:</p>
           <code className="try__fix">
-            {sampleBug.fixes
-              .filter(({ failure }) => failure === null)
-              .map(({ line }, index) => (
-                <ColoredText key={index} line={line} />
-              ))}
+            <ColoredText line={sampleBug.fix} />
           </code>
           <a className="button" href={nextHref}>
             Now try a real one →
