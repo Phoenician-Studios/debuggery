@@ -1,5 +1,5 @@
 import questions from 'virtual:interview-questions';
-import { findTrack, trackIds } from '../lessons/tracks.ts';
+import { findTrack } from '../lessons/tracks.ts';
 import { questionId, type PracticeQuestion, type QuestionSubject } from './question.ts';
 
 export { questions };
@@ -12,7 +12,22 @@ export function subjectName(subject: QuestionSubject): string {
   return subject === 'dsa' ? 'Data structures and algorithms' : findTrack(subject).name;
 }
 
-/** The subjects that have questions, in the order of the tracks. */
-export const subjects: readonly QuestionSubject[] = ([...trackIds, 'dsa'] as const).filter((id) =>
+/** The order of the subjects on Learn. */
+const learnOrder: readonly QuestionSubject[] = [
+  'debugging',
+  'javascript',
+  'java',
+  'python',
+  'dsa',
+  'react',
+  'angular',
+  'spring',
+  'databases',
+  'system-design',
+  'math',
+];
+
+/** The subjects that have questions. */
+export const subjects: readonly QuestionSubject[] = learnOrder.filter((id) =>
   questions.some(({ subject }) => subject === id),
 );
