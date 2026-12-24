@@ -87,7 +87,7 @@ describe('a question', () => {
       rerender(<InterviewPracticeSection store={store} questionId={questionId(asked)} />);
       await userEvent.click(screen.getByRole('button', { name: 'Show the points' }));
       if (asked === inPython.at(-1))
-        expect(link('Yes, most of them')).toHaveAttribute('href', '#/interviews');
+        expect(link('Yes, most of them')).toHaveAttribute('href', '/#/interviews');
       await userEvent.click(link('Yes, most of them'));
     }
     rerender(<InterviewPracticeSection store={store} />);

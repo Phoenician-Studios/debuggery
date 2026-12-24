@@ -9,7 +9,7 @@ export type DsaRoute =
   | { screen: 'topic'; subject: SubjectId; topicId: string; language?: LanguageId };
 
 export function topicsHref(subject: SubjectId, language?: LanguageId): string {
-  return [`#/${subject}`, ...(language ? [language] : [])].join('/');
+  return [`/#/${subject}`, ...(language ? [language] : [])].join('/');
 }
 
 export function topicHref(topic: Pick<TopicSpec, 'id' | 'kind'>, language?: LanguageId): string {
@@ -18,11 +18,11 @@ export function topicHref(topic: Pick<TopicSpec, 'id' | 'kind'>, language?: Lang
   );
 }
 
-const dsaPath = /^#\/(big-o|dsa)(?:\/([a-z0-9-]+))?(?:\/([a-z]+))?\/?$/;
+const dsaPath = /^\/#\/(big-o|dsa)(?:\/([a-z0-9-]+))?(?:\/([a-z]+))?\/?$/;
 
 /** Null when the address belongs to another part of the site. */
-export function parseDsaRoute(hash: string): DsaRoute | null {
-  const match = dsaPath.exec(hash);
+export function parseDsaRoute(address: string): DsaRoute | null {
+  const match = dsaPath.exec(address);
   if (!match) return null;
   const [, base, topicId, language] = match;
   const subject: SubjectId = base === 'big-o' ? 'big-o' : 'dsa';

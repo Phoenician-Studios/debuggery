@@ -24,14 +24,14 @@ const links = () =>
 
 describe('LoadBoundary', () => {
   it('says a page that broke is our fault, and asks what happened', async () => {
-    goTo('#/bug-hunt/pagination-gap');
+    goTo('/#/bug-hunt/pagination-gap');
     const { container } = render(<LoadBoundary children={broken} />);
     expect(screen.getByRole('heading', { name: 'Something broke' })).toHaveFocus();
     expect(screen.getByText(/bug of ours\. Your progress is still saved/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
     expect(links()).toEqual([
-      ['Tell us what happened', '#/feedback/bug-hunt/pagination-gap'],
-      ['Home page', '#/'],
+      ['Tell us what happened', '/#/feedback/bug-hunt/pagination-gap'],
+      ['Home page', '/#/'],
     ]);
     await expectNoAxeViolations(container);
   });
@@ -57,24 +57,24 @@ describe('LoadBoundary', () => {
   });
 
   it('never links to the page that broke', () => {
-    goTo('#/');
+    goTo('/#/');
     render(<LoadBoundary children={broken} />);
     expect(links()).toEqual([
-      ['Tell us what happened', '#/feedback'],
-      ['Go to the map', '#/bug-hunt'],
+      ['Tell us what happened', '/#/feedback'],
+      ['Go to the map', '/#/bug-hunt'],
     ]);
     cleanup();
 
-    goTo('#/feedback/learn');
+    goTo('/#/feedback/learn');
     render(<LoadBoundary children={broken} />);
-    expect(links()).toEqual([['Home page', '#/']]);
+    expect(links()).toEqual([['Home page', '/#/']]);
   });
 
   it('tries again when the player goes to another page', () => {
-    const { rerender } = render(<LoadBoundary page="#/learn" children={broken} />);
-    rerender(<LoadBoundary page="#/learn" children={<p>Problems</p>} />);
+    const { rerender } = render(<LoadBoundary page="/#/learn" children={broken} />);
+    rerender(<LoadBoundary page="/#/learn" children={<p>Problems</p>} />);
     expect(screen.getByRole('heading', { name: 'Something broke' })).toBeInTheDocument();
-    rerender(<LoadBoundary page="#/problems" children={<p>Problems</p>} />);
+    rerender(<LoadBoundary page="/#/problems" children={<p>Problems</p>} />);
     expect(screen.getByText('Problems')).toBeInTheDocument();
   });
 });

@@ -36,7 +36,7 @@ import {
   levelHref,
   universeHref,
   parseRoute,
-  useHash,
+  useAddress,
 } from './useHashRoute.ts';
 
 const LevelListScreen = lazy(() =>
@@ -65,8 +65,8 @@ export function BugHunt({
   onProgress,
   onReset,
 }: BugHuntProps) {
-  const hash = useHash();
-  const route = parseRoute(hash);
+  const address = useAddress();
+  const route = parseRoute(address);
   const [store] = useState(() => givenStore ?? browserStore());
   const [bestScores, setBestScores] = useState(() => loadBestScores(store));
   const [shownVersion, setShownVersion] = useState(storeVersion);
@@ -79,7 +79,7 @@ export function BugHunt({
   const [lastLevelId, setLastLevelId] = useState<string>();
   /** The list with its filters, if the player came to a Level from there. */
   const [listHref, setListHref] = useState<string>();
-  if (route.screen === 'list' && listHref !== hash) setListHref(hash);
+  if (route.screen === 'list' && listHref !== address) setListHref(address);
   if (route.screen === 'map' && listHref) setListHref(undefined);
   /** A star lit for the first time, until the map has shown it going off. */
   const [newlyLitLevelId, setNewlyLitLevelId] = useState<string>();

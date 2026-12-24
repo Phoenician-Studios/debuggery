@@ -8,8 +8,8 @@ const page = (title: string, summary: string, ...terms: string[]): SubjectPage =
   summary,
   terms,
   minutes: 5,
-  href: `#/${title}`,
-  startHref: '#/',
+  href: `/#/${title}`,
+  startHref: '/#/',
   depth: 'basics',
 });
 
@@ -17,7 +17,7 @@ const subject = (name: string, ...pages: SubjectPage[]): Subject => ({
   id: name,
   name,
   about: '',
-  href: '#/',
+  href: '/#/',
   unit: 'lessons',
   pages,
 });

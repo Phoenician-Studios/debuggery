@@ -6,7 +6,7 @@ What a transaction promises has a name, **ACID**:
 
 - **Atomicity:** all of its changes happen, or none do.
 - **Consistency:** it takes the database from one valid state to another, so constraints hold afterwards.
-- **Isolation:** transactions that run at the same time don't see each other's half-finished work. How strictly is a setting, the [isolation level](#/lessons/db-isolation).
+- **Isolation:** transactions that run at the same time don't see each other's half-finished work. How strictly is a setting, the [isolation level](/#/lessons/db-isolation).
 - **Durability:** once committed, a change survives a crash.
 
 In Spring you put `@Transactional` on the method that does the whole job. Spring starts a transaction before the method runs and commits when it returns. If an unchecked exception or an `Error` leaves the method, Spring rolls back instead.
@@ -150,6 +150,6 @@ Answer out loud before you open the points: **what does `@Transactional` do, and
 - Spring begins a transaction before the method and commits after it, so the changes inside succeed or fail together.
 - It rolls back when a `RuntimeException` or an `Error` leaves the method.
 - A checked exception commits, unless you set `rollbackFor`. So does an exception you catch and don't throw again.
-- It works through a [proxy](#/lessons/spring-proxies), so calling the method from inside the same class starts no transaction.
+- It works through a [proxy](/#/lessons/spring-proxies), so calling the method from inside the same class starts no transaction.
 
 </details>

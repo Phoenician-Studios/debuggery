@@ -4,7 +4,7 @@ A podcast directory opens its data to other apps. Within a month an app shows so
 
 ## Name things, and let the method be the verb
 
-Most web APIs are built around **resources**, the things people ask for, and use HTTP's own [methods](#/lessons/http) for what to do with them. This style is called REST.
+Most web APIs are built around **resources**, the things people ask for, and use HTTP's own [methods](/#/lessons/http) for what to do with them. This style is called REST.
 
 - `GET /shows/12/episodes` lists the episodes of a show.
 - `GET /episodes/88` gets one.
@@ -79,7 +79,7 @@ Sorting by time alone loses episode 2. Put something unique at the end of the so
 
 ## Make a second try safe
 
-A caller that gets no answer will try again. Reading twice does no harm. `PUT` and `DELETE` are [idempotent](#/lessons/system-idempotency) by definition: twice leaves things the same as once. `POST` isn't, so a gift could be charged twice. Let the caller send an **idempotency key**, a random text made once for each gift, and answer a repeat with the first result.
+A caller that gets no answer will try again. Reading twice does no harm. `PUT` and `DELETE` are [idempotent](/#/lessons/system-idempotency) by definition: twice leaves things the same as once. `POST` isn't, so a gift could be charged twice. Let the caller send an **idempotency key**, a random text made once for each gift, and answer a repeat with the first result.
 
 ## One shape for every error
 
@@ -117,7 +117,7 @@ To rename a field, send both for a while, tell people, and watch who still uses 
 - **One big answer or many small ones?** A phone that needs six calls for one screen is slow. An answer that carries everything is slow for those who need one field. Look at what the screens need.
 - **May this caller see this one?** Being signed in isn't enough. Check it for each resource, or somebody will change the 88 in the address to 89 and read a stranger's data.
 - **Give every list a limit from the start.** Adding one later breaks callers who count on getting it all.
-- **Not everything answers at once.** For work that takes minutes, answer 202 with an address where the caller can ask how it's going. [Message queues](#/lessons/system-queues) do the rest.
+- **Not everything answers at once.** For work that takes minutes, answer 202 with an address where the caller can ask how it's going. [Message queues](/#/lessons/system-queues) do the rest.
 - **REST isn't the only style.** With GraphQL the caller names the fields it wants. With gRPC, services call each other in a compact format from a shared definition. Both cost more tooling, and for a public API plain HTTP is what everybody can already use.
 
 **Try it:** in the first example, remove episode 5 between the two pages, and don't add 7. What does each way return now?

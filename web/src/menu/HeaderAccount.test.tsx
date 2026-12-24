@@ -28,7 +28,7 @@ describe('HeaderAccount', () => {
       const { container } = render(<HeaderAccount session={signedIn} isWorkspace={isWorkspace} />);
 
       const player = screen.getByRole('link', { name: 'Signed in as mira-dev' });
-      expect(player).toHaveAttribute('href', '#/progress');
+      expect(player).toHaveAttribute('href', '/#/progress');
       expect(screen.queryByRole('button')).not.toBeInTheDocument();
       await expectNoAxeViolations(container);
     },
