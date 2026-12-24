@@ -24,6 +24,16 @@ function layout(page: Page) {
   );
 }
 
+/** Waits for the files that change how the page looks, whether the app is there or not. */
+async function stylesAndFonts(page: Page): Promise<void> {
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every(
+      ({ sheet }) => sheet !== null,
+    ),
+  );
+  await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load())));
+}
+
 /** Keeps the scripts back until the test lets them go, as a slow connection would. */
 async function holdScripts(page: Page): Promise<() => void> {
   let release: (() => void) | undefined;
@@ -42,7 +52,7 @@ for (const width of [320, 1280]) {
     await page.goto(lesson, { waitUntil: 'commit' });
     await expect(page.getByRole('contentinfo')).toBeVisible();
     await expect(markAsRead(page)).toBeHidden();
-    await page.evaluate(() => document.fonts.ready);
+    await stylesAndFonts(page);
     await expect(sectionList(page).getByText('On this page')).toBeVisible({
       visible: width < 1248,
     });
