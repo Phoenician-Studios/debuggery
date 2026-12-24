@@ -143,6 +143,11 @@ button:disabled {
   transform: translateX(-50%);
 }
 
+/* Keeps a page that reaches up behind the header from pulling all of main along. */
+main {
+  display: flow-root;
+}
+
 .site-header {
   position: relative;
   z-index: 2;
@@ -281,6 +286,103 @@ button:disabled {
   max-width: 38rem;
   margin: 0 auto;
   padding: 2rem 1.5rem;
+}
+
+/* A page that's still downloading. */
+.loading {
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 4rem;
+}
+
+.loading[data-shape='article'] {
+  max-width: 44rem;
+}
+
+/* The map comes first on a phone, and beside the text on a wide screen. */
+.loading[data-shape='map'] {
+  max-width: none;
+  padding-top: 62svh;
+}
+
+.loading span {
+  display: block;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.loading__text {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  max-width: 34rem;
+}
+
+.loading .loading__title {
+  width: 60%;
+  height: 2.5rem;
+  margin-block: 0.75rem;
+}
+
+.loading__line {
+  height: 1rem;
+}
+
+.loading__line:last-child {
+  width: 75%;
+}
+
+.loading__parts {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+.loading__parts span {
+  height: 6.5rem;
+  border-radius: var(--radius-card);
+}
+
+.loading[data-shape='article'] .loading__parts span {
+  height: 14rem;
+}
+
+.loading[data-shape='workspace'] .loading__parts span {
+  height: 60svh;
+}
+
+@media (min-width: 64rem) {
+  .loading[data-shape='map'] {
+    padding-top: 1.25rem;
+  }
+
+  .loading[data-shape='map'] .loading__text {
+    max-width: 22rem;
+  }
+
+  .loading[data-shape='workspace'] {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 2.5rem;
+    max-width: 88rem;
+    padding-inline: 1.25rem;
+  }
+
+  .loading[data-shape='workspace'] .loading__parts {
+    margin-top: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .loading {
+    animation: appear 0.3s 0.2s both;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 
 .notice__actions {

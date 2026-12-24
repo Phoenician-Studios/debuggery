@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { placeOf, type Place } from './places.ts';
+import { placeOf, shapeOf, type Place } from './places.ts';
 
 it.each<[string, Place['section'], boolean]>([
   ['', null, false],
@@ -24,4 +24,19 @@ it.each<[string, Place['section'], boolean]>([
   ['#/progress', 'progress', false],
 ])('%s belongs to %s, workspace: %s', (hash, section, isWorkspace) => {
   expect(placeOf(hash)).toEqual({ section, isWorkspace });
+});
+
+it.each([
+  ['#/bug-hunt', 'map'],
+  ['#/admin', 'list'],
+  ['#/incidents', 'list'],
+  ['#/learn', 'list'],
+  ['#/lessons/closures', 'article'],
+  ['#/lessons/track/java', 'article'],
+  ['#/dsa', 'article'],
+  ['#/privacy', 'article'],
+  ['#/problems/mailing-batches', 'workspace'],
+  ['#/incidents/charged-twice', 'workspace'],
+])('%s loads as a %s', (hash, shape) => {
+  expect(shapeOf(hash)).toBe(shape);
 });
