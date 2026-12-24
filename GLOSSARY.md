@@ -50,7 +50,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
 
-**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the JavaScript, TypeScript, Math and System design ones. It never uses or names a Level. _Avoid:_ tutorial, course, post.
+**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the JavaScript, TypeScript, Math and System design ones. It never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). _Avoid:_ tutorial, course, post.
 
 **Learn**: the section of the site for reading. It lists every Track and leads to the Problems. _Avoid:_ Resources, academy.
 

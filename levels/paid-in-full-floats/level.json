@@ -6,6 +6,7 @@
   "difficulty": "easy",
   "topics": ["numbers", "floating point", "money"],
   "concepts": ["decimals"],
+  "lessons": ["math-decimals"],
   "minutes": 4,
   "bugReport": "A customer split a $30.60 bill across three cards, $10.10, $10.20 and $10.30, and we sent her an overdue reminder the next morning. The payments all went through and the account page shows $30.60 paid. Finance says it happens now and then on split payments, never when someone pays with one card.",
   "show": ["src/invoice.js"],

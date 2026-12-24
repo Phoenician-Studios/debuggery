@@ -6,6 +6,7 @@
   "difficulty": "medium",
   "topics": ["type assertions", "API boundaries", "type coercion"],
   "concepts": ["conversions", "narrowing", "validation"],
+  "lessons": ["narrowing"],
   "minutes": 7,
   "bugReport": "Since the new pricing service went out this morning, the cart badge has been showing nonsense. Someone with 2 mugs and 3 boxes of tea sees \"023\" next to the cart icon, and the checkout totals look off too. We didn't change anything in the web app, and the TypeScript build passes.",
   "show": ["src/cart.ts"],

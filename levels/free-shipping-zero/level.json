@@ -6,6 +6,7 @@
   "difficulty": "easy",
   "topics": ["truthiness", "default values", "operators"],
   "concepts": ["logic"],
+  "lessons": ["control-flow", "variables"],
   "minutes": 4,
   "bugReport": "Everything should ship free during the holiday sale, but customers are still paying $5.99 on anything under $50. We set the free shipping threshold to $0 in the admin panel. The setting did save. The store's settings show freeShippingOverCents: 0.",
   "show": ["src/shipping.js"],

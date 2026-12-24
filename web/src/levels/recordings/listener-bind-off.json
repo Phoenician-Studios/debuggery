@@ -14,6 +14,10 @@
     "references",
     "memory"
   ],
+  "lessons": [
+    "memory-leaks",
+    "this"
+  ],
   "minutes": 8,
   "bugReport": "Traders who leave the dashboard open all day say it gets slower by the afternoon until typing in the order box lags. A heap snapshot from one of them has 4,812 PriceTicker objects, though the dashboard never shows more than a dozen at once. Each time someone closes and reopens the watchlist panel, the count goes up by the number of tickers on it.",
   "files": [
