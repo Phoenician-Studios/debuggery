@@ -73,4 +73,6 @@ export interface TopicContent {
   overviewHtml: string;
   builds: readonly BuildContent[];
   languageNotes: Readonly<Record<LanguageId, readonly TextPart[]>>;
+  /** The interview question at the end of the page and what to say, for topics that have one. */
+  explainHtml?: string;
 }

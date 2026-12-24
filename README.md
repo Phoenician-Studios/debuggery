@@ -65,6 +65,7 @@ A page lives in `dsa/<id>/`:
 | ------------------------------------------------- | ------------------------------------------------------------------- |
 | `topic.json`                                      | Structure or algorithm, title, the Builds in order, and their costs |
 | `overview.md`                                     | What it is and what matters most, in no particular language         |
+| `explain.md`                                      | An "Explain it" question, only if interviewers ask about the topic  |
 | `builds/<build>/notes.md`                         | How this Build works and what it gives up                           |
 | `builds/<build>/example.ts`, `.java` and `.py`    | The same program three times                                        |
 | `builds/<build>/output.txt`                       | What all three print                                                |
