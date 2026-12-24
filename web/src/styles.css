@@ -788,6 +788,9 @@ main {
   position: absolute;
   right: 0;
   bottom: calc(100% + 0.75rem);
+  /* As tall as the page above the controls, which matters on a short phone. */
+  max-height: calc(max(62svh, 20rem) - 8.25rem);
+  overflow-y: auto;
   width: 17rem;
   padding: 1rem 1.25rem;
   border: 1px solid var(--line);
@@ -1249,6 +1252,7 @@ main {
   .map-key {
     right: calc(100% + 0.75rem);
     bottom: 0;
+    max-height: none;
   }
 }
 

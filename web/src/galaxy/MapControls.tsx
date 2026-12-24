@@ -51,7 +51,8 @@ export function MapControls({ onZoom, onReset }: MapControlsProps) {
 
 function MapKey({ id }: { id: string }) {
   return (
-    <section id={id} className="map-key" aria-label="Map key">
+    // Takes focus because it scrolls on a short phone, and a keyboard has to be able to scroll it.
+    <section id={id} className="map-key" aria-label="Map key" tabIndex={0}>
       <ul>
         <li>
           <StarGlyph difficulty="easy" isLit={false} /> A bug you haven’t solved
