@@ -169,7 +169,6 @@
 
 .ways ul {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: 0.75rem;
   margin: 0;
   padding: 0;
@@ -324,12 +323,20 @@
 }
 
 @media (min-width: 40rem) {
+  .ways ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .preview__runs {
     grid-template-columns: 1fr 1fr;
   }
 }
 
 @media (min-width: 60rem) {
+  .ways ul {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .landing__hero {
     grid-template-columns: minmax(0, 1fr) 29rem;
     align-items: center;
