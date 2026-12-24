@@ -188,6 +188,16 @@ SELECT * FROM feedback ORDER BY sent_at DESC LIMIT 50;
 
 A message worth acting on becomes a ticket with the label `visitor-feedback`. Write the ticket in your own words and quote only what's needed.
 
+### Counting plays
+
+The API adds up how often each Level, Incident, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. There's no page for them. In the same Console, run this for one line per item:
+
+```sql
+SELECT * FROM play_totals;
+```
+
+For one item day by day, use `SELECT * FROM play_counts WHERE item = 'pagination-gap' ORDER BY day;`. Days are in UTC.
+
 ### The daily clean-up
 
 Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback that's more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.

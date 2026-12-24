@@ -10,4 +10,6 @@ export interface Env {
   GITHUB_CLIENT_SECRET?: string;
   /** Slows down one address that keeps sending feedback. */
   FEEDBACK_LIMIT: RateLimit;
+  /** Slows down one address that keeps counting plays. */
+  PLAYS_LIMIT: RateLimit;
 }
