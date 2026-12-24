@@ -1,3 +1,5 @@
+import { NotLoaded } from './notLoaded.ts';
+
 /** The parts of the browser this needs, so tests can stand in for them. */
 export interface PageHost {
   storage: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
@@ -20,7 +22,7 @@ const browserHost: PageHost = {
 /**
  * Downloads a file that a page can't open without, and reloads once if that fails. Every build
  * renames these files, so a tab opened before an update asks for one that's gone, and a reload
- * gets the new names. If the file fails again, the error goes on to the nearest LoadBoundary.
+ * gets the new names. If the file fails again, a NotLoaded goes on to the nearest LoadBoundary.
  *
  * Only use it while a page is opening, never to fetch something early. A reload loses whatever the
  * player has on screen, so it doesn't happen once they've gone to another page either.
@@ -38,7 +40,9 @@ export async function loadPageFile<T>(
     return file;
   } catch (reason) {
     const isStillOpening = host.address() === openedAt;
-    if (!isStillOpening || !host.isOnline() || !isFirstFailure(host, key)) throw reason;
+    if (!isStillOpening || !host.isOnline() || !isFirstFailure(host, key)) {
+      throw new NotLoaded(reason);
+    }
     host.reload();
     // Leaves "Loading…" on the screen until the browser starts over.
     return new Promise<never>(() => undefined);

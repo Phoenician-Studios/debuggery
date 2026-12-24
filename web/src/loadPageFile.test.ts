@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { loadPageFile, type PageHost } from './loadPageFile.ts';
+import { NotLoaded } from './notLoaded.ts';
 
 function createHost(overrides: Partial<Omit<PageHost, 'reload'>> = {}) {
   const stored = new Map<string, string>();
@@ -38,7 +39,10 @@ describe('loadPageFile', () => {
   it('reloads once, then passes the error on', async () => {
     const host = createHost();
     await loadUntilReload('learn', host);
-    await expect(loadPageFile('learn', gone, host)).rejects.toThrow('Failed to fetch');
+    await expect(loadPageFile('learn', gone, host)).rejects.toMatchObject({
+      name: 'NotLoaded',
+      cause: expect.objectContaining({ message: 'Failed to fetch' }),
+    });
     expect(host.reload).not.toHaveBeenCalled();
   });
 
@@ -58,7 +62,7 @@ describe('loadPageFile', () => {
   it("doesn't reload while offline, and still can once the connection is back", async () => {
     const host = createHost();
     await expect(loadPageFile('learn', gone, { ...host, isOnline: () => false })).rejects.toThrow(
-      'Failed to fetch',
+      NotLoaded,
     );
     expect(host.reload).not.toHaveBeenCalled();
     await loadUntilReload('learn', host);
@@ -69,7 +73,7 @@ describe('loadPageFile', () => {
     const host = createHost({ address: () => address });
     const loading = loadPageFile('learn', gone, host);
     address = '#/problems';
-    await expect(loading).rejects.toThrow('Failed to fetch');
+    await expect(loading).rejects.toThrow(NotLoaded);
     expect(host.reload).not.toHaveBeenCalled();
   });
 
@@ -80,7 +84,7 @@ describe('loadPageFile', () => {
     const host = createHost({
       storage: { getItem: blocked, setItem: blocked, removeItem: blocked },
     });
-    await expect(loadPageFile('learn', gone, host)).rejects.toThrow('Failed to fetch');
+    await expect(loadPageFile('learn', gone, host)).rejects.toThrow(NotLoaded);
     await expect(loadPageFile('learn', found, host)).resolves.toBe('the page');
     expect(host.reload).not.toHaveBeenCalled();
   });
