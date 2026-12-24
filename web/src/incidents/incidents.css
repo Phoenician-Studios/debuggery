@@ -43,7 +43,7 @@
 
 .alert {
   padding: 1rem 1.25rem 1.1rem;
-  border-radius: 1.1rem;
+  border-radius: var(--radius-card);
   background: var(--panel-raised);
 }
 
@@ -141,7 +141,7 @@
   min-height: 1.75rem;
   padding: 0.1rem 0.6rem;
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: none;
   color: var(--ink-soft);
   font-family: inherit;
@@ -156,7 +156,7 @@
 .pin-button[aria-pressed='true'] {
   border-color: var(--probe-ink);
   background: var(--probe-ink);
-  color: #1b1408;
+  color: var(--on-light);
 }
 
 .deploys {
@@ -171,7 +171,7 @@
   position: relative;
   padding: 0.9rem 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.9rem;
+  border-radius: var(--radius-card);
 }
 
 .deploy summary {
@@ -210,7 +210,7 @@
   min-height: 2.75rem;
   padding: 0.3rem 0.9rem;
   border: 1px solid var(--line);
-  border-radius: 0.6rem;
+  border-radius: var(--radius);
   background: none;
   color: var(--ink-soft);
   font-family: var(--mono);
@@ -222,7 +222,7 @@
 }
 
 .file-picker button[aria-pressed='true'] {
-  border-color: var(--star);
+  border-color: var(--accent);
   color: var(--ink);
 }
 
@@ -253,11 +253,11 @@
 }
 
 .diff-line[data-kind='added'] {
-  background: #17301f;
+  background: var(--good-shade);
 }
 
 .diff-line[data-kind='removed'] {
-  background: #43201f;
+  background: var(--bad-shade);
 }
 
 .diff-line[data-kind='place'] {

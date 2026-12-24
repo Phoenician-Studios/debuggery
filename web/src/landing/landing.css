@@ -69,7 +69,7 @@
 
 .landing__actions .button--quiet {
   border-color: var(--ink-soft);
-  background: rgb(9 10 18 / 0.6);
+  background: color-mix(in srgb, var(--space) 60%, transparent);
 }
 
 .landing__pitch .landing__terms {
@@ -84,8 +84,8 @@
   align-self: center;
   padding: 1.5rem;
   border: 1px solid var(--line);
-  border-radius: 1.25rem;
-  background: rgb(18 19 31 / 0.94);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
   box-shadow: 0 2rem 5rem rgb(0 0 0 / 0.55);
 }
 
@@ -114,7 +114,7 @@
 }
 
 .try .code-file__row + .code-file__row {
-  border-top: 1px solid rgb(52 55 76 / 0.55);
+  border-top: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
 }
 
 .try__reply {
@@ -154,7 +154,7 @@
 .try__fix {
   max-width: 100%;
   padding: 0.6rem 0.9rem;
-  border-radius: 0.5rem;
+  border-radius: var(--radius);
   background: var(--code-bg);
   box-shadow: inset 3px 0 var(--good);
   font-size: 0.875rem;
@@ -203,7 +203,7 @@
   padding: 0;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 1rem;
+  border-radius: var(--radius-card);
   background: var(--panel);
   list-style: none;
 }

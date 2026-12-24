@@ -8,8 +8,8 @@ import { orientationAt } from './orientation.ts';
 import { createParticlePass, type Placement } from './particlePass.ts';
 import { parseColor, type Sky } from './particles.ts';
 
-/** The page's --space colour, so the sky has no visible edge. */
-const spaceColor = parseColor('#090a12');
+/** The page's --space color, so the sky has no visible edge. */
+const spaceColor = parseColor('#0b0d17');
 
 /** Everything about the sky that depends on how far the player has got. */
 export interface SkyLights {

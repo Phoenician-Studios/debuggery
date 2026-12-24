@@ -107,7 +107,7 @@
   width: 1.15rem;
   height: 1.15rem;
   margin: 0;
-  accent-color: var(--starlight);
+  accent-color: var(--accent);
 }
 
 /* Side by side, because a guess shouldn't take more room than a decision. */
@@ -121,11 +121,11 @@
   gap: 0.5rem;
   padding: 0 0.9rem 0 0.7rem;
   border: 1px solid var(--line);
-  border-radius: 1.4rem;
+  border-radius: var(--radius-card);
 }
 
 .guess .choice:has(:checked) {
-  border-color: var(--starlight);
+  border-color: var(--accent);
 }
 
 .number-field {
@@ -141,7 +141,7 @@
   min-height: 2.75rem;
   padding: 0.4rem 0.7rem;
   border: 1px solid var(--code-muted);
-  border-radius: 0.6rem;
+  border-radius: var(--radius);
   background: var(--code-bg);
   color: var(--ink);
   font: inherit;
@@ -170,7 +170,7 @@
   position: relative;
   padding: 0.9rem 1rem;
   border: 1px solid var(--line);
-  border-radius: 0.9rem;
+  border-radius: var(--radius-card);
   background: var(--panel);
 }
 
@@ -238,7 +238,7 @@
 }
 
 .places > [data-lit='true'] {
-  background: #8fc1ff;
+  background: var(--signal);
 }
 
 .system__box[data-swamped='true'] .places > [data-lit='true'] {
@@ -271,7 +271,7 @@
 }
 
 [data-seat='held'] {
-  background: #b98a3e;
+  background: color-mix(in srgb, var(--probe-ink) 65%, var(--panel));
 }
 
 [data-seat='sold'] {
@@ -368,7 +368,7 @@
   scroll-margin-top: 6rem;
   min-height: 2.75rem;
   margin: 0;
-  accent-color: var(--starlight);
+  accent-color: var(--accent);
 }
 
 .charts {
@@ -413,12 +413,12 @@
 }
 
 .line-chart__line {
-  stroke: #8fc1ff;
+  stroke: var(--signal);
   stroke-linejoin: round;
 }
 
 .line-chart__before {
-  stroke: #6c7089;
+  stroke: var(--code-muted);
 }
 
 .line-chart__target {

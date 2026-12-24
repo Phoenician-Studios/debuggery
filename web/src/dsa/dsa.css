@@ -103,7 +103,7 @@
   margin: 0;
   padding: 0.25rem;
   border: 1px solid var(--line);
-  border-radius: 2rem;
+  border-radius: var(--radius);
   background: var(--panel);
 }
 
@@ -113,8 +113,8 @@
   position: absolute;
   inset: 0.25rem auto 0.25rem 0.25rem;
   width: calc((100% - 0.5rem) / 3);
-  border-radius: 2rem;
-  background: var(--starlight);
+  border-radius: var(--radius);
+  background: var(--accent);
   transform: translateX(calc(100% * var(--chosen)));
   transition: transform 0.2s ease-out;
 }
@@ -129,7 +129,7 @@
   column-gap: 0.4rem;
   min-height: 2.75rem;
   padding: 0 1rem;
-  border-radius: 2rem;
+  border-radius: var(--radius);
   font-weight: 650;
   line-height: 1.15;
   cursor: pointer;
@@ -137,11 +137,11 @@
 }
 
 .language-switch__choice:has(:checked) {
-  color: #1b1408;
+  color: var(--on-light);
 }
 
 .language-switch__choice:has(:focus-visible) {
-  outline: 3px solid #8fc1ff;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
