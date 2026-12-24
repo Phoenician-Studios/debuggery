@@ -1,6 +1,7 @@
 import type { ColoredLine } from '../code/coloredLine.ts';
 import { FileTab } from '../code/FileTab.tsx';
 import type { Probe, Recording } from '../levels/recording.ts';
+import { canBeCause } from './canBeCause.ts';
 import { CodeText } from './CodeText.tsx';
 import { ProbeMarker } from './ProbeMarker.tsx';
 import { isSameLine, type LineRef, type RoundState } from './round.ts';
@@ -18,8 +19,8 @@ interface CodeFileProps {
 }
 
 /**
- * One source file. While the player is hunting, every line is a button that selects it.
- * Lines already ruled out are marked, and once the bug is found its line is highlighted.
+ * One source file. While the player is hunting, every line that can be the cause is a button that
+ * selects it. Lines already ruled out are marked, and once the bug is found its line is highlighted.
  * After solving, every Probe opens so the player can see what each one would have shown.
  */
 export function CodeFile({
@@ -73,7 +74,7 @@ export function CodeFile({
                 text={text}
                 colored={colored?.[index]}
                 className={lineClass}
-                canSelect={isHunting && !isRuledOut && text.trim() !== ''}
+                canSelect={isHunting && !isRuledOut && canBeCause(text)}
                 isSelected={isSelected}
                 onSelect={(button, isByKeyboard) =>
                   selection.toggle({ ...ref, isByKeyboard }, button)
