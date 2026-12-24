@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { interviewPracticeHref } from '../practice/practiceRoute.ts';
@@ -18,9 +19,11 @@ export default function PlanSection({ store }: { store: KeyValueStore }) {
 
   function change(chosen: PlanChoice | null) {
     saveChoice(store, chosen);
-    setChoice(chosen);
-    setIsChanging(chosen === null);
-    // The button that had focus is gone by now.
+    // Whatever had focus has to be gone first. An open dialog keeps the page behind it from taking it.
+    flushSync(() => {
+      setChoice(chosen);
+      setIsChanging(chosen === null);
+    });
     window.scrollTo(0, 0);
     headingRef.current?.focus({ preventScroll: true });
   }

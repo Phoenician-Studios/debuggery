@@ -23,4 +23,10 @@ test('makes a plan, and ticks off a question answered from it', async ({ page })
   await expect(page.getByRole('heading', { level: 1, name: 'Closures' })).toBeVisible();
   await page.getByRole('link', { name: 'Back to your plan' }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'Interview plan' })).toBeFocused();
+
+  // Only a real dialog keeps the page behind it from taking focus.
+  await page.getByRole('button', { name: 'Remove the plan' }).click();
+  await page.getByRole('button', { name: 'Remove it' }).click();
+  await expect(page.getByRole('button', { name: 'Make the plan' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Interview plan' })).toBeFocused();
 });
