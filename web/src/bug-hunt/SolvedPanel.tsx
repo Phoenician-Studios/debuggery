@@ -52,6 +52,8 @@ export function SolvedPanel({ level, round, isScored, next, onScoredChange }: So
       <p>{level.explanation}</p>
       <h3>Next time</h3>
       <p>{level.bestPractice}</p>
+      <h3>What this one was about</h3>
+      <p className="solved__topics">{level.topics.join(', ')}</p>
 
       <NextStopLink next={next} />
       {!isScored && next && (
