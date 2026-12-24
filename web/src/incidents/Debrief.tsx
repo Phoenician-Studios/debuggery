@@ -92,6 +92,7 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
 
       <h3>What to remember</h3>
       <p>{incident.bestPractice}</p>
+      <p className="debrief__topics">What this one was about: {incident.topics.join(', ')}.</p>
 
       {lessons.length > 0 && (
         <>

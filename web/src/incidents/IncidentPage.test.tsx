@@ -88,6 +88,7 @@ describe('an incident', () => {
 
     expect(screen.getByRole('heading', { name: 'Resolved, 75/100' })).toHaveFocus();
     expect(screen.getByText('· Your pick')).toBeInTheDocument();
+    expect(screen.getByText(/about: payments, retries, timeouts/)).toBeInTheDocument();
     expect(loadBestScores(store)).toEqual({ 'charged-twice': 75 });
     expect(onProgress).toHaveBeenCalled();
     expect(loadTravelLog(store).unlockedIds).toEqual([]);

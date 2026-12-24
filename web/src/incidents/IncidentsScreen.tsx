@@ -31,7 +31,7 @@ export default function IncidentsScreen({ store }: { store: KeyValueStore }) {
         <p>You’ve resolved all of them.</p>
       )}
       <ul className="incident-list">
-        {incidents.map(({ id, title, difficulty, minutes, topics, alert }) => {
+        {incidents.map(({ id, title, difficulty, minutes, alert }) => {
           const best = bestScores[id];
           return (
             <li key={id}>
@@ -44,7 +44,6 @@ export default function IncidentsScreen({ store }: { store: KeyValueStore }) {
                 <span className="incident-list__meta">
                   <DifficultyLabel difficulty={difficulty} />
                   <span>About {minutes} min</span>
-                  <span>{topics.join(', ')}</span>
                   {best !== undefined && (
                     <span className="incident-list__done">Resolved, {best}/100</span>
                   )}
