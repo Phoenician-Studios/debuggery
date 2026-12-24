@@ -49,4 +49,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0021](0021-an-unfinished-incident-stays-in-the-browser.md) | An unfinished incident stays in the browser, as what the player did              | Accepted                        |
 | [0022](0022-bug-hunt-as-a-list.md)                          | Bug Hunt is a map and a list                                                     | Accepted                        |
 | [0023](0023-practice-without-a-score.md)                    | Levels can be practiced without a score                                          | Accepted                        |
-| [0025](0025-a-lab-keeps-every-run-as-a-design.md)           | A lab keeps every Run as a design, and plays it again when it's needed           | Proposed                        |
+| [0024](0024-a-lab-keeps-every-run-as-a-design.md)           | A lab keeps every Run as a design, and plays it again when it's needed           | Proposed                        |
