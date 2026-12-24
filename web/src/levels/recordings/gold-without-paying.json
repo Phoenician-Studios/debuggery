@@ -48,7 +48,10 @@
         "    return profiles.find(email);",
         "  }",
         "",
-        "  /** The page has two boxes to fill in: display name and city. */",
+        "  /**",
+        "   * The page gets the member from here, has a box for the display name and one for the city, and",
+        "   * sends the whole member back.",
+        "   */",
         "  @PutMapping",
         "  public Member update(",
         "      @RequestHeader(\"X-Member\") String email, @RequestBody Member changes) {",
@@ -145,15 +148,16 @@
     "file": "src/main/java/com/example/climbing/Profiles.java",
     "line": 20
   },
+  "acceptedLines": [
+    {
+      "file": "src/main/java/com/example/climbing/ProfileController.java",
+      "line": 31
+    }
+  ],
   "leads": [
     {
       "file": "src/main/java/com/example/climbing/ProfileController.java",
-      "line": 28,
-      "reply": "This accepts everything a member has, including what the page has no box for. That's half of it. Which line writes it all to the account?"
-    },
-    {
-      "file": "src/main/java/com/example/climbing/ProfileController.java",
-      "line": 29,
+      "line": 32,
       "reply": "This passes on the right account and what was sent. Follow it into the service and look at which values end up on the member."
     },
     {

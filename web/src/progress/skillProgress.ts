@@ -2,7 +2,7 @@ import { blueprints } from '../blueprints/catalog.ts';
 import { loadSolvedBlueprints } from '../blueprints/solved.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { incidentsHref } from '../bug-hunt/useHashRoute.ts';
+import { incidentsHref, reviewsHref } from '../bug-hunt/useHashRoute.ts';
 import { skillOf, skills, type SkillId } from '../concepts/skills.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { lessons } from '../lessons/catalog.ts';
@@ -11,6 +11,7 @@ import { filtersHref, noFilters } from '../level-list/filters.ts';
 import { blueprintHref, problemHref } from '../practice/practiceRoute.ts';
 import { problems } from '../problems/catalog.ts';
 import { loadSolved } from '../problems/notebook.ts';
+import { reviews } from '../reviews/catalog.ts';
 import type { PageLink } from './activities.ts';
 
 /** Something to solve that trains one skill, and where to find it. */
@@ -103,6 +104,11 @@ export function skillProgressOf(store: KeyValueStore): SkillProgress[] {
         isDone: incident.id in scores,
         // Naming the one that fits would give its cause away.
         link: { title: 'Look into an incident', href: incidentsHref },
+      })),
+      ...reviews.map((review) => ({
+        skill: skillOf(review),
+        isDone: review.id in scores,
+        link: { title: 'Review a pull request', href: reviewsHref },
       })),
     ],
     lessons.map((lesson) => ({ skill: skillOf(lesson), isDone: readLessons.includes(lesson.id) })),
