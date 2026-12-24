@@ -676,17 +676,25 @@ main {
   transform: translateX(calc(-50% + var(--nudge, 0px)));
 }
 
-/* A phone has room for one name, the next incident to try. The star index has them all. */
+/*
+ * Only the next incident to try shows its name. Nine of them hid the galaxies. The others show theirs
+ * under a mouse, and the star index has them all.
+ */
+.map-signal[data-next='false'] .map-signal__name {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+/* A short or very narrow map doesn't have room for that name either. */
 @media (width < 60rem) {
-  .map-signal[data-next='false'] .map-signal__name {
+  [data-layout='small'] .map-signal .map-signal__name {
     opacity: 0;
     pointer-events: none;
   }
 }
 
-/* A short or very narrow one doesn't have room for that name either. */
-@media (width < 60rem) {
-  [data-layout='small'] .map-signal .map-signal__name,
+@media (width < 60rem) and (height < 40rem) {
   [data-layout='wide'] .map-signal .map-signal__name {
     opacity: 0;
     pointer-events: none;
@@ -697,6 +705,16 @@ main {
   .map-signal .map-signal__name {
     opacity: 0;
     pointer-events: none;
+  }
+}
+
+@media (hover: hover) {
+  .map-signal:hover {
+    z-index: 1;
+  }
+
+  [data-layout] .map-signal:hover .map-signal__name {
+    opacity: 1;
   }
 }
 
