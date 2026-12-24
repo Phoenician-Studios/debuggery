@@ -65,4 +65,22 @@ describe('the numbers in an impact', () => {
     expect(leftOut).toHaveLength(6);
     expect(impact).toMatch(/^Six customers/);
   });
+
+  it('has how many boxes the website had lost, and how many were really there', async () => {
+    const { impact, records: stock } = await rowsOf('full-shelves', 'stock');
+    const { records: orders } = await rowsOf('full-shelves', 'orders');
+    const teas = stock.map(({ tea, counted_monday, boxes_now }) => {
+      const ordered = orders.filter((order) => order.tea === tea);
+      const onShelf =
+        Number(counted_monday) - ordered.reduce((sum, { boxes }) => sum + Number(boxes), 0);
+      return { onShelf, shown: Number(boxes_now) };
+    });
+    const soldOut = teas.filter(({ shown }) => shown <= 0);
+    const total = (counts: number[]) => counts.reduce((sum, count) => sum + count, 0);
+    expect(soldOut).toHaveLength(3);
+    expect(impact).toContain(
+      `${total(teas.map(({ onShelf, shown }) => onShelf - shown))} boxes too few`,
+    );
+    expect(impact).toContain(`while ${total(soldOut.map(({ onShelf }) => onShelf))} boxes`);
+  });
 });
