@@ -1,7 +1,7 @@
 > The **critical rendering path** is the series of steps a browser takes to turn HTML, CSS and JavaScript into the first pixels on the screen.
 
 1. **Parse.** The HTML becomes a tree of elements, the DOM. The CSS becomes a tree of rules, the CSSOM.
-2. **Style.** The browser works out which rules apply to each element.
+2. **Style.** The browser works out which rules apply to each element. The result is the **render tree**, which holds only what is shown, so nothing with `display: none`.
 3. **Layout**, also called reflow. It calculates the size and place of every box.
 4. **Paint.** It fills in the text, colors, borders and shadows.
 5. **Composite.** It puts the painted layers on top of each other.
@@ -10,9 +10,9 @@ When something changes later, only the steps that are affected run again. A new 
 
 ## What holds up the first pixels
 
-**CSS is render-blocking.** The browser shows nothing until the stylesheets in the `<head>` have arrived, because an unstyled page would flash first.
+**CSS is render-blocking.** The browser shows nothing until the stylesheets in the `<head>` have arrived, because an unstyled page would flash first. A stylesheet for something else, such as `media="print"`, doesn't hold it up. Scripts wait for the stylesheets before them too, since they might ask for a style. So slow CSS costs time twice.
 
-**A plain script blocks the parser.** It could change the page, so the browser stops reading the HTML until the script has been downloaded and has run. Two attributes prevent that:
+**A plain script blocks the parser.** It could change the page, so the browser stops reading the HTML until the script has been downloaded and has run. Meanwhile it only looks ahead for files that it can start to download. Two attributes prevent that:
 
 | Script                       | While it downloads | When it runs                                       |
 | ---------------------------- | ------------------ | -------------------------------------------------- |
@@ -76,17 +76,17 @@ console.log(widths());
 100, 120, 140
 ```
 
-The result is the same, but the first loop costs a layout per box. With 100 boxes, Chromium calculated 100 layouts for the first loop and one for the second. That's a **forced layout**, and doing it over and over in a loop is **layout thrashing**. `offsetWidth`, `getBoundingClientRect()` and `scrollTop` all cause it. With 2,000 boxes, one measurement took 741 milliseconds for the first loop and 5 for the second. A screen that refreshes 60 times a second leaves about 16 milliseconds for each frame.
+The result is the same, but the first loop costs a layout per box. With 100 boxes, Chromium calculated 100 layouts for the first loop and one for the second. That's a **forced layout**, and doing it over and over in a loop is **layout thrashing**. `offsetWidth`, `getBoundingClientRect()` and `scrollTop` all cause it if something on the page has changed since the last layout. With 2,000 boxes, one measurement took 741 milliseconds for the first loop and 5 for the second. A screen that refreshes 60 times a second leaves about 16 milliseconds for each frame.
 
 ## How to say that a page is slow
 
-Google's **Core Web Vitals** are three numbers that describe what a visitor notices. A page does well if at least 75% of its visits stay within these limits.
+Google's **Core Web Vitals** are three numbers that describe what a visitor notices. A page does well if at least 75% of its visits meet each of the three limits, counted separately for phones and computers.
 
-| Metric                              | What it measures                                                     | Good           |
-| ----------------------------------- | -------------------------------------------------------------------- | -------------- |
-| **Largest Contentful Paint** (LCP)  | When the biggest image or block of text appears                      | 2.5 s or less  |
-| **Interaction to Next Paint** (INP) | How long it takes until the screen reacts to a click, a tap or a key | 200 ms or less |
-| **Cumulative Layout Shift** (CLS)   | How much things jump around without the visitor doing anything       | 0.1 or less    |
+| Metric                              | What it measures                                                                      | Good           |
+| ----------------------------------- | ------------------------------------------------------------------------------------- | -------------- |
+| **Largest Contentful Paint** (LCP)  | When the biggest image or block of text in the window appears                         | 2.5 s or less  |
+| **Interaction to Next Paint** (INP) | How long the slowest click, tap or key press of the visit takes to show on the screen | 200 ms or less |
+| **Cumulative Layout Shift** (CLS)   | How much things jump around without the visitor doing anything                        | 0.1 or less    |
 
 Each one points to different causes:
 
@@ -103,7 +103,7 @@ Answer out loud before you open the points: **what happens between receiving the
 <details>
 <summary>What a good answer covers</summary>
 
-- The browser parses HTML into the DOM and CSS into the CSSOM. Then it works out styles, calculates the layout, paints, and puts the layers together.
+- The browser parses HTML into the DOM and CSS into the CSSOM, and combines them into the render tree. Then it calculates the layout, paints, and puts the layers together.
 - Stylesheets hold up the first pixels. A plain script stops the parser, and `defer` or `async` prevents that.
 - Later changes run only some steps again. Sizes need a new layout, and an animation of `transform` or `opacity` needs the least.
 - Reading a size right after changing a style forces a layout. In a loop, do all the reads first and then the writes.
