@@ -77,7 +77,7 @@ describe('LandingScreen', () => {
   it('lets a visitor solve a bug, with a reply to every click', async () => {
     const user = userEvent.setup();
     const { container } = render(<LandingScreen store={inMemoryStore()} />);
-    const reply = screen.getByText('Click the line that’s wrong.');
+    const reply = screen.getByText('Pick the line that’s wrong.');
 
     await user.click(line(2));
     expect(reply).toHaveTextContent('That line is fine. Every coffee adds one stamp.');

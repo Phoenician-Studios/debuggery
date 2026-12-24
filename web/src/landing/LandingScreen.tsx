@@ -65,7 +65,10 @@ export function LandingScreen({ store }: { store: KeyValueStore }) {
       <LabPreview />
 
       <footer className="landing__footer">
-        <p>We ran everything you see here. The logs, values and results are what came out.</p>
+        <p>
+          The people and companies are made up. The logs, values and results are what came out when
+          we ran the code.
+        </p>
         <a href={privacyHref}>Privacy</a>
       </footer>
     </div>

@@ -57,7 +57,7 @@ export function TryABug({ nextHref }: TryABugProps) {
       ) : (
         <>
           <p role="status" className="try__reply">
-            {latestWrong ? innocent[latestWrong.line] : 'Click the line that’s wrong.'}
+            {latestWrong ? innocent[latestWrong.line] : 'Pick the line that’s wrong.'}
           </p>
           {isProbeOpen ? (
             <p className="probe probe--open">

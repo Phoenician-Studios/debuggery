@@ -14,7 +14,7 @@ The home page explained in three long sections what makes Debuggery different, a
 - There are two ways to start at the top, an easy bug and a hard Incident. Nobody has to say how experienced they are.
 - The four ways in have the names and drawings the menu uses.
 - The log lines and results are copied into the page, because the recording and the engine behind them are too large to download here. A test loads the recording, runs both designs again and compares.
-- Neither preview says what to look for. The Incident and the Blueprint are still there to be solved.
+- Neither preview explains the cause. The Incident and the Blueprint are still there to be solved.
 
 ## Consequences
 

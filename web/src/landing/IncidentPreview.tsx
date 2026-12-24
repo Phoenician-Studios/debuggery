@@ -14,8 +14,9 @@ export function IncidentPreview() {
       <div className="preview__text">
         <h2 id="incident-heading">{incident.title}</h2>
         <p>
-          Priya pressed Pay once. These are all the log lines about that order. The rest of the
-          logs, the database, the deploys and the code are there when you want them.
+          Priya, a customer, pressed Pay once and was charged twice. These are all the log lines
+          about that order. The rest of the logs, the database, the deploys and the code are there
+          when you want them.
         </p>
         <p className="preview__facts">
           <DifficultyLabel difficulty={incident.difficulty} />
@@ -27,7 +28,7 @@ export function IncidentPreview() {
       </div>
       <figure className="preview__panel">
         <figcaption>
-          Logs <code>{orderId}</code>
+          <span>Logs</span> <span>Order {orderId}</span>
         </figcaption>
         <ol>
           {orderLogs.map((line) => (

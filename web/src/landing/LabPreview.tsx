@@ -12,8 +12,8 @@ export function LabPreview() {
       <div className="preview__text">
         <h2 id="lab-heading">12 times the servers. Half the tickets sold.</h2>
         <p>
-          20,000 people want 1,500 seats. Both designs get the same crowd, and both fail. Change the
-          design, run the evening again and find one that holds.
+          20,000 people want 1,500 seats. Both designs face the same simulated crowd, and both fail.
+          Change the design, run the evening again and find one that holds.
         </p>
         <p className="preview__facts">
           <span>About {ticketSale.minutes} minutes</span>
@@ -34,7 +34,8 @@ function Run({ servers, dollars, ticketsSold, poorShare }: TicketRun) {
   return (
     <figure>
       <figcaption>
-        <strong>{servers === 1 ? '1 server' : `${servers} servers`}</strong> <span>${dollars}</span>
+        <strong>{servers === 1 ? '1 server' : `${servers} servers`}</strong>{' '}
+        <span>${dollars} for the evening</span>
       </figcaption>
       <SeatsSold count={ticketsSold} />
       <p>
