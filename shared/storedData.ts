@@ -47,23 +47,13 @@ export const storedData = [
   },
 ] as const;
 
-/** Everything the database keeps when a visitor sends feedback. */
-export const storedFeedback = [
-  {
-    what: 'What you wrote, and whether it’s a problem, an idea or something else',
-    why: 'To read it and act on it.',
-    columns: ['feedback.message', 'feedback.kind'],
-  },
-  {
-    what: 'The page you were on, unless you take it off',
-    why: 'To find what you’re talking about.',
-    columns: ['feedback.page'],
-  },
-  {
-    what: 'A random id, and when you sent it',
-    why: 'To tell messages apart, and to know when to delete them.',
-    columns: ['feedback.id', 'feedback.sent_at'],
-  },
+/** What the database keeps when a visitor sends feedback. The privacy page says it in a sentence. */
+export const feedbackColumns = [
+  'feedback.id',
+  'feedback.message',
+  'feedback.kind',
+  'feedback.page',
+  'feedback.sent_at',
 ] as const;
 
 /**

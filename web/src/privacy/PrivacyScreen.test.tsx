@@ -30,34 +30,43 @@ const signedIn: Account = {
 afterEach(cleanup);
 
 describe('PrivacyScreen', () => {
-  it('lists everything we store, and has no delete button when signed out', async () => {
+  it('says the main things first, and keeps the details folded away', async () => {
+    const user = userEvent.setup();
     const { container } = render(<PrivacyScreen account={signedOut} />);
 
     expect(screen.getByRole('heading', { name: 'Privacy' })).toHaveFocus();
-    for (const { what } of storedData) expect(screen.getByText(what)).toBeInTheDocument();
+    expect(screen.getByText(/then stay in your browser/)).toBeVisible();
+    expect(screen.getByText('Feedback is anonymous.')).toBeVisible();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    for (const { what } of storedData) expect(screen.getByText(what)).not.toBeVisible();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByText('All the details'));
+    for (const { what } of storedData) expect(screen.getByText(what)).toBeVisible();
     await expectNoAxeViolations(container);
   });
 
-  it('tells everyone about the visit counts, signed in or not', () => {
+  it('covers what isn’t about an account in the details, signed in or not', async () => {
+    const user = userEvent.setup();
     for (const account of [signedOut, signedIn]) {
       render(<PrivacyScreen account={account} />);
-      expect(screen.getByRole('heading', { name: 'Counting visits' })).toBeInTheDocument();
-      expect(screen.getByText(/we use Cloudflare Web Analytics/)).toBeInTheDocument();
-      expect(screen.getByText(/without anything that says who played/)).toBeInTheDocument();
+      await user.click(screen.getByText('All the details'));
+      expect(screen.getByText(/^Cloudflare Web Analytics counts visits/)).toBeVisible();
+      expect(screen.getByText(/is started and solved each day/)).toBeVisible();
+      expect(screen.getByText(/we may copy it to our task list in Jira/)).toBeVisible();
       cleanup();
     }
   });
 
-  it('mentions crashes only while the site counts them', async () => {
-    const { container } = render(<PrivacyScreen account={signedOut} />);
-    expect(screen.getByRole('heading', { name: 'Counting crashes' })).toBeInTheDocument();
-    expect(screen.getByText(/doesn’t say who you are/)).toBeInTheDocument();
-    await expectNoAxeViolations(container);
+  it('mentions crashes only while the site counts them', () => {
+    render(<PrivacyScreen account={signedOut} />);
+    expect(screen.getByText(/^We count visits, plays and crashes\./)).toBeInTheDocument();
+    expect(screen.getByText(/If the site breaks/)).toBeInTheDocument();
     cleanup();
 
     theSwitch.collectsCrashes = false;
     render(<PrivacyScreen account={signedOut} />);
+    expect(screen.getByText(/^We count visits and plays\./)).toBeInTheDocument();
     expect(screen.queryByText(/If the site breaks/)).not.toBeInTheDocument();
     theSwitch.collectsCrashes = true;
   });

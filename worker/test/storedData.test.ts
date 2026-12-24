@@ -2,12 +2,12 @@ import { env } from 'cloudflare:workers';
 import { expect, it } from 'vitest';
 import {
   crashColumns,
+  feedbackColumns,
   playCountColumns,
   storedData,
-  storedFeedback,
 } from '../../shared/storedData.ts';
 
-it('lists every column of the database on the privacy page', async () => {
+it('knows every column of the database, so the privacy page can cover it', async () => {
   const { results } = await env.DB.prepare(
     `SELECT tables.name || '.' || columns.name AS name
      FROM sqlite_schema AS tables, pragma_table_info(tables.name) AS columns
@@ -17,7 +17,8 @@ it('lists every column of the database on the privacy page', async () => {
 
   expect(results.map(({ name }) => name).sort()).toEqual(
     [
-      ...[...storedData, ...storedFeedback].flatMap(({ columns }) => [...columns]),
+      ...storedData.flatMap(({ columns }) => [...columns]),
+      ...feedbackColumns,
       ...playCountColumns,
       ...crashColumns,
     ].sort(),

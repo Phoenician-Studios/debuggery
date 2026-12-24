@@ -36,8 +36,8 @@ export function DeleteAccount({ session, onDelete }: DeleteAccountProps) {
       {session?.player ? (
         <>
           <p>
-            This deletes everything listed above and signs you out on every device. You’re signed in
-            as <strong>{session.player.username}</strong>.
+            This deletes your saved progress and signs you out on every device. You’re signed in as{' '}
+            <strong>{session.player.username}</strong>.
           </p>
           <button
             type="button"
@@ -48,7 +48,7 @@ export function DeleteAccount({ session, onDelete }: DeleteAccountProps) {
           </button>
         </>
       ) : (
-        !message && <p>When you’re signed in, there’s a button here that deletes everything.</p>
+        !message && <p>When you’re signed in, there’s a button for it here.</p>
       )}
       {isConfirming && (
         <ModalDialog labelledBy="delete-heading" onClose={() => setIsConfirming(false)}>
