@@ -3,7 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ticketSale } from '../blueprints/catalog.ts';
-import { firstLevelId } from '../bug-hunt/catalog.ts';
+import { firstLevelId, levels } from '../bug-hunt/catalog.ts';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { incidentHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { sections } from '../menu/places.ts';
@@ -12,6 +12,7 @@ import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { LandingScreen } from './LandingScreen.tsx';
 import { incidentId, orderLogs } from './orderLogs.ts';
+import { whereYouAre } from './whereYouAre.ts';
 
 window.scrollTo = vi.fn();
 
@@ -29,22 +30,53 @@ describe('LandingScreen', () => {
       'href',
       levelHref(firstLevelId),
     );
-    expect(screen.getByRole('link', { name: 'Try a hard incident' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Try an easy incident' })).toHaveAttribute(
       'href',
-      incidentHref(incidentId),
+      incidentHref(whereYouAre({}).nextIncident?.id ?? ''),
     );
     await expectNoAxeViolations(container);
   });
 
-  it('sends someone who has solved a bug back to the map', () => {
+  it('goes on with the next bug for someone who has solved one', async () => {
+    const scores = { [firstLevelId]: 80 };
     const store = inMemoryStore();
+    persistBestScores(store, scores);
+    const { container } = render(<LandingScreen store={store} />);
+    const nextId = whereYouAre(scores).next?.id ?? '';
+    // At the top, and again at the end of the page.
+    const links = screen.getAllByRole('link', { name: /^Next bug: / });
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      levelHref(nextId),
+      levelHref(nextId),
+    ]);
+    expect(screen.getByText(`You’ve solved 1 of ${levels.length} bugs.`)).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /Start with|first bug/ })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('keeps up when another tab or the account adds a solved bug', () => {
+    const store = inMemoryStore();
+    const { rerender } = render(<LandingScreen store={store} />);
     persistBestScores(store, { [firstLevelId]: 80 });
+    rerender(<LandingScreen store={store} />);
+    expect(screen.getByText(`You’ve solved 1 of ${levels.length} bugs.`)).toBeInTheDocument();
+  });
+
+  it('leads back to the map once every bug is solved', () => {
+    const store = inMemoryStore();
+    persistBestScores(store, Object.fromEntries(levels.map(({ id }) => [id, 100])));
     render(<LandingScreen store={store} />);
-    expect(screen.getByRole('link', { name: /Back to the map/ })).toHaveAttribute(
+    const [link] = screen.getAllByRole('link', { name: /Back to the map/ });
+    expect(link).toHaveAttribute('href', universeHref);
+  });
+
+  it('ends with the first bug for a new visitor', () => {
+    render(<LandingScreen store={inMemoryStore()} />);
+    const end = within(screen.getByRole('region', { name: 'Start with one bug.' }));
+    expect(end.getByRole('link', { name: /Open the first bug/ })).toHaveAttribute(
       'href',
-      universeHref,
+      levelHref(firstLevelId),
     );
-    expect(screen.queryByRole('link', { name: /Start with/ })).not.toBeInTheDocument();
   });
 
   it('leads to the four things to do', () => {

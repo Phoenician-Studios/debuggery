@@ -25,7 +25,7 @@ const waysIn: readonly WayIn[] = [
   {
     id: 'labs',
     about: 'Change how a system is built, put it under load and see what breaks.',
-    amount: `${blueprints.length} lab, about ${blueprints[0]?.minutes} minutes`,
+    amount: `${blueprints.length} labs, from ${Math.min(...blueprints.map(({ minutes }) => minutes))} minutes`,
   },
   {
     id: 'learn',

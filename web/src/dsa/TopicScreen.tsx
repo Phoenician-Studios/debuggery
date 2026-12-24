@@ -1,4 +1,5 @@
 import { use, useRef, type ReactNode } from 'react';
+import { explainItTitle } from '../lessons/explainItTitle.ts';
 import { problemHref } from '../practice/practiceRoute.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
@@ -34,7 +35,7 @@ export default function TopicScreen({
   startRun,
   loadContent = openTopicContent,
 }: TopicScreenProps) {
-  const { overviewHtml, builds, languageNotes } = use(loadContent(topic.id));
+  const { overviewHtml, builds, languageNotes, explainHtml } = use(loadContent(topic.id));
   const headingRef = usePageHeading();
   const pageRef = useRef<HTMLElement>(null);
   const rememberPlace = useKeepPlace(pageRef, language);
@@ -70,6 +71,7 @@ export default function TopicScreen({
           ...(hasCosts ? [{ id: 'costs', title: 'What it costs' }] : []),
           ...topic.builds,
           { id: 'language', title: inLanguage },
+          ...(explainHtml ? [{ id: 'explain', title: explainItTitle }] : []),
         ]}
       />
 
@@ -141,6 +143,13 @@ export default function TopicScreen({
       </Section>
 
       <RelatedProblems ids={topic.problems} />
+
+      {explainHtml && (
+        <Section id="explain" title={explainItTitle}>
+          <ProseHtml html={explainHtml} />
+        </Section>
+      )}
+
       {next && (
         <a className="button" href={topicHref(next, language)}>
           Next: {next.title} →

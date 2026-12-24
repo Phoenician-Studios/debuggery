@@ -20,12 +20,12 @@
   "costs": [
     {
       "operation": "Are these two together?",
-      "costs": ["O(1)", "Almost O(1) on average"],
+      "costs": ["O(1)", "Almost O(1) amortized"],
       "why": "Compare two labels, or follow each item to its leader. The paths stay very short."
     },
     {
       "operation": "Join two groups",
-      "costs": ["O(n)", "Almost O(1) on average"],
+      "costs": ["O(n)", "Almost O(1) amortized"],
       "why": "With labels you go through every item. With pointers you change one, once you've found the leaders."
     },
     {

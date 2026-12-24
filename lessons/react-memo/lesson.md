@@ -108,5 +108,6 @@ Answer out loud before you open the points: **you wrapped a component in `memo`,
 - `children` is a prop too, and JSX written in the parent is a new object each time.
 - `memo` doesn't stop a render caused by the component's own state or by a context it reads.
 - Often moving the state down, or passing the slow part as `children`, solves it without `memo`.
+- If the project uses the React Compiler, it adds this memoization when the code is built.
 
 </details>

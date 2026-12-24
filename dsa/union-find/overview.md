@@ -8,6 +8,6 @@ You could answer the same question by searching a graph. The difference is when 
 
 - **Always compare what `find` returns.** Comparing the stored values directly is the classic mistake. Two items can be in the same group and point to different places on the way to its leader.
 - **`union` can tell you something.** If the two items were already together, the new connection closes a loop. That's how you spot a cycle in a network, and how Kruskal's algorithm picks the cheapest set of cables.
-- **Two small tricks make it fast.** Attach the smaller group to the larger, and shorten paths as you walk them. With both, the average cost grows so slowly that it stays below 5 for any input you could store.
+- **Two small tricks make it fast.** Attach the smaller group to the larger, and shorten paths as you walk them. With both, the amortized cost, which spreads the total over all operations, grows so slowly that it stays below 5 for any input you could store.
 - **It only grows.** There's no quick way to take a connection back. If connections disappear, try going through the history backwards, so that removing becomes adding.
 - **It doesn't know the route.** It tells you two computers are connected. For the path between them you need a graph search.

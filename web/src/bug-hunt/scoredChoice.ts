@@ -12,6 +12,11 @@ export function loadIsScored(store: KeyValueStore, bestScores: BestScores): bool
   return Object.values(bestScores).some((score) => score > practicedScore);
 }
 
+/** Playing for a score comes after the first solved bug, so that a first visit has one choice less. */
+export function offersScore(isScored: boolean, bestScores: BestScores): boolean {
+  return isScored || Object.keys(bestScores).length > 0;
+}
+
 /** If storage is full or blocked, the choice only lasts for this visit. */
 export function saveIsScored(store: KeyValueStore, isScored: boolean): void {
   try {

@@ -24,7 +24,7 @@
     },
     {
       "operation": "Add at the end",
-      "costs": ["O(1) on average", "O(1) on average"],
+      "costs": ["O(1) amortized", "O(1) amortized"],
       "why": "Most adds write to a free slot. Now and then the structure has to make room."
     },
     {
