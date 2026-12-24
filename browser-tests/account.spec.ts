@@ -162,3 +162,10 @@ test('deletes the account, and leaves the progress in the browser', async ({
   await expectSolved(page, 1);
   await expect(page.getByText(/^Signed in as/)).toHaveCount(0);
 });
+
+test('knows who is signed in on a lesson’s own page', async ({ page, db, playerId }) => {
+  await signIn(page.context(), db, playerId);
+  await page.goto('/lessons/java-arrays');
+  await expect(page.getByRole('banner').getByText('Signed in as')).toBeAttached();
+  await expect(page.getByRole('button', { name: 'Mark as read' })).toBeVisible();
+});

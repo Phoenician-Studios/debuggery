@@ -1,0 +1,25 @@
+{
+  "id": "browser-rendering",
+  "track": "browser",
+  "order": 8,
+  "stage": "a-page-that-is-fast",
+  "buildsOn": ["browser-layout"],
+  "title": "How a browser draws a page",
+  "summary": "From HTML to pixels, what holds that up, and how to tell why a page feels slow.",
+  "terms": [
+    "critical rendering path",
+    "reflow",
+    "repaint",
+    "layout thrashing",
+    "Core Web Vitals",
+    "LCP",
+    "INP",
+    "CLS",
+    "defer vs async",
+    "render-blocking",
+    "web performance",
+    "lazy loading"
+  ],
+  "minutes": 9,
+  "concepts": ["rendering"]
+}

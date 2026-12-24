@@ -93,6 +93,8 @@ jobs:
         with:
           python-version: '3.15'
       - run: pnpm install --frozen-lockfile
+      # The examples about HTML and CSS need a browser that lays out a page.
+      - run: pnpm test:browser:setup
       - name: Run every lesson's examples
         run: pnpm lessons:check
       - name: Run every data structure example in all three languages

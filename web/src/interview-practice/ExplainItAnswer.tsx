@@ -26,6 +26,8 @@ export function ExplainItAnswer({ page, store, children }: ExplainItAnswerProps)
     const onToggle = ({ target }: Event) => {
       if (target instanceof HTMLDetailsElement) setIsOpen(target.open);
     };
+    // In a page the build wrote, the reader can open them before the app is there.
+    if (section.querySelector('details[open]')) setIsOpen(true);
     section.addEventListener('toggle', onToggle, { capture: true });
     return () => section.removeEventListener('toggle', onToggle, { capture: true });
   }, []);

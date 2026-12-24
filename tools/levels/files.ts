@@ -25,7 +25,7 @@ export async function copyTree(
   for (const path of await listFiles(from)) {
     const target = join(to, path);
     await mkdir(dirname(target), { recursive: true });
-    if (/\.(java|js|mjs|ts|json|properties|xml|sql|md)$/.test(path)) {
+    if (/\.(java|js|mjs|tsx?|json|properties|xml|sql|md)$/.test(path)) {
       await writeFile(target, transform(await readFile(join(from, path), 'utf8'), path));
     } else {
       await cp(join(from, path), target);

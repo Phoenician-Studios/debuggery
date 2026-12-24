@@ -38,7 +38,7 @@ Levels are Stars, grouped into Constellations by the kind of problem, inside one
 
 ## Problems and Learn
 
-On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas. You can change and run the examples about JavaScript and TypeScript, debugging, math and system design. The ones about Java, Python, Spring Boot, React, Angular and databases are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
+On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas. You can change and run the examples about JavaScript and TypeScript, debugging, math and system design. The ones about HTML and CSS, Java, Python, Spring Boot, React, Angular and databases are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
 
 While you type, `web/src/typecheck/` checks a Problem's code with TypeScript's own compiler, in a Worker that loads only when a Problem is open. `tools/typescript-libs/` packs the library declarations it needs, without their comments.
 
@@ -52,7 +52,7 @@ Each Problem lives in `problems/<id>/`:
 | `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people                                                                   |
 | `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                                                                                           |
 
-Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`, and an `experiment` block shows that Experiment from `web/src/experiments/` ([ADR 0029](docs/adr/0029-lessons-can-have-experiments.md)). The Lesson's `track` decides the language: `tsx` for React, `java` for Java and Spring Boot, `python` for Python, `sql` for databases, and `ts` for the rest. Link to another page as `/#/lessons/<id>`, with the slash in front, because `#/...` only works from the home page. A test checks that.
+Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`, and an `experiment` block shows that Experiment from `web/src/experiments/` ([ADR 0029](docs/adr/0029-lessons-can-have-experiments.md)). The Lesson's `track` decides the language: `tsx` for React, `java` for Java and Spring Boot, `python` for Python, `sql` for databases, and `ts` for the rest. Link to another page as `/#/lessons/<id>`, with the slash in front, because `#/...` only works from the home page. A Java Lesson has a page of its own, so its address is `/lessons/<id>`. A test checks both.
 
 The first line of every Lesson, and of every data structure and algorithm page, is a definition: a quote with the term in bold, such as `> A **stack** is a collection where the last item added is the first one removed.` Write it so that someone who has read nothing else understands it and could say it in an interview. Use the real term, and get it exactly right. Everything else comes after it, including a story that shows why the idea matters. The rest of the page names each term once, explains it in plain words, and says what the idea costs. The tests refuse a page that starts any other way.
 
@@ -60,7 +60,7 @@ A Lesson's `stage` is one of its Track's Stages in `web/src/lessons/tracks.ts`, 
 
 If a Problem is about an algorithm, `approach.md` ends with a "Time and space complexity" section: the question, the question that often comes next, and the answers folded away. Check the answers against `solution.ts`, and say whether the result counts as space.
 
-`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven, and the Python ones need Python 3.15. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. You don't have to generate anything. A new Lesson folder is enough to put it on the site, and a new Problem also needs a place in `problems/order.json`, which lists them from gentle to hard. The build stops if one is missing.
+`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven, and the Python ones need Python 3.15. The ones about HTML and CSS run in Chromium ([ADR 0039](docs/adr/0039-browser-lessons-run-in-chromium.md)), so get it once with `pnpm test:browser:setup`. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. You don't have to generate anything. A new Lesson folder is enough to put it on the site, and a new Problem also needs a place in `problems/order.json`, which lists them from gentle to hard. The build stops if one is missing.
 
 The search on the Learn page looks through titles, summaries and `terms`. Titles name the topic, so list the other names people know it by there, such as `"@Transactional"`. A `topic.json` can have `terms` too.
 
@@ -105,6 +105,8 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Record or check every incident     | `pnpm incidents:record`, `pnpm incidents:check`                 |
 | Record or check every code review  | `pnpm reviews:record`, `pnpm reviews:check`                     |
 
+`pnpm build` also writes a page for each Java Lesson, at `/lessons/<id>`, and the sitemap that lists them (`tools/lesson-pages/`). Search engines and people without scripts get the text from there, and the app takes over once it has loaded ([ADR 0037](docs/adr/0037-lessons-have-pages-of-their-own.md)). `pnpm dev` doesn't write them, so try those pages with `pnpm preview:api`.
+
 `pnpm build` fails when the home page's download goes over its budget. [docs/performance.md](docs/performance.md) has the numbers.
 
 ## Browser tests
@@ -130,7 +132,7 @@ Dependabot opens one pull request a week for npm, and one a month each for Maven
 The Workbench is the same bug as a real project, fixed in your own editor, the way a live-coding interview works. Java Levels need JDK 21 and Maven.
 
 1. `pnpm workbench start <id>` copies the Level into `.workbench/<id>/project` and starts the clock.
-2. Read the bug report, run the tests (`mvn test` or `node --test`), find the bug and fix it.
+2. Read the bug report, run the tests (`mvn test`, `node --test`, or `npm test` for React), find the bug and fix it.
 3. Add a regression test in a new test file. It should fail without your fix.
 4. `pnpm workbench check <id>` runs your code against the Hidden tests, replays your new test on the buggy code to see if it catches the bug, and then shows the reference fix and notes.
 5. Stuck? `pnpm workbench reveal <id>`. Start over with `start <id> --fresh`.
@@ -183,7 +185,7 @@ Each one lives in `reviews/<id>/`. Every folder holds only the files it changes,
 - No other Hidden test fails, and all of them pass on `improved/`.
 - Every decoy names a Hidden test that passes (`passingTest`).
 
-`review.json` names a line by the code on it, which has to be in the file's diff exactly once. List every line where a good reviewer might leave the comment, with the best one first. Before merging a new one, have somebody review the pull request without seeing the answers. If they find something you didn't plan, fix it in the code or add it. [ADR 0035](docs/adr/0035-code-reviews-have-planted-problems.md) explains the format and the scoring.
+`review.json` names a line by the code on it, which has to be in the file's diff exactly once. If it's there several times and all of them are meant, add `"isRepeated": true`. `language` is `typescript` or `java`, and a Java project is run with Maven. List every line where a good reviewer might leave the comment, with the best one first. Before merging a new one, have somebody review the pull request without seeing the answers. If they find something you didn't plan, fix it in the code or add it. [ADR 0035](docs/adr/0035-code-reviews-have-planted-problems.md) explains the format and the scoring.
 
 ## Blueprints
 
@@ -195,7 +197,7 @@ The shared simulation is in `web/src/blueprints/engine/`: a clock that runs even
 
 `#/interviews` asks the questions from the "Explain it" sections, one at a time, and leads to the System design interviews. `tools/interview-questions` reads the questions from the lessons and from `dsa/<id>/explain.md` when the site is built, so a new one shows up by itself. [ADR 0036](docs/adr/0036-interview-practice.md) has the reasons.
 
-`#/interviews/plan` makes an Interview plan: what to do each day until an interview. The lists behind it are in `web/src/interview-plan/priorities.ts`, one for each kind of job, most important first. Add new content there where it belongs in the order. Somebody with a plan gets a link to it in the header. The tests in `plan.test.ts` go through every choice somebody can make. [ADR 0037](docs/adr/0037-interview-plan.md) has the reasons.
+`#/interviews/plan` makes an Interview plan: what to do each day until an interview. The lists behind it are in `web/src/interview-plan/priorities.ts`, one for each kind of job, most important first. Add new content there where it belongs in the order. Somebody with a plan gets a link to it in the header. The tests in `plan.test.ts` go through every choice somebody can make. [ADR 0038](docs/adr/0038-interview-plan.md) has the reasons.
 
 A System design interview is an open design question that the player answers in their own words, at `#/interviews/<id>`. Each one is data: `web/src/interviews/news-feed/newsFeed.ts` has the interviewer's prompts, the points of a good answer, the follow-ups and the common mistakes. To add one, write a file like it, add its summary to `catalog.ts` and its page to `InterviewSection.tsx`, and add it to `interview.test.ts`. [ADR 0034](docs/adr/0034-interviews-are-compared-not-scored.md) has the reasons.
 
@@ -353,3 +355,5 @@ Some bugs are on more than one line, such as a sum of decimals and the compariso
 Give a new Level a place in `levels/order.json` too. Within a difficulty, the gentlest comes first, on the map and in lists.
 
 TypeScript Levels run on the same Node runner: Node 22.18+ strips the types and runs `.ts` files directly, with no build step. So a TypeScript Level must use only syntax that can be erased (no `enum`, `namespace` or constructor parameter properties). Imports name the `.ts` file, and the project ships a `tsconfig.json` with `erasableSyntaxOnly` on, so editors and `tsc` hold it to the same rule. The recorder doesn't type-check yet, so run `npx tsc -p levels/<id>/project` before recording.
+
+A Level can be written in React: list `react` under `dependencies` in the project's `package.json`, and use `.tsx` files. The tests are `.test.tsx` files, still with `node:test`, and they render with Testing Library. The runner compiles them and gives them a page from jsdom. Set `runsInBrowser` to `false` in `level.json`, because the site's own Runner has no page to render on ([0005](docs/adr/0005-player-code-runs-in-the-browser.md)), so players pick a Fix option. The project has a `test` script for the Workbench.

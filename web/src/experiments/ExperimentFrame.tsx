@@ -16,12 +16,14 @@ interface ExperimentFrameProps {
   result: string;
   /** What else came of the settings. */
   details: string;
+  /** What the reader just did, to say before the result. For steps that leave the result as it was. */
+  lastStep?: string | undefined;
   picture: ReactNode;
 }
 
 /** A small model inside a lesson: a few settings, and what they lead to, which follows at once. */
 export function ExperimentFrame(props: ExperimentFrameProps) {
-  const { question, about, children, result, details, picture } = props;
+  const { question, about, children, result, details, lastStep, picture } = props;
   const headingId = useId();
   return (
     <section className="experiment" aria-labelledby={headingId}>
@@ -34,7 +36,7 @@ export function ExperimentFrame(props: ExperimentFrameProps) {
         <strong>{result}</strong> {details}
       </p>
       <p role="status" className="visually-hidden">
-        {useSettledChange(`${result} ${details}`)}
+        {useSettledChange([lastStep, result, details].filter(Boolean).join(' '))}
       </p>
       {picture}
     </section>

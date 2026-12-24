@@ -7,10 +7,13 @@ import {
   isHome,
   privacyHref,
   reviewsHref,
+  universeHref,
   useAddress,
 } from './bug-hunt/useHashRoute.ts';
+import type { BuiltPage } from './builtPage.ts';
 import { parseDsaRoute } from './dsa/dsaRoute.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
+import { hasOwnPage } from './lessons/builtLessons.ts';
 import { loadLastView, saveLastView, viewAt, viewHrefs } from './level-list/lastView.ts';
 import { Loading } from './Loading.tsx';
 import { loadPageFile } from './loadPageFile.ts';
@@ -18,10 +21,12 @@ import { progressHref, shapeOf } from './menu/places.ts';
 import { PlainHeader } from './menu/PlainHeader.tsx';
 import { SiteFooter } from './menu/SiteFooter.tsx';
 import { SiteHeader } from './menu/SiteHeader.tsx';
+import { MovedPage } from './MovedPage.tsx';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
-import { labsHref, parsePracticeRoute } from './practice/practiceRoute.ts';
+import { labsHref, lessonHref, parsePracticeRoute } from './practice/practiceRoute.ts';
 import { PrivacyScreen } from './privacy/PrivacyScreen.tsx';
 import { useAccount, type Account } from './progress-sync/useAccount.ts';
+import { useIsTakenOver } from './useIsTakenOver.ts';
 import { parseFeedbackRoute } from './visitor-feedback/feedbackRoute.ts';
 
 const loadBugHunt = () => import('./bug-hunt/BugHunt.tsx');
@@ -71,24 +76,30 @@ const FeedbackScreen = lazy(() =>
   loadPageFile('feedback', () => import('./visitor-feedback/FeedbackScreen.tsx')),
 );
 
-export function App() {
+interface AppProps {
+  /** The page that's in the HTML already, for the app to take over. */
+  builtPage?: BuiltPage;
+}
+
+export function App({ builtPage }: AppProps) {
+  const address = useAddress(builtPage?.address);
   return (
-    <LoadBoundary page={useAddress()} isWholeSite>
-      <Site />
+    <LoadBoundary page={address} isWholeSite>
+      <Site address={address} builtPage={builtPage} />
     </LoadBoundary>
   );
 }
 
-function Site() {
+function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | undefined }) {
   const [store] = useState(browserStore);
   const account = useAccount(store);
-  const address = useAddress();
+  const isTakenOver = useIsTakenOver();
   const [lastView, setLastView] = useState(() => loadLastView(store));
   const view = viewAt(address) ?? lastView;
   if (view !== lastView) setLastView(view);
   useEffect(() => saveLastView(store, lastView), [store, lastView]);
   const isLanding = isHome(address);
-  const hasPlan = loadChoice(store) !== null;
+  const hasPlan = isTakenOver && loadChoice(store) !== null;
   // A reset takes the plan away, and the header has to notice.
   const [, showPlanAgain] = useReducer((resets: number) => resets + 1, 0);
   const reset = () => {
@@ -106,7 +117,7 @@ function Site() {
       <FallbackBoundary fallback={<PlainHeader />}>
         <SiteHeader
           address={address}
-          bugHuntHref={viewHrefs[lastView]}
+          bugHuntHref={isTakenOver ? viewHrefs[lastView] : universeHref}
           session={account.session}
           hasPlan={hasPlan}
         />
@@ -114,7 +125,11 @@ function Site() {
       <main>
         <LoadBoundary page={address}>
           <Suspense fallback={<Loading shape={shapeOf(address)} />}>
-            <Page address={address} store={store} account={{ ...account, reset }} />
+            {address === builtPage?.address ? (
+              builtPage.render(store)
+            ) : (
+              <Page address={address} store={store} account={{ ...account, reset }} />
+            )}
           </Suspense>
         </LoadBoundary>
       </main>
@@ -153,6 +168,9 @@ function Page({ address, store, account }: PageProps) {
     case 'track':
       return <LearnSection store={store} track={route.track} stage={route.stage} />;
     case 'lesson':
+      if (hasOwnPage(route.lessonId) && address.startsWith('/#')) {
+        return <MovedPage to={lessonHref(route.lessonId)} />;
+      }
       return <LessonSection lessonId={route.lessonId} store={store} />;
     case 'problems':
       return <ProblemsScreen store={store} />;

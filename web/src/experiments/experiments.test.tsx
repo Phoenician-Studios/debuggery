@@ -60,10 +60,12 @@ describe('the experiments', () => {
     await userEvent.click(screen.getByLabelText(/^Exponential backoff:/));
     expect(result).toHaveTextContent('after 63 seconds');
     expect(experiment.getByRole('img')).toHaveAccessibleName(
-      'Calls over 120 seconds. The busiest moment had 1,000 in a tenth of a second.',
+      /^Calls in a tenth of a second, over 120 seconds\. The busiest: between 0 and 1\.2 s, 100 answered and 900 turned away; between 2\.4 and 3\.6 s, /,
     );
     await userEvent.click(screen.getByLabelText(/full jitter/));
-    expect(experiment.getByRole('img')).toHaveAccessibleName(/^Calls over 10 seconds/);
+    expect(experiment.getByRole('img')).toHaveAccessibleName(
+      /^Calls in a tenth of a second, over 10 seconds/,
+    );
     await expectNoAxeViolations(container);
   });
 
@@ -96,7 +98,9 @@ describe('the experiments', () => {
   it('show what a new minute on the clock lets through', async () => {
     const { container, experiment, result } = await open('rate-limits');
     expect(result).toHaveTextContent('200 requests got through within 60 seconds.');
-    expect(experiment.getByRole('img')).toHaveAccessibleName(/^Calls over 120 seconds/);
+    expect(experiment.getByRole('img')).toHaveAccessibleName(
+      'Calls in a second, over 120 seconds. The busiest: between 59 and 60 s, 100 answered and 0 turned away; between 61 and 62 s, 100 answered and 0 turned away.',
+    );
     await expectNoAxeViolations(container);
     await userEvent.click(screen.getByLabelText(/^Sliding window/));
     expect(result).toHaveTextContent('100 requests got through within 60 seconds.');
@@ -157,6 +161,15 @@ describe('the experiments', () => {
     await type('Answers', '500');
     expect(announced).toBeEmptyDOMElement();
     await waitFor(() => expect(announced).toHaveTextContent(/^Everyone has an answer after 2 sec/));
+  });
+
+  it('tell a screen reader about every step, also one that changes nothing yet', async () => {
+    const { experiment } = await open('lost-updates');
+    const announced = experiment.getByRole('status');
+    await userEvent.click(experiment.getByRole('button', { name: 'Start over' }));
+    await waitFor(() => expect(announced).toHaveTextContent(/^They aren’t finished yet/));
+    await userEvent.click(experiment.getByRole('button', { name: 'Ana reads' }));
+    await waitFor(() => expect(announced).toHaveTextContent(/^Ana reads 10\. They aren’t/));
   });
 
   it('leave the lesson alone when they don’t load', async () => {

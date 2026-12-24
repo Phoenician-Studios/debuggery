@@ -351,6 +351,32 @@
   font-size: 0.875rem;
 }
 
+.problem__passed summary {
+  cursor: pointer;
+  color: var(--starlight);
+}
+
+.problem__solved {
+  margin: 1.5rem 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--good) 28%, var(--line));
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.problem__solved h2 {
+  font-size: 1.35rem;
+}
+
+.problem__solved h3 {
+  margin: 1.5rem 0 0;
+  font-size: 1.1rem;
+}
+
+.problem__solved .prose > :last-child {
+  margin-bottom: 0;
+}
+
 .problem__extras {
   display: grid;
   gap: 1rem;

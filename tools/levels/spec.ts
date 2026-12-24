@@ -40,7 +40,7 @@ export const levelSpecSchema = z
     pattern: z.object({ name: z.string().min(1), definition: z.string().min(1) }).optional(),
     /**
      * Set to false when the tests need more of Node than the browser's Runner has, such as
-     * changing the time zone. Players then pick a Fix option instead of writing one.
+     * changing the time zone, or render with React. Players then pick a Fix option instead of writing one.
      */
     runsInBrowser: z.boolean().optional(),
   })
