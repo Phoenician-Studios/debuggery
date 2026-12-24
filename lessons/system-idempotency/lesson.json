@@ -3,6 +3,7 @@
   "track": "system-design",
   "order": 3,
   "stage": "when-a-call-fails",
+  "designStep": 3,
   "buildsOn": ["system-retries"],
   "title": "Idempotency",
   "summary": "What to do when you can't tell whether a request worked.",

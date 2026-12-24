@@ -3,6 +3,7 @@
   "track": "system-design",
   "order": 20,
   "stage": "putting-it-together",
+  "designStep": 1,
   "buildsOn": ["system-circuit-breakers", "system-load-balancing"],
   "title": "Monitoring and SLOs",
   "summary": "What to measure, how good is good enough, and when to wake someone up.",

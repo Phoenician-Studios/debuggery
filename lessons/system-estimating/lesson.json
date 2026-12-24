@@ -3,6 +3,7 @@
   "track": "system-design",
   "order": 17,
   "stage": "putting-it-together",
+  "designStep": 2,
   "buildsOn": ["system-five-steps", "system-splitting-data"],
   "title": "Back-of-the-envelope estimation",
   "summary": "Working out how big a system has to be, before you argue about how to build it.",

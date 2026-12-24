@@ -3,6 +3,7 @@
   "track": "system-design",
   "order": 9,
   "stage": "when-traffic-grows",
+  "designStep": 3,
   "buildsOn": ["system-load-balancing", "system-queues"],
   "title": "Real-time updates",
   "summary": "Polling, long polling, server-sent events and WebSockets, and what each one costs.",

@@ -3,6 +3,7 @@
   "track": "system-design",
   "order": 16,
   "stage": "when-data-is-in-two-places",
+  "designStep": 5,
   "buildsOn": ["system-replicas"],
   "title": "Network partitions and the CAP theorem",
   "summary": "Two halves of a system that both work and can't hear each other.",

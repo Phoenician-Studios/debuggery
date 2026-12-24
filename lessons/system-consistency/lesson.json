@@ -3,6 +3,7 @@
   "track": "system-design",
   "order": 11,
   "stage": "when-data-is-in-two-places",
+  "designStep": 1,
   "buildsOn": ["system-replicas"],
   "title": "Consistency models",
   "summary": "Strong, eventual, and the promises in between: what a read can return, and what each one costs.",

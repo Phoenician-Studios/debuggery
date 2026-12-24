@@ -3,6 +3,7 @@
   "track": "system-design",
   "order": 10,
   "stage": "when-data-is-in-two-places",
+  "designStep": 5,
   "title": "Database replication",
   "summary": "Why a change you just saved can look undone, and what a crash can lose.",
   "terms": ["replication lag"],

@@ -3,6 +3,7 @@
   "track": "system-design",
   "order": 18,
   "stage": "putting-it-together",
+  "designStep": 3,
   "buildsOn": ["system-estimating"],
   "title": "Choosing a database",
   "summary": "Relational, key-value, document or wide-column, starting from the questions your app asks.",

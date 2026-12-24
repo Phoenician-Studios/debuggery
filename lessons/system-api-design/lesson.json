@@ -3,6 +3,7 @@
   "track": "system-design",
   "order": 19,
   "stage": "putting-it-together",
+  "designStep": 3,
   "buildsOn": ["system-idempotency"],
   "title": "API design",
   "summary": "Resources, pages, errors and versions that callers can rely on.",

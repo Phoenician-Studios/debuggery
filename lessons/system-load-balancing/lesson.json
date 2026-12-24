@@ -3,6 +3,7 @@
   "track": "system-design",
   "order": 5,
   "stage": "when-traffic-grows",
+  "designStep": 4,
   "title": "Load balancing",
   "summary": "Why people get signed out at random, and how to share out the work.",
   "terms": [
