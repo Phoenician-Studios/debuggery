@@ -17,7 +17,7 @@ except RecursionError as error:
 RecursionError
 ```
 
-Square brackets build a whole list. Round brackets make a generator, which hands over one item at a time. For a sum you only need the second.
+Square brackets build a whole list. Parentheses make a generator, which hands over one item at a time. For a sum you only need the second.
 
 ```python
 import sys

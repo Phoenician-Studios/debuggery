@@ -13,7 +13,7 @@
 
 `shift` on a short array is fast too. It only hurts when the array is long, and that makes it easy to miss.
 
-Finding what two lists share is the textbook case. `filter` with `includes` is O(n × m). With a `Set` it's O(n + m). Sets can now do it themselves.
+Finding what two lists share is the textbook case. `filter` with `includes` is O(n × m). With a `Set` it's O(n + m). When both lists are sets already, `known.intersection(others)` does the same.
 
 ```ts
 const invited = ['ana', 'bo', 'cy', 'di'];

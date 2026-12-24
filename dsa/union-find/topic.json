@@ -4,7 +4,7 @@
   "depth": "deep",
   "title": "Union-find",
   "summary": "Join groups together, and ask who's in the same one.",
-  "terms": ["disjoint sets"],
+  "terms": ["disjoint sets", "path compression", "union by size"],
   "minutes": 9,
   "problems": [],
   "builds": [

@@ -4,6 +4,7 @@
   "depth": "basics",
   "title": "Hash maps",
   "summary": "Look something up by its key, without searching.",
+  "terms": ["hash table", "collision", "separate chaining", "open addressing", "linear probing"],
   "minutes": 12,
   "problems": ["duplicate-contacts", "popular-tags", "recent-thumbnails"],
   "builds": [

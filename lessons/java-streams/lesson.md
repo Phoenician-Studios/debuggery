@@ -90,6 +90,8 @@ void main() {
 
 Both print the same here. With `parallelStream()`, which splits the work over several threads, the first is a race condition: values can get lost, and the order can change. The second stays correct.
 
+The list from `toList()` can't be changed: `add` and `remove` throw an `UnsupportedOperationException`. When you need one that can, use `collect(Collectors.toCollection(ArrayList::new))`.
+
 ## Optional
 
 `findFirst` returns an `Optional`, because there might be no match. An `Optional` is an object that either holds one value or is empty.

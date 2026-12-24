@@ -9,7 +9,7 @@ Most modern Java code, Spring included, uses unchecked exceptions for nearly eve
 
 ## Closing things
 
-Files, connections and locks have to be closed even when something fails halfway. Put them in the brackets after `try`, and Java closes them for you.
+Files, connections and locks have to be closed even when something fails halfway. Put them in the parentheses after `try`, and Java closes them for you.
 
 ```java
 record Door(String name) implements AutoCloseable {
