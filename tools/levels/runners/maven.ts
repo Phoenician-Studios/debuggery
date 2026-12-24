@@ -1,8 +1,11 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec, type ExecResult } from './exec.ts';
 import { RunnerError, type Runner } from './types.ts';
 
 const supportDir = fileURLToPath(new URL('../support/java/', import.meta.url));
+const jpaSupportDir = fileURLToPath(new URL('../support/java-jpa/', import.meta.url));
 
 interface MavenOptions {
   env?: Record<string, string> | undefined;
@@ -32,7 +35,13 @@ export async function runMavenTests(
 }
 
 export const mavenRunner: Runner = {
-  supportDir,
+  async supportDirs(projectDir) {
+    // The database helpers don't compile in a project without JPA.
+    const pom = await readFile(join(projectDir, 'pom.xml'), 'utf8');
+    return pom.includes('spring-boot-starter-data-jpa')
+      ? [supportDir, jpaSupportDir]
+      : [supportDir];
+  },
   async run(projectDir, env) {
     const { code, output } = await runMavenTests(projectDir, { env });
     return { passed: code === 0, output };

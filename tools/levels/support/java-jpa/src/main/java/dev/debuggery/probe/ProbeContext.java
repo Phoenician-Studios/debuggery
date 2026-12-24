@@ -4,7 +4,7 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 
-/** Gives Probe access to the running application, without the Level's code knowing. */
+/** Gives DatabaseProbe access to the running application, without the Level's code knowing. */
 @AutoConfiguration
 public class ProbeContext implements ApplicationContextAware {
   private static ApplicationContext context;
