@@ -33,5 +33,7 @@ test('plays the first Level from the home page to the explanation', async ({ pag
   await expectNoAxeViolations(page);
 
   await page.goto('/#/progress');
-  await expect(page.getByText(/^1 of \d+ solved$/)).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Practice' }).getByText(/^1 of \d+ solved$/),
+  ).toBeVisible();
 });
