@@ -8,32 +8,32 @@ export type SeatState = 'sold' | 'held' | 'free';
 interface HallProps {
   sold: number;
   held: number;
-  /** Whether to say how many seats each color stands for. */
-  hasKey: boolean;
 }
 
 /** The hall filling up from the front, which is where people pick first. */
-export function Hall({ sold, held, hasKey }: HallProps) {
+export function Hall({ sold, held }: HallProps) {
+  return (
+    <span className="hall" aria-hidden="true">
+      {hallDots(sold, held).map((state, dot) => (
+        <span key={dot} data-seat={state} />
+      ))}
+    </span>
+  );
+}
+
+/** How many seats each color in the hall stands for. */
+export function HallKey({ sold, held }: HallProps) {
   const seats: Record<SeatState, number> = { sold, held, free: seatCount - sold - held };
   return (
-    <>
-      <span className="hall" aria-hidden="true">
-        {hallDots(sold, held).map((state, dot) => (
-          <span key={dot} data-seat={state} />
-        ))}
-      </span>
-      {hasKey && (
-        <p className="system__state hall-key">
-          {(['sold', 'held', 'free'] as const).map((state, i) => (
-            <span key={state}>
-              <i data-seat={state} aria-hidden="true" />
-              {count(seats[state])} {state}
-              {i < 2 && <span className="visually-hidden">, </span>}
-            </span>
-          ))}
-        </p>
-      )}
-    </>
+    <p className="hall-key">
+      {(['sold', 'held', 'free'] as const).map((state, i) => (
+        <span key={state}>
+          <i data-seat={state} aria-hidden="true" />
+          {count(seats[state])} {state}
+          {i < 2 && <span className="visually-hidden">, </span>}
+        </span>
+      ))}
+    </p>
   );
 }
 

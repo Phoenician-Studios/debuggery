@@ -101,6 +101,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
   }
 
   const runName = night === 'second' ? 'Run the second night' : 'Run the evening';
+  const isStale = latest !== undefined && !isSameDesign(design, latest.design);
   const metCount = latest?.result.targets.filter(({ isMet }) => isMet).length ?? 0;
 
   const brief = (
@@ -137,7 +138,7 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
         {whatNext({
           isPassed: meetsTargets(latest),
           isSecond: latest.night === 'second',
-          isStale: !isSameDesign(design, latest.design),
+          isStale,
         })}
       </p>
       <TargetList run={latest} compared={compared} />
@@ -166,13 +167,9 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
         <section className="blueprint__system" aria-labelledby="diagram-heading">
           <h2 id="diagram-heading">
             {latest ? `The system in run ${latest.number}` : 'What the team built'}
+            {isStale && ', before your change'}
           </h2>
-          <SystemDiagram design={latest?.design ?? design} sample={sample} />
-        </section>
-
-        {latest && report && (
-          <section className="replay" aria-labelledby="replay-heading">
-            <h2 id="replay-heading">The evening, minute by minute</h2>
+          {latest && report && (
             <div className="replay__time">
               <button type="button" className="button button--quiet" onClick={replay.toggle}>
                 {replay.isPlaying ? 'Pause' : 'Play'}
@@ -189,6 +186,13 @@ export function TicketSalePage({ store, startEvening = runEvening }: TicketSaleP
                 onChange={(event) => replay.show(Number(event.target.value))}
               />
             </div>
+          )}
+          <SystemDiagram design={latest?.design ?? design} sample={sample} isOutdated={isStale} />
+        </section>
+
+        {latest && report && (
+          <section aria-labelledby="charts-heading">
+            <h2 id="charts-heading">The whole evening</h2>
             <ReplayCharts
               report={report}
               compared={
