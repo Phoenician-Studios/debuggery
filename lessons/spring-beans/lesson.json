@@ -4,8 +4,8 @@
   "order": 1,
   "stage": "a-working-api",
   "title": "Beans and dependency injection",
-  "summary": "Who creates your objects, and how they find each other.",
-  "terms": ["@Autowired"],
-  "minutes": 6,
+  "summary": "What dependency injection is, how Spring does it, and what it costs.",
+  "terms": ["@Autowired", "inversion of control", "application context", "singleton"],
+  "minutes": 9,
   "concepts": ["dependency-injection"]
 }
