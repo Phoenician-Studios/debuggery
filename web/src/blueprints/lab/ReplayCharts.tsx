@@ -61,6 +61,7 @@ export function ReplayCharts<S extends Sample>(props: ReplayChartsProps<S>) {
               marks={marks}
               now={now}
               format={format}
+              clockTime={clockTime}
               times={[shortTime(0), shortTime(end / 2), shortTime(end)]}
             />
           ),
