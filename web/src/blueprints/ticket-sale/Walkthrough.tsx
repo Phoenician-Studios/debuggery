@@ -1,5 +1,6 @@
+import { newsFeedSummary } from '../../interviews/catalog.ts';
 import { PartHeading } from '../../parts/PartHeading.tsx';
-import { lessonHref } from '../../practice/practiceRoute.ts';
+import { interviewHref, lessonHref } from '../../practice/practiceRoute.ts';
 
 /** Shown once a design survives both nights. */
 export function Walkthrough() {
@@ -65,6 +66,12 @@ export function Walkthrough() {
         database that goes down. Here every server is equally fast, and the numbers are made up,
         though they’re the size you’d see in practice. For what to do when the payment company goes
         quiet, read about <a href={lessonHref('system-retries')}>retries</a>.
+      </p>
+      <h3>Now say it out loud</h3>
+      <p>
+        An interviewer gives you one sentence, and no form to fill in. Try the same five steps on
+        another system in the practice interview{' '}
+        <a href={interviewHref(newsFeedSummary.id)}>{newsFeedSummary.title}</a>.
       </p>
     </section>
   );
