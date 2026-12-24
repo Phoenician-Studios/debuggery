@@ -105,7 +105,7 @@ If the promise fails, `use` throws its error, and the error boundary above takes
 
 The promise was made outside the component. Make it inside, and every render makes a new one, which is never ready. In a real application the promise comes from a framework or a library that keeps it, such as Next.js or TanStack Query.
 
-`lazy(() => import('./Editor'))` works with `Suspense` as well. The code for the editor is downloaded when somebody first opens it.
+`lazy(() => import('./Editor'))` works with `Suspense` as well. The code for the editor is downloaded when somebody first opens it. That's **code splitting**, and it keeps the first download small.
 
 ## Three things people see
 

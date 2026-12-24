@@ -6,7 +6,7 @@
   "buildsOn": ["react-effects"],
   "title": "Custom hooks",
   "summary": "Sharing behavior between components, and the rules hooks depend on.",
-  "terms": ["custom hooks"],
-  "minutes": 6,
+  "terms": ["custom hooks", "Rules of Hooks", "debounce", "useRef"],
+  "minutes": 7,
   "concepts": ["state", "effects"]
 }
