@@ -30,8 +30,9 @@ try {
   if (!(error instanceof Error)) throw error;
   console.log(error.name);
   console.log(error.message);
-  const calls = (error.stack ?? '').split('\n').slice(1, 4);
-  for (const call of calls) console.log(call.trim().split(' ').slice(0, 2).join(' '));
+  // Keep only our own three functions, in the order the trace lists them.
+  const calls = (error.stack ?? '').match(/cityOf|labelFor|printLabels/g) ?? [];
+  console.log(calls.join('\n'));
 }
 ```
 
@@ -39,14 +40,14 @@ try {
 Ada, Lyon
 TypeError
 Cannot read properties of undefined (reading 'city')
-at cityOf
-at labelFor
-at printLabels
+cityOf
+labelFor
+printLabels
 ```
 
 Read it aloud as a sentence. Something tried to read `city` from a value that was `undefined`. It happened in `cityOf`, which was called by `labelFor`, which was called by `printLabels`.
 
-The example prints only the names. A real trace also has the place, such as `at cityOf (labels.ts:7:26)`: the file, the line, and the position in that line. Each of these lines is called a **stack frame**.
+The message above comes from Chrome and Node. Firefox and Safari word it differently, and write the trace in a format of their own. The example prints only the names. A real trace also has the place. In Chrome that looks like `at cityOf (labels.ts:7:26)`: the file, the line, and the position in that line. Each of these lines is called a **stack frame**.
 
 ## Which line to open
 
