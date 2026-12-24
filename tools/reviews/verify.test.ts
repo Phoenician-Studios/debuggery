@@ -73,17 +73,22 @@ describe('recordReview', () => {
     [
       'a pull request whose own tests fail',
       ['pull-request/test/lamp.test.ts', 'dim(brightest, 3), 7', 'dim(brightest, 3), 8'],
-      'the tests of proposed should pass',
+      'proposed: its tests should pass',
     ],
     [
       'code that does not type-check',
       ['pull-request/src/lamp.ts', 'by: number)', 'by: string)'],
-      "proposed doesn't type-check",
+      "proposed: it doesn't type-check",
     ],
     [
       'a comment on a line that is not there',
       ['review.json', '"return level - by;"', '"return level;"'],
       'should have this line once, but has it 0 times',
+    ],
+    [
+      'a repeated line that is only there once',
+      ['review.json', '"return level - by;"', '"return level - by;", "isRepeated": true'],
+      'should have this line more than once, but has it 1 times',
     ],
   ])('refuses %s', async (_, [path, from, to], message) => {
     const dir = await copyFixture();
