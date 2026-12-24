@@ -4,8 +4,9 @@ Practice for the parts of coding AI is wearing down: reading, debugging, designi
 
 - **Bug Hunt**: find a real bug in a short program, on a map of stars.
 - **Incidents**: something breaks on a live service, and you work from its logs, data and deploys to the cause.
-- **Labs**: repair a system design and watch a busy night play against it, or answer an open design question.
+- **Labs**: repair a system design and watch a busy night play against it.
 - **Learn**: Lessons from the basics up, data structures and algorithms in three languages, and Problems to write yourself.
+- **Interview practice**: answer interview questions out loud, one at a time or as a whole system design interview.
 
 **Bug Hunt** was the first game: read a short program and a bug report, spend Probes to see what really happened, then name the faulty line and fix it, by writing the fix on JavaScript and TypeScript Levels or picking one. Each Level is also a small real project you can fix in your own editor (the Workbench). See [GLOSSARY.md](GLOSSARY.md) for the terms and [docs/adr](docs/adr) for the decisions.
 
@@ -13,7 +14,7 @@ Practice for the parts of coding AI is wearing down: reading, debugging, designi
 
 ## The home page
 
-`web/src/landing/` is what a new visitor sees at `#/`: a tiny bug to solve, the four ways in, one order from an Incident's logs and two runs of the ticket sale. The last two are copies, because their sources are too large for this page, and `featured.test.ts` compares them. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` is a screenshot of the map without its labels, so take a new one when its look changes.
+`web/src/landing/` is what a new visitor sees at `#/`: a tiny bug to solve, the five ways in, one order from an Incident's logs and two runs of the ticket sale. The last two are copies, because their sources are too large for this page, and `featured.test.ts` compares them. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` is a screenshot of the map without its labels, so take a new one when its look changes.
 
 ## The menu
 
@@ -55,6 +56,8 @@ Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every co
 The first line of every Lesson, and of every data structure and algorithm page, is a definition: a quote with the term in bold, such as `> A **stack** is a collection where the last item added is the first one removed.` Write it so that someone who has read nothing else understands it and could say it in an interview. Use the real term, and get it exactly right. Everything else comes after it, including a story that shows why the idea matters. The rest of the page names each term once, explains it in plain words, and says what the idea costs. The tests refuse a page that starts any other way.
 
 A Lesson's `stage` is one of its Track's Stages in `web/src/lessons/tracks.ts`, and each Stage has a `depth`. Lessons go from the basics to the deep parts and never back. If one uses an idea from another Lesson, list it in `buildsOn`. The tests refuse a Lesson that builds on a later one.
+
+If a Problem is about an algorithm, `approach.md` ends with a "Time and space complexity" section: the question, the question that often comes next, and the answers folded away. Check the answers against `solution.ts`, and say whether the result counts as space.
 
 `pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven, and the Python ones need Python 3.15. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. You don't have to generate anything. A new Lesson folder is enough to put it on the site, and a new Problem also needs a place in `problems/order.json`, which lists them from gentle to hard. The build stops if one is missing.
 
