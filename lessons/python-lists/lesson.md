@@ -129,3 +129,18 @@ Taking a tuple apart into names is called unpacking. Use a tuple for a few value
 `append`, `pop()` and reading by position are fast, however long the list is. `insert(0, …)`, `pop(0)` and `in` get slower as it grows, because Python moves or looks at the items one by one. For a queue use `collections.deque`, and for many `in` checks use a `set`.
 
 [Arrays in Python](/#/dsa/dynamic-array/python) shows how a list grows. Python also has an `array` module and NumPy, for large amounts of numbers of one type.
+
+## Explain it
+
+Answer out loud before you open the points: **what's the difference between a list and a tuple?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Both are ordered sequences that can hold any type.
+- A list can change. A tuple can't after it's created.
+- A tuple can be a key in a dictionary if everything in it is hashable. A list can't.
+- Use a list for a collection that grows, and a tuple for a few values that belong together.
+- A list inside a tuple can still change.
+
+</details>

@@ -125,3 +125,18 @@ void main() {
 - **Always `unlock()` in a `finally`.** `synchronized` does that for you, so prefer it unless you need `tryLock`.
 - **A lock works in one process.** If your application runs on three servers, there are three locks. A rule about shared data belongs in the database.
 - **When something hangs**, run `jstack <pid>`. It prints what each thread is waiting for, and names deadlocks when it finds them.
+
+## Explain it
+
+Answer out loud before you open the points: **the method that changes the data is `synchronized`, and the one that reads it isn't. What can go wrong?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- A lock only works when everyone who touches the data uses it, readers included.
+- The reader can see a change that's half done: one field new, the other still old.
+- It may also go on seeing old values, because without a lock nothing guarantees visibility.
+- Make both methods `synchronized` on the same object.
+- For a single flag, `volatile` is enough.
+
+</details>

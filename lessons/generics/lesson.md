@@ -104,3 +104,18 @@ Add a field to `Recipe`, and TypeScript points at `labels` until it has one too.
 
 - **Types are gone when the code runs.** `parse<User>(text)` checks nothing if all it does is `JSON.parse(text) as User`. It only makes a guess look like a fact. Data from outside needs a real check.
 - **A generic isn't always better.** If you're on your third type parameter, two plain functions are probably easier to read.
+
+## Explain it
+
+Answer out loud before you open the points: **when would you make a function generic, and when wouldn't you?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- When two places have to agree on a type, such as a parameter and the result. The type parameter connects them.
+- With `unknown` instead, the caller would lose the type.
+- A constraint, written with `extends`, says what the type must have at least.
+- If the type parameter appears only once, it connects nothing, and you don't need it.
+- Types are gone when the code runs, so `parse<User>(text)` doesn't check the data.
+
+</details>

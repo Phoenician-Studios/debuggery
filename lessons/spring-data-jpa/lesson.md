@@ -160,3 +160,18 @@ An entity can refer to others, such as an order to its lines. With **lazy loadin
 - Return a record from your API, never the entity. Otherwise every new column shows up in your JSON, and anything in the JSON can end up in your columns.
 - Ask for one page at a time. `findAll(PageRequest.of(0, 20))` works on every repository. Otherwise a page that's fast with 50 rows gets slower with every new one.
 - In production, let a tool such as Flyway change the tables, from scripts you can review. Letting JPA create them is for tests and examples like these.
+
+## Explain it
+
+Answer out loud before you open the points: **you load an entity inside a transaction, change a field and never call `save`. What happens?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- The change is saved. The entity is managed, which means that it's in the persistence context.
+- JPA remembers what it looked like when it was loaded, and compares before the transaction commits. That's dirty checking.
+- It sends an `update` for the entities that changed. Sending the changes is called a flush.
+- After the transaction the entity is detached, and changes to it aren't saved unless you call `save`.
+- `save` on a detached entity returns the managed one, so keep using what it returns.
+
+</details>

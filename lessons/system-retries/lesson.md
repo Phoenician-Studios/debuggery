@@ -120,3 +120,18 @@ retry-waits
 - **A timeout doesn't mean it didn't happen.** The other side may have done the work and lost only the answer. The next lesson is about that.
 
 **Try it:** let only `stock` make three tries, so `orders` and `page` call the layer below once. How many calls does the database get now, and how many would it get with four layers that all retry?
+
+## Explain it
+
+Answer out loud before you open the points: **a service that you call gets very slow. How do you keep it from taking your site down?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Set a timeout on every call. Without one, waiting requests use up every place on your server.
+- Retry only what could work next time, such as a timeout or a 503, and only in one layer.
+- Wait longer after each try, and add a random amount. That's exponential backoff with jitter.
+- Limit all retries together with a retry budget, or they become a retry storm.
+- A request that timed out may still have worked, so repeating it has to be safe.
+
+</details>

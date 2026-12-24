@@ -68,17 +68,22 @@ You won't always need every step. When the stack trace points straight at a typo
 
 Now try it on a real one. [Bug Hunt](/#/bug-hunt) starts with an easy bug, and each one comes with a report, code you can look inside, and tests that tell you whether your fix works.
 
+## Telling the story
+
+Interviewers often ask about a difficult bug. They want to hear how you think, and the steps above are a good order to tell it in: what people saw, how you made it happen, what you suspected and ruled out, the cause, the fix, and what keeps it from coming back. Spend most of the time in the middle, on the explanations that turned out to be wrong and how you found that out.
+
 ## Explain it
 
-Answer out loud before you open the points: **you've fixed a bug. What do you do before you call it done?**
+Answer out loud before you open the points: **tell me about a difficult bug that you fixed.**
 
 <details>
 <summary>What a good answer covers</summary>
 
-- A regression test that failed before the fix and passes after it.
-- The original steps, tried again by hand if that's possible.
-- All the other tests, because the fix can break something else.
-- A search for the same mistake in other places.
-- In the pull request: what the cause was, how the fix corrects it, and how you checked.
+- Pick a real one, and say in a sentence what people saw and why it mattered.
+- Say how you reproduced it, or what you did when you couldn't.
+- Go through your hypotheses: what each predicted, and how you ruled it out. That's the part that shows how you think.
+- Name the cause and the fix, and how you knew that it was the cause.
+- End with what changed afterwards, such as a test, an alert or a check in review.
+- Say what you did yourself, and keep it to two or three minutes.
 
 </details>
