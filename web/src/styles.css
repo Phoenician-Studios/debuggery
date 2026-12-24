@@ -243,11 +243,18 @@ main {
   display: none;
 }
 
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  padding: 1rem 1.5rem 1.5rem;
+}
+
 .site-footer__links {
   display: flex;
-  justify-content: flex-end;
   gap: 1.5rem;
-  padding: 1rem 1.5rem 1.5rem;
+  margin-left: auto;
 }
 
 .site-footer__links a {
@@ -270,7 +277,7 @@ main {
     padding: 0 1.25rem;
   }
 
-  .site-footer__links {
+  .site-footer {
     padding-inline: 1.25rem;
   }
 
@@ -328,9 +335,12 @@ main {
   }
 
   .site-header[data-workspace='false'] ~ main:last-child,
-  main:has(.solved):last-child,
-  .site-footer {
+  main:has(.solved):last-child {
     padding-bottom: var(--menu-height);
+  }
+
+  .site-footer {
+    padding-bottom: calc(var(--menu-height) + 1.5rem);
   }
 }
 

@@ -14,7 +14,7 @@ The site has about 300 things to read, solve and answer. Somebody with an interv
 4. The last day of a plan longer than a day has nothing new. It repeats the questions marked to see again, then the ones not answered yet, then the rest. If there's time left, it leads to the practice of earlier days that's still open.
 5. Where the site has too little for a job, the plan is shorter and says so. It also names what interviewers ask about that the site doesn't have.
 6. The plan ticks off what the browser already knows is done. It saves only the four choices, in the browser. The days have numbers and no dates, so a missed day waits without a comment.
-7. Somebody with a plan sees a link to it in the header of every page, until they remove the plan. The pages themselves don't know about it.
+7. Somebody with a plan sees a link to it in the header and at the end of every page, until they remove the plan. The pages themselves don't know about it.
 8. There's no score, streak or reminder, and the page promises no result.
 
 ## Consequences

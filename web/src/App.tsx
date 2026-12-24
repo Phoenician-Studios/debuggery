@@ -88,6 +88,7 @@ function Site() {
   if (view !== lastView) setLastView(view);
   useEffect(() => saveLastView(store, lastView), [store, lastView]);
   const isLanding = isHome(address);
+  const hasPlan = loadChoice(store) !== null;
   useEffect(() => {
     // Most people go from the home page to the map, so have it ready. If this fails, opening the map
     // tries again.
@@ -101,7 +102,7 @@ function Site() {
           address={address}
           bugHuntHref={viewHrefs[lastView]}
           session={account.session}
-          hasPlan={loadChoice(store) !== null}
+          hasPlan={hasPlan}
         />
       </FallbackBoundary>
       <main>
@@ -112,7 +113,7 @@ function Site() {
         </LoadBoundary>
       </main>
       <FallbackBoundary fallback={null}>
-        <SiteFooter address={address} />
+        <SiteFooter address={address} hasPlan={hasPlan} />
       </FallbackBoundary>
     </>
   );
