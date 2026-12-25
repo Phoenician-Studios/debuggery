@@ -1,8 +1,12 @@
 > To **reproduce** a bug is to make it happen again on purpose, with steps that you can repeat.
 
-Do this before anything else. While you look for the cause, those steps let you try things and see what changes. At the end, they tell you whether the bug is gone.
+When debugging software, your first goal should be to reproduce the issue. Being able to do so consistently gives you a reliable way to investigate its cause, validate your assumptions, and verify that your fix works.
 
-A useful bug report has three parts. When one is missing, ask for it.
+However, reproducing an issue isn't always as simple as following a customer's reported steps. Differences in application state, data, configuration, and execution timing can all influence whether a bug occurs.
+
+## Start with the bug report
+
+Most investigations begin with someone else's description of the problem, so a good one saves you a lot of time. A useful report has three parts:
 
 | Part               | The question it answers         | Example                                   |
 | ------------------ | ------------------------------- | ----------------------------------------- |
@@ -10,9 +14,11 @@ A useful bug report has three parts. When one is missing, ask for it.
 | Expected result    | What should have happened?      | A pace, or a note that there are no runs  |
 | Actual result      | What happened, word for word?   | "Your average pace is NaN minutes per km" |
 
-## Use what they used
+If a part is missing, ask for it before you start reading code. Without the expected result, you can't tell a bug from a misunderstanding of the feature, and without the exact wording of the actual result, you can't be sure that the failure you reproduce is the one that was reported.
 
-The report above comes from a running app. This is the function behind that page, tried the way its author probably tried it.
+## Recreate the same conditions
+
+The report above comes from a running app. This is the function that calculates the average pace, called with the kind of input its author would naturally have tried:
 
 ```ts
 interface Run {
@@ -42,17 +48,17 @@ console.log(
 6.4
 ```
 
-That works, and it proves very little, because it isn't what the person with the problem did. They signed up today, so they have no runs. Add this line to the example and run it:
+The result is correct, but it says nothing about the reported problem, because the conditions are different. The customer signed up today, so their list of runs is empty. To recreate that situation, add this line to the example and run it:
 
 `console.log(minutesPerKm([]));`
 
-It prints `NaN`, which is what they saw. Dividing 0 by 0 gives `NaN`, short for "not a number". The bug is reproduced, and the steps fit in one line.
+It prints `NaN`, short for "not a number", which is what JavaScript returns when you divide 0 by 0. This matches the report, and it also narrows the investigation: the bug appears without the app, an account or a network connection, so its cause has to be in this function and the data it receives.
 
-## Make it smaller
+## Reduce it to the smallest example
 
-A real failure often comes with a lot of data. Remove whatever the bug doesn't need, checking each time that it still fails. What's left is a **minimal reproducible example**: the smallest input and the least code that still show the bug.
+Failures in real systems usually come with unrelated detail, such as a large data set or several services working together. That detail slows down every attempt and leaves you with more code to search, so remove one thing at a time and check that the code still fails in the same way. If the error changes, you may have found a different bug, so put back what you removed last. What remains is a **minimal reproducible example**: the smallest input and the least code that still show the bug.
 
-Here, a page with four members crashes. Trying them one at a time shows which one matters.
+In the next example, a page that lists four members crashes. Calling the function with each name separately shows which one is responsible.
 
 ```ts
 function initials(name: string): string {
@@ -78,18 +84,20 @@ for (const name of ['Ada Moreno', 'li wei', 'Sam  Okafor', 'Noor']) {
 "Noor" gives N
 ```
 
-The third name has two spaces in the middle, so `split` returns an empty string between them, and an empty string has no first character. Now the example is one short name, and the cause is almost visible.
+The third name has two consecutive spaces, so `split` returns an empty string between them, and an empty string has no first character to capitalize. A crash that affected a whole page now comes down to one function and one short name, which makes the cause much easier to see. The same example can later become a [regression test](/#/lessons/debug-regression-test).
 
-## When it won't happen for you
+## When you can't reproduce it
 
-If the same steps work on your machine, something is different between you and the person who reported it. Compare one thing at a time:
+If the same steps work on your machine, at least one condition is different for the person who reported the problem. The logs from the time of the failure often show which one. If they don't, compare the two situations one condition at a time:
 
-- **The data.** Their account, their settings, an empty list, a very long name.
-- **The version.** What they're running may be older or newer than your copy.
-- **The environment.** Another browser, phone, operating system, language or time zone.
-- **The timing.** Two clicks in a row, a slow network, two people at once, the end of the month.
+- **Data and state.** Their account may hold something that yours doesn't, such as an empty list, a very long name or a record that predates the current validation rules. An expired session or a stale cache matters too. If you're allowed to, test with a copy of their data that has the personal details removed.
+- **Version.** They may be running an older or a newer release than yours.
+- **Configuration.** The browser, operating system, language, time zone and feature flags can all change how the same code behaves.
+- **Timing.** Double clicks, slow networks and simultaneous requests change the order in which things happen, and some bugs depend on the date.
 
-A bug that only shows up some of the time is called **intermittent**, and a test that does that is called **flaky**. It still has a cause. Something you haven't controlled yet, usually timing or order, changes between two runs. Repeat the steps many times and write down what was different when it failed.
+A bug that occurs only some of the time is called **intermittent**, and a test that both passes and fails without any change to the code is called **flaky**. They can look random, but they usually depend on a condition that you don't control yet, such as timing or order. Run the steps many times, record what was different whenever they failed, and try to force that condition, for example by delaying a response on purpose.
+
+If you still can't reproduce the bug, add logging that would explain the next occurrence, and be open about the fact that the cause is unknown. Releasing a fix that you can't verify is a risk, because if the reports stop, you won't know whether you solved the problem or the conditions simply haven't come up again.
 
 ## Explain it
 
@@ -98,10 +106,10 @@ Answer out loud before you open the points: **a customer reports a bug and you c
 <details>
 <summary>What a good answer covers</summary>
 
-- Get the exact steps, the expected result and the actual result, with the error message or a screenshot.
-- Look for what differs: data, version, environment and timing.
-- Use their data, or a safe copy of it, instead of your own.
-- Check the logs from the time it happened.
-- If it still can't be reproduced, add logging that would explain the next failure. Don't ship a guess as a fix.
+- Get the exact steps, the expected result and the actual result, including the error message or a screenshot.
+- Check the logs from the time of the failure.
+- Compare the conditions one at a time: data and state, version, configuration and timing.
+- Test with a copy of the customer's data, without the personal details, instead of your own account.
+- If you still can't reproduce it, add logging that would explain the next occurrence. Don't release a guess as a fix, because you couldn't verify it.
 
 </details>
