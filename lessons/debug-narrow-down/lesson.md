@@ -1,10 +1,14 @@
-> To **isolate** a bug is to narrow down where it can be until one small piece of code is left. The fastest way is usually a **binary search**: check a point halfway, and keep only the half that has the bug.
+> **Isolating a bug** is the process of ruling out the parts of a system that work correctly, until only the part that causes the failure is left.
 
-Reading a program from top to bottom takes longer the bigger it gets. Halving barely does. With 1,000 places to look, 10 checks are enough, because 1,000 halved ten times is less than 1.
+When a bug could be anywhere in a large codebase, reading the code from top to bottom isn't practical, and it takes longer with every feature that you add. It's faster to check a point halfway, and discard the half that can't contain the bug. This is a **binary search**, and it hardly slows down as a system grows: 1,000 possible places take about 10 checks, because halving 1,000 ten times leaves less than one.
 
-## Check the middle
+The difficult part is knowing what the right value is at the point you check. Work it out before you look. Once you've seen the actual value, it's easy to convince yourself that it's correct.
 
-Data often passes through several steps. This program should print the total distance of three different runs, 5, 8 and 5 km. The answer should be 18.
+## Check the data halfway
+
+A running club imports its members' runs from a file. One member recorded three runs, of 5, 8 and 5 km, and reports that the page shows a total of 13 km instead of 18.
+
+The program handles the file in four steps. It splits the text into lines, converts each line to a run, removes runs that were imported twice, and adds up the distances. A check after the second step divides the work in half:
 
 ```ts
 interface Run {
@@ -33,15 +37,15 @@ halfway: [ { id: 1, km: 5 }, { id: 2, km: 8 }, { id: 3, km: 5 } ]
 total: 13
 ```
 
-Four steps, and the total is wrong. The halfway point is after `toRuns`. There, all three runs are present and correct, so the first two steps are fine and you don't have to read them. Only `withoutRepeats` and `totalKm` are left.
+Halfway through, all three runs are present and their distances are right. The first two steps work, so you don't have to read them, and the bug has to be in `withoutRepeats` or `totalKm`.
 
-One more check, after `withoutRepeats`, finds it: only two runs come out. It compares `km` where it should compare `id`, so two different runs of 5 km count as one.
+One more check, between those two, shows that `withoutRepeats` returns only two runs. It compares the distance of each run instead of its `id`, so it treats two different runs of 5 km as the same one.
 
-Each check only works if you know what the right value is at that point. Work that out before you look. Otherwise it's easy to believe that whatever you see is right.
+## Search through earlier versions
 
-## Search through time
+When a feature worked last month and fails today, something changed in between. The commits are in order, so you can search your project's history in the same way: test the version halfway between one that works and one that doesn't, and continue with the half in which it broke.
 
-If something worked last month and doesn't today, some change broke it. The changes are in order, so you can halve them as well.
+In this example, change 618 of 1,000 introduced the bug. Each check asks whether the version in the middle already has it.
 
 ```ts
 function firstBad(changes: number, isBad: (change: number) => boolean): number {
@@ -69,15 +73,23 @@ checked 10 of 1000 changes
 first bad change: 618
 ```
 
-Git has this built in. You start with `git bisect start`, mark the current version with `git bisect bad`, and mark an old one that worked with `git bisect good` and its commit. Git then takes you to the commit in the middle. You try it, answer `good` or `bad`, and repeat until Git names the first bad commit. `git bisect reset` takes you back to where you were.
+Git has this search built in, and does the arithmetic for you:
 
-This works when there is one point where good turned into bad. If the bug comes and goes, a single check can send you to the wrong half, so make it happen reliably first.
+1. `git bisect start` begins the search.
+2. `git bisect bad` marks the current version as broken.
+3. `git bisect good <commit>` marks an earlier commit that worked, and Git checks out one in the middle.
+4. Test that version and answer `git bisect good` or `git bisect bad`. Repeat until Git names the first bad commit.
+5. `git bisect reset` returns you to where you started.
 
-## Other ways to halve
+The result is a single commit, which is usually small enough to read in full.
 
-- **The input.** Remove half of the file. If it still fails, throw that half away. If it doesn't, put it back and remove the other half.
-- **The code.** Replace one part with a fixed answer that you know is right. If the bug is still there, it isn't in that part.
-- **The system.** Call the server directly, without the page. If its answer is right, look at the page.
+The search assumes that there's one point where the behavior went from good to bad. If the bug is intermittent, a single misleading result sends you into the wrong half, so find a way to [reproduce it](/#/lessons/debug-reproduce) reliably first. If no commit turns out to be responsible, look at what else changed, such as the configuration, the data, a dependency or another service.
+
+## Other things you can halve
+
+- **The input.** Remove half of the file that causes the failure. If it still fails, you don't need the half you removed. If it doesn't, put that half back and remove the other one.
+- **The code.** Replace one part with a fixed result that you know is correct. If the bug is still there, that part isn't responsible.
+- **The system.** Send the request straight to the server, without the page. If the response is correct, the problem is in the page.
 
 ## Explain it
 
@@ -86,10 +98,10 @@ Answer out loud before you open the points: **something worked last week and is 
 <details>
 <summary>What a good answer covers</summary>
 
-- First a reliable way to tell whether a version is good or bad, ideally a test.
-- A binary search over the commits, with `git bisect`: about 8 checks instead of 200.
-- It needs one commit known to be good, one known to be bad, and one point where that changed.
-- The commit it names is small, so you can read all of it.
-- If no commit did it, look at what else changed: configuration, data, a dependency or another service.
+- Find a reliable way to tell whether a version is good or bad, ideally an automated test.
+- Run a binary search over the commits with `git bisect`, which takes about 8 checks instead of 200.
+- It needs one commit that's known to work, one that's known to fail, and a single point where that changed.
+- The commit it names is usually small, so you can read all of it.
+- If no commit is responsible, look at what else changed: configuration, data, a dependency or another service.
 
 </details>
