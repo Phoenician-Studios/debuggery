@@ -1,7 +1,10 @@
 import type { ColoredLine } from '../code/coloredLine.ts';
 import { CodeViewer } from '../code/CodeViewer.tsx';
+import { DiffView } from '../code/DiffView.tsx';
+import type { FileDiff } from '../code/fileDiff.ts';
 import { FileTab } from '../code/FileTab.tsx';
 import { Output } from '../code/Output.tsx';
+import type { ReactNode } from 'react';
 import { splitImports } from './imports.ts';
 import type { ProjectFile } from './lesson.ts';
 
@@ -15,7 +18,7 @@ interface ProjectExampleProps {
 /** An example in several files, one under the other, with the result of running it. */
 export function ProjectExample({ label, files, output }: ProjectExampleProps) {
   return (
-    <section className="example" aria-label={label}>
+    <ExampleWithResult label={label} output={output}>
       {files.map(({ name, colored }) => (
         <figure key={name} className="code-file">
           <figcaption>
@@ -24,6 +27,35 @@ export function ProjectExample({ label, files, output }: ProjectExampleProps) {
           <FileContents label={`${label}, ${name}`} lines={colored} />
         </figure>
       ))}
+    </ExampleWithResult>
+  );
+}
+
+interface ChangedExampleProps {
+  label: string;
+  diff: FileDiff;
+  output: string;
+}
+
+/** What changes in the example before it, with the result of running that again. */
+export function ChangedExample({ label, diff, output }: ChangedExampleProps) {
+  return (
+    <ExampleWithResult label={label} output={output}>
+      <DiffView diff={diff} />
+    </ExampleWithResult>
+  );
+}
+
+interface ExampleWithResultProps {
+  label: string;
+  output: string;
+  children: ReactNode;
+}
+
+function ExampleWithResult({ label, output, children }: ExampleWithResultProps) {
+  return (
+    <section className="example" aria-label={label}>
+      {children}
       <div className="console">
         <p className="console__label">Result</p>
         <Output text={output} />
@@ -32,7 +64,7 @@ export function ProjectExample({ label, files, output }: ProjectExampleProps) {
   );
 }
 
-/** A file's code. Its imports are folded, because on a phone they can fill the first screen. */
+/** A file's code. Many imports are folded, because on a phone they can fill the first screen. */
 function FileContents({ label, lines }: { label: string; lines: readonly ColoredLine[] }) {
   const { imports, importCount, code, linesBeforeCode } = splitImports(lines);
   return (

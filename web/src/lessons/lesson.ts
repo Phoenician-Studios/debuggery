@@ -1,8 +1,10 @@
 import { marked, Renderer, type Token, type Tokens } from 'marked';
 import type { ColoredLine } from '../code/coloredLine.ts';
+import type { FileDiff } from '../code/fileDiff.ts';
 import { sectionHeadingId, sectionIdOf, type PageSection } from '../contents/sections.ts';
 import { colorCode } from '../editor/colorCode.ts';
 import type { CodeLanguage } from '../editor/languages.ts';
+import { changeFile } from './changeFile.ts';
 
 export type TextPart =
   /** `sections` are the second-level headings in the text. */
@@ -11,7 +13,7 @@ export type TextPart =
   | { kind: 'example'; code: string; colored: ColoredLine[]; output: string };
 
 /** How the examples of a lesson are written. */
-interface ExampleFormat {
+export interface ExampleFormat {
   /** What their code blocks are marked with. */
   codeBlock: string;
   language: CodeLanguage;
@@ -21,10 +23,13 @@ interface ExampleFormat {
 export type NamedPart =
   { kind: 'walkthrough'; name: string } | { kind: 'experiment'; name: string };
 
-/** A file of an example that's laid out like a project, such as `TrailController.java`. */
-export interface ProjectFile {
+export interface SourceFile {
   name: string;
   code: string;
+}
+
+/** A file of an example that's laid out like a project, such as `TrailController.java`. */
+export interface ProjectFile extends SourceFile {
   colored: ColoredLine[];
 }
 
@@ -35,22 +40,33 @@ export interface ProjectPart {
   /** The results of its tests, or each call to it with the result under it. */
   output: string;
   /** The code that starts and calls the files, for CI. The build leaves it out of the page. */
-  hidden?: string;
+  hidden?: SourceFile[];
 }
 
-export type LessonPart = TextPart | ProjectPart | NamedPart;
+/** The project before it with one change, such as a wrong line and the right one. */
+export interface ChangePart {
+  kind: 'change';
+  diff: FileDiff;
+  output: string;
+  /** The whole project with the change made, for CI. The build leaves it out of the page. */
+  project?: SourceFile[];
+}
+
+export type LessonPart = TextPart | ProjectPart | ChangePart | NamedPart;
 
 const namedKinds: readonly NamedPart['kind'][] = ['walkthrough', 'experiment'];
 
 const isCode = (token: Token | undefined, language: string): token is Tokens.Code =>
   token?.type === 'code' && (token as Tokens.Code).lang === language;
 
-/** The name of the block with the code that runs a project example and isn't on the page. */
-const hiddenName = 'hidden';
+/**
+ * Marks a block whose code isn't on the page. On its own, it's the code that runs a project
+ * example. With a name after it, it's a file that the others import, such as `hidden api.ts`.
+ */
+export const hiddenMark = 'hidden';
 
-interface NamedBlock {
-  name: string;
-  code: string;
+interface NamedBlock extends SourceFile {
+  isHidden: boolean;
 }
 
 /** The blocks from here on that have a name, such as one marked `java Trail.java`. */
@@ -59,9 +75,10 @@ function namedBlocksFrom(tokens: readonly Token[], start: number, codeBlock: str
   for (const token of tokens.slice(start)) {
     if (token.type !== 'code') break;
     const { lang = '', text } = token as Tokens.Code;
-    const [language, name] = lang.split(' ');
+    const [language, name, hiddenName = hiddenMark] = lang.split(' ');
     if (language !== codeBlock || !name) break;
-    blocks.push({ name, code: text });
+    const isHidden = name === hiddenMark;
+    blocks.push({ name: isHidden ? hiddenName : name, code: text, isHidden });
   }
   return blocks;
 }
@@ -71,16 +88,28 @@ function projectOf(
   output: string,
   language: CodeLanguage,
 ): ProjectPart {
-  const hidden = blocks.find(({ name }) => name === hiddenName);
   const files = blocks
-    .filter((block) => block !== hidden)
+    .filter(({ isHidden }) => !isHidden)
     .map(({ name, code }) => ({ name, code, colored: colorCode(code, language) }));
-  return {
-    kind: 'project',
-    files,
-    output,
-    ...(hidden && { hidden: hidden.code }),
-  };
+  const hidden = blocks
+    .filter(({ isHidden }) => isHidden)
+    .map(({ name, code }) => ({ name, code }));
+  return { kind: 'project', files, output, ...(hidden.length > 0 && { hidden }) };
+}
+
+/** Every file of the last project in these parts, as the changes after it left them. */
+function lastProjectIn(parts: readonly LessonPart[]): readonly SourceFile[] {
+  const last = parts.findLast(({ kind }) => kind === 'project' || kind === 'change');
+  if (last?.kind === 'change') return last.project ?? [];
+  if (last?.kind !== 'project') return [];
+  return [...last.files, ...(last.hidden ?? [])].map(({ name, code }) => ({ name, code }));
+}
+
+/** The name of the file that a `diff` block changes. */
+function changedFileOf(token: Token): string | undefined {
+  const [language, name] =
+    token.type === 'code' ? ((token as Tokens.Code).lang ?? '').split(' ') : [];
+  return language === 'diff' ? name : undefined;
 }
 
 const isSectionHeading = (token: Token): token is Tokens.Heading =>
@@ -110,7 +139,9 @@ function proseOf(tokens: Token[]): TextPart {
  * language followed by an `output` block, and code in any other form is refused, so a lesson
  * can't show code that nobody has run. The build does this, because it takes big parsers.
  * An example in several files has a block for each, with the file's name after the language, and one
- * called `hidden` when it needs code to run that a reader shouldn't have to look at.
+ * called `hidden` when it needs code to run that a reader shouldn't have to look at. A `diff` block
+ * after it changes one of its files, with `@@` for the lines between two places, and has the output
+ * of the changed example under it.
  * A `walkthrough` block holds the name of a drawing, and an `experiment` block that of an experiment.
  */
 export function parseLesson(
@@ -140,7 +171,9 @@ export function parseLesson(
     }
     const blocks = namedBlocksFrom(tokens, index, codeBlock);
     const output = tokens[index + Math.max(blocks.length, 1)];
-    const hasCode = isCode(token, codeBlock) || blocks.some(({ name }) => name !== hiddenName);
+    const changedFile = changedFileOf(token);
+    const hasCode =
+      isCode(token, codeBlock) || changedFile || blocks.some(({ isHidden }) => !isHidden);
     if (!hasCode || !isCode(output, 'output')) {
       throw new Error(
         `Every code block has to be \`${codeBlock}\` with its output after it. This one doesn't:\n${token.raw}`,
@@ -150,6 +183,13 @@ export function parseLesson(
     if (blocks.length > 0) {
       parts.push(projectOf(blocks, output.text, language));
       index += blocks.length;
+      continue;
+    }
+    if (changedFile) {
+      const diff = { path: changedFile, lines: (token as Tokens.Code).text.split('\n') };
+      const project = changeFile(lastProjectIn(parts), diff);
+      parts.push({ kind: 'change', diff, output: output.text, project });
+      index += 1;
       continue;
     }
     parts.push({

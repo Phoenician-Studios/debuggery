@@ -1,85 +1,88 @@
-> A **component** is a JavaScript function that returns a piece of the user interface. React calls it to find out what should be on the screen.
+> A **component** is a JavaScript function that returns a piece of a user interface. React calls it to find out what the page should look like.
 
-You build a page out of components, the way you build a program out of functions: a `Button` inside a `SearchBox` inside a `Page`.
+A component keeps everything about one part of the page together: what it shows, the data it needs and how it reacts to a click. You can use it in several places, test it on its own, and change it without reading the rest of the page. Pages are made by putting components inside other components.
 
-```tsx
-import { render } from '@testing-library/react';
+The code looks like HTML, and it's easy to read it as a template that's filled in once. It's a function, though, and React calls it again whenever its data changes. Much of what surprises people about React follows from that.
 
-function Station() {
-  const name = 'Lakeside';
+A train station has a screen with the next departure. `Departure` describes one train, and `Board` puts it on the page:
+
+```tsx Departure.tsx
+export function Departure() {
+  const destination = 'Lakeside';
   const minutes = 4;
+
   return (
-    <section>
-      <h2>{name}</h2>
-      <p>Next train in {minutes} minutes</p>
-    </section>
+    <p>
+      <b>{destination}</b> leaves in {minutes} minutes
+    </p>
   );
 }
+```
 
-const { container } = render(<Station />);
-console.log(container.innerHTML);
+```tsx Board.tsx
+import { Departure } from './Departure';
+
+export function Board() {
+  return (
+    <main>
+      <h1>Departures</h1>
+      <Departure />
+    </main>
+  );
+}
+```
+
+```tsx hidden
+import { html, open } from '../page';
+import { Board } from './Board';
+
+await open(<Board />, html);
 ```
 
 ```output
-<section><h2>Lakeside</h2><p>Next train in 4 minutes</p></section>
+Open the page
+  HTML:
+    <main>
+      <h1>Departures</h1>
+      <p><b>Lakeside</b> leaves in 4 minutes</p>
+    </main>
 ```
 
-The examples in these lessons run without a browser window. `render`, from Testing Library, puts a component on a page in memory, and `container.innerHTML` shows the HTML that came out. In an app, `createRoot(element).render(<App />)` does that job.
+`<Departure />` is replaced by what the function returned, so the browser only gets ordinary HTML. The other React lessons show their results in the same way: each step a visitor takes, with the page after it. An application starts React once, usually in a file called `main.tsx`, with `createRoot(element).render(<Board />)`.
 
 ## What JSX is
 
-The part that looks like HTML is **JSX**, an extension of JavaScript's syntax. A build tool turns each tag into a function call that returns an ordinary object, called a **React element**. It describes what you want to see.
+The part that looks like HTML is **JSX**, a syntax extension for JavaScript. Browsers don't understand it, so a build tool turns every tag into a function call. The call returns a plain object, called a **React element**, which describes what you want to see:
 
 ```tsx
-const element = <h2 className="title">Lakeside</h2>;
+const element = <h1 className="title">Departures</h1>;
 
-console.log(element.type);
-console.log(element.props);
+console.log('Type:', element.type);
+console.log('Props:', element.props);
 ```
 
 ```output
-h2
-{ className: 'title', children: 'Lakeside' }
+Type: h1
+Props: { className: 'title', children: 'Departures' }
 ```
 
 Since JSX is JavaScript, a few rules follow:
 
-- **Curly braces** hold any expression: `{name}`, `{minutes * 60}`, `{formatTime(date)}`. An `if` isn't an expression, so it can't go inside.
-- **Names come from JavaScript.** It's `className` and `htmlFor`, because `class` and `for` already mean something else, and `onClick` with a capital.
-- **One element comes back.** To return several side by side, wrap them in `<>…</>`, a **fragment**, which adds nothing to the page.
-- **Capitals matter.** `<Station />` is your component. `<station />` would be an unknown HTML tag.
+- **Curly braces hold an expression**, such as `{name}` or `{formatTime(date)}`. An `if` is a statement, so it can't go inside. React escapes the text you put there, so a name that contains `<script>` shows up as text and never runs.
+- **Attributes have JavaScript names.** It's `className` and `htmlFor`, because `class` and `for` are reserved words, and `onClick` with a capital letter.
+- **A component returns one element.** To return several side by side, wrap them in `<>…</>`, called a **fragment**, which adds nothing to the page.
+- **Capital letters matter.** `<Departure />` is your component, and `<departure />` would be an unknown HTML tag.
 
-## You say what, React does the how
+## From elements to the page
 
-Without React, you'd write the steps: find the paragraph, change its text, remove the old button. With React, you describe how the screen looks for the current data, and React works out the steps. That's what **declarative** means.
+Without a library, you change a page step by step: find the paragraph, replace its text, remove the old button. The more a page can do, the harder it gets to know which steps bring it from one situation to the next. In React, you write down how the page looks for the current data, and React works out the steps. That approach is called **declarative**.
 
-```tsx
-import { render } from '@testing-library/react';
+React does it in two phases:
 
-function Board({ minutes }: { minutes: number }) {
-  return (
-    <p>
-      <b>Lakeside</b> in {minutes} minutes
-    </p>
-  );
-}
+1. **Rendering** means that React calls your components and gets a new set of elements. People often call these objects the **virtual DOM**.
+2. Then it compares them with the elements from last time, which is called **reconciliation**, and changes only what's different on the page. When 4 minutes become 3, React replaces that one piece of text. The heading, the scroll position and whatever someone has typed into a field stay as they are.
 
-const { container, rerender } = render(<Board minutes={4} />);
-const name = container.querySelector('b');
-
-rerender(<Board minutes={3} />);
-console.log(container.textContent);
-console.log(name === container.querySelector('b'));
-```
-
-```output
-Lakeside in 3 minutes
-true
-```
-
-**Rendering** means that React calls your components. It then compares the new elements with the ones from last time, and changes only what's different on the page. The `<b>` is still the same one, because nothing about it changed. The description that React compares is often called the **virtual DOM**, and the comparison is **reconciliation**.
-
-React may call a component many times, so a component should be **pure**: the same input gives the same result, and it changes nothing outside itself. Loading data or starting a timer doesn't belong in the function's body.
+React decides when to call a component, and it may do so more often than you expect. That's why a component has to be **pure**: with the same input it returns the same result, and it changes nothing outside itself. Sending a request or starting a timer doesn't belong in the body of the function. [Effects](/#/lessons/react-effects) shows where it goes.
 
 ## Explain it
 
@@ -88,7 +91,7 @@ Answer out loud before you open the points: **what is JSX, and what happens to i
 <details>
 <summary>What a good answer covers</summary>
 
-- A syntax that lets you write elements in JavaScript in a way that looks like HTML. Browsers don't understand it.
+- A syntax extension that lets you write elements in JavaScript in a way that looks like HTML. Browsers don't understand it.
 - A build tool turns it into function calls that return React elements, which are plain objects.
 - React compares those with the previous ones and updates only the parts of the page that changed.
 - Expressions go in curly braces, and attributes use JavaScript names such as `className`.

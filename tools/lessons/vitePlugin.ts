@@ -9,9 +9,15 @@ const request = '/lesson.md?parts';
 
 /** Leaves out the code that runs an example but isn't on the page. */
 function asShown(part: LessonPart): LessonPart {
-  if (part.kind !== 'project') return part;
-  const { kind, files, output } = part;
-  return { kind, files, output };
+  if (part.kind === 'project') {
+    const { kind, files, output } = part;
+    return { kind, files, output };
+  }
+  if (part.kind === 'change') {
+    const { kind, diff, output } = part;
+    return { kind, diff, output };
+  }
+  return part;
 }
 
 /**

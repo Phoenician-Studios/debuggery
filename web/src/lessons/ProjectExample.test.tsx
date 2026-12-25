@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { colorCode } from '../editor/colorCode.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
-import { ProjectExample } from './ProjectExample.tsx';
+import { ChangedExample, ProjectExample } from './ProjectExample.tsx';
 
 afterEach(cleanup);
 
@@ -33,20 +33,36 @@ describe('ProjectExample', () => {
   });
 
   it("folds a file's imports, and counts its lines from the top all the same", async () => {
-    const code = ['import java.util.List;', 'import java.util.Map;', '', 'class Trails {}'].join(
-      '\n',
-    );
+    const names = ['List', 'Map', 'Optional', 'Set'];
+    const imports = names.map((name) => `import java.util.${name};`);
+    const code = [...imports, '', 'class Trails {}'].join('\n');
     const { container } = render(
       <ProjectExample label="Example 1" files={[file('Trails.java', code)]} output="1" />,
     );
     const viewer = screen.getByRole('group', { name: 'Example 1, Trails.java' });
     expect(viewer.textContent).toBe('class Trails {}\n');
-    expect(viewer.style.getPropertyValue('--lines-before')).toBe('3');
-    const imports = container.querySelector('details');
-    expect(imports).not.toHaveAttribute('open');
-    await userEvent.click(screen.getByText('2 imports'));
-    expect(imports).toHaveAttribute('open');
-    expect(imports).toHaveTextContent('import java.util.Map;');
+    expect(viewer.style.getPropertyValue('--lines-before')).toBe('5');
+    const folded = container.querySelector('details');
+    expect(folded).not.toHaveAttribute('open');
+    await userEvent.click(screen.getByText('4 imports'));
+    expect(folded).toHaveAttribute('open');
+    expect(folded).toHaveTextContent('import java.util.Map;');
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('ChangedExample', () => {
+  it('shows what changes in which file, and then the result', async () => {
+    const lines = ['   <ul>', '-    <li key={index}>', '+    <li key={id}>'];
+    const { container } = render(
+      <ChangedExample label="Example 3" diff={{ path: 'Inbox.tsx', lines }} output="Page: Ana" />,
+    );
+    const example = within(screen.getByRole('region', { name: 'Example 3' }));
+    expect(example.getByText('Inbox.tsx')).toBeInTheDocument();
+    const [, removed, added] = example.getAllByRole('listitem');
+    expect(removed).toHaveTextContent('Removed: <li key={index}>');
+    expect(added).toHaveTextContent('Added: <li key={id}>');
+    expect(example.getByText('Page: Ana')).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 });
