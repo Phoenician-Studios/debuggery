@@ -100,4 +100,28 @@ describe('stepPrinter', () => {
       '  (nothing happens)',
     ]);
   });
+
+  it('can show something else than the text of the page', async () => {
+    const printed: unknown[] = [];
+    vi.spyOn(console, 'log').mockImplementation((line) => printed.push(line));
+    let shown = ['Width: 200 pixels', 'Focus: nothing'];
+    const step = stepPrinter(
+      () => Promise.resolve(shown),
+      (before, now) => now.filter((line) => !before.includes(line)),
+    );
+    await step('Open the page', async () => undefined);
+    await step('Press Tab', async () => {
+      shown = ['Width: 200 pixels', 'Focus: button "Save"'];
+    });
+    await step('Press a', async () => undefined);
+    expect(printed).toEqual([
+      'Open the page',
+      '  Width: 200 pixels',
+      '  Focus: nothing',
+      'Press Tab',
+      '  Focus: button "Save"',
+      'Press a',
+      '  (nothing happens)',
+    ]);
+  });
 });

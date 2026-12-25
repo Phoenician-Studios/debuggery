@@ -1,6 +1,8 @@
 > The **cascade** is the algorithm that decides which value a CSS property gets when several rules set it for the same element.
 
-It compares the rules step by step, and stops at the first step where one of them wins:
+On a real page, your rules meet those of the browser, a library and other people on your team. When a change has no effect, a different rule has won, and the cascade tells you which one and why. Without it, people try stronger selectors and `!important` until the change shows, and the next person has to be stronger still.
+
+The browser compares the rules in this order, and stops at the first step that has a winner:
 
 1. **Origin and importance.** Your styles win over the browser's own. `!important` wins over normal rules.
 2. **Inline styles.** A `style` attribute wins over any selector.
@@ -10,62 +12,130 @@ It compares the rules step by step, and stops at the first step where one of the
 
 ## Specificity
 
-**Specificity** is three counts, compared from left to right:
+A wildlife park has a menu with gray links. "Tickets" should stand out, so somebody adds a rule for it at the end of the stylesheet:
+
+```html park.html
+<nav class="menu">
+  <a class="link" href="/animals">Animals</a>
+  <a class="link highlight" href="/tickets">Tickets</a>
+</nav>
+```
+
+```css park.css
+.menu .link {
+  color: gray;
+}
+
+.highlight {
+  color: teal;
+}
+```
+
+```ts hidden
+import { color, open } from '../page';
+
+await open([color('Color of "Tickets"', '[href="/tickets"]', ['gray', 'teal', 'crimson'])]);
+```
+
+```output
+Open the page
+  Color of "Tickets": gray
+```
+
+The new rule comes last and still loses, because the browser compares the specificity before the order. **Specificity** is three counts:
 
 - ids, such as `#top`
 - classes, attributes and pseudo-classes, such as `.link`, `[href]` and `:hover`
 - elements and pseudo-elements, such as `a` and `::before`
 
-So `.menu .link` is (0, 2, 0) and `#top a` is (1, 0, 1). The counts aren't added up. One id wins over any number of classes.
+`.menu .link` has two classes, which is written as (0, 2, 0). `.highlight` is (0, 1, 0). The counts are compared from left to right and never added up, so a single id, (1, 0, 0), wins over any number of classes.
 
-```ts
-document.body.innerHTML = '<nav id="top" class="menu"><a class="link">Home</a></nav>';
-const style = document.createElement('style');
-document.head.append(style);
+You could give the new rule a second class as well. It's better to make the old one simpler, because every rule that comes after it would need the same trick:
 
-function winner(name: string, css: string) {
-  style.textContent = css;
-  const link = document.querySelector('a');
-  const isRed = link && getComputedStyle(link).color === 'rgb(255, 0, 0)';
-  console.log(`${name}: ${isRed ? 'red' : 'blue'}`);
-}
-
-winner('same specificity', '.link { color: red } .link { color: blue }');
-winner('two classes, one class', '.menu .link { color: red } .link { color: blue }');
-winner('an id, four classes', '#top a { color: red } .menu .link.link.link { color: blue }');
-winner('a layer, no layer', '@layer base { #top a { color: red } } .link { color: blue }');
-winner('inherited, set', '#top { color: red !important } a { color: blue }');
+```diff park.css
+-.menu .link {
++.link {
+   color: gray;
+ }
 ```
 
 ```output
-same specificity: blue
-two classes, one class: red
-an id, four classes: red
-a layer, no layer: blue
-inherited, set: blue
+Open the page
+  Color of "Tickets": teal
 ```
 
-The last line isn't about specificity. The rule on `#top` doesn't match the link. The link would only **inherit** its color, and an inherited value loses to any rule that matches the element itself, even `* { color: blue }`.
+Both rules now have one class, so the order decides, and the order is something you can see in the file.
 
-Text properties such as `color`, `font-size` and `line-height` are inherited. Properties of the box, such as `margin`, `border` and `width`, aren't.
+## Inherited values
+
+Some properties pass from an element to what's inside it. Text properties such as `color`, `font-size` and `line-height` are **inherited**. Properties of the box, such as `margin`, `border` and `width`, aren't.
+
+An inherited value is only used when no rule sets the property on the element itself. That's why `color` on the `<nav>` wouldn't change its links: the browser's own stylesheet has a rule for links, and any rule that matches the link, however weak, wins over a value from its parent. Set the color on the links instead, or write `a { color: inherit }`.
+
+## Layers for what should be easy to override
+
+Libraries are harder, because you can't simplify their selectors. The park uses one that styles links through an id:
+
+```html tickets.html
+<div id="library-menu">
+  <a class="highlight" href="/tickets">Tickets</a>
+</div>
+```
+
+```css tickets.css
+#library-menu a {
+  color: gray;
+}
+
+.highlight {
+  color: teal;
+}
+```
+
+```ts hidden
+import { color, open } from '../page';
+
+await open([color('Color of "Tickets"', '[href="/tickets"]', ['gray', 'teal'])]);
+```
+
+```output
+Open the page
+  Color of "Tickets": gray
+```
+
+A class can't win against an id. In a **layer**, the library's rules lose to every rule outside it, whatever their selectors look like, because the browser compares layers before the specificity:
+
+```diff tickets.css
+-#library-menu a {
+-  color: gray;
+-}
++@layer library {
++  #library-menu a {
++    color: gray;
++  }
++}
+
+ .highlight {
+```
+
+```output
+Open the page
+  Color of "Tickets": teal
+```
+
+For a library in a file of its own, `@import url('library.css') layer(library);` does the same. A layer is also a good place for a reset, and for the default styles of your own project.
 
 ## When your rule loses
 
-The browser's developer tools show every rule that matches an element, with the losing values crossed out. Look there before you change anything.
+Start with the developer tools of the browser. They show every rule that matches an element, with the values that lost crossed out, so you see the winner and don't have to guess.
 
-Adding `!important` usually works, and makes the next change harder: in practice, only another `!important` beats it. An extra id has the same problem.
+`!important` would make your rule win in most cases, but in practice, only another `!important` beats it. An extra id leads to the same contest. Find out why the rule loses, and use these to keep the next change easy:
 
-Two habits keep it simple:
+- **Write selectors with a single class,** so that the order decides.
+- **Put a library or a reset in a layer,** so that one class of yours is enough.
+- **Use `:where()` for defaults.** Whatever you put inside it counts as (0, 0, 0). `:is()`, `:not()` and `:has()` count as the most specific selector inside them.
 
-- **Write selectors with a single class.** Then the order decides, and you can see the order.
-- **Put styles that should be easy to override in a layer**, such as a reset or a library. Then a single class of yours wins over them, whatever their selectors look like.
-
-`:where()` helps as well. Whatever you put inside it counts as (0, 0, 0). `:is()`, `:not()` and `:has()` count as the most specific selector inside them.
-
-Two surprises:
-
-- With `!important`, the first and third step work the other way round. An important rule in the first layer wins over the later ones, and over those outside a layer.
-- While an animation runs, its values win over your normal rules, inline styles included. They lose to `!important`.
+Two details explain results that seem to break these rules. With `!important`, the layers work the other way round: an important rule in the first layer wins over the later ones, and over those outside a layer. And while an animation runs, its values win over all normal rules, inline styles included, but lose to `!important`.
 
 ## Explain it
 

@@ -5,6 +5,7 @@ import { sectionHeadingId, sectionIdOf, type PageSection } from '../contents/sec
 import { colorCode } from '../editor/colorCode.ts';
 import type { CodeLanguage } from '../editor/languages.ts';
 import { changeFile } from './changeFile.ts';
+import { colorFile, type PageLanguage } from './colorFile.ts';
 
 export type TextPart =
   /** `sections` are the second-level headings in the text. */
@@ -17,6 +18,8 @@ export interface ExampleFormat {
   /** What their code blocks are marked with. */
   codeBlock: string;
   language: CodeLanguage;
+  /** What else the files of an example can be in. Their blocks are marked with the same word. */
+  otherLanguages?: readonly PageLanguage[];
 }
 
 /** Something that the page draws in place, by name: a drawing or an experiment. */
@@ -67,30 +70,36 @@ export const hiddenMark = 'hidden';
 
 interface NamedBlock extends SourceFile {
   isHidden: boolean;
+  language: CodeLanguage | PageLanguage;
 }
 
 /** The blocks from here on that have a name, such as one marked `java Trail.java`. */
-function namedBlocksFrom(tokens: readonly Token[], start: number, codeBlock: string): NamedBlock[] {
+function namedBlocksFrom(
+  tokens: readonly Token[],
+  start: number,
+  format: ExampleFormat,
+): NamedBlock[] {
+  const languageOf = (mark: string) =>
+    mark === format.codeBlock
+      ? format.language
+      : format.otherLanguages?.find((other) => other === mark);
   const blocks: NamedBlock[] = [];
   for (const token of tokens.slice(start)) {
     if (token.type !== 'code') break;
     const { lang = '', text } = token as Tokens.Code;
-    const [language, name, hiddenName = hiddenMark] = lang.split(' ');
-    if (language !== codeBlock || !name) break;
+    const [mark = '', name, hiddenName = hiddenMark] = lang.split(' ');
+    const language = languageOf(mark);
+    if (!language || !name) break;
     const isHidden = name === hiddenMark;
-    blocks.push({ name: isHidden ? hiddenName : name, code: text, isHidden });
+    blocks.push({ name: isHidden ? hiddenName : name, code: text, isHidden, language });
   }
   return blocks;
 }
 
-function projectOf(
-  blocks: readonly NamedBlock[],
-  output: string,
-  language: CodeLanguage,
-): ProjectPart {
+function projectOf(blocks: readonly NamedBlock[], output: string): ProjectPart {
   const files = blocks
     .filter(({ isHidden }) => !isHidden)
-    .map(({ name, code }) => ({ name, code, colored: colorCode(code, language) }));
+    .map(({ name, code, language }) => ({ name, code, colored: colorFile(code, language) }));
   const hidden = blocks
     .filter(({ isHidden }) => isHidden)
     .map(({ name, code }) => ({ name, code }));
@@ -144,10 +153,8 @@ function proseOf(tokens: Token[]): TextPart {
  * of the changed example under it.
  * A `walkthrough` block holds the name of a drawing, and an `experiment` block that of an experiment.
  */
-export function parseLesson(
-  markdown: string,
-  { codeBlock, language }: ExampleFormat,
-): LessonPart[] {
+export function parseLesson(markdown: string, format: ExampleFormat): LessonPart[] {
+  const { codeBlock, language } = format;
   const parts: LessonPart[] = [];
   let prose: Token[] = [];
   const endProse = () => {
@@ -169,7 +176,7 @@ export function parseLesson(
       parts.push({ kind: named, name: (token as Tokens.Code).text });
       continue;
     }
-    const blocks = namedBlocksFrom(tokens, index, codeBlock);
+    const blocks = namedBlocksFrom(tokens, index, format);
     const output = tokens[index + Math.max(blocks.length, 1)];
     const changedFile = changedFileOf(token);
     const hasCode =
@@ -181,7 +188,7 @@ export function parseLesson(
     }
     endProse();
     if (blocks.length > 0) {
-      parts.push(projectOf(blocks, output.text, language));
+      parts.push(projectOf(blocks, output.text));
       index += blocks.length;
       continue;
     }

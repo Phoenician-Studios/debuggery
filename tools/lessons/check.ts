@@ -33,7 +33,7 @@ function oneFile(check: Checker): Checker<AnyExample> {
 
 const checkers: Record<TrackId, Checker<AnyExample>> = {
   javascript: oneFile(checkJavaScript),
-  browser: oneFile(checkBrowser),
+  browser: checkBrowser,
   debugging: oneFile(checkJavaScript),
   math: oneFile(checkJavaScript),
   'system-design': oneFile(checkJavaScript),
