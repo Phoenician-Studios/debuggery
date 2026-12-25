@@ -1,8 +1,6 @@
 > A **string** is a sequence of characters. In Java it's an object of the class `String`, and it's **immutable**, which means that no method can change it. Methods that seem to, such as `toUpperCase`, return a new string.
 
-Most of the data that a program receives arrives as text: form fields, files, JSON, the parts of a URL. Cleaning, splitting and comparing it is everyday work, and each of those has a mistake that's easy to make.
-
-The first mistake follows from immutability. This program removes the spaces around a street name that somebody typed into a form, and it takes two attempts:
+This program removes the spaces around a street name that somebody typed into a form, and it takes two attempts:
 
 ```java
 void main() {
@@ -77,7 +75,7 @@ true
 true
 ```
 
-What makes this mistake hard to find is that `==` often works while you're testing. Java keeps one copy of each string that's written in your code, in the **string pool**, and reuses it, so two literals really are the same object. The bug appears later, with real input. The lesson on [== and equals](/#/lessons/java-equality) goes further into it.
+`==` often gives the right answer while you're testing, and the wrong one with real input. The lesson on [== and equals](/#/lessons/java-equality) explains why.
 
 ## Text and numbers
 

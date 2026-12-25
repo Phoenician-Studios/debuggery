@@ -11,7 +11,7 @@ Everything that can be thrown is a `Throwable`, and it comes in two branches. An
 - **Checked** exceptions, such as `IOException`, are for failures that can happen in a correct program: a missing file, a dropped connection. The compiler makes you catch them or declare them with `throws`.
 - **Unchecked** exceptions extend `RuntimeException`, and the compiler leaves them alone. They're for mistakes in the code, such as a `null` where there shouldn't be one, and for failures that nobody nearby can handle.
 
-Checked exceptions sound safer, and they come at a price. Every method between the failure and the code that handles it has to declare them, and they don't fit the lambdas that you pass to streams. That's why most modern Java code, Spring included, uses unchecked exceptions for nearly everything. A checked one still makes sense when the caller can expect the failure and do something about it.
+Checked exceptions sound safer, but they spread. Every method between the failure and the code that handles it has to declare them, and they don't fit the lambdas that you pass to streams. That's why most modern Java code, Spring included, uses unchecked exceptions for nearly everything. A checked one still makes sense when the caller can expect the failure and do something about it.
 
 ## try-with-resources
 
@@ -91,7 +91,7 @@ because: For input string: "forty"
 - **Catch the narrowest type that you can do something about.** `catch (Exception e)` also catches the bugs in your own code, and treats them like the failure you expected.
 - **Log an exception or throw it on, but don't do both.** Otherwise the same failure appears in the log several times, and looks like several problems.
 
-There's one more thing to avoid, and it's hard to see in a review. A `return` in a `finally` block replaces whatever was happening, even an exception on its way out:
+Avoid a `return` in a `finally` block, too. It replaces whatever was happening, even an exception on its way out:
 
 ```java
 @SuppressWarnings("finally")
@@ -124,6 +124,6 @@ Answer out loud before you open the points: **what's the difference between chec
 - The compiler makes you catch or declare a checked one. Unchecked ones extend `RuntimeException`, and the compiler leaves them alone.
 - A checked one fits a failure that the caller can expect and do something about. An unchecked one fits a mistake in the code, or a failure nobody nearby can handle.
 - Checked ones spread through every signature on the way up, and they don't fit lambdas such as the ones streams take. That's why many frameworks avoid them.
-- `Error` is a third branch, for problems of the JVM itself.
+- An `Error` isn't an `Exception` at all. It's the other branch of `Throwable`, for problems of the JVM itself, and the compiler doesn't make you catch it.
 
 </details>

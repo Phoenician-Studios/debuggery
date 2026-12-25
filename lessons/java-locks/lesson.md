@@ -1,4 +1,4 @@
-> A **lock** controls which threads can use shared data. Usually only one thread can hold it at a time, and others that want it have to wait. That's called **mutual exclusion**.
+> A **lock** is a synchronization mechanism that controls which threads can use shared data. Usually only one thread can hold it at a time, and others that want it have to wait. That's called **mutual exclusion**.
 
 Classes such as `AtomicInteger` make a single operation safe. Many rules cover more than one field, however: money leaves one account and arrives in another, or a seat is marked as taken and a ticket is created. No other thread may see the state in between, and for that you need a lock.
 

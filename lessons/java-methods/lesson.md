@@ -1,24 +1,24 @@
 > A **method** is a named block of code that belongs to a class. It takes values called **parameters**, and it returns a value of the type that it declares, or nothing if that type is `void`.
 
-A good method lets the reader skip its details. When you come across `withTip(40, 15)`, the name tells you what happens, and you only open the method if you need to know how. It also gives a rule a single home, so when the rule changes, you change one place.
+A good method lets the reader skip its details. When you come across `withTip(4000, 15)`, the name tells you what happens, and you only open the method if you need to know how. It also gives a rule a single home, so when the rule changes, you change one place.
 
-This one adds a tip to the bill in a restaurant:
+This one adds a tip to the bill in a restaurant. The amounts are in cents:
 
 ```java
-double withTip(double bill, int percent) {
+int withTip(int bill, int percent) {
     return bill + bill * percent / 100;
 }
 
 void main() {
-    IO.println(withTip(40, 15));
+    IO.println(withTip(4000, 15));
 }
 ```
 
 ```output
-46.0
+4600
 ```
 
-The names in the declaration, `bill` and `percent`, are the parameters. The values that you pass, 40 and 15, are the **arguments**. The method's name and its parameter types together are its **signature**, and no two methods in a class can have the same one.
+The names in the declaration, `bill` and `percent`, are the parameters. The values that you pass, 4000 and 15, are the **arguments**. The method's name and its parameter types together are its **signature**, and no two methods in a class can have the same one.
 
 ## Overloading
 
@@ -122,35 +122,35 @@ oak
 
 An ordinary method, also called an instance method, works on one object and can use its fields. A `static` method belongs to the class itself. It has no object, so everything it needs has to come in as an argument.
 
-In this example, `total` needs the price of a particular ticket, so it's an instance method. `addVat` works for any amount, so it can be static:
+In this example, `kilometers` needs the length of a particular route, so it's an instance method. `toKilometers` works for any distance, so it can be static:
 
 ```java
-class Ticket {
-    static final double VAT = 0.2;
-    final double price;
+class Route {
+    static final double KM_PER_MILE = 1.609344;
+    final double miles;
 
-    Ticket(double price) {
-        this.price = price;
+    Route(double miles) {
+        this.miles = miles;
     }
 
-    double total() {
-        return addVat(price);
+    double kilometers() {
+        return toKilometers(miles);
     }
 
-    static double addVat(double amount) {
-        return amount * (1 + VAT);
+    static double toKilometers(double miles) {
+        return miles * KM_PER_MILE;
     }
 }
 
 void main() {
-    IO.println(new Ticket(50).total());
-    IO.println(Ticket.addVat(10));
+    IO.println(new Route(50).kilometers());
+    IO.println(Route.toKilometers(10));
 }
 ```
 
 ```output
-60.0
-12.0
+80.4672
+16.09344
 ```
 
 Make a method static when it needs nothing from the object. The declaration then tells the reader that the result depends only on the arguments. Be careful with static fields that can change, however. There's only one of each, shared by the whole program and all of its threads, so one test or one request can affect another.

@@ -1,6 +1,6 @@
 > **Equality** in Java comes in two kinds. `==` is true when two references point to the same object. `equals` is true when two objects represent the same value, provided that their class defines what that means.
 
-Mixing them up is a common bug in Java, and a hard one to notice, because the wrong comparison often gives the right answer. It's right for the small numbers and the words in your tests, and wrong for the values that your customers send.
+Mixing them up is a common bug in Java, because the wrong comparison often gives the right answer. It's right for the small numbers and the words in your tests, and wrong for the values that your customers send.
 
 Most of the time, you want `equals`. `String`, `Integer`, `LocalDate` and records define it by value. A class that doesn't define it inherits `equals` from `Object`, which gives the same answer as `==`. Primitives such as `int` aren't objects, so for those `==` compares the values and is the right choice.
 
@@ -50,7 +50,7 @@ You'll meet this one with collections. Lists and maps can only hold objects, so 
 
 If you write a class whose objects should be compared by value, you override `equals`. You then have to override `hashCode` as well, because the two have a contract: **equal objects must have equal hash codes**. The reverse isn't required, so two different objects may share a hash code. It only makes the collections below a little slower.
 
-The contract exists because of collections such as [`HashMap`](/#/lessons/java-collections) and `HashSet`. They keep their entries in many small groups, called buckets. To find an entry, they use the hash code to choose a bucket, and only then call `equals` on what's inside it. Two equal keys with different hash codes end up in different buckets, so the map never gets as far as comparing them.
+The contract exists because of collections such as [`HashMap`](/#/lessons/java-collections) and `HashSet`. They keep their entries in many small groups, called buckets. To find an entry, they use the hash code to choose a bucket, and only then call `equals` on what's inside it. If two equal keys have different hash codes, the map usually looks in the wrong bucket. Even when they share a bucket, it compares the hash codes first and never gets to `equals`.
 
 A theater keeps the seats that are taken in a set. `Seat` overrides only `equals`, while `Desk` is a record, which gets both methods from Java:
 
@@ -118,7 +118,7 @@ Answer out loud before you open the points: **what's the difference between `==`
 - Strings show why it matters. `==` seems to work for literals, because they share one object in the string pool, and fails for text from a file or a request.
 - The contract says that equal objects have equal hash codes.
 - `HashMap` and `HashSet` choose a bucket by hash code first, and call `equals` only inside that bucket.
-- Without a matching `hashCode`, an equal key lands in another bucket. `get` returns null, and a set holds duplicates.
+- Without a matching `hashCode`, the map doesn't recognize an equal key. `get` returns null, and a set holds duplicates.
 - A hash code that's the same for unequal objects is allowed. It only makes the map slower.
 
 </details>

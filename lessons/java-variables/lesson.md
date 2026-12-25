@@ -2,28 +2,28 @@
 
 Fixed types cost you a few more words, and they pay for themselves as a program grows. If a method expects a number and somebody passes text, the program doesn't compile, so the mistake never reaches a customer. The types also tell the next reader what each value is.
 
-This program works out how much a cinema earns when it's full. It declares four variables, each with a type, a name and a first value:
+This program works out how far somebody swam. It declares four variables, each with a type, a name and a first value:
 
 ```java
 void main() {
-    int seats = 40;
-    double price = 12.5;
-    boolean isOpen = true;
-    String city = "Lisbon";
+    int laps = 40;
+    double lapMeters = 12.5;
+    boolean isFinished = true;
+    String swimmer = "Ana";
 
-    if (isOpen) {
-        IO.println(city + " can take in " + seats * price);
+    if (isFinished) {
+        IO.println(swimmer + " swam " + laps * lapMeters + " meters");
     }
 }
 ```
 
 ```output
-Lisbon can take in 500.0
+Ana swam 500.0 meters
 ```
 
 ## Primitive and reference types
 
-Java has two kinds of type, and the difference explains a lot of what comes later: why `==` misleads people, how arguments are passed to methods, and where `null` comes from.
+Java has two kinds of type, and the difference explains a lot of what comes later:
 
 - A **primitive type** holds the value itself. There are eight of them, and their names start with a small letter. You'll mostly use `int` and `long` for whole numbers, `double` for fractions, `boolean` for true or false, and `char` for a single character.
 - A **reference type** holds a reference, which tells Java where to find an object. `String`, arrays and every class are reference types. A variable of a reference type can also hold `null`, which means that it refers to no object at all.
@@ -85,7 +85,7 @@ Never keep money in a `double`. It stores numbers in binary, and most decimal fr
 
 A primitive always has a value, so it can't say "unknown". A person's age in a database can be missing, however, and for that each primitive type has a **wrapper class** whose variables can be `null`, such as `Integer` for `int`. Java converts between the two by itself. Going from `int` to `Integer` is called **boxing**, and going back is called **unboxing**.
 
-That conversion is easy to overlook. When you call a method on `null`, you get a `NullPointerException`, and unboxing a `null` calls a method behind the scenes. In this example, the exception comes from a line that only seems to copy a number:
+Unboxing can fail. If you call a method on `null`, you get a `NullPointerException`, and unboxing calls a method on the object behind the scenes. In this example, the exception comes from a line that only seems to copy a number:
 
 ```java
 void main() {

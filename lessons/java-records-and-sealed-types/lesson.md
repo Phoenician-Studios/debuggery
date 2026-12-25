@@ -1,6 +1,6 @@
 > A **record** is a class that carries a fixed set of values: you list its components, and Java writes the constructor, the accessors, `equals`, `hashCode` and `toString`. A **sealed type** is a class or interface that names every type allowed to extend or implement it.
 
-Much of an application consists of small pieces of data that travel between methods: a price with its currency, a date range, the result of a search. Before Java 16, each of these took dozens of lines that somebody had to write and keep correct, and a new field that was forgotten in `equals` caused a bug that was hard to see. A record takes one line, and the reader knows at once that it's only data.
+Much of an application consists of small pieces of data that travel between methods: a price with its currency, a date range, the result of a search. Before Java 16, each of these took dozens of lines that somebody had to write and keep correct, and `equals` went wrong as soon as somebody added a field and forgot to compare it. A record takes one line, and the reader knows at once that it's only data.
 
 You can still check the values that go in. A constructor without a parameter list is called a **compact constructor**, and it runs before the fields are set. This record describes a range of numbers, and refuses one that ends before it starts:
 

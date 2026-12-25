@@ -27,7 +27,7 @@ Take a coat
 
 The last lines use the **conditional operator**, `condition ? a : b`, which picks one of two values. It suits a short choice like this one. For anything longer, an `if` is easier to read.
 
-A condition has to be a `boolean`. JavaScript and Python treat 0, `null` or an empty string as false, but in Java that doesn't compile, so you write out what you mean, such as `count > 0`.
+A condition has to be a `boolean`. JavaScript and Python treat 0 or an empty string as false, but in Java that doesn't compile, so you write out what you mean, such as `count > 0`.
 
 `&&` means "and", and `||` means "or". Both stop as soon as the answer is known, which is called **short-circuit evaluation**. You can rely on that: in `name != null && name.isEmpty()`, the second part only runs when `name` isn't `null`, so it can't fail.
 
@@ -98,32 +98,4 @@ Empty after 4 days
 
 `break` leaves the loop, and `continue` skips to the next round.
 
-## Changing a list while you loop over it
-
-The enhanced for loop keeps track of where it is in the list. If the list changes in the meantime, the loop can't continue safely, and it usually throws a `ConcurrentModificationException`.
-
-This program should remove every score below 5. The first attempt removes the items inside the loop, and the second asks the list to do it:
-
-```java
-void main() {
-    var scores = new ArrayList<>(List.of(4, 9, 2, 7));
-    try {
-        for (Integer score : scores) {
-            if (score < 5) scores.remove(score);
-        }
-    } catch (ConcurrentModificationException e) {
-        IO.println("The list changed during the loop");
-    }
-
-    var others = new ArrayList<>(List.of(4, 9, 2, 7));
-    others.removeIf(score -> score < 5);
-    IO.println(others);
-}
-```
-
-```output
-The list changed during the loop
-[9, 7]
-```
-
-`removeIf` is safe, and it says what you want in a single line. Don't count on the exception to warn you. If the loop happens to remove the second to last item, it ends early without one, and the last item is never checked.
+Don't remove items from a list inside an enhanced for loop over that same list. The loop loses its place, and usually throws a `ConcurrentModificationException`. The lesson on [collections](/#/lessons/java-collections) shows why, and what to do instead.

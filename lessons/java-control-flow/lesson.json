@@ -7,6 +7,6 @@
   "title": "Conditions and loops",
   "summary": "Choosing what runs, and running it more than once.",
   "terms": ["if", "for", "while", "switch"],
-  "minutes": 7,
+  "minutes": 6,
   "concepts": ["control-flow"]
 }
