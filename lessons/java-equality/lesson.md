@@ -1,6 +1,10 @@
 > **Equality** in Java comes in two kinds. `==` is true when two references point to the same object. `equals` is true when two objects represent the same value, provided that their class defines what that means.
 
-Most of the time you want `equals`. `String`, `Integer`, `LocalDate` and records define it by value. A class that doesn't inherits `equals` from `Object`, which gives the same answer as `==`. Primitives such as `int` aren't objects, so for those `==` compares the values.
+Mixing them up is a common bug in Java, and a hard one to notice, because the wrong comparison often gives the right answer. It's right for the small numbers and the words in your tests, and wrong for the values that your customers send.
+
+Most of the time, you want `equals`. `String`, `Integer`, `LocalDate` and records define it by value. A class that doesn't define it inherits `equals` from `Object`, which gives the same answer as `==`. Primitives such as `int` aren't objects, so for those `==` compares the values and is the right choice.
+
+In this example, a shop looks for a fruit that a customer typed. `new String` creates a separate object, as happens when text comes from a file or a request:
 
 ```java
 void main() {
@@ -16,13 +20,13 @@ false
 true
 ```
 
-Two equal string literals are the same object, because Java keeps one copy of each in the **string pool**. So `==` works in a quick test, and stops working when one of the strings comes from a file or a request.
+If both strings had been literals in the code, `==` would have been true as well. Java keeps one copy of each literal in the **string pool** and reuses it, so a quick test with literals doesn't show the bug.
 
-If either side can be null, use `Objects.equals(a, b)`. It never throws.
+When either side can be `null`, use `Objects.equals(a, b)`. It never throws, and two `null` values count as equal.
 
 ## Boxed numbers do it too
 
-`int` is a primitive, and `==` is right for it. `Integer` is an object. Java turns one into the other when it has to, which is called **autoboxing**. Boxing uses one shared copy of each `Integer` from -128 to 127, so `==` gives the right answer until the numbers grow.
+An `Integer` is an object that holds an `int`, and Java converts between the two when it has to, which is called **autoboxing**. To save memory, boxing uses one shared copy of each `Integer` from -128 to 127. So `==` on two `Integer` variables gives the right answer until the numbers grow:
 
 ```java
 void main() {
@@ -40,13 +44,15 @@ false
 true
 ```
 
-Lists and maps can only hold objects, so numbers you take out of them are boxed. Comparing `list.get(0) == list.get(1)` is this bug.
+You'll meet this one with collections. Lists and maps can only hold objects, so every number that you take out of them is boxed, and `list.get(0) == list.get(1)` compares two references. A test with three items and small numbers passes.
 
 ## equals and hashCode go together
 
-A class you write inherits an `equals` that works like `==`. If you override it, you have to override `hashCode` as well, because the two have a contract: **equal objects must have equal hash codes**. The other way round isn't required. Different objects may share a hash code.
+If you write a class whose objects should be compared by value, you override `equals`. You then have to override `hashCode` as well, because the two have a contract: **equal objects must have equal hash codes**. The reverse isn't required, so two different objects may share a hash code. It only makes the collections below a little slower.
 
-A [`HashMap`](/lessons/java-collections) keeps its entries in many small groups, called buckets. It uses the hash code to pick one, and only then calls `equals` on what's in it. Two equal keys with different hashes end up in different buckets.
+The contract exists because of collections such as [`HashMap`](/#/lessons/java-collections) and `HashSet`. They keep their entries in many small groups, called buckets. To find an entry, they use the hash code to choose a bucket, and only then call `equals` on what's inside it. Two equal keys with different hash codes end up in different buckets, so the map never gets as far as comparing them.
+
+A theater keeps the seats that are taken in a set. `Seat` overrides only `equals`, while `Desk` is a record, which gets both methods from Java:
 
 ```java
 class Seat {
@@ -83,11 +89,23 @@ false
 true
 ```
 
-`equals` has rules of its own. It has to be reflexive (`a.equals(a)`), symmetric (if `a.equals(b)`, then `b.equals(a)`), transitive (if `a` equals `b` and `b` equals `c`, then `a` equals `c`) and consistent (the same answer while nothing changes), and `a.equals(null)` is false. Subclasses that add a field to the comparison usually break symmetry.
+The two `Seat` objects are equal, and the set still says that the seat isn't there. In the theater, that seat would be sold twice. For the same reason, `get` on a map returns `null` for a key that you know you added, and a set collects duplicates.
 
-A `record` writes `equals`, `hashCode` and `toString` for you, from all of its fields. For a key in a map, or anything else that is only data, start with a record.
+`equals` has rules of its own, which the collections rely on:
 
-One more trap: a key mustn't change while it's in the map. If a field that counts toward the hash changes, the map looks in the wrong bucket and can't find the key again. Records help here too, because their fields are final.
+- **Reflexive:** `a.equals(a)` is true.
+- **Symmetric:** if `a.equals(b)`, then `b.equals(a)`.
+- **Transitive:** if `a` equals `b` and `b` equals `c`, then `a` equals `c`.
+- **Consistent:** the answer stays the same while nothing changes.
+- `a.equals(null)` is false.
+
+A subclass that adds a field to the comparison usually breaks symmetry, because the parent doesn't know about that field.
+
+That's a lot to get right by hand, and you rarely have to. A `record` gets `equals`, `hashCode` and `toString` from all of its fields. For a key in a map, or anything else that's only data, start with a record.
+
+## Keys that change
+
+A key must not change while it's in a map. If a field that counts toward the hash code changes, the map looks in the bucket for the new hash code, and the entry is still in the old one. Records help here as well, because their fields are final.
 
 ## Explain it
 

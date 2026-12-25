@@ -15,6 +15,6 @@
     "bounded type parameter",
     "heap pollution"
   ],
-  "minutes": 7,
+  "minutes": 8,
   "concepts": ["generics"]
 }

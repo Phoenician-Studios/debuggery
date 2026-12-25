@@ -16,6 +16,6 @@
     "heap dump",
     "memory leak"
   ],
-  "minutes": 8,
+  "minutes": 10,
   "concepts": ["memory", "concurrency"]
 }

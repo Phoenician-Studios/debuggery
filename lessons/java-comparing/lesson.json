@@ -7,6 +7,6 @@
   "title": "Comparators and sorting",
   "summary": "Comparable and Comparator, and the shortcuts that go wrong.",
   "terms": ["Comparator", "Comparable", "natural order", "stable sort", "integer overflow"],
-  "minutes": 6,
+  "minutes": 8,
   "concepts": ["sorting"]
 }

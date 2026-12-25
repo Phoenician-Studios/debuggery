@@ -1,8 +1,10 @@
 > A **lock** controls which threads can use shared data. Usually only one thread can hold it at a time, and others that want it have to wait. That's called **mutual exclusion**.
 
-The classes in `java.util.concurrent` make a single operation safe. When a rule covers several fields, you need a lock.
+Classes such as `AtomicInteger` make a single operation safe. Many rules cover more than one field, however: money leaves one account and arrives in another, or a seat is marked as taken and a ticket is created. No other thread may see the state in between, and for that you need a lock.
 
-Every object in Java can be used as a lock. A `synchronized` method takes the lock of the object it's called on, and gives it back at the end.
+Locks have a cost. Threads that wait do nothing, and if two of them wait for each other, they wait forever. So the goal is to hold as few locks as you can, for as short a time as you can.
+
+Every object in Java can be used as a lock. A `synchronized` method takes the lock of the object that it's called on, and gives it back when it ends. This wallet exchanges 10 coins for a note, and 500 tasks try to do that at the same time:
 
 ```java
 class Wallet {
@@ -34,17 +36,19 @@ void main() {
 0 coins, 10 notes
 ```
 
-500 tasks tried, and exactly 10 succeeded. Without the lock, two of them could both see the last 10 coins, and both take them.
+The wallet had 100 coins, so exactly 10 tasks succeeded. Without the lock, two of them could both see the last 10 coins, and both take them.
 
-`describe` is synchronized as well, and that part is often forgotten. A lock only works when everyone who touches the fields uses it, readers included. Without it, a reader could see the coins already gone and the note not there yet. It might even go on seeing old values, because without a lock nothing guarantees [visibility](/lessons/java-threads).
+`describe` is synchronized as well, and that part is often forgotten. A lock only works when everyone who touches the fields uses it, readers included, and when they all use the same one. Without it, a reader could see that the coins are gone while the note isn't there yet. It could even go on seeing old values, because without a lock nothing guarantees [visibility](/#/lessons/java-threads).
 
-For a single flag, such as `private volatile boolean stopped`, `volatile` is enough: every read sees the latest write. It doesn't make `count++` safe.
+For a single flag, such as `private volatile boolean stopped`, you don't need a lock. With `volatile`, every read sees the latest write. It doesn't make `count++` safe, though.
 
-## Two locks, two orders
+## Deadlocks
 
-Ana takes the kitchen and then wants the garage. Ben takes the garage and then wants the kitchen. If both get their first lock, neither can get the second. This is called a deadlock.
+When a thread needs two locks, the order in which it takes them matters. Picture a house where the kitchen and the garage have one key each. Ana takes the key to the kitchen, and then wants the one to the garage. Ben takes the key to the garage, and then wants the one to the kitchen. If both hold on to what they have, neither can ever go on. This is called a **deadlock**.
 
-In real code it takes bad luck and a busy day. Here, two latches make sure of it. A `CountDownLatch` makes a thread wait at `await()` until others have called `countDown()` often enough. A `ReentrantLock` is a lock you take and give back yourself, and its `tryLock()` answers `false` when somebody else has it.
+A deadlock is hard to notice, because nothing fails. There's no exception and no line in the log. Requests simply stop being answered.
+
+In real code, it only happens when the timing is just wrong. The next example forces it, and uses two classes to do that. A `CountDownLatch` makes a thread wait at `await()` until others have called `countDown()` often enough, so both threads have their first lock before either tries the second. A `ReentrantLock` is a lock that you take and give back yourself, and its `tryLock()` returns `false` when somebody else has it, instead of waiting:
 
 ```java
 void main() throws Exception {
@@ -84,9 +88,9 @@ Ana got both: false
 Ben got both: false
 ```
 
-With `synchronized` or `lock()`, neither would ever go on. There's no error and no log line. Requests just stop being answered.
+With `synchronized` or `lock()`, both threads would have waited forever.
 
-The cure is an order that everyone follows. If each thread takes the lock with the lowest id first, no circle can form.
+The usual cure is an order that everyone follows. This program moves money between two accounts in both directions, and always locks the account with the lower id first. Then the threads can't end up waiting for each other in a circle:
 
 ```java
 record Account(int id, AtomicInteger cents) {}
@@ -119,12 +123,14 @@ void main() {
 4000 6000
 ```
 
+Each of the 1,000 rounds moved 3 cents one way and 2 back, and nothing was lost.
+
 ## Working with locks
 
-- **Hold one for as short a time as you can.** Never call a slow service, or code you didn't write, while you hold it.
-- **Always `unlock()` in a `finally`.** `synchronized` does that for you, so prefer it unless you need `tryLock`.
-- **A lock works in one process.** If your application runs on three servers, there are three locks. A rule about shared data belongs in the database.
-- **When something hangs**, run `jstack <pid>`. It prints what each thread is waiting for, and names deadlocks when it finds them.
+- **Hold a lock for as short a time as you can.** Never call a slow service, or code that you didn't write, while you hold one. Everybody else waits for it too, and unknown code might take a lock of its own.
+- **Always `unlock()` in a `finally` block.** If an exception skips it, the lock is never given back. `synchronized` does this for you, so prefer it unless you need `tryLock`.
+- **A lock works in one process.** If your application runs on three servers, there are three locks, and they don't know about each other. A rule about shared data belongs in the database.
+- **When something hangs, run `jstack <pid>`.** It prints what each thread is waiting for, and names a deadlock when it finds one.
 
 ## Explain it
 

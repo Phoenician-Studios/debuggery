@@ -1,4 +1,8 @@
-> A **variable** is a name for a value. In Java, every variable has a **type** that's fixed when you declare it, and the compiler refuses a value that doesn't fit it.
+> A **variable** is a named place in memory that holds a value. In Java, every variable has a **type**, which is fixed when you declare it, and the compiler refuses any value that doesn't fit it.
+
+Fixed types cost you a few more words, and they pay for themselves as a program grows. If a method expects a number and somebody passes text, the program doesn't compile, so the mistake never reaches a customer. The types also tell the next reader what each value is.
+
+This program works out how much a cinema earns when it's full. It declares four variables, each with a type, a name and a first value:
 
 ```java
 void main() {
@@ -17,14 +21,16 @@ void main() {
 Lisbon can take in 500.0
 ```
 
-Java has two kinds of type.
+## Primitive and reference types
 
-- A **primitive type** holds the value itself. There are eight. The ones you'll use most are `int` and `long` for whole numbers, `double` for fractions, `boolean` for true or false, and `char` for one character. Their names start with a small letter.
-- A **reference type** holds a reference to an object. `String`, arrays and every class are reference types. A variable of a reference type can also hold `null`, which means that there's no object.
+Java has two kinds of type, and the difference explains a lot of what comes later: why `==` misleads people, how arguments are passed to methods, and where `null` comes from.
+
+- A **primitive type** holds the value itself. There are eight of them, and their names start with a small letter. You'll mostly use `int` and `long` for whole numbers, `double` for fractions, `boolean` for true or false, and `char` for a single character.
+- A **reference type** holds a reference, which tells Java where to find an object. `String`, arrays and every class are reference types. A variable of a reference type can also hold `null`, which means that it refers to no object at all.
 
 ## var and final
 
-With `var`, the compiler works out the type from the value. The type is still fixed. `final` means that the variable can't be given another value.
+With `var`, the compiler works out the type from the value on the right, which saves you from writing a long type twice. The type is still fixed. `final` means that the variable can't be given another value. A reader who sees it doesn't have to look for a line that changes it.
 
 ```java
 void main() {
@@ -42,9 +48,15 @@ void main() {
 4 of 10
 ```
 
+Use `var` when the type is obvious from the line, as in `var names = new ArrayList<String>()`. When it isn't, as in `var result = load()`, writing the type out helps whoever reads it next.
+
 ## Numbers
 
-Three things surprise people. Dividing one `int` by another drops the fraction. An `int` that gets too big starts again from the bottom, which is called overflow. And a cast to `int` cuts the fraction off, without rounding.
+Arithmetic in Java has three rules that catch people out, and none of them gives you an error:
+
+- If you divide one `int` by another, the result is an `int` too, so the fraction is dropped.
+- If an `int` goes past its largest value, it continues from the lowest one. This is called **overflow**.
+- If you cast a `double` to `int`, the fraction is cut off. It isn't rounded.
 
 ```java
 void main() {
@@ -65,11 +77,15 @@ void main() {
 3
 ```
 
-Overflow gives no error. Use `long` when a number can pass two billion, or `Math.addExact`, which throws. Don't keep money in a `double`, because it can't store most fractions exactly. Use `BigDecimal`, or count in cents.
+An `int` goes up to about two billion, which sounds like a lot until you count milliseconds or add up a company's sales in cents. Use `long` for numbers that can grow like that. Where a wrong result would do real damage, use `Math.addExact`, which throws an exception when the result doesn't fit.
 
-## null
+Never keep money in a `double`. It stores numbers in binary, and most decimal fractions, 0.1 among them, have no exact binary form, so small errors add up. Use `BigDecimal`, or count in whole cents.
 
-Calling a method on `null` throws a `NullPointerException`. Primitives can't be `null`, but each has a wrapper class that can, such as `Integer` for `int`. Java converts between the two by itself, which is called boxing. Unboxing a `null` throws too.
+## null and wrapper classes
+
+A primitive always has a value, so it can't say "unknown". A person's age in a database can be missing, however, and for that each primitive type has a **wrapper class** whose variables can be `null`, such as `Integer` for `int`. Java converts between the two by itself. Going from `int` to `Integer` is called **boxing**, and going back is called **unboxing**.
+
+That conversion is easy to overlook. When you call a method on `null`, you get a `NullPointerException`, and unboxing a `null` calls a method behind the scenes. In this example, the exception comes from a line that only seems to copy a number:
 
 ```java
 void main() {
@@ -87,4 +103,4 @@ void main() {
 There's no number in there
 ```
 
-Use the primitive unless you need `null`, or need to put the value in a collection. `List<int>` isn't allowed, and `List<Integer>` is.
+Prefer the primitive, because it can't be `null`. Use the wrapper class when a value can really be missing, or when you put numbers in a collection: `List<Integer>` is allowed, and `List<int>` isn't.
