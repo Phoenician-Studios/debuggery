@@ -1,6 +1,10 @@
 > A **relational database** keeps data in tables, made of rows and columns. **`SELECT`** is the SQL statement that reads from them, and its result is a table as well.
 
-SQL is **declarative**: you describe the rows you want, and the database works out how to find them. This table holds the films of a small festival.
+Nearly every application keeps its data in a relational database, and SQL is how you talk to it. You'll need it well beyond the code that you write: to check whether a customer's order was really saved, to find the row that a bug report is about, or to answer a question from a colleague in marketing.
+
+SQL is **declarative**, which means that you describe the rows you want, and the database works out how to find them. That makes simple queries easy to read, and it hides a few surprises. This lesson covers the ones that people run into first.
+
+A film festival keeps its films in a table with a title, a country and a length. The query asks for the films shorter than two hours, with the longest first:
 
 ```sql
 create table film (id int primary key, title text, country text, minutes int);
@@ -25,9 +29,9 @@ INSERT 4
  Paper Moon Bakery | 88
 ```
 
-Read it in this order: take the rows from `film`, keep those `where` the film is shorter than two hours, and `order by` length, longest first (`desc`, for descending). `select` says which columns to show.
+Read it in this order: take the rows from `film`, keep those `where` the length is under 120 minutes, and `order by` length (`desc` is short for descending). `select` says which columns to show.
 
-`select *` shows every column. It's handy while you look around. In a program, name the columns, because a column that's added later would otherwise be sent as well.
+`select *` shows every column, which is handy while you're looking around. In a program, name the columns. Otherwise, a column that somebody adds next year is sent along as well, whether it's large, private or simply unexpected.
 
 ## Conditions
 
@@ -39,7 +43,7 @@ Read it in this order: take the rows from `film`, keep those `where` the film is
 | `country in ('Peru', 'Japan')` | The country is one of these                      |
 | `title like 'Night%'`          | The title starts with Night. `%` is any text     |
 
-Combine them with `and`, `or` and `not`. `and` binds more tightly than `or`, so use parentheses when you mix the two.
+You can combine conditions with `and`, `or` and `not`. Be careful when you mix the first two, because `and` binds more tightly than `or`, just as multiplication comes before addition. Somebody wants the films from Iceland or Japan that are shorter than 100 minutes, and writes it in two ways:
 
 ```sql
 create table film (id int primary key, title text, country text, minutes int);
@@ -68,13 +72,13 @@ INSERT 4
  Paper Moon Bakery
 ```
 
-The first query keeps every film from Iceland, however long it is.
+The first query kept every film from Iceland, however long it is, because the length was only checked for the ones from Japan. When you mix `and` with `or`, always add the parentheses, even where you don't need them. The next reader then doesn't have to know the rule.
 
-## Order isn't free
+## Rows have no order until you ask for one
 
-Without `order by`, the database may return rows in any order. Often it's the order they were saved in, until one day it isn't. If the order matters, ask for it.
+Without `order by`, the database may return the rows in any order. Usually it's the order in which they were saved, so a program that relies on it works for months. Then a row is updated, or the database chooses a different way to read the table, and the order changes. If it matters, ask for it.
 
-`limit` cuts the result off after a number of rows. It only makes sense together with `order by`, because otherwise you don't know which rows you get.
+`limit` cuts the result off after a number of rows. It only makes sense together with `order by`, because otherwise you can't know which rows you get. Here are the two longest films:
 
 ```sql
 create table film (id int primary key, title text, country text, minutes int);
@@ -95,11 +99,13 @@ INSERT 4
  Night Ferry   | 102
 ```
 
-The `id` at the end decides between films of the same length. Without it, two of them could change places between one page of results and the next.
+The `id` at the end decides between films of the same length. Without it, the order of two such films isn't fixed, and one of them could appear on both the first and the second page of a list, while the other appears on neither.
 
 ## The order in which it's worked out
 
-You write `select` first, but the database works in another order: `from`, `where`, `group by`, `having`, `select`, `order by`, `limit`. That explains an error that puzzles many beginners.
+You write `select` first, but logically the database works in another order: `from`, `where`, `group by`, `having`, `select`, `order by`, `limit`. It may do the work differently inside, as long as the result is the same.
+
+That order explains an error that puzzles many beginners. Both queries below give the length in hours a name, and only the second one may use that name:
 
 ```sql
 create table film (id int primary key, title text, country text, minutes int);
@@ -122,7 +128,9 @@ ERROR: column "hours" does not exist
  Night Ferry   | 1.7
 ```
 
-The name `hours` is made in `select`, so `where` doesn't know it yet, and `order by` does. In `where`, repeat the calculation.
+`select` creates the name `hours`. `where` comes before it, so it doesn't know the name yet, while `order by` comes after it. In `where`, repeat the calculation, or write `minutes > 120`, which is simpler and also lets the database use an [index](/#/lessons/db-indexes).
+
+The same order explains the difference between `where` and `having`. `where` filters rows before they're grouped, and `having` filters the groups. The lesson on [grouping](/#/lessons/db-group-by) shows both.
 
 ## Explain it
 
