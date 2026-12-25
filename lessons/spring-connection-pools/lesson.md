@@ -10,7 +10,7 @@ Multiply the number of requests per second by the time that each one holds a con
 
 ## Don't hold a connection while you wait
 
-A shop asks a courier company when a parcel will arrive, and also needs its own database. In `askInside`, the call to the courier is part of the transaction. In `askOutside`, it comes first, and only the update needs a transaction. The result shows how many connections the application holds during each call:
+A shop asks a courier company when a parcel will arrive, and also needs its own database. `CourierClient`, which isn't shown here, sends the request to the courier. In `askInside`, that call is part of the transaction. In `askOutside`, it comes first, and only the update needs a transaction. The result shows how many connections the application holds during each call:
 
 ```java ParcelService.java
 import java.time.LocalDate;
@@ -89,10 +89,10 @@ class CourierClient {
 ```
 
 ```output
-parcels.askInside(1)
-  connections held during the call: 1
-parcels.askOutside(1)
-  connections held during the call: 0
+Call: parcels.askInside(1)
+  Printed: connections held during the call: 1
+Call: parcels.askOutside(1)
+  Printed: connections held during the call: 0
 ```
 
 If the courier takes two seconds to answer, ten people who use `askInside` at the same moment hold all ten connections. Everyone else has to wait, even for a page that has nothing to do with parcels. With `askOutside`, nobody holds a connection during the slow part.
@@ -174,8 +174,8 @@ class DocumentsApp {
 ```
 
 ```output
-documents.delete(1)
-  CannotCreateTransactionException: Could not open JPA EntityManager for transaction
+Call: documents.delete(1)
+  Threw: CannotCreateTransactionException: Could not open JPA EntityManager for transaction
 ```
 
 `delete` held the only connection, so `record` could never get one. (The message mentions JPA because the project includes it, and its transaction manager then opens every transaction.) The exception arrived after a quarter of a second, because the example sets that limit. The default is 30 seconds, so in a real application this looks like a frozen server for a while, before the first error appears.

@@ -49,7 +49,7 @@ class MapsApp {
     static void main(String[] args) {
         try (var app = SpringApplication.run(MapsApp.class, args)) {
             var maps = app.getBean(MapService.class);
-            Calls.show("maps.getClass() == MapService.class", () -> maps.getClass() == MapService.class);
+            Calls.show("maps.getClass().getSimpleName()", () -> maps.getClass().getSimpleName());
             Calls.show("maps.draw(\"Rome\")", () -> maps.draw("Rome"));
             Calls.show("maps.draw(\"Rome\")", () -> maps.draw("Rome"));
             Calls.show("maps.drawTwice(\"Oslo\")", () -> maps.drawTwice("Oslo"));
@@ -64,16 +64,16 @@ class MapsApp {
 ```
 
 ```output
-maps.getClass() == MapService.class
-  false
-maps.draw("Rome")
-  drawing Rome...
-  map of Rome
-maps.draw("Rome")
-  map of Rome
-maps.drawTwice("Oslo")
-  drawing Oslo...
-  drawing Oslo...
+Call: maps.getClass().getSimpleName()
+  Returned: MapService$$SpringCGLIB$$0
+Call: maps.draw("Rome")
+  Printed: drawing Rome...
+  Returned: map of Rome
+Call: maps.draw("Rome")
+  Returned: map of Rome
+Call: maps.drawTwice("Oslo")
+  Printed: drawing Oslo...
+  Printed: drawing Oslo...
 ```
 
 The first result shows that the bean isn't a plain `MapService`, because Spring injects the proxy. Rome was drawn once, and the second call got the map from the cache. Oslo was drawn twice. Inside `drawTwice`, `draw(city)` means `this.draw(city)`, and `this` is the real object, so the call never reaches the proxy. This is called **self-invocation**, and it's the usual reason why one of these annotations has no effect.
