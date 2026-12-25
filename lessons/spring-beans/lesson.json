@@ -6,6 +6,6 @@
   "title": "Beans and dependency injection",
   "summary": "What dependency injection is, how Spring does it, and what it costs.",
   "terms": ["@Autowired", "inversion of control", "application context", "singleton"],
-  "minutes": 9,
+  "minutes": 11,
   "concepts": ["dependency-injection"]
 }
