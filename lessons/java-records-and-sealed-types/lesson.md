@@ -1,8 +1,8 @@
 > A **record** is a class that carries a fixed set of values: you list its components, and Java writes the constructor, the accessors, `equals`, `hashCode` and `toString`. A **sealed type** is a class or interface that names every type allowed to extend or implement it.
 
-The fields of a record are final, so they can't be reassigned. A record is **shallowly immutable**: a list inside one can still change. Records can implement interfaces, but they can't extend a class.
+Much of an application consists of small pieces of data that travel between methods: a price with its currency, a date range, the result of a search. Before Java 16, each of these took dozens of lines that somebody had to write and keep correct, and `equals` went wrong as soon as somebody added a field and forgot to compare it. A record takes one line, and the reader knows at once that it's only data.
 
-You can still check what goes in. A constructor without a parameter list is a **compact constructor**. It runs before the fields are set.
+You can still check the values that go in. A constructor without a parameter list is called a **compact constructor**, and it runs before the fields are set. This record describes a range of numbers, and refuses one that ends before it starts:
 
 ```java
 record Range(int from, int to) {
@@ -31,13 +31,15 @@ Range[from=3, to=10] has length 7
 5 is after 1
 ```
 
-Every `Range` that exists is now a valid one, so no other code has to check again.
+Because every `Range` goes through that check, every `Range` that exists is a valid one. The methods that receive it don't have to check again.
 
-A record doesn't freeze what its parts point at. If one part is an `ArrayList`, anyone holding the record can still add to it. Write `items = List.copyOf(items);` in the constructor to stop that.
+The fields of a record are final, so nobody can assign another value to them. That makes a record **shallowly immutable**: if one of its components is an `ArrayList`, anyone who has the record can still add to that list. To prevent it, write `items = List.copyOf(items);` in the compact constructor, which keeps an unmodifiable copy. A record can implement interfaces, but it can't extend a class.
 
 ## A fixed set of choices
 
-A sealed interface lists every type that may implement it, after the word `permits`. When they're all in the same file, as here, you can leave that list out. It says that a delivery is one of these three things and nothing else.
+Often a value is one of a few alternatives, and each alternative comes with different data. A parcel can be brought to your door, which needs an address, or go to a locker, which needs a number, or wait at the desk, which needs neither. If you put all of that in one class, most of the fields are `null` most of the time, and nothing tells the reader which ones belong together.
+
+A sealed interface with a record for each alternative says it exactly. The allowed types are normally listed after the word `permits`. When they're all in the same file, as they are here, you can leave that list out:
 
 ```java
 sealed interface Delivery {}
@@ -69,14 +71,14 @@ large locker 31
 hold it at the desk
 ```
 
-Each `case` checks the type and takes the record apart in one step. That's **pattern matching**, and `ToDoor(String address)` is a **record pattern**. The first match wins, so the case with a `when` has to come before the general one.
+Each `case` checks the type and takes the record apart in the same step. That's called **pattern matching**, and `ToDoor(String address)` is a **record pattern**. The first case that matches wins, so the locker case with a `when` condition has to come before the general one.
 
-There's no `default`, and that's deliberate. Because the interface is sealed, the compiler can check that the `switch` is **exhaustive**, which means that it handles every case. Add a fourth kind of delivery and it stops compiling until you handle it. With a `default`, the new kind would end up there and nothing would tell you.
+The `switch` has no `default`, and that's deliberate. Because the interface is sealed, the compiler knows every type that can arrive, and checks that the `switch` is **exhaustive**, meaning that it handles all of them. If somebody adds a fourth kind of delivery next year, every `switch` that doesn't handle it stops compiling, and the compiler has found all of the places to change. With a `default`, the new kind would silently end up there.
 
-A type that's one of a fixed set of shapes is called a **sum type**. In TypeScript, the same idea is a discriminated union.
+A type like `Delivery`, whose values each belong to one of a fixed set of alternatives, is called a **sum type**. In TypeScript, the same idea is known as a discriminated union.
 
 ## When to use which
 
-- Use an **enum** when the choices carry no data of their own, such as `SMALL, MEDIUM, LARGE`.
-- Use **sealed records** when each choice carries different data.
-- Use an ordinary **interface** when other people should be able to add choices.
+- Use an **enum** when the alternatives carry no data of their own, such as `SMALL, MEDIUM, LARGE`.
+- Use a **sealed interface with records** when each alternative carries its own data.
+- Use an ordinary **interface** when code that you don't control should be able to add alternatives. A sealed one would shut it out.

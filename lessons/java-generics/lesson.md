@@ -1,6 +1,8 @@
-> **Generics** let a class or method work with many types while the compiler still checks each use. The type is left open as a type parameter, such as the `E` in `List<E>`, and whoever uses it fills it in.
+> **Generics** let a class or method work with many types while the compiler still checks each use. The type is left open as a **type parameter**, such as the `E` in `List<E>`, and whoever uses it fills it in.
 
-`List<String>` fills it in with `String`, so adding a number to it doesn't compile. You can do the same in your own code. A type parameter, usually one capital letter, connects what goes in with what comes out.
+Before generics, a list in Java held plain objects. You could put anything into it, and you had to cast whatever you took out. If somebody had added the wrong thing, you found out when the program ran, usually far from the line that added it. With `List<String>`, that line doesn't compile.
+
+You use generics every day through the collections. Writing your own is less common, and it's worth it when a method would otherwise be copied for several types. This one finds the largest item in a list of anything that can be compared:
 
 ```java
 <T extends Comparable<T>> T largest(List<T> items) {
@@ -22,11 +24,15 @@ void main() {
 PLUM
 ```
 
-`T extends Comparable<T>` is a **bounded type parameter**. It asks for the one thing the method needs: that items can be compared. Nothing was cast, and `largest(List.of(new Object()))` doesn't compile.
+The type parameter `T`, usually a single capital letter, connects what goes in with what comes out. For a list of numbers, the compiler knows that the result is a number, so `+ 1` works without a cast. For a list of strings, it lets you call `toUpperCase`.
+
+`T extends Comparable<T>` is a **bounded type parameter**. It asks for the one ability that the method needs, which is that items can be compared. If you call `largest(List.of(new Object()))`, the code doesn't compile, because an `Object` can't be compared with another.
 
 ## A list of Integer isn't a list of Number
 
-An `Integer` is a `Number`, but a `List<Integer>` isn't a `List<Number>`. Generic types are **invariant**. If Java allowed it, you could put a `Double` into someone's list of integers. (Arrays do allow it, and fail with an `ArrayStoreException` when the program runs.) A **wildcard**, written `?`, says which direction you need.
+An `Integer` is a `Number`, but a `List<Integer>` isn't a `List<Number>`. Generic types are **invariant**, and for a good reason. If you could pass your list of integers as a list of numbers, the other code could add a `Double` to it, and your list would no longer hold only integers. Arrays do allow this, and fail with an `ArrayStoreException` when the program runs.
+
+You'd still like to write one method that adds up a list of integers or a list of doubles. A **wildcard**, written `?`, makes that possible, because it tells the compiler whether you only read from the list or only add to it. `sum` reads numbers, and `addThree` adds one:
 
 ```java
 double sum(List<? extends Number> numbers) {
@@ -55,14 +61,16 @@ void main() {
 [0.5, 3] 3.5
 ```
 
-- `? extends Number` is a list you read numbers from. You can't add to it, because you don't know which kind it holds.
-- `? super Integer` is a list you put integers in. What you read from it is only an `Object`.
+- `? extends Number` means a list of some kind of number. You can read numbers from it. You can't add any, because you don't know which kind it holds.
+- `? super Integer` means a list that can hold integers. You can add them. What you read from it is only an `Object`, because it might hold other things too.
 
-This is known as **PECS**: producer extends, consumer super. If you do both with the same list, don't use a wildcard.
+People remember this as **PECS**: producer extends, consumer super. A list that produces values for you gets `extends`, and a list that consumes your values gets `super`. If a method does both with the same list, don't use a wildcard.
 
 ## Gone when the program runs
 
-The compiler checks generics and then removes them, putting in casts where they're needed. This is called **type erasure**. It let Java 5 add generics without breaking older code. At runtime both of these are just an `ArrayList`.
+The compiler checks generics, and then removes them and puts in casts where they're needed. This is called **type erasure**. It allowed Java 5 to add generics without breaking the code that already existed, and it means that a running program can't tell a list of strings from a list of integers.
+
+The example shows both sides of that. The two lists have the same class, and a forced cast puts a string into a list of integers without any complaint:
 
 ```java
 void main() {
@@ -87,9 +95,14 @@ nothing has complained yet
 now it has
 ```
 
-That's why you can't write `new T()`, or `item instanceof List<String>` when `item` is an `Object`, and why a library that turns JSON into objects wants a `TypeReference` when you ask for a list.
+Erasure explains several rules that otherwise look arbitrary:
 
-It's also what an "unchecked" warning is about. The compiler can't promise the type any more. A list that holds something other than its type says is called **heap pollution**, and the `ClassCastException` comes later, in a line that did nothing wrong. Find out what a warning is about before you suppress it.
+- `new T()` and `new T[10]` don't compile, because at runtime nobody knows what `T` is.
+- `item instanceof List<String>` doesn't compile when `item` is an `Object`, because the program could only check that it's a list.
+- Two methods whose parameters differ only in a type argument, such as `save(List<String>)` and `save(List<Integer>)`, clash, because after erasure they're the same.
+- A library that turns JSON into objects has to be told the type. You pass it a `Class<T>`, or a `TypeReference` when you want a list.
+
+It's also what an "unchecked" warning is about: the compiler can't promise the type any more. A list that holds something other than its type says is called **heap pollution**. As in the example, the `ClassCastException` comes later, in a line that did nothing wrong. Find out what caused a warning before you suppress it.
 
 ## Explain it
 

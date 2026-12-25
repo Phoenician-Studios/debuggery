@@ -1,14 +1,23 @@
-> A **thread** is an independent path of execution inside a program, and all threads share the same objects. A **race condition** is when the result depends on which thread gets there first, because they use the same data without coordinating and at least one of them changes it.
+> A **thread** is an independent path of execution inside a program, and all threads share the same objects. A **race condition** is a bug in which the result depends on which thread gets there first, because they use the same data without coordinating and at least one of them changes it.
 
-Every thread has a stack of its own, where its local variables live. Objects live on the heap, which all threads share. So a local variable is safe, and a field may not be: a web server can run the same method on the same object for two requests at once.
+Even if you never start a thread yourself, your code probably runs on several. A web server handles many requests at the same time, and may run the same method on the same object for two of them at once. Code that's correct for one visitor can then lose an order when two arrive together.
 
-Java has two kinds of thread. A **platform thread** is a thread of the operating system. Each needs a good deal of memory, so programs usually keep to a few thousand. A **virtual thread** is scheduled by Java itself and costs very little, so it can have millions. Virtual threads suit work that waits, such as calls to other services. They don't make calculations faster.
+These bugs are hard to find, because they depend on timing. A test can pass a thousand times, and the code can still fail under real load. Since you can't rely on testing here, you need to recognize the code that's at risk.
 
-Two things go wrong with shared data: a step that isn't atomic, and a change that isn't visible.
+Every thread has a **stack** of its own, where its local variables live. Objects live on the **heap**, which all threads share. So a local variable is safe, and a field may not be.
+
+Java has two kinds of thread:
+
+- A **platform thread** is a thread of the operating system. Each one needs a good deal of memory, so programs usually keep to a few thousand.
+- A **virtual thread** is scheduled by Java itself and costs very little, so a program can have millions. They suit work that waits, such as calls to other services. They don't make calculations faster, because the computer doesn't have more processors.
+
+Two things can go wrong with shared data. A step can be interrupted halfway, which is about atomicity, and a change can stay unseen by other threads, which is about visibility.
 
 ## Atomicity
 
-An operation is **atomic** when no other thread can see it half done or get in between. `count++` isn't. It's three steps: read, add, write. Two threads can both read 5 and both write 6. This example forces that order, so you can see it happen every time.
+An operation is **atomic** when no other thread can see it half done or get in between. `count++` looks like a single step, and it's three: read the value, add one, write it back. Two threads can both read 5 and both write 6.
+
+In a real program, that happens now and then. This example uses a barrier, which holds both threads until each of them has read the value, so you can see it happen every time:
 
 ```java
 int count = 5;
@@ -37,9 +46,9 @@ void main() throws InterruptedException {
 6
 ```
 
-Two additions, and the count went up by one. Without the barrier it would happen now and then, which makes a race condition hard to find with a test.
+Two additions, and the count went up by only one.
 
-The classes in `java.util.concurrent` do read, change and write as one atomic step.
+The classes in `java.util.concurrent` do the reading, changing and writing as one atomic step. Here, 1,000 tasks on 8 threads count the visits to a website, in total and for each page, and none of them gets lost:
 
 ```java
 void main() {
@@ -66,20 +75,22 @@ void main() {
 {/about=250, /home=750}
 ```
 
-Leaving the `try` block waits for every task to finish.
+Leaving the `try` block waits for every task to finish, so the numbers are complete when they're printed.
 
-Two atomic calls in a row aren't atomic together. `if (!map.containsKey(key)) map.put(key, value)` has a gap in the middle, even on a `ConcurrentHashMap`. This is called check-then-act. Use the one method that does both, such as `putIfAbsent` or `merge`.
+Two atomic calls in a row aren't atomic together. `if (!map.containsKey(key)) map.put(key, value)` has a gap in the middle, in which another thread can add the same key, even if the map is a `ConcurrentHashMap`. This pattern is called **check-then-act**. Use the one method that does both, such as `putIfAbsent` or `merge`.
 
 ## Visibility
 
-When one thread changes a field, another isn't guaranteed to see the new value. The compiler and the processor may keep a value in a register, or change the order of steps that look independent. Inside one thread you can't tell. Between two, you can.
+When one thread changes a field, another thread isn't guaranteed to see the new value. To run faster, the compiler and the processor may keep a value in a register, or change the order of steps that look independent. Inside one thread, you can't tell. Between two threads, you can.
 
-**Happens-before** is the rule that says when you may rely on it. If one action happens before another, the second sees everything the first one did. These are the cases to remember:
+**Happens-before** is the rule that says when you may rely on seeing a change. If one action happens before another, the second sees everything that the first one did. These are the cases to remember:
 
 - Giving back a lock happens before the next time a thread takes that same lock.
 - A write to a `volatile` field happens before every later read of it.
-- `thread.start()` happens before anything that thread does.
-- Everything a thread does happens before another returns from `join()` on it.
+- `thread.start()` happens before anything that the thread does.
+- Everything that a thread does happens before another thread returns from `join()` on it.
+
+The usual example is a flag that tells a worker to stop. The worker reads it in a loop, and the main thread sets it:
 
 ```java
 volatile boolean stopped = false;
@@ -100,11 +111,15 @@ The worker saw the change
 Done
 ```
 
-Without `volatile`, Java is allowed to read `stopped` once and loop forever. `volatile` gives you visibility and not atomicity, so `count++` on a `volatile` field is still a race condition. A lock gives you both. See [Locks](/lessons/java-locks).
+Without `volatile`, Java is allowed to read `stopped` once and loop forever, because nothing inside the loop changes it.
+
+`volatile` gives you visibility and no atomicity, so `count++` on a `volatile` field is still a race condition: another thread can get in between the read and the write. It fits a flag that one thread sets and others read. When you need both, use an atomic class or a [lock](/lessons/java-locks).
 
 ## Getting a result back
 
-An executor runs tasks on threads, and `submit` returns a `Future`, which stands for the result.
+In application code, you rarely create threads by hand. You give tasks to an **executor**, which runs them on its threads. `submit` returns a `Future`, an object that will hold the result once it's there.
+
+This program asks two services for the weather and the traffic at the same time. The latch stands in for their slowness: each task waits until the other has started, so the program can only finish if both really run at once.
 
 ```java
 CountDownLatch started = new CountDownLatch(2);
@@ -128,13 +143,15 @@ void main() throws Exception {
 sunny, quiet roads
 ```
 
-The latch stands in for a slow service. Each task waits for the other to start, so this only finishes because both run at the same time.
-
-`get()` waits for the result. If the task threw, `get()` throws an `ExecutionException` with the original as its cause.
+`get()` waits for the result. If the task threw an exception, `get()` throws an `ExecutionException` with the original as its cause, so the failure reaches the thread that asked for the result.
 
 ## Share less
 
-The simplest fix is to have nothing to protect. A **thread-safe** class is one that works correctly however many threads use it, and there are three ways to get there. Keep the data in local variables, so only one thread has it. Make the object immutable, so there's nothing to change. Or protect every access with a lock or an atomic class.
+A **thread-safe** class works correctly however many threads use it. There are three ways to get there, and the first two are easier to get right, because they leave you nothing to protect:
+
+- Keep the data in local variables, so that only one thread has it.
+- Make the object immutable, so that there's nothing to change.
+- Protect every access with a lock or an atomic class.
 
 ## Explain it
 
