@@ -17,45 +17,46 @@ public final class Calls {
         void run() throws Exception;
     }
 
+    /** What {@link Action} returns, to tell it from a call that returned null. */
+    private static final Object NOTHING = new Object();
+
     private Calls() {}
 
     /** Prints the call as it's written here, then what it printed, and what it returned or threw. */
     public static void show(String call, Callable<?> code) {
-        IO.println(call);
+        IO.println("Call: " + call);
         var printed = new ByteArrayOutputStream();
         var console = System.out;
         System.setOut(new PrintStream(printed, true));
         String result;
         try {
-            result = String.valueOf(code.call());
+            var returned = code.call();
+            result = returned == NOTHING ? "" : "Returned: " + returned;
         } catch (Exception e) {
-            result = e.getClass().getSimpleName() + ": " + e.getMessage();
+            result = "Threw: " + e.getClass().getSimpleName() + ": " + e.getMessage();
         } finally {
             System.setOut(console);
         }
-        printIndented(printed + result);
+        printed.toString().lines().forEach(line -> IO.println("  Printed: " + line));
+        if (!result.isEmpty()) IO.println("  " + result);
     }
 
     public static void show(String call, Action code) {
         show(call, () -> {
             code.run();
-            return "";
+            return NOTHING;
         });
     }
 
     /** Prints a query with the rows that it finds under it. */
     public static void query(JdbcClient db, String sql) {
-        show(sql, () -> {
-            var rows = db.sql(sql).query().listOfRows();
-            return rows.isEmpty() ? "(no rows)" : rows.stream().map(Calls::row).collect(Collectors.joining("\n"));
-        });
+        IO.println("Query: " + sql);
+        var rows = db.sql(sql).query().listOfRows();
+        if (rows.isEmpty()) IO.println("  No rows");
+        rows.forEach(row -> IO.println("  Row: " + valuesOf(row)));
     }
 
-    private static String row(Map<String, Object> columns) {
+    private static String valuesOf(Map<String, Object> columns) {
         return columns.values().stream().map(String::valueOf).collect(Collectors.joining(", "));
-    }
-
-    private static void printIndented(String text) {
-        text.lines().forEach(line -> IO.println("  " + line));
     }
 }

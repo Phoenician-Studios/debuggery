@@ -183,8 +183,8 @@ interface WeatherService {
 ```
 
 ```output
-planner.plan("Lisbon")
-  Pack sunscreen
+Call: planner.plan("Lisbon")
+  Returned: Pack sunscreen
 ```
 
 Apart from `@Service`, `TripPlanner` is the same class as before, and its tests still run without Spring. The container sees that its constructor takes a `WeatherService`, finds the one bean that implements it, and passes it in. A controller that needs the planner receives it in the same way.
@@ -283,10 +283,10 @@ class AlertsApp {
 ```
 
 ```output
-alerts.send("Gate changed")
-  email: Gate changed
-alerts.sendUrgent("Last call")
-  sms: Last call
+Call: alerts.send("Gate changed")
+  Printed: email: Gate changed
+Call: alerts.sendUrgent("Last call")
+  Printed: sms: Last call
 ```
 
 `Alerts` receives the default, `Email`, for its first parameter and asks for `Sms` by name for the second. Without either annotation, Spring falls back to the name of the parameter, so `Channel sms` would receive the bean called `sms`. If that doesn't match either, the application doesn't start, and the error lists the beans it found. When you need every implementation, ask for a `List<Channel>`.
@@ -327,19 +327,19 @@ class GreeterApp {
         try (var app = SpringApplication.run(GreeterApp.class, args)) {
             var forInes = app.getBean(Greeter.class);
             var forTom = app.getBean(Greeter.class);
-            Calls.show("Request 1: greeter.setName(\"Ines\")", () -> forInes.setName("Ines"));
-            Calls.show("Request 2: greeter.setName(\"Tom\")", () -> forTom.setName("Tom"));
-            Calls.show("Request 1: greeter.greet()", () -> forInes.greet());
+            Calls.show("greeter.setName(\"Ines\"), for request 1", () -> forInes.setName("Ines"));
+            Calls.show("greeter.setName(\"Tom\"), for request 2", () -> forTom.setName("Tom"));
+            Calls.show("greeter.greet(), for request 1", () -> forInes.greet());
         }
     }
 }
 ```
 
 ```output
-Request 1: greeter.setName("Ines")
-Request 2: greeter.setName("Tom")
-Request 1: greeter.greet()
-  Hello, Tom
+Call: greeter.setName("Ines"), for request 1
+Call: greeter.setName("Tom"), for request 2
+Call: greeter.greet(), for request 1
+  Returned: Hello, Tom
 ```
 
 Ines receives Tom's greeting, because the second request replaced the name before the first one used it. When requests arrive one at a time, every greeting is right, which is why such bugs often reach production. Spring doesn't make a singleton safe to use from several threads, so that remains your responsibility. The usual solution is to keep the bean stateless: pass the name as a parameter, and use fields only for dependencies and for settings that never change.

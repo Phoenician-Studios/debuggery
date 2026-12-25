@@ -77,10 +77,10 @@ class SignUpApp {
 ```
 
 ```output
-signUp.add("Noor")
-  UnexpectedRollbackException: Transaction silently rolled back because it has been marked as rollback-only
-select name from student
-  (no rows)
+Call: signUp.add("Noor")
+  Threw: UnexpectedRollbackException: Transaction silently rolled back because it has been marked as rollback-only
+Query: select name from student
+  No rows
 ```
 
 Noor wasn't saved. `send` had joined the transaction, and when it failed, it marked the shared transaction as **rollback-only**, which means that it can't be committed any more. Catching the exception doesn't remove that mark. `add` returned normally, so Spring tried to commit, had to roll back instead, and threw an `UnexpectedRollbackException` to tell the caller that nothing was saved.
@@ -89,7 +89,7 @@ Noor wasn't saved. `send` had joined the transaction, and when it failed, it mar
 
 ## A transaction of its own
 
-`REQUIRES_NEW` suspends the current transaction and starts a separate physical one, which commits or rolls back by itself. Use it for something that has to be kept even if the rest is undone. The vault in this example records every attempt to open it, and the record has to stay when the code is wrong:
+`REQUIRES_NEW` suspends the current transaction and starts a separate physical one, which commits or rolls back by itself. Use it for something that has to be kept even if the rest is undone. The vault in this example records every attempt to open it, and the record has to stay when the code is wrong. `VaultCode`, which isn't shown here, checks the code:
 
 ```java Vault.java
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -172,12 +172,12 @@ class VaultCode {
 ```
 
 ```output
-vault.open("Max", "1234")
-  SecurityException: Wrong code
-select who from opening
-  (no rows)
-select who from attempt
-  Max
+Call: vault.open("Max", "1234")
+  Threw: SecurityException: Wrong code
+Query: select who from opening
+  No rows
+Query: select who from attempt
+  Row: Max
 ```
 
 The opening was rolled back, and the attempt was saved. That independence can cause problems of its own:

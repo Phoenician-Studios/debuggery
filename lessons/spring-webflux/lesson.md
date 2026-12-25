@@ -32,7 +32,6 @@ public class TrainController {
 ```
 
 ```java hidden
-import callers.Calls;
 import java.time.Duration;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -59,15 +58,15 @@ class TrainsApp {
         try (var app = builder.run("--timetable.url=http://localhost:" + slowTimetable.port())) {
             var port = app.getEnvironment().getProperty("local.server.port");
             var client = WebClient.create("http://localhost:" + port);
-            Calls.show("GET /trains/1 to /trains/200, all at once", () -> {
-                var answers = Flux.range(1, 200)
-                    .flatMap(number -> client.get().uri("/trains/{number}", number)
-                        .retrieve().bodyToMono(String.class))
-                    .collectList().block();
-                var few = Math.max(4, Runtime.getRuntime().availableProcessors());
-                return answers.size() + " answers, from "
-                    + (threads.size() <= few ? "a handful of threads" : "many threads");
-            });
+            IO.println("Requests: GET /trains/1 to GET /trains/200, all at once");
+            var responses = Flux.range(1, 200)
+                .flatMap(number -> client.get().uri("/trains/{number}", number)
+                    .retrieve().toEntity(String.class))
+                .filter(response -> response.getStatusCode().value() == 200)
+                .collectList().block();
+            IO.println("Responses with status 200 OK: " + responses.size());
+            var few = Math.max(4, Runtime.getRuntime().availableProcessors());
+            IO.println("Threads used: " + (threads.size() <= few ? "a handful" : "many"));
         } finally {
             slowTimetable.disposeNow();
         }
@@ -89,8 +88,9 @@ class TrainsApp {
 ```
 
 ```output
-GET /trains/1 to /trains/200, all at once
-  200 answers, from a handful of threads
+Requests: GET /trains/1 to GET /trains/200, all at once
+Responses with status 200 OK: 200
+Threads used: a handful
 ```
 
 The controller looks almost the same as in an ordinary application. It returns a `Mono` or a `Flux`, and Spring subscribes to it. `WebClient` sends the request to the other service without blocking the thread.

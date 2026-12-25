@@ -79,14 +79,14 @@ class GardenApp {
 ```
 
 ```output
-plants.count()
-  3
-plants.findByName("orchid")
-  Optional.empty
-plants.findByWaterEveryDaysLessThanOrderByName(7)
-  [basil, fern]
-plants.longestWait()
-  21
+Call: plants.count()
+  Returned: 3
+Call: plants.findByName("orchid")
+  Returned: Optional.empty
+Call: plants.findByWaterEveryDaysLessThanOrderByName(7)
+  Returned: [basil, fern]
+Call: plants.longestWait()
+  Returned: 21
 ```
 
 Spring derives the query from the name `findByWaterEveryDaysLessThanOrderByName`. It checks the name at startup, so a typo stops the application from starting instead of failing later. When a name becomes too long to read, write the query yourself with `@Query`. The language is called JPQL. It looks like SQL, but it refers to classes and fields instead of tables and columns.
@@ -129,6 +129,12 @@ public class Member {
 }
 ```
 
+```java MemberRepository.java
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface MemberRepository extends JpaRepository<Member, Long> {}
+```
+
 ```java MemberService.java
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -156,7 +162,6 @@ public class MemberService {
 import callers.Calls;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
 @SpringBootApplication
@@ -175,17 +180,15 @@ class ProfileApp {
         }
     }
 }
-
-interface MemberRepository extends JpaRepository<Member, Long> {}
 ```
 
 ```output
-service.rename(1, "Joanna")
-select name from member
-  Joanna
-service.renameWithoutTransaction(1, "Joseph")
-select name from member
-  Joanna
+Call: service.rename(1, "Joanna")
+Query: select name from member
+  Row: Joanna
+Call: service.renameWithoutTransaction(1, "Joseph")
+Query: select name from member
+  Row: Joanna
 ```
 
 `rename` was saved, although nobody called `save`. The other change was lost. Without `@Transactional`, `findById` runs in a short transaction of its own, so by the time `setName` was called, that was over and JPA no longer kept track of the object.

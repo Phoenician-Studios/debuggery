@@ -71,20 +71,20 @@ class LibraryController {
 ```
 
 ```output
-GET /opening-hours
-  visitor: 200 OK
-  reader: 200 OK
-  keeper: 200 OK
+Request: GET /opening-hours
+Response status for a visitor: 200 OK
+Response status for a reader: 200 OK
+Response status for a keeper: 200 OK
 
-GET /loans
-  visitor: 401 Unauthorized
-  reader: 200 OK
-  keeper: 200 OK
+Request: GET /loans
+Response status for a visitor: 401 Unauthorized
+Response status for a reader: 200 OK
+Response status for a keeper: 200 OK
 
-GET /admin/fines
-  visitor: 401 Unauthorized
-  reader: 403 Forbidden
-  keeper: 200 OK
+Request: GET /admin/fines
+Response status for a visitor: 401 Unauthorized
+Response status for a reader: 403 Forbidden
+Response status for a keeper: 200 OK
 ```
 
 The visitor gets a 401 for the loans and the fines. The reader is signed in, but may not see the fines, and gets a 403.
@@ -154,12 +154,12 @@ class LoansApp {
 ```
 
 ```output
-loans.findById(41)
-  Optional[Dracula]
-loans.findByIdFor(41, "reader")
-  Optional.empty
-loans.findByIdFor(40, "reader")
-  Optional[Emma]
+Call: loans.findById(41)
+  Returned: Optional[Dracula]
+Call: loans.findByIdFor(41, "reader")
+  Returned: Optional.empty
+Call: loans.findByIdFor(40, "reader")
+  Returned: Optional[Emma]
 ```
 
 With the owner in the query, nobody can load the loan first and forget to check it afterwards. Take the owner from the session, with `@AuthenticationPrincipal` or a `Principal` parameter. The request itself can't be trusted for this, because anyone can write any name in it. Answer with a 404 for someone else's loan, so that you don't even confirm that it exists.

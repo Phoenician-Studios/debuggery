@@ -74,7 +74,12 @@ class PaintingControllerTest {
         assertThat(mvc.get().uri("/paintings/1"))
             .hasStatusOk()
             .bodyJson()
-            .isEqualTo("{\"title\": \"The Harbor\", \"year\": 1887}");
+            .isEqualTo("""
+                {
+                  "title": "The Harbor",
+                  "year": 1887
+                }
+                """);
     }
 
     @Test

@@ -81,8 +81,8 @@ class ForecastApp {
 ```
 
 ```output
-forecasts.find("Lisbon")
-  Optional.empty
+Call: forecasts.find("Lisbon")
+  Returned: Optional.empty
 ```
 
 Create one client for each service that you call, as a bean like this one, because each service needs its own limits. Base them on how long the service normally takes. If nearly every answer arrives within 200 milliseconds, waiting for ten seconds only makes your own users wait too.
@@ -132,6 +132,7 @@ public class RateService {
 import callers.Calls;
 import com.sun.net.httpserver.*;
 import java.io.IOException;
+import java.io.PrintStream;
 import java.net.InetSocketAddress;
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
@@ -170,6 +171,9 @@ class RatesApp {
 
 /** Too busy for the first two requests, and knows only the euro. */
 class BusyAtFirst implements HttpHandler {
+    /** Shows each request at once, before the result of the call that sent it. */
+    private static final PrintStream CONSOLE = System.out;
+
     private int requests = 0;
 
     @Override
@@ -182,7 +186,8 @@ class BusyAtFirst implements HttpHandler {
     }
 
     private static void answer(HttpExchange exchange, HttpStatus status, String body) throws IOException {
-        IO.println("GET " + exchange.getRequestURI() + ": " + status.value());
+        CONSOLE.println("  Request: GET " + exchange.getRequestURI()
+            + ", response status: " + status.value() + " " + status.getReasonPhrase());
         exchange.sendResponseHeaders(status.value(), body.isEmpty() ? -1 : body.length());
         exchange.getResponseBody().write(body.getBytes());
         exchange.close();
@@ -191,14 +196,14 @@ class BusyAtFirst implements HttpHandler {
 ```
 
 ```output
-rates.find("EUR")
-  GET /rates/EUR: 503
-  GET /rates/EUR: 503
-  GET /rates/EUR: 200
-  1.08
-rates.find("ABC")
-  GET /rates/ABC: 400
-  BadRequest: 400 Bad Request: [no body]
+Call: rates.find("EUR")
+  Request: GET /rates/EUR, response status: 503 Service Unavailable
+  Request: GET /rates/EUR, response status: 503 Service Unavailable
+  Request: GET /rates/EUR, response status: 200 OK
+  Returned: 1.08
+Call: rates.find("ABC")
+  Request: GET /rates/ABC, response status: 400 Bad Request
+  Threw: BadRequest: 400 Bad Request: [no body]
 ```
 
 The rate for the euro arrived with the third request. The one for `ABC` wasn't repeated, because a bad request fails in the same way every time. Retry only what may succeed later, which is what `includes` lists here: a 503 (the server is too busy), a 429 (you're asking too often), and a connection that was cut or timed out.

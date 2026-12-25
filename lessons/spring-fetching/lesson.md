@@ -83,7 +83,6 @@ import callers.Calls;
 import jakarta.persistence.*;
 import java.util.List;
 import org.hibernate.SessionFactory;
-import org.hibernate.stat.Statistics;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
@@ -101,15 +100,12 @@ class ChoirApp {
             statistics.setStatisticsEnabled(true);
 
             var report = app.getBean(ChoirReport.class);
-            Calls.show("report.oneByOne()", () -> report.oneByOne() + " singers, " + sentTo(statistics));
+            Calls.show("report.oneByOne()", report::oneByOne);
+            IO.println("  Queries sent: " + statistics.getPrepareStatementCount());
             statistics.clear();
-            Calls.show("report.together()", () -> report.together() + " singers, " + sentTo(statistics));
+            Calls.show("report.together()", report::together);
+            IO.println("  Queries sent: " + statistics.getPrepareStatementCount());
         }
-    }
-
-    private static String sentTo(Statistics statistics) {
-        long queries = statistics.getPrepareStatementCount();
-        return queries + (queries == 1 ? " query" : " queries");
     }
 }
 
@@ -129,10 +125,12 @@ class Singer {
 ```
 
 ```output
-report.oneByOne()
-  8 singers, 5 queries
-report.together()
-  8 singers, 1 query
+Call: report.oneByOne()
+  Returned: 8
+  Queries sent: 5
+Call: report.together()
+  Returned: 8
+  Queries sent: 1
 ```
 
 The first method sent one query for the choirs, and one more for each of the four. The second method needed only one, because `join fetch` in `findAllWithSingers` loads the choirs and their singers together.
