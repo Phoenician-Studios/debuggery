@@ -50,7 +50,7 @@ You'll meet this one with collections. Lists and maps can only hold objects, so 
 
 If you write a class whose objects should be compared by value, you override `equals`. You then have to override `hashCode` as well, because the two have a contract: **equal objects must have equal hash codes**. The reverse isn't required, so two different objects may share a hash code. It only makes the collections below a little slower.
 
-The contract exists because of collections such as [`HashMap`](/#/lessons/java-collections) and `HashSet`. They keep their entries in many small groups, called buckets. To find an entry, they use the hash code to choose a bucket, and only then call `equals` on what's inside it. If two equal keys have different hash codes, the map usually looks in the wrong bucket. Even when they share a bucket, it compares the hash codes first and never gets to `equals`.
+The contract exists because of collections such as [`HashMap`](/lessons/java-collections) and `HashSet`. They keep their entries in many small groups, called buckets. To find an entry, they use the hash code to choose a bucket, and only then call `equals` on what's inside it. If two equal keys have different hash codes, the map usually looks in the wrong bucket. Even when they share a bucket, it compares the hash codes first and never gets to `equals`.
 
 A theater keeps the seats that are taken in a set. `Seat` overrides only `equals`, while `Desk` is a record, which gets both methods from Java:
 

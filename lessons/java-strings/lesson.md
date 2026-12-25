@@ -75,7 +75,7 @@ true
 true
 ```
 
-`==` often gives the right answer while you're testing, and the wrong one with real input. The lesson on [== and equals](/#/lessons/java-equality) explains why.
+`==` often gives the right answer while you're testing, and the wrong one with real input. The lesson on [== and equals](/lessons/java-equality) explains why.
 
 ## Text and numbers
 

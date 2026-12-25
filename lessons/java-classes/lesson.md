@@ -39,7 +39,7 @@ Bo has 0 cents
 
 `Account(String owner)` is the **constructor**, which sets up a new object. `this` refers to the object that the code is running for, so `this.owner` is the field and `owner` is the parameter. Each object has its own `cents`, which is why Ana's deposit doesn't affect Bo.
 
-Two accounts with the same owner and amount aren't equal, unless the class says so by overriding `equals`. The lesson on [== and equals](/#/lessons/java-equality) shows how.
+Two accounts with the same owner and amount aren't equal, unless the class says so by overriding `equals`. The lesson on [== and equals](/lessons/java-equality) shows how.
 
 ## Who can see what
 

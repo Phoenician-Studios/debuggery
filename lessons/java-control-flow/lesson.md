@@ -98,4 +98,4 @@ Empty after 4 days
 
 `break` leaves the loop, and `continue` skips to the next round.
 
-Don't remove items from a list inside an enhanced for loop over that same list. The loop loses its place, and usually throws a `ConcurrentModificationException`. The lesson on [collections](/#/lessons/java-collections) shows why, and what to do instead.
+Don't remove items from a list inside an enhanced for loop over that same list. The loop loses its place, and usually throws a `ConcurrentModificationException`. The lesson on [collections](/lessons/java-collections) shows why, and what to do instead.

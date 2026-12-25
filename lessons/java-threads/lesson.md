@@ -113,7 +113,7 @@ Done
 
 Without `volatile`, Java is allowed to read `stopped` once and loop forever, because nothing inside the loop changes it.
 
-`volatile` gives you visibility and no atomicity, so `count++` on a `volatile` field is still a race condition: another thread can get in between the read and the write. It fits a flag that one thread sets and others read. When you need both, use an atomic class or a [lock](/#/lessons/java-locks).
+`volatile` gives you visibility and no atomicity, so `count++` on a `volatile` field is still a race condition: another thread can get in between the read and the write. It fits a flag that one thread sets and others read. When you need both, use an atomic class or a [lock](/lessons/java-locks).
 
 ## Getting a result back
 

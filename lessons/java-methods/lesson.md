@@ -116,11 +116,11 @@ hey!!
 oak
 ```
 
-`String::strip` is a **method reference**, a shorter way to write `text -> text.strip()`. [Streams](/#/lessons/java-streams) are built on this idea.
+`String::strip` is a **method reference**, a shorter way to write `text -> text.strip()`. [Streams](/lessons/java-streams) are built on this idea.
 
 ## static
 
-An ordinary method, also called an instance method, works on one object and can use its fields. A `static` method belongs to the class itself. It has no object, so everything it needs has to come in as an argument.
+An ordinary method, also called an instance method, works on one object and can use its fields. A `static` method belongs to the class itself. It isn't called on an object, so there's no `this`, and it can't use an instance field unless it's given an object.
 
 In this example, `kilometers` needs the length of a particular route, so it's an instance method. `toKilometers` works for any distance, so it can be static:
 
@@ -153,7 +153,7 @@ void main() {
 16.09344
 ```
 
-Make a method static when it needs nothing from the object. The declaration then tells the reader that the result depends only on the arguments. Be careful with static fields that can change, however. There's only one of each, shared by the whole program and all of its threads, so one test or one request can affect another.
+Make a method static when it needs nothing from the object. That doesn't promise that the result depends only on the arguments, because a static method can still use static fields. `KM_PER_MILE` is harmless, since it never changes. Be careful with static fields that do. There's only one of each, shared by the whole program and all of its threads, so one test or one request can affect another.
 
 ## Explain it
 
