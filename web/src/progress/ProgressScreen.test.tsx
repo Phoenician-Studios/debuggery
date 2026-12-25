@@ -15,7 +15,7 @@ window.scrollTo = vi.fn();
 afterEach(cleanup);
 
 const signedOut: ComponentProps<typeof ProgressScreen>['account'] = {
-  session: { signInAvailable: true, player: null },
+  session: { signInWith: ['github'], player: null },
   saveStatus: 'saved',
   signOut: async () => true,
 };
@@ -52,7 +52,7 @@ it('says which skills were read about and never practiced', async () => {
   const skills = screen.getByRole('region', { name: 'Skills' });
   const rows = within(skills).getAllByRole('listitem');
   expect(rows).toHaveLength(1);
-  expect(rows[0]).toHaveTextContent(/^Databases0 of \d+ solved1 of \d+ read/);
+  expect(rows[0]).toHaveTextContent(/^Databases0 of \d+ practiced1 of \d+ read/);
   expect(within(skills).getByRole('link', { name: 'Find a bug' })).toBeInTheDocument();
   expect(skills).toHaveTextContent(/Not started: .*Security/);
   await expectNoAxeViolations(container);
@@ -67,7 +67,7 @@ it('offers to sign in, and says progress is only in this browser until then', as
 
 it('tells a signed-in player what their account keeps and what it doesn’t', async () => {
   const player = { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' };
-  const session = { signInAvailable: true, player };
+  const session = { signInWith: ['github' as const], player };
   const { container } = render(
     <ProgressScreen store={inMemoryStore()} account={{ ...signedOut, session }} />,
   );

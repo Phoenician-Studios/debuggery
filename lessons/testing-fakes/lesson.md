@@ -1,8 +1,8 @@
 > A **test double** is an object or function that takes the place of something real in a test, such as the clock, a server or a random number. Stubs, fakes and mocks are kinds of test double.
 
-Some code is hard to test because of what it reaches for. It asks what time it is, picks at random, or sends a request. Then the test gives a different answer in the evening, or fails because a server on the other side of the world is down.
+Some code is difficult to test because of what it depends on. It asks for the time, picks something at random, or sends a request. A test of such code can pass in the morning and fail in the evening, or fail because a server on another continent is down. People soon stop trusting a test like that, and then it's useless.
 
-The way out is to let the caller hand those things in, which is called dependency injection.
+The solution is to let the caller pass those things in, which is called **dependency injection**. This shop is open from 8 to 18 o'clock. The first function looks at the clock itself, and the second one is given a time:
 
 ```ts
 function isOpenNow(): boolean {
@@ -28,11 +28,13 @@ true
 false
 ```
 
-The rule is the same. The second one can be asked about one minute to eight, whatever the time is now. The code that calls it passes `new Date()`.
+The rule is the same in both. Only the second function can be asked about one minute to eight, whatever the time is now. The code that uses it in production passes `new Date()`.
 
-## A fake server
+## Replace what leaves your program
 
-Do the same with anything that leaves your program. Describe the little you need from it as an interface. The real one sends an email. The one in the test writes down what it was asked to do.
+Do the same with anything that sends something out or gets something from outside. Describe the little that you need from it as an interface. In production, a class behind that interface sends real email. In the test, another one only writes down what it was asked to send.
+
+A library reminds its readers when a book is due within two days. One reader has a full mailbox, and that must not stop the others from getting their reminder:
 
 ```ts
 interface Mailer {
@@ -57,7 +59,7 @@ async function remindReaders(loans: readonly Loan[], mailer: Mailer): Promise<st
   return failed;
 }
 
-class FakeMailer implements Mailer {
+class MockMailer implements Mailer {
   readonly sent: string[] = [];
   async send(to: string, text: string): Promise<void> {
     if (to === 'full@example.com') throw new Error('mailbox full');
@@ -65,7 +67,7 @@ class FakeMailer implements Mailer {
   }
 }
 
-const mailer = new FakeMailer();
+const mailer = new MockMailer();
 const failed = await remindReaders(
   [
     { email: 'full@example.com', title: 'Dune', daysLeft: 0 },
@@ -83,32 +85,66 @@ console.log(failed);
 [ 'full@example.com' ]
 ```
 
-Look at what this can test that a real mail server can't: one full mailbox must not stop the others from getting their reminder. With a fake, you decide when it fails.
+You could hardly test that with a real mail server, because you can't make it fail for one reader whenever you like. With a double, you decide what fails and when. This kind is called a mock, because it remembers what it was asked to send and the test checks that.
 
 ## The words people use
 
 - A **stub** gives fixed answers.
 - A **fake** is a small version that really works, such as a store that keeps its data in a `Map`.
-- A **mock** remembers how it was called, so the test can check it. `vi.fn()` in Vitest makes one.
-- A **spy** also records the calls, and the real function still runs. `vi.spyOn(...)` makes one.
+- A **mock** remembers how it was called, so that the test can check it. `vi.fn()` in Vitest creates one.
+- A **spy** also records the calls, and the real function still runs. `vi.spyOn(...)` creates one.
 
-Many people call all three mocks. The difference that matters is what the test checks. "One email went to Kai" is about the result. "`send` was called before `save`, with these four arguments" is about how the code is written, and breaks when you tidy up.
+A fake for the library's loans needs only a few lines. It has no fixed answers, because what it returns depends on what was saved before:
 
-## When code reaches for it anyway
+```ts
+interface LoanStore {
+  save(title: string, dueOn: string): Promise<void>;
+  dueBefore(day: string): Promise<string[]>;
+}
 
-You can't always change the code. Test runners can swap things from outside:
+class FakeLoanStore implements LoanStore {
+  private readonly loans = new Map<string, string>();
 
-- `vi.useFakeTimers()` gives you a clock that stands still. `vi.setSystemTime(...)` sets it, and `vi.advanceTimersByTime(5000)` lets five seconds pass in no time. Use it for anything with `setTimeout`.
-- Mock Service Worker catches requests on their way out and answers them. Your code still calls `fetch` like it always does.
-- `vi.mock('./mailer')` replaces a whole file. Keep it for last, because it ties the test to where things are stored.
+  async save(title: string, dueOn: string): Promise<void> {
+    this.loans.set(title, dueOn);
+  }
 
-Put everything back after each test, or the next one gets your clock.
+  async dueBefore(day: string): Promise<string[]> {
+    return [...this.loans].filter(([, dueOn]) => dueOn < day).map(([title]) => title);
+  }
+}
 
-## A fake can be wrong
+const loans = new FakeLoanStore();
+await loans.save('Dune', '2027-03-01');
+await loans.save('Emma', '2027-03-20');
+console.log(await loans.dueBefore('2027-03-10'));
 
-A fake does what you think the real thing does. If the real service sends `null` for an empty list and your fake sends `[]`, every test is green and the page is broken.
+await loans.save('Dune', '2027-03-15');
+console.log(await loans.dueBefore('2027-03-10'));
+```
 
-So don't fake everything. Fake what's slow, random or not yours, and use the real thing for the rest. Then have a few tests that run against the real service or database, to catch the day it stops doing what your fake does.
+```output
+[ 'Dune' ]
+[]
+```
+
+Many people call every test double a mock. More important than the name is what the test checks. "One email went to Kai" is about the result. "`send` was called before `save`, with these four arguments" is about how the code is written, and that test breaks as soon as you reorganize the code, even if it still works.
+
+## When you can't change the code
+
+Sometimes the code looks at the clock itself, and you can't change it. Test runners can replace things from outside:
+
+- `vi.useFakeTimers()` gives you a clock that stands still. `vi.setSystemTime(...)` sets it, and `vi.advanceTimersByTime(5000)` moves it forward by five seconds without waiting. Use it for anything with `setTimeout`.
+- **Mock Service Worker** catches requests on their way out and answers them, so your code calls `fetch` as it always does.
+- `vi.mock('./mailer')` replaces a whole file. Use it last, because the test then depends on where the code is stored.
+
+Put everything back after each test, or the next one runs with your clock.
+
+## A double can be wrong
+
+A double does what you believe the real thing does. If the real service sends `null` for an empty list and your double sends `[]`, every test passes and the page is broken.
+
+So use a double for what's slow, random or not yours, and the real thing for everything else. Then add a few tests that run against the real service or database. They're the ones that tell you when it no longer behaves as your double does.
 
 ## Explain it
 

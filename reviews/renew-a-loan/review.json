@@ -2,6 +2,7 @@
   "id": "renew-a-loan",
   "title": "Let members renew a loan online",
   "stack": "TypeScript, SQLite",
+  "language": "typescript",
   "difficulty": "medium",
   "concepts": ["http-apis", "security"],
   "minutes": 15,

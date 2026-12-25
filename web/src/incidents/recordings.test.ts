@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { difficulties } from '../difficulty/difficulty.ts';
+import { blueprints } from '../blueprints/catalog.ts';
 import { findLesson } from '../lessons/catalog.ts';
 import { required } from '../test/required.ts';
 import { incidents } from './catalog.ts';
@@ -13,6 +14,11 @@ it('lists the easiest incidents first', () => {
 });
 
 describe.each(incidents.map(({ id }) => id))('%s', (id) => {
+  it('only links to a lab that exists', async () => {
+    const { lab } = await loadIncident(id);
+    expect([undefined, ...blueprints.map((each) => each.id)]).toContain(lab);
+  });
+
   it('only links to lessons that exist', async () => {
     const { lessons } = await loadIncident(id);
     expect(lessons.filter((lessonId) => !findLesson(lessonId))).toEqual([]);

@@ -67,12 +67,12 @@ void main() {
     stops.append("Museum");
     stops.append("Harbor");
     stops.prepend("Station");
-    IO.println(stops);
+    IO.println("Route: " + stops);
 
     stops.remove("Harbor");
     stops.append("Market");
-    IO.println(stops);
+    IO.println("Harbor replaced: " + stops);
 
     stops.reverse();
-    IO.println(stops);
+    IO.println("Way back: " + stops);
 }

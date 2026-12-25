@@ -1,11 +1,19 @@
 import { reviewsHref } from '../bug-hunt/useHashRoute.ts';
+import { choiceAsText, type PlanChoice } from '../interview-plan/choice.ts';
 import { interviews } from '../interviews/catalog.ts';
-import { interviewHref, problemsHref } from '../practice/practiceRoute.ts';
+import {
+  interviewHref,
+  interviewPlanHref,
+  learnHref,
+  problemsHref,
+} from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { QuestionSubject } from './question.ts';
 import { SubjectChoice } from './SubjectChoice.tsx';
 
 interface InterviewPracticeScreenProps {
+  /** What the player's interview plan is for, if they've made one. */
+  plan: PlanChoice | null;
   /** None means every subject. */
   chosen: readonly QuestionSubject[];
   onChoose: (chosen: QuestionSubject[]) => void;
@@ -20,6 +28,7 @@ interface InterviewPracticeScreenProps {
 
 /** Where somebody with an interview coming up starts: questions to say out loud, code, reviews and designs. */
 export function InterviewPracticeScreen({
+  plan,
   chosen,
   onChoose,
   questionCount,
@@ -31,6 +40,9 @@ export function InterviewPracticeScreen({
   const headingRef = usePageHeading();
   return (
     <div className="interview-practice">
+      <a className="back-link" href={learnHref}>
+        ← Learn
+      </a>
       <h1 ref={headingRef} tabIndex={-1}>
         Interview practice
       </h1>
@@ -39,13 +51,27 @@ export function InterviewPracticeScreen({
         points a good one covers.
       </p>
 
+      <section aria-labelledby="plan-heading">
+        <h2 id="plan-heading">A plan until your interview</h2>
+        <p>
+          {plan
+            ? `${choiceAsText(plan)}.`
+            : 'Say what job it is and how many days you have. You get a list for each day.'}
+        </p>
+        <a className="button button--quiet" href={interviewPlanHref}>
+          {plan ? 'Open your plan' : 'Make a plan'}&nbsp;→
+        </a>
+      </section>
+
       <section aria-labelledby="questions-heading">
         <h2 id="questions-heading">One question at a time</h2>
         <SubjectChoice chosen={chosen} onChange={onChoose} />
         <p className="interview-practice__amount" role="status">
           {isOver && 'That was the last one. '}
           {count(questionCount)}
-          {againCount > 0 && `, starting with the ${againCount} you marked to see again`}.
+          {againCount > 0 &&
+            `, starting with the ${againCount === 1 ? 'one' : againCount} you marked to see again`}
+          .
         </p>
         <a className="button" href={startHref} onClick={onStart}>
           {isOver ? 'Go through them again' : 'Start with a question'}&nbsp;→

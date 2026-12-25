@@ -7,6 +7,6 @@
   "title": "Narrowing it down",
   "summary": "How to search a big program for a bug in a few steps, by halving it.",
   "terms": ["isolate", "binary search", "git bisect", "divide and conquer", "fault localization"],
-  "minutes": 7,
+  "minutes": 8,
   "concepts": ["debugging"]
 }

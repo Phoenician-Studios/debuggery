@@ -121,7 +121,7 @@ export const categories: readonly Category[] = [
     id: 'languages',
     name: 'Languages',
     color: 'var(--signal)',
-    subjects: (['javascript', 'java', 'python'] as const).map(trackSubject),
+    subjects: (['javascript', 'browser', 'java', 'python'] as const).map(trackSubject),
     groups: [],
   },
   {

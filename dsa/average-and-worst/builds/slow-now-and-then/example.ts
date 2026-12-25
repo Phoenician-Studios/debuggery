@@ -9,7 +9,7 @@ function copies(adds: number, grow: (room: number) => number): string {
       room = grow(room);
     }
   }
-  return `${copied} copied, at most ${most} at once`;
+  return `${copied} copied, at most ${most} in one add`;
 }
 
 console.log(`Doubling: ${copies(1000, (room) => room * 2)}`);

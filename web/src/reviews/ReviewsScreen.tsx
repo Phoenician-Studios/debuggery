@@ -4,8 +4,9 @@ import {
   resultText,
   type KeyValueStore,
 } from '../bug-hunt/progress.ts';
-import { reviewHref } from '../bug-hunt/useHashRoute.ts';
+import { reviewHref, universeHref } from '../bug-hunt/useHashRoute.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
+import { lessonHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { reviews } from './catalog.ts';
 import '../practice/practice.css';
@@ -17,6 +18,9 @@ export default function ReviewsScreen({ store }: { store: KeyValueStore }) {
   const bestScores = loadBestScores(store);
   return (
     <div className="practice-list practice-list--wide">
+      <a className="back-link" href={universeHref}>
+        ← Bug Hunt
+      </a>
       <h1 ref={headingRef} tabIndex={-1}>
         Code review
       </h1>
@@ -24,6 +28,10 @@ export default function ReviewsScreen({ store }: { store: KeyValueStore }) {
         A colleague wants to merge their work, and its tests pass. Read what they changed, comment
         on what you’d want to see fixed, and approve it or request changes. Then compare your review
         with a senior reviewer’s.
+      </p>
+      <p>
+        New to this? Read{' '}
+        <a href={lessonHref('code-review')}>what to look for, and how to word a comment</a> first.
       </p>
       <ul className="review-list">
         {reviews.map(({ id, title, summary, difficulty, minutes }) => {

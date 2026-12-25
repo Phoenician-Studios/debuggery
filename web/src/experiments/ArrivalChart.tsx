@@ -1,8 +1,4 @@
-/** What happened to the calls of one moment. */
-export interface Arrivals {
-  answered: number;
-  turnedAway: number;
-}
+import { describeBusiest, type Arrivals } from './describeArrivals.ts';
 
 interface ArrivalChartProps {
   /** How much time the whole chart covers. */
@@ -27,14 +23,16 @@ export function ArrivalChart({ seconds, bars, moment }: ArrivalChartProps) {
     <figure className="arrivals">
       <figcaption>
         Calls at the busiest moment <strong>{busiestMoment}</strong>
-        <span className="arrivals__key arrivals__key--answered">answered</span>
-        <span className="arrivals__key arrivals__key--turned-away">turned away</span>
+        <span aria-hidden="true">
+          <span className="arrivals__key arrivals__key--answered">answered</span>
+          <span className="arrivals__key arrivals__key--turned-away">turned away</span>
+        </span>
       </figcaption>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Calls over ${seconds} seconds. The busiest moment had ${busiestMoment}.`}
+        aria-label={`Calls in ${moment}, over ${seconds} seconds. ${describeBusiest(bars, seconds)}`.trim()}
       >
         {bars.map(({ answered, turnedAway }, bar) => {
           const x = bar * barWidth;

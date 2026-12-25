@@ -1,113 +1,124 @@
-> A **load balancer** is a server that spreads incoming requests over several other servers, so that no single one has to handle them all.
+> A **load balancer** is a server that distributes incoming requests over several other servers, so that no single one has to handle them all.
 
-A forum has grown, so it gets a second server, with a load balancer in front that sends each request to one of the two. That evening people complain that they keep getting signed out. They reload and they're back in. They reload again and they're out.
+You need one as soon as an application runs on more than one server, which is how most of them handle growth and survive the failure of a machine. Setting up the load balancer is the easy part. The application behind it often relies on being alone without anybody having noticed, and those assumptions break on the day that the second server arrives.
 
-The forum remembers who's signed in, and it remembers it in the server's memory.
+## Two servers, two memories
+
+A forum has grown, so it gets a second server and a load balancer that sends the requests to the two in turn. That evening, people complain that they keep getting signed out. They reload the page and they're signed in again. They reload once more and they're out.
+
+The forum keeps the list of signed-in people in the server's memory. The example shows what happens with that, and then with a list that both servers share:
 
 ```ts
-const servers = [new Set<string>(), new Set<string>()];
-let requests = 0;
+function reloadFourTimes(sessionsOn: Set<string>[]): string {
+  let requests = 0;
+  const nextServer = () => {
+    const sessions = sessionsOn[requests % sessionsOn.length];
+    requests += 1;
+    if (!sessions) throw new Error('There are no servers');
+    return sessions;
+  };
 
-function nextServer() {
-  const server = servers[requests % servers.length];
-  requests += 1;
-  if (!server) throw new Error('there are no servers');
-  return server;
+  nextServer().add('Ines'); // signs in
+  const pages: string[] = [];
+  for (let reload = 1; reload <= 4; reload += 1) {
+    pages.push(nextServer().has('Ines') ? 'signed in' : 'signed out');
+  }
+  return pages.join(', ');
 }
 
-nextServer().add('Ines'); // signs in
-for (let reload = 1; reload <= 4; reload += 1) {
-  const known = nextServer().has('Ines');
-  console.log(`reload ${reload}:`, known ? 'hello Ines' : 'please sign in');
-}
+const shared = new Set<string>();
+console.log('Sessions in memory:', reloadFourTimes([new Set(), new Set()]));
+console.log('Sessions in a shared store:', reloadFourTimes([shared, shared]));
 ```
 
 ```output
-reload 1: please sign in
-reload 2: hello Ines
-reload 3: please sign in
-reload 4: hello Ines
+Sessions in memory: signed out, signed in, signed out, signed in
+Sessions in a shared store: signed in, signed in, signed in, signed in
 ```
 
-One server knows Ines and the other has never met her. Nothing was wrong with this code while there was only one server.
+In the first case, one server knows Ines and the other has never heard of her. The code was fine for as long as there was one server.
 
-You could ask the load balancer to send each person to the same server every time, which is called a sticky session. It's a quick fix, and it fails when that server restarts and everyone on it is signed out. The lasting fix is to keep nothing in a server that the next request needs. Put the sessions in a database or a shared cache, or in a signed cookie that the browser brings along. Then any server can answer anyone, and you can add, restart or lose one without people noticing. Servers like that are called stateless. They're what makes **horizontal scaling** work, which is adding more servers. The other way to grow is **vertical scaling**, moving to one bigger server.
+The lasting fix is to keep nothing in a server that the next request needs. Put the sessions in a database or a shared cache, or in a signed cookie that the browser sends along. Servers like that are called **stateless**. Any of them can handle any request, so you can add, restart or lose one without anybody noticing.
 
-Sessions are the famous case. Files saved to the server's own disk go wrong the same way, so keep them in storage that every server can reach. The same goes for a job that runs every night at 2:00, because now it runs twice. Let one place decide who runs it, such as a lock in the database.
+Many load balancers can also send each person to the same server every time, which is called a **sticky session**. That's a quick fix. When the server restarts, everyone on it is signed out.
 
-## Taking turns isn't always fair
+Two more things break in the same way:
 
-Handing requests out in turn is called round robin. It works well while all the servers are equally fast. Here the third one has a problem and takes ten times as long.
+- **Files on the server's own disk.** Only one server has them, so keep them in storage that every server can reach.
+- **Scheduled jobs.** A job that runs at 2:00 every night now runs twice. Let a lock in the database decide which server runs it.
+
+Stateless servers make **horizontal scaling** possible, which means adding more servers. The alternative is **vertical scaling**, which means moving to a larger one.
+
+## Choosing a server
+
+Sending requests to the servers in turn is called **round robin**. It works well while all servers are equally fast. Here, the third one has a problem and takes ten times as long as the others. A request arrives every second, and the example compares round robin with sending each request to the server that has the fewest unfinished ones:
 
 ```ts
 const secondsEach = [5, 5, 50];
 
-function share(pick: (busy: number[], request: number) => number) {
+function simulate(choose: (unfinished: number[], request: number) => number): string {
   const finishTimes: number[][] = secondsEach.map(() => []);
   const sent = secondsEach.map(() => 0);
   let total = 0;
   for (let now = 0; now < 300; now += 1) {
-    const busy = finishTimes.map((times) => times.filter((time) => time > now).length);
-    const server = pick(busy, now);
+    const unfinished = finishTimes.map((times) => times.filter((time) => time > now).length);
+    const server = choose(unfinished, now);
     const seconds = secondsEach[server] ?? 0;
     finishTimes[server]?.push(now + seconds);
     sent[server] = (sent[server] ?? 0) + 1;
     total += seconds;
   }
-  return `${sent.join(', ')} requests, ${total / 300} seconds on average`;
+  return `${sent.join(', ')} requests, ${total / 300} s on average`;
 }
 
-console.log(
-  'in turn:',
-  share((_busy, request) => request % secondsEach.length),
-);
-console.log(
-  'least busy:',
-  share((busy) => busy.indexOf(Math.min(...busy))),
-);
+const roundRobin = (_unfinished: number[], request: number) => request % secondsEach.length;
+const fewestUnfinished = (unfinished: number[]) => unfinished.indexOf(Math.min(...unfinished));
+
+console.log('Round robin:', simulate(roundRobin));
+console.log('Fewest unfinished:', simulate(fewestUnfinished));
 ```
 
 ```output
-in turn: 100, 100, 100 requests, 20 seconds on average
-least busy: 168, 120, 12 requests, 6.8 seconds on average
+Round robin: 100, 100, 100 requests, 20 s on average
+Fewest unfinished: 168, 120, 12 requests, 6.8 s on average
 ```
 
-Taking turns gives the slow server a third of the visitors, however slow it gets. Counting what each server still has to finish sends the work around it, with no need to know why it's slow.
+Round robin gives a third of the visitors to the slow server, however slow it gets. The second method, usually called **least connections**, sends most of the work around it without knowing why it's slow.
 
-Least busy has a trap of its own. A server that's broken in a way that makes it fail instantly always looks free, so it gets more visitors than any other. That's why the load balancer also has to look at whether answers are any good.
+It has a weakness of its own. A server that fails every request immediately never has any unfinished ones, so it looks free and gets more requests than all the others. That's why the load balancer also has to know whether a server works.
 
-## Is this server all right?
+## Health checks
 
-The load balancer asks each server every few seconds, at an address made for it, and stops sending work to one that fails. What should that address check? It's tempting to include the database.
+Every few seconds, the load balancer sends a request to a special URL on each server, such as `/health`, and stops using a server that fails this **health check**. What should the server look at before it says that it's fine? It's tempting to include the database:
 
 ```ts
 const servers = ['one', 'two', 'three'];
-const databaseAnswers = false; // a hiccup of a few seconds
+const databaseResponds = false; // it's down for a few seconds
 
-function inUse(checksDatabase: boolean) {
-  return servers.filter(() => !checksDatabase || databaseAnswers);
+function inUse(checksDatabase: boolean): string[] {
+  return servers.filter(() => !checksDatabase || databaseResponds);
 }
 
-console.log('checks itself:', inUse(false));
-console.log('checks the database too:', inUse(true));
+console.log('The check covers the server only:', inUse(false));
+console.log('It covers the database too:', inUse(true));
 ```
 
 ```output
-checks itself: [ 'one', 'two', 'three' ]
-checks the database too: []
+The check covers the server only: [ 'one', 'two', 'three' ]
+It covers the database too: []
 ```
 
-All three servers share that database. When it stumbles, they all fail the check together, and the load balancer has nobody left to send to. Now even the pages that could have been shown from a cache are gone. Check what's wrong with this server alone. A problem they all share needs an alert, and taking servers away won't fix it.
+All three servers use that database. When it stops responding for a moment, they all fail the check together, and the load balancer has no server left. Even the pages that need no database are gone. So check only what's wrong with this one server. A problem that they all share needs an alert, because taking servers out of use doesn't fix it.
 
-## What to weigh up
+## Trade-offs
 
-- **How many can you lose?** With three servers at 80%, losing one leaves two that would need to run at 120%. Leave enough room for one to go. [Queueing: why busy servers slow down](/lessons/math-queues) shows why you want even more room than that.
-- **Let a server finish.** Before a restart, stop sending it new requests and wait for the ones it has. Otherwise every release drops a few.
-- **Start gently.** A server that has just started has cold caches. Give it a small share at first.
-- **Who balances the load balancer?** If there's only one, everything stops when it fails. A part like that is called a **single point of failure**. The ones you rent usually come as several. If you run your own, run two.
-- **Do you need this yet?** One bigger server is simpler than three, and it goes further than most people expect. But there's a biggest one you can buy, and it's still a single point of failure. The best early reason for a second is that the first one can restart.
+- **How many servers you can lose.** If three servers are 80% busy and one fails, the other two would have to be 120% busy. Leave enough room for that. [Queueing](/lessons/math-queues) shows why you need even more, because waiting times grow long before a server is full.
+- **How you stop a server.** Before a restart, stop sending it new requests and let it finish the ones it has. Otherwise every release interrupts a few.
+- **How you start one.** A server that has just started has empty caches, so give it a small share of the requests at first.
+- **What happens when the load balancer fails.** If there's only one, the whole site goes down with it. A part like that is called a **single point of failure**. Load balancers that you rent from a cloud provider usually run on several machines. If you run your own, run two.
+- **Whether you need it yet.** One larger server is simpler than three, and it can handle more than most people expect. It can't restart without the site being down, though, and that's often the first good reason for a second one.
 
-**Try it:** in the second example, make the third server fail instantly by giving it 0 seconds. Where do most of the visitors end up now?
+**Try it:** in the second example, let the third server fail immediately by giving it 0 seconds. Where do most of the requests go now?
 
 ## Explain it
 
@@ -116,7 +127,7 @@ Answer out loud before you open the points: **what has to change in an applicati
 <details>
 <summary>What a good answer covers</summary>
 
-- Nothing that the next request needs may be kept in one server. Such servers are called stateless.
+- A server may not keep anything that the next request needs. Servers like that are called stateless.
 - Move sessions to a database, a shared cache or a signed cookie.
 - Files on the server's own disk have the same problem, so keep them in shared storage.
 - Scheduled jobs would run twice, so make sure that only one server runs them.

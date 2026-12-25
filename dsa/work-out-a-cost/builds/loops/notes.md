@@ -1,7 +1,7 @@
-**After each other: add.** Two passes over the list are n + n steps, which is O(n).
+**One after the other: add.** Two passes over the list take n + n steps, which is O(n).
 
-**Inside each other: multiply.** For each of n items, do n things. That's O(n²).
+**One inside the other: multiply.** If you do n things for each of n items, that's O(n²).
 
-Starting the inner loop at the next item, to skip pairs you've seen, saves about half. It's still O(n²), because half of n² grows just as fast.
+The third loop starts at the next item, so that it doesn't look at the same pair twice. That saves about half of the steps, and it's still O(n²), because half of n² grows just as fast.
 
-What counts is how often the inner line runs. Two nested loops aren't always O(n²): if the inner one always runs 7 times, for the days of the week, it's O(n).
+The last one shows why you can't only count the loops. Its inner loop always runs 7 times, once for each day of the week, however many items there are. That makes 7n steps, which is O(n).

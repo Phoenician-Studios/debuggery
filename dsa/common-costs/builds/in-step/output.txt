@@ -1,3 +1,3 @@
-8: 8 or 24 steps
-64: 64 or 384 steps
-1024: 1024 or 10240 steps
+8 items: 8 steps for O(n), 24 for O(n log n)
+64 items: 64 steps for O(n), 384 for O(n log n)
+1024 items: 1024 steps for O(n), 10240 for O(n log n)

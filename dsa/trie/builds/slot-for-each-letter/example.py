@@ -70,8 +70,8 @@ trie = Trie()
 for word in ["cat", "care", "card", "car", "dog"]:
     trie.add(word)
 
-print(f"car: {str('car' in trie).lower()}")
-print(f"ca: {str('ca' in trie).lower()}")
+print(f"Has car: {str('car' in trie).lower()}")
+print(f"Has ca: {str('ca' in trie).lower()}")
 print("Starting with car:", *trie.starting_with("car"))
 print(trie)
 try:

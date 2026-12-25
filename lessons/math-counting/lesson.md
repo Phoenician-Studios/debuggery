@@ -1,6 +1,10 @@
-> **Combinatorics** is the part of mathematics that's mostly about counting: in how many ways can something happen, without listing them all? When you make several choices one after the other, you multiply the number of options for each.
+> **Combinatorics** is the branch of mathematics that counts in how many ways something can happen, without listing them all. Its basic rule is that you multiply: 3 themes and 2 layouts make 6 combinations.
 
-A settings page has 3 themes, 2 layouts and 4 languages, and it looks different when you're signed in. Someone asks if you've tested every combination. Before you answer, it helps to know how many there are.
+You need it to find out whether trying everything is an option. How many combinations of settings would your tests have to cover? How long would a script take to guess a code? Can a program go through every possible route? These numbers grow so quickly that a guess can be wrong by a factor of a million, and calculating them takes one line.
+
+## Independent choices
+
+A settings page has 3 themes, 2 layouts and 4 languages, and it looks different when you're signed in. Somebody asks whether you've tested every combination. This lists them all, and then calculates how many there are:
 
 ```ts
 const themes = ['light', 'dark', 'contrast'];
@@ -13,82 +17,89 @@ const cases = themes.flatMap((theme) =>
     languages.flatMap((language) => signedIn.map((user) => ({ theme, layout, language, user }))),
   ),
 );
-console.log(cases.length);
-console.log(3 * 2 * 4 * 2);
+
+console.log('Combinations in the list:', cases.length);
+console.log('Calculated:', 3 * 2 * 4 * 2);
 ```
 
 ```output
-48
-48
+Combinations in the list: 48
+Calculated: 48
 ```
 
-When choices don't affect each other, multiply them. Every new setting multiplies the total again, so one more setting with 3 values turns 48 cases into 144. That's why teams test the combinations most likely to break, or every pair of settings, and leave the rest.
+You can multiply because the choices don't affect each other. Every new setting multiplies the total again, so another one with 3 values turns 48 cases into 144. Most bugs don't need a certain value for every setting at once, though. In studies of real failures, most depended on a single value or on a pair of them. With **pairwise testing**, you pick a small set of cases in which every pair of values appears at least once.
 
 ## Codes and passwords
 
-A code is the same choice made several times over. With 36 letters and digits and 6 positions, that's 36 × 36 × 36 × 36 × 36 × 36, or `36 ** 6`.
+A code is the same choice made several times. With 36 letters and digits and 6 positions, there are 36 × 36 × 36 × 36 × 36 × 36 codes, or `36 ** 6`:
 
 ```ts
-console.log('4 digits:', 10 ** 4);
-console.log('8 digits:', 10 ** 8);
-console.log('6 letters or digits:', 36 ** 6);
-console.log('8 letters or digits:', 36 ** 8);
+const show = (codes: number) => codes.toLocaleString('en-US');
+
+console.log('4 digits:', show(10 ** 4));
+console.log('8 digits:', show(10 ** 8));
+console.log('6 letters or digits:', show(36 ** 6));
+console.log('8 letters or digits:', show(36 ** 8));
 ```
 
 ```output
-4 digits: 10000
-8 digits: 100000000
-6 letters or digits: 2176782336
-8 letters or digits: 2821109907456
+4 digits: 10,000
+8 digits: 100,000,000
+6 letters or digits: 2,176,782,336
+8 letters or digits: 2,821,109,907,456
 ```
 
-Adding characters helps more than adding symbols to choose from. Two more characters made the last code 1,296 times harder to guess. Going from 36 symbols to 62 by allowing capitals makes a 6-character code only about 26 times harder.
+Making a code longer helps more than allowing more symbols. Two more characters make it 1,296 times harder to guess. Allowing capital letters as well, which gives you 62 symbols instead of 36, makes a code of 6 characters only about 26 times harder.
 
-A 4-digit PIN has just 10,000 possibilities, and a script can try them all in no time. It's only safe when something limits the number of tries.
+A PIN of 4 digits has 10,000 possibilities. A script that sends 100 guesses a second needs less than two minutes for all of them, so a PIN is only safe if something limits the number of attempts.
 
 ## Orders
 
-How many orders can a delivery van visit its stops in? There's a choice of all the stops first, then one fewer, and so on. For 4 stops that's 4 × 3 × 2 × 1. This is called a factorial, written 4!.
+In how many orders can a delivery van visit its stops? You can choose any stop first, then any of the ones that are left, and so on. For 4 stops that's 4 × 3 × 2 × 1, which is called the **factorial** of 4 and written 4!.
 
 ```ts
 function factorial(n: number): number {
   return n <= 1 ? 1 : n * factorial(n - 1);
 }
+
 for (const stops of [4, 8, 12, 16]) {
-  console.log(`${stops} stops: ${factorial(stops)} orders`);
+  console.log(`${stops} stops: ${factorial(stops).toLocaleString('en-US')} orders`);
 }
 ```
 
 ```output
 4 stops: 24 orders
-8 stops: 40320 orders
-12 stops: 479001600 orders
-16 stops: 20922789888000 orders
+8 stops: 40,320 orders
+12 stops: 479,001,600 orders
+16 stops: 20,922,789,888,000 orders
 ```
 
-Trying every order is fine for 8 stops. For 16 there are more than 20 trillion, and a computer ten times faster gets you about one stop further. When you see a problem that asks for the best order of many things, look for a method that doesn't try them all, or accept an answer that's good enough.
+A program that checks a million orders a second is done with 8 stops at once. It needs 8 minutes for 12 stops, and 8 months for 16. A computer that's ten times faster only gets you about one stop further. So when a problem asks for the best order of many things, look for a method that doesn't try them all, or accept a result that's good without being the best. Route planners do the latter.
 
 ## Picking a few
 
-Two reviewers have to be picked from a team of 5. There are 5 choices for the first and 4 for the second, which makes 20. But picking Ana and then Bo gives you the same two people as Bo and then Ana, so each pair was counted twice, and there are 10.
+A change needs two reviewers from a team of 5. There are 5 choices for the first and 4 for the second, which makes 20. But Ana and then Bo are the same two people as Bo and then Ana. Every pair was counted twice, so there are 10.
+
+This function does the same for any numbers. After each choice, it divides by how many people are in the group so far, because any of them could have been the last one picked:
 
 ```ts
 function choose(from: number, pick: number): number {
   let ways = 1;
-  for (let i = 1; i <= pick; i += 1) ways = (ways * (from - pick + i)) / i;
+  for (let i = 0; i < pick; i += 1) ways = (ways * (from - i)) / (i + 1);
   return ways;
 }
-console.log(choose(5, 2));
-console.log(choose(50, 2));
-console.log(choose(50, 5));
+
+console.log('2 from 5:', choose(5, 2));
+console.log('2 from 50:', choose(50, 2));
+console.log('5 from 50:', choose(50, 5));
 ```
 
 ```output
-10
-1225
-2118760
+2 from 5: 10
+2 from 50: 1225
+5 from 50: 2118760
 ```
 
-Ask yourself whether the order matters. If it does, as in a code or a route, keep every order. If it doesn't, as in a team, divide by the number of orders you've counted more than once.
+Before you multiply, ask whether the order matters. If it does, as in a code or a route, you're counting **permutations**, and you keep every order. If it doesn't, as in a team, you're counting **combinations**, and you divide by the number of orders that each group was counted in.
 
-**Try it:** invite codes are easier to read out without 0, O, 1 and I, which leaves 32 symbols. How many 8-character codes does that give, compared with 36 symbols?
+**Try it:** invite codes are easier to read out without 0, O, 1 and I, which leaves 32 symbols. How many codes of 8 characters does that give you, compared with 36 symbols?

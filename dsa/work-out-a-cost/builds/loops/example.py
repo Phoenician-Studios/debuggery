@@ -5,22 +5,22 @@ for _ in range(items):
     steps += 1
 for _ in range(items):
     steps += 1
-print(f"After each other: {steps}")
+print(f"After each other: {steps} steps")
 
 steps = 0
 for _ in range(items):
     for _ in range(items):
         steps += 1
-print(f"Inside each other: {steps}")
+print(f"Inside each other: {steps} steps")
 
 steps = 0
 for i in range(items):
     for _ in range(i + 1, items):
         steps += 1
-print(f"Starting at the next one: {steps}")
+print(f"Starting at the next one: {steps} steps")
 
 steps = 0
 for _ in range(items):
     for _day in range(7):
         steps += 1
-print(f"Inner loop of 7: {steps}")
+print(f"Inner loop of 7: {steps} steps")

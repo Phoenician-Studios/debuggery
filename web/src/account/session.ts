@@ -1,4 +1,5 @@
 import { z } from 'zod/mini';
+import { providers } from '../../../shared/signIn.ts';
 
 const playerSchema = z.object({
   id: z.number(),
@@ -8,7 +9,8 @@ const playerSchema = z.object({
 });
 
 const sessionSchema = z.object({
-  signInAvailable: z.boolean(),
+  /** What this site can sign people in with. Empty when it can't. */
+  signInWith: z.array(z.enum(providers)),
   player: z.nullable(playerSchema),
 });
 

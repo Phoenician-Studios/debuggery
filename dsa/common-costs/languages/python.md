@@ -1,15 +1,15 @@
-Python's whole numbers never overflow, so a count that doubles stays right however large it gets.
+Whole numbers in Python have no upper limit, so a count that doubles stays exact however large it gets:
 
 ```python
-print(2**64)
-print(len(str(2**1000)))
+print("2**64:", 2**64)
+print("Digits in 2**1000:", len(str(2**1000)))
 ```
 
 ```output
-18446744073709551616
-302
+2**64: 18446744073709551616
+Digits in 2**1000: 302
 ```
 
-That second line is the number of digits in 2¹⁰⁰⁰. Very large numbers do make each addition slower, because there's more to add.
+Very large numbers do take longer to add, because there are more digits to go through.
 
-As a rough guide, expect something like ten million simple steps a second in a plain loop, about a tenth of what Java or JavaScript manage. O(n²) with 10,000 items then takes around ten seconds. In Python it pays even more to find a better algorithm, or to let a built-in function do the loop.
+As a rough guide, plan with ten million simple steps a second in a plain loop. O(n²) with 10,000 items then takes about ten seconds. A loop that only compares numbers can be three times as fast as that, but most steps do more. Because plain loops are slow in Python, a better algorithm is worth a lot, and so is a built-in function that does the loop for you in C.

@@ -15,6 +15,6 @@
     "step over",
     "step into"
   ],
-  "minutes": 6,
+  "minutes": 8,
   "concepts": ["debugging"]
 }

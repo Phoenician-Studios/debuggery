@@ -1,7 +1,7 @@
 {
   "id": "cors",
   "track": "javascript",
-  "order": 22,
+  "order": 24,
   "stage": "talking-to-a-server",
   "buildsOn": ["http", "cookies"],
   "title": "CORS",

@@ -1,6 +1,6 @@
-`java.util.LinkedList` is linked in both directions. It's both a `List` and a `Deque`, so it will let you call `get(500)`, and it walks there one node at a time. A loop over `get(i)` is O(n²). Use a for-each loop or an iterator.
+`java.util.LinkedList` has links in both directions. It's also a `List`, so it lets you call `get(500)`, and then it walks there one node at a time. A loop that calls `get(i)` for every position is O(n²). Use a for-each loop or an iterator instead.
 
-An iterator is also how you remove while walking. It's standing on the node, so the removal is O(1).
+An iterator can also remove items on the way. It's already at the node, so removing it is O(1):
 
 ```java
 void main() {
@@ -17,9 +17,9 @@ void main() {
 [stretch, pay rent, buy milk]
 ```
 
-`LinkedList` is rarely the best choice. `ArrayDeque` is faster for stacks and queues, and `ArrayList` is faster for nearly everything else.
+`LinkedList` is rarely the best choice. `ArrayDeque` is usually faster for stacks and queues, and `ArrayList` for nearly everything else.
 
-The linked list worth knowing is the one inside `LinkedHashMap`. It links the entries of a hash map in order, and it can keep them in the order they were last read. Override one method and it's a cache that drops the oldest entry.
+The linked list that's worth knowing is the one inside `LinkedHashMap`. It links the entries of a hash map in the order they were added, or, with `true` as the third argument, in the order they were last used. If you override `removeEldestEntry` as well, you have a cache that drops the entry nobody has used for the longest time:
 
 ```java
 void main() {
@@ -40,3 +40,5 @@ void main() {
 ```output
 [notes, mail]
 ```
+
+There's room for two entries. `photos` had to go, because `notes` was read after it.

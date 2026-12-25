@@ -1,134 +1,239 @@
-> An **observable** is a source of values that arrive over time, and it does nothing until something subscribes to it. **RxJS** is the library that provides observables and the operators to combine and change them.
+> An **observable** is a source of values that arrive over time, and it does nothing until something subscribes to it. **RxJS** is the library that provides observables, and the operators to combine and change them.
 
-A promise gives you one answer, and an observable can give you many. Angular uses them for HTTP requests, route changes and form values.
+A promise gives you one answer. Much of what happens on a page doesn't fit that: a field changes with every key, a server keeps sending messages, and a visitor goes to another page while a request is still on its way. Observables describe all of these as a stream of values that you can filter, delay, combine and cancel. Angular uses them for HTTP requests, for the router and in its older forms.
+
+They're easy to start and easy to get wrong, for two reasons: it isn't obvious when one does its work, and many of them never end.
+
+## Nothing happens until you subscribe
+
+This observable counts down for a rocket launch, and two people subscribe to it:
 
 ```ts
 import { Observable } from 'rxjs';
 
 const countdown = new Observable<number>((subscriber) => {
-  console.log('started');
+  console.log('(starting)');
   subscriber.next(2);
   subscriber.next(1);
   subscriber.complete();
 });
 
-console.log('nothing yet');
-countdown.subscribe((n) => console.log(`first: ${n}`));
-countdown.subscribe({
-  next: (n) => console.log(`second: ${n}`),
-  complete: () => console.log('done'),
-});
+console.log('Nobody has subscribed yet');
+countdown.subscribe((seconds) => console.log('First subscriber:', seconds));
+countdown.subscribe((seconds) => console.log('Second subscriber:', seconds));
 ```
 
 ```output
-nothing yet
-started
-first: 2
-first: 1
-started
-second: 2
-second: 1
-done
+Nobody has subscribed yet
+(starting)
+First subscriber: 2
+First subscriber: 1
+(starting)
+Second subscriber: 2
+Second subscriber: 1
 ```
 
-It started twice, once for each subscriber. An observable that starts anew for each subscriber is called **cold**. One that sends the same values to everyone, whether or not anybody listens, is **hot**, such as a `Subject` or mouse clicks. The requests from `HttpClient` are cold, so two subscribers mean two requests. If a page asks the server for the same thing twice, look for two subscriptions, often two `async` pipes in one template. `shareReplay` lets them share one.
+It started twice, once for each subscriber. An observable like this is called **cold**. A **hot** one sends the same values to everyone who listens at that moment, as mouse clicks do, or a `Subject`, which is an observable that you can send values into yourself.
 
-## Search as you type
+The requests of `HttpClient` are cold, so two subscribers mean two requests. When a page asks the server for the same thing twice, look for two subscriptions, often two `async` pipes in one template. The operator `shareReplay` lets several subscribers share one request.
 
-This is the classic interview question, and the reason many people like RxJS. Wait until the typing stops, skip a repeat, and forget the old request when a new one starts.
+## Suggestions while someone types
 
-```ts
-import { debounceTime, distinctUntilChanged, firstValueFrom, Subject, switchMap } from 'rxjs';
+A delivery form suggests streets while the sender types. That takes three decisions, and interviewers like the question because people often forget the last one: wait until the typing has stopped, skip a text that you've just asked for, and drop the old request when a new one starts. In RxJS, each of them is an operator:
 
-// Stands in for a server whose answers we send by hand.
-const answers: Record<string, Subject<string>> = { par: new Subject(), paris: new Subject() };
-const asked = new Subject<string>();
-const search = (term: string) => {
-  console.log(`ask the server for ${term}`);
-  asked.next(term);
-  return answers[term] ?? [];
+```ts street-field.ts
+import { Component, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  catchError,
+  debounceTime,
+  distinctUntilChanged,
+  Observable,
+  of,
+  Subject,
+  switchMap,
+} from 'rxjs';
+import { StreetApi } from './street-api';
+
+@Component({
+  selector: 'app-street-field',
+  template: `
+    <label>Street <input #street (input)="typed.next(street.value)" /></label>
+    @for (name of streets(); track name) {
+      <p>{{ name }}</p>
+    }
+  `,
+})
+export class StreetField {
+  private readonly api = inject(StreetApi);
+  protected readonly typed = new Subject<string>();
+
+  protected readonly streets = toSignal(
+    this.typed.pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      switchMap((text) => (text === '' ? of([]) : this.find(text))),
+    ),
+    { initialValue: [] },
+  );
+
+  private find(text: string): Observable<string[]> {
+    return this.api.find(text).pipe(catchError(() => of([])));
+  }
+}
+```
+
+```ts hidden street-api.ts
+import { Service } from '@angular/core';
+import { map, Observable, timer } from 'rxjs';
+import { sent } from '../page';
+
+const answers: Record<string, { streets: string[]; ms: number }> = {
+  Ha: { streets: ['Hall Lane', 'Harbor Street', 'Hazel Way'], ms: 800 },
+  Harb: { streets: ['Harbor Street'], ms: 200 },
 };
 
-const typed = new Subject<string>();
-typed
-  .pipe(debounceTime(100), distinctUntilChanged(), switchMap(search))
-  .subscribe((results) => console.log(results));
+@Service()
+export class StreetApi {
+  find(text: string): Observable<string[]> {
+    const { streets, ms } = answers[text] ?? { streets: [], ms: 0 };
+    return new Observable((subscriber) => {
+      sent(`GET /streets?start=${text}`);
+      return timer(ms)
+        .pipe(map(() => streets))
+        .subscribe(subscriber);
+    });
+  }
+}
+```
 
-typed.next('p');
-typed.next('pa');
-typed.next('par');
-await firstValueFrom(asked);
+```ts hidden
+import { open } from '../page';
+import { StreetField } from './street-field';
 
-typed.next('paris');
-await firstValueFrom(asked);
-answers['par']?.next('results for par');
-answers['paris']?.next('results for paris');
+const page = await open(StreetField);
+await page.type('H', 'Street');
+await page.type('Ha', 'Street');
+await page.wait(300);
+await page.type('Harb', 'Street');
+await page.wait(500);
+await page.wait(500);
 ```
 
 ```output
-ask the server for par
-ask the server for paris
-results for paris
+Open the page
+  Page: Street ""
+Type "H" into "Street"
+  Page: Street "H"
+Type "Ha" into "Street"
+  Page: Street "Ha"
+Wait 300 ms
+  Request: GET /streets?start=Ha
+  Page: (no change)
+Type "Harb" into "Street"
+  Page: Street "Harb"
+Wait 500 ms
+  Request: GET /streets?start=Harb
+  Page:
+    Street "Harb"
+    Harbor Street
+Wait 500 ms
+  Page: (no change)
 ```
 
-The answer for "par" came late, and nobody saw it. `switchMap` had stopped listening when "paris" came along. Its relatives differ in what they do when a new value comes while the last one is still busy:
+`StreetApi`, which isn't shown here, sends the request. The letter H never caused one, because the next key came within 300 ms. The answer for "Ha" would have come after the one for "Harb" and replaced it, but `switchMap` had already unsubscribed from it. `HttpClient` cancels a request when that happens.
 
-| Operator     | A new value arrives while one is busy | Good for                   |
-| ------------ | ------------------------------------- | -------------------------- |
-| `switchMap`  | Drop the old one                      | Searching, changing page   |
-| `concatMap`  | Wait in line                          | Saving changes in order    |
-| `mergeMap`   | Run both                              | Independent work           |
-| `exhaustMap` | Ignore the new one                    | A pay button pressed twice |
+`catchError` belongs to the single request, which is why it's in `find`. An error that reaches the outer stream ends it, and the field would stop suggesting anything until the page is loaded again. An empty field needs no request at all, so `of([])` clears the suggestions.
 
-Don't use `switchMap` for saving. A dropped answer doesn't mean the server didn't do the work.
+`switchMap` has three relatives. They differ in what they do when a new value arrives while the last one is still busy:
 
-Put `catchError` inside the function you give `switchMap`. An error that reaches the outer stream ends it, and the search box stops working until the page is reloaded.
+| Operator     | What happens to the new value | Good for                   |
+| ------------ | ----------------------------- | -------------------------- |
+| `switchMap`  | It replaces the old one       | Suggestions, changing page |
+| `concatMap`  | It waits in line              | Saving changes in order    |
+| `mergeMap`   | Both run at the same time     | Independent work           |
+| `exhaustMap` | It's ignored                  | A pay button pressed twice |
 
-## Stop when the component goes
+Don't use `switchMap` for saving. It stops listening for the answer, but the server may have done the work already.
 
-A subscription to something that never ends keeps running after the component is gone, and keeps the component in memory. `takeUntilDestroyed` ends it for you.
+## Stop when the component is gone
 
-```ts
+A request ends by itself after its answer. Streams such as `interval`, `valueChanges` and your own subjects don't. If a component subscribes to one and never unsubscribes, the subscription goes on after the component has left the page, and keeps it in memory.
+
+While somebody watches a video, this page tells the server every second that they're still there:
+
+```ts video-page.ts
 import { Component } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TestBed } from '@angular/core/testing';
-import { Subject } from 'rxjs';
+import { interval } from 'rxjs';
+import { reportWatching } from './api';
 
-const messages = new Subject<string>();
-
-@Component({ selector: 'app-careless', template: `` })
-class Careless {
+@Component({
+  selector: 'app-video-page',
+  template: `<h1>How a canal lock works</h1>`,
+})
+export class VideoPage {
   constructor() {
-    messages.subscribe((text) => console.log(`careless got ${text}`));
+    interval(1000).subscribe(() => reportWatching());
   }
 }
+```
 
-@Component({ selector: 'app-tidy', template: `` })
-class Tidy {
-  constructor() {
-    messages.pipe(takeUntilDestroyed()).subscribe((text) => console.log(`tidy got ${text}`));
-  }
-}
+```ts hidden api.ts
+import { sent } from '../page';
 
-const careless = TestBed.createComponent(Careless);
-const tidy = TestBed.createComponent(Tidy);
-messages.next('one');
-careless.destroy();
-tidy.destroy();
-messages.next('two');
+export const reportWatching = () => sent('POST /videos/12/watching');
+```
+
+```ts hidden
+import { open } from '../page';
+import { VideoPage } from './video-page';
+
+const page = await open(VideoPage);
+await page.wait(1000);
+await page.leave();
+await page.wait(1000);
 ```
 
 ```output
-careless got one
-tidy got one
-careless got two
+Open the page
+  Page: How a canal lock works
+Wait 1000 ms
+  Request: POST /videos/12/watching
+  Page: (no change)
+Leave the page
+Wait 1000 ms
+  Request: POST /videos/12/watching
 ```
 
-A request from `HttpClient` ends by itself after one answer. Streams such as `valueChanges`, `interval` and your own subjects don't.
+The visitor has left, and the server still hears that they're watching. Somebody who opens five videos has five of these running. `takeUntilDestroyed` ends the subscription together with the component:
+
+```diff video-page.ts
+ import { Component } from '@angular/core';
++import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+ import { interval } from 'rxjs';
+@@
+-    interval(1000).subscribe(() => reportWatching());
++    interval(1000)
++      .pipe(takeUntilDestroyed())
++      .subscribe(() => reportWatching());
+```
+
+```output
+Open the page
+  Page: How a canal lock works
+Wait 1000 ms
+  Request: POST /videos/12/watching
+  Page: (no change)
+Leave the page
+Wait 1000 ms
+  (nothing happens)
+```
+
+`toSignal` and the `async` pipe unsubscribe as well, so a stream that only feeds a template needs nothing else.
 
 ## Observable or signal?
 
-Use a signal for a value that always exists, such as the selected tab or the list on the screen. Use an observable for events over time, when you need to wait, combine or cancel. `toSignal` turns the end of a stream into a signal for your template, and it unsubscribes for you too.
+Use a signal for a value that always exists, such as the selected tab or the list on the page. Use an observable for events over time, when you have to wait, combine or cancel. `toSignal` connects the two, as in the street field: RxJS decides when to ask, and the template reads the result as a signal.
 
 ## Explain it
 

@@ -1,12 +1,16 @@
-> A **regression test** checks that something that used to work still does. When you fix a bug, you write one that fails with the bug and passes without it.
+> A **regression test** is a test that confirms that something that worked before still works after a change. When you write one for a bug fix, it fails while the bug is present and passes once the bug is fixed.
 
-A **regression** is when a change breaks something that worked before. Bugs do come back: somebody tidies up the odd-looking line that was your fix, or brings back an old version of the file. A test notices the same day.
+Fixed bugs come back more often than you might expect. Someone simplifies the odd-looking line that was your fix, or resolves a merge conflict with an older version of the file, and customers report the same problem again. When a change breaks something that used to work, it's called a **regression**. With a test in place, you find out before the change is merged.
 
-## Fail first, then fix
+A regression test also proves that your fix works, but only if you've seen it fail without the fix. That's the step that people tend to skip.
 
-You already have what you need. The steps that reproduce the bug become the test.
+## Write the test before the fix
 
-This function turns minutes into text for a running app. The report says that 65 minutes shows as "1:5". It should be "1:05".
+Most of the work is already done, because the steps that reproduce the bug become the test.
+
+A podcast site shows the length of each episode in hours and minutes. According to the acceptance criteria, an episode of 90 minutes shows "1:30", and minutes always have two digits. A listener reports that an episode of 65 minutes shows "1:5" instead of "1:05".
+
+In this example, `before` is the function with the bug, `after` is the function with the fix, and the same two tests run on both:
 
 ```ts
 function check(name: string, actual: string, expected: string): void {
@@ -34,43 +38,48 @@ after
 65 minutes is 1:05: pass
 ```
 
-Work in this order:
+In your own code, work in this order:
 
-1. Write the test for the reported case, and run it **before** you fix anything.
-2. See it fail, for the reason you expect. Here that's "1:5", not a spelling mistake in the test.
-3. Fix the bug.
-4. See it pass.
-5. Run all the other tests, in case the fix broke something else.
+1. Write a test for the reported case, and run it before you change anything.
+2. Confirm that it fails for the reason you expect. Here, that's "1:5". A typo in the test would make it fail as well.
+3. Fix the bug, and confirm that the test passes.
+4. Run all the other tests, in case the fix broke something else.
 
-Step 2 is the one people skip. A test that you've never seen fail may not test anything. It could call the wrong function, or check a case that was fine all along, as the 90 minutes do here.
+If you skip the second step, you can't be sure that the test checks anything. It might call the wrong function, or cover a case that always worked. The 90-minute test above is an example: it passes with the bug and without it, so on its own it would have told you that nothing was wrong.
 
-In a real project, a test runner such as Vitest or JUnit replaces `check`. [Unit tests](/lessons/testing) shows how to choose the cases.
+In a real project, a test runner such as Vitest or JUnit takes the place of `check`. The lesson on [unit tests](/lessons/testing) explains how to choose the cases.
 
-## Make it a good one
+## Make the test useful later
 
-- **Keep it small.** Test the piece that was wrong with the smallest input that shows it. It runs fast, and when it fails, it points at the right place.
-- **Name it after what should happen**, such as "65 minutes is 1:05". A name like "bug 212" tells the next reader nothing.
-- **Try the neighbors.** 60 minutes should be "1:00", and 9 minutes "0:09". One bug often has a second one next to it.
+The next person to see this test will probably be someone whose change has just made it fail, and who knows nothing about the original bug.
 
-## The whole method
+- **Keep it small.** Test the function that was wrong, with the smallest input that shows the problem. It runs quickly, and a failure points to the right place.
+- **Name it after the correct behavior,** such as "65 minutes is 1:05". A name like "bug 212" doesn't explain what broke.
+- **Test the neighboring cases.** 60 minutes should be "1:00", and 9 minutes should be "0:09". Bugs often occur close together, because the code around a mistake was written with the same assumption.
 
-| Step                   | The question                        | Its name                |
-| ---------------------- | ----------------------------------- | ----------------------- |
-| 1. Make it happen      | Which steps cause it every time?    | Reproduce               |
-| 2. Read the error      | What failed, and where?             | Read the stack trace    |
-| 3. Look inside         | What do the variables really hold?  | Logging and breakpoints |
-| 4. Cut it in half      | Which part can I rule out?          | Isolate, binary search  |
-| 5. Guess and check     | What would I see if I'm right?      | Test a hypothesis       |
-| 6. Correct the mistake | Does this explain the whole report? | Fix the root cause      |
-| 7. Keep it fixed       | Which test fails without my fix?    | Write a regression test |
+## The whole process
 
-You won't always need every step. When the stack trace points straight at a typo, fix the typo. When you're stuck, come back to the list and look for the step you skipped.
+A regression test is the last step of the process that this Track describes. Each step answers one question:
 
-Now try it on a real one. [Bug Hunt](/#/bug-hunt) starts with an easy bug, and each one comes with a report, code you can look inside, and tests that tell you whether your fix works.
+| Step                    | Question                                         |
+| ----------------------- | ------------------------------------------------ |
+| Reproduce the bug       | Which steps cause it reliably?                   |
+| Read the error          | What failed, and where?                          |
+| Inspect the program     | What do the variables really hold?               |
+| Isolate the bug         | Which parts can I rule out?                      |
+| Test a hypothesis       | What would I see if this explanation were right? |
+| Fix the root cause      | Does it explain the whole report?                |
+| Write a regression test | Which test fails without my fix?                 |
 
-## Telling the story
+Not every bug needs all seven. If the stack trace points straight to a typo, correct the typo. The list helps most when you're stuck, because it shows you which step you skipped.
 
-Interviewers often ask about a difficult bug. They want to hear how you think, and the steps above are a good order to tell it in: what people saw, how you made it happen, what you suspected and ruled out, the cause, the fix, and what keeps it from coming back. Spend most of the time in the middle, on the explanations that turned out to be wrong and how you found that out.
+To practice on a complete example, try [Bug Hunt](/#/bug-hunt). Every bug comes with a report, code that you can inspect, and tests that show whether your fix works. The first ones are easy.
+
+## Describe a bug in an interview
+
+Interviewers like to ask about a difficult bug, because your answer shows how you reason when you don't know what's wrong. The process above gives you an order to tell it in: what people saw and why it mattered, how you reproduced it, what you suspected and ruled out, the cause, the fix, and what now prevents it from coming back.
+
+Spend most of the time on the explanations that turned out to be wrong, and on how you found that out. Say which parts of the work were yours, and keep the whole story to two or three minutes, so that there's time for questions.
 
 ## Explain it
 
@@ -81,9 +90,9 @@ Answer out loud before you open the points: **tell me about a difficult bug that
 
 - Pick a real one, and say in a sentence what people saw and why it mattered.
 - Say how you reproduced it, or what you did when you couldn't.
-- Go through your hypotheses: what each predicted, and how you ruled it out. That's the part that shows how you think.
-- Name the cause and the fix, and how you knew that it was the cause.
-- End with what changed afterwards, such as a test, an alert or a check in review.
-- Say what you did yourself, and keep it to two or three minutes.
+- Go through your hypotheses: what each one predicted, and how you ruled it out. This is the part that shows how you reason.
+- Name the cause and the fix, and how you confirmed that it was the cause.
+- End with what changed afterwards, such as a test, an alert or a check in code review.
+- Be clear about what you did yourself, and keep it to two or three minutes.
 
 </details>

@@ -46,8 +46,8 @@ beforeEach(async () => {
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
   await env.DB.prepare('DELETE FROM players').run();
-  mira = await startSession(env.DB, { githubId: 1, username: 'mira' }, new Date());
-  sam = await startSession(env.DB, { githubId: 2, username: 'sam' }, new Date());
+  mira = await startSession(env.DB, { provider: 'github', id: 1, username: 'mira' }, new Date());
+  sam = await startSession(env.DB, { provider: 'github', id: 2, username: 'sam' }, new Date());
 });
 
 afterEach(() => {
@@ -200,7 +200,11 @@ describe('POST /api/progress/reset', () => {
 
 describe('POST /api/account/delete', () => {
   it('deletes every row about the player and signs them out everywhere', async () => {
-    const phone = await startSession(env.DB, { githubId: 1, username: 'mira' }, new Date());
+    const phone = await startSession(
+      env.DB,
+      { provider: 'github', id: 1, username: 'mira' },
+      new Date(),
+    );
     const update = {
       bestScores: { 'pagination-gap': 80 },
       openedGalaxies: ['java'],
@@ -233,7 +237,11 @@ describe('POST /api/account/delete', () => {
     const old = { bestScores: { 'pagination-gap': 80 } };
     const { lastResetId } = await sync(mira, old);
     await post('/api/account/delete', mira);
-    const again = await startSession(env.DB, { githubId: 1, username: 'mira' }, new Date());
+    const again = await startSession(
+      env.DB,
+      { provider: 'github', id: 1, username: 'mira' },
+      new Date(),
+    );
 
     expect(await sync(again, { ...old, lastResetId })).toMatchObject({ bestScores: {} });
   });

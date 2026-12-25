@@ -6,6 +6,7 @@ const grammars = {
   java: 'java',
   javascript: 'typescript',
   typescript: 'typescript',
+  python: 'python',
 } satisfies Record<Recording['language'], CodeLanguage>;
 
 /** Adds colors to a Recording's files and Fix options. Only the grammar decides them. */

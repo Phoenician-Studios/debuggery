@@ -26,6 +26,18 @@ describe('parseSource', () => {
     expect(parsed).toMatchObject({ lines: ['select 1', 'where false'], faultLine: 2 });
   });
 
+  it('reads markers in Python comments', () => {
+    const python = 'def half(n):\n    # @probe n "n": n\n    return n / 3  # @fault';
+    expect(parseSource(python, 'f.py')).toMatchObject({
+      lines: ['def half(n):', '    return n / 3'],
+      probes: [{ id: 'n', line: 2 }],
+      faultLine: 2,
+    });
+    expect(instrument(python, (id, n) => `hit("${id}", lambda: (${n}))`).split('\n')[1]).toBe(
+      '    hit("n", lambda: (n))',
+    );
+  });
+
   it('has no Fault when the file has no @fault marker', () => {
     expect(parseSource('let a = 1;', 'f.js').faultLine).toBeNull();
   });

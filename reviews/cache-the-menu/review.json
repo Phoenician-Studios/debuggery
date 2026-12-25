@@ -1,0 +1,151 @@
+{
+  "id": "cache-the-menu",
+  "title": "Keep the menu in memory",
+  "stack": "Java, Spring Boot",
+  "language": "java",
+  "difficulty": "medium",
+  "concepts": ["caching"],
+  "minutes": 15,
+  "summary": "On busy evenings the menu of a noodle bar opens without waiting for the database.",
+  "author": "Ilse",
+  "project": "A noodle bar. Guests open the menu with the QR code on their table. The kitchen makes a number of portions of each dish, and a dish that's sold out isn't on the menu.",
+  "description": {
+    "intro": "At seven everybody opens the menu at once, and the database answers the same question hundreds of times a minute. This keeps the answer in memory with Spring's cache.",
+    "points": [
+      "@Cacheable keeps what a method returned. There's one copy of the menu for each language.",
+      "@CacheEvict throws copies away after a method has run. Guests have to see every change to the menu right away, so there's no expiry time.",
+      "The controller picks the vegetarian dishes now, not the query. That way both kinds of guests share a copy.",
+      "Nothing outside KitchenService writes to these tables, and the application runs on one server, so a cache in its own memory is enough."
+    ]
+  },
+  "points": [
+    {
+      "id": "sold-out-stays",
+      "kind": "correctness",
+      "severity": "blocking",
+      "title": "A dish that sells out stays on the menu",
+      "lines": [
+        {
+          "file": "src/main/java/com/example/noodlebar/KitchenService.java",
+          "code": "public boolean takePortion(int dishId) {"
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/KitchenService.java",
+          "code": "return db.sql(\"update dishes set portions = portions - 1 where id = ? and portions > 0\")"
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/KitchenService.java",
+          "code": "/** Counts one portion less when a dish is ordered. Says no if there's none left. */"
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuService.java",
+          "code": "where portions > 0"
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuService.java",
+          "code": "/** The dishes that aren't sold out. Names without a translation are in English. */"
+        }
+      ],
+      "anywhereIn": "src/test/java/com/example/noodlebar/MenuCacheTest.java",
+      "comment": "The menu leaves out dishes with no portions left, and this is where the portions go down. It doesn't clear the cache, so a dish that sells out stays on the menu until somebody adds a dish, translates one or changes a price. Could it get a @CacheEvict too? And a test that opens the menu, takes the last portion and opens it again.",
+      "explanation": "The method isn't part of the change, which is why it's easy to read past. When a pull request adds a cache, look at the query behind it and write down every column it reads. Then look for all the code that writes to them, changed or not. Here portions is in the query, and this method changes it. Throwing a copy away because the original has changed is called cache invalidation, and a copy that's out of date is called stale. The test about the last portion still passes, because it opens the menu for the first time after the dish has sold out.\n\nWith the fix, every order clears the cache. That's fine as long as many more people open the menu than order. Clearing it only when the last portion goes would do less work, and it's one more condition to get right.",
+      "failingTest": "a dish that sells out while people look at the menu disappears from it"
+    },
+    {
+      "id": "made-up-languages",
+      "kind": "performance",
+      "severity": "non-blocking",
+      "title": "Every made-up language keeps its own copy",
+      "lines": [
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuController.java",
+          "code": "List<Dish> dishes = menus.menu(language);"
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuController.java",
+          "code": "@RequestParam(defaultValue = \"en\") String language,"
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuService.java",
+          "code": "public List<Dish> menu(String language) {"
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/NoodleBarApplication.java",
+          "code": "@EnableCaching"
+        }
+      ],
+      "comment": "The language comes straight from the address and becomes the key in the cache. For a language we don't have, the menu is in English, and it's kept once more under that name. Nothing limits how many there can be, so a script that tries names could fill the memory. Could we turn a language we don't know into \"en\" before we ask for the menu?",
+      "explanation": "What a method gets as arguments becomes the key, so whoever picks the arguments decides how many entries there are. Spring's built-in cache is a map in memory with no size limit, and this one has no expiry time either. Ask two things about every cache: who chooses the keys, and what makes it smaller again. Each of these copies is small and the next change in the kitchen clears them all, so not everyone would hold up the merge for this.",
+      "failingTest": "made-up languages don't each keep a copy of the menu in memory"
+    },
+    {
+      "id": "stored-too-late",
+      "kind": "correctness",
+      "severity": "non-blocking",
+      "title": "An old menu can be stored after the cache was cleared",
+      "lines": [
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuService.java",
+          "code": "@Cacheable(\"menu\")"
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/NoodleBarApplication.java",
+          "code": "@EnableCaching"
+        },
+        {
+          "file": "pom.xml",
+          "code": "<artifactId>spring-boot-starter-cache</artifactId>"
+        }
+      ],
+      "comment": "Clearing the cache can miss a copy that's about to be stored. A guest's request reads the menu, the kitchen changes a price and clears the cache, and then the first request stores the old menu. With no expiry time it stays until the next change. Could copies also expire after a minute? Then a mistake like this fixes itself.",
+      "explanation": "This is a race condition: what happens depends on which of two things finishes first. @Cacheable and @CacheEvict don't prevent it. The moment is short and it will be rare, so it wouldn't hold up the merge alone. An expiry time, also called a time to live or TTL, limits how long any mistake in a cache can last. Spring's built-in cache can't have one. That takes a library such as Caffeine, which can limit the size as well.",
+      "failingTest": "an old menu that's stored just after the cache was cleared goes away by itself"
+    },
+    {
+      "id": "name-written-four-times",
+      "kind": "taste",
+      "severity": "nit",
+      "title": "The name of the cache is written out four times",
+      "lines": [
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuService.java",
+          "code": "@Cacheable(\"menu\")"
+        },
+        {
+          "file": "src/main/java/com/example/noodlebar/KitchenService.java",
+          "code": "@CacheEvict(cacheNames = \"menu\", allEntries = true)",
+          "isRepeated": true
+        }
+      ],
+      "comment": "nit: could \"menu\" be a constant? A typo in one of them would clear a cache that nobody uses, and nothing would complain.",
+      "explanation": "By default Spring creates a cache when it first sees its name, so a wrong name isn't an error. It's a small thing here, where all four are right."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "all-entries",
+      "lines": [
+        {
+          "file": "src/main/java/com/example/noodlebar/KitchenService.java",
+          "code": "@CacheEvict(cacheNames = \"menu\", allEntries = true)",
+          "isRepeated": true
+        }
+      ],
+      "reply": "Throwing everything away sounds like a lot for one price. But there's a copy of the menu for each language, and the price is in all of them. Clearing only one would leave the old price in the others.",
+      "passingTest": "a new price shows in every language"
+    },
+    {
+      "id": "filter-in-the-controller",
+      "lines": [
+        {
+          "file": "src/main/java/com/example/noodlebar/MenuController.java",
+          "code": "return vegetarian ? dishes.stream().filter(Dish::vegetarian).toList() : dishes;"
+        }
+      ],
+      "reply": "Two things here are worth checking. Filtering in Java what the database could filter is often slow, but this is one short menu that's already in memory. And a cached list is shared by everybody, so changing it would change the menu for all guests. A stream leaves the list alone and makes a new one.",
+      "passingTest": "a vegetarian guest doesn't change the menu for the next one"
+    }
+  ],
+  "takeaway": "When a pull request adds a cache, make two lists: what the cached answer depends on, and everything that changes it. The gap between them is often in code the pull request doesn't touch. Then ask who chooses the keys, what keeps the cache from growing, and what removes a copy that nobody cleared.",
+  "lessons": ["system-caching", "spring-proxies"]
+}

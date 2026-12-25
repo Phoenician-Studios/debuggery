@@ -1,5 +1,5 @@
-There's a single list, `chosen`, and every call changes the same one. Add an item, go deeper, then remove it. When the loop moves on, the list is back to how the call found it.
+There's a single list, `chosen`, and every call changes it. A call adds an item, goes deeper, and then removes the item again. So when the loop continues with the next item, the list is as it was at the start of the call.
 
-`start` says where to look from. Passing on the next position means an item isn't used twice, and each combination comes up in one order only. If items may be used more than once, pass on the same position.
+`start` says at which position the choices begin. Each call passes on the next position, so an item is never used twice, and each combination comes up in only one order. If items could be used more than once, you'd pass on the same position.
 
-An answer is complete when nothing is left to spend. It's copied at that moment, because the list keeps changing.
+An answer is complete when there's nothing left to spend. It's copied at that moment, because the list keeps changing afterwards.

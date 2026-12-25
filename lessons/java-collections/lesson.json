@@ -5,7 +5,7 @@
   "stage": "objects-and-collections",
   "title": "Java collections",
   "summary": "What HashMap, ArrayList, TreeMap and ArrayDeque are built on, and what each one costs.",
-  "minutes": 9,
+  "minutes": 11,
   "concepts": ["maps-and-sets", "arrays", "stacks"],
   "terms": [
     "HashMap",

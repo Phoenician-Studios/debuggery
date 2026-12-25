@@ -1,5 +1,5 @@
-Reading a text piece by piece often looks like this: handle the first item, then cut it off and carry on with the rest. Cutting makes a copy of everything that's left. For 100 items that's 99 copied, then 98, then 97.
+This example adds up 100 prices in two ways. The first one takes the first price, cuts it off, and goes on with the rest of the list. Cutting copies everything that's left: 99 prices, then 98, then 97. In total, that's 4,950 copies, so the loop is O(n²).
 
-Leave the list alone and keep a position. Moving it is one step, and nothing is copied.
+The second one leaves the list alone and moves a position forward. That's one step for each price, and nothing is copied.
 
-Whenever a loop makes its input a little shorter, ask what the cutting costs.
+Whenever a loop makes its input a little shorter in each round, find out what the cutting costs.

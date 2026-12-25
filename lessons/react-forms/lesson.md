@@ -1,118 +1,198 @@
-> A **form action** is a function you give to a `<form>`. When the person submits, React calls it with a `FormData` object that holds the value of every field with a `name`.
+> A **form action** is a function that you pass to a `<form>`. When someone submits the form, React calls it with a `FormData` object, which holds the value of every field that has a `name`.
 
-For most forms you don't need state for every field, because the browser already remembers what's typed.
+Sending a form takes a moment, and that moment is where forms go wrong. People click twice, the server turns the values down, or the connection drops, and whatever they typed is gone. A good form says what's happening, sends one request, and keeps the text when there's a problem.
 
-`useActionState` keeps the last answer and tells you while one is on its way. You give it your function and the first message, and get back three things: the latest message, the action for the form, and whether it's busy.
+The browser already remembers what's typed, so most forms don't need state for every field. What you do need is the last answer and whether a new one is on its way, and `useActionState` keeps track of both.
 
-```tsx
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import { useActionState } from 'react';
+In a chat app, a team chooses a name for its workspace, and every name can be used once. The action gets the previous state and the form, and returns the next state. `reserveName` asks the server for the name and returns `false` when it's taken:
 
-// Stands in for a server whose answers we send by hand.
-let answer: (problem: string | null) => void = () => {};
-const saveOnServer = (email: string) => {
-  console.log(`sending ${email}`);
-  return new Promise<string | null>((resolve) => (answer = resolve));
-};
+```tsx createWorkspace.ts
+import { reserveName } from './api';
 
-async function subscribe(_last: string | null, form: FormData): Promise<string | null> {
-  const email = String(form.get('email'));
-  if (!email.includes('@')) return 'That needs an @';
-  return (await saveOnServer(email)) ?? 'Thank you!';
+interface FormState {
+  message: string;
+  name?: string;
 }
 
-function Newsletter() {
-  const [message, submit, isSending] = useActionState(subscribe, null);
+export async function createWorkspace(_previous: FormState, form: FormData): Promise<FormState> {
+  const name = String(form.get('name'));
+  const isReserved = await reserveName(name);
+  return isReserved ? { message: `${name} is ready` } : { message: `${name} is taken`, name };
+}
+```
+
+```tsx NewWorkspace.tsx
+import { useActionState } from 'react';
+import { createWorkspace } from './createWorkspace';
+
+export function NewWorkspace() {
+  const [state, submit, isSending] = useActionState(createWorkspace, { message: '' });
+
   return (
     <form action={submit}>
       <label>
-        Email <input name="email" />
+        Name <input name="name" defaultValue={state.name} required />
       </label>
-      <button disabled={isSending}>{isSending ? 'Sending' : 'Subscribe'}</button>
-      <p role="status">{message}</p>
+      <button disabled={isSending}>Create</button>
+      <p role="status">{state.message}</p>
     </form>
   );
 }
+```
 
-render(<Newsletter />);
-const show = () =>
-  console.log(
-    `[${screen.getByRole('button').textContent}] ${screen.getByRole('status').textContent}`,
-  );
-const send = (email: string) =>
-  act(async () => {
-    fireEvent.change(screen.getByLabelText('Email'), { target: { value: email } });
-    fireEvent.click(screen.getByRole('button'));
-  });
+```tsx hidden api.ts
+import { sent } from '../page';
 
-await send('ana');
-show();
-await send('ana@example.com');
-show();
-await act(async () => answer(null));
-show();
+export function reserveName(name: string): Promise<boolean> {
+  sent(`POST /workspaces, name: ${name}`);
+  return new Promise((resolve) => setTimeout(() => resolve(name !== 'Falcon'), 200));
+}
+```
+
+```tsx hidden
+import { open } from '../page';
+import { NewWorkspace } from './NewWorkspace';
+
+const page = await open(<NewWorkspace />);
+await page.type('Falcon', 'Name');
+await page.click('Create');
+await page.wait(200);
+await page.type('Heron', 'Name');
+await page.click('Create');
+await page.wait(200);
 ```
 
 ```output
-[Subscribe] That needs an @
-sending ana@example.com
-[Sending] That needs an @
-[Subscribe] Thank you!
+Open the page
+  Page: Name "" [Create]
+Type "Falcon" into "Name"
+  Page: Name "Falcon" [Create]
+Click "Create"
+  Request: POST /workspaces, name: Falcon
+  Page: Name "Falcon" [Create] (disabled)
+Wait 200 ms
+  Page:
+    Name "Falcon" [Create]
+    Falcon is taken
+Type "Heron" into "Name"
+  Page:
+    Name "Heron" [Create]
+    Falcon is taken
+Click "Create"
+  Request: POST /workspaces, name: Heron
+  Page:
+    Name "Heron" [Create] (disabled)
+    Falcon is taken
+Wait 200 ms
+  Page:
+    Name "" [Create]
+    Heron is ready
 ```
 
-- `isSending` disables the button, so an impatient double click sends one request.
-- `role="status"` makes a screen reader say the message when it changes.
-- After an action, React resets the fields that it doesn't control. To keep what somebody typed when there's an error, return it with the message and pass it as `defaultValue`.
+- **One request.** `isSending` is true until the action has finished, and a disabled button can't be clicked a second time.
+- **The text stays.** After an action, React resets the fields of the form. That's right when it worked, and annoying when it didn't, so the action returns the name together with the problem, and `defaultValue` puts it back.
+- **Everyone gets the message.** With `role="status"`, a screen reader reads it out when it changes.
 
-The check for an `@` saves a trip. The server has to check everything again, because anyone can send a request without your form.
+If the action throws, for example because the connection drops, the nearest [error boundary](/lessons/react-errors-and-loading) replaces the form. Catch the errors that a person can do something about, and return a message for them as well.
 
-## When a field needs state
+Checks in the browser, such as `required`, save people a trip to the server. The server has to check everything again, because anyone can send it a request without using your form.
 
-Use `value` with `onChange` when the screen has to react to every key: a live preview, a counter, a button that wakes up. Then React decides what's in the field, and it's called a **controlled** input. One that keeps its own value is **uncontrolled**. A controlled input must get a string from the start. If `value` is `undefined` at first, React leaves the field to the browser, and later warns that it changed from uncontrolled to controlled.
+## Controlled and uncontrolled inputs
 
-## Show it before it's saved
+In the example, the browser keeps the value of the field, and the code reads it when the form is sent. That's an **uncontrolled** input.
 
-A like button that waits for the server feels broken. Showing the result you expect before the server has answered is called an **optimistic update**. `useOptimistic` does that until the real state arrives. If the request fails, the screen goes back by itself. `startTransition` tells React which work to wait for: once the function inside it is done, the pretend value is dropped.
+In a **controlled** input, the value comes from state, and `onChange` updates it with every key:
 
-```tsx
-import { act, fireEvent, render, screen } from '@testing-library/react';
+`<input value={name} onChange={(event) => setName(event.target.value)} />`
+
+You need it when the page has to react while someone types: a preview, a character counter, or a button that's only enabled when the text is long enough. It takes more code, and it renders the component on every key press.
+
+Give a controlled input a string from the start, even if it's empty. When `value` is `undefined`, React takes the input for an uncontrolled one, and warns when a string arrives later.
+
+## Show the result before it's saved
+
+For a small action, such as a like, waiting for the server makes the app feel slow. An **optimistic update** shows the result you expect right away, and corrects it if the server disagrees. `useOptimistic` holds that temporary value while the request is on its way. Here, the server can't save the first like, and the second one works:
+
+```tsx LikeButton.tsx
 import { startTransition, useOptimistic, useState } from 'react';
+import { saveLike } from './api';
 
-let finish: (worked: boolean) => void = () => {};
-const likeOnServer = () => new Promise<boolean>((resolve) => (finish = resolve));
+export function LikeButton() {
+  const [isLiked, setIsLiked] = useState(false);
+  const [shown, setShown] = useOptimistic(isLiked);
+  const [message, setMessage] = useState('');
 
-function LikeButton() {
-  const [likes, setLikes] = useState(7);
-  const [shown, addLike] = useOptimistic(likes, (current: number) => current + 1);
-
-  function handleClick() {
+  function toggle() {
+    const next = !shown;
+    setMessage('');
     startTransition(async () => {
-      addLike(undefined);
-      const worked = await likeOnServer();
-      if (worked) startTransition(() => setLikes((current) => current + 1));
+      setShown(next);
+      try {
+        await saveLike(next);
+        startTransition(() => setIsLiked(next));
+      } catch {
+        startTransition(() => setMessage("That couldn't be saved. Please try again."));
+      }
     });
   }
-  return <button onClick={handleClick}>{shown}</button>;
-}
 
-render(<LikeButton />);
-const button = screen.getByRole('button');
-for (const worked of [true, false]) {
-  await act(async () => void fireEvent.click(button));
-  console.log(`clicked: ${button.textContent}`);
-  await act(async () => finish(worked));
-  console.log(`server said ${worked ? 'yes' : 'no'}: ${button.textContent}`);
+  return (
+    <>
+      <button onClick={toggle}>{shown ? 'Liked' : 'Like'}</button>
+      <p role="status">{message}</p>
+    </>
+  );
 }
+```
+
+```tsx hidden api.ts
+import { sent } from '../page';
+
+let requests = 0;
+
+export function saveLike(isLiked: boolean): Promise<void> {
+  sent(`PUT /photos/7/like, liked: ${isLiked}`);
+  requests += 1;
+  const fails = requests === 1;
+  return new Promise((resolve, reject) =>
+    setTimeout(() => (fails ? reject(new Error('503')) : resolve()), 200),
+  );
+}
+```
+
+```tsx hidden
+import { open } from '../page';
+import { LikeButton } from './LikeButton';
+
+const page = await open(<LikeButton />);
+await page.click('Like');
+await page.wait(200);
+await page.click('Like');
+await page.wait(200);
 ```
 
 ```output
-clicked: 8
-server said yes: 8
-clicked: 9
-server said no: 8
+Open the page
+  Page: [Like]
+Click "Like"
+  Request: PUT /photos/7/like, liked: true
+  Page: [Liked]
+Wait 200 ms
+  Page:
+    [Like]
+    That couldn't be saved. Please try again.
+Click "Like"
+  Request: PUT /photos/7/like, liked: true
+  Page: [Liked]
+Wait 200 ms
+  Page: (no change)
 ```
 
-Tell people when it went back, or they'll think they imagined the click. And don't use it for things that must be true, such as a payment.
+`startTransition` tells React which work belongs together. When all of it is done, React drops the temporary value and shows `isLiked` again. After a success, that's the new value. After a failure, it's the old one, so the button goes back by itself.
+
+Say so when that happens, as the example does, or people think they never clicked.
+
+Two quick clicks send two requests, and they can still reach the server in the wrong order. For a like, that does little harm. Leave optimistic updates out where a wrong result matters, such as a payment.
 
 ## Explain it
 
@@ -123,8 +203,8 @@ Answer out loud before you open the points: **what's the difference between a co
 
 - A controlled input gets its `value` from state, and `onChange` updates that state. React decides what's in the field.
 - An uncontrolled input keeps its own value, and you read it when the form is submitted, for example from `FormData`.
-- Use a controlled one when the screen has to react to every key, such as a preview or a counter.
-- Otherwise uncontrolled is less code.
+- Use a controlled one when the page has to react to every key, such as a preview or a counter.
+- Otherwise, an uncontrolled one takes less code.
 - Don't start a controlled input with `undefined`, or React treats it as uncontrolled at first.
 
 </details>

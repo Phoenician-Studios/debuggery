@@ -1,126 +1,193 @@
-> **State** is data that a component remembers between renders. Changing it with its setter makes React render the component again with the new value.
+> **State** is data that a component remembers between renders. When you change it with its **setter**, React renders the component again with the new value.
 
-Rendering means that React calls the component's function to find out what the screen should look like. Each render sees its own fixed values, like a snapshot.
+An ordinary variable can't do this. React calls the component's function again for every render, so a variable inside it starts from the beginning each time, and React wouldn't know that it had changed.
 
-```tsx
-import { fireEvent, render, screen } from '@testing-library/react';
+What makes state hard is that setting it doesn't change anything in the code that's running. Each render works with the values it was given, like a snapshot, and the new value only exists in the next one. Most surprises with state come from code that reads an old snapshot.
+
+This button counts the likes of a photo and logs what it sees along the way:
+
+```tsx LikeButton.tsx
 import { useState } from 'react';
 
-function Likes() {
+export function LikeButton() {
   const [likes, setLikes] = useState(0);
   console.log(`rendering with ${likes}`);
 
-  function handleClick() {
+  function addLike() {
     setLikes(likes + 1);
-    console.log(`in the handler it is still ${likes}`);
+    console.log(`after the setter, likes is ${likes}`);
   }
 
-  return <button onClick={handleClick}>{likes} likes</button>;
+  return <button onClick={addLike}>{likes} likes</button>;
 }
+```
 
-render(<Likes />);
-fireEvent.click(screen.getByRole('button'));
-console.log(screen.getByRole('button').textContent);
+```tsx hidden
+import { open } from '../page';
+import { LikeButton } from './LikeButton';
+
+const page = await open(<LikeButton />);
+await page.click('0 likes');
 ```
 
 ```output
-rendering with 0
-in the handler it is still 0
-rendering with 1
-1 likes
+Open the page
+  Console: rendering with 0
+  Page: [0 likes]
+Click "0 likes"
+  Console: after the setter, likes is 0
+  Console: rendering with 1
+  Page: [1 likes]
 ```
 
-`setLikes` doesn't change `likes`. It asks React to call `Likes` again later with a new value. Until then, this call goes on with the number it started with, which is why logging right after a setter confuses so many people.
+`setLikes` asks React to call `LikeButton` again with 1. The call that's still running keeps its own `likes`, which is 0 to the end. If the handler needs the new number, put it in a variable first: `const next = likes + 1`.
 
-React waits until the whole handler has run before it renders. If a handler sets three pieces of state, that's one render and not three. This is called **batching**.
+React waits until the handler has finished before it renders. A handler that sets three pieces of state therefore causes one render, not three. This is called **batching**.
 
-## Building on the last value
+## When the new value depends on the old one
 
-Three calls to `setLikes(likes + 1)` in one handler add one, because all three read the same snapshot. Pass a function when the new value depends on the old one. It's called an **updater function**, and React gives it the latest value.
+The snapshot matters most in code that takes a while, because the page can render many times before the code is done. In this app, people upload the photos of a trip, and `upload` sends one of them to the server:
 
-```tsx
-import { fireEvent, render, screen } from '@testing-library/react';
+```tsx Uploader.tsx
 import { useState } from 'react';
+import { upload } from './api';
 
-function Score() {
-  const [score, setScore] = useState(0);
-  const addThreeWrong = () => {
-    setScore(score + 1);
-    setScore(score + 1);
-    setScore(score + 1);
-  };
-  const addThree = () => {
-    setScore((current) => current + 1);
-    setScore((current) => current + 1);
-    setScore((current) => current + 1);
-  };
+export function Uploader({ photos }: { photos: string[] }) {
+  const [done, setDone] = useState(0);
+
+  async function uploadAll() {
+    for (const photo of photos) {
+      await upload(photo);
+      setDone(done + 1);
+    }
+  }
+
   return (
     <>
-      <p>{score}</p>
-      <button onClick={addThreeWrong}>wrong</button>
-      <button onClick={addThree}>right</button>
+      <p>
+        Uploaded {done} of {photos.length}
+      </p>
+      <button onClick={uploadAll}>Upload all</button>
     </>
   );
 }
+```
 
-const { container } = render(<Score />);
-const score = () => container.querySelector('p')?.textContent;
-fireEvent.click(screen.getByText('wrong'));
-console.log(score());
-fireEvent.click(screen.getByText('right'));
-console.log(score());
+```tsx hidden api.ts
+import { sent } from '../page';
+
+export async function upload(photo: string): Promise<void> {
+  sent(`POST /photos/${photo}`);
+}
+```
+
+```tsx hidden
+import { open } from '../page';
+import { Uploader } from './Uploader';
+
+const page = await open(<Uploader photos={['beach.jpg', 'boat.jpg', 'dinner.jpg']} />);
+await page.click('Upload all');
 ```
 
 ```output
-1
-4
+Open the page
+  Page:
+    Uploaded 0 of 3
+    [Upload all]
+Click "Upload all"
+  Request: POST /photos/beach.jpg
+  Request: POST /photos/boat.jpg
+  Request: POST /photos/dinner.jpg
+  Page: Uploaded 1 of 3
 ```
 
-The same thing happens in timers and after an `await`. By then the snapshot may be old, and the updater still gets the current value.
+All three photos were sent, and the page says that one was. The loop belongs to the render in which `done` was 0, so it set 0 + 1 three times. The same happens when a handler calls `setDone(done + 1)` three times in a row.
 
-## Make a new one, don't change the old one
+Pass a function to the setter instead. It's called an **updater function**, and React calls it with the latest value:
 
-React compares the old and new state with `Object.is`. If you push into an array and set the same array again, it's the same object, so React sees no change and doesn't render again. Treat state as **immutable**: never change the object, always replace it.
+```diff Uploader.tsx
+-      setDone(done + 1);
++      setDone((current) => current + 1);
+```
 
-```tsx
-import { fireEvent, render, screen } from '@testing-library/react';
+```output
+Open the page
+  Page:
+    Uploaded 0 of 3
+    [Upload all]
+Click "Upload all"
+  Request: POST /photos/beach.jpg
+  Request: POST /photos/boat.jpg
+  Request: POST /photos/dinner.jpg
+  Page: Uploaded 3 of 3
+```
+
+## Replace objects and arrays, don't change them
+
+React compares the new state with the old one using `Object.is`. If you change an array and set it again, both are the same array, so React sees no change. That's why state has to be treated as **immutable**: you never change the object, you replace it with a new one.
+
+A trip planner lets people add a stop to their route:
+
+```tsx Route.tsx
 import { useState } from 'react';
 
-function Guests() {
-  const [names, setNames] = useState(['Ana']);
+export function Route() {
+  const [stops, setStops] = useState(['Lakeside', 'Old Mill']);
+
+  function addHarbor() {
+    stops.push('Harbor');
+    setStops(stops);
+  }
+
   return (
     <>
-      <p>{names.join(', ')}</p>
-      <button
-        onClick={() => {
-          names.push('Ben');
-          setNames(names);
-        }}
-      >
-        push
-      </button>
-      <button onClick={() => setNames([...names, 'Cleo'])}>copy</button>
+      <p>{stops.join(', ')}</p>
+      <button onClick={addHarbor}>Add Harbor</button>
     </>
   );
 }
+```
 
-const { container } = render(<Guests />);
-fireEvent.click(screen.getByText('push'));
-console.log(container.querySelector('p')?.textContent);
-fireEvent.click(screen.getByText('copy'));
-console.log(container.querySelector('p')?.textContent);
+```tsx hidden
+import { open } from '../page';
+import { Route } from './Route';
+
+const page = await open(<Route />);
+await page.click('Add Harbor');
 ```
 
 ```output
-Ana
-Ana, Ben, Cleo
+Open the page
+  Page:
+    Lakeside, Old Mill
+    [Add Harbor]
+Click "Add Harbor"
+  Page: (no change)
 ```
 
-Ben was in the array all along, and only appeared when something else caused a render. Bugs like this seem to come and go at random. Use `map`, `filter` and spread, which all make a new array.
+Harbor is in the array, but the page doesn't show it. It would appear as soon as something else makes `Route` render, which is why a bug like this seems to come and go. The spread syntax makes a new array, and so do `map` and `filter`:
 
-## Keep less state
+```diff Route.tsx
+-    stops.push('Harbor');
+-    setStops(stops);
++    setStops([...stops, 'Harbor']);
+```
 
-If you can work a value out from props or other state, it's **derived**. Work it out while rendering. A `fullName` kept next to `firstName` and `lastName` is one more thing to forget to update. When two components need the same state, move it up to the closest parent they share and pass it down. This is called **lifting state up**.
+```output
+Open the page
+  Page:
+    Lakeside, Old Mill
+    [Add Harbor]
+Click "Add Harbor"
+  Page: Lakeside, Old Mill, Harbor
+```
+
+## Keep as little state as you can
+
+Each piece of state is something that your code has to keep up to date. Two habits keep the number small:
+
+- **Calculate what you can.** The number of stops is `stops.length`, so it doesn't need state of its own. A value like that is called **derived**. If you store it as well, the two can disagree.
+- **Keep shared state in one place.** When two components need the same value, move it up to the closest parent they have in common and pass it down as a prop. This is called **lifting state up**.
 
 ## Explain it
 

@@ -19,7 +19,7 @@ export function BarList({ caption, parts, rows }: BarListProps) {
     <figure className="bar-list">
       <figcaption>
         {caption}
-        <span className="bar-list__keys">
+        <span className="bar-list__keys" aria-hidden="true">
           {parts.map(({ name, tone }) => (
             <span key={name} className="bar-list__key" data-tone={tone}>
               {name}
@@ -46,7 +46,11 @@ export function BarList({ caption, parts, rows }: BarListProps) {
             </span>
             <span className="bar-list__note">{note}</span>
             <span className="visually-hidden">
-              {parts.map((part, index) => `${part.name}: ${sizes[index] ?? 0}`).join(', ')}
+              {parts
+                .map(
+                  (part, index) => `${part.name}: ${(sizes[index] ?? 0).toLocaleString('en-US')}`,
+                )
+                .join(', ')}
             </span>
           </li>
         ))}

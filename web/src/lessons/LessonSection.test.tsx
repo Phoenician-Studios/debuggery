@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { levels } from '../bug-hunt/catalog.ts';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
+import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
 import { lessonHref } from '../practice/practiceRoute.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
@@ -34,8 +35,8 @@ describe('Lessons', () => {
         <LessonSection lessonId={required(first, 'a lesson').id} startRun={startRun} />,
       );
       const example = within(await screen.findByRole('region', { name: 'Example 1' }));
-      expect(example.getByText('Prints')).toBeInTheDocument();
-      expect(example.getByRole('group', { name: 'Example 1, code' })).toBeInTheDocument();
+      expect(example.getByText(/^(Prints|Result)$/)).toBeInTheDocument();
+      expect(example.getAllByRole('group', { name: /^Example 1, / })).not.toEqual([]);
       expect(example.queryByRole('textbox')).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Run it' })).not.toBeInTheDocument();
       expect(screen.getByRole('link', { name: /^Next lesson: / })).toHaveAttribute(
@@ -45,6 +46,18 @@ describe('Lessons', () => {
       await expectNoAxeViolations(container);
     },
   );
+
+  it('counts an example in several files as one', async () => {
+    render(<LessonSection lessonId="spring-beans" />);
+    const first = within(await screen.findByRole('region', { name: 'Example 1' }));
+    expect(first.getAllByText(/\.java$/).map(({ textContent }) => textContent)).toEqual([
+      'WeatherService.java',
+      'LiveWeather.java',
+      'TripPlanner.java',
+      'TripPlannerTest.java',
+    ]);
+    expect(screen.getByRole('region', { name: 'Example 2' })).toBeInTheDocument();
+  });
 
   it('ends each track without a next lesson', async () => {
     const last = required(lessonsIn('javascript').at(-1), 'a lesson');
@@ -109,6 +122,36 @@ describe('Lessons', () => {
 
     await userEvent.click(screen.getByRole('link', { name: /^Next lesson: / }));
     expect(loadRead(store)).toEqual([lesson.id]);
+  });
+
+  it('keeps how an answer went for Interview practice, once the points are open', async () => {
+    const store = inMemoryStore();
+    const { container } = render(<LessonSection lessonId="closures" store={store} />);
+    const points = await screen.findByText('What a good answer covers');
+    expect(screen.queryByText('Did you cover the points?')).not.toBeInTheDocument();
+
+    await userEvent.click(points);
+    const answer = await screen.findByRole('group', { name: 'Did you cover the points?' });
+    await userEvent.click(within(answer).getByRole('button', { name: 'Ask me again later' }));
+    expect(within(answer).getByRole('status')).toHaveTextContent('will ask you this one again');
+    expect(loadMarks(store)).toEqual({ had: [], again: ['lesson/closures'] });
+    await expectNoAxeViolations(container);
+
+    const covered = within(answer).getByRole('button', { name: 'Yes, most of them' });
+    await userEvent.click(covered);
+    expect(covered).toHaveAttribute('aria-pressed', 'true');
+    expect(loadMarks(store)).toEqual({ had: ['lesson/closures'], again: [] });
+  });
+
+  it('shows how the answer went last time', async () => {
+    const store = inMemoryStore();
+    saveMarks(store, { had: [], again: ['lesson/closures'] });
+    render(<LessonSection lessonId="closures" store={store} />);
+    await userEvent.click(await screen.findByText('What a good answer covers'));
+    expect(await screen.findByRole('button', { name: 'Ask me again later' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   });
 
   it('shows a drawing where the lesson asks for one', async () => {

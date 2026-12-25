@@ -5,6 +5,6 @@
   "stage": "webflux",
   "title": "Mono and Flux",
   "summary": "A recipe for work that runs when somebody asks for the result.",
-  "minutes": 7,
+  "minutes": 9,
   "concepts": ["reactive", "async"]
 }

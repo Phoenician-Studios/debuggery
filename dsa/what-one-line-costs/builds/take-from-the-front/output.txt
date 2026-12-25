@@ -1,3 +1,3 @@
-Cutting: 4950 copied
-Moving a marker: 0 copied
+Cutting: 4950 prices copied
+Moving a position: 0 prices copied
 Same total: true

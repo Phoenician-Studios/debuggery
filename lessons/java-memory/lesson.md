@@ -1,14 +1,22 @@
 > **Garbage collection** is how Java frees memory: it removes objects that the running program can no longer reach. A **memory leak** is an object the program is finished with that can still be reached, so it's never removed.
 
-Java keeps data in two places. Each thread has a **stack**, with the parameters and local variables of the methods it's in, and those disappear when a method returns. Objects live on the **heap**, which all threads share. A local variable holds a reference to an object, not the object itself. Only the heap needs a collector.
+Because Java frees memory by itself, it's tempting to believe that it can't leak. It can, and a leak takes days to show. The service runs fine after each release, needs a restart every few days, and finally stops with an `OutOfMemoryError` in a place that has nothing to do with the cause.
 
-The collector starts from what's certainly in use, called the **GC roots**, which are mainly static fields and the local variables of running threads. It follows every reference from there, and whatever it can't reach is removed. Two objects that only refer to each other are removed as well.
+To see how that happens, you need to know what the collector looks at.
 
-Most objects are needed for a very short time. So the heap is split into **generations**: new objects start in the young one, which is cleaned often and quickly, and those that survive a few rounds move to the old one. This is how **G1** works, the default collector. Before Java 27, the JVM chose the simpler Serial collector on small machines, which included many containers. Parts of its work pause every thread, which is called a **stop-the-world pause**. `System.gc()` is only a request, so don't build on it.
+## What the collector does
 
-A leak shows as a service that needs a restart every few days, or as an `OutOfMemoryError` in a place that has nothing to do with it.
+Java keeps data in two places. Each thread has a **stack**, with the parameters and local variables of the methods that it's in, and those disappear when a method returns. Objects live on the **heap**, which all threads share. A local variable holds a reference to an object, and the object itself is on the heap. Only the heap needs a collector.
+
+The collector starts from what's certainly in use, called the **GC roots**. These are mainly static fields and the local variables of running threads. It follows every reference from there, and removes whatever it can't reach. Two objects that only refer to each other are removed as well. What it can't know is whether you'll ever use an object again, and that's where leaks come from.
+
+Most objects are needed for a very short time, and the heap is organized around that. It's split into **generations**: new objects start in the young one, which is cleaned often and quickly, and those that survive a few rounds move to the old one. This is how **G1**, the default collector, works. (Before Java 27, the JVM chose the simpler Serial collector on small machines, which included many containers.)
+
+Parts of a collection pause every thread, which is called a **stop-the-world pause**. If a service answers slowly now and then for no visible reason, that's one thing to check. Calling `System.gc()` is only a request, so don't build on it.
 
 ## A collection that only grows
+
+This is the most common leak. A website keeps some data for every visitor in a map, and nobody ever removes it. The second map in this example does the same job with a limit of 50:
 
 ```java
 class Sessions {
@@ -39,11 +47,13 @@ void main() {
 50 kept with a limit
 ```
 
-The map is static, so everything in it stays reachable. Any collection that lives as long as the application needs a limit or an end date. A field in a Spring bean counts, since the bean lives that long too. Use a cache library such as Caffeine when several threads share it.
+The first map is static, so everything in it can be reached for as long as the program runs. Any collection that lives as long as the application needs a limit, or a time after which entries are removed. A field in a Spring bean counts too, since the bean lives that long as well. When several threads share the collection, use a cache library such as Caffeine, which handles both.
+
+A listener that's registered and never removed is the same problem in disguise, because the object that it listens to keeps a list of its listeners.
 
 ## A key that changes
 
-A `HashMap` files an entry under its key's hash code. Change the key afterwards, and the map looks in the wrong place.
+A `HashMap` files an entry under its key's hash code. If the key changes afterwards, the map looks for it in the wrong place. In this example, a photo is stored under the tag "beach", and then somebody renames the tag to "sea":
 
 ```java
 class Tag {
@@ -82,11 +92,13 @@ null
 1
 ```
 
-The entry is still in the map, and neither name can find it, so it can't be removed by key. Use records, strings and other values that never change as keys.
+The entry is still in the map, and neither name finds it, so you can't remove it by key any more. Use records, strings and other values that never change as keys.
 
 ## What a thread carries along
 
-A `ThreadLocal` is a variable that each thread has its own copy of. In a pool, the thread is used again for someone else, and the copy is still there.
+A `ThreadLocal` is a variable of which each thread has its own copy. Frameworks use it for information about the current request, such as who is signed in. In a thread pool, however, the same thread handles the next request too, and the copy is still there.
+
+This pool has one thread. The first request stores a name and doesn't clean up, and the later one does:
 
 ```java
 static final ThreadLocal<String> currentUser = new ThreadLocal<>();
@@ -114,13 +126,13 @@ the next request sees: Ana
 and now: null
 ```
 
-The value stays as long as the thread does, which is a leak. It's also one person's data showing up in another person's request, which is worse. Always `remove()` in a `finally`. `ScopedValue`, which arrived in Java 25, ends by itself when the block is done.
+The value stays for as long as the thread does, which is a leak. What's worse is that one person's data shows up in another person's request. Always call `remove()` in a `finally` block. `ScopedValue`, which arrived in Java 25, ends by itself when its block is done, so there's nothing to forget.
 
-## Finding one
+## Finding a leak
 
-1. Look at how much of the heap is in use right after each full garbage collection. If that keeps climbing, something is probably leaking. Memory that goes up and drops again at each collection is normal.
-2. Start production with `-XX:+HeapDumpOnOutOfMemoryError`, so that a heap dump, a copy of everything in memory, is saved at that moment. You can also take a dump at any time with `jcmd <pid> GC.heap_dump file.hprof`. It contains your customers' data too, so treat it like the database.
-3. Open it in Eclipse Memory Analyzer. The dominator tree lists what holds the most. The path to the GC roots says why it's still there.
+1. **Check that there is one.** Look at how much of the heap is in use right after each full garbage collection. If that number keeps climbing, something is probably leaking. Memory that goes up and drops again at each collection is normal.
+2. **Get a heap dump**, which is a copy of everything in memory. Start production with `-XX:+HeapDumpOnOutOfMemoryError`, so that one is saved when the memory runs out, or take one at any time with `jcmd <pid> GC.heap_dump file.hprof`. It contains your customers' data too, so protect it as you would the database.
+3. **Find out what's holding on to the memory.** Open the dump in Eclipse Memory Analyzer. The dominator tree lists the objects that keep the most memory alive, and the path to the GC roots shows why each of them is still there.
 
 ## Explain it
 

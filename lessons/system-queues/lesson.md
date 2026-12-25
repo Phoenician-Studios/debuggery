@@ -1,12 +1,12 @@
-> A **message queue** holds tasks that one program sends until another program, called a worker, is ready to do them. The sender doesn't have to wait for the work.
+> A **message queue** stores messages from one program until another one is ready to process them. The sender doesn't have to wait for the work to be done.
 
-Someone uploads a video of their holiday, and your site makes three smaller versions of it. That takes 40 seconds. If the upload request does it, the page hangs for 40 seconds, and when the server restarts halfway the work is lost.
+Somebody uploads a video, and your site creates three smaller versions of it, which takes 40 seconds. If the request that uploads the video also does this work, the page hangs for 40 seconds, and a restart halfway through loses the work.
 
-So the request only writes down what has to be done, and answers. The note goes into a queue, and a worker takes the notes out one at a time. The person sees "We're getting your video ready", and the work survives a restart.
+With a queue, the request only writes a message that says what has to be done, and responds at once. A second program, called a **worker**, takes the messages from the queue one at a time and does the work. The person sees "We're preparing your video", and the message is still there after a restart. In return, you now have work that can fail when nobody is watching, that can be done twice, and that can pile up. This lesson is about those three.
 
-## A queue buys time
+## When messages pile up
 
-A burst at lunch can wait until the afternoon. But if work keeps arriving faster than it gets done, no queue is long enough.
+A queue helps with a burst, because work that arrives at noon can wait until the afternoon. It doesn't help if messages keep arriving faster than they're processed. Here 120 videos arrive every minute, and the workers finish 100:
 
 ```ts
 const arrivingPerMinute = 120;
@@ -17,94 +17,95 @@ for (let minute = 1; minute <= 60; minute += 1) {
   waiting += arrivingPerMinute - donePerMinute;
   if (minute % 20 === 0) {
     const wait = waiting / donePerMinute;
-    console.log(`after ${minute} minutes: ${waiting} waiting, a new one waits ${wait} minutes`);
+    console.log(`After ${minute} minutes: ${waiting} waiting, ${wait} minutes for a new one`);
   }
 }
 ```
 
 ```output
-after 20 minutes: 400 waiting, a new one waits 4 minutes
-after 40 minutes: 800 waiting, a new one waits 8 minutes
-after 60 minutes: 1200 waiting, a new one waits 12 minutes
+After 20 minutes: 400 waiting, 4 minutes for a new one
+After 40 minutes: 800 waiting, 8 minutes for a new one
+After 60 minutes: 1200 waiting, 12 minutes for a new one
 ```
 
-Nothing here has failed. No errors, no crashes, and every video still gets done. That makes a backlog easy to miss. Set an alert on how old the oldest message is. "1,200 waiting" could be a second's work or a day's, but "the oldest has waited 12 minutes" means the same thing whatever the queue is for.
+There are no errors and no crashes, and every video is processed in the end, so nobody notices until a customer asks. Set an alert on the **age of the oldest message**. A count of 1,200 could be a second of work or a day of it, depending on the queue. "The oldest has waited for 12 minutes" means the same for every queue.
 
-## Messages arrive more than once
+## When a message arrives twice
 
-A worker tells the queue when it has finished a message. If the queue hears nothing for a while, it assumes the worker died and gives the message to another one. That's what you want when a worker crashes halfway. But it can also crash after doing the work and before saying so.
+A worker tells the queue when it has finished a message, which is called an **acknowledgement**. If the queue hears nothing for a while, it assumes that the worker has crashed, and gives the message to another one. That's what you want when a worker crashes halfway. But it can also crash after it did the work and before it said so:
 
 ```ts
-const queue = ['email Sam'];
+const queue = ['Email Sam'];
 const sent: string[] = [];
 
-function work(crashBeforeSaying: boolean) {
+function processNext(crashesBeforeAcknowledging: boolean) {
   const [message] = queue;
   if (!message) return;
   sent.push(message);
-  if (crashBeforeSaying) return;
-  queue.shift(); // tell the queue it's finished
+  if (crashesBeforeAcknowledging) return;
+  queue.shift(); // the acknowledgement
 }
 
-work(true);
-work(false);
-console.log(sent);
-console.log('left in the queue:', queue.length);
+processNext(true);
+processNext(false);
+console.log('Done:', sent);
+console.log('Left in the queue:', queue.length);
 ```
 
 ```output
-[ 'email Sam', 'email Sam' ]
-left in the queue: 0
+Done: [ 'Email Sam', 'Email Sam' ]
+Left in the queue: 0
 ```
 
-Sam gets two emails. You could tell the queue first and do the work second, and then a crash means Sam gets none. Most queues promise that a message arrives at least once, and leave the rest to you. So give each message an id and make the work [idempotent](/lessons/system-idempotency), so that doing it twice does no harm.
+Sam gets two emails. If the worker acknowledged the message first and did the work afterwards, a crash would mean that Sam gets none. Most queues promise **at-least-once delivery**, which is the first of the two. So give each message an id, and make the work [idempotent](/lessons/system-idempotency): remember which ids are done, and skip a message that comes back. When another service does the work, as with this email, pass the id along if it accepts one.
 
-## The message that never works
+## When a message never works
 
-One video is broken, and the worker crashes every time it opens it. The queue gives it out again, and it crashes again. It's called a poison message, and in a queue that keeps strict order it blocks everything behind it.
+One of the videos is broken, and the worker fails every time it opens the file. The queue delivers the message again, and it fails again. In a queue that keeps a strict order, such a **poison message** blocks everything behind it.
 
-Count the tries, and after a few put it somewhere a person can look at it. That place is called a dead letter queue.
+So count the attempts. After a few, move the message to a **dead letter queue**, where a person can look at it:
 
 ```ts
 interface Job {
   video: string;
-  tries: number;
+  attempts: number;
 }
-const queue: Job[] = ['beach', 'broken', 'sunset'].map((video) => ({ video, tries: 0 }));
-const setAside: Job[] = [];
+
+const queue: Job[] = ['beach', 'broken', 'sunset'].map((video) => ({ video, attempts: 0 }));
+const deadLetters: Job[] = [];
 
 while (queue.length > 0) {
   const job = queue.shift();
   if (!job) break;
-  job.tries += 1;
+  job.attempts += 1;
   if (job.video !== 'broken') {
-    console.log(`${job.video} is done`);
-  } else if (job.tries < 3) {
+    console.log('Processed:', job.video);
+  } else if (job.attempts < 3) {
     queue.push(job);
   } else {
-    setAside.push(job);
+    deadLetters.push(job);
   }
 }
-console.log('set aside:', setAside);
+console.log('In the dead letter queue:', deadLetters);
 ```
 
 ```output
-beach is done
-sunset is done
-set aside: [ { video: 'broken', tries: 3 } ]
+Processed: beach
+Processed: sunset
+In the dead letter queue: [ { video: 'broken', attempts: 3 } ]
 ```
 
-A dead letter queue that nobody looks at is a slower way to lose work. Alert when anything lands in it, and have a way to put messages back once the bug is fixed.
+Messages in a dead letter queue that nobody looks at are lost, only more slowly. Send an alert when one arrives there, and have a way to put the messages back when the bug is fixed.
 
-## What to weigh up
+## Trade-offs
 
-- **Does the person need the answer now?** If they do, a queue only makes them wait in a different place. A sign-in can't be queued. A receipt can.
-- **You owe them a status.** "Done" becomes "started", so the page has to show that it's still going, and say so when it fails.
-- **How long may the queue get?** Give it a limit. When it's full, refuse new work or drop what matters least. An endless queue hides the problem until the wait is hours long.
-- **More workers aren't always faster.** If they all wait on the same database, twenty workers can be slower than ten.
-- **Order costs speed.** Keeping every message in order means one worker at a time. Usually you only need order within one customer or one video, and the rest can run side by side.
+- **Whether the person needs the result now.** If they do, a queue only makes them wait in another place. Somebody who signs in needs the response at once. A receipt can arrive a minute later.
+- **What the person sees.** Their request was accepted, and the work isn't done yet. The page has to say so, and it also has to say when the work has failed.
+- **How long the queue may get.** Give it a limit. When it's full, refuse new work, or drop what matters least. Without a limit, you only find out about the problem when the wait is hours long.
+- **How many workers you run.** More workers don't always make it faster. If they all wait for the same database, twenty can be slower than ten.
+- **Whether the order matters.** Processing all messages strictly in order means one worker at a time. Usually the order only matters within one customer or one video, and everything else can run in parallel. [Message ordering](/lessons/system-message-order) explains how.
 
-**Try it:** in the first example, the burst ends after an hour and 80 videos a minute arrive from then on. How long until the queue is empty?
+**Try it:** in the first example, the burst ends after an hour, and 80 videos a minute arrive from then on. How long does it take until the queue is empty?
 
 ## Explain it
 
@@ -114,9 +115,9 @@ Answer out loud before you open the points: **when would you put work in a queue
 <summary>What a good answer covers</summary>
 
 - When the person doesn't need the result now, such as an email or a video that has to be converted.
-- A queue also absorbs a burst, but it doesn't help when work always arrives faster than it gets done.
-- Not when the person needs the answer at once, such as when they sign in.
+- A queue also absorbs a burst, but it doesn't help when work always arrives faster than it's processed.
+- Not when the person needs the result at once, such as when they sign in.
 - Messages usually arrive at least once, so the work has to be idempotent.
-- A message that keeps failing goes to a dead letter queue. Alert on that, and on how old the oldest message is.
+- A message that keeps failing goes to a dead letter queue. Send alerts for that, and for the age of the oldest message.
 
 </details>

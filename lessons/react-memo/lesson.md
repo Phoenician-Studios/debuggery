@@ -1,100 +1,187 @@
-> **Memoization** is keeping the result of earlier work and reusing it while the inputs stay the same. In React, `memo` does it for a component, `useMemo` for a value and `useCallback` for a function.
+> **Memoization** means keeping the result of earlier work and reusing it while the inputs stay the same. In React, `memo` does this for a component, `useMemo` for a value and `useCallback` for a function.
 
-When a component's state changes, React renders it again, and then every component inside it, whether or not their props changed. That's normal and usually fast. Calling a function is cheap, and React only touches the page where the result is different.
+When a component's state changes, React renders that component again, and then every component inside it, whether their props changed or not. Most of the time that's fine. Calling a function is cheap, and React only touches the page where the result is different.
 
-When one of them really is slow, `memo` tells React to skip it if its props are the same as last time. React compares each prop with `Object.is` and doesn't look inside objects, which is called a **shallow comparison**. An object or a function made during the render is new every time, so it never counts as the same.
+It becomes a problem when one of those components is slow, and something fast, such as typing, makes it render again and again. `memo` tells React to skip a component when its props are the same as last time. Whether that works depends on what "the same" means: React compares each prop with `Object.is` and doesn't look inside objects, which is called a **shallow comparison**.
 
-```tsx
-import { fireEvent, render, screen } from '@testing-library/react';
-import { memo, useCallback, useState } from 'react';
+A power company shows its customers how much electricity they used in each hour. They can click an hour and write a note about it. The chart is slow, so somebody wrapped it in `memo`:
 
-interface ChartProps {
-  name: string;
-  onPick: () => void;
+```tsx UsageChart.tsx
+import { memo } from 'react';
+
+interface UsageChartProps {
+  usage: number[];
+  onPick: (hour: number) => void;
 }
 
-const Chart = memo(function Chart({ name }: ChartProps) {
-  console.log(`  ${name} renders`);
-  return null;
+export const UsageChart = memo(function UsageChart({ usage, onPick }: UsageChartProps) {
+  console.log('the chart renders');
+  return usage.map((kilowattHours, hour) => (
+    <button key={hour} onClick={() => onPick(hour)}>
+      {kilowattHours} kWh
+    </button>
+  ));
 });
+```
 
-function Dashboard() {
-  const [count, setCount] = useState(0);
-  const pick = useCallback(() => {}, []);
+```tsx UsagePage.tsx
+import { useState } from 'react';
+import { UsageChart } from './UsageChart';
+
+export function UsagePage({ usage }: { usage: number[] }) {
+  const [hour, setHour] = useState(0);
+  const [note, setNote] = useState('');
+
+  const pickHour = (picked: number) => {
+    setHour(picked);
+    setNote('');
+  };
+
   return (
     <>
-      <button onClick={() => setCount(count + 1)}>{count}</button>
-      <Chart name="new function each time" onPick={() => {}} />
-      <Chart name="same function" onPick={pick} />
+      <UsageChart usage={usage} onPick={pickHour} />
+      <label>
+        Note for {hour}:00 <input value={note} onChange={(event) => setNote(event.target.value)} />
+      </label>
     </>
   );
 }
+```
 
-console.log('first render');
-render(<Dashboard />);
-console.log('after a click');
-fireEvent.click(screen.getByRole('button'));
+```tsx hidden
+import { open } from '../page';
+import { UsagePage } from './UsagePage';
+
+const page = await open(<UsagePage usage={[2, 5, 3]} />);
+await page.type('W', 'Note for 0:00');
+await page.type('Wa', 'Note for 0:00');
 ```
 
 ```output
-first render
-  new function each time renders
-  same function renders
-after a click
-  new function each time renders
+Open the page
+  Console: the chart renders
+  Page: [2 kWh] [5 kWh] [3 kWh] Note for 0:00 ""
+Type "W" into "Note for 0:00"
+  Console: the chart renders
+  Page: [2 kWh] [5 kWh] [3 kWh] Note for 0:00 "W"
+Type "Wa" into "Note for 0:00"
+  Console: the chart renders
+  Page: [2 kWh] [5 kWh] [3 kWh] Note for 0:00 "Wa"
 ```
 
-`memo` did nothing for the first chart. Its props looked the same to us, but `onPick` was a different function. `useCallback` keeps one function between renders, and `useMemo` does the same for a value you worked out.
+The chart still renders with every key. `usage` is the same array each time, but `pickHour` is created again whenever `UsagePage` renders, so for React it's a different function. `useCallback` keeps the function between renders:
 
-## Try moving things first
+```diff UsagePage.tsx
+-import { useState } from 'react';
++import { useCallback, useState } from 'react';
+@@
+-  const pickHour = (picked: number) => {
++  const pickHour = useCallback((picked: number) => {
+     setHour(picked);
+     setNote('');
+-  };
++  }, []);
+```
 
-Often you don't need any of those. If the state is only used in one corner, put it in a component for that corner, and let the slow part be passed in as `children`.
+```output
+Open the page
+  Console: the chart renders
+  Page: [2 kWh] [5 kWh] [3 kWh] Note for 0:00 ""
+Type "W" into "Note for 0:00"
+  Page: [2 kWh] [5 kWh] [3 kWh] Note for 0:00 "W"
+Type "Wa" into "Note for 0:00"
+  Page: [2 kWh] [5 kWh] [3 kWh] Note for 0:00 "Wa"
+```
 
-```tsx
-import { fireEvent, render, screen } from '@testing-library/react';
-import { useState, type ReactNode } from 'react';
+`useMemo` does the same for an object or an array that you calculate while rendering. Both take a list of dependencies, as an effect does. If you leave one out, you get an old value.
 
-function SlowReport() {
-  console.log('the report renders');
-  return <p>Report</p>;
+`memo` only looks at props. The component still renders when its own state changes, or a context that it reads. And if you pass it `children`, those are a prop as well: JSX written in the parent is a new object each time.
+
+## Move the state first
+
+Often you don't need any of these. The page rendered with every key because it holds the text of the note. If the field keeps the text itself, nothing else has to render. `SlowChart`, which isn't shown here, is the same chart without `memo`:
+
+```tsx NoteField.tsx
+import { useState } from 'react';
+
+export function NoteField({ hour }: { hour: number }) {
+  const [note, setNote] = useState('');
+
+  return (
+    <label>
+      Note for {hour}:00 <input value={note} onChange={(event) => setNote(event.target.value)} />
+    </label>
+  );
 }
+```
 
-function Panel({ children }: { children: ReactNode }) {
-  const [isOpen, setIsOpen] = useState(true);
-  console.log(`the panel renders, open: ${isOpen}`);
+```tsx UsagePage.tsx
+import { useState } from 'react';
+import { NoteField } from './NoteField';
+import { SlowChart } from './SlowChart';
+
+export function UsagePage({ usage }: { usage: number[] }) {
+  const [hour, setHour] = useState(0);
+
   return (
     <>
-      <button onClick={() => setIsOpen(!isOpen)}>Toggle</button>
-      <div hidden={!isOpen}>{children}</div>
+      <SlowChart usage={usage} onPick={setHour} />
+      <NoteField key={hour} hour={hour} />
     </>
   );
 }
+```
 
-render(
-  <Panel>
-    <SlowReport />
-  </Panel>,
-);
-fireEvent.click(screen.getByRole('button'));
+```tsx hidden SlowChart.tsx
+interface SlowChartProps {
+  usage: number[];
+  onPick: (hour: number) => void;
+}
+
+export function SlowChart({ usage, onPick }: SlowChartProps) {
+  console.log('the chart renders');
+  return usage.map((kilowattHours, hour) => (
+    <button key={hour} onClick={() => onPick(hour)}>
+      {kilowattHours} kWh
+    </button>
+  ));
+}
+```
+
+```tsx hidden
+import { open } from '../page';
+import { UsagePage } from './UsagePage';
+
+const page = await open(<UsagePage usage={[2, 5, 3]} />);
+await page.type('W', 'Note for 0:00');
+await page.type('Wa', 'Note for 0:00');
+await page.click('5 kWh');
 ```
 
 ```output
-the panel renders, open: true
-the report renders
-the panel renders, open: false
+Open the page
+  Console: the chart renders
+  Page: [2 kWh] [5 kWh] [3 kWh] Note for 0:00 ""
+Type "W" into "Note for 0:00"
+  Page: [2 kWh] [5 kWh] [3 kWh] Note for 0:00 "W"
+Type "Wa" into "Note for 0:00"
+  Page: [2 kWh] [5 kWh] [3 kWh] Note for 0:00 "Wa"
+Click "5 kWh"
+  Console: the chart renders
+  Page: [2 kWh] [5 kWh] [3 kWh] Note for 1:00 ""
 ```
 
-`<SlowReport />` was made outside `Panel`. When `Panel` renders again it gets the very same `children` as before, so React leaves them alone.
+Typing doesn't render the chart any more. It only renders when someone picks another hour, because that changes the state of the page. The [key](/lessons/react-keys) then gives the new hour an empty field, which `pickHour` did before.
 
-## What it costs
-
-React has to keep the old result and compare the inputs on every render. That's wasted when the props change every time anyway. A dependency missing from `useMemo` or `useCallback` also gives you an old value.
+When the component with the state goes around the slow one, such as a panel that opens and closes, pass the slow one in as `children`: `<Panel><SlowChart … /></Panel>`. The panel gets the same `children` as before when its own state changes, so React doesn't render them again.
 
 ## Before you optimize
 
-1. Measure with the Profiler in React's developer tools. Guesses are usually wrong.
-2. Check whether the project uses the React Compiler. It adds this kind of caching when the code is built, and most hand-written `memo`, `useMemo` and `useCallback` become unnecessary.
-3. For a very long list, render only the rows on the screen. No amount of `memo` makes 10,000 rows cheap to create.
+1. **Measure first**, with the Profiler in React's developer tools. It shows which components render and how long each one takes, and that's often not the one you suspected.
+2. **Check whether the project uses the React Compiler.** It adds memoization when the code is built, so most hand-written `memo`, `useMemo` and `useCallback` become unnecessary.
+3. **Render less.** For a very long list, only render the rows that are visible. `memo` doesn't help when 10,000 rows are created for the first time.
+
+Memoization isn't free. React keeps the old result in memory and compares the inputs on every render, and the next person has to read the extra code. With a prop that changes every time anyway, you pay for it and get nothing.
 
 ## Explain it
 

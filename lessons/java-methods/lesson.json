@@ -7,6 +7,6 @@
   "title": "Methods",
   "summary": "Parameters, return values, and what a method can change.",
   "terms": ["static", "overloading", "pass by value", "parameters", "lambda", "varargs"],
-  "minutes": 8,
+  "minutes": 9,
   "concepts": ["functions"]
 }

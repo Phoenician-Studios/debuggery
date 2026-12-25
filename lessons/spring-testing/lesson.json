@@ -6,6 +6,6 @@
   "buildsOn": ["spring-rest", "spring-data-jpa", "spring-transactions"],
   "title": "Testing a Spring application",
   "summary": "How much of Spring to start, and what a tidy test database hides.",
-  "minutes": 8,
+  "minutes": 9,
   "concepts": ["testing", "persistence", "http-apis"]
 }

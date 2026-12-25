@@ -7,6 +7,6 @@
   "title": "SELECT",
   "summary": "How to ask a database for the rows and columns you want.",
   "terms": ["SQL", "WHERE", "ORDER BY", "LIMIT", "LIKE", "table row column", "order of execution"],
-  "minutes": 6,
+  "minutes": 7,
   "concepts": ["queries"]
 }

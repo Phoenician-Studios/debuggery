@@ -1,20 +1,22 @@
-A step isn't always something you can see. A stream is a loop, and it stops as soon as it has the answer. Here it looks at three prices and never reaches the last two.
+In Java, many steps are hidden in streams, because a stream is a loop too. It stops as soon as it has the answer. This one looks for the first price above 10, and notes every price that it looked at:
 
 ```java
 void main() {
-    var looked = new ArrayList<Integer>();
+    var lookedAt = new ArrayList<Integer>();
     var first = Stream.of(4, 8, 25, 40, 12)
-            .peek(looked::add)
+            .peek(lookedAt::add)
             .filter(price -> price > 10)
             .findFirst();
-    IO.println(first.orElseThrow() + " after looking at " + looked);
+    IO.println("Found: " + first.orElseThrow());
+    IO.println("Looked at: " + lookedAt);
 }
 ```
 
 ```output
-25 after looking at [4, 8, 25]
+Found: 25
+Looked at: [4, 8, 25]
 ```
 
-It's still O(n), because the price could have been at the end or not there at all.
+It's still O(n), because the price could have been the last one, or not there at all.
 
-Timing a small program tells you little in Java. The JVM starts slowly and compiles the busy parts while they run. Use JMH, the benchmark tool from the OpenJDK project, when a real number matters.
+Measuring a small program tells you little in Java. The JVM starts slowly, and it compiles the busiest parts while they're running. When you need a reliable number, use JMH, the benchmark tool of the OpenJDK project.

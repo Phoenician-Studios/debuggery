@@ -1,22 +1,22 @@
-> **CORS**, cross-origin resource sharing, is how a server tells browsers which other websites may read its responses. Without that permission, the browser keeps the response from the page.
+> **CORS**, cross-origin resource sharing, is the mechanism by which a server tells browsers which other origins, such as `https://cinema.example`, may read its responses. Without that permission, the browser doesn't let the page read the response.
 
-It exists because of an older rule, the **same-origin policy**: JavaScript on one site can't read data from another. Otherwise any page that you open could load your mail with your cookies and read it. CORS is a way to make exceptions.
+Most developers meet CORS as a red error in the console, and look for a way to switch it off. It's easier to fix once you know what it protects. An older rule, the **same-origin policy**, says that JavaScript from one origin can't read data from another. Without that rule, any page that you open could load your mail with your cookies and read it. CORS is how a server makes exceptions.
 
 ## What counts as another origin
 
-An **origin** is the scheme, the host and the port together. If one of them differs, it's another origin.
+An **origin** is the scheme, the host and the port together. If one of them differs, it's another origin. This program compares four URLs with the page of a cinema:
 
 ```ts
 const page = 'https://cinema.example';
 
-for (const address of [
+for (const url of [
   'https://cinema.example/api/films',
   'https://api.cinema.example/films',
   'http://cinema.example/api/films',
   'https://cinema.example:8443/films',
 ]) {
-  const { origin } = new URL(address);
-  console.log(origin === page ? 'same ' : 'other', address);
+  const { origin } = new URL(url);
+  console.log(origin === page ? 'same ' : 'other', url);
 }
 ```
 
@@ -27,11 +27,11 @@ other http://cinema.example/api/films
 other https://cinema.example:8443/films
 ```
 
-So a page on `localhost:5173` and a server on `localhost:8080` are two origins. That's why many people first meet CORS on their own computer.
+So a page on `localhost:5173` and a server on `localhost:8080` have different origins too. That's why the error often appears on the first day of a project.
 
 ## The server gives permission
 
-The browser adds an `Origin` header to the request. The server decides, and answers with `Access-Control-Allow-Origin`. The browser compares the two, and gives the page the response only if they fit.
+The browser adds an `Origin` header to the request. The server decides, and answers with the header `Access-Control-Allow-Origin`. The browser compares the two, and lets the page read the response only if they match. This server allows two websites:
 
 ```ts
 const allowed = new Set(['https://cinema.example', 'https://tickets.example']);
@@ -54,27 +54,27 @@ console.log(corsHeaders('https://somebody-else.example'));
 { Vary: 'Origin' }
 ```
 
-`Vary: Origin` tells caches that the response depends on who asked. Send it with a refusal too, or a cache may hand that refusal to a site you do allow. For data that anyone may read, the answer can simply be `*`.
+`Vary: Origin` tells caches that the response depends on who asked. Send it with a refusal too, or a cache may hand that refusal to a website that you do allow. For data that anybody may read, the answer can simply be `*`.
 
-If the page sends cookies along, with `credentials: 'include'`, then `*` isn't enough. The server has to name the origin and add `Access-Control-Allow-Credentials: true`. Never do that for every origin that asks. It would let any website read what your users can see.
+If the page sends cookies along, with `credentials: 'include'`, `*` isn't enough. The server has to name the origin and add `Access-Control-Allow-Credentials: true`. Never do that for every origin that asks, because any website could then read what your users can see.
 
 ## The request before the request
 
-For some requests, the browser asks first. It sends an `OPTIONS` request, called a **preflight**, and sends the real one only if the answer allows it. That happens for methods such as `PUT`, `PATCH` and `DELETE`, for headers such as `Authorization`, and for a body marked as `application/json`.
+For some requests, the browser asks for permission first. It sends an `OPTIONS` request, called a **preflight**, and sends the real one only if the answer allows it. That happens for methods such as `PUT`, `PATCH` and `DELETE`, for headers such as `Authorization`, and for a body marked as `application/json`.
 
-The server allows them with `Access-Control-Allow-Methods` and `Access-Control-Allow-Headers`. `Access-Control-Max-Age` lets the browser remember the answer, so it doesn't ask each time.
+The server answers with `Access-Control-Allow-Methods` and `Access-Control-Allow-Headers`. With `Access-Control-Max-Age`, the browser remembers the answer and doesn't ask each time.
 
-A plain `GET`, or a form sent with `POST`, has no preflight. The request arrives and does its work, and the page just can't read the response. So CORS doesn't protect a server from being called.
+A plain `GET`, or an ordinary form sent with `POST`, has no preflight. The request arrives and does its work, and the page just can't read the response. So CORS doesn't protect a server from being called.
 
 ## When it goes wrong
 
-The page only gets a `TypeError`, such as "Failed to fetch". The reason is in the browser's console.
+Your code only gets a `TypeError`, such as "Failed to fetch". The reason is in the browser's console.
 
-- **Fix it on the server.** The headers belong in the response. Adding them to your request does nothing except cause a preflight.
-- **`mode: 'no-cors'` isn't a fix.** The error goes away, and you get a response that you can't read.
-- **It works in curl?** That's normal. The rule is enforced by browsers, to protect the people who use them. Other programs don't have it.
+- **Fix it on the server.** The headers belong in the response. If you add them to your request, the only effect is a preflight.
+- **Don't use `mode: 'no-cors'`.** The error goes away, and you get a response that you can't read.
+- **Don't trust a test with curl.** It works there, because the rule is enforced by browsers, to protect the people who use them. Other programs don't have it.
 - **Check for another error first.** If the server crashes and its error page has no CORS headers, the console shows a CORS error for what is really a `500`.
-- **Or avoid it.** Serve the page and the API from the same origin. In development, let the dev server pass requests on to the API, which is called a **proxy**.
+- **Consider avoiding it.** If the page and the API are served from the same origin, there's nothing to allow. In development, let the dev server pass requests on to the API, which is called a **proxy**.
 
 ## Explain it
 

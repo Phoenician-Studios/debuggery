@@ -20,6 +20,8 @@ function layout(page: Page) {
         (element) =>
           !element.closest('.contents') && !element.parentElement?.closest('.editor-place'),
       )
+      // The ways to sign in are in a menu that's closed, so they're nowhere on the page yet.
+      .filter((element) => element.checkVisibility())
       .map((element) => {
         const { x, y, width, height } = element.getBoundingClientRect();
         const isEditor = element.matches('.editor-place');
@@ -50,14 +52,15 @@ async function holdScripts(page: Page): Promise<() => void> {
   return () => release?.();
 }
 
-// The second one has a drawing and an experiment, and the third has editors.
+// The second one has a drawing and an experiment, and the third has editors that
+// guess their height wrong until they're scrolled into view.
 for (const [address, width] of [
   [lesson, 320],
   [lesson, 1280],
   ['/lessons/db-lost-updates', 320],
   ['/lessons/db-lost-updates', 1280],
-  ['/lessons/arrays', 320],
-  ['/lessons/arrays', 1280],
+  ['/lessons/math-slopes', 320],
+  ['/lessons/math-slopes', 1280],
 ] as const) {
   test(`keeps ${address} as it was when the app takes over, ${width} px wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
@@ -125,8 +128,9 @@ test('keeps the text when the scripts are gone, and says to reload', async ({ pa
 });
 
 test('keeps the text when only the lesson’s own script is gone', async ({ page }) => {
+  // Requests, because the first page can try again before it counts as loaded.
   let loads = 0;
-  page.on('domcontentloaded', () => (loads += 1));
+  page.on('request', (request) => (loads += request.isNavigationRequest() ? 1 : 0));
   await page.route('**/assets/openBuiltLesson-*.js', (route) => route.abort());
   await page.goto(lesson);
   await expect(page.getByText(/Reload the page to get the rest/)).toBeVisible();

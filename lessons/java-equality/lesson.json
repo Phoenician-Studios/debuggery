@@ -6,6 +6,6 @@
   "title": "== and equals",
   "summary": "== and equals, and why equals and hashCode have to agree.",
   "terms": ["hashCode", "string pool", "autoboxing", "Integer cache", "equals contract"],
-  "minutes": 6,
+  "minutes": 8,
   "concepts": ["equality"]
 }

@@ -11,24 +11,24 @@
 | `PriorityQueue`: `contains`, `remove(x)`                     | O(n)                  |
 | `List.copyOf`, `substring`, `stream().toList()`              | O(size of the result) |
 
-`List.copyOf` is free if the list already can't be changed. It gives you the same one back.
+`+=` on a `String` in a loop copies everything each time. Use a `StringBuilder`, which keeps free room at the end like an `ArrayList`. A single line such as `"Hi " + name + "!"` is fine.
 
-`+=` on a `String` in a loop does copy everything each time. Use a `StringBuilder`, which has spare room like an `ArrayList`. A single line such as `"Hi " + name + "!"` is fine.
+`List.copyOf` costs nothing if the list can't be changed anyway, because it returns the same one. This example shows both:
 
 ```java
 void main() {
     var line = new StringBuilder();
     for (int i = 1; i <= 5; i++) line.append(i).append(' ');
-    IO.println(line.toString().strip());
+    IO.println("Built from pieces: " + line.toString().strip());
 
     var fixed = List.of("a", "b");
-    IO.println(List.copyOf(fixed) == fixed);
+    IO.println("The copy is the same list: " + (List.copyOf(fixed) == fixed));
 }
 ```
 
 ```output
-1 2 3 4 5
-true
+Built from pieces: 1 2 3 4 5
+The copy is the same list: true
 ```
 
-The Javadoc of most collections states these costs in its first few paragraphs.
+The Javadoc of most collections states their costs in the first few paragraphs.

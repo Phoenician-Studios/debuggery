@@ -4,7 +4,7 @@
   "depth": "everyday",
   "title": "Tries",
   "summary": "Find every word that starts the same way.",
-  "minutes": 9,
+  "minutes": 10,
   "problems": [],
   "sizes": [
     {
@@ -39,12 +39,12 @@
     {
       "operation": "Find a word",
       "costs": ["O(k) on average", "O(k)"],
-      "why": "The same walk. It can stop early, when a letter is missing."
+      "why": "It's the same walk, and it stops early if a letter is missing."
     },
     {
       "operation": "List the words with a prefix",
       "costs": ["O(k + m × w), then a sort", "O(k + m × (w + 26))"],
-      "why": "You walk to the end of the prefix, then visit everything below it. Every node there makes a new text of up to w letters. The slots are already in alphabetical order."
+      "why": "You walk to the end of the prefix and then visit everything below it. Every node there creates a new text of up to w letters. The slots are already in alphabetical order."
     },
     {
       "operation": "Memory for one node",

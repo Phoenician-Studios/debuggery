@@ -4,10 +4,11 @@
 /** Everything the database keeps about a player. */
 export const storedData = [
   {
-    what: 'Your GitHub user id',
-    why: 'To know it’s you when you come back, even if you change your username.',
+    what: 'The id of your GitHub or Google account',
+    why: 'To know it’s you when you come back, even if you change your name there.',
     columns: [
       'players.github_id',
+      'players.google_id',
       'sessions.github_id',
       'resets.github_id',
       'best_scores.github_id',
@@ -16,7 +17,7 @@ export const storedData = [
     ],
   },
   {
-    what: 'Your GitHub username',
+    what: 'Your GitHub username, or your first name from Google',
     why: 'To show who is signed in.',
     columns: ['players.username'],
   },
@@ -47,23 +48,13 @@ export const storedData = [
   },
 ] as const;
 
-/** Everything the database keeps when a visitor sends feedback. */
-export const storedFeedback = [
-  {
-    what: 'What you wrote, and whether it’s a problem, an idea or something else',
-    why: 'To read it and act on it.',
-    columns: ['feedback.message', 'feedback.kind'],
-  },
-  {
-    what: 'The page you were on, unless you take it off',
-    why: 'To find what you’re talking about.',
-    columns: ['feedback.page'],
-  },
-  {
-    what: 'A random id, and when you sent it',
-    why: 'To tell messages apart, and to know when to delete them.',
-    columns: ['feedback.id', 'feedback.sent_at'],
-  },
+/** What the database keeps when a visitor sends feedback. The privacy page says it in a sentence. */
+export const feedbackColumns = [
+  'feedback.id',
+  'feedback.message',
+  'feedback.kind',
+  'feedback.page',
+  'feedback.sent_at',
 ] as const;
 
 /**
@@ -79,7 +70,7 @@ export const playCountColumns = [
 
 /**
  * The daily counts of crashes in our own code. None of it is about a person either. The privacy page
- * mentions them once `crashSwitch.ts` is on.
+ * mentions them while `crashSwitch.ts` is on.
  */
 export const crashColumns = [
   'crashes.day',

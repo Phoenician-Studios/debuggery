@@ -77,14 +77,14 @@ void main() {
     ages.set("Bea", 45);
     ages.set("Cy", 28);
     ages.set("Dee", 52);
-    IO.println(ages.slots());
+    IO.println("Slots: " + ages.slots());
 
     ages.delete("Bea");
-    IO.println(ages.slots());
+    IO.println("Bea removed: " + ages.slots());
     IO.println("Dee is " + ages.get("Dee"));
 
     ages.set("Eli", 19);
     ages.set("Fay", 60);
     ages.set("Gus", 37);
-    IO.println(ages.slots());
+    IO.println("Rebuilt: " + ages.slots());
 }

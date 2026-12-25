@@ -1,10 +1,14 @@
 > An **index** is a separate structure that holds the values of one or more columns with a pointer from each entry to its row, so the database can find rows without reading the whole table. The default kind is a **B-tree**, which keeps the values sorted.
 
-Without one, a database finds a row the way you'd find a name in an unsorted pile of cards: it looks at every one. A B-tree is sorted and shallow, so any value is only a few steps away, O(log n) in place of O(n).
+A missing index is one of the most common reasons why an application slows down as it grows. With a few hundred rows, nobody notices that a query reads the whole table. With a few million, the same query takes seconds, although no line of code has changed.
 
-`explain` shows how PostgreSQL plans to run a query. With `analyze` it also runs it and counts the rows. The options in the examples hide the timings, which differ on every machine.
+Without an index, a database finds a row the way you'd find a name in an unsorted pile of cards, by looking at every one. A B-tree is sorted and has only a few levels, so any value is a few steps away. That's O(log n) instead of O(n).
 
-The example first makes a table with 20,000 made-up readers. `generate_series(1, 20000)` gives the numbers from 1 to 20,000, one on each row, and `||` joins text. `analyze reader` lets PostgreSQL count what's in the new table.
+## Watch an index at work
+
+`explain` shows how PostgreSQL plans to run a query. With `analyze`, it also runs the query and counts the rows. The other options in these examples hide the timings, which differ on every machine.
+
+This table holds 20,000 made-up readers of a library, and the query looks for one of them by email, first without an index and then with one. (`generate_series(1, 20000)` gives the numbers from 1 to 20,000, one on each row, and `||` joins text. `analyze reader` lets PostgreSQL collect statistics about the new table.)
 
 ```sql
 create table reader (id int primary key, email text, city text);
@@ -36,13 +40,17 @@ INSERT 20000
    Index Searches: 1
 ```
 
-`Seq Scan`, short for sequential scan, reads the whole table. Other databases call it a full table scan. Here it threw away 19,999 rows to return one. `Index Scan` went straight there.
+`Seq Scan`, short for sequential scan, reads the whole table. Other databases call it a full table scan. Here, it read 20,000 rows and threw away all but one. The `Index Scan` went straight to the row.
 
-The primary key already has an index, and so does every `unique` column. A foreign key doesn't get one by itself in PostgreSQL. That's a common reason for a slow page, because `where order_id = ?` is such a common question.
+You don't have to create every index yourself. The primary key has one, and so does every `unique` column. In PostgreSQL, a foreign key doesn't get one automatically, and people often don't know that. Since `where order_id = ?` is such a common question, check your foreign keys first when a page is slow.
 
 ## The order of the columns matters
 
-An index on two or more columns is called a composite index. With two, it's sorted by the first, and by the second within that, like a phone book sorted by surname and then first name. It's a great help for finding a surname and very little for finding everyone called Ana. This is the **leftmost prefix** rule: an index on `(a, b, c)` serves questions about `a`, about `a` and `b`, and about all three. Since version 18, PostgreSQL can sometimes use one without its first column, if that column has only a few different values.
+An index on two or more columns is called a **composite index**. It's sorted by the first column, and by the second one within that, like a phone book that's sorted by surname and then by first name. Such a book helps you to find everybody called Lund, and hardly at all to find everybody called Ana.
+
+This is known as the **leftmost prefix** rule: an index on `(a, b, c)` serves questions about `a`, about `a` and `b`, and about all three. (Since version 18, PostgreSQL can sometimes use an index without its first column, if that column has only a few different values.)
+
+The next table records visits to 200 museums, with an index on the museum and the day. The first query asks for one museum's visits since September, and the second one asks for the museum in a slightly different way:
 
 ```sql
 create table visit (id int primary key, museum int, day date);
@@ -71,23 +79,25 @@ INSERT 30000
    Filter: ((museum + 0) = 7)
 ```
 
-The first query needed no sorting, because the index already holds each museum's days in order. It didn't even read the table, because every column it asked for is in the index. An index like that is a **covering index** for the query. (PostgreSQL still has to look at the table for rows that `vacuum` hasn't been over since they changed. It runs by itself every now and then.)
+The first query needed no sorting, because the index already holds each museum's days in order. It didn't even read the table, because every column that it asks for is in the index. An index like that is called a **covering index** for the query. (PostgreSQL still has to look at the table for rows that changed since `vacuum` last went over them. It runs by itself every now and then.)
 
-The second query is about the same column and can't use the index. It's sorted by `museum`, not by `museum + 0`. The same happens with `lower(email) = ...` or `cast(created_at as date) = ...`. Compare the plain column with a value or a range, or make an index on the expression itself.
+The second query is about the same column, and it can't use the index. The index is sorted by `museum`, not by `museum + 0`, and the database doesn't work out that the two have the same order. Nobody writes `+ 0`, of course, but the same happens with `lower(email) = ...` and `cast(created_at as date) = ...`. Compare the plain column with a value or a range, or create an index on the expression itself.
 
 ## Clustered and nonclustered
 
-In MySQL's InnoDB, the table itself is a B-tree sorted by the primary key. That's a **clustered index**, and a table can have only one, since the rows can be in only one order. Every other index leads to the primary key, and a second lookup finds the row. SQL Server lets you choose which index is clustered.
+In MySQL's InnoDB, the table itself is a B-tree, sorted by the primary key. That's called a **clustered index**, and a table can have only one, because its rows can be in only one order. Every other index leads to the primary key, and a second lookup finds the row. In SQL Server, you can choose which index is clustered.
 
-PostgreSQL has no clustered indexes in this sense. Rows are kept in no particular order, and all its indexes point to them, the primary key's too.
+PostgreSQL has no clustered indexes in this sense. It keeps the rows in no particular order, and all of its indexes point to them, including the one for the primary key.
 
 ## What an index costs
 
-- Every insert has to add to every index, and so do many updates. A table with twelve of them is slow to write to.
-- An index helps when it's selective, which means that it leaves only a small share of the rows. For `where is_active = true`, when nearly every row is active, reading the whole table is quicker, and PostgreSQL will do that and ignore your index.
-- On a busy table, use `create index concurrently`. The plain version stops all writes to the table until it's finished.
+- **Writes get slower.** Every insert has to add to every index, and so do many updates. A table with twelve indexes is slow to write to, so remove the ones that no query uses. Each one takes disk space, too.
+- **It only helps when it's selective,** which means that it leaves a small share of the rows. For `where is_active = true`, when nearly every row is active, reading the whole table is quicker. PostgreSQL will do that and ignore your index.
+- **Creating one can stop your application.** The plain command blocks all writes to the table until it's finished. On a busy table, use `create index concurrently`.
 
-Put the columns you compare with `=` first and the one you use for a range or for sorting last. Then check with `explain` that it's used.
+When you choose the columns, put the ones that you compare with `=` first, and the one that you use for a range or for sorting last. The database can then go to the matching entries and read them in order. If a query looks for one customer's orders by date, an index on `(customer_id, created_at)` fits. The other way round, it would have to go through the dates of every customer.
+
+Then check with `explain` that the index is used, on a table with a realistic amount of data. The lesson on [query plans](/lessons/db-query-plans) shows how to read the answer.
 
 ## Explain it
 

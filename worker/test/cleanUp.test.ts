@@ -4,8 +4,8 @@ import worker from '../src/index.ts';
 import { startSession } from '../src/sessions.ts';
 
 const now = new Date('2029-03-10T04:00:00Z');
-const signIn = (githubId: number, date: string) =>
-  startSession(env.DB, { githubId, username: `player-${githubId}` }, new Date(date));
+const signIn = (id: number, date: string) =>
+  startSession(env.DB, { provider: 'github', id, username: `player-${id}` }, new Date(date));
 
 const ids = async (table: 'players' | 'sessions' | 'best_scores') => {
   const { results } = await env.DB.prepare(`SELECT github_id FROM ${table} ORDER BY 1`).all();

@@ -28,7 +28,7 @@ function fakeSite({ isSignedIn = true } = {}) {
         const player = site.isSignedIn
           ? { id: 42, username: 'mira-dev', signedUpAt: site.signedUpAt }
           : null;
-        return Response.json({ signInAvailable: true, player });
+        return Response.json({ signInWith: ['github'], player });
       }
       if (!site.isSignedIn) return new Response('', { status: 401 });
       if (path === '/api/sign-out' || path === '/api/account/delete') {

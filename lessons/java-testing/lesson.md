@@ -1,21 +1,25 @@
 > **JUnit** is the testing framework that nearly every Java project uses. A test is a method marked `@Test`, which passes if it ends normally and fails if it throws.
 
-Tests go in ordinary classes. The `assert` methods throw when something isn't what you expected.
+Tests let you change code that you didn't write, or wrote a year ago, and know within seconds whether it still does what it should. That only works if you can trust them. If a test passes while the code is broken, or fails now and then for no clear reason, people soon ignore it.
 
-Your build tool runs the tests with `mvn test` or `gradle test`. The lines under these examples have a ✓ or a ✗ for each one.
+Tests go in ordinary classes. The `assert` methods compare what you got with what you expected, and throw if the two differ. Your build tool runs them with `mvn test` or `gradle test`. Under each example below, a ✓ marks a test that passed and a ✗ one that failed.
 
-```java
-import static org.junit.jupiter.api.Assertions.*;
+A music player shows the length of a song as minutes and seconds. The first test checks one length, and the second checks several:
 
-import org.junit.jupiter.api.*;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-
-class SongLength {
-    static String show(int seconds) {
+```java SongLength.java
+public class SongLength {
+    public static String show(int seconds) {
         return "%d:%02d".formatted(seconds / 60, seconds % 60);
     }
 }
+```
+
+```java SongLengthTest.java
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class SongLengthTest {
     @Test
@@ -40,19 +44,23 @@ class SongLengthTest {
     expected: <1:00:00> but was: <60:00>
 ```
 
-The last case found a bug: the code doesn't handle an hour or more. A test that runs once for each set of values is a **parameterized test**. With `@ParameterizedTest`, another case costs one line, so it's easy to add the **boundary values**: zero, both sides of a limit, something very large.
+The last case found a bug: the code doesn't handle a recording of an hour or more. A test that runs once for each set of values is a **parameterized test**. With `@ParameterizedTest`, another case costs you one line, so it's easy to include the **boundary values**, where bugs tend to be: zero, both sides of a limit, and something very large.
 
-`assertEquals` takes the expected value first. The other way round it still works, but the message says it backwards, which is confusing when you're looking for a bug.
+`assertEquals` takes the expected value first. If you swap the two, the test still works, but its message says "expected" for the value that the code produced. Whoever reads that message looks for the bug in the wrong place.
 
 ## Each test starts fresh
 
-JUnit makes a new object of your class for every test, so fields start over. Static fields don't.
+A test has to be **isolated**, which means that its result can't depend on the tests that ran before it. JUnit helps by creating a new object of your class for every test, so ordinary fields start over each time. Static fields don't, because they belong to the class.
 
-```java
-import static org.junit.jupiter.api.Assertions.*;
+In this example, a method marked `@BeforeEach` runs before each of the two tests and adds a guest to both lists:
 
-import java.util.*;
-import org.junit.jupiter.api.*;
+```java GuestListTest.java
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class GuestListTest {
     static final List<String> shared = new ArrayList<>();
@@ -82,35 +90,45 @@ class GuestListTest {
     expected: <[Ana]> but was: <[Ana, Ana]>
 ```
 
-`@BeforeEach` ran before both tests. The second one failed because of what the first left behind. Run it alone and it passes. A test has to be **isolated**: its result can't depend on which others ran before it. When it does, the cause is something shared, such as a static field, a file or a row in a database.
+The second test failed because of what the first one left behind. If you run it alone, it passes, which is what makes this kind of failure so confusing. When a test passes alone and fails with the others, look for something they share: a static field, a file, or a row in a database.
 
-JUnit doesn't promise to run tests in the order they're written, so never let one prepare something for the next.
+JUnit doesn't promise to run tests in the order in which they're written, so never let one test prepare something for the next.
 
 ## Errors and the time
 
-`assertThrows` checks that something fails, and gives you the exception. Code that needs the time should be given a `Clock`, so that a test can choose it.
+Code that refuses bad input needs tests too. `assertThrows` checks that an exception is thrown, and returns it, so that you can check its message as well.
 
-```java
-import static org.junit.jupiter.api.Assertions.*;
+Time needs more thought. If the code asks the computer for today's date, a test that passes today fails next month. Give such code a `Clock` instead, so that the test can decide what time it is. Here, a voucher is valid until May 31, and the tests check the last second of that day and the first second after it:
 
-import java.time.*;
-import org.junit.jupiter.api.*;
+```java Voucher.java
+import java.time.Clock;
+import java.time.LocalDate;
 
-class Voucher {
+public class Voucher {
     private final LocalDate lastDay;
     private final Clock clock;
 
-    Voucher(LocalDate lastDay, Clock clock) {
+    public Voucher(LocalDate lastDay, Clock clock) {
         this.lastDay = lastDay;
         this.clock = clock;
     }
 
-    void use() {
+    public void use() {
         if (LocalDate.now(clock).isAfter(lastDay)) {
             throw new IllegalStateException("ended on " + lastDay);
         }
     }
 }
+```
+
+```java VoucherTest.java
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import org.junit.jupiter.api.Test;
 
 class VoucherTest {
     static final LocalDate MAY_31 = LocalDate.of(2027, 5, 31);
@@ -139,11 +157,11 @@ class VoucherTest {
 ✓ worksOnTheLastDay()
 ```
 
-In the application, pass `Clock.systemDefaultZone()`.
+In the application, you pass `Clock.systemDefaultZone()`, and the class works with the real time.
 
 ## What else you'll meet
 
-- **AssertJ** reads more like a sentence, and says more when it fails: `assertThat(names).containsExactly("Ana", "Ben")`.
-- **Mockito** makes a **mock**, an object that stands in for a real one: `when(rates.find("EUR")).thenReturn(1.08)`. Use it for what's slow or outside your control, such as another company's service. If a test is mostly `when` lines, it checks your mocks and not your code. For records and lists, use real ones.
+- **AssertJ** is a library for assertions that read more like a sentence, and that say more when they fail: `assertThat(names).containsExactly("Ana", "Ben")`.
+- **Mockito** creates a **mock**, an object that stands in for a real one: `when(rates.find("EUR")).thenReturn(1.08)`. Use it for what's slow or out of your control, such as another company's service. If a test consists mostly of `when` lines, it tests the mocks instead of your code. For records and lists, use real ones.
 - **`@Nested`** groups tests in an inner class, for example everything about an empty basket.
 - **`@Disabled`** switches a test off. Write down why and until when, or it stays off for good.

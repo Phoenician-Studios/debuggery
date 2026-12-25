@@ -6,7 +6,7 @@
   "title": "Breadth-first and depth-first search",
   "summary": "Two ways to walk through everything you can reach.",
   "terms": ["BFS", "DFS", "breadth-first", "depth-first", "connected components"],
-  "minutes": 10,
+  "minutes": 11,
   "problems": ["fewest-stops", "plan-the-work"],
   "sizes": [
     {
@@ -37,12 +37,12 @@
     {
       "operation": "Extra memory",
       "costs": ["O(V)", "O(V)"],
-      "why": "Both remember what they've seen. Breadth first also holds the widest layer, and depth first the longest path."
+      "why": "Both remember what they've seen. Breadth first also stores the widest ring, and depth first the longest path."
     },
     {
       "operation": "Find the path with the fewest steps",
       "costs": ["Yes", "No"],
-      "why": "Breadth first reaches near nodes before far ones. Depth first finds a path, and it can be a long way round."
+      "why": "Breadth first reaches near nodes before far ones. Depth first finds a path too, but it can be a long way round."
     }
   ]
 }

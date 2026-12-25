@@ -1,0 +1,26 @@
+{
+  "id": "db-normalization",
+  "track": "databases",
+  "order": 6,
+  "stage": "rules-for-the-data",
+  "buildsOn": ["db-joins", "db-constraints"],
+  "title": "Normalization",
+  "summary": "How to split data into tables so that each fact is stored once, and when not to.",
+  "terms": [
+    "normal forms",
+    "1NF",
+    "2NF",
+    "3NF",
+    "functional dependency",
+    "update anomaly",
+    "transitive dependency",
+    "denormalization",
+    "materialized view",
+    "schema design",
+    "redundancy",
+    "many-to-many",
+    "junction table"
+  ],
+  "minutes": 9,
+  "concepts": ["queries", "validation"]
+}

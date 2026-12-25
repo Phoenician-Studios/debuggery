@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { exec, type ExecResult } from './exec.ts';
-import { RunnerError, type Runner } from './types.ts';
+import { DownloadError, RunnerError, type Runner } from './types.ts';
 
 const supportDir = fileURLToPath(new URL('../support/java/', import.meta.url));
 const jpaSupportDir = fileURLToPath(new URL('../support/java-jpa/', import.meta.url));
@@ -13,7 +13,10 @@ interface MavenOptions {
   args?: string[];
 }
 
-/** Builds a project and runs its tests. Throws RunnerError if it doesn't build. */
+/**
+ * Builds a project and runs its tests. Throws RunnerError if it doesn't build, and DownloadError if
+ * Maven couldn't get what it needs to try.
+ */
 export async function runMavenTests(
   projectDir: string,
   { env = {}, args = [] }: MavenOptions = {},
@@ -24,14 +27,18 @@ export async function runMavenTests(
     ['-B', '-q', ...offline, 'test', '-Dsurefire.failIfNoSpecifiedTests=false', ...args],
     { cwd: projectDir, env },
   );
-  if (
-    /COMPILATION ERROR|Could not resolve dependencies|BUILD FAILURE[\s\S]*Non-resolvable/.test(
-      result.output,
-    )
-  ) {
-    throw new RunnerError(`The project doesn't build:\n${result.output}`);
-  }
+  if (result.code !== 0) throwIfNotBuilt(result.output);
   return result;
+}
+
+/** Tells a build that never got to the tests from one with failing tests. */
+export function throwIfNotBuilt(output: string): void {
+  if (/Could not transfer artifact|failed to transfer from/.test(output)) {
+    throw new DownloadError(`Maven couldn't download what the project needs:\n${output}`);
+  }
+  if (/COMPILATION ERROR|could not be resolved|Could not resolve dependencies/.test(output)) {
+    throw new RunnerError(`The project doesn't build:\n${output}`);
+  }
 }
 
 export const mavenRunner: Runner = {

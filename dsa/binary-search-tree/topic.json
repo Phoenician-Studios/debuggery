@@ -5,7 +5,7 @@
   "title": "Binary search trees",
   "summary": "Sorted data you can keep adding to.",
   "terms": ["BST", "AVL tree", "red-black tree"],
-  "minutes": 12,
+  "minutes": 14,
   "problems": ["reply-threads"],
   "builds": [
     {
@@ -26,7 +26,7 @@
     {
       "operation": "Smallest or largest",
       "costs": ["O(height)", "O(log n)"],
-      "why": "Keep going left, or keep going right."
+      "why": "You keep going left, or right, until there's no further node."
     },
     {
       "operation": "Go through everything in order",

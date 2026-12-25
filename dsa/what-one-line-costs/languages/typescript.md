@@ -9,22 +9,25 @@
 | `map.get`, `map.set`, `set.has`, `set.add`         | O(1) on average       |
 | `Object.keys`, `structuredClone`, `JSON.stringify` | O(size of the object) |
 
-`+=` on text is the friendly exception. Engines remember the pieces and only join them when they have to, so building text in a loop is usually fine.
+`+=` on a string is usually fine in a loop. JavaScript engines remember the pieces, and only join them when they need the whole string.
 
-`shift` on a short array is fast too. It only hurts when the array is long, and that makes it easy to miss.
+`shift` is fast on a short array and slow on a long one, so you may not notice the problem until there's a lot of data.
 
-Finding what two lists share is the textbook case. `filter` with `includes` is O(n × m). With a `Set` it's O(n + m). When both lists are sets already, `known.intersection(others)` does the same.
+The most common improvement is to replace a list that you search with a `Set`. Finding the names that two lists share takes O(n × m) with `filter` and `includes`. With a `Set`, it takes O(n + m):
 
 ```ts
 const invited = ['ana', 'bo', 'cy', 'di'];
 const arrived = ['cy', 'eve', 'ana'];
 
 const known = new Set(invited);
-console.log(arrived.filter((name) => known.has(name)));
+console.log(
+  'Invited and arrived:',
+  arrived.filter((name) => known.has(name)),
+);
 ```
 
 ```output
-[ 'cy', 'ana' ]
+Invited and arrived: [ 'cy', 'ana' ]
 ```
 
-`new Set(invited)` goes above the `filter`. Inside the callback it would be built again for every name.
+Create the `Set` before the `filter`. Inside the callback, it would be created again for every name. If both lists are sets already, `known.intersection(others)` does the same.

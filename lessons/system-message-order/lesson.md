@@ -1,8 +1,10 @@
-> **Message ordering** is the guarantee that messages are handled in the order they were sent. A queue with several workers doesn't give it to you unless you arrange for it.
+> **Message ordering** is a guarantee that messages are processed in the order in which they were sent. A queue with several workers doesn't give it to you unless you ask for it.
 
-You turn your heating up from your phone: 18 degrees, no, 22. The app shows 22. An hour later the house is cold, and the thermostat says 18.
+You turn up your heating from your phone, first to 18 degrees and then to 22. The app shows 22. An hour later the house is cold, and the thermostat is set to 18. Each change was sent as a message, and both arrived. No single part of the system did anything wrong, which is why problems like this take so long to find.
 
-Each change was sent as a message, and two workers were taking messages from the queue. The one that got "18" was a little slower.
+## How the order gets lost
+
+Two workers take messages from the queue at the same time. The one that got "18" needs 40 milliseconds, and the one that got "22" needs 5:
 
 ```ts
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -11,59 +13,64 @@ let thermostat = 0;
 async function handle(degrees: number, ms: number) {
   await pause(ms);
   thermostat = degrees;
-  console.log('set to', degrees);
+  console.log(`A worker sets it to ${degrees}`);
 }
 
 await Promise.all([handle(18, 40), handle(22, 5)]);
-console.log('the thermostat ends at', thermostat);
+console.log('The thermostat is at', thermostat);
 ```
 
 ```output
-set to 22
-set to 18
-the thermostat ends at 18
+A worker sets it to 22
+A worker sets it to 18
+The thermostat is at 18
 ```
 
-Both messages arrived once and both were handled correctly. The order was lost the moment there were two workers. A retry does the same with only one: the first message fails, the second goes through, and then the first is tried again.
+A single worker isn't safe either, because of retries. The first message fails, the second one is processed, and then the first is tried again.
 
-## Number the changes
+## Numbering the changes
 
-If a message carries the whole new value, give each change a number, and ignore any that's older than what you have.
+If a message contains the whole new value, give each change a number, called a **version**. The receiver ignores every message that isn't newer than what it has:
 
 ```ts
-let thermostat = { degrees: 0, change: 0 };
-
-function handle(message: { degrees: number; change: number }) {
-  if (message.change <= thermostat.change) {
-    console.log(`change ${message.change} is old news`);
-    return;
-  }
-  thermostat = message;
-  console.log(`set to ${message.degrees}`);
+interface Change {
+  degrees: number;
+  version: number;
 }
 
-handle({ degrees: 22, change: 2 });
-handle({ degrees: 18, change: 1 });
-handle({ degrees: 22, change: 2 });
-console.log(thermostat);
+let thermostat: Change = { degrees: 0, version: 0 };
+
+function handle(change: Change) {
+  if (change.version <= thermostat.version) {
+    console.log(`Version ${change.version}: ignored`);
+    return;
+  }
+  thermostat = change;
+  console.log(`Version ${change.version}: set to ${change.degrees}`);
+}
+
+handle({ degrees: 22, version: 2 });
+handle({ degrees: 18, version: 1 });
+handle({ degrees: 22, version: 2 }); // the same message again
+console.log('The thermostat is at', thermostat.degrees);
 ```
 
 ```output
-set to 22
-change 1 is old news
-change 2 is old news
-{ degrees: 22, change: 2 }
+Version 2: set to 22
+Version 1: ignored
+Version 2: ignored
+The thermostat is at 22
 ```
 
-This takes care of repeated messages as well, because a copy is never newer. The number should come from one place that counts, such as a column in the database that goes up with every change. Don't use the time from two different machines. Their clocks can disagree by more than the gap between two taps.
+This also takes care of messages that arrive twice, because a copy is never newer. The versions have to come from one place, such as a column in the database that goes up with every change. The time isn't a good replacement. The clocks of two machines can differ by more than the time between two taps.
 
-It only works because "set it to 22" makes "set it to 18" pointless. If the message says "one degree warmer", skipping one gives the wrong answer. When you can choose, send what the value is now, and not how it changed.
+It works because "set it to 22" makes "set it to 18" irrelevant. If the messages said "2 degrees warmer", ignoring one would give the wrong result. When you can choose, send the new value and not the difference.
 
-## Keep order where it matters
+## Keeping the order where it matters
 
-Sometimes every message counts, as with the lines of a chat. Then they have to be handled in order. Doing that for all messages means one worker for everything. But nobody needs your messages in order with a stranger's.
+Sometimes every message counts, as in a chat. Then you have to process them in order. Doing that for all messages would mean one worker for the whole system. But nobody needs their messages to be in order with those of a stranger.
 
-So put messages into lanes, and pick the lane by a key, such as the number of the chat. Each lane has one worker and keeps its order, and the lanes run side by side.
+So split the queue into **partitions**, and choose the partition by a key, such as the id of the chat. Each partition has one worker and keeps its order, and the partitions are processed in parallel. Here five messages from three chats are spread over two partitions:
 
 ```ts
 const messages = [
@@ -73,38 +80,47 @@ const messages = [
   { chat: 2, text: 'Sorry, at 8' },
   { chat: 3, text: 'Happy birthday!' },
 ];
-const lanes: string[][] = [[], []];
+
+const partitions: string[][] = [[], []];
 for (const { chat, text } of messages) {
-  lanes[chat % lanes.length]?.push(`chat ${chat}: ${text}`);
+  partitions[chat % partitions.length]?.push(`Chat ${chat}: ${text}`);
 }
-for (const [index, lane] of lanes.entries()) console.log(`lane ${index}:`, lane);
+
+for (const [index, partition] of partitions.entries()) {
+  console.log(`Partition ${index}`);
+  for (const message of partition) console.log(`  ${message}`);
+}
 ```
 
 ```output
-lane 0: [ 'chat 2: Dinner is at 7', 'chat 2: Sorry, at 8' ]
-lane 1: [
-  'chat 1: Are you coming?',
-  'chat 1: Never mind, I see you',
-  'chat 3: Happy birthday!'
-]
+Partition 0
+  Chat 2: Dinner is at 7
+  Chat 2: Sorry, at 8
+Partition 1
+  Chat 1: Are you coming?
+  Chat 1: Never mind, I see you
+  Chat 3: Happy birthday!
 ```
 
-Kafka calls these lanes partitions, and other queues have message groups, which work much the same way. A chat always goes to the same lane, and chats 1 and 3 share one, which is fine.
+Every chat is always in the same partition. Chats 1 and 3 share one, which is fine. Kafka uses the word partition, and other queues have message groups, which work in much the same way.
 
-There's a price. When a message in a lane fails, you either hold up everything behind it until it works, or set it aside and give up the order. Decide which before it happens.
+When a message in a partition fails, you have two choices. You can hold up everything behind it until it works, or put it aside and give up the order for that chat. Decide which one it is before it happens.
 
-## "Exactly once"
+## Exactly once
 
-Between two machines, a message can be delivered at most once (say it's done, then do it) or at least once (do it, then say it's done). A crash in between loses the message in the first case and repeats it in the second. There's no third way to deliver it.
+A queue can deliver a message in two ways, and they differ in when the worker acknowledges it:
 
-Some products promise exactly once, and it's true inside them. They remember what they've handled and save that together with the result. The promise ends where your own work begins. If handling a message sends an email, the product can't unsend it. What you want is for the effect to happen once, and you get that from at least once plus idempotent work.
+- **At most once:** acknowledge the message, then process it. A crash in between loses it.
+- **At least once:** process the message, then acknowledge it. A crash in between repeats it.
 
-## What to weigh up
+There's no third way to deliver a message between two machines. Some products promise **exactly once**, and that's true within the product: it saves the result together with a note of which messages it has processed. The promise ends where your own work begins. If processing a message sends an email, the product can't take that back. What you want is an effect that happens once, and you get it from at-least-once delivery and [idempotent](/lessons/system-idempotency) work.
 
-- **Do you need order at all?** Ten uploaded photos can be resized in any order. Asking for order you don't need costs speed.
-- **How good is the key?** One very busy chat fills its lane, and everyone who shares that lane waits. It's the same problem as a popular key in a split database.
-- **Adding lanes moves keys.** For a moment, one chat's messages can be in two lanes. Pick more lanes than you need at the start, or let the old ones run empty first.
-- **Watch for gaps.** With numbers you can also see that change 3 never came. For the lines of a chat, wait a moment for it, then fetch the whole chat again.
-- **Send the news, or send "look again"?** A message that only says "the thermostat changed" can arrive late, twice or out of order, and the receiver still reads the right value. It costs one more request each time.
+## Trade-offs
 
-**Try it:** in the second example, change the messages to "2 warmer" and "4 warmer" and add them up. What goes wrong when one is skipped?
+- **Whether you need an order at all.** Ten uploaded photos can be resized in any order. A guarantee that you don't need only makes the system slower.
+- **How evenly the key spreads the messages.** One very busy chat fills its partition, and all the chats that share it have to wait. It's the same problem as a hot key in [sharding](/lessons/system-splitting-data).
+- **How many partitions you start with.** When you add one, some keys move to another partition, and for a moment the messages of one chat can be in two of them. Start with more than you need, or let the old ones run empty first.
+- **What you do about a gap.** With numbers, you can also see that version 3 never arrived. In a chat, wait for it for a moment, and then load the whole chat again.
+- **Whether to send the value at all.** A message can also just say that the thermostat has changed, and the receiver then reads the current value. It may arrive late, twice or out of order, and the result is still right. That costs one more request each time.
+
+**Try it:** in the second example, change the messages to "2 degrees warmer" and "4 degrees warmer", and add them up. What goes wrong when one of them is ignored?

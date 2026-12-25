@@ -78,7 +78,7 @@ class ChainedMap<V> {
 }
 
 void main() {
-    IO.println("tea " + hash("tea") + ", eat " + hash("eat"));
+    IO.println("Hash of tea: " + hash("tea") + ", of eat: " + hash("eat"));
 
     var stock = new ChainedMap<Integer>();
     stock.set("tea", 12);
@@ -90,7 +90,7 @@ void main() {
     stock.set("oats", 3);
     IO.println(stock.size() + " entries in " + stock.bucketCount() + " buckets");
 
-    IO.println("tea: " + stock.get("tea"));
+    IO.println("Tea in stock: " + stock.get("tea"));
     stock.delete("tea");
-    IO.println("tea: " + Objects.requireNonNullElse(stock.get("tea"), "none left"));
+    IO.println("Tea in stock: " + Objects.requireNonNullElse(stock.get("tea"), "not found"));
 }

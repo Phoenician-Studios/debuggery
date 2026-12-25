@@ -1,44 +1,76 @@
-import { copyFile, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
 import { exec, type ExecResult } from '../../levels/runners/exec.ts';
-import { difference, type Checker, type Example } from '../example.ts';
+import { difference, type Checker, type Example, type ProjectExample } from '../example.ts';
 import { mainClassOf, testClassesOf } from '../javaClasses.ts';
 
 const supportDir = join(process.cwd(), 'tools/lessons/support');
 const testRunner = join(supportDir, 'junit/RunTests.java');
 
+type JavaExample = Example | ProjectExample;
+
+const codeOf = (example: JavaExample) =>
+  'files' in example ? example.files.map(({ code }) => code).join('\n') : example.code;
+
+/** Writes the files of an example into a folder, and returns their paths. */
+async function writeFiles(example: JavaExample, folder: string, header = ''): Promise<string[]> {
+  await mkdir(folder, { recursive: true });
+  const files =
+    'files' in example
+      ? example.files
+      : [{ name: `${identifierFor(example)}.java`, code: example.code }];
+  return Promise.all(
+    files.map(async ({ name, code }) => {
+      const path = join(folder, name);
+      await writeFile(path, `${header}${code}\n`);
+      return path;
+    }),
+  );
+}
+
 /**
  * Runs each example as a program of its own, or as tests when it has any. Java names the class
  * around a bare `void main()` after the file, so the file needs a name that a class could have.
  */
-export const checkJava: Checker = async (examples, scratchDir) => {
+export const checkJava: Checker<JavaExample> = async (examples, scratchDir) => {
   let testLibraries: string | undefined;
   const mistakes: string[] = [];
   for (const example of examples) {
-    const file = join(scratchDir, `${identifierFor(example)}.java`);
-    await writeFile(file, example.code);
+    const files = await writeFiles(example, join(scratchDir, example.name));
+    const testClasses = testClassesOf(codeOf(example));
     let run: ExecResult;
-    if (testClassesOf(example.code).length > 0) {
+    if (testClasses.length > 0) {
       testLibraries ??= await librariesOf(join(supportDir, 'java/pom.xml'), scratchDir);
-      run = await runJavaTests(example, file, testLibraries, scratchDir);
+      const outDir = join(scratchDir, `${example.name}-classes`);
+      run = await runJavaTests({ files, testClasses, outDir, libraries: testLibraries });
     } else {
-      run = await runJava([file], scratchDir);
+      run = await runJava(files.slice(-1), scratchDir);
     }
     mistakes.push(...difference(example.name, printedBy(run), example.output));
   }
   return mistakes;
 };
 
-async function runJavaTests({ code, name }: Example, file: string, libraries: string, cwd: string) {
-  const outDir = join(cwd, `${name}-classes`);
-  const build = await exec('javac', ['-cp', libraries, '-d', outDir, testRunner, file], { cwd });
+interface TestRun {
+  files: readonly string[];
+  testClasses: readonly string[];
+  outDir: string;
+  /** The classpath with JUnit on it. */
+  libraries: string;
+}
+
+async function runJavaTests({ files, testClasses, outDir, libraries }: TestRun) {
+  await mkdir(outDir, { recursive: true });
+  const options = { cwd: outDir };
+  const args = ['-cp', libraries, '-d', outDir, testRunner, ...files];
+  const build = await exec('javac', args, options);
   if (build.code !== 0) return build;
   const classpath = [outDir, libraries].join(delimiter);
-  return runJava(['-cp', classpath, 'RunTests', ...testClassesOf(code)], cwd);
+  return runJava(['-cp', classpath, 'RunTests', ...testClasses], outDir);
 }
 
 /** Compiles every example in one Maven project, then runs each as an application of its own. */
-export const checkSpring: Checker = async (examples, scratchDir) => {
+export const checkSpring: Checker<JavaExample> = async (examples, scratchDir) => {
   const sources = join(scratchDir, 'src/main/java');
   const resources = join(scratchDir, 'src/main/resources');
   await mkdir(sources, { recursive: true });
@@ -49,12 +81,11 @@ export const checkSpring: Checker = async (examples, scratchDir) => {
     await copyFile(join(supportDir, 'spring', file), join(resources, file));
   }
   await copyFile(testRunner, join(sources, 'RunTests.java'));
+  await cp(join(supportDir, 'spring/callers'), join(sources, 'callers'), { recursive: true });
   for (const example of examples) {
     // A package each, because Spring picks up everything in the application's package.
-    const folder = join(sources, identifierFor(example));
-    await mkdir(folder, { recursive: true });
-    const source = `package ${identifierFor(example)};\n\n${example.code}\n`;
-    await writeFile(join(folder, 'Example.java'), source);
+    const name = identifierFor(example);
+    await writeFiles(example, join(sources, name), `package ${name};\n\n`);
   }
 
   const build = await exec('mvn', ['-B', '-q', 'compile'], { cwd: scratchDir });
@@ -73,11 +104,12 @@ export const checkSpring: Checker = async (examples, scratchDir) => {
 };
 
 /** What to start: the tests when an example has any, and otherwise the application. */
-function springArgs(example: Example): string[] {
+function springArgs(example: JavaExample): string[] {
   const inPackage = (className: string) => `${identifierFor(example)}.${className}`;
-  const tests = testClassesOf(example.code);
+  const code = codeOf(example);
+  const tests = testClassesOf(code);
   if (tests.length > 0) return ['RunTests', ...tests.map(inPackage)];
-  const mainClass = mainClassOf(example.code);
+  const mainClass = mainClassOf(code);
   if (!mainClass) throw new Error(`${example.name} has neither tests nor a main method`);
   return [inPackage(mainClass)];
 }
@@ -92,7 +124,7 @@ async function librariesOf(pom: string, scratchDir: string): Promise<string> {
 }
 
 /** `java-streams-1` can't name a class or a package, and `java_streams_1` can. */
-const identifierFor = ({ name }: Example) => name.replaceAll('-', '_');
+const identifierFor = ({ name }: JavaExample) => name.replaceAll('-', '_');
 
 const runJava = (args: string[], cwd: string) => exec('java', args, { cwd });
 

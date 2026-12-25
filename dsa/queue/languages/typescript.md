@@ -1,6 +1,6 @@
-JavaScript has no queue. The closest is an array with `push` and `shift`, and that's fine while it stays short. `shift` may have to move every remaining item, so a long queue needs one of the builds above.
+JavaScript has no queue. The closest thing is an array with `push` and `shift`, and that's fine for a short one. `shift` may have to move every item that's left, so a long queue needs one of the builds above.
 
-If you're going to visit everything once and then throw the queue away, don't take items out at all. Walk along the array while you add to it. `for...of` picks up items that arrive during the loop.
+If you visit everything once and then don't need the queue any more, you don't have to take items out at all. Go through the array with `for...of` while you add to it, because the loop also reaches the items that are added on the way. This one starts with one person and finds everybody who reports to them, directly or not:
 
 ```ts
 const reports = new Map([
@@ -19,6 +19,8 @@ console.log(line);
 [ 'Ana', 'Bo', 'Cy', 'Dee' ]
 ```
 
-The array keeps everyone who has been through it, so this costs memory for each item visited. For breadth-first search you need that list of visited places anyway.
+`push(...list)` is fine for short lists like these. A list with hundreds of thousands of items has more of them than a call can take as arguments, so add those in a loop.
 
-There's one queue you use without seeing it. Promise callbacks and timers wait in queues that the event loop empties between tasks.
+The array keeps everybody who has been in it, so it needs memory for each item that was visited. A breadth-first search has to remember those anyway.
+
+You also use queues that you don't see. The callbacks of promises and timers wait in queues, and the event loop takes them from there.

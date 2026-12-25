@@ -1,2 +1,2 @@
-New list: d c b a, kept 4 extra
-In place: d c b a, kept 1 extra
+New list: d c b a, room for 4 more items
+In place: d c b a, room for 1 more item

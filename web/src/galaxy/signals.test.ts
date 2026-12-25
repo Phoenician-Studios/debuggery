@@ -11,7 +11,7 @@ interface Screen {
   /** The part of the map that's free, as the page measures it. */
   area: FreeArea;
   buttons: Box;
-  /** Every signal shows its name here. A phone only names the next one to try. */
+  /** Any signal can show its name here, under a mouse. A phone only names the next one to try. */
   hasNames: boolean;
 }
 
@@ -50,6 +50,7 @@ const screens: Record<string, Screen> = {
   'a small laptop': computer(1280, 720),
   'a laptop': computer(1440, 900),
   'a big screen': computer(1920, 1080),
+  'a very big screen': computer(2560, 1300),
 };
 
 /** In pixels, with the padding around them. */
@@ -105,6 +106,14 @@ describe('signalPosition', () => {
         expect(bottom).toBeLessThan(mapHeight);
       }
     });
+
+    if (hasNames) {
+      it('keeps the first name out of the shade behind the list', () => {
+        const shadeEnds = 28 * 16;
+        const namePadding = 10;
+        expect((signals[0]?.left ?? 0) + namePadding).toBeGreaterThan(shadeEnds);
+      });
+    }
 
     it('keeps them clear of the buttons and the names of the galaxies', () => {
       const others = [buttons, ...galaxyBoxes(lens)];

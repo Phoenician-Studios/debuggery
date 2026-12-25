@@ -1,6 +1,8 @@
 > A **promise** is an object that stands for the result of work that may not have finished yet, and that can succeed or fail. `await` pauses an `async` function until the promise settles, and lets other code run in the meantime.
 
-Asking a server for something takes time, and JavaScript doesn't stop the page while it waits. Until the answer is there, the promise is pending. Then it's either fulfilled with a value or rejected with an error.
+Asking a server for data takes time, and a page that stood still while it waited would be unusable. JavaScript therefore starts the work, gives you a promise at once, and carries on. The difficulty is that your code no longer runs strictly from top to bottom, so you have to know what waits for what.
+
+A promise starts out **pending**. Later, it's either **fulfilled** with a value or **rejected** with an error. Here, somebody gets a cup while the water is heating up:
 
 ```ts
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -24,11 +26,11 @@ water ready
 pouring
 ```
 
-Calling `boilWater` starts it straight away. At the first `await` it hands back a promise, and the code that called it carries on. If you leave out `await boiling`, "pouring" is printed before the water is ready.
+Calling `boilWater` starts it immediately. At its first `await`, it hands back a promise, and the code that called it goes on. Without the line `await boiling`, "pouring" would be printed before the water is ready. A forgotten `await` is behind many bugs that appear only now and then, because the work often finishes in time anyway.
 
 ## One after another, or all at once
 
-`await` inside a loop waits for each step before starting the next. That's right when a step needs the one before it. When the steps don't depend on each other, start them all and wait for the group.
+`await` inside a loop waits for each step before it starts the next, so the times add up. That's right when a step needs the result of the one before it. When the steps are independent, start them together and wait for the group with `Promise.all`. Then it takes about as long as the slowest of them:
 
 ```ts
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -49,11 +51,13 @@ carrot is done
 [ 'carrot', 'lemon' ]
 ```
 
-Lemon finished first, but `Promise.all` gives the results in the order you asked for them. If one of them fails, `Promise.all` fails with that error. Use `Promise.allSettled` when you want to hear about every one.
+The lemon cake finished first, and `Promise.all` still returns the results in the order that you passed the promises.
+
+If one of them fails, `Promise.all` rejects immediately with that error, and the others carry on in the background. `Promise.allSettled` waits for every one and reports on each. The lesson on [many requests at once](/lessons/many-requests) shows when to use which.
 
 ## Errors arrive when you await
 
-When something fails inside an async function, its promise rejects. `await` turns that back into an error you can catch with `try` and `catch`.
+When an error is thrown inside an async function, its promise is rejected. `await` turns that back into an error that you can catch with `try` and `catch`:
 
 ```ts
 async function openShop(hour: number) {
@@ -74,11 +78,11 @@ open
 Could not open: Still closed
 ```
 
-The `await` has to be inside the `try`. A promise that nobody awaits can fail without your `catch` hearing about it.
+The `await` has to be inside the `try`. If you call `openShop(7)` there without it, the `try` block is over by the time the promise is rejected, and your `catch` never hears about it.
 
 ## Cancelling a timer
 
-`setTimeout` returns an id. Pass it to `clearTimeout` before the time is up and the function never runs. Clearing a timer that has already run does nothing, so you don't need to check first.
+`setTimeout` returns an id. If you pass that to `clearTimeout` before the time is up, the function never runs. Clearing a timer that has already run does nothing, so there's no need to check first:
 
 ```ts
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));

@@ -6,7 +6,7 @@
   "title": "Shortest paths",
   "summary": "The cheapest way there, when steps have different costs.",
   "terms": ["Dijkstra", "Bellman-Ford"],
-  "minutes": 11,
+  "minutes": 12,
   "problems": [],
   "sizes": [
     {

@@ -1,4 +1,4 @@
-`computeIfAbsent` looks made for this, but don't use it with recursion on a `HashMap`. The inner calls change the map while the outer one is still in the middle of it, and Java throws an exception.
+In Java, `computeIfAbsent` looks like the right method for storing answers, but it doesn't work with recursion on a `HashMap`. The inner calls change the map while the outer one is still using it, and Java throws an exception. This example counts the ways to climb a staircase if you can take one or two steps at a time:
 
 ```java
 final Map<Integer, Long> known = new HashMap<>();
@@ -10,18 +10,18 @@ long ways(int stairs) {
 
 void main() {
     try {
-        IO.println(ways(50));
+        IO.println("Ways to climb 50 stairs: " + ways(50));
     } catch (ConcurrentModificationException e) {
-        IO.println("Changed while computing");
+        IO.println("Threw: " + e.getClass().getSimpleName());
     }
 }
 ```
 
 ```output
-Changed while computing
+Threw: ConcurrentModificationException
 ```
 
-Use `get`, then `put`, as in the first build. When the question is a number from 0 to n, an array is simpler and faster than a map. Choose a value for "not known yet", because an `int[]` starts out full of zeros.
+Use `get` and then `put`, as the first build does. If the question is a number from 0 to n, an array is simpler and faster than a map. You need a value that means "not known yet", and an array of numbers is full of zeros at the start. A zero is fine here, because there's always at least one way:
 
 ```java
 long ways(int stairs, long[] known) {
@@ -31,16 +31,17 @@ long ways(int stairs, long[] known) {
 }
 
 void main() {
-    IO.println(ways(50, new long[51]));
-    IO.println((int) ways(50, new long[51]));
+    long ways = ways(50, new long[51]);
+    IO.println("Ways to climb 50 stairs: " + ways);
+    IO.println("The same as an int: " + (int) ways);
 }
 ```
 
 ```output
-20365011074
--1109825406
+Ways to climb 50 stairs: 20365011074
+The same as an int: -1109825406
 ```
 
-Counting ways gets large quickly. The second line is what an `int` would have given you, with no warning. Zero is safe as "not known" here, because the real answer is never zero.
+The number of ways grows fast. The last line shows what an `int` would have returned, without any error, so use a `long` when you count.
 
-For an answer that depends on two things, use a `long[][]`, or a `record` as the key of a map.
+If an answer depends on two things, use a `long[][]`, or a `record` as the key of a map.

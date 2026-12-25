@@ -4,47 +4,57 @@
  * pnpm lessons:check react    checks only that track
  *
  * The Java and Spring Boot examples need JDK 27 and Maven, and the Python ones need
- * Python 3.15. The database ones need PostgreSQL 19, at LESSONS_DATABASE_URL or on localhost.
+ * Python 3.15. The ones about the browser need Chromium: `pnpm test:browser:setup`. The database ones need PostgreSQL 19, at LESSONS_DATABASE_URL or on localhost.
  */
 import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { parseLesson } from '../../web/src/lessons/lesson.ts';
 import { lessonSpecSchema } from '../../web/src/lessons/lessonSpec.ts';
 import { findTrack, trackIds, trackIdSchema, type TrackId } from '../../web/src/lessons/tracks.ts';
+import { checkBrowser } from './checkers/browser.ts';
 import { checkJava, checkSpring } from './checkers/java.ts';
 import { checkJavaScript } from './checkers/javascript.ts';
 import { checkPython } from './checkers/python.ts';
 import { checkAngular, checkReact } from './checkers/rendered.ts';
 import { checkSql } from './checkers/sql.ts';
-import type { Checker, Example } from './example.ts';
+import type { AnyExample, Checker, Example } from './example.ts';
+import { examplesIn } from './examplesIn.ts';
 
-const checkers: Record<TrackId, Checker> = {
-  javascript: checkJavaScript,
-  debugging: checkJavaScript,
-  math: checkJavaScript,
-  'system-design': checkJavaScript,
+const isOneFile = (example: AnyExample): example is Example => 'code' in example;
+
+/** The checker of a track whose examples each fit in one block. */
+function oneFile(check: Checker): Checker<AnyExample> {
+  return (examples, scratchDir) => {
+    const project = examples.find((example) => !isOneFile(example));
+    if (project) throw new Error(`${project.name} has several files, which its track can't run`);
+    return check(examples.filter(isOneFile), scratchDir);
+  };
+}
+
+const checkers: Record<TrackId, Checker<AnyExample>> = {
+  javascript: oneFile(checkJavaScript),
+  browser: checkBrowser,
+  debugging: oneFile(checkJavaScript),
+  math: oneFile(checkJavaScript),
+  'system-design': oneFile(checkJavaScript),
   java: checkJava,
-  python: checkPython,
+  python: oneFile(checkPython),
   spring: checkSpring,
   react: checkReact,
   angular: checkAngular,
-  databases: checkSql,
+  databases: oneFile(checkSql),
 };
 
 const lessonsDir = join(process.cwd(), 'lessons');
 
-async function readLesson(lessonId: string): Promise<{ track: TrackId; examples: Example[] }> {
+async function readLesson(lessonId: string): Promise<{ track: TrackId; examples: AnyExample[] }> {
   const read = (name: string) => readFile(join(lessonsDir, lessonId, name), 'utf8');
   const { id, track } = lessonSpecSchema.parse(JSON.parse(await read('lesson.json')));
   if (id !== lessonId) throw new Error(`lessons/${lessonId} says its id is ${id}`);
-  const examples = parseLesson(await read('lesson.md'), findTrack(track))
-    .filter((part) => part.kind === 'example')
-    .map(({ code, output }, index) => ({ name: `${lessonId}-${index + 1}`, code, output }));
-  return { track, examples };
+  return { track, examples: examplesIn(await read('lesson.md'), lessonId, findTrack(track)) };
 }
 
-async function checkTrack(track: TrackId, examples: readonly Example[]): Promise<string[]> {
+async function checkTrack(track: TrackId, examples: readonly AnyExample[]): Promise<string[]> {
   const scratchDir = await mkdtemp(join(tmpdir(), `debuggery-lessons-${track}-`));
   try {
     return await checkers[track](examples, scratchDir);

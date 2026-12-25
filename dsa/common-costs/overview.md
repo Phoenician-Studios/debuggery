@@ -1,10 +1,10 @@
-> **Time complexity** is how the number of steps an algorithm takes grows with the size of its input.
+> The **time complexity** of an algorithm is how the number of steps it takes grows with the size of its input.
 
-Most code has one of six. From cheapest to most expensive: O(1), O(log n), O(n), O(n log n), O(n²) and O(2ⁿ). Once you know which one your code has, you know roughly how large an input it can take.
+Nearly all the code you'll write has one of six time complexities. From the fastest to the slowest, they're O(1), O(log n), O(n), O(n log n), O(n²) and O(2ⁿ). When you know which one your code has, you know roughly how large its input can get before people start to wait.
 
 ## What matters most
 
-- **Going down one group matters more than any tuning.** From O(n²) to O(n log n), a million items go from hours to well under a second.
-- **The size of the input hints at the answer.** Up to about 20 items, trying every combination is fine. Up to a few thousand, O(n²) is fine. For a million, aim for O(n log n) or better. Many interview questions tell you the size, and this is why it's worth asking.
-- **There are others.** Going through a grid is O(rows × columns). Trying every order of n things is O(n!), which is even worse than O(2ⁿ): 12 things have 479 million orders.
-- **The input is rarely the size you tested with.** Ask what the largest customer has.
+- **A better complexity matters more than any tuning.** If you go from O(n²) to O(n log n), a million items take a few seconds at most instead of hours.
+- **The size of the input tells you what you can afford.** For up to about 20 items, you can try every combination. For a few thousand, O(n²) is fine. For a million, look for O(n log n) or better. In an interview, ask for the size, because it tells you which kind of solution they expect.
+- **Other complexities exist.** Going through a grid is O(rows × columns). Trying every order of n things is O(n!), which grows even faster than O(2ⁿ): 12 things have 479 million orders.
+- **The input is rarely as small as the one you tested with.** Find out how much data your largest customer has.

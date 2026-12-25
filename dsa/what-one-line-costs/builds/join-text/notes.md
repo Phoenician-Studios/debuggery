@@ -1,5 +1,5 @@
-Text can't be changed in any of these three languages. Adding to it makes a new text, with everything so far copied into it. This counts the letters copied when 100 pieces of 10 letters are put together.
+In TypeScript, Java and Python, a string can't be changed. If you add something to it, you get a new string, and everything so far may have to be copied into it. This example puts 100 pieces of 10 letters together, and counts the letters that are copied.
 
-Bit by bit, the first pieces are copied again and again: 50,500 letters. Collect the pieces in a list and join them at the end, and each letter is copied once.
+If you add them one by one, the first pieces are copied again and again, which makes 50,500 letters. If you collect the pieces in a list and join them at the end, each of the 1,000 letters is copied once.
 
-Some languages have shortcuts that make the first way faster than it looks. The language section says what you can count on.
+Some languages have shortcuts that make the first way faster than this. The section about your language says what you can rely on.

@@ -29,8 +29,8 @@ export function EditorWhenLoaded({
   const [hasFailed, setHasFailed] = useState(false);
   const hostRef = useRef<HTMLDivElement>(null);
   /**
-   * The height the code took up. The editor guesses its own until it's scrolled into view, so
-   * without this the page would jump under someone reading further down.
+   * The height the code took up. The editor guesses its own until it's scrolled into view, too high
+   * or too low, so without this the page would jump under someone reading further down.
    */
   const [heldHeight, setHeldHeight] = useState<number>();
 
@@ -61,7 +61,7 @@ export function EditorWhenLoaded({
     <div
       ref={hostRef}
       className="editor-place"
-      style={{ minHeight: heldHeight }}
+      style={heldHeight === undefined ? undefined : { height: heldHeight, overflow: 'clip' }}
       // By now it's on screen, and typing may make it shorter.
       onFocus={() => Editor && setHeldHeight(undefined)}
     >

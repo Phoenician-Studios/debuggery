@@ -19,8 +19,8 @@ export function TargetList({ promises, run, compared }: TargetListProps) {
         const before = targetIn(compared);
         return (
           <li key={id} data-met={target?.isMet}>
-            {target && <span className="targets__verdict">{target.isMet ? 'Met' : 'Missed'}</span>}
-            <span className="targets__goal">{goal}</span>
+            {target && <span className="targets__verdict">{target.isMet ? 'Met' : 'Missed'}</span>}{' '}
+            <span className="targets__goal">{goal}</span>{' '}
             {target && (
               <span className="targets__actual">
                 <strong>{actual(target.actual)}</strong>

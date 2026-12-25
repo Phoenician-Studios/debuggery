@@ -8,6 +8,7 @@ int everyPair(int items) {
 
 void main() {
     for (int items : new int[] {5, 100, 1000}) {
-        IO.println(items + " items: " + withSetup(items) + " or " + everyPair(items) + " steps");
+        IO.println(items + " items: " + withSetup(items) + " steps with a setup, "
+                + everyPair(items) + " for every pair");
     }
 }

@@ -12,7 +12,7 @@ void main() {
     var all = Arrays.stream(lockers)
             .map(wanted -> stepsToFind(wanted, lockers))
             .summaryStatistics();
-    IO.println("Best: " + all.getMin());
-    IO.println("Worst: " + all.getMax());
-    IO.println("Average: " + all.getAverage());
+    IO.println("Best case: " + all.getMin());
+    IO.println("Worst case: " + all.getMax());
+    IO.println("Average case: " + all.getAverage());
 }

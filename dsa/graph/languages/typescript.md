@@ -1,4 +1,4 @@
-JavaScript has no graph type. You rarely need a class for one. A `Map` of arrays is a graph, and data often arrives as a list of pairs that you turn into one.
+JavaScript has no type for graphs, and you rarely need a class for one. A `Map` of arrays is enough. The data often arrives as a list of pairs, which you turn into such a map. In this example, each pair says who follows whom:
 
 ```ts
 const follows: [string, string][] = [
@@ -13,18 +13,18 @@ for (const [from, to] of follows) {
   if (known) known.push(to);
   else graph.set(from, [to]);
 }
-console.log(graph.get('ana'));
-console.log(graph.get('bo') ?? []);
+console.log('Ana follows:', graph.get('ana'));
+console.log('Bo follows:', graph.get('bo') ?? []);
 ```
 
 ```output
-[ 'bo', 'cy' ]
-[]
+Ana follows: [ 'bo', 'cy' ]
+Bo follows: []
 ```
 
-`bo` follows nobody, so there's no entry. The `?? []` when reading is what keeps that from crashing. Writing `[...known, to]` is shorter than `push`, and it copies the whole list on every add.
+`bo` follows nobody, so the map has no entry for them, and `get` returns `undefined`. The `?? []` turns that into an empty list. Without it, a loop over the result would throw an error.
 
-A search is a list of places to go and a `Set` of places seen. Mark a node when you add it to the list. If you wait until you take it out, it can be added many times.
+A search needs two things: the nodes that it still has to visit, and the ones that it has seen. In JavaScript, a single `Set` can be both. It keeps its items in the order in which you added them, and a loop over it also reaches the ones that are added on the way:
 
 ```ts
 const graph = new Map([
@@ -35,15 +35,16 @@ const graph = new Map([
 ]);
 
 const seen = new Set(['a']);
-// A Set can grow while you loop over it, and the loop picks up what you add.
 for (const node of seen) {
   for (const next of graph.get(node) ?? []) seen.add(next);
 }
-console.log([...seen]);
+console.log('Reached from a:', [...seen]);
 ```
 
 ```output
-[ 'a', 'b', 'c', 'd' ]
+Reached from a: [ 'a', 'b', 'c', 'd' ]
 ```
 
-Be careful with a plain object as the map. Its keys are always strings, so node `1` becomes `'1'`, and it already has names like `constructor` on it.
+Both `b` and `c` lead to `d`, but a `Set` holds it only once. If you use an array for the nodes to visit, check the `Set` before you add a node to the array, or `d` is visited twice.
+
+Be careful with a plain object instead of a `Map`. It turns every key into a string, so node `1` becomes `'1'`, and it already has names such as `constructor`.

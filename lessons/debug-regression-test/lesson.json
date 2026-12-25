@@ -7,6 +7,6 @@
   "title": "Writing a regression test",
   "summary": "How to prove that a bug is fixed, and find out if it ever comes back.",
   "terms": ["regression", "regression testing", "red green", "test first"],
-  "minutes": 6,
+  "minutes": 8,
   "concepts": ["debugging", "testing"]
 }

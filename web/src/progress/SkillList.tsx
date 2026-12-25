@@ -12,7 +12,7 @@ export function SkillList({ skills }: { skills: readonly SkillProgress[] }) {
         {started.map(({ id, name, practice, reading, suggestion }) => (
           <li key={id} className="progress__row progress__skill">
             <h3>{name}</h3>
-            <CountBar kind="practice" count={practice} done="solved" />
+            <CountBar kind="practice" count={practice} done="practiced" />
             <CountBar kind="reading" count={reading} done="read" />
             {suggestion && (
               <p className="progress__next">

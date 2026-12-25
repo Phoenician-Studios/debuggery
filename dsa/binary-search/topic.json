@@ -5,7 +5,7 @@
   "depth": "basics",
   "title": "Binary search",
   "summary": "Throw away half of what's left at every step.",
-  "minutes": 10,
+  "minutes": 12,
   "problems": [],
   "builds": [
     {
@@ -31,7 +31,7 @@
     {
       "operation": "Extra memory",
       "costs": ["O(1)", "O(1)"],
-      "why": "Two positions are all you keep."
+      "why": "The search only stores two positions."
     },
     {
       "operation": "Sort the list first, if you have to",

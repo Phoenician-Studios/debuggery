@@ -1,6 +1,6 @@
-JavaScript has no linked list. Most of the time an array does the job.
+JavaScript has no linked list, and most of the time an array does the job.
 
-When you'd want a linked list for its quick removals, look at `Map` first. It remembers the order keys were added, and it can drop any key without moving the rest. Deleting a key and setting it again moves it to the end, which is enough for a small "recently used" cache.
+If you want one because it removes items quickly, look at `Map` first. It remembers the order in which the keys were added, and it can delete any key without moving the others. When you delete a key and set it again, it goes to the end. That's enough for a small cache that knows what was used last:
 
 ```ts
 const recent = new Map([
@@ -14,11 +14,13 @@ recent.delete('notes');
 recent.set('notes', opened ?? 0);
 
 const [oldest] = recent.keys();
-console.log([...recent.keys()], oldest);
+console.log([...recent.keys()]);
+console.log('Unused the longest:', oldest);
 ```
 
 ```output
-[ 'photos', 'mail', 'notes' ] photos
+[ 'photos', 'mail', 'notes' ]
+Unused the longest: photos
 ```
 
-When you write your own, make the end of the list part of the type: `next: ListNode<T> | null`. TypeScript then won't let you read `node.next.value` until you've checked that there is a next node. Don't call the type `Node`, because browsers already have one for the elements on a page.
+When you write your own nodes, make the end of the list part of the type: `next: ListNode<T> | null`. TypeScript then doesn't let you read `node.next.value` before you've checked that there is a next node. Call the type something other than `Node`, because browsers already use that name for the elements on a page.

@@ -22,7 +22,10 @@ public class ProfileController {
     return profiles.find(email);
   }
 
-  /** The page has two boxes to fill in: display name and city. */
+  /**
+   * The page gets the member from here, has a box for the display name and one for the city, and
+   * sends the whole member back.
+   */
   @PutMapping
   public Member update(
       @RequestHeader("X-Member") String email, @RequestBody Member changes) {

@@ -1,7 +1,7 @@
 {
   "id": "react-context",
   "track": "react",
-  "order": 14,
+  "order": 15,
   "stage": "drawing-too-often",
   "buildsOn": ["react-custom-hooks", "react-memo"],
   "title": "Context",

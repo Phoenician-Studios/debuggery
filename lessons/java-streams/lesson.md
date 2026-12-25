@@ -1,10 +1,14 @@
 > A **stream** is a sequence of values that goes through a pipeline of operations, such as `filter` and `map`, and ends in one that produces a result. It doesn't store the values or change the collection they came from, and nothing runs until that last operation asks for a result.
 
+Much of the code in an application takes a list, keeps some of the items, changes them and collects the rest. With a loop, the reader has to work out what it does from the variables that it updates. A stream names each step, so you can read what happens from top to bottom.
+
 A pipeline has three parts:
 
 - A **source**, such as a list.
-- Any number of **intermediate operations**, such as `filter`, `map` and `sorted`. Each returns a new stream.
+- Any number of **intermediate operations**, such as `filter`, `map` and `sorted`. Each of them returns a new stream.
 - One **terminal operation**, such as `toList`, `sum` or `forEach`. It runs the pipeline and ends it.
+
+A small library wants to know three things about its books: the titles of the long ones, the total number of pages, and how many books it has in each genre.
 
 ```java
 record Book(String title, String genre, int pages) {}
@@ -38,11 +42,13 @@ void main() {
 {crime=2, travel=2}
 ```
 
-`groupingBy` takes up to three things: what to group by, which map to build, and what to do with each group. Leave the last two out and you get a `HashMap` of lists.
+`groupingBy` takes up to three arguments: what to group by, which map to create, and what to do with each group. If you leave out the last two, you get a `HashMap` with a list of books for each genre.
 
 ## Streams are lazy
 
-**Lazy** means that intermediate operations only describe the work. The terminal operation starts it. Values then go through the pipeline one at a time, and an operation such as `findFirst` stops as soon as it has its answer. That's called short-circuiting.
+An intermediate operation only describes work, and the terminal operation starts it. That's what **lazy** means. Values then go through the pipeline one at a time, so an operation such as `findFirst` can stop as soon as it has its answer, which is called **short-circuiting**.
+
+This pipeline looks for the first tree with a name longer than four letters, and prints each name that it checks:
 
 ```java
 void main() {
@@ -63,13 +69,15 @@ checking cedar
 Optional[CEDAR]
 ```
 
-"willow" and "ash" were never checked. Without a terminal operation nothing is checked at all, which is a common reason for a stream that seems to do nothing. `sorted` is an exception to one at a time, because it needs every value before it can pass on the first.
+"willow" and "ash" were never checked, because the answer was already there. `sorted` is an exception: it needs every value before it can pass on the first one, so a `sorted` in the middle makes everything before it run in full.
 
-A stream can be used once. A second terminal operation on it throws an `IllegalStateException`, so start again from the collection.
+Laziness also explains a common puzzle. If you forget the terminal operation, nothing runs at all, and there's no error. When a stream seems to do nothing, look for that first.
+
+A stream can be used only once. A second terminal operation on it throws an `IllegalStateException`, so start again from the collection.
 
 ## Functions without side effects
 
-The functions you pass shouldn't change anything outside the stream, or depend on something that changes while it runs. Let the terminal operation build the result, instead of adding to a list of your own in `forEach`.
+The functions that you pass to a stream shouldn't change anything outside it, or depend on something that changes while it runs. People coming from loops often create a list and add to it in `forEach`. It's better to let the terminal operation build the result:
 
 ```java
 void main() {
@@ -88,13 +96,13 @@ void main() {
 [3, 5, 3]
 ```
 
-Both print the same here. With `parallelStream()`, which splits the work over several threads, the first is a race condition: values can get lost, and the order can change. The second stays correct.
+Both print the same here, and the difference shows with `parallelStream()`, which splits the work over several threads. Then the first version is a race condition: values can get lost, and the order can change. The second stays correct, and it's shorter as well.
 
-The list from `toList()` can't be changed: `add` and `remove` throw an `UnsupportedOperationException`. When you need one that can, use `collect(Collectors.toCollection(ArrayList::new))`.
+The list from `toList()` can't be changed, so `add` and `remove` throw an `UnsupportedOperationException`. When you need one that can, use `collect(Collectors.toCollection(ArrayList::new))`.
 
 ## Optional
 
-`findFirst` returns an `Optional`, because there might be no match. An `Optional` is an object that either holds one value or is empty.
+`findFirst` can't always find something, so it returns an `Optional`, which is an object that either holds one value or is empty. The point is that the caller can't overlook the empty case, as is easily done with `null`:
 
 ```java
 Optional<String> nickname(String name) {
@@ -112,11 +120,15 @@ LIZ
 no nickname
 ```
 
-Avoid `get()`, which throws when it's empty. Use `orElse`, or `orElseThrow` when a missing value really is an error. Java works out the argument of `orElse` first, even when it isn't needed. If the other value has to be loaded or created, use `orElseGet`, which takes a function and calls it only when the `Optional` is empty. `Optional` is meant for return values. For a field or a parameter, it adds a second way to say "nothing" next to null.
+`orElse` says what to use when it's empty. Java works out that argument first, even when it isn't needed, so if the other value has to be loaded or created, use `orElseGet`. It takes a function, and calls it only when the `Optional` is empty.
+
+If a missing value really is an error, use `orElseThrow`. Avoid `get()`, which does the same, but whose name doesn't warn anybody that it can throw. `Optional` is meant for return values. As a field or a parameter, it can be `null` itself, so there would be two ways to say "nothing".
 
 ## When a loop is better
 
-Use a loop when a step has to change something outside the stream, when you need the index, or when a checked exception is involved. A long pipeline that needs a comment is often clearer as a loop. Both take the same number of steps: a stream over n items with `filter` and `map` is O(n), as the loop is.
+Use a loop when a step has to change something outside the stream, when you need the position of each item, or when a checked exception is involved. A long pipeline that needs a comment to explain it is often clearer as a loop, too.
+
+Speed is rarely a reason to choose one over the other. A stream over n items with `filter` and `map` is O(n), just as the loop is.
 
 ## Explain it
 

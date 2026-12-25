@@ -20,3 +20,9 @@ export interface Runner {
 }
 
 export class RunnerError extends Error {}
+
+/**
+ * The build couldn't download something. That says nothing about the code, and every other build
+ * would fail the same way, so whoever runs several of them stops here.
+ */
+export class DownloadError extends Error {}
