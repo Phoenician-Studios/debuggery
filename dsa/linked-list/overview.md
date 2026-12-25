@@ -1,13 +1,11 @@
 > A **linked list** is a sequence of nodes, where each node holds an item and a link to the next node.
 
-The nodes can be anywhere in memory, and the links are what put them in order.
-
-So nothing has to move when you add or remove an item. You change a link or two. The price is that there's no way to jump to item 500 without going through the 499 before it.
+The nodes can be anywhere in memory, and only the links put them in order. To add or remove an item, you change a link or two. The other items stay where they are, and there's no block of memory that could get full. In exchange, you can't jump to item 500. You have to start at the first node and follow 500 links.
 
 ## What matters most
 
-- **Inserting is O(1) only once you're there.** Getting there is O(n). "Linked lists have fast inserts" is true at the ends, or when you already hold the node.
-- **Arrays usually win in practice.** Each node is a separate object with its own overhead, and following links around memory is slow. Reach for a linked list when you need to remove or move nodes you already hold, as in a cache that drops whatever was used longest ago.
-- **Change links in the right order.** Save the next node before you overwrite the link to it, or the rest of the list is gone.
-- **Test the small lists.** Most bugs show up with an empty list, a list of one, or when you remove the first or last node.
-- **Interviews love the two-pointer tricks.** Move one pointer two steps for every step of another, and the slow one ends up in the middle. If the list loops back on itself, the two meet.
+- **Inserting is O(1) once you're there.** Getting there is O(n). So "linked lists have fast inserts" is true at the ends, or when you already hold the node.
+- **An array is usually faster in practice.** Each node is an object of its own, and following links through memory is slow. Choose a linked list when you have to remove or move nodes that you already hold, as in a cache that drops whatever was used longest ago.
+- **Save the next node before you change the link to it.** Otherwise nothing refers to the rest of the list any more, and it's lost.
+- **Test the short lists.** Removing the first or the last node also changes the start or the end of the list. In a list with a single node it changes both, and in an empty one there's nothing to remove.
+- **Two pointers solve many interview questions.** One moves two nodes for every node that the other moves. When the fast one reaches the end, the slow one is in the middle. If the list loops back on itself, the two meet.

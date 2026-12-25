@@ -60,7 +60,7 @@ class ChainedMap<V> {
   }
 }
 
-console.log(`tea ${hash('tea')}, eat ${hash('eat')}`);
+console.log(`Hash of tea: ${hash('tea')}, of eat: ${hash('eat')}`);
 
 const stock = new ChainedMap<number>();
 stock.set('tea', 12);
@@ -72,6 +72,6 @@ stock.set('tea', 11);
 stock.set('oats', 3);
 console.log(`${stock.size} entries in ${stock.bucketCount} buckets`);
 
-console.log(`tea: ${stock.get('tea')}`);
+console.log(`Tea in stock: ${stock.get('tea')}`);
 stock.delete('tea');
-console.log(`tea: ${stock.get('tea') ?? 'none left'}`);
+console.log(`Tea in stock: ${stock.get('tea') ?? 'not found'}`);

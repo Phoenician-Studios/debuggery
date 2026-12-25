@@ -7,13 +7,13 @@ class TwoStackQueue<T> {
     }
 
     T dequeue() {
-        if (leaving.isEmpty()) pour();
+        if (leaving.isEmpty()) refill();
         if (leaving.isEmpty()) throw new NoSuchElementException("The queue is empty");
         return leaving.pop();
     }
 
-    private void pour() {
-        IO.println("Pouring " + arriving.size());
+    private void refill() {
+        IO.println("Moving " + arriving.size() + " to the other stack");
         while (!arriving.isEmpty()) leaving.push(arriving.pop());
     }
 }

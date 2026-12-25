@@ -61,7 +61,7 @@ class ChainedMap[V]:
             self._bucket_for(entry.key).append(entry)
 
 
-print(f"tea {hash_text('tea')}, eat {hash_text('eat')}")
+print(f"Hash of tea: {hash_text('tea')}, of eat: {hash_text('eat')}")
 
 stock = ChainedMap[int]()
 stock.set("tea", 12)
@@ -73,6 +73,6 @@ stock.set("tea", 11)
 stock.set("oats", 3)
 print(f"{len(stock)} entries in {stock.bucket_count} buckets")
 
-print(f"tea: {stock.get('tea')}")
+print(f"Tea in stock: {stock.get('tea')}")
 stock.delete("tea")
-print(f"tea: {stock.get('tea') or 'none left'}")
+print(f"Tea in stock: {stock.get('tea') or 'not found'}")

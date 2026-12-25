@@ -4,7 +4,7 @@
   "depth": "basics",
   "title": "Arrays",
   "summary": "Items side by side in memory, with room to grow.",
-  "minutes": 8,
+  "minutes": 9,
   "problems": ["mailing-batches"],
   "builds": [
     {
@@ -20,22 +20,22 @@
     {
       "operation": "Read or replace by position",
       "costs": ["O(1)", "O(1)"],
-      "why": "The position says where the item is, so there's nothing to search."
+      "why": "The address is calculated from the position, so there's nothing to search."
     },
     {
       "operation": "Add at the end",
       "costs": ["O(1) amortized", "O(1) amortized"],
-      "why": "Most adds write to a free slot. Now and then the structure has to make room."
+      "why": "Most adds write to a free slot. From time to time, the array has to make room."
     },
     {
       "operation": "Insert or remove in the middle",
       "costs": ["O(n)", "O(n)"],
-      "why": "Everything after that position moves over by one."
+      "why": "Everything after that position moves by one slot."
     },
     {
       "operation": "Find a value",
       "costs": ["O(n)", "O(n)"],
-      "why": "You check items one by one, unless they're sorted."
+      "why": "You check the items one after the other, unless they're sorted."
     }
   ]
 }

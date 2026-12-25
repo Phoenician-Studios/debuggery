@@ -8,9 +8,9 @@ while (rest.length > 0) {
   rest = rest.slice(1);
   copied += rest.length;
 }
-console.log(`Cutting: ${copied} copied`);
+console.log(`Cutting: ${copied} prices copied`);
 
-let markerTotal = 0;
-for (let position = 0; position < prices.length; position += 1) markerTotal += prices[position];
-console.log('Moving a marker: 0 copied');
-console.log(`Same total: ${cutTotal === markerTotal}`);
+let total = 0;
+for (let position = 0; position < prices.length; position += 1) total += prices[position];
+console.log('Moving a position: 0 prices copied');
+console.log(`Same total: ${cutTotal === total}`);

@@ -14,6 +14,6 @@ function reverseInPlace(items: string[]): void {
 
 const letters = ['a', 'b', 'c', 'd'];
 const copy = reversedCopy(letters);
-console.log(`New list: ${copy.join(' ')}, kept ${copy.length} extra`);
+console.log(`New list: ${copy.join(' ')}, room for ${copy.length} more items`);
 reverseInPlace(letters);
-console.log(`In place: ${letters.join(' ')}, kept 1 extra`);
+console.log(`In place: ${letters.join(' ')}, room for 1 more item`);

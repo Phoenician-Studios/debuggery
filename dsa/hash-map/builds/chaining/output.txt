@@ -1,5 +1,5 @@
-tea 114704, eat 100184
+Hash of tea: 114704, of eat: 100184
 3 entries in 4 buckets
 4 entries in 8 buckets
-tea: 11
-tea: none left
+Tea in stock: 11
+Tea in stock: not found

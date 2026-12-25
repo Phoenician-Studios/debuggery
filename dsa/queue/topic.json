@@ -5,7 +5,7 @@
   "title": "Queues",
   "summary": "First come, first served.",
   "terms": ["FIFO", "circular buffer", "ring buffer"],
-  "minutes": 9,
+  "minutes": 10,
   "problems": ["fewest-stops", "upload-a-few"],
   "builds": [
     {
@@ -25,17 +25,17 @@
     {
       "operation": "Add at the back",
       "costs": ["O(1) amortized", "O(1) amortized", "O(1)"],
-      "why": "The first two sit on arrays that have to grow now and then."
+      "why": "The first two use arrays that have to grow from time to time."
     },
     {
       "operation": "Take from the front",
       "costs": ["O(1)", "O(1) amortized", "O(1)"],
-      "why": "Two stacks sometimes have to turn a whole pile over first."
+      "why": "With two stacks, one take in between has to move everything from one stack to the other."
     },
     {
       "operation": "Look at the front",
       "costs": ["O(1)", "O(1) amortized", "O(1)"],
-      "why": "The same as taking, without removing it."
+      "why": "It's the same as taking, without removing the item."
     }
   ]
 }

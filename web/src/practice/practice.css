@@ -171,6 +171,10 @@
   margin: 0;
 }
 
+.prose blockquote p + p {
+  margin-top: 0.5rem;
+}
+
 /* The points of a good answer, closed until somebody has tried it themselves. */
 .prose details {
   margin: 1.25rem 0 1.5rem;

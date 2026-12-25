@@ -5,10 +5,10 @@ Answer out loud before you open the points: **what does Big O tell you about an 
 <details>
 <summary>What a good answer covers</summary>
 
-- How fast the time or memory grows when the input grows. O(n) means that twice the input is about twice the work.
+- It tells you how the time or memory grows when the input grows. O(n) means that twice the input needs about twice the work.
 - Say what n is. With two sizes, use two letters.
 - Only the part that grows fastest counts, and constants are dropped: 3n + 10 is O(n).
-- It doesn't give seconds. O(1) can be slow, such as a network call, and for small inputs the constants can decide.
-- Memory is counted the same way.
+- It doesn't tell you the seconds. O(1) can be slow, such as a network call, and for small inputs the constants can decide.
+- Memory is counted in the same way.
 
 </details>

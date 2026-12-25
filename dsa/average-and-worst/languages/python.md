@@ -1,4 +1,4 @@
-The costs you'll quote most in Python:
+These are the costs that you'll need most often in Python:
 
 | Operation                    | Cost                       |
 | ---------------------------- | -------------------------- |
@@ -7,7 +7,7 @@ The costs you'll quote most in Python:
 | `sorted`                     | O(n log n), worst case too |
 | `item in list`               | O(n)                       |
 
-You can see the worst case of a dictionary by giving every key the same hash. Then each new key is compared with every one before it, and with some of them twice. For 100 keys that comes to at least 4,950 comparisons.
+You can cause the worst case of a set yourself, by giving every item the same hash. Each new item then has to be compared with all the ones before it. This example adds 100 badges, once with a good hash and once with the same one for all of them:
 
 ```python
 class Badge:
@@ -31,13 +31,15 @@ def comparisons(hash_of):
     return Badge.compared
 
 
-print("Good hash:", comparisons(lambda number: number))
-print("Same hash for all, at least 4950:", comparisons(lambda number: 1) >= 4950)
+print("Comparisons with a good hash:", comparisons(lambda number: number))
+print("With the same hash, at least 4,950:", comparisons(lambda number: 1) >= 4950)
 ```
 
 ```output
-Good hash: 0
-Same hash for all, at least 4950: True
+Comparisons with a good hash: 0
+With the same hash, at least 4,950: True
 ```
 
-If you write `__hash__` yourself, return `hash((self.a, self.b))` over the same fields that `__eq__` compares.
+If every badge is compared once with each one before it, that's 4,950 comparisons. Python needs a few more, because it compares some of them twice.
+
+If you write `__hash__` yourself, return `hash((self.a, self.b))` with the same fields that `__eq__` compares.

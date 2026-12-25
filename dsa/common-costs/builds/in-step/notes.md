@@ -1,5 +1,5 @@
-O(n) looks at everything a fixed number of times. If you have to read the whole input, you can't do better.
+**O(n)** looks at every item a fixed number of times. If you have to read the whole input, you can't do better than that.
 
-O(n log n) is the cost of a good sort. Split the list in half until the pieces have one item, and every level of splitting costs one pass over all n items. There are log n levels. The function follows that shape and adds up the passes.
+**O(n log n)** is what a good sort takes. A merge sort, for example, splits the list in half until every piece has one item, and then merges the pieces again. There are log n levels of splitting, and each of them needs one pass over all n items. The function in this example adds up those passes.
 
-It's a little more than O(n), and it stays that way: 10 times as much at a thousand items, 20 times at a million. "Sort it first" is nearly always affordable.
+With a thousand items, that's 10 times as much work as O(n), and with a million it's 20 times as much. The difference grows so slowly that you can nearly always afford to sort your data first.

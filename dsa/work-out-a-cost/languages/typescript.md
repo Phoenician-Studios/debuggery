@@ -1,4 +1,4 @@
-Spread inside a loop is the common one in JavaScript. `[...all, item]` copies everything so far, every time. This counts the copied items for 100 names.
+In JavaScript, the loop that people overlook most often is the spread operator. `[...all, name]` copies everything that's already in the array, and in this example that happens for each of 100 names:
 
 ```ts
 const names = Array.from({ length: 100 }, (_, i) => `name ${i}`);
@@ -8,13 +8,13 @@ names.reduce<string[]>((all, name) => {
   copied += all.length;
   return [...all, name];
 }, []);
-console.log(copied);
+console.log('Names copied:', copied);
 ```
 
 ```output
-4950
+Names copied: 4950
 ```
 
-For 100 names that's nothing. For 100,000 it's 5 billion copies. Use `push` on an array you made yourself, or `map`. The same goes for `{ ...all, [key]: value }`.
+For 100 names, you won't notice it. For 100,000, it's 5 billion copies. Use `push` on an array that you created yourself, or `map`. The same goes for `{ ...all, [key]: value }`.
 
-Other loops in disguise: `includes`, `indexOf`, `find`, `shift`, `unshift`, `splice`, `slice`, `Object.keys` and `JSON.stringify`. A `Set` or a `Map` replaces the first three.
+These methods contain a loop as well: `includes`, `indexOf`, `find`, `shift`, `unshift`, `splice`, `slice`, `Object.keys` and `JSON.stringify`. A `Set` or a `Map` can often replace the first three.

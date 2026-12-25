@@ -49,7 +49,7 @@ const steps: readonly Step[] = [
     },
   },
   {
-    says: 'Everything has moved, so the old block can go.',
+    says: 'Both cities have moved, so the old block isn’t needed any more.',
     scene: { boxes: [...newBlock, city('Rome', 0, newRow), city('Oslo', 1, newRow)] },
   },
   {
@@ -64,7 +64,7 @@ const steps: readonly Step[] = [
     },
   },
   {
-    says: 'Cairo goes straight in, because there’s still room. Most adds are this cheap.',
+    says: 'There’s still room for Cairo, so nothing has to move. Most adds are like this one.',
     scene: {
       boxes: [
         ...newBlock,

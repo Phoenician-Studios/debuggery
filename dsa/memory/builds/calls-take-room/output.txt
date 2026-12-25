@@ -1,2 +1,2 @@
-Recursion: 5050, 101 calls deep
-Loop: 5050, 1 call deep
+Recursion: total 5050, 101 calls deep
+Loop: total 5050, 1 call deep

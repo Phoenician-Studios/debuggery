@@ -1,5 +1,5 @@
-Matching orders to customers has two sizes, so call them c and o. They don't have to be anywhere near each other.
+A shop wants to know how many orders each customer has made. There are two sizes here, so call them c for the customers and o for the orders.
 
-Going through every order for every customer is O(c × o). Calling it O(n²) hides that three customers with a million orders is fine and a million of each isn't.
+The first way goes through all the orders for every customer, which is O(c × o). If you called it O(n²), you'd hide something useful: three customers with a million orders are no problem, and a million of each are.
 
-Putting the customers in a map first takes c steps, and then each order is one lookup. That's O(c + o). Turning a multiplication into an addition by building a map is the most useful trick on this page.
+The second way puts the customers in a map first, which takes c steps. Each order then needs a single lookup, so the total is O(c + o). Building a map to replace a search inside a loop is the most useful trick on this page.

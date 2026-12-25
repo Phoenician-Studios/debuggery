@@ -1,23 +1,23 @@
-A step isn't always something you can see. `sum`, `max`, `in` and slices are all loops, even though there's no `for`. `any` is one too, and it stops as soon as it has the answer.
+In Python, many steps are hidden in built-in functions. `sum`, `max`, `in` and slices all go through the items, although there's no `for` on the page. `any` does too, and it stops as soon as it has the answer:
 
 ```python
-looked = []
+looked_at = []
 
 
 def is_expensive(price):
-    looked.append(price)
+    looked_at.append(price)
     return price > 10
 
 
-print(any(is_expensive(price) for price in [4, 8, 25, 40, 12]))
-print(looked)
+print("Any above 10:", any(is_expensive(price) for price in [4, 8, 25, 40, 12]))
+print("Looked at:", looked_at)
 ```
 
 ```output
-True
-[4, 8, 25]
+Any above 10: True
+Looked at: [4, 8, 25]
 ```
 
-It's still O(n), because the price could have been at the end or not there at all.
+It's still O(n), because the price could have been the last one, or not there at all.
 
-Constants are easy to notice in Python. `sum(prices)` and your own loop are both O(n), and `sum` is several times faster because its loop is written in C. `timeit` in the standard library measures small pieces of code like that.
+The constants that Big O leaves out are easy to notice in Python. `sum(prices)` and a loop of your own are both O(n), and `sum` is several times as fast, because its loop is written in C. To measure small pieces of code like these, use `timeit` from the standard library.

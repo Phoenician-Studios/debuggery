@@ -54,11 +54,11 @@ void main() {
     var photos = recent.addLast("photos");
     recent.addLast("music");
     recent.addFirst("mail");
-    IO.println(recent);
+    IO.println("Start: " + recent);
 
     recent.moveToFront(photos);
-    IO.println(recent);
+    IO.println("Photos opened: " + recent);
 
     recent.remove(notes);
-    IO.println(recent);
+    IO.println("Notes closed: " + recent);
 }

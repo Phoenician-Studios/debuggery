@@ -52,7 +52,7 @@ for city in ["Lagos", "Lima", "Oslo", "Pune", "Quito"]:
     print(f"{len(cities)} of {cities.capacity} slots used")
 
 cities.insert(1, "Leeds")
-print(cities[1], cities[2])
+print(f"Position 1: {cities[1]}, position 2: {cities[2]}")
 print(f"Removed {cities.remove(0)}, first is now {cities[0]}")
 
 try:

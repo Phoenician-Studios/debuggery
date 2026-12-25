@@ -1,6 +1,6 @@
-Pouring 3
+Moving 3 to the other stack
 Answering Ana
 Answering Bo
 Answering Cy
-Pouring 1
+Moving 1 to the other stack
 Answering Dee

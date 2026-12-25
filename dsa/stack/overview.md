@@ -1,13 +1,13 @@
-> A **stack** is a collection where the last item added is the first one removed, known as LIFO. You push items onto the top and pop them off the top.
+> A **stack** is a collection where the last item added is the first one removed, known as LIFO (last in, first out). You push items onto the top and pop them off the top.
 
-Items come back in the opposite order from how they went in. That suits anything that nests: undo history, brackets, folders in folders, functions calling functions.
+Items come back in the opposite order from how they were added. That fits an undo history, which takes back the newest edit first, and anything that nests, such as brackets or folders inside folders.
 
-Your program runs on one. Every call pushes a frame with its local variables, and returning pops it.
+Your program runs on a stack too. Every call pushes a frame with its local variables onto the call stack, and returning pops it.
 
 ## What matters most
 
-- **It's the tool for "the most recent one that's still open".** When you read a closing bracket, the match is the last opening bracket that hasn't been closed yet, and that's the top.
-- **Decide what an empty pop does.** Some languages throw and some hand you an empty value. Check before you pop, or handle both.
-- **Any recursion can become a loop with a stack.** That's the fix when the input is so deep that the calls run out of room.
-- **Popping should let go of the item.** If your array still points at it, the item stays in memory.
-- **A stack that stays sorted answers "what's the next bigger one?"** Before you push, pop everything smaller. Each item goes in and out once, so the whole pass is O(n).
+- **A stack finds the newest thing that's still open.** A closing bracket belongs to the last opening bracket that hasn't been closed yet, and that's the one on top.
+- **Decide what a pop on an empty stack does.** Some languages throw an error, and others return an empty value. Check before you pop, or handle both.
+- **Any recursion can become a loop with a stack.** That's the fix when the input is nested so deeply that the call stack runs out of room.
+- **Popping has to let go of the item.** If your array still refers to it, its memory can't be freed.
+- **A sorted stack answers "what's the next larger one?"** Before you push an item, pop every smaller one: the new item is the next larger one for each of them. Every item is pushed once and popped at most once, so the whole pass is O(n).

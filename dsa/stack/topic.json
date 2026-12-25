@@ -5,7 +5,7 @@
   "title": "Stacks",
   "summary": "The last thing in is the first thing out.",
   "terms": ["LIFO"],
-  "minutes": 7,
+  "minutes": 8,
   "problems": ["unclosed-bracket"],
   "builds": [
     {
@@ -21,7 +21,7 @@
     {
       "operation": "Push",
       "costs": ["O(1) amortized", "O(1)"],
-      "why": "The array has to grow now and then. A new node never moves the others."
+      "why": "The array has to grow from time to time. A new node never moves the others."
     },
     {
       "operation": "Pop",
@@ -36,7 +36,7 @@
     {
       "operation": "Find something further down",
       "costs": ["O(n)", "O(n)"],
-      "why": "A stack isn't made for this. If you need it often, use something else."
+      "why": "You have to go through everything above it. If you need this often, use another structure."
     }
   ]
 }
