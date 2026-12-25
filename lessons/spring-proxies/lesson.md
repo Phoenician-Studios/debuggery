@@ -13,45 +13,17 @@ Adding behavior around methods from the outside is called **aspect-oriented prog
 
 ## A call that misses the proxy
 
-Drawing a map is slow, so the service in this example keeps each finished map in a cache. `@Cacheable` stores what a method returned, and returns the stored value the next time somebody calls it with the same argument. The program draws Rome twice from outside the service, and then lets the service draw Oslo twice itself:
+Drawing a map is slow, so the service in this example keeps each finished map in a cache. `@Cacheable` stores what a method returned, and returns the stored value the next time somebody calls it with the same argument. Another class asks for Rome twice, and then `drawTwice` lets the service draw Oslo twice itself:
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cache.CacheManager;
-import org.springframework.cache.annotation.*;
-import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
-import org.springframework.context.annotation.Bean;
+```java MapService.java
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
-@EnableCaching
-@SpringBootApplication
-class MapsApp {
-    static void main(String[] args) {
-        try (var app = SpringApplication.run(MapsApp.class, args)) {
-            var maps = app.getBean(MapService.class);
-            IO.println("is it a MapService itself? " + (maps.getClass() == MapService.class));
-
-            IO.println("called from outside");
-            maps.draw("Rome");
-            maps.draw("Rome");
-
-            IO.println("called from inside");
-            maps.drawTwice("Oslo");
-        }
-    }
-
-    @Bean
-    CacheManager cacheManager() {
-        return new ConcurrentMapCacheManager();
-    }
-}
-
 @Service
-class MapService {
+public class MapService {
     @Cacheable("maps")
     public String draw(String city) {
-        IO.println("  drawing " + city);
+        IO.println("drawing " + city + "..."); // stands in for the slow work
         return "map of " + city;
     }
 
@@ -62,16 +34,49 @@ class MapService {
 }
 ```
 
-```output
-is it a MapService itself? false
-called from outside
-  drawing Rome
-called from inside
-  drawing Oslo
-  drawing Oslo
+```java hidden
+import callers.Calls;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cache.CacheManager;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.cache.concurrent.ConcurrentMapCacheManager;
+import org.springframework.context.annotation.Bean;
+
+@EnableCaching
+@SpringBootApplication
+class MapsApp {
+    static void main(String[] args) {
+        try (var app = SpringApplication.run(MapsApp.class, args)) {
+            var maps = app.getBean(MapService.class);
+            Calls.show("maps.getClass() == MapService.class", () -> maps.getClass() == MapService.class);
+            Calls.show("maps.draw(\"Rome\")", () -> maps.draw("Rome"));
+            Calls.show("maps.draw(\"Rome\")", () -> maps.draw("Rome"));
+            Calls.show("maps.drawTwice(\"Oslo\")", () -> maps.drawTwice("Oslo"));
+        }
+    }
+
+    @Bean
+    CacheManager cacheManager() {
+        return new ConcurrentMapCacheManager();
+    }
+}
 ```
 
-The first line shows that the bean isn't a plain `MapService`, because Spring returned the proxy. Rome was drawn once, and the second call got the map from the cache. Oslo was drawn twice. Inside `drawTwice`, `draw(city)` means `this.draw(city)`, and `this` is the real object, so the call never reaches the proxy. This is called **self-invocation**, and it's the usual reason why one of these annotations has no effect.
+```output
+maps.getClass() == MapService.class
+  false
+maps.draw("Rome")
+  drawing Rome...
+  map of Rome
+maps.draw("Rome")
+  map of Rome
+maps.drawTwice("Oslo")
+  drawing Oslo...
+  drawing Oslo...
+```
+
+The first result shows that the bean isn't a plain `MapService`, because Spring injects the proxy. Rome was drawn once, and the second call got the map from the cache. Oslo was drawn twice. Inside `drawTwice`, `draw(city)` means `this.draw(city)`, and `this` is the real object, so the call never reaches the proxy. This is called **self-invocation**, and it's the usual reason why one of these annotations has no effect.
 
 The best fix is usually to move the annotated method to another bean and inject that. The call then goes from one bean to another, through the proxy, and the two methods often had different jobs anyway. When only part of a method needs a transaction, `TransactionTemplate` lets you start one in code instead. You'll also see classes that inject themselves. That works, but it's harder to understand.
 

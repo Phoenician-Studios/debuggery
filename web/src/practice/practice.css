@@ -444,7 +444,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--code-bg);
-  counter-reset: line;
+  counter-reset: line var(--lines-before, 0);
   font-family: var(--mono);
   font-size: 0.875rem;
   line-height: 1.6;
@@ -479,8 +479,27 @@
   display: flow-root;
 }
 
+/* The imports of a file, folded away like in an editor. */
+.code-file__imports {
+  background: var(--code-bg);
+}
+
+.code-file__imports summary {
+  width: fit-content;
+  padding: 0.5rem 0.75rem 0;
+  color: var(--code-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.code-file__imports summary:hover {
+  color: var(--ink);
+}
+
 /* Lines up with the editor, which takes this code's place once it has loaded. */
-.editor__code .code-viewer {
+.editor__code .code-viewer,
+.code-file .code-viewer {
   border: 0;
   border-radius: 0;
 }

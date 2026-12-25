@@ -15,6 +15,7 @@ import type { LessonPart } from './lesson.ts';
 import { LessonEnd } from './LessonEnd.tsx';
 import { LessonPractice } from './LessonPractice.tsx';
 import type { LessonSpec } from './lessonSpec.ts';
+import { ProjectExample } from './ProjectExample.tsx';
 import { ReadOnlyExample } from './ReadOnlyExample.tsx';
 import { findTrack } from './tracks.ts';
 
@@ -33,7 +34,7 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
   const headingRef = usePageHeading(track.name);
   const sections = parts.flatMap((part) => (part.kind === 'prose' ? part.sections : []));
   const exampleNumber = (index: number) =>
-    parts.slice(0, index + 1).filter((part) => part.kind === 'example').length;
+    parts.slice(0, index + 1).filter(({ kind }) => kind === 'example' || kind === 'project').length;
 
   return (
     <article className="lesson">
@@ -72,6 +73,13 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
           <LessonDrawing key={index} name={part.name} />
         ) : part.kind === 'experiment' ? (
           <ExperimentSlot key={index} name={part.name} />
+        ) : part.kind === 'project' ? (
+          <ProjectExample
+            key={index}
+            label={`Example ${exampleNumber(index)}`}
+            files={part.files}
+            output={part.output}
+          />
         ) : !track.runsInBrowser ? (
           <ReadOnlyExample
             key={index}

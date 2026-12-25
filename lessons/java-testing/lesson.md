@@ -6,18 +6,20 @@ Tests go in ordinary classes. The `assert` methods compare what you got with wha
 
 A music player shows the length of a song as minutes and seconds. The first test checks one length, and the second checks several:
 
-```java
-import static org.junit.jupiter.api.Assertions.*;
-
-import org.junit.jupiter.api.*;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-
-class SongLength {
-    static String show(int seconds) {
+```java SongLength.java
+public class SongLength {
+    public static String show(int seconds) {
         return "%d:%02d".formatted(seconds / 60, seconds % 60);
     }
 }
+```
+
+```java SongLengthTest.java
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class SongLengthTest {
     @Test
@@ -52,11 +54,13 @@ A test has to be **isolated**, which means that its result can't depend on the t
 
 In this example, a method marked `@BeforeEach` runs before each of the two tests and adds a guest to both lists:
 
-```java
-import static org.junit.jupiter.api.Assertions.*;
+```java GuestListTest.java
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.util.*;
-import org.junit.jupiter.api.*;
+import java.util.ArrayList;
+import java.util.List;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class GuestListTest {
     static final List<String> shared = new ArrayList<>();
@@ -96,27 +100,35 @@ Code that refuses bad input needs tests too. `assertThrows` checks that an excep
 
 Time needs more thought. If the code asks the computer for today's date, a test that passes today fails next month. Give such code a `Clock` instead, so that the test can decide what time it is. Here, a voucher is valid until May 31, and the tests check the last second of that day and the first second after it:
 
-```java
-import static org.junit.jupiter.api.Assertions.*;
+```java Voucher.java
+import java.time.Clock;
+import java.time.LocalDate;
 
-import java.time.*;
-import org.junit.jupiter.api.*;
-
-class Voucher {
+public class Voucher {
     private final LocalDate lastDay;
     private final Clock clock;
 
-    Voucher(LocalDate lastDay, Clock clock) {
+    public Voucher(LocalDate lastDay, Clock clock) {
         this.lastDay = lastDay;
         this.clock = clock;
     }
 
-    void use() {
+    public void use() {
         if (LocalDate.now(clock).isAfter(lastDay)) {
             throw new IllegalStateException("ended on " + lastDay);
         }
     }
 }
+```
+
+```java VoucherTest.java
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import org.junit.jupiter.api.Test;
 
 class VoucherTest {
     static final LocalDate MAY_31 = LocalDate.of(2027, 5, 31);

@@ -4,114 +4,194 @@ A slow service often does more harm than one that's down. If it's down, your cal
 
 ## Set a limit
 
-Set two limits: one for getting a connection, and one for waiting for the answer. `RestClient` is Spring's client for sending requests. In this example, an application asks a weather service for the forecast and doesn't get an answer in time. The slow service is a controller in the same program.
+Set two limits: one for getting a connection, and one for waiting for the answer. `RestClient` is Spring's client for sending requests. In this example, an application asks a weather service for the forecast, and the weather service doesn't answer in time:
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.http.client.JdkClientHttpRequestFactory;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.*;
+```java ForecastConfig.java
 import java.net.http.HttpClient;
 import java.time.Duration;
-import java.util.concurrent.CountDownLatch;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 
-@SpringBootApplication
-class ForecastApp {
-    static void main(String[] args) {
-        try (var app = SpringApplication.run(ForecastApp.class, args)) {
-            var http = HttpClient.newBuilder().connectTimeout(Duration.ofMillis(500)).build();
-            var requests = new JdkClientHttpRequestFactory(http);
-            requests.setReadTimeout(Duration.ofMillis(300));
-            var client = RestClient.builder()
-                .baseUrl("http://localhost:" + app.getEnvironment().getProperty("local.server.port"))
-                .requestFactory(requests)
-                .build();
+@Configuration
+public class ForecastConfig {
+    @Bean
+    public RestClient forecastApi(@Value("${forecast.url}") String url) {
+        var http = HttpClient.newBuilder().connectTimeout(Duration.ofMillis(500)).build();
+        var requests = new JdkClientHttpRequestFactory(http);
+        requests.setReadTimeout(Duration.ofMillis(300));
+        return RestClient.builder().baseUrl(url).requestFactory(requests).build();
+    }
+}
+```
 
-            try {
-                client.get().uri("/forecast").retrieve().body(String.class);
-            } catch (ResourceAccessException e) {
-                IO.println("no forecast today");
-            }
-            app.getBean(SlowController.class).wakeUp.countDown();
+```java ForecastService.java
+import java.util.Optional;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.ResourceAccessException;
+import org.springframework.web.client.RestClient;
+
+@Service
+public class ForecastService {
+    private final RestClient forecastApi;
+
+    public ForecastService(RestClient forecastApi) {
+        this.forecastApi = forecastApi;
+    }
+
+    public Optional<String> find(String city) {
+        try {
+            String forecast = forecastApi.get()
+                .uri("/forecasts/{city}", city)
+                .retrieve()
+                .body(String.class);
+            return Optional.ofNullable(forecast);
+        } catch (ResourceAccessException e) {
+            return Optional.empty();
         }
     }
 }
+```
 
-@RestController
-class SlowController {
-    final CountDownLatch wakeUp = new CountDownLatch(1);
+```java hidden
+import callers.Calls;
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
-    @GetMapping("/forecast")
-    String forecast() throws InterruptedException {
-        wakeUp.await();
-        return "rain";
+@SpringBootApplication
+class ForecastApp {
+    static void main() throws IOException {
+        var weather = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+        weather.createContext("/", _ -> {}); // never answers
+        weather.start();
+        var url = "http://localhost:" + weather.getAddress().getPort();
+        try (var app = SpringApplication.run(ForecastApp.class, "--forecast.url=" + url)) {
+            var forecasts = app.getBean(ForecastService.class);
+            Calls.show("forecasts.find(\"Lisbon\")", () -> forecasts.find("Lisbon"));
+        } finally {
+            weather.stop(0);
+        }
     }
 }
 ```
 
 ```output
-no forecast today
+forecasts.find("Lisbon")
+  Optional.empty
 ```
 
-In your own application, create one client for each service that you call, as a bean, because each service needs its own limits. Base them on how long the service normally takes. If nearly every answer arrives within 200 milliseconds, waiting for ten seconds only makes your own users wait too.
+Create one client for each service that you call, as a bean like this one, because each service needs its own limits. Base them on how long the service normally takes. If nearly every answer arrives within 200 milliseconds, waiting for ten seconds only makes your own users wait too.
 
-Then decide what to do without the answer. A page can often show everything except the forecast.
+Then decide what to do without the answer. Here, the caller gets an empty `Optional`, so a page can show everything except the forecast.
 
 ## Try again when it can help
 
-Many failures last only a moment. Spring Framework 7 can repeat a call for you, without another library. The class in this example looks up exchange rates. Its server is too busy to answer the first two calls, and later refuses `???`, because there's no such currency:
+Many failures last only a moment. Spring Framework 7 can repeat a call for you, without another library. Put `@EnableResilientMethods` on a configuration class, and `@Retryable` on the method. The service in this example looks up exchange rates. The other server is too busy to answer the first two requests, and later refuses `ABC`, because there's no such currency:
 
-```java
+```java RateService.java
+import org.springframework.resilience.annotation.Retryable;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.RestClient;
+
+@Service
+public class RateService {
+    private final RestClient ratesApi;
+
+    public RateService(RestClient ratesApi) {
+        this.ratesApi = ratesApi;
+    }
+
+    @Retryable(
+        includes = HttpServerErrorException.class,
+        maxRetries = 3,
+        delay = 100,
+        multiplier = 2,
+        jitter = 50)
+    public String find(String currency) {
+        return ratesApi.get()
+            .uri("/rates/{currency}", currency)
+            .retrieve()
+            .body(String.class);
+    }
+}
+```
+
+```java hidden
+import callers.Calls;
+import com.sun.net.httpserver.*;
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.resilience.annotation.*;
-import org.springframework.stereotype.Service;
-import org.springframework.web.client.*;
+import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
+import org.springframework.resilience.annotation.EnableResilientMethods;
+import org.springframework.web.client.RestClient;
 
 @EnableResilientMethods
 @SpringBootApplication
 class RatesApp {
-    static void main(String[] args) {
-        try (var app = SpringApplication.run(RatesApp.class, args)) {
-            var rates = app.getBean(Rates.class);
-            IO.println(rates.find("EUR"));
-            try {
-                rates.find("???");
-            } catch (HttpClientErrorException e) {
-                IO.println(e.getStatusCode());
-            }
+    static void main() throws IOException {
+        var rates = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
+        rates.createContext("/", new BusyAtFirst());
+        rates.start();
+        var url = "http://localhost:" + rates.getAddress().getPort();
+        try (var app = SpringApplication.run(RatesApp.class, "--rates.url=" + url)) {
+            var service = app.getBean(RateService.class);
+            Calls.show("rates.find(\"EUR\")", () -> service.find("EUR"));
+            Calls.show("rates.find(\"ABC\")", () -> service.find("ABC"));
+        } finally {
+            rates.stop(0);
         }
+    }
+
+    @Bean
+    RestClient ratesApi(@Value("${rates.url}") String url) {
+        return RestClient.create(url);
     }
 }
 
-@Service
-class Rates {
-    private int calls = 0;
+/** Too busy for the first two requests, and knows only the euro. */
+class BusyAtFirst implements HttpHandler {
+    private int requests = 0;
 
-    @Retryable(includes = HttpServerErrorException.class, maxRetries = 3, delay = 20, jitter = 10, multiplier = 2)
-    public String find(String currency) {
-        calls += 1;
-        IO.println("call " + calls + " for " + currency);
-        // Stands in for a server that has a bad moment.
-        if (currency.equals("???")) throw new HttpClientErrorException(HttpStatus.BAD_REQUEST);
-        if (calls < 3) throw new HttpServerErrorException(HttpStatus.SERVICE_UNAVAILABLE);
-        return "1.08";
+    @Override
+    public void handle(HttpExchange exchange) throws IOException {
+        requests += 1;
+        var path = exchange.getRequestURI().getPath();
+        if (requests <= 2) answer(exchange, HttpStatus.SERVICE_UNAVAILABLE, "");
+        else if (path.equals("/rates/EUR")) answer(exchange, HttpStatus.OK, "1.08");
+        else answer(exchange, HttpStatus.BAD_REQUEST, "");
+    }
+
+    private static void answer(HttpExchange exchange, HttpStatus status, String body) throws IOException {
+        IO.println("GET " + exchange.getRequestURI() + ": " + status.value());
+        exchange.sendResponseHeaders(status.value(), body.isEmpty() ? -1 : body.length());
+        exchange.getResponseBody().write(body.getBytes());
+        exchange.close();
     }
 }
 ```
 
 ```output
-call 1 for EUR
-call 2 for EUR
-call 3 for EUR
-1.08
-call 4 for ???
-400 BAD_REQUEST
+rates.find("EUR")
+  GET /rates/EUR: 503
+  GET /rates/EUR: 503
+  GET /rates/EUR: 200
+  1.08
+rates.find("ABC")
+  GET /rates/ABC: 400
+  BadRequest: 400 Bad Request: [no body]
 ```
 
-The rate for the euro arrived with the third call. The request for `???` wasn't repeated, because a bad request fails in the same way every time. Retry only what may succeed later: a 503 (the server is too busy), a 429 (you're asking too often), or a connection that was cut.
+The rate for the euro arrived with the third request. The one for `ABC` wasn't repeated, because a bad request fails in the same way every time. Retry only what may succeed later: a 503 (the server is too busy), a 429 (you're asking too often), or a connection that was cut.
 
 - **Make each pause longer and slightly random.** That's what `multiplier` and `jitter` do. Without them, all your servers try again at the same moment, and overload the other service just as it recovers.
 - **Retry only what's safe to do twice.** A timeout doesn't tell you whether the work was done. Reading again does no harm. Before you repeat a payment, make sure that the other side recognizes the repeat, usually by an id that you send with it.

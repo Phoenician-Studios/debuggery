@@ -42,8 +42,33 @@ describe('parseLesson', () => {
     ]);
   });
 
+  it("keeps the files of a project together, with the code that a reader shouldn't see", () => {
+    const [part] = parseLesson(
+      [
+        '```java Trail.java\nrecord Trail(int km) {}\n```',
+        '```java TrailTest.java\nclass TrailTest {}\n```',
+        '```java hidden\nclass TrailsApp {}\n```',
+        '```output\n✓ isLong()\n```',
+      ].join('\n\n'),
+      { codeBlock: 'java', language: 'java' },
+    );
+    const file = (name: string, code: string) => ({ name, code, colored: colorCode(code, 'java') });
+    expect(part).toEqual({
+      kind: 'project',
+      files: [
+        file('Trail.java', 'record Trail(int km) {}'),
+        file('TrailTest.java', 'class TrailTest {}'),
+      ],
+      output: '✓ isLong()',
+      hidden: 'class TrailsApp {}',
+    });
+  });
+
   it.each([
     ['without an output', '```ts\nlet a = 1;\n```\n\nText'],
+    ['with a name and no output', '```ts a.ts\nlet a = 1;\n```\n\nText'],
+    ['without a name in a project', '```ts a.ts\n```\n\n```ts\n```\n\n```output\n1\n```'],
+    ['that is hidden and has no files', '```ts hidden\nlet a = 1;\n```\n\n```output\n1\n```'],
     ['in another language', '```js\nlet a = 1;\n```\n\n```output\n1\n```'],
     ['that is only an output', '```output\n1\n```'],
   ])('refuses a code block %s', (_name, markdown) => {
@@ -79,6 +104,13 @@ describe('the lessons', () => {
       const unknown = buildsOn.filter((wanted) => !earlier.some((lesson) => lesson.id === wanted));
       expect(unknown, id).toEqual([]);
     }
+  });
+
+  it('leave the code that only runs an example off the page', async () => {
+    const parts = (await Promise.all(lessons.map(loadLessonParts))).flat();
+    const projects = parts.filter(({ kind }) => kind === 'project');
+    expect(projects.length).toBeGreaterThan(0);
+    expect(projects.filter((part) => 'hidden' in part)).toEqual([]);
   });
 
   it('open with a definition, so the first line says what the thing is', async () => {

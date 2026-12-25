@@ -4,78 +4,76 @@ A form in the browser can prevent mistakes, but it can't protect the server, bec
 
 ## Check a request and report what's wrong
 
-A restaurant takes bookings through an API. A booking needs a name and between 1 and 10 guests, and the largest free table tonight seats 6. The example sends three bookings: one that's fine, one with a blank name and 0 guests, and one for 9 people.
+A restaurant takes bookings through an API. A booking needs a name and between 1 and 10 guests, and the largest free table tonight seats 6. The example shows the response to three bookings: one that's fine, one with a blank name and 0 guests, and one for 9 people.
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+```java Booking.java
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+
+public record Booking(@NotBlank String name, @Min(1) @Max(10) int guests) {}
+```
+
+```java BookingController.java
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.*;
-import org.springframework.http.*;
-import org.springframework.stereotype.Service;
-import org.springframework.web.bind.MethodArgumentNotValidException;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestClient;
 import java.net.URI;
-import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
-
-@SpringBootApplication
-class BookingApp {
-    static void main(String[] args) {
-        try (var app = SpringApplication.run(BookingApp.class, args)) {
-            var port = app.getEnvironment().getProperty("local.server.port");
-            var client = RestClient.create("http://localhost:" + port);
-            for (var booking : new Booking[] {
-                new Booking("Mira", 2), new Booking(" ", 0), new Booking("Theo", 9)
-            }) {
-                String answer = client.post().uri("/bookings").body(booking)
-                    .exchange((_, response) -> response.getStatusCode().value()
-                        + " " + response.bodyTo(String.class));
-                IO.println(answer);
-            }
-        }
-    }
-}
-
-record Booking(@NotBlank String name, @Min(1) @Max(10) int guests) {}
-
-class NoRoomException extends RuntimeException {
-    NoRoomException(int guests) {
-        super("There's no table for " + guests);
-    }
-}
-
-@Service
-class BookingService {
-    private static final int LARGEST_FREE_TABLE = 6;
-    private final AtomicInteger lastId = new AtomicInteger();
-
-    int book(Booking booking) {
-        if (booking.guests() > LARGEST_FREE_TABLE) throw new NoRoomException(booking.guests());
-        return lastId.incrementAndGet();
-    }
-}
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
-class BookingController {
+public class BookingController {
     private final BookingService bookings;
 
-    BookingController(BookingService bookings) {
+    public BookingController(BookingService bookings) {
         this.bookings = bookings;
     }
 
     @PostMapping("/bookings")
-    ResponseEntity<String> book(@Valid @RequestBody Booking booking) {
-        var url = URI.create("/bookings/" + bookings.book(booking));
-        return ResponseEntity.created(url).body("Booked for " + booking.name());
+    public ResponseEntity<Void> book(@Valid @RequestBody Booking booking) {
+        int id = bookings.book(booking);
+        return ResponseEntity.created(URI.create("/bookings/" + id)).build();
     }
 }
+```
+
+```java BookingService.java
+import java.util.concurrent.atomic.AtomicInteger;
+import org.springframework.stereotype.Service;
+
+@Service
+public class BookingService {
+    private static final int LARGEST_FREE_TABLE = 6;
+    private final AtomicInteger lastId = new AtomicInteger();
+
+    public int book(Booking booking) {
+        if (booking.guests() > LARGEST_FREE_TABLE) {
+            throw new NoTableException(booking.guests());
+        }
+        return lastId.incrementAndGet();
+    }
+}
+```
+
+```java NoTableException.java
+public class NoTableException extends RuntimeException {
+    public NoTableException(int guests) {
+        super("There's no table for " + guests);
+    }
+}
+```
+
+```java ApiErrors.java
+import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 @RestControllerAdvice
-class ApiErrors {
+public class ApiErrors {
     @ExceptionHandler
-    ProblemDetail invalid(MethodArgumentNotValidException e) {
+    public ProblemDetail invalid(MethodArgumentNotValidException e) {
         String fields = e.getFieldErrors().stream()
             .map(error -> error.getField() + " " + error.getDefaultMessage())
             .sorted()
@@ -84,16 +82,43 @@ class ApiErrors {
     }
 
     @ExceptionHandler
-    ProblemDetail noRoom(NoRoomException e) {
+    public ProblemDetail noTable(NoTableException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, e.getMessage());
     }
 }
 ```
 
+```java hidden
+import callers.Requests;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+class BookingApp {
+    static void main(String[] args) {
+        try (var requests = Requests.to(BookingApp.class)) {
+            requests.post("/bookings", """
+                {"name":"Mira","guests":2}""");
+            requests.post("/bookings", """
+                {"name":" ","guests":0}""");
+            requests.post("/bookings", """
+                {"name":"Theo","guests":9}""");
+        }
+    }
+}
+```
+
 ```output
-201 Booked for Mira
-400 {"detail":"guests must be greater than or equal to 1, name must not be blank","status":400,"title":"Bad Request"}
-409 {"detail":"There's no table for 9","status":409,"title":"Conflict"}
+POST /bookings {"name":"Mira","guests":2}
+  201 Created
+  Location: /bookings/1
+
+POST /bookings {"name":" ","guests":0}
+  400 Bad Request
+  {"detail":"guests must be greater than or equal to 1, name must not be blank","status":400,"title":"Bad Request"}
+
+POST /bookings {"name":"Theo","guests":9}
+  409 Conflict
+  {"detail":"There's no table for 9","status":409,"title":"Conflict"}
 ```
 
 The second booking breaks two of the rules, so Spring answers with a 400 and never calls the controller. The third one follows the rules, but the restaurant has no table for it, so the service throws an exception that becomes a 409.

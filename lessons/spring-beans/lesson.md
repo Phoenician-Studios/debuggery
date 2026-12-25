@@ -8,32 +8,39 @@ The drawback of creating them inside the class is easy to overlook, because the 
 
 `TripPlanner` looks up the forecast for a city and suggests what to pack. The rule takes one line, and the test checks that it recommends an umbrella when it rains.
 
-```java
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import org.junit.jupiter.api.Test;
-
-interface WeatherService {
+```java WeatherService.java
+public interface WeatherService {
     String forecast(String city);
 }
+```
 
-class LiveWeather implements WeatherService {
+```java LiveWeather.java
+public class LiveWeather implements WeatherService {
+    @Override
     public String forecast(String city) {
         return "sun"; // stands in for a call to a weather API
     }
 }
+```
 
-class TripPlanner {
+```java TripPlanner.java
+public class TripPlanner {
     private final WeatherService weather;
 
-    TripPlanner() {
+    public TripPlanner() {
         this.weather = new LiveWeather();
     }
 
-    String plan(String city) {
+    public String plan(String city) {
         return weather.forecast(city).equals("rain") ? "Pack an umbrella" : "Pack sunscreen";
     }
 }
+```
+
+```java TripPlannerTest.java
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
 
 class TripPlannerTest {
     @Test
@@ -55,28 +62,26 @@ How much one class relies on the details of another is called **coupling**. `Tri
 
 ## Injecting the dependency
 
-The fix is a small change to the constructor. Instead of creating a `WeatherService`, it receives one.
+The fix is a small change to the constructor. Instead of creating a `WeatherService`, the planner receives one.
 
-```java
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
-import org.junit.jupiter.api.Test;
-
-interface WeatherService {
-    String forecast(String city);
-}
-
-class TripPlanner {
+```java TripPlanner.java
+public class TripPlanner {
     private final WeatherService weather;
 
-    TripPlanner(WeatherService weather) {
+    public TripPlanner(WeatherService weather) {
         this.weather = weather;
     }
 
-    String plan(String city) {
+    public String plan(String city) {
         return weather.forecast(city).equals("rain") ? "Pack an umbrella" : "Pack sunscreen";
     }
 }
+```
+
+```java TripPlannerTest.java
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
 
 class TripPlannerTest {
     @Test
@@ -93,12 +98,18 @@ class TripPlannerTest {
 }
 ```
 
+```java hidden
+interface WeatherService {
+    String forecast(String city);
+}
+```
+
 ```output
 ✓ suggestsAnUmbrellaInTheRain()
 ✓ suggestsSunscreenOtherwise()
 ```
 
-`WeatherService` has a single method, so the test can implement it with a lambda, and `city -> "rain"` is a forecast that never changes. `LiveWeather` is gone from this example, because neither the planner nor its test needs to know that it exists. The application passes it in with `new TripPlanner(new LiveWeather())`, and changing the provider only affects that line.
+`WeatherService` has a single method, so the test can implement it with a lambda, and `city -> "rain"` is a forecast that never changes. Neither the planner nor its test mentions `LiveWeather` any more. The application passes it in with `new TripPlanner(new LiveWeather())`, and changing the provider only affects that line.
 
 Dependency injection is often associated with Spring, but as this example shows, the pattern itself doesn't need a framework.
 
@@ -120,18 +131,48 @@ The part of Spring that does this is a container called the **application contex
 2. works out which beans each constructor needs, and creates those first.
 3. calls the constructor and passes them in.
 
-This is the planner from the previous examples as a Spring application:
+In a Spring application, the two classes only need an annotation. `WeatherService` stays as it was:
 
-```java
+```java LiveWeather.java
+import org.springframework.stereotype.Service;
+
+@Service
+public class LiveWeather implements WeatherService {
+    @Override
+    public String forecast(String city) {
+        return "sun"; // stands in for a call to a weather API
+    }
+}
+```
+
+```java TripPlanner.java
+import org.springframework.stereotype.Service;
+
+@Service
+public class TripPlanner {
+    private final WeatherService weather;
+
+    public TripPlanner(WeatherService weather) {
+        this.weather = weather;
+    }
+
+    public String plan(String city) {
+        return weather.forecast(city).equals("rain") ? "Pack an umbrella" : "Pack sunscreen";
+    }
+}
+```
+
+```java hidden
+import callers.Calls;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.stereotype.Service;
 
 @SpringBootApplication
 class PlannerApp {
     static void main(String[] args) {
         try (var app = SpringApplication.run(PlannerApp.class, args)) {
-            IO.println(app.getBean(TripPlanner.class).plan("Lisbon"));
+            var planner = app.getBean(TripPlanner.class);
+            Calls.show("planner.plan(\"Lisbon\")", () -> planner.plan("Lisbon"));
         }
     }
 }
@@ -139,33 +180,14 @@ class PlannerApp {
 interface WeatherService {
     String forecast(String city);
 }
-
-@Service
-class LiveWeather implements WeatherService {
-    public String forecast(String city) {
-        return "sun"; // stands in for a call to a weather API
-    }
-}
-
-@Service
-class TripPlanner {
-    private final WeatherService weather;
-
-    TripPlanner(WeatherService weather) {
-        this.weather = weather;
-    }
-
-    String plan(String city) {
-        return weather.forecast(city).equals("rain") ? "Pack an umbrella" : "Pack sunscreen";
-    }
-}
 ```
 
 ```output
-Pack sunscreen
+planner.plan("Lisbon")
+  Pack sunscreen
 ```
 
-Apart from the `@Service` annotation, `TripPlanner` is the same class as before, and its tests still run without Spring. The container sees that its constructor takes a `WeatherService`, finds the one bean that implements it, and passes it in. The call to `getBean` only starts the example. In a real application, a controller would receive the planner in the same way.
+Apart from `@Service`, `TripPlanner` is the same class as before, and its tests still run without Spring. The container sees that its constructor takes a `WeatherService`, finds the one bean that implements it, and passes it in. A controller that needs the planner receives it in the same way.
 
 `@Component` is the general annotation for a bean. `@Service`, `@Repository` and `@RestController` build on it, and also tell the reader what the class is for. You can't annotate a class that comes from a library, so for one of those you write a method marked `@Bean` in a `@Configuration` class, and the object it returns becomes the bean.
 
@@ -187,67 +209,84 @@ Spring chooses a bean by its type, so when two beans fit, it needs more informat
 
 In this example, an airport sends its passengers most alerts by email, and urgent ones by text message:
 
-```java
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+```java Channel.java
+public interface Channel {
+    void send(String text);
+}
+```
+
+```java Email.java
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
+
+@Primary
+@Component
+public class Email implements Channel {
+    @Override
+    public void send(String text) {
+        IO.println("email: " + text); // stands in for an email service
+    }
+}
+```
+
+```java Sms.java
+import org.springframework.stereotype.Component;
+
+@Component
+public class Sms implements Channel {
+    @Override
+    public void send(String text) {
+        IO.println("sms: " + text); // stands in for a phone company's API
+    }
+}
+```
+
+```java Alerts.java
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+@Service
+public class Alerts {
+    private final Channel usual;
+    private final Channel urgent;
+
+    public Alerts(Channel usual, @Qualifier("sms") Channel urgent) {
+        this.usual = usual;
+        this.urgent = urgent;
+    }
+
+    public void send(String text) {
+        usual.send(text);
+    }
+
+    public void sendUrgent(String text) {
+        urgent.send(text);
+    }
+}
+```
+
+```java hidden
+import callers.Calls;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 class AlertsApp {
     static void main(String[] args) {
         try (var app = SpringApplication.run(AlertsApp.class, args)) {
             var alerts = app.getBean(Alerts.class);
-            alerts.send("Gate changed");
-            alerts.sendUrgent("Last call");
+            Calls.show("alerts.send(\"Gate changed\")", () -> alerts.send("Gate changed"));
+            Calls.show("alerts.sendUrgent(\"Last call\")", () -> alerts.sendUrgent("Last call"));
         }
-    }
-}
-
-interface Channel {
-    void send(String text);
-}
-
-@Primary
-@Component
-class Email implements Channel {
-    public void send(String text) {
-        IO.println("email: " + text);
-    }
-}
-
-@Component
-class Sms implements Channel {
-    public void send(String text) {
-        IO.println("sms: " + text);
-    }
-}
-
-@Service
-class Alerts {
-    private final Channel usual;
-    private final Channel urgent;
-
-    Alerts(Channel usual, @Qualifier("sms") Channel urgent) {
-        this.usual = usual;
-        this.urgent = urgent;
-    }
-
-    void send(String text) {
-        usual.send(text);
-    }
-
-    void sendUrgent(String text) {
-        urgent.send(text);
     }
 }
 ```
 
 ```output
-email: Gate changed
-sms: Last call
+alerts.send("Gate changed")
+  email: Gate changed
+alerts.sendUrgent("Last call")
+  sms: Last call
 ```
 
 `Alerts` receives the default, `Email`, for its first parameter and asks for `Sms` by name for the second. Without either annotation, Spring falls back to the name of the parameter, so `Channel sms` would receive the bean called `sms`. If that doesn't match either, the application doesn't start, and the error lists the beans it found. When you need every implementation, ask for a `List<Channel>`.
@@ -258,38 +297,49 @@ A bean's **scope** decides how many objects the container creates and how long t
 
 Sharing is efficient, but it leads to a kind of bug that's hard to find in testing. A web application handles many requests at once, on different threads, and they all use the same singleton. A field that holds something about one request is therefore shared with the others.
 
-Here, two requests need a greeting at the same moment, one for Ines and one for Tom:
+This service keeps a name in a field. Two requests use it at the same moment, one for Ines and one for Tom:
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+```java Greeter.java
 import org.springframework.stereotype.Service;
 
-@SpringBootApplication
-class GreeterApp {
-    static void main(String[] args) {
-        try (var app = SpringApplication.run(GreeterApp.class, args)) {
-            var forOneRequest = app.getBean(Greeter.class);
-            var forAnother = app.getBean(Greeter.class);
-            forOneRequest.name = "Ines";
-            forAnother.name = "Tom";
-            IO.println(forOneRequest.greet());
-        }
-    }
-}
-
 @Service
-class Greeter {
-    String name;
+public class Greeter {
+    private String name;
 
-    String greet() {
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String greet() {
         return "Hello, " + name;
     }
 }
 ```
 
+```java hidden
+import callers.Calls;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+class GreeterApp {
+    static void main(String[] args) {
+        try (var app = SpringApplication.run(GreeterApp.class, args)) {
+            var forInes = app.getBean(Greeter.class);
+            var forTom = app.getBean(Greeter.class);
+            Calls.show("Request 1: greeter.setName(\"Ines\")", () -> forInes.setName("Ines"));
+            Calls.show("Request 2: greeter.setName(\"Tom\")", () -> forTom.setName("Tom"));
+            Calls.show("Request 1: greeter.greet()", () -> forInes.greet());
+        }
+    }
+}
+```
+
 ```output
-Hello, Tom
+Request 1: greeter.setName("Ines")
+Request 2: greeter.setName("Tom")
+Request 1: greeter.greet()
+  Hello, Tom
 ```
 
 Ines receives Tom's greeting, because the second request replaced the name before the first one used it. When requests arrive one at a time, every greeting is right, which is why such bugs often reach production. Spring doesn't make a singleton safe to use from several threads, so that remains your responsibility. The usual solution is to keep the bean stateless: pass the name as a parameter, and use fields only for dependencies and for settings that never change.

@@ -4,74 +4,108 @@ Other programs depend on your controllers. A website, a mobile app and another t
 
 ## From a request to a method
 
-A hiking club offers its trails through an API. A client can add a trail, look one up by its id, and search by length. The example starts the application and calls it over HTTP, as another program would.
+A hiking club offers its trails through an API. A client can add a trail, look one up by its id, and search by length. The controller only deals with HTTP, and leaves the work to `TrailService`, which stores the trails.
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+```java TrailController.java
+import java.net.URI;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestClient;
-import java.net.URI;
+
+@RestController
+@RequestMapping("/trails")
+public class TrailController {
+    private final TrailService trails;
+
+    public TrailController(TrailService trails) {
+        this.trails = trails;
+    }
+
+    @PostMapping
+    public ResponseEntity<Trail> create(@RequestBody NewTrail request) {
+        Trail trail = trails.add(request);
+        URI url = URI.create("/trails/" + trail.id());
+        return ResponseEntity.created(url).body(trail);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<Trail> find(@PathVariable long id) {
+        return ResponseEntity.of(trails.find(id));
+    }
+
+    @GetMapping
+    public List<Trail> list(@RequestParam(defaultValue = "100") int maxKm) {
+        return trails.upTo(maxKm);
+    }
+}
+```
+
+```java NewTrail.java
+public record NewTrail(String name, int km) {}
+```
+
+```java Trail.java
+public record Trail(long id, String name, int km) {}
+```
+
+```java hidden
 import java.util.*;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.atomic.AtomicLong;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.stereotype.Service;
+import callers.Requests;
 
 @SpringBootApplication
 class TrailsApp {
     static void main(String[] args) {
-        try (var app = SpringApplication.run(TrailsApp.class, args)) {
-            var port = app.getEnvironment().getProperty("local.server.port");
-            var client = RestClient.create("http://localhost:" + port);
-
-            var created = client.post().uri("/trails")
-                .body(new NewTrail("Ridge Walk", 12))
-                .retrieve()
-                .toBodilessEntity();
-            IO.println(created.getStatusCode());
-            IO.println(created.getHeaders().getLocation());
-            IO.println(client.get().uri("/trails/1").retrieve().body(String.class));
-            IO.println(client.get().uri("/trails?maxKm=5").retrieve().body(String.class));
+        try (var requests = Requests.to(TrailsApp.class)) {
+            requests.post("/trails", """
+                {"name":"Ridge Walk","km":12}""");
+            requests.get("/trails/1");
+            requests.get("/trails/7");
+            requests.get("/trails?maxKm=5");
         }
     }
 }
 
-record NewTrail(String name, int km) {}
-record Trail(long id, String name, int km) {}
-
-@RestController
-@RequestMapping("/trails")
-class TrailController {
+@Service
+class TrailService {
     private final Map<Long, Trail> trails = new ConcurrentSkipListMap<>();
     private final AtomicLong lastId = new AtomicLong();
 
-    @PostMapping
-    ResponseEntity<Trail> create(@RequestBody NewTrail request) {
-        var trail = new Trail(lastId.incrementAndGet(), request.name(), request.km());
-        trails.put(trail.id(), trail);
-        var address = URI.create("/trails/" + trail.id());
-        return ResponseEntity.created(address).body(trail);
+    Trail add(NewTrail trail) {
+        var added = new Trail(lastId.incrementAndGet(), trail.name(), trail.km());
+        trails.put(added.id(), added);
+        return added;
     }
 
-    @GetMapping("/{id}")
-    ResponseEntity<Trail> find(@PathVariable long id) {
-        return ResponseEntity.ofNullable(trails.get(id));
+    Optional<Trail> find(long id) {
+        return Optional.ofNullable(trails.get(id));
     }
 
-    @GetMapping
-    List<Trail> list(@RequestParam(defaultValue = "100") int maxKm) {
-        return trails.values().stream()
-            .filter(trail -> trail.km() <= maxKm)
-            .toList();
+    List<Trail> upTo(int km) {
+        return trails.values().stream().filter(trail -> trail.km() <= km).toList();
     }
 }
 ```
 
 ```output
-201 CREATED
-/trails/1
-{"id":1,"name":"Ridge Walk","km":12}
-[]
+POST /trails {"name":"Ridge Walk","km":12}
+  201 Created
+  Location: /trails/1
+  {"id":1,"name":"Ridge Walk","km":12}
+
+GET /trails/1
+  200 OK
+  {"id":1,"name":"Ridge Walk","km":12}
+
+GET /trails/7
+  404 Not Found
+
+GET /trails?maxKm=5
+  200 OK
+  []
 ```
 
 Every request first reaches one servlet, the **`DispatcherServlet`**. It finds the method whose annotation matches, reads the arguments out of the request and calls it. `@RestController` tells Spring that the return value is the body of the response, and a library called Jackson converts it to JSON.
@@ -84,7 +118,7 @@ An annotation on each argument says where it comes from:
 
 `NewTrail` is a **DTO**, a data transfer object, which is a type that describes only what goes over the network. Keep it separate from the entity that you store in the database. If you accept the entity itself, a client can set columns that you never meant to expose, and renaming a column breaks everyone who calls you.
 
-The last request searches for trails of up to 5 km and finds none. The answer is an empty list with status 200, because an empty result is a valid answer to a search. If a client asks for a single trail that doesn't exist, there's no resource at that URL, so the answer is 404. `ResponseEntity.ofNullable` returns that when it's given `null`.
+The last request searches for trails of up to 5 km and finds none. Its answer is an empty list with status 200, because an empty result is a valid answer to a search. Trail 7 is different. There's no resource at that URL, so the answer is 404. `find` returns an `Optional`, and `ResponseEntity.of` turns an empty one into that 404.
 
 ## Choose the status code
 
@@ -120,7 +154,7 @@ A `PUT` goes to the URL of the resource itself, such as `/trails/1`, so repeatin
 
 ## Keep the controller thin
 
-A controller should only read the request and choose the response. The rules of the business belong in a service that knows nothing about HTTP, so that you can test them without a web request, and call them from somewhere else, such as a scheduled job. The example keeps its trails in a map to stay short. In a real application, the controller would call a service, and the service would call a repository.
+A controller should only read the request and choose the response. The rules of the business belong in a service that knows nothing about HTTP, so that you can test them without a web request, and call them from somewhere else, such as a scheduled job. That's why `TrailController` receives a `TrailService` in its constructor and only knows its methods. The service would in turn call a repository, which talks to the database.
 
 ## Explain it
 

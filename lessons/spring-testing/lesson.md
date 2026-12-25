@@ -8,65 +8,70 @@ Most of your rules don't need Spring at all. When a service gets what it needs t
 
 `@WebMvcTest` is the slice for controllers. It starts one controller and the parts of Spring that handle its requests, without services or a database. The controller in this example shows the paintings of a museum, and the test gives it a collection that knows only painting 1:
 
-```java
-import static org.assertj.core.api.Assertions.assertThat;
+```java Painting.java
+public record Painting(String title, int year) {}
+```
 
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.http.HttpStatus;
-import org.springframework.test.context.bean.override.convention.TestBean;
-import org.springframework.test.web.servlet.assertj.MockMvcTester;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
+```java Paintings.java
+import java.util.Optional;
 
-@SpringBootApplication
-class MuseumApp {}
-
-record Painting(String title, int year) {}
-
-interface Paintings {
-    Painting find(int id);
+public interface Paintings {
+    Optional<Painting> find(int id);
 }
+```
+
+```java PaintingController.java
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
-class PaintingController {
+public class PaintingController {
     private final Paintings paintings;
 
-    PaintingController(Paintings paintings) {
+    public PaintingController(Paintings paintings) {
         this.paintings = paintings;
     }
 
     @GetMapping("/paintings/{id}")
-    Painting show(@PathVariable int id) {
-        var painting = paintings.find(id);
-        if (painting == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
-        return painting;
+    public ResponseEntity<Painting> show(@PathVariable int id) {
+        return ResponseEntity.of(paintings.find(id));
     }
 }
+```
+
+```java PaintingControllerTest.java
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Optional;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.context.bean.override.convention.TestBean;
+import org.springframework.test.web.servlet.assertj.MockMvcTester;
 
 @WebMvcTest(PaintingController.class)
 class PaintingControllerTest {
     @Autowired
-    MockMvcTester browser;
+    MockMvcTester mvc;
 
     @TestBean
     Paintings paintings;
 
     /** Spring puts what this returns in the place of the real bean. */
     static Paintings paintings() {
-        return id -> id == 1 ? new Painting("The Harbor", 1887) : null;
+        var harbor = new Painting("The Harbor", 1887);
+        return id -> id == 1 ? Optional.of(harbor) : Optional.empty();
     }
 
     @Test
     void answers404ForAnUnknownOne() {
-        assertThat(browser.get().uri("/paintings/2")).hasStatus(HttpStatus.NOT_FOUND);
+        assertThat(mvc.get().uri("/paintings/2")).hasStatus(HttpStatus.NOT_FOUND);
     }
 
     @Test
     void showsAPaintingAsJson() {
-        assertThat(browser.get().uri("/paintings/1"))
+        assertThat(mvc.get().uri("/paintings/1"))
             .hasStatusOk()
             .bodyJson()
             .isEqualTo("{\"title\": \"The Harbor\", \"year\": 1887}");
@@ -74,9 +79,16 @@ class PaintingControllerTest {
 
     @Test
     void wantsANumber() {
-        assertThat(browser.get().uri("/paintings/first")).hasStatus(HttpStatus.BAD_REQUEST);
+        assertThat(mvc.get().uri("/paintings/first")).hasStatus(HttpStatus.BAD_REQUEST);
     }
 }
+```
+
+```java hidden
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+class MuseumApp {}
 ```
 
 ```output
@@ -93,37 +105,40 @@ No server was started. `MockMvcTester` hands each request directly to Spring. Th
 
 If you add `@Transactional` to a test, Spring rolls back whatever the test did, so the next one starts with a clean database. That's convenient, but it can hide a real bug. In this club, every player needs a different nickname, and the database enforces it with a unique column:
 
-```java
-import static org.junit.jupiter.api.Assertions.*;
-
+```java Player.java
 import jakarta.persistence.*;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.dao.DataIntegrityViolationException;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.transaction.annotation.Transactional;
-
-@SpringBootApplication
-class ClubApp {}
 
 @Entity
-class Player {
+public class Player {
     @Id
     @GeneratedValue
-    Long id;
+    private Long id;
+
     @Column(unique = true)
-    String nickname;
+    private String nickname;
 
     protected Player() {}
 
-    Player(String nickname) {
+    public Player(String nickname) {
         this.nickname = nickname;
     }
 }
+```
 
-interface PlayerRepository extends JpaRepository<Player, Long> {}
+```java PlayerRepository.java
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface PlayerRepository extends JpaRepository<Player, Long> {}
+```
+
+```java PlayerRepositoryTest.java
+import static org.junit.jupiter.api.Assertions.*;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.transaction.annotation.Transactional;
 
 @SpringBootTest
 @Transactional
@@ -149,6 +164,13 @@ class PlayerRepositoryTest {
         assertEquals(0, players.count());
     }
 }
+```
+
+```java hidden
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+class ClubApp {}
 ```
 
 ```output

@@ -15,38 +15,45 @@ The application can therefore contain sensible defaults, and one server can stil
 
 Settings that belong together can be read into one record with `@ConfigurationProperties`. The application in this example synchronizes files. It gets its first two settings from the command line, and the third one from a default:
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
-import org.springframework.boot.context.properties.bind.DefaultValue;
+```java SyncSettings.java
 import java.time.Duration;
 import java.util.List;
-
-@SpringBootApplication
-@ConfigurationPropertiesScan
-class SyncApp {
-    static void main(String[] args) {
-        String[] fromTheCommandLine = {"--sync.max-files=50", "--sync.folders=photos,notes"};
-        try (var app = SpringApplication.run(SyncApp.class, fromTheCommandLine)) {
-            IO.println(app.getBean(SyncSettings.class));
-        }
-    }
-}
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
 
 @ConfigurationProperties("sync")
-record SyncSettings(
+public record SyncSettings(
     int maxFiles,
     List<String> folders,
     @DefaultValue("30s") Duration timeout) {}
 ```
 
-```output
-SyncSettings[maxFiles=50, folders=[photos, notes], timeout=PT30S]
+```java hidden
+import callers.Calls;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
+
+@SpringBootApplication
+@ConfigurationPropertiesScan
+class SyncApp {
+    static void main() {
+        String[] args = {"--sync.max-files=50", "--sync.folders=photos,notes"};
+        Calls.show("java -jar sync.jar " + String.join(" ", args), () -> {
+            try (var app = SpringApplication.run(SyncApp.class, args)) {
+                return app.getBean(SyncSettings.class);
+            }
+        });
+    }
+}
 ```
 
-Spring converted the text into a number, a list and a `Duration`, and it matched `max-files` to `maxFiles`. As an environment variable, the same setting is called `SYNC_MAXFILES`.
+```output
+java -jar sync.jar --sync.max-files=50 --sync.folders=photos,notes
+  SyncSettings[maxFiles=50, folders=[photos, notes], timeout=PT30S]
+```
+
+Spring converted the text into a number, a list and a `Duration`, and it matched `max-files` to `maxFiles`. It finds the record because the application class is annotated with `@ConfigurationPropertiesScan`. As an environment variable, the same setting is called `SYNC_MAXFILES`.
 
 For a single setting, `@Value("${sync.max-files}")` works as well. A record keeps the names in one place, and a test can create one with `new`. It can also contain validation rules. If you add `@Validated`, the application doesn't start with a setting that breaks one, so you find the mistake during the release and not when the first customer runs into it.
 
@@ -54,48 +61,65 @@ For a single setting, `@Value("${sync.max-files}")` works as well. A record keep
 
 A **profile** is a name for a set of circumstances, such as `dev` or `prod`. The active profile can select a settings file, and it can decide which beans exist. In this example, the application sends real emails only in production, so that a developer can't email a customer by mistake:
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+```java Mailer.java
+public interface Mailer {
+    void send(String text);
+}
+```
+
+```java SmtpMailer.java
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
+
+@Component
+@Profile("prod")
+public class SmtpMailer implements Mailer {
+    @Override
+    public void send(String text) {
+        IO.println("sent: " + text); // stands in for a mail server
+    }
+}
+```
+
+```java LoggingMailer.java
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Component;
+
+@Component
+@Profile("!prod")
+public class LoggingMailer implements Mailer {
+    @Override
+    public void send(String text) {
+        IO.println("only logged: " + text);
+    }
+}
+```
+
+```java hidden
+import callers.Calls;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 class PostApp {
     static void main(String[] args) {
         try (var app = SpringApplication.run(PostApp.class, "--spring.profiles.active=prod")) {
-            IO.println(app.getBean(Mailer.class).send("Welcome!"));
+            var mailer = app.getBean(Mailer.class);
+            Calls.show("Profile prod: mailer.send(\"Welcome!\")", () -> mailer.send("Welcome!"));
         }
         try (var app = SpringApplication.run(PostApp.class)) {
-            IO.println(app.getBean(Mailer.class).send("Welcome!"));
+            var mailer = app.getBean(Mailer.class);
+            Calls.show("No profile: mailer.send(\"Welcome!\")", () -> mailer.send("Welcome!"));
         }
-    }
-}
-
-interface Mailer {
-    String send(String text);
-}
-
-@Component
-@Profile("prod")
-class RealMailer implements Mailer {
-    public String send(String text) {
-        return "sent for real: " + text;
-    }
-}
-
-@Component
-@Profile("!prod")
-class PretendMailer implements Mailer {
-    public String send(String text) {
-        return "only logged: " + text;
     }
 }
 ```
 
 ```output
-sent for real: Welcome!
-only logged: Welcome!
+Profile prod: mailer.send("Welcome!")
+  sent: Welcome!
+No profile: mailer.send("Welcome!")
+  only logged: Welcome!
 ```
 
 Keep profiles for a few large differences like this one. If only a value differs, an ordinary setting is enough, and every extra profile is another variant of the application that you'd have to test.
