@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { readFileSync } from 'node:fs';
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import type { ProgressUpdate } from '../../shared/progress.ts';
@@ -23,6 +23,9 @@ import { App } from './App.tsx';
 import { expectNoAxeViolations } from './test/axe.ts';
 import { goTo } from './test/goTo.ts';
 import { guessLine } from './test/guessLine.ts';
+
+// Showing a page for the first time can take over a second on a busy machine.
+configure({ asyncUtilTimeout: 5_000 });
 
 // Loading a page for the first time can outlast the wait for its heading on a busy machine.
 beforeAll(async () => {
