@@ -1,5 +1,4 @@
 import { providerNames, signInPaths, type Provider } from '../../../shared/signIn.ts';
-import { GoogleLogo } from './GoogleLogo.tsx';
 
 interface SignInButtonsProps {
   providers: readonly Provider[];
@@ -19,7 +18,8 @@ export function SignInButtons({ providers, page }: SignInButtonsProps) {
           formAction={signInPaths[provider]}
           className={`button button--${provider === 'google' ? 'google' : 'quiet'}`}
         >
-          {provider === 'google' && <GoogleLogo />}
+          {/* Google's rules ask for its logo on the button. A file, so other pages don't download it. */}
+          {provider === 'google' && <img src="/google-logo.svg" alt="" width="20" height="20" />}
           Sign in with {providerNames[provider]}
         </button>
       ))}

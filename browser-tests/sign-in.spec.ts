@@ -16,6 +16,8 @@ test('offers both ways to sign in from a menu that works with the keyboard', asy
 
   await opener.press('Enter');
   await expect(google).toBeInViewport({ ratio: 1 });
+  // The browser gives a picture a size only once it has loaded.
+  await expect(google.locator('img')).not.toHaveJSProperty('naturalWidth', 0);
   await expectNoAxeViolations(page);
   await page.keyboard.press('Tab');
   await expect(github).toBeFocused();
