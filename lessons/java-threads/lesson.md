@@ -1,4 +1,4 @@
-> A **thread** is an independent path of execution inside a program, and all threads share the same objects. A **race condition** is when the result depends on which thread gets there first, because they use the same data without coordinating and at least one of them changes it.
+> A **thread** is an independent path of execution inside a program, and all threads share the same objects. A **race condition** is a bug in which the result depends on which thread gets there first, because they use the same data without coordinating and at least one of them changes it.
 
 Even if you never start a thread yourself, your code probably runs on several. A web server handles many requests at the same time, and may run the same method on the same object for two of them at once. Code that's correct for one visitor can then lose an order when two arrive together.
 
