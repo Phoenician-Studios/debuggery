@@ -6,19 +6,19 @@ However, reproducing an issue isn't always as simple as following a customer's r
 
 ## Start with the bug report
 
-Most investigations begin with someone else's description of the problem, so the quality of that description directly affects how quickly you can reproduce it. A useful report has three parts:
+Most investigations begin with someone else's description of the problem, so the quality of that description directly affects how quickly you can reproduce it. A useful report has three parts. The example here comes from a fitness app that shows how many minutes you take, on average, to run a kilometer.
 
-| Part               | What it describes                     | Example                                   |
-| ------------------ | ------------------------------------- | ----------------------------------------- |
-| Steps to reproduce | The actions taken, and the data used  | Signed up today and opened "My running"   |
-| Expected result    | The correct behavior                  | A pace, or a note that there are no runs  |
-| Actual result      | The behavior observed, quoted exactly | "Your average pace is NaN minutes per km" |
+| Part               | What it describes                     | Example                                         |
+| ------------------ | ------------------------------------- | ----------------------------------------------- |
+| Steps to reproduce | The actions taken, and the data used  | Created an account today and opened "My runs"   |
+| Expected result    | The correct behavior                  | A message that there are no runs to average yet |
+| Actual result      | The behavior observed, quoted exactly | "Your average is NaN minutes per km"            |
 
 If a part is missing, ask for it before you start reading code. Without the expected result, you can't tell a bug from a misunderstanding of the feature, and without the exact wording of the actual result, you can't be sure that the failure you reproduce is the one that was reported.
 
 ## Recreate the same conditions
 
-The report above comes from a running app. This is the function that calculates the average pace, called with the kind of input its author would naturally have tried:
+This is the function that calculates the average in that report, called with the kind of input its author would naturally have tried:
 
 ```ts
 interface Run {
@@ -48,7 +48,7 @@ console.log(
 6.4
 ```
 
-The result is correct, but it says nothing about the reported problem, because the conditions are different. The customer signed up today, so their list of runs is empty. To recreate that situation, add this line to the example and run it:
+The result is correct, but it says nothing about the reported problem, because the conditions are different. The customer created their account today, so their list of runs is empty. To recreate that situation, add this line to the example and run it:
 
 `console.log(minutesPerKm([]));`
 
