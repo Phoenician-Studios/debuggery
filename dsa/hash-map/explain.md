@@ -5,11 +5,11 @@ Answer out loud before you open the points: **how does a hash map find a value w
 <details>
 <summary>What a good answer covers</summary>
 
-- It turns the key into a number, the hash, and uses that to pick a slot in an array. That's O(1) on average.
-- Two keys can get the same slot, which is a collision. The map keeps a short list in each slot, or tries the next slot, and compares the keys themselves.
-- It's O(n) when many keys land in the same place, because of a poor hash or a map that's too full.
-- To stay fast, it grows when the load factor passes a limit. That moves nearly every entry, so this one add is O(n).
+- It turns the key into a number, the hash, and uses that to select a slot in an array. That's O(1) on average.
+- Two keys can get the same slot, which is called a collision. The map keeps a short list in each slot, or tries the next slot, and compares the keys themselves.
+- It's O(n) when many keys end up in the same place, because of a poor hash or a map that's too full.
+- To stay fast, it grows when the load factor passes a limit. That puts every entry in again, so this one add is O(n).
 - Equal keys need equal hashes, and a key mustn't change while it's in the map.
-- It can't give you keys in order, or the ones between two values. A balanced search tree can.
+- It can't give you the keys in sorted order, or the ones between two values. A balanced search tree can.
 
 </details>

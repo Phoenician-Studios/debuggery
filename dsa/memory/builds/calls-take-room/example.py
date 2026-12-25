@@ -11,9 +11,9 @@ def total(start: int, depth: int) -> int:
 
 
 added = total(0, 1)
-print(f"Recursion: {added}, {deepest} calls deep")
+print(f"Recursion: total {added}, {deepest} calls deep")
 
 running = 0
 for price in prices:
     running += price
-print(f"Loop: {running}, 1 call deep")
+print(f"Loop: total {running}, 1 call deep")

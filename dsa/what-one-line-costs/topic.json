@@ -4,12 +4,12 @@
   "order": 6,
   "depth": "everyday",
   "title": "What built-in methods cost",
-  "summary": "The price of the methods you use every day.",
-  "minutes": 9,
+  "summary": "What the methods you use every day do behind a single call.",
+  "minutes": 10,
   "problems": [],
   "builds": [
-    { "id": "take-from-the-front", "title": "Take from the front, or move a marker" },
-    { "id": "join-text", "title": "Join text bit by bit, or once" }
+    { "id": "take-from-the-front", "title": "Cut off the first item, or move a position" },
+    { "id": "join-text", "title": "Join strings one by one, or all at once" }
   ],
   "costs": []
 }

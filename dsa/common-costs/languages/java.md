@@ -1,20 +1,20 @@
-An `int` holds up to about 2.1 billion. With 100,000 items, n × n is already past that, and the number wraps around with no error. Your loop counter isn't safe either. Use `long` for anything that counts pairs or combinations.
+An `int` in Java can hold numbers up to about 2.1 billion. With 100,000 items, n × n is already larger, and the result wraps around without an error. A loop counter has the same problem, so use `long` for everything that counts pairs or combinations:
 
 ```java
 void main() {
     int items = 100_000;
-    IO.println(items * items);
-    IO.println((long) items * items);
-    IO.println(1 << 31);
+    IO.println("As an int: " + items * items);
+    IO.println("As a long: " + (long) items * items);
+    IO.println("Converted too late: " + (long) (items * items));
 }
 ```
 
 ```output
-1410065408
-10000000000
--2147483648
+As an int: 1410065408
+As a long: 10000000000
+Converted too late: 1410065408
 ```
 
-`(long) items * items` turns the first number into a `long` before multiplying. `(long) (items * items)` is too late, because the multiplication inside the parentheses has already overflowed. `Math.multiplyExact` throws an exception when the result doesn't fit.
+`(long) items * items` converts the first number before it multiplies. In the last line, the multiplication inside the parentheses has already overflowed. If you'd rather have an exception than a wrong number, use `Math.multiplyExact`.
 
-As a rough guide, expect something like a hundred million simple steps a second, and often more. That makes O(n²) with 10,000 items about a second.
+As a rough guide, plan with a hundred million simple steps a second. O(n²) with 10,000 items then takes about a second. A loop that only compares numbers can be ten times as fast as that, but most steps do more.

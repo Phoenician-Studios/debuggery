@@ -1,34 +1,46 @@
-`Array` is a dynamic array, and the engine does the growing for you. JavaScript has no plain fixed-size array for ordinary values, so the builds above use one and pretend it can't grow. The closest thing to a raw block is a typed array such as `Float64Array`. It holds numbers only, packed side by side, and its length never changes.
+`Array` is a dynamic array, and the engine makes it grow for you. JavaScript has no array with a fixed size for ordinary values, so the builds above use a normal one and never let it grow by itself.
+
+The closest thing to a plain block of memory is a typed array such as `Float64Array`. It holds only numbers, one next to the other, and if you create it as in this example, its length is fixed:
 
 ```ts
-const queue = ['b', 'c'];
-queue.push('d');
-queue.unshift('a');
-console.log(queue, queue.at(-1));
+const letters = ['b', 'c'];
+letters.push('d');
+letters.unshift('a');
+console.log(letters);
+console.log('Last:', letters.at(-1));
 
 const samples = new Float64Array(3);
 samples[0] = 1.5;
 samples[3] = 9;
-console.log(samples.length, samples[0], samples[3]);
+console.log('Length:', samples.length);
+console.log('Position 0:', samples[0]);
+console.log('Position 3:', samples[3]);
 ```
 
 ```output
-[ 'a', 'b', 'c', 'd' ] d
-3 1.5 undefined
+[ 'a', 'b', 'c', 'd' ]
+Last: d
+Length: 3
+Position 0: 1.5
+Position 3: undefined
 ```
 
-`push` and `pop` work at the end and are fast. `shift`, `unshift` and `splice` may have to move everything after them.
+The array of samples has no position 3, so the 9 is dropped without an error.
 
-Reading past the end gives `undefined` with no error. TypeScript still says the type is `string`, unless you turn on `noUncheckedIndexedAccess`.
+`push` and `pop` work at the end and are fast. `shift`, `unshift` and `splice` may have to move everything that comes after.
 
-`new Array(3)` makes three empty slots, which `map` and `forEach` skip. Fill them first, or use `Array.from`.
+If you read past the end of any array, you get `undefined` and no error. TypeScript still says that the value is a `string`, unless the setting `noUncheckedIndexedAccess` is on.
+
+`new Array(3)` creates three empty slots, and `map` and `forEach` skip those. To create an array with a value in every slot, use `Array.from`:
 
 ```ts
 const skipped = new Array<number>(3).map(() => 7);
 const filled = Array.from({ length: 3 }, () => 7);
-console.log(skipped.includes(7), filled);
+console.log('Values set by map:', Object.keys(skipped).length);
+console.log('Values set by Array.from:', Object.keys(filled).length);
 ```
 
 ```output
-false [ 7, 7, 7 ]
+Values set by map: 0
+Values set by Array.from: 3
 ```

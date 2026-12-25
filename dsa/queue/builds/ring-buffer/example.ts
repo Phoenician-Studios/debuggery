@@ -42,13 +42,13 @@ class RingQueue<T> {
 
 const jobs = new RingQueue<string>();
 for (const job of ['A', 'B', 'C', 'D']) jobs.enqueue(job);
-console.log(jobs.slots());
+console.log(`Slots: ${jobs.slots()}`);
 
 console.log(`Took ${jobs.dequeue()} and ${jobs.dequeue()}`);
 jobs.enqueue('E');
-console.log(jobs.slots());
+console.log(`Slots: ${jobs.slots()}`);
 
 jobs.enqueue('F');
 jobs.enqueue('G');
-console.log(jobs.slots());
+console.log(`Slots: ${jobs.slots()}`);
 console.log(`Next is ${jobs.dequeue()}, ${jobs.length} left`);

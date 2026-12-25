@@ -14,5 +14,5 @@ function combinations(size: number): number {
 }
 
 for (const size of [5, 10, 20]) {
-  console.log(`${size}: ${pairs(size)} pairs, ${combinations(size)} combinations`);
+  console.log(`${size} items: ${pairs(size)} pairs, ${combinations(size)} combinations`);
 }

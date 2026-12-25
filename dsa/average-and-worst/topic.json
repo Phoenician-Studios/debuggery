@@ -5,11 +5,11 @@
   "depth": "everyday",
   "title": "Worst, average and amortized cost",
   "summary": "Three answers to “how slow is it?”",
-  "minutes": 8,
+  "minutes": 9,
   "problems": [],
   "builds": [
-    { "id": "luck", "title": "The same code on different days" },
-    { "id": "slow-now-and-then", "title": "Slow now and then" }
+    { "id": "luck", "title": "The best, worst and average case" },
+    { "id": "slow-now-and-then", "title": "Amortized cost: a dynamic array that grows" }
   ],
   "costs": []
 }

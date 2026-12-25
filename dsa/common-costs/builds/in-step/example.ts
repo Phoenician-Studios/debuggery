@@ -4,5 +4,5 @@ function sortingSteps(size: number): number {
 }
 
 for (const size of [8, 64, 1024]) {
-  console.log(`${size}: ${size} or ${sortingSteps(size)} steps`);
+  console.log(`${size} items: ${size} steps for O(n), ${sortingSteps(size)} for O(n log n)`);
 }

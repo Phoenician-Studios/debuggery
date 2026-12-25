@@ -5,7 +5,7 @@
   "title": "Hash maps",
   "summary": "Look something up by its key, without searching.",
   "terms": ["hash table", "collision", "separate chaining", "open addressing", "linear probing"],
-  "minutes": 12,
+  "minutes": 13,
   "problems": ["duplicate-contacts", "popular-tags", "recent-thumbnails"],
   "builds": [
     {
@@ -24,19 +24,19 @@
       "why": "The hash takes you to the right slot, and few keys share one."
     },
     {
-      "operation": "The same, on a very bad day",
+      "operation": "The same, in the worst case",
       "costs": ["O(n)", "O(n)"],
-      "why": "If every key lands in the same place, you're back to searching a list."
+      "why": "If every key ends up in the same place, you have to search all of them, as in a list."
     },
     {
       "operation": "Find a key by its value",
       "costs": ["O(n)", "O(n)"],
-      "why": "The hash only works from the key, so you check every entry."
+      "why": "The hash is calculated from the key, so a value doesn't tell you where to look."
     },
     {
       "operation": "Go through all entries",
       "costs": ["O(n)", "O(n)"],
-      "why": "You also pass the empty slots, and their number stays in step with the entries."
+      "why": "You also pass the empty slots, and their number grows with the number of entries."
     }
   ]
 }

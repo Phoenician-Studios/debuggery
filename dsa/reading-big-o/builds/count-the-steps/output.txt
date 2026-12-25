@@ -1,3 +1,3 @@
-10 guests: 10 looks, 45 pairs
-20 guests: 20 looks, 190 pairs
-40 guests: 40 looks, 780 pairs
+10 guests: 10 greetings, 45 introductions
+20 guests: 20 greetings, 190 introductions
+40 guests: 40 greetings, 780 introductions

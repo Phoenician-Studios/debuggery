@@ -6,6 +6,6 @@ int halvings(int size) {
 
 void main() {
     for (int size : new int[] {1000, 2000, 1_000_000}) {
-        IO.println(size + ": 1 step or " + halvings(size) + " halvings");
+        IO.println(size + " items: 1 step for O(1), " + halvings(size) + " for O(log n)");
     }
 }

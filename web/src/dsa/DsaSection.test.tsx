@@ -156,7 +156,9 @@ describe('a topic', () => {
     const example = await codeNamed('Two stacks, in TypeScript');
     await userEvent.click(within(example).getByRole('button', { name: 'Run it' }));
     expect(await within(example).findByText('Your run prints')).toBeInTheDocument();
-    expect(within(example).getByRole('status')).toHaveTextContent('Pouring 3 Answering Ana');
+    expect(within(example).getByRole('status')).toHaveTextContent(
+      'Moving 3 to the other stack Answering Ana',
+    );
   });
 
   it('points from its costs to Big O', async () => {

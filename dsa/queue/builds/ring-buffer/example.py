@@ -41,13 +41,13 @@ class RingQueue[T]:
 jobs = RingQueue[str]()
 for job in ["A", "B", "C", "D"]:
     jobs.enqueue(job)
-print(jobs.slots())
+print(f"Slots: {jobs.slots()}")
 
 print(f"Took {jobs.dequeue()} and {jobs.dequeue()}")
 jobs.enqueue("E")
-print(jobs.slots())
+print(f"Slots: {jobs.slots()}")
 
 jobs.enqueue("F")
 jobs.enqueue("G")
-print(jobs.slots())
+print(f"Slots: {jobs.slots()}")
 print(f"Next is {jobs.dequeue()}, {len(jobs)} left")
