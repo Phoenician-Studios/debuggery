@@ -129,7 +129,7 @@ Get the browser once with `pnpm test:browser:setup`, and run `pnpm build` before
 SITE_URL=https://debuggery.io pnpm test:browser
 ```
 
-`account.spec.ts` checks that a signed-in player's progress reaches the database and their other browsers. It makes up a player in the local database and gives the browser a session, so it needs no GitHub app and is skipped when `SITE_URL` is set. Signing in through GitHub itself is covered by the API's tests, with GitHub's answers made up.
+`account.spec.ts` checks that a signed-in player's progress reaches the database and their other browsers. It makes up a player in the local database and gives the browser a session, so it needs no GitHub or Google app and is skipped when `SITE_URL` is set. Signing in through GitHub and Google is covered by the API's tests, with their answers made up.
 
 dev.debuggery.io asks for a Cloudflare sign-in, so the tests can't open it. A failure leaves a screenshot and a trace in `test-results/`. In CI they're in the `playwright-report` artifact of the run.
 
@@ -220,7 +220,7 @@ The pages are static files, served as Cloudflare Workers static assets, which co
 
 `main` and `production` are protected: every change needs a pull request with `web`, `lessons` and `levels` passing. [0004](docs/adr/0004-dev-site-and-a-production-branch.md) explains why there are two sites.
 
-Each site also has a small API under `/api`, with a D1 database of its own, for saving players' progress. Only `/api` runs code, and it's on the free plan too. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs. The browser always keeps its own copy of the progress, and the two are brought together when the game opens, when something is solved and when the connection comes back (`web/src/progress-sync/`). The API only accepts ids it finds in `progress-catalog.json`, which `pnpm build` writes, so a new Level or Problem needs no extra step.
+Each site also has a small API under `/api`, with a D1 database of its own, for saving players' progress. Only `/api` runs code, and it's on the free plan too. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs, and [0043](docs/adr/0043-players-can-sign-in-with-google.md) adds Google. The browser always keeps its own copy of the progress, and the two are brought together when the game opens, when something is solved and when the connection comes back (`web/src/progress-sync/`). The API only accepts ids it finds in `progress-catalog.json`, which `pnpm build` writes, so a new Level or Problem needs no extra step.
 
 To set them up from nothing, sign in to the debuggery Cloudflare account, open Workers & Pages, choose Create, then Import a repository. Do it once for each site:
 
@@ -233,7 +233,7 @@ To set them up from nothing, sign in to the debuggery Cloudflare account, open W
 | Custom domain         | `debuggery.io`               | `dev.debuggery.io`    |
 | Enable Preview Builds | Off                          | Off                   |
 
-The branch settings are under Settings > Build > Branch control. The names have to match `wrangler.jsonc`. That file also turns off the `workers.dev` addresses Cloudflare would otherwise give each site and each version, so a site answers only at its own domain. Signing in needs two secrets, covered below. The Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
+The branch settings are under Settings > Build > Branch control. The names have to match `wrangler.jsonc`. That file also turns off the `workers.dev` addresses Cloudflare would otherwise give each site and each version, so a site answers only at its own domain. Signing in needs two secrets for GitHub and two for Google, covered below. The Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
 
 The deploy commands apply any new database migrations first. That needs D1 Edit on the build's API token, which the token Cloudflare creates already has.
 
@@ -245,13 +245,24 @@ Cloudflare adds its Web Analytics script to both sites by itself, so it isn't in
 
 ### Signing in with GitHub
 
-Each site has a GitHub OAuth app of its own. Until a site has both secrets, its sign-in button stays hidden and everything else works.
+Each site has a GitHub OAuth app of its own. Until a site has both secrets, its button for GitHub stays hidden and everything else works.
 
 1. On GitHub, open the organization's Settings > Developer settings > OAuth Apps and choose New OAuth app.
 2. Set the homepage to the site's address, and the callback URL to that address followed by `/api/sign-in/callback`.
 3. In Cloudflare, open that site's Worker, then Settings > Variables and Secrets. Add the app's client id as the secret `GITHUB_CLIENT_ID` and a client secret as `GITHUB_CLIENT_SECRET`. Use type Secret for both, because a deploy removes plain variables that aren't in `wrangler.jsonc`.
 
 To try it on your own machine, make a third app for `http://localhost:8787`, put the same two names in `.dev.vars` (never committed), then run `pnpm build` and `pnpm preview:api`.
+
+### Signing in with Google
+
+This works the same way, with a Google OAuth client for each site and a button that stays hidden until the site has both secrets. A site with GitHub and Google offers a choice of the two.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/auth/overview), open Google Auth Platform in the project for Debuggery. Name the app, and choose the audience External. Add no scopes: the site asks for `openid` and `profile`, which need no review.
+2. Under Audience, choose Publish app. Until then only the test users listed there can sign in.
+3. Under Clients, create a client of type Web application. Set its redirect URI to the site's address followed by `/api/sign-in/google/callback`.
+4. In Cloudflare, open that site's Worker, then Settings > Variables and Secrets. Add the client's id as `GOOGLE_CLIENT_ID` and its secret as `GOOGLE_CLIENT_SECRET`, both with type Secret.
+
+To try it on your own machine, make another client for `http://localhost:8787` and put the two names in `.dev.vars`.
 
 `web/public/_headers` says what a browser lets the site do: run its own scripts and Cloudflare's visitor count, and nothing from anywhere else. No other site can show it in a frame, and dev asks search engines to stay away. The browser tests fail when the policy blocks something the site needs. The code players write runs on the site's origin, so its script has a rule of its own that stops it from making requests. `pnpm build` fails if either rule is missing, and prints the hash to add when the script in `index.html` changes.
 

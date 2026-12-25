@@ -34,7 +34,7 @@ export function PrivacyDetails() {
         a minute. We don’t store the address.
       </p>
 
-      <h2>If you sign in with GitHub</h2>
+      <h2>If you sign in with GitHub or Google</h2>
       <p>We keep this in our database:</p>
       <dl className="privacy__data">
         {storedData.map(({ what, why }) => (
@@ -45,8 +45,9 @@ export function PrivacyDetails() {
         ))}
       </dl>
       <p>
-        We only ask GitHub for your public profile. We don’t store your email address, your photo,
-        your IP address, any code, notes or answers you write or which lessons you’ve read.
+        We only ask GitHub for your public profile, and Google for your basic one. If Google doesn’t
+        give us a first name, we keep the name it does give. We don’t store your email address, your
+        photo, your IP address, any code, notes or answers you write or which lessons you’ve read.
       </p>
       <p>
         One cookie keeps you signed in for up to 30 days after you last played. Another lasts up to
@@ -65,9 +66,9 @@ export function PrivacyDetails() {
       <h2>Who else sees it</h2>
       <p>
         We don’t sell or share your account or your progress. Cloudflare runs the site and the
-        database for us, so your requests pass through its servers, and GitHub knows that you signed
-        in here. Our own logs say which part of the site was used and whether it worked, but not by
-        whom.
+        database for us, so your requests pass through its servers, and GitHub or Google knows that
+        you signed in here. Our own logs say which part of the site was used and whether it worked,
+        but not by whom.
       </p>
       <p>
         Deleted data stays in the database’s backups for up to seven days. After that it’s gone.

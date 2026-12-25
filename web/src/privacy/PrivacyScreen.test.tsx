@@ -11,7 +11,7 @@ const theSwitch = vi.hoisted(() => ({ collectsCrashes: true }));
 vi.mock('../../../shared/crashSwitch.ts', () => theSwitch);
 
 const signedOut: Account = {
-  session: { signInAvailable: true, player: null },
+  session: { signInWith: ['github'], player: null },
   saveStatus: 'saved',
   storeVersion: 0,
   save: () => undefined,
@@ -22,7 +22,7 @@ const signedOut: Account = {
 const signedIn: Account = {
   ...signedOut,
   session: {
-    signInAvailable: true,
+    signInWith: ['github'],
     player: { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' },
   },
 };

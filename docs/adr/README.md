@@ -9,7 +9,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0003](0003-levels-live-on-a-galaxy-map.md)                 | Levels live on a galaxy map                                                      | Accepted, lock replaced by 0026 |
 | [0004](0004-dev-site-and-a-production-branch.md)            | `main` goes to a dev site, and a `production` branch goes to players             | Accepted                        |
 | [0005](0005-player-code-runs-in-the-browser.md)             | Code the player writes runs in their own browser                                 | Accepted                        |
-| [0006](0006-players-save-progress-with-github.md)           | Players can sign in with GitHub to save their progress                           | Accepted                        |
+| [0006](0006-players-save-progress-with-github.md)           | Players can sign in with GitHub to save their progress                           | Accepted, extended by 0040      |
 | [0007](0007-other-languages-in-lessons-run-in-ci.md)        | Lessons in other languages show code that CI ran                                 | Accepted                        |
 | [0008](0008-three-sections-and-pages-that-load-alone.md)    | Three sections, and pages that load alone                                        | Accepted, menu replaced by 0018 |
 | [0009](0009-codebase-rounds-in-the-workbench.md)            | Codebase rounds live in the Workbench                                            | Proposed                        |
@@ -46,3 +46,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0040](0040-java-examples-can-have-several-files.md)        | A Java or Spring example can show the files of a project                         | Accepted                        |
 | [0041](0041-react-examples-show-files-steps-and-changes.md) | React examples show component files, the steps on the page and what changes      | Accepted                        |
 | [0042](0042-browser-examples-are-pages.md)                  | Examples about HTML and CSS are pages, and their results are measured            | Accepted                        |
+| [0043](0043-players-can-sign-in-with-google.md)             | Players can sign in with Google too                                              | Accepted                        |
