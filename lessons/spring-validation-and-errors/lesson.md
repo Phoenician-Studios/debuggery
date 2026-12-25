@@ -6,18 +6,21 @@ A form in the browser can prevent mistakes, but it can't protect the server, bec
 
 A restaurant takes bookings through an API. A booking needs a name and between 1 and 10 guests, and the largest free table tonight seats 6. The example shows the response to three bookings: one that's fine, one with a blank name and 0 guests, and one for 9 people.
 
-```java Booking.java
+```java NewBooking.java
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 
-public record Booking(@NotBlank String name, @Min(1) @Max(10) int guests) {}
+public record NewBooking(@NotBlank String name, @Min(1) @Max(10) int guests) {}
+```
+
+```java Booking.java
+public record Booking(int id, String name, int guests) {}
 ```
 
 ```java BookingController.java
 import jakarta.validation.Valid;
-import java.net.URI;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -29,9 +32,9 @@ public class BookingController {
     }
 
     @PostMapping("/bookings")
-    public ResponseEntity<Void> book(@Valid @RequestBody Booking booking) {
-        int id = bookings.book(booking);
-        return ResponseEntity.created(URI.create("/bookings/" + id)).build();
+    @ResponseStatus(HttpStatus.CREATED)
+    public Booking book(@Valid @RequestBody NewBooking request) {
+        return bookings.book(request);
     }
 }
 ```
@@ -45,11 +48,11 @@ public class BookingService {
     private static final int LARGEST_FREE_TABLE = 6;
     private final AtomicInteger lastId = new AtomicInteger();
 
-    public int book(Booking booking) {
-        if (booking.guests() > LARGEST_FREE_TABLE) {
-            throw new NoTableException(booking.guests());
+    public Booking book(NewBooking request) {
+        if (request.guests() > LARGEST_FREE_TABLE) {
+            throw new NoTableException(request.guests());
         }
-        return lastId.incrementAndGet();
+        return new Booking(lastId.incrementAndGet(), request.name(), request.guests());
     }
 }
 ```
@@ -108,17 +111,47 @@ class BookingApp {
 ```
 
 ```output
-POST /bookings {"name":"Mira","guests":2}
-  201 Created
-  Location: /bookings/1
+Request: POST /bookings
+Request body:
+  {
+    "name": "Mira",
+    "guests": 2
+  }
+Response status: 201 Created
+Response body:
+  {
+    "id": 1,
+    "name": "Mira",
+    "guests": 2
+  }
 
-POST /bookings {"name":" ","guests":0}
-  400 Bad Request
-  {"detail":"guests must be greater than or equal to 1, name must not be blank","status":400,"title":"Bad Request"}
+Request: POST /bookings
+Request body:
+  {
+    "name": " ",
+    "guests": 0
+  }
+Response status: 400 Bad Request
+Response body:
+  {
+    "detail": "guests must be greater than or equal to 1, name must not be blank",
+    "status": 400,
+    "title": "Bad Request"
+  }
 
-POST /bookings {"name":"Theo","guests":9}
-  409 Conflict
-  {"detail":"There's no table for 9","status":409,"title":"Conflict"}
+Request: POST /bookings
+Request body:
+  {
+    "name": "Theo",
+    "guests": 9
+  }
+Response status: 409 Conflict
+Response body:
+  {
+    "detail": "There's no table for 9",
+    "status": 409,
+    "title": "Conflict"
+  }
 ```
 
 The second booking breaks two of the rules, so Spring answers with a 400 and never calls the controller. The third one follows the rules, but the restaurant has no table for it, so the service throws an exception that becomes a 409.
@@ -133,7 +166,7 @@ The second booking breaks two of the rules, so Spring answers with a 400 and nev
 
 ## Accept only what callers may change
 
-`Booking` lists exactly what a request may contain. A record or class like this is called a **DTO**, a data transfer object. It's tempting to accept the class that you store in the database instead, because it already has all the fields. But then a caller can also send fields that your page never shows, such as `isAdmin` or `price`, and you might save them. This vulnerability is called **mass assignment**, and you prevent it by leaving those fields out of the DTO.
+`NewBooking` lists exactly what a request may contain. A record or class like this is called a **DTO**, a data transfer object. It's tempting to accept the class that you store in the database instead, because it already has all the fields. But then a caller can also send fields that your page never shows, such as `isAdmin` or `price`, and you might save them. This vulnerability is called **mass assignment**, and you prevent it by leaving those fields out of the DTO.
 
 ## Don't reveal how the application works
 

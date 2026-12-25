@@ -4,11 +4,19 @@ Other programs depend on your controllers. A website, a mobile app and another t
 
 ## From a request to a method
 
-A hiking club offers its trails through an API. A client can add a trail, look one up by its id, and search by length. The controller only deals with HTTP, and leaves the work to `TrailService`, which stores the trails.
+A hiking club offers its trails through an API. A trail has an id, a name and a length in kilometers. A client can add one, look one up by its id, and search by length. The controller only deals with HTTP. It leaves the work to `TrailService`, an ordinary class that stores the trails and isn't shown here.
+
+```java Trail.java
+public record Trail(long id, String name, int km) {}
+```
+
+```java NewTrail.java
+public record NewTrail(String name, int km) {}
+```
 
 ```java TrailController.java
-import java.net.URI;
 import java.util.List;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,10 +30,9 @@ public class TrailController {
     }
 
     @PostMapping
-    public ResponseEntity<Trail> create(@RequestBody NewTrail request) {
-        Trail trail = trails.add(request);
-        URI url = URI.create("/trails/" + trail.id());
-        return ResponseEntity.created(url).body(trail);
+    @ResponseStatus(HttpStatus.CREATED)
+    public Trail create(@RequestBody NewTrail request) {
+        return trails.add(request);
     }
 
     @GetMapping("/{id}")
@@ -38,14 +45,6 @@ public class TrailController {
         return trails.upTo(maxKm);
     }
 }
-```
-
-```java NewTrail.java
-public record NewTrail(String name, int km) {}
-```
-
-```java Trail.java
-public record Trail(long id, String name, int km) {}
 ```
 
 ```java hidden
@@ -91,20 +90,35 @@ class TrailService {
 ```
 
 ```output
-POST /trails {"name":"Ridge Walk","km":12}
-  201 Created
-  Location: /trails/1
-  {"id":1,"name":"Ridge Walk","km":12}
+Request: POST /trails
+Request body:
+  {
+    "name": "Ridge Walk",
+    "km": 12
+  }
+Response status: 201 Created
+Response body:
+  {
+    "id": 1,
+    "name": "Ridge Walk",
+    "km": 12
+  }
 
-GET /trails/1
-  200 OK
-  {"id":1,"name":"Ridge Walk","km":12}
+Request: GET /trails/1
+Response status: 200 OK
+Response body:
+  {
+    "id": 1,
+    "name": "Ridge Walk",
+    "km": 12
+  }
 
-GET /trails/7
-  404 Not Found
+Request: GET /trails/7
+Response status: 404 Not Found
 
-GET /trails?maxKm=5
-  200 OK
+Request: GET /trails?maxKm=5
+Response status: 200 OK
+Response body:
   []
 ```
 
@@ -127,7 +141,7 @@ Clients use the status code to decide what to do next, so an error that arrives 
 | Code | Name                  | Meaning                                                |
 | ---- | --------------------- | ------------------------------------------------------ |
 | 200  | OK                    | It worked, and the answer is in the body               |
-| 201  | Created               | A new resource exists, at the URL in `Location`        |
+| 201  | Created               | A new resource exists, and the body usually holds it   |
 | 204  | No Content            | It worked, and there's no body, such as after a delete |
 | 400  | Bad Request           | The request is malformed or breaks a rule              |
 | 401  | Unauthorized          | The caller isn't signed in, despite the name           |
@@ -137,6 +151,8 @@ Clients use the status code to decide what to do next, so an error that arrives 
 | 500  | Internal Server Error | The server failed, and the request may have been fine  |
 
 The first digit already says where the problem is. A 4xx means that it's in the request, and a 5xx means that it's in the server.
+
+With a 201, HTTP also recommends a `Location` header with the URL of the new resource, and `ResponseEntity.created(url)` sets it. Many APIs leave it out and return the resource with its id, as `create` does.
 
 ## Safe and idempotent methods
 

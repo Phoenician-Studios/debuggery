@@ -29,7 +29,6 @@ public record SyncSettings(
 ```
 
 ```java hidden
-import callers.Calls;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
@@ -39,18 +38,17 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 class SyncApp {
     static void main() {
         String[] args = {"--sync.max-files=50", "--sync.folders=photos,notes"};
-        Calls.show("java -jar sync.jar " + String.join(" ", args), () -> {
-            try (var app = SpringApplication.run(SyncApp.class, args)) {
-                return app.getBean(SyncSettings.class);
-            }
-        });
+        try (var app = SpringApplication.run(SyncApp.class, args)) {
+            IO.println("Command: java -jar sync.jar " + String.join(" ", args));
+            IO.println("Settings: " + app.getBean(SyncSettings.class));
+        }
     }
 }
 ```
 
 ```output
-java -jar sync.jar --sync.max-files=50 --sync.folders=photos,notes
-  SyncSettings[maxFiles=50, folders=[photos, notes], timeout=PT30S]
+Command: java -jar sync.jar --sync.max-files=50 --sync.folders=photos,notes
+Settings: SyncSettings[maxFiles=50, folders=[photos, notes], timeout=PT30S]
 ```
 
 Spring converted the text into a number, a list and a `Duration`, and it matched `max-files` to `maxFiles`. It finds the record because the application class is annotated with `@ConfigurationPropertiesScan`. As an environment variable, the same setting is called `SYNC_MAXFILES`.
@@ -105,21 +103,21 @@ class PostApp {
     static void main(String[] args) {
         try (var app = SpringApplication.run(PostApp.class, "--spring.profiles.active=prod")) {
             var mailer = app.getBean(Mailer.class);
-            Calls.show("Profile prod: mailer.send(\"Welcome!\")", () -> mailer.send("Welcome!"));
+            Calls.show("mailer.send(\"Welcome!\"), with the profile prod", () -> mailer.send("Welcome!"));
         }
         try (var app = SpringApplication.run(PostApp.class)) {
             var mailer = app.getBean(Mailer.class);
-            Calls.show("No profile: mailer.send(\"Welcome!\")", () -> mailer.send("Welcome!"));
+            Calls.show("mailer.send(\"Welcome!\"), without a profile", () -> mailer.send("Welcome!"));
         }
     }
 }
 ```
 
 ```output
-Profile prod: mailer.send("Welcome!")
-  sent: Welcome!
-No profile: mailer.send("Welcome!")
-  only logged: Welcome!
+Call: mailer.send("Welcome!"), with the profile prod
+  Printed: sent: Welcome!
+Call: mailer.send("Welcome!"), without a profile
+  Printed: only logged: Welcome!
 ```
 
 Keep profiles for a few large differences like this one. If only a value differs, an ordinary setting is enough, and every extra profile is another variant of the application that you'd have to test.

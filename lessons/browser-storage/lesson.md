@@ -66,7 +66,7 @@ function loadSettings(): Settings {
   return { theme: 'light' };
 }
 
-for (const saved of ['{"theme":"dark"}', '{"darkMode":true}', '{"theme":']) {
+for (const saved of ['{ "theme": "dark" }', '{ "darkMode": true }', '{ "theme":']) {
   localStorage.setItem('settings', saved);
   console.log(loadSettings().theme);
 }

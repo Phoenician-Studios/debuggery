@@ -72,15 +72,15 @@ class PointsApp {
 ```
 
 ```output
-select name, points from player
-  ana, 10
-  raj, 0
-service.give("ana", "raj", 4)
-service.give("ana", "sam", 4)
-  IllegalArgumentException: There's no player called sam
-select name, points from player
-  ana, 6
-  raj, 4
+Query: select name, points from player
+  Row: ana, 10
+  Row: raj, 0
+Call: service.give("ana", "raj", 4)
+Call: service.give("ana", "sam", 4)
+  Threw: IllegalArgumentException: There's no player called sam
+Query: select name, points from player
+  Row: ana, 6
+  Row: raj, 4
 ```
 
 In the second call, Ana's points had already been taken when the exception was thrown. She still has 6, because the rollback undid that step too.
@@ -91,7 +91,7 @@ Spring does this work in a [proxy](/#/lessons/spring-proxies), an object that it
 
 If a checked exception leaves the method, Spring commits what was done so far. When you want a rollback, you have to ask for it with `rollbackFor`.
 
-The service in this example saves a note and then writes it to a backup, which fails because the disk is full. Its two methods do the same work, and only the second one asks for a rollback:
+The service in this example saves a note and then writes it to a backup. `Backup` isn't shown here, and it throws an `IOException` because the disk is full. Its two methods do the same work, and only the second one asks for a rollback:
 
 ```java NoteService.java
 import java.io.IOException;
@@ -155,12 +155,12 @@ class Backup {
 ```
 
 ```output
-notes.add("Water the plants")
-  IOException: The disk is full
-notes.addOrRollBack("Call Noor")
-  IOException: The disk is full
-select text from note
-  Water the plants
+Call: notes.add("Water the plants")
+  Threw: IOException: The disk is full
+Call: notes.addOrRollBack("Call Noor")
+  Threw: IOException: The disk is full
+Query: select text from note
+  Row: Water the plants
 ```
 
 The first note was saved, even though the method failed. The same thing happens when you catch an exception inside the method and don't throw it again. Spring never sees it, so it commits.
