@@ -1,19 +1,25 @@
-`sorted` returns a new list, and `list.sort` changes the list and returns `None`. So `items = items.sort()` loses your list. Both are stable. They use a form of merge sort that takes advantage of parts that are already in order.
+`sorted` returns a new list. `list.sort` changes the list and returns `None`, so `items = items.sort()` loses your list. Both are stable, and they use a form of merge sort that takes advantage of parts that are already in order.
 
-You give a `key`, a function that says what to sort by, and it's called once for each item. For a second rule on ties, return a tuple.
+You pass a `key`, which is a function that returns the value to sort by. It's called once for each item. To decide ties with a second rule, return a tuple:
 
 ```python
 people = [("Emma", "Oslo", 31), ("Zoe", "Lima", 24), ("Ali", "Oslo", 40)]
-print([name for name, _, _ in sorted(people, key=lambda person: (person[1], person[0]))])
-print([name for name, _, _ in sorted(people, key=lambda person: (person[1], -person[2]))])
+
+
+def names(key):
+    return [name for name, _, _ in sorted(people, key=key)]
+
+
+print("City, then name:", names(lambda person: (person[1], person[0])))
+print("City, then oldest:", names(lambda person: (person[1], -person[2])))
 ```
 
 ```output
-['Zoe', 'Ali', 'Emma']
-['Zoe', 'Ali', 'Emma']
+City, then name: ['Zoe', 'Ali', 'Emma']
+City, then oldest: ['Zoe', 'Ali', 'Emma']
 ```
 
-The second one puts the oldest first in each city, by making the number negative. You can't do that with text. Sort twice instead, by the last rule first. It works because the sort is stable, and `reverse=True` keeps ties in their order too.
+The second key makes the age negative, so the oldest person in each city comes first. That doesn't work with text. Sort twice instead, and start with the rule that only decides ties. The second sort keeps the result of the first one for equal cities, because it's stable, even with `reverse=True`:
 
 ```python
 people = [("Emma", "Oslo"), ("Zoe", "Lima"), ("Ali", "Oslo")]
@@ -26,4 +32,4 @@ print(people)
 [('Ali', 'Oslo'), ('Emma', 'Oslo'), ('Zoe', 'Lima')]
 ```
 
-Mixing types that can't be compared, like `None` and a number, raises `TypeError`. Use a key that handles the gaps, such as `(value is None, value or 0)`.
+Values that can't be compared, such as `None` and a number, raise a `TypeError`. Use a key that handles the missing ones, such as `(value is None, value or 0)`. It puts them at the end.

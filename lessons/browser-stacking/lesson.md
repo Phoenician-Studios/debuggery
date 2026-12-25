@@ -1,68 +1,104 @@
-> A **stacking context** is a group of elements that are layered among themselves first, and then placed on the page as one. A `z-index` only counts inside the stacking context it's in.
+> A **stacking context** is a group of elements that the browser layers among themselves and then places on the page as one. A `z-index` is only compared with others in the same stacking context.
 
-`z-index` decides which of two overlapping elements is in front. It only works on elements with a `position` other than `static`, and on the items of a flexbox or grid.
+When two elements overlap, `z-index` decides which one is in front. It works on elements with a `position` other than `static`, and on the items of a flexbox or grid. Without it, elements with a `position` cover those without one, and otherwise the element that comes later in the HTML is in front.
 
-Without any `z-index`, an element covers what comes before it in the HTML. There's one exception: elements with a `position` are drawn in front of those without one, even if those come later.
+## When 9999 isn't enough
 
-## Why a high number isn't enough
+The site of a wildlife park has a menu that opens under its header. Further down is a banner with today's feeding times, and an open menu has to cover it:
 
-A header has a menu with a `z-index` of 9999. A banner after the header has 2.
+```html park.html
+<header class="header">
+  Wildlife park
+  <nav class="menu">Animals, tickets, opening hours</nav>
+</header>
+<p class="banner">The otters are fed at 3 p.m.</p>
+```
 
-```ts
-document.body.innerHTML = `
-  <style>
-    body { margin: 0 }
-    header, #menu, #banner { position: absolute; width: 100px; height: 100px }
-    header { z-index: 1 }
-    #menu { z-index: 9999 }
-    #banner { z-index: 2 }
-  </style>
-  <header><div id="menu"></div></header>
-  <div id="banner"></div>`;
-const header = document.querySelector('header');
-const inFront = () => document.elementFromPoint(50, 50)?.id;
+```css park.css
+.header {
+  position: relative;
+}
 
-console.log('header has z-index 1:', inFront());
-header?.style.setProperty('z-index', 'auto');
-console.log('header has no z-index:', inFront());
-header?.style.setProperty('opacity', '0.99');
-console.log('header has an opacity:', inFront());
+.menu {
+  position: absolute;
+  z-index: 9999;
+  width: 200px;
+  height: 200px;
+  background: white;
+}
+
+.banner {
+  position: relative;
+  z-index: 2;
+}
+```
+
+```ts hidden
+import { inFront, open } from '../page';
+
+await open([inFront({ name: 'menu', selector: '.menu' }, { name: 'banner', selector: '.banner' })]);
 ```
 
 ```output
-header has z-index 1: banner
-header has no z-index: menu
-header has an opacity: banner
+Open the page
+  In front: menu
 ```
 
-With a `z-index` of 1, the header is a stacking context. Its menu is in front of everything in the header, and 9999 means nothing outside it. The page only compares the header with the banner, and 1 is less than 2.
+The menu covers the banner, as it should. Months later, a new design gives the header a blurred background:
 
-Without that `z-index`, the header is no stacking context. The menu and the banner are now compared directly, and 9999 wins.
+```diff park.css
+ .header {
+   position: relative;
++  backdrop-filter: blur(8px);
+ }
+```
 
-## What starts one
+```output
+Open the page
+  In front: banner
+```
 
-The last line shows that it isn't only a `z-index`, with a `position` or on a flex or grid item. These do it too:
+Nobody changed the menu or the banner. The new property makes the header a stacking context, so the menu is now layered inside the header, and its 9999 has no meaning outside it. What the browser compares with the banner is the header as a whole. It has no `z-index`, which counts as 0 here, and the banner has 2.
+
+A higher number on the menu would change nothing. The header is what has to come forward, together with everything in it:
+
+```diff park.css
+ .header {
+   position: relative;
++  z-index: 3;
+   backdrop-filter: blur(8px);
+ }
+```
+
+```output
+Open the page
+  In front: menu
+```
+
+## What starts a stacking context
+
+An element with a `z-index` starts one if it also has a `position` other than `static`, or if it's an item of a flexbox or grid. Several other properties do it too:
 
 - `position: fixed` and `position: sticky`
 - `opacity` below 1
 - `transform`, `filter`, `backdrop-filter`, `perspective`, `clip-path` and `mask`, with any value except `none`
 - `mix-blend-mode`, with any value except `normal`
 - `will-change` for one of those properties
-- `isolation: isolate`, which does nothing else
+- `isolation: isolate`, which exists for this purpose and has no other effect
 
-That's how an animation can break a menu nobody touched. Somebody adds a `transform` to a card, and everything inside is now stuck in the card's layer.
+Most of these get added for an effect or an animation, by somebody who isn't thinking about layers. A card that moves up a little under the mouse gets a `transform`, for example, and a menu inside the card then opens behind the next one.
 
-## Getting something to the front
+## Getting an element to the front
 
-Don't try higher numbers. Start at the element that's hidden, go up through its parents, and look for the one that starts a stacking context. Then you have three choices:
+Start at the element that's hidden, go up through its parents, and look for the one that starts a stacking context. In Microsoft Edge, the developer tools have a **3D View** whose Z-index tab can show only the stacking contexts of a page. You then have three choices:
 
-- **Raise that parent**, if all of it may be in front.
+- **Raise that parent**, if all of it may be in front. That's what the header needed.
 - **Move the element out of it**, for example to the end of `<body>`. In React, `createPortal` does that.
-- **Use the top layer.** The browser draws a `<dialog>` opened with `showModal()`, and an open element with the `popover` attribute, above the whole page. No `z-index` can cover them.
+- **Use the top layer.** The browser draws a `<dialog>` opened with `showModal()`, and an open element with the `popover` attribute, above the rest of the page, whatever `z-index` that has.
 
-If an element is cut off instead of covered, the cause is `overflow` on a parent, and none of this helps except the top layer.
+An element that's cut off instead of covered has another cause, which is `overflow` on one of its parents. Raising a parent doesn't help there, but the other two choices do.
 
-It also works the other way: `isolation: isolate` on a component keeps the numbers inside it from getting mixed up with the rest of the page.
+In a component of your own, `isolation: isolate` on the outer element keeps the numbers inside it from competing with those of the page around it.
 
 ## Explain it
 
@@ -73,8 +109,8 @@ Answer out loud before you open the points: **why can an element with `z-index: 
 
 - A `z-index` is only compared inside its own stacking context.
 - If a parent starts one that is further back, everything in it stays there, whatever its number.
-- A `z-index` on a positioned element or a flex or grid item starts one, and so do `opacity`, `transform`, `filter` and `position: fixed`.
-- The fix is to raise that parent, or to move the element out of it. A higher number doesn't help.
+- A `z-index` on a positioned element or on a flex or grid item starts one, and so do `opacity`, `transform`, `filter` and `position: fixed`.
+- The solution is to raise that parent, or to move the element out of it. A higher number on the element doesn't help.
 - A modal `<dialog>` and open popovers are in the top layer, above every `z-index`.
 
 </details>

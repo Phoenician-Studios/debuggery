@@ -1,4 +1,4 @@
-Java has nothing built in for combinations. The bug to watch for is saving the list without copying it. Every answer is then the same list, and it's empty by the time you print it. `List.copyOf` or `new ArrayList<>(chosen)` fixes it.
+Java has nothing built in for combinations, so you write the search yourself. The most common bug is to save the list without copying it. This method finds all pairs of three letters, first without a copy and then with one:
 
 ```java
 void choose(int start, List<String> chosen, List<List<String>> answers, boolean copy) {
@@ -15,34 +15,38 @@ void choose(int start, List<String> chosen, List<List<String>> answers, boolean 
 }
 
 void main() {
-    for (boolean copy : new boolean[] {false, true}) {
-        var answers = new ArrayList<List<String>>();
-        choose(0, new ArrayList<>(), answers, copy);
-        IO.println(answers);
-    }
+    var withoutCopy = new ArrayList<List<String>>();
+    choose(0, new ArrayList<>(), withoutCopy, false);
+    IO.println("Without a copy: " + withoutCopy);
+
+    var withCopy = new ArrayList<List<String>>();
+    choose(0, new ArrayList<>(), withCopy, true);
+    IO.println("With a copy: " + withCopy);
 }
 ```
 
 ```output
-[[], [], []]
-[[a, b], [a, c], [b, c]]
+Without a copy: [[], [], []]
+With a copy: [[a, b], [a, c], [b, c]]
 ```
 
-To undo on a `List<Integer>`, use `removeLast`. `remove(x)` with an `int` removes by position, and with an `Integer` by value, which is an easy mistake here.
+Without the copy, all three answers are the same list, and by the time you print it, every letter has been removed again.
+
+To undo a choice, use `removeLast`. In a list of numbers, `remove(x)` is easy to get wrong: with an `int` it removes the item at that position, and with an `Integer` the item that has that value.
 
 ```java
 void main() {
     var chosen = new ArrayList<>(List.of(5, 1, 9));
     chosen.remove(1);
-    IO.println(chosen);
+    IO.println("Without position 1: " + chosen);
     chosen.remove(Integer.valueOf(9));
-    IO.println(chosen);
+    IO.println("Without the value 9: " + chosen);
 }
 ```
 
 ```output
-[5, 9]
-[5]
+Without position 1: [5, 9]
+Without the value 9: [5]
 ```
 
-For words, a `StringBuilder` is the list you change. Undo with `setLength(length - 1)`.
+When you build words, use a single `StringBuilder` instead of the list. `setLength(length - 1)` removes the last letter.

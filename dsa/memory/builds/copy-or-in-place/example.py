@@ -17,6 +17,6 @@ def reverse_in_place(items: list[str]) -> None:
 
 letters = ["a", "b", "c", "d"]
 copy = reversed_copy(letters)
-print(f"New list: {' '.join(copy)}, kept {len(copy)} extra")
+print(f"New list: {' '.join(copy)}, room for {len(copy)} more items")
 reverse_in_place(letters)
-print(f"In place: {' '.join(letters)}, kept 1 extra")
+print(f"In place: {' '.join(letters)}, room for 1 more item")

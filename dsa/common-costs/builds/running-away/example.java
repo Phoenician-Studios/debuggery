@@ -15,6 +15,6 @@ int combinations(int size) {
 
 void main() {
     for (int size : new int[] {5, 10, 20}) {
-        IO.println(size + ": " + pairs(size) + " pairs, " + combinations(size) + " combinations");
+        IO.println(size + " items: " + pairs(size) + " pairs, " + combinations(size) + " combinations");
     }
 }

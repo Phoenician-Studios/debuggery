@@ -1,5 +1,5 @@
-Go through every road and improve distances where you can. Then do it again. After one round, every shortest path with one road is right. After two rounds, every one with two roads. No useful path visits a place twice, so V - 1 rounds are enough. If a round changes nothing, you can stop sooner.
+The Bellman-Ford algorithm goes through every road, improves the distances where it can, and then does it again. After one round, all the shortest paths with a single road are right. After two rounds, so are the ones with two roads. A shortest path never visits a place twice, so with V places, V - 1 rounds are always enough. If a round changes nothing, it can stop earlier.
 
-The example measures battery use. Going from the hill to the valley charges the battery, so that road costs -4. Driving over the hill turns out to be cheaper than the flat road.
+The example calculates how much battery an electric car uses. The road from the hill down to the valley charges the battery, so its cost is -4. That makes the way over the hill cheaper than the flat road.
 
-If a round after those still finds something cheaper, there's a loop you could drive forever and gain every time. Then "the cheapest path" has no answer, and the function says so.
+If another round after those still finds something cheaper, there's a loop that you could drive forever and gain each time. Then there is no cheapest path, and the function throws an error that says so.

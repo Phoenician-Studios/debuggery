@@ -1,29 +1,48 @@
-> The **`display`** property decides how an element takes part in the layout, for example as a block with a line to itself or as part of a line of text. The **`position`** property can then move it away from that place.
+> The **`display`** property decides how an element takes part in the layout, for example as a block with a line to itself or as part of a line of text. The **`position`** property can then move the element away from its place in that layout.
+
+Both have defaults that you don't see in your own CSS. When an element ignores its width, or ends up in a corner of the window instead of the corner of its card, one of these defaults is the reason.
 
 ## Block, inline and inline-block
 
-Every element has a `display` from the browser. A `<div>` or `<p>` is `block`, and a `<span>` or `<a>` is `inline`.
+Every element gets a `display` from the browser. A `<div>` or a `<p>` is `block`, and a `<span>` or an `<a>` is `inline`.
 
-```ts
-document.body.innerHTML = '<div style="width: 400px"><span id="box"></span></div>';
-const box = document.querySelector<HTMLElement>('#box');
+A wildlife park wants a green dot next to the words "Open now" on its page. The dot is an empty `<span>` with a size and a color:
 
-for (const display of ['inline', 'inline-block', 'block']) {
-  if (!box) break;
-  box.style.cssText = `display: ${display}`;
-  const widthByItself = box.offsetWidth;
-  box.style.width = '150px';
-  console.log(`${display}: ${widthByItself}, with a width of 150: ${box.offsetWidth}`);
+```html park.html
+<p><span class="dot"></span> Open now</p>
+```
+
+```css park.css
+.dot {
+  width: 12px;
+  height: 12px;
+  background: green;
 }
 ```
 
-```output
-inline: 0, with a width of 150: 0
-inline-block: 0, with a width of 150: 150
-block: 400, with a width of 150: 150
+```ts hidden
+import { open, width } from '../page';
+
+await open([width('Width of the dot', '.dot')]);
 ```
 
-The box is empty, so its content is 0 wide.
+```output
+Open the page
+  Width of the dot: 0 pixels
+```
+
+There is no dot, because an inline element ignores `width` and `height`. It's as wide as its content, and this one has none. As an `inline-block`, it stays in the line and has a size of its own:
+
+```diff park.css
+ .dot {
++  display: inline-block;
+   width: 12px;
+```
+
+```output
+Open the page
+  Width of the dot: 12 pixels
+```
 
 | Value            | On a line with others | Width by itself      | `width` and `height`                   |
 | ---------------- | --------------------- | -------------------- | -------------------------------------- |
@@ -31,11 +50,11 @@ The box is empty, so its content is 0 wide.
 | **inline-block** | Yes                   | Its content          | Used                                   |
 | **block**        | No                    | All that's available | Used                                   |
 
-`display: none` takes an element out of the layout, and hides it from screen readers as well. `visibility: hidden` also hides it from both, but keeps its space empty. `opacity: 0` hides it only from sight: it can still be clicked, get the focus and be read aloud.
+To hide an element, you have three properties to choose from, and they differ in who can still reach it. `display: none` takes it out of the layout and hides it from screen readers as well. `visibility: hidden` also hides it from everyone, but keeps its space empty. `opacity: 0` only makes it invisible: people can still click it, move the focus to it, and hear it read aloud.
 
 ## What a position is measured from
 
-Every element starts as `static`: it's where the layout puts it. The other values use `top`, `right`, `bottom` and `left`, each measured from something else.
+Every element starts as `static`, which means that it's where the layout puts it. The other values use `top`, `right`, `bottom` and `left`, and each measures them from something else:
 
 | Value        | Measured from                                                                  | Keeps its space |
 | ------------ | ------------------------------------------------------------------------------ | --------------- |
@@ -44,64 +63,130 @@ Every element starts as `static`: it's where the layout puts it. The other value
 | **fixed**    | The window, so it stays there when you scroll                                  | No              |
 | **sticky**   | The edge of the closest parent that scrolls, once it gets there                | Yes             |
 
-What an element is measured from is called its **containing block**. **Positioned** means any value except `static`. That's why you often see `position: relative` with nothing else on a parent: it's there for a child to be measured from.
+**Positioned** means any value except `static`. The park shows each animal on a card, and a new one gets a badge in the corner of its card:
 
-```ts
-document.body.style.margin = '0';
-document.body.innerHTML = `
-  <div id="card" style="margin: 100px; width: 200px; height: 80px">
-    <span id="badge" style="position: absolute; top: 0; left: 0">New</span>
-  </div>`;
-const card = document.querySelector<HTMLElement>('#card');
-const badge = document.querySelector('#badge');
-const place = () => `${badge?.getBoundingClientRect().left} from the left`;
-
-console.log('card is static:', place());
-card?.style.setProperty('position', 'relative');
-console.log('card is relative:', place());
+```html animals.html
+<article class="card">
+  <span class="badge">New</span>
+  Lynx
+</article>
 ```
 
-```output
-card is static: 0 from the left
-card is relative: 100 from the left
-```
+```css animals.css
+body {
+  margin: 0;
+}
 
-Without any of the four distances, an `absolute` element stays where it would have been, and the others move up as if it weren't there.
+.card {
+  margin: 100px;
+}
 
-Two things break these rules in real projects. A parent with a `transform` or a `filter` becomes what its `absolute` and `fixed` children are measured from, so a fixed header inside it scrolls away. And `sticky` only works inside the closest parent that scrolls, which includes any parent with `overflow: hidden`. `overflow: clip` cuts off the content as well, but doesn't have that effect.
-
-## Centering
-
-```ts
-const inner = 'width: 100px; height: 40px';
-const ways = {
-  flexbox: ['display: flex; justify-content: center; align-items: center', ''],
-  grid: ['display: grid; place-items: center', ''],
-  'absolute and inset': ['position: relative', 'position: absolute; inset: 0; margin: auto'],
-};
-
-for (const [name, [outer, extra]] of Object.entries(ways)) {
-  document.body.innerHTML = `
-    <div style="width: 300px; height: 200px; ${outer}"><p style="margin: 0; ${inner}; ${extra}"></p></div>`;
-  const outside = document.querySelector('div')?.getBoundingClientRect();
-  const inside = document.querySelector('p')?.getBoundingClientRect();
-  if (outside && inside) {
-    console.log(`${name}: ${inside.left - outside.left}, ${inside.top - outside.top}`);
-  }
+.badge {
+  position: absolute;
+  top: 0;
+  left: 0;
 }
 ```
 
-```output
-flexbox: 100, 80
-grid: 100, 80
-absolute and inset: 100, 80
+```ts hidden
+import { open, place } from '../page';
+
+await open([place('Card', '.card'), place('Badge', '.badge')]);
 ```
 
-`inset: 0` sets all four distances to 0 at once.
+```output
+Open the page
+  Card: 100 pixels from the left, 100 pixels from the top
+  Badge: 0 pixels from the left, 0 pixels from the top
+```
 
-In a flexbox, `justify-content` works along the direction of the items, and `align-items` across it. With `flex-direction: column` the two change places on the screen.
+The badge is in the corner of the page, because no parent of it is positioned. What an element is measured from is called its **containing block**, and `position: relative` makes the card the one for its badge:
 
-If a block with a width only has to be centered from left to right, `margin: 0 auto` is enough. `text-align: center` centers text and inline elements inside a block, and not the block itself.
+```diff animals.css
+ .card {
++  position: relative;
+   margin: 100px;
+ }
+```
+
+```output
+Open the page
+  Card: 100 pixels from the left, 100 pixels from the top
+  Badge: 100 pixels from the left, 100 pixels from the top
+```
+
+You'll often see `position: relative` without any distance, as here. The card itself stays where it is, and what's inside can be measured from it.
+
+If an `absolute` element has none of the four distances, it stays where it would have been, and the elements after it move up as if it weren't there.
+
+Two more things can change what a position is measured from, and both tend to appear long after the CSS was written:
+
+- A parent with a `transform` or a `filter` becomes the containing block of the `absolute` and `fixed` elements inside it. A fixed header in such a parent scrolls away with the page.
+- `sticky` only works inside the closest parent that scrolls, and any parent with `overflow: hidden` counts as one. If you only want to cut off what sticks out, `overflow: clip` does that without this effect. A sticky element also never leaves its own parent, so it scrolls away when the parent ends.
+
+## Centering
+
+The park shows a message in the middle of the page while it's closed:
+
+```html closed.html
+<main class="page">
+  <p class="message">We open at 9 a.m.</p>
+</main>
+```
+
+```css closed.css
+body,
+.message {
+  margin: 0;
+}
+
+.page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 400px;
+}
+
+.message {
+  width: 200px;
+  height: 100px;
+}
+```
+
+```ts hidden
+import { open, place } from '../page';
+
+await open([place('Message', '.message')], 600);
+```
+
+```output
+Open the page in a window 600 pixels wide
+  Message: 200 pixels from the left, 150 pixels from the top
+```
+
+There are 200 pixels on both sides of the message, and 150 above and below it. In a flexbox, `justify-content` works along the direction of the items, and `align-items` works across it. With `flex-direction: column`, the two change places on the screen, which is why centering sometimes seems to work in the wrong direction.
+
+A grid needs one property for both directions:
+
+```diff closed.css
+ .page {
+-  display: flex;
+-  justify-content: center;
+-  align-items: center;
++  display: grid;
++  place-items: center;
+   height: 400px;
+ }
+```
+
+```output
+Open the page in a window 600 pixels wide
+  Message: 200 pixels from the left, 150 pixels from the top
+```
+
+For an element that lies on top of others, such as a spinner over a photo, use `position: absolute` with `inset: 0` and `margin: auto`, and give it a size. `inset` sets all four distances at once, and the margins share the space that's left.
+
+If a block only has to be centered from left to right, `margin: 0 auto` and a width are enough. `text-align: center` is for the text and the inline elements inside a block, and doesn't move the block itself.
 
 ## Explain it
 

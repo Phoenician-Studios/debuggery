@@ -7,6 +7,6 @@
   "title": "Proxies in Spring",
   "summary": "Why an annotation sometimes does nothing.",
   "terms": ["AOP", "advice", "CGLIB", "JDK dynamic proxy", "self-invocation"],
-  "minutes": 8,
+  "minutes": 9,
   "concepts": ["proxies", "dependency-injection"]
 }

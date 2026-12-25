@@ -8,7 +8,7 @@ export const sessionSeconds = daysToSeconds(30);
 const renewAfterSeconds = daysToSeconds(1);
 
 export interface Player {
-  /** Their GitHub user id, or a made-up negative number if they sign in with Google (ADR 0040). */
+  /** Their GitHub user id, or a made-up negative number if they sign in with Google (ADR 0043). */
   id: number;
   username: string;
 }

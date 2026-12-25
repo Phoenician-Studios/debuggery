@@ -1,4 +1,4 @@
-JavaScript has no trie. For a few thousand words, `filter` with `startsWith` is quick enough to run on every key press, and it's one line.
+JavaScript has no trie. For a few thousand words you don't need one, because `filter` with `startsWith` is fast enough to run on every key press:
 
 ```ts
 const words = ['care', 'dog', 'card', 'cat', 'car'];
@@ -9,7 +9,7 @@ console.log(words.filter((word) => word.startsWith('car')).sort());
 [ 'car', 'card', 'care' ]
 ```
 
-For a long list that rarely changes, sort it once and search for where the prefix would go. The matches start there and sit side by side.
+For a long list that rarely changes, sort the words once. A binary search then finds the place where the prefix would go. The matches start there, one after the other:
 
 ```ts
 const words = ['car', 'card', 'care', 'cat', 'dog'];
@@ -22,17 +22,23 @@ function startingWith(prefix: string): string[] {
     if (words[middle] < prefix) low = middle + 1;
     else high = middle;
   }
-  const end = words.findIndex((word, index) => index >= low && !word.startsWith(prefix));
-  return words.slice(low, end === -1 ? undefined : end);
+
+  const matches: string[] = [];
+  for (let i = low; i < words.length && words[i].startsWith(prefix); i += 1) {
+    matches.push(words[i]);
+  }
+  return matches;
 }
 
-console.log(startingWith('car'));
-console.log(startingWith('d'));
+console.log('Starting with car:', startingWith('car'));
+console.log('Starting with d:', startingWith('d'));
 ```
 
 ```output
-[ 'car', 'card', 'care' ]
-[ 'dog' ]
+Starting with car: [ 'car', 'card', 'care' ]
+Starting with d: [ 'dog' ]
 ```
 
-Loop over a word with `for...of`, as the build does. `word[i]` cuts an emoji in half, because strings are indexed by UTF-16 unit. `<` and a plain `sort()` compare the same units, so they agree with each other. `localeCompare` uses a different order and would break the search.
+Sort the list with a plain `sort()`. It compares strings in the same way as `<`, which the search uses. `localeCompare` has a different order, and the search would miss words.
+
+To go through the letters of a word, use `for...of`, as the build does. `word[i]` cuts an emoji in half, because the positions in a string count UTF-16 units, and most emoji take two of them.

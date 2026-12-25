@@ -5,4 +5,4 @@ def sorting_steps(size: int) -> int:
 
 
 for size in [8, 64, 1024]:
-    print(f"{size}: {size} or {sorting_steps(size)} steps")
+    print(f"{size} items: {size} steps for O(n), {sorting_steps(size)} for O(n log n)")

@@ -1,4 +1,8 @@
-> An **exception** is an object that is raised when something goes wrong, by Python or by your own code with `raise`. It stops the current function, and then each function that called it, until an `except` catches it. A **context manager** is an object used in a `with` statement. It sets something up before the block and cleans up after it, even if the block raises.
+> An **exception** is an object that Python raises when something goes wrong. It ends the current function, and then each function that called it, until an `except` catches it. A **context manager** is an object for a `with` statement, which sets something up before a block and cleans up after it, whatever happens in between.
+
+Raising an error is easy. Deciding where to catch it takes more thought. If you catch too much, mistakes in your own code disappear without a trace. If you catch too little, one bad row stops an import that has been running for an hour.
+
+This function reads an age that somebody typed into a form. It uses all four parts that a `try` can have:
 
 ```python
 def read_age(text):
@@ -7,9 +11,9 @@ def read_age(text):
     except ValueError:
         return "not a number"
     else:
-        return f"{age} years"
+        return f"{age} years old"
     finally:
-        print("read", text)
+        print("Checked:", text)
 
 
 print(read_age("34"))
@@ -17,21 +21,21 @@ print(read_age("old"))
 ```
 
 ```output
-read 34
-34 years
-read old
+Checked: 34
+34 years old
+Checked: old
 not a number
 ```
 
-- `except` runs if the block raised an exception of that type.
-- `else` runs if nothing was raised. Code that belongs after the risky line goes here, so that its own errors aren't caught by accident.
-- `finally` always runs last, also after a `return`. Don't put a `return` in it, because that throws the exception away. Since Python 3.14, you get a `SyntaxWarning` if you do.
+- **`except`** runs if the block raised an exception of that type.
+- **`else`** runs if nothing was raised. Keep only the risky line in the `try`, and put the rest here. Then you don't catch an error from the rest by accident.
+- **`finally`** runs last in every case, even after a `return`. Don't write a `return` in it, because that throws the exception away. Python 3.14 and later warn you about it.
 
 ## Catch what you can handle
 
-Name the exception you expect. `except Exception:` also catches your own mistakes, such as the `NameError` from a misspelled variable, and with `pass` it leaves no trace of them. A bare `except:` goes further. It catches `KeyboardInterrupt` and `SystemExit` too, so Ctrl+C may no longer stop the program.
+Name the exception that you expect. `except Exception:` also catches your own mistakes, such as the `NameError` from a misspelled variable. If there's only a `pass` under it, nobody finds out. A bare `except:` catches even more, including the `KeyboardInterrupt` that Ctrl+C causes, so you may not be able to stop the program.
 
-If you can't handle an error, let it go on. If the caller would need to know too much to understand it, raise one of your own and keep the original with `from`:
+If a function can't do anything about an error, it should let it go on to its caller. Sometimes that caller would need to know too much to understand it. Then raise an error of your own, and keep the original with `from`. This program reads the port of a server from its settings:
 
 ```python
 class SettingsError(Exception):
@@ -42,58 +46,73 @@ def port_from(settings):
     try:
         return int(settings["port"])
     except (KeyError, ValueError) as error:
-        raise SettingsError("port is missing or isn't a number") from error
+        raise SettingsError("The port is missing or isn't a number") from error
 
 
 try:
     port_from({"port": "eighty"})
 except SettingsError as error:
-    print(error)
-    print("because of:", repr(error.__cause__))
+    print("Error:", error)
+    print("Cause:", repr(error.__cause__))
 ```
 
 ```output
-port is missing or isn't a number
-because of: ValueError("invalid literal for int() with base 10: 'eighty'")
+Error: The port is missing or isn't a number
+Cause: ValueError("invalid literal for int() with base 10: 'eighty'")
 ```
 
-## Ask first, or just try?
+The caller only has to know about `SettingsError`. Whoever investigates the problem still sees that the value was "eighty", because Python prints the cause together with the error.
 
-Python code often tries something and catches the error, instead of checking first. This is called **EAFP**, "easier to ask for forgiveness than permission". The other way is **LBYL**, "look before you leap".
+## Check first, or just try?
 
-Trying has an advantage when something can change between the check and the action. A file that exists when you check may be gone when you open it. If you just open it and catch `FileNotFoundError`, there's no gap.
+There are two ways to deal with a file that may not exist. You can check first, which Python programmers call **LBYL**, "look before you leap". Or you can open it and catch the `FileNotFoundError`, which is **EAFP**, "easier to ask for forgiveness than permission". Python code usually does the second.
 
-## Cleaning up after a block
+The reason is more than style. Between the check and the opening, another program could delete the file, and then the check was worth nothing. If you just open it, there's no moment in between.
 
-A file has to be closed, a lock released, and a transaction ended, also when something fails halfway. `with open(path) as file:` closes the file in every case. You can write a context manager of your own with two methods:
+## Clean up after a block
+
+A file has to be closed, a lock released and a transaction ended, even when something fails halfway. You could do that with `finally`, but then everyone who opens a file has to remember it. A context manager does it for them: `with open(path) as file:` closes the file in every case.
+
+You can write your own with two methods. In this shop, an order and its items are saved together or not at all, so the context manager starts a transaction and decides how it ends:
 
 ```python
-class Step:
-    def __init__(self, name):
-        self.name = name
+import sqlite3
+
+
+class Transaction:
+    def __init__(self, database):
+        self.database = database
 
     def __enter__(self):
-        print("start", self.name)
-        return self
+        self.database.execute("BEGIN")
 
     def __exit__(self, error_type, error, traceback):
-        print("end", self.name, "with an error" if error else "")
+        self.database.execute("ROLLBACK" if error else "COMMIT")
 
+
+database = sqlite3.connect(":memory:", autocommit=True)
+database.execute("CREATE TABLE orders (id INTEGER, customer TEXT)")
 
 try:
-    with Step("import") as step:
-        raise ValueError(f"{step.name} found a bad row")
+    with Transaction(database):
+        database.execute("INSERT INTO orders VALUES (1, 'Ana')")
+        raise ValueError("The order has no items")
 except ValueError as error:
-    print("caught:", error)
+    print("Error:", error)
+
+print("Orders:", database.execute("SELECT * FROM orders").fetchall())
 ```
 
 ```output
-start import
-end import with an error
-caught: import found a bad row
+Error: The order has no items
+Orders: []
 ```
 
-`as step` gets what `__enter__` returns. `__exit__` runs in any case and is told about the exception. Afterward the exception goes on, unless `__exit__` returns a true value. That's rarely a good idea, because the error then disappears.
+Python calls `__enter__` before the block and `__exit__` after it. `__exit__` is told about the exception, so it could take back the order that had already been saved. After that, the exception goes on to the `except`. If `__exit__` returned a true value, it would stop there, which you rarely want, because nobody would know that the order failed.
+
+This version is kept short: if the `COMMIT` itself fails, the transaction stays open. In a project, use the context manager that your database library brings, because it covers such cases.
+
+`with open(path) as file:` has a name after `as`. That's what `__enter__` returns.
 
 ## Explain it
 

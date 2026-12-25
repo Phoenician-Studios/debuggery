@@ -7,8 +7,8 @@ function total(from: number, depth: number): number {
   return prices[from] + total(from + 1, depth + 1);
 }
 
-console.log(`Recursion: ${total(0, 1)}, ${deepest} calls deep`);
+console.log(`Recursion: total ${total(0, 1)}, ${deepest} calls deep`);
 
 let sum = 0;
 for (const price of prices) sum += price;
-console.log(`Loop: ${sum}, 1 call deep`);
+console.log(`Loop: total ${sum}, 1 call deep`);

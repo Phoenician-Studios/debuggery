@@ -1,6 +1,10 @@
-> **Subscribing** is what starts the work that a `Mono` or `Flux` describes. Most bugs in reactive code come from a step that nobody subscribes to.
+> **Subscribing** is what starts the work that a `Mono` or a `Flux` describes. A step that nobody subscribes to never runs, and that's the most common mistake in reactive code.
 
-Such a step doesn't run, and there's no error to tell you.
+Such a step doesn't fail either. There's no exception and nothing in the log. The code looks right and returns an answer, but part of the work is missing. The other mistakes in this lesson are quiet in a similar way, because values, empty results and errors travel along the chain, where ordinary Java habits don't catch them.
+
+## A step that never runs
+
+An application keeps a diary of the plants that were watered. The two methods in this example should both add a line to it, and only the second one does:
 
 ```java
 import java.util.*;
@@ -37,13 +41,15 @@ fern is happy, diary: []
 cactus is happy, diary: [watered cactus]
 ```
 
-`write(...)` made a recipe and threw it away. The answer looked fine, and the diary stayed empty. Whenever you call something that returns a `Mono`, it has to become part of the chain, with `flatMap`, `then` or `thenReturn`.
+In `forgetful`, `write(...)` created a description of the work, and nothing used it. Whenever you call something that returns a `Mono`, make it part of the chain, with `flatMap`, `then` or `thenReturn`.
 
-Calling `subscribe()` yourself in the middle isn't the cure. It runs, but on its own: nobody waits for it, its errors go to a log at best, and it isn't in your transaction.
+Calling `subscribe()` yourself in the middle isn't a solution. The step then runs separately: nobody waits for it, its errors end up in a log at best, and it isn't part of your transaction.
 
-## Nothing isn't null
+## A Mono without a value
 
-A `Mono` can finish without a value, for example when a row isn't there. The steps that follow don't run then, because there's nothing to run them with. `switchIfEmpty` says what to do about it, and has a trap of its own.
+A `Mono` can finish without a value, for example because a row doesn't exist. The steps that follow it don't run, because there's nothing to run them with. `switchIfEmpty` provides something else in that case, but it's easy to use in a way that does too much.
+
+A library looks up a person's card, and creates one if there isn't any. Ida has a card, and Tom doesn't:
 
 ```java
 import reactor.core.publisher.Mono;
@@ -82,11 +88,13 @@ Ida's card
 Tom's new card
 ```
 
-Ida had a card already. `makeCard("Ida")` was called all the same, because Java works out an argument before it calls the method. If `makeCard` only builds a `Mono`, that's harmless. If it does anything before that, such as counting or logging, it happens every time. `Mono.defer` waits until it's needed.
+The first line is `null`, because Tom has no card and the step with `toUpperCase` never ran.
 
-## When it fails
+Without `defer`, `makeCard` was called for Ida, who already had a card. Java evaluates an argument before it calls the method, whether the method needs it or not. That's harmless if `makeCard` only creates a `Mono`. If it does anything before that, such as counting or logging, it does so every time. `Mono.defer` calls it only when the value is needed.
 
-An exception inside a step doesn't fly up through your code. It travels down the chain as a signal, past every ordinary step, until something handles it. A `try` around the chain only catches what goes wrong while you put it together.
+## Errors travel along the chain
+
+An exception inside a step doesn't reach the code that built the chain. It becomes a signal that skips the ordinary steps, until one of them handles it. A `try` around the chain catches only what goes wrong while you build it. The example shows a retry, a time limit, and an error that's replaced with an answer:
 
 ```java
 import java.time.Duration;
@@ -130,15 +138,17 @@ the usual road
 stay at home
 ```
 
-- `retryWhen` with `backoff` waits a little longer before each new try. Only retry what's safe to do twice.
-- `timeout` gives up after a while. A request made with `WebClient` has no limit on the answer unless you set one.
-- `onErrorReturn` and `onErrorResume` give another answer. Name the error you expect, as the second one here does. Without it, they also swallow a `NullPointerException` you'd want to know about.
-- `doOnError` looks and doesn't handle.
+- **`retryWhen`** with `backoff` waits a little longer before each new attempt. Retry only what's safe to do twice.
+- **`timeout`** gives up after a while. A request made with `WebClient` has no limit on the answer unless you set one.
+- **`onErrorReturn` and `onErrorResume`** continue with another value. Name the error that you expect, as the second case does. Otherwise they also hide a `NullPointerException` that you'd want to know about.
+- **`doOnError`** only observes the error, for example to log it. The error continues along the chain.
 
-## Who is signed in?
+## Find the user who's signed in
 
-A chain moves from thread to thread, so anything kept in a `ThreadLocal` gets lost, or belongs to someone else. That goes for the id in your log lines and for `SecurityContextHolder`. In WebFlux, the signed-in user travels in Reactor's `Context`. Get it with `ReactiveSecurityContextHolder.getContext()`, or as a `Principal` parameter in your controller. With `spring.reactor.context-propagation=auto`, Spring Boot carries log and trace ids along for you.
+A chain can move from one thread to another, so anything stored in a `ThreadLocal` may be missing, or belong to another request. That includes `SecurityContextHolder`, and the ids in your log lines.
 
-## Testing it
+In WebFlux, the user is stored in Reactor's `Context`, which travels with the chain. Get it with `ReactiveSecurityContextHolder.getContext()`, or as a `Principal` parameter in your controller. With `spring.reactor.context-propagation=auto`, Spring Boot also passes on the ids for logging and tracing.
 
-`StepVerifier`, from the `reactor-test` library, subscribes and checks each signal: `StepVerifier.create(mono).expectNext("a").verifyComplete()`. A test that only calls a method and never subscribes passes whatever you wrote, for the same reason that this page began with.
+## Subscribe in your tests
+
+A test that calls a method and never subscribes always passes, because the work never runs. `StepVerifier`, from the `reactor-test` library, subscribes and checks each signal: `StepVerifier.create(mono).expectNext("a").verifyComplete()`.

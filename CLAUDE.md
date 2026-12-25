@@ -50,6 +50,7 @@ Statuses: To Do > In Progress > In Review > Done.
 - Check that definition against the official docs before the pull request, and say in it which source you used.
 - A Lesson never uses a Level's code, story or numbers, and never names a Level.
 - The output under a Lesson's example is what the code printed. Run `pnpm lessons:check`.
+- Spring, React and Angular examples show code as a good production project has it, with each class or component in its own file, and examples about HTML and CSS show their HTML, CSS and script files. Whatever only starts, calls or clicks it goes in a `hidden` block. See the README.
 - Lessons use the latest stable version of each language and framework.
 
 ## Data structure and algorithm pages
@@ -81,7 +82,7 @@ Statuses: To Do > In Progress > In Review > Done.
 **Dependencies and security**
 
 - Add a dependency only when it saves real work, pinned through the lockfile.
-- The site is static, with one exception: a small API under `/api` that saves progress for players who sign in ([0006](docs/adr/0006-players-save-progress-with-github.md), [0040](docs/adr/0040-players-can-sign-in-with-google.md)), takes feedback ([0025](docs/adr/0025-visitors-can-send-feedback.md)), and counts plays ([0028](docs/adr/0028-the-site-counts-plays.md)) and crashes ([0032](docs/adr/0032-the-site-counts-crashes.md)). Everything else has to work without it, and nobody gets a cookie unless they choose to sign in.
+- The site is static, with one exception: a small API under `/api` that saves progress for players who sign in ([0006](docs/adr/0006-players-save-progress-with-github.md), [0043](docs/adr/0043-players-can-sign-in-with-google.md)), takes feedback ([0025](docs/adr/0025-visitors-can-send-feedback.md)), and counts plays ([0028](docs/adr/0028-the-site-counts-plays.md)) and crashes ([0032](docs/adr/0032-the-site-counts-crashes.md)). Everything else has to work without it, and nobody gets a cookie unless they choose to sign in.
 - No third-party scripts or trackers, with one exception: Cloudflare Web Analytics, which counts visits ([0011](docs/adr/0011-cloudflare-counts-visits.md)). Everything has to work when it's blocked.
 - Secrets never go in the repo.
 

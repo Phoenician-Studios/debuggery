@@ -47,6 +47,6 @@ const best = shortestPaths(roads, 'Ashford');
 for (const place of Object.keys(roads)) {
   const found = best.get(place);
   console.log(
-    found ? `${place} ${found.distance}: ${pathTo(place, best)}` : `${place}: no way there`,
+    found ? `${place}, ${found.distance} km: ${pathTo(place, best)}` : `${place}: no way there`,
   );
 }

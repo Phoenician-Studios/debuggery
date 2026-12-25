@@ -15,6 +15,7 @@ import type { LessonPart } from './lesson.ts';
 import { LessonEnd } from './LessonEnd.tsx';
 import { LessonPractice } from './LessonPractice.tsx';
 import type { LessonSpec } from './lessonSpec.ts';
+import { ChangedExample, ProjectExample } from './ProjectExample.tsx';
 import { ReadOnlyExample } from './ReadOnlyExample.tsx';
 import { findTrack } from './tracks.ts';
 
@@ -28,12 +29,14 @@ interface LessonScreenProps {
 /** With fewer sections than this, a list of them is no help. */
 const fewestToList = 3;
 
+const exampleKinds: readonly LessonPart['kind'][] = ['example', 'project', 'change'];
+
 export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenProps) {
   const track = findTrack(lesson.track);
   const headingRef = usePageHeading(track.name);
   const sections = parts.flatMap((part) => (part.kind === 'prose' ? part.sections : []));
   const exampleNumber = (index: number) =>
-    parts.slice(0, index + 1).filter((part) => part.kind === 'example').length;
+    parts.slice(0, index + 1).filter(({ kind }) => exampleKinds.includes(kind)).length;
 
   return (
     <article className="lesson">
@@ -72,6 +75,20 @@ export function LessonScreen({ lesson, parts, store, startRun }: LessonScreenPro
           <LessonDrawing key={index} name={part.name} />
         ) : part.kind === 'experiment' ? (
           <ExperimentSlot key={index} name={part.name} />
+        ) : part.kind === 'project' ? (
+          <ProjectExample
+            key={index}
+            label={`Example ${exampleNumber(index)}`}
+            files={part.files}
+            output={part.output}
+          />
+        ) : part.kind === 'change' ? (
+          <ChangedExample
+            key={index}
+            label={`Example ${exampleNumber(index)}`}
+            diff={part.diff}
+            output={part.output}
+          />
         ) : !track.runsInBrowser ? (
           <ReadOnlyExample
             key={index}

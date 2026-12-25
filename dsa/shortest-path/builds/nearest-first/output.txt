@@ -1,5 +1,5 @@
-Ashford 0: Ashford
-Brook 3: Ashford, Clay, Brook
-Clay 1: Ashford, Clay
-Dunmore 8: Ashford, Clay, Brook, Dunmore
+Ashford, 0 km: Ashford
+Brook, 3 km: Ashford, Clay, Brook
+Clay, 1 km: Ashford, Clay
+Dunmore, 8 km: Ashford, Clay, Brook, Dunmore
 Elm: no way there

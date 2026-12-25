@@ -60,11 +60,11 @@ stops.append('Park');
 stops.append('Museum');
 stops.append('Harbor');
 stops.prepend('Station');
-console.log(stops.toString());
+console.log(`Route: ${stops}`);
 
 stops.remove('Harbor');
 stops.append('Market');
-console.log(stops.toString());
+console.log(`Harbor replaced: ${stops}`);
 
 stops.reverse();
-console.log(stops.toString());
+console.log(`Way back: ${stops}`);

@@ -1,4 +1,4 @@
-In Java this is `PriorityQueue`, a heap in an array with the smallest on top. Give it a comparator to change what "smallest" means.
+In Java, use `PriorityQueue`. It's a heap in an array with the smallest item on top, and a comparator decides what "smallest" means:
 
 ```java
 record Job(String name, int priority) {}
@@ -8,24 +8,24 @@ void main() {
     jobs.add(new Job("backup", 3));
     jobs.add(new Job("page the doctor", 1));
     jobs.add(new Job("send receipt", 2));
-    while (!jobs.isEmpty()) IO.println(jobs.poll().name());
+    while (!jobs.isEmpty()) IO.println("Next job: " + jobs.poll().name());
 
     var largestFirst = new PriorityQueue<Integer>(Comparator.reverseOrder());
     largestFirst.addAll(List.of(4, 9, 2));
-    IO.println(largestFirst.peek());
+    IO.println("Largest number: " + largestFirst.peek());
 }
 ```
 
 ```output
-page the doctor
-send receipt
-backup
-9
+Next job: page the doctor
+Next job: send receipt
+Next job: backup
+Largest number: 9
 ```
 
-Printing one, or looping over it, goes through the array inside. Only `poll` gives you the items in order.
+Only `poll` returns the items in order. If you print a `PriorityQueue` or loop over it, you get them in the order of the array inside.
 
-Here's the largest k with a heap that never holds more than k items.
+This method finds the k largest numbers with a heap that holds at most k + 1 of them. After each add, it removes the smallest one again:
 
 ```java
 List<Integer> largest(int k, List<Integer> numbers) {
@@ -38,12 +38,12 @@ List<Integer> largest(int k, List<Integer> numbers) {
 }
 
 void main() {
-    IO.println(largest(3, List.of(5, 12, 7, 3, 20, 9)));
+    IO.println("Three largest: " + largest(3, List.of(5, 12, 7, 3, 20, 9)));
 }
 ```
 
 ```output
-[20, 12, 9]
+Three largest: [20, 12, 9]
 ```
 
-`remove(item)` and `contains` search the whole array, so they're O(n). `PriorityQueue` isn't safe to share between threads. `PriorityBlockingQueue` is.
+`remove(item)` and `contains` search the whole array, so they're O(n). Several threads can't share a `PriorityQueue` safely. For that, there's `PriorityBlockingQueue`.

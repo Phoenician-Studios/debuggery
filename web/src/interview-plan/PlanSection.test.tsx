@@ -9,11 +9,17 @@ import { lessonHref, planQuestionHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { firstChoice, loadChoice, saveChoice, type PlanChoice } from './choice.ts';
 import PlanSection from './PlanSection.tsx';
+import { prioritiesFor } from './priorities.ts';
+
+vi.mock('./priorities.ts', { spy: true });
 
 let store: KeyValueStore;
 beforeAll(() => (window.scrollTo = vi.fn()));
 beforeEach(() => (store = inMemoryStore()));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.mocked(prioritiesFor).mockReset();
+});
 
 const open = () => render(<PlanSection store={store} />);
 const threeDays: PlanChoice = { ...firstChoice, days: 3, minutesPerDay: 30 };
@@ -115,6 +121,7 @@ describe('a plan', () => {
   });
 
   it('says so when the site hasn’t got enough for all the days', () => {
+    vi.mocked(prioritiesFor).mockReturnValue(prioritiesFor('backend', 'python').slice(0, 10));
     openPlan({ job: 'backend', stack: 'python', days: 14, minutesPerDay: 120 });
     expect(screen.getByText(/^That’s everything we have for this job/)).toBeInTheDocument();
   });

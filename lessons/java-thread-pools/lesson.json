@@ -6,6 +6,6 @@
   "buildsOn": ["java-threads", "java-locks"],
   "title": "Thread pools",
   "summary": "How many at once, where the rest wait, and what happens when it is full.",
-  "minutes": 6,
+  "minutes": 7,
   "concepts": ["concurrency", "resilience"]
 }

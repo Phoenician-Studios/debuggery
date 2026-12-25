@@ -7,4 +7,4 @@ def halvings(size: int) -> int:
 
 
 for size in [1000, 2000, 1_000_000]:
-    print(f"{size}: 1 step or {halvings(size)} halvings")
+    print(f"{size} items: 1 step for O(1), {halvings(size)} for O(log n)")

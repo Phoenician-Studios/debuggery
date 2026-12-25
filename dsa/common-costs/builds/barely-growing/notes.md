@@ -1,5 +1,5 @@
-O(1) is the same work whatever the size: reading an item by its position, or looking up a key in a hash map.
+**O(1)** takes the same work for every size. Reading an item by its position and looking up a key in a hash map are both O(1).
 
-O(log n) goes up by one step each time the input doubles. You get it when every step throws away half of what's left, as in a binary search or a balanced tree. The function counts how often you can halve a number before you're down to 1.
+**O(log n)** takes one more step each time the input doubles. You get it when every step rules out half of what's left, as in a binary search or a balanced tree. The function in this example counts how often you can halve a number until you reach 1.
 
-Going from a thousand to a million costs 10 more steps. For most purposes you can treat O(log n) as free. The lesson on [logarithms](/#/lessons/math-logarithms) shows where the number comes from.
+A million items need only 10 steps more than a thousand, so for most purposes O(log n) is as good as free. The lesson on [logarithms](/#/lessons/math-logarithms) shows where these numbers come from.

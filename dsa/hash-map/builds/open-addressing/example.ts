@@ -64,13 +64,13 @@ ages.set('Ana', 31);
 ages.set('Bea', 45);
 ages.set('Cy', 28);
 ages.set('Dee', 52);
-console.log(ages.slots());
+console.log(`Slots: ${ages.slots()}`);
 
 ages.delete('Bea');
-console.log(ages.slots());
+console.log(`Bea removed: ${ages.slots()}`);
 console.log(`Dee is ${ages.get('Dee')}`);
 
 ages.set('Eli', 19);
 ages.set('Fay', 60);
 ages.set('Gus', 37);
-console.log(ages.slots());
+console.log(`Rebuilt: ${ages.slots()}`);

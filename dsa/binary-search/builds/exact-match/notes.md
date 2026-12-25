@@ -1,5 +1,5 @@
-Here `low` and `high` are both positions that could still hold the answer. The loop runs while there's at least one left, so the condition is `low <= high`.
+In this version, `low` and `high` are both positions that could still hold the answer. The loop runs as long as there's at least one such position, so its condition is `low <= high`.
 
-You've checked the middle, so leave it out of the next range: `middle + 1` or `middle - 1`. When `low` passes `high`, nothing is left and the item isn't there.
+The middle has been checked, so it's left out of the next range: `middle + 1` or `middle - 1`. When `low` is larger than `high`, there's nothing left, and the item isn't in the list.
 
-If the list holds the same item several times, you'll get one of them and can't choose which.
+If the list contains the same item several times, you get one of them, and you can't choose which. The next build can.

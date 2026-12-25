@@ -1,42 +1,44 @@
-In Java this is `TreeMap`, and `TreeSet` when you only need the keys. Both are red-black trees, which stay balanced, so finding, adding and removing are O(log n).
+In Java, use `TreeMap`, or `TreeSet` when you only need the keys. Both are red-black trees, which stay balanced, so finding, adding and removing are O(log n).
 
-What you use them for is the neighbors. `ceiling` is the first value that's equal or larger, `floor` the last that's equal or smaller, and `higher` and `lower` leave out equal ones. `subSet` gives you a range.
+Their advantage over a `HashMap` is that you can ask for neighbors. `ceiling` returns the first value that's equal or larger, and `floor` the last one that's equal or smaller. `higher` and `lower` leave out the equal ones, and `subSet` returns a range:
 
 ```java
 void main() {
     var bookings = new TreeSet<>(List.of(1530, 900, 1700, 1100));
-    IO.println(bookings);
-    IO.println(bookings.ceiling(1500) + " " + bookings.floor(1500) + " " + bookings.higher(1700));
-    IO.println(bookings.subSet(1000, 1600));
-    IO.println(bookings.descendingSet());
+    IO.println("All: " + bookings);
+    IO.println("First from 3 pm on: " + bookings.ceiling(1500));
+    IO.println("Last before that: " + bookings.floor(1500));
+    IO.println("After 5 pm: " + bookings.higher(1700));
+    IO.println("From 10 am to 4 pm: " + bookings.subSet(1000, 1600));
 }
 ```
 
 ```output
-[900, 1100, 1530, 1700]
-1530 1100 null
-[1100, 1530]
-[1700, 1530, 1100, 900]
+All: [900, 1100, 1530, 1700]
+First from 3 pm on: 1530
+Last before that: 1100
+After 5 pm: null
+From 10 am to 4 pm: [1100, 1530]
 ```
 
-A tree never calls `equals`. Two values are the same when comparing them gives 0. With a comparator that only looks at the length, two words of the same length count as one.
+A tree never calls `equals`. For a tree, two values are the same when comparing them returns 0. With a comparator that only looks at the length, two words of the same length are the same word, and the second one isn't added. Compare something else as well when the lengths are equal:
 
 ```java
 void main() {
-    var words = new TreeSet<>(Comparator.comparingInt(String::length));
-    Collections.addAll(words, "pear", "fig", "plum");
-    IO.println(words);
+    var byLength = new TreeSet<>(Comparator.comparingInt(String::length));
+    Collections.addAll(byLength, "pear", "fig", "plum");
+    IO.println("By length: " + byLength);
 
-    var fixed = new TreeSet<>(
+    var byLengthAndName = new TreeSet<>(
             Comparator.comparingInt(String::length).thenComparing(Comparator.naturalOrder()));
-    Collections.addAll(fixed, "pear", "fig", "plum");
-    IO.println(fixed);
+    Collections.addAll(byLengthAndName, "pear", "fig", "plum");
+    IO.println("By length and name: " + byLengthAndName);
 }
 ```
 
 ```output
-[fig, pear]
-[fig, pear, plum]
+By length: [fig, pear]
+By length and name: [fig, pear, plum]
 ```
 
-Don't write a comparator as `a - b`. For large numbers of opposite signs it overflows and gives the wrong answer. Use `Integer.compare(a, b)`.
+Don't write a comparator as `a - b`. If one number is very large and the other very negative, the subtraction overflows, and the order is wrong. Use `Integer.compare(a, b)`.

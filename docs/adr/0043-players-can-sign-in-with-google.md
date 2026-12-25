@@ -1,4 +1,4 @@
-# 0040: Players can sign in with Google too
+# 0043: Players can sign in with Google too
 
 Status: Accepted (2026-12-24)
 

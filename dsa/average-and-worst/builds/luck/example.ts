@@ -10,6 +10,6 @@ function stepsToFind(wanted: number): number {
 }
 
 const all = lockers.map(stepsToFind);
-console.log(`Best: ${Math.min(...all)}`);
-console.log(`Worst: ${Math.max(...all)}`);
-console.log(`Average: ${all.reduce((sum, steps) => sum + steps, 0) / all.length}`);
+console.log(`Best case: ${Math.min(...all)}`);
+console.log(`Worst case: ${Math.max(...all)}`);
+console.log(`Average case: ${all.reduce((sum, steps) => sum + steps, 0) / all.length}`);

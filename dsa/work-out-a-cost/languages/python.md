@@ -1,4 +1,4 @@
-`in` on a list is a loop. In a set or a dictionary it's a lookup. The class counts how often two guests are compared.
+In Python, `in` on a list compares the items one after the other, so it's a loop. On a set or a dictionary, it's a single lookup. This example looks for 100 guests in both, and the class counts how often two guests are compared:
 
 ```python
 class Guest:
@@ -23,15 +23,15 @@ def comparisons(arrived):
 
 
 guests = [Guest(number) for number in range(100)]
-print("List:", comparisons(guests))
-print("Set:", comparisons(set(guests)))
+print("Comparisons in a list:", comparisons(guests))
+print("Comparisons in a set:", comparisons(set(guests)))
 ```
 
 ```output
-List: 5050
-Set: 100
+Comparisons in a list: 5050
+Comparisons in a set: 100
 ```
 
-Slices copy, so recursion on `items[1:]` copies the rest of the list on every call. That makes a simple sum O(n²). Pass a position along, or use a loop.
+Slices are another loop that people overlook, because they copy. If a recursive function calls itself with `items[1:]`, it copies the rest of the list every time, and even a simple sum becomes O(n²). Pass the position along instead, or use a loop.
 
-Other loops in disguise: `insert(0, item)`, `pop(0)`, `index`, `count`, `max`, `sum` and `list + list`.
+These contain a loop as well: `insert(0, item)`, `pop(0)`, `index`, `count`, `max`, `sum` and `list + list`.

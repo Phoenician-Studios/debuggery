@@ -1,101 +1,108 @@
-> **Replication** is keeping copies of a database on several servers. In the usual setup, writes go to one of them, the primary, which passes them on to the others, the replicas.
+> **Replication** means keeping copies of a database on several servers. In the usual setup, one server takes all the writes. It's called the **primary**, and it passes them on to the others, which are called **replicas**.
 
-You rename a playlist and press Save. The page reloads, and the old name is back. You rename it again, reload again, and now it's right. Nothing was lost, and there's no error in the logs.
+Replicas solve two problems. They answer reads, so the primary has less to do, and one of them can take over when the primary fails. Both have a catch that comes from the same fact: a change takes a moment to reach the copies. During that moment, a reader can see old data, and a crash can lose new data.
 
-One database can only answer so many questions, so this site sends its reads to replicas. Passing a change on to them takes a moment, which is called replication lag, and here the page read from a copy that hadn't heard yet.
+## Reading old data
+
+You rename a playlist and press Save. The page reloads and shows the old name. You reload again, and now it's right. Nothing was lost, and the logs contain no error.
+
+This site sends its reads to a replica. The page asked for the name before the change had arrived there:
 
 ```ts
 const primary = ['Road trip']; // every name the playlist has had, in order
-let replicaHas = 1; // how many of those changes have reached the replica
+let changesOnReplica = 1;
 
 const readPrimary = () => primary.at(-1);
-const readReplica = () => primary[replicaHas - 1];
+const readReplica = () => primary[changesOnReplica - 1];
 
 primary.push('Summer 2026');
-console.log('primary:', readPrimary());
-console.log('replica:', readReplica());
+console.log('On the primary:', readPrimary());
+console.log('On the replica:', readReplica());
 
-replicaHas = primary.length;
-console.log('replica, a moment later:', readReplica());
+changesOnReplica = primary.length;
+console.log('On the replica, a moment later:', readReplica());
 ```
 
 ```output
-primary: Summer 2026
-replica: Road trip
-replica, a moment later: Summer 2026
+On the primary: Summer 2026
+On the replica: Road trip
+On the replica, a moment later: Summer 2026
 ```
 
-The delay is called replication lag. It's usually a few milliseconds, so you won't see it on your laptop. During a big import it can be minutes.
+The delay is called **replication lag**. It's usually a few milliseconds, so you won't notice it on your laptop. While the database is busy with a large import, it can grow to minutes.
 
 ## Seeing your own changes
 
-Most people can't tell that a playlist's name is a second out of date. The person who just changed it can. So the promise to keep is that people see their own changes, which is called **read-your-writes consistency**.
+Most people can't tell that the name of a playlist is a second old. The person who has just changed it can. So the promise to keep is that people always see their own changes, which is called **read-your-writes consistency**.
 
-One way is to remember how far the primary had got when someone last saved something. A replica that has got at least that far is safe for them. Otherwise, ask the primary.
+One way is to remember how many changes the primary had when somebody last saved something. A replica that has at least as many is safe for that person. If it doesn't, ask the primary:
 
 ```ts
 const primary = ['Road trip', 'Summer 2026'];
-const replicaHas = 1;
+const changesOnReplica = 1;
 
-function read(mustInclude: number) {
-  if (replicaHas >= mustInclude) return `${primary[replicaHas - 1]} (from the replica)`;
-  return `${primary.at(-1)} (from the primary)`;
+function read(changesNeeded: number): string {
+  if (changesOnReplica >= changesNeeded)
+    return `${primary[changesOnReplica - 1]}, from the replica`;
+  return `${primary.at(-1)}, from the primary`;
 }
 
-console.log('someone else:', read(0));
-console.log('whoever renamed it:', read(2));
+console.log('Somebody else sees:', read(0));
+console.log('The person who renamed it sees:', read(2));
 ```
 
 ```output
-someone else: Road trip (from the replica)
-whoever renamed it: Summer 2026 (from the primary)
+Somebody else sees: Road trip, from the replica
+The person who renamed it sees: Summer 2026, from the primary
 ```
 
-A simpler version is to send someone's reads to the primary for a few seconds after they save. It's less exact and often good enough. The catch is that you have to guess how long is long enough.
+There are two other ways:
+
+- **Read from the primary for a few seconds** after somebody saves something. It's simpler and often good enough. You have to guess how many seconds are enough.
+- **Let the replica wait.** The read says which change it needs, and the replica responds once it has it. That keeps the work off the primary, and the person waits instead.
+
+Compare them in this experiment. Increase the replication lag, and see how many people miss their own change and how much work the primary gets:
 
 ```experiment
 read-replica
 ```
 
-The replica can also be made to wait: the read says which change it needs, and the replica answers once it has it. That keeps the work off the primary, and the person waits instead.
-
-With several replicas there's another surprise. One reload asks a replica that's up to date, and the next asks one that's behind, so a new comment appears and then disappears again. Sending each person to the same replica every time avoids it. Never going back in time like that is called **monotonic reads**.
+With several replicas, there's another problem. One request goes to a replica that's up to date, and the next one to a replica that's behind, so a new comment appears and then disappears again. If you send each person to the same replica every time, it only happens when that replica fails and they move to another. The promise that nobody goes back in time is called **monotonic reads**.
 
 ## What a crash can lose
 
-Replicas are also there for the day the primary dies. One of them takes over, and what it hasn't heard about is gone.
+When the primary fails, a replica takes over, which is called a **failover**. Changes that hadn't reached the replica are gone. In this example, a shop has confirmed five orders, and the replica had received three of them:
 
 ```ts
-const savedOnPrimary = ['order 1', 'order 2', 'order 3', 'order 4', 'order 5'];
-const customersToldYes = savedOnPrimary.length;
+const confirmed = ['order 1', 'order 2', 'order 3', 'order 4', 'order 5'];
 
-// The primary dies here. The replica had received three of them.
-const newPrimary = savedOnPrimary.slice(0, 3);
+// The primary fails here, and the replica becomes the new primary.
+const onReplica = confirmed.slice(0, 3);
 
-console.log('customers told yes:', customersToldYes);
-console.log('orders that exist:', newPrimary.length);
-console.log('lost:', savedOnPrimary.slice(newPrimary.length));
+console.log('Orders that were confirmed:', confirmed.length);
+console.log('Orders on the new primary:', onReplica.length);
+console.log('Lost:', confirmed.slice(onReplica.length));
 ```
 
 ```output
-customers told yes: 5
-orders that exist: 3
-lost: [ 'order 4', 'order 5' ]
+Orders that were confirmed: 5
+Orders on the new primary: 3
+Lost: [ 'order 4', 'order 5' ]
 ```
 
-Two customers have a confirmation for an order that doesn't exist. To rule that out, the primary has to wait until a replica has the change before it says yes. That's synchronous replication. Every save then takes as long as the trip to the replica and back, and if that replica is down, saving stops.
+Two customers have a confirmation for an order that doesn't exist. This can happen with **asynchronous replication**, where the primary confirms a change before the replicas have it.
 
-Many teams meet in the middle: several replicas, and the primary waits for any one of them. One can be down or slow without holding anything up, and there's always a second copy.
+With **synchronous replication**, the primary waits until a replica has the change, and confirms it only then. Every write then takes as long as the way to the replica and back. If that replica is down, nothing can be saved. A common compromise is to run several replicas and wait for any one of them. One of them can then be down or slow without stopping anything, and there's always a second copy.
 
-## What to weigh up
+## Trade-offs
 
-- **Do you need replicas for speed at all?** They help with reads. Every save still goes through the one primary, and each replica has to repeat it. Try indexes and a cache first.
-- **Which reads can be old?** Search results and other people's profiles can. A balance you're about to spend from can't. Read that from the primary, in the same transaction as the change.
-- **What would losing the last second cost?** For page views, nothing, so don't wait for the replica. For payments, wait.
-- **Who decides that the primary is dead?** If it was only slow, you now have two primaries, both taking orders. Let a tool built for this handle it, and practice the switch.
-- **A replica isn't a backup.** Delete the wrong table, and the replicas delete it too, a few milliseconds later.
+- **Whether you need replicas for speed.** They only help with reads. Every write still goes through the primary, and each replica has to repeat it. An index or a cache may be enough, and both are easier to run.
+- **Which reads may be old.** Search results and other people's profiles may be. The balance of an account that you're about to take money from may not. Read that from the primary, and lock the row until the money is taken, as [Lost updates](/#/lessons/db-lost-updates) shows.
+- **What it would cost to lose the last second.** For page views, nothing, so don't wait for the replica. For payments, wait.
+- **Who decides that the primary has failed.** If it was only slow, you now have two servers that both accept orders, which is called **split brain**. Use a tool that's made for this, and practice the failover before you need it.
+- **Whether you have a backup.** A replica isn't one. If somebody deletes the wrong table, the replicas delete it too, a few milliseconds later.
 
-**Try it:** in the second example, set `replicaHas` to 2. Who gets sent where now?
+**Try it:** in the second example, set `changesOnReplica` to 2. Which server does each person read from now?
 
 ## Explain it
 

@@ -3,6 +3,6 @@
 3 of 4 slots used
 4 of 4 slots used
 5 of 8 slots used
-Leeds Lima
+Position 1: Leeds, position 2: Lima
 Removed Lagos, first is now Leeds
 No item at 7, length is 5

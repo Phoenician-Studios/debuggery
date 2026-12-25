@@ -35,8 +35,8 @@ describe('Lessons', () => {
         <LessonSection lessonId={required(first, 'a lesson').id} startRun={startRun} />,
       );
       const example = within(await screen.findByRole('region', { name: 'Example 1' }));
-      expect(example.getByText('Prints')).toBeInTheDocument();
-      expect(example.getByRole('group', { name: 'Example 1, code' })).toBeInTheDocument();
+      expect(example.getByText(/^(Prints|Result)$/)).toBeInTheDocument();
+      expect(example.getAllByRole('group', { name: /^Example 1, / })).not.toEqual([]);
       expect(example.queryByRole('textbox')).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Run it' })).not.toBeInTheDocument();
       expect(screen.getByRole('link', { name: /^Next lesson: / })).toHaveAttribute(
@@ -46,6 +46,18 @@ describe('Lessons', () => {
       await expectNoAxeViolations(container);
     },
   );
+
+  it('counts an example in several files as one', async () => {
+    render(<LessonSection lessonId="spring-beans" />);
+    const first = within(await screen.findByRole('region', { name: 'Example 1' }));
+    expect(first.getAllByText(/\.java$/).map(({ textContent }) => textContent)).toEqual([
+      'WeatherService.java',
+      'LiveWeather.java',
+      'TripPlanner.java',
+      'TripPlannerTest.java',
+    ]);
+    expect(screen.getByRole('region', { name: 'Example 2' })).toBeInTheDocument();
+  });
 
   it('ends each track without a next lesson', async () => {
     const last = required(lessonsIn('javascript').at(-1), 'a lesson');

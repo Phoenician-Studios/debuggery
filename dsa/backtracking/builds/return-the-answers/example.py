@@ -18,4 +18,4 @@ def ways_to_spend(items: list[Item], left: int) -> list[list[str]]:
 
 items = [Item("bread", 3), Item("cheese", 5), Item("jam", 4), Item("milk", 2), Item("tea", 6)]
 for way in ways_to_spend(items, 9):
-    print(", ".join(way))
+    print("Costs 9:", ", ".join(way))

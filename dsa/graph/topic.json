@@ -5,7 +5,7 @@
   "title": "Graphs",
   "summary": "Things, and the connections between them.",
   "terms": ["adjacency list", "adjacency matrix", "topological sort"],
-  "minutes": 11,
+  "minutes": 13,
   "problems": ["fewest-stops", "plan-the-work"],
   "sizes": [
     {
@@ -35,7 +35,7 @@
     {
       "operation": "Connect two nodes",
       "costs": ["O(1)", "O(1)"],
-      "why": "Add to two lists, or fill in two cells."
+      "why": "It adds to two lists, or fills in two cells."
     },
     {
       "operation": "Are these two connected?",

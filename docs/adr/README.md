@@ -43,4 +43,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0037](0037-lessons-have-pages-of-their-own.md)             | Lessons have pages of their own, written by the build                            | Accepted                        |
 | [0038](0038-interview-plan.md)                              | An interview plan is one ordered list, cut into days                             | Accepted                        |
 | [0039](0039-browser-lessons-run-in-chromium.md)             | Lesson examples about HTML and CSS run in Chromium                               | Accepted                        |
-| [0040](0040-players-can-sign-in-with-google.md)             | Players can sign in with Google too                                              | Accepted                        |
+| [0040](0040-java-examples-can-have-several-files.md)        | A Java or Spring example can show the files of a project                         | Accepted                        |
+| [0041](0041-react-examples-show-files-steps-and-changes.md) | React examples show component files, the steps on the page and what changes      | Accepted                        |
+| [0042](0042-browser-examples-are-pages.md)                  | Examples about HTML and CSS are pages, and their results are measured            | Accepted                        |
+| [0043](0043-players-can-sign-in-with-google.md)             | Players can sign in with Google too                                              | Accepted                        |

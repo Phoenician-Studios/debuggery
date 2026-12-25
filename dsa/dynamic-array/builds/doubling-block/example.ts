@@ -59,7 +59,7 @@ for (const city of ['Lagos', 'Lima', 'Oslo', 'Pune', 'Quito']) {
 }
 
 cities.insert(1, 'Leeds');
-console.log(cities.get(1), cities.get(2));
+console.log(`Position 1: ${cities.get(1)}, position 2: ${cities.get(2)}`);
 console.log(`Removed ${cities.remove(0)}, first is now ${cities.get(0)}`);
 
 try {

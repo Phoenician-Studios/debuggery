@@ -1,32 +1,35 @@
-Java has no trie either, but `TreeSet` answers the same question. It keeps words sorted, and `subSet` gives you a range of them. A range from the prefix to the prefix followed by the largest `char` covers every word that starts with it.
+Java has no trie, but a `TreeSet` answers the same question. It keeps the words sorted, and `subSet` returns a range of them. The range from the prefix up to the prefix followed by the largest `char` contains every word that starts with it:
 
 ```java
 void main() {
     var words = new TreeSet<>(List.of("care", "dog", "card", "cat", "car"));
-    IO.println(words.subSet("car", "car" + Character.MAX_VALUE));
+    var matches = words.subSet("car", "car" + Character.MAX_VALUE);
+    IO.println("Starting with car: " + matches);
 
     words.add("cargo");
-    IO.println(words.subSet("car", "car" + Character.MAX_VALUE));
+    IO.println("After adding cargo: " + matches);
 }
 ```
 
 ```output
-[car, card, care]
-[car, card, care, cargo]
+Starting with car: [car, card, care]
+After adding cargo: [car, card, care, cargo]
 ```
 
-It's a red-black tree, so finding the start takes O(log n) comparisons and you can add words at any time. `subSet` doesn't copy anything. It's a view, so it changes when the set does.
+`subSet` doesn't copy anything. It returns a view of the set, which is why `matches` contains `cargo` in the second line. A `TreeSet` is a balanced tree, so finding the start of the range takes O(log n) comparisons, and you can add words at any time.
 
-If you do build a trie, `computeIfAbsent` returns the child that was there or the one it just made. `toCharArray` splits an emoji into two `char` values. That still works in a trie, because both halves are stored and looked up the same way.
+If you build a trie yourself, `computeIfAbsent` returns the child that exists, or creates it. A `char` is only half of most emoji, so `toCharArray` splits those in two:
 
 ```java
 void main() {
-    IO.println("car".length() + " " + "🚗".length());
-    IO.println("🚗".codePoints().count());
+    IO.println("Chars in an emoji: " + "🚗".toCharArray().length);
+    IO.println("Characters you see: " + "🚗".codePoints().count());
 }
 ```
 
 ```output
-3 2
-1
+Chars in an emoji: 2
+Characters you see: 1
 ```
+
+A trie still works with the two halves, because it stores a word and looks it up in the same way.

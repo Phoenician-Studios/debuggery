@@ -1,4 +1,8 @@
-> An **array** in Java is an object that holds a fixed number of values of one type. Its length is set when it's created and never changes. When you need a list that grows, you use an **`ArrayList`**.
+> An **array** in Java is an object that holds a fixed number of values of one type. Its length is set when you create it and never changes. For a list that can grow and shrink, you use an **`ArrayList`**.
+
+In everyday Java code, you'll use an `ArrayList` far more often than an array. You still need to know both, because an `ArrayList` is built on an array and shares its costs, and because interview questions often hand you an `int[]`.
+
+This program keeps the temperatures of three days in an array, corrects the second one, and reads some values back:
 
 ```java
 void main() {
@@ -17,11 +21,13 @@ void main() {
 [18, 22, 19]
 ```
 
-Positions start at 0, so the last item is at `length - 1`. Printing an array directly gives something like `[I@5b480cf9`, which is why the example uses `Arrays.toString`.
+Positions start at 0, so the last item is at `length - 1`. If you print an array directly, you get something like `[I@5b480cf9`, which is the type and a hash code instead of the contents. `Arrays.toString` gives you the contents.
 
 ## A new array starts with default values
 
-`new int[3]` makes room for three values, and each slot starts with a default: 0 for numbers, `false` for `boolean`, and `null` for objects. Going past the end throws an exception.
+`new int[3]` makes room for three values, and fills it with a default: 0 for numbers, `false` for `boolean`, and `null` for objects. An array of strings therefore starts out full of `null`, and calling a method on one of its items before you've filled it fails.
+
+Java also checks every position that you use, and throws an exception if it's outside the array:
 
 ```java
 void main() {
@@ -42,11 +48,13 @@ void main() {
 Index 3 out of bounds for length 3
 ```
 
-The `try` is only here to show the message. In real code this exception means there's a bug, so you fix the position instead of catching it.
+The `try` is only there so that the example can print the message. In real code, this exception means that a calculation is wrong, so correct the position instead of catching the exception.
 
-## Two names, one array
+## Two variables, one array
 
-`=` never copies an array. Both variables refer to the same one, so a change through one shows up in the other. `clone()` makes a copy.
+An array is an object, so a variable holds a reference to it. When you assign one array variable to another, only the reference is copied, and both variables refer to the same array. A change that you make through one of them is visible through the other.
+
+A café plans its staff for the week this way, and Tuesday's plan starts from Monday's:
 
 ```java
 void main() {
@@ -66,11 +74,13 @@ void main() {
 [Ana, Cy]
 ```
 
-Lists are the same. `new ArrayList<>(names)` copies one. Both copies are shallow: if the items are objects, the original and the copy share them.
+Changing Tuesday changed Monday too, because there was only ever one array. For Wednesday the café used `clone()`, which makes a real copy, so Monday stayed as it was.
+
+Lists behave the same way, and `new ArrayList<>(names)` copies one. Both copies are **shallow**: they copy the references to the items, so if the items are objects that can change, the original and the copy still share them.
 
 ## ArrayList
 
-An `ArrayList` has an array inside. When it's full, it copies everything into a larger one, so you can keep adding.
+An `ArrayList` keeps its items in an array of its own. When that array is full, it creates a larger one and copies everything over, so you can keep adding without thinking about the length.
 
 ```java
 void main() {
@@ -93,9 +103,11 @@ oak, 3 in all
 false
 ```
 
-Declare the variable as `List`, the interface, and create an `ArrayList`. The rest of your code then doesn't depend on which kind of list it is.
+`add("ash")` puts an item at the end, which is fast. `add(1, "birch")` puts one in the middle, and every item after it has to move up a place, so it takes longer the longer the list is.
 
-Be careful with a list of numbers. `remove` with an `int` removes the item at that position. To remove a value, give it an object.
+Declare the variable as `List`, which is the interface, and create an `ArrayList`. The rest of your code then doesn't depend on the kind of list, and you can change your mind in one place.
+
+With a list of numbers, there's a trap in `remove`. It exists in two versions: one takes a position, and the other takes the item to remove. If you pass an `int`, Java picks the one that takes a position:
 
 ```java
 void main() {
@@ -113,11 +125,11 @@ void main() {
 [5]
 ```
 
-The first call removed the 1 because it was at position 1. With `numbers.remove(7)` you'd get an `IndexOutOfBoundsException`.
+The first call removed the 1, because the 1 was at position 1. `numbers.remove(7)` would have thrown an `IndexOutOfBoundsException`, since there's no position 7. To remove a value, pass it as an object with `Integer.valueOf`.
 
 ## Comparing
 
-`equals` on an array asks whether it's the same array, just like `==`. On a list, it compares the items.
+`equals` on an array only checks whether it's the same array, just like `==`. To compare the contents, use `Arrays.equals`. A list compares its items by itself, which is one more reason to prefer lists:
 
 ```java
 void main() {
@@ -146,6 +158,8 @@ true
 | How many     | `items.length`             | `items.size()`             |
 | Use it for   | Many numbers, a known size | Nearly everything else     |
 
-`List.of("oak", "ash")` makes a list that can't change. `add` on it throws an `UnsupportedOperationException`.
+The second row is why arrays are still used for large amounts of numbers. An `int[]` holds the numbers themselves, side by side. A `List<Integer>` holds references to `Integer` objects, which takes several times as much memory.
+
+`List.of("oak", "ash")` creates a list that can't change, and calling `add` on it throws an `UnsupportedOperationException`. To get one that you can change, pass it to `new ArrayList<>(...)`.
 
 [Arrays in Java](/#/dsa/dynamic-array/java) shows how an array grows, and what each operation costs.

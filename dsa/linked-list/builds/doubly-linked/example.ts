@@ -53,10 +53,10 @@ const notes = recent.addLast('notes');
 const photos = recent.addLast('photos');
 recent.addLast('music');
 recent.addFirst('mail');
-console.log(recent.toString());
+console.log(`Start: ${recent}`);
 
 recent.moveToFront(photos);
-console.log(recent.toString());
+console.log(`Photos opened: ${recent}`);
 
 recent.remove(notes);
-console.log(recent.toString());
+console.log(`Notes closed: ${recent}`);

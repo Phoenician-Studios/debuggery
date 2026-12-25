@@ -1,91 +1,130 @@
-> An **event handler** is a function that you pass to an element, such as `onClick={save}`, and that React calls when the event happens. **Conditional rendering** is returning different elements depending on the data.
+> An **event handler** is a function that you pass to an element, such as `onClick={save}`, and that React calls when the event happens. **Conditional rendering** means that a component returns different elements depending on its data.
 
-```tsx
-import { fireEvent, render, screen } from '@testing-library/react';
+The two belong together. A handler rarely changes the page itself. It changes the component's state, and when React calls the component again, the component returns something else.
+
+Rail passengers want to see the stops of a connection only when they ask for them:
+
+```tsx Stops.tsx
 import { useState } from 'react';
 
-function Details() {
+export function Stops() {
   const [isOpen, setIsOpen] = useState(false);
+
   return (
     <>
-      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'Hide' : 'Show'} stops</button>
+      <button onClick={() => setIsOpen(!isOpen)}>{isOpen ? 'Hide stops' : 'Show stops'}</button>
       {isOpen && <p>Lakeside, Old Mill, Harbor</p>}
     </>
   );
 }
+```
 
-const { container } = render(<Details />);
-console.log(container.innerHTML);
-fireEvent.click(screen.getByRole('button'));
-console.log(container.innerHTML);
+```tsx hidden
+import { open } from '../page';
+import { Stops } from './Stops';
+
+const page = await open(<Stops />);
+await page.click('Show stops');
+await page.click('Hide stops');
 ```
 
 ```output
-<button>Show stops</button>
-<button>Hide stops</button><p>Lakeside, Old Mill, Harbor</p>
+Open the page
+  Page: [Show stops]
+Click "Show stops"
+  Page:
+    [Hide stops]
+    Lakeside, Old Mill, Harbor
+Click "Hide stops"
+  Page: [Show stops]
 ```
 
-`fireEvent.click` stands in for a person's click. The handler changes the state, React calls `Details` again, and this time it returns the paragraph as well.
+Nothing in this code adds or removes a paragraph. The click changes `isOpen`, React calls `Stops` again, and the paragraph is part of the result or it isn't.
 
 ## Pass the function, don't call it
 
-`onClick={save}` hands React a function for later. `onClick={save()}` calls it now, while rendering, and hands over what it returned. If `save` changes state, that causes another render, which calls it again, until React stops with "Too many re-renders".
+`onClick={save}` gives React a function to call later. `onClick={save()}` calls it right away, during the render, and passes on whatever it returned. The difference is two characters, and the results are confusing: `save` runs when the page opens, and the click does nothing. If `save` sets state, that causes another render, which calls `save` again, until React stops with the error "Too many re-renders".
 
-When the handler needs a value, wrap the call in a function of its own.
+When the handler needs a value, wrap the call in an arrow function. A museum's audio guide asks visitors for their language:
 
-```tsx
-import { fireEvent, render, screen } from '@testing-library/react';
+```tsx LanguagePicker.tsx
+const languages = ['Deutsch', 'English', 'Español'];
 
-function Stops({ names }: { names: string[] }) {
-  const choose = (name: string) => console.log(`chose ${name}`);
-  return names.map((name) => (
-    <button key={name} onClick={() => choose(name)}>
-      {name}
+export function LanguagePicker({ onPick }: { onPick: (language: string) => void }) {
+  return languages.map((language) => (
+    <button key={language} onClick={() => onPick(language)}>
+      {language}
     </button>
   ));
 }
+```
 
-render(<Stops names={['Old Mill', 'Harbor']} />);
-console.log('rendered');
-fireEvent.click(screen.getByText('Harbor'));
+```tsx hidden
+import { open } from '../page';
+import { LanguagePicker } from './LanguagePicker';
+
+const page = await open(
+  <LanguagePicker onPick={(language) => console.log(`start the guide in ${language}`)} />,
+);
+await page.click('Español');
 ```
 
 ```output
-rendered
-chose Harbor
+Open the page
+  Page: [Deutsch] [English] [Español]
+Click "Español"
+  Console: start the guide in Español
+  Page: (no change)
 ```
 
-React passes an event object to the handler. `event.preventDefault()` stops what the browser would do by itself, such as loading a new page when a form is sent. `event.stopPropagation()` keeps the event from reaching the handlers of the elements around it.
+React calls the arrow function on each click, and only then does it call `onPick`, with the language of that button.
+
+React also passes an event object to every handler. `event.preventDefault()` stops what the browser would do by itself, such as loading a new page when a form is sent. `event.stopPropagation()` keeps the event from reaching the handlers of the elements around it.
 
 ## Three ways to choose
 
 - `isOpen ? <Stops /> : <Hint />` shows one or the other.
 - `isOpen && <Stops />` shows something or nothing.
-- An `if` with a `return` of its own, before the main one, suits a whole different screen, such as "Loading".
+- An `if` with its own `return`, before the main one, suits a screen that looks completely different, such as "Loading".
 
-`null`, `undefined` and `false` show nothing. The number 0 does show, and that causes a small bug that nearly everyone writes once.
+`null`, `undefined`, `true` and `false` show nothing on the page. The number 0 does, and that matters for `&&`. This app greets people with the number of new messages, and someone has none:
 
-```tsx
-import { render } from '@testing-library/react';
-
-function Messages({ count }: { count: number }) {
+```tsx NewMessages.tsx
+export function NewMessages({ count }: { count: number }) {
   return (
-    <>
-      <div>{count && <b>{count} new</b>}</div>
-      <div>{count > 0 && <b>{count} new</b>}</div>
-    </>
+    <main>
+      <h1>Welcome back</h1>
+      {count && <p>{count} new messages</p>}
+    </main>
   );
 }
+```
 
-const { container } = render(<Messages count={0} />);
-console.log(container.innerHTML);
+```tsx hidden
+import { open } from '../page';
+import { NewMessages } from './NewMessages';
+
+await open(<NewMessages count={0} />);
 ```
 
 ```output
-<div>0</div><div></div>
+Open the page
+  Page:
+    Welcome back
+    0
 ```
 
-`0 && …` gives 0, not `false`, so a 0 appears on the page. Put a real yes-or-no question on the left of `&&`.
+In JavaScript, `0 && …` results in 0, not in `false`, so a 0 appears under the heading. Put a comparison on the left of `&&`, because its result is always `true` or `false`:
+
+```diff NewMessages.tsx
+-      {count && <p>{count} new messages</p>}
++      {count > 0 && <p>{count} new messages</p>}
+```
+
+```output
+Open the page
+  Page: Welcome back
+```
 
 ## Explain it
 
@@ -98,6 +137,6 @@ Answer out loud before you open the points: **what's the difference between `onC
 - The second calls it during every render and passes its result.
 - If it sets state, that leads to an endless loop of renders, which React stops with an error.
 - To pass an argument, use `onClick={() => save(id)}`.
-- Side effects such as saving belong in handlers, because rendering should change nothing.
+- Saving belongs in a handler anyway, because rendering should change nothing outside the component.
 
 </details>

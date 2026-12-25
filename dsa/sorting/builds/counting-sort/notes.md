@@ -1,5 +1,5 @@
-When there are only a few possible values, you don't need to compare anything. Count how often each one appears, then write each value out that many times.
+If there are only a few possible values, you don't have to compare anything. Count how often each value appears, and then write each one that many times. For n items and k possible values, that takes O(n + k).
 
-It's the fastest of the three for star ratings, ages or exam marks. It's a bad idea for prices or ids: with values up to a billion, you'd need a billion counters for a handful of items.
+For star ratings, ages or exam marks, it's the fastest of the three. For prices or ids, it's a bad choice: with values up to a billion, you'd need a billion counters, even for a handful of items.
 
-Numbers that are equal look the same, so counting them is enough. To sort whole items by a number, keep a list of items for each value in place of a count, and add them in the order they arrive.
+Equal numbers can't be told apart, so it's enough to count them. To sort whole objects by a number, keep a list of objects for each value instead of a count, and add them in the order in which they arrive. That also makes the sort stable.

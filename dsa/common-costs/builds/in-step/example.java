@@ -5,6 +5,7 @@ int sortingSteps(int size) {
 
 void main() {
     for (int size : new int[] {8, 64, 1024}) {
-        IO.println(size + ": " + size + " or " + sortingSteps(size) + " steps");
+        IO.println(size + " items: " + size + " steps for O(n), "
+                + sortingSteps(size) + " for O(n log n)");
     }
 }

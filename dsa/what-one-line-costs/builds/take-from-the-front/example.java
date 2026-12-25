@@ -9,10 +9,10 @@ void main() {
         rest = Arrays.copyOfRange(rest, 1, rest.length);
         copied += rest.length;
     }
-    IO.println("Cutting: " + copied + " copied");
+    IO.println("Cutting: " + copied + " prices copied");
 
-    int markerTotal = 0;
-    for (int position = 0; position < prices.length; position++) markerTotal += prices[position];
-    IO.println("Moving a marker: 0 copied");
-    IO.println("Same total: " + (cutTotal == markerTotal));
+    int total = 0;
+    for (int position = 0; position < prices.length; position++) total += prices[position];
+    IO.println("Moving a position: 0 prices copied");
+    IO.println("Same total: " + (cutTotal == total));
 }

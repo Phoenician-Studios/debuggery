@@ -43,6 +43,6 @@ void main() {
         var found = best.get(place);
         IO.println(found == null
                 ? place + ": no way there"
-                : place + " " + found.distance() + ": " + pathTo(place, best));
+                : place + ", " + found.distance() + " km: " + pathTo(place, best));
     }
 }

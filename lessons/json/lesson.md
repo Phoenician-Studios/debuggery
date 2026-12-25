@@ -1,8 +1,8 @@
 > **JSON** is a text format for data. Turning a value into JSON is called **serialization**, and turning the text back into a value is **deserialization**. JavaScript does the first with `JSON.stringify` and the second with `JSON.parse`.
 
-A server and a browser can only send each other text or bytes, and storage such as `localStorage` only keeps text. So nearly everything you load or save has been through JSON.
+A server and a browser can only send each other text or bytes, and storage such as `localStorage` only keeps text. So nearly everything that an application loads or saves goes through JSON. That works without problems for simple data. The bugs come from everything that JavaScript has and JSON doesn't, because most of it is lost without an error.
 
-JSON knows six kinds of value: objects, arrays, strings, numbers, booleans and `null`. JavaScript has many more, and `JSON.stringify` doesn't warn you about the rest.
+JSON knows six kinds of value: objects, arrays, strings, numbers, booleans and `null`. This trip contains several others:
 
 ```ts
 const trip = {
@@ -26,19 +26,23 @@ console.log(JSON.stringify(trip, null, 2));
 }
 ```
 
+The hotel is gone, the budget has become `null`, and the seats and the museum have disappeared. These are the rules:
+
 | Value                   | What ends up in the text           |
 | ----------------------- | ---------------------------------- |
 | `Date`                  | A string                           |
 | `undefined`, a function | Nothing, or `null` inside an array |
 | `NaN`, `Infinity`       | `null`                             |
-| `Map`, `Set`            | `{}`, without what's in them       |
+| `Map`, `Set`            | `{}`, without the contents         |
 | `bigint`, or a cycle    | It throws a `TypeError`            |
 
-A cycle is an object that contains itself, directly or through others.
+A **cycle** is an object that contains itself, directly or through others.
 
-## There and back
+This is also why `JSON.parse(JSON.stringify(value))` isn't a safe way to copy an object, although you'll see it in a lot of code. Use `structuredClone`, which keeps dates, Maps, Sets and cycles, and throws an error for a function.
 
-The Map lost its entries without an error, because `JSON.stringify` reads an object's properties, and a Map doesn't keep its entries there. Turn it into something JSON has, and turn it back when you read it.
+## Saving a Map
+
+`JSON.stringify` reads an object's properties, and a Map doesn't keep its entries there. Turn it into something that JSON has, such as an array of pairs, and turn it back when you read it:
 
 ```ts
 const seats = new Map([
@@ -58,13 +62,13 @@ console.log(again.get('Ben'));
 12B
 ```
 
-`Object.fromEntries(seats)` gives an object instead, which is easier to read in the text. It turns every key into a string.
+`Object.fromEntries(seats)` gives you an object instead, which is easier to read in the text. It turns every key into a string.
 
-Whatever you save, test the round trip: write it, read it back, and compare. A test that only looks at the writing half won't notice what's missing.
+Whatever you save, test the whole round trip: write the value, read it back and compare the two. A test that only looks at the writing half can't notice that something is missing.
 
 ## A date comes back as a string
 
-`JSON.parse` can't know that a string used to be a date. TypeScript can't know either, and believes whatever type you claim.
+`JSON.parse` can't know that a string used to be a date. TypeScript can't know it either, and believes whatever type you claim. Here, the text is read as a `Trip`, whose `leaves` should be a `Date`:
 
 ```ts
 interface Trip {
@@ -72,7 +76,11 @@ interface Trip {
   leaves: Date;
 }
 
-const trip = JSON.parse('{"city":"Lyon","leaves":"2026-05-01T09:30:00.000Z"}') as Trip;
+const saved = `{
+  "city": "Lyon",
+  "leaves": "2026-05-01T09:30:00.000Z"
+}`;
+const trip = JSON.parse(saved) as Trip;
 console.log(typeof trip.leaves);
 
 const fixed: Trip = { ...trip, leaves: new Date(trip.leaves) };
@@ -84,11 +92,11 @@ string
 2026
 ```
 
-`trip.leaves.getTime()` would compile, and then fail when it runs. So treat parsed data as `unknown` until you've checked it, with your own code or with a library such as Zod.
+`trip.leaves.getTime()` would compile, and then fail when it runs. So treat parsed data as `unknown` until you've [checked it](/#/lessons/narrowing), with your own code or with a library such as Zod.
 
 ## Text that isn't JSON
 
-`JSON.parse` throws a `SyntaxError` for text that isn't valid JSON. That often means the server sent an error page in HTML. JSON is also stricter than JavaScript: it needs double quotes, and doesn't allow comments or a comma after the last item.
+`JSON.parse` throws a `SyntaxError` for text that isn't valid JSON. If the message mentions an unexpected `<`, the server has probably sent an error page in HTML. JSON is also stricter than JavaScript. It requires double quotes, and it allows neither comments nor a comma after the last item.
 
 ## Explain it
 

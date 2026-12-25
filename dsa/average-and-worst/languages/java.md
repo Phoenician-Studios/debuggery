@@ -1,27 +1,29 @@
-The costs you'll quote most in Java:
+These are the costs that you'll need most often in Java:
 
-| Operation                  | Cost                                                             |
-| -------------------------- | ---------------------------------------------------------------- |
-| `ArrayList.add` at the end | O(1), amortized                                                  |
-| `HashMap.get`              | O(1) on average, O(log n) at worst for keys that can be compared |
-| `TreeMap.get`              | O(log n), always                                                 |
-| `Arrays.sort` on objects   | O(n log n), worst case too                                       |
-| `list.contains`            | O(n)                                                             |
+| Operation                  | Cost                                                                      |
+| -------------------------- | ------------------------------------------------------------------------- |
+| `ArrayList.add` at the end | O(1), amortized                                                           |
+| `HashMap.get`              | O(1) on average, O(log n) in the worst case for keys that can be compared |
+| `TreeMap.get`              | O(log n), always                                                          |
+| `Arrays.sort` on objects   | O(n log n), worst case too                                                |
+| `list.contains`            | O(n)                                                                      |
 
-`HashMap` guards against bad luck. When many keys land in the same slot, it turns that slot into a small tree.
+`HashMap` protects itself against bad luck. When many keys land in the same slot, it turns that slot into a small balanced tree.
 
-If you know how many items are coming, say so, and nothing has to be moved. `new ArrayList<>(size)` takes the number of items. For a map, use `HashMap.newHashMap(size)`. The number in `new HashMap<>(size)` is its slots, and a map grows before they're all full.
+If you know how many items are coming, say so, and the collection never has to move them. `new ArrayList<>(size)` takes the number of items. For a map, use `HashMap.newHashMap(size)`, because the number in `new HashMap<>(size)` means its slots, and a map grows before all of them are used:
 
 ```java
 void main() {
     var names = new ArrayList<String>(10_000);
     Map<String, Integer> ages = HashMap.newHashMap(10_000);
-    IO.println(names.size() + " " + ages.size());
+    IO.println("Names: " + names.size());
+    IO.println("Ages: " + ages.size());
 }
 ```
 
 ```output
-0 0
+Names: 0
+Ages: 0
 ```
 
-Both are empty. The number is only about how much room to set aside.
+Both are still empty. The number only says how much room to reserve.

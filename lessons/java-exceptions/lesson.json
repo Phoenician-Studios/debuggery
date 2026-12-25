@@ -5,7 +5,7 @@
   "stage": "everyday-java",
   "title": "Exceptions",
   "summary": "Checked and unchecked exceptions, try-with-resources, and keeping the cause.",
-  "minutes": 6,
+  "minutes": 8,
   "concepts": ["exceptions"],
   "terms": [
     "checked exceptions",

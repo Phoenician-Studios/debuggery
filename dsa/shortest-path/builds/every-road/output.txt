@@ -1,2 +1,2 @@
-home 0, hill 6, valley 2, work 7
+Battery used: home 0, hill 6, valley 2, work 7
 There's a loop that keeps getting cheaper
