@@ -1,113 +1,137 @@
-> An **infinite effect loop** is an effect that sets state, which causes a render in which one of the effect's own dependencies has changed. So the effect runs again, without end.
+> An **infinite effect loop** is an effect that sets state, which causes a render in which one of the effect's own dependencies has changed. So the effect runs again, and it never stops.
 
-You notice it when the fan spins up and the network tab fills with the same request.
+The page itself often looks right, so a loop like this can get through a review. You see it in the network tab, where the same request appears again and again. With many visitors, the server gets thousands of requests that nobody needs.
 
-The usual cause is an object or a function in the dependency array, the list at the end of `useEffect`. It looks the same each time, and it's a new one on every render.
+The usual cause is an object, an array or a function among the dependencies. It holds the same data in every render, but it's created again each time. React compares every dependency with its previous value using `Object.is`, and two objects are never the same one, whatever is in them.
 
-```tsx
-import { render } from '@testing-library/react';
+A hotel shows the rooms that are free in a city. `fetchRooms` asks the server for them, which takes 100 ms:
+
+```tsx FreeRooms.tsx
 import { useEffect, useState } from 'react';
+import { fetchRooms } from './api';
 
-let requests = 0;
-
-function Results({ city }: { city: string }) {
-  const [found, setFound] = useState<string[]>([]);
+export function FreeRooms({ city }: { city: string }) {
+  const [rooms, setRooms] = useState<string[]>([]);
   const filter = { city, limit: 10 };
 
   useEffect(() => {
-    requests += 1;
-    if (requests > 5) return; // Only here so that the example ends.
-    setFound([`a room in ${filter.city}`]);
+    fetchRooms(filter).then(setRooms);
   }, [filter]);
 
-  return <p>{found.join()}</p>;
+  return <p>Free: {rooms.join(', ')}</p>;
 }
+```
 
-render(<Results city="Porto" />);
-console.log(`${requests} requests for one city`);
+```tsx hidden api.ts
+import { sent } from '../page';
+
+export function fetchRooms(filter: { city: string; limit: number }): Promise<string[]> {
+  sent(`GET /rooms?city=${filter.city}&limit=${filter.limit}`);
+  return new Promise((resolve) => setTimeout(() => resolve(['Attic', 'Garden room']), 100));
+}
+```
+
+```tsx hidden
+import { open } from '../page';
+import { FreeRooms } from './FreeRooms';
+
+const page = await open(<FreeRooms city="Porto" />);
+await page.wait(100);
+await page.wait(300);
 ```
 
 ```output
-6 requests for one city
+Open the page
+  Request: GET /rooms?city=Porto&limit=10
+  Page: Free:
+Wait 100 ms
+  Request: GET /rooms?city=Porto&limit=10
+  Page: Free: Attic, Garden room
+Wait 300 ms
+  Request: GET /rooms?city=Porto&limit=10
+  Request: GET /rooms?city=Porto&limit=10
+  Request: GET /rooms?city=Porto&limit=10
+  Page: (no change)
 ```
 
-React compares each value in the array with `Object.is`. `{ city: 'Porto' }` made in this render isn't the object from the last one, so React sees a change.
+The page was right after the first answer. But that answer changed the state, the state caused a render, the render created a new `filter`, and a new `filter` starts the effect again. The lint rule `react-hooks/exhaustive-deps` warns about an object like this one, because it makes the dependencies change on every render.
 
-## Depend on the plain values
+## Depend on plain values
 
-Make the object inside the effect, and list what it's made from. Text and numbers are compared by what they are.
+Strings, numbers and booleans are compared by what they are. Create the object inside the effect, and list the values that it's made from:
 
-```tsx
-import { render } from '@testing-library/react';
-import { useEffect, useState } from 'react';
+```diff FreeRooms.tsx
+-  const filter = { city, limit: 10 };
 
-let requests = 0;
-
-function Results({ city }: { city: string }) {
-  const [found, setFound] = useState<string[]>([]);
-
-  useEffect(() => {
-    const filter = { city, limit: 10 };
-    requests += 1;
-    setFound([`a room in ${filter.city}`]);
-  }, [city]);
-
-  return <p>{found.join()}</p>;
-}
-
-const { rerender } = render(<Results city="Porto" />);
-rerender(<Results city="Porto" />);
-rerender(<Results city="Faro" />);
-console.log(`${requests} requests for two cities`);
+   useEffect(() => {
++    const filter = { city, limit: 10 };
+     fetchRooms(filter).then(setRooms);
+-  }, [filter]);
++  }, [city]);
 ```
 
 ```output
-2 requests for two cities
+Open the page
+  Request: GET /rooms?city=Porto&limit=10
+  Page: Free:
+Wait 100 ms
+  Page: Free: Attic, Garden room
+Wait 300 ms
+  Page: (no change)
 ```
 
-If the object comes in as a prop, take out the parts you need first: `const { city, limit } = filter`. If it's a function, move it into the effect, or outside the component when it uses no props or state. `useMemo` and `useCallback` also work, and are the last thing to try.
+Now the effect runs again only when the city changes. If that can happen while an answer is on its way, the effect also has to ignore the one that comes too late, as [Effects](/#/lessons/react-effects) shows.
+
+What to do depends on where the object or function comes from:
+
+- **An object from a prop:** take out the values you need first, `const { city, limit } = filter`, and depend on those.
+- **A function that only the effect uses:** move it into the effect. If it uses no props or state, move it out of the component.
+- **Something that several places need:** keep the same object between renders with `useMemo`, or the same function with `useCallback`.
 
 ## An effect that feeds itself
 
-The other loop is an effect that sets the state it depends on. `useEffect(() => setSeconds(seconds + 1), [seconds])` never stops: each run changes `seconds`, and that starts the next one.
+An effect can also depend on the very state that it sets. `useEffect(() => setSeconds(seconds + 1), [seconds])` never stops, because each run changes `seconds`, and that starts the next one.
 
-Here is a clock done right. It changes the state only when a tick comes in, and it never reads `seconds`.
+The way out is an effect that sets the state without reading it. This stopwatch passes an updater function to the setter, so `seconds` doesn't belong in the array:
 
-```tsx
-import { act, render, screen } from '@testing-library/react';
+```tsx Stopwatch.tsx
 import { useEffect, useState } from 'react';
 
-function Clock({ ticks }: { ticks: EventTarget }) {
+export function Stopwatch() {
   const [seconds, setSeconds] = useState(0);
 
   useEffect(() => {
-    console.log('start listening');
-    const tick = () => setSeconds((current) => current + 1);
-    ticks.addEventListener('tick', tick);
-    return () => ticks.removeEventListener('tick', tick);
-  }, [ticks]);
+    console.log('start the timer');
+    const timer = setInterval(() => setSeconds((current) => current + 1), 1000);
+    return () => clearInterval(timer);
+  }, []);
 
   return <p>{seconds} s</p>;
 }
+```
 
-const ticks = new EventTarget();
-render(<Clock ticks={ticks} />);
-act(() => void ticks.dispatchEvent(new Event('tick')));
-act(() => void ticks.dispatchEvent(new Event('tick')));
-console.log(screen.getByText(/s$/).textContent);
+```tsx hidden
+import { open } from '../page';
+import { Stopwatch } from './Stopwatch';
+
+const page = await open(<Stopwatch />);
+await page.wait(3000);
 ```
 
 ```output
-start listening
-2 s
+Open the page
+  Console: start the timer
+  Page: 0 s
+Wait 3000 ms
+  Page: 3 s
 ```
 
-It started listening once. With `setSeconds(seconds + 1)` inside `tick`, `seconds` would belong in the array. That wouldn't loop, but the effect would stop and start again on every tick.
+The timer started once. With `setSeconds(seconds + 1)`, the effect would need `seconds` as a dependency. That's not an endless loop, but it would stop the timer and start a new one every second.
 
-(`EventTarget` stands in for a timer here, and `act` makes React finish rendering before the example goes on.)
+## Read a value without reacting to it
 
-## A value you want to read and not react to
+Sometimes an effect needs the latest value of something, and shouldn't run again when it changes. A chat has to reconnect when someone opens another room, but not when they mute it. The effect still needs to know whether the chat is muted, to decide if a message makes a sound.
 
-Sometimes an effect needs the latest value of something, and shouldn't run again when it changes. A chat reconnects when the room changes, and not when you mute it. `useEffectEvent`, new in React 19.2, is made for this. Wrap the part that only reads in it, call it from the effect, and leave it out of the array.
+`useEffectEvent`, new in React 19.2, is made for this. It takes the part of the code that only reads, and returns a function that always sees the latest values. Call that function inside the effect, and leave it out of the array.
 
-Don't get there by deleting things from the array or by silencing the lint rule. That swaps a loop you can see for a stale closure: an effect that quietly works with an old value.
+Don't solve it by deleting a value from the array or by switching off the lint rule. You'd trade a loop that you can see for a stale closure, which is an effect that quietly works with an old value.

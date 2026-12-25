@@ -5,16 +5,20 @@ export interface Example {
   output: string;
 }
 
-/** An example in several files. Only the Java tracks have these. */
+/** An example in several files, which the tracks that CI runs can have. */
 export interface ProjectExample {
   name: string;
   files: readonly { name: string; code: string }[];
   output: string;
+  /** Whether the lesson changes it afterwards, so it may show how not to do it. */
+  isCorrected: boolean;
 }
 
+export type AnyExample = Example | ProjectExample;
+
 /** Runs one track's examples in an empty folder and says which ones the lesson gets wrong. */
-export type Checker<AnyExample = Example> = (
-  examples: readonly AnyExample[],
+export type Checker<Kind extends AnyExample = Example> = (
+  examples: readonly Kind[],
   scratchDir: string,
 ) => Promise<string[]>;
 

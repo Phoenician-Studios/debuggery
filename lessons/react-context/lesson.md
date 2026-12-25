@@ -1,120 +1,191 @@
-> **Context** is React's way to give a value to every component below a provider, without passing it through the props of all the ones in between.
+> **Context** is React's way of giving a value to every component below a **provider**, without passing it through the props of all the components in between.
 
-Passing a prop through components that don't use it, only so that one far below can, is called **prop drilling**. Context avoids it.
+Some values are needed nearly everywhere: the theme, the language, who is signed in. With props, each of them has to go through every layer of the page, also through components that have no use for it. That's called **prop drilling**, and it means that adding one value changes ten files.
 
-You make one with `createContext`, put `<Theme value={...}>` around part of the page, and read it anywhere inside with `use(Theme)`. The part that gives the value is the provider. Context suits things many places need and that seldom change: the theme, the language, who is signed in.
+Context has a cost that props don't have. When the value changes, every component that reads it renders again, even one that's wrapped in `memo`. And "changes" is measured with `Object.is`, so a new object counts as a change, even with the same data in it.
 
-When the value changes, every component that reads it renders again, even if it's wrapped in `memo`. And "changes" means a different object.
+An online shop keeps the account of the person who is signed in, with a name and a language, in a context. The provider is part of the layout, which also has a button for the menu:
 
-The example has two contexts with the same name in them. `Loose` gets a new object on each render, and `Steady` keeps the same one with `useMemo`.
+```tsx AccountContext.ts
+import { createContext } from 'react';
 
-```tsx
-import { fireEvent, render, screen } from '@testing-library/react';
-import { createContext, memo, use, useMemo, useState, type ReactNode } from 'react';
+export const AccountContext = createContext({ name: 'Guest', language: 'en' });
+```
 
-const Loose = createContext({ name: '' });
-const Steady = createContext({ name: '' });
+```tsx Layout.tsx
+import { useState, type ReactNode } from 'react';
+import { AccountContext } from './AccountContext';
 
-const LooseName = memo(function LooseName() {
-  console.log(`  loose: ${use(Loose).name}`);
-  return null;
-});
-const SteadyName = memo(function SteadyName() {
-  console.log(`  steady: ${use(Steady).name}`);
-  return null;
-});
-
-function Providers({ children }: { children: ReactNode }) {
-  const [clicks, setClicks] = useState(0);
-  const [name] = useState('Ines');
-  const steady = useMemo(() => ({ name }), [name]);
-  return (
-    <>
-      <button onClick={() => setClicks(clicks + 1)}>{clicks}</button>
-      <Loose value={{ name }}>
-        <Steady value={steady}>{children}</Steady>
-      </Loose>
-    </>
-  );
+interface LayoutProps {
+  name: string;
+  language: string;
+  children: ReactNode;
 }
 
-console.log('first render');
-render(
-  <Providers>
-    <LooseName />
-    <SteadyName />
-  </Providers>,
+export function Layout({ name, language, children }: LayoutProps) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+
+  return (
+    <AccountContext value={{ name, language }}>
+      <button onClick={() => setIsMenuOpen(!isMenuOpen)}>Menu</button>
+      {isMenuOpen && <p>Orders, Returns, Sign out</p>}
+      {children}
+    </AccountContext>
+  );
+}
+```
+
+```tsx Greeting.tsx
+import { use } from 'react';
+import { AccountContext } from './AccountContext';
+
+export function Greeting() {
+  const { name } = use(AccountContext);
+  console.log('the greeting renders');
+  return <p>Hello, {name}</p>;
+}
+```
+
+```tsx hidden
+import { open } from '../page';
+import { Greeting } from './Greeting';
+import { Layout } from './Layout';
+
+const page = await open(
+  <Layout name="Ines" language="pt">
+    <Greeting />
+  </Layout>,
 );
-console.log('after a click that changes neither');
-fireEvent.click(screen.getByRole('button'));
+await page.click('Menu');
 ```
 
 ```output
-first render
-  loose: Ines
-  steady: Ines
-after a click that changes neither
-  loose: Ines
+Open the page
+  Console: the greeting renders
+  Page:
+    [Menu]
+    Hello, Ines
+Click "Menu"
+  Console: the greeting renders
+  Page:
+    Orders, Returns, Sign out
+    Hello, Ines
 ```
 
-The name never changed, and still everyone who reads `Loose` had to render. `use(Context)` is the newer way to write `useContext(Context)`, and can also be called inside an `if`.
+`Greeting` can be anywhere inside `Layout`, and no component in between has to know about the account. A component outside of any provider gets the value from `createContext`, which is the guest. `use(AccountContext)` is the newer way to write `useContext(AccountContext)`, and it can also be called inside an `if`.
 
-## Split what changes from what doesn't
+The output also shows the cost. Opening the menu has nothing to do with the account, and `Greeting` rendered again. The state of `Layout` changed, so `Layout` rendered and created a new object for the context. With `useMemo`, the object stays the same until the name or the language changes:
 
-Often the same context holds a value and the function that changes it. A component that only needs the function then renders again for every new value. Give them a context each. The setter from `useState` and `dispatch` from `useReducer` are always the same function.
+```diff Layout.tsx
+-import { useState, type ReactNode } from 'react';
++import { useMemo, useState, type ReactNode } from 'react';
+@@
+   const [isMenuOpen, setIsMenuOpen] = useState(false);
++  const account = useMemo(() => ({ name, language }), [name, language]);
 
-```tsx
-import { fireEvent, render, screen } from '@testing-library/react';
-import { createContext, use, useState, type ReactNode } from 'react';
-
-const Count = createContext(0);
-const AddOne = createContext<() => void>(() => {});
-
-function CountProvider({ children }: { children: ReactNode }) {
-  const [count, setCount] = useState(0);
-  const [addOne] = useState(() => () => setCount((current) => current + 1));
-  return (
-    <Count value={count}>
-      <AddOne value={addOne}>{children}</AddOne>
-    </Count>
-  );
-}
-
-function Total() {
-  const count = use(Count);
-  console.log(`total renders: ${count}`);
-  return <p>{count}</p>;
-}
-
-function AddButton() {
-  const addOne = use(AddOne);
-  console.log('button renders');
-  return <button onClick={addOne}>Add</button>;
-}
-
-render(
-  <CountProvider>
-    <Total />
-    <AddButton />
-  </CountProvider>,
-);
-fireEvent.click(screen.getByRole('button'));
+   return (
+-    <AccountContext value={{ name, language }}>
++    <AccountContext value={account}>
 ```
 
 ```output
-total renders: 0
-button renders
-total renders: 1
+Open the page
+  Console: the greeting renders
+  Page:
+    [Menu]
+    Hello, Ines
+Click "Menu"
+  Page:
+    Orders, Returns, Sign out
+    Hello, Ines
+```
+
+One greeting doesn't matter. On a page where hundreds of components read the context, it does.
+
+## Separate the value from the function that changes it
+
+Context only passes a value on. The state itself still lives in a component, in `useState` or `useReducer`. When components below should be able to change it, they need the setter as well.
+
+Put the setter in a context of its own. A component that only changes the value then doesn't render when the value changes, because React always returns the same setter. This app lets people switch between a light and a dark theme:
+
+```tsx ThemeProvider.tsx
+import { createContext, useState, type ReactNode } from 'react';
+
+type Theme = 'light' | 'dark';
+
+export const ThemeContext = createContext<Theme>('light');
+export const SetThemeContext = createContext<(theme: Theme) => void>(() => {});
+
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  const [theme, setTheme] = useState<Theme>('light');
+
+  return (
+    <ThemeContext value={theme}>
+      <SetThemeContext value={setTheme}>{children}</SetThemeContext>
+    </ThemeContext>
+  );
+}
+```
+
+```tsx Article.tsx
+import { use } from 'react';
+import { ThemeContext } from './ThemeProvider';
+
+export function Article() {
+  const theme = use(ThemeContext);
+  console.log('the article renders');
+  return <article className={theme}>An article in the {theme} theme</article>;
+}
+```
+
+```tsx DarkButton.tsx
+import { use } from 'react';
+import { SetThemeContext } from './ThemeProvider';
+
+export function DarkButton() {
+  const setTheme = use(SetThemeContext);
+  console.log('the button renders');
+  return <button onClick={() => setTheme('dark')}>Dark theme</button>;
+}
+```
+
+```tsx hidden
+import { open } from '../page';
+import { Article } from './Article';
+import { DarkButton } from './DarkButton';
+import { ThemeProvider } from './ThemeProvider';
+
+const page = await open(
+  <ThemeProvider>
+    <DarkButton />
+    <Article />
+  </ThemeProvider>,
+);
+await page.click('Dark theme');
+```
+
+```output
+Open the page
+  Console: the button renders
+  Console: the article renders
+  Page:
+    [Dark theme]
+    An article in the light theme
+Click "Dark theme"
+  Console: the article renders
+  Page: An article in the dark theme
 ```
 
 ## Do you need it?
 
-- **Two levels down**: pass a prop. It's plain to see where the value comes from.
-- **Many levels that don't use it**: try passing a finished piece as `children` first. The component at the top can then give it the value directly.
-- **Data from a server**: use a library such as TanStack Query. It shares and also caches, reloads and handles errors.
-- **State that changes often and is read in many places**, such as an editor's document: use a small store such as Zustand. A component there picks the part it needs, and renders only when that part changes.
+Context makes a component harder to reuse and to test, because it only works below its provider. Often there's something simpler:
 
-Put the provider as low as you can. State that only the checkout uses doesn't belong around the whole application.
+- **For one or two levels**, pass a prop. Everybody can see where the value comes from.
+- **For more levels that don't use it**, pass a finished element as `children`. The component at the top creates it and can give it the value directly.
+- **For data from a server**, use a library such as TanStack Query, which shares it and also takes care of caching, reloading and errors.
+- **For state that changes often and is read in many places**, such as the document in an editor, use a small store such as Zustand. A component picks the part it needs, and renders only when that part changes.
+
+When you do use context, put the provider as low as you can. State that only the checkout needs doesn't belong around the whole application.
 
 ## Explain it
 

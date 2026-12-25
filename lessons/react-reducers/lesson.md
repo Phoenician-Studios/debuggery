@@ -1,114 +1,138 @@
 > A **reducer** is a function that takes the current state and an action, and returns the next state. It keeps all the rules for changing that state in one place.
 
-A screen that loads something often starts with `isLoading`, `error` and `data`. Then one day it shows a spinner and an error at the same time, because somebody forgot to reset one of them.
+A screen that loads something often starts with three separate values: `isLoading`, `error` and `photos`. Together they allow combinations that make no sense, such as a spinner next to an error message. Every handler has to remember to reset the others, and sooner or later one of them doesn't.
 
-Describe the situations instead, so that a combination that makes no sense can't be written down. In TypeScript that's a **discriminated union**: each situation has a name and only the data that belongs to it. TypeScript won't let you read the photos unless they've been loaded.
+It's safer to describe the situations that the screen can be in, so that a senseless combination can't be written down. In TypeScript, that's a **discriminated union**: every situation has a `status`, and holds only the data that belongs to it. An **action** is an object that says what happened, and the reducer decides what that means for the state.
 
-A reducer works well with states like these. `useReducer` gives you the state and a function called `dispatch`. You call it with an action, which is a small object that says what happened.
+In a photo app, people open an album, which can take a moment. They can also change their mind and cancel:
 
-```tsx
-import { act, render, screen } from '@testing-library/react';
-import { useReducer } from 'react';
-
-type State =
-  | { status: 'idle' }
+```tsx albumReducer.ts
+export type AlbumState =
+  | { status: 'closed' }
   | { status: 'loading' }
-  | { status: 'loaded'; photos: string[] }
-  | { status: 'failed'; reason: string };
+  | { status: 'open'; photos: string[] }
+  | { status: 'failed' };
 
-type Action =
-  { type: 'opened' } | { type: 'arrived'; photos: string[] } | { type: 'broke'; reason: string };
+export type AlbumAction =
+  | { type: 'requested' }
+  | { type: 'canceled' }
+  | { type: 'loaded'; photos: string[] }
+  | { type: 'failed' };
 
-function albumReducer(state: State, action: Action): State {
+export function albumReducer(state: AlbumState, action: AlbumAction): AlbumState {
+  if (action.type === 'requested') return { status: 'loading' };
+  // Whatever else arrives only matters to someone who is still waiting.
+  if (state.status !== 'loading') return state;
   switch (action.type) {
-    case 'opened':
-      return { status: 'loading' };
-    case 'arrived':
-      // An answer nobody is waiting for any more.
-      return state.status === 'loading' ? { status: 'loaded', photos: action.photos } : state;
-    case 'broke':
-      return { status: 'failed', reason: action.reason };
+    case 'canceled':
+      return { status: 'closed' };
+    case 'loaded':
+      return { status: 'open', photos: action.photos };
+    case 'failed':
+      return { status: 'failed' };
   }
 }
+```
 
-let tell: (action: Action) => void = () => {};
+```tsx albumReducer.test.ts
+import { expect, it } from 'vitest';
+import { albumReducer, type AlbumAction } from './albumReducer';
 
-function Album() {
-  const [state, dispatch] = useReducer(albumReducer, { status: 'idle' });
-  tell = dispatch;
+it('stays closed when the photos arrive after someone canceled', () => {
+  const actions: AlbumAction[] = [
+    { type: 'requested' },
+    { type: 'canceled' },
+    { type: 'loaded', photos: ['beach.jpg'] },
+  ];
+  expect(actions.reduce(albumReducer, { status: 'closed' })).toEqual({ status: 'closed' });
+});
+```
+
+```output
+✓ stays closed when the photos arrive after someone canceled
+```
+
+The rule about late photos is a single line in one function. It would be hard to get right with three separate values that several handlers change.
+
+Because a reducer is an ordinary function, its test needs neither a page nor a click. The array method `reduce` runs one action after another, just as React does. When somebody reports a bug, the actions that led to it make a good test: put them in the list, and you have the state that person had.
+
+## Use it in a component
+
+`useReducer` takes the reducer and the first state. It returns the current state and a function called `dispatch`, which sends an action to the reducer. `fetchPhotos` asks the server for the photos:
+
+```tsx Album.tsx
+import { useReducer } from 'react';
+import { albumReducer } from './albumReducer';
+import { fetchPhotos } from './api';
+
+export function Album() {
+  const [state, dispatch] = useReducer(albumReducer, { status: 'closed' });
+
+  async function open() {
+    dispatch({ type: 'requested' });
+    try {
+      dispatch({ type: 'loaded', photos: await fetchPhotos() });
+    } catch {
+      dispatch({ type: 'failed' });
+    }
+  }
+
   switch (state.status) {
-    case 'idle':
-      return <p>Pick an album</p>;
+    case 'closed':
+      return <button onClick={open}>Open the album</button>;
     case 'loading':
-      return <p>Loading</p>;
-    case 'loaded':
+      return <button onClick={() => dispatch({ type: 'canceled' })}>Cancel</button>;
+    case 'open':
       return <p>{state.photos.length} photos</p>;
     case 'failed':
-      return <p>{state.reason}</p>;
+      return <button onClick={open}>Try again</button>;
   }
 }
+```
 
-const { container } = render(<Album />);
-const show = () => console.log(container.textContent);
-show();
-act(() => tell({ type: 'arrived', photos: ['late.jpg'] }));
-show();
-act(() => tell({ type: 'opened' }));
-show();
-act(() => tell({ type: 'arrived', photos: ['a.jpg', 'b.jpg'] }));
-show();
+```tsx hidden api.ts
+export const fetchPhotos = () =>
+  new Promise<string[]>((resolve) => setTimeout(() => resolve(['beach.jpg', 'boat.jpg']), 200));
+```
+
+```tsx hidden
+import { open } from '../page';
+import { Album } from './Album';
+
+const page = await open(<Album />);
+await page.click('Open the album');
+await page.click('Cancel');
+await page.wait(200);
+await page.click('Open the album');
+await page.wait(200);
 ```
 
 ```output
-Pick an album
-Pick an album
-Loading
-2 photos
+Open the page
+  Page: [Open the album]
+Click "Open the album"
+  Page: [Cancel]
+Click "Cancel"
+  Page: [Open the album]
+Wait 200 ms
+  Page: (no change)
+Click "Open the album"
+  Page: [Cancel]
+Wait 200 ms
+  Page: 2 photos
+  Gone: [Cancel]
 ```
 
-The late answer changed nothing, because the reducer knows that nobody asked. Add a fifth status, and TypeScript points at every `switch` that doesn't handle it.
+The first answer arrived after the click on "Cancel", and nothing changed. The component only says what happened, and shows what the state says. TypeScript checks both parts. `state.photos` can only be read where the status is `'open'`, and when you add an action, it reports that the reducer doesn't handle it yet.
 
-## Test it without a screen
+One thing this reducer can't do is tell two requests apart. If someone cancels and opens the album again at once, the answer to the first request counts for the second. Here, both bring the same photos. Where it matters, give each request an id, and keep it in the state and in the actions.
 
-A reducer is an ordinary function. It doesn't need React to be tested.
+## Keep it pure
 
-```tsx
-interface Line {
-  item: string;
-  amount: number;
-}
-type Action = { type: 'added'; item: string } | { type: 'removed'; item: string };
-
-function basketReducer(lines: readonly Line[], action: Action): readonly Line[] {
-  switch (action.type) {
-    case 'added':
-      return lines.some((line) => line.item === action.item)
-        ? lines.map((line) =>
-            line.item === action.item ? { ...line, amount: line.amount + 1 } : line,
-          )
-        : [...lines, { item: action.item, amount: 1 }];
-    case 'removed':
-      return lines.filter((line) => line.item !== action.item);
-  }
-}
-
-const actions: Action[] = [
-  { type: 'added', item: 'tea' },
-  { type: 'added', item: 'milk' },
-  { type: 'added', item: 'tea' },
-  { type: 'removed', item: 'milk' },
-];
-console.log(actions.reduce(basketReducer, []));
-```
-
-```output
-[ { item: 'tea', amount: 2 } ]
-```
-
-If somebody reports a bug, the list of actions is a recipe for it. Put them in a test and you have the same state they had.
-
-Keep a reducer **pure**, which means that the same input always gives the same result and nothing else changes: return new objects, and don't send requests, read the clock or change the old state in it. In `StrictMode`, React calls it twice during development to help you notice.
+A reducer has to be **pure**, which means that the same state and action always give the same result, and nothing else changes. Return a new object, and don't change the old state, send a request or read the clock in there. Do that in the handler, and put the result in the action. During development, `StrictMode` calls every reducer twice, so that a mistake like this shows up early.
 
 ## useState or useReducer?
 
-Stay with `useState` for values that don't depend on each other. Change when several values move together, when the next state depends on the last in more than one way, or when you find yourself calling three setters in a row. Name actions after what happened, such as `arrived`, and not after what to set. Then the reducer decides what it means.
+`useState` is simpler, and it's enough for values that don't depend on each other. Change to a reducer when several values always change together, when the next state depends on the current one in several ways, or when the same three setters appear in more than one handler.
+
+Name actions after what happened, such as `loaded`, instead of after what to set, such as `setPhotos`. Then the handler doesn't have to know the rules, and the reducer can change them without touching it.

@@ -47,6 +47,7 @@ describe('parseLesson', () => {
       [
         '```java Trail.java\nrecord Trail(int km) {}\n```',
         '```java TrailTest.java\nclass TrailTest {}\n```',
+        '```java hidden Http.java\nclass Http {}\n```',
         '```java hidden\nclass TrailsApp {}\n```',
         '```output\n✓ isLong()\n```',
       ].join('\n\n'),
@@ -60,8 +61,45 @@ describe('parseLesson', () => {
         file('TrailTest.java', 'class TrailTest {}'),
       ],
       output: '✓ isLong()',
-      hidden: 'class TrailsApp {}',
+      hidden: [
+        { name: 'Http.java', code: 'class Http {}' },
+        { name: 'hidden', code: 'class TrailsApp {}' },
+      ],
     });
+  });
+
+  it('makes one change after another to the files of a project', () => {
+    const [, first, second] = parseLesson(
+      [
+        '```ts total.ts\nlet total = 1;\ntotal += 1;\n```',
+        '```ts hidden\nshow(total);\n```',
+        '```output\n2\n```',
+        '```diff total.ts\n-let total = 1;\n+let total = 5;\n```',
+        '```output\n6\n```',
+        '```diff total.ts\n let total = 5;\n+total *= 2;\n```',
+        '```output\n11\n```',
+      ].join('\n\n'),
+      { codeBlock: 'ts', language: 'typescript' },
+    );
+    const project = (code: string) => [
+      { name: 'total.ts', code },
+      { name: 'hidden', code: 'show(total);' },
+    ];
+    expect(first).toEqual({
+      kind: 'change',
+      diff: { path: 'total.ts', lines: ['-let total = 1;', '+let total = 5;'] },
+      output: '6',
+      project: project('let total = 5;\ntotal += 1;'),
+    });
+    expect(second).toMatchObject({ project: project('let total = 5;\ntotal *= 2;\ntotal += 1;') });
+  });
+
+  it('refuses a change to a file that the example before it does not have', () => {
+    const example = '```ts\nlet a = 1;\n```\n\n```output\n1\n```';
+    const change = '```diff a.ts\n-let a = 1;\n+let a = 2;\n```\n\n```output\n2\n```';
+    expect(() =>
+      parseLesson(`${example}\n\n${change}`, { codeBlock: 'ts', language: 'typescript' }),
+    ).toThrow(/doesn't fit one place in a.ts/);
   });
 
   it.each([
@@ -69,6 +107,7 @@ describe('parseLesson', () => {
     ['with a name and no output', '```ts a.ts\nlet a = 1;\n```\n\nText'],
     ['without a name in a project', '```ts a.ts\n```\n\n```ts\n```\n\n```output\n1\n```'],
     ['that is hidden and has no files', '```ts hidden\nlet a = 1;\n```\n\n```output\n1\n```'],
+    ['with a change and no output', '```diff a.ts\n-let a = 1;\n+let a = 2;\n```'],
     ['in another language', '```js\nlet a = 1;\n```\n\n```output\n1\n```'],
     ['that is only an output', '```output\n1\n```'],
   ])('refuses a code block %s', (_name, markdown) => {
@@ -108,9 +147,9 @@ describe('the lessons', () => {
 
   it('leave the code that only runs an example off the page', async () => {
     const parts = (await Promise.all(lessons.map(loadLessonParts))).flat();
-    const projects = parts.filter(({ kind }) => kind === 'project');
+    const projects = parts.filter(({ kind }) => kind === 'project' || kind === 'change');
     expect(projects.length).toBeGreaterThan(0);
-    expect(projects.filter((part) => 'hidden' in part)).toEqual([]);
+    expect(projects.filter((part) => 'hidden' in part || 'project' in part)).toEqual([]);
   });
 
   it('open with a definition, so the first line says what the thing is', async () => {
