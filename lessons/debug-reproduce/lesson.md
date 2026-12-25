@@ -15,11 +15,11 @@ Suppose you work on an online store, and every product page shows the average ra
 
 A tester then finds a product page that shows "NaN out of 5". A useful report of that bug has three parts:
 
-| Part               | What it describes                     | Example                                    |
-| ------------------ | ------------------------------------- | ------------------------------------------ |
-| Steps to reproduce | The actions taken, and the data used  | Open the page of a product without reviews |
-| Expected result    | The acceptance criteria               | The page shows "No reviews yet"            |
-| Actual result      | The behavior observed, quoted exactly | The page shows "NaN out of 5"              |
+| Part               | What it describes                    | Example                                    |
+| ------------------ | ------------------------------------ | ------------------------------------------ |
+| Steps to reproduce | The actions taken, and the data used | Open the page of a product without reviews |
+| Expected result    | The acceptance criteria              | The page shows "No reviews yet"            |
+| Actual result      | The observed behavior                | The page shows "NaN out of 5"              |
 
 If a part is missing, ask for it before you start reading code. Without the expected result, you can't tell a bug from a misunderstanding of the feature, and without the exact wording of the actual result, you can't be sure that the failure you reproduce is the one that was reported.
 
