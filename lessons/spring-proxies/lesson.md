@@ -1,17 +1,19 @@
-> A **proxy** is an object that stands in front of another one and has the same methods, so it can do extra work before or after passing a call on. Spring uses proxies for annotations such as `@Transactional` and `@Cacheable`.
+> A **proxy** is an object that takes the place of another object and has the same methods, so that it can do extra work before or after it passes a call on. Spring uses proxies for annotations such as `@Transactional` and `@Cacheable`.
 
-Spring doesn't change your class. It creates a proxy for it, and injects the proxy wherever your bean is asked for. `@Async` and `@PreAuthorize` work this way too.
+An annotation does nothing by itself. When you put `@Transactional` on a method, Spring doesn't change your class. It creates a proxy for it, and injects the proxy wherever your bean is needed. The proxy starts the transaction and then calls your method. `@Async` and `@PreAuthorize` work this way too.
 
-Adding behavior around methods from the outside is called **aspect-oriented programming** (AOP). The behavior that's added, such as starting a transaction, is called **advice**.
+This matters because the extra work happens only when a call goes through the proxy. There are several ways to miss it, and most of them give no warning. The annotation is there, the code runs, and there's no transaction.
 
-Spring can make a proxy in two ways:
+## How Spring creates a proxy
+
+Adding behavior around methods from the outside is called **aspect-oriented programming** (AOP), and the behavior that's added, such as starting a transaction, is called **advice**. Spring can create the proxy in two ways:
 
 - A **CGLIB proxy** is a subclass of your class, generated while the application runs. It overrides your methods. Spring Boot uses this kind by default.
-- A **JDK dynamic proxy** implements the same interfaces as your class and isn't a subclass of it. You can only inject it by an interface.
+- A **JDK dynamic proxy** implements the same interfaces as your class, but isn't a subclass of it. You can inject it only by an interface.
 
-A call only gets the extra work if it goes through the proxy. When a method calls another one of the same object, it doesn't. That's called self-invocation, and it's the usual reason why one of these annotations seems to do nothing.
+## A call that misses the proxy
 
-The example uses `@Cacheable`. It keeps what a method returned, and the next time somebody asks with the same argument, it returns that without running the method.
+Drawing a map is slow, so the service in this example keeps each finished map in a cache. `@Cacheable` stores what a method returned, and returns the stored value the next time somebody calls it with the same argument. The program draws Rome twice from outside the service, and then lets the service draw Oslo twice itself:
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -69,24 +71,22 @@ called from inside
   drawing Oslo
 ```
 
-Rome was drawn once, and the second call got it from the cache. Oslo was drawn twice. Inside `drawTwice`, `draw(city)` means `this.draw(city)`, and `this` is the real object, so the call doesn't go through the proxy.
+The first line shows that the bean isn't a plain `MapService`, because Spring returned the proxy. Rome was drawn once, and the second call got the map from the cache. Oslo was drawn twice. Inside `drawTwice`, `draw(city)` means `this.draw(city)`, and `this` is the real object, so the call never reaches the proxy. This is called **self-invocation**, and it's the usual reason why one of these annotations has no effect.
 
-## Getting it right
-
-Move the annotated method to another bean and inject that. The call then goes from one bean to the other, through the proxy. It usually makes the design better as well, because the two methods had different jobs.
-
-You'll also see a class inject itself, or use `TransactionTemplate` to do it in code. The second is a fine choice when only part of a method needs a transaction.
+The best fix is usually to move the annotated method to another bean and inject that. The call then goes from one bean to another, through the proxy, and the two methods often had different jobs anyway. When only part of a method needs a transaction, `TransactionTemplate` lets you start one in code instead. You'll also see classes that inject themselves. That works, but it's harder to understand.
 
 ## Other calls that miss it
 
-- **Private methods.** Nobody outside can call them, so the proxy can't either. The annotation is ignored, with no warning.
+- **Private methods.** The proxy can't override them, so the annotation is ignored.
 - **Final methods and classes.** A CGLIB proxy is a subclass, and a subclass can't override what's final. With a final class, the application doesn't start. A final method runs on the proxy object itself, whose fields are all null, so it usually ends in a `NullPointerException`.
-- **`new MapService()`.** You made it yourself, so there's no proxy.
-- **`@PostConstruct`.** It runs on the real object, before the proxy is there.
+- **Objects that you create with `new`.** Spring never saw them, so they have no proxy.
+- **`@PostConstruct` methods.** They run on the real object, before the proxy exists.
 
-## How to tell
+## Find out whether the proxy was used
 
-Put a breakpoint in the method and look at the stack. If you see `TransactionInterceptor` or `CacheInterceptor` in the frames above yours, the proxy was used. If your own class is directly above, it wasn't. A test that checks the effect is better still: call it twice, and expect the work to be done once.
+Set a breakpoint in the method and look at the call stack. If `TransactionInterceptor` or `CacheInterceptor` appears among the calls that led to your method, the proxy was used. If your method was called directly by your own class, it wasn't.
+
+A test that checks the effect is better, because it keeps working when somebody changes the code later. For the cache, call the method twice and expect the work to be done once.
 
 ## Explain it
 
@@ -95,10 +95,10 @@ Answer out loud before you open the points: **you put `@Transactional` on a meth
 <details>
 <summary>What a good answer covers</summary>
 
-- Spring adds the transaction in a proxy, and only calls through the proxy get it.
+- Spring starts the transaction in a proxy, so only calls that go through the proxy get one.
 - The method was called from another method of the same object. That's self-invocation, and it goes to `this`.
 - The method is private or final, so the proxy can't override it.
-- The object was made with `new`, so Spring never wrapped it.
+- The object was created with `new`, so Spring never wrapped it.
 - The usual fix is to move the method to another bean.
 
 </details>

@@ -5,6 +5,6 @@
   "stage": "a-working-api",
   "title": "Configuration",
   "summary": "Settings that change between your laptop and production.",
-  "minutes": 5,
+  "minutes": 7,
   "concepts": ["configuration"]
 }

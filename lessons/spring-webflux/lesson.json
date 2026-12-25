@@ -6,6 +6,6 @@
   "buildsOn": ["spring-rest", "spring-mono-and-flux"],
   "title": "WebFlux",
   "summary": "A few threads for everyone, what happens if you block one, and whether you need it.",
-  "minutes": 8,
+  "minutes": 9,
   "concepts": ["reactive", "concurrency", "http-apis"]
 }

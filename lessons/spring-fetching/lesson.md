@@ -1,8 +1,12 @@
-> The **N+1 query problem** is when code runs one query to load a list and then one more for each item in it. A page that lists 100 items sends 101 queries.
+> The **N+1 query problem** is a performance problem in which code runs one query to load a list, and then one more query for each item in it. A page that lists 100 items sends 101 queries.
 
-JPA makes it easy to cause. It can load related objects at the moment you touch them, which is called lazy loading, and nothing in the code shows that it goes to the database.
+It's a common reason why a page that was fast during development is slow in production. Each query takes only a millisecond or two, so none of them stands out when you look for slow queries. The time is in their number, which grows with the data.
 
-The example has choirs with singers, and counts the queries. The interesting part is `ChoirReport` at the end. `oneByOne` loads the choirs and then touches the singers of each. `together` uses a query that asks for both.
+JPA makes the problem easy to cause. It can load related objects at the moment you first use them, which is called **lazy loading**, and nothing in the code shows that such a line goes to the database.
+
+## Count the queries
+
+A page shows how many singers there are in a group of four choirs. In this example, look at `ChoirReport` near the end. `oneByOne` loads the choirs and then uses the singers of each one, while `together` calls a query that asks for both. The rest of the code creates the data and counts the queries.
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -107,25 +111,22 @@ class ChoirReport {
 1 query
 ```
 
-One query for the choirs and one more for each of the four. That's why it's called the N+1 problem. With four choirs nobody notices. With 400 choirs and a database that's a millisecond or two away, the page takes most of a second, and no single query looks slow.
+The first method sent one query for the choirs, and one more for each of the four. The second method needed only one, because `join fetch` in `findAllWithSingers` loads the choirs and their singers together.
 
-`join fetch`, in `findAllWithSingers`, asks for both in one go.
+With four choirs, nobody notices the difference. With 400 choirs, and a database that's a millisecond or two away, the first method takes most of a second. To find such a page in your own application, count or log the queries of a single request.
 
-## Which fix?
+## Choose a fix
 
-- **`join fetch` in a query**, or `@EntityGraph(attributePaths = "singers")` on a repository method. Good for one list of related things.
-- **`@BatchSize(size = 50)`** on the field, or `hibernate.default_batch_fetch_size` for the whole application. The related rows come in groups of 50, so 400 choirs take 9 queries. It's a good safety net.
-- **A query that returns just what the page needs.** Here that's `select c.name, count(s) from Choir c left join c.singers s group by c.name`. For a report or a list on a screen, this is often the best answer: one query, and no entities at all.
+- **Load both in one query,** with `join fetch`, or with `@EntityGraph(attributePaths = "singers")` on a repository method. This works well for one list of related objects.
+- **Load the related rows in batches,** with `@BatchSize(size = 50)` on the field, or `hibernate.default_batch_fetch_size` for the whole application. The singers then arrive for 50 choirs at a time, so 400 choirs take 9 queries. The setting for the whole application is a good safety net, because it also covers the places that you haven't noticed.
+- **Select only what the page needs.** Here, that's `select c.name, count(s) from Choir c left join c.singers s group by c.name`. For a report or a list on a screen, this is often the best choice, because it takes one query and creates no entities at all.
 
-## Traps
+## Fixes that cause new problems
 
-**Fetching two lists at once** gives you every combination. A choir with 30 singers and 20 songs comes back as 600 rows. Fetch one list, and let the other come in batches.
-
-**Fetching a list and asking for a page** doesn't work the way you'd hope. The database can't cut off after 20 choirs when each is spread over many rows, so Hibernate reads all of them and cuts in memory. Get the 20 ids first, then load those with their singers.
-
-**`FetchType.EAGER` isn't a fix.** It loads the relation every time, for every caller, and `findAll` still sends one query for each. `@ManyToOne` and `@OneToOne` are eager unless you say otherwise, so say `fetch = FetchType.LAZY` on them.
-
-**`LazyInitializationException`** means you touched a relation after the transaction had ended. Load what you need inside the service and return a record. Don't make the relation eager to get rid of the error.
+- **Fetching two lists in one query** returns every combination. A choir with 30 singers and 20 songs comes back as 600 rows. Fetch one of the lists, and let the other one load in batches.
+- **Fetching a list and asking for one page of it** makes Hibernate read everything. Each choir is spread over several rows, so the database can't stop after 20 choirs, and Hibernate selects the page in memory. Load the 20 ids first, and then those choirs with their singers.
+- **`FetchType.EAGER`** loads the relation for every caller, whether they need it or not, and `findAll` still sends one query for each. `@ManyToOne` and `@OneToOne` are eager by default, so set `fetch = FetchType.LAZY` on them.
+- **Making a relation eager because of a `LazyInitializationException`** hides the real mistake. The exception means that you used the relation after its transaction had ended. Load what you need inside the service, and return a record.
 
 ## Explain it
 

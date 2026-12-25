@@ -15,6 +15,6 @@
     "session",
     "password hashing"
   ],
-  "minutes": 9,
+  "minutes": 10,
   "concepts": ["security", "http-apis"]
 }
