@@ -28,8 +28,8 @@ function linesOfText(page: HTMLElement): string[] {
   const lines = [''];
   const add = (words: string) => lines.push(`${lines.pop()}${words}`);
   const visit = (node: Node) => {
-    if (!(node instanceof Element)) return add(node.textContent ?? '');
-    if (!isShown(node)) return;
+    if (node instanceof Text) return add(node.data);
+    if (!(node instanceof Element) || !isShown(node)) return;
     const control = controlIn(node);
     if (control !== undefined) return add(` ${control} `);
     if (startsLine(node)) lines.push('');
@@ -88,36 +88,44 @@ export function pageAfter(
   const hasNewButtons = lines.some(isButtonRow);
   const gone = hasNewButtons
     ? []
-    : before.filter((line) => isButtonRow(line) && !now.includes(line));
+    : before.filter((line) => isButtonRow(line) && !now.some((other) => other.includes(line)));
   return [...labelled(label, lines), ...gone.map((line) => `Gone: ${line}`)];
 }
 
-/**
- * Returns a function that takes a step and prints its name, what the code logged during it and
- * what the page shows after it. Once the visitor has left, there's no page to show.
- */
-export function stepPrinter(shown: () => readonly string[] | undefined, label?: string) {
-  let before: readonly string[] = [];
-  return async (name: string, action: () => Promise<unknown>): Promise<void> => {
-    console.log(name);
-    const { log } = console;
-    console.log = (...values: unknown[]) => log(`  Console: ${values.join(' ')}`);
-    try {
-      await action();
-    } finally {
-      console.log = log;
-    }
-    const now = shown();
-    if (!now) return;
-    for (const line of pageAfter(before, now, label)) console.log(`  ${line}`);
-    before = now;
-  };
-}
+/** The real one, which a step takes over to see what the code of an example logs. */
+let log = console.log;
+let printed = 0;
 
-const { log: print } = console;
+function print(line: string): void {
+  printed += 1;
+  log(line);
+}
 
 /** Prints something that happens during a step and that the page doesn't show. */
 export const note = (label: string, line: string) => print(`  ${label}: ${line}`);
 
 /** Prints a request that the code of an example sends. */
 export const sent = (request: string) => note('Request', request);
+
+/**
+ * Returns a function that takes a step and prints its name, what the code logged during it and
+ * what the page shows after it. Once the visitor has left, there's no page to show.
+ */
+export function stepPrinter(shown: () => readonly string[] | undefined, label?: string) {
+  let before: readonly string[] | undefined = [];
+  return async (name: string, action: () => Promise<unknown>): Promise<void> => {
+    log = console.log;
+    print(name);
+    const start = printed;
+    console.log = (...values: unknown[]) => note('Console', values.join(' '));
+    try {
+      await action();
+    } finally {
+      console.log = log;
+    }
+    const now = shown();
+    if (now) pageAfter(before ?? [], now, label).forEach((line) => print(`  ${line}`));
+    else if (!before && printed === start) print('  (nothing happens)');
+    before = now;
+  };
+}

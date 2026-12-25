@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { html, pageAfter, stepPrinter, text } from './support/page/steps.ts';
+import { html, pageAfter, sent, stepPrinter, text } from './support/page/steps.ts';
 
 function page(content: string): HTMLElement {
   const main = document.createElement('main');
@@ -16,7 +16,7 @@ describe('text', () => {
         <h1>Knife <em>skills</em></h1>
         <label>Name <input value="Ana"></label>
         <label><input type="checkbox" checked> Vegan</label>
-        <p style="display: none">Not yet</p>
+        <!-- A comment --><p style="display: none">Not yet</p>
         <div>
           <button>Save</button> <button disabled>Cancel</button>
           <select><option>Mon</option><option selected>Tue</option></select>
@@ -64,6 +64,7 @@ describe('pageAfter', () => {
       ['Page: [Save] (disabled)'],
     ],
     ['fewer buttons', [buttons, 'Hello'], ['Hello'], ['Page: Hello', `Gone: ${buttons}`]],
+    ['a button that is now on another line', ['[Save]'], ['Name [Save]'], ['Page: Name [Save]']],
     ['nothing new', [buttons, 'Hello'], [buttons, 'Hello'], ['Page: (no change)']],
   ])('shows a page with %s', (_name, before, now, lines) => {
     expect(pageAfter(before, now)).toEqual(lines);
@@ -86,11 +87,17 @@ describe('stepPrinter', () => {
     await step('Leave the page', async () => {
       shown = undefined;
     });
+    await step('Wait 100 ms', async () => sent('GET /seats'));
+    await step('Wait 100 ms', async () => undefined);
     expect(printed).toEqual([
       'Open the page',
       '  Console: loaded 2',
       '  Page: Seats: 1',
       'Leave the page',
+      'Wait 100 ms',
+      '  Request: GET /seats',
+      'Wait 100 ms',
+      '  (nothing happens)',
     ]);
   });
 });

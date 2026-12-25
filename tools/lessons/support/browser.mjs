@@ -25,9 +25,11 @@ globalThis.stopClock = () => {
   mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
   const step = 10;
   return async (ms) => {
+    const promises = () => new Promise((resolve) => setImmediate(resolve));
+    await promises();
     for (let passed = 0; passed < ms; passed += step) {
       mock.timers.tick(step);
-      await new Promise((resolve) => setImmediate(resolve));
+      await promises();
     }
   };
 };

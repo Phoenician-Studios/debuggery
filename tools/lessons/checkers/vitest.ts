@@ -18,22 +18,25 @@ const reportSchema = z.object({
   ),
 });
 
-/** The setup of a usual React project: a page in memory, and jest-dom for `toHaveTextContent`. */
-const config = `export default {
+/** The setup of a usual project: a page in memory, and jest-dom for `toHaveTextContent`. */
+const configWith = (setup: readonly string[]) => `export default {
   // The packages are in this repo, outside of the folder with the example.
   server: { fs: { strict: false } },
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: ['@testing-library/jest-dom/vitest'],
+    setupFiles: ${JSON.stringify(['@testing-library/jest-dom/vitest', ...setup])},
   },
 };
 `;
 
-/** Runs the compiled tests in a folder with Vitest, and returns the lines a lesson shows for them. */
-export async function runTests(folder: string): Promise<string> {
+/**
+ * Runs the compiled tests in a folder with Vitest, which loads the files in `setup` before each of
+ * them, and returns the lines a lesson shows.
+ */
+export async function runTests(folder: string, setup: readonly string[] = []): Promise<string> {
   const report = join(folder, 'report.json');
-  await writeFile(join(folder, 'vitest.config.js'), config);
+  await writeFile(join(folder, 'vitest.config.js'), configWith(setup));
   const vitest = join(process.cwd(), 'node_modules/vitest/vitest.mjs');
   const run = await exec(
     process.execPath,

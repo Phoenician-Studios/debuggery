@@ -19,7 +19,7 @@ const hiddenFiles: Partial<Record<string, string>> = {
 };
 
 const importedBy = ({ code }: SourceFile) =>
-  [...code.matchAll(/ from '\.\/(\w+)';$/gm)].flatMap(([, name]) => name ?? []);
+  [...code.matchAll(/ from '\.\/([\w-]+)';$/gm)].flatMap(([, name]) => name ?? []);
 
 /**
  * A lesson shows a file once, so an example can import one that an example before it has. Returns

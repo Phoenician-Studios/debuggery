@@ -15,6 +15,8 @@ interface Framework {
   extension: 'ts' | 'tsx';
   /** The file in tools/lessons/support that Node loads before the example. */
   setup: string;
+  /** What Vitest loads from there before the tests of an example. It has a page already. */
+  testSetup?: string;
   /** The file in its `page` folder that the hidden code of an example imports as `../page`. */
   page?: string;
   /** Writes JavaScript to `outDir` and returns what's wrong with the files, one line each. */
@@ -28,7 +30,7 @@ interface Framework {
  * several files has a folder of its own, and runs its hidden code, or its tests when it has any.
  */
 function checkRendered(framework: Framework): Checker<AnyExample> {
-  const { extension, setup, page, compile, lint = async () => [] } = framework;
+  const { extension, setup, testSetup, page, compile, lint = async () => [] } = framework;
 
   /** The files to write for an example, by their path in the scratch folder. */
   const filesOf = (example: AnyExample) =>
@@ -41,7 +43,9 @@ function checkRendered(framework: Framework): Checker<AnyExample> {
     await symlink(join(process.cwd(), 'node_modules'), join(scratchDir, 'node_modules'));
     if (page) {
       await copyFile(join(supportDir, 'page', page), join(scratchDir, `page.${extension}`));
-      await copyFile(join(supportDir, 'page/steps.ts'), join(scratchDir, 'steps.ts'));
+      for (const file of ['steps.ts', 'visitor.ts']) {
+        await copyFile(join(supportDir, 'page', file), join(scratchDir, file));
+      }
     }
     // The types of `toHaveTextContent` and the like, for the examples that are tests.
     const types = join(scratchDir, 'jest-dom.ts');
@@ -64,11 +68,11 @@ function checkRendered(framework: Framework): Checker<AnyExample> {
 
     for (const example of examples) {
       const { name, output } = example;
-      const tests = filesOf(example).filter(({ path }) => path.includes('.test.'));
+      const tests = filesOf(example).filter(({ path }) => /\.(test|spec)\./.test(path));
       const isProject = 'files' in example;
       const printed =
         tests.length > 0
-          ? await runTests(join(outDir, name))
+          ? await runTests(join(outDir, name), testSetup ? [join(supportDir, testSetup)] : [])
           : await run(join(outDir, isProject ? `${name}/hidden.js` : `${name}.js`));
       mistakes.push(...difference(name, printed, output));
     }
@@ -98,6 +102,8 @@ export const checkReact = checkRendered({
 export const checkAngular = checkRendered({
   extension: 'ts',
   setup: 'angular.mjs',
+  testSetup: 'testBed.mjs',
+  page: 'angular.ts',
   compile(files, options) {
     const strict = { ...options, strictTemplates: true };
     return describeDiagnostics(
