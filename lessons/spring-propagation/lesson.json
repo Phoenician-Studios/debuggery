@@ -7,6 +7,6 @@
   "title": "Transaction propagation",
   "summary": "What happens when one transactional method calls another.",
   "terms": ["REQUIRED", "REQUIRES_NEW", "rollback-only", "savepoint", "propagation"],
-  "minutes": 8,
+  "minutes": 9,
   "concepts": ["transactions", "proxies"]
 }

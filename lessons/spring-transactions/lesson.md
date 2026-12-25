@@ -1,15 +1,21 @@
-> A **transaction** is a group of database changes that succeed or fail together: either all of them are saved, or none are.
+> A **transaction** is a group of database changes that succeed or fail as a unit: either all of them are saved, or none of them are.
 
-If you move points from one player to another, taking them and giving them has to be one step. Saving the changes for good is called a **commit**. Undoing them when something fails halfway is called a **rollback**.
+Many operations consist of several changes that only make sense together. When a game moves points from one player to another, it takes them from the first and gives them to the second. If it fails between the two steps, the points are gone. A transaction prevents that. At the end it saves all of its changes, which is called a **commit**, or it undoes all of them, which is called a **rollback**.
 
-What a transaction promises has a name, **ACID**:
+In Spring, one annotation is enough to start a transaction. What people get wrong is when it rolls back, because there are failures after which Spring commits anyway.
+
+The guarantees that a transaction gives are known as **ACID**:
 
 - **Atomicity:** all of its changes happen, or none do.
 - **Consistency:** it takes the database from one valid state to another, so constraints hold afterwards.
-- **Isolation:** transactions that run at the same time don't see each other's half-finished work. How strictly is a setting, the [isolation level](/#/lessons/db-isolation).
-- **Durability:** once committed, a change survives a crash.
+- **Isolation:** transactions that run at the same time don't see each other's unfinished work. How strictly depends on a setting, the [isolation level](/#/lessons/db-isolation).
+- **Durability:** once it's committed, a change survives a crash.
 
-In Spring you put `@Transactional` on the method that does the whole job. Spring starts a transaction before the method runs and commits when it returns. If an unchecked exception or an `Error` leaves the method, Spring rolls back instead.
+## Make several changes as one
+
+Put `@Transactional` on the method that does the whole job. Spring starts a transaction before the method runs, and commits when it returns. If an unchecked exception or an `Error` leaves the method, Spring rolls back instead.
+
+In this example, Ana gives 4 points to Raj, and then tries to give 4 more to a player who doesn't exist:
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -66,11 +72,13 @@ There's no player called nobody
 [{NAME=ana, POINTS=6}, {NAME=raj, POINTS=4}]
 ```
 
-In the second call, Ana's 4 points had already been taken when the error came. She still has 6, because the whole call was undone.
+In the second call, Ana's points had already been taken when the exception was thrown. She still has 6, because the rollback undid that step too.
+
+Spring does this work in a [proxy](/#/lessons/spring-proxies), an object that it puts in front of yours. A call from another method of the same class doesn't go through the proxy, so it doesn't start a transaction.
 
 ## Checked exceptions don't roll back
 
-When a checked exception leaves the method, Spring commits what was done so far. You have to ask for the other behavior.
+If a checked exception leaves the method, Spring commits what was done so far. When you want a rollback, you have to ask for it with `rollbackFor`. The two methods in this example do the same work, and only the second one asks:
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -131,14 +139,14 @@ disk full again
 [kept by accident]
 ```
 
-An exception you catch inside the method and don't throw again never reaches Spring, so that commits as well.
+The first note was saved, even though the method failed. The same thing happens when you catch an exception inside the method and don't throw it again. Spring never sees it, so it commits.
 
-## Where to draw the line
+## Choose where a transaction begins and ends
 
-- Put `@Transactional` on service methods, around one complete job. A controller is too wide, and a single repository call is too narrow.
-- Don't call another company's API inside one. The transaction holds a database connection and its locks while you wait, and no rollback can take back an email or a payment.
-- Use `@Transactional(readOnly = true)` for methods that only read. JPA then skips looking for changes to save.
-- A transaction doesn't stop two people from changing the same row one after the other, each from an old copy. Add a `@Version` field to the entity, and the second save fails instead of overwriting the first. That's called optimistic locking.
+- **Put `@Transactional` on service methods, around one complete job.** A controller method also does work that has nothing to do with the database, and a single repository call is too small to keep related changes together.
+- **Don't call another company's API inside a transaction.** It holds a database connection and its locks while you wait for the answer, and a rollback can't take back an email or a payment.
+- **Use `@Transactional(readOnly = true)` for methods that only read.** JPA then doesn't have to look for changes to save.
+- **Add a `@Version` field when two people can edit the same row.** A transaction doesn't stop them from saving one after the other, each from an old copy. With the version, the second save fails instead of overwriting the first. This is called **optimistic locking**.
 
 ## Explain it
 
@@ -147,9 +155,9 @@ Answer out loud before you open the points: **what does `@Transactional` do, and
 <details>
 <summary>What a good answer covers</summary>
 
-- Spring begins a transaction before the method and commits after it, so the changes inside succeed or fail together.
+- Spring starts a transaction before the method and commits after it, so the changes inside succeed or fail together.
 - It rolls back when a `RuntimeException` or an `Error` leaves the method.
-- A checked exception commits, unless you set `rollbackFor`. So does an exception you catch and don't throw again.
-- It works through a [proxy](/#/lessons/spring-proxies), so calling the method from inside the same class starts no transaction.
+- After a checked exception it commits, unless you set `rollbackFor`. It also commits when you catch an exception and don't throw it again.
+- It works through a proxy, so a call from inside the same class doesn't start a transaction.
 
 </details>

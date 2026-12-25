@@ -1,10 +1,14 @@
-> **Propagation** is the setting that decides what happens when a method marked `@Transactional` is called while a transaction is already running. It can join that one, start its own, or refuse to run.
+> **Propagation** is the setting that determines what happens when a method marked `@Transactional` is called while a transaction is already running. It can join that transaction, start its own, or refuse to run.
 
-The default is `REQUIRED`: the method joins the running transaction, or starts one if there isn't any. That's usually what you want, because everything succeeds or fails together.
+Services call other services, so one method with `@Transactional` often calls another. By default, the second method joins the transaction of the first, and everything succeeds or fails together. That's usually what you want.
 
-Spring's documentation separates two things here. The **physical transaction** is the one in the database. Each `@Transactional` method has a **logical transaction** of its own, and with `REQUIRED` they all share one physical transaction.
+The surprise comes when the second method fails and you've handled the exception. The whole transaction can still be lost, including the work of the method that continued normally.
 
-That has a consequence. If the inner method fails, it marks the shared transaction as **rollback-only**: it can't be committed any more. Catching the exception doesn't take the mark away.
+## Methods that share a transaction
+
+The default setting is `REQUIRED`: the method joins the running transaction, or starts one if there isn't any. Spring's documentation distinguishes two things here. The **physical transaction** is the one in the database. Each `@Transactional` method also has a **logical transaction** of its own, and with `REQUIRED`, all of them share one physical transaction.
+
+A school saves each new student and sends a welcome letter. The student should be saved even if the letter can't be printed, so `add` catches the exception:
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -66,11 +70,13 @@ Transaction silently rolled back because it has been marked as rollback-only
 0
 ```
 
-The outer method caught the exception and returned normally, so Spring tried to commit. The transaction was rollback-only, so it rolled back and threw `UnexpectedRollbackException`, to tell the caller that nothing was saved. `send` doesn't use the database and needs no transaction. Without the annotation, Noor is saved.
+Noor wasn't saved. `send` had joined the transaction, and when it failed, it marked the shared transaction as **rollback-only**, which means that it can't be committed any more. Catching the exception doesn't remove that mark. `add` returned normally, so Spring tried to commit, had to roll back instead, and threw an `UnexpectedRollbackException` to tell the caller that nothing was saved.
+
+`send` doesn't use the database, so it doesn't need a transaction. Without the annotation, Noor is saved.
 
 ## A transaction of its own
 
-`REQUIRES_NEW` suspends the current transaction and starts a separate physical one, which commits or rolls back by itself. It's right for something that has to be kept even if the rest is undone, such as a record of the attempt.
+`REQUIRES_NEW` suspends the current transaction and starts a separate physical one, which commits or rolls back by itself. Use it for something that has to be kept even if the rest is undone. The vault in this example records every attempt to open it, and the record has to stay when the code is wrong:
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -136,13 +142,17 @@ openings: []
 attempts: [{WHO=Max}]
 ```
 
-It has a price. The first transaction keeps its database connection while it's suspended, so the thread now needs two. Under load, that can use up the [connection pool](/#/lessons/spring-connection-pools). The new transaction also can't see what the first one hasn't committed yet. And if both change the same row, the new one waits for a lock that the first can't release until the new one is done.
+The opening was rolled back, and the attempt was saved. That independence can cause problems of its own:
 
-## After it's saved
+- **The thread needs two connections,** because the suspended transaction keeps its own. Under load, that can use up the [connection pool](/#/lessons/spring-connection-pools).
+- **The new transaction can't see the first one's changes,** because they haven't been committed.
+- **The two can block each other.** If both change the same row, the new transaction waits for a lock that the first can't release until the new one is done.
 
-Don't send an email or a message to a queue in the middle of a transaction. If the commit fails, it's gone out about something that never happened. Publish an event instead, and listen with `@TransactionalEventListener`. By default that runs only after a successful commit.
+## Wait for the commit before you tell anyone
 
-If the server stops right between the commit and the email, the email is lost. When that isn't acceptable, save the message to a table in the same transaction, and let a separate job send what's in the table. That's called the [outbox pattern](/#/lessons/system-two-systems).
+Don't send an email or a message to a queue in the middle of a transaction. If the commit fails, you've announced something that never happened. Publish an event instead, and handle it in a method marked `@TransactionalEventListener`. By default, that runs only after a successful commit.
+
+If the server stops between the commit and the email, the email is lost. When that isn't acceptable, save the message to a table in the same transaction, and let a separate job send what's in the table. This is called the [outbox pattern](/#/lessons/system-two-systems).
 
 ## All the settings
 
@@ -156,7 +166,7 @@ If the server stops right between the commit and the email, the email is lost. W
 | `NOT_SUPPORTED` | Suspends it and runs without one | Runs without one    |
 | `NEVER`         | Throws an exception              | Runs without one    |
 
-A **savepoint** is a point inside a transaction that you can roll back to without undoing what came before it. Most code needs only the first two settings. `MANDATORY` is useful on a method that must never run alone.
+A **savepoint** is a point inside a transaction that you can roll back to without undoing what came before it. Most code needs only the first two settings. `MANDATORY` is useful for a method that must never run on its own, because it fails immediately if the caller forgot the transaction.
 
 ## Explain it
 
@@ -167,7 +177,7 @@ Answer out loud before you open the points: **what's the difference between `REQ
 
 - `REQUIRED` joins the running transaction or starts one, so everything commits or rolls back together.
 - `REQUIRES_NEW` always starts its own, and suspends the running one until it's done.
-- With `REQUIRED`, a failure in the inner method dooms the outer one, even if the exception is caught.
+- With `REQUIRED`, a failure in the inner method rolls back the outer one too, even if the exception is caught.
 - `REQUIRES_NEW` needs a second connection while the first is held, which can exhaust the pool.
 - Use `REQUIRES_NEW` for something that has to stay when the rest fails, such as an audit record.
 

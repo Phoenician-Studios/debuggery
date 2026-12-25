@@ -6,6 +6,6 @@
   "title": "Transactions",
   "summary": "What rolls back, what doesn't, and where to put the line.",
   "terms": ["@Transactional", "rollback", "commit", "ACID", "optimistic locking"],
-  "minutes": 7,
+  "minutes": 9,
   "concepts": ["transactions", "exceptions"]
 }
