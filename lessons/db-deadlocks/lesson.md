@@ -88,7 +88,7 @@ Ben:
 Ben: COMMIT
 ```
 
-Ben had to wait, and then saw that the seats had already been exchanged. Lock everything that you'll need at the start of the transaction, sorted by id. The same rule works for [threads and locks](/#/lessons/java-locks) in your own code.
+Ben had to wait, and then saw that the seats had already been exchanged. Lock everything that you'll need at the start of the transaction, sorted by id. The same rule works for [threads and locks](/lessons/java-locks) in your own code.
 
 ## Where they come from in real code
 
