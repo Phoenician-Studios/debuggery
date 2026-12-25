@@ -8,7 +8,7 @@ A regression test also proves that your fix works, but only if you've seen it fa
 
 Most of the work is already done, because the steps that reproduce the bug become the test.
 
-Consider a podcast site that shows the length of each episode in hours and minutes. According to its acceptance criteria, an episode of 90 minutes shows "1:30", and minutes always have two digits. A listener reports that an episode of 65 minutes shows "1:5" instead of "1:05".
+A podcast site shows the length of each episode in hours and minutes. According to the acceptance criteria, an episode of 90 minutes shows "1:30", and minutes always have two digits. A listener reports that an episode of 65 minutes shows "1:5" instead of "1:05".
 
 In this example, `before` is the function with the bug, `after` is the function with the fix, and the same two tests run on both:
 
@@ -41,7 +41,7 @@ after
 In your own code, work in this order:
 
 1. Write a test for the reported case, and run it before you change anything.
-2. Confirm that it fails for the reason you expect. Here, that's "1:5", and not a typo in the test.
+2. Confirm that it fails for the reason you expect. Here, that's "1:5". A typo in the test would make it fail as well.
 3. Fix the bug, and confirm that the test passes.
 4. Run all the other tests, in case the fix broke something else.
 
@@ -77,9 +77,9 @@ To practice on a complete example, try [Bug Hunt](/#/bug-hunt). Every bug comes 
 
 ## Describe a bug in an interview
 
-Interviewers like to ask about a difficult bug, because your answer shows how you reason when you don't know what's wrong. The process above gives you an order to tell it in: what people saw, how you reproduced it, what you suspected and ruled out, the cause, the fix, and what now prevents it from coming back.
+Interviewers like to ask about a difficult bug, because your answer shows how you reason when you don't know what's wrong. The process above gives you an order to tell it in: what people saw and why it mattered, how you reproduced it, what you suspected and ruled out, the cause, the fix, and what now prevents it from coming back.
 
-Spend most of the time on the explanations that turned out to be wrong, and on how you found that out. A story that jumps from the report to the fix leaves out the reasoning that the interviewer asked about.
+Spend most of the time on the explanations that turned out to be wrong, and on how you found that out. Say which parts of the work were yours, and keep the whole story to two or three minutes, so that there's time for questions.
 
 ## Explain it
 

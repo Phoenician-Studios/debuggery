@@ -1,8 +1,6 @@
 > A **stack trace** is a record of the function calls that were in progress when an error was thrown, with the file and line number of each one.
 
-A stack trace is often the most precise evidence you have about a failure. It names the line that failed and the calls that led there, so you can open the right file immediately instead of searching the codebase for it.
-
-It can also be intimidating. In a real application, a trace is often dozens of lines long, and most of those lines belong to frameworks and libraries that you didn't write. Reading one well is mostly a matter of knowing which parts to look at first.
+A stack trace is often the most precise evidence you have about a failure. It names the line that failed and the calls that led there, so you can open the right file immediately instead of searching the codebase for it. In a real application, however, it's often dozens of lines long, and most of them belong to frameworks and libraries that you didn't write. You need to know which parts to look at first.
 
 ## The three parts of an error
 
@@ -12,7 +10,7 @@ An error gives you three pieces of information, and each answers a different que
 - **The message** describes the problem, often with the name or the value involved.
 - **The stack trace** shows where it occurred, and how the program got there.
 
-Suppose a museum sends a card to each of its members, and prints an address label for every envelope. The program below prints two labels, and the second member, Sam, never entered an address. The last few lines print the function names from the trace, and leave out the rest.
+A museum prints an address label for each of its members. The program below prints two labels, and the second member, Sam, never entered an address. The last few lines print the function names from the trace, and leave out the rest.
 
 ```ts
 interface Member {
@@ -58,8 +56,6 @@ The type and the message tell you that the program tried to read `city` from a v
 Each entry in a trace is called a **stack frame**, and a complete one includes the location. In Chrome and Node, a frame looks like `at cityOf (labels.ts:7:26)`, which gives the file, the line and the column. Firefox and Safari use a different format for the trace, and other words for the message.
 
 ## Find the line to open
-
-A long trace becomes manageable when you read it in the same order every time:
 
 1. **Read the type and the message.** They're easy to skip when a wall of text appears, and sometimes they contain the whole answer.
 2. **Find the most recent call in your own code.** Library frames above it usually belong to a function that received a value it couldn't handle, so the mistake is more likely to be in your call than in the library.

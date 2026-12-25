@@ -2,11 +2,9 @@
 
 The two are often far apart. A mistake in one function produces an incorrect value, other functions pass it along, and it finally shows up on a page whose own code is fine. Because the report describes that page, it's tempting to repair the page. The complaint goes away, but the mistake is still in the code and can cause other failures.
 
-A fix for the root cause removes the symptom and everything else that the mistake was causing. Getting there takes longer, because you have to follow the incorrect value back to where it was created.
-
 ## Trace the value back
 
-Suppose a company pays its employees for the distance they drive on business trips. They type each distance into a form, and the page shows the total. An employee in Berlin reports a total of "NaN km". In Germany, twelve and a half is written `12,5`, with a comma, and that's what they typed for one of the trips.
+A company pays its employees for the distance they drive on business trips. They type each distance into a form, without thousands separators, and the page shows the total. An employee in Berlin reports a total of "NaN km". In Germany, twelve and a half is written `12,5`, with a comma, and that's what they typed for one of the trips.
 
 ```ts
 const readKm = (text: string) => Number(text);
@@ -22,7 +20,7 @@ console.log(totalKm(trips));
 NaN
 ```
 
-The total is `NaN` because one of the distances is `NaN`, and adding `NaN` to any number gives `NaN`. That distance is `NaN` because `Number` accepts only a point as the decimal separator, and not a comma.
+The total is `NaN` because one of the distances is `NaN`, and adding `NaN` to any number gives `NaN`. That distance is `NaN` because `Number` doesn't accept a comma as the decimal separator.
 
 Asking "why?" repeatedly like this is a technique known as the **five whys**. The number itself doesn't matter. Continue until you reach a mistake that you can correct.
 
@@ -49,7 +47,7 @@ console.log(corrected);
 25.5
 ```
 
-With the first change, the employee is paid for 13 km instead of 25.5. That's worse than the original bug, because `NaN` was obviously wrong, while 13 looks like a normal total and nobody has a reason to question it. The second change corrects the value where it first goes wrong, so everything that uses it is correct too.
+With the first change, the employee is paid for 13 km instead of 25.5. That's worse than the original bug, because `NaN` was obviously wrong, while 13 looks like a normal total and nobody has a reason to question it. The second change corrects the value where it first goes wrong, so everything that uses it is correct too. It depends on the rule of the form, though: if thousands separators were allowed, `1,200` would silently become 1.2.
 
 These are common signs that a fix covers only the symptom:
 
@@ -80,7 +78,7 @@ Answer out loud before you open the points: **how do you know that you've fixed 
 
 - You can explain each step from the mistake to what people saw.
 - That explanation accounts for every fact in the report.
-- The fix is where the value first goes wrong, and not where the failure shows up.
+- The fix is where the value first goes wrong, which may be far from where the failure shows up.
 - The original steps no longer reproduce the bug, and undoing the fix brings it back.
 - In an outage, mitigate first, for example with a rollback, and then fix the root cause.
 

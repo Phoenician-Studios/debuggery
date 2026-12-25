@@ -6,7 +6,7 @@ The difficult part is knowing what the right value is at the point you check. Wo
 
 ## Check the data halfway
 
-Suppose a running club imports its members' runs from a file. One member recorded three runs, of 5, 8 and 5 km, and reports that the page shows a total of 13 km instead of 18.
+A running club imports its members' runs from a file. One member recorded three runs, of 5, 8 and 5 km, and reports that the page shows a total of 13 km instead of 18.
 
 The program handles the file in four steps. It splits the text into lines, converts each line to a run, removes runs that were imported twice, and adds up the distances. A check after the second step divides the work in half:
 

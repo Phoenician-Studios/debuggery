@@ -2,11 +2,11 @@
 
 Reading code tells you what a program is supposed to do. When it does something else, you need to see which values its variables really hold at the moment it goes wrong, and these are the two standard ways to find out.
 
-They complement each other. A debugger shows you everything about a single moment, while a log shows you a few values over a long period, even on a system that you can't pause. Choosing the wrong one can cost you hours, or even hide the bug that you're looking for.
+They complement each other. A debugger shows you everything about a single moment, while a log shows you a few values over a long period, even on a system that you can't pause.
 
 ## Log the value and its type
 
-Consider a restaurant whose payment page adds the tip to the bill. A guest with a bill of $40 enters a tip of $6 and is charged $406 instead of $46. Logging what the function receives shows why:
+The payment page of a restaurant adds the tip to the bill. A guest with a bill of $40 enters a tip of $6 and is charged $406 instead of $46. Logging what the function receives shows why:
 
 ```ts
 function addTip(bill: number, tip: number): number {

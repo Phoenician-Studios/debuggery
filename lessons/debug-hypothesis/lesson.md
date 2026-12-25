@@ -2,11 +2,11 @@
 
 Most bugs have more than one plausible explanation, and the first one that comes to mind is often wrong. If you test an explanation before you act on it, you avoid changing code that was never the problem, and you don't release a fix that turns out not to work.
 
-To be testable, an explanation has to be specific. "Something is wrong with the ratings" isn't a hypothesis, because no result could contradict it. "The average is rounded down" is one, because you know what you'd see if it were true: ratings of 4 and 5 would give 4, and not 4.5.
+To be testable, an explanation has to be specific. "Something is wrong with the ratings" isn't a hypothesis, because no result could contradict it. "The average is rounded down" is one, because you know what you'd see if it were true: ratings of 4 and 5 would give 4 instead of 4.5.
 
 ## Predict the result before you test
 
-Consider a film site that shows the average rating of each film. The average should include only the people who gave a rating. Three people watched a film: two of them rated it 4 and 5 stars, and the third left the rating empty. The page should show 4.5, but it shows 3.
+Three people watched a film. Two of them rated it 4 and 5 stars, and the third left the rating empty. The film's page should show the average of the ratings that were given, which is 4.5, but it shows 3.
 
 Two hypotheses account for this, because each of them divides the total of 9 stars by 3 instead of 2. To tell them apart, you need a test where they predict different results, such as a film with ratings of 4 and 5 and no empty one:
 
@@ -45,7 +45,7 @@ This way of working is the **scientific method**, applied to a program: observe,
 
 If you change three things and the bug disappears, you don't know which of them fixed it, or whether the other two introduced a new problem. Make one change, test it, and undo it if it didn't help.
 
-Keep a short record of what you tried and what happened, because after an hour it's hard to remember what you've already ruled out. When several hypotheses are left, start with the one that's quickest to check, and not the one that you find most convincing.
+Keep a short record of what you tried and what happened, because after an hour it's hard to remember what you've already ruled out. When several hypotheses are left, start with the one that's quickest to check, even if you find another one more convincing.
 
 Before you call something the cause, make sure that it accounts for everything in the report, and that you can make the bug appear and disappear by changing that one thing.
 
@@ -57,7 +57,7 @@ If none of your explanations survive, something that you believe about the progr
 - Is this function called at all?
 - Is this the file that you're editing?
 
-Explaining the code out loud, line by line, helps for the same reason, because you have to say what each line does and not what you intended it to do. This is known as **rubber duck debugging**, after a story in _The Pragmatic Programmer_ about a developer who explains code to a toy duck.
+Explaining the code out loud, line by line, helps for the same reason, because you have to say what each line really does, which may differ from what you intended. This is known as **rubber duck debugging**, after a story in _The Pragmatic Programmer_ about a developer who explains code to a toy duck.
 
 ## Explain it
 

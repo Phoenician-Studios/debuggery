@@ -2,8 +2,6 @@
 
 Automated tests cover only the cases that someone thought of. A reviewer can notice the case that nobody considered, or see that a change will cause trouble in another part of the system. A review also means that at least two people understand the change, which matters when something breaks and the author is away.
 
-Reviewing well takes more than reading the changed lines from top to bottom. You need to know what the change is supposed to do, where a mistake would do the most damage, and how to describe a problem so that the author can act on it.
-
 ## Decide what to read first
 
 1. **The description.** You can't tell whether code is right until you know what it's for. If the description doesn't say, ask before you read on.
@@ -11,7 +9,7 @@ Reviewing well takes more than reading the changed lines from top to bottom. You
 3. **The riskiest part.** That's usually where data is saved, money is calculated, or access is granted. If the design is wrong there, the author may have to rewrite the rest, and detailed comments on it would be wasted.
 4. **Everything else.** Open the whole file when the changed lines aren't enough, because a change can look right and still break the function around it.
 
-Suppose a pull request adds the fee for the luggage lockers at a train station. Its description says: "The first hour is free. After that, each started hour costs $3." The author wrote tests for 45 minutes and for 24 hours, and both pass.
+The following pull request adds the fee for the luggage lockers at a train station. Its description says: "The first hour is free. After that, each started hour costs $3." The author wrote tests for 45 minutes and for 24 hours, and both pass.
 
 ```ts
 function lockerFee(minutes: number) {
