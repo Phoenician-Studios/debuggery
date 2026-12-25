@@ -53,7 +53,9 @@ function storeWithASolvedLevel() {
 async function openReview(store: KeyValueStore = inMemoryStore(), { id, title } = loan) {
   goTo(reviewHref(id));
   const { container, unmount } = render(<BugHunt store={store} onProgress={vi.fn()} />);
-  await screen.findByRole('heading', { level: 1, name: title }, { timeout: 5_000 });
+  const heading = await screen.findByRole('heading', { level: 1, name: title }, { timeout: 5_000 });
+  // The page puts focus on its heading when it opens. A test that moves focus has to come after that.
+  await waitFor(() => expect(heading).toHaveFocus());
   return { user: userEvent.setup(), store, container, unmount };
 }
 
@@ -87,8 +89,6 @@ describe('a code review', () => {
 
   it('lets a keyboard skip a file instead of going through its lines', async () => {
     const { user } = await openReview();
-    // The page puts focus on its heading when it opens. This has to come after that.
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
     const [skip] = screen.getAllByRole('button', { name: 'Skip this file' });
     skip?.focus();
     await user.keyboard('{Enter}');
