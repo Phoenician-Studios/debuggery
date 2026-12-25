@@ -1,6 +1,8 @@
 > A **window function** calculates a value for each row from other rows that are related to it, such as all rows of the same film. Unlike `GROUP BY`, it keeps every row.
 
-The word `over` makes it a window function. `partition by` says which rows belong together.
+Many questions compare a row with the rows around it. How much of the film's total did this screening sell? Which order was each customer's first? Did we sell more than yesterday? With `group by`, the individual rows are gone by the time you have the total. Without window functions, you'd have to join the table to a grouped version of itself.
+
+A cinema wants to see each screening next to the total of its film. The word `over` turns `sum` into a window function, and `partition by` says which rows belong together:
 
 ```sql
 create table screening (id int primary key, film text, hall text, sold int);
@@ -27,11 +29,11 @@ INSERT 5
  5  | Night Ferry   | 30   | 30
 ```
 
-With `group by`, there would be three rows. Here, all five are still there, and each knows the total of its film. So you can compare a row with its group, for example to work out its share.
+`group by` would have returned three rows, one for each film. Here, all five are still there, and each knows the total of its film. Dividing `sold` by that total would give you each screening's share.
 
 ## The best of each group
 
-"The best screening of each film" is a common interview question. Number the rows within each film, best first, and keep number 1.
+"Find the best screening of each film" is a common interview question, and it comes up at work just as often: the latest message of each conversation, or the cheapest offer for each product. The approach is always the same. Number the rows within each film, with the best one first, and keep the rows with number 1:
 
 ```sql
 create table screening (id int primary key, film text, hall text, sold int);
@@ -59,9 +61,9 @@ INSERT 5
  The Long Tide | Blue | 120
 ```
 
-The extra step is necessary. Window functions are worked out after `where`, so `where` can't use them directly.
+You need the extra step, because window functions are worked out after `where`, so `where` can't use their result directly. The `id` at the end of the `order by` decides between two screenings that sold the same number.
 
-There are three ways to number rows, and they differ when two rows are equal.
+There are three functions that number rows, and they differ when two rows are equal. In this game, Ben and Cleo have the same score:
 
 ```sql
 create table score (player text, points int);
@@ -85,11 +87,15 @@ INSERT 4
  Dan    | 70     | 4          | 4    | 3
 ```
 
-`row_number` gives every row its own number. `rank` gives equal rows the same number and then leaves a gap, as in sports. `dense_rank` leaves no gap. "The second highest score" is usually `dense_rank`.
+- `row_number` gives every row a number of its own, even when two are equal.
+- `rank` gives equal rows the same number and then leaves a gap, as in sports: two second places, and no third.
+- `dense_rank` gives equal rows the same number and leaves no gap.
+
+When somebody asks for "the second highest score", ask what should happen if two players share first place. They usually mean `dense_rank`.
 
 ## Compared with the row before
 
-`lag` looks at the previous row, and `lead` at the next one. With an order inside `over`, `sum` becomes a **running total**.
+`lag` looks at the previous row, and `lead` at the next one. If you put an order inside `over`, `sum` adds up the rows so far, which gives you a **running total**. For a cinema's daily sales, that looks like this:
 
 ```sql
 create table day (date date, tickets int);
@@ -111,9 +117,9 @@ INSERT 3
  2026-06-03 | 240     | 90     | 590
 ```
 
-The first day has nothing before it, so its change is `null`.
+The first day has no day before it, so its change is `null`.
 
-One detail about running totals: rows with the same value in `order by` count as one step, so two rows for the same date would both show the total after both. Add a column that makes the order unique, such as an id.
+Watch out for equal values in a running total. By default, rows with the same value in `order by` count as one step. If two rows had the same date, both would show the total after both of them, which looks like a mistake in the data. To prevent it, add a column that makes the order unique, such as an id.
 
 ## Explain it
 

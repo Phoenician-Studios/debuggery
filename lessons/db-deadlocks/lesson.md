@@ -1,10 +1,14 @@
 > A **deadlock** is when two or more transactions each hold a lock that another one needs, so none of them can go on.
 
-A transaction keeps every row it has changed locked until it ends. Now let two of them want the same two rows, in opposite order.
+You don't have to write any locks yourself to get one. A transaction keeps every row that it has changed locked until it ends, so any two features that update the same rows can run into each other. It usually starts when traffic grows, with an error in the log that nobody can repeat.
+
+Two transactions are enough, if they want the same two rows in opposite order:
 
 ```walkthrough
 deadlock
 ```
+
+In SQL, it looks like this. Two guests want to exchange their seats. Ana and Ben each send that request, and they start with different seats:
 
 ```sql
 create table seat (number int primary key, guest text);
@@ -37,15 +41,13 @@ Ana: ROLLBACK
 Ben: ROLLBACK
 ```
 
-Ben waits for Ana, who waits for Ben. Neither can ever go on. After a second of waiting, PostgreSQL looks for a cycle like this, which is called **deadlock detection**. It ends one of the transactions, the victim, so that the other can finish.
+Ben waits for Ana, who waits for Ben. Neither can ever go on. After a second of waiting, PostgreSQL looks for a cycle like this, which is called **deadlock detection**. It ends one of the transactions, the **victim**, so that the other can finish. You don't get to choose which one. Here it was Ben's, and his `commit` answered `ROLLBACK`, because a transaction that has failed can only be undone.
 
-Waiting for a lock isn't a deadlock by itself. If Ana's transaction is only slow, Ben gets his turn when it ends. In a deadlock, nobody's turn ever comes.
+Waiting for a lock isn't a deadlock by itself. If Ana's transaction is only slow, Ben gets his turn when it ends. In a deadlock, that moment never comes.
 
-You don't get to choose the victim. Here it was Ben's, which is why his `commit` answered `ROLLBACK`: a transaction that has failed can only be undone.
+## Always take the locks in the same order
 
-## Always take them in the same order
-
-There's no cycle when everybody starts with the lowest number. The second one simply waits at the first row, holding nothing. This is called **lock ordering**.
+If everybody starts with the lowest seat number, there can't be a cycle. The second one simply waits at the first row, without holding anything that the other one needs. This is called **lock ordering**. In this version, both lock the two rows at the start, sorted by number:
 
 ```sql
 create table seat (number int primary key, guest text);
@@ -86,20 +88,22 @@ Ben:
 Ben: COMMIT
 ```
 
-Lock everything you'll need at the start, sorted by id. This works for threads and locks in your own code as well.
+Ben had to wait, and then saw that the seats had already been exchanged. Lock everything that you'll need at the start of the transaction, sorted by id. The same rule works for [threads and locks](/#/lessons/java-locks) in your own code.
 
 ## Where they come from in real code
 
-- A loop that updates rows in the order a user picked them. Sort the ids first.
-- Two features that touch the same tables, one writing orders and then stock, the other stock and then orders.
-- A slow call to another service in the middle of a transaction. It doesn't cause the cycle, but it keeps the locks for seconds, and gives the cycle time to form.
-- An `update` whose `where` has no index. By default, MySQL locks every row it reads on the way, not only the ones it changes.
+- **A loop that updates rows in the order in which a user picked them.** Two users pick the same rows in a different order. Sort the ids first.
+- **Two features that touch the same tables.** One writes orders and then stock, and the other writes stock and then orders. Agree on one order for both.
+- **A slow call to another service in the middle of a transaction.** It doesn't cause the cycle, but it keeps the locks for seconds, which gives a cycle time to form. Make the call before the transaction, and keep transactions short.
+- **An `update` whose `where` has no index.** By default, MySQL locks every row that it reads on the way, and not only the ones that it changes.
 
-## Living with them
+## When one happens anyway
 
-Even careful code gets one now and then. The database has undone everything the victim did, so you can run the whole transaction again from the start. Be careful if it also did something outside the database, such as sending an email: that isn't undone. Retry two or three times, with a short random pause so that the same two don't meet again. Then fix the order, because a retry hides the problem and doesn't solve it.
+Even careful code gets a deadlock now and then. The database has undone everything that the victim did, so you can run the whole transaction again from the start. Retry two or three times, with a short random pause, so that the same two don't meet again. Be careful if the transaction also did something outside the database, such as sending an email, because that isn't undone.
 
-If something is stuck right now, `pg_stat_activity` shows what each connection is doing, and `pg_blocking_pids(pid)` says who it's waiting for. A connection that is `idle in transaction` has forgotten to finish, and it keeps its locks until it does.
+A retry only hides the problem, so find out which two transactions met, and fix the order.
+
+If something is stuck right now, `pg_stat_activity` shows what each connection is doing, and `pg_blocking_pids(pid)` says who it's waiting for. Look for a connection that is `idle in transaction`. It started a transaction and never finished it, and it keeps its locks until it does.
 
 ## Explain it
 

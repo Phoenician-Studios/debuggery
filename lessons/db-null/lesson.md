@@ -1,6 +1,8 @@
-> **`NULL`** marks a value that is missing or unknown. It isn't 0 and it isn't an empty text, and comparing anything with it gives neither true nor false, but `NULL`.
+> **`NULL`** marks a value that is missing or unknown. It's different from 0 and from an empty text, and if you compare anything with it, the result is neither true nor false, but `NULL`.
 
-Think of it as "I don't know". Is an unknown number equal to 5? You don't know. Are two unknown numbers equal to each other? You don't know that either.
+Real data has gaps. A customer didn't give a phone number, a film hasn't been rated yet, a parcel hasn't arrived. `NULL` lets a table say so honestly, and it also causes some of the quietest bugs in SQL: the query runs, there's no error, and a few rows are missing from the result.
+
+It helps to read `NULL` as "I don't know". Is an unknown number equal to 5? You don't know. Are two unknown numbers equal to each other? You don't know that either. The database answers in the same way:
 
 ```sql
 select 5 = null as equal, 5 <> null as different, null = null as both_null, 5 + null as sum;
@@ -16,11 +18,11 @@ select null is null as is_null, 5 is distinct from null as is_different;
  t       | t
 ```
 
-All four answers in the first line are `NULL`. So SQL has three answers to a question, true, false and unknown, which is called **three-valued logic**. To ask whether something is missing, write `is null` or `is not null`. `is distinct from` compares two values and treats `NULL` like an ordinary one.
+All four answers in the first line are `NULL`. A question in SQL therefore has three possible answers, true, false and unknown, which is called **three-valued logic**. To find out whether a value is missing, write `is null` or `is not null`. `is distinct from` compares two values and treats `NULL` like an ordinary one, so it always answers true or false.
 
 ## The rows that disappear
 
-`where` keeps a row only if its condition is true. Unknown isn't true.
+`where` keeps a row only if its condition is true, and unknown isn't true. A cinema has three films, and nobody has entered an age limit for one of them. It asks for the films with a limit of 16, and then for all the others:
 
 ```sql
 create table film (title text, age_limit int);
@@ -45,11 +47,11 @@ INSERT 3
  The Long Tide
 ```
 
-Together, the first two look as if they must cover every film. "The Long Tide" is in neither. Whenever a column can be `NULL` and you write `<>`, decide what should happen to those rows.
+You'd expect the first two queries to cover every film between them, and "The Long Tide" is in neither. Is its limit something other than 16? The database doesn't know, so it leaves the film out. Whenever a column can be `NULL` and you write `<>`, decide what should happen to those rows, and say it as the third query does.
 
 ## NOT IN and one missing value
 
-This one is a classic, in interviews and in production.
+This one is a classic, in interviews and in production. The cinema looks for the films that have no screening. One of the screenings has no film yet, so its `film_id` is `NULL`:
 
 ```sql
 create table film (id int, title text);
@@ -72,13 +74,17 @@ INSERT 2
  Night Ferry
 ```
 
-The first query should find "Night Ferry", and it finds nothing. `2 not in (1, null)` means `2 <> 1 and 2 <> null`. The second half is unknown, so the whole condition can never be true. `not exists` only asks whether there is a matching row, so it works.
+"Night Ferry" has no screening, so both queries should find it, and the first one finds nothing. `2 not in (1, null)` means `2 <> 1 and 2 <> null`. The second half is unknown, so the whole condition can never be true, for any film. A query like this can work for years, and then return an empty list because somebody saved a single row without a value.
 
-## Keep it out where you can
+`not exists` only asks whether there's a matching row, so it has no such problem. Prefer it to `not in` with a subquery.
 
-A column that always has a value should say so, with `not null`. Then none of this can happen, and the next reader knows it as well. Use `NULL` for values that really can be missing, and not 0, `-1` or an empty text, which look like real values and end up in an average.
+## Prevent it where you can
 
-`coalesce(age_limit, 0)` puts a default in its place when you read. It returns the first of its arguments that isn't `NULL`.
+If a column always has a value, declare it `not null`. The database then refuses a row without one, and whoever reads the table knows what to expect.
+
+Where a value really can be missing, use `NULL`. Don't write 0, `-1` or an empty text in its place, because those look like real values and end up in an average. Aggregates such as `avg` and `sum` skip `NULL`, and only `count(*)` counts every row.
+
+When you need a default as you read, write `coalesce(age_limit, 0)`. It returns the first of its arguments that isn't `NULL`.
 
 ## Explain it
 

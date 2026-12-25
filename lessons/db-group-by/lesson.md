@@ -1,5 +1,9 @@
 > An **aggregate function**, such as `count` or `sum`, turns many rows into one value. **`GROUP BY`** divides the rows into groups first, so you get one value for each group.
 
+Most reports come down to this: sales for each month, orders for each customer, errors for each hour. The database can add up millions of rows and send you twelve numbers, which is far faster than loading all of the rows into your program and adding them up there.
+
+A cinema wants to know how its screenings are selling. The first query looks at all of them together, and the second one at each film:
+
 ```sql
 create table screening (id int primary key, film text, hall text, sold int);
 insert into screening values
@@ -29,9 +33,9 @@ INSERT 5
  Night Ferry   | 1          | 30
 ```
 
-The first query has no groups, so all five rows become one. The second makes a group for each film, and one row for each group.
+The first query has no groups, so all five rows become one. The second one creates a group for each film, and returns one row for each group.
 
-That leads to the rule that everyone runs into. Once you group, `select` can only show what a whole group has in common: the columns you group by, and aggregates.
+That leads to a rule that everybody runs into sooner or later. Once you group, each row of the result stands for several rows of the table. `select` can therefore only show what a whole group has in common: the columns that you group by, and aggregates. This query asks for the hall as well:
 
 ```sql
 create table screening (id int primary key, film text, hall text, sold int);
@@ -50,11 +54,11 @@ INSERT 5
 ERROR: column "screening.hall" must appear in the GROUP BY clause or be used in an aggregate function
 ```
 
-"Salt Road" was shown in two halls. Which one should its single row show? The database can't know, so it refuses. Either group by the hall as well, or use an aggregate, such as `min(hall)`.
+"Salt Road" was shown in two halls, so which one should its single row show? The database can't know, and it refuses to guess. Either group by the hall as well, which gives you a row for each film and hall, or say how to choose one, for example with `min(hall)`.
 
 ## WHERE and HAVING
 
-`where` picks rows before they're grouped. `having` picks groups afterwards, so it can use aggregates.
+`where` picks rows before they're grouped. `having` picks groups afterwards, so it can use aggregates, which `where` can't. The cinema looks for the films that sold more than 100 tickets in the blue hall, which takes both:
 
 ```sql
 create table screening (id int primary key, film text, hall text, sold int);
@@ -79,9 +83,11 @@ INSERT 5
  The Long Tide | 230
 ```
 
-First, only screenings in the blue hall are left. Then they're grouped, and then the films with more than 100 tickets are kept. If a condition could go in either place, put it in `where`. Fewer rows have to be grouped.
+First, only the screenings in the blue hall are kept. They're grouped by film, and then only the films with more than 100 tickets remain. If a condition could go in either place, put it in `where`, because then fewer rows have to be grouped.
 
 ## What count counts
+
+`count` can answer three different questions, and picking the wrong one is a common cause of reports that don't agree with each other. In this example, visitors leave a review with or without stars. The second query asks about a film that has no reviews at all:
 
 ```sql
 create table review (film text, stars int);
@@ -104,11 +110,13 @@ INSERT 3
  null | 0
 ```
 
-- `count(*)` counts rows.
-- `count(stars)` counts rows where `stars` has a value.
-- `count(distinct stars)` counts how many different values there are.
+- `count(*)` counts rows, so it counts all three reviews.
+- `count(stars)` counts the rows where `stars` has a value, which is two of them.
+- `count(distinct stars)` counts how many different values there are. Both reviews gave five stars, so that's one.
 
-`sum`, `avg`, `min` and `max` skip empty values too. And without any rows at all, `sum` isn't 0. It's `null`. Use `coalesce(sum(stars), 0)` if you need a number, because `coalesce` returns its first argument that isn't `null`.
+`sum`, `avg`, `min` and `max` skip missing values too. That's why the average is 5.0: it's the average of the two reviews that have stars.
+
+Look at the last result as well. Without any rows, `sum` is `null`, not 0, and a program that expects a number can fail on it. Use `coalesce(sum(stars), 0)`, because `coalesce` returns its first argument that isn't `null`.
 
 ## Explain it
 
