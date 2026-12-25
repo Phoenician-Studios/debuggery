@@ -6,7 +6,7 @@ Handling an exception badly often does more harm than the failure itself. If it'
 
 ## Checked and unchecked
 
-Everything that can be thrown is a `Throwable`, and it comes in two branches. An `Error`, such as `OutOfMemoryError`, is a problem with the JVM that a program normally can't fix, so you don't catch it. An `Exception` is one of two kinds:
+Everything that can be thrown is a `Throwable`, and it comes in two branches. An `Error`, such as `OutOfMemoryError`, is a problem with the JVM that a program normally can't fix, so you don't catch it. The compiler doesn't ask you to, and the language specification therefore counts errors as unchecked as well. An `Exception` is one of two kinds:
 
 - **Checked** exceptions, such as `IOException`, are for failures that can happen in a correct program: a missing file, a dropped connection. The compiler makes you catch them or declare them with `throws`.
 - **Unchecked** exceptions extend `RuntimeException`, and the compiler leaves them alone. They're for mistakes in the code, such as a `null` where there shouldn't be one, and for failures that nobody nearby can handle.
@@ -124,6 +124,6 @@ Answer out loud before you open the points: **what's the difference between chec
 - The compiler makes you catch or declare a checked one. Unchecked ones extend `RuntimeException`, and the compiler leaves them alone.
 - A checked one fits a failure that the caller can expect and do something about. An unchecked one fits a mistake in the code, or a failure nobody nearby can handle.
 - Checked ones spread through every signature on the way up, and they don't fit lambdas such as the ones streams take. That's why many frameworks avoid them.
-- An `Error` isn't an `Exception` at all. It's the other branch of `Throwable`, for problems of the JVM itself, and the compiler doesn't make you catch it.
+- An `Error` isn't an `Exception` at all. It's the other branch of `Throwable`, for problems of the JVM itself. The compiler doesn't make you catch it, so it counts as unchecked too.
 
 </details>
