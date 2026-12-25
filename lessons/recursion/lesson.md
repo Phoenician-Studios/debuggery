@@ -56,7 +56,7 @@ try {
 true
 ```
 
-A call that hasn't returned yet takes up space on the [call stack](/#/lessons/stacks), and that space is limited. When it's used up, JavaScript throws a `RangeError` with the message "Maximum call stack size exceeded". This is called a **stack overflow**.
+A call that hasn't returned yet takes up space on the [call stack](/lessons/stacks), and that space is limited. When it's used up, JavaScript throws a `RangeError` with the message "Maximum call stack size exceeded". This is called a **stack overflow**.
 
 It nearly always means that the base case is missing or never reached. Sometimes the data really is thousands of levels deep. Then use a loop, and keep the items that are still to do on a stack of your own, because an array has far more room than the call stack.
 

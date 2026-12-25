@@ -2,7 +2,7 @@
 
 The hash selects a slot in an array. To look up a key, the map does the same calculation, goes to the same slot, and doesn't have to search the others.
 
-Two keys can end up in the same slot, which is called a collision. That's normal, because there are far more possible keys than slots, and it happens [much sooner than you'd expect](/#/lessons/math-collisions). The two builds below differ in what they do about it.
+Two keys can end up in the same slot, which is called a collision. That's normal, because there are far more possible keys than slots, and it happens [much sooner than you'd expect](/lessons/math-collisions). The two builds below differ in what they do about it.
 
 ## What matters most
 

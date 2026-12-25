@@ -109,7 +109,7 @@ try {
 The user left the page
 ```
 
-If the timer finishes first, `wait` removes its listener. Without that, a signal that lives as long as the page would collect one listener for every call, which is a [memory leak](/#/lessons/memory-leaks).
+If the timer finishes first, `wait` removes its listener. Without that, a signal that lives as long as the page would collect one listener for every call, which is a [memory leak](/lessons/memory-leaks).
 
 Two helpers save you from creating controllers by hand:
 

@@ -81,7 +81,7 @@ Hydrate the page
 
 The page ends up right, but React threw the server's HTML away and created the page again, so the work on the server was wasted. It does this up to the nearest `Suspense`, and keeps the rest of the page.
 
-The best fix is to give the server what it needs. A [cookie](/#/lessons/cookies) is sent with every request, and `localStorage` isn't. If the name is in a cookie, the server can read it and pass it on, and both sides render with the same prop:
+The best fix is to give the server what it needs. A [cookie](/lessons/cookies) is sent with every request, and `localStorage` isn't. If the name is in a cookie, the server can read it and pass it on, and both sides render with the same prop:
 
 ```diff Greeting.tsx
 -export function Greeting() {
@@ -124,7 +124,7 @@ Client-side rendering suits tools behind a sign-in, where people stay for a whil
 
 Frameworks mix these ways. Next.js can create a static page again after a set time, which it calls **incremental static regeneration**. With **streaming**, the server doesn't wait for the slowest part either. It sends the page with the fallback of each `Suspense`, and the rest as soon as it's ready.
 
-In an interview, connect the choice to what a visitor notices, and use the names of the [measurements](/#/lessons/browser-rendering). HTML from a server improves **First Contentful Paint** (FCP), the moment when the first text or image appears. The work of hydration can make **Interaction to Next Paint** (INP) worse, which is how long the page takes to react to a click or a key.
+In an interview, connect the choice to what a visitor notices, and use the names of the [measurements](/lessons/browser-rendering). HTML from a server improves **First Contentful Paint** (FCP), the moment when the first text or image appears. The work of hydration can make **Interaction to Next Paint** (INP) worse, which is how long the page takes to react to a click or a key.
 
 People often name search engines as the reason for rendering on the server. Google does run JavaScript, but later than it reads the HTML. Many other programs, such as those that show a preview of a link, don't run it at all.
 

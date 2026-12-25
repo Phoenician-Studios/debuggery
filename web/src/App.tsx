@@ -13,7 +13,6 @@ import {
 import type { BuiltPage } from './builtPage.ts';
 import { parseDsaRoute } from './dsa/dsaRoute.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
-import { hasOwnPage } from './lessons/builtLessons.ts';
 import { loadLastView, saveLastView, viewAt, viewHrefs } from './level-list/lastView.ts';
 import { Loading } from './Loading.tsx';
 import { loadPageFile } from './loadPageFile.ts';
@@ -168,9 +167,7 @@ function Page({ address, store, account }: PageProps) {
     case 'track':
       return <LearnSection store={store} track={route.track} stage={route.stage} />;
     case 'lesson':
-      if (hasOwnPage(route.lessonId) && address.startsWith('/#')) {
-        return <MovedPage to={lessonHref(route.lessonId)} />;
-      }
+      if (address.startsWith('/#')) return <MovedPage to={lessonHref(route.lessonId)} />;
       return <LessonSection lessonId={route.lessonId} store={store} />;
     case 'problems':
       return <ProblemsScreen store={store} />;

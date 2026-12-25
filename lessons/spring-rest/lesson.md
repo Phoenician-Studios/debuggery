@@ -166,7 +166,7 @@ When a connection drops, a client can't tell whether its request arrived. Whethe
 | `POST`   | Create a resource, or start an action | No   | No         |
 | `PATCH`  | Change a part of the resource         | No   | No         |
 
-A `PUT` goes to the URL of the resource itself, such as `/trails/1`, so repeating it replaces the same trail with the same data. A `POST` goes to the collection, such as `/trails`, and the server chooses the URL of the new resource, so repeating it may create a second trail. To make a `POST` safe to repeat, the server has to recognize the second one, for example by an [idempotency key](/#/lessons/system-idempotency).
+A `PUT` goes to the URL of the resource itself, such as `/trails/1`, so repeating it replaces the same trail with the same data. A `POST` goes to the collection, such as `/trails`, and the server chooses the URL of the new resource, so repeating it may create a second trail. To make a `POST` safe to repeat, the server has to recognize the second one, for example by an [idempotency key](/lessons/system-idempotency).
 
 ## Keep the controller thin
 

@@ -82,7 +82,7 @@ Fan-out on write
   Lookups: 5,000,000 per day
 ```
 
-People open feeds far more often than they post, so fan-out on write needs 40 times fewer operations here. It also moves the work to a moment when nobody is waiting. The post is saved, the author gets a response, and a [message queue](/#/lessons/system-queues) gives the copying to workers.
+People open feeds far more often than they post, so fan-out on write needs 40 times fewer operations here. It also moves the work to a moment when nobody is waiting. The post is saved, the author gets a response, and a [message queue](/lessons/system-queues) gives the copying to workers.
 
 In return, a post is in some feeds and not yet in others for a moment. And you now have a second copy of the data, which has to change when somebody deletes a post or stops following. It helps to store only the ids of the posts in a feed, and to look the posts up when it's opened. A deleted post is then simply not found.
 
@@ -115,14 +115,14 @@ A post can now reach a feed in two ways, and you have to test and monitor both. 
 
 ## Scrolling down
 
-People read a feed one page at a time, and new posts arrive while they do. If the app asks for "page 2", everything has moved down in the meantime, and the reader sees some posts twice. Use **cursor pagination** instead: the app sends the last post that the reader saw and asks for the ones after it. [API design](/#/lessons/system-api-design) shows both ways, and what the cursor has to contain.
+People read a feed one page at a time, and new posts arrive while they do. If the app asks for "page 2", everything has moved down in the meantime, and the reader sees some posts twice. Use **cursor pagination** instead: the app sends the last post that the reader saw and asks for the ones after it. [API design](/lessons/system-api-design) shows both ways, and what the cursor has to contain.
 
 ## Trade-offs
 
 - **Whether you need it yet.** While people follow a few dozen others, one query with a good index is enough. Fan-out on write adds a queue, workers and a second copy of the data.
 - **People who don't come back.** Copying posts into feeds that nobody opens is wasted work. Leave out the people who haven't been there for months, and collect their feed on read when they return.
 - **How long a feed is.** Few people scroll past a few hundred posts. Keep that many ids for each person, and collect older posts on read.
-- **What the author sees.** Authors look at their feed right after posting, when the workers may not have finished. Add their own newest posts when the feed is opened. It's the same promise as [read-your-writes](/#/lessons/system-replicas) with replicas.
+- **What the author sees.** Authors look at their feed right after posting, when the workers may not have finished. Add their own newest posts when the feed is opened. It's the same promise as [read-your-writes](/lessons/system-replicas) with replicas.
 - **What you monitor.** Measure the time between a post and its arrival in the last follower's feed. When it grows, the workers are falling behind.
 
 **Try it:** in the second example, how many posts a day would it take before fan-out on read needs fewer operations? Is that a site you can imagine?

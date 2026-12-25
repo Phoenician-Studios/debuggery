@@ -6,7 +6,7 @@ const ask = (subject: QuestionSubject, pageId: string): PracticeQuestion => ({
   source: 'lesson',
   pageId,
   title: pageId,
-  href: `/#/lessons/${pageId}`,
+  href: `/lessons/${pageId}`,
   subject,
   question: `What is ${pageId}?`,
   points: ['A point.'],

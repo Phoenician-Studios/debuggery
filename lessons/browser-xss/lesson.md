@@ -154,7 +154,7 @@ React escapes every string you put in JSX, so `<p>{comment}</p>` is safe. React 
 
 A **Content Security Policy** (CSP) is a response header that tells the browser which scripts may run. A strict one looks like `script-src 'nonce-…'`. The nonce is a random value that's new in every response, and only a script tag with the same value runs. The browser then refuses an injected script tag, a `javascript:` link and attributes such as `onerror`, so both attacks above would have failed. It can't help when input ends up inside a script that has the nonce.
 
-A CSP limits the damage when you've missed a place, and that place still needs its fix. The same goes for `HttpOnly` [cookies](/#/lessons/cookies): the injected code can't read the session, but it can still send requests with it. A token in `localStorage` has no such protection, and any script on the page can copy it.
+A CSP limits the damage when you've missed a place, and that place still needs its fix. The same goes for `HttpOnly` [cookies](/lessons/cookies): the injected code can't read the session, but it can still send requests with it. A token in `localStorage` has no such protection, and any script on the page can copy it.
 
 ## XSS or CSRF
 

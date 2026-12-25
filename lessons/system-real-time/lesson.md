@@ -142,7 +142,7 @@ When a message is for one person, you can also keep a table that says which serv
 - **How late a change may be.** If a minute is fine, use polling. It's the easiest to build, to cache and to debug.
 - **Who sends.** If the client only listens, use SSE. If it sends all the time, use WebSockets.
 - **How many connections stay open.** One server can hold tens of thousands of quiet ones, and each of them takes memory. Let the load balancer choose the server with the fewest open connections, because with round robin a server that has just restarted stays almost empty.
-- **What a release does.** Everybody on that server loses the connection at the same moment, and reconnects at the same moment. Restart a few servers at a time, and let the clients wait for a random time first, as with [retries](/#/lessons/system-retries).
+- **What a release does.** Everybody on that server loses the connection at the same moment, and reconnects at the same moment. Restart a few servers at a time, and let the clients wait for a random time first, as with [retries](/lessons/system-retries).
 - **Who may listen.** Check who's asking when the connection opens. For WebSockets, check the `Origin` header as well. Another site can open a connection to your server, and the browser may send your visitor's cookies along, which is called **cross-site WebSocket hijacking**. `EventSource` can't send an `Authorization` header, so SSE usually relies on a cookie.
 - **How many tabs people open.** Over HTTP/1.1, a browser opens at most six connections to a site, for all tabs together. With SSE, the seventh tab waits until another one closes. HTTP/2 allows far more, usually 100.
 

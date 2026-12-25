@@ -48,6 +48,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   window.localStorage.clear();
+  window.history.replaceState(null, '', '/');
   goTo('');
 });
 
@@ -136,9 +137,6 @@ describe('App', () => {
     goTo('/#/learn');
     await screen.findByRole('heading', { name: 'Learn' });
     expect(document.title).toBe('Learn · Debuggery');
-    goTo('/#/lessons/generics');
-    await screen.findByRole('heading', { name: 'Generics' });
-    await isTitled('Generics · JavaScript and TypeScript · Debuggery');
     goTo('/#/admin');
     await isTitled('Admin view · Debuggery');
     goTo('/#/nowhere');
@@ -204,6 +202,15 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
   });
 
+  it('opens a lesson at its own address', async () => {
+    window.history.replaceState(null, '', '/lessons/generics');
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Generics' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(document.title).toBe('Generics · JavaScript and TypeScript · Debuggery'),
+    );
+  });
+
   it('takes the way to the plan away when progress is reset', async () => {
     const user = userEvent.setup();
     saveChoice(window.localStorage, firstChoice);
@@ -216,10 +223,13 @@ describe('App', () => {
   });
 
   it('opens the feedback form from a lesson, with the lesson’s address', async () => {
-    const user = userEvent.setup();
-    goTo('/#/lessons/closures');
+    window.history.replaceState(null, '', '/lessons/closures');
     render(<App />);
-    await user.click(screen.getByRole('link', { name: 'Feedback' }));
+    // jsdom can't follow it, because leaving a lesson loads a page.
+    const href = screen.getByRole('link', { name: 'Feedback' }).getAttribute('href');
+    expect(href).toBe('/#/feedback/lessons/closures');
+    window.history.replaceState(null, '', '/');
+    goTo(href ?? '');
     const heading = await screen.findByRole('heading', { name: 'Feedback' });
     await waitFor(() => expect(heading).toHaveFocus());
     expect(screen.getByText('/lessons/closures')).toBeInTheDocument();

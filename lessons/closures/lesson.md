@@ -76,7 +76,7 @@ call 2
 
 `calls` is what this wrapper remembers. A memoize function would remember a Map of results in its place, and a debounce function would remember a timer.
 
-`Args` and `Result` are type parameters. TypeScript fills them in from the function that you pass, so `add` still takes two numbers and still returns one. The lesson on [generics](/#/lessons/generics) explains them.
+`Args` and `Result` are type parameters. TypeScript fills them in from the function that you pass, so `add` still takes two numbers and still returns one. The lesson on [generics](/lessons/generics) explains them.
 
 ## A closure remembers the variable
 
@@ -95,7 +95,7 @@ Good evening, Ana
 
 That's behind a well-known question. If you create callbacks in a loop that starts with `for (var i = 0; i < 3; i++)`, and they run later, all of them print 3. They share a single `i`, and by then it has reached 3. With `let`, each round of the loop has an `i` of its own, and they print 0, 1 and 2.
 
-Because the closure needs the variable, JavaScript has to keep it in memory for as long as the function exists. That's rarely a problem. When a function lives as long as the page and refers to something large, it's one of the causes of a [memory leak](/#/lessons/memory-leaks).
+Because the closure needs the variable, JavaScript has to keep it in memory for as long as the function exists. That's rarely a problem. When a function lives as long as the page and refers to something large, it's one of the causes of a [memory leak](/lessons/memory-leaks).
 
 ## Explain it
 

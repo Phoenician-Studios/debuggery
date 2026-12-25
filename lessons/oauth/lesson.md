@@ -75,7 +75,7 @@ Sometimes one server calls another, such as a job that fetches prices every nigh
 
 An access token says what the app may do. It isn't made to tell the app who you are, or even that it was you who signed in. OpenID Connect is made for that. The app asks for the scope `openid`, and gets an **ID token** together with the access token.
 
-The ID token is a [signed JWT](/#/lessons/authentication) with facts about the sign-in: who issued it (`iss`), which app it's for (`aud`), a fixed id for the person (`sub`), and when it expires (`exp`). The app checks the signature and all of these, and then starts a session of its own.
+The ID token is a [signed JWT](/lessons/authentication) with facts about the sign-in: who issued it (`iss`), which app it's for (`aud`), a fixed id for the person (`sub`), and when it expires (`exp`). The app checks the signature and all of these, and then starts a session of its own.
 
 - **The ID token** is for the app, which uses it to find out who signed in. Don't send it to an API.
 - **The access token** is for the API. The app only passes it on, and shouldn't read it.

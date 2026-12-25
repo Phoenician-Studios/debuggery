@@ -8,7 +8,7 @@ import { SiteFooter } from './SiteFooter.tsx';
 afterEach(cleanup);
 
 it('links to the feedback form, with the page it was opened from', async () => {
-  const { container } = render(<SiteFooter address="/#/lessons/closures" hasPlan={false} />);
+  const { container } = render(<SiteFooter address="/lessons/closures" hasPlan={false} />);
   expect(screen.getByRole('link', { name: 'Feedback' })).toHaveAttribute(
     'href',
     '/#/feedback/lessons/closures',
@@ -27,7 +27,7 @@ it.each([
   expect(container).toBeEmptyDOMElement();
 });
 
-it.each(['/#/lessons/closures', '/#/bug-hunt/pagination-gap', '/#/problems/connect-once'])(
+it.each(['/lessons/closures', '/#/bug-hunt/pagination-gap', '/#/problems/connect-once'])(
   'leads from the end of %s back to the plan',
   async (address) => {
     const { container } = render(<SiteFooter address={address} hasPlan />);

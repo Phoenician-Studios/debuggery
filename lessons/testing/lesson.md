@@ -50,7 +50,7 @@ You can't test every age, so choose the ones that are most likely to go wrong:
 2. **Both sides of every edge.** Here that's 3 and 4, 12 and 13, 64 and 65. Testers call this **boundary value analysis**.
 3. **Nothing**, such as an empty list, an empty text or zero.
 4. **What people really send**: the same thing twice, spaces around a name, a list in the wrong order.
-5. **Every bug you fix.** Write the test first, watch it fail, and then fix the bug. From then on, the test fails if the bug ever comes back, which is why it's called a [regression test](/#/lessons/debug-regression-test).
+5. **Every bug you fix.** Write the test first, watch it fail, and then fix the bug. From then on, the test fails if the bug ever comes back, which is why it's called a [regression test](/lessons/debug-regression-test).
 
 Give each test a name that says what should happen. When it fails in half a year, the name is the first thing that somebody reads.
 

@@ -102,7 +102,7 @@ Exact number of months: 7.27
 Growth in a year: 3.14 times
 ```
 
-The second line is a [logarithm](/#/lessons/math-logarithms): how many times you have to multiply by 1.1 to get to 2.
+The second line is a [logarithm](/lessons/math-logarithms): how many times you have to multiply by 1.1 to get to 2.
 
 For an estimate in your head, divide 72 by the percentage. At 10% a month, traffic doubles in about 7 months.
 

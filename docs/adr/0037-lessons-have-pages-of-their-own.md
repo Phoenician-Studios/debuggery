@@ -17,7 +17,7 @@ Every page of the site was at an address like `/#/lessons/java-arrays`. Browsers
 
 1. After Vite, `tools/lesson-pages/build.ts` draws each lesson with the app's own components and writes it to `dist/lessons/<id>.html`. Cloudflare serves that at `/lessons/<id>` with no redirect. The links, the canonical and the sitemap all use that address.
 2. The app takes over the page that's there instead of drawing it again, so a reader keeps their place and what they've selected. Whatever depends on the reader waits for that moment (`useIsTakenOver`), because the build knows nothing about them. "Mark as read" keeps its room until then.
-3. Java comes first. A Track gets pages by being added to `web/src/lessons/builtLessons.ts`.
+3. Java comes first, then the other Tracks whose examples are only read, and then the ones with an editor. On those pages the code is there to read, and the editor arrives after the app.
 4. Levels, Problems, Incidents, labs and the lists stay behind the `#`, so no answer turns up in a search result.
 5. There's still no router. A link between a lesson page and the rest of the site loads a page, with a short fade in browsers that can do it.
 6. Old `/#/lessons/<id>` links go on to the new page. Signing in on a lesson comes back to it.

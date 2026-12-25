@@ -106,7 +106,7 @@ If you add a field to `Recipe`, TypeScript reports an error at `labels` until th
 
 ## Where generics don't help
 
-Types are gone when the code runs, so a type parameter can't check anything. `parse<User>(text)` looks as if it did. If all it does is `JSON.parse(text) as User`, it only makes a guess look like a fact. The lesson on [type narrowing](/#/lessons/narrowing) shows a check that runs.
+Types are gone when the code runs, so a type parameter can't check anything. `parse<User>(text)` looks as if it did. If all it does is `JSON.parse(text) as User`, it only makes a guess look like a fact. The lesson on [type narrowing](/lessons/narrowing) shows a check that runs.
 
 A generic function is also harder to read than a plain one. If you're adding a third type parameter, two simple functions are probably the better solution.
 

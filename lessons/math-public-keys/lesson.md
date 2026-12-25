@@ -87,7 +87,7 @@ Each additional bit doubles the work for the listener. There are better attacks 
 
 ## Calculating with huge powers
 
-Your laptop has to raise a number to a power with hundreds of digits. A loop that multiplies once for each step would never finish. Squaring is the way out: to get to the power of 16, you square four times. The work then grows with the number of bits in the power, which is its [logarithm](/#/lessons/math-logarithms):
+Your laptop has to raise a number to a power with hundreds of digits. A loop that multiplies once for each step would never finish. Squaring is the way out: to get to the power of 16, you square four times. The work then grows with the number of bits in the power, which is its [logarithm](/lessons/math-logarithms):
 
 ```ts
 function powerRemainder(base: bigint, power: bigint, divisor: bigint): bigint {

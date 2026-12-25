@@ -43,7 +43,7 @@ after withWeekend: [ 'Mon' ]
 after addWeekend: [ 'Mon', 'Sat' ]
 ```
 
-`addWeekend` uses `push`, which changes the array. `withWeekend` returns a new one. Its parameter is a `readonly string[]`, which is a promise that you can let TypeScript check: `days.push(...)` wouldn't compile there. Which methods change an array is listed in the lesson on [arrays](/#/lessons/arrays).
+`addWeekend` uses `push`, which changes the array. `withWeekend` returns a new one. Its parameter is a `readonly string[]`, which is a promise that you can let TypeScript check: `days.push(...)` wouldn't compile there. Which methods change an array is listed in the lesson on [arrays](/lessons/arrays).
 
 ## A copy goes one level deep
 

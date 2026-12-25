@@ -3,6 +3,7 @@ import type { ColoredLine } from '../code/coloredLine.ts';
 import { EditorWhenLoaded } from '../editor/EditorWhenLoaded.tsx';
 import { StoppedEarly } from '../runner/RunReport.tsx';
 import { useProjectRunner, type StartRun } from '../runner/useProjectRunner.ts';
+import { useIsTakenOver } from '../useIsTakenOver.ts';
 import { Output } from '../code/Output.tsx';
 
 const examplePath = 'example.ts';
@@ -18,6 +19,7 @@ interface ExampleProps {
 
 /** Code from a lesson, with what it prints. The player can change it and run it again. */
 export function Example({ label, code: originalCode, colored, output, startRun }: ExampleProps) {
+  const isTakenOver = useIsTakenOver();
   const [code, setCode] = useState(originalCode);
   const { result, isRunning, run } = useProjectRunner(startRun);
   const runExample = () => void run({ files: { [examplePath]: code }, entries: [examplePath] });
@@ -32,7 +34,13 @@ export function Example({ label, code: originalCode, colored, output, startRun }
         onChange={setCode}
         onRun={runExample}
       />
-      <button type="button" className="button button--quiet" onClick={runExample}>
+      <button
+        type="button"
+        className="button button--quiet"
+        // Does nothing until the app is running, so it only keeps its place until then.
+        style={isTakenOver ? undefined : { visibility: 'hidden' }}
+        onClick={runExample}
+      >
         Run it
       </button>
       <div className="console" role="status">

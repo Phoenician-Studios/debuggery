@@ -91,7 +91,7 @@ The visitor gets a 401 for the loans and the fines. The reader is signed in, but
 
 End your rules with `anyRequest().authenticated()` or `denyAll()`. If someone adds an endpoint and forgets to write a rule for it, it's closed, and they notice at once. If the last rule were `permitAll()`, it would be open, and probably nobody would notice.
 
-In your own project, add `spring-boot-starter-security`. From then on, every endpoint requires a login until you say otherwise. Never store a password, only its hash. `PasswordEncoderFactories.createDelegatingPasswordEncoder()` uses bcrypt, which is slow on purpose and adds a random salt to each password, so stolen hashes are hard to turn back into passwords. Or let people sign in with an account that they have elsewhere, through `oauth2Login()`. The lesson on [OAuth 2.0 and OpenID Connect](/#/lessons/oauth) explains how that works.
+In your own project, add `spring-boot-starter-security`. From then on, every endpoint requires a login until you say otherwise. Never store a password, only its hash. `PasswordEncoderFactories.createDelegatingPasswordEncoder()` uses bcrypt, which is slow on purpose and adds a random salt to each password, so stolen hashes are hard to turn back into passwords. Or let people sign in with an account that they have elsewhere, through `oauth2Login()`. The lesson on [OAuth 2.0 and OpenID Connect](/lessons/oauth) explains how that works.
 
 ## Check who owns the data
 

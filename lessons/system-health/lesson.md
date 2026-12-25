@@ -43,7 +43,7 @@ Sign-ins: 30 ms on average
 
 Look at each thing that people do separately. Taken together, half of the requests were good, and you'd have to search for the reason. Separately, you see at once that nobody can sign in.
 
-The failed sign-ins are also the fastest requests in the list, because an error takes less work than a success. A chart of response times alone would have looked better than usual. [Averages and percentiles](/#/lessons/math-percentiles) shows what else an average hides.
+The failed sign-ins are also the fastest requests in the list, because an error takes less work than a success. A chart of response times alone would have looked better than usual. [Averages and percentiles](/lessons/math-percentiles) shows what else an average hides.
 
 Two of the requests may surprise you. The one that took four seconds counts as bad, although it worked in the end. The 404 counts as good, because the app correctly said that there's no such lesson.
 

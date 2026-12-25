@@ -38,7 +38,7 @@ Splitting by month looks tidy, but all of this Sunday's rides are from the same 
 
 ## Adding a shard
 
-`user % 4` works until you need a fifth shard. If you divide by five instead, most users belong to another shard than before, as [Remainders and modulo](/#/lessons/math-remainders) shows. All of their data has to be copied while people are using the app.
+`user % 4` works until you need a fifth shard. If you divide by five instead, most users belong to another shard than before, as [Remainders and modulo](/lessons/math-remainders) shows. All of their data has to be copied while people are using the app.
 
 **Consistent hashing** avoids most of that. Imagine a circle, called the **hash ring**. A hash function turns any text into a number that looks random, and that number is a position on the ring. Each shard gets many positions, called **virtual nodes**. Each user gets one, and belongs to the first shard that comes after it. A new shard only takes over the users just before its own positions, and all the others stay where they are.
 
@@ -128,7 +128,7 @@ No hash function helps here, because all of these visits have the same key. It's
 - **Whether you need it yet.** Try what's cheaper first: indexes, a cache, a larger machine, moving old data somewhere else. After sharding, every query that you write has to respect the shards.
 - **What one database did for you.** A transaction across two shards is no longer a simple transaction. An email address is hard to keep unique when the users are in four places. Numbering rows 1, 2, 3 doesn't work either, so use random ids.
 - **How sure you are about the key.** Changing it means moving everything while people use the app, so look at your most common queries first.
-- **How many shards you can look after.** With 20 of them, one has a problem far more often than a single database would, as [Probability](/#/lessons/math-probability) explains. Each shard needs its own replica.
+- **How many shards you can look after.** With 20 of them, one has a problem far more often than a single database would, as [Probability](/lessons/math-probability) explains. Each shard needs its own replica.
 - **Whether you can split by feature first.** If you move the chat messages to a database of their own, for example, that may be enough for years, and nothing else has to change.
 
 **Try it:** in the second example, give each shard 1 virtual node instead of 100. Print how many users each of the four shards has. Why would you rather have many virtual nodes?

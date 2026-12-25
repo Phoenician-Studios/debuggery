@@ -56,7 +56,7 @@ The loop also goes through the people who are added while it runs. The Set is wh
 
 That loop always takes the person who has been waiting the longest, as a queue does. So it reaches everyone who is one step away, then everyone who is two steps away, and so on. This is called **breadth-first search**, or BFS. It finds the path with the fewest steps, as long as every step counts the same, so use it when a question says "shortest" or "fewest".
 
-If you always take the newest one instead, as a stack does, you follow one path to its end before you try another. That's **depth-first search**, or DFS, and [recursion](/#/lessons/recursion) makes it short to write. This one visits the pages of a small website:
+If you always take the newest one instead, as a stack does, you follow one path to its end before you try another. That's **depth-first search**, or DFS, and [recursion](/lessons/recursion) makes it short to write. This one visits the pages of a small website:
 
 ```ts
 const links = new Map([

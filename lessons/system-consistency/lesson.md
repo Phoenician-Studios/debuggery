@@ -42,7 +42,7 @@ From the strongest to the weakest:
 
 The two in the middle allow the same totals here, because Ana has seen her own gift. For a visitor who gave nothing and has seen 90, only monotonic reads rules out the 50.
 
-These two are what people notice, and they're much cheaper than strong consistency. They're called **session guarantees**, because they hold for one person's visit. [Replication](/#/lessons/system-replicas) shows how to keep them.
+These two are what people notice, and they're much cheaper than strong consistency. They're called **session guarantees**, because they hold for one person's visit. [Replication](/lessons/system-replicas) shows how to keep them.
 
 ## What strong consistency costs
 
@@ -89,7 +89,7 @@ This rule isn't quite the same as strong consistency. While a write has reached 
 
 These three are easy to mix up:
 
-- The [CAP theorem](/#/lessons/system-network-split) is about the rare moment when servers can't reach each other, called a partition. You then have to give up either consistency or availability. The C stands for strong consistency.
+- The [CAP theorem](/lessons/system-network-split) is about the rare moment when servers can't reach each other, called a partition. You then have to give up either consistency or availability. The C stands for strong consistency.
 - **PACELC** adds what happens the rest of the time. If there's a partition (P), choose availability or consistency (A or C). Else (E), choose latency or consistency (L or C). You make the second choice on every request.
 - The C in [ACID](/lessons/db-constraints) means something else: a transaction leaves the data valid by your own rules, such as no gift without a giver. A database on a single server can promise that without ever thinking about copies.
 
