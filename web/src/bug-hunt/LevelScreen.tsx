@@ -77,6 +77,7 @@ export function LevelScreen({
     hasUnopenedProbes: round.openedProbeIds.length < level.probes.length,
   });
   const isPlaying = round.stage !== 'solved';
+  const isHunting = round.stage === 'find-the-line';
   // A beginner meets the choices before an editor.
   const [fixTab, setFixTab] = useState<FixTab>(level.difficulty === 'easy' ? 'pick' : 'write');
   const tabsId = useId();
@@ -107,6 +108,20 @@ export function LevelScreen({
       }}
     />
   );
+  // A new element per move, so two wrong lines in a row are shown and announced twice.
+  const message = (
+    <span key={round.moves.length} className="feedback__message">
+      {comfort && <MissPhrase />}
+      {describeLatest(round, isScored)}
+      {comfort && <span className="feedback__comfort"> {comfort}</span>}
+      {isStuck(round.moves) && (
+        <span className="feedback__comfort">
+          {' '}
+          Stuck? <a href={trackHref('debugging')}>Learn how to find a bug</a>
+        </span>
+      )}
+    </span>
+  );
   const choices = (
     <FixChoices
       fixes={fixes}
@@ -119,7 +134,7 @@ export function LevelScreen({
   return (
     <Workspace
       className="level"
-      isDeskFirst={round.stage !== 'find-the-line'}
+      isDeskFirst={!isHunting}
       style={{ '--star': difficultyColors[level.difficulty] }}
       brief={
         <>
@@ -178,18 +193,7 @@ export function LevelScreen({
               </p>
             )}
             <p role="status" className="feedback">
-              {/* A new element per move, so two wrong lines in a row are shown and announced twice. */}
-              <span key={round.moves.length} className="feedback__message">
-                {comfort && <MissPhrase />}
-                {describeLatest(round, isScored)}
-                {comfort && <span className="feedback__comfort"> {comfort}</span>}
-                {isStuck(round.moves) && (
-                  <span className="feedback__comfort">
-                    {' '}
-                    Stuck? <a href={trackHref('debugging')}>Learn how to find a bug</a>
-                  </span>
-                )}
-              </span>
+              {!isHunting && message}
             </p>
           </div>
           {round.stage === 'solved' && (
@@ -253,10 +257,15 @@ export function LevelScreen({
           </Fragment>
         );
       })}
-      {round.stage === 'find-the-line' && (
+      {isHunting && (
         <ConfirmLine
           selection={selection}
           onConfirm={(line) => dispatch({ type: 'accuse-line', line })}
+          reply={
+            <p role="status" className="feedback">
+              {message}
+            </p>
+          }
         >
           Select a line. It only counts once you confirm it.
         </ConfirmLine>

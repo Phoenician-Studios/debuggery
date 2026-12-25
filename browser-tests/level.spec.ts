@@ -42,3 +42,28 @@ test('plays the first Level from the home page to the explanation', async ({ pag
     page.getByRole('region', { name: 'Practice' }).getByText(/^1 of \d+ solved$/),
   ).toBeVisible();
 });
+
+test('answers a wrong line by the button that asked, and moves nothing', async ({ page }) => {
+  const level = readRecording('pagination-gap');
+  await page.goto(`/#/bug-hunt/${level.id}`);
+  const wrongLine = level.leads?.[0]?.line ?? 0;
+  const guess = page.getByRole('group', { name: 'Your guess' });
+  const faultyLine = page.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) });
+  const topOf = (locator: typeof guess) =>
+    locator.evaluate((element) => element.getBoundingClientRect().top + window.scrollY);
+
+  await page.getByRole('button', { name: new RegExp(`^Line ${wrongLine}:`) }).click();
+  const lineTop = await topOf(faultyLine);
+  await guess.getByRole('button', { name: `Line ${wrongLine} is the problem` }).click();
+  await expect(guess.getByRole('status')).toContainText('Not quite.');
+  await expect(guess.getByRole('status')).toBeInViewport({ ratio: 1 });
+  expect(await topOf(faultyLine)).toBe(lineTop);
+
+  // The reply stays while the next line is picked, and the bar keeps its height.
+  const barHeight = (await guess.boundingBox())?.height;
+  await faultyLine.click();
+  await expect(guess.getByRole('button', { name: 'Cancel' })).toBeVisible();
+  await expect(guess.getByRole('status')).toContainText('Not quite.');
+  expect((await guess.boundingBox())?.height).toBeCloseTo(barHeight ?? 0, 0);
+  await expectNoAxeViolations(page);
+});

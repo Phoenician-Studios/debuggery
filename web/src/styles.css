@@ -1647,6 +1647,11 @@ main {
   font-weight: 650;
 }
 
+/* While the player looks for the line, the reply is in the bar under the code. */
+.status-bar .feedback:empty {
+  min-height: 0;
+}
+
 .miss-phrase {
   display: block;
   color: var(--starlight);
@@ -1822,9 +1827,9 @@ main {
   font-family: inherit;
 }
 
-/* Keeps a line that takes focus clear of the bar under it. */
+/* Keeps a line that takes focus clear of the bar under it, also when that holds a reply. */
 .code-line--selectable {
-  scroll-margin-bottom: 5rem;
+  scroll-margin-bottom: 14rem;
 }
 
 .code-line--selectable:hover,
@@ -1851,6 +1856,7 @@ main {
   bottom: 0;
   z-index: 1;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.75rem;
   min-height: 4.25rem;
@@ -1872,6 +1878,24 @@ main {
 .confirm-line p {
   margin: 0;
   color: var(--ink-soft);
+}
+
+/* As tall as the buttons that take its place, so selecting a line moves nothing. */
+.confirm-line > p:not(.feedback) {
+  display: flex;
+  align-items: center;
+  min-height: 3.05rem;
+}
+
+.confirm-line .feedback {
+  flex-basis: 100%;
+  min-height: 0;
+  color: var(--ink);
+}
+
+/* Out of the row while it's empty, but still there for a screen reader to announce from. */
+.confirm-line .feedback:has(> :empty) {
+  position: absolute;
 }
 
 .code-line:focus-visible {
