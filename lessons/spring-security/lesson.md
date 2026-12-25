@@ -171,9 +171,11 @@ The advantage of a token is also its weakness. Since the server remembers nothin
 
 ## Protect cookies against CSRF
 
-A browser adds your cookie to every request to your site, including one that another website triggered. An attack that uses this is called **cross-site request forgery**, or CSRF. To prevent it, Spring Security refuses a `POST` without a secret token that only your own pages contain.
+A browser adds your cookie to the requests to your site, and that can include one that another website triggered. An attack that uses this is called **cross-site request forgery**, or CSRF. To prevent it, Spring Security refuses a `POST` without a secret token that only your own pages contain.
 
-Whether you can turn that off depends on how users prove who they are. If they use a cookie, you need the protection. If your client adds an `Authorization` header to every request, another website can't do the same, and `csrf(csrf -> csrf.disable())` is safe.
+Marking the cookie `SameSite` stops the browser from sending it with most of these requests. It's a good addition, and it doesn't replace the token, because it has gaps.
+
+Whether you can turn the protection off depends on what the browser does by itself. It sends cookies, and it also sends the name and password of HTTP Basic, which the example above uses. In both cases, you need the protection. If your own code adds a header to every request, such as a bearer token, another website can't do the same, and `csrf(csrf -> csrf.disable())` is safe.
 
 ## Test the refusals
 
@@ -190,6 +192,6 @@ Answer out loud before you open the points: **how does signing in with a session
 - With a token, the client sends signed data that says who it is, and the server remembers nothing.
 - The server checks the signature, and that the token hasn't expired and is meant for this API.
 - A session is easy to end. A stolen token works until it expires, so keep that time short.
-- Cookies need protection against CSRF. A token in the `Authorization` header doesn't.
+- Cookies need protection against CSRF. A token that your own code sends in a header doesn't.
 
 </details>

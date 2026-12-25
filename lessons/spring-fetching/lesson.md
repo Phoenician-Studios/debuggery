@@ -126,7 +126,7 @@ With four choirs, nobody notices the difference. With 400 choirs, and a database
 - **Fetching two lists in one query** returns every combination. A choir with 30 singers and 20 songs comes back as 600 rows. Fetch one of the lists, and let the other one load in batches.
 - **Fetching a list and asking for one page of it** makes Hibernate read everything. Each choir is spread over several rows, so the database can't stop after 20 choirs, and Hibernate selects the page in memory. Load the 20 ids first, and then those choirs with their singers.
 - **`FetchType.EAGER`** loads the relation for every caller, whether they need it or not, and `findAll` still sends one query for each. `@ManyToOne` and `@OneToOne` are eager by default, so set `fetch = FetchType.LAZY` on them.
-- **Making a relation eager because of a `LazyInitializationException`** hides the real mistake. The exception means that you used the relation after its transaction had ended. Load what you need inside the service, and return a record.
+- **Making a relation eager because of a `LazyInitializationException`** hides the real mistake. The exception means that you used the relation after the persistence context had closed, usually at the end of the transaction. Load what you need inside the service, and return a record.
 
 ## Explain it
 

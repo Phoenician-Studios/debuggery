@@ -12,9 +12,12 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.http.*;
+import org.springframework.stereotype.Service;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestClient;
+import java.net.URI;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 @SpringBootApplication
@@ -43,12 +46,29 @@ class NoRoomException extends RuntimeException {
     }
 }
 
+@Service
+class BookingService {
+    private static final int LARGEST_FREE_TABLE = 6;
+    private final AtomicInteger lastId = new AtomicInteger();
+
+    int book(Booking booking) {
+        if (booking.guests() > LARGEST_FREE_TABLE) throw new NoRoomException(booking.guests());
+        return lastId.incrementAndGet();
+    }
+}
+
 @RestController
 class BookingController {
+    private final BookingService bookings;
+
+    BookingController(BookingService bookings) {
+        this.bookings = bookings;
+    }
+
     @PostMapping("/bookings")
-    String book(@Valid @RequestBody Booking booking) {
-        if (booking.guests() > 6) throw new NoRoomException(booking.guests());
-        return "Booked for " + booking.name();
+    ResponseEntity<String> book(@Valid @RequestBody Booking booking) {
+        var url = URI.create("/bookings/" + bookings.book(booking));
+        return ResponseEntity.created(url).body("Booked for " + booking.name());
     }
 }
 
@@ -71,12 +91,12 @@ class ApiErrors {
 ```
 
 ```output
-200 Booked for Mira
+201 Booked for Mira
 400 {"detail":"guests must be greater than or equal to 1, name must not be blank","status":400,"title":"Bad Request"}
 409 {"detail":"There's no table for 9","status":409,"title":"Conflict"}
 ```
 
-The second booking breaks two of the rules, so Spring answers with a 400 and never calls `book`. The third one follows the rules, but the restaurant has no table for it, so `book` throws an exception that becomes a 409.
+The second booking breaks two of the rules, so Spring answers with a 400 and never calls the controller. The third one follows the rules, but the restaurant has no table for it, so the service throws an exception that becomes a 409.
 
 `@RestControllerAdvice` marks a class that turns exceptions into responses for every controller, so that none of them needs its own `try` and `catch`. `ProblemDetail` is Spring's class for the standard JSON format for errors, RFC 9457. Callers can then handle all of your errors in one place.
 
@@ -84,7 +104,7 @@ The second booking breaks two of the rules, so Spring answers with a 400 and nev
 
 "Guests must be at least 1" concerns only the request itself. You can check it without looking anything up, so it belongs on the record, and the answer is a 400.
 
-"There's no table for 9" depends on what else is going on in the restaurant. It's a rule of the business, so it belongs in the service, as an exception with a name of its own.
+"There's no table for 9" depends on what else is going on in the restaurant. It's a rule of the business, so the service checks it, and reports it with an exception that has a name of its own. The controller doesn't need to know the rule, and any other code that books a table follows it too.
 
 ## Accept only what callers may change
 

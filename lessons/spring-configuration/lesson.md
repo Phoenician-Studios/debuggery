@@ -1,6 +1,6 @@
 > **Externalized configuration** is the practice of keeping the settings that differ between environments, such as URLs, limits and passwords, outside the code. The same build can then run on your laptop and in production.
 
-When a setting is part of the code, changing it means building and releasing the application again, and the build that you tested isn't the one that goes to production. When it's outside, you can test one build and run exactly that one everywhere. The price is that a value can now come from several places, and that a wrong one only shows up when the application runs.
+When a setting is part of the code, changing it means building and releasing the application again, and the build that you tested isn't the one that goes to production. When it's outside, you can test one build and run exactly that one everywhere. It also means that a value can come from several places, and that a wrong one only shows up when the application runs.
 
 ## Where a setting comes from
 

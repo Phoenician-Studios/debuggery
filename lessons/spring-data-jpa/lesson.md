@@ -2,7 +2,7 @@
 
 Without JPA, every query needs code that fills in the parameters, reads the columns and builds the objects. JPA does that for you, and it also writes changed objects back to the database.
 
-The price is that SQL gets sent at moments that you can't see in the code. Most of the trouble people have with JPA, from a change that's never saved to a page that sends hundreds of queries, comes from not knowing when that happens.
+In return, SQL gets sent at moments that you can't see in the code. Most of the trouble people have with JPA, from a change that's never saved to a page that sends hundreds of queries, comes from not knowing when that happens.
 
 ## Entities and repositories
 
@@ -77,7 +77,7 @@ JPA creates the object with the empty constructor and sets the fields afterwards
 
 ## The persistence context
 
-JPA keeps track of the entities that you load. The set of tracked entities is called the **persistence context**, and it usually lasts for one transaction. It has two effects:
+JPA keeps track of the entities that you load. The set of tracked entities is called the **persistence context**, and it normally lasts for one transaction. It has two effects:
 
 - **Each row has one object.** If you load the same id twice in a transaction, you get the same object, without a second query.
 - **Changes are saved by themselves.** JPA remembers what each entity looked like when it was loaded. Before the transaction commits, it compares, and sends an `update` for the ones that changed.
@@ -166,6 +166,8 @@ When you `save` a detached entity, JPA copies its values into a managed one and 
 ## Lazy loading
 
 An entity can refer to others, such as an order to its lines. With **lazy loading**, JPA fetches those only when you first use them, so you don't load data that nobody needs. This works only while the persistence context is open. After that, the same line of code throws a `LazyInitializationException`.
+
+In a web application, you may not see that exception at first. Spring Boot has a setting called `open-in-view`, which is on by default and keeps the persistence context open until the response has been written. The line then works, and sends its query from wherever it happens to be, such as the conversion to JSON. The lesson on [connection pools](/#/lessons/spring-connection-pools) explains why you should turn the setting off.
 
 Lazy loading is also the reason why a loop can send one query for every item. [The N+1 query problem](/#/lessons/spring-fetching) shows how that happens, and how to load everything at once.
 

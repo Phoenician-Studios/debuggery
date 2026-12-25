@@ -142,7 +142,7 @@ openings: []
 attempts: [{WHO=Max}]
 ```
 
-The opening was rolled back, and the attempt was saved. That independence has a price:
+The opening was rolled back, and the attempt was saved. That independence can cause problems of its own:
 
 - **The thread needs two connections,** because the suspended transaction keeps its own. Under load, that can use up the [connection pool](/#/lessons/spring-connection-pools).
 - **The new transaction can't see the first one's changes,** because they haven't been committed.
