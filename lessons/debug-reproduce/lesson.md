@@ -1,4 +1,4 @@
-> To **reproduce** a bug is to make it happen again on purpose, with steps that you can repeat.
+> **Reproducing a bug** is the process of recreating an issue, often one found in production, under conditions that you control.
 
 When debugging software, your first goal should be to reproduce the issue. Being able to do so consistently gives you a reliable way to investigate its cause, validate your assumptions, and verify that your fix works.
 
@@ -6,13 +6,13 @@ However, reproducing an issue isn't always as simple as following a customer's r
 
 ## Start with the bug report
 
-Most investigations begin with someone else's description of the problem, so a good one saves you a lot of time. A useful report has three parts:
+Most investigations begin with someone else's description of the problem, so the quality of that description directly affects how quickly you can reproduce it. A useful report has three parts:
 
-| Part               | The question it answers         | Example                                   |
-| ------------------ | ------------------------------- | ----------------------------------------- |
-| Steps to reproduce | What did you do, and with what? | Signed up today and opened "My running"   |
-| Expected result    | What should have happened?      | A pace, or a note that there are no runs  |
-| Actual result      | What happened, word for word?   | "Your average pace is NaN minutes per km" |
+| Part               | What it describes                     | Example                                   |
+| ------------------ | ------------------------------------- | ----------------------------------------- |
+| Steps to reproduce | The actions taken, and the data used  | Signed up today and opened "My running"   |
+| Expected result    | The correct behavior                  | A pace, or a note that there are no runs  |
+| Actual result      | The behavior observed, quoted exactly | "Your average pace is NaN minutes per km" |
 
 If a part is missing, ask for it before you start reading code. Without the expected result, you can't tell a bug from a misunderstanding of the feature, and without the exact wording of the actual result, you can't be sure that the failure you reproduce is the one that was reported.
 
@@ -56,7 +56,7 @@ It prints `NaN`, short for "not a number", which is what JavaScript returns when
 
 ## Reduce it to the smallest example
 
-Failures in real systems usually come with unrelated detail, such as a large data set or several services working together. That detail slows down every attempt and leaves you with more code to search, so remove one thing at a time and check that the code still fails in the same way. If the error changes, you may have found a different bug, so put back what you removed last. What remains is a **minimal reproducible example**: the smallest input and the least code that still show the bug.
+Failures in real systems usually come with unrelated detail, such as a large data set or several services working together. That detail slows down every attempt and leaves you with more code to search, so remove one thing at a time and check that the code still fails in the same way. If the error changes, you may have found a different bug, so restore the last thing you removed. What remains is a **minimal reproducible example**: the smallest input and the least code that still show the bug.
 
 In the next example, a page that lists four members crashes. Calling the function with each name separately shows which one is responsible.
 

@@ -1,6 +1,6 @@
-> **Dependency injection** is a design pattern in which an object receives the objects it depends on from outside, usually through its constructor, instead of creating them or looking them up itself.
+> **Dependency injection** is a design pattern in which a class receives the objects it depends on from an external source, typically through its constructor, rather than creating or locating them itself.
 
-The objects that a class needs to do its work are called its dependencies. How a class obtains them can look like a minor detail, but it determines whether you can test that class on its own, and how much code has to change when a dependency is replaced.
+The objects that a class relies on to do its work are called its dependencies. How a class obtains them can look like a minor detail, but it determines whether you can test that class on its own, and how much code has to change when a dependency is replaced.
 
 The drawback of creating them inside the class is easy to overlook, because the code can work perfectly well in production. It often becomes visible only when you write the first test.
 
@@ -53,7 +53,7 @@ The rule is correct, and the test still fails, because it happens to be sunny in
 
 How much one class relies on the details of another is called **coupling**. `TripPlanner` is tightly coupled to `LiveWeather`, and declaring the field as an interface doesn't change that, because the constructor still decides which class to create. Switching to another weather provider would also mean editing the planner, although its job is only to suggest what to pack.
 
-## Pass the dependency in
+## Injecting the dependency
 
 The fix is a small change to the constructor. Instead of creating a `WeatherService`, it receives one.
 
@@ -295,7 +295,7 @@ Answer out loud before you open the points: **what is dependency injection, and 
 <details>
 <summary>What a good answer covers</summary>
 
-- An object receives its dependencies from outside instead of creating them.
+- A class receives its dependencies from an external source instead of creating them.
 - That loosens the coupling, so you can replace an implementation, or use a fake in a test, without editing the class.
 - It's a form of inversion of control, and it doesn't need a framework. In Spring, the application context creates the beans and passes them in.
 - Constructor injection is the usual choice, because the object has everything it needs as soon as it exists.
