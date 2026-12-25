@@ -1,10 +1,18 @@
-> A **stack trace** is the list of function calls that were in progress when an error was thrown, each with its file and line number.
+> A **stack trace** is a record of the function calls that were in progress when an error was thrown, with the file and line number of each one.
 
-An error has three parts, and each answers a different question.
+A stack trace is often the most precise evidence you have about a failure. It names the line that failed and the calls that led there, so you can open the right file immediately instead of searching the codebase for it.
 
-- **The type**, such as `TypeError`: what kind of thing went wrong.
-- **The message**: what exactly went wrong, often with the name or the value involved.
-- **The stack trace**: where it happened, and how the program got there.
+It can also be intimidating. In a real application, a trace is often dozens of lines long, and most of those lines belong to frameworks and libraries that you didn't write. Reading one well is mostly a matter of knowing which parts to look at first.
+
+## The three parts of an error
+
+An error gives you three pieces of information, and each answers a different question:
+
+- **The type**, such as `TypeError`, tells you what kind of problem occurred.
+- **The message** describes the problem, often with the name or the value involved.
+- **The stack trace** shows where it occurred, and how the program got there.
+
+Suppose a museum sends a card to each of its members, and prints an address label for every envelope. The program below prints two labels, and the second member, Sam, never entered an address. The last few lines print the function names from the trace, and leave out the rest.
 
 ```ts
 interface Member {
@@ -45,30 +53,34 @@ labelFor
 printLabels
 ```
 
-Read it aloud as a sentence. Something tried to read `city` from a value that was `undefined`. It happened in `cityOf`, which was called by `labelFor`, which was called by `printLabels`.
+The type and the message tell you that the program tried to read `city` from a value that was `undefined`. The trace adds that this happened in `cityOf`, which was called by `labelFor`, which was called by `printLabels`.
 
-The message above comes from Chrome and Node. Firefox and Safari word it differently, and write the trace in a format of their own. The example prints only the names. A real trace also has the place. In Chrome that looks like `at cityOf (labels.ts:7:26)`: the file, the line, and the position in that line. Each of these lines is called a **stack frame**.
+Each entry in a trace is called a **stack frame**, and a complete one includes the location. In Chrome and Node, a frame looks like `at cityOf (labels.ts:7:26)`, which gives the file, the line and the column. Firefox and Safari use a different format for the trace, and other words for the message.
 
-## Which line to open
+## Find the line to open
 
-1. Read the type and the message first. People often skip them, and they may already be the answer.
-2. Find the first frame that is a file of yours. The frames above it are usually from a library that was handed something it couldn't use.
-3. Open that line and ask which value on it could be the one in the message.
-4. If the line looks right, go one frame down, to the function that called it.
+A long trace becomes manageable when you read it in the same order every time:
 
-The order depends on the language. JavaScript and Java put the most recent call first. Python puts it last, under the heading "Traceback (most recent call last)", so there you start reading at the bottom.
+1. **Read the type and the message.** They're easy to skip when a wall of text appears, and sometimes they contain the whole answer.
+2. **Find the most recent call in your own code.** Library frames above it usually belong to a function that received a value it couldn't handle, so the mistake is more likely to be in your call than in the library.
+3. **Open that line,** and work out which value on it matches the message.
+4. **If the line looks correct, move on to its caller,** and check what it passed in.
 
-In Java, an error can also be wrapped in another one. The trace then has a part that starts with "Caused by". The last of those is usually the original problem.
+Where the most recent call appears depends on the language. JavaScript and Java list it first. Python lists it last, under the heading "Traceback (most recent call last)", so there you start at the bottom.
 
-## Where it fails isn't always where it's wrong
+In Java, one exception can also wrap another. The trace then has a section for each wrapped exception, starting with "Caused by", and the last of them is usually the original problem.
 
-In the example, `cityOf` is where the program stopped. But the mistake could be in any of three places:
+## The line that fails may not be the line to fix
 
-- `cityOf` should have expected that some members have no address.
-- `printLabels` should have been given only members with an address.
-- The sign-up form should never have saved a member without one.
+A stack trace shows where the program noticed the problem, but the mistake itself may have happened much earlier. The label program stopped in `cityOf`, and yet there are three places where you could reasonably correct it:
 
-A stack trace tells you where the program noticed the problem. It's the place to start, and from there you follow the bad value back to where it came from. The `!` after `address` is a clue here. It tells TypeScript "trust me, this is always there", and that wasn't true.
+- `cityOf` could handle a member without an address.
+- `printLabels` could receive only the members who have one.
+- The sign-up form could require an address, so that a member without one is never saved.
+
+The trace can't tell you which of them is right, because that depends on the requirements: is a member allowed to have no address? The code does contain a clue, though. The `!` after `address` tells TypeScript that the value is always present, and that turned off the check that would have caught this mistake before the program ran.
+
+So start at the line in the trace, and follow the incorrect value back through the calls until you find where it first went wrong.
 
 ## Explain it
 
@@ -77,10 +89,10 @@ Answer out loud before you open the points: **you get a stack trace of 40 lines.
 <details>
 <summary>What a good answer covers</summary>
 
-- The type and the message first.
-- Then the frame closest to the error that is your own code, not the library's.
-- The frames show how the program got there, from the most recent call to the oldest. Python prints them the other way around.
-- In Java, look for the last "Caused by".
-- The line where it was thrown is where the problem was noticed. The wrong value may come from an earlier call.
+- Start with the type and the message, which say what went wrong.
+- Find the most recent call in your own code. The library frames around it usually only show where a bad value ended up.
+- Follow the callers from there to see how the program reached that line. JavaScript and Java list the most recent call first, and Python lists it last.
+- In Java, look for the last "Caused by", which is usually the original exception.
+- The line that failed is where the problem was noticed. The incorrect value may come from an earlier call.
 
 </details>

@@ -1,10 +1,12 @@
-> A **breakpoint** is a mark on a line of code that makes the program pause just before it runs that line, so you can look at the variables. **Logging** is writing those values out while the program keeps running.
+> **Logging** is the practice of recording what a program does while it runs, such as its events and the values of its variables. A **breakpoint** is a marker on a line of code where a debugger pauses the program, just before that line runs, so that you can inspect its state.
 
-Both answer the same question: what does this variable hold at this moment? Reading code tells you what should happen. These tell you what did.
+Reading code tells you what a program is supposed to do. When it does something else, you need to see which values its variables really hold at the moment it goes wrong, and these are the two standard ways to find out.
 
-## Print the value and its type
+They complement each other. A debugger shows you everything about a single moment, while a log shows you a few values over a long period, even on a system that you can't pause. Choosing the wrong one can cost you hours, or even hide the bug that you're looking for.
 
-Printing is the quickest way to look inside, and it works everywhere. This function should add a tip to a bill.
+## Log the value and its type
+
+Consider a restaurant whose payment page adds the tip to the bill. A guest with a bill of $40 enters a tip of $6 and is charged $406 instead of $46. Logging what the function receives shows why:
 
 ```ts
 function addTip(bill: number, tip: number): number {
@@ -25,43 +27,44 @@ what addTip was given: { bill: 40, tip: '6' }
 type of tip: string
 ```
 
-The total is 406 because `+` joins text. Printing only `form.tip` would show `6`, which looks right. That's why the last two lines print the whole object and the type.
+The tip is a string, and when either side of `+` is a string, JavaScript joins the two as text instead of adding them. If you had logged only `form.tip`, the console would have shown `6`, which looks correct. That's why it's worth logging the whole object and the type as well.
 
-Three habits make logging more useful:
+These habits make logs more useful:
 
-- **Say what you're printing.** Ten numbers in a row mean nothing without a label.
-- **Print before and after.** The value going into a function and the value coming out tell you whether the problem is inside it.
-- **Take it out afterwards.** And never log passwords, tokens or personal data, because logs are kept and many people can read them.
+- **Label every value,** because a column of ten numbers is hard to interpret once you've forgotten the order.
+- **Log what goes into a function and what comes out.** If the input is right and the output is wrong, the problem is inside that function.
+- **Never log passwords, tokens or personal data.** Logs are stored, and many people and tools can read them.
+- **Remove temporary logging** when you've found the bug, so that it doesn't bury the messages that matter.
 
-One surprise to know about: the browser's console shows an object as it is when you click it open, not as it was when you logged it. To record it at that moment, log a copy, such as `structuredClone(form)`.
+Browser consoles can also mislead you. When you expand an object that you logged, you see what it contains now, which may have changed since. To record it as it was at that moment, log a copy, such as `structuredClone(form)`.
 
-## Pause the program
+## Pause at a breakpoint
 
-With a breakpoint you don't have to choose in advance what to print. The program stops, and every variable is there to look at. Click next to a line number in your editor, or in the Sources panel of the browser's developer tools. Then run your steps to reproduce the bug.
+With logging, you have to decide in advance which values might matter. With a breakpoint, you can look at every variable in scope once the program has paused. To set one, click beside a line number in your editor, or in the Sources panel of Chrome's developer tools, and then follow the steps that reproduce the bug.
 
-While it's paused, a **debugger** gives you these controls:
+The **debugger** is the tool that pauses the program, and it gives you these controls:
 
-| Control    | What it does                                                           |
-| ---------- | ---------------------------------------------------------------------- |
-| Step over  | Runs this line and stops at the next one                               |
-| Step into  | Goes inside the function that this line calls                          |
-| Step out   | Finishes this function and stops where it was called                   |
-| Resume     | Runs on until the next breakpoint                                      |
-| Call stack | Shows which functions led here. Click one to see its variables         |
-| Watch      | Shows an expression that you typed, such as `typeof tip`, at each stop |
+| Control    | What it does                                                 |
+| ---------- | ------------------------------------------------------------ |
+| Step over  | Runs the current line and pauses at the next one             |
+| Step into  | Enters the function that the line calls                      |
+| Step out   | Finishes the current function and pauses where it was called |
+| Resume     | Continues until the next breakpoint                          |
+| Call stack | Lists the functions that led here, each with its variables   |
+| Watch      | Shows an expression that you choose, such as `typeof tip`    |
 
-In a loop that goes around a thousand times, use a **conditional breakpoint**. It has a condition such as `tip > 100`, and only stops when that's true.
+Two variations save time. A **conditional breakpoint** pauses only when a condition is true, such as `typeof tip === 'string'`, which helps when a line runs thousands of times and fails once. A **logpoint** prints a message instead of pausing, so you get logging without changing the code, and there's nothing to remove afterwards.
 
-A **logpoint** is a mark that prints a message instead of pausing. You get logging without changing the code, so there's nothing to take out afterwards.
+## Choose the right one
 
-## Which one when
+| Situation                             | Better choice | Reason                          |
+| ------------------------------------- | ------------- | ------------------------------- |
+| You don't know which variable matters | Breakpoint    | You can inspect all of them     |
+| A value changes over many calls       | Logging       | You can compare the calls       |
+| The bug depends on timing             | Logging       | Pausing changes the timing      |
+| It only happens in production         | Logging       | You can't pause a system in use |
 
-| Situation                                           | Use                                                |
-| --------------------------------------------------- | -------------------------------------------------- |
-| You don't know yet which variable matters           | A breakpoint, because you can look at all of them  |
-| You want to see how a value changes over many calls | Logging, because you can compare the lines         |
-| It depends on timing                                | Logging, because pausing changes the timing        |
-| It only happens in production                       | Logging, because you can't pause a site people use |
+Timing deserves particular care. If two requests race each other, pausing one of them gives the other time to finish, and the bug disappears as soon as you attach a debugger. Logging also takes time, but far less, so the bug is more likely to stay visible.
 
 ## Explain it
 
@@ -70,9 +73,9 @@ Answer out loud before you open the points: **when do you use a debugger, and wh
 <details>
 <summary>What a good answer covers</summary>
 
-- A debugger pauses the program at a breakpoint, so you can inspect every variable and go on one line at a time.
+- A debugger pauses the program at a breakpoint, so you can inspect every variable and continue one line at a time. It suits a bug that you can reproduce and don't understand yet.
 - Logging leaves a record while the program runs, so you can compare many calls.
-- Pausing changes the timing, which can hide a bug between two tasks. Logging changes it much less.
+- Pausing changes the timing, which can hide a bug between two operations. Logging changes it much less.
 - In production, logging is usually the only choice.
 - Log a label, the value and its type, and never secrets or personal data.
 

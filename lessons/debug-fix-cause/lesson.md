@@ -1,18 +1,20 @@
-> The **root cause** of a bug is the original mistake that led to the failure. Correct it, and the failure stops, along with anything else the mistake was causing.
+> The **root cause** of a bug is the underlying mistake that leads to the failure. The failure that people see and report is the **symptom**.
 
-What people report is the **symptom**. Between the two there's often a chain: a mistake in the code produces a wrong value, that value is passed along, and at some point somebody can see it.
+The two are often far apart. A mistake in one function produces an incorrect value, other functions pass it along, and it finally shows up on a page whose own code is fine. Because the report describes that page, it's tempting to repair the page. The complaint goes away, but the mistake is still in the code and can cause other failures.
 
-## Follow the value back
+A fix for the root cause removes the symptom and everything else that the mistake was causing. Getting there takes longer, because you have to follow the incorrect value back to where it was created.
 
-In a running app, the total distance shows `NaN` for a member in Berlin. In Germany, twelve and a half is written `12,5`.
+## Trace the value back
+
+Suppose a company pays its employees for the distance they drive on business trips. They type each distance into a form, and the page shows the total. An employee in Berlin reports a total of "NaN km". In Germany, twelve and a half is written `12,5`, with a comma, and that's what they typed for one of the trips.
 
 ```ts
 const readKm = (text: string) => Number(text);
-const totalKm = (runs: number[]) => runs.reduce((total, km) => total + km, 0);
+const totalKm = (trips: number[]) => trips.reduce((total, km) => total + km, 0);
 
-const runs = ['5', '12,5', '8'].map(readKm);
-console.log(runs);
-console.log(totalKm(runs));
+const trips = ['5', '12,5', '8'].map(readKm);
+console.log(trips);
+console.log(totalKm(trips));
 ```
 
 ```output
@@ -20,13 +22,17 @@ console.log(totalKm(runs));
 NaN
 ```
 
-The page shows `NaN` because the total is `NaN`. The total is `NaN` because one run is `NaN`. That run is `NaN` because `readKm` can't read a comma. Asking "why?" until you reach something you can correct is known as the **five whys**, though there's nothing special about five.
+The total is `NaN` because one of the distances is `NaN`, and adding `NaN` to any number gives `NaN`. That distance is `NaN` because `Number` accepts only a point as the decimal separator, and not a comma.
 
-## Two fixes that both remove NaN
+Asking "why?" repeatedly like this is a technique known as the **five whys**. The number itself doesn't matter. Continue until you reach a mistake that you can correct.
+
+## Compare two fixes
+
+Both of these changes remove `NaN` from the page:
 
 ```ts
 const typed = ['5', '12,5', '8'];
-const sum = (runs: number[]) => runs.reduce((total, km) => total + km, 0);
+const sum = (trips: number[]) => trips.reduce((total, km) => total + km, 0);
 
 // Hides the symptom: whatever isn't a number counts as nothing.
 const hidden = sum(typed.map((text) => Number(text) || 0));
@@ -43,26 +49,27 @@ console.log(corrected);
 25.5
 ```
 
-After the first one the page looks healthy, and 12.5 km are missing. That's worse than `NaN`, because nobody can tell that 13 is wrong. The mistake is still there. It just no longer shows itself.
+With the first change, the employee is paid for 13 km instead of 25.5. That's worse than the original bug, because `NaN` was obviously wrong, while 13 looks like a normal total and nobody has a reason to question it. The second change corrects the value where it first goes wrong, so everything that uses it is correct too.
 
-Some signs that a fix only covers the symptom:
+These are common signs that a fix covers only the symptom:
 
-- It adds a check for one special case, and you can't say why that case happens.
-- It catches an error and does nothing with it.
-- It adds a delay or a retry, and "then it works".
-- It's far away from the place where the value went wrong.
+- It handles one special case, and you can't explain why that case occurs.
+- It catches an error and ignores it.
+- It adds a delay or a retry, and nobody knows why that helps.
+- It's far away from the place where the value first went wrong.
 
 ## Before you call it fixed
 
-1. **Does the cause explain everything in the report?** If it explains three out of four facts, there may be a second bug.
-2. **Is the same mistake anywhere else?** Search for it. People repeat their mistakes, and code gets copied.
-3. **What did it leave behind?** Fixing the code doesn't repair wrong data that was already saved.
+1. **Does the cause explain everything in the report?** If it accounts for three facts out of four, there may be a second bug.
+2. **Does the bug come back when you undo the fix?** Follow the original steps with the fix and without it. If the bug is gone either way, something else made it disappear.
+3. **Does the same mistake exist anywhere else?** Code gets copied, and its mistakes are copied with it, so search for the same pattern.
+4. **What did it leave behind?** Correcting the code doesn't repair the incorrect data that was already saved.
 
-## When the symptom comes first
+## When the fix can't wait
 
-If a live site is broken, get it working again first, for example by going back to the previous version. That's called **mitigation**. It's the right first step as long as it isn't the last one. Then look for the root cause without people waiting for you.
+During an outage, restoring the service comes first, for example by rolling back to the previous version. This is called **mitigation**. It limits the damage and gives you time to look for the root cause without customers waiting. The mistake is still there, though, so the work isn't finished once the service is back.
 
-A **workaround** is similar: a way to avoid the bug without correcting it. Sometimes you need one, for example when the bug is in a library. Say so in a comment, with a link to the bug, so that somebody can remove it later.
+A **workaround** avoids a bug without correcting it. It's reasonable when you can't correct the cause yourself, such as a bug in a library. Explain it in a comment that links to the bug report, so that someone can remove the workaround once the library is fixed.
 
 ## Explain it
 
@@ -71,9 +78,9 @@ Answer out loud before you open the points: **how do you know that you've fixed 
 <details>
 <summary>What a good answer covers</summary>
 
-- You can explain each step from the mistake to what the person saw.
-- That explanation covers every fact in the report.
-- The fix is where the value first goes wrong, not where the error shows.
+- You can explain each step from the mistake to what people saw.
+- That explanation accounts for every fact in the report.
+- The fix is where the value first goes wrong, and not where the failure shows up.
 - The original steps no longer reproduce the bug, and undoing the fix brings it back.
 - In an outage, mitigate first, for example with a rollback, and then fix the root cause.
 
