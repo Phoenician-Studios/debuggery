@@ -1,80 +1,94 @@
-> A **remainder** is what's left over when you divide one whole number by another. The `%` operator gives you the remainder, and is often called **modulo**.
+> A **remainder** is what's left over when you divide one whole number by another. Most languages calculate it with the `%` operator, which is often called **modulo**.
 
-A video file says it's 3,725 seconds long, and the player has to show 1:02:05. That takes a division and a remainder.
+Remainders turn up wherever something repeats or gets divided into groups: the seconds of a time, the next slide in a slideshow, the server that keeps a customer's data. The calculation itself is simple. The bugs come from negative numbers, and from what happens when the number you divide by changes.
 
-Divide 17 by 5 and you get 3, with 2 left over. `Math.floor(17 / 5)` gives you the 3, and `17 % 5` gives you the 2. Doing that with 3600 and then 60 splits the seconds up.
+## Splitting an amount into parts
+
+A video player gets the length of a film in seconds and has to show it as hours, minutes and seconds. Each part takes a division or a remainder:
 
 ```ts
 const total = 3725;
+
 const hours = Math.floor(total / 3600);
 const minutes = Math.floor((total % 3600) / 60);
 const seconds = total % 60;
-console.log(hours, minutes, seconds);
+
+const twoDigits = (value: number) => String(value).padStart(2, '0');
+console.log(`Length: ${hours}:${twoDigits(minutes)}:${twoDigits(seconds)}`);
 ```
 
 ```output
-1 2 5
+Length: 1:02:05
 ```
 
-`total % 3600` is what remains once the full hours are taken out, and the minutes come from that.
+`Math.floor(total / 3600)` counts the full hours. `total % 3600` is what remains without them, 125 seconds, and the minutes come from that.
 
 ## Wrapping around
 
-A remainder is always smaller than the number you divided by. So `n % 3` can only be 0, 1 or 2 when `n` is zero or more, and those are the positions in a list of three. Counting up forever goes round and round the list.
+A remainder is always smaller than the number you divided by. For any `n` that isn't negative, `n % 3` can only be 0, 1 or 2, and those are the positions in a list of three. A slideshow can therefore count upward forever and still get a valid position:
 
 ```ts
 const slides = ['Beach', 'Forest', 'City'];
+
 for (let step = 0; step < 5; step += 1) {
-  console.log(step, slides[step % slides.length]);
+  const position = step % slides.length;
+  console.log(`Step ${step}: position ${position}, ${slides[position]}`);
 }
 ```
 
 ```output
-0 Beach
-1 Forest
-2 City
-3 Beach
-4 Forest
+Step 0: position 0, Beach
+Step 1: position 1, Forest
+Step 2: position 2, City
+Step 3: position 0, Beach
+Step 4: position 1, Forest
 ```
 
 Clocks work the same way. Five hours after 22:00 is `(22 + 5) % 24`, which is 3.
 
-## Going backwards
+## Negative numbers
 
-In JavaScript the result takes the sign of the number on the left, so stepping back from the first slide gives -1, and there's nothing at position -1. Adding the length before taking the remainder again brings it back into range.
+The slideshow also has a button that goes back. In JavaScript, the result of `%` takes the sign of the number on the left, so one step back from the first slide gives -1, and there's no slide at that position. Adding the length and taking the remainder again brings the result back into range:
 
 ```ts
+const slides = ['Beach', 'Forest', 'City'];
 const wrap = (index: number, length: number) => ((index % length) + length) % length;
-console.log(-1 % 3);
-console.log(wrap(-1, 3), wrap(-4, 3), wrap(4, 3));
+
+const previous = 0 - 1;
+console.log(`With %: position ${previous % slides.length}, ${slides[previous % slides.length]}`);
+console.log(`With wrap: position ${wrap(previous, 3)}, ${slides[wrap(previous, 3)]}`);
 ```
 
 ```output
--1
-2 2 1
+With %: position -1, undefined
+With wrap: position 2, City
 ```
 
-Java's `%` behaves like JavaScript's, and `Math.floorMod` does the wrapping for you. In Python, `-1 % 3` is already 2.
+Languages differ here. Java's `%` behaves like JavaScript's, and `Math.floorMod` does the wrapping for you. In Python, `-1 % 3` is already 2. Check this whenever you move such code from one language to another.
 
 ## Sharing work between servers
 
-`id % 3` also sorts ids into three groups of about the same size, and the same id always lands in the same group. It's a common way to decide which server keeps which customer, and it's how a hash map picks a bucket.
+`id % 3` also divides ids into three groups of about the same size, and the same id always lands in the same group. It's a simple way to decide which of three servers keeps which customer, and a hash map picks a bucket for a key in the same way.
 
-It has a catch. Watch how many customers move when a fourth server is added.
+The problem comes when the number of servers changes. This counts how many customers belong to another server once a fourth one is added:
 
 ```ts
 const ids = Array.from({ length: 1200 }, (_, index) => index + 1);
+
 const onFirstServer = ids.filter((id) => id % 3 === 0);
 const moved = ids.filter((id) => id % 3 !== id % 4);
-console.log(onFirstServer.length);
-console.log(moved.length);
+
+console.log(`Customers: ${ids.length}`);
+console.log(`On the first of three servers: ${onFirstServer.length}`);
+console.log(`On another server once there are four: ${moved.length}`);
 ```
 
 ```output
-400
-900
+Customers: 1200
+On the first of three servers: 400
+On another server once there are four: 900
 ```
 
-Three out of four customers now belong to a different server, so their data has to be copied or their cache starts empty. Consistent hashing is the usual way around this: adding a server moves only the share that the new server takes on.
+Three out of four customers move, although the new server only needs a quarter of them. Their data has to be copied, or their cache starts empty. **Consistent hashing** is the usual solution, because adding a server then moves only the share that the new server takes on. [Splitting data](/#/lessons/system-splitting-data) explains how it works.
 
 **Try it:** change the last example to go from 3 servers to 6. How many customers move, and why is it fewer?
