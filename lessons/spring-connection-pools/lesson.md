@@ -10,66 +10,92 @@ Multiply the number of requests per second by the time that each one holds a con
 
 ## Don't hold a connection while you wait
 
-A shop asks a courier company when a parcel will arrive, and also needs its own database. The example does this twice. The first time, the call to the courier is inside a transaction, and the second time, it comes before the transaction starts. Both times, the program prints how many connections it holds during the call:
+A shop asks a courier company when a parcel will arrive, and also needs its own database. In `askInside`, the call to the courier is part of the transaction. In `askOutside`, it comes first, and only the update needs a transaction. The result shows how many connections the application holds during each call:
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import com.zaxxer.hikari.HikariDataSource;
+```java ParcelService.java
+import java.time.LocalDate;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
+
+@Service
+public class ParcelService {
+    private final JdbcClient db;
+    private final CourierClient courier;
+    private final TransactionTemplate transaction;
+
+    public ParcelService(JdbcClient db, CourierClient courier, TransactionTemplate transaction) {
+        this.db = db;
+        this.courier = courier;
+        this.transaction = transaction;
+    }
+
+    @Transactional
+    public void askInside(long id) {
+        LocalDate arrival = courier.findArrival(id);
+        save(id, arrival);
+    }
+
+    public void askOutside(long id) {
+        LocalDate arrival = courier.findArrival(id);
+        transaction.executeWithoutResult(_ -> save(id, arrival));
+    }
+
+    private void save(long id, LocalDate arrival) {
+        db.sql("update parcel set arrival = ? where id = ?").params(arrival, id).update();
+    }
+}
+```
+
+```java hidden
+import callers.Calls;
+import com.zaxxer.hikari.HikariDataSource;
+import java.time.LocalDate;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
 
 @SpringBootApplication
 class ParcelApp {
     static void main(String[] args) {
         try (var app = SpringApplication.run(ParcelApp.class, args)) {
-            var parcels = app.getBean(Parcels.class);
-            parcels.askInside();
-            parcels.askOutside();
+            var db = app.getBean(JdbcClient.class);
+            db.sql("create table parcel (id int, arrival date)").update();
+            db.sql("insert into parcel values (1, null)").update();
+
+            var parcels = app.getBean(ParcelService.class);
+            Calls.show("parcels.askInside(1)", () -> parcels.askInside(1));
+            Calls.show("parcels.askOutside(1)", () -> parcels.askOutside(1));
         }
     }
 }
 
-@Service
-class Parcels {
+@Component
+class CourierClient {
     private final HikariDataSource pool;
-    private final JdbcClient db;
-    private final TransactionTemplate transaction;
 
-    Parcels(HikariDataSource pool, JdbcClient db, TransactionTemplate transaction) {
+    CourierClient(HikariDataSource pool) {
         this.pool = pool;
-        this.db = db;
-        this.transaction = transaction;
     }
 
-    @Transactional
-    public void askInside() {
-        db.sql("select 1").query().singleValue();
-        IO.println("inside, " + askCourier());
-    }
-
-    public void askOutside() {
-        var answer = askCourier();
-        transaction.executeWithoutResult(status -> db.sql("select 1").query().singleValue());
-        IO.println("outside, " + answer);
-    }
-
-    /** Imagine that this calls another company and takes two seconds. */
-    private String askCourier() {
-        return "connections held while waiting: "
-            + pool.getHikariPoolMXBean().getActiveConnections();
+    LocalDate findArrival(long parcelId) {
+        int held = pool.getHikariPoolMXBean().getActiveConnections();
+        IO.println("connections held during the call: " + held);
+        return LocalDate.of(2027, 3, 8);
     }
 }
 ```
 
 ```output
-inside, connections held while waiting: 1
-outside, connections held while waiting: 0
+parcels.askInside(1)
+  connections held during the call: 1
+parcels.askOutside(1)
+  connections held during the call: 0
 ```
 
-If the courier takes two seconds to answer, ten people who use the first version at the same moment hold all ten connections. Everyone else has to wait, even for a page that has nothing to do with parcels. In the second version, nobody holds a connection during the slow part.
+If the courier takes two seconds to answer, ten people who use `askInside` at the same moment hold all ten connections. Everyone else has to wait, even for a page that has nothing to do with parcels. With `askOutside`, nobody holds a connection during the slow part.
 
 So make the slow call first, then start the transaction, and keep only database work inside it.
 
@@ -77,59 +103,82 @@ One setting causes the same problem. `spring.jpa.open-in-view` is on by default,
 
 ## When one request needs two connections
 
-Some code borrows a second connection while it still holds the first, for example with `REQUIRES_NEW`. If ten such requests arrive together, each one holds a connection and waits for another, and none of them gives up its first. That's a deadlock. The database can't detect it, because the waiting happens in your application. To show it with a single request, this example uses a pool of one:
+Some code borrows a second connection while it still holds the first, for example with `REQUIRES_NEW`. If ten such requests arrive together, each one holds a connection and waits for another, and none of them gives up its first. That's a deadlock. The database can't detect it, because the waiting happens in your application. This service records every request to delete a document, in a transaction of its own, so that the record stays even if the deletion fails. With a pool of one, a single request is enough to run out of connections:
 
-```java
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.builder.SpringApplicationBuilder;
+```java DocumentService.java
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.CannotCreateTransactionException;
-import org.springframework.transaction.annotation.*;
-
-@SpringBootApplication
-class TinyPoolApp {
-    static void main(String[] args) {
-        var builder = new SpringApplicationBuilder(TinyPoolApp.class).properties(
-            "spring.datasource.hikari.maximum-pool-size=1",
-            "spring.datasource.hikari.connection-timeout=250");
-        try (var app = builder.run(args)) {
-            app.getBean(Outer.class).work();
-        }
-    }
-}
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class Outer {
-    private final Inner inner;
+public class DocumentService {
+    private final JdbcClient db;
+    private final AuditService audit;
 
-    Outer(Inner inner) {
-        this.inner = inner;
+    public DocumentService(JdbcClient db, AuditService audit) {
+        this.db = db;
+        this.audit = audit;
     }
 
     @Transactional
-    public void work() {
-        try {
-            inner.work();
-        } catch (CannotCreateTransactionException e) {
-            IO.println("no connection left: the only one is ours");
-        }
+    public void delete(long id) {
+        audit.record("request to delete document " + id);
+        db.sql("delete from document where id = ?").param(id).update();
     }
 }
+```
+
+```java AuditService.java
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
-class Inner {
+public class AuditService {
+    private final JdbcClient db;
+
+    public AuditService(JdbcClient db) {
+        this.db = db;
+    }
+
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void work() {
-        IO.println("never gets here");
+    public void record(String event) {
+        db.sql("insert into audit values (?)").param(event).update();
+    }
+}
+```
+
+```java hidden
+import callers.Calls;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+@SpringBootApplication
+class DocumentsApp {
+    static void main(String[] args) {
+        var builder = new SpringApplicationBuilder(DocumentsApp.class).properties(
+            "spring.datasource.hikari.maximum-pool-size=1",
+            "spring.datasource.hikari.connection-timeout=250");
+        try (var app = builder.run(args)) {
+            var db = app.getBean(JdbcClient.class);
+            db.sql("create table document (id int)").update();
+            db.sql("create table audit (event varchar(40))").update();
+
+            var documents = app.getBean(DocumentService.class);
+            Calls.show("documents.delete(1)", () -> documents.delete(1));
+        }
     }
 }
 ```
 
 ```output
-no connection left: the only one is ours
+documents.delete(1)
+  CannotCreateTransactionException: Could not open JPA EntityManager for transaction
 ```
 
-The example gives up after a quarter of a second, because it sets that limit. The default is 30 seconds, so in a real application this looks like a frozen server for a while, before the first error appears.
+`delete` held the only connection, so `record` could never get one. (The message mentions JPA because the project includes it, and its transaction manager then opens every transaction.) The exception arrived after a quarter of a second, because the example sets that limit. The default is 30 seconds, so in a real application this looks like a frozen server for a while, before the first error appears.
 
 ## Choose the size of the pool
 

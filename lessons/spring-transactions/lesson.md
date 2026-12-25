@@ -15,40 +15,18 @@ The guarantees that a transaction gives are known as **ACID**:
 
 Put `@Transactional` on the method that does the whole job. Spring starts a transaction before the method runs, and commits when it returns. If an unchecked exception or an `Error` leaves the method, Spring rolls back instead.
 
-In this example, Ana gives 4 points to Raj, and then tries to give 4 more to a player who doesn't exist:
+In this example, Ana gives 4 points to Raj, and then tries to give 4 more to Sam, who isn't a player:
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+```java PointsService.java
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-@SpringBootApplication
-class PointsApp {
-    static void main(String[] args) {
-        try (var app = SpringApplication.run(PointsApp.class, args)) {
-            var db = app.getBean(JdbcClient.class);
-            db.sql("create table player (name varchar(20) primary key, points int)").update();
-            db.sql("insert into player values ('ana', 10), ('raj', 0)").update();
-
-            var points = app.getBean(PointsService.class);
-            points.give("ana", "raj", 4);
-            try {
-                points.give("ana", "nobody", 4);
-            } catch (IllegalArgumentException e) {
-                IO.println(e.getMessage());
-            }
-            IO.println(db.sql("select * from player order by name").query().listOfRows());
-        }
-    }
-}
-
 @Service
-class PointsService {
+public class PointsService {
     private final JdbcClient db;
 
-    PointsService(JdbcClient db) {
+    public PointsService(JdbcClient db) {
         this.db = db;
     }
 
@@ -62,14 +40,47 @@ class PointsService {
         int rows = db.sql("update player set points = points + ? where name = ?")
             .params(amount, name)
             .update();
-        if (rows == 0) throw new IllegalArgumentException("There's no player called " + name);
+        if (rows == 0) {
+            throw new IllegalArgumentException("There's no player called " + name);
+        }
+    }
+}
+```
+
+```java hidden
+import callers.Calls;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+@SpringBootApplication
+class PointsApp {
+    static void main(String[] args) {
+        try (var app = SpringApplication.run(PointsApp.class, args)) {
+            var db = app.getBean(JdbcClient.class);
+            db.sql("create table player (name varchar(20) primary key, points int)").update();
+            db.sql("insert into player values ('ana', 10), ('raj', 0)").update();
+
+            var service = app.getBean(PointsService.class);
+            Calls.query(db, "select name, points from player");
+            Calls.show("service.give(\"ana\", \"raj\", 4)", () -> service.give("ana", "raj", 4));
+            Calls.show("service.give(\"ana\", \"sam\", 4)", () -> service.give("ana", "sam", 4));
+            Calls.query(db, "select name, points from player");
+        }
     }
 }
 ```
 
 ```output
-There's no player called nobody
-[{NAME=ana, POINTS=6}, {NAME=raj, POINTS=4}]
+select name, points from player
+  ana, 10
+  raj, 0
+service.give("ana", "raj", 4)
+service.give("ana", "sam", 4)
+  IllegalArgumentException: There's no player called sam
+select name, points from player
+  ana, 6
+  raj, 4
 ```
 
 In the second call, Ana's points had already been taken when the exception was thrown. She still has 6, because the rollback undid that step too.
@@ -78,15 +89,47 @@ Spring does this work in a [proxy](/#/lessons/spring-proxies), an object that it
 
 ## Checked exceptions don't roll back
 
-If a checked exception leaves the method, Spring commits what was done so far. When you want a rollback, you have to ask for it with `rollbackFor`. The two methods in this example do the same work, and only the second one asks:
+If a checked exception leaves the method, Spring commits what was done so far. When you want a rollback, you have to ask for it with `rollbackFor`.
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+The service in this example saves a note and then writes it to a backup, which fails because the disk is full. Its two methods do the same work, and only the second one asks for a rollback:
+
+```java NoteService.java
+import java.io.IOException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class NoteService {
+    private final JdbcClient db;
+    private final Backup backup;
+
+    public NoteService(JdbcClient db, Backup backup) {
+        this.db = db;
+        this.backup = backup;
+    }
+
+    @Transactional
+    public void add(String text) throws IOException {
+        db.sql("insert into note values (?)").param(text).update();
+        backup.write(text);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public void addOrRollBack(String text) throws IOException {
+        db.sql("insert into note values (?)").param(text).update();
+        backup.write(text);
+    }
+}
+```
+
+```java hidden
+import callers.Calls;
 import java.io.IOException;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.stereotype.Component;
 
 @SpringBootApplication
 class NotesApp {
@@ -96,47 +139,28 @@ class NotesApp {
             db.sql("create table note (text varchar(40))").update();
 
             var notes = app.getBean(NoteService.class);
-            try {
-                notes.addThenFail("kept by accident");
-            } catch (IOException e) {
-                IO.println(e.getMessage());
-            }
-            try {
-                notes.addThenFailProperly("gone, as intended");
-            } catch (IOException e) {
-                IO.println(e.getMessage());
-            }
-            IO.println(db.sql("select text from note").query(String.class).list());
+            Calls.show("notes.add(\"Water the plants\")", () -> notes.add("Water the plants"));
+            Calls.show("notes.addOrRollBack(\"Call Noor\")", () -> notes.addOrRollBack("Call Noor"));
+            Calls.query(db, "select text from note");
         }
     }
 }
 
-@Service
-class NoteService {
-    private final JdbcClient db;
-
-    NoteService(JdbcClient db) {
-        this.db = db;
-    }
-
-    @Transactional
-    public void addThenFail(String text) throws IOException {
-        db.sql("insert into note values (?)").param(text).update();
-        throw new IOException("disk full");
-    }
-
-    @Transactional(rollbackFor = Exception.class)
-    public void addThenFailProperly(String text) throws IOException {
-        db.sql("insert into note values (?)").param(text).update();
-        throw new IOException("disk full again");
+@Component
+class Backup {
+    void write(String text) throws IOException {
+        throw new IOException("The disk is full");
     }
 }
 ```
 
 ```output
-disk full
-disk full again
-[kept by accident]
+notes.add("Water the plants")
+  IOException: The disk is full
+notes.addOrRollBack("Call Noor")
+  IOException: The disk is full
+select text from note
+  Water the plants
 ```
 
 The first note was saved, even though the method failed. The same thing happens when you catch an exception inside the method and don't throw it again. Spring never sees it, so it commits.

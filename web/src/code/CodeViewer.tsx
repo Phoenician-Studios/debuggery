@@ -5,6 +5,8 @@ import { hangOf } from './hang.ts';
 interface CodeViewerProps {
   label: string;
   lines: readonly ColoredLine[];
+  /** How many lines of the file come before these, for the line numbers. */
+  linesBefore?: number;
 }
 
 /**
@@ -12,9 +14,14 @@ interface CodeViewerProps {
  * and a screen reader find every line. Long lines wrap further in than they start, so there's nothing to scroll
  * sideways.
  */
-export function CodeViewer({ label, lines }: CodeViewerProps) {
+export function CodeViewer({ label, lines, linesBefore = 0 }: CodeViewerProps) {
   return (
-    <pre className="code-viewer" role="group" aria-label={label}>
+    <pre
+      className="code-viewer"
+      role="group"
+      aria-label={label}
+      style={{ '--lines-before': linesBefore }}
+    >
       <code>
         {lines.map((line, index) => (
           <span

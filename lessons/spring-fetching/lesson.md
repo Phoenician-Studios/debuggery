@@ -6,18 +6,86 @@ JPA makes the problem easy to cause. It can load related objects at the moment y
 
 ## Count the queries
 
-A page shows how many singers there are in a group of four choirs. In this example, look at `ChoirReport` near the end. `oneByOne` loads the choirs and then uses the singers of each one, while `together` calls a query that asks for both. The rest of the code creates the data and counts the queries.
+A page shows how many singers there are in a group of four choirs. In `ChoirReport`, `oneByOne` loads the choirs and then uses the singers of each one, while `together` calls a query that asks for both. Under the code, you can see how many queries each method sent:
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+```java Choir.java
 import jakarta.persistence.*;
-import org.hibernate.SessionFactory;
-import org.springframework.data.jpa.repository.*;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+public class Choir {
+    @Id
+    @GeneratedValue
+    private Long id;
+
+    private String name;
+
+    @OneToMany(cascade = CascadeType.ALL)
+    @JoinColumn(name = "choir_id")
+    private List<Singer> singers = new ArrayList<>();
+
+    protected Choir() {}
+
+    public Choir(String name, List<Singer> singers) {
+        this.name = name;
+        this.singers.addAll(singers);
+    }
+
+    public List<Singer> getSingers() {
+        return singers;
+    }
+}
+```
+
+```java ChoirRepository.java
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+
+public interface ChoirRepository extends JpaRepository<Choir, Long> {
+    @Query("select c from Choir c left join fetch c.singers")
+    List<Choir> findAllWithSingers();
+}
+```
+
+```java ChoirReport.java
+import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.*;
+
+@Service
+public class ChoirReport {
+    private final ChoirRepository choirs;
+
+    public ChoirReport(ChoirRepository choirs) {
+        this.choirs = choirs;
+    }
+
+    @Transactional(readOnly = true)
+    public int oneByOne() {
+        return countSingers(choirs.findAll());
+    }
+
+    @Transactional(readOnly = true)
+    public int together() {
+        return countSingers(choirs.findAllWithSingers());
+    }
+
+    private static int countSingers(List<Choir> choirs) {
+        return choirs.stream().mapToInt(choir -> choir.getSingers().size()).sum();
+    }
+}
+```
+
+```java hidden
+import callers.Calls;
+import jakarta.persistence.*;
+import java.util.List;
+import org.hibernate.SessionFactory;
+import org.hibernate.stat.Statistics;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 class ChoirApp {
@@ -25,39 +93,23 @@ class ChoirApp {
         try (var app = SpringApplication.run(ChoirApp.class, args)) {
             var choirs = app.getBean(ChoirRepository.class);
             for (var name : List.of("Alto", "Bella", "Corda", "Dolce")) {
-                choirs.save(new Choir(name, List.of(name + " 1", name + " 2")));
+                choirs.save(new Choir(name, List.of(new Singer(name + " 1"), new Singer(name + " 2"))));
             }
 
-            var report = app.getBean(ChoirReport.class);
             var statistics = app.getBean(EntityManagerFactory.class)
                 .unwrap(SessionFactory.class).getStatistics();
             statistics.setStatisticsEnabled(true);
 
-            IO.println(report.oneByOne());
-            IO.println(statistics.getPrepareStatementCount() + " queries");
-
+            var report = app.getBean(ChoirReport.class);
+            Calls.show("report.oneByOne()", () -> report.oneByOne() + " singers, " + sentTo(statistics));
             statistics.clear();
-            IO.println(report.together());
-            IO.println(statistics.getPrepareStatementCount() + " query");
+            Calls.show("report.together()", () -> report.together() + " singers, " + sentTo(statistics));
         }
     }
-}
 
-@Entity
-class Choir {
-    @Id
-    @GeneratedValue
-    Long id;
-    String name;
-    @OneToMany(cascade = CascadeType.ALL)
-    @JoinColumn(name = "choir_id")
-    List<Singer> singers = new ArrayList<>();
-
-    protected Choir() {}
-
-    Choir(String name, List<String> singers) {
-        this.name = name;
-        for (var singer : singers) this.singers.add(new Singer(singer));
+    private static String sentTo(Statistics statistics) {
+        long queries = statistics.getPrepareStatementCount();
+        return queries + (queries == 1 ? " query" : " queries");
     }
 }
 
@@ -74,41 +126,13 @@ class Singer {
         this.name = name;
     }
 }
-
-interface ChoirRepository extends JpaRepository<Choir, Long> {
-    @Query("select c from Choir c left join fetch c.singers")
-    List<Choir> findAllWithSingers();
-}
-
-@Service
-class ChoirReport {
-    private final ChoirRepository choirs;
-
-    ChoirReport(ChoirRepository choirs) {
-        this.choirs = choirs;
-    }
-
-    @Transactional(readOnly = true)
-    public int oneByOne() {
-        return count(choirs.findAll());
-    }
-
-    @Transactional(readOnly = true)
-    public int together() {
-        return count(choirs.findAllWithSingers());
-    }
-
-    private int count(List<Choir> choirs) {
-        return choirs.stream().mapToInt(choir -> choir.singers.size()).sum();
-    }
-}
 ```
 
 ```output
-8
-5 queries
-8
-1 query
+report.oneByOne()
+  8 singers, 5 queries
+report.together()
+  8 singers, 1 query
 ```
 
 The first method sent one query for the choirs, and one more for each of the four. The second method needed only one, because `join fetch` in `findAllWithSingers` loads the choirs and their singers together.

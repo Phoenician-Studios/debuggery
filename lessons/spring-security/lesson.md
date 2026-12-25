@@ -8,65 +8,56 @@ Spring Security handles authentication, and the rules that depend only on the UR
 
 Spring Security puts a **filter chain** in front of your controllers. Each filter sees a request before they do, and can refuse it. One of them finds out who is asking, and the result is called the **principal**. The rules are read from top to bottom, and the first one that matches decides.
 
-The website of a library has three pages. The opening hours are public, the loans require a login, and the fines are only for the keeper. The rules are in `SecurityRules`. The rest of the example creates two users, and requests every page as nobody, as a reader and as a keeper.
+The website of a library has three pages. The opening hours are public, the loans require a login, and the fines are only for the keeper. These are the rules, and the response that each page gives to a visitor who isn't signed in, to a reader and to the keeper:
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+```java SecurityConfig.java
+import static org.springframework.security.config.Customizer.withDefaults;
+
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.Customizer;
-import org.springframework.security.core.userdetails.*;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestClient;
 
-@SpringBootApplication
-class LibraryApp {
-    static void main(String[] args) {
-        try (var app = SpringApplication.run(LibraryApp.class, args)) {
-            var port = app.getEnvironment().getProperty("local.server.port");
-            var client = RestClient.create("http://localhost:" + port);
-            for (var path : new String[] {"/opening-hours", "/loans", "/admin/fines"}) {
-                IO.println(path);
-                IO.println("  nobody: " + status(client, path, null));
-                IO.println("  reader: " + status(client, path, "reader"));
-                IO.println("  keeper: " + status(client, path, "keeper"));
-            }
-        }
-    }
-
-    static int status(RestClient client, String path, String user) {
-        return client.get().uri(path)
-            .headers(headers -> {
-                if (user != null) headers.setBasicAuth(user, "example-only");
-            })
-            .exchange((request, response) -> response.getStatusCode().value());
-    }
-}
-
+@Configuration
 @EnableWebSecurity
-@org.springframework.context.annotation.Configuration
-class SecurityRules {
+public class SecurityConfig {
     @Bean
-    SecurityFilterChain rules(HttpSecurity http) throws Exception {
+    public SecurityFilterChain rules(HttpSecurity http) throws Exception {
         return http
             .authorizeHttpRequests(requests -> requests
                 .requestMatchers("/opening-hours").permitAll()
                 .requestMatchers("/admin/**").hasRole("KEEPER")
                 .anyRequest().authenticated())
-            .httpBasic(Customizer.withDefaults())
+            .httpBasic(withDefaults())
             .build();
+    }
+}
+```
+
+```java hidden
+import callers.Requests;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.web.bind.annotation.*;
+
+@SpringBootApplication
+class LibraryApp {
+    static void main(String[] args) {
+        try (var requests = Requests.to(LibraryApp.class)) {
+            for (var path : new String[] {"/opening-hours", "/loans", "/admin/fines"}) {
+                requests.getAs(path, "visitor", "reader", "keeper");
+            }
+        }
     }
 
     @Bean
     UserDetailsService users() {
-        // {noop} means the password isn't hashed. That's for examples only.
         return new InMemoryUserDetailsManager(
-            User.withUsername("reader").password("{noop}example-only").roles("READER").build(),
-            User.withUsername("keeper").password("{noop}example-only").roles("KEEPER").build());
+            User.withUsername("reader").password("{noop}" + Requests.PASSWORD).roles("READER").build(),
+            User.withUsername("keeper").password("{noop}" + Requests.PASSWORD).roles("KEEPER").build());
     }
 }
 
@@ -80,21 +71,23 @@ class LibraryController {
 ```
 
 ```output
-/opening-hours
-  nobody: 200
-  reader: 200
-  keeper: 200
-/loans
-  nobody: 401
-  reader: 200
-  keeper: 200
-/admin/fines
-  nobody: 401
-  reader: 403
-  keeper: 200
+GET /opening-hours
+  visitor: 200 OK
+  reader: 200 OK
+  keeper: 200 OK
+
+GET /loans
+  visitor: 401 Unauthorized
+  reader: 200 OK
+  keeper: 200 OK
+
+GET /admin/fines
+  visitor: 401 Unauthorized
+  reader: 403 Forbidden
+  keeper: 200 OK
 ```
 
-Someone who isn't signed in gets a 401 for the loans and the fines. The reader is signed in, but may not see the fines, and gets a 403.
+The visitor gets a 401 for the loans and the fines. The reader is signed in, but may not see the fines, and gets a 403.
 
 End your rules with `anyRequest().authenticated()` or `denyAll()`. If someone adds an endpoint and forgets to write a rule for it, it's closed, and they notice at once. If the last rule were `permitAll()`, it would be open, and probably nobody would notice.
 
@@ -106,44 +99,29 @@ A reader who is signed in asks for `/loans/41`, but loan 41 belongs to someone e
 
 If this check is missing, it's called **broken object level authorization**, or an insecure direct object reference (IDOR). It comes first in OWASP's list of the ten most important API security risks, and exploiting it takes no skill: you change the number in the URL.
 
-In this example, `findById` has the problem, and `findByIdFor` doesn't, because the owner is part of the query:
+In this repository, `findById` has the problem, and `findByIdFor` doesn't, because the owner is part of the query:
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+```java LoanRepository.java
+import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
-import java.util.Optional;
-
-@SpringBootApplication
-class LoansApp {
-    static void main(String[] args) {
-        try (var app = SpringApplication.run(LoansApp.class, args)) {
-            var db = app.getBean(JdbcClient.class);
-            db.sql("create table loan (id int, owner varchar(20), book varchar(40))").update();
-            db.sql("insert into loan values (40, 'reader', 'Emma'), (41, 'other', 'Private')").update();
-
-            var loans = app.getBean(LoanRepository.class);
-            IO.println(loans.findById(41));
-            IO.println(loans.findByIdFor(41, "reader"));
-            IO.println(loans.findByIdFor(40, "reader"));
-        }
-    }
-}
 
 @Repository
-class LoanRepository {
+public class LoanRepository {
     private final JdbcClient db;
 
-    LoanRepository(JdbcClient db) {
+    public LoanRepository(JdbcClient db) {
         this.db = db;
     }
 
-    Optional<String> findById(long id) {
-        return db.sql("select book from loan where id = ?").param(id).query(String.class).optional();
+    public Optional<String> findById(long id) {
+        return db.sql("select book from loan where id = ?")
+            .param(id)
+            .query(String.class)
+            .optional();
     }
 
-    Optional<String> findByIdFor(long id, String owner) {
+    public Optional<String> findByIdFor(long id, String owner) {
         return db.sql("select book from loan where id = ? and owner = ?")
             .params(id, owner)
             .query(String.class)
@@ -152,10 +130,36 @@ class LoanRepository {
 }
 ```
 
+```java hidden
+import callers.Calls;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+@SpringBootApplication
+class LoansApp {
+    static void main(String[] args) {
+        try (var app = SpringApplication.run(LoansApp.class, args)) {
+            var db = app.getBean(JdbcClient.class);
+            db.sql("create table loan (id int, owner varchar(20), book varchar(40))").update();
+            db.sql("insert into loan values (40, 'reader', 'Emma'), (41, 'other', 'Dracula')").update();
+
+            var loans = app.getBean(LoanRepository.class);
+            Calls.show("loans.findById(41)", () -> loans.findById(41));
+            Calls.show("loans.findByIdFor(41, \"reader\")", () -> loans.findByIdFor(41, "reader"));
+            Calls.show("loans.findByIdFor(40, \"reader\")", () -> loans.findByIdFor(40, "reader"));
+        }
+    }
+}
+```
+
 ```output
-Optional[Private]
-Optional.empty
-Optional[Emma]
+loans.findById(41)
+  Optional[Dracula]
+loans.findByIdFor(41, "reader")
+  Optional.empty
+loans.findByIdFor(40, "reader")
+  Optional[Emma]
 ```
 
 With the owner in the query, nobody can load the loan first and forget to check it afterwards. Take the owner from the session, with `@AuthenticationPrincipal` or a `Principal` parameter. The request itself can't be trusted for this, because anyone can write any name in it. Answer with a 404 for someone else's loan, so that you don't even confirm that it exists.

@@ -6,59 +6,94 @@ WebFlux has about one thread for each processor core. A thread starts the call t
 
 ## Many requests, few threads
 
-This program asks its own server about 200 trains at the same time. Each answer takes 100 milliseconds, and the controller remembers which threads worked on them:
+This controller asks another service for the timetable of a train, and that service takes 100 milliseconds to answer. The result shows what happened when 200 requests arrived at once:
 
-```java
+```java TrainController.java
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
+
+@RestController
+public class TrainController {
+    private final WebClient timetable;
+
+    public TrainController(WebClient timetable) {
+        this.timetable = timetable;
+    }
+
+    @GetMapping("/trains/{number}")
+    public Mono<String> find(@PathVariable int number) {
+        return timetable.get()
+            .uri("/trains/{number}", number)
+            .retrieve()
+            .bodyToMono(String.class);
+    }
+}
+```
+
+```java hidden
+import callers.Calls;
 import java.time.Duration;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.context.annotation.Bean;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.server.WebFilter;
 import reactor.core.publisher.*;
+import reactor.netty.http.server.HttpServer;
 
 @SpringBootApplication
 class TrainsApp {
-    static void main(String[] args) {
+    private static final Set<String> threads = ConcurrentHashMap.newKeySet();
+
+    static void main() {
+        var slowTimetable = HttpServer.create().host("localhost").port(0)
+            .handle((_, response) -> response.sendString(
+                Mono.just("on time").delayElement(Duration.ofMillis(100))))
+            .bindNow();
         var builder = new SpringApplicationBuilder(TrainsApp.class).web(WebApplicationType.REACTIVE);
-        try (var app = builder.run(args)) {
+        try (var app = builder.run("--timetable.url=http://localhost:" + slowTimetable.port())) {
             var port = app.getEnvironment().getProperty("local.server.port");
             var client = WebClient.create("http://localhost:" + port);
-
-            var answers = Flux.range(1, 200)
-                .flatMap(number -> client.get().uri("/trains/{number}", number)
-                    .retrieve().bodyToMono(String.class))
-                .collectList().block();
-
-            var threads = app.getBean(TrainController.class).threads.size();
-            var processors = Runtime.getRuntime().availableProcessors();
-            IO.println(answers.size() + " answers");
-            IO.println(threads <= Math.max(4, processors) ? "from a handful of threads" : "from many threads");
+            Calls.show("GET /trains/1 to /trains/200, all at once", () -> {
+                var answers = Flux.range(1, 200)
+                    .flatMap(number -> client.get().uri("/trains/{number}", number)
+                        .retrieve().bodyToMono(String.class))
+                    .collectList().block();
+                var few = Math.max(4, Runtime.getRuntime().availableProcessors());
+                return answers.size() + " answers, from "
+                    + (threads.size() <= few ? "a handful of threads" : "many threads");
+            });
+        } finally {
+            slowTimetable.disposeNow();
         }
     }
-}
 
-@RestController
-class TrainController {
-    final Set<String> threads = ConcurrentHashMap.newKeySet();
+    @Bean
+    WebClient timetable(@Value("${timetable.url}") String url) {
+        return WebClient.create(url);
+    }
 
-    @GetMapping("/trains/{number}")
-    Mono<String> find(@PathVariable int number) {
-        threads.add(Thread.currentThread().getName());
-        // Stands in for a service that takes a while to answer.
-        return Mono.just("train " + number + " is on time").delayElement(Duration.ofMillis(100));
+    @Bean
+    WebFilter rememberThread() {
+        return (exchange, chain) -> {
+            threads.add(Thread.currentThread().getName());
+            return chain.filter(exchange);
+        };
     }
 }
 ```
 
 ```output
-200 answers
-from a handful of threads
+GET /trains/1 to /trains/200, all at once
+  200 answers, from a handful of threads
 ```
 
-The controller looks almost the same as in an ordinary application. It returns a `Mono` or a `Flux`, and Spring subscribes to it. `WebClient` is the matching client for sending requests without blocking.
+The controller looks almost the same as in an ordinary application. It returns a `Mono` or a `Flux`, and Spring subscribes to it. `WebClient` sends the request to the other service without blocking the thread.
 
 ## Never block a request thread
 

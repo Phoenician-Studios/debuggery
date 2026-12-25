@@ -5,8 +5,18 @@ export interface Example {
   output: string;
 }
 
+/** An example in several files. Only the Java tracks have these. */
+export interface ProjectExample {
+  name: string;
+  files: readonly { name: string; code: string }[];
+  output: string;
+}
+
 /** Runs one track's examples in an empty folder and says which ones the lesson gets wrong. */
-export type Checker = (examples: readonly Example[], scratchDir: string) => Promise<string[]>;
+export type Checker<AnyExample = Example> = (
+  examples: readonly AnyExample[],
+  scratchDir: string,
+) => Promise<string[]>;
 
 /** Nothing when the lesson shows what was printed. Spaces at the end of a line don't count. */
 export function difference(where: string, printed: string, shown: string): string[] {
