@@ -2,7 +2,7 @@
 
 The objects that a class needs to do its work are called its dependencies. How a class obtains them can look like a minor detail, but it determines whether you can test that class on its own, and how much code has to change when a dependency is replaced.
 
-However, the drawback of creating them inside the class is easy to overlook, because the code can work perfectly well in production. It often becomes visible only when you write the first test.
+The drawback of creating them inside the class is easy to overlook, because the code can work perfectly well in production. It often becomes visible only when you write the first test.
 
 ## A test that depends on the weather
 
