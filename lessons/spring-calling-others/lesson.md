@@ -30,8 +30,8 @@ public class ForecastConfig {
 ```java ForecastService.java
 import java.util.Optional;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 @Service
 public class ForecastService {
@@ -48,7 +48,7 @@ public class ForecastService {
                 .retrieve()
                 .body(String.class);
             return Optional.ofNullable(forecast);
-        } catch (ResourceAccessException e) {
+        } catch (RestClientException e) {
             return Optional.empty();
         }
     }
@@ -87,7 +87,7 @@ forecasts.find("Lisbon")
 
 Create one client for each service that you call, as a bean like this one, because each service needs its own limits. Base them on how long the service normally takes. If nearly every answer arrives within 200 milliseconds, waiting for ten seconds only makes your own users wait too.
 
-Then decide what to do without the answer. Here, the caller gets an empty `Optional`, so a page can show everything except the forecast.
+Then decide what to do without the answer. `RestClientException` covers a timeout as well as a response such as a 500. In both cases, the caller gets an empty `Optional`, so a page can show everything except the forecast.
 
 ## Try again when it can help
 
@@ -96,7 +96,9 @@ Many failures last only a moment. Spring Framework 7 can repeat a call for you, 
 ```java RateService.java
 import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpServerErrorException;
+import org.springframework.web.client.HttpClientErrorException.TooManyRequests;
+import org.springframework.web.client.HttpServerErrorException.ServiceUnavailable;
+import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 
 @Service
@@ -108,7 +110,11 @@ public class RateService {
     }
 
     @Retryable(
-        includes = HttpServerErrorException.class,
+        includes = {
+            ServiceUnavailable.class,
+            TooManyRequests.class,
+            ResourceAccessException.class
+        },
         maxRetries = 3,
         delay = 100,
         multiplier = 2,
@@ -127,11 +133,13 @@ import callers.Calls;
 import com.sun.net.httpserver.*;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.resilience.annotation.EnableResilientMethods;
 import org.springframework.web.client.RestClient;
 
@@ -154,7 +162,9 @@ class RatesApp {
 
     @Bean
     RestClient ratesApi(@Value("${rates.url}") String url) {
-        return RestClient.create(url);
+        var requests = new JdkClientHttpRequestFactory();
+        requests.setReadTimeout(Duration.ofSeconds(2));
+        return RestClient.builder().baseUrl(url).requestFactory(requests).build();
     }
 }
 
@@ -191,7 +201,7 @@ rates.find("ABC")
   BadRequest: 400 Bad Request: [no body]
 ```
 
-The rate for the euro arrived with the third request. The one for `ABC` wasn't repeated, because a bad request fails in the same way every time. Retry only what may succeed later: a 503 (the server is too busy), a 429 (you're asking too often), or a connection that was cut.
+The rate for the euro arrived with the third request. The one for `ABC` wasn't repeated, because a bad request fails in the same way every time. Retry only what may succeed later, which is what `includes` lists here: a 503 (the server is too busy), a 429 (you're asking too often), and a connection that was cut or timed out.
 
 - **Make each pause longer and slightly random.** That's what `multiplier` and `jitter` do. Without them, all your servers try again at the same moment, and overload the other service just as it recovers.
 - **Retry only what's safe to do twice.** A timeout doesn't tell you whether the work was done. Reading again does no harm. Before you repeat a payment, make sure that the other side recognizes the repeat, usually by an id that you send with it.

@@ -103,7 +103,7 @@ One setting causes the same problem. `spring.jpa.open-in-view` is on by default,
 
 ## When one request needs two connections
 
-Some code borrows a second connection while it still holds the first, for example with `REQUIRES_NEW`. If ten such requests arrive together, each one holds a connection and waits for another, and none of them gives up its first. That's a deadlock. The database can't detect it, because the waiting happens in your application. This service keeps a record of every document that it deletes, in a transaction of its own. With a pool of one, a single request is enough to run out of connections:
+Some code borrows a second connection while it still holds the first, for example with `REQUIRES_NEW`. If ten such requests arrive together, each one holds a connection and waits for another, and none of them gives up its first. That's a deadlock. The database can't detect it, because the waiting happens in your application. This service records every request to delete a document, in a transaction of its own, so that the record stays even if the deletion fails. With a pool of one, a single request is enough to run out of connections:
 
 ```java DocumentService.java
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -122,8 +122,8 @@ public class DocumentService {
 
     @Transactional
     public void delete(long id) {
+        audit.record("request to delete document " + id);
         db.sql("delete from document where id = ?").param(id).update();
-        audit.record("deleted document " + id);
     }
 }
 ```
@@ -178,7 +178,7 @@ documents.delete(1)
   CannotCreateTransactionException: Could not open JPA EntityManager for transaction
 ```
 
-`delete` held the only connection, so `record` could never get one. The exception arrived after a quarter of a second, because the example sets that limit. The default is 30 seconds, so in a real application this looks like a frozen server for a while, before the first error appears.
+`delete` held the only connection, so `record` could never get one. (The message mentions JPA because the project includes it, and its transaction manager then opens every transaction.) The exception arrived after a quarter of a second, because the example sets that limit. The default is 30 seconds, so in a real application this looks like a frozen server for a while, before the first error appears.
 
 ## Choose the size of the pool
 
