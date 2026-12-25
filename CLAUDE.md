@@ -50,7 +50,7 @@ Statuses: To Do > In Progress > In Review > Done.
 - Check that definition against the official docs before the pull request, and say in it which source you used.
 - A Lesson never uses a Level's code, story or numbers, and never names a Level.
 - The output under a Lesson's example is what the code printed. Run `pnpm lessons:check`.
-- Spring and React examples show code as a good production project has it, with each class or component in its own file. Whatever only starts, calls or clicks it goes in a `hidden` block. See the README.
+- Spring, React and Angular examples show code as a good production project has it, with each class or component in its own file. Whatever only starts, calls or clicks it goes in a `hidden` block. See the README.
 - Lessons use the latest stable version of each language and framework.
 
 ## Data structure and algorithm pages

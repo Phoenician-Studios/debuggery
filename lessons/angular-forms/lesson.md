@@ -1,137 +1,186 @@
 > A **signal form** is an Angular form whose data lives in a signal. `form` puts a tree of fields around that data, with the validation rules for each field.
 
-Angular has had two ways to build forms for years: **template-driven forms** with `ngModel` in the template, and **reactive forms** with `FormGroup` in the class. Since version 22 there's a third that's ready for use, built on signals. Start new forms with it. You'll still meet the other two in existing code.
+Checking what someone typed is the easy part of a form. The hard part is telling them at the right moment. A form that complains before they've typed anything is annoying. One that only disables its button leaves them guessing what's missing. And some mistakes are only known to the server, long after every field looked fine.
 
-You keep your data in an ordinary signal. `form` puts a tree of fields around it, with the rules.
+A signal form keeps track of all this for each field: its value, its errors, and whether the person has been there yet.
 
-The second argument lists those rules. `path.email` points at a field, and each rule says what to check there and what to tell the person. (`runInInjectionContext` is only needed because this example has no component around it.)
+A shop rents out boats. Customers choose the day they collect one and the day they return it. The rules go into a file of their own, because they have nothing to do with how the page looks:
 
-```ts
-import { signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { email, form, min, required, validate } from '@angular/forms/signals';
+```ts rental-rules.ts
+import { required, schema, validate } from '@angular/forms/signals';
 
-const booking = signal({ email: '', nights: 0, arrival: '', departure: '' });
+export interface Rental {
+  from: string;
+  until: string;
+}
 
-const bookingForm = TestBed.runInInjectionContext(() =>
-  form(booking, (path) => {
-    required(path.email, { message: 'We need your email' });
-    email(path.email, { message: 'That is not an email address' });
-    min(path.nights, 1, { message: 'Stay at least one night' });
-    validate(path.departure, ({ value, valueOf }) =>
-      value() < valueOf(path.arrival) ? { kind: 'order', message: 'You leave too early' } : null,
-    );
-  }),
-);
-
-const problems = () =>
-  bookingForm()
-    .errorSummary()
-    .map((error) => error.message);
-console.log(problems());
-
-booking.set({ email: 'ana', nights: 2, arrival: '2027-05-04', departure: '2027-05-02' });
-console.log(problems());
-
-bookingForm.email().value.set('ana@example.com');
-bookingForm.departure().value.set('2027-05-06');
-console.log(problems(), bookingForm().valid());
-console.log(booking().email);
+export const rentalRules = schema<Rental>((rental) => {
+  required(rental.from, { message: 'Choose the day you collect the boat' });
+  required(rental.until, { message: 'Choose the day you return it' });
+  validate(rental.until, ({ value, valueOf }) =>
+    value() !== '' && value() < valueOf(rental.from)
+      ? { kind: 'order', message: 'This is before you collect it' }
+      : undefined,
+  );
+});
 ```
 
-```output
-[ 'We need your email', 'Stay at least one night' ]
-[ 'That is not an email address', 'You leave too early' ]
-[] true
-ana@example.com
-```
-
-There's one copy of the data. Changing a field changes `booking`, and the other way round. A rule about two fields can read the other with `valueOf`, and runs again when either changes.
-
-This is a plain function and some data, so you can test the rules without drawing anything.
-
-## On the page
-
-`[formField]` connects an input. Don't show a message the moment the page opens. Wait until the person has been in the field and left it, which is what `touched` means.
-
-```ts
-import { Component, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-import { form, FormField, FormRoot, required } from '@angular/forms/signals';
+```ts rental-page.ts
+import { Component, inject, signal } from '@angular/core';
+import { form, FormField, FormRoot, type TreeValidationResult } from '@angular/forms/signals';
+import { FieldErrors } from './field-errors';
+import { RentalApi } from './rental-api';
+import { rentalRules, type Rental } from './rental-rules';
 
 @Component({
-  selector: 'app-name',
-  imports: [FormField, FormRoot],
+  selector: 'app-rental-page',
+  imports: [FieldErrors, FormField, FormRoot],
   template: `
-    <form [formRoot]="nameForm">
-      <label>Name <input [formField]="nameForm.name" /></label>
-      @if (nameForm.name().touched()) {
-        @for (error of nameForm.name().errors(); track error.kind) {
-          <p role="alert">{{ error.message }}</p>
-        }
-      }
-      <button>Save</button>
+    <form [formRoot]="rentalForm">
+      <div>
+        <label>From <input type="date" [formField]="rentalForm.from" /></label>
+        <app-field-errors [field]="rentalForm.from()" />
+      </div>
+      <div>
+        <label>Until <input type="date" [formField]="rentalForm.until" /></label>
+        <app-field-errors [field]="rentalForm.until()" />
+      </div>
+      <button>Reserve</button>
+      <p role="status">{{ message() }}</p>
     </form>
   `,
 })
-class NamePage {
-  private readonly person = signal({ name: '' });
-  protected readonly nameForm = form(
-    this.person,
-    (path) => required(path.name, { message: 'What should we call you?' }),
-    {
-      submission: {
-        action: async (field) => {
-          const { name } = field().value();
-          console.log(`  sending ${name}`);
-          return name === 'admin'
-            ? { kind: 'taken', message: 'That one is taken', fieldTree: field.name }
-            : undefined;
-        },
-      },
-    },
-  );
+export class RentalPage {
+  private readonly api = inject(RentalApi);
+  private readonly rental = signal<Rental>({ from: '', until: '' });
+  protected readonly message = signal('');
+  protected readonly rentalForm = form(this.rental, rentalRules, {
+    submission: { action: () => this.reserve() },
+  });
+
+  private async reserve(): Promise<TreeValidationResult> {
+    this.message.set('');
+    const isFree = await this.api.reserve(this.rental());
+    if (!isFree) {
+      const message = 'All boats are taken that day';
+      return { kind: 'taken', message, fieldTree: this.rentalForm.from };
+    }
+    this.message.set('Your boat is reserved');
+    this.rentalForm().reset({ from: '', until: '' });
+    return undefined;
+  }
 }
+```
 
-const fixture = TestBed.createComponent(NamePage);
-const page: HTMLElement = fixture.nativeElement;
-document.body.append(page);
-const alertText = () => page.querySelector('[role=alert]')?.textContent ?? 'no message';
+```ts field-errors.ts
+import { Component, input } from '@angular/core';
+import type { FieldState } from '@angular/forms/signals';
 
-async function save(name: string): Promise<void> {
-  const input = page.querySelector('input');
-  if (!input) return;
-  input.value = name;
-  input.dispatchEvent(new Event('input', { bubbles: true }));
-  page.querySelector('button')?.click();
-  await fixture.whenStable();
-  console.log(`"${name}": ${alertText()}`);
+@Component({
+  selector: 'app-field-errors',
+  template: `
+    @if (field().touched()) {
+      @for (error of field().errors(); track error.kind) {
+        <p role="alert">{{ error.message }}</p>
+      }
+    }
+  `,
+})
+export class FieldErrors {
+  readonly field = input.required<FieldState<string>>();
 }
+```
 
-await fixture.whenStable();
-console.log(`at first: ${alertText()}`);
-await save('');
-await save('admin');
-await save('Ana');
+```ts hidden rental-api.ts
+import { Service } from '@angular/core';
+import { sent } from '../page';
+import type { Rental } from './rental-rules';
+
+@Service()
+export class RentalApi {
+  reserve({ from, until }: Rental): Promise<boolean> {
+    sent(`POST /rentals, ${from} to ${until}`);
+    return new Promise((resolve) => setTimeout(() => resolve(from !== '2027-05-04'), 200));
+  }
+}
+```
+
+```ts hidden
+import { open } from '../page';
+import { RentalPage } from './rental-page';
+
+const page = await open(RentalPage);
+await page.click('Reserve');
+await page.type('2027-05-04', 'From');
+await page.type('2027-05-03', 'Until');
+await page.type('2027-05-05', 'Until');
+await page.click('Reserve');
+await page.click('Reserve');
+await page.wait(200);
 ```
 
 ```output
-at first: no message
-"": What should we call you?
-  sending admin
-"admin": That one is taken
-  sending Ana
-"Ana": no message
+Open the page
+  Page:
+    From ""
+    Until ""
+    [Reserve]
+Click "Reserve"
+  Page:
+    From ""
+    Choose the day you collect the boat
+    Until ""
+    Choose the day you return it
+Type "2027-05-04" into "From"
+  Page:
+    From "2027-05-04"
+    Until ""
+    Choose the day you return it
+Type "2027-05-03" into "Until"
+  Page:
+    From "2027-05-04"
+    Until "2027-05-03"
+    This is before you collect it
+Type "2027-05-05" into "Until"
+  Page:
+    From "2027-05-04"
+    Until "2027-05-05"
+Click "Reserve"
+  Request: POST /rentals, 2027-05-04 to 2027-05-05
+  Page: (no change)
+Click "Reserve"
+  Page: (no change)
+Wait 200 ms
+  Page:
+    From "2027-05-04"
+    All boats are taken that day
+    Until "2027-05-05"
 ```
 
-- Pressing Save marks every field as touched, so all the messages appear. The action only runs when the form is valid.
-- A second press while the first is on its way does nothing.
-- An error from the server can name the field it belongs to, and shows up in the same place as the others.
+Nothing complains when the page opens. Clicking "Reserve" marks every field as **touched**, and `FieldErrors` shows a message only for a field that is. Leaving a field does the same for that one field, so people usually see one message at a time.
 
-Don't disable the Save button while something is wrong. People then have to guess what's missing. Let them press it, and show them.
+- **The action runs only when all rules are met.** The first click sent nothing.
+- **It doesn't run twice at once.** The third click came while the request was on its way, and was ignored.
+- **The server's answer belongs to a field.** With `fieldTree`, "All boats are taken that day" appears where the other messages do. It goes away as soon as the customer picks another day.
 
-## The older ways
+A request can also fail because the connection drops. Catch that in the action, and return an error without a `fieldTree`. It then belongs to the form as a whole, and `rentalForm().errors()` has it.
 
-In `FormGroup` code, look out for three things: `valueChanges` needs unsubscribing, `value` leaves out disabled fields while `getRawValue()` doesn't, and `reset()` sets fields to `null` unless they were made with `nonNullable`.
+## One copy of the data
 
-Whichever you use, the server checks everything again.
+`rental` is the only place that holds the two dates. Typing changes the signal, and setting the signal changes what's on the page. A rule that needs a second field reads it with `valueOf`, and runs again when either of the two changes.
+
+Common rules such as `email`, `min` and `pattern` are built in. Since your rules don't need a page, neither do their tests. Give `form` a signal and `rentalRules`, and check what `errorSummary()` returns.
+
+## Keep the button enabled
+
+It's tempting to disable "Reserve" until everything is filled in. Then someone who missed a field has a button that doesn't work, and nothing that says why. Let them click it, and show them what's missing.
+
+## Forms in existing code
+
+Signal forms are ready for use since Angular 22, so most existing projects have one of the two older kinds. **Template-driven forms** use `ngModel` in the template. **Reactive forms** build a `FormGroup` in the class, and three things about them often cause bugs:
+
+- `valueChanges` is an observable, so you have to unsubscribe from it.
+- `value` leaves out the fields that are disabled. `getRawValue()` includes them.
+- `reset()` sets fields to `null`, unless they were made with `nonNullable`.
+
+Whichever kind you use, the server has to check everything again, because anybody can send it a request without using your page.
