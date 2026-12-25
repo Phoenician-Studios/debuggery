@@ -46,8 +46,8 @@ void main() {
     var trie = new Trie();
     for (var word : List.of("cat", "care", "card", "car", "dog")) trie.add(word);
 
-    IO.println("car: " + trie.has("car"));
-    IO.println("ca: " + trie.has("ca"));
+    IO.println("Has car: " + trie.has("car"));
+    IO.println("Has ca: " + trie.has("ca"));
     for (var prefix : List.of("car", "x")) {
         var words = String.join(" ", trie.startingWith(prefix));
         IO.println("Starting with " + prefix + ": " + (words.isEmpty() ? "none" : words));

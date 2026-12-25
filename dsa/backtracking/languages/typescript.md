@@ -1,4 +1,4 @@
-JavaScript has nothing built in for combinations. The bug to watch for is saving the list without copying it. Every answer is then the same array, and it's empty by the time you print it.
+JavaScript has nothing built in for combinations, so you write the search yourself. The most common bug is to save the list without copying it. This function finds all pairs of three letters, first without a copy and then with one:
 
 ```ts
 function pairs(copy: boolean): string[][] {
@@ -19,16 +19,18 @@ function pairs(copy: boolean): string[][] {
   return answers;
 }
 
-console.log(pairs(false));
-console.log(pairs(true));
+console.log('Without a copy:', pairs(false));
+console.log('With a copy:', pairs(true));
 ```
 
 ```output
-[ [], [], [] ]
-[ [ 'a', 'b' ], [ 'a', 'c' ], [ 'b', 'c' ] ]
+Without a copy: [ [], [], [] ]
+With a copy: [ [ 'a', 'b' ], [ 'a', 'c' ], [ 'b', 'c' ] ]
 ```
 
-If you might not need every answer, use a generator. It stops working as soon as you stop asking, and `yield*` passes on what the inner call finds.
+Without the copy, all three answers are the same array, and by the time you print it, every letter has been removed again.
+
+If you may not need every answer, write the search as a generator. It only runs until the caller stops asking. This one creates all arrangements of some letters, and the loop ends at the first one that starts with "b":
 
 ```ts
 function* arrangements(letters: string): Generator<string> {

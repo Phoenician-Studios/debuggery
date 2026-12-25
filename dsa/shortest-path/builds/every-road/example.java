@@ -27,7 +27,7 @@ void main() {
             new Road("hill", "valley", -4)));
     var costs = cheapestFrom("home", places, roads);
     var lines = places.stream().map(place -> place + " " + costs.get(place)).toList();
-    IO.println(String.join(", ", lines));
+    IO.println("Battery used: " + String.join(", ", lines));
 
     roads.add(new Road("valley", "hill", 3));
     try {

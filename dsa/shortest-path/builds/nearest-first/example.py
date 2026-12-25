@@ -36,6 +36,6 @@ roads: Roads = {
 best = shortest_paths(roads, "Ashford")
 for place in roads:
     if place in best:
-        print(f"{place} {best[place].distance}: {path_to(place, best)}")
+        print(f"{place}, {best[place].distance} km: {path_to(place, best)}")
     else:
         print(f"{place}: no way there")

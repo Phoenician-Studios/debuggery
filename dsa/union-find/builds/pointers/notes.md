@@ -1,5 +1,8 @@
-Each item points to another item in its group, and the leader points to itself. The leader is also called the root, or the representative. To find the leader, follow the pointers until one points to itself. To join two groups, point one leader at the other.
+Each item points to another item in its group, and the leader of the group points to itself. The leader is also called the root, or the representative. To find it, follow the pointers until one of them points to itself. To join two groups, let one leader point to the other.
 
-Done carelessly, the pointers can form one long line and `find` becomes O(n). Two lines of code prevent that. `union` attaches the smaller group to the larger one, which is called **union by size**. An item gets a step further from its leader only when its group joins one at least as large, so its group at least doubles each time. That can happen log n times at most, and no path gets longer than that. And `find` makes the items it passes point to their grandparent, which halves the path for the next time. Shortening paths while you follow them is called **path compression**.
+If you do only that, the pointers can form one long line, and `find` becomes O(n). Two lines of code prevent it:
 
-`union` has to join the leaders. If you point item `a` at item `b`, you take `a` out of its group and leave the others behind.
+- `union` attaches the smaller group to the larger one, which is called **union by size**. An item gets one step further from its leader only when its group joins one that's at least as large, so its group at least doubles each time. That can happen at most log n times, so no path gets longer than that.
+- `find` lets each item that it visits point to its grandparent, which makes the path half as long for the next time. Shortening paths while you follow them is called **path compression**.
+
+`union` has to join the two leaders. If you let item `a` point to item `b` instead, `a` leaves its group, and the others stay behind.

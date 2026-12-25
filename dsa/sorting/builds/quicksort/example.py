@@ -24,6 +24,6 @@ def quicksort(items: list[int], start: int = 0, end: int | None = None) -> None:
 
 scores = [7, 2, 9, 2, 5, 7, 1]
 quicksort(scores)
-print(*scores)
+print("Sorted:", *scores)
 quicksort(scores)
-print("Still sorted:", *scores)
+print("Sorted again:", *scores)
