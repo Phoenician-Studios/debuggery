@@ -12,7 +12,7 @@ Working in a fixed order prevents that, because each step gives the next one wha
 
 The rest of this lesson goes through the five steps with the weather stations.
 
-## 1. Requirements
+## 1. Requirements: agree on what the system does
 
 Ask before you design. Suppose that these are the answers: 2,000 stations measure the temperature in people's gardens, and each sends a reading once a minute. Visitors open a map with the latest reading of every station, or a graph of one station's last week.
 
@@ -22,7 +22,7 @@ What the system does is called its **functional requirements**. What it promises
 
 **You're done when** you can say in three or four sentences what the system does, what it promises and what it doesn't do. **It goes wrong when** you design for something that nobody asked for.
 
-## 2. Rough numbers
+## 2. Rough numbers: find out how large it is
 
 How many requests arrive per second, and how much data is there to keep? You'll have to assume some of the numbers. Here that's 50,000 views of the map a day, a peak of ten times the average, and 50 bytes for each reading:
 
@@ -59,7 +59,7 @@ None of this is too much for one server and one database. The interesting part i
 
 **You're done when** you can say which number decides the design, and whether one server is enough. **It goes wrong when** you calculate everything to three digits, or nothing at all.
 
-## 3. API and data
+## 3. API and data: name the calls and the data that they need
 
 Write down the calls first, because they decide how the data has to be found:
 
@@ -101,7 +101,7 @@ However many readings there are, the map reads one for each station.
 
 **You're done when** every call has a quick way to find its data. **It goes wrong when** you choose a database before you know what you'll ask it.
 
-## 4. Overall design
+## 4. Overall design: draw the simplest system that works
 
 The stations send their readings to a server. The server saves each one in the history and in the latest readings, which are two tables in the same database. The map and the graphs read from those tables through the same server. This drawing of the main parts and how they're connected is called the **high-level design**, and the numbers from step 2 say that you need no more than this.
 
@@ -109,7 +109,7 @@ Now follow a single reading through it, from the garden to the map. If you can't
 
 **You're done when** you can follow every call from step 3 through the drawing. **It goes wrong when** a box is there because large companies have one. A queue, a cache or a second database is more to run and to repair, so add it only for a number from step 2 or a promise from step 1.
 
-## 5. Bottlenecks and trade-offs
+## 5. Bottlenecks and trade-offs: look for ways to break it
 
 Go back to the promise and look for a way to break it. A station loses its connection for an hour. The map still shows its last reading, which is soon an old one. So show the time next to each reading, and gray it out after five minutes.
 
