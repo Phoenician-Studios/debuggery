@@ -51,7 +51,7 @@ You'd expect the first two queries to cover every film between them, and "The Lo
 
 ## NOT IN and one missing value
 
-This one is a classic, in interviews and in production. The cinema looks for the films that have no screening. One of the screenings has no film yet, so its `film_id` is `NULL`:
+The cinema looks for the films that have no screening. One of the screenings has no film yet, so its `film_id` is `NULL`:
 
 ```sql
 create table film (id int, title text);

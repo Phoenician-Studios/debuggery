@@ -85,7 +85,7 @@ These are all of the joins. In practice, you'll use the first two for nearly eve
 
 ## A condition in the wrong place
 
-This is the mistake that even experienced developers make with left joins. The cinema wants every film, together with its screenings in the red hall if it has any. The two queries differ only in where the condition on the hall is written:
+The cinema wants every film, together with its screenings in the red hall if it has any. The two queries differ only in where the condition on the hall is written:
 
 ```sql
 create table film (id int primary key, title text);
@@ -121,7 +121,7 @@ INSERT 3
  Night Ferry   | null
 ```
 
-`on` decides what counts as a match, and `where` runs after the join and removes rows from the result. In the first query, the films without a red screening had `null` as their hall. `null` isn't equal to `'Red'`, so `where` removed them, and the `left join` became an inner one. A condition on the second table therefore belongs in `on`.
+`on` decides what counts as a match, and `where` runs after the join and removes rows from the result. In the first query, the films without a red screening had `null` as their hall. `null` isn't equal to `'Red'`, so `where` removed them, and the `left join` became an inner one. So if a condition decides which rows of the second table count as a match, it belongs in `on`. A condition about the finished result, such as `screening.id is null` in the anti join above, belongs in `where`.
 
 ## Rows that multiply
 
@@ -139,7 +139,7 @@ Answer out loud before you open the points: **what's the difference between an i
 - An inner join returns only the pairs that fit the condition.
 - A left join returns those as well, plus every row of the left table without a match, with `null` in the other columns.
 - Use a left join when a missing match is an answer too, such as films without screenings.
-- A condition on the right table belongs in `on`. In `where` it removes the unmatched rows again.
+- A condition that decides what counts as a match belongs in `on`. In `where`, it removes the rows without a match again.
 - One row can match several, so a join can return more rows than either table has.
 
 </details>

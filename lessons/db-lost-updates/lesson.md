@@ -1,4 +1,4 @@
-> A **lost update** is when two people or processes read the same value, both change it, and the second write overwrites the first. Nobody gets an error.
+> A **lost update** is a concurrency bug in which two people or processes read the same value, both change it, and the second write overwrites the first. Nobody gets an error.
 
 It can happen wherever your code reads a value, changes it and writes it back, which is called a **read-modify-write** cycle. While your code is busy with the change, somebody else can do the same. It's a kind of race condition, so it rarely shows up in a test, and in production you only see the result: a stock level that's wrong, or an edit that has disappeared.
 
@@ -124,7 +124,9 @@ Ben: UPDATE 1
 Ben: COMMIT
 ```
 
-Ben's read had to wait, and then gave him the new number. This is called **pessimistic locking**, because it assumes that there will be a conflict and prevents it. Keep the transaction short, since everyone who wants that row is waiting behind you. If a transaction locks several rows, it can also run into a [deadlock](/#/lessons/db-deadlocks), where two transactions wait for each other.
+Ben's read had to wait, and then gave him the new number. This is called **pessimistic locking**, because it assumes that there will be a conflict and prevents it. Keep the transaction short, since everyone who wants to change that row, or lock it, is waiting behind you.
+
+A plain `select` doesn't wait. In PostgreSQL, a row lock only stops others from writing or locking the row, so anybody can still read it, and they get the old value. Every piece of code that reads the row in order to change it therefore has to use `for update`. A transaction that locks several rows can also run into a [deadlock](/#/lessons/db-deadlocks), where two transactions wait for each other.
 
 ## 3. Notice that it has changed
 
@@ -169,7 +171,7 @@ Answer out loud before you open the points: **what's the difference between opti
 <details>
 <summary>What a good answer covers</summary>
 
-- Pessimistic locking locks the row when it's read, so others wait. In SQL that's `select ... for update`.
+- Pessimistic locking locks the row when it's read, with `select ... for update`. Others who want to change or lock it have to wait. A plain `select` doesn't wait, and sees the old value.
 - Optimistic locking locks nothing. It keeps a version on the row and saves only if the version is still the same.
 - Pessimistic suits frequent conflicts and short transactions. It costs waiting, and it can cause [deadlocks](/#/lessons/db-deadlocks), where two transactions wait for each other.
 - Optimistic suits rare conflicts and long edits, such as an open form. The code has to handle the case where nothing was saved.

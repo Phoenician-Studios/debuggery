@@ -1,4 +1,4 @@
-> A **window function** calculates a value for each row from other rows that are related to it, such as all rows of the same film. Unlike `GROUP BY`, it keeps every row.
+> A **window function** calculates a value for each row from a set of rows related to it, such as all rows of the same film. Unlike `GROUP BY`, it keeps every row.
 
 Many questions compare a row with the rows around it. How much of the film's total did this screening sell? Which order was each customer's first? Did we sell more than yesterday? With `group by`, the individual rows are gone by the time you have the total. Without window functions, you'd have to join the table to a grouped version of itself.
 

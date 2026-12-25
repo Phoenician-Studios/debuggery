@@ -35,7 +35,7 @@ INSERT 5
 
 The first query has no groups, so all five rows become one. The second one creates a group for each film, and returns one row for each group.
 
-That leads to a rule that everybody runs into sooner or later. Once you group, each row of the result stands for several rows of the table. `select` can therefore only show what a whole group has in common: the columns that you group by, and aggregates. This query asks for the hall as well:
+That leads to a rule. Once you group, each row of the result stands for several rows of the table. `select` can therefore only show what a whole group has in common: the columns that you group by, and aggregates. This query asks for the hall as well:
 
 ```sql
 create table screening (id int primary key, film text, hall text, sold int);
@@ -55,6 +55,8 @@ ERROR: column "screening.hall" must appear in the GROUP BY clause or be used in 
 ```
 
 "Salt Road" was shown in two halls, so which one should its single row show? The database can't know, and it refuses to guess. Either group by the hall as well, which gives you a row for each film and hall, or say how to choose one, for example with `min(hall)`.
+
+PostgreSQL allows one more case. If you group by the primary key of a table, you can show its other columns too, because the key already decides them. With a table of films, `group by film.id` lets you select `film.title`.
 
 ## WHERE and HAVING
 
@@ -128,7 +130,7 @@ Answer out loud before you open the points: **what's the difference between WHER
 - `where` filters rows before `group by`, and `having` filters groups after it.
 - So `having` can use aggregates such as `sum(sold)`, and `where` can't.
 - A condition on a plain column belongs in `where`, so that less has to be grouped.
-- After grouping, `select` can only contain grouped columns and aggregates.
+- After grouping, `select` can only contain grouped columns, columns that depend on a grouped primary key, and aggregates.
 - `count(*)` counts rows, and `count(column)` skips the ones where the column is `null`.
 
 </details>

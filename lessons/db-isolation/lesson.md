@@ -143,7 +143,7 @@ Ben:
 
 Now nobody is on duty. Each of them changed a different row, so neither update was refused. This is a serialization anomaly known as **write skew**: two transactions read the same data, and each writes something that makes the other's decision wrong.
 
-`serializable` prevents it. It guarantees a result that you could also have got by running the transactions one after the other. PostgreSQL does that without making them wait: it watches what they read and write, and stops one of them when the result could go wrong.
+`serializable` prevents it. It guarantees a result that you could also have got by running the transactions one after the other. PostgreSQL does that without any extra waiting. (Two updates of the same row still wait for each other, as they do at every level.) It watches what the transactions read and write, and stops one of them when the result could go wrong.
 
 ```sql
 create table lifeguard (name text primary key, on_duty boolean);
