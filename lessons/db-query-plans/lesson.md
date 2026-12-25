@@ -1,6 +1,8 @@
 > A **query plan** is the list of steps a database chooses to answer a query: how it reads each table, in what order, and how it joins them.
 
-To see it, put `explain analyze` in front of the query. The output is a tree: each step gets its rows from the steps indented below it.
+SQL says what you want, and the database decides how to get it. When a query is slow, the SQL alone can't tell you why, because two queries that look alike can be run in completely different ways. The plan shows you what the database really did, so you can stop guessing which index might help.
+
+To see it, put `explain analyze` in front of the query. This example has 1,000 authors with 20 books each, and asks for the books of one author:
 
 ```sql
 create table author (id int primary key, name text);
@@ -29,15 +31,17 @@ INSERT 20000
                Rows Removed by Filter: 999
 ```
 
-Read it from the inside out:
+The output is a tree, in which each step gets its rows from the steps that are indented below it. So read it from the inside out:
 
 1. It read all 1,000 authors and kept one.
-2. It put that one in a hash table, which works like a `Map`.
-3. It read all 20,000 books and looked each one up there. Twenty matched. This way of joining is called a **hash join**.
+2. It put that author in a hash table, which works like a `Map`.
+3. It read all 20,000 books and looked up the author of each one in the hash table. Twenty of them matched. This way of joining is called a **hash join**.
 
-Steps 1 and 3 did a lot of work for very little. Look for that first: a step that handles far more rows than the ones it passes on.
+Steps 1 and 3 did a lot of work for very little. That's the first thing to look for: a step that handles far more rows than it passes on.
 
 ## The same query with an index
+
+Now the same tables get an index on the author's name, and one on the column that connects each book to its author:
 
 ```sql
 create table author (id int primary key, name text);
@@ -70,21 +74,31 @@ INSERT 20000
                Index Searches: 1
 ```
 
-Now it finds the author, then that author's books, and touches 21 rows in place of 21,000. The two `Bitmap` steps belong together: the lower one collects from the index where the matching rows are, and the upper one fetches them. A `Nested Loop` runs its second step once for each row of the first. That's ideal for one author. For 100,000 of them a hash join is better, so neither is good or bad by itself. The third kind is a **merge join**, which walks through two inputs that are sorted by the same column, side by side. `loops=` tells you how often a step ran, and `rows=` is the average for each run.
+The database now finds the author first, and then that author's books. It touches 21 rows, where it read 21,000 before. The two `Bitmap` steps belong together: the lower one collects from the index where the matching rows are, and the upper one fetches them.
+
+A `Nested Loop` runs its second step once for each row of the first. For a single author, that's ideal. For 100,000 of them, a hash join is better, so neither is good or bad by itself. The third kind is a **merge join**, which walks through two inputs side by side, both sorted by the same column.
+
+`loops=` tells you how often a step ran, and `rows=` is the average for each run. If a step says `rows=20 loops=5000`, it handled 100,000 rows.
 
 ## When the estimate is wrong
 
-The planner, which other databases call the query optimizer, chooses the steps. It works out a cost for each possible plan and takes the cheapest. For that it has to estimate how many rows each step will give, from statistics it keeps about every table. The number of rows is called the **cardinality**. Plain `explain analyze` shows both numbers, so you can compare them. If it expected 10 rows and got 400,000, it picked its plan for a different situation.
+The **planner**, which other databases call the query optimizer, works out what each possible plan would cost and takes the cheapest. For that, it has to estimate how many rows each step will return, which is called the **cardinality**. It bases the estimate on statistics that it keeps about every table.
 
-- **The statistics are old**, often after a big import. Run `analyze` on the table.
-- **Two columns are correlated**, such as city and country. The planner treats them as unrelated and estimates too low. `create statistics` tells PostgreSQL to look at them together.
+If you run `explain analyze` without the option `costs off`, it shows the estimate next to the actual number. When the planner expected 10 rows and got 400,000, it chose its plan for a situation that didn't exist. There are two usual reasons:
+
+- **The statistics are out of date,** often after a big import. Run `analyze` on the table.
+- **Two columns are related,** such as the city and the country. The planner treats them as independent and estimates too low. `create statistics` tells PostgreSQL to look at them together.
 
 ## A way to go about it
 
-- Look at the slow query with the real values and on data the size of production's. Fifty rows are fast whatever you do.
-- `explain analyze` really runs the query. Put a `delete` or an `update` between `begin` and `rollback`.
-- Add `buffers` to see how much was read from memory and from disk. A query that's slow only the first time was waiting for the disk.
-- Check how often it runs as well. A quick query sent 500 times for one page is slower than one that takes its time.
+1. **Reproduce the slowness.** Use the real values, on data the size of production's. A table with fifty rows is fast whatever you do.
+2. **Run it with `explain analyze`.** Be careful with an `update` or a `delete`, because `analyze` really runs the statement. Put it between `begin` and `rollback`.
+3. **Look for the step that does too much:** many rows read and few passed on, or an estimate that's far off. Either an index is missing, or the query is written so that it [can't use the one that's there](/#/lessons/db-indexes).
+4. **Change one thing, and look at the plan again.** If you change several at once, you don't know which one helped.
+
+The lines that start with `Buffers` show how many pages were found in memory (`hit`) and how many had to be read from outside it (`read`). A query that's slow only the first time was probably waiting for the disk. `explain analyze` prints these lines by default since version 18. Before that, you add the option `buffers`.
+
+Finally, check how often the application sends the query. A quick query that's sent 500 times for one page does more harm than a slow one that's sent once, and no plan will show you that.
 
 ## Explain it
 
