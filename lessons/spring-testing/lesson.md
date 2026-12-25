@@ -184,7 +184,7 @@ class ClubApp {}
 ✓ startsWithNobody()
 ```
 
-The first test passes, although the real application would refuse the second player. JPA holds back new rows until the transaction is about to commit, or a query needs them. This transaction never commits, so the database never saw the rows. Call `flush()` before you check anything that the database should enforce, as the second test does.
+The first test passes, although the real application would refuse the second player. When the ids come from a sequence, as they do here, Hibernate holds back new rows until the transaction is about to commit, or a query needs them. (With an identity column, it inserts each row at `save`, because the database creates the id.) This transaction never commits, so the database never saw the rows. Call `flush()` before you check anything that the database should enforce, as the second test does.
 
 A test like this also can't show you two other things:
 

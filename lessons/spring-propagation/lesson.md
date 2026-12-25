@@ -204,7 +204,7 @@ If the server stops between the commit and the email, the email is lost. When th
 | `NOT_SUPPORTED` | Suspends it and runs without one | Runs without one    |
 | `NEVER`         | Throws an exception              | Runs without one    |
 
-A **savepoint** is a point inside a transaction that you can roll back to without undoing what came before it. Most code needs only the first two settings. `MANDATORY` is useful for a method that must never run on its own, because it fails immediately if the caller forgot the transaction.
+A **savepoint** is a point inside a transaction that you can roll back to without undoing what came before it. `NESTED` works with plain JDBC, but with Spring Data JPA, Spring's transaction manager refuses it by default and throws a `NestedTransactionNotSupportedException`. Most code needs only the first two settings. `MANDATORY` is useful for a method that must never run on its own, because it fails immediately if the caller forgot the transaction.
 
 ## Explain it
 
