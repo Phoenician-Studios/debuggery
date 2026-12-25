@@ -1,6 +1,7 @@
 Next to Ashford: Brook Clay
 Brook to Clay: false
 Clay to Ashford: true
+The grid:
 .##..
 #....
 #..#.

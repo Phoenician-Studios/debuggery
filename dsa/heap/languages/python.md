@@ -1,4 +1,4 @@
-In Python, `heapq` turns an ordinary list into a heap. There's no heap class. You keep a list and only change it through the module's functions.
+In Python, `heapq` turns an ordinary list into a heap. There's no class for it: you keep a list, and change it only through the functions of the module.
 
 ```python
 import heapq
@@ -7,17 +7,18 @@ jobs = [(3, "backup"), (1, "page the doctor"), (2, "send receipt")]
 heapq.heapify(jobs)
 heapq.heappush(jobs, (1, "fire alarm"))
 while jobs:
-    print(*heapq.heappop(jobs))
+    priority, name = heapq.heappop(jobs)
+    print(f"Priority {priority}: {name}")
 ```
 
 ```output
-1 fire alarm
-1 page the doctor
-2 send receipt
-3 backup
+Priority 1: fire alarm
+Priority 1: page the doctor
+Priority 2: send receipt
+Priority 3: backup
 ```
 
-Tuples compare from left to right, so a tie on the priority is settled by the name. If the second part can't be compared, like two dictionaries, a tie raises `TypeError`. Put a counter in between, which also keeps ties in the order they came.
+Tuples are compared from left to right, so when two priorities are equal, the names decide. If the second part can't be compared, as with two dictionaries, a tie raises a `TypeError`. Put a counter in between. It's never equal, and it also keeps ties in the order in which they arrived:
 
 ```python
 import heapq
@@ -27,26 +28,28 @@ order = count()
 tickets = []
 for priority, ticket in [(2, {"id": "a"}), (1, {"id": "b"}), (2, {"id": "c"})]:
     heapq.heappush(tickets, (priority, next(order), ticket))
-print([heapq.heappop(tickets)[2]["id"] for _ in range(3)])
+print("Order:", [heapq.heappop(tickets)[2]["id"] for _ in range(3)])
 ```
 
 ```output
-['b', 'a', 'c']
+Order: ['b', 'a', 'c']
 ```
 
-For a max-heap, older code pushes negative numbers. Since Python 3.14 there are functions for it: `heapify_max`, `heappush_max` and `heappop_max`. For the k largest, `nlargest` does it in one call.
+For the k largest items, `nlargest` does everything in one call. For a max-heap, Python 3.14 added `heapify_max`, `heappush_max` and `heappop_max`. Older code adds negative numbers to a min-heap instead.
 
 ```python
 import heapq
 
 scores = [5, 12, 7, 3, 20, 9]
-print(heapq.nlargest(3, scores))
+print("Three largest:", heapq.nlargest(3, scores))
 
 heapq.heapify_max(scores)
-print(heapq.heappop_max(scores), heapq.heappop_max(scores))
+print("Largest:", heapq.heappop_max(scores))
+print("Next largest:", heapq.heappop_max(scores))
 ```
 
 ```output
-[20, 12, 9]
-20 12
+Three largest: [20, 12, 9]
+Largest: 20
+Next largest: 12
 ```

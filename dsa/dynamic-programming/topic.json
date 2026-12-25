@@ -12,7 +12,7 @@
     "optimal substructure",
     "longest common subsequence"
   ],
-  "minutes": 12,
+  "minutes": 14,
   "problems": [],
   "sizes": [
     {
@@ -43,7 +43,7 @@
     {
       "operation": "The same without keeping answers",
       "costs": ["Up to O(kⁿ)", "Doesn't apply"],
-      "why": "Plain recursion works out the same amounts over and over. A table keeps them by design."
+      "why": "Plain recursion calculates the same amounts over and over again. A table always stores them."
     },
     {
       "operation": "Amounts it works out",

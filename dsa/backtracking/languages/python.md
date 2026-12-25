@@ -1,27 +1,28 @@
-Python has the common cases ready in `itertools`: `combinations`, `permutations` and `product`. Use them when you need every result and have no way to give up early.
+In Python, `itertools` has functions for the common cases: `combinations`, `permutations` and `product`. Use them when you need every result and can't give up early. This example answers the same question as the builds:
 
 ```python
-from itertools import combinations, product
+from itertools import combinations
 
 prices = {"bread": 3, "cheese": 5, "jam": 4, "milk": 2, "tea": 6}
+tried = 0
 for size in range(1, len(prices) + 1):
     for names in combinations(prices, size):
+        tried += 1
         if sum(prices[name] for name in names) == 9:
-            print(*names)
-
-print(len(list(product("abc", repeat=4))))
+            print("Costs 9:", ", ".join(names))
+print("Combinations tried:", tried)
 ```
 
 ```output
-bread tea
-cheese jam
-bread jam milk
-81
+Costs 9: bread, tea
+Costs 9: cheese, jam
+Costs 9: bread, jam, milk
+Combinations tried: 31
 ```
 
-That goes through all 31 combinations, even the ones that are already too expensive after two items. Your own backtracking skips those.
+It tries all 31 combinations, even the ones where two items already cost too much. A search of your own can leave those out.
 
-The bug to watch for is saving the list without copying it. Every answer is then the same list, and it's empty by the time you print it.
+When you write one, the most common bug is to save the list without copying it. This function finds all pairs of three letters, first without a copy and then with one:
 
 ```python
 def pairs(copy):
@@ -40,13 +41,15 @@ def pairs(copy):
     return answers
 
 
-print(pairs(copy=False))
-print(pairs(copy=True))
+print("Without a copy:", pairs(copy=False))
+print("With a copy:", pairs(copy=True))
 ```
 
 ```output
-[[], [], []]
-[['a', 'b'], ['a', 'c'], ['b', 'c']]
+Without a copy: [[], [], []]
+With a copy: [['a', 'b'], ['a', 'c'], ['b', 'c']]
 ```
 
-A generator with `yield` and `yield from` lets the caller stop after the first answer.
+Without the copy, all three answers are the same list, and by the time you print it, every letter has been removed again.
+
+If you may not need every answer, write the search as a generator with `yield` and `yield from`. It only runs until the caller stops asking.

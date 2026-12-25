@@ -50,5 +50,5 @@ void main() {
     IO.println("Next to Ashford: " + String.join(" ", roads.neighbors("Ashford")));
     IO.println("Brook to Clay: " + roads.isConnected("Brook", "Clay"));
     IO.println("Clay to Ashford: " + roads.isConnected("Clay", "Ashford"));
-    IO.println(roads);
+    IO.println("The grid:\n" + roads);
 }

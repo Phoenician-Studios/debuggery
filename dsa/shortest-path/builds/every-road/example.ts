@@ -28,7 +28,8 @@ const roads = [
   { from: 'hill', to: 'valley', cost: -4 },
 ];
 const costs = cheapestFrom('home', places, roads);
-console.log([...costs].map(([place, cost]) => `${place} ${cost}`).join(', '));
+const lines = [...costs].map(([place, cost]) => `${place} ${cost}`);
+console.log(`Battery used: ${lines.join(', ')}`);
 
 try {
   cheapestFrom('home', places, [...roads, { from: 'valley', to: 'hill', cost: 3 }]);

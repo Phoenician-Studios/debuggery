@@ -44,8 +44,8 @@ class Trie {
 const trie = new Trie();
 for (const word of ['cat', 'care', 'card', 'car', 'dog']) trie.add(word);
 
-console.log(`car: ${trie.has('car')}`);
-console.log(`ca: ${trie.has('ca')}`);
+console.log(`Has car: ${trie.has('car')}`);
+console.log(`Has ca: ${trie.has('ca')}`);
 for (const prefix of ['car', 'x']) {
   console.log(`Starting with ${prefix}: ${trie.startingWith(prefix).join(' ') || 'none'}`);
 }

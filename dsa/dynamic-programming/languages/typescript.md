@@ -1,6 +1,6 @@
-A `Map` is the notebook. When the answer depends on two things, join them into one key, because an array or object as a key never matches another one that looks the same.
+In TypeScript, store the answers in a `Map`. When an answer depends on two things, join them into one text key. An array or an object doesn't work as the key, because a `Map` doesn't find another one with the same content.
 
-This finds the length of the **longest common subsequence** of two words: the most letters they share in the same order, whether or not those are side by side.
+This example finds the length of the **longest common subsequence** of two words, which is the largest number of letters that they share in the same order. The letters don't have to be next to each other:
 
 ```ts
 function longestShared(a: string, b: string): number {
@@ -18,30 +18,30 @@ function longestShared(a: string, b: string): number {
   return longest(0, 0);
 }
 
-console.log(longestShared('planets', 'plates'));
+console.log('Letters shared by planets and plates:', longestShared('planets', 'plates'));
 ```
 
 ```output
-5
+Letters shared by planets and plates: 5
 ```
 
-Compare with `undefined`, as above. `if (answer)` treats a stored 0 as missing and works it out again.
+Compare the stored answer with `undefined`, as the example does. `if (answer)` would treat a stored 0 as missing and calculate it again every time.
 
-For a table with rows, don't use `fill` with an array. It puts the same row in every place.
+For a table with rows, don't call `fill` with an array, because it puts the same row in every place. A change in one row then shows up in all of them. `Array.from` creates a new row each time:
 
 ```ts
 const shared = Array(2).fill([0, 0]);
 shared[0][0] = 9;
-console.log(shared);
+console.log('With fill:', shared);
 
 const separate = Array.from({ length: 2 }, () => [0, 0]);
 separate[0][0] = 9;
-console.log(separate);
+console.log('With Array.from:', separate);
 ```
 
 ```output
-[ [ 9, 0 ], [ 9, 0 ] ]
-[ [ 9, 0 ], [ 0, 0 ] ]
+With fill: [ [ 9, 0 ], [ 9, 0 ] ]
+With Array.from: [ [ 9, 0 ], [ 0, 0 ] ]
 ```
 
-A recursion about ten thousand calls deep throws `RangeError`. Use a table for large inputs.
+A recursion that goes about ten thousand calls deep throws a `RangeError`. For inputs that large, use a table.
