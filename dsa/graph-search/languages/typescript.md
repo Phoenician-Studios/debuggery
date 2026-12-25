@@ -1,21 +1,22 @@
-JavaScript has no queue, and `shift()` on a long array is slow. The breadth-first build avoids it: `for...of` over an array keeps going when you push to it during the loop, so the array is the queue. It keeps every item until the end, and for a search that's no more than you've already stored in `cameFrom`.
+JavaScript has no queue, and `shift()` is slow on a long array. The breadth-first build doesn't need it. A `for...of` loop over an array also reaches the items that are pushed during the loop, so the array itself is the queue. It keeps all its items until the end, and that's no more than `cameFrom` stores anyway.
 
-On a grid, there's no map of connections to build. Work out the neighbors from the position. Objects and arrays make poor keys in a `Set`, because two that look the same are still different things. Turn the position into text or a number first.
+On a grid, you don't have to build a map of connections, because you can calculate the neighbors from the position. But don't put the position in a `Set` as an array or an object. Two of them with the same content are still two different things. Turn the position into a text or a number first:
 
 ```ts
 const seen = new Set<unknown>();
 seen.add([1, 2]);
-console.log(seen.has([1, 2]));
-seen.add('1,2');
-console.log(seen.has(`${1},${2}`));
+console.log('As an array:', seen.has([1, 2]));
+
+seen.add(`${1},${2}`);
+console.log('As text:', seen.has(`${1},${2}`));
 ```
 
 ```output
-false
-true
+As an array: false
+As text: true
 ```
 
-For a very deep graph, swap the recursion for an array and `pop`. It visits neighbors in the opposite order, which rarely matters.
+For a very deep graph, replace the recursion with an array, and take the next node with `pop`. This visits the neighbors in the opposite order, which rarely matters. The three dots pass every neighbor to `push` as an argument of its own. For a node with a few hundred thousand neighbors, use a loop instead, because that many arguments overflow the call stack:
 
 ```ts
 const links = new Map([
@@ -30,9 +31,9 @@ while (stack.length > 0) {
   seen.add(node);
   stack.push(...(links.get(node) ?? []));
 }
-console.log([...seen].join(' '));
+console.log('Visited:', [...seen].join(' '));
 ```
 
 ```output
-a c b d
+Visited: a c b d
 ```

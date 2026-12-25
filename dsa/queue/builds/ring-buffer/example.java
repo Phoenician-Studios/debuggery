@@ -46,14 +46,14 @@ class RingQueue<T> {
 void main() {
     var jobs = new RingQueue<String>();
     for (var job : List.of("A", "B", "C", "D")) jobs.enqueue(job);
-    IO.println(jobs.slots());
+    IO.println("Slots: " + jobs.slots());
 
     IO.println("Took " + jobs.dequeue() + " and " + jobs.dequeue());
     jobs.enqueue("E");
-    IO.println(jobs.slots());
+    IO.println("Slots: " + jobs.slots());
 
     jobs.enqueue("F");
     jobs.enqueue("G");
-    IO.println(jobs.slots());
+    IO.println("Slots: " + jobs.slots());
     IO.println("Next is " + jobs.dequeue() + ", " + jobs.length() + " left");
 }

@@ -26,7 +26,7 @@ String spaced(int[] items) {
 void main() {
     int[] scores = {7, 2, 9, 2, 5, 7, 1};
     quicksort(scores, 0, scores.length - 1);
-    IO.println(spaced(scores));
+    IO.println("Sorted: " + spaced(scores));
     quicksort(scores, 0, scores.length - 1);
-    IO.println("Still sorted: " + spaced(scores));
+    IO.println("Sorted again: " + spaced(scores));
 }

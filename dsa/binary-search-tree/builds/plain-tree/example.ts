@@ -70,12 +70,12 @@ function heightOf(node: TreeNode | null): number {
 
 const tree = new SearchTree();
 for (const value of [50, 30, 70, 20, 40, 60]) tree.add(value);
-console.log(tree.values.join(' '));
+console.log(`Values: ${tree.values.join(' ')}`);
 console.log(`Has 40: ${tree.has(40) ? 'yes' : 'no'}, has 45: ${tree.has(45) ? 'yes' : 'no'}`);
 
 tree.remove(50);
-console.log(tree.values.join(' '));
-console.log(`Height ${tree.height}`);
+console.log(`Without 50: ${tree.values.join(' ')}`);
+console.log(`Height: ${tree.height}`);
 
 const sorted = new SearchTree();
 for (let value = 1; value <= 7; value += 1) sorted.add(value);

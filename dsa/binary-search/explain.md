@@ -5,11 +5,11 @@ Answer out loud before you open the points: **what has to be true before you can
 <details>
 <summary>What a good answer covers</summary>
 
-- The list is sorted. More generally, there's a yes-or-no question whose answer changes only once.
-- Each step throws away half of what's left, so it takes O(log n) steps. That's about 20 for a million items.
-- Decide whether `high` is the last candidate or one past it. Mixing the two is the usual bug.
+- The list has to be sorted. More generally, you need a yes-or-no question whose answer changes only once.
+- Each step rules out half of what's left, so it takes O(log n) steps. That's about 20 for a million items.
+- You have to decide whether `high` is the last candidate or the position after it. Mixing the two is the most common bug.
 - Every step has to make the range smaller, or the loop never ends. Test with two items.
-- With repeated items, a plain search finds any one of them. Look for the first that fits instead.
-- If the list isn't sorted, sorting costs O(n log n). For a single search, going through it is cheaper.
+- If several items are equal, a plain search finds any one of them. Search for the first one that fits instead.
+- If the list isn't sorted, sorting it costs O(n log n). For a single search, going through the list is cheaper.
 
 </details>

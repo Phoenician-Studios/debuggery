@@ -1,8 +1,13 @@
-> The **event loop** is how JavaScript handles many things on one thread. It takes the next job from a queue, runs it to the end, and then takes the next one.
+> The **event loop** is the mechanism that lets JavaScript handle many things on one thread. It takes the next job from a queue, runs it to the end, and then takes the next one.
 
-When something finishes later, such as a timer or a request, its callback goes into a queue. It runs once the code that's running now has finished and the call stack is empty.
+This one mechanism explains several things that look unrelated: why a page freezes during a long calculation, why a timer comes late, and why the lines of a program sometimes print in an order that you didn't expect.
 
-There are two queues. Timers, clicks and network events wait in the **task queue**, which many people call the macrotask queue. What comes after an `await` or in a `.then` waits in the **microtask queue**, which is emptied first, every time.
+When something finishes later, such as a timer or a request, its callback is put into a queue. It runs only after the code that's running now has finished and the call stack is empty. There are two queues:
+
+- The **task queue** holds the callbacks of timers, clicks and network events. Many people call it the macrotask queue.
+- The **microtask queue** holds what comes after an `await` or in a `.then`. It's emptied completely before the next task gets its turn.
+
+The numbers in this example show the order in which the lines are printed:
 
 ```ts
 setTimeout(() => console.log('4. timer'), 0);
@@ -27,9 +32,9 @@ console.log('2. end of the script');
 4. timer
 ```
 
-The whole script runs before either queue gets a turn. Then the two microtasks run, in the order they were added. The timer comes last, although it was set first and asked for 0 milliseconds. The number is the shortest it will wait, not a promise to be on time.
+The whole script runs before either queue gets a turn. Then the two microtasks run, in the order in which they were added. The timer comes last, although it was set first and asked for 0 milliseconds. That number is the shortest time it will wait, and it can always be more.
 
-An async function runs like any other until its first `await`. That's why "inside work" came before "end of the script".
+"inside work" was printed before "end of the script", because an async function runs like any other until its first `await`.
 
 ```walkthrough
 event-loop
@@ -37,7 +42,7 @@ event-loop
 
 ## Nothing else runs while your code does
 
-If a function takes 300 milliseconds, the page can't react to a click for 300 milliseconds. Making it `async` doesn't help, because the work still happens in the same place, one thing at a time.
+If a function takes 300 milliseconds, the page can't react to a click for 300 milliseconds. It doesn't help to make the function `async`, because the work still happens on the same thread. Here, a timer is set for 10 milliseconds, and then a loop keeps the thread busy for 60:
 
 ```ts
 const start = performance.now();
@@ -62,7 +67,9 @@ the 10 ms timer had to wait
 
 ## Give others a turn
 
-Split long work into pieces, and let the task queue run between them. An `await` on a finished promise isn't enough: it only goes to the microtask queue, which is emptied before anything else gets a turn.
+If long work has to stay on the thread, split it into pieces, and let the event loop run other tasks between them. How you wait between the pieces matters. An `await` on a promise that has already finished only goes to the microtask queue, and that's emptied before any task gets a turn.
+
+This program adds up a list in two pieces while a click is waiting. It tries both ways of taking a break:
 
 ```ts
 const nextTurn = () => new Promise<void>((resolve) => setTimeout(resolve, 0));
@@ -99,7 +106,9 @@ awaiting a timer
   total so far: 10
 ```
 
-For really heavy work, use a Web Worker. It runs beside the page with an event loop of its own, and the page stays quick however long the work takes. This site runs your code in one.
+With the finished promise, the click had to wait for all of the work. With a timer in between, it was handled after the first piece.
+
+For really heavy work, use a **Web Worker**. It runs on a thread of its own with its own event loop, so the page stays responsive however long the work takes. This site runs your code in one.
 
 ## Explain it
 

@@ -1,11 +1,12 @@
-In Python this is `collections.deque`. `append` adds at the back, `popleft` takes from the front, and both are O(1). A list can do the same with `pop(0)`, but that moves everything that's left.
+In Python, use `collections.deque`. `append` adds at the back, `popleft` takes from the front, and both are O(1). A list can do the same with `pop(0)`, but that moves everything that's left.
 
 ```python
 from collections import deque
 
 jobs = deque(["print", "scan"])
 jobs.append("copy")
-print(jobs.popleft(), "then", jobs[0])
+print("Took:", jobs.popleft())
+print("Next:", jobs[0])
 
 last_three = deque(maxlen=3)
 for reading in [18, 19, 21, 24]:
@@ -14,10 +15,11 @@ print(last_three)
 ```
 
 ```output
-print then scan
+Took: print
+Next: scan
 deque([19, 21, 24], maxlen=3)
 ```
 
-With `maxlen` it drops items from the other end once it's full, which gives you "the last few" for free. Taking from an empty deque raises `IndexError`.
+With a `maxlen`, a full deque drops an item from the other end for each one that you add, so it always holds the last few. Taking from an empty deque raises an `IndexError`.
 
-There are two other queues in the standard library, and both are for passing work along. `queue.Queue` is for threads and `asyncio.Queue` is for coroutines. Give them a `maxsize`, and whoever is adding has to wait when they're full.
+The standard library has two more queues, and both are for passing work along: `queue.Queue` between threads, and `asyncio.Queue` between coroutines. Give them a `maxsize`, and `put` waits while the queue is full.

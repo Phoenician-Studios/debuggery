@@ -1,8 +1,8 @@
-> A **graph** is a set of nodes connected by edges. It describes anything made of relationships, such as people who know each other, pages that link to each other or tasks that depend on other tasks.
+> A **graph** is a set of **nodes** connected by **edges**. It describes anything made of relationships, such as people who know each other, pages that link to each other or tasks that depend on other tasks.
 
-Interview questions rarely say "graph". They say "depends on", "is connected to" or "can reach".
+Interview questions rarely use the word "graph". They ask which tasks have to come first, whether two people are connected, or how many moves a game needs. Once you recognize the graph behind the question, there are two standard ways to walk through it, and they solve most of these problems. Listen for "depends on", "is connected to" and "can reach".
 
-In code, a `Map` from each thing to its neighbors is usually enough. This is called an **adjacency list**.
+In code, a `Map` from each node to its neighbors is usually enough. This is called an **adjacency list**. Here's one for rumors, in which each person has a list of the people they tell:
 
 ```ts
 const tells = new Map([
@@ -19,11 +19,11 @@ console.log(tells.get('Cy'));
 [ 'Dee', 'Ana' ]
 ```
 
-These connections go one way. Ana tells Bo, but Bo doesn't tell Ana. That makes it a **directed** graph. In an **undirected** one every connection goes both ways, so store it under both names.
+These connections go one way. Ana tells Bo, and Bo doesn't tell Ana. That makes it a **directed** graph. In an **undirected** graph, every connection goes both ways, so you store it under both names.
 
 ## Walking through it
 
-Who hears a rumor that starts with Ana? Keep a list of people still to visit and a Set of people you've already reached.
+Who hears a rumor that starts with Ana? Keep a list of the people still to visit, and a Set of the people that you've already reached:
 
 ```ts
 const tells = new Map([
@@ -50,13 +50,13 @@ console.log(toVisit);
 [ 'Ana', 'Bo', 'Cy', 'Dee' ]
 ```
 
-The loop carries on through people who are added while it runs. The Set is what makes it stop: Cy tells Ana, and without the Set you'd go round between them forever. Eli isn't in the answer, because nobody tells Eli.
+The loop also goes through the people who are added while it runs. The Set is what makes it stop. Cy tells Ana, and without the Set, the program would go round between the two forever. Eli isn't in the answer, because nobody tells Eli.
 
 ## Near first, or deep first
 
-That loop takes the person who has waited longest, like a queue. So it reaches everyone one step away, then everyone two steps away, and so on. This is called breadth-first search. Use it when the question says "shortest" or "fewest".
+That loop always takes the person who has been waiting the longest, as a queue does. So it reaches everyone who is one step away, then everyone who is two steps away, and so on. This is called **breadth-first search**, or BFS. It finds the path with the fewest steps, as long as every step counts the same, so use it when a question says "shortest" or "fewest".
 
-Take the newest one instead, like a stack, and you follow one path to its end before trying another. That's depth-first search, and it's easy to write with a function that calls itself.
+If you always take the newest one instead, as a stack does, you follow one path to its end before you try another. That's **depth-first search**, or DFS, and [recursion](/#/lessons/recursion) makes it short to write. This one visits the pages of a small website:
 
 ```ts
 const links = new Map([
@@ -78,11 +78,15 @@ console.log([...visit('home')]);
 [ 'home', 'blog', 'post', 'shop', 'cart' ]
 ```
 
-It went all the way to `post` before it looked at `shop`. Depth-first suits questions about whether something leads back to itself, and what has to come before what. Putting tasks in an order that respects that is called a **topological sort**.
+It went all the way to `post` before it looked at `shop`. Depth-first search suits questions about what has to come before what, and whether a path leads back to itself. Putting tasks in an order in which each one comes after everything it depends on is called a **topological sort**.
+
+Both ways visit each node and each edge once. For V nodes and E edges, that's O(V + E).
 
 ## Finding a cycle
 
-A **cycle** is a path that leads back to where it started. Reaching a place twice doesn't have to mean there is one. Bo and Cy both tell Dee, and nothing goes round. In a directed graph, there's a cycle when you come back to something you're _still in the middle of_, so one Set isn't enough to find it. You need to know which places are on the path you're following right now.
+A **cycle** is a path that leads back to where it started. If tasks depend on each other in a cycle, none of them can ever start, so tools that run tasks have to find it.
+
+Reaching a node twice doesn't prove that there's a cycle. Bo and Cy both tell Dee, and nothing goes round. In a directed graph, there's a cycle only if you come back to a node that you're _still in the middle of_. One Set of visited nodes can't tell you that. You also have to keep track of which nodes are on the path that you're following right now.
 
 ## Explain it
 

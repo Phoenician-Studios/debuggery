@@ -4,7 +4,7 @@
   "depth": "basics",
   "title": "Linked lists",
   "summary": "Items that each know where the next one is.",
-  "minutes": 9,
+  "minutes": 10,
   "problems": ["recent-thumbnails"],
   "builds": [
     {
@@ -20,17 +20,17 @@
     {
       "operation": "Add at the front",
       "costs": ["O(1)", "O(1)"],
-      "why": "One new node and one or two links."
+      "why": "It takes one new node and one or two links."
     },
     {
       "operation": "Add at the end",
       "costs": ["O(1)", "O(1)"],
-      "why": "Only because we keep a link to the last node. Without it you'd walk the whole list."
+      "why": "The list keeps a link to the last node. Without it, you'd have to walk through the whole list."
     },
     {
       "operation": "Remove a node you already have",
       "costs": ["O(n)", "O(1)"],
-      "why": "The node before it has to change, and only a link backwards gets you there directly."
+      "why": "The link in the node before it has to change, and only a link backwards takes you there directly."
     },
     {
       "operation": "Read by position, or find a value",

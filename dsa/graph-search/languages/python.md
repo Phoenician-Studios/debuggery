@@ -1,6 +1,6 @@
 Use `collections.deque` for the queue. `list.pop(0)` works too, but it moves every other item each time.
 
-On a grid, a tuple `(row, column)` makes a good position and goes straight into a set. Check that the position is on the grid. Python won't complain about `grid[-1]`. It reads the last row, and your search wraps around the edge.
+On a grid, a tuple `(row, column)` is a good position, because you can put it in a set. Check that each position is on the grid. `grid[-1]` isn't an error in Python. It's the last row, so without the check, your search would continue on the other side of the grid:
 
 ```python
 grid = ["..#", "...", "#.."]
@@ -12,16 +12,16 @@ def neighbors(row, column):
             yield r, c
 
 
-print(list(neighbors(0, 1)))
-print(grid[-1])
+print("Next to (0, 1):", list(neighbors(0, 1)))
+print("Row -1:", grid[-1])
 ```
 
 ```output
-[(1, 1), (0, 0)]
-#..
+Next to (0, 1): [(1, 1), (0, 0)]
+Row -1: #..
 ```
 
-Python stops at about 1,000 nested calls, so a recursive search fails on a long corridor of a grid that's only 40 by 40. `sys.setrecursionlimit` moves the limit. A list as a stack removes the problem.
+Python stops at about 1,000 nested calls, so a recursive search can already fail on a grid of 40 by 40 squares, if it has one long corridor. `sys.setrecursionlimit` moves that limit. With a list as the stack, there is none:
 
 ```python
 links = {"a": ["b", "c"], "b": ["d"], "c": [], "d": []}
@@ -36,11 +36,11 @@ while stack:
     seen.add(node)
     order.append(node)
     stack.extend(reversed(links[node]))
-print(order)
+print("Visited:", order)
 ```
 
 ```output
-['a', 'b', 'd', 'c']
+Visited: ['a', 'b', 'd', 'c']
 ```
 
-`reversed` keeps the same order as the recursive version. Leave it out if the order doesn't matter.
+`reversed` keeps the order of the recursive version. Leave it out if the order doesn't matter.

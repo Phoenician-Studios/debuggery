@@ -81,14 +81,14 @@ String spaced(List<Integer> values) {
 void main() {
     var tree = new SearchTree();
     for (int value : List.of(50, 30, 70, 20, 40, 60)) tree.add(value);
-    IO.println(spaced(tree.values()));
+    IO.println("Values: " + spaced(tree.values()));
     var has40 = tree.has(40) ? "yes" : "no";
     var has45 = tree.has(45) ? "yes" : "no";
     IO.println("Has 40: " + has40 + ", has 45: " + has45);
 
     tree.remove(50);
-    IO.println(spaced(tree.values()));
-    IO.println("Height " + tree.height());
+    IO.println("Without 50: " + spaced(tree.values()));
+    IO.println("Height: " + tree.height());
 
     var sorted = new SearchTree();
     for (int value = 1; value <= 7; value++) sorted.add(value);

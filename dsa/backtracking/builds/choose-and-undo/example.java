@@ -37,5 +37,7 @@ void main() {
             new Item("jam", 4),
             new Item("milk", 2),
             new Item("tea", 6));
-    for (var way : new Shopping(items).waysToSpend(9)) IO.println(String.join(", ", way));
+    for (var way : new Shopping(items).waysToSpend(9)) {
+        IO.println("Costs 9: " + String.join(", ", way));
+    }
 }

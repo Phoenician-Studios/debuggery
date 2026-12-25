@@ -7,6 +7,6 @@
   "title": "Reading a stack trace",
   "summary": "What an error message tells you, and which line of it to open first.",
   "terms": ["stack trace", "traceback", "error message", "call stack", "exception"],
-  "minutes": 6,
+  "minutes": 7,
   "concepts": ["debugging", "exceptions"]
 }

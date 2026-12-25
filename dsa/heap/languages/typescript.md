@@ -1,6 +1,6 @@
-JavaScript has no heap or priority queue. In an interview, say so and ask whether you can assume one. Many interviewers will let you, and it shows that you know what you'd need.
+JavaScript has no heap or priority queue. If you need one in an interview, say so, and ask whether you can assume that it exists. Many interviewers agree, because the question is usually about using one, and you've shown that you know what you need.
 
-For a short list, sorting is the honest choice. When all the items are known up front, sort them once and walk along.
+For a short list, or when you know all the items in advance, you don't need a heap. Sort them once and go through them in order:
 
 ```ts
 const jobs = [
@@ -16,9 +16,9 @@ console.log(byPriority.map((job) => job.name));
 [ 'page the doctor', 'send receipt', 'backup' ]
 ```
 
-What you shouldn't do is sort again after every add. That costs far more than a heap once the list gets long.
+When items keep arriving, don't sort again after every add. Each sort goes through the whole list, while a heap needs only O(log n) steps.
 
-A useful heap takes a comparator, just like `sort`. Then the same class works for any item, and a max-heap is only a different function. Here's the half that adds items. Taking the top one works like `pop` in the build above, with the comparator in place of `<`.
+A heap is most useful if it takes a comparator, as `sort` does. The same class then works for any type of item, and a max-heap only needs a different function. This is the half that adds items. Taking the top works like `pop` in the first build, with the comparator instead of `<`:
 
 ```ts
 class Heap<T> {
@@ -47,9 +47,9 @@ class Heap<T> {
 
 const longest = new Heap<string>((a, b) => b.length - a.length);
 for (const word of ['fig', 'watermelon', 'pear']) longest.push(word);
-console.log(longest.peek());
+console.log('Longest word:', longest.peek());
 ```
 
 ```output
-watermelon
+Longest word: watermelon
 ```

@@ -1,4 +1,4 @@
-A step isn't always something you can see. Array methods are loops, so `filter` and then `map` goes through the items twice. That's 2n steps, and still O(n).
+In TypeScript, many steps are hidden in array methods, because each of them is a loop. If you call `filter` and then `map`, your code goes through the items twice. This example counts how often the two functions are called for five prices:
 
 ```ts
 let calls = 0;
@@ -14,13 +14,15 @@ const labels = prices
     return `$${price}`;
   });
 
-console.log(labels, calls);
+console.log('Labels:', labels);
+console.log('Function calls:', calls);
 ```
 
 ```output
-[ '$25', '$12', '$40' ] 8
+Labels: [ '$25', '$12', '$40' ]
+Function calls: 8
 ```
 
-So merging two passes into one doesn't change the Big O. Do it if the code gets clearer or if you've measured that it matters.
+That's at most 2n calls, which is still O(n). Merging the two passes into one doesn't change the Big O, so do it only if the code gets clearer, or if you've measured that it matters.
 
-When you do measure, run the code many times first. The engine makes code faster once it has run for a while, so the first run is the slowest.
+When you measure, run the code many times first. The engine compiles code that runs often into a faster version, so the first run is usually the slowest.

@@ -1,7 +1,7 @@
-Adding walks down until it finds an empty place. Every method here calls itself on one side and puts back what it gets, so the link from the parent is updated without any special cases for the root.
+To add a value, walk down until there's an empty place. Each function here calls itself on one side and stores what it gets back, so the link in the parent is always updated, and the root needs no special case.
 
-Removing has three cases. With no children the node goes away. With one child, that child takes its place. With two, copy in the smallest value from the right side, then remove that value from the right side.
+Removing a value has three cases. A node without children goes away. If there's one child, it takes the node's place. If there are two, the node gets the smallest value of its right branch, and that value is then removed from there.
 
-Reading the values in order passes one list along, and each node adds itself to it. If every call returned a list of its own instead, the same values would be copied again at each level. In a deep tree that makes O(n) into O(n²).
+To read the values in order, every call adds to the same list. If each call returned a list of its own instead, the values would be copied again at every level, and in a deep tree that turns O(n) into O(n²).
 
-The last line adds 1 to 7 in order. The tree ends up seven levels deep, because every new value goes to the right of the one before.
+The last line of the output adds 1 to 7 in order. The tree ends up seven levels deep, because every new value goes to the right of the one before.

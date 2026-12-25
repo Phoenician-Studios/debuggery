@@ -6,6 +6,6 @@
   "buildsOn": ["spring-mono-and-flux", "spring-webflux"],
   "title": "Common mistakes with Mono and Flux",
   "summary": "Work that never runs, errors, empty results and lost logins.",
-  "minutes": 7,
+  "minutes": 9,
   "concepts": ["reactive", "exceptions", "resilience"]
 }

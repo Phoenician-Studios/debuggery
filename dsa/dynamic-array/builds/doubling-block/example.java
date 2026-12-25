@@ -61,7 +61,7 @@ void main() {
     }
 
     cities.insert(1, "Leeds");
-    IO.println(cities.get(1) + " " + cities.get(2));
+    IO.println("Position 1: " + cities.get(1) + ", position 2: " + cities.get(2));
     IO.println("Removed " + cities.remove(0) + ", first is now " + cities.get(0));
 
     try {

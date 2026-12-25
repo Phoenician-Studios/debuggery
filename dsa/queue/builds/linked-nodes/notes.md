@@ -1,5 +1,5 @@
-A linked list with a link to each end is already a queue. Add after the last node and take the first one. Take from the head and never from the tail, because the tail doesn't know which node comes before it.
+A linked list with a link to each end is already a queue. You add after the last node and take the first one. The other way round wouldn't work as well, because the last node doesn't know which one comes before it.
 
-Watch the moment the queue becomes empty. If you forget to clear `last` along with `first`, the next item is attached to a node that's no longer in the queue, and it disappears.
+Pay attention to the moment when the queue becomes empty. If you clear `first` and forget `last`, the next item is attached to a node that has already left the queue, and nobody can reach it.
 
-Every add is quick, with no pauses for growing. Each item costs an extra object, and an array-based queue is usually faster overall.
+Every add is fast, because nothing ever has to grow. But each item needs an object of its own, and a queue on an array is usually faster overall.

@@ -1,5 +1,9 @@
 > An **array** is an ordered list of values that you read by position, starting at 0. In JavaScript an array grows as you add to it, and in TypeScript its type says what it holds, such as `number[]`.
 
+Most of the data that you work with comes as a list: search results, messages, the lines of an order. Much of everyday JavaScript consists of taking such a list and turning it into another one, and arrays have a method for nearly every step.
+
+This program keeps the temperatures of a few days. It corrects one, adds another, and reads some of them back:
+
 ```ts
 const degrees: number[] = [18, 21, 19];
 degrees[1] = 22;
@@ -16,11 +20,11 @@ console.log(degrees[10]);
 undefined
 ```
 
-Reading a position that isn't there gives `undefined`, without an error. TypeScript doesn't warn you either, unless `noUncheckedIndexedAccess` is on in its settings. `at(-1)` is the last item.
+`at(-1)` gives you the last item. If you read a position that doesn't exist, you get `undefined` and no error, so a wrong position only shows up later, when something else fails. TypeScript doesn't warn you either, unless the setting `noUncheckedIndexedAccess` is on.
 
 ## map, filter and reduce
 
-These take a function and call it for each item. `map` changes every item, `filter` keeps some of them, and `reduce` combines them all into one value.
+These three take a function and call it for each item. `map` changes every item, `filter` keeps some of them, and `reduce` combines them all into a single value. Here they work on a list of prices, together with three methods that answer a question about the list:
 
 ```ts
 const prices = [4, 12, 30];
@@ -44,11 +48,13 @@ console.log(
 true false
 ```
 
-`find` gives the first match, or `undefined`. The 0 at the end of `reduce` is the starting value. Leave it out and an empty array throws an error.
+`find` returns the first match, or `undefined` if there isn't one. `some` asks whether at least one item fits, and `every` asks whether all of them do.
+
+The 0 at the end of `reduce` is the value that it starts with. Always pass one, because without it, `reduce` throws an error for an empty array. That's a case that you may not think of until a customer opens an empty cart.
 
 ## Part of an array
 
-`slice(start, end)` returns the items from position `start` up to, but not including, `end`.
+`slice(start, end)` returns the items from position `start` up to `end`, without the one at `end`. That's how you split a week into working days and a weekend:
 
 ```ts
 const week = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -63,35 +69,13 @@ console.log(week.slice(-2));
 [ 'Sat', 'Sun' ]
 ```
 
-A range that includes its start and not its end is called **half-open**. It has two advantages. The length is `end - start`, and the next range begins where this one ended: `slice(0, 5)` and `slice(5)` together give every day once.
+A range that includes its start and not its end is called **half-open**, and it has two advantages. Its length is simply `end - start`, and the next range begins where this one ended, so `slice(0, 5)` and `slice(5)` together give you every day exactly once.
 
-Being one position too far or too short is an **off-by-one error**. The usual causes are `<=` where a loop needs `<`, and a 1 added or taken away for a range that didn't need it. Check the first and the last item by hand.
-
-## Two names, one array
-
-`=` never copies an array. Both variables refer to the same one, so a change through one shows up in the other. `[...items]` makes a copy.
-
-```ts
-const monday = ['Ana', 'Bo'];
-const tuesday = monday;
-tuesday.push('Cy');
-console.log(monday);
-
-const wednesday = [...monday];
-wednesday.push('Di');
-console.log(monday);
-```
-
-```output
-[ 'Ana', 'Bo', 'Cy' ]
-[ 'Ana', 'Bo', 'Cy' ]
-```
-
-The copy is shallow: the new array has the same items in it. If those are objects, both arrays still share them. `structuredClone` copies everything.
+Being one position too far or too short is an **off-by-one error**. It usually comes from `<=` where a loop needs `<`, or from adding 1 to the end of a range that didn't need it. When you work with positions, check the first and the last item by hand.
 
 ## Which methods change the array
 
-Because arrays are shared so easily, it matters whether a method changes the array or returns a new one.
+When you assign an array to another variable, or pass it to a function, no array is copied. Both sides refer to the same one, so a change on one side is visible on the other. The lesson on [references](/#/lessons/references) explains that in detail. It's the reason why you should know which methods change the array and which ones return a new one:
 
 | Changes the array            | Returns a new one         |
 | ---------------------------- | ------------------------- |
@@ -99,6 +83,8 @@ Because arrays are shared so easily, it matters whether a method changes the arr
 | `shift`, `unshift`, `splice` | `slice`, `toSpliced`      |
 | `sort`                       | `toSorted`                |
 | `reverse`                    | `toReversed`              |
+
+If the array came from somewhere else, use a method from the right column. The code that gave it to you probably doesn't expect it to change. You can also make a copy first, with `[...items]`, and change that.
 
 ```ts
 const trees = ['oak', 'ash', 'birch'];
@@ -115,11 +101,11 @@ console.log(degrees);
 [ 9, 18, 21 ]
 ```
 
-Without a function, `sort` and `toSorted` compare items as text, and 18 comes before 9. So always give them one for numbers. [Sorting with a comparator](/#/lessons/sorting) explains how to do it right.
+The numbers were sorted with a function that compares two of them. Without it, `sort` and `toSorted` compare the items as text, and 18 comes before 9. [Sorting with a comparator](/#/lessons/sorting) explains how such a function works.
 
 ## Comparing arrays
 
-`===` asks whether both sides refer to the same array. Two arrays with the same items aren't equal by it, so you compare them item by item.
+`===` asks whether both sides refer to the same array. Two arrays with the same items are still two arrays, so to find out whether their contents are equal, you compare them item by item:
 
 ```ts
 const first = [1, 2];

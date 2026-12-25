@@ -15,7 +15,7 @@ void reverseInPlace(List<String> items) {
 void main() {
     var letters = new ArrayList<>(List.of("a", "b", "c", "d"));
     var copy = reversedCopy(letters);
-    IO.println("New list: " + String.join(" ", copy) + ", kept " + copy.size() + " extra");
+    IO.println("New list: " + String.join(" ", copy) + ", room for " + copy.size() + " more items");
     reverseInPlace(letters);
-    IO.println("In place: " + String.join(" ", letters) + ", kept 1 extra");
+    IO.println("In place: " + String.join(" ", letters) + ", room for 1 more item");
 }

@@ -6,7 +6,7 @@
   "buildsOn": ["java-exceptions"],
   "title": "Unit tests with JUnit",
   "summary": "JUnit tests, parameterized tests, and keeping tests isolated from each other.",
-  "minutes": 7,
+  "minutes": 8,
   "concepts": ["testing"],
   "terms": ["JUnit", "parameterized test", "mock", "Mockito", "test isolation"]
 }

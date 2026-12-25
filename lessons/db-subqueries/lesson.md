@@ -1,6 +1,6 @@
 > A **subquery** is a query inside another query. A **common table expression** (CTE) is a subquery with a name, written before the main query with `WITH`.
 
-Some questions take two steps. Which screenings sold more than average? You need the average first, and then the comparison.
+Some questions take two steps. To find out which screenings sold more than average, you need the average first, and then you can compare. You could send two queries and do the comparison in your program, but then the data can change between them, and the rows make the trip to your program for nothing. A subquery does both steps in one statement:
 
 ```sql
 create table film (id int primary key, title text);
@@ -23,11 +23,11 @@ INSERT 3
  12 | 120
 ```
 
-The inner query returns one value, 81.7, so it can stand wherever a value can. `where sold > avg(sold)` isn't allowed, because `where` looks at one row at a time.
+The inner query returns a single value, 81.7, so it can stand wherever a value can. `where sold > avg(sold)` isn't allowed, because `where` looks at one row at a time, and an average needs all of them.
 
-## Is there one?
+## Check whether a match exists
 
-`exists` is true if the subquery finds at least one row. The subquery here uses a column of the outer query, `film.id`, so it's called **correlated**.
+The cinema wants the films that had at least one screening with more than 40 tickets sold. It doesn't need to know which screening, or how many there were. `exists` asks exactly that: it's true if the subquery finds at least one row.
 
 ```sql
 create table film (id int primary key, title text);
@@ -53,11 +53,15 @@ INSERT 3
  The Long Tide
 ```
 
-A join would return "Salt Road" twice, because two of its screenings fit. When you only want to know whether something exists, ask exactly that. The database can stop at the first match.
+The subquery uses a column of the outer query, `film.id`, so it's called a **correlated subquery**. You can read it as a question that's asked for each film.
+
+A join would have returned "Salt Road" twice, because two of its screenings fit. People often repair that with `distinct`, which makes the database produce the duplicates and then remove them. With `exists`, there are none, and the database can stop at the first match.
 
 ## Give the steps names
 
-This finds the average number of tickets for a film, over all its screenings. The tickets have to be added up for each film first. A CTE lets you write the two steps in the order you think of them.
+As a query grows, subqueries inside subqueries become difficult to follow, because you have to read them from the inside out. A CTE lets you write the steps in the order you think of them, and give each one a name that says what it holds.
+
+The cinema wants the number of tickets for each film, and then the average over the films that were shown. In both queries, the tickets have to be added up for each film first, and that step is called `tickets`:
 
 ```sql
 create table film (id int primary key, title text);
@@ -97,16 +101,20 @@ INSERT 3
  122.5
 ```
 
-A CTE exists only for its one statement. It also solves the problem of a join that multiplies rows: add up each table in a CTE of its own, and join the totals.
+This also solves the problem of a [join that multiplies rows](/#/lessons/db-joins): add up each table in a CTE of its own, and join the totals.
 
-Is it slower than a subquery? In PostgreSQL usually not. Since version 12, a CTE that's used once becomes part of the main query when it's planned. One that's used several times is worked out once and kept.
+A CTE exists only for the statement that it belongs to, and nothing is stored. If several queries need the same step, create a **view**, which is a query that the database saves under a name. If a step is expensive and you need its result more than once, a temporary table keeps the rows until your connection ends.
+
+People sometimes avoid CTEs because they've heard that they're slow. In PostgreSQL, that's no longer true for most of them. Since version 12, a CTE that's used once becomes part of the main query when it's planned. One that's used several times is worked out once and kept.
+
+CTEs can do one thing that an ordinary subquery can't. With `with recursive`, a CTE can refer to itself, which lets you follow a tree of unknown depth, such as folders inside folders, or an employee's managers up to the top.
 
 ## Which one to use
 
-- A single value to compare with: a subquery in `where`.
-- Whether there's a match: `exists`, or `not exists`.
-- Columns from both tables: a join.
-- Several steps: CTEs, each with a name that says what it holds.
+- **To compare with a single value,** use a subquery in `where`.
+- **To know whether there's a match,** use `exists` or `not exists`.
+- **To show columns from both tables,** use a join.
+- **For several steps,** use a CTE for each.
 
 ## Explain it
 

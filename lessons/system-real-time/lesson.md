@@ -1,57 +1,75 @@
-> **Real-time updates** are changes that a server passes on to a client as they happen, so that nobody has to reload the page.
+> **Real-time updates** are changes that a server sends to a client as they happen, so that nobody has to reload the page.
 
-An auction house shows the highest bid for each painting. In the last minute, someone bids 900 while your page still says 700. You offer 750 and lose the painting to a bid you never saw.
+An auction site shows the highest bid for each painting. In the last minute, somebody bids $900 while your page still says $700. You offer $750, and lose the painting to a bid that you never saw.
 
-In HTTP the client asks and the server answers. The server knows about the new bid, and it has no way to tell you until you ask. The simplest way around that is to ask again and again, which is called **polling**.
+The reason is how HTTP works: the client sends a request, and the server responds. The server knows about the new bid, and it has no way to tell you until you ask. There are several ways around that. Opening a connection is the easy part of all of them. Most of the work is in what happens when the connection breaks, and when there's more than one server.
+
+## Asking again and again
+
+The simplest way is to ask every few seconds, which is called **polling**. Suppose that 100,000 people watch the same painting, and four new bids arrive in a minute:
 
 ```ts
 const watching = 100_000;
-const bidsAMinute = 4; // on the painting they all watch
+const bidsPerMinute = 4;
 
-for (const everySeconds of [1, 5, 30]) {
-  const requests = Math.round(watching / everySeconds);
-  const useful = Math.min(1, (bidsAMinute * everySeconds) / 60);
-  console.log(
-    `every ${everySeconds} s: ${requests.toLocaleString('en-US')} requests a second,`,
-    `at most ${Math.round(useful * 100)}% find something new, ${everySeconds / 2} s late on average`,
-  );
+for (const interval of [1, 5, 30]) {
+  const requests = Math.round(watching / interval);
+  const useful = Math.min(1, (bidsPerMinute * interval) / 60);
+  console.log(`Ask every ${interval} s`);
+  console.log(`  Requests per second: ${requests.toLocaleString('en-US')}`);
+  console.log(`  Responses with a new bid: at most ${Math.round(useful * 100)}%`);
+  console.log(`  Average delay: ${interval / 2} s`);
 }
 ```
 
 ```output
-every 1 s: 100,000 requests a second, at most 7% find something new, 0.5 s late on average
-every 5 s: 20,000 requests a second, at most 33% find something new, 2.5 s late on average
-every 30 s: 3,333 requests a second, at most 100% find something new, 15 s late on average
+Ask every 1 s
+  Requests per second: 100,000
+  Responses with a new bid: at most 7%
+  Average delay: 0.5 s
+Ask every 5 s
+  Requests per second: 20,000
+  Responses with a new bid: at most 33%
+  Average delay: 2.5 s
+Ask every 30 s
+  Requests per second: 3,333
+  Responses with a new bid: at most 100%
+  Average delay: 15 s
 ```
 
-You choose between late and wasteful. For a parcel that moves twice a day, asking every few minutes is fine, and it needs nothing new on the server. For the last minute of an auction, none of these is good.
+If you ask often, most requests bring nothing new. If you ask rarely, the page is late. For a parcel that moves twice a day, asking every few minutes is fine, and the server needs nothing special for it. For the last minute of an auction, none of these is good enough.
 
-## Let the server speak first
+## Three ways for the server to send first
 
-There are three common ways. All of them keep a request or a connection open, so that the server can use it when something happens.
+All of them keep a request or a connection open, so that the server can use it when something happens:
 
-- **Long polling.** The client asks, and the server doesn't answer until there's news or about 30 seconds have passed. Then the client asks again right away. It's plain HTTP and works everywhere, but every message costs a whole request, and news that comes between two requests has to wait for the next one.
-- **Server-sent events** (SSE). The client asks once, and the server keeps adding messages to one answer that never ends. It goes one way, from the server to the client. The browser's `EventSource` connects again by itself after a break, and tells the server which message it saw last, if the messages have ids.
-- **WebSocket.** The connection starts as an HTTP request and then changes to a protocol of its own, in which both sides can send at any time. It's the one to choose when the client talks a lot too, as in a chat, a game or a shared document. Connecting again, and finding out what you missed, is up to you.
+- **Long polling.** The client sends a request, and the server doesn't respond until there's news or about 30 seconds have passed. Then the client asks again right away. It's ordinary HTTP and works everywhere. Every message costs a whole request, though, and news that arrives between two requests has to wait for the next one.
+- **Server-sent events** (SSE). The client sends one request, and the server keeps adding messages to a response that doesn't end. Messages only go from the server to the client. The browser's `EventSource` reconnects by itself after a break. If the messages have ids, it also tells the server which one it received last.
+- **WebSocket.** The connection starts as an HTTP request and then switches to a protocol of its own, in which both sides can send at any time. Choose it when the client sends a lot too, as in a chat, a game or a shared document. Reconnecting, and finding out what you missed, is up to you.
 
-For the auction, bids can go up as ordinary requests, and only the highest bid has to come down. SSE is enough. With WebSockets, you'd have to write by hand what it already does, such as connecting again.
+In the auction, people can place their bids with ordinary requests, and only the highest bid has to come back. SSE is enough for that. With WebSockets, you'd have to write what SSE already does, such as reconnecting.
 
-## A connection ends
+## When the connection breaks
 
-Phones change from Wi-Fi to mobile data, laptops sleep, and every release restarts the servers. A message sent in that moment goes nowhere, and no error appears on the page.
+Phones switch from Wi-Fi to mobile data, laptops go to sleep, and every release restarts the servers. A message that's sent in that moment is lost, and the page shows no error.
 
-So don't treat the open connection as the place where messages are kept. Store them, number them, and let a client that comes back say which one it saw last.
+So the connection can't be the only place where a message exists. Store the messages, number them, and let a client that comes back say which one it received last. Here, a phone loses its connection during two bids:
 
 ```ts
-const stored: { id: number; bid: number }[] = [];
+interface Message {
+  id: number;
+  bid: number;
+}
+
+const stored: Message[] = [];
+const shown: number[] = [];
 let isConnected = true;
-const seen: number[] = [];
 let lastId = 0;
 
-function receive({ id, bid }: { id: number; bid: number }) {
-  if (id <= lastId) return; // a copy
+function receive({ id, bid }: Message) {
+  if (id <= lastId) return; // it's here already
   lastId = id;
-  seen.push(bid);
+  shown.push(bid);
 }
 
 function placeBid(bid: number) {
@@ -61,70 +79,74 @@ function placeBid(bid: number) {
 }
 
 placeBid(700);
-isConnected = false; // the train enters a tunnel
+isConnected = false;
 placeBid(800);
 placeBid(900);
 isConnected = true;
-placeBid(950);
-console.log('only what was sent live:', seen);
 
-// The same again, but coming back starts with a question.
-seen.length = 0;
-lastId = 1;
-for (const message of stored.filter(({ id }) => id > lastId)) receive(message);
-console.log('after asking for what came after 1:', seen);
+const missed = stored.filter(({ id }) => id > lastId);
+console.log('Shown after reconnecting:', shown);
+
+missed.forEach(receive);
+console.log('Shown after asking for what it missed:', shown);
 ```
 
 ```output
-only what was sent live: [ 700, 950 ]
-after asking for what came after 1: [ 800, 900, 950 ]
+Shown after reconnecting: [ 700 ]
+Shown after asking for what it missed: [ 700, 800, 900 ]
 ```
 
-With SSE the browser sends that number in the `Last-Event-ID` header. With WebSockets you send it yourself, in the first message. If only the latest value matters, as with a highest bid, you can skip the history and send the current value to everyone who connects.
+With SSE, the browser sends the number in the `Last-Event-ID` header when it reconnects. With WebSockets, you send it yourself in the first message. If only the latest value matters, as with the highest bid, you can leave out the history and send the current value to everyone who connects.
 
-A connection can also die without either side noticing. That's why both send a small message every 30 seconds or so, called a **heartbeat**, and close the connection when none arrives. It also stops proxies from closing a quiet connection, which many do after a minute.
+A connection can also break without either side noticing. So both sides send a small message every 30 seconds or so, which is called a **heartbeat**, and close the connection when none arrives. That also keeps proxies from closing a quiet connection, which many of them do after a minute.
 
-## The connection is on one server
+## When there are several servers
 
-With one server, a list of connections in its memory is enough. With two, the bid can arrive at the one that doesn't know you.
+Each connection is open to one server. With two servers, a bid can arrive at one that has no connection to you:
 
 ```ts
-type Server = { name: string; connected: string[] };
+interface Server {
+  name: string;
+  connected: string[];
+}
+
 const servers: [Server, Server] = [
-  { name: 'server 1', connected: ['Ana', 'Raj'] },
-  { name: 'server 2', connected: ['Mia'] },
+  { name: 'Server 1', connected: ['Ana', 'Raj'] },
+  { name: 'Server 2', connected: ['Mia'] },
 ];
 
-const tellMine = ({ name, connected }: Server, bid: number) =>
-  console.log(`${name} tells ${connected.join(' and ')}: ${bid}`);
+const notify = ({ name, connected }: Server) =>
+  console.log(`  ${name} tells ${connected.join(' and ')}`);
 
-console.log('The bid reaches server 1, which tells its own:');
-tellMine(servers[0], 900);
+console.log('Server 1 gets the bid and tells its own clients:');
+notify(servers[0]);
 
-console.log('Server 1 publishes it, and every server hears it:');
-for (const subscriber of servers) tellMine(subscriber, 900);
+console.log('Server 1 publishes the bid to all servers:');
+servers.forEach(notify);
 ```
 
 ```output
-The bid reaches server 1, which tells its own:
-server 1 tells Ana and Raj: 900
-Server 1 publishes it, and every server hears it:
-server 1 tells Ana and Raj: 900
-server 2 tells Mia: 900
+Server 1 gets the bid and tells its own clients:
+  Server 1 tells Ana and Raj
+Server 1 publishes the bid to all servers:
+  Server 1 tells Ana and Raj
+  Server 2 tells Mia
 ```
 
-The part in the middle that every server listens to is **publish/subscribe**, or pub/sub. Redis has it, and so do most message brokers. When a message is for one person, you can also keep a table of who is connected to which server, and send it only there. That saves work when there are many servers, but the table is wrong for a moment whenever someone reconnects.
+In the first case, Mia never hears about the bid. The part that passes a message on to every server is called **publish/subscribe**, or pub/sub. Redis offers it, and so do most message brokers.
 
-## What to weigh up
+When a message is for one person, you can also keep a table that says which server they're connected to, and send the message only there. That saves work when there are many servers. The table is wrong for a moment whenever somebody reconnects, so the client still needs a way to ask for what it missed.
 
-- **How late can it be?** If a minute is fine, poll. It's the easiest to build, to cache and to debug.
-- **Does the client talk back?** If it only listens, use SSE. If it sends all the time, use WebSockets.
-- **How many connections stay open?** A server can hold tens of thousands of quiet ones, but each takes memory, and the load balancer has to be told not to cut them off. Spread them by the number of open connections, and not in turn.
-- **What happens at a release?** Everybody on that server is cut off at once and connects again at once. Restart a few servers at a time, and let clients wait a random moment first, as with [retries](/#/lessons/system-retries).
-- **Who may listen?** Check who's asking when the connection opens. For WebSockets, also check the `Origin` header, because other sites can open one too, and the browser may send your visitor's cookies along. That attack is called cross-site WebSocket hijacking. `EventSource` can't add an `Authorization` header, so SSE usually relies on a cookie.
-- **How many tabs?** Over HTTP/1.1 a browser opens only six connections to one site, counting all its tabs. With SSE, a seventh tab waits until one of the others closes. HTTP/2 doesn't have that limit.
+## Trade-offs
 
-**Try it:** in the second example, let `receive` ignore the numbers and send the stored messages twice. What does the page show now?
+- **How late a change may be.** If a minute is fine, use polling. It's the easiest to build, to cache and to debug.
+- **Who sends.** If the client only listens, use SSE. If it sends all the time, use WebSockets.
+- **How many connections stay open.** One server can hold tens of thousands of quiet ones, and each of them takes memory. Let the load balancer choose the server with the fewest open connections, because with round robin a server that has just restarted stays almost empty.
+- **What a release does.** Everybody on that server loses the connection at the same moment, and reconnects at the same moment. Restart a few servers at a time, and let the clients wait for a random time first, as with [retries](/#/lessons/system-retries).
+- **Who may listen.** Check who's asking when the connection opens. For WebSockets, check the `Origin` header as well. Another site can open a connection to your server, and the browser may send your visitor's cookies along, which is called **cross-site WebSocket hijacking**. `EventSource` can't send an `Authorization` header, so SSE usually relies on a cookie.
+- **How many tabs people open.** Over HTTP/1.1, a browser opens at most six connections to a site, for all tabs together. With SSE, the seventh tab waits until another one closes. HTTP/2 allows far more, usually 100.
+
+**Try it:** in the second example, remove the first line of `receive`, and call `missed.forEach(receive)` twice. What does the page show now?
 
 ## Explain it
 
@@ -133,10 +155,10 @@ Answer out loud before you open the points: **a page has to show changes as they
 <details>
 <summary>What a good answer covers</summary>
 
-- Start with how late a change can be and who sends. Polling is fine when late is fine.
+- Start with how late a change may be, and who sends. Polling is fine when late is fine.
 - SSE goes one way over ordinary HTTP, and the browser reconnects by itself.
 - WebSockets go both ways, and reconnecting and catching up are your job.
-- Long polling works where the others don't, at the cost of a request for each message.
+- Long polling works everywhere, at the cost of a request for each message.
 - Messages are stored and numbered, so a client that comes back asks for what it missed.
 - With several servers, pub/sub brings the message to the one that holds the connection.
 

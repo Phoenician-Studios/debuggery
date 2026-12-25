@@ -1,228 +1,348 @@
-> **Dependency injection** is a design pattern in which an object receives the objects it depends on from outside, usually through its constructor, instead of creating them or looking them up itself.
+> **Dependency injection** is a design pattern in which a class receives the objects it depends on from an external source, typically through its constructor, rather than creating or locating them itself.
 
-The objects a class needs to do its work are its dependencies. A trip planner that looks at the forecast depends on a weather service.
+The objects that a class relies on to do its work are called its dependencies. How a class obtains them can look like a minor detail, but it determines whether you can test that class on its own, and how much code has to change when a dependency is replaced.
 
-The pattern works without a framework. This is plain Java:
+The drawback of creating them inside the class is easy to overlook, because the code can work perfectly well in production. It often becomes visible only when you write the first test.
 
-```java
-class PlainPlanner {
+## A test that depends on the weather
+
+`TripPlanner` looks up the forecast for a city and suggests what to pack. The rule takes one line, and the test checks that it recommends an umbrella when it rains.
+
+```java WeatherService.java
+public interface WeatherService {
+    String forecast(String city);
+}
+```
+
+```java LiveWeather.java
+public class LiveWeather implements WeatherService {
+    @Override
+    public String forecast(String city) {
+        return "sun"; // stands in for a call to a weather API
+    }
+}
+```
+
+```java TripPlanner.java
+public class TripPlanner {
+    private final WeatherService weather;
+
+    public TripPlanner() {
+        this.weather = new LiveWeather();
+    }
+
+    public String plan(String city) {
+        return weather.forecast(city).equals("rain") ? "Pack an umbrella" : "Pack sunscreen";
+    }
+}
+```
+
+```java TripPlannerTest.java
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+class TripPlannerTest {
+    @Test
+    void suggestsAnUmbrellaInTheRain() {
+        var planner = new TripPlanner();
+        assertEquals("Pack an umbrella", planner.plan("Lisbon"));
+    }
+}
+```
+
+```output
+✗ suggestsAnUmbrellaInTheRain()
+    expected: <Pack an umbrella> but was: <Pack sunscreen>
+```
+
+The rule is correct, and the test still fails, because it happens to be sunny in Lisbon. The planner creates its own `LiveWeather`, so the test has no way to ask for rain. With a real weather API behind it, the result would change from day to day, and an outage would break the test as well.
+
+How much one class relies on the details of another is called **coupling**. `TripPlanner` is tightly coupled to `LiveWeather`, and declaring the field as an interface doesn't change that, because the constructor still decides which class to create. Switching to another weather provider would also mean editing the planner, although its job is only to suggest what to pack.
+
+## Injecting the dependency
+
+The fix is a small change to the constructor. Instead of creating a `WeatherService`, the planner receives one.
+
+```java TripPlanner.java
+public class TripPlanner {
+    private final WeatherService weather;
+
+    public TripPlanner(WeatherService weather) {
+        this.weather = weather;
+    }
+
+    public String plan(String city) {
+        return weather.forecast(city).equals("rain") ? "Pack an umbrella" : "Pack sunscreen";
+    }
+}
+```
+
+```java TripPlannerTest.java
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import org.junit.jupiter.api.Test;
+
+class TripPlannerTest {
+    @Test
+    void suggestsAnUmbrellaInTheRain() {
+        var planner = new TripPlanner(city -> "rain");
+        assertEquals("Pack an umbrella", planner.plan("Lisbon"));
+    }
+
+    @Test
+    void suggestsSunscreenOtherwise() {
+        var planner = new TripPlanner(city -> "sun");
+        assertEquals("Pack sunscreen", planner.plan("Lisbon"));
+    }
+}
+```
+
+```java hidden
+interface WeatherService {
+    String forecast(String city);
+}
+```
+
+```output
+✓ suggestsAnUmbrellaInTheRain()
+✓ suggestsSunscreenOtherwise()
+```
+
+`WeatherService` has a single method, so the test can implement it with a lambda, and `city -> "rain"` is a forecast that never changes. Neither the planner nor its test mentions `LiveWeather` any more. The application passes it in with `new TripPlanner(new LiveWeather())`, and changing the provider only affects that line.
+
+Dependency injection is often associated with Spring, but as this example shows, the pattern itself doesn't need a framework.
+
+## What it costs
+
+Dependency injection moves a decision out of the class, and that decision then has to be made somewhere else:
+
+- **Something has to do the wiring.** Part of the application has to create every object in the right order and pass it to the others. That takes a few lines in a small program, and a lot of repetitive code in one with hundreds of services.
+- **The code is harder to follow.** A constructor that accepts an interface doesn't tell you which implementation arrives at run time, so you have to find the place where that's decided.
+- **It's easy to overuse.** Inject objects that do work you may want to replace, such as services and clients, and create data such as an order or a date range with `new`. You don't need an interface for every class either, because passing in a concrete class is still dependency injection. Add one when there's a second implementation, or to keep a detail such as the payment provider out of the class that uses it.
+
+## How Spring does the wiring
+
+Spring takes over the first of those costs. You mark your classes, and it creates the objects and connects them. Giving that responsibility to a framework is called **inversion of control**, because the framework now decides when your objects are created and when your code is called. Dependency injection is one form of it.
+
+The part of Spring that does this is a container called the **application context** (`ApplicationContext`), and an object that it creates and manages is called a **bean**. When the application starts, the container:
+
+1. looks for classes marked as components, in the package of the main class and the packages below it. This is called **component scanning**.
+2. works out which beans each constructor needs, and creates those first.
+3. calls the constructor and passes them in.
+
+In a Spring application, the two classes only need an annotation. `WeatherService` stays as it was:
+
+```java LiveWeather.java
+import org.springframework.stereotype.Service;
+
+@Service
+public class LiveWeather implements WeatherService {
+    @Override
+    public String forecast(String city) {
+        return "sun"; // stands in for a call to a weather API
+    }
+}
+```
+
+```java TripPlanner.java
+import org.springframework.stereotype.Service;
+
+@Service
+public class TripPlanner {
+    private final WeatherService weather;
+
+    public TripPlanner(WeatherService weather) {
+        this.weather = weather;
+    }
+
+    public String plan(String city) {
+        return weather.forecast(city).equals("rain") ? "Pack an umbrella" : "Pack sunscreen";
+    }
+}
+```
+
+```java hidden
+import callers.Calls;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+class PlannerApp {
     static void main(String[] args) {
-        var planner = new TripPlanner(new LiveWeather());
-        IO.println(planner.plan("Lisbon"));
-
-        var inTheRain = new TripPlanner(city -> "rain");
-        IO.println(inTheRain.plan("Lisbon"));
+        try (var app = SpringApplication.run(PlannerApp.class, args)) {
+            var planner = app.getBean(TripPlanner.class);
+            Calls.show("planner.plan(\"Lisbon\")", () -> planner.plan("Lisbon"));
+        }
     }
 }
 
 interface WeatherService {
     String forecast(String city);
 }
-
-class LiveWeather implements WeatherService {
-    public String forecast(String city) {
-        return "sun"; // a real one would call a weather API
-    }
-}
-
-class TripPlanner {
-    private final WeatherService weather;
-
-    TripPlanner(WeatherService weather) {
-        this.weather = weather;
-    }
-
-    String plan(String city) {
-        return weather.forecast(city).equals("rain") ? "Pack an umbrella" : "Pack sunscreen";
-    }
-}
 ```
 
 ```output
-Pack sunscreen
-Pack an umbrella
+Call: planner.plan("Lisbon")
+  Returned: Pack sunscreen
 ```
 
-`TripPlanner` knows the interface and nothing about who implements it. If it called `new LiveWeather()` itself, it would be tied to that one class: a test would call the real weather API, and changing the provider would mean editing the planner. How much one class depends on the details of another is called coupling. Dependency injection keeps it loose.
+Apart from `@Service`, `TripPlanner` is the same class as before, and its tests still run without Spring. The container sees that its constructor takes a `WeatherService`, finds the one bean that implements it, and passes it in. A controller that needs the planner receives it in the same way.
 
-## Who does the wiring
+`@Component` is the general annotation for a bean. `@Service`, `@Repository` and `@RestController` build on it, and also tell the reader what the class is for. You can't annotate a class that comes from a library, so for one of those you write a method marked `@Bean` in a `@Configuration` class, and the object it returns becomes the bean.
 
-In that example, `main` creates the objects and connects them. In a Spring application, Spring does it. Handing that job to a framework is called inversion of control: the framework decides when your objects are created and when your code is called. Dependency injection is one form of it.
-
-The part of Spring that does this is a container called the application context (`ApplicationContext`). An object it creates and manages is called a bean. When the application starts, the container:
-
-1. looks for classes marked as components, in the package of the main class and the packages below it. This is component scanning.
-2. works out which beans each constructor needs, and creates those first.
-3. calls the constructor and passes them in.
-
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.stereotype.Service;
-
-@SpringBootApplication
-class PlannerApp {
-    static void main(String[] args) {
-        try (var app = SpringApplication.run(PlannerApp.class, args)) {
-            IO.println(app.getBean(TripPlanner.class).plan("Lisbon"));
-        }
-    }
-}
-
-@Service
-class WeatherService {
-    String forecast(String city) {
-        return "sunny in " + city;
-    }
-}
-
-@Service
-class TripPlanner {
-    private final WeatherService weather;
-
-    TripPlanner(WeatherService weather) {
-        this.weather = weather;
-    }
-
-    String plan(String city) {
-        return "Pack light, it's " + weather.forecast(city);
-    }
-}
-```
-
-```output
-Pack light, it's sunny in Lisbon
-```
-
-Nobody calls `new TripPlanner(...)` here. The container sees one constructor that takes a `WeatherService`, and passes in the bean of that type.
-
-`@Component` is the general annotation. `@Service`, `@Repository` and `@RestController` build on it and also say what the class is for. You can't annotate a class from a library, so for one of those you write a method marked `@Bean` in a `@Configuration` class, and the object it returns becomes the bean.
+This convenience has a price of its own. The compiler reports a missing argument to `new`, but a missing bean is only discovered when the application starts. A [test that starts the whole application](/#/lessons/spring-testing) finds such a mistake before you deploy.
 
 ## Constructor or field injection
 
-There are two common ways to receive a dependency. With constructor injection it's a parameter, as above. With field injection you put `@Autowired` on a field, and Spring sets it after creating the object. Prefer the constructor:
+So far, every dependency has arrived through the constructor, which is called **constructor injection**. Spring can also set a field directly if you annotate it with `@Autowired`, which is called **field injection**. You'll see it in many codebases because it takes less code, but the constructor is the better default:
 
-- The field can be `final`, and the object is never without what it needs.
-- A test can create it with `new TripPlanner(fakeWeather)`, without starting Spring.
-- The dependencies are easy to see. A constructor with nine parameters is a sign that the class does too much.
+- The field can be `final`, and the object never exists without what it needs. With field injection, Spring only sets the field after it has created the object.
+- A test can call `new TripPlanner(city -> "rain")`, whereas a private field has to be set by Spring or through reflection.
+- The dependencies are visible in one place. A constructor with nine parameters is a clear sign that a class has too many responsibilities, whereas nine annotated fields are easy to overlook.
 
-A class with a single constructor doesn't need `@Autowired` at all.
+If a class has a single constructor, it doesn't need `@Autowired` at all.
 
-## Two beans of the same type
+## When two beans match
 
-Spring chooses a bean by its type. If two beans fit, you have to say which one you want. `@Primary` on a class makes it the default, and `@Qualifier` on a parameter asks for one bean by name. The name is the class name with a small first letter, unless you give it another.
+Spring chooses a bean by its type, so when two beans fit, it needs more information. `@Primary` on a class makes it the default, and `@Qualifier` on a parameter asks for a specific bean by its name. Unless you give the bean another name, that's the class name with a lowercase first letter.
 
-```java
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+In this example, an airport sends its passengers most alerts by email, and urgent ones by text message:
+
+```java Channel.java
+public interface Channel {
+    void send(String text);
+}
+```
+
+```java Email.java
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
+
+@Primary
+@Component
+public class Email implements Channel {
+    @Override
+    public void send(String text) {
+        IO.println("email: " + text); // stands in for an email service
+    }
+}
+```
+
+```java Sms.java
+import org.springframework.stereotype.Component;
+
+@Component
+public class Sms implements Channel {
+    @Override
+    public void send(String text) {
+        IO.println("sms: " + text); // stands in for a phone company's API
+    }
+}
+```
+
+```java Alerts.java
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
+
+@Service
+public class Alerts {
+    private final Channel usual;
+    private final Channel urgent;
+
+    public Alerts(Channel usual, @Qualifier("sms") Channel urgent) {
+        this.usual = usual;
+        this.urgent = urgent;
+    }
+
+    public void send(String text) {
+        usual.send(text);
+    }
+
+    public void sendUrgent(String text) {
+        urgent.send(text);
+    }
+}
+```
+
+```java hidden
+import callers.Calls;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 class AlertsApp {
     static void main(String[] args) {
         try (var app = SpringApplication.run(AlertsApp.class, args)) {
             var alerts = app.getBean(Alerts.class);
-            alerts.send("Gate changed");
-            alerts.sendUrgent("Last call");
+            Calls.show("alerts.send(\"Gate changed\")", () -> alerts.send("Gate changed"));
+            Calls.show("alerts.sendUrgent(\"Last call\")", () -> alerts.sendUrgent("Last call"));
         }
-    }
-}
-
-interface Channel {
-    void send(String text);
-}
-
-@Primary
-@Component
-class Email implements Channel {
-    public void send(String text) {
-        IO.println("email: " + text);
-    }
-}
-
-@Component
-class Sms implements Channel {
-    public void send(String text) {
-        IO.println("sms: " + text);
-    }
-}
-
-@Service
-class Alerts {
-    private final Channel usual;
-    private final Channel urgent;
-
-    Alerts(Channel usual, @Qualifier("sms") Channel urgent) {
-        this.usual = usual;
-        this.urgent = urgent;
-    }
-
-    void send(String text) {
-        usual.send(text);
-    }
-
-    void sendUrgent(String text) {
-        urgent.send(text);
     }
 }
 ```
 
 ```output
-email: Gate changed
-sms: Last call
+Call: alerts.send("Gate changed")
+  Printed: email: Gate changed
+Call: alerts.sendUrgent("Last call")
+  Printed: sms: Last call
 ```
 
-Without either annotation, Spring tries the parameter's name: `Channel sms` would get the bean called `sms`. If that doesn't match either, the application doesn't start, and the error lists the beans it found. To get every implementation, ask for a `List<Channel>`.
+`Alerts` receives the default, `Email`, for its first parameter and asks for `Sms` by name for the second. Without either annotation, Spring falls back to the name of the parameter, so `Channel sms` would receive the bean called `sms`. If that doesn't match either, the application doesn't start, and the error lists the beans it found. When you need every implementation, ask for a `List<Channel>`.
 
-## Singleton scope
+## Beans are shared between requests
 
-A bean's scope decides how many objects the container creates and how long they live. The default is singleton: one object for each bean in the application context, shared by everything that asks for it. Other scopes exist, such as prototype, which creates a new object each time one is asked for.
+A bean's **scope** decides how many objects the container creates and how long they live. The default is **singleton**: the application context creates one object for each bean and shares it with everything that asks for it. Other scopes exist, such as prototype, which creates a new object each time one is asked for.
 
-A web application handles many requests at once, on different threads, and they all use the same singleton. So a field that holds something about one request is shared by all of them.
+Sharing is efficient, but it leads to a kind of bug that's hard to find in testing. A web application handles many requests at once, on different threads, and they all use the same singleton. A field that holds something about one request is therefore shared with the others.
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+This service keeps a name in a field. Two requests use it at the same moment, one for Ines and one for Tom:
+
+```java Greeter.java
 import org.springframework.stereotype.Service;
 
-@SpringBootApplication
-class GreeterApp {
-    static void main(String[] args) {
-        try (var app = SpringApplication.run(GreeterApp.class, args)) {
-            var forOneRequest = app.getBean(Greeter.class);
-            var forAnother = app.getBean(Greeter.class);
-            forOneRequest.name = "Ines";
-            forAnother.name = "Tom";
-            IO.println(forOneRequest.greet());
-        }
-    }
-}
-
 @Service
-class Greeter {
-    String name;
+public class Greeter {
+    private String name;
 
-    String greet() {
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String greet() {
         return "Hello, " + name;
     }
 }
 ```
 
-```output
-Hello, Tom
+```java hidden
+import callers.Calls;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+
+@SpringBootApplication
+class GreeterApp {
+    static void main(String[] args) {
+        try (var app = SpringApplication.run(GreeterApp.class, args)) {
+            var forInes = app.getBean(Greeter.class);
+            var forTom = app.getBean(Greeter.class);
+            Calls.show("greeter.setName(\"Ines\"), for request 1", () -> forInes.setName("Ines"));
+            Calls.show("greeter.setName(\"Tom\"), for request 2", () -> forTom.setName("Tom"));
+            Calls.show("greeter.greet(), for request 1", () -> forInes.greet());
+        }
+    }
+}
 ```
 
-Ines gets Tom's greeting. Spring doesn't make a singleton safe to use from several threads. You do, by keeping it stateless: pass the name as a parameter, and use fields only for dependencies and for settings that never change.
+```output
+Call: greeter.setName("Ines"), for request 1
+Call: greeter.setName("Tom"), for request 2
+Call: greeter.greet(), for request 1
+  Returned: Hello, Tom
+```
 
-## What it costs
-
-- **The wiring is harder to follow.** A constructor that takes an interface doesn't tell you which class arrives. You have to look for the implementations and their annotations.
-- **Mistakes show up later.** The compiler catches a missing argument to `new`. A missing bean is only found when the application starts, which is one reason to have a test that starts it.
-- **Not every object should be a bean.** Services, repositories and clients are good candidates. Create data, such as an order or a date range, with `new`.
-- **You don't need an interface for every class.** Injecting a class directly is still dependency injection. Add the interface when there's a second implementation, or when you want to keep a detail such as a payment provider out of the class that uses it.
+Ines receives Tom's greeting, because the second request replaced the name before the first one used it. When requests arrive one at a time, every greeting is right, which is why such bugs often reach production. Spring doesn't make a singleton safe to use from several threads, so that remains your responsibility. The usual solution is to keep the bean stateless: pass the name as a parameter, and use fields only for dependencies and for settings that never change.
 
 ## Explain it
 
@@ -231,10 +351,10 @@ Answer out loud before you open the points: **what is dependency injection, and 
 <details>
 <summary>What a good answer covers</summary>
 
-- An object receives its dependencies from outside instead of creating them.
-- That loosens the coupling: you can change an implementation, or use a fake in a test, without editing the class.
+- A class receives its dependencies from an external source instead of creating them.
+- That loosens the coupling, so you can replace an implementation, or use a fake in a test, without editing the class.
 - It's a form of inversion of control, and it doesn't need a framework. In Spring, the application context creates the beans and passes them in.
-- Constructor injection is the usual choice, because the object is complete once it's created.
-- A cost, such as wiring that's harder to follow or mistakes that only show up at startup.
+- Constructor injection is the usual choice, because the object has everything it needs as soon as it exists.
+- It has a cost: the wiring is harder to follow, and in Spring, a missing bean is only discovered when the application starts.
 
 </details>

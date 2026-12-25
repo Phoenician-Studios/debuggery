@@ -82,12 +82,12 @@ def height_of(node: Node | None) -> int:
 tree = SearchTree()
 for value in [50, 30, 70, 20, 40, 60]:
     tree.add(value)
-print(*tree.values)
+print("Values:", *tree.values)
 print(f"Has 40: {'yes' if 40 in tree else 'no'}, has 45: {'yes' if 45 in tree else 'no'}")
 
 tree.remove(50)
-print(*tree.values)
-print(f"Height {tree.height}")
+print("Without 50:", *tree.values)
+print(f"Height: {tree.height}")
 
 in_sorted_order = SearchTree()
 for value in range(1, 8):

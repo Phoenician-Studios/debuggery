@@ -1,6 +1,8 @@
-> **Generics** let a function or type work with many types without losing track of which one it was given. The type is left open as a type parameter, such as the `T` in `Array<T>`, and filled in at each use.
+> **Generics** let a function or a type work with many types without losing track of which one it was given. The type is left open as a **type parameter**, such as the `T` in `Array<T>`, and filled in at each use.
 
-Say you want a function that returns the last item of a list. If you say that it takes `unknown[]`, any list will do, but what you get back is `unknown` too, and TypeScript won't let you do anything with it. A type parameter connects what goes in with what comes out. It's the name in angle brackets, and you choose it.
+You use generics long before you write any, because arrays, Maps and promises are all generic. You need one of your own when a function works for every type, and the caller should still know which type comes back.
+
+Think of a function that returns the last item of a list. With `unknown[]` as the parameter, it accepts any list. The result is `unknown` too, however, and TypeScript won't let the caller do anything with it. A type parameter connects what goes in with what comes out. It's the name in angle brackets, and you choose it:
 
 ```ts
 function last<Item>(items: readonly Item[]): Item | undefined {
@@ -16,11 +18,11 @@ console.log(word?.toUpperCase(), amount?.toFixed(2));
 COFFEE 5.00
 ```
 
-You write `last(['tea'])`, and TypeScript fills in `Item` as `string`. A type parameter is worth having when it appears at least twice, because its job is to connect two places. If it appears once, you don't need it.
+You write `last(['tea'])`, and TypeScript fills in `string` for `Item`. A type parameter exists to connect two places, so it has to appear at least twice. If it appears only once, it connects nothing, and `unknown` would do.
 
 ## Ask for what you use
 
-Inside the function, `Item` could be anything, so you can't touch its properties. `extends` says what it must have at least, which is called a **constraint**.
+Inside the function, `Item` could be anything, so you can't use any of its properties. `extends` says what the type must have at least, which is called a **constraint**. This function puts trains in a Map by their id, so it needs items that have one:
 
 ```ts
 interface HasId {
@@ -42,11 +44,11 @@ console.log(trains.get('rb7')?.platform);
 11
 ```
 
-If the parameter were `HasId[]`, this would still run, and TypeScript would have forgotten about `platform`.
+If the parameter were simply `HasId[]`, this would still run, but TypeScript would have forgotten about `platform`.
 
 ## Keys that belong to an object
 
-`keyof` is the union of an object's property names, and `Item[Key]` is the type of that property.
+`keyof` gives you the names of an object's properties as a union, and `Item[Key]` is the type of one of those properties. Together, they let a function accept the name of a property and return the right type for it:
 
 ```ts
 function pluck<Item, Key extends keyof Item>(items: readonly Item[], key: Key): Item[Key][] {
@@ -68,11 +70,13 @@ console.log(pluck(films, 'director'));
 [ undefined, undefined ]
 ```
 
-`years` is a `number[]`. `director` isn't a property of a film, and TypeScript says so while you type. Plain JavaScript gives you a list of `undefined`. (`@ts-expect-error` lets the example run in spite of the error.)
+`years` is a `number[]`. A film has no `director` in this list, and TypeScript says so while you type. Plain JavaScript would have returned a list of `undefined`, as the last line shows. (`@ts-expect-error` lets the example run in spite of the error.)
 
 ## Types made from types
 
-With the same pieces you can derive one type from another, so they never drift apart. The common ones are built in, and called **utility types**. `Omit` leaves a property out, `Partial` makes them all optional, and `Record` is an object with these keys and that kind of value.
+You can also derive one type from another, so that the two can't drift apart. TypeScript comes with a set of these, called **utility types**. `Omit` leaves a property out, `Partial` makes all of them optional, and `Record` describes an object with certain keys and one type of value.
+
+A recipe app needs three variants of its recipe: a new one that has no id yet, a set of changes, and a label for each field of the form:
 
 ```ts
 interface Recipe {
@@ -98,12 +102,13 @@ console.log(change({ id: 'r1', name: 'Soup', minutes: 40 }, { minutes: 25 }), la
 { id: 'r1', name: 'Soup', minutes: 25 } Name
 ```
 
-Add a field to `Recipe`, and TypeScript points at `labels` until it has one too.
+If you add a field to `Recipe`, TypeScript reports an error at `labels` until the new field has a label too.
 
-## Two things to know
+## Where generics don't help
 
-- **Types are gone when the code runs.** `parse<User>(text)` checks nothing if all it does is `JSON.parse(text) as User`. It only makes a guess look like a fact. Data from outside needs a real check.
-- **A generic isn't always better.** If you're on your third type parameter, two plain functions are probably easier to read.
+Types are gone when the code runs, so a type parameter can't check anything. `parse<User>(text)` looks as if it did. If all it does is `JSON.parse(text) as User`, it only makes a guess look like a fact. The lesson on [type narrowing](/#/lessons/narrowing) shows a check that runs.
+
+A generic function is also harder to read than a plain one. If you're adding a third type parameter, two simple functions are probably the better solution.
 
 ## Explain it
 

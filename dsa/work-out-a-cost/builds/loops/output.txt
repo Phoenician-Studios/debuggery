@@ -1,4 +1,4 @@
-After each other: 20
-Inside each other: 100
-Starting at the next one: 45
-Inner loop of 7: 70
+After each other: 20 steps
+Inside each other: 100 steps
+Starting at the next one: 45 steps
+Inner loop of 7: 70 steps

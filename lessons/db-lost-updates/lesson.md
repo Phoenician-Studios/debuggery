@@ -1,12 +1,12 @@
-> A **lost update** is when two people or processes read the same value, both change it, and the second write overwrites the first. Nobody gets an error.
+> A **lost update** is a concurrency bug in which two people or processes read the same value, both change it, and the second write overwrites the first. Nobody gets an error.
 
-It can happen whenever your code reads a value, changes it and writes it back, because someone else can do the same in between. This is called a **read-modify-write** cycle, and the bug is a kind of race condition.
+It can happen wherever your code reads a value, changes it and writes it back, which is called a **read-modify-write** cycle. While your code is busy with the change, somebody else can do the same. It's a kind of race condition, so it rarely shows up in a test, and in production you only see the result: a stock level that's wrong, or an edit that has disappeared.
 
 ```walkthrough
 lost-update
 ```
 
-Here Ana and Ben each have a connection of their own. The comments say who sends the lines below them.
+The next example shows the same in SQL. A shop has 10 jars of honey on the shelf. Ana sells one of them and Ben sells three, at the same moment, each on a connection of their own. The comments say who sends the lines below them:
 
 ```sql
 create table shelf (item text primary key, jars int);
@@ -41,13 +41,15 @@ Ben:
  7
 ```
 
-Ana took one jar and Ben took three. Six should be left, and the shelf says seven. A transaction is a group of steps between `begin` and `commit` that succeed or fail together. Putting one around each person's steps wouldn't change anything here. By default, it doesn't stop others from working in between.
+Six jars should be left, and the shelf says seven. Each statement did what it was asked to do. The mistake is in the 9 and the 7, which were calculated from a number that was no longer true.
 
-There are three usual ways to prevent it.
+Many people expect a transaction to prevent this. Putting `begin` and `commit` around each person's steps wouldn't change anything here. A transaction makes your own steps succeed or fail together. By default, it doesn't stop others from working in between.
+
+There are three usual ways to prevent a lost update.
 
 ## 1. Let the database do the arithmetic
 
-Send the change, not the result. This is an **atomic update**: reading and writing are one step, and nobody can get in between.
+Send the change instead of the result. `jars = jars - 1` reads and writes in a single step, so nobody can get in between. This is called an **atomic update**:
 
 ```sql
 create table shelf (item text primary key, jars int);
@@ -77,11 +79,13 @@ Ben:
  6
 ```
 
-An update locks the rows it changes until its transaction ends, so Ben waits, which the output shows as `(waiting)`. When it's his turn, PostgreSQL reads the row again and takes three from nine. The `jars >= 3` part is checked again too. If too few are left, he gets `UPDATE 0`, so always look at that number.
+An update locks the rows that it changes until its transaction ends. That's why Ben had to wait, which the output shows as `(waiting)`. When it was his turn, PostgreSQL read the row again and took three from nine.
 
-## 2. Lock the row while you think
+It also checked `jars >= 3` again. If too few jars had been left, he would have got `UPDATE 0`, so always look at that number. It's how your code finds out that nothing was changed.
 
-Sometimes the decision needs real code. `select ... for update` reads the row and locks it, as if you had already changed it.
+## 2. Lock the row while you decide
+
+Sometimes the change depends on a decision that takes real code, such as a discount that you calculate from the customer's history. `select ... for update` reads the row and locks it, as if you had already changed it:
 
 ```sql
 create table shelf (item text primary key, jars int);
@@ -120,11 +124,13 @@ Ben: UPDATE 1
 Ben: COMMIT
 ```
 
-Ben's read had to wait, and then gave him the new number. This is **pessimistic locking**: it assumes that there will be a conflict and prevents it. Keep the transaction short, since everyone who wants that row is standing in line behind you.
+Ben's read had to wait, and then gave him the new number. This is called **pessimistic locking**, because it assumes that there will be a conflict and prevents it. Keep the transaction short, since everyone who wants to change that row, or lock it, is waiting behind you.
 
-## 3. Notice that it changed
+A plain `select` doesn't wait. In PostgreSQL, a row lock only stops others from writing or locking the row, so anybody can still read it, and they get the old value. Every piece of code that reads the row in order to change it therefore has to use `for update`. A transaction that locks several rows can also run into a [deadlock](/#/lessons/db-deadlocks), where two transactions wait for each other.
 
-When a person has a form open for ten minutes, you can't hold a lock that long. Keep a version number on the row, and only save if it's still the one you read.
+## 3. Notice that it has changed
+
+When somebody has a form open for ten minutes, you can't hold a lock for that long. Instead, keep a version number on the row, and save only if it's still the one that you read. Here, Ana and Ben both opened version 1 of the same page:
 
 ```sql
 create table page (id int primary key, body text, version int);
@@ -142,17 +148,19 @@ Ana: UPDATE 1
 Ben: UPDATE 0
 ```
 
-Ben changed no rows. Your code sees the 0 and can tell him that the page was edited in the meantime. This is **optimistic locking**: it assumes that conflicts are rare and checks when it saves. It's what `@Version` does in JPA, Java's usual way to work with a database.
+Ben changed no rows. Your code sees the 0, and can tell him that somebody edited the page in the meantime. This is called **optimistic locking**, because it assumes that conflicts are rare, and checks only when it saves. It's what `@Version` does in JPA, the Java standard for working with databases.
 
-Try all three on the same two people:
+You can try all three on the same two people:
 
 ```experiment
 lost-updates
 ```
 
-## Which one?
+## Which one to use
 
-Use the first whenever the change fits in one statement. Use a version when people edit things, and when clashes are rare. Use `for update` when clashes are common, or when running into one means redoing a lot of work.
+- **Use an atomic update** whenever the change fits in one statement. It's the shortest and the fastest.
+- **Use a version** when people edit things in a form, or when conflicts are rare. Your code has to handle the case where nothing was saved.
+- **Use `for update`** when conflicts are common, or when running into one would mean repeating a lot of work.
 
 A stricter [isolation level](/#/lessons/db-isolation) can help too. At `repeatable read`, PostgreSQL refuses the second update with an error, and your code has to run the transaction again. MySQL uses the same name for a level that lets the update through, so check what yours does.
 
@@ -163,7 +171,7 @@ Answer out loud before you open the points: **what's the difference between opti
 <details>
 <summary>What a good answer covers</summary>
 
-- Pessimistic locking locks the row when it's read, so others wait. In SQL that's `select ... for update`.
+- Pessimistic locking locks the row when it's read, with `select ... for update`. Others who want to change or lock it have to wait. A plain `select` doesn't wait, and sees the old value.
 - Optimistic locking locks nothing. It keeps a version on the row and saves only if the version is still the same.
 - Pessimistic suits frequent conflicts and short transactions. It costs waiting, and it can cause [deadlocks](/#/lessons/db-deadlocks), where two transactions wait for each other.
 - Optimistic suits rare conflicts and long edits, such as an open form. The code has to handle the case where nothing was saved.

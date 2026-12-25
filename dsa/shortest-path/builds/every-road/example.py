@@ -25,7 +25,7 @@ roads = [
     ("hill", "valley", -4),
 ]
 costs = cheapest_from("home", places, roads)
-print(", ".join(f"{place} {cost}" for place, cost in costs.items()))
+print("Battery used:", ", ".join(f"{place} {cost}" for place, cost in costs.items()))
 
 try:
     cheapest_from("home", places, [*roads, ("valley", "hill", 3)])

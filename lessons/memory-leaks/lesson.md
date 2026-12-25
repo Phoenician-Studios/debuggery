@@ -1,12 +1,12 @@
-> A **memory leak** is memory a program no longer needs but never frees. In JavaScript, that means an object you're done with that can still be reached, because something still refers to it.
+> A **memory leak** is memory that a program no longer needs and never frees. In JavaScript, that means an object you're finished with that can still be reached, because something still refers to it.
 
-You never free memory yourself. The garbage collector, a part of the engine that runs now and then, removes whatever your running code can no longer reach.
+You never free memory yourself in JavaScript. The **garbage collector**, a part of the engine that runs now and then, removes every object that your running code can no longer reach. It can't know that you're finished with an object, only that nothing refers to it any more.
 
-The usual sign is a page or a server that gets slower over hours, and is fine again after a restart.
+A leak is easy to miss while you develop, because you reload the page every few minutes. In production, the page or the server gets slower over hours, and it's fine again after a restart. That's the usual sign. Most leaks have one of three causes.
 
-## Lists that only grow
+## Collections that only grow
 
-A cache is the most common one. Every new key stays forever.
+A cache is the most common one. If nothing ever removes an entry, every new key stays until the program ends. This example fills two caches with the pages of 5,000 visitors. One of them removes its oldest entry when it gets too large:
 
 ```ts
 class SmallCache<Value> {
@@ -42,11 +42,11 @@ console.log(forever.size, bounded.size);
 5000 100
 ```
 
-Give every cache a limit, a lifetime or both. The same goes for arrays at the top of a module: a list of recent errors, a log you keep for later.
+Give every cache a limit, a lifetime or both. The same goes for an array at the top of a module, such as a list of recent errors, because it lives as long as the program does.
 
-## Listeners nobody removed
+## Listeners that nobody removed
 
-When you register a callback, the other side keeps it, along with everything the callback uses. If the other side lives as long as the page, so does your object.
+When you register a callback, the other side keeps it, along with every variable that the callback uses. If the other side lives as long as the page, so does all of that. In this example, panels on a page listen to a news channel. Three of them are closed without unsubscribing, and one does it properly:
 
 ```ts
 class Channel {
@@ -82,13 +82,13 @@ forgotten: 3
 after closing one properly: 3
 ```
 
-Three panels are gone from the screen, and all three histories keep growing. Return the way to undo it from the function that sets it up, and call it. `setInterval` is the same: until `clearInterval`, its callback stays, with all it uses.
+The three panels are gone from the screen, and the channel still calls their listeners, so their histories keep growing. Let the function that sets something up return a function that undoes it, as `subscribe` does here, and call that when you're finished.
 
-For DOM events, one `AbortController` can remove a whole group: pass `{ signal }` to each `addEventListener`, and call `abort()` once.
+`setInterval` works the same way. Until you call `clearInterval`, its callback stays in memory with everything it uses. For DOM events, one `AbortController` can remove a whole group of listeners: pass `{ signal }` to each `addEventListener`, and call `abort()` once.
 
-## Remembering something about an object
+## Notes about somebody else's objects
 
-If you use a `Map` to keep notes about objects that aren't yours, the map keeps them all alive. A `WeakMap` doesn't count as holding on. When nothing else uses the object, its entry goes too.
+Sometimes you want to remember something about an object that you didn't create, such as when a page was first seen. If you use a `Map` for that, the map keeps all of those objects alive. A `WeakMap` doesn't. When nothing else refers to the object, its entry can be removed as well:
 
 ```ts
 const firstSeen = new WeakMap<object, number>();
@@ -108,13 +108,13 @@ console.log(noteVisit(page, 5), noteVisit(page, 90));
 5 5
 ```
 
-You can't loop over a `WeakMap` or ask for its size, because what's in it depends on when the collector last ran.
+You can't loop over a `WeakMap` or ask for its size, because what's in it depends on when the garbage collector last ran.
 
-## Finding one
+## Finding a leak
 
-1. Open the Memory panel in the browser's developer tools and take a heap snapshot, which is a list of everything in memory.
-2. Do the thing you suspect ten times, such as opening and closing a dialog. Take another.
-3. Compare the two, and look for something there are ten more of.
-4. Select one. The retainers list shows what's holding it, up to something that never goes away. The leak is one of the links in that chain.
+1. Open the Memory panel in the browser's developer tools and take a **heap snapshot**, which is a list of everything in memory.
+2. Do what you suspect ten times, such as opening and closing a dialog. Then take another snapshot.
+3. Compare the two, and look for something of which there are ten more.
+4. Select one of them. The list of **retainers** shows what refers to it, step by step, up to something that never goes away. One of those references shouldn't be there, and that's the leak.
 
-For a server, start Node with `--inspect` and do the same from Chrome. A graph that rises and falls is healthy. One whose low points keep getting higher isn't.
+For a server, start Node with `--inspect` and do the same from Chrome. In a graph of the memory, it's normal that the line rises and falls, because the garbage collector runs only now and then. If the low points keep getting higher, there's a leak.

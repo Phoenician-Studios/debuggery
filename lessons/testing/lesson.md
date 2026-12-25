@@ -1,8 +1,10 @@
-> A **unit test** is code that runs a small part of your program with an input you chose, and fails if the result isn't the one you expected.
+> A **unit test** is code that runs a small part of your program with an input that you chose, and fails if the result isn't the one you expected.
 
-A test is worth having if it would catch a mistake that somebody could really make. A hundred tests that would never fail are worth nothing.
+Tests let you change code that somebody else wrote two years ago, and know within seconds whether it still does its job. That only works if they'd notice a mistake. It's easy to write a hundred tests that never fail, whatever you break, so the question behind every test is which mistake it would catch.
 
-Projects use a test runner, such as Vitest or Jest for TypeScript, pytest for Python and JUnit for Java. It finds your tests, runs them and shows which ones failed. To keep the examples here complete, they bring a tiny one of their own.
+Projects use a test runner, such as Vitest or Jest for TypeScript, pytest for Python and JUnit for Java. It finds your tests, runs them and shows which ones failed. The examples here bring a tiny runner of their own, so that they're complete.
+
+A zoo sells tickets, and the comment above the function has its price list. Four tests check the function:
 
 ```ts
 function test(name: string, run: () => void): void {
@@ -38,21 +40,23 @@ test('someone of exactly 65 pays 8', () => expectEqual(ticketPrice(65), 8));
 ✗ someone of exactly 65 pays 8: expected 8 but got 11
 ```
 
-The first three try the middle of each group, where nobody makes mistakes. The bug was on the edge: `>` where it should say `>=`.
+The first three tests picked an age from the middle of each group, where mistakes are rare. The bug was at the edge, where the function says `>` and the price list calls for `>=`.
 
 ## Which cases?
 
+You can't test every age, so choose the ones that are most likely to go wrong:
+
 1. **An ordinary one**, so you know that it works at all.
-2. **Both sides of every edge.** Here that's 3 and 4, 12 and 13, 64 and 65. Testers call this boundary value analysis.
-3. **Nothing**: an empty list, an empty text, zero.
+2. **Both sides of every edge.** Here that's 3 and 4, 12 and 13, 64 and 65. Testers call this **boundary value analysis**.
+3. **Nothing**, such as an empty list, an empty text or zero.
 4. **What people really send**: the same thing twice, spaces around a name, a list in the wrong order.
-5. **Every bug you fix.** Write the test first, watch it fail, and then fix the bug. Now it can't come back without anybody noticing. That's called a **regression test**.
+5. **Every bug you fix.** Write the test first, watch it fail, and then fix the bug. From then on, the test fails if the bug ever comes back, which is why it's called a [regression test](/#/lessons/debug-regression-test).
 
-Give each test a name that says what should happen. When it fails in half a year, the name is the first thing somebody reads.
+Give each test a name that says what should happen. When it fails in half a year, the name is the first thing that somebody reads.
 
-## Test what it does, not how
+## Test the behavior
 
-A good test keeps passing when you rewrite the inside of something and it still works. So use it the way other code does, and don't look at its private parts.
+A good test keeps passing when you rewrite the inside of something and it still works. So use the code the way other code does, and leave its private parts alone. Here are two versions of a playlist that keeps each song once. One uses an array and the other a Set, and the same test fits both:
 
 ```ts
 interface Playlist {
@@ -88,11 +92,11 @@ for (const make of [listPlaylist, setPlaylist]) {
 ✓ setPlaylist keeps each song once, in order
 ```
 
-A test that says "the array has two items" would have to be rewritten along with the code. Then it can't tell you whether you broke something, and that's what it was for.
+A test that said "the array has two items" would have to be rewritten together with the code. Then it couldn't tell you whether the rewrite broke anything, and that was its purpose.
 
 ## A test that can't fail
 
-This one looks careful. The function under test does nothing about a negative age, and the test is green.
+Suppose the zoo decides that a negative age is an error, and nobody has changed the function yet. Two tests check for the error, and only one of them notices that it's missing:
 
 ```ts
 const ticketPrice = (age: number) => (age < 4 ? 0 : 11);
@@ -130,15 +134,15 @@ for (const run of [careless, careful]) {
 ✗ careful: a negative age was accepted
 ```
 
-When nothing is thrown, the `catch` never runs, so the careless test checks nothing. In Vitest you'd write `expect(() => ticketPrice(-1)).toThrow(RangeError)`, which does it right. Another common way to get here is to forget `await` in front of something that's checked later: the test is over before the check runs.
+Nothing was thrown, so the `catch` in the careless test never ran, and nothing was checked. In Vitest, you'd write `expect(() => ticketPrice(-1)).toThrow(RangeError)`, which gets this right. A forgotten `await` has the same effect, because the test is over before the check runs.
 
-So see every new test fail once. Break the code on purpose, watch the test go red, and put it back. It takes ten seconds.
+So watch every new test fail once. Break the code on purpose, see the test turn red, and undo the change. It takes ten seconds, and it's the only proof that the test works.
 
 ## How much is enough?
 
-Coverage tells you which lines ran during the tests. A line that never ran is certainly not tested. A line that did run may still not be checked by anything, so use the number to find gaps and not as a grade.
+**Coverage** tells you which lines ran during the tests. A line that never ran is certainly untested. A line that did run may still not be checked by anything, as the careless test shows. Use the number to find gaps, and don't treat it as a grade.
 
-Put the most tests where the rules are: prices, dates, permissions. Code that only passes a value along needs few or none.
+Put most of your tests where the rules are, such as prices, dates and permissions. Code that only passes a value along needs few or none.
 
 ## Explain it
 

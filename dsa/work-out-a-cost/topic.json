@@ -5,10 +5,10 @@
   "depth": "basics",
   "title": "Working out time complexity",
   "summary": "A few rules that cover most functions.",
-  "minutes": 11,
+  "minutes": 12,
   "problems": [],
   "builds": [
-    { "id": "loops", "title": "Loops after each other, and inside each other" },
+    { "id": "loops", "title": "Loops one after the other, and one inside the other" },
     { "id": "two-inputs", "title": "Two inputs, two letters" },
     { "id": "recursion", "title": "Recursion: how many calls, and how much in each" }
   ],
