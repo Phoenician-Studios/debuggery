@@ -45,19 +45,26 @@ const pages = [
   { title: 'Everything about us', vector: [20, 20, 20] },
 ];
 
-for (const { title, vector } of pages) {
-  const cosine = similarity(question, vector).toFixed(2);
-  console.log(`${title}: dot product ${dot(question, vector)}, cosine similarity ${cosine}`);
+const results = pages
+  .map(({ title, vector }) => ({
+    title,
+    product: dot(question, vector),
+    cosine: similarity(question, vector),
+  }))
+  .toSorted((a, b) => b.cosine - a.cosine);
+
+for (const { title, product, cosine } of results) {
+  console.log(`${title}: cosine similarity ${cosine.toFixed(2)}, dot product ${product}`);
 }
 ```
 
 ```output
-Refund policy: dot product 76, cosine similarity 0.99
-Track a parcel: dot product 20, cosine similarity 0.24
-Everything about us: dot product 240, cosine similarity 0.75
+Refund policy: cosine similarity 0.99, dot product 76
+Everything about us: cosine similarity 0.75, dot product 240
+Track a parcel: cosine similarity 0.24, dot product 20
 ```
 
-By dot product, "Everything about us" would come first. By cosine similarity, the refund page does. Many models return vectors that all have the length 1, and then the two give the same order.
+The results are sorted by cosine similarity, and the refund page comes first. By dot product, "Everything about us" would. Many models return vectors that all have the length 1, and then the two give the same order.
 
 This compares the question with every page, which is fine for thousands of them. With millions, a **vector database** uses an index that skips most of the pages. It answers much faster, and accepts that it sometimes misses a good match.
 

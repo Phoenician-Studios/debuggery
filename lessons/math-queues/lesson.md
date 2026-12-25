@@ -123,4 +123,4 @@ console.log('200 a second, 2 s each:', inProgress(200, 2), 'in progress');
 
 This is how you choose the size of a connection pool. If each request holds a connection the whole time and 10 are in progress on average, a pool of 50 leaves plenty of room for a burst. When the database slows down and each request takes 2 seconds, the same traffic needs 400 connections, and most requests wait for one. If the callers then give up and try again, they add even more work. [Timeouts and retries](/#/lessons/system-retries) explains how to prevent that.
 
-**Try it:** in the second example, find out how busy the server can get before the average time goes above 50 ms.
+**Try it:** in the second example, find out how busy the server can get before the average time goes above 40 ms.
