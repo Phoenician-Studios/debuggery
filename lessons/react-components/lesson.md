@@ -82,7 +82,7 @@ React does it in two phases:
 1. **Rendering** means that React calls your components and gets a new set of elements. People often call these objects the **virtual DOM**.
 2. Then it compares them with the elements from last time, which is called **reconciliation**, and changes only what's different on the page. When 4 minutes become 3, React replaces that one piece of text. The heading, the scroll position and whatever someone has typed into a field stay as they are.
 
-React decides when to call a component, and it may do so more often than you expect. That's why a component has to be **pure**: with the same input it returns the same result, and it changes nothing outside itself. Sending a request or starting a timer doesn't belong in the body of the function. [Effects](/#/lessons/react-effects) shows where it goes.
+React decides when to call a component, and it may do so more often than you expect. That's why a component has to be **pure**: with the same input it returns the same result, and it changes nothing outside itself. Sending a request or starting a timer doesn't belong in the body of the function. [Effects](/lessons/react-effects) shows where it goes.
 
 ## Explain it
 

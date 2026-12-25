@@ -75,7 +75,7 @@ Being one position too far or too short is an **off-by-one error**. It usually c
 
 ## Which methods change the array
 
-When you assign an array to another variable, or pass it to a function, no array is copied. Both sides refer to the same one, so a change on one side is visible on the other. The lesson on [references](/#/lessons/references) explains that in detail. It's the reason why you should know which methods change the array and which ones return a new one:
+When you assign an array to another variable, or pass it to a function, no array is copied. Both sides refer to the same one, so a change on one side is visible on the other. The lesson on [references](/lessons/references) explains that in detail. It's the reason why you should know which methods change the array and which ones return a new one:
 
 | Changes the array            | Returns a new one         |
 | ---------------------------- | ------------------------- |
@@ -101,7 +101,7 @@ console.log(degrees);
 [ 9, 18, 21 ]
 ```
 
-The numbers were sorted with a function that compares two of them. Without it, `sort` and `toSorted` compare the items as text, and 18 comes before 9. [Sorting with a comparator](/#/lessons/sorting) explains how such a function works.
+The numbers were sorted with a function that compares two of them. Without it, `sort` and `toSorted` compare the items as text, and 18 comes before 9. [Sorting with a comparator](/lessons/sorting) explains how such a function works.
 
 ## Comparing arrays
 

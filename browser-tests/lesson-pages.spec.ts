@@ -10,15 +10,22 @@ const sectionList = (page: Page) => page.getByRole('navigation', { name: 'On thi
 
 /**
  * Where each part of the page is, to compare before and after the app takes over. The list of
- * sections is left out, because on a wide screen it only appears then, in the empty margin.
+ * sections is left out, because on a wide screen it only appears then, in the empty margin. So is
+ * what's inside an editor, which isn't the code that was there to read.
  */
 function layout(page: Page) {
   return page.evaluate(() =>
-    [...document.querySelectorAll('header, h1, h2, p, pre, li, .button, footer')]
-      .filter((element) => element.closest('.contents') === null)
+    [...document.querySelectorAll('header, h1, h2, p, pre, li, .button, .editor-place, footer')]
+      .filter(
+        (element) =>
+          !element.closest('.contents') && !element.parentElement?.closest('.editor-place'),
+      )
+      // The ways to sign in are in a menu that's closed, so they're nowhere on the page yet.
+      .filter((element) => element.checkVisibility())
       .map((element) => {
         const { x, y, width, height } = element.getBoundingClientRect();
-        const text = element.textContent.trim().slice(0, 30);
+        const isEditor = element.matches('.editor-place');
+        const text = isEditor ? 'editor' : element.textContent.trim().slice(0, 30);
         return [text, ...[x, y + scrollY, width, height].map(Math.round)].join(' ');
       }),
   );
@@ -45,11 +52,20 @@ async function holdScripts(page: Page): Promise<() => void> {
   return () => release?.();
 }
 
-for (const width of [320, 1280]) {
-  test(`keeps the page as it was when the app takes over, ${width} px wide`, async ({ page }) => {
+// The second one has a drawing and an experiment, and the third has editors that
+// guess their height wrong until they're scrolled into view.
+for (const [address, width] of [
+  [lesson, 320],
+  [lesson, 1280],
+  ['/lessons/db-lost-updates', 320],
+  ['/lessons/db-lost-updates', 1280],
+  ['/lessons/math-slopes', 320],
+  ['/lessons/math-slopes', 1280],
+] as const) {
+  test(`keeps ${address} as it was when the app takes over, ${width} px wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const release = await holdScripts(page);
-    await page.goto(lesson, { waitUntil: 'commit' });
+    await page.goto(address, { waitUntil: 'commit' });
     await expect(page.getByRole('contentinfo')).toBeVisible();
     await expect(markAsRead(page)).toBeHidden();
     await stylesAndFonts(page);
@@ -69,6 +85,7 @@ for (const width of [320, 1280]) {
     release();
     await expect(markAsRead(page)).toBeVisible();
     await expect(sectionList(page).getByText('On this page')).toBeVisible();
+    await expect(page.getByText('The editor is still loading')).toHaveCount(0);
     expect(await layout(page)).toEqual(before);
     expect(await page.evaluate(() => scrollY)).toBe(900);
     expect(await page.evaluate(() => getSelection()?.toString())).toBe(selected);
@@ -87,6 +104,19 @@ test.describe('with scripts blocked', () => {
     await expect(page.getByRole('link', { name: /^Next lesson: / })).toBeVisible();
     await expect(markAsRead(page)).toBeHidden();
     await expect(sectionList(page)).toBeHidden();
+  });
+
+  test('shows the code of an example, without the buttons', async ({ page }) => {
+    await page.goto('/lessons/arrays');
+    await expect(page.getByRole('group', { name: 'Example 1, code' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Run it' })).toHaveCount(0);
+  });
+
+  test('shows the first step of a drawing, without the buttons', async ({ page }) => {
+    await page.goto('/lessons/db-lost-updates');
+    await expect(page.getByText('Step 1 of')).toBeHidden();
+    await expect(page.getByRole('group').getByRole('img').first()).toBeVisible();
+    await expect(page.locator('.experiment')).toBeHidden();
   });
 });
 
@@ -172,4 +202,16 @@ test('tells search engines about the lessons and nothing else', async ({ page, r
   await page.goto(`${lesson}-and-more`);
   await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+});
+
+test('changes and runs an example on the lesson’s own page', async ({ page }) => {
+  await page.goto('/lessons/arrays');
+  const example = page.getByRole('region', { name: 'Example 1' });
+  const code = example.getByRole('textbox', { name: 'Example 1, code' });
+  await code.click();
+  await page.keyboard.press('ControlOrMeta+a');
+  await page.keyboard.type('console.log(6 * 7)');
+  await example.getByRole('button', { name: 'Run it' }).click();
+  await expect(example.getByText('Your run prints')).toBeVisible();
+  await expect(example.getByRole('status')).toContainText('42');
 });

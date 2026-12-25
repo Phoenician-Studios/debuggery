@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ColoredLine } from '../code/coloredLine.ts';
 import { CodeViewer } from '../code/CodeViewer.tsx';
 import { FileTab } from '../code/FileTab.tsx';
+import { useIsTakenOver } from '../useIsTakenOver.ts';
 import type { CodeEditor, CodeEditorProps } from './CodeEditor.tsx';
 
 type LoadEditor = () => Promise<{ CodeEditor: typeof CodeEditor }>;
@@ -24,11 +25,12 @@ export function EditorWhenLoaded({
   ...editorProps
 }: EditorWhenLoadedProps) {
   const [Editor, setEditor] = useState<typeof CodeEditor>();
+  const isTakenOver = useIsTakenOver();
   const [hasFailed, setHasFailed] = useState(false);
   const hostRef = useRef<HTMLDivElement>(null);
   /**
-   * The height the code took up. The editor guesses its own until it's scrolled into view, so
-   * without this the page would jump under someone reading further down.
+   * The height the code took up. The editor guesses its own until it's scrolled into view, too high
+   * or too low, so without this the page would jump under someone reading further down.
    */
   const [heldHeight, setHeldHeight] = useState<number>();
 
@@ -37,7 +39,8 @@ export function EditorWhenLoaded({
     loadEditor().then(
       (editor) => {
         if (!isCurrent) return;
-        setHeldHeight(hostRef.current?.offsetHeight);
+        // Not offsetHeight, which is rounded, so a page with a few editors would still move.
+        setHeldHeight(hostRef.current?.getBoundingClientRect().height);
         setEditor(() => editor.CodeEditor);
       },
       () => isCurrent && setHasFailed(true),
@@ -58,7 +61,7 @@ export function EditorWhenLoaded({
     <div
       ref={hostRef}
       className="editor-place"
-      style={{ minHeight: heldHeight }}
+      style={heldHeight === undefined ? undefined : { height: heldHeight, overflow: 'clip' }}
       // By now it's on screen, and typing may make it shorter.
       onFocus={() => Editor && setHeldHeight(undefined)}
     >
@@ -75,7 +78,8 @@ export function EditorWhenLoaded({
               The editor didn’t load, so you can’t change this code. You can still run it.
             </p>
           ) : (
-            <p className="editor__note">
+            // It isn't true of a page that the build wrote until the app is there.
+            <p className="editor__note" style={isTakenOver ? undefined : { visibility: 'hidden' }}>
               The editor is still loading. You can already run this code.
             </p>
           )}

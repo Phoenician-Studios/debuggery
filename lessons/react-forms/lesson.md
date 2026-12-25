@@ -93,7 +93,7 @@ Wait 200 ms
 - **The text stays.** After an action, React resets the fields of the form. That's right when it worked, and annoying when it didn't, so the action returns the name together with the problem, and `defaultValue` puts it back.
 - **Everyone gets the message.** With `role="status"`, a screen reader reads it out when it changes.
 
-If the action throws, for example because the connection drops, the nearest [error boundary](/#/lessons/react-errors-and-loading) replaces the form. Catch the errors that a person can do something about, and return a message for them as well.
+If the action throws, for example because the connection drops, the nearest [error boundary](/lessons/react-errors-and-loading) replaces the form. Catch the errors that a person can do something about, and return a message for them as well.
 
 Checks in the browser, such as `required`, save people a trip to the server. The server has to check everything again, because anyone can send it a request without using your form.
 

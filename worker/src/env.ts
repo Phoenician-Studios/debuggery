@@ -5,9 +5,12 @@ export interface Env {
   DB: D1Database;
   /** The built site's own files. */
   ASSETS: Fetcher;
-  /** The site's GitHub OAuth app. Without both of these, signing in is switched off. */
+  /** The site's GitHub OAuth app. Without both of these, signing in with GitHub is switched off. */
   GITHUB_CLIENT_ID?: string;
   GITHUB_CLIENT_SECRET?: string;
+  /** The site's Google OAuth client, which works the same way. */
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
   /** Slows down one address that keeps sending feedback. */
   FEEDBACK_LIMIT: RateLimit;
   /** Slows down one address that keeps counting plays. */

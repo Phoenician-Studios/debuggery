@@ -45,7 +45,7 @@ Click "Captions off"
   Page: [Sound on] [Captions on]
 ```
 
-Only the captions changed. When two components need the same value, move the state up to their parent, or put it in a [context](/#/lessons/react-context).
+Only the captions changed. When two components need the same value, move the state up to their parent, or put it in a [context](/lessons/react-context).
 
 A hook is worth writing when it has one clear purpose that its name can state, such as `useOnlineStatus`. A `useData` that does five things only moves the clutter to another file.
 

@@ -83,7 +83,7 @@ console.log(trees);
 [ 'oak', 'ash' ]
 ```
 
-The lesson on [references](/#/lessons/references) explains why.
+The lesson on [references](/lessons/references) explains why.
 
 ## Types are gone when the code runs
 
@@ -98,4 +98,4 @@ console.log(answer.age + 1);
 411
 ```
 
-`as` told TypeScript to believe us, and we were wrong, so `+` joined two pieces of text. For data that you haven't checked, use the type `unknown`. It doesn't let you do anything with a value until you've found out what it is, and [type narrowing](/#/lessons/narrowing) shows how to do that. Avoid the type `any`, because it turns the checks off.
+`as` told TypeScript to believe us, and we were wrong, so `+` joined two pieces of text. For data that you haven't checked, use the type `unknown`. It doesn't let you do anything with a value until you've found out what it is, and [type narrowing](/lessons/narrowing) shows how to do that. Avoid the type `any`, because it turns the checks off.

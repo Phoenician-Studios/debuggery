@@ -171,7 +171,7 @@ Click "5 kWh"
   Page: [2 kWh] [5 kWh] [3 kWh] Note for 1:00 ""
 ```
 
-Typing doesn't render the chart any more. It only renders when someone picks another hour, because that changes the state of the page. The [key](/#/lessons/react-keys) then gives the new hour an empty field, which `pickHour` did before.
+Typing doesn't render the chart any more. It only renders when someone picks another hour, because that changes the state of the page. The [key](/lessons/react-keys) then gives the new hour an empty field, which `pickHour` did before.
 
 When the component with the state goes around the slow one, such as a panel that opens and closes, pass the slow one in as `children`: `<Panel><SlowChart … /></Panel>`. The panel gets the same `children` as before when its own state changes, so React doesn't render them again.
 

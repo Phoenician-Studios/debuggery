@@ -27,7 +27,7 @@ If the platform service had been switched off, every call would have failed at o
 
 Set a timeout on every call that leaves your process, databases included. Check what your library does without one, because many wait forever. In JavaScript, `fetch(url, { signal: AbortSignal.timeout(500) })` gives up after half a second.
 
-To choose the limit, measure how long the call takes on a normal day, and decide how many good calls you're willing to give up on. If that's one in a thousand, use the p99.9, which is the time that 99.9% of the calls stay under. [Averages and percentiles](/#/lessons/math-percentiles) shows how to calculate it.
+To choose the limit, measure how long the call takes on a normal day, and decide how many good calls you're willing to give up on. If that's one in a thousand, use the p99.9, which is the time that 99.9% of the calls stay under. [Averages and percentiles](/lessons/math-percentiles) shows how to calculate it.
 
 ## Retries multiply
 
@@ -129,7 +129,7 @@ retry-waits
 - **How long to wait.** A short timeout gives up on calls that would have worked, and a long one occupies workers that other requests need. It depends on who's waiting: a visitor leaves after a few seconds, while a nightly job can wait for a minute.
 - **How many retries in total.** A limit for each request doesn't help when all of them fail. A **retry budget** limits the retries of all requests together. Google, for example, lets a client retry only while retries are less than 10% of its requests.
 - **What you can still see.** Retries hide problems, because a call that works at the second attempt looks fine. Count them, so that you notice when a service gets worse.
-- **Whether the request has already worked.** After a timeout you can't tell. The other service may have done the work and only the response got lost, so repeating the request has to be safe. That's what [Idempotency](/#/lessons/system-idempotency) is about.
+- **Whether the request has already worked.** After a timeout you can't tell. The other service may have done the work and only the response got lost, so repeating the request has to be safe. That's what [Idempotency](/lessons/system-idempotency) is about.
 
 **Try it:** let only `stock` make three attempts, so that `orders` and `page` call the next service once. How many calls does the database get now, and how many would it get from four services that all retry?
 

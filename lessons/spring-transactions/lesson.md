@@ -8,7 +8,7 @@ The guarantees that a transaction gives are known as **ACID**:
 
 - **Atomicity:** all of its changes happen, or none do.
 - **Consistency:** it takes the database from one valid state to another, so constraints hold afterwards.
-- **Isolation:** transactions that run at the same time don't see each other's unfinished work. How strictly depends on a setting, the [isolation level](/#/lessons/db-isolation).
+- **Isolation:** transactions that run at the same time don't see each other's unfinished work. How strictly depends on a setting, the [isolation level](/lessons/db-isolation).
 - **Durability:** once it's committed, a change survives a crash.
 
 ## Make several changes as one
@@ -85,7 +85,7 @@ Query: select name, points from player
 
 In the second call, Ana's points had already been taken when the exception was thrown. She still has 6, because the rollback undid that step too.
 
-Spring does this work in a [proxy](/#/lessons/spring-proxies), an object that it puts in front of yours. A call from another method of the same class doesn't go through the proxy, so it doesn't start a transaction.
+Spring does this work in a [proxy](/lessons/spring-proxies), an object that it puts in front of yours. A call from another method of the same class doesn't go through the proxy, so it doesn't start a transaction.
 
 ## Checked exceptions don't roll back
 

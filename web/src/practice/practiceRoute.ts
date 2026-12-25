@@ -1,4 +1,3 @@
-import { hasOwnPage } from '../lessons/builtLessons.ts';
 import { trackIdSchema, type TrackId } from '../lessons/tracks.ts';
 
 /** Problems, where you write code, and Learn, where you read about it. */
@@ -20,19 +19,18 @@ export const learnHref = '/#/learn';
 /** The section for Blueprints. */
 export const labsHref = '/#/labs';
 
-const lessonsPath = '/#/lessons';
-
 export function problemHref(problemId: string): string {
   return `${problemsHref}/${problemId}`;
 }
 
+/** The build writes a page for every lesson, at an address that search engines can read. */
 export function lessonHref(lessonId: string): string {
-  return hasOwnPage(lessonId) ? `/lessons/${lessonId}` : `${lessonsPath}/${lessonId}`;
+  return `/lessons/${lessonId}`;
 }
 
 /** With a stage, the page opens at that part of the track. */
 export function trackHref(track: TrackId, stage?: string): string {
-  return [lessonsPath, 'track', track, ...(stage ? [stage] : [])].join('/');
+  return ['/#/lessons/track', track, ...(stage ? [stage] : [])].join('/');
 }
 
 export function blueprintHref(blueprintId: string): string {

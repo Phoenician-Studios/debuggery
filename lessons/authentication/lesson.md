@@ -55,7 +55,7 @@ A good hash protects people after the table has been stolen. The sign-in page ne
 
 HTTP is stateless, so each request has to show again who it's from. There are two usual ways:
 
-- **A session.** The server remembers who signed in, and the browser sends a random id that stands for it. The lesson on [cookies](/#/lessons/cookies) builds one.
+- **A session.** The server remembers who signed in, and the browser sends a random id that stands for it. The lesson on [cookies](/lessons/cookies) builds one.
 - **A signed token**, usually a **JWT** (JSON Web Token). The facts are in the token, and the server checks its signature.
 
 A JWT has three parts with dots between them: a header, the facts, which are called **claims**, and a signature. This example signs a token for Ines, and then somebody tries to change the role in it:
@@ -117,9 +117,9 @@ In that case, don't share one secret as the example does. Every service that can
 
 ## Where the browser keeps it
 
-In a browser, keep either one in a cookie with `HttpOnly`, `Secure` and `SameSite`, where JavaScript can't read it. Any script on the page can read `localStorage`, so a single [cross-site scripting](/#/lessons/browser-xss) hole is enough to copy a token from there and use it somewhere else.
+In a browser, keep either one in a cookie with `HttpOnly`, `Secure` and `SameSite`, where JavaScript can't read it. Any script on the page can read `localStorage`, so a single [cross-site scripting](/lessons/browser-xss) hole is enough to copy a token from there and use it somewhere else.
 
-The browser adds a cookie to requests by itself, so you also have to protect the site against [cross-site request forgery](/#/lessons/cookies). And neither place stops an injected script from sending requests while the page is open.
+The browser adds a cookie to requests by itself, so you also have to protect the site against [cross-site request forgery](/lessons/cookies). And neither place stops an injected script from sending requests while the page is open.
 
 A phone app or another server isn't a browser, so none of this applies to them. They send the token themselves, in the `Authorization` header.
 

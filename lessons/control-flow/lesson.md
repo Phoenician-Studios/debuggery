@@ -30,7 +30,7 @@ The last lines use the **conditional operator**, `condition ? a : b`, which pick
 
 ## Truthy and falsy
 
-A condition doesn't have to be `true` or `false`, because JavaScript converts whatever you give it. A few values, such as `0`, `''`, `null` and `undefined`, count as false and are called **falsy**. All others are **truthy**. The complete list is in the lesson on [converting values](/#/lessons/conversions).
+A condition doesn't have to be `true` or `false`, because JavaScript converts whatever you give it. A few values, such as `0`, `''`, `null` and `undefined`, count as false and are called **falsy**. All others are **truthy**. The complete list is in the lesson on [converting values](/lessons/conversions).
 
 A mail program shows the number of unread messages, or an explanation if it couldn't load that number. Today, there are 0:
 

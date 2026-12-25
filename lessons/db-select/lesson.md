@@ -128,9 +128,9 @@ ERROR: column "hours" does not exist
  Night Ferry   | 1.7
 ```
 
-`select` creates the name `hours`. `where` comes before it, so it doesn't know the name yet, while `order by` comes after it. To filter by the rounded hours, repeat the calculation in `where`. If you mean every film longer than two hours, write `minutes > 120` instead. It also finds one of 121 minutes, which rounds to 2.0, and the database can use an [index](/#/lessons/db-indexes) on `minutes` for it.
+`select` creates the name `hours`. `where` comes before it, so it doesn't know the name yet, while `order by` comes after it. To filter by the rounded hours, repeat the calculation in `where`. If you mean every film longer than two hours, write `minutes > 120` instead. It also finds one of 121 minutes, which rounds to 2.0, and the database can use an [index](/lessons/db-indexes) on `minutes` for it.
 
-The same order explains the difference between `where` and `having`. `where` filters rows before they're grouped, and `having` filters the groups. The lesson on [grouping](/#/lessons/db-group-by) shows both.
+The same order explains the difference between `where` and `having`. `where` filters rows before they're grouped, and `having` filters the groups. The lesson on [grouping](/lessons/db-group-by) shows both.
 
 ## Explain it
 

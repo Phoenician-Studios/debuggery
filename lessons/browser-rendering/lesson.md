@@ -157,7 +157,7 @@ Google's **Core Web Vitals** are three numbers that describe what a visitor noti
 Each one points to different causes:
 
 - **LCP**: a slow server, CSS or scripts that hold up the page, or a large image. Compress the image, don't load that one lazily, and send less before it.
-- **INP**: JavaScript that keeps the main thread busy, so the browser can't draw. Do less, split long work into parts, or move it to a worker. The [event loop](/#/lessons/event-loop) explains why.
+- **INP**: JavaScript that keeps the main thread busy, so the browser can't draw. Do less, split long work into parts, or move it to a worker. The [event loop](/lessons/event-loop) explains why.
 - **CLS**: images, ads or fonts that arrive late and push the text down. Give images a `width` and a `height`, so that their space is reserved.
 
 Measure before you change anything. The Performance panel in the browser's developer tools shows which step takes the time. Your own computer is probably faster than your visitors' phones, so slow it down there with CPU throttling, or look at measurements from real visits.

@@ -103,7 +103,7 @@ for (const servers of [2, 3, 10]) {
 10 servers, each 70% busy. After one fails: 78%
 ```
 
-A server can't be busy more than 100% of the time. With two or three servers, the line therefore grows for as long as the traffic stays that high, while ten of them would hardly notice. So check the limit that you read off the curve a second time, with one server gone. [Message queues](/#/lessons/system-queues) covers what to do with a backlog that has already built up.
+A server can't be busy more than 100% of the time. With two or three servers, the line therefore grows for as long as the traffic stays that high, while ten of them would hardly notice. So check the limit that you read off the curve a second time, with one server gone. [Message queues](/lessons/system-queues) covers what to do with a backlog that has already built up.
 
 ## How many at once
 
@@ -121,6 +121,6 @@ console.log('200 a second, 2 s each:', inProgress(200, 2), 'in progress');
 200 a second, 2 s each: 400 in progress
 ```
 
-This is how you choose the size of a connection pool. If each request holds a connection the whole time and 10 are in progress on average, a pool of 50 leaves plenty of room for a burst. When the database slows down and each request takes 2 seconds, the same traffic needs 400 connections, and most requests wait for one. If the callers then give up and try again, they add even more work. [Timeouts and retries](/#/lessons/system-retries) explains how to prevent that.
+This is how you choose the size of a connection pool. If each request holds a connection the whole time and 10 are in progress on average, a pool of 50 leaves plenty of room for a burst. When the database slows down and each request takes 2 seconds, the same traffic needs 400 connections, and most requests wait for one. If the callers then give up and try again, they add even more work. [Timeouts and retries](/lessons/system-retries) explains how to prevent that.
 
 **Try it:** in the second example, find out how busy the server can get before the average time goes above 40 ms.

@@ -22,7 +22,7 @@ describe('LessonLinks', () => {
     expect(unread).toHaveTextContent(/ · \d+ min$/);
     expect(
       screen.getByRole('link', { name: required(findLesson('this'), 'the lesson').title }),
-    ).toHaveAttribute('href', '/#/lessons/this');
+    ).toHaveAttribute('href', '/lessons/this');
     await expectNoAxeViolations(container);
   });
 

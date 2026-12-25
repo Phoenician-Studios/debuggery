@@ -47,7 +47,7 @@ In your own code, work in this order:
 
 If you skip the second step, you can't be sure that the test checks anything. It might call the wrong function, or cover a case that always worked. The 90-minute test above is an example: it passes with the bug and without it, so on its own it would have told you that nothing was wrong.
 
-In a real project, a test runner such as Vitest or JUnit takes the place of `check`. The lesson on [unit tests](/#/lessons/testing) explains how to choose the cases.
+In a real project, a test runner such as Vitest or JUnit takes the place of `check`. The lesson on [unit tests](/lessons/testing) explains how to choose the cases.
 
 ## Make the test useful later
 

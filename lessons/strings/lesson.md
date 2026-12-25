@@ -87,7 +87,7 @@ console.log(Number('five'), Number(''));
 NaN 0
 ```
 
-`NaN` means "not a number", and it's what you get for text that can't be converted. It isn't equal to anything, including itself, so check for it with `Number.isNaN`. An empty string becomes 0, which is rarely right for a box that somebody left empty. The lesson on [converting values](/#/lessons/conversions) covers the other cases.
+`NaN` means "not a number", and it's what you get for text that can't be converted. It isn't equal to anything, including itself, so check for it with `Number.isNaN`. An empty string becomes 0, which is rarely right for a box that somebody left empty. The lesson on [converting values](/lessons/conversions) covers the other cases.
 
 ## Building a long string
 

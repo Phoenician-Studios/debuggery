@@ -115,7 +115,7 @@ Click "Remove crane"
 
 The target is the innermost element, so with an icon inside the button, a click on it has the icon as its target. `closest` starts at the target and goes up until it finds a button. For a click next to the button, it finds none, and nothing is removed.
 
-`insertAdjacentHTML` is safe here because the HTML is fixed. Never use it with something that a visitor typed, for the reason that [Cross-site scripting](/#/lessons/browser-xss) explains.
+`insertAdjacentHTML` is safe here because the HTML is fixed. Never use it with something that a visitor typed, for the reason that [Cross-site scripting](/lessons/browser-xss) explains.
 
 React delegates for you. It listens at the root of your app for most events and then calls your `onClick` functions, so a listener for each row costs next to nothing there.
 

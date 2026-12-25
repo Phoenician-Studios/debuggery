@@ -113,12 +113,12 @@ A queue can deliver a message in two ways, and they differ in when the worker ac
 - **At most once:** acknowledge the message, then process it. A crash in between loses it.
 - **At least once:** process the message, then acknowledge it. A crash in between repeats it.
 
-There's no third way to deliver a message between two machines. Some products promise **exactly once**, and that's true within the product: it saves the result together with a note of which messages it has processed. The promise ends where your own work begins. If processing a message sends an email, the product can't take that back. What you want is an effect that happens once, and you get it from at-least-once delivery and [idempotent](/#/lessons/system-idempotency) work.
+There's no third way to deliver a message between two machines. Some products promise **exactly once**, and that's true within the product: it saves the result together with a note of which messages it has processed. The promise ends where your own work begins. If processing a message sends an email, the product can't take that back. What you want is an effect that happens once, and you get it from at-least-once delivery and [idempotent](/lessons/system-idempotency) work.
 
 ## Trade-offs
 
 - **Whether you need an order at all.** Ten uploaded photos can be resized in any order. A guarantee that you don't need only makes the system slower.
-- **How evenly the key spreads the messages.** One very busy chat fills its partition, and all the chats that share it have to wait. It's the same problem as a hot key in [sharding](/#/lessons/system-splitting-data).
+- **How evenly the key spreads the messages.** One very busy chat fills its partition, and all the chats that share it have to wait. It's the same problem as a hot key in [sharding](/lessons/system-splitting-data).
 - **How many partitions you start with.** When you add one, some keys move to another partition, and for a moment the messages of one chat can be in two of them. Start with more than you need, or let the old ones run empty first.
 - **What you do about a gap.** With numbers, you can also see that version 3 never arrived. In a chat, wait for it for a moment, and then load the whole chat again.
 - **Whether to send the value at all.** A message can also just say that the thermostat has changed, and the receiver then reads the current value. It may arrive late, twice or out of order, and the result is still right. That costs one more request each time.

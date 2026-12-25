@@ -57,7 +57,7 @@ Done: [ 'Email Sam', 'Email Sam' ]
 Left in the queue: 0
 ```
 
-Sam gets two emails. If the worker acknowledged the message first and did the work afterwards, a crash would mean that Sam gets none. Most queues promise **at-least-once delivery**, which is the first of the two. So give each message an id, and make the work [idempotent](/#/lessons/system-idempotency): remember which ids are done, and skip a message that comes back. When another service does the work, as with this email, pass the id along if it accepts one.
+Sam gets two emails. If the worker acknowledged the message first and did the work afterwards, a crash would mean that Sam gets none. Most queues promise **at-least-once delivery**, which is the first of the two. So give each message an id, and make the work [idempotent](/lessons/system-idempotency): remember which ids are done, and skip a message that comes back. When another service does the work, as with this email, pass the id along if it accepts one.
 
 ## When a message never works
 
@@ -103,7 +103,7 @@ Messages in a dead letter queue that nobody looks at are lost, only more slowly.
 - **What the person sees.** Their request was accepted, and the work isn't done yet. The page has to say so, and it also has to say when the work has failed.
 - **How long the queue may get.** Give it a limit. When it's full, refuse new work, or drop what matters least. Without a limit, you only find out about the problem when the wait is hours long.
 - **How many workers you run.** More workers don't always make it faster. If they all wait for the same database, twenty can be slower than ten.
-- **Whether the order matters.** Processing all messages strictly in order means one worker at a time. Usually the order only matters within one customer or one video, and everything else can run in parallel. [Message ordering](/#/lessons/system-message-order) explains how.
+- **Whether the order matters.** Processing all messages strictly in order means one worker at a time. Usually the order only matters within one customer or one video, and everything else can run in parallel. [Message ordering](/lessons/system-message-order) explains how.
 
 **Try it:** in the first example, the burst ends after an hour, and 80 videos a minute arrive from then on. How long does it take until the queue is empty?
 

@@ -210,3 +210,7 @@ export function parseLesson(markdown: string, format: ExampleFormat): LessonPart
   endProse();
   return parts;
 }
+
+/** The names of the experiments in a lesson. */
+export const experimentsIn = (parts: readonly LessonPart[]): string[] =>
+  parts.flatMap((part) => (part.kind === 'experiment' ? [part.name] : []));

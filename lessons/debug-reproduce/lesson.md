@@ -79,7 +79,7 @@ for (const name of ['Ada Moreno', 'li wei', 'Sam  Okafor', 'Noor']) {
 "Noor" gives N
 ```
 
-The third name has two consecutive spaces, so `split` returns an empty string between them, and an empty string has no first character to capitalize. A crash that affected a whole page now comes down to one function and one short name, which makes the cause much easier to see. The same example can later become a [regression test](/#/lessons/debug-regression-test).
+The third name has two consecutive spaces, so `split` returns an empty string between them, and an empty string has no first character to capitalize. A crash that affected a whole page now comes down to one function and one short name, which makes the cause much easier to see. The same example can later become a [regression test](/lessons/debug-regression-test).
 
 ## When you can't reproduce it
 

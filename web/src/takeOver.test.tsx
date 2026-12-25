@@ -65,6 +65,19 @@ it('matches the page, even for a reader the build knows nothing about', async ()
   expect(screen.getByRole('link', { name: 'Interview Plan' })).toBeInTheDocument();
 });
 
+it.each([
+  'db-lost-updates',
+  'spring-connection-pools',
+  'react-state',
+  'python-lists',
+  'event-loop',
+  'browser-layout',
+])('matches the page of %s, with its drawing and experiment there from the start', async (id) => {
+  await arriveAt(id);
+  expect(screen.queryByText('Loading an experiment…')).not.toBeInTheDocument();
+  expect(await open(id)).toEqual([]);
+});
+
 it('leaves the reader where they are', async () => {
   await open();
   expect(window.scrollTo).not.toHaveBeenCalled();

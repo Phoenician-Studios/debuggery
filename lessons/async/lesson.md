@@ -53,7 +53,7 @@ carrot is done
 
 The lemon cake finished first, and `Promise.all` still returns the results in the order that you passed the promises.
 
-If one of them fails, `Promise.all` rejects immediately with that error, and the others carry on in the background. `Promise.allSettled` waits for every one and reports on each. The lesson on [many requests at once](/#/lessons/many-requests) shows when to use which.
+If one of them fails, `Promise.all` rejects immediately with that error, and the others carry on in the background. `Promise.allSettled` waits for every one and reports on each. The lesson on [many requests at once](/lessons/many-requests) shows when to use which.
 
 ## Errors arrive when you await
 

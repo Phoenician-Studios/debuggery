@@ -92,7 +92,7 @@ string
 2026
 ```
 
-`trip.leaves.getTime()` would compile, and then fail when it runs. So treat parsed data as `unknown` until you've [checked it](/#/lessons/narrowing), with your own code or with a library such as Zod.
+`trip.leaves.getTime()` would compile, and then fail when it runs. So treat parsed data as `unknown` until you've [checked it](/lessons/narrowing), with your own code or with a library such as Zod.
 
 ## Text that isn't JSON
 

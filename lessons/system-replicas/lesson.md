@@ -97,7 +97,7 @@ With **synchronous replication**, the primary waits until a replica has the chan
 ## Trade-offs
 
 - **Whether you need replicas for speed.** They only help with reads. Every write still goes through the primary, and each replica has to repeat it. An index or a cache may be enough, and both are easier to run.
-- **Which reads may be old.** Search results and other people's profiles may be. The balance of an account that you're about to take money from may not. Read that from the primary, and lock the row until the money is taken, as [Lost updates](/#/lessons/db-lost-updates) shows.
+- **Which reads may be old.** Search results and other people's profiles may be. The balance of an account that you're about to take money from may not. Read that from the primary, and lock the row until the money is taken, as [Lost updates](/lessons/db-lost-updates) shows.
 - **What it would cost to lose the last second.** For page views, nothing, so don't wait for the replica. For payments, wait.
 - **Who decides that the primary has failed.** If it was only slow, you now have two servers that both accept orders, which is called **split brain**. Use a tool that's made for this, and practice the failover before you need it.
 - **Whether you have a backup.** A replica isn't one. If somebody deletes the wrong table, the replicas delete it too, a few milliseconds later.

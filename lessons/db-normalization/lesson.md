@@ -103,7 +103,7 @@ A single update changed the number for every sign-up. The course "Lifesaving" ca
 Two details matter in a real design, and the example leaves them out to stay short:
 
 - **Use an `id` as the key of children, courses and teachers.** Two children can be called Ana, and a name can change. Keep the rules on the real columns too: if `signup` gets an `id`, it still needs `unique (child_id, course_id)`, or the same child can sign up for a course twice.
-- **Add an [index](/#/lessons/db-indexes) on `course` in `signup`.** The primary key has an index that starts with `child`, so it doesn't help you to find everyone in a course.
+- **Add an [index](/lessons/db-indexes) on `course` in `signup`.** The primary key has an index that starts with `child`, so it doesn't help you to find everyone in a course.
 
 ## A copy that isn't a repetition
 
@@ -117,7 +117,7 @@ So ask yourself: if the original changes, should the copy change as well? If it 
 
 You pay for it with every write, because each one has to update the copies too: in the same transaction if they must always be right, or a little later if they may be behind for a moment. On a busy post, all of the new comments also have to wait for each other to change the same counter. A **materialized view** is a copy that the database creates from a query, and that it refreshes when you tell it to.
 
-So start with a normalized design. If a query is too slow, look at [its plan](/#/lessons/db-query-plans) and add an index first. Joins on indexed keys are fast, so "joins are slow" isn't a reason by itself. Tables for reports are the usual exception. They're often denormalized from the start, because they're filled from the normalized tables, read all day, and never edited by hand.
+So start with a normalized design. If a query is too slow, look at [its plan](/lessons/db-query-plans) and add an index first. Joins on indexed keys are fast, so "joins are slow" isn't a reason by itself. Tables for reports are the usual exception. They're often denormalized from the start, because they're filled from the normalized tables, read all day, and never edited by hand.
 
 ## Explain it
 

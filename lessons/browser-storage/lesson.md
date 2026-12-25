@@ -17,7 +17,7 @@ The sizes are rough, and differ between browsers. A cookie without `Max-Age` or 
 
 ## How to choose
 
-- **A cookie** if the server needs the value with every request, such as the session id. It's sent every time, so keep it small. The lesson on [cookies](/#/lessons/cookies) explains its attributes.
+- **A cookie** if the server needs the value with every request, such as the session id. It's sent every time, so keep it small. The lesson on [cookies](/lessons/cookies) explains its attributes.
 - **`localStorage`** for a little text that only the page needs, such as the chosen theme.
 - **`sessionStorage`** for something that belongs to one tab, such as a half-finished form. It survives a reload, and two tabs don't get in each other's way. Leave out passwords and card numbers.
 - **IndexedDB** for a lot of data, for files, or for an app that works offline.
@@ -187,7 +187,7 @@ For whole responses from a server, there's the **Cache API**, which service work
 
 ## Nothing secret
 
-Every script on the page can read all of it, except an `HttpOnly` cookie. That includes the scripts of other companies you added, and one that somebody [injected](/#/lessons/browser-xss). So a session id or a token doesn't belong in `localStorage`. The lesson on [authentication](/#/lessons/authentication) shows where it goes.
+Every script on the page can read all of it, except an `HttpOnly` cookie. That includes the scripts of other companies you added, and one that somebody [injected](/lessons/browser-xss). So a session id or a token doesn't belong in `localStorage`. The lesson on [authentication](/lessons/authentication) shows where it goes.
 
 When somebody signs out, delete what you stored about them. Otherwise the next person on a shared computer finds their draft.
 

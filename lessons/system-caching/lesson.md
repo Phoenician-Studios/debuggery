@@ -24,7 +24,7 @@ Hit rate 98%: 100 requests per second to the database
 Hit rate 99%: 50 requests per second to the database
 ```
 
-Look at the last two lines. Going from 99% to 98% sounds harmless, and it doubles the work of the database. [Expected value](/#/lessons/math-expected-value) shows what a better hit rate saves in time.
+Look at the last two lines. Going from 99% to 98% sounds harmless, and it doubles the work of the database. [Expected value](/lessons/math-expected-value) shows what a better hit rate saves in time.
 
 There's a risk in it too. As the site grows, the database is only ever as large as it needs to be for what the cache lets through. When the cache restarts empty, all 5,000 requests a second reach a database that has never seen more than 50, and the site goes down.
 

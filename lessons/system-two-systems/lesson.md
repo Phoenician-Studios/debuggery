@@ -77,7 +77,7 @@ Message 1 again: ignored
 Messages left to send: 0
 ```
 
-After the crash, the relay sends the message a second time. That's a much smaller problem than a lost message, because the receiver can solve it: it remembers the ids of the messages that it has handled. An outbox therefore always needs an [idempotent](/#/lessons/system-idempotency) receiver.
+After the crash, the relay sends the message a second time. That's a much smaller problem than a lost message, because the receiver can solve it: it remembers the ids of the messages that it has handled. An outbox therefore always needs an [idempotent](/lessons/system-idempotency) receiver.
 
 The receiver can crash as well, between its work and saving the id. If both are changes in its own database, save them in one transaction. An email can't be part of a transaction, so this service sends it first and saves the id afterwards. A crash in between then means a second email, and not a lost one. If the email provider accepts an idempotency key, pass the id along, and it sends only one.
 

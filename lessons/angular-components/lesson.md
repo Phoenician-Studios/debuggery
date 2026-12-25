@@ -136,4 +136,4 @@ A card or a dialog has a frame that's always the same, and content that's always
 
 - **Don't call a slow method in a template.** Angular runs it every time it checks the component. A `computed` keeps its result.
 - **Don't read an input in the constructor.** Angular sets the inputs after it has created the component, so a required one throws an error there. Read it in a `computed`, in an `effect` or in `ngOnInit`.
-- **Keep requests and business rules out of components.** They're easier to test and to share in a [service](/#/lessons/angular-services).
+- **Keep requests and business rules out of components.** They're easier to test and to share in a [service](/lessons/angular-services).

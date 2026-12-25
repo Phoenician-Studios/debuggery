@@ -15,7 +15,7 @@ window.scrollTo = vi.fn();
 afterEach(cleanup);
 
 const signedOut: ComponentProps<typeof ProgressScreen>['account'] = {
-  session: { signInAvailable: true, player: null },
+  session: { signInWith: ['github'], player: null },
   saveStatus: 'saved',
   signOut: async () => true,
 };
@@ -67,7 +67,7 @@ it('offers to sign in, and says progress is only in this browser until then', as
 
 it('tells a signed-in player what their account keeps and what it doesn’t', async () => {
   const player = { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' };
-  const session = { signInAvailable: true, player };
+  const session = { signInWith: ['github' as const], player };
   const { container } = render(
     <ProgressScreen store={inMemoryStore()} account={{ ...signedOut, session }} />,
   );

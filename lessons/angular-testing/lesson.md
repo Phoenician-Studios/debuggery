@@ -57,7 +57,7 @@ The component is fine, and the test fails. The click changed the signal at once,
 ✓ has one place less after somebody joins
 ```
 
-You'll also see tests that call `fixture.detectChanges()` after every step, which updates the page by hand. Waiting is closer to what happens in a browser. If a component forgets to tell Angular about a [change](/#/lessons/angular-change-detection), a test that waits finds out, while `detectChanges` can hide it.
+You'll also see tests that call `fixture.detectChanges()` after every step, which updates the page by hand. Waiting is closer to what happens in a browser. If a component forgets to tell Angular about a [change](/lessons/angular-change-detection), a test that waits finds out, while `detectChanges` can hide it.
 
 Everything in the test is something a visitor can do or see. It doesn't call `join()` or read `places`, so you can rename both, and it still passes. Testing Library has a version for Angular too, with the same idea. It finds elements by their role and name.
 

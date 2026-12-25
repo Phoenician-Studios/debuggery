@@ -97,7 +97,7 @@ PostgreSQL has no clustered indexes in this sense. It keeps the rows in no parti
 
 When you choose the columns, put the ones that you compare with `=` first, and the one that you use for a range or for sorting last. The database can then go to the matching entries and read them in order. If a query looks for one customer's orders by date, an index on `(customer_id, created_at)` fits. The other way round, it would have to go through the dates of every customer.
 
-Then check with `explain` that the index is used, on a table with a realistic amount of data. The lesson on [query plans](/#/lessons/db-query-plans) shows how to read the answer.
+Then check with `explain` that the index is used, on a table with a realistic amount of data. The lesson on [query plans](/lessons/db-query-plans) shows how to read the answer.
 
 ## Explain it
 

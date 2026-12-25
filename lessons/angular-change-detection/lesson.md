@@ -93,7 +93,7 @@ Click "Turn on the light"
 
 ## The same object isn't a change
 
-Angular compares the new value of an input with the old one. For an object or an array, as with a [signal](/#/lessons/angular-signals), it only asks whether it's the same one, and doesn't look inside. A team orders lunch together. `LunchPage` holds the order, and `OrderSummary` lists it:
+Angular compares the new value of an input with the old one. For an object or an array, as with a [signal](/lessons/angular-signals), it only asks whether it's the same one, and doesn't look inside. A team orders lunch together. `LunchPage` holds the order, and `OrderSummary` lists it:
 
 ```ts order-summary.ts
 import { Component, input } from '@angular/core';

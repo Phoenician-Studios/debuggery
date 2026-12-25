@@ -80,7 +80,7 @@ The first digit tells you most of it. 2 means that it worked, 3 means that you s
 
 ## fetch doesn't fail when the server says no
 
-`fetch` rejects its promise when it has no response to give you: there's no connection, the request was aborted, or [CORS](/#/lessons/cors) keeps the page from reading the answer. A `404` or a `500` is a response, so you have to check for it yourself. This program loads book 99 and prints its title, and the library has no such book:
+`fetch` rejects its promise when it has no response to give you: there's no connection, the request was aborted, or [CORS](/lessons/cors) keeps the page from reading the answer. A `404` or a `500` is a response, so you have to check for it yourself. This program loads book 99 and prints its title, and the library has no such book:
 
 ```ts
 // Stands in for fetch, with a server that doesn't have the book.

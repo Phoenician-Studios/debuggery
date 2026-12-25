@@ -54,7 +54,7 @@ console.log(double(4), label(7));
 There are two differences between the kinds that matter in practice:
 
 - **Hoisting.** You can call a function declared with `function` above the line that it's written on. An arrow function in a `const` doesn't exist until that line has run.
-- **`this`.** An arrow function has no [`this`](/#/lessons/this) of its own, which makes it the better choice for callbacks.
+- **`this`.** An arrow function has no [`this`](/lessons/this) of its own, which makes it the better choice for callbacks.
 
 ## Passing a function to a function
 
@@ -99,7 +99,7 @@ The first line used the positions 0, 1 and 2 as the number of exclamation marks.
 
 ## What a function can change
 
-A function receives a copy of each argument. For a number, that's a copy of the number. For an array or an object, it's a copy of the [reference](/#/lessons/references), which leads to the same object. So a function can change an object that you gave it, but it can't make your variable refer to another one. This one tries three changes:
+A function receives a copy of each argument. For a number, that's a copy of the number. For an array or an object, it's a copy of the [reference](/lessons/references), which leads to the same object. So a function can change an object that you gave it, but it can't make your variable refer to another one. This one tries three changes:
 
 ```ts
 function change(count: number, names: string[]) {

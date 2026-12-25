@@ -271,7 +271,7 @@ Every run of the effect has an `isCurrent` of its own, so the cleanup function o
 
 - **To work something out from props or state**, do it while rendering. An effect that sets state makes React render twice, the first time with the old value.
 - **To respond to a click**, do it in the event handler. An effect only knows that something has changed, while the handler knows what the person did.
-- **To reset a form when the selected person changes**, give the form a `key`. The [lesson about keys](/#/lessons/react-keys) shows how.
+- **To reset a form when the selected person changes**, give the form a `key`. The [lesson about keys](/lessons/react-keys) shows how.
 
 ## Explain it
 

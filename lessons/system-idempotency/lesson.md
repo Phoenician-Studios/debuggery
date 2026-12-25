@@ -6,7 +6,7 @@ This happens to every request that changes something, and both obvious reactions
 
 ## What a retry does
 
-This server saves a booking, and then the connection breaks before the response gets back. The client retries, as [Timeouts and retries](/#/lessons/system-retries) recommends:
+This server saves a booking, and then the connection breaks before the response gets back. The client retries, as [Timeouts and retries](/lessons/system-retries) recommends:
 
 ```ts
 const bookings: string[] = [];

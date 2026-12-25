@@ -66,9 +66,9 @@ The borders aren't sharp. PostgreSQL can store documents in a column, and Dynamo
 
 ## Usually relational
 
-For the clinic, choose a relational database. It answers all three questions. It can also enforce that no slot is booked twice, with a [unique constraint](/#/lessons/db-constraints) on the vet and the start of the slot. If visits could start at any minute, 9:00 to 9:30 and 9:15 to 9:45 would both get past that constraint. PostgreSQL has an **exclusion constraint** for this case, which refuses time ranges that overlap.
+For the clinic, choose a relational database. It answers all three questions. It can also enforce that no slot is booked twice, with a [unique constraint](/lessons/db-constraints) on the vet and the start of the slot. If visits could start at any minute, 9:00 to 9:30 and 9:15 to 9:45 would both get past that constraint. PostgreSQL has an **exclusion constraint** for this case, which refuses time ranges that overlap.
 
-Most applications are like this one. A single server handles thousands of simple queries a second, and [indexes](/#/lessons/db-indexes), replicas and a cache take it further. A number or a promise from the first two steps of your design can change the choice:
+Most applications are like this one. A single server handles thousands of simple queries a second, and [indexes](/lessons/db-indexes), replicas and a cache take it further. A number or a promise from the first two steps of your design can change the choice:
 
 - There are more writes than one server can take, and each belongs to one of many keys, such as the id of a sensor.
 - One lookup by key has to be fast at any size, and there are hardly any other questions.
@@ -102,7 +102,7 @@ If the program stops halfway, some pets show the old name and some the new one. 
 
 - **It doesn't mean that there are no transactions.** DynamoDB and MongoDB both have ACID transactions over several items or documents. They cost more than single writes, so people usually keep what changes together in one item.
 - **It doesn't mean that there's no schema.** If the database doesn't check the fields, your code still depends on them, and it will read documents that are three years old. MongoDB can check them for you if you ask it to.
-- **It doesn't mean that it scales by itself.** The data is split by a key that you choose. If everybody wants the same key, one server does all the work, as [Sharding](/#/lessons/system-splitting-data) shows.
+- **It doesn't mean that it scales by itself.** The data is split by a key that you choose. If everybody wants the same key, one server does all the work, as [Sharding](/lessons/system-splitting-data) shows.
 
 ## Trade-offs
 

@@ -83,7 +83,7 @@ Git has this search built in, and does the arithmetic for you:
 
 The result is a single commit, which is usually small enough to read in full.
 
-The search assumes that there's one point where the behavior went from good to bad. If the bug is intermittent, a single misleading result sends you into the wrong half, so find a way to [reproduce it](/#/lessons/debug-reproduce) reliably first. If no commit turns out to be responsible, look at what else changed, such as the configuration, the data, a dependency or another service.
+The search assumes that there's one point where the behavior went from good to bad. If the bug is intermittent, a single misleading result sends you into the wrong half, so find a way to [reproduce it](/lessons/debug-reproduce) reliably first. If no commit turns out to be responsible, look at what else changed, such as the configuration, the data, a dependency or another service.
 
 ## Other things you can halve
 

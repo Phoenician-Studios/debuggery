@@ -4,7 +4,7 @@ A podcast directory opens its data to other apps. Within a month, an app shows s
 
 ## Resources and methods
 
-Most web APIs are built around **resources**, which are the things that people ask for. The URL names the resource, and the [HTTP method](/#/lessons/http) says what to do with it. This style is called **REST**:
+Most web APIs are built around **resources**, which are the things that people ask for. The URL names the resource, and the [HTTP method](/lessons/http) says what to do with it. This style is called **REST**:
 
 - `GET /shows/12/episodes` returns the episodes of a show.
 - `GET /episodes/88` returns one episode.
@@ -74,7 +74,7 @@ With the time alone, episode 2 is lost. So sort by something unique as well, suc
 
 ## Repeated requests
 
-A caller that gets no response will try again. For `GET`, that does no harm. `PUT` and `DELETE` are [idempotent](/#/lessons/system-idempotency) by definition, which means that two requests have the same effect as one. `POST` isn't, so a gift could be charged twice. Let the caller send an **idempotency key**, which is a random text that it creates once for each gift. When the same key arrives again, return the first response.
+A caller that gets no response will try again. For `GET`, that does no harm. `PUT` and `DELETE` are [idempotent](/lessons/system-idempotency) by definition, which means that two requests have the same effect as one. `POST` isn't, so a gift could be charged twice. Let the caller send an **idempotency key**, which is a random text that it creates once for each gift. When the same key arrives again, return the first response.
 
 ## Errors
 
@@ -138,7 +138,7 @@ To rename a field, send both names for a while, tell people about it, and watch 
 - **One large response or many small ones.** A phone that needs six requests for one screen is slow. A response that contains everything is slow for those who need a single field. Look at what the screens need.
 - **Who may see what.** It isn't enough that the caller is signed in. Check it for each resource. Otherwise somebody changes the 88 in the URL to 89 and reads the data of another person.
 - **How long a list may get.** Give every list a limit from the start. If you add one later, you break the callers who rely on getting everything.
-- **What takes longer than a request.** For work that needs minutes, respond with 202 and a URL where the caller can ask for the progress. [Message queues](/#/lessons/system-queues) do the rest.
+- **What takes longer than a request.** For work that needs minutes, respond with 202 and a URL where the caller can ask for the progress. [Message queues](/lessons/system-queues) do the rest.
 - **REST or something else.** With **GraphQL**, the caller names the fields that it wants. With **gRPC**, services call each other in a compact format from a shared definition. Both need more tools, while every caller can already use plain HTTP, which matters most for a public API.
 
 **Try it:** in the first example, remove episode 5 between the two pages instead of adding 7. What does each way return now?

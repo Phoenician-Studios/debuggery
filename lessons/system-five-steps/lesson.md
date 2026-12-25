@@ -155,11 +155,11 @@ Finally, decide how you'd notice a problem. Watch the share of stations whose la
 
 ## Where each step goes deeper
 
-- **Requirements:** [Monitoring and SLOs](/#/lessons/system-health) turns a promise into a number that you can check.
-- **Rough numbers:** [Back-of-the-envelope estimation](/#/lessons/system-estimating) goes through the calculation for a larger site.
-- **API and data:** [API design](/#/lessons/system-api-design) and [Choosing a database](/#/lessons/system-choosing-database) cover this step, and [Sharding](/#/lessons/system-splitting-data) shows what happens when the calls don't fit the way the data is stored.
-- **Overall design:** [Load balancing](/#/lessons/system-load-balancing), [Caching](/#/lessons/system-caching) and [Message queues](/#/lessons/system-queues) cover the parts you'll need most often, with what each of them costs.
-- **Bottlenecks and trade-offs:** [Timeouts and retries](/#/lessons/system-retries) and [Message ordering](/#/lessons/system-message-order) cover two common ways for a system to break.
+- **Requirements:** [Monitoring and SLOs](/lessons/system-health) turns a promise into a number that you can check.
+- **Rough numbers:** [Back-of-the-envelope estimation](/lessons/system-estimating) goes through the calculation for a larger site.
+- **API and data:** [API design](/lessons/system-api-design) and [Choosing a database](/lessons/system-choosing-database) cover this step, and [Sharding](/lessons/system-splitting-data) shows what happens when the calls don't fit the way the data is stored.
+- **Overall design:** [Load balancing](/lessons/system-load-balancing), [Caching](/lessons/system-caching) and [Message queues](/lessons/system-queues) cover the parts you'll need most often, with what each of them costs.
+- **Bottlenecks and trade-offs:** [Timeouts and retries](/lessons/system-retries) and [Message ordering](/lessons/system-message-order) cover two common ways for a system to break.
 
 ## Using the steps
 

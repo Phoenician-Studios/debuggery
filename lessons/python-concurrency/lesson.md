@@ -196,7 +196,7 @@ Two more things can go wrong when tasks are this cheap:
 | Waiting, for a few things | A pool of threads | Works with ordinary, blocking libraries |
 | Waiting, for thousands    | asyncio           | A waiting task is cheap                 |
 
-Web servers often combine them: several processes to use all the cores, and threads or an event loop in each. The processes don't share memory, so each has its own copy of every variable. That's fine for a [cache](/#/lessons/system-caching) whose copies may disagree for a while. A count, or anything else that has to agree, belongs in a database or in Redis.
+Web servers often combine them: several processes to use all the cores, and threads or an event loop in each. The processes don't share memory, so each has its own copy of every variable. That's fine for a [cache](/lessons/system-caching) whose copies may disagree for a while. A count, or anything else that has to agree, belongs in a database or in Redis.
 
 ## Explain it
 

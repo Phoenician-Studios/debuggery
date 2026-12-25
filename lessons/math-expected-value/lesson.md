@@ -46,7 +46,7 @@ At 80%, three attempts in a row fail: 0.8%
 
 At 80%, repeating a failed call adds only a quarter more calls, and three attempts reduce the failures from 20% to 0.8%.
 
-The third line shows the danger. When the other service is struggling and only one call in ten works, clients that repeat until it does send ten times the normal traffic, at the worst possible moment. A limit of three attempts caps that at three times. The calculation also assumes that every attempt has a new chance. A service that's down fails the second one too, which is why you [wait before you try again](/#/lessons/system-retries).
+The third line shows the danger. When the other service is struggling and only one call in ten works, clients that repeat until it does send ten times the normal traffic, at the worst possible moment. A limit of three attempts caps that at three times. The calculation also assumes that every attempt has a new chance. A service that's down fails the second one too, which is why you [wait before you try again](/lessons/system-retries).
 
 ## When you don't know the formula
 
@@ -100,6 +100,6 @@ Average cost of a release without one: 30 minutes
 
 The plan is worth it. The numbers don't have to be exact to be useful, because writing them down shows which one the decision depends on. Here that's the failure rate: if only one release in twenty went wrong, a plan would cost more time than it saves.
 
-An average leaves out how bad the worst case is, just as it does with [response times](/#/lessons/math-percentiles). If a failed release could lose your customers' data, a low expected cost is no reason to accept that.
+An average leaves out how bad the worst case is, just as it does with [response times](/lessons/math-percentiles). If a failed release could lose your customers' data, a low expected cost is no reason to accept that.
 
 **Try it:** suppose that rolling back takes an hour instead of 30 minutes. Is the plan still worth it, and at which failure rate does it stop being worth it?

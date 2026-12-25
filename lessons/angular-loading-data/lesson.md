@@ -205,4 +205,4 @@ The first attempt failed. The list stayed as it was, and the message says what t
 
 ## Where RxJS still fits
 
-A resource sends its request as soon as a signal changes. For suggestions while someone types, you want to wait until they've stopped, and for a server that keeps sending, there's more than one answer. Use an [observable](/#/lessons/angular-rxjs) for both. `rxResource` takes one as its loader, so you get the waiting from RxJS, and the value, the error and the loading state from the resource.
+A resource sends its request as soon as a signal changes. For suggestions while someone types, you want to wait until they've stopped, and for a server that keeps sending, there's more than one answer. Use an [observable](/lessons/angular-rxjs) for both. `rxResource` takes one as its loader, so you get the waiting from RxJS, and the value, the error and the loading state from the resource.

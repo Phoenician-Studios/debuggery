@@ -191,7 +191,7 @@ Apart from `@Service`, `TripPlanner` is the same class as before, and its tests 
 
 `@Component` is the general annotation for a bean. `@Service`, `@Repository` and `@RestController` build on it, and also tell the reader what the class is for. You can't annotate a class that comes from a library, so for one of those you write a method marked `@Bean` in a `@Configuration` class, and the object it returns becomes the bean.
 
-This convenience has a price of its own. The compiler reports a missing argument to `new`, but a missing bean is only discovered when the application starts. A [test that starts the whole application](/#/lessons/spring-testing) finds such a mistake before you deploy.
+This convenience has a price of its own. The compiler reports a missing argument to `new`, but a missing bean is only discovered when the application starts. A [test that starts the whole application](/lessons/spring-testing) finds such a mistake before you deploy.
 
 ## Constructor or field injection
 

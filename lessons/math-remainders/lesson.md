@@ -89,6 +89,6 @@ On the first of three servers: 400
 On another server once there are four: 900
 ```
 
-Three out of four customers move, although the new server only needs a quarter of them. Their data has to be copied, or their cache starts empty. **Consistent hashing** is the usual solution, because adding a server then moves only the share that the new server takes on. [Splitting data](/#/lessons/system-splitting-data) explains how it works.
+Three out of four customers move, although the new server only needs a quarter of them. Their data has to be copied, or their cache starts empty. **Consistent hashing** is the usual solution, because adding a server then moves only the share that the new server takes on. [Splitting data](/lessons/system-splitting-data) explains how it works.
 
 **Try it:** change the last example to go from 3 servers to 6. How many customers move, and why is it fewer?

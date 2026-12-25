@@ -208,9 +208,9 @@ When you `save` a detached entity, JPA copies its values into a managed one and 
 
 An entity can refer to others, such as an order to its lines. With **lazy loading**, JPA fetches those only when you first use them, so you don't load data that nobody needs. This works only while the persistence context is open. After that, the same line of code throws a `LazyInitializationException`.
 
-In a web application, you may not see that exception at first. Spring Boot has a setting called `open-in-view`, which is on by default and keeps the persistence context open until the response has been written. The line then works, and sends its query from wherever it happens to be, such as the conversion to JSON. The lesson on [connection pools](/#/lessons/spring-connection-pools) explains why you should turn the setting off.
+In a web application, you may not see that exception at first. Spring Boot has a setting called `open-in-view`, which is on by default and keeps the persistence context open until the response has been written. The line then works, and sends its query from wherever it happens to be, such as the conversion to JSON. The lesson on [connection pools](/lessons/spring-connection-pools) explains why you should turn the setting off.
 
-Lazy loading is also the reason why a loop can send one query for every item. [The N+1 query problem](/#/lessons/spring-fetching) shows how that happens, and how to load everything at once.
+Lazy loading is also the reason why a loop can send one query for every item. [The N+1 query problem](/lessons/spring-fetching) shows how that happens, and how to load everything at once.
 
 ## Habits that prevent problems
 

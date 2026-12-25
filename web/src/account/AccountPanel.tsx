@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { privacyHref } from '../bug-hunt/useHashRoute.ts';
 import type { Account, SaveStatus } from '../progress-sync/useAccount.ts';
+import { SignInButtons } from './SignInButtons.tsx';
 import { parseSignInProblem, signInProblemText } from './signInProblem.ts';
 
 const saveStatusText: Record<SaveStatus, string> = {
@@ -66,17 +67,14 @@ export function AccountPanel({ account: { session, saveStatus, signOut } }: Acco
           </p>
         </>
       )}
-      {session?.signInAvailable && !session.player && (
-        // A form, because signing in leaves the page for GitHub.
-        <form method="post" action="/api/sign-in">
-          <button type="submit" className="button button--quiet">
-            Sign in with GitHub
-          </button>
+      {session && session.signInWith.length > 0 && !session.player && (
+        <>
+          <SignInButtons providers={session.signInWith} />
           <p className="account__note">
             Saves your progress, so you can play on any device.{' '}
             <a href={privacyHref}>What we store</a>
           </p>
-        </form>
+        </>
       )}
     </div>
   );

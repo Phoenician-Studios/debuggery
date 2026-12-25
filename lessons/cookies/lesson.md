@@ -53,7 +53,7 @@ The attributes after the id tell the browser how to protect it:
 
 `Max-Age` is only a request to the browser. Somebody who stole the id sends it with a program of their own, which won't delete anything. That's why the server has to end the session as well, as `endsAt` does in the example.
 
-An injected script is the work of **cross-site scripting**, or XSS, in which a stranger's code runs in your page. `HttpOnly` keeps it from copying the session id. It can still send requests in the member's name while the page is open, so preventing [XSS](/#/lessons/browser-xss) comes first.
+An injected script is the work of **cross-site scripting**, or XSS, in which a stranger's code runs in your page. `HttpOnly` keeps it from copying the session id. It can still send requests in the member's name while the page is open, so preventing [XSS](/lessons/browser-xss) comes first.
 
 ## Cross-site request forgery
 
@@ -67,7 +67,7 @@ Many websites add a second layer. They put a random **CSRF token** into their ow
 
 The other common way to keep somebody signed in is a signed token, usually a **JWT** (JSON Web Token). It holds the facts itself, such as the member's id and when it expires, together with a signature that the server can check. The server needs no lookup, and in return, it can't easily end such a sign-in early.
 
-For a website with its own server, a session cookie is the simpler choice. The lesson on [authentication](/#/lessons/authentication) shows how a token is signed, and how to choose between the two.
+For a website with its own server, a session cookie is the simpler choice. The lesson on [authentication](/lessons/authentication) shows how a token is signed, and how to choose between the two.
 
 ## Explain it
 

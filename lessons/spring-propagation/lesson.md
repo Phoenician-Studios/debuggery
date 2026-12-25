@@ -182,7 +182,7 @@ Query: select who from attempt
 
 The opening was rolled back, and the attempt was saved. That independence can cause problems of its own:
 
-- **The thread needs two connections,** because the suspended transaction keeps its own. Under load, that can use up the [connection pool](/#/lessons/spring-connection-pools).
+- **The thread needs two connections,** because the suspended transaction keeps its own. Under load, that can use up the [connection pool](/lessons/spring-connection-pools).
 - **The new transaction can't see the first one's changes,** because they haven't been committed.
 - **The two can block each other.** If both change the same row, the new transaction waits for a lock that the first can't release until the new one is done.
 
@@ -190,7 +190,7 @@ The opening was rolled back, and the attempt was saved. That independence can ca
 
 Don't send an email or a message to a queue in the middle of a transaction. If the commit fails, you've announced something that never happened. Publish an event instead, and handle it in a method marked `@TransactionalEventListener`. By default, that runs only after a successful commit.
 
-If the server stops between the commit and the email, the email is lost. When that isn't acceptable, save the message to a table in the same transaction, and let a separate job send what's in the table. This is called the [outbox pattern](/#/lessons/system-two-systems).
+If the server stops between the commit and the email, the email is lost. When that isn't acceptable, save the message to a table in the same transaction, and let a separate job send what's in the table. This is called the [outbox pattern](/lessons/system-two-systems).
 
 ## All the settings
 
