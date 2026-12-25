@@ -314,7 +314,7 @@ describe('Bug Hunt', () => {
 
     expect(firstReply).not.toBeInTheDocument();
     expect(
-      within(screen.getByRole('status')).getByText(/That isn’t the line that causes it/),
+      within(guessReply()).getByText(/That isn’t the line that causes it/),
     ).toBeInTheDocument();
   });
 
@@ -330,7 +330,7 @@ describe('Bug Hunt', () => {
 
     expect(screen.getByText(/or 5 if there was good reason to suspect it/)).toBeInTheDocument();
     await guessLine(user, screen.getByRole('button', { name: new RegExp(`^Line ${lead.line}:`) }));
-    expect(screen.getByRole('status')).toHaveTextContent(`Not quite. −5. ${lead.reply}`);
+    expect(guessReply()).toHaveTextContent(`Not quite. −5. ${lead.reply}`);
     expect(screen.getByText('95')).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
@@ -342,7 +342,7 @@ describe('Bug Hunt', () => {
     const wrongLines = screen
       .getAllByRole('button', { name: /^Line \d+:/ })
       .filter((line) => !line.getAttribute('aria-label')?.startsWith(`Line ${level.fault.line}:`));
-    const reply = screen.getByRole('status');
+    const reply = guessReply();
 
     await guessLine(user, required(wrongLines[0], 'a wrong line'));
     expect(reply).not.toHaveTextContent(missPhrase);
@@ -423,6 +423,10 @@ describe('Bug Hunt', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+/** The reply shows with the button that asked for it. */
+const guessReply = () =>
+  within(screen.getByRole('group', { name: 'Your guess' })).getByRole('status');
 
 const confirmName = (line: number) => `Line ${line} is the problem`;
 

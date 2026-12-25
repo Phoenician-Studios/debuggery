@@ -5,6 +5,8 @@ import type { LineSelection } from './useLineSelection.ts';
 interface ConfirmLineProps {
   selection: LineSelection;
   onConfirm: (line: LineRef) => void;
+  /** What came of the latest move. It stays above the buttons while the next line is picked. */
+  reply?: ReactNode;
   /** What to do while no line is selected. */
   children: ReactNode;
 }
@@ -13,7 +15,7 @@ interface ConfirmLineProps {
  * Asks whether the selected line is the problem. It's always there while the player is hunting, so
  * selecting a line moves nothing, and it stays in view under code that's longer than the screen.
  */
-export function ConfirmLine({ selection, onConfirm, children }: ConfirmLineProps) {
+export function ConfirmLine({ selection, onConfirm, reply, children }: ConfirmLineProps) {
   const { selected, cancel, reset } = selection;
   const barRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
@@ -33,6 +35,7 @@ export function ConfirmLine({ selection, onConfirm, children }: ConfirmLineProps
 
   return (
     <div ref={barRef} className="confirm-line" role="group" aria-label="Your guess" tabIndex={-1}>
+      {reply}
       {selected ? (
         <>
           <button
