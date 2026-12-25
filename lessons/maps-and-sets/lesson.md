@@ -1,8 +1,8 @@
 > A **Map** is a collection that stores values under unique keys of any type. A **Set** is a collection of unique values. Both find an entry without looking through all the others, in constant time on average.
 
-A lot of interview answers come down to remembering what you've already seen. JavaScript gives you two containers made for that.
+Many problems come down to remembering what you've already seen: which visitors are new, which word appears most often, whether two lists have something in common. People often search an array for that, and it works well until the list gets long. `array.includes(x)` looks at one item after another, so if you call it inside a loop, 10,000 items can mean 50 million comparisons. A Map or a Set takes about the same time however much it holds.
 
-A `Set` answers "have I seen this?". A `Map` answers "what did I store under this key?".
+A `Set` answers "have I seen this?", and a `Map` answers "what did I store under this key?". A website uses both, to remember which pages somebody has visited and to count the visits to each page:
 
 ```ts
 const visited = new Set(['home', 'about']);
@@ -21,15 +21,15 @@ console.log(visits);
 Map(2) { 'home' => 2, 'blog' => 1 }
 ```
 
-`visits.get(page)` is `undefined` for a page that isn't there yet, and `?? 0` turns that into a starting count. You'll write that line often.
+Adding "home" a second time changed nothing, because a Set holds each value once. In the loop, `visits.get(page)` is `undefined` for a page that isn't there yet, and `?? 0` turns that into a starting count. You'll write that line often.
 
-## Why not search the array?
-
-`array.includes(x)` looks at one item after another until it finds a match. Inside a loop, that makes the work grow with the square of the list: 10,000 items can mean 50 million comparisons. `set.has(x)` takes about the same time however much the Set holds.
+A Map and a Set both remember the order in which things were added, so a loop over one gives you the first item first.
 
 ## Why not use an object?
 
-An object works as a lookup when you choose the keys. When the keys come from outside, two things go wrong. Objects inherit from `Object.prototype`, so some keys seem to be there already:
+An object also stores values under names, and it works well when you know the names in advance, such as a user with a name and an email. When the keys come from data, two things go wrong.
+
+First, objects inherit from `Object.prototype`, so some keys seem to be there already. If you store ages under names that visitors choose, somebody will one day be called "constructor" or "toString":
 
 ```ts
 const ages: Record<string, number> = {};
@@ -44,7 +44,7 @@ undefined function
 undefined
 ```
 
-And every key turns into a string, so `1` and `'1'` are the same key. A Map keeps them apart, and will take an object as a key too.
+Second, an object turns every key into a string, so `1` and `'1'` are the same key. A Map keeps them apart, and it also accepts an object as a key:
 
 ```ts
 const seats = new Map<number | string, string>();
@@ -56,9 +56,11 @@ console.log(seats.size);
 2
 ```
 
+A Map also knows its `size`, while with an object you'd have to count the keys.
+
 ## Keys are compared by identity
 
-Two objects that look the same are different keys, because each is its own object.
+For a Map or a Set, two objects that look the same are different keys, because each of them is an object of its own. In a game with a board, this program remembers the cell in row 1 and column 2, and then asks for it with an object that has the same values:
 
 ```ts
 const cells = new Set<unknown>();
@@ -75,9 +77,7 @@ false
 true
 ```
 
-When you need to look something up by its contents, build a string from the parts that matter and use that as the key.
-
-A Map and a Set both remember the order things were added, so looping over one gives you the first item first.
+When you need to look something up by its contents, build a string from the parts that matter, and use that as the key. Choose a separator that can't appear in the parts themselves, so that two different cells never give the same text.
 
 ## Explain it
 

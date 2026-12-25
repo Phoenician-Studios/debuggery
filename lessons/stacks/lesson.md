@@ -1,6 +1,6 @@
-> A **stack** is a collection where the last item added is the first one removed, known as LIFO. You push items onto the top and pop them off the top.
+> A **stack** is a collection in which the last item added is the first one removed, known as **LIFO** (last in, first out). You push items onto the top and pop them off the top.
 
-In JavaScript, an array with `push` and `pop` is all you need.
+The undo button of an editor works this way, because it always takes back the most recent change. In JavaScript, an array with `push` and `pop` is all you need:
 
 ```ts
 const undo: string[] = [];
@@ -17,13 +17,15 @@ typed a title
 undefined
 ```
 
-Popping an empty stack gives `undefined` instead of an error. TypeScript knows that, and the type of `undo.pop()` is `string | undefined`.
+If you pop an empty stack, you get `undefined` and no error. TypeScript knows that, and the type of `undo.pop()` is `string | undefined`.
 
-## When to reach for one
+## When to use one
 
-Use a stack when things nest: folders in folders, tags in tags, calls inside calls. Programs run on one themselves: the **call stack** holds the functions that have been called and haven't returned yet. Whatever opened last has to finish before the thing around it can.
+Think of a stack whenever things nest: folders inside folders, tags inside tags, brackets inside brackets. Whatever was opened last has to be closed first, and a stack returns items in exactly that order.
 
-Here's an outline where each line is indented under its parent. The stack holds the headings we're currently inside.
+Programs run on one themselves. The **call stack** holds the functions that have been called and haven't returned yet. The one on top has to finish before the one below it can go on.
+
+In this example, a program reads an outline of a garden. Each line starts with its depth, and the program prints the full path to every entry. The stack holds the headings that it's currently inside:
 
 ```ts
 const outline = ['0 Garden', '1 Beds', '2 Tomatoes', '1 Shed'];
@@ -45,6 +47,8 @@ Garden > Beds > Tomatoes
 Garden > Shed
 ```
 
-When `Shed` arrives at depth 1, the loop pops `Tomatoes` and then `Beds`, and `Garden` is left on top as its parent.
+When `Shed` arrives at depth 1, the loop pops `Tomatoes` and then `Beds`. `Garden` is left on top, and that's the parent of `Shed`. A list of headings alone couldn't tell you that. You need to know which ones are still open.
 
-`push` and `pop` both take the same short time however long the array is, O(1) on average. `shift` and `unshift` work on the front instead, and they may have to move every other item.
+## What it costs
+
+`push` and `pop` work at the end of the array, and take about the same short time however long it is, which is O(1) on average. `shift` and `unshift` work at the front, and may have to move every other item. So keep the top of the stack at the end.
