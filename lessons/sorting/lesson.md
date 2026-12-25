@@ -1,10 +1,14 @@
 > A **comparator** is a function that tells `sort` which of two items comes first. It takes both items and returns a number.
 
-The sign of that number decides:
+JavaScript lets you leave the comparator out. `sort` then turns every item into text and compares the text, which gives the right order for some lists and a wrong one for others. An interviewer who asks what `[10, 9, 1].sort()` returns wants to know whether you've been caught by it.
 
-- Below zero: `a` comes first.
-- Above zero: `b` comes first.
-- Zero: they're equal, so they keep the order they had. A sort that does this is called **stable**, and JavaScript's has to be.
+With a comparator, the sign of the number decides:
+
+- **Below zero:** `a` comes first.
+- **Above zero:** `b` comes first.
+- **Zero:** they rank the same, and keep the order they had. A sort that does this is called **stable**, and JavaScript's has to be.
+
+For numbers, you only have to subtract. This program sorts the scores of a test upwards, downwards, and then without a comparator:
 
 ```ts
 const scores = [82, 9, 100];
@@ -19,11 +23,11 @@ console.log(scores.toSorted());
 [ 100, 82, 9 ]
 ```
 
-Subtracting gives a comparator for numbers. The last line has no comparator, and the result only looks like it's sorted downwards. Without one, `sort` turns every item into text and compares the text, and `'100'` comes before `'82'` for the same reason "apple" comes before "bat".
+The last line only looks as if it were sorted downwards. As text, `'100'` comes before `'82'` for the same reason that "apple" comes before "bat": the first character decides, and 1 comes before 8.
 
 ## Sorting text
 
-Comparing with `<` puts every capital letter before every small one. `localeCompare` orders words the way a reader expects.
+For text, sorting without a comparator goes by the code of each character, which puts the capital letters from A to Z before all the small ones. `localeCompare` orders words the way a reader expects:
 
 ```ts
 const names = ['bo', 'Cy', 'ana'];
@@ -38,7 +42,7 @@ console.log(names.toSorted((a, b) => a.localeCompare(b)));
 
 ## Breaking ties
 
-When the first comparison gives 0, `||` moves on to the next one, because 0 is falsy. You can chain as many rules as you need.
+A league table is sorted by points, and players with the same number of points are listed by name. You can write such rules one after another with `||`. If the first comparison gives 0, `||` moves on to the next one, because 0 is falsy:
 
 ```ts
 const players = [
@@ -54,11 +58,15 @@ console.log(table.map((player) => player.name));
 [ 'Bo', 'Ana', 'Cy' ]
 ```
 
+Always decide what should happen with ties. If nothing decides, the order depends on how the items arrived, and a list from a server can arrive in a different order each time.
+
 ## sort changes the array
 
-`sort` reorders the array you call it on and returns that same array. If someone else is using it, they'll see the new order. `toSorted` returns a sorted copy and is the safer habit. In older code you'll see `[...items].sort(...)`, which does the same.
+`sort` reorders the array that you call it on, and returns that same array. If other code uses it as well, it sees the new order too. `toSorted` returns a sorted copy and leaves the original alone, so it's the safer habit. In older code, you'll see `[...items].sort(...)`, which does the same.
 
-Sorting is also a way to make a harder problem easy. Once items are in order, the ones that are related sit next to each other, and one pass can often finish the job. It costs O(n log n), which is worth saying when an interviewer asks.
+## Sorting as a step toward a solution
+
+Sorting often makes a harder problem easy. Once the items are in order, related ones sit next to each other, and a single pass can finish the job. That's how you find duplicates, or meetings that overlap. It costs O(n log n) time, which is worth saying when an interviewer asks.
 
 ## Explain it
 

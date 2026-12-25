@@ -1,6 +1,8 @@
-> **Recursion** is when a function calls itself to solve a smaller part of the same problem. It stops at a base case, which is a part simple enough to answer directly.
+> **Recursion** is a technique in which a function calls itself to solve a smaller part of the same problem. It stops at a **base case**, which is a part simple enough to answer directly.
 
-Some data contains more of itself: folders hold folders, menus hold menus. A loop handles one level. To handle every level, write a function that deals with one item and calls itself for whatever is inside.
+Some data contains more of itself. Folders hold folders, comments have replies that have replies, and a menu can open another menu. A loop handles one level of that, and you don't know in advance how many there are. With recursion, you write a function that deals with one item, and calls itself for whatever is inside.
+
+This one adds up the size of a folder and of everything in it:
 
 ```ts
 interface Folder {
@@ -30,13 +32,13 @@ console.log(totalSize(music));
 245
 ```
 
-Read it one level at a time. `totalSize` doesn't need to know how deep the folders go. It trusts that calling it on an inner folder gives the right number, and adds that to its own.
+If you try to follow every call in your head, it gets confusing quickly. Read it one level at a time instead. Assume that `totalSize` returns the right number for an inner folder, and check only that this level adds it up correctly. The function doesn't need to know how deep the folders go.
 
 ## It has to stop somewhere
 
-Every recursive function needs a case where it doesn't call itself. Above, that's a folder with nothing inside: the loop has nothing to do, and the function returns. When you write one, decide on that case first.
+Every recursive function needs a case in which it doesn't call itself. For the folders, that's a folder with nothing inside: the loop has nothing to do, and the function returns. When you write such a function, decide on that case first. Then check that each call works on something smaller, so that it always gets closer to that case.
 
-If it never stops, JavaScript gives up once too many calls are waiting on each other.
+This function has no base case, so it counts down forever:
 
 ```ts
 function countDown(from: number): string {
@@ -54,11 +56,13 @@ try {
 true
 ```
 
-This is a **stack overflow**, and the message is "Maximum call stack size exceeded". It nearly always means that the stopping case is missing or never reached. The rest of the time the data really is thousands of levels deep, and then a loop with a stack of your own is the way out.
+A call that hasn't returned yet takes up space on the [call stack](/#/lessons/stacks), and that space is limited. When it's used up, JavaScript throws a `RangeError` with the message "Maximum call stack size exceeded". This is called a **stack overflow**.
+
+It nearly always means that the base case is missing or never reached. Sometimes the data really is thousands of levels deep. Then use a loop, and keep the items that are still to do on a stack of your own, because an array has far more room than the call stack.
 
 ## Values of any shape
 
-JSON can hold lists and objects inside each other in any mix. Check what you've got, handle the simple values, and call yourself for the rest.
+JSON can hold lists and objects inside each other in any mix. To go through all of it, check what you have, handle the simple values directly, and call the function again for the rest. This one counts the texts in a recipe:
 
 ```ts
 function countTexts(value: unknown): number {
@@ -77,11 +81,13 @@ console.log(countTexts(recipe));
 3
 ```
 
-`typeof null` is `'object'`, which is why `null` needs a check of its own. Without it, `Object.values(null)` throws. `Object.values` works on lists too, so one loop covers both.
+`typeof null` is `'object'`, which is why `null` needs a check of its own. Without it, `Object.values(null)` would throw. `Object.values` works on lists too, so one loop covers both.
 
 ## From a list to a tree
 
-Databases and APIs usually send a tree as a flat list, in which each item has the id of its parent. To build the tree, go through the list twice: first make every node and store it in a Map, then connect each one to its parent.
+Databases and APIs usually send a tree as a flat list, in which each item has the id of its parent. Your code then has to build the tree.
+
+Go through the list twice. First create every node and store it in a Map, and then connect each one to its parent. Here, a company sends its departments:
 
 ```ts
 interface Department {
@@ -125,11 +131,11 @@ Company
     Web
 ```
 
-Here the children come before their parents. A single pass would look for a parent that isn't in the Map yet. With two passes the order doesn't matter, and the work is still O(n).
+In this list, the children come before their parents. A single pass would look for a parent that isn't in the Map yet. With two passes, the order doesn't matter, and the work is still O(n).
 
 ## Building a copy
 
-A function that changes something deep inside can return a new value at each level and leave the original alone.
+Sometimes you want to change something deep inside a tree without touching the original, for example because React compares the old one with the new one. Then the function returns a new object at each level. This one writes every label of a menu in capitals:
 
 ```ts
 type Menu = { label: string; items: Menu[] };
@@ -148,6 +154,8 @@ console.log(menu.label);
 { label: 'OPEN', items: [] }
 File
 ```
+
+The original menu still says "File".
 
 ## Explain it
 

@@ -1,6 +1,8 @@
 > A **regular expression**, or regex, is a pattern that describes a set of strings. You use one to check whether a text has a certain shape, to find parts of it, or to replace them.
 
-In JavaScript you write the pattern between slashes. These pieces cover most of what you'll read and write:
+A regex can replace twenty lines of code that search through a text by position. The same shortness makes it easy to get wrong, because a pattern that accepts too much looks almost exactly like one that's right. So learn a few pieces well, and test every pattern with texts that it should turn down.
+
+In JavaScript, you write the pattern between slashes. These pieces cover most of what you'll read and write:
 
 | Piece   | Matches                                    |
 | ------- | ------------------------------------------ |
@@ -16,6 +18,8 @@ In JavaScript you write the pattern between slashes. These pieces cover most of 
 | `^` `$` | The start and the end                      |
 | `( )`   | A **group**: a part you want to get out    |
 | `a\|b`  | Either one                                 |
+
+This example checks the number of an airplane seat, finds a time in a sentence, and splits a list of colors:
 
 ```ts
 const seat = /^\d{1,2}[A-F]$/;
@@ -34,13 +38,13 @@ true false
 [ 'red', 'green', 'blue' ]
 ```
 
-Without `^` and `$`, the first pattern would accept `12A extra`, because `test` only asks whether the pattern occurs somewhere. Forgetting them is the most common mistake when a regex checks input.
+The first pattern needs `^` and `$`. `test` only asks whether the pattern occurs somewhere in the text, so without them it would accept `12A extra`. Whenever a regex checks input, make sure that it covers the whole text.
 
-`exec` gives `null` when nothing matches. A group with `?<name>` can be read by its name.
+`exec` returns the match, or `null` if there isn't one. A group that starts with `?<name>` can be read by its name.
 
 ## Greedy and lazy
 
-`+` and `*` take as much as they can, which is called **greedy**. A `?` behind them makes them **lazy**, so they take as little as they can.
+`+` and `*` take as much text as they can, which is called **greedy**. A `?` after them makes them **lazy**, so they take as little as they can. The difference shows when a line contains two quotes, and you want the first:
 
 ```ts
 const line = 'He said "yes" and then "no".';
@@ -55,13 +59,13 @@ console.log(line.match(/"[^"]+"/)?.[0]);
 "yes"
 ```
 
-The last one says what's meant, a quote followed by anything that isn't one, and it doesn't need the lazy version.
+The greedy version ran on to the last quotation mark of the line. The third pattern says precisely what's meant, a quotation mark followed by anything that isn't one, and then it doesn't matter which kind you use.
 
 ## Flags
 
-Letters after the second slash change how the pattern is used. `i` ignores capitals, and `g` means global: find every match and not only the first.
+Letters after the second slash change how the pattern is used. `i` ignores the difference between capitals and small letters. `g` means global: find every match instead of only the first.
 
-A regex with `g` has a memory. `test` and `exec` store the position after the match in its `lastIndex` property, and the next call starts looking there.
+A regex with `g` has a memory. `test` and `exec` store the position after the match in its `lastIndex` property, and the next call starts searching there:
 
 ```ts
 const vowel = /[aeiou]/g;
@@ -79,17 +83,19 @@ bonono
 [ '9:45', '10:30' ]
 ```
 
-The same question got two answers, because the second search began after the `o`. When it finds nothing, `lastIndex` goes back to 0. So leave `g` out when you only want a yes or no. Use it with `matchAll` and `replaceAll`, which need it and don't leave a position behind.
+The same question got two different answers. The first call found the `o` and stored position 1, so the second search began after it and found nothing. That sets `lastIndex` back to 0, and a third call would return `true` again.
+
+So leave `g` out when you only want a yes or no. Use it with `matchAll` and `replaceAll`, which need it and don't leave a position behind.
 
 ## Text from a user
 
-A user's search text can contain characters that mean something in a pattern. `new RegExp('c++')` throws an error, for example. Use `RegExp.escape(text)` to make them ordinary characters, or `includes` if you only want to know whether the text is there.
+A search text can contain characters that mean something in a pattern. `new RegExp('c++')`, for example, throws an error. Use `RegExp.escape(text)` to turn them into ordinary characters, or `includes` if you only want to know whether the text is there.
 
-Some patterns also get extremely slow. With `^(\w+\s?)+$`, a text that almost matches can be divided in a huge number of ways, and the engine tries them all. This is called **catastrophic backtracking**. When a stranger sends such a text on purpose, it's a **ReDoS** attack. The usual cause is a repetition inside another repetition. Limit the length of the input, and avoid patterns like that.
+Some patterns also become extremely slow. With `^(\w+\s?)+$`, a text that almost matches can be divided into words in a huge number of ways, and the engine tries them all. This is called **catastrophic backtracking**. If a stranger sends such a text on purpose to block your server, it's a **ReDoS** attack. The usual cause is a repetition inside another repetition, so avoid that in your patterns, and limit the length of the input.
 
 ## When not to use one
 
-HTML, JSON and email addresses have more rules than a regex can hold, or than anyone wants to read. Use a parser for the first two. For an address, check that there's an `@` in it, and send a message to see if it arrives.
+HTML and JSON have more rules than a regex can hold, so use a parser for them. The rules for email addresses are also longer than anybody wants to read in a pattern. Check that there's an `@`, and send a message to find out whether it arrives.
 
 ## Explain it
 

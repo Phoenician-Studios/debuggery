@@ -1,10 +1,10 @@
 > A **sliding window** is a technique for questions about a run of consecutive items. It keeps the result for one run and updates it as the run moves, by adding the item that comes in and removing the one that drops out.
 
-Plenty of interview questions ask about one: the wettest week, the longest run of good days. The slow answer adds up every possible run from scratch. With a window, each item comes in once and drops out once, so the work is O(n).
+Many interview questions ask about such a run: the wettest week of a year, the longest streak of good days, the busiest hour in a log. The obvious solution adds up every possible run from the beginning, and does most of the additions again and again, because neighboring runs share nearly all of their items. With a window, each item comes in once and drops out once, so the work is O(n).
 
 ## When the length is fixed
 
-Here's the most rain in any three days in a row.
+This program finds the most rain that fell on any three days in a row. Each day, it adds the new amount and subtracts the one from three days before:
 
 ```ts
 const rain = [2, 0, 5, 9, 1, 0, 4];
@@ -24,13 +24,13 @@ console.log(wettest);
 15
 ```
 
-Each day is added once and taken away once. It's the same amount of work whether the window is three days long or three hundred.
+It does the same amount of work whether the window is three days long or three hundred.
 
 ## When the length can change
 
-Sometimes you want the longest stretch that follows a rule. Keep two positions, `start` and `end`. This is a form of the **two pointers** technique. Move `end` along one item at a time, and whenever the rule breaks, move `start` until it holds again.
+Other questions ask for the longest run that follows a rule. Then you keep two positions, `start` and `end`, which is a form of the **two pointers** technique. Move `end` forward one item at a time. Whenever the rule is broken, move `start` forward until it holds again.
 
-How many chapters in a row can you read in 60 minutes?
+How many chapters in a row can you read in 60 minutes, if you know how long each of them takes?
 
 ```ts
 const chapters = [25, 10, 40, 5, 10, 20, 30];
@@ -62,10 +62,12 @@ console.log(most);
 3
 ```
 
-There's a loop inside a loop, and yet it's fast. `start` only ever moves forward, so over the whole run the inner loop can't take more steps than there are chapters.
+Although there's a loop inside a loop, this is still O(n). `start` only ever moves forward, so over the whole run, the inner loop can't take more steps than there are chapters. Expect an interviewer to ask you about that.
 
 ## When it works
 
-This works because of two things that are easy to miss. Adding a chapter can only make the total larger, and removing one can only make it smaller. So once a stretch is too long, stretching it further never helps. If some numbers could be negative, that would no longer be true, and you'd need another approach.
+The technique depends on two things, and it's worth saying them out loud in an interview.
 
-And the items have to be in an order where "next to each other" means something. If they're times, sort them first.
+First, adding an item must push the result in one direction only. More chapters always take more time, so once a run is too long, making it longer can't help, and moving `start` is the only way forward. If some numbers could be negative, a longer run might fit again, and you'd need another approach.
+
+Second, the items have to be in an order in which being next to each other means something. If they're times, sort them first.
