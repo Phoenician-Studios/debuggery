@@ -6,59 +6,54 @@ However, reproducing an issue isn't always as simple as following a customer's r
 
 ## Start with the bug report
 
-Most investigations begin with someone else's description of the problem, so the quality of that description directly affects how quickly you can reproduce it. A useful report has three parts. The example here comes from a fitness app that shows how many minutes you take, on average, to run a kilometer.
+Most investigations begin with someone else's description of the problem, so the quality of that description directly affects how quickly you can reproduce it.
 
-| Part               | What it describes                     | Example                                         |
-| ------------------ | ------------------------------------- | ----------------------------------------------- |
-| Steps to reproduce | The actions taken, and the data used  | Created an account today and opened "My runs"   |
-| Expected result    | The correct behavior                  | A message that there are no runs to average yet |
-| Actual result      | The behavior observed, quoted exactly | "Your average is NaN minutes per km"            |
+Suppose you work on an online store, and every product page shows the average rating from its reviews. The **acceptance criteria** of a feature are the conditions it has to meet before it's considered finished. This one has two:
+
+- A product with reviews shows its average rating, such as "4 out of 5".
+- A product without reviews shows "No reviews yet".
+
+A tester then finds a product page that shows "NaN out of 5". A useful report of that bug has three parts:
+
+| Part               | What it describes                     | Example                                    |
+| ------------------ | ------------------------------------- | ------------------------------------------ |
+| Steps to reproduce | The actions taken, and the data used  | Open the page of a product without reviews |
+| Expected result    | What the acceptance criteria call for | The page shows "No reviews yet"            |
+| Actual result      | What happens instead, quoted exactly  | The page shows "NaN out of 5"              |
 
 If a part is missing, ask for it before you start reading code. Without the expected result, you can't tell a bug from a misunderstanding of the feature, and without the exact wording of the actual result, you can't be sure that the failure you reproduce is the one that was reported.
 
 ## Recreate the same conditions
 
-This is the function that calculates the average in that report, called with the kind of input its author would naturally have tried:
+This is the function that calculates the average rating, called with the kind of input its author would naturally have tried:
 
 ```ts
-interface Run {
-  km: number;
-  minutes: number;
-}
-
-function minutesPerKm(runs: Run[]): number {
-  let km = 0;
-  let minutes = 0;
-  for (const run of runs) {
-    km += run.km;
-    minutes += run.minutes;
+function averageRating(ratings: number[]): number {
+  let total = 0;
+  for (const rating of ratings) {
+    total += rating;
   }
-  return minutes / km;
+  return total / ratings.length;
 }
 
-console.log(
-  minutesPerKm([
-    { km: 5, minutes: 30 },
-    { km: 10, minutes: 66 },
-  ]),
-);
+console.log(averageRating([5, 4, 3]));
 ```
 
 ```output
-6.4
+4
 ```
 
-The result is correct, but it says nothing about the reported problem, because the conditions are different. The customer created their account today, so their list of runs is empty. To recreate that situation, add this line to the example and run it:
+The result is correct, but it says nothing about the reported problem, because the conditions are different. The report is about a product without reviews, so its list of ratings is empty. To recreate that situation, add this line to the example and run it:
 
-`console.log(minutesPerKm([]));`
+`console.log(averageRating([]));`
 
-It prints `NaN`, short for "not a number", which is what JavaScript returns when you divide 0 by 0. This matches the report, and it also narrows the investigation: the bug appears without the app, an account or a network connection, so its cause has to be in this function and the data it receives.
+It prints `NaN`, short for "not a number", which is what JavaScript returns when you divide 0 by 0. This matches the report, and it also narrows the investigation: the bug appears without the website, a browser or a database, so its cause has to be in this function and the data it receives.
 
 ## Reduce it to the smallest example
 
 Failures in real systems usually come with unrelated detail, such as a large data set or several services working together. That detail slows down every attempt and leaves you with more code to search, so remove one thing at a time and check that the code still fails in the same way. If the error changes, you may have found a different bug, so restore the last thing you removed. What remains is a **minimal reproducible example**: the smallest input and the least code that still show the bug.
 
-In the next example, a page that lists four members crashes. Calling the function with each name separately shows which one is responsible.
+In the next example, a team page should show the initials of its four members, such as AM for Ada Moreno, but it crashes when you open it. Calling the function that creates the initials with one name at a time shows which name is responsible.
 
 ```ts
 function initials(name: string): string {

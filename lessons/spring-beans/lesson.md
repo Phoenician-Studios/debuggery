@@ -6,7 +6,7 @@ The drawback of creating them inside the class is easy to overlook, because the 
 
 ## A test that depends on the weather
 
-`TripPlanner` suggests what to pack for a trip. The rule takes one line, and the test checks that it recommends an umbrella when it rains.
+`TripPlanner` looks up the forecast for a city and suggests what to pack. The rule takes one line, and the test checks that it recommends an umbrella when it rains.
 
 ```java
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -120,6 +120,8 @@ The part of Spring that does this is a container called the **application contex
 2. works out which beans each constructor needs, and creates those first.
 3. calls the constructor and passes them in.
 
+This is the planner from the previous examples as a Spring application:
+
 ```java
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -182,6 +184,8 @@ If a class has a single constructor, it doesn't need `@Autowired` at all.
 ## When two beans match
 
 Spring chooses a bean by its type, so when two beans fit, it needs more information. `@Primary` on a class makes it the default, and `@Qualifier` on a parameter asks for a specific bean by its name. Unless you give the bean another name, that's the class name with a lowercase first letter.
+
+In this example, an airport sends its passengers most alerts by email, and urgent ones by text message:
 
 ```java
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -253,6 +257,8 @@ sms: Last call
 A bean's **scope** decides how many objects the container creates and how long they live. The default is **singleton**: the application context creates one object for each bean and shares it with everything that asks for it. Other scopes exist, such as prototype, which creates a new object each time one is asked for.
 
 Sharing is efficient, but it leads to a kind of bug that's hard to find in testing. A web application handles many requests at once, on different threads, and they all use the same singleton. A field that holds something about one request is therefore shared with the others.
+
+Here, two requests need a greeting at the same moment, one for Ines and one for Tom:
 
 ```java
 import org.springframework.boot.SpringApplication;
