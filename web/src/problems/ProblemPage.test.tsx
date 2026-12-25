@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
@@ -30,6 +30,7 @@ it("says the player is offline when the Problem can't be downloaded", async () =
   vi.spyOn(console, 'error').mockReturnValue();
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
   const { container } = renderPage('never-uploaded');
-  expect(await screen.findByRole('heading', { name: 'You’re offline' })).toHaveFocus();
+  const heading = await screen.findByRole('heading', { name: 'You’re offline' });
+  await waitFor(() => expect(heading).toHaveFocus());
   await expectNoAxeViolations(container);
 });

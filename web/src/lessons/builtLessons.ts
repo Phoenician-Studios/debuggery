@@ -1,6 +1,6 @@
 import type { TrackId } from './tracks.ts';
 
-/** What the ids of a track's lessons start with, for every track whose examples are only read. */
+/** What the ids of a track's lessons start with, for the tracks that have pages so far. */
 const prefixes = {
   java: 'java-',
   python: 'python-',

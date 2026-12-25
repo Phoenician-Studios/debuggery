@@ -1,10 +1,10 @@
 > A **thread pool** is a group of threads that take tasks from a shared queue. It lets a program reuse threads, and limits how many run at once, instead of starting a new one for every task.
 
-You submit a task. A free thread takes it, and if there isn't one, the task waits in the queue.
+Starting a thread of the operating system takes time and memory. A server that starts one for every request works well until many requests arrive together, and then it spends its memory on threads and does little else. With a pool, you submit a task, and a free thread takes it. If all of them are busy, the task waits in the queue.
 
-What people forget is the queue. `Executors.newFixedThreadPool(2)` has one without an end. If tasks come in faster than they're done, it grows until the memory is full, and every task waits longer than the one before. So say how much may wait.
+That queue is the part people forget. `Executors.newFixedThreadPool(2)` creates a pool whose queue has no limit. If tasks come in faster than they're finished, the queue grows until the memory is full, and every task waits longer than the one before it. So decide how many tasks may wait, and what happens to the next one.
 
-This pool has 2 threads and room for 3 more tasks. The tasks don't finish until the latch lets them go, so you can see it fill up.
+This pool has 2 threads and room for 3 more tasks. A latch keeps the tasks from finishing, so you can watch the pool fill up:
 
 ```java
 void main() throws InterruptedException {
@@ -39,14 +39,18 @@ task 6: no, try again later
 task 7: no, try again later
 ```
 
-Being refused right away is better than waiting a minute for an answer nobody is there to read. A web server would turn it into a 503, the status for "too busy, come back later". With `CallerRunsPolicy`, the thread that handed in the task does the work itself, which slows down whoever is sending too much.
+The first two tasks got a thread, the next three waited, and the last two were refused with a `RejectedExecutionException`. Refusing sounds harsh, but the caller learns at once that the system is busy. The alternative is an answer that arrives a minute later, when nobody is there to read it. A web server would turn the exception into a 503, the status for "too busy, come back later".
 
-## How big?
+Refusing isn't the only policy. With `CallerRunsPolicy`, the thread that submitted the task does the work itself. While it's busy, it can't submit more, which slows down whoever is sending too much.
 
-- **Work that computes**: about as many threads as there are processors. More only take turns.
-- **Work that waits**, for a database or another service: use virtual threads. They're cheap, so you don't need a pool of them.
+## How big should a pool be?
 
-What you still need is a limit on the thing you're calling. A thousand virtual threads can all wait at once, and the small service behind them can't take a thousand requests. A `Semaphore` hands out a fixed number of permits. Whoever wants one when they're all out has to wait.
+It depends on what the tasks spend their time on:
+
+- **Work that computes** needs about as many threads as there are processors. With more, the threads only take turns, and switching between them costs time.
+- **Work that waits** for a database or another service leaves the processor free, so more threads help. Use virtual threads for it. They're so cheap that you don't need a pool, and you can start a new one for each task.
+
+What you still need is a limit that protects the service you're calling. A thousand virtual threads can all wait at once without trouble, but a small service behind them can't handle a thousand requests. A **semaphore** hands out a fixed number of permits, and whoever wants one when they're all out has to wait. Here, 200 tasks share 3 permits, and the program records the highest number that were inside at the same time:
 
 ```java
 void main() {
@@ -78,7 +82,7 @@ never more than 3 inside
 
 ## A pool that waits for itself
 
-A task that hands another task to its own pool, and then waits for it, needs two threads. When all of them are busy waiting, nobody is left to do the work.
+A task that submits another task to its own pool, and then waits for the result, needs two threads. If every thread is busy waiting like that, none is left to do the work that they're waiting for. With a pool of a single thread, it happens right away:
 
 ```java
 void main() throws Exception {
@@ -100,8 +104,10 @@ void main() throws Exception {
 gave up, RUNNING
 ```
 
-Without the time limit it would hang forever. With ten threads it works in every test, and stops on the day ten of these arrive together. Give the two kinds of work a pool each.
+Without the time limit, the program would hang forever. With ten threads, it works in every test, and hangs on the day that ten such tasks arrive together. The solution is to give the two kinds of task a pool each.
 
 ## Don't lose the error
 
-`submit` gives you a `Future`, which will hold the result. If the task fails, it holds the exception instead. If you never call `get()`, nobody finds out. Call it, or catch and log inside the task. Then name your threads, so a log line or a thread dump tells you whose they are.
+When you submit a task, you get a `Future`, which will hold the result. If the task fails, it holds the exception instead, and if you never call `get()`, nobody finds out. The work silently didn't happen. Call `get()`, or catch and log the exception inside the task.
+
+Give your threads a name as well, by passing the pool a `ThreadFactory`. A log line or a thread dump then tells you which pool a thread belongs to, and that's often the first thing you want to know when something hangs.

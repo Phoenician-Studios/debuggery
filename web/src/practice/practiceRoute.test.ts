@@ -18,6 +18,11 @@ describe('parsePracticeRoute', () => {
     [blueprintHref('ticket-sale'), { screen: 'blueprint', blueprintId: 'ticket-sale' }],
     ['/#/interviews/news-feed', { screen: 'interview', interviewId: 'news-feed' }],
     ['/#/interviews', { screen: 'interview-practice' }],
+    ['/#/interviews/plan', { screen: 'interview-plan' }],
+    [
+      '/#/interviews/plan/lesson/closures',
+      { screen: 'question', questionId: 'lesson/closures', isInPlan: true },
+    ],
     [questionHref('lesson/closures'), { screen: 'question', questionId: 'lesson/closures' }],
     ['/#/interviews/questions/video/closures', null],
     ['/#/blueprints', null],

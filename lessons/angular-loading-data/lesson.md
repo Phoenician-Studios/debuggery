@@ -1,125 +1,208 @@
 > A **resource** is Angular's way to load data into signals. It holds the value, the error and whether it's still loading, and it loads again when the signals it depends on change.
 
-Doing that by hand takes a signal for each, and code that ignores answers to old questions. With `resource`, you say what the request depends on and how to load it.
+Loading data by hand takes three signals: one for the value, one for the error, and one for whether it's still loading. Each handler has to keep them in step. The hard part comes when a visitor changes their mind. Then two requests are on their way, and the page shows whichever answer arrives last, which can be the wrong one.
 
-```ts
+With `resource`, you say what a request depends on and how to send it. Angular does the rest. A library's website shows a book, and visitors can go to the next one before the first has loaded. `fetchTitle` asks the server for the title, which takes 500 ms for book 1 and 200 ms for book 2:
+
+```ts book-page.ts
 import { Component, resource, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
-
-// Stands in for a server whose answers we send by hand.
-const answer = new Map<number, (title: string) => void>();
-function fetchBook(id: number, signal: AbortSignal): Promise<string> {
-  signal.addEventListener('abort', () => console.log(`  (book ${id} cancelled)`));
-  return new Promise((resolve) => answer.set(id, resolve));
-}
+import { fetchTitle } from './api';
 
 @Component({
-  selector: 'app-book',
+  selector: 'app-book-page',
   template: `
-    @if (book.isLoading()) {
-      Loading
-    } @else if (book.error()) {
-      Something went wrong
+    <button (click)="id.set(1)">Book 1</button>
+    <button (click)="id.set(2)">Book 2</button>
+    @if (title.isLoading()) {
+      <p>Loading</p>
+    } @else if (title.error()) {
+      <p role="alert">The book couldn't be loaded</p>
     } @else {
-      {{ book.value() }}
+      <p>{{ title.value() }}</p>
     }
   `,
 })
-class Book {
-  readonly id = signal(1);
-  protected readonly book = resource({
+export class BookPage {
+  protected readonly id = signal(1);
+  protected readonly title = resource({
     params: () => this.id(),
-    loader: ({ params, abortSignal }) => fetchBook(params, abortSignal),
+    loader: ({ params: id, abortSignal }) => fetchTitle(id, abortSignal),
   });
 }
+```
 
-const fixture = TestBed.createComponent(Book);
-const turn = () => new Promise((resolve) => setTimeout(resolve));
-const show = async () => {
-  await turn();
-  fixture.detectChanges();
-  console.log(fixture.nativeElement.textContent.trim());
+```ts hidden api.ts
+import { sent } from '../page';
+
+const books: Record<number, { title: string; ms: number }> = {
+  1: { title: 'The Old Lighthouse', ms: 500 },
+  2: { title: 'A Year in Bees', ms: 200 },
 };
-fixture.detectChanges();
-await show();
 
-fixture.componentInstance.id.set(2);
-await show();
+export function fetchTitle(id: number, abortSignal: AbortSignal): Promise<string> {
+  sent(`GET /books/${id}`);
+  abortSignal.addEventListener('abort', () => sent(`GET /books/${id} was canceled`));
+  const { title, ms } = books[id] ?? { title: '', ms: 0 };
+  return new Promise((resolve) => setTimeout(() => resolve(title), ms));
+}
+```
 
-answer.get(1)?.('The first book');
-await show();
-answer.get(2)?.('The second book');
-await show();
+```ts hidden
+import { open } from '../page';
+import { BookPage } from './book-page';
+
+const page = await open(BookPage);
+await page.click('Book 2');
+await page.wait(200);
+await page.wait(300);
 ```
 
 ```output
-Loading
-  (book 1 cancelled)
-Loading
-Loading
-The second book
+Open the page
+  Request: GET /books/1
+  Page:
+    [Book 1] [Book 2]
+    Loading
+Click "Book 2"
+  Request: GET /books/1 was canceled
+  Request: GET /books/2
+  Page: (no change)
+Wait 200 ms
+  Page: A Year in Bees
+Wait 300 ms
+  Page: (no change)
 ```
 
-When the id changed, the first request was cancelled. Its answer came anyway, and was ignored. Pass the `abortSignal` on to `fetch`, so the browser stops the download too.
+The click changed `id`, so Angular canceled the first request and sent a new one. Even if the first answer had arrived, the resource would have ignored it. Pass the `abortSignal` on to `fetch`, as `fetchTitle` does, so that the browser stops the download as well.
 
-If `params` returns `undefined`, nothing is loaded. That's how you wait until somebody has picked something.
-
-Read `error()` before `value()`. When loading has failed, `value()` throws. In a `computed`, ask `hasValue()` first.
+- **Check the error before the value.** When loading has failed, reading `value()` throws an error. In a `computed`, ask `hasValue()` first.
+- **Return `undefined` from `params` to wait.** Nothing is loaded then. Use it when the visitor hasn't picked anything yet.
 
 ## httpResource
 
-For a request to your own API, `httpResource` is shorter and goes through `HttpClient`, so anything you've set up there for every request, such as adding a login token, still works: `httpResource<Book>(() => '/api/books/' + this.id())`.
+For requests to your own API, `httpResource` is shorter. It uses `HttpClient`, so everything that you've set up there for all requests, such as sending a token, works here as well:
 
-The type in the angle brackets is a promise you make, and nobody checks it. Describe the shape with a library such as Zod, pass `{ parse: bookSchema.parse }`, and an answer with the wrong shape becomes an error here, and not a strange bug three screens further on.
+`httpResource<Book>(() => '/api/books/' + this.id())`
 
-## Only for reading
+The type in the angle brackets is only a claim, and nothing checks it at runtime. Describe the shape with a library such as Zod and pass `{ parse: (value) => bookSchema.parse(value) }`. An answer with the wrong shape then becomes an error of this resource. Without the check, it causes a confusing error somewhere else, long after the request.
 
-A resource cancels a request when it's no longer needed. For loading that's right. For saving it's a disaster, because the save may be cut off half way. Save with a plain method in a service, and then ask the resource to load again.
+## Use it for reading, not for saving
 
-```ts
-import { Component, inject, resource, Service } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+A resource cancels a request that's no longer needed. That's right for loading. When saving, it could cut off the request, and you wouldn't know whether the server had already stored the data.
 
-@Service()
-class NotesApi {
-  private readonly notes = ['Buy bread'];
+So save with an ordinary method, and then ask the resource to load again. A swimming club keeps a list of the people in a course:
 
-  async list(): Promise<readonly string[]> {
-    return [...this.notes];
-  }
+```ts course-list.ts
+import { Component, inject, resource, signal } from '@angular/core';
+import { CourseApi } from './course-api';
 
-  async add(note: string): Promise<void> {
-    this.notes.push(note);
-  }
-}
-
-@Component({ selector: 'app-notes', template: `{{ notes.value().join(', ') }}` })
-class Notes {
-  private readonly api = inject(NotesApi);
-  protected readonly notes = resource({
+@Component({
+  selector: 'app-course-list',
+  template: `
+    @if (names.error()) {
+      <p role="alert">The list couldn't be loaded</p>
+    } @else {
+      <p>{{ names.value().join(', ') }}</p>
+    }
+    <button (click)="add('Mia')" [disabled]="isSaving()">Add Mia</button>
+    <p role="status">{{ message() }}</p>
+  `,
+})
+export class CourseList {
+  private readonly api = inject(CourseApi);
+  protected readonly isSaving = signal(false);
+  protected readonly message = signal('');
+  protected readonly names = resource({
     loader: () => this.api.list(),
     defaultValue: [],
   });
 
-  async add(note: string): Promise<void> {
-    await this.api.add(note);
-    this.notes.reload();
+  protected async add(name: string): Promise<void> {
+    this.isSaving.set(true);
+    try {
+      await this.api.add(name);
+      this.message.set(`${name} is in the course`);
+      this.names.reload();
+    } catch {
+      this.message.set(`${name} couldn't be added. Please try again.`);
+    } finally {
+      this.isSaving.set(false);
+    }
   }
 }
+```
 
-const fixture = TestBed.createComponent(Notes);
-await fixture.whenStable();
-console.log(fixture.nativeElement.textContent);
-await fixture.componentInstance.add('Call Mia');
-await fixture.whenStable();
-console.log(fixture.nativeElement.textContent);
+```ts hidden course-api.ts
+import { Service } from '@angular/core';
+import { sent } from '../page';
+
+@Service()
+export class CourseApi {
+  private readonly names = ['Ben'];
+  private isAvailable = false;
+
+  async list(): Promise<string[]> {
+    sent('GET /courses/3/people');
+    return [...this.names];
+  }
+
+  async add(name: string): Promise<void> {
+    sent(`POST /courses/3/people, name: ${name}`);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    if (!this.isAvailable) {
+      this.isAvailable = true;
+      throw new Error('503');
+    }
+    this.names.push(name);
+  }
+}
+```
+
+```ts hidden
+import { open } from '../page';
+import { CourseList } from './course-list';
+
+const page = await open(CourseList);
+await page.click('Add Mia');
+await page.wait(200);
+await page.click('Add Mia');
+await page.wait(200);
 ```
 
 ```output
-Buy bread
-Buy bread, Call Mia
+Open the page
+  Request: GET /courses/3/people
+  Page:
+    Ben
+    [Add Mia]
+Click "Add Mia"
+  Request: POST /courses/3/people, name: Mia
+  Page:
+    Ben
+    [Add Mia] (disabled)
+Wait 200 ms
+  Page:
+    Ben
+    [Add Mia]
+    Mia couldn't be added. Please try again.
+Click "Add Mia"
+  Request: POST /courses/3/people, name: Mia
+  Page:
+    Ben
+    [Add Mia] (disabled)
+    Mia couldn't be added. Please try again.
+Wait 200 ms
+  Request: GET /courses/3/people
+  Page:
+    Ben, Mia
+    [Add Mia]
+    Mia is in the course
 ```
+
+The first attempt failed. The list stayed as it was, and the message says what to do. While a request is on its way, the button is disabled, so a second click can't add Mia twice.
+
+`reload` keeps the old list on the page until the new one has arrived, so the page doesn't jump. If that request fails, reading `value()` throws an error, even with a `defaultValue`. That's why the template asks for `error()` first.
 
 ## Where RxJS still fits
 
-For search as you type, or for a server that keeps sending, use an RxJS observable. `rxResource` takes one as its loader, so you get the waiting from RxJS and the states from the resource.
+A resource sends its request as soon as a signal changes. For suggestions while someone types, you want to wait until they've stopped, and for a server that keeps sending, there's more than one answer. Use an [observable](/lessons/angular-rxjs) for both. `rxResource` takes one as its loader, so you get the waiting from RxJS, and the value, the error and the loading state from the resource.

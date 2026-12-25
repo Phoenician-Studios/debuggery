@@ -1,56 +1,20 @@
-> A **signal** is a value that keeps track of who reads it, so when it changes, Angular updates only what depends on it.
+> A **signal** is a value that keeps track of who reads it. When it changes, Angular updates only what depends on it.
 
-You read a signal by calling it, and change it with `set` or `update`.
+An application holds many values that depend on each other: the number of tickets, their price, the text on the button. If each of them is stored separately, every handler has to remember which others to update, and sooner or later one is forgotten. With signals, you store the few values that can change on their own, and write down how the rest is derived from them. Angular keeps track of the dependencies.
 
-`computed` makes a signal out of other signals. It's **lazy**, which means that it works out its value the first time someone reads it. It's also **memoized**: it remembers the answer until something it read has changed.
+A museum sells tickets on its website. Visitors choose how many they need, and see the price:
 
-```ts
-import { computed, signal } from '@angular/core';
-
-const celsius = signal(20);
-const fahrenheit = computed(() => {
-  console.log('working it out');
-  return (celsius() * 9) / 5 + 32;
-});
-
-console.log(fahrenheit());
-console.log(fahrenheit());
-celsius.set(25);
-console.log(fahrenheit());
-celsius.update((degrees) => degrees + 5);
-console.log(fahrenheit());
-```
-
-```output
-working it out
-68
-68
-working it out
-77
-working it out
-86
-```
-
-The second read didn't work anything out. Keep the plain values in `signal` and everything you can derive in `computed`, and nothing can get out of step.
-
-## In a component
-
-A component is a class with a template. Reading a signal in the template is enough for Angular to update the page when it changes.
-
-The examples use `TestBed`, Angular's own testing tool, to create a component without a whole application around it.
-
-```ts
+```ts tickets.ts
 import { Component, computed, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
 
 @Component({
   selector: 'app-tickets',
   template: `
-    <button (click)="add()">Add one</button>
-    <p>{{ count() }} tickets, {{ price() }} euros</p>
+    <p>Tickets: {{ count() }}, price: €{{ price() }}</p>
+    <button (click)="add()">Add a ticket</button>
   `,
 })
-class Tickets {
+export class Tickets {
   protected readonly count = signal(1);
   protected readonly price = computed(() => this.count() * 12);
 
@@ -58,53 +22,133 @@ class Tickets {
     this.count.update((count) => count + 1);
   }
 }
+```
 
-const fixture = TestBed.createComponent(Tickets);
-const page: HTMLElement = fixture.nativeElement;
-await fixture.whenStable();
-console.log(page.querySelector('p')?.textContent);
+```ts hidden
+import { open } from '../page';
+import { Tickets } from './tickets';
 
-page.querySelector('button')?.click();
-await fixture.whenStable();
-console.log(page.querySelector('p')?.textContent);
+const page = await open(Tickets);
+await page.click('Add a ticket');
 ```
 
 ```output
-1 tickets, 12 euros
-2 tickets, 24 euros
+Open the page
+  Page:
+    Tickets: 1, price: €12
+    [Add a ticket]
+Click "Add a ticket"
+  Page: Tickets: 2, price: €24
 ```
 
-Older Angular used a library called Zone.js to find out that something might have happened, and then checked every component. New projects don't include it, which is called **zoneless** change detection. A plain field that changes after a request or a timer won't update the page by itself, and a signal will.
+You read a signal by calling it, as in `count()`. A `signal` is changed with `set`, or with `update` when the new value depends on the old one. A `computed` can't be set. It works out its value from the signals it reads, and Angular finds out which ones those are by running it.
 
-## Same object, no change
+Reading a signal in the template is enough for the page to follow it. Angular used to rely on a library called Zone.js instead, which reported that something might have happened, and then checked the components. New projects leave it out, and this is called **zoneless** change detection. A plain field that changes after a request or a timer doesn't update the page any more, and a signal does.
 
-A signal compares the old and new value with `Object.is`. If you push into an array it holds, it's still the same array.
+## When a computed runs
+
+A `computed` is **lazy**, which means that it only runs when somebody reads it. It's also **memoized**: it keeps its result until one of the signals that it read has changed. This example logs every calculation:
 
 ```ts
 import { computed, signal } from '@angular/core';
 
-const names = signal(['Ana']);
-const total = computed(() => names().length);
-console.log(total());
+const nights = signal(2);
+const price = computed(() => {
+  console.log('(calculating)');
+  return nights() * 90;
+});
 
-names().push('Ben');
-console.log(total());
-
-names.update((current) => [...current, 'Cleo']);
-console.log(total());
+console.log('Nothing has been read yet');
+console.log('First read:', price());
+console.log('Second read:', price());
+nights.set(3);
+console.log('After the change:', price());
 ```
 
 ```output
-1
-1
-3
+Nothing has been read yet
+(calculating)
+First read: 180
+Second read: 180
+(calculating)
+After the change: 270
 ```
 
-Make a new array or object instead, as you would in React.
+The second read reused the result. That's why you can read a `computed` in several places of a template without doing the work again, which isn't true for an ordinary method.
 
-## effect is for the outside world
+## The same array is no change
 
-`effect` runs a function when the signals it reads change. Use it to save to `localStorage`, draw on a canvas or write a log line. If you're about to set another signal in one, you probably want `computed`. For a value that is derived but that people can also edit, there's `linkedSignal`.
+A signal compares its old and new value with `Object.is`. If you change an array or an object that it holds, it's still the same one, so nobody who depends on the signal is told.
+
+A school keeps a list of the children who come on a trip:
+
+```ts trip-list.ts
+import { Component, computed, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-trip-list',
+  template: `
+    <p>{{ names().join(', ') }}</p>
+    <p>Bus seats: {{ seats() }}</p>
+    <button (click)="addBen()">Add Ben</button>
+  `,
+})
+export class TripList {
+  protected readonly names = signal(['Ana']);
+  protected readonly seats = computed(() => this.names().length);
+
+  protected addBen(): void {
+    this.names().push('Ben');
+  }
+}
+```
+
+```ts hidden
+import { open } from '../page';
+import { TripList } from './trip-list';
+
+const page = await open(TripList);
+await page.click('Add Ben');
+```
+
+```output
+Open the page
+  Page:
+    Ana
+    Bus seats: 1
+    [Add Ben]
+Click "Add Ben"
+  Page:
+    Ana, Ben
+    Bus seats: 1
+```
+
+Ben is on the list, and there's no seat for him. The click made Angular draw this component again, so the first line shows the changed array. `seats` still has its old result, because for the signal nothing has changed. Put a new array into it instead:
+
+```diff trip-list.ts
+-    this.names().push('Ben');
++    this.names.update((names) => [...names, 'Ben']);
+```
+
+```output
+Open the page
+  Page:
+    Ana
+    Bus seats: 1
+    [Add Ben]
+Click "Add Ben"
+  Page:
+    Ana, Ben
+    Bus seats: 2
+```
+
+A type such as `signal<readonly string[]>(['Ana'])` helps, because TypeScript then refuses the `push`.
+
+## An effect is for the world outside
+
+`effect` runs a function, and runs it again when a signal that it read has changed. Use it for things that Angular doesn't draw, such as saving to `localStorage`, drawing on a canvas or sending a log.
+
+If you're about to set another signal in an effect, you probably want a `computed`. An effect runs later, so for a moment the two values don't fit together, and a chain of effects that set signals is hard to follow. When a value is derived but people can also change it, such as a selection that resets when the list changes, use `linkedSignal`.
 
 ## Explain it
 

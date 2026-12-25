@@ -1,3 +1,3 @@
-Station -> Park -> Museum -> Harbor
-Station -> Park -> Museum -> Market
-Market -> Museum -> Park -> Station
+Route: Station -> Park -> Museum -> Harbor
+Harbor replaced: Station -> Park -> Museum -> Market
+Way back: Market -> Museum -> Park -> Station

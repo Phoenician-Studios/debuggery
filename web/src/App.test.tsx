@@ -4,6 +4,7 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import userEvent from '@testing-library/user-event';
 import type { ProgressUpdate } from '../../shared/progress.ts';
+import { firstChoice, saveChoice } from './interview-plan/choice.ts';
 import { recordings } from './test/recordings.ts';
 import { bestScoresKey, loadBestScores, persistBestScores } from './bug-hunt/progress.ts';
 import { scoredChoiceKey } from './bug-hunt/scoredChoice.ts';
@@ -102,9 +103,7 @@ describe('App', () => {
   });
 
   it('links to the privacy page from the map, even when nobody can sign in', async () => {
-    vi.stubGlobal('fetch', () =>
-      Promise.resolve(Response.json({ signInAvailable: false, player: null })),
-    );
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json({ signInWith: [], player: null })));
     goTo(universeHref);
     render(<App />);
     await screen.findByRole('heading', { name: 'Find the bug' });
@@ -114,11 +113,11 @@ describe('App', () => {
 
   it('explains a failed sign-in on the page the API sends the player to', async () => {
     vi.stubGlobal('fetch', () =>
-      Promise.resolve(Response.json({ signInAvailable: true, player: null })),
+      Promise.resolve(Response.json({ signInWith: ['github'], player: null })),
     );
     window.history.replaceState(null, '', `/?sign-in=failed${progressHref.slice(1)}`);
     render(<App />);
-    expect(await screen.findByText(/^Signing in with GitHub didn’t work/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Signing in didn’t work/)).toBeInTheDocument();
     expect(await screen.findAllByRole('button', { name: 'Sign in with GitHub' })).toHaveLength(2);
   });
 
@@ -171,7 +170,7 @@ describe('App', () => {
     vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
       if (path === '/api/session') {
         return Response.json({
-          signInAvailable: true,
+          signInWith: ['github'],
           player: { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' },
         });
       }
@@ -205,12 +204,24 @@ describe('App', () => {
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
   });
 
+  it('takes the way to the plan away when progress is reset', async () => {
+    const user = userEvent.setup();
+    saveChoice(window.localStorage, firstChoice);
+    goTo('/#/bug-hunt');
+    render(<App />);
+    expect(screen.getByRole('link', { name: 'Interview Plan' })).toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Reset my progress' }));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.queryByRole('link', { name: 'Interview Plan' })).not.toBeInTheDocument();
+  });
+
   it('opens the feedback form from a lesson, with the lesson’s address', async () => {
     const user = userEvent.setup();
     goTo('/#/lessons/closures');
     render(<App />);
     await user.click(screen.getByRole('link', { name: 'Feedback' }));
-    expect(await screen.findByRole('heading', { name: 'Feedback' })).toHaveFocus();
+    const heading = await screen.findByRole('heading', { name: 'Feedback' });
+    await waitFor(() => expect(heading).toHaveFocus());
     expect(screen.getByText('/lessons/closures')).toBeInTheDocument();
   });
 });

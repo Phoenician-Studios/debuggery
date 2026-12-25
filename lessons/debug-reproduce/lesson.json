@@ -5,7 +5,7 @@
   "stage": "see-it-fail",
   "buildsOn": [],
   "title": "Reproducing a bug",
-  "summary": "How to make a bug happen on purpose, which is where every fix starts.",
+  "summary": "Why reproducing a bug comes first, and what to do when it only happens to someone else.",
   "terms": [
     "repro",
     "steps to reproduce",
@@ -13,6 +13,6 @@
     "intermittent bug",
     "flaky"
   ],
-  "minutes": 5,
+  "minutes": 7,
   "concepts": ["debugging"]
 }

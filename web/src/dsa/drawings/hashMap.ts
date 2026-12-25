@@ -66,7 +66,7 @@ export const hashMap: Walkthrough = {
       scene: sceneWith(['tea', 'milk', 'eat'], { eat: 'changed' }),
     },
     {
-      says: `Now look up eat. Do the same sum again, and it leads straight to slot ${slotOf('eat')}.`,
+      says: `Now look up eat. The same calculation leads straight to slot ${slotOf('eat')}.`,
       scene: sceneWith(['tea', 'milk', 'eat'], slotLook('eat', 'current')),
     },
     {

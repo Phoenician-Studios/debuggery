@@ -1,0 +1,165 @@
+.plan {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--edge) 4rem;
+}
+
+.plan form .chips {
+  margin-top: 1.5rem;
+}
+
+.plan form .button {
+  margin-top: 1.75rem;
+}
+
+.plan__choice {
+  font-size: 1.1rem;
+}
+
+.plan__remove {
+  margin-top: 1.5rem;
+}
+
+.plan__gap {
+  color: var(--ink-soft);
+}
+
+.plan-day {
+  margin-top: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.plan-day summary {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 0 1rem;
+  align-items: baseline;
+  padding: 0.9rem 1.1rem;
+  border-radius: var(--radius-card);
+  cursor: pointer;
+}
+
+/* A chevron, which points up while the day is open. */
+.plan-day summary::after {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--ink-soft);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-0.2rem) rotate(45deg);
+  content: '';
+}
+
+.plan-day[open] summary::after {
+  transform: rotate(225deg);
+}
+
+.plan-day summary:hover {
+  background: var(--panel-raised);
+}
+
+.plan-day summary h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.plan-day summary span {
+  color: var(--ink-soft);
+}
+
+.plan-day h3 {
+  margin: 1.25rem 1.1rem 0;
+  font-size: 1rem;
+}
+
+.plan-day p {
+  margin: 0.25rem 1.1rem 0;
+}
+
+.plan-list {
+  margin: 0.25rem 0 0.75rem;
+  padding: 0 1.1rem;
+  list-style: none;
+}
+
+/* The title gets a row of its own on a phone. */
+.plan-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 1rem;
+  align-items: baseline;
+  padding-block: 0.6rem;
+}
+
+.plan-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.plan-list a {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  padding-block: 0.2rem;
+}
+
+.plan-list__action,
+.plan-list__note {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.plan-list [data-done='true'] .plan-list__note {
+  color: var(--good);
+}
+
+/* One row takes less room than a line for each, and their order doesn't matter. */
+.plan-questions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin: 0.25rem 0 0.9rem;
+  padding: 0 1.1rem;
+  list-style: none;
+}
+
+.plan-questions a {
+  display: inline-block;
+  padding-block: 0.4rem;
+}
+
+.plan-questions li > span {
+  color: var(--good);
+  font-size: 0.9rem;
+}
+
+/* Here the order matters, so every question gets a line and a number. */
+.plan-review {
+  margin: 0.25rem 0 0.9rem;
+  padding: 0 1.1rem 0 2.6rem;
+}
+
+.plan-review li::marker {
+  color: var(--ink-soft);
+}
+
+.plan-review a {
+  display: inline-block;
+  margin-right: 0.75rem;
+  padding-block: 0.4rem;
+}
+
+.plan-review li > span {
+  display: inline-block;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+@media (min-width: 40rem) {
+  .plan-list li {
+    grid-template-columns: 8rem 1fr auto;
+  }
+
+  .plan-list a {
+    grid-area: auto;
+  }
+}

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { inMemoryStore } from '../../bug-hunt/progress.ts';
@@ -74,7 +74,8 @@ describe('the link shortener', { timeout: simulationTimeout }, () => {
     const { user, container } = open();
     await user.click(screen.getByLabelText('Two links get one code'));
     await user.click(runMorning());
-    expect(await screen.findByRole('heading', { name: /3 of 6 targets met/ })).toHaveFocus();
+    const heading = await screen.findByRole('heading', { name: /3 of 6 targets met/ });
+    await waitFor(() => expect(heading).toHaveFocus());
     const findings = screen.getByRole('region', { name: 'What broke, in order' });
     expect(findings).toHaveTextContent('You were right.');
     expect(screen.getAllByRole('table')).toHaveLength(3);

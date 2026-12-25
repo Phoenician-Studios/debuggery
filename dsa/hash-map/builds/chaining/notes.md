@@ -1,7 +1,7 @@
-This is **separate chaining**: every slot holds a short list of entries, called a bucket. Hash the key, go to its bucket, and look through the few entries there.
+This is **separate chaining**: every slot holds a short list of entries, called a bucket. To find a key, the map calculates its hash, goes to the bucket, and compares the few keys that are there.
 
-The hash here multiplies by 31 and adds each character, keeping the result to 32 bits. The order of the letters counts, so `tea` and `eat` get different hashes. The remainder then turns the hash into a slot number.
+The hash is calculated from the characters. For each one, it multiplies the result so far by 31, adds the character, and keeps 32 bits. Because of the multiplication, the order of the letters counts, so `tea` and `eat` get different hashes. The remainder then turns the hash into the number of a slot.
 
-When there are more than three entries for every four slots, `grow` doubles the slots and adds everything again.
+When there are more than three entries for every four slots, the map doubles the slots and adds every entry again.
 
-Java's `HashMap` works this way. It's easy to get right, removing is simple, and it copes well when it's nearly full.
+Java's `HashMap` works this way. Removing an entry is simple, and a map that's nearly full only has slightly longer buckets.

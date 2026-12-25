@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "id": "reminders-for-one-patient",
+  "title": "Ida got everybody's reminder",
+  "language": "python",
+  "stack": "Python, standard library",
+  "difficulty": "medium",
+  "topics": [
+    "functions",
+    "loops"
+  ],
+  "concepts": [
+    "closures",
+    "functions"
+  ],
+  "lessons": [
+    "python-functions",
+    "python-decorators"
+  ],
+  "minutes": 7,
+  "bugReport": "Ida called the clinic. She got 14 text messages today, and they all say \"Hi Ida, see you tomorrow at 14:00\". They came at different times, when each of tomorrow's patients should have got one. The other 13 got nothing. A day with one appointment works.",
+  "files": [
+    {
+      "path": "reminders.py",
+      "lines": [
+        "\"\"\"Plans a text message to every patient, a day before the appointment.\"\"\"",
+        "",
+        "from collections.abc import Callable, Iterable",
+        "from dataclasses import dataclass",
+        "from datetime import datetime, timedelta",
+        "",
+        "",
+        "@dataclass(frozen=True)",
+        "class Appointment:",
+        "    name: str",
+        "    phone: str",
+        "    starts_at: datetime",
+        "",
+        "",
+        "class Scheduler:",
+        "    \"\"\"Keeps jobs until their time has come.\"\"\"",
+        "",
+        "    def __init__(self) -> None:",
+        "        self.jobs: list[tuple[datetime, Callable[[], None]]] = []",
+        "",
+        "    def at(self, time: datetime, job: Callable[[], None]) -> None:",
+        "        self.jobs.append((time, job))",
+        "",
+        "    def run_due(self, now: datetime) -> None:",
+        "        due = [job for time, job in self.jobs if time <= now]",
+        "        self.jobs = [(time, job) for time, job in self.jobs if time > now]",
+        "        for job in due:",
+        "            job()",
+        "",
+        "",
+        "def reminder(appointment: Appointment) -> str:",
+        "    return f\"Hi {appointment.name}, see you tomorrow at {appointment.starts_at:%H:%M}.\"",
+        "",
+        "",
+        "def plan_reminders(",
+        "    appointments: Iterable[Appointment],",
+        "    scheduler: Scheduler,",
+        "    send_text: Callable[[str, str], None],",
+        ") -> None:",
+        "    for appointment in appointments:",
+        "        day_before = appointment.starts_at - timedelta(days=1)",
+        "        scheduler.at(day_before, lambda: send_text(appointment.phone, reminder(appointment)))"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "reminders.py",
+    "line": 42
+  },
+  "leads": [
+    {
+      "file": "reminders.py",
+      "line": 26,
+      "reply": "This keeps the jobs that aren't due yet, so each one runs once. The number of messages was right, too. Look at what a job does when it runs."
+    },
+    {
+      "file": "reminders.py",
+      "line": 32,
+      "reply": "This writes the text for the appointment it's given. Which one was it given?"
+    }
+  ],
+  "probes": [
+    {
+      "id": "writes",
+      "label": "Writing to",
+      "file": "reminders.py",
+      "line": 32,
+      "hits": [
+        {
+          "step": 4,
+          "value": "'Ida'"
+        },
+        {
+          "step": 5,
+          "value": "'Ida'"
+        }
+      ]
+    },
+    {
+      "id": "planned",
+      "label": "Planned for",
+      "file": "reminders.py",
+      "line": 42,
+      "hits": [
+        {
+          "step": 1,
+          "value": "('Ana', 'Mar 08, 09:00')"
+        },
+        {
+          "step": 2,
+          "value": "('Bo', 'Mar 08, 10:30')"
+        },
+        {
+          "step": 3,
+          "value": "('Ida', 'Mar 09, 14:00')"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "partial",
+      "summary": "Build each job with partial, which takes the phone number and the text right away.",
+      "snippet": "scheduler.at(day_before, partial(send_text, appointment.phone, reminder(appointment)))",
+      "correct": true
+    },
+    {
+      "id": "own-variable",
+      "summary": "Copy the appointment to a variable inside the loop, and use that one in the lambda.",
+      "snippet": "patient = appointment\nscheduler.at(day_before, lambda: send_text(patient.phone, reminder(patient)))",
+      "correct": false
+    },
+    {
+      "id": "named-function",
+      "summary": "Use a function with a name instead of a lambda, because each pass of the loop defines a new one.",
+      "snippet": "def send() -> None:\n    send_text(appointment.phone, reminder(appointment))\n\nscheduler.at(day_before, send)",
+      "correct": false
+    },
+    {
+      "id": "loop-over-copy",
+      "summary": "Loop over a copy of the list, so that nothing can change it while the jobs wait.",
+      "snippet": "for appointment in list(appointments):",
+      "correct": false
+    }
+  ],
+  "explanation": "The lambda doesn't store the appointment. It keeps a link to the variable called appointment, and reads it when it runs. The jobs run hours after the loop has ended, and by then the variable holds the last appointment, Ida's. The time was right because day_before is passed to at right away. Another variable inside the loop doesn't help: in Python a loop has no scope of its own, so patient is also one variable for the whole function. This is different from const in a JavaScript loop. A def looks its variables up late as well. The list was never changed, so a copy of it makes no difference. partial receives the phone number and the text as arguments, and arguments are evaluated during the loop.",
+  "bestPractice": "When a loop creates functions that run later, pass them the values: with functools.partial, with a default such as lambda appointment=appointment: ..., or by making each function in a helper that takes the value as a parameter. Ruff reports this one as B023, function-uses-loop-variable.",
+  "pattern": {
+    "name": "Late binding",
+    "definition": "A function looks up the variables around it when it's called, not when it's defined. Functions made in a loop therefore all see the loop variable's last value."
+  }
+}

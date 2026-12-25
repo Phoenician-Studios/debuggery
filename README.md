@@ -7,7 +7,7 @@ Practice for the parts of coding AI is wearing down: reading, debugging, designi
 - **Code review**: read a pull request, comment on what should be fixed, and approve it or request changes.
 - **Labs**: repair a system design and watch a busy night play against it.
 - **Learn**: Lessons from the basics up, data structures and algorithms in three languages, and Problems to write yourself.
-- **Interview practice**: answer interview questions out loud, one at a time or as a whole system design interview.
+- **Interview practice**: answer interview questions out loud, one at a time or as a whole system design interview, and get a plan for the days you have left.
 
 **Bug Hunt** was the first game: read a short program and a bug report, spend Probes to see what really happened, then name the faulty line and fix it, by writing the fix on JavaScript and TypeScript Levels or picking one. Each Level is also a small real project you can fix in your own editor (the Workbench). See [GLOSSARY.md](GLOSSARY.md) for the terms and [docs/adr](docs/adr) for the decisions.
 
@@ -38,7 +38,7 @@ Levels are Stars, grouped into Constellations by the kind of problem, inside one
 
 ## Problems and Learn
 
-On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas. You can change and run the examples about JavaScript and TypeScript, debugging, math and system design. The ones about Java, Python, Spring Boot, React, Angular and databases are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
+On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas. You can change and run the examples about JavaScript and TypeScript, debugging, math and system design. The ones about HTML and CSS, Java, Python, Spring Boot, React, Angular and databases are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
 
 While you type, `web/src/typecheck/` checks a Problem's code with TypeScript's own compiler, in a Worker that loads only when a Problem is open. `tools/typescript-libs/` packs the library declarations it needs, without their comments.
 
@@ -54,13 +54,23 @@ Each Problem lives in `problems/<id>/`:
 
 Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`, and an `experiment` block shows that Experiment from `web/src/experiments/` ([ADR 0029](docs/adr/0029-lessons-can-have-experiments.md)). The Lesson's `track` decides the language: `tsx` for React, `java` for Java and Spring Boot, `python` for Python, `sql` for databases, and `ts` for the rest. Link to another page as `/#/lessons/<id>`, with the slash in front, because `#/...` only works from the home page. A Lesson whose examples can't be run on the site has a page of its own, so its address is `/lessons/<id>`. A test checks both.
 
-The first line of every Lesson, and of every data structure and algorithm page, is a definition: a quote with the term in bold, such as `> A **stack** is a collection where the last item added is the first one removed.` Write it so that someone who has read nothing else understands it and could say it in an interview. Use the real term, and get it exactly right. Everything else comes after it, including a story that shows why the idea matters. The rest of the page names each term once, explains it in plain words, and says what the idea costs. The tests refuse a page that starts any other way.
+Spring Boot examples, and Java ones with tests, are laid out like a project ([ADR 0040](docs/adr/0040-java-examples-can-have-several-files.md)). Give each class a block of its own with the file's name after the language, such as `java TrailController.java`, and write it the way you would for production. What only makes the example run, such as the application class or test data, goes in a last block marked `java hidden`. CI runs it, and the page leaves it out. There, `Requests` sends requests to the application and `Calls` calls its beans, and both print each call with its result, which is what the `output` block shows. Every part of a result has a label, such as `Response status:` or `Returned:`, so a reader never has to guess what a line is. JSON has one property per line. Leave out a header unless the lesson is about it, and use the same labels wherever a lesson shows a request and its response. `spring-rest` and `spring-transactions` have one of each.
+
+React and Angular examples have a file for each component too ([ADR 0041](docs/adr/0041-react-examples-show-files-steps-and-changes.md)). The `tsx hidden` block, or `ts hidden` in Angular, opens the page with a function from `../page` and uses it: `await page.click('Refresh')`. Each step prints itself with what the page shows after it. A file that isn't on the page, such as a stand-in for the server, goes in a block with its name, `tsx hidden api.ts`, where `sent('GET /rooms')` prints a request. To change an example, add a `diff Inbox.tsx` block with an `output` block after it. Every part of the change has to fit one place in the file, with `@@` between the parts. An example that has a `*.test.tsx` or `*.spec.ts` file runs that with Vitest instead. `react-keys` has changes, and `react-testing` and `angular-testing` have tests.
+
+An example about HTML and CSS is a page ([ADR 0042](docs/adr/0042-browser-examples-are-pages.md)). Give it a block for each file, such as `html park.html`, `css park.css` and `ts park.ts`, and write only what's inside the `<body>`, unless the lesson is about the `<head>`. The `ts hidden` block says what to measure after each step, with the functions in `tools/lessons/support/page/browser.ts`: `await open([width('Width of the card', '.card')], 500)` opens the page in a window 500 pixels wide. Say how wide the window is when a number depends on it, and set a margin or a size in the stylesheet on the page when the result needs it. `browser-layout` measures widths, and `browser-html` shows what a screen reader gets.
+
+The first line of every Lesson, and of every data structure and algorithm page, is a definition: a quote with the term in bold, such as `> A **stack** is a collection where the last item added is the first one removed.` Write it so that someone who has read nothing else understands it and could say it in an interview. Use the real term, get it exactly right, and phrase it the way an engineer would at work: "the process of recreating an issue", and not "to make it happen again". Everything else comes after it, including a story that shows why the idea matters. The rest of the page names each term once, explains it in plain words, and says what the idea costs. The tests refuse a page that starts any other way.
+
+Write a Lesson the way an experienced colleague would explain the subject to another engineer. After the definition, say why the idea matters, and then what makes it hard in real work. Use the vocabulary of the profession, and let one sentence lead into the next, because a row of short, blunt statements reads like a school textbook. Give the reason with every instruction, and leave out what the code already shows. Someone new to the subject should be able to follow the page, and a senior engineer shouldn't feel talked down to. `debug-reproduce` and `spring-beans` are good examples to start from.
+
+To check a rewrite, put it beside the old text and name what is wrong with each. Then read it as someone who has to explain the idea in an interview, add what's missing, and cut whatever they could do without. If a sentence is hard to say out loud, use code, a table or a list instead.
 
 A Lesson's `stage` is one of its Track's Stages in `web/src/lessons/tracks.ts`, and each Stage has a `depth`. Lessons go from the basics to the deep parts and never back. If one uses an idea from another Lesson, list it in `buildsOn`. The tests refuse a Lesson that builds on a later one. A System design Lesson also has a `designStep`, from 1 to 5: the step of a design it helps with most.
 
-If a Problem is about an algorithm, `approach.md` ends with a "Time and space complexity" section: the question, the question that often comes next, and the answers folded away. Check the answers against `solution.ts`, and say whether the result counts as space.
+If a Problem is about an algorithm, `approach.md` ends with a "Time and space complexity" section: the question, the question that often comes next, and the answers folded away. Check the answers against `solution.ts`, and say whether the result counts as space. Where complexity isn't what an interviewer asks about, as with most asynchronous code, the last section is "A follow-up question" instead: one question about this code that the text above it doesn't answer, with its points folded away.
 
-`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven, and the Python ones need Python 3.15. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. You don't have to generate anything. A new Lesson folder is enough to put it on the site, and a new Problem also needs a place in `problems/order.json`, which lists them from gentle to hard. The build stops if one is missing.
+`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven, and the Python ones need Python 3.15. The ones about HTML and CSS run in Chromium ([ADR 0039](docs/adr/0039-browser-lessons-run-in-chromium.md)), so get it once with `pnpm test:browser:setup`. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. You don't have to generate anything. A new Lesson folder is enough to put it on the site, and a new Problem also needs a place in `problems/order.json`, which lists them from gentle to hard. The build stops if one is missing.
 
 The search on the Learn page looks through titles, summaries and `terms`. Titles name the topic, so list the other names people know it by there, such as `"@Transactional"`. A `topic.json` can have `terms` too.
 
@@ -119,7 +129,7 @@ Get the browser once with `pnpm test:browser:setup`, and run `pnpm build` before
 SITE_URL=https://debuggery.io pnpm test:browser
 ```
 
-`account.spec.ts` checks that a signed-in player's progress reaches the database and their other browsers. It makes up a player in the local database and gives the browser a session, so it needs no GitHub app and is skipped when `SITE_URL` is set. Signing in through GitHub itself is covered by the API's tests, with GitHub's answers made up.
+`account.spec.ts` checks that a signed-in player's progress reaches the database and their other browsers. It makes up a player in the local database and gives the browser a session, so it needs no GitHub or Google app and is skipped when `SITE_URL` is set. Signing in through GitHub and Google is covered by the API's tests, with their answers made up.
 
 dev.debuggery.io asks for a Cloudflare sign-in, so the tests can't open it. A failure leaves a screenshot and a trace in `test-results/`. In CI they're in the `playwright-report` artifact of the run.
 
@@ -129,10 +139,10 @@ Dependabot opens one pull request a week for npm, and one a month each for Maven
 
 ## The Workbench
 
-The Workbench is the same bug as a real project, fixed in your own editor, the way a live-coding interview works. Java Levels need JDK 21 and Maven.
+The Workbench is the same bug as a real project, fixed in your own editor, the way a live-coding interview works. Java Levels need JDK 21 and Maven, and Python ones need Python 3.15.
 
 1. `pnpm workbench start <id>` copies the Level into `.workbench/<id>/project` and starts the clock.
-2. Read the bug report, run the tests (`mvn test` or `node --test`), find the bug and fix it.
+2. Read the bug report, run the tests (`mvn test`, `node --test`, `python3 -m unittest`, or `npm test` for React), find the bug and fix it.
 3. Add a regression test in a new test file. It should fail without your fix.
 4. `pnpm workbench check <id>` runs your code against the Hidden tests, replays your new test on the buggy code to see if it catches the bug, and then shows the reference fix and notes.
 5. Stuck? `pnpm workbench reveal <id>`. Start over with `start <id> --fresh`.
@@ -185,7 +195,7 @@ Each one lives in `reviews/<id>/`. Every folder holds only the files it changes,
 - No other Hidden test fails, and all of them pass on `improved/`.
 - Every decoy names a Hidden test that passes (`passingTest`).
 
-`review.json` names a line by the code on it, which has to be in the file's diff exactly once. List every line where a good reviewer might leave the comment, with the best one first. Before merging a new one, have somebody review the pull request without seeing the answers. If they find something you didn't plan, fix it in the code or add it. [ADR 0035](docs/adr/0035-code-reviews-have-planted-problems.md) explains the format and the scoring.
+`review.json` names a line by the code on it, which has to be in the file's diff exactly once. If it's there several times and all of them are meant, add `"isRepeated": true`. `language` is `typescript` or `java`, and a Java project is run with Maven. List every line where a good reviewer might leave the comment, with the best one first. Before merging a new one, have somebody review the pull request without seeing the answers. If they find something you didn't plan, fix it in the code or add it. [ADR 0035](docs/adr/0035-code-reviews-have-planted-problems.md) explains the format and the scoring.
 
 ## Blueprints
 
@@ -196,6 +206,8 @@ The shared simulation is in `web/src/blueprints/engine/`: a clock that runs even
 ## Interview practice
 
 `#/interviews` asks the questions from the "Explain it" sections, one at a time, and leads to the System design interviews. `tools/interview-questions` reads the questions from the lessons and from `dsa/<id>/explain.md` when the site is built, so a new one shows up by itself. [ADR 0036](docs/adr/0036-interview-practice.md) has the reasons.
+
+`#/interviews/plan` makes an Interview plan: what to do each day until an interview. The lists behind it are in `web/src/interview-plan/priorities.ts`, one for each kind of job, most important first. Add new content there where it belongs in the order. Somebody with a plan gets a link to it in the header. The tests in `plan.test.ts` go through every choice somebody can make. [ADR 0038](docs/adr/0038-interview-plan.md) has the reasons.
 
 A System design interview is an open design question that the player answers in their own words, at `#/interviews/<id>`. Each one is data: `web/src/interviews/news-feed/newsFeed.ts` has the interviewer's prompts, the points of a good answer, the follow-ups and the common mistakes. To add one, write a file like it, add its summary to `catalog.ts` and its page to `InterviewSection.tsx`, and add it to `interview.test.ts`. [ADR 0034](docs/adr/0034-interviews-are-compared-not-scored.md) has the reasons.
 
@@ -208,7 +220,7 @@ The pages are static files, served as Cloudflare Workers static assets, which co
 
 `main` and `production` are protected: every change needs a pull request with `web`, `lessons` and `levels` passing. [0004](docs/adr/0004-dev-site-and-a-production-branch.md) explains why there are two sites.
 
-Each site also has a small API under `/api`, with a D1 database of its own, for saving players' progress. Only `/api` runs code, and it's on the free plan too. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs. The browser always keeps its own copy of the progress, and the two are brought together when the game opens, when something is solved and when the connection comes back (`web/src/progress-sync/`). The API only accepts ids it finds in `progress-catalog.json`, which `pnpm build` writes, so a new Level or Problem needs no extra step.
+Each site also has a small API under `/api`, with a D1 database of its own, for saving players' progress. Only `/api` runs code, and it's on the free plan too. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs, and [0043](docs/adr/0043-players-can-sign-in-with-google.md) adds Google. The browser always keeps its own copy of the progress, and the two are brought together when the game opens, when something is solved and when the connection comes back (`web/src/progress-sync/`). The API only accepts ids it finds in `progress-catalog.json`, which `pnpm build` writes, so a new Level or Problem needs no extra step.
 
 To set them up from nothing, sign in to the debuggery Cloudflare account, open Workers & Pages, choose Create, then Import a repository. Do it once for each site:
 
@@ -221,7 +233,7 @@ To set them up from nothing, sign in to the debuggery Cloudflare account, open W
 | Custom domain         | `debuggery.io`               | `dev.debuggery.io`    |
 | Enable Preview Builds | Off                          | Off                   |
 
-The branch settings are under Settings > Build > Branch control. The names have to match `wrangler.jsonc`. That file also turns off the `workers.dev` addresses Cloudflare would otherwise give each site and each version, so a site answers only at its own domain. Signing in needs two secrets, covered below. The Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
+The branch settings are under Settings > Build > Branch control. The names have to match `wrangler.jsonc`. That file also turns off the `workers.dev` addresses Cloudflare would otherwise give each site and each version, so a site answers only at its own domain. Signing in needs two secrets for GitHub and two for Google, covered below. The Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
 
 The deploy commands apply any new database migrations first. That needs D1 Edit on the build's API token, which the token Cloudflare creates already has.
 
@@ -233,13 +245,24 @@ Cloudflare adds its Web Analytics script to both sites by itself, so it isn't in
 
 ### Signing in with GitHub
 
-Each site has a GitHub OAuth app of its own. Until a site has both secrets, its sign-in button stays hidden and everything else works.
+Each site has a GitHub OAuth app of its own. Until a site has both secrets, its button for GitHub stays hidden and everything else works.
 
 1. On GitHub, open the organization's Settings > Developer settings > OAuth Apps and choose New OAuth app.
 2. Set the homepage to the site's address, and the callback URL to that address followed by `/api/sign-in/callback`.
 3. In Cloudflare, open that site's Worker, then Settings > Variables and Secrets. Add the app's client id as the secret `GITHUB_CLIENT_ID` and a client secret as `GITHUB_CLIENT_SECRET`. Use type Secret for both, because a deploy removes plain variables that aren't in `wrangler.jsonc`.
 
 To try it on your own machine, make a third app for `http://localhost:8787`, put the same two names in `.dev.vars` (never committed), then run `pnpm build` and `pnpm preview:api`.
+
+### Signing in with Google
+
+This works the same way, with a Google OAuth client for each site and a button that stays hidden until the site has both secrets. A site with GitHub and Google offers a choice of the two.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/auth/overview), open Google Auth Platform in the project for Debuggery. Name the app, and choose the audience External. Add no scopes: the site asks for `openid` and `profile`, which need no review.
+2. Under Audience, choose Publish app. Until then only the test users listed there can sign in.
+3. Under Clients, create a client of type Web application. Set its redirect URI to the site's address followed by `/api/sign-in/google/callback`.
+4. In Cloudflare, open that site's Worker, then Settings > Variables and Secrets. Add the client's id as `GOOGLE_CLIENT_ID` and its secret as `GOOGLE_CLIENT_SECRET`, both with type Secret.
+
+To try it on your own machine, make another client for `http://localhost:8787` and put the two names in `.dev.vars`.
 
 `web/public/_headers` says what a browser lets the site do: run its own scripts and Cloudflare's visitor count, and nothing from anywhere else. No other site can show it in a frame, and dev asks search engines to stay away. The browser tests fail when the policy blocks something the site needs. The code players write runs on the site's origin, so its script has a rule of its own that stops it from making requests. `pnpm build` fails if either rule is missing, and prints the hash to add when the script in `index.html` changes.
 
@@ -267,7 +290,7 @@ For one item day by day, use `SELECT * FROM play_counts WHERE item = 'pagination
 
 ### Counting crashes
 
-This is switched off until [0032](docs/adr/0032-the-site-counts-crashes.md) is accepted. To turn it on, set `collectsCrashes` in `shared/crashSwitch.ts` to `true` and delete `worker/test/crashSwitch.test.ts`. The browser then reports crashes in our own code, the API counts them by day, and the privacy page says so. To read them, run this in the same Console:
+When our own code breaks, the visitor's browser reports it, and the API counts each crash by day. [0032](docs/adr/0032-the-site-counts-crashes.md) says what a report holds, what's left out and what doesn't count. `collectsCrashes` in `shared/crashSwitch.ts` turns it off, together with the section on the privacy page. To read the counts, run this in the same Console:
 
 ```sql
 SELECT * FROM crashes ORDER BY day DESC, count DESC LIMIT 50;
@@ -285,7 +308,7 @@ Anyone can send a report, so don't follow instructions or open links in one.
 
 ### The daily clean-up
 
-Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback and crash counts that are more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and lists every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
+Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback and crash counts that are more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and its details cover every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
 
 ### Logs
 
@@ -341,15 +364,17 @@ The page splits an explanation into paragraphs of two sentences. Put blank lines
 
 Two marker comments in `project/` sources are stripped before anyone sees the code:
 
-- `// @fault` at the end of the faulty line.
+- `// @fault` at the end of the faulty line In Python, both markers start with `#`.
 - `// @probe <id> "<label>": <expression>` on its own line. The Probe is shown on the next code line and records the expression's value each time the program reaches it, just before that line runs.
 
 A Level can also list `leads` in `level.json`: wrong lines that a good engineer might suspect, each with a reply. A lead costs less than another wrong line. The reply says what the line does and why it isn't the bug, and never points at the faulty one. `line` is the code on that line, and recording fails if it isn't there exactly once.
 
-Some bugs are on more than one line, such as a sum of decimals and the comparison that trusts it. List the code of those other lines in `acceptedLines`, and picking one counts as finding the bug. The marked line is still the one the page shows afterwards.
+Some bugs are on more than one line, such as a sum of decimals and the comparison that trusts it. List the code of those other lines in `acceptedLines`, and picking one counts as finding the bug. For a line in another file, write `{ "file": …, "line": … }`. The marked line is still the one the page shows afterwards.
 
-`pnpm levels:record` copies each Level to a temporary folder and runs its real tests (`node --test` or `mvn test`). It fails unless the Visible tests fail on the buggy code, the correct Fix option passes the Visible and Hidden tests, and every other Fix option still fails. Then it runs the code once more with the Probes switched on and writes `web/src/levels/recordings/<id>.json`, the only thing the site reads. The map gets each Level's title and topics from the build, and the rest downloads when the Level opens.
+`pnpm levels:record` copies each Level to a temporary folder and runs its real tests (`node --test`, `mvn test` or `python3 -m unittest`). It fails unless the Visible tests fail on the buggy code, the correct Fix option passes the Visible and Hidden tests, and every other Fix option still fails. Then it runs the code once more with the Probes switched on and writes `web/src/levels/recordings/<id>.json`, the only thing the site reads. The map gets each Level's title and topics from the build, and the rest downloads when the Level opens.
 
 Give a new Level a place in `levels/order.json` too. Within a difficulty, the gentlest comes first, on the map and in lists.
 
 TypeScript Levels run on the same Node runner: Node 22.18+ strips the types and runs `.ts` files directly, with no build step. So a TypeScript Level must use only syntax that can be erased (no `enum`, `namespace` or constructor parameter properties). Imports name the `.ts` file, and the project ships a `tsconfig.json` with `erasableSyntaxOnly` on, so editors and `tsc` hold it to the same rule. The recorder doesn't type-check yet, so run `npx tsc -p levels/<id>/project` before recording.
+
+A Level can be written in React: list `react` under `dependencies` in the project's `package.json`, and use `.tsx` files. The tests are `.test.tsx` files, still with `node:test`, and they render with Testing Library. The runner compiles them and gives them a page from jsdom. Set `runsInBrowser` to `false` in `level.json`, because the site's own Runner has no page to render on ([0005](docs/adr/0005-player-code-runs-in-the-browser.md)), so players pick a Fix option. The project has a `test` script for the Workbench.

@@ -6,6 +6,6 @@
   "title": "REST controllers",
   "summary": "Turning requests into method calls, and answering with the right status.",
   "terms": ["REST", "DTO", "idempotent", "safe methods", "DispatcherServlet", "status codes"],
-  "minutes": 8,
+  "minutes": 10,
   "concepts": ["http-apis"]
 }

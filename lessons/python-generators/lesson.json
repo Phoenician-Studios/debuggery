@@ -1,0 +1,22 @@
+{
+  "id": "python-generators",
+  "track": "python",
+  "order": 9,
+  "stage": "everyday-python",
+  "buildsOn": ["python-exceptions"],
+  "title": "Generators and iterators",
+  "summary": "Values made one at a time, what that saves, and where it surprises people.",
+  "terms": [
+    "yield",
+    "iterator",
+    "iterable",
+    "next",
+    "StopIteration",
+    "generator expression",
+    "lazy evaluation",
+    "itertools",
+    "contextmanager"
+  ],
+  "minutes": 8,
+  "concepts": ["functions", "memory"]
+}

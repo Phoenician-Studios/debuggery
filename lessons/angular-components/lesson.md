@@ -1,115 +1,139 @@
 > An **input** is a value that a parent component passes down to its child. An **output** is an event that the child sends up to its parent.
 
-A component that only uses those two can be used anywhere, because it knows nothing about its parent.
+Inputs and outputs are the only things that a parent and a child have to know about each other. The child doesn't care where a value comes from or what happens after a click, so you can use it on another page, and test it without the rest of the application.
 
-```ts
-import { Component, input, output, signal } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+What takes some practice is deciding who owns a value. A child may read an input, but it can't change it. When something should change, the child asks, and the parent decides.
+
+A recipe site lets its readers choose for how many people they cook. The picker has the buttons, and the recipe works out the amount of flour:
+
+```ts servings-picker.ts
+import { Component, input, output } from '@angular/core';
 
 @Component({
-  selector: 'app-stars',
+  selector: 'app-servings-picker',
   template: `
-    @for (star of [1, 2, 3]; track star) {
-      <button (click)="rated.emit(star)">{{ star <= value() ? '★' : '☆' }}</button>
-    }
+    <button (click)="picked.emit(servings() - 1)" [disabled]="servings() === 1">Fewer</button>
+    <button (click)="picked.emit(servings() + 1)">More</button>
   `,
 })
-class Stars {
-  readonly value = input.required<number>();
-  readonly rated = output<number>();
+export class ServingsPicker {
+  readonly servings = input.required<number>();
+  readonly picked = output<number>();
 }
+```
+
+```ts recipe.ts
+import { Component, signal } from '@angular/core';
+import { ServingsPicker } from './servings-picker';
 
 @Component({
-  selector: 'app-film',
-  imports: [Stars],
-  template: `<app-stars [value]="rating()" (rated)="rating.set($event)" />`,
+  selector: 'app-recipe',
+  imports: [ServingsPicker],
+  template: `
+    <p>Pancakes for {{ servings() }}: {{ servings() * 75 }} g of flour</p>
+    <app-servings-picker [servings]="servings()" (picked)="servings.set($event)" />
+  `,
 })
-class Film {
-  protected readonly rating = signal(1);
+export class Recipe {
+  protected readonly servings = signal(2);
 }
+```
 
-const fixture = TestBed.createComponent(Film);
-const page: HTMLElement = fixture.nativeElement;
-await fixture.whenStable();
-console.log(page.textContent?.replaceAll(/\s/g, ''));
+```ts hidden
+import { open } from '../page';
+import { Recipe } from './recipe';
 
-page.querySelectorAll('button')[2]?.click();
-await fixture.whenStable();
-console.log(page.textContent?.replaceAll(/\s/g, ''));
+const page = await open(Recipe);
+await page.click('More');
 ```
 
 ```output
-★☆☆
-★★★
+Open the page
+  Page:
+    Pancakes for 2: 150 g of flour
+    [Fewer] [More]
+Click "More"
+  Page: Pancakes for 3: 225 g of flour
 ```
 
-- `[value]="rating()"` sets an input. The square brackets mean "this is an expression", and it's called **property binding**. Without them you'd pass the text itself.
-- `(rated)="..."` listens to an output, the same way you listen to a click. That's **event binding**.
-- An input is a signal the component can read and not set. `Stars` asks for a change, and `Film` decides.
-- `imports` lists the components the template uses. A component that does this itself is **standalone**, which is the default. In older code you'll see it done in an `NgModule`.
+- `[servings]="servings()"` sets an input. The square brackets say that the text between the quotes is an expression, and this is called **property binding**. Without them, you'd pass the text itself.
+- `(picked)="servings.set($event)"` listens to an output, in the same way as `(click)` listens to a click. That's **event binding**, and `$event` is the value that the child sent.
+- An input is a signal that the component can only read. `required` makes the compiler report a parent that forgets it.
+- `imports` lists the components that the template uses. A component that does this itself is called **standalone**, which is the default. Older code lists them in an `NgModule`.
 
-When a child really should change the value, as a text box does, `model()` is an input and an output in one, and the parent writes `[(value)]="rating"`. This is **two-way binding**.
+Sometimes a child exists to change a value, as a date picker does. Then `model()` is an input and an output in one, and the parent writes `[(date)]="arrival"`. This is called **two-way binding**.
 
-## if, for and nothing to show
+## Conditions and lists
 
-```ts
-import { Component, input } from '@angular/core';
-import { TestBed } from '@angular/core/testing';
+Templates have blocks for the decisions that you'd write with `if` and `for` in code. An animal shelter keeps a list of the dogs that still need a walk:
 
-interface Task {
+```ts walk-list.ts
+import { Component, signal } from '@angular/core';
+
+interface Dog {
   id: number;
-  title: string;
-  isDone: boolean;
+  name: string;
+  isPuppy: boolean;
 }
 
 @Component({
-  selector: 'app-tasks',
+  selector: 'app-walk-list',
   template: `
-    @for (task of tasks(); track task.id) {
-      <li>
-        {{ $index + 1 }}. {{ task.title }}
-        @if (task.isDone) {
-          (done)
+    @for (dog of dogs(); track dog.id) {
+      <p>
+        {{ dog.name }}
+        @if (dog.isPuppy) {
+          (a short one)
         }
-      </li>
+        <button (click)="finish(dog)">{{ dog.name }} is back</button>
+      </p>
     } @empty {
-      <p>Nothing to do</p>
+      <p>All the dogs have been out</p>
     }
   `,
 })
-class Tasks {
-  readonly tasks = input<readonly Task[]>([]);
+export class WalkList {
+  protected readonly dogs = signal<readonly Dog[]>([
+    { id: 4, name: 'Milo', isPuppy: true },
+    { id: 7, name: 'Luna', isPuppy: false },
+  ]);
+
+  protected finish(walked: Dog): void {
+    this.dogs.update((dogs) => dogs.filter((dog) => dog.id !== walked.id));
+  }
 }
+```
 
-const fixture = TestBed.createComponent(Tasks);
-const page: HTMLElement = fixture.nativeElement;
-const lines = () =>
-  [...page.children].map((line) => line.textContent?.replaceAll(/\s+/g, ' ').trim());
+```ts hidden
+import { open } from '../page';
+import { WalkList } from './walk-list';
 
-await fixture.whenStable();
-console.log(lines());
-
-fixture.componentRef.setInput('tasks', [
-  { id: 7, title: 'Water the plants', isDone: true },
-  { id: 9, title: 'Call the dentist', isDone: false },
-]);
-await fixture.whenStable();
-console.log(lines());
+const page = await open(WalkList);
+await page.click('Milo is back');
+await page.click('Luna is back');
 ```
 
 ```output
-[ 'Nothing to do' ]
-[ '1. Water the plants (done)', '2. Call the dentist' ]
+Open the page
+  Page:
+    Milo (a short one) [Milo is back]
+    Luna [Luna is back]
+Click "Milo is back"
+  Page: Luna [Luna is back]
+Click "Luna is back"
+  Page: All the dogs have been out
 ```
 
-`track` does the job of React's `key`. Use an id. With `$index`, a new row at the top makes every row below it change its content, and whatever someone typed into a row stays at the old position.
+`track` tells Angular which item is which when the list changes, like `key` in React. Use an id from the data. If you track `$index`, the position in the list, then removing the first row makes Angular reuse its elements for the next item, and whatever somebody typed into that row ends up next to the wrong one.
 
-## Putting content inside
+`@empty` shows something when the list has no items. Without it, people see a blank space and wonder whether the page is broken.
 
-A component can leave a gap for its parent to fill, with `<ng-content />` in its template. This is called **content projection**. Cards, dialogs and page layouts work this way. The parent writes `<app-card><p>Hello</p></app-card>`, and the card decides where the paragraph goes.
+## Content from the parent
 
-## A few habits
+A card or a dialog has a frame that's always the same, and content that's always different. The component leaves a gap for the content with `<ng-content />` in its template, and the parent fills it: `<app-card><p>Closed on Monday</p></app-card>`. This is called **content projection**.
 
-- Don't call a slow method in a template. It runs on every check. Use `computed`.
-- Inputs aren't set yet when the constructor runs. Read them in a `computed`, an `effect` or `ngOnInit`.
-- Keep `fetch` and business rules out of components. They belong in a service, which is the next lesson.
+## Habits that prevent trouble
+
+- **Don't call a slow method in a template.** Angular runs it every time it checks the component. A `computed` keeps its result.
+- **Don't read an input in the constructor.** Angular sets the inputs after it has created the component, so a required one throws an error there. Read it in a `computed`, in an `effect` or in `ngOnInit`.
+- **Keep requests and business rules out of components.** They're easier to test and to share in a [service](/lessons/angular-services).

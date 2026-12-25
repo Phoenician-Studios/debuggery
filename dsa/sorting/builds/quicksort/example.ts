@@ -19,6 +19,6 @@ function swap(items: number[], a: number, b: number): void {
 
 const scores = [7, 2, 9, 2, 5, 7, 1];
 quicksort(scores);
-console.log(scores.join(' '));
+console.log(`Sorted: ${scores.join(' ')}`);
 quicksort(scores);
-console.log(`Still sorted: ${scores.join(' ')}`);
+console.log(`Sorted again: ${scores.join(' ')}`);

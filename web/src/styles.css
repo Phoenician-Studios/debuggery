@@ -31,6 +31,8 @@
   --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --header-height: 4rem;
   --menu-height: 3.75rem;
+  /* The space between a page and the side of the screen. */
+  --edge: 1.25rem;
 
   color-scheme: dark;
   font-family: 'Hanken Grotesk Variable', system-ui, sans-serif;
@@ -41,12 +43,20 @@
   background: var(--space);
 }
 
+@media (min-width: 48rem) {
+  :root {
+    --edge: 1.5rem;
+  }
+}
+
 * {
   box-sizing: border-box;
 }
 
 body {
   margin: 0;
+  /* Paths and annotations can be longer than a phone is wide. */
+  overflow-wrap: break-word;
 }
 
 h1,
@@ -135,7 +145,7 @@ main {
   display: flex;
   align-items: center;
   height: var(--header-height);
-  padding: 0 1.5rem;
+  padding: 0 var(--edge);
   background: linear-gradient(var(--space), transparent);
   pointer-events: none;
 }
@@ -144,6 +154,8 @@ main {
   font-family: 'Unbounded Variable', system-ui, sans-serif;
   font-weight: 700;
   font-size: 1.1rem;
+  /* The name's width in its own font, so the menu stays put when that arrives. */
+  min-width: 6.93em;
   color: var(--ink);
   text-decoration: none;
   pointer-events: auto;
@@ -172,6 +184,19 @@ main {
   box-shadow: 0 2px 0 var(--accent);
 }
 
+.site-header__plan {
+  flex: none;
+  margin-left: auto;
+  padding: 0.5rem 0 0.5rem 1rem;
+  color: var(--ink-soft);
+  text-decoration: none;
+  pointer-events: auto;
+}
+
+.site-header__plan:hover {
+  color: var(--ink);
+}
+
 /* The account arrives after the page does. At the far end it moves nothing else. */
 .site-header__sign-in,
 .site-header__player {
@@ -179,7 +204,15 @@ main {
   pointer-events: auto;
 }
 
-.site-header__sign-in button {
+.site-header__plan ~ .site-header__sign-in {
+  margin-left: 0.75rem;
+}
+
+.site-header__plan ~ .site-header__player {
+  margin-left: 0;
+}
+
+.site-header__sign-in > button {
   min-height: 2.75rem;
   padding: 0 1rem;
   border: 1px solid var(--line);
@@ -190,8 +223,24 @@ main {
   white-space: nowrap;
 }
 
-.site-header__sign-in button:hover {
+.site-header__sign-in > button:hover {
   border-color: var(--ink-soft);
+}
+
+/* It opens above the page, so it's placed from the page's corner and not from the button. */
+.site-header__choices {
+  position: absolute;
+  inset: var(--header-height) var(--edge) auto auto;
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.site-header__choices .sign-in-buttons {
+  flex-direction: column;
 }
 
 .site-header__player {
@@ -222,11 +271,18 @@ main {
   display: none;
 }
 
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  padding: 1rem var(--edge) 1.5rem;
+}
+
 .site-footer__links {
   display: flex;
-  justify-content: flex-end;
   gap: 1.5rem;
-  padding: 1rem 1.5rem 1.5rem;
+  margin-left: auto;
 }
 
 .site-footer__links a {
@@ -245,14 +301,6 @@ main {
 
 /* On a phone the menu is a bar at the bottom, where a thumb reaches it. */
 @media (width < 48rem) {
-  .site-header {
-    padding: 0 1.25rem;
-  }
-
-  .site-footer__links {
-    padding-inline: 1.25rem;
-  }
-
   .site-header__nav {
     position: fixed;
     inset: auto 0 0;
@@ -307,9 +355,12 @@ main {
   }
 
   .site-header[data-workspace='false'] ~ main:last-child,
-  main:has(.solved):last-child,
-  .site-footer {
+  main:has(.solved):last-child {
     padding-bottom: var(--menu-height);
+  }
+
+  .site-footer {
+    padding-bottom: calc(var(--menu-height) + 1.5rem);
   }
 }
 
@@ -328,14 +379,16 @@ main {
 .notice {
   max-width: 38rem;
   margin: 0 auto;
-  padding: 2rem 1.5rem;
+  padding: 2rem var(--edge);
 }
 
 /* A page that's still downloading. */
 .loading {
+  /* Keeps the footer off the screen, or the page would push it away when it arrives. */
+  min-height: 100svh;
   max-width: 72rem;
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 4rem;
+  padding: 1.5rem var(--edge) 4rem;
 }
 
 .loading[data-shape='article'] {
@@ -408,7 +461,6 @@ main {
     grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
     gap: 2.5rem;
     max-width: 100rem;
-    padding-inline: 1.25rem;
   }
 
   .loading[data-shape='workspace'] .loading__parts {
@@ -438,7 +490,7 @@ main {
 .lost {
   max-width: 34rem;
   margin: 0 auto;
-  padding: 14svh 1.5rem 4rem;
+  padding: 14svh var(--edge) 4rem;
 }
 
 /* A star that has gone out, alone in the dark. */
@@ -641,17 +693,25 @@ main {
   transform: translateX(calc(-50% + var(--nudge, 0px)));
 }
 
-/* A phone has room for one name, the next incident to try. The star index has them all. */
+/*
+ * Only the next incident to try shows its name. Nine of them hid the galaxies. The others show theirs
+ * under a mouse, and the star index has them all.
+ */
+.map-signal[data-next='false'] .map-signal__name {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+/* A short or very narrow map doesn't have room for that name either. */
 @media (width < 60rem) {
-  .map-signal[data-next='false'] .map-signal__name {
+  [data-layout='small'] .map-signal .map-signal__name {
     opacity: 0;
     pointer-events: none;
   }
 }
 
-/* A short or very narrow one doesn't have room for that name either. */
-@media (width < 60rem) {
-  [data-layout='small'] .map-signal .map-signal__name,
+@media (width < 60rem) and (height < 40rem) {
   [data-layout='wide'] .map-signal .map-signal__name {
     opacity: 0;
     pointer-events: none;
@@ -662,6 +722,16 @@ main {
   .map-signal .map-signal__name {
     opacity: 0;
     pointer-events: none;
+  }
+}
+
+@media (hover: hover) {
+  .map-signal:hover {
+    z-index: 1;
+  }
+
+  [data-layout] .map-signal:hover .map-signal__name {
+    opacity: 1;
   }
 }
 
@@ -954,7 +1024,7 @@ main {
 
 .star-index {
   position: relative;
-  padding: 0.5rem 1.25rem 4rem;
+  padding: 0.5rem var(--edge) 4rem;
 }
 
 .star-index h1 {
@@ -1071,6 +1141,32 @@ main {
 .account__note {
   margin: 0.5rem 0 0;
   color: var(--ink-soft);
+}
+
+.sign-in-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.sign-in-buttons .button {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Google's rules for its button set these colors and the logo.
+   https://developers.google.com/identity/branding-guidelines */
+.button--google,
+.button--google:hover {
+  border-color: #8e918f;
+  background: #131314;
+  color: #e3e3e3;
+}
+
+.button--google:hover {
+  border-color: #e3e3e3;
 }
 
 .account__player {
@@ -1242,6 +1338,7 @@ main {
   .galaxy-map {
     height: 100%;
     touch-action: none;
+    isolation: isolate;
   }
 
   .galaxy-map__clearing {
@@ -1252,8 +1349,9 @@ main {
     mask-image: none;
   }
 
-  /* Stars that slide under the list leave with it, instead of crossing the text. */
+  /* Stars that slide under the list leave with it, instead of crossing the text. Names stay above its shade. */
   .galaxy-map__overlay {
+    z-index: 1;
     mask-image: linear-gradient(90deg, transparent 23rem, #000 28rem);
   }
 
@@ -1580,8 +1678,8 @@ main {
     position: sticky;
     top: 0;
     z-index: 1;
-    margin-inline: -1.25rem;
-    padding: 0.5rem 1.25rem;
+    margin-inline: calc(-1 * var(--edge));
+    padding: 0.5rem var(--edge);
     border-bottom: 1px solid var(--line);
     background: var(--space);
   }
@@ -2165,6 +2263,43 @@ main {
 
 .solved__next {
   margin-top: 0.5rem;
+}
+
+/* The panel scrolls inside its column here, so the way on is pinned to the bottom of it. */
+@media (min-width: 64rem) {
+  .solved__next {
+    position: sticky;
+    bottom: 0;
+    margin: 1.5rem -1.5rem 0;
+    padding: 0.5rem 1.5rem 1rem;
+    background: var(--panel);
+  }
+
+  .solved__next::before {
+    content: '';
+    position: absolute;
+    inset: auto 0 100%;
+    height: 1.5rem;
+    background: linear-gradient(to top, var(--panel), transparent);
+    pointer-events: none;
+  }
+
+  /* Appears where a fix may have been a moment ago, so the second click of a double click has to
+     miss it. Nothing moves, so it also applies with reduced motion. */
+  .solved__next .button {
+    animation: hidden-at-first 0s 0.6s both !important;
+  }
+
+  @keyframes hidden-at-first {
+    from {
+      visibility: hidden;
+    }
+  }
+
+  /* Whatever takes focus scrolls clear of it. */
+  .level :is(.workspace__side, .workspace__desk):has(.solved__next) {
+    scroll-padding-bottom: 9rem;
+  }
 }
 
 .copyable {

@@ -1,2 +1,2 @@
-1 2 2 5 7 7 9
-Still sorted: 1 2 2 5 7 7 9
+Sorted: 1 2 2 5 7 7 9
+Sorted again: 1 2 2 5 7 7 9

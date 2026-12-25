@@ -1,38 +1,40 @@
-Going deeper than about 1,000 calls raises `RecursionError`. Python sets that limit itself, well before memory runs out.
+If a function calls itself more than about 1,000 times, Python raises a `RecursionError`. Python sets this limit itself, long before the memory runs out:
 
 ```python
 def depth(n):
     return 0 if n == 0 else 1 + depth(n - 1)
 
 
-print(depth(500))
+print("500 calls deep:", depth(500))
 try:
-    print(depth(100_000))
+    depth(100_000)
 except RecursionError as error:
-    print(type(error).__name__)
+    print("100,000 calls deep:", type(error).__name__)
 ```
 
 ```output
-500
-RecursionError
+500 calls deep: 500
+100,000 calls deep: RecursionError
 ```
 
-Square brackets build a whole list. Parentheses make a generator, which hands over one item at a time. For a sum you only need the second.
+To go through many items without storing them all, use a generator. Square brackets build the whole list, and parentheses create a generator, which returns one item at a time. For a sum, that's all you need:
 
 ```python
 import sys
 
 squares = [n * n for n in range(100_000)]
 one_at_a_time = (n * n for n in range(100_000))
-print(sys.getsizeof(squares) > 1000 * sys.getsizeof(one_at_a_time))
-print(sum(one_at_a_time))
-print(sum(one_at_a_time))
+
+times = sys.getsizeof(squares) // sys.getsizeof(one_at_a_time)
+print("The list is over 1,000 times as large:", times > 1000)
+print("Sum:", sum(one_at_a_time))
+print("Sum again:", sum(one_at_a_time))
 ```
 
 ```output
-True
-333328333350000
-0
+The list is over 1,000 times as large: True
+Sum: 333328333350000
+Sum again: 0
 ```
 
-The last line is the catch. A generator can only be used once, and after that it's empty.
+The last line shows the catch. You can go through a generator only once, and after that it's empty.

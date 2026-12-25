@@ -1,66 +1,105 @@
-> **WebFlux** is Spring's non-blocking web framework. A few threads handle all the requests: instead of waiting for a slow answer, a thread works on another request. That only holds while your own code never blocks a thread.
+> **WebFlux** is Spring's non-blocking web framework. It handles all requests with a few threads: instead of waiting for a slow answer, a thread works on another request.
 
-In an ordinary Spring application, every request gets a thread. If it waits half a second for another service, the thread waits with it. A server with 200 threads can then have 200 requests waiting, and number 201 stands in line.
+In an ordinary Spring application, every request gets its own thread. If the request waits half a second for another service, the thread waits with it. A server with 200 threads can have 200 requests waiting, and the next one has to queue, even if the processor has almost nothing to do.
 
-WebFlux has about one thread for each processor. A thread starts the call to the other service and goes on with somebody else's request. When the answer arrives, a thread picks the first request up where it was left. It's the same idea as the event loop in JavaScript.
+WebFlux has about one thread for each processor core. A thread starts the call to the other service and goes on with another request. When the answer arrives, a thread continues the first request from where it stopped. The event loop in JavaScript uses the same idea. In return, your code must never block one of those threads, and that's harder than it sounds.
 
-```java
+## Many requests, few threads
+
+This controller asks another service for the timetable of a train, and that service takes 100 milliseconds to answer. The result shows what happened when 200 requests arrived at once:
+
+```java TrainController.java
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.reactive.function.client.WebClient;
+import reactor.core.publisher.Mono;
+
+@RestController
+public class TrainController {
+    private final WebClient timetable;
+
+    public TrainController(WebClient timetable) {
+        this.timetable = timetable;
+    }
+
+    @GetMapping("/trains/{number}")
+    public Mono<String> find(@PathVariable int number) {
+        return timetable.get()
+            .uri("/trains/{number}", number)
+            .retrieve()
+            .bodyToMono(String.class);
+    }
+}
+```
+
+```java hidden
 import java.time.Duration;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.builder.SpringApplicationBuilder;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.context.annotation.Bean;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.server.WebFilter;
 import reactor.core.publisher.*;
+import reactor.netty.http.server.HttpServer;
 
 @SpringBootApplication
 class TrainsApp {
-    static void main(String[] args) {
+    private static final Set<String> threads = ConcurrentHashMap.newKeySet();
+
+    static void main() {
+        var slowTimetable = HttpServer.create().host("localhost").port(0)
+            .handle((_, response) -> response.sendString(
+                Mono.just("on time").delayElement(Duration.ofMillis(100))))
+            .bindNow();
         var builder = new SpringApplicationBuilder(TrainsApp.class).web(WebApplicationType.REACTIVE);
-        try (var app = builder.run(args)) {
+        try (var app = builder.run("--timetable.url=http://localhost:" + slowTimetable.port())) {
             var port = app.getEnvironment().getProperty("local.server.port");
             var client = WebClient.create("http://localhost:" + port);
-
-            var answers = Flux.range(1, 200)
+            IO.println("Requests: GET /trains/1 to GET /trains/200, all at once");
+            var responses = Flux.range(1, 200)
                 .flatMap(number -> client.get().uri("/trains/{number}", number)
-                    .retrieve().bodyToMono(String.class))
+                    .retrieve().toEntity(String.class))
+                .filter(response -> response.getStatusCode().value() == 200)
                 .collectList().block();
-
-            var threads = app.getBean(TrainController.class).threads.size();
-            var processors = Runtime.getRuntime().availableProcessors();
-            IO.println(answers.size() + " answers");
-            IO.println(threads <= Math.max(4, processors) ? "from a handful of threads" : "from many threads");
+            IO.println("Responses with status 200 OK: " + responses.size());
+            var few = Math.max(4, Runtime.getRuntime().availableProcessors());
+            IO.println("Threads used: " + (threads.size() <= few ? "a handful" : "many"));
+        } finally {
+            slowTimetable.disposeNow();
         }
     }
-}
 
-@RestController
-class TrainController {
-    final Set<String> threads = ConcurrentHashMap.newKeySet();
+    @Bean
+    WebClient timetable(@Value("${timetable.url}") String url) {
+        return WebClient.create(url);
+    }
 
-    @GetMapping("/trains/{number}")
-    Mono<String> find(@PathVariable int number) {
-        threads.add(Thread.currentThread().getName());
-        // Stands in for a service that takes a while to answer.
-        return Mono.just("train " + number + " is on time").delayElement(Duration.ofMillis(100));
+    @Bean
+    WebFilter rememberThread() {
+        return (exchange, chain) -> {
+            threads.add(Thread.currentThread().getName());
+            return chain.filter(exchange);
+        };
     }
 }
 ```
 
 ```output
-200 answers
-from a handful of threads
+Requests: GET /trains/1 to GET /trains/200, all at once
+Responses with status 200 OK: 200
+Threads used: a handful
 ```
 
-A controller looks almost the same as before. It returns a `Mono` or a `Flux`, and Spring subscribes to it. `WebClient` is the client that goes with it.
+The controller looks almost the same as in an ordinary application. It returns a `Mono` or a `Flux`, and Spring subscribes to it. `WebClient` sends the request to the other service without blocking the thread.
 
-## Never block one of those threads
+## Never block a request thread
 
-With only a few threads, one that waits is a disaster. Four slow calls on a machine with four processors, and the whole server stops answering, health checks included.
+With so few threads, each one that waits is a large part of the server. On a machine with four cores, four slow calls are enough to stop it from answering anything, including its health checks.
 
-Sometimes Reactor notices.
+Reactor notices only some of these mistakes. In this example, the first attempt calls `block()`, the second one calls an old library that sleeps, and the third one runs the same library on threads that are allowed to wait:
 
 ```java
 import java.time.Duration;
@@ -103,24 +142,24 @@ a value, on an event loop thread: true
 a value, on an event loop thread: false
 ```
 
-It refuses `block()`, because that's its own method. It can't see that an old library sleeps, reads a file or waits for JDBC. The second line did exactly that and nobody complained. (`Schedulers.parallel()` stands in for the server's threads here. Reactor treats both the same way.)
+Reactor refuses `block()`, because that's its own method. It can't see that a library sleeps, reads a file or waits for JDBC, so the second attempt blocked a thread that must not wait, and nothing reported it. (`Schedulers.parallel()` stands in for the threads of the server here, because Reactor treats both the same way.)
 
-Move such calls to `Schedulers.boundedElastic()`, a pool that's meant for waiting. In your tests, a tool called BlockHound finds the ones you've missed.
+Move calls like that to `Schedulers.boundedElastic()`, a pool that's meant for waiting. In your tests, a tool called BlockHound finds the ones that you've missed.
 
-JPA always blocks. A WebFlux application that reads everything through JPA has the difficulties of both and the advantages of neither. The database driver that fits is called R2DBC.
+JPA always blocks, so it doesn't fit. A WebFlux application that does all its reading through JPA has the difficulties of both and the advantages of neither. A database driver that doesn't block needs to support R2DBC.
 
-## Do you need it?
+## Decide whether you need it
 
-For years, WebFlux was the way to have thousands of requests waiting at once. Since Java 21 there are virtual threads, which wait without costing much. Set `spring.threads.virtual.enabled=true`, and ordinary Spring code can do that as well. You keep code that reads from top to bottom, error traces that make sense, and JPA.
+For years, WebFlux was the way to let thousands of requests wait at once. Since Java 21, virtual threads can do that too, because a virtual thread that waits costs very little. Set `spring.threads.virtual.enabled=true`, and ordinary Spring code gets the same advantage. You keep code that reads from top to bottom, stack traces that make sense, and JPA.
 
-Choose WebFlux when
+WebFlux is still a good choice in these situations:
 
-- you send a stream: progress, prices, or an answer that arrives word by word,
-- the reader may be slower than you, and has to be able to say "not so fast". That's called backpressure, and Reactor has it built in,
-- you put together answers from many services, with time limits and fallbacks, and like how the operators express it,
-- the application already uses it.
+- **You send a stream,** such as progress, prices, or an answer that arrives word by word.
+- **The receiver may be slower than you,** and needs a way to ask for less. This is called **backpressure**, and Reactor has it built in.
+- **You combine answers from many services,** with time limits and fallbacks, which its operators express well.
+- **The application already uses it.**
 
-For a normal application with a database, use Spring MVC with virtual threads. Don't mix the two styles in one application. If you want `WebClient` in an MVC one, that's fine.
+For an ordinary application with a database, use Spring MVC with virtual threads. Choose one of the two styles for the whole application, because mixing them makes it hard to know which threads may block. Using `WebClient` in an MVC application is fine.
 
 ## Explain it
 
@@ -131,8 +170,8 @@ Answer out loud before you open the points: **when would you choose WebFlux, and
 
 - WebFlux handles many requests with a few threads, because no thread waits for a slow answer.
 - It fits when you stream data, need backpressure, or combine answers from many services.
-- It only works if nothing blocks. One blocking call, such as JPA, can stop the whole server.
-- For a normal application with a database, Spring MVC with virtual threads can also have many requests waiting.
+- It works only if nothing blocks. A few blocking calls, for example through JPA, can stop the whole server.
+- For an ordinary application with a database, Spring MVC with virtual threads can also have many requests waiting.
 - That code is easier to read and debug, and it can use JPA.
 
 </details>

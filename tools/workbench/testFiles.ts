@@ -1,5 +1,10 @@
-const TEST_TREE = [/(^|\/)src\/test\//, /(^|\/)tests?\//, /\.test\.[cm]?[jt]s$/];
-const CODE_FILE = /\.(java|[cm]?[jt]s)$/;
+const TEST_TREE = [
+  /(^|\/)src\/test\//,
+  /(^|\/)tests?\//,
+  /\.test\.[cm]?[jt]sx?$/,
+  /(^|\/)test_[^/]*\.py$/,
+];
+const CODE_FILE = /\.(java|py|[cm]?[jt]sx?)$/;
 
 function normalize(path: string): string {
   return path.replaceAll('\\', '/');
@@ -7,7 +12,7 @@ function normalize(path: string): string {
 
 /**
  * Whether a project path belongs to the tests rather than the program, by the conventions
- * the Levels use: Maven's src/test/ tree, a test/ or tests/ folder, or a *.test.js or *.test.ts file.
+ * the Levels use: Maven's src/test/ tree, a test/ or tests/ folder, a *.test.js or *.test.ts file, or a test_*.py file.
  * That covers test code and its fixtures (JSON, SQL, properties) alike.
  */
 export function isInTestTree(path: string): boolean {

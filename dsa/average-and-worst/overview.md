@@ -1,12 +1,16 @@
-> The **worst case** is the most work an operation can take, and the **average case** is what it takes on average over all the inputs it could get. The **amortized cost** is the cost per operation when you spread the total of many operations over them, even in the worst case.
+> The **worst case** is the most work that an operation can take.
+>
+> The **average case** is the work that it takes on average, over all the inputs that it could get.
+>
+> The **amortized cost** is the total cost of a series of operations divided by their number, for the worst series there is.
 
-"How slow is it?" can mean any of the three. Big O can describe each of them, so say which one you mean.
+"How slow is it?" can mean any of the three, and the answers can be far apart. A lookup in a hash map is O(1) on average and O(n) in the worst case, and both are correct. Big O can describe each of them, so say which one you mean.
 
 ## What matters most
 
-- **Worst case is the default.** If someone says O(n) and nothing else, that's what they mean.
-- **Average means "over all the inputs it could get".** A hash map lookup is O(1) on average. If every key lands in the same place, it's as slow as a list.
-- **Amortized means "over many operations".** Adding to a dynamic array is amortized O(1). One add can be slow, but a thousand adds can't all be.
-- **Average and amortized aren't the same.** An average can let you down when the data is unlucky. An amortized cost always holds for the total.
-- **Someone may pick the worst case on purpose.** If strangers choose the input, they can send exactly what makes your code slow. Languages mix a secret into their text hashes for this reason.
-- **For users, look at the slow requests.** If one request in a hundred takes ten seconds, the average looks fine and a hundredth of your visitors leave.
+- **The worst case is the default.** If somebody says O(n) and nothing else, that's what they mean.
+- **The average case is about the inputs.** A hash map is fast for nearly all keys. If all of them land in the same place, it's as slow as a list.
+- **The amortized cost is about many operations in a row.** Adding to a dynamic array is O(1) amortized. A single add can be slow, but the total for a thousand of them is always small.
+- **An average can let you down, and an amortized cost can't.** Unlucky data breaks an average. The total behind an amortized cost holds for any data.
+- **Somebody may cause the worst case on purpose.** If strangers choose the input, they can send exactly what makes your code slow. That's why some languages mix a secret number into the hashes of their strings.
+- **Look at the slowest requests, too.** If 99 requests take 40 ms and one takes ten seconds, the average is 140 ms. That looks fine, and it hides the person who waited.

@@ -108,13 +108,14 @@ describe('coming back from GitHub', () => {
     const token = await signIn();
 
     expect(await (await sessionFor(token)).json()).toEqual({
-      signInAvailable: true,
+      signInWith: ['github', 'google'],
       player: { id: 42, username: 'mira-dev', signedUpAt: expect.any(String) },
     });
     const { results } = await env.DB.prepare('SELECT * FROM players').all();
     expect(results).toEqual([
       {
         github_id: 42,
+        google_id: null,
         username: 'mira-dev',
         last_reset_id: expect.any(String),
         signed_up_at: expect.any(String),
@@ -230,15 +231,18 @@ describe('GET /api/session', () => {
   it('sets no cookie for someone who never signed in', async () => {
     const response = await call('/api/session');
 
-    expect(await response.json()).toEqual({ signInAvailable: true, player: null });
+    expect(await response.json()).toEqual({ signInWith: ['github', 'google'], player: null });
     expect(response.headers.has('Set-Cookie')).toBe(false);
   });
 
-  it('says when this site has no GitHub app yet', async () => {
-    const withoutGitHub = { ...env, GITHUB_CLIENT_SECRET: '' };
-    const response = await worker.fetch(new Request(`${site}/api/session`), withoutGitHub);
+  it.each([
+    ['only GitHub', { GOOGLE_CLIENT_SECRET: '' }, ['github']],
+    ['only Google', { GITHUB_CLIENT_ID: '' }, ['google']],
+    ['neither', { GITHUB_CLIENT_SECRET: '', GOOGLE_CLIENT_ID: '' }, []],
+  ])('offers what the site is set up for: %s', async (_, missing, signInWith) => {
+    const response = await worker.fetch(new Request(`${site}/api/session`), { ...env, ...missing });
 
-    expect(await response.json()).toEqual({ signInAvailable: false, player: null });
+    expect(await response.json()).toEqual({ signInWith, player: null });
   });
 
   it('clears a cookie that no session matches, such as one from another site', async () => {

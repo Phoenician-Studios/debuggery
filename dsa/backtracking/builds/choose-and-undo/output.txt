@@ -1,3 +1,3 @@
-bread, jam, milk
-bread, tea
-cheese, jam
+Costs 9: bread, jam, milk
+Costs 9: bread, tea
+Costs 9: cheese, jam

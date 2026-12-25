@@ -8,13 +8,13 @@ class TwoStackQueue[T]:
 
     def dequeue(self) -> T:
         if not self._leaving:
-            self._pour()
+            self._refill()
         if not self._leaving:
             raise IndexError("The queue is empty")
         return self._leaving.pop()
 
-    def _pour(self) -> None:
-        print(f"Pouring {len(self._arriving)}")
+    def _refill(self) -> None:
+        print(f"Moving {len(self._arriving)} to the other stack")
         while self._arriving:
             self._leaving.append(self._arriving.pop())
 

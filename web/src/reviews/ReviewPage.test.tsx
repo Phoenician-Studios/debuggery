@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BugHunt } from '../bug-hunt/BugHunt.tsx';
 import {
   inMemoryStore,
@@ -26,8 +26,16 @@ const lines = {
   loanColumns: /^Added line 42: const row = this\.db\.prepare/,
 };
 
+// A review has a button for every changed line, so finding them by name takes a busy machine a while.
+vi.setConfig({ testTimeout: 20_000 });
+
 window.scrollTo = vi.fn();
 Element.prototype.scrollIntoView = vi.fn();
+
+// The links to lessons load every lesson. That takes seconds on a busy machine, so no test pays for it.
+beforeAll(async () => {
+  await import('../lessons/LessonLinks.tsx');
+}, 30_000);
 
 afterEach(() => {
   cleanup();
@@ -45,7 +53,9 @@ function storeWithASolvedLevel() {
 async function openReview(store: KeyValueStore = inMemoryStore(), { id, title } = loan) {
   goTo(reviewHref(id));
   const { container, unmount } = render(<BugHunt store={store} onProgress={vi.fn()} />);
-  await screen.findByRole('heading', { level: 1, name: title }, { timeout: 5_000 });
+  const heading = await screen.findByRole('heading', { level: 1, name: title }, { timeout: 5_000 });
+  // The page puts focus on its heading when it opens. A test that moves focus has to come after that.
+  await waitFor(() => expect(heading).toHaveFocus());
   return { user: userEvent.setup(), store, container, unmount };
 }
 
@@ -79,8 +89,6 @@ describe('a code review', () => {
 
   it('lets a keyboard skip a file instead of going through its lines', async () => {
     const { user } = await openReview();
-    // The page puts focus on its heading when it opens. This has to come after that.
-    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
     const [skip] = screen.getAllByRole('button', { name: 'Skip this file' });
     skip?.focus();
     await user.keyboard('{Enter}');

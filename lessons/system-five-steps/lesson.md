@@ -1,74 +1,73 @@
-> **System design** is deciding what parts a system has, how they work together and what each choice costs, so that the system does what's required of it.
+> **System design** is the process of deciding which parts a system has, how they work together and what each choice costs, so that the system does what's required of it.
 
-"Design a site for a network of garden weather stations." You have a whiteboard, an hour and four people looking at you. Where do you start?
+In an interview, it starts with a sentence such as "Design a site for a network of garden weather stations", and you have about an hour. At work, it starts with a request that isn't much more precise. Most people begin by drawing boxes. Then somebody asks what the site shows when a station loses its connection, and the drawing has no answer, because nobody asked what the site has to promise.
 
-Most people start by drawing boxes. Then someone asks what happens when a station loses its connection, and the drawing has no answer, because nobody asked what the site has to promise.
+Working in a fixed order prevents that, because each step gives the next one what it needs:
 
-A good design goes from requirements, to rough numbers, to the API and data, to an overall design, and then to its bottlenecks and trade-offs. The same five steps work in an interview, in a planning meeting and on your own.
+1. **Requirements:** agree on what the system does.
+2. **Rough numbers:** find out how large it is.
+3. **API and data:** name the calls and the data that they need.
+4. **Overall design:** draw the simplest system that works.
+5. **Bottlenecks and trade-offs:** look for ways to break it.
 
-1. **Requirements:** agree what it does.
-2. **Rough numbers:** size it.
-3. **API and data:** name the calls and what they need.
-4. **Overall design:** draw the simplest one that works.
-5. **Bottlenecks and trade-offs:** break it.
+The rest of this lesson goes through the five steps with the weather stations.
 
-Here they are on the weather stations.
+## 1. Requirements: agree on what the system does
 
-## 1. Requirements: agree what it does
+Ask before you design. Suppose that these are the answers: 2,000 stations measure the temperature in people's gardens, and each sends a reading once a minute. Visitors open a map with the latest reading of every station, or a graph of one station's last week.
 
-Ask before you design. The answers here: 2,000 stations each send the temperature once a minute. Visitors open a map with the latest reading of every station, or a graph of one station's last week.
+Then ask what must never go wrong. Gardeners cover their plants when the map says frost, so it must never show an old reading as the current one. A graph that's missing a few minutes is acceptable.
 
-Then ask what must never go wrong. The map must never show an old reading as the current one, because gardeners cover their plants when it says frost. A graph that misses a few minutes is fine.
+What the system does is called its **functional requirements**. What it promises while doing it, such as how fast, how reliable or how recent, is called its **non-functional requirements**. Say what you leave out as well, because otherwise everybody assumes something different. Here that's forecasts and user accounts.
 
-Interviewers call the first kind functional requirements, what it does, and the second kind non-functional, what it promises.
+**You're done when** you can say in three or four sentences what the system does, what it promises and what it doesn't do. **It goes wrong when** you design for something that nobody asked for.
 
-Say what you leave out, too. No forecasts, and no accounts.
+## 2. Rough numbers: find out how large it is
 
-**You're done when** you can say in three or four sentences what it does, what it promises and what it doesn't do. You'll come back to the promise in step 5. **It goes wrong when** you design for something nobody asked for.
-
-## 2. Rough numbers: size it
-
-Now the rough numbers. How many requests a second, and how much is there to keep?
+How many requests arrive per second, and how much data is there to keep? You'll have to assume some of the numbers. Here that's 50,000 views of the map a day, a peak of ten times the average, and 50 bytes for each reading:
 
 ```ts
-const secondsADay = 24 * 60 * 60;
+const secondsPerDay = 24 * 60 * 60;
 const stations = 2_000;
-const readingsADay = stations * 24 * 60;
-const viewsASecond = (50_000 * 10) / secondsADay; // ten times the average
-const readingsAYear = readingsADay * 365;
-const bytesEach = 50;
+const viewsPerDay = 50_000;
+const peak = 10;
+const bytesPerReading = 50;
 
-const show = (what: string, amount: number) => console.log(what, Math.round(amount));
-show('readings a second coming in:', readingsADay / secondsADay);
-show('map views a second at the peak:', viewsASecond);
-show('readings a second going out:', viewsASecond * stations);
-show('millions of readings a year:', readingsAYear / 1e6);
-show('GB a year:', (readingsAYear * bytesEach) / 1e9);
+const savedPerDay = stations * 24 * 60;
+const savedPerYear = savedPerDay * 365;
+const viewsPerSecond = (viewsPerDay * peak) / secondsPerDay;
+
+const show = (label: string, value: number) =>
+  console.log(`${label}: ${Math.round(value).toLocaleString('en-US')}`);
+
+show('Readings saved per second', savedPerDay / secondsPerDay);
+show('Map views per second at the peak', viewsPerSecond);
+show('Readings sent per second at the peak', viewsPerSecond * stations);
+show('Readings after a year', savedPerYear);
+show('Gigabytes after a year', (savedPerYear * bytesPerReading) / 1e9);
 ```
 
 ```output
-readings a second coming in: 33
-map views a second at the peak: 6
-readings a second going out: 11574
-millions of readings a year: 1051
-GB a year: 53
+Readings saved per second: 33
+Map views per second at the peak: 6
+Readings sent per second at the peak: 11,574
+Readings after a year: 1,051,200,000
+Gigabytes after a year: 53
 ```
 
-The peak is a guess: ten times the average of 50,000 views a day. Even so, one server and one database can do this.
+None of this is too much for one server and one database. The interesting part is the difference between what comes in and what goes out. Every view of the map needs 2,000 readings, so at the peak the site sends about 350 times as many readings as it saves. After a year there are a billion of them. The map can't search through a billion readings several times a second, and that decides the design.
 
-Look at what goes in and what comes out. Every view of the map needs 2,000 readings, so the site reads about 350 times as many as it saves. And after a year there are a billion to look through. The map has to find its readings without searching all of them, and that decides the design.
+**You're done when** you can say which number decides the design, and whether one server is enough. **It goes wrong when** you calculate everything to three digits, or nothing at all.
 
-**You're done when** you can say which number decides the design, and whether one server can carry it. **It goes wrong when** you work out all of them to three digits, or none at all.
+## 3. API and data: name the calls and the data that they need
 
-## 3. API and data: name the calls and what they need
+Write down the calls first, because they decide how the data has to be found:
 
-What do you store, and who asks for what? Write the calls first, because they decide how the data has to be found.
+- `POST /readings`: a station sends its id, the time and the temperature.
+- `GET /map`: returns the latest reading of every station.
+- `GET /stations/{id}/readings`: returns the readings of one station's last week.
 
-- A station sends a reading: station, time, temperature.
-- The map asks for the latest reading of every station.
-- The graph asks for one station's last week.
-
-The graph wants the readings sorted by station and time. The map wants 2,000 rows out of a billion, 6 times a second. So keep the latest ones apart.
+The graph needs readings by station and time, and an index on those two columns finds them quickly. The map needs 2,000 rows out of a billion. So keep the latest reading of each station in a place of its own, and replace it whenever a new one arrives:
 
 ```ts
 interface Reading {
@@ -88,30 +87,33 @@ function receive(reading: Reading) {
 receive({ station: 'Mill Lane', minute: 1, degrees: 4 });
 receive({ station: 'Harbor', minute: 1, degrees: 7 });
 receive({ station: 'Mill Lane', minute: 2, degrees: 3 });
-console.log('kept for the graph:', history.length);
-console.log('kept for the map:', latest.size);
+
+console.log('Readings kept for the graphs:', history.length);
+console.log('Readings kept for the map:', latest.size);
 ```
 
 ```output
-kept for the graph: 3
-kept for the map: 2
+Readings kept for the graphs: 3
+Readings kept for the map: 2
 ```
 
-**You're done when** every call has a quick way to find its data. **It goes wrong when** you pick a database before you know what you'll ask it.
+However many readings there are, the map reads one for each station.
 
-## 4. Overall design: draw the simplest one that works
+**You're done when** every call has a quick way to find its data. **It goes wrong when** you choose a database before you know what you'll ask it.
 
-Stations send readings to a server. The server saves each one twice, in the history and in the latest readings. The map and the graph read from the same database. That's a server, a database and the pages, and step 2 says they're enough. Interviewers call this drawing the high-level design.
+## 4. Overall design: draw the simplest system that works
 
-Now follow one reading through it, from the garden to the map. If you can't say what happens at an arrow, that's the part to talk about.
+The stations send their readings to a server. The server saves each one in the history and in the latest readings, which are two tables in the same database. The map and the graphs read from those tables through the same server. This drawing of the main parts and how they're connected is called the **high-level design**, and the numbers from step 2 say that you need no more than this.
 
-**You're done when** you can follow every call from step 3 through the drawing. **It goes wrong when** a box is there because big companies have one. A queue, a cache or a second database needs a number from step 2 or a promise from step 1 to earn its place.
+Now follow a single reading through it, from the garden to the map. If you can't say what happens at an arrow, that's the part to talk about.
 
-## 5. Bottlenecks and trade-offs: break it
+**You're done when** you can follow every call from step 3 through the drawing. **It goes wrong when** a box is there because large companies have one. A queue, a cache or a second database is more to run and to repair, so add it only for a number from step 2 or a promise from step 1.
 
-Go back to the promise, and look for a way to break it. A station loses its connection for an hour. The map still has its last reading, and that's soon an old one. So show the time next to it, and gray it out after five minutes.
+## 5. Bottlenecks and trade-offs: look for ways to break it
 
-The station keeps its readings and sends them all when it's back. What if the old ones arrive after a new one?
+Go back to the promise and look for a way to break it. A station loses its connection for an hour. The map still shows its last reading, which is soon an old one. So show the time next to each reading, and gray it out after five minutes.
+
+The station keeps its readings during that hour, and sends them all when it's back. They can overtake each other on the way, so an old one may arrive last. Compare two ways to decide which reading the map shows:
 
 ```ts
 interface Reading {
@@ -130,37 +132,41 @@ for (const reading of arriving) {
   lastToArrive = reading;
   if (!newest || reading.minute > newest.minute) newest = reading;
 }
-console.log('keeping the last to arrive:', lastToArrive?.degrees);
-console.log('keeping the newest:', newest?.degrees);
+
+console.log(`Keep the last to arrive: ${lastToArrive?.degrees} degrees`);
+console.log(`Keep the newest: ${newest?.degrees} degrees`);
 ```
 
 ```output
-keeping the last to arrive: 4
-keeping the newest: -2
+Keep the last to arrive: 4 degrees
+Keep the newest: -2 degrees
 ```
 
-The first map says 4 degrees while the garden freezes. Comparing the times repairs it, and it costs one comparison.
+The first way shows 4 degrees while the garden freezes, and `receive` in step 3 works like that. Comparing the times fixes it.
 
-Next, look for the bottleneck, the part that fills up first. If a phone company has a bad evening, 500 stations come back at once with an hour of readings each. That's 30,000 readings in a few seconds, on a server that usually gets 33 a second. Every repair has a trade-off. With a queue in front, where readings wait until the server gets to them, it survives, and the map is behind until the queue is empty. If stations send the newest reading first and the rest slowly, the map is right at once, but you have to update every station.
+Next, look for the **bottleneck**, which is the part that reaches its limit first. When a phone company has an outage, 500 stations may come back at once, each with an hour of readings. That's 30,000 readings within a few seconds, for a server that usually gets 33 a second. There are several ways to deal with that, and each has a **trade-off**:
 
-And how would you know? Watch the share of stations whose latest reading is over five minutes old. One is always broken somewhere, so a few are normal. When the share jumps, something is wrong, whichever box is to blame.
+- **Put a queue in front of the server.** The readings wait there until the server gets to them, so it survives. The map is out of date until the queue is empty.
+- **Let the stations send the newest reading first, and the older ones slowly.** The map is right at once. You have to update the software on every station.
 
-**You're done when** you've said what gives way first, what the repair costs and what you'd watch. **It goes wrong when** you list everything that could fail. Two failures that break a promise matter more than twenty that don't.
+Finally, decide how you'd notice a problem. Watch the share of stations whose latest reading is more than five minutes old. A few are always broken, so a small share is normal. When it jumps, something is wrong, whichever part is responsible.
+
+**You're done when** you've said what reaches its limit first, what the fix costs and what you'd watch. **It goes wrong when** you list everything that could fail. Two failures that break a promise matter more than twenty that don't.
 
 ## Where each step goes deeper
 
-- **Requirements:** [Monitoring and SLOs](/#/lessons/system-health) turns a promise into a number you can check.
-- **Rough numbers:** [Back-of-the-envelope estimation](/#/lessons/system-estimating) does the sums for a bigger site.
-- **API and data:** [API design](/#/lessons/system-api-design) and [Choosing a database](/#/lessons/system-choosing-database) are this step in full. [Sharding](/#/lessons/system-splitting-data) shows what happens when the calls and the data don't match.
-- **Overall design:** [Load balancing](/#/lessons/system-load-balancing), [Caching](/#/lessons/system-caching) and [Message queues](/#/lessons/system-queues) are the boxes you'll reach for most, with what each one costs.
-- **Bottlenecks and trade-offs:** [Timeouts and retries](/#/lessons/system-retries) and [Message ordering](/#/lessons/system-message-order) cover two of the most common ways.
+- **Requirements:** [Monitoring and SLOs](/#/lessons/system-health) turns a promise into a number that you can check.
+- **Rough numbers:** [Back-of-the-envelope estimation](/#/lessons/system-estimating) goes through the calculation for a larger site.
+- **API and data:** [API design](/#/lessons/system-api-design) and [Choosing a database](/#/lessons/system-choosing-database) cover this step, and [Sharding](/#/lessons/system-splitting-data) shows what happens when the calls don't fit the way the data is stored.
+- **Overall design:** [Load balancing](/#/lessons/system-load-balancing), [Caching](/#/lessons/system-caching) and [Message queues](/#/lessons/system-queues) cover the parts you'll need most often, with what each of them costs.
+- **Bottlenecks and trade-offs:** [Timeouts and retries](/#/lessons/system-retries) and [Message ordering](/#/lessons/system-message-order) cover two common ways for a system to break.
 
-## What to weigh up
+## Using the steps
 
-- **It isn't a straight line.** Step 5 often sends you back to step 1 with a better question. Go back and change the answer.
-- **Share out the time.** Spend about a fifth of it on the first two steps together, a fifth on the third, a fifth on the fourth and the rest on the fifth. That's where the interesting decisions are.
-- **Say it out loud.** The people around you can only correct a guess they've heard.
+- **Go back when you have to.** Step 5 often shows that a requirement was missing. Change the answer in step 1 and see what else changes.
+- **Leave time for the end.** Spend about a fifth of the time on the first two steps together, a fifth each on the third and the fourth, and the rest on the last one. That's where you weigh one choice against another, which is what an interviewer wants to hear.
+- **Say your assumptions out loud.** The people around you can only correct a guess that they've heard.
 
-Ready for a whole one? [Design a news feed](/#/interviews/news-feed) and [Design a chat app](/#/interviews/chat-app) ask the question the way an interviewer would, and show a good answer after each step.
+To practice with a whole question, [design a news feed](/#/interviews/news-feed) or [design a chat app](/#/interviews/chat-app). Both show a good answer after each step.
 
-**Try it:** now the stations send wind too, every second instead of every minute. Go through the five steps again. Which is the first one with a different answer, and does the drawing change?
+**Try it:** now the stations send the wind as well, every second instead of every minute. Go through the five steps again. Which is the first one with a different answer, and does the drawing change?

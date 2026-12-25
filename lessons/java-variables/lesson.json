@@ -6,6 +6,6 @@
   "title": "Variables and types",
   "summary": "What a variable can hold in Java, and where numbers go wrong.",
   "terms": ["int", "primitive types", "null", "var"],
-  "minutes": 6,
+  "minutes": 7,
   "concepts": ["variables"]
 }

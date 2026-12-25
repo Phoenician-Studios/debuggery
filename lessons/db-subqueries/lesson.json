@@ -1,7 +1,7 @@
 {
   "id": "db-subqueries",
   "track": "databases",
-  "order": 7,
+  "order": 8,
   "stage": "harder-questions",
   "buildsOn": ["db-joins", "db-group-by"],
   "title": "Subqueries and CTEs",

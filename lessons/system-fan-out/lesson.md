@@ -1,11 +1,15 @@
-> **Fan-out** is delivering one event to everyone who should see it. One post, for example, has to reach the feed of every follower.
+> **Fan-out** is the delivery of one event to everyone who should see it. A post in a social network, for example, has to reach the feed of every follower.
 
-A site for birdwatchers shows you what the people you follow have spotted, newest first. It started with one query: find who I follow, get their sightings, sort them by time. With a thousand members that was quick. Now some people follow 500 others, and their page takes three seconds to open.
+A site for birdwatchers shows you what the people you follow have seen, with the newest first. It started with one query that finds the people you follow, gets their posts and sorts them by time. With a thousand members, that was fast. Now some people follow 500 others, and it takes three seconds to open their feed.
 
-Somebody has to collect those sightings. What you choose is when: each time a page is opened, or once, when the sighting is posted.
+Somebody has to collect those posts. You choose when that happens, and it's the central decision in the design of any feed:
 
-- **Fan-out on read**, or the pull model, saves a post once and collects the feed when someone opens it.
-- **Fan-out on write**, or the push model, copies the post into every follower's feed right away. Opening the feed is then a single lookup.
+- **Fan-out on read**, also called the pull model, saves a post once and collects the feed when somebody opens it.
+- **Fan-out on write**, also called the push model, copies the post into the feed of every follower right away. Opening the feed is then a single lookup.
+
+## Both in code
+
+Mia follows Ana and Raj, and Tom follows Ana. The example does both, so that you can compare them:
 
 ```ts
 interface Post {
@@ -13,23 +17,24 @@ interface Post {
   author: string;
   text: string;
 }
-const follows: Record<string, string[]> = { Mia: ['Ana', 'Raj'], Tom: ['Ana'] }; // Mia follows two
 
+const follows: Record<string, string[]> = { Mia: ['Ana', 'Raj'], Tom: ['Ana'] };
 const postsBy = new Map<string, Post[]>();
 const feedOf = new Map<string, Post[]>();
+
 const add = (lists: Map<string, Post[]>, key: string, post: Post) =>
   lists.set(key, [post, ...(lists.get(key) ?? [])]);
 
 function publish(post: Post) {
   add(postsBy, post.author, post);
-  // On write: one more copy for each follower.
+  // Fan-out on write: a copy for each follower.
   for (const [reader, authors] of Object.entries(follows)) {
     if (authors.includes(post.author)) add(feedOf, reader, post);
   }
 }
 
-function collectFeed(reader: string) {
-  // On read: one lookup for each person they follow, and then sort.
+// Fan-out on read: a lookup for each person they follow, and then a sort.
+function collectFeed(reader: string): Post[] {
   const posts = (follows[reader] ?? []).flatMap((author) => postsBy.get(author) ?? []);
   return posts.sort((a, b) => b.id - a.id);
 }
@@ -38,103 +43,89 @@ publish({ id: 1, author: 'Ana', text: 'A heron by the canal' });
 publish({ id: 2, author: 'Raj', text: 'Two owls' });
 
 const texts = (posts: Post[] = []) => posts.map(({ text }) => text);
-console.log('collected on read:', texts(collectFeed('Mia')));
-console.log('copied on write:  ', texts(feedOf.get('Mia')));
+console.log('Collected on read:', texts(collectFeed('Mia')));
+console.log('Copied on write:', texts(feedOf.get('Mia')));
 ```
 
 ```output
-collected on read: [ 'Two owls', 'A heron by the canal' ]
-copied on write:   [ 'Two owls', 'A heron by the canal' ]
+Collected on read: [ 'Two owls', 'A heron by the canal' ]
+Copied on write: [ 'Two owls', 'A heron by the canal' ]
 ```
 
-The feed is the same. The work is done at a different time, and a different number of times.
+The feed is the same. The work happens at a different time, and a different number of times.
 
-## Count both
+## Which one is cheaper
 
-Which one is cheaper depends on how often people read, how often they post, and how many follow whom.
+That depends on how often people post, how often they read, and how many others they follow. These are the numbers for a site with 100,000 posts and 5 million opened feeds a day, where people have 200 followers on average, and so follow 200 others:
 
 ```ts
-const postsADay = 100_000;
-const feedsOpenedADay = 5_000_000;
-const followersEach = 200; // so on average people follow 200 others too
+const postsPerDay = 100_000;
+const feedsPerDay = 5_000_000;
+const followers = 200;
 
-const show = (what: string, amount: number) => console.log(what, amount.toLocaleString('en-US'));
-show('on read, lookups a day: ', feedsOpenedADay * followersEach);
-show('on write, copies a day: ', postsADay * followersEach);
-show('on write, lookups a day:', feedsOpenedADay);
+const show = (label: string, value: number) =>
+  console.log(`${label}: ${value.toLocaleString('en-US')} per day`);
+
+console.log('Fan-out on read');
+show('  Lookups', feedsPerDay * followers);
+
+console.log('Fan-out on write');
+show('  Copies', postsPerDay * followers);
+show('  Lookups', feedsPerDay);
 ```
 
 ```output
-on read, lookups a day:  1,000,000,000
-on write, copies a day:  20,000,000
-on write, lookups a day: 5,000,000
+Fan-out on read
+  Lookups: 1,000,000,000 per day
+Fan-out on write
+  Copies: 20,000,000 per day
+  Lookups: 5,000,000 per day
 ```
 
-People open feeds far more often than they post, so doing the work on write is 40 times cheaper here. It also moves the work to where nobody waits for it: the post is saved, the author gets an answer, and a [message queue](/#/lessons/system-queues) hands the copying to workers.
+People open feeds far more often than they post, so fan-out on write needs 40 times fewer operations here. It also moves the work to a moment when nobody is waiting. The post is saved, the author gets a response, and a [message queue](/#/lessons/system-queues) gives the copying to workers.
 
-That has a cost of its own. For a moment, the post is in some feeds and not in others. And the feeds are derived data, a second copy of what the posts and the follows already say. When someone unfollows or deletes a post, the copies have to follow. Keep only the post's id in a feed, and look the posts up when it's opened. A deleted post is then simply not found.
+In return, a post is in some feeds and not yet in others for a moment. And you now have a second copy of the data, which has to change when somebody deletes a post or stops following. It helps to store only the ids of the posts in a feed, and to look the posts up when it's opened. A deleted post is then simply not found.
 
-## The account that everyone follows
+## Accounts with millions of followers
 
-The average hides the problem. Most people have 200 followers, and one television presenter has 3 million. On write, a single post of theirs is 3 million copies. The queue fills up, and everybody else's posts wait behind them.
-
-So treat the few very large accounts differently. Don't copy their posts. When someone opens their feed, take the prepared feed and add the newest posts of the large accounts they follow. This is a hybrid of the two.
+An average hides the largest account. Here, Ana and Raj have a few hundred followers, and a television presenter has 3 million. Each of them posts once. The example counts the copies, first for all three and then without the accounts that have more than 10,000 followers:
 
 ```ts
 const followers = { Ana: 200, Raj: 350, presenter: 3_000_000 };
 const largestToCopy = 10_000;
 
-const copies = (counts: number[]) => counts.reduce((sum, count) => sum + count, 0);
-const everyone = Object.values(followers);
-const small = everyone.filter((count) => count <= largestToCopy);
+const sum = (counts: number[]) => counts.reduce((total, count) => total + count, 0);
+const all = Object.values(followers);
+const copied = all.filter((count) => count <= largestToCopy);
 
-console.log('one post each, all copied:', copies(everyone));
-console.log('one post each, hybrid:    ', copies(small));
-console.log('extra lookups if you follow all three:', everyone.length - small.length);
+console.log('Copies if every post is copied:', sum(all).toLocaleString('en-US'));
+console.log('Copies without the large accounts:', sum(copied));
+console.log('Lookups for a feed that follows all three:', 1 + all.length - copied.length);
 ```
 
 ```output
-one post each, all copied: 3000550
-one post each, hybrid:     550
-extra lookups if you follow all three: 1
+Copies if every post is copied: 3,000,550
+Copies without the large accounts: 550
+Lookups for a feed that follows all three: 2
 ```
 
-You now have two ways for a post to reach a feed, and both have to be tested, watched and explained to the next developer. That's worth it when a few accounts are thousands of times larger than the rest. If the largest has 5,000 followers, it isn't.
+With fan-out on write alone, a single post by the presenter fills the queue with 3 million copies, and everybody else's posts wait behind them. So don't copy the posts of very large accounts. When somebody opens their feed, take the prepared one and add the newest posts of the large accounts that they follow. This combination is called a **hybrid**.
 
-## Scrolling back
+A post can now reach a feed in two ways, and you have to test and monitor both. That's worth it when a few accounts are thousands of times larger than the others. If the largest has 5,000 followers, it isn't.
 
-A feed is opened a page at a time, and new posts arrive in between. If the app asks for "page 2", the posts have moved by then.
+## Scrolling down
 
-```ts
-let feed = [6, 5, 4, 3, 2, 1]; // post ids, newest first
-const size = 3;
+People read a feed one page at a time, and new posts arrive while they do. If the app asks for "page 2", everything has moved down in the meantime, and the reader sees some posts twice. Use **cursor pagination** instead: the app sends the last post that the reader saw and asks for the ones after it. [API design](/#/lessons/system-api-design) shows both ways, and what the cursor has to contain.
 
-const page = (number: number) => feed.slice((number - 1) * size, number * size);
-const after = (lastSeen: number) => feed.filter((id) => id < lastSeen).slice(0, size);
+## Trade-offs
 
-console.log('first page:', page(1));
-feed = [8, 7, ...feed]; // two new posts arrive while you read
-console.log('page 2:    ', page(2));
-console.log('after 4:   ', after(4));
-```
+- **Whether you need it yet.** While people follow a few dozen others, one query with a good index is enough. Fan-out on write adds a queue, workers and a second copy of the data.
+- **People who don't come back.** Copying posts into feeds that nobody opens is wasted work. Leave out the people who haven't been there for months, and collect their feed on read when they return.
+- **How long a feed is.** Few people scroll past a few hundred posts. Keep that many ids for each person, and collect older posts on read.
+- **What the author sees.** Authors look at their feed right after posting, when the workers may not have finished. Add their own newest posts when the feed is opened. It's the same promise as [read-your-writes](/#/lessons/system-replicas) with replicas.
+- **What you monitor.** Measure the time between a post and its arrival in the last follower's feed. When it grows, the workers are falling behind.
 
-```output
-first page: [ 6, 5, 4 ]
-page 2:     [ 5, 4, 3 ]
-after 4:    [ 3, 2, 1 ]
-```
-
-By page number, you see 5 and 4 again. **Cursor pagination** asks for what comes after the last post you saw, so new posts at the top don't matter. This works because newer posts have higher ids. If you sort by time, send the time and the id, because two posts can have the same time. You give up jumping to page 7, which nobody does in a feed.
-
-## What to weigh up
-
-- **Do you need it yet?** While people follow a few dozen others, one query with a good index is enough. Fan-out on write adds a queue, workers and a second copy of the data.
-- **Who hasn't been here for a year?** Copying posts into feeds that nobody opens is wasted work. Skip the inactive ones, and collect their feed on read when they come back.
-- **How long is a feed?** Few people scroll past a few hundred posts. Keep that many ids for each person, and collect older ones from the posts.
-- **What about the author?** They look at their feed right after posting, and the workers may not have got to it. Add their own newest posts when the feed is opened. It's the same promise as [read-your-writes](/#/lessons/system-replicas) with replicas.
-- **What do you watch?** The time between posting and arriving in the last follower's feed. When it grows, the workers are falling behind.
-
-**Try it:** in the second example, how many posts a day would it take before fan-out on read is the cheaper one? Does your answer sound like a site you know?
+**Try it:** in the second example, how many posts a day would it take before fan-out on read needs fewer operations? Is that a site you can imagine?
 
 ## Explain it
 
@@ -146,7 +137,7 @@ Answer out loud before you open the points: **when would you fan out on write, a
 - On write copies each post to every follower's feed. Reading is one lookup, and posting costs as much as there are followers.
 - On read saves the post once. Posting is cheap, and reading costs as much as there are people you follow.
 - Most products read far more than they write, which favors on write.
-- Accounts with very many followers break it, so their posts are merged in on read. That's the hybrid.
+- Accounts with very many followers break it, so their posts are added on read. That's the hybrid.
 - On write is eventually consistent: a post takes a moment to arrive everywhere.
 
 </details>

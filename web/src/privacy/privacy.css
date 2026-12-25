@@ -1,12 +1,23 @@
 .privacy {
   max-width: 44rem;
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 4rem;
+  padding: 1.5rem var(--edge) 4rem;
 }
 
 .privacy h2 {
   margin: 2.25rem 0 0.5rem;
   font-size: 1.35rem;
+}
+
+.privacy__details {
+  margin-top: 2.25rem;
+}
+
+.privacy__details summary {
+  width: fit-content;
+  padding: 0.4rem 0;
+  font-weight: 650;
+  cursor: pointer;
 }
 
 .privacy__data {

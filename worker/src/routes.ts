@@ -1,10 +1,11 @@
 import { collectsCrashes } from '../../shared/crashSwitch.ts';
+import { providers, signInPaths } from '../../shared/signIn.ts';
 import {
   beginSignIn,
-  callbackPath,
   deleteAccount,
   finishSignIn,
   showSession,
+  signInProviders,
   signOut,
 } from './account.ts';
 import { countCrash } from './crashes.ts';
@@ -25,8 +26,13 @@ interface Route {
 const routes: Route[] = [
   { method: 'GET', path: '/api/health', handle: health },
   { method: 'GET', path: '/api/session', handle: showSession },
-  { method: 'POST', path: '/api/sign-in', handle: beginSignIn },
-  { method: 'GET', path: callbackPath, handle: finishSignIn },
+  ...providers.flatMap((name) => {
+    const provider = signInProviders[name];
+    return [
+      { method: 'POST', path: signInPaths[name], handle: beginSignIn(provider) },
+      { method: 'GET', path: provider.callbackPath, handle: finishSignIn(provider) },
+    ];
+  }),
   { method: 'POST', path: '/api/sign-out', handle: signOut },
   { method: 'POST', path: '/api/account/delete', handle: deleteAccount },
   { method: 'POST', path: '/api/progress', handle: syncProgress },

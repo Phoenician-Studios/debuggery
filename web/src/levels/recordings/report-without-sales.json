@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "id": "report-without-sales",
+  "title": "A total, but no sales",
+  "language": "python",
+  "stack": "Python, standard library",
+  "difficulty": "medium",
+  "topics": [
+    "functions",
+    "loops"
+  ],
+  "concepts": [
+    "functions",
+    "memory"
+  ],
+  "lessons": [
+    "python-generators"
+  ],
+  "minutes": 6,
+  "bugReport": "Every stall at the market got a report last night that says \"No sales today\", with the right total underneath. The honey stall's says \"No sales today\" and \"Total: €10.75\", and it sold honey and jam. On Monday we changed how the sales are read, because holding every stall's sales at once took too much memory. The reports were fine before that.",
+  "files": [
+    {
+      "path": "report.py",
+      "lines": [
+        "\"\"\"Builds the report that each market stall gets at the end of the day.\"\"\"",
+        "",
+        "from collections.abc import Iterable, Iterator",
+        "from dataclasses import dataclass",
+        "",
+        "",
+        "@dataclass(frozen=True)",
+        "class Sale:",
+        "    item: str",
+        "    cents: int",
+        "",
+        "",
+        "def euros(cents: int) -> str:",
+        "    return f\"€{cents / 100:.2f}\"",
+        "",
+        "",
+        "def paid_sales(rows: Iterable[dict[str, str]]) -> Iterator[Sale]:",
+        "    \"\"\"The sales that were paid. Refunds and open orders don't count.\"\"\"",
+        "    for row in rows:",
+        "        if row[\"status\"] == \"paid\":",
+        "            yield Sale(row[\"item\"], int(row[\"cents\"]))",
+        "",
+        "",
+        "def daily_report(rows: Iterable[dict[str, str]]) -> list[str]:",
+        "    sales = paid_sales(rows)",
+        "    total = sum(sale.cents for sale in sales)",
+        "    lines = [f\"{sale.item}: {euros(sale.cents)}\" for sale in sales]",
+        "    if not lines:",
+        "        lines.append(\"No sales today\")",
+        "    return [*lines, f\"Total: {euros(total)}\"]"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "report.py",
+    "line": 25
+  },
+  "leads": [
+    {
+      "file": "report.py",
+      "line": 20,
+      "reply": "This picks the paid sales, and the total shows that it finds them. So they were there when the total was added up."
+    },
+    {
+      "file": "report.py",
+      "line": 26,
+      "reply": "The total is right. What does this leave in sales for the loop after it?"
+    },
+    {
+      "file": "report.py",
+      "line": 27,
+      "reply": "This makes one line for each sale it gets. It didn't get any. What has gone through sales before this?"
+    }
+  ],
+  "probes": [
+    {
+      "id": "total",
+      "label": "The total",
+      "file": "report.py",
+      "line": 27,
+      "hits": [
+        {
+          "step": 1,
+          "value": "0"
+        },
+        {
+          "step": 4,
+          "value": "1075"
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "label": "The next sale in sales",
+      "file": "report.py",
+      "line": 27,
+      "hits": [
+        {
+          "step": 2,
+          "value": "'nothing left'"
+        },
+        {
+          "step": 5,
+          "value": "'nothing left'"
+        }
+      ]
+    },
+    {
+      "id": "lines",
+      "label": "Lines for the report",
+      "file": "report.py",
+      "line": 28,
+      "hits": [
+        {
+          "step": 3,
+          "value": "[]"
+        },
+        {
+          "step": 6,
+          "value": "[]"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "make-a-list",
+      "summary": "Put the paid sales in a list, so that both loops can go through them.",
+      "snippet": "sales = list(paid_sales(rows))",
+      "correct": true
+    },
+    {
+      "id": "start-again",
+      "summary": "Ask for a new iterator before the second loop, so that it starts from the first sale.",
+      "snippet": "sales = iter(sales)",
+      "correct": false
+    },
+    {
+      "id": "lines-first",
+      "summary": "Make the lines before adding up the total, while the sales are still there.",
+      "snippet": "lines = [f\"{sale.item}: {euros(sale.cents)}\" for sale in sales]\ntotal = sum(sale.cents for sale in sales)",
+      "correct": false
+    },
+    {
+      "id": "list-the-rows",
+      "summary": "Put the rows in a list before picking the paid ones, so that they can be read twice.",
+      "snippet": "sales = paid_sales(list(rows))",
+      "correct": false
+    }
+  ],
+  "explanation": "paid_sales uses yield, so calling it returns a generator. A generator hands out each value once. sum went through all the sales, and the second loop then asked for the next one and there was none. That isn't an error in Python: a loop over a used-up generator runs zero times. The recorded values show the right total and nothing left in sales right after it. iter(sales) doesn't start again, because a generator is its own iterator and iter returns the same object. Making the lines first only moves the problem: the lines are right then, and the total is €0.00. A list of the rows doesn't help either, because paid_sales still returns a generator. A list of the sales holds all of them, so you can loop over it as often as you like.",
+  "bestPractice": "If you need the values more than once, put them in a list. Here that's one stall's sales for one day, so it's a short list. If the values don't fit in memory, work out the total and the lines in the same loop. The type can warn the next reader: Iterator says that it works once, and list says that it doesn't run out.",
+  "pattern": {
+    "name": "Exhausted iterator",
+    "definition": "An iterator that has handed out its last value. Every later loop over it sees no values, and Python raises no error."
+  }
+}

@@ -1,4 +1,4 @@
-The JDK has no union-find. The usual version is an `int[]`, as in the builds. For items with names, use a `Map`, where an item that's missing is its own leader.
+The JDK has no union-find. For items with numbers, use an `int[]`, as the builds do. For items with names, use a `Map`, where an item that's missing is its own leader. This example groups lamps that are connected to each other:
 
 ```java
 class Groups<T> {
@@ -17,38 +17,42 @@ class Groups<T> {
         T to = find(b);
         if (!from.equals(to)) parents.put(from, to);
     }
+
+    boolean together(T a, T b) {
+        return find(a).equals(find(b));
+    }
 }
 
 void main() {
-    var devices = new Groups<String>();
-    devices.union("kitchen lamp", "hall lamp");
-    devices.union("hall lamp", "porch lamp");
-    IO.println(devices.find("kitchen lamp").equals(devices.find("porch lamp")));
-    IO.println(devices.find("kitchen lamp").equals(devices.find("radio")));
+    var lamps = new Groups<String>();
+    lamps.union("kitchen lamp", "hall lamp");
+    lamps.union("hall lamp", "porch lamp");
+    IO.println("Kitchen and porch: " + lamps.together("kitchen lamp", "porch lamp"));
+    IO.println("Kitchen and garden: " + lamps.together("kitchen lamp", "garden lamp"));
 }
 ```
 
 ```output
-true
-false
+Kitchen and porch: true
+Kitchen and garden: false
 ```
 
-Compare with `equals`. `==` asks whether two variables hold the same object. With `Integer` it seems to work in small tests, because Java reuses the objects from -128 to 127, and then it fails on larger numbers.
+This version shortens its paths, but it doesn't attach the smaller group to the larger one. An operation then costs O(log n) amortized instead of almost O(1). In an interview, that's fine if you say so. `find` is recursive here, which is short, but a very long path can overflow the stack. The loop in the build can't.
+
+Compare the leaders with `equals`. `==` asks whether two variables refer to the same object. With `Integer`, that seems to work in small tests, because Java reuses the objects from -128 to 127. With larger numbers it fails:
 
 ```java
 void main() {
     Integer small = 100, sameSmall = 100;
     Integer large = 1000, sameLarge = 1000;
-    IO.println(small == sameSmall);
-    IO.println(large == sameLarge);
-    IO.println(large.equals(sameLarge));
+    IO.println("100 with ==: " + (small == sameSmall));
+    IO.println("1000 with ==: " + (large == sameLarge));
+    IO.println("1000 with equals: " + large.equals(sameLarge));
 }
 ```
 
 ```output
-true
-false
-true
+100 with ==: true
+1000 with ==: false
+1000 with equals: true
 ```
-
-The `find` above is recursive, which reads well but can overflow the stack on a very long path. The loop in the build can't.

@@ -15,4 +15,4 @@ def combinations(size: int) -> int:
 
 
 for size in [5, 10, 20]:
-    print(f"{size}: {pairs(size)} pairs, {combinations(size)} combinations")
+    print(f"{size} items: {pairs(size)} pairs, {combinations(size)} combinations")

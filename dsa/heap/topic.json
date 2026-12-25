@@ -5,7 +5,7 @@
   "title": "Heaps",
   "summary": "Always know which item comes first.",
   "terms": ["priority queue"],
-  "minutes": 10,
+  "minutes": 12,
   "problems": ["popular-tags"],
   "builds": [
     {
@@ -31,7 +31,7 @@
     {
       "operation": "Take the smallest",
       "costs": ["O(log n)", "O(log n) amortized"],
-      "why": "Something has to fill the gap at the top."
+      "why": "The gap at the top has to be filled, one level at a time."
     },
     {
       "operation": "Make one from n items",

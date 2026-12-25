@@ -1,7 +1,7 @@
-Pick one item, the pivot. Move everything smaller to its left and everything larger to its right. The pivot is now where it belongs, so do the same with each side.
+Choose one item, called the pivot. Move everything that's smaller to its left and everything that's larger to its right. The pivot is now where it belongs, so do the same with each of the two sides.
 
-This version makes three groups: smaller, equal and larger. The equal ones are finished straight away. With two groups, a list full of the same value would hit the slow case.
+This version makes three groups: smaller, equal and larger. The equal items are already in their final place. With only two groups, a list in which every value is the same would be a slow case.
 
-The pivot is picked at random. If you always take the first item, a list that's already sorted puts everything on one side each time, and that's O(n²). Sorted lists are common, so this isn't a rare problem.
+The pivot is chosen at random. If you always took the first item, a list that's already sorted would put everything on one side each time, which is O(n²). That happens in practice, because a lot of data arrives sorted.
 
-After moving a larger item to the end, `i` stays put. The item that was swapped in hasn't been looked at yet.
+When a larger item is swapped to the end, `i` stays where it is. The item that comes back in the swap hasn't been compared yet.

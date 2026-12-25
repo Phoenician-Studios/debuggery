@@ -95,6 +95,13 @@ const javascript: ChartedGalaxy = {
       holds: isAbout('security'),
     },
     {
+      id: 'react',
+      name: 'React',
+      about: 'State, props and what ends up on the screen',
+      angle: Math.PI * 0.05,
+      holds: isAbout('React'),
+    },
+    {
       id: 'types',
       name: 'Types',
       about: 'Where the types and the running code disagree',
@@ -159,26 +166,37 @@ const java: ChartedGalaxy = {
   ],
 };
 
+const python: ChartedGalaxy = {
+  id: 'python',
+  name: 'Python',
+  kind: 'charted',
+  languages: ['python'],
+  center: [-18, 2.5, -9],
+  radius: 6.5,
+  tilt: [0.3, 0.35],
+  look: {
+    shape: 'spiral',
+    arms: 2,
+    twist: 3.4,
+    core: '#fff0b8',
+    disc: '#3fa9ff',
+    nursery: '#ffd94a',
+  },
+  constellations: [
+    {
+      id: 'pitfalls',
+      name: 'Language pitfalls',
+      about: 'Everyday Python that trips people up',
+      angle: Math.PI * 0.15,
+      holds: everythingElse,
+    },
+  ],
+};
+
 export const galaxies: readonly Galaxy[] = [
   javascript,
   java,
-  {
-    id: 'python',
-    name: 'Python',
-    kind: 'uncharted',
-    joke: { price: '$4.99 per indent', pitch: 'Tabs cost extra.' },
-    center: [-18, 2.5, -9],
-    radius: 6.5,
-    tilt: [0.3, 0.35],
-    look: {
-      shape: 'spiral',
-      arms: 2,
-      twist: 3.4,
-      core: '#fff0b8',
-      disc: '#3fa9ff',
-      nursery: '#ffd94a',
-    },
-  },
+  python,
   {
     id: 'rust',
     name: 'Rust',

@@ -15,6 +15,8 @@ export default defineConfig(async () => ({
           MIGRATIONS: await readD1Migrations(here('migrations')),
           GITHUB_CLIENT_ID: 'test-client',
           GITHUB_CLIENT_SECRET: 'test-secret',
+          GOOGLE_CLIENT_ID: 'google-client',
+          GOOGLE_CLIENT_SECRET: 'google-secret',
         },
       },
     }),

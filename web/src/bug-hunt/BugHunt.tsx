@@ -1,7 +1,6 @@
 import { countSolve, countStart } from '../play-counts/countPlay.ts';
 import { lazy, Suspense, useState } from 'react';
 import { Loading } from '../Loading.tsx';
-import { AdminScreen } from '../galaxy/AdminScreen.tsx';
 import { chartGalaxies } from '../galaxy/chart.ts';
 import { chartedGalaxies, findGalaxy } from '../galaxy/galaxies.ts';
 import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
@@ -10,6 +9,7 @@ import { Starlight } from '../galaxy/Starlight.tsx';
 import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
 import { loadSolvedBlueprints } from '../blueprints/solved.ts';
 import { forgetBlueprints, startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
+import { loadChoice, saveChoice } from '../interview-plan/choice.ts';
 import { forgetMarks, hasMarks } from '../interview-practice/selfMarks.ts';
 import { forgetRead, loadRead } from '../lessons/readLessons.ts';
 import { loadSolved } from '../problems/notebook.ts';
@@ -43,6 +43,7 @@ import {
   useAddress,
 } from './useHashRoute.ts';
 
+const AdminScreen = lazy(() => loadPageFile('admin', () => import('../galaxy/AdminScreen.tsx')));
 const LevelListScreen = lazy(() =>
   loadPageFile('level-list', () => import('../level-list/LevelListScreen.tsx')),
 );
@@ -127,11 +128,20 @@ export function BugHunt({
     forgetBlueprints(store);
     forgetInterviews(store);
     forgetMarks(store);
+    saveChoice(store, null);
     setBestScores({});
     onReset?.();
   }
 
-  if (route.screen === 'admin') return <AdminScreen chart={chart} />;
+  if (route.screen === 'admin') {
+    return (
+      <LoadBoundary>
+        <Suspense fallback={<Loading shape="article" />}>
+          <AdminScreen chart={chart} />
+        </Suspense>
+      </LoadBoundary>
+    );
+  }
 
   if (route.screen === 'lost') return <LostScreen />;
 
@@ -172,7 +182,8 @@ export function BugHunt({
           loadSolvedBlueprints(store).length > 0 ||
           startedBlueprintIds(store).length > 0 ||
           startedInterviewIds(store).length > 0 ||
-          hasMarks(store)
+          hasMarks(store) ||
+          loadChoice(store) !== null
         }
         onReset={resetProgress}
       />

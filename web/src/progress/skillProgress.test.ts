@@ -4,6 +4,7 @@ import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { skillOf, type SkillId } from '../concepts/skills.ts';
 import { lessons } from '../lessons/catalog.ts';
 import { markRead } from '../lessons/readLessons.ts';
+import { reviews } from '../reviews/catalog.ts';
 import { required } from '../test/required.ts';
 import { countSkills, isStarted, skillProgressOf, type SkillProgress } from './skillProgress.ts';
 
@@ -67,4 +68,19 @@ it('reads what this browser has solved and read, and doesn’t say which bug fit
     practice: { done: 1 },
     suggestion: undefined,
   });
+});
+
+it('counts a code review as practice, once it was sent', () => {
+  const review = required(
+    reviews.find((each) => skillOf(each)),
+    'a code review with a skill',
+  );
+  const skill = required(skillOf(review), 'its skill');
+  const practiced = (scores: Record<string, number>) => {
+    const store = inMemoryStore();
+    persistBestScores(store, scores);
+    return find(skillProgressOf(store), skill).practice.done;
+  };
+  expect(practiced({})).toBe(0);
+  expect(practiced({ [review.id]: 40 })).toBe(1);
 });

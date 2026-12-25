@@ -1,5 +1,6 @@
 import { subjectName, subjects } from './catalog.ts';
 import type { QuestionSubject } from './question.ts';
+import '../fields/fields.css';
 
 interface SubjectChoiceProps {
   /** None means every subject. */
@@ -12,7 +13,7 @@ export function SubjectChoice({ chosen, onChange }: SubjectChoiceProps) {
   const toggle = (subject: QuestionSubject) =>
     onChange(subjects.filter((id) => chosen.includes(id) !== (id === subject)));
   return (
-    <fieldset className="subject-choice">
+    <fieldset className="chips">
       <legend>What to ask about</legend>
       <Choice name="All subjects" isChecked={chosen.length === 0} onToggle={() => onChange([])} />
       {subjects.map((subject) => (

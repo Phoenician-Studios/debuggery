@@ -208,6 +208,7 @@
     "system-queues",
     "system-idempotency"
   ],
+  "lab": "order-confirmations",
   "version": 1,
   "files": [
     {

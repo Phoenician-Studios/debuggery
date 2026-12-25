@@ -1,72 +1,110 @@
-> **Props** are the inputs of a component. The parent sets them like attributes in HTML, and the component receives them as one object.
+> **Props** are the inputs of a component. The component that renders it, called its **parent**, sets them like the attributes of an HTML tag, and the component receives them as one object.
 
-Props are what makes a component reusable. One `Badge` can show any text in any color.
+A component without props always shows the same thing. With props, one component serves many places, and its list of props tells the next developer what it needs, just as the parameters of a function do. TypeScript checks that list wherever the component is used.
 
-```tsx
-import { render } from '@testing-library/react';
+Passing a value down is the easy part. What takes some thought is which component should own a value that several of them need, because in React data only goes down, from a parent to its children.
 
-interface BadgeProps {
-  text: string;
-  count?: number;
+An email app lists its folders, and each one can show how many messages are unread:
+
+```tsx Folder.tsx
+interface FolderProps {
+  name: string;
+  unread?: number;
 }
 
-function Badge({ text, count = 0 }: BadgeProps) {
+export function Folder({ name, unread = 0 }: FolderProps) {
   return (
     <p>
-      {text}: {count}
+      {name}: {unread} unread
     </p>
   );
 }
-
-const { container } = render(
-  <>
-    <Badge text="Unread" count={3} />
-    <Badge text="Drafts" />
-  </>,
-);
-console.log(container.innerHTML);
 ```
 
-```output
-<p>Unread: 3</p><p>Drafts: 0</p>
-```
+```tsx Mailbox.tsx
+import { Folder } from './Folder';
 
-`{ text, count = 0 }` takes the two values out of the object, and gives `count` a default for when it's left out. Text can be passed in quotes. Anything else goes in curly braces: `count={3}`, `isOpen={true}`, `items={list}`.
-
-## Data goes down
-
-Data flows one way in React, from a parent to its children. A component never changes its own props. They belong to the parent, and the parent passes new ones when something changes.
-
-So how does a child tell its parent something? The parent passes a function down, and the child calls it.
-
-```tsx
-import { fireEvent, render, screen } from '@testing-library/react';
-import { useState } from 'react';
-
-function Stepper({ value, onChange }: { value: number; onChange: (next: number) => void }) {
-  return <button onClick={() => onChange(value + 1)}>One more</button>;
-}
-
-function Tickets() {
-  const [count, setCount] = useState(1);
+export function Mailbox() {
   return (
     <>
-      <p>{count} tickets</p>
-      <Stepper value={count} onChange={setCount} />
+      <Folder name="Inbox" unread={3} />
+      <Folder name="Drafts" />
     </>
   );
 }
+```
 
-const { container } = render(<Tickets />);
-fireEvent.click(screen.getByRole('button'));
-console.log(container.querySelector('p')?.textContent);
+```tsx hidden
+import { open } from '../page';
+import { Mailbox } from './Mailbox';
+
+await open(<Mailbox />);
 ```
 
 ```output
-2 tickets
+Open the page
+  Page:
+    Inbox: 3 unread
+    Drafts: 0 unread
 ```
 
-`Tickets` holds the number. `Stepper` shows a button and reports what was clicked. It doesn't know where the number is kept, so you can use it anywhere. [State](/lessons/react-state) explains `useState`.
+`{ name, unread = 0 }` takes the two values out of the props object, and `unread` gets a default for when the parent leaves it out. Text can be passed in quotes. Everything else goes in curly braces: `unread={3}`, `isOpen={true}`, `messages={list}`.
+
+## Data goes down, events go up
+
+A component never changes its own props. They belong to the parent, and when something changes, the parent passes new ones. If a child could change them, you'd have to search every component below to find out where a wrong value came from.
+
+A child still has to tell its parent when something happens. For that, the parent passes a function down, and the child calls it. On the booking page of a campsite, a button adds a night:
+
+```tsx Stepper.tsx
+interface StepperProps {
+  value: number;
+  onChange: (next: number) => void;
+}
+
+export function Stepper({ value, onChange }: StepperProps) {
+  return <button onClick={() => onChange(value + 1)}>One more</button>;
+}
+```
+
+```tsx Stay.tsx
+import { useState } from 'react';
+import { Stepper } from './Stepper';
+
+export function Stay() {
+  const [nights, setNights] = useState(1);
+
+  return (
+    <>
+      <p>
+        Nights: {nights}, price: ${nights * 30}
+      </p>
+      <Stepper value={nights} onChange={setNights} />
+    </>
+  );
+}
+```
+
+```tsx hidden
+import { open } from '../page';
+import { Stay } from './Stay';
+
+const page = await open(<Stay />);
+await page.click('One more');
+```
+
+```output
+Open the page
+  Page:
+    Nights: 1, price: $30
+    [One more]
+Click "One more"
+  Page: Nights: 2, price: $60
+```
+
+The number lives in `Stay`, because the price depends on it as well. `Stepper` only reports what was clicked. It doesn't know that it counts nights, so the same button can count guests or tents. `useState` keeps the number between renders, and [State](/lessons/react-state) explains how.
+
+Props and state are easy to mix up, because both hold data that a component shows:
 
 | Question                      | Props                       | State                       |
 | ----------------------------- | --------------------------- | --------------------------- |
@@ -74,15 +112,21 @@ console.log(container.querySelector('p')?.textContent);
 | Can the component change it?  | No                          | Yes, with the setter        |
 | What happens when it changes? | The component renders again | The component renders again |
 
+A value that can be calculated from props needs neither. `Stay` works out the price while it renders, so the price can't get out of step with the nights.
+
 ## Children
 
-Whatever you put between the opening and the closing tag arrives as a prop called `children`. It lets you write a frame without knowing what goes inside.
+Whatever you write between the opening and the closing tag of a component arrives as a prop called `children`. That lets you build a frame, such as a card or a dialog, that doesn't know what goes inside:
 
-```tsx
-import { render } from '@testing-library/react';
+```tsx Card.tsx
 import type { ReactNode } from 'react';
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
+interface CardProps {
+  title: string;
+  children: ReactNode;
+}
+
+export function Card({ title, children }: CardProps) {
   return (
     <section>
       <h2>{title}</h2>
@@ -90,22 +134,41 @@ function Card({ title, children }: { title: string; children: ReactNode }) {
     </section>
   );
 }
+```
 
-const { container } = render(
-  <Card title="Your trip">
-    <p>Lakeside to Harbor</p>
-  </Card>,
-);
-console.log(container.innerHTML);
+```tsx Confirmation.tsx
+import { Card } from './Card';
+
+export function Confirmation() {
+  return (
+    <Card title="See you in June">
+      <p>Pitch 12, by the river</p>
+      <button>Print</button>
+    </Card>
+  );
+}
+```
+
+```tsx hidden
+import { html, open } from '../page';
+import { Confirmation } from './Confirmation';
+
+await open(<Confirmation />, html);
 ```
 
 ```output
-<section><h2>Your trip</h2><p>Lakeside to Harbor</p></section>
+Open the page
+  HTML:
+    <section>
+      <h2>See you in June</h2>
+      <p>Pitch 12, by the river</p>
+      <button>Print</button>
+    </section>
 ```
 
-Building bigger components by putting smaller ones inside them is called **composition**. It's how React code is shared, rather than with inheritance.
+Building bigger components out of smaller ones like this is called **composition**. It's how React code is reused, where other languages might use inheritance.
 
-It also helps against **prop drilling**, where a value passes through many components that don't use it, only to reach one far below. Often the page can create that inner component itself and hand it down as `children`. For values that are needed everywhere, such as the signed-in person, there's [context](/lessons/react-context).
+Composition also helps against **prop drilling**, which is when a value passes through several components that don't use it, only to reach one far below. If the page creates that inner component itself and hands it down as `children`, the ones in between never see the value. For values that are needed nearly everywhere, such as the signed-in person, there's [context](/lessons/react-context).
 
 ## Explain it
 
@@ -115,9 +178,9 @@ Answer out loud before you open the points: **what's the difference between prop
 <summary>What a good answer covers</summary>
 
 - Props come from the parent, and the component can only read them.
-- State belongs to the component, and it changes it with a setter.
+- State belongs to the component, which changes it with a setter.
 - A change to either makes the component render again.
 - A parent often passes its state down as a prop, along with a function to change it.
-- If a value can be worked out from props, it doesn't need to be state.
+- A value that can be calculated from props doesn't need to be state.
 
 </details>

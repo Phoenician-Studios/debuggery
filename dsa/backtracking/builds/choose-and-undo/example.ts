@@ -31,4 +31,4 @@ const items = [
   { name: 'milk', price: 2 },
   { name: 'tea', price: 6 },
 ];
-for (const way of waysToSpend(items, 9)) console.log(way.join(', '));
+for (const way of waysToSpend(items, 9)) console.log(`Costs 9: ${way.join(', ')}`);

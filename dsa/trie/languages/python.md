@@ -1,4 +1,4 @@
-Python has no trie class, but plain dictionaries inside each other make a quick one. `setdefault` returns the child, and adds it first if it's missing. The empty string is a safe end mark, because it can't be a letter.
+Python has no class for a trie, but dictionaries inside dictionaries make one with a few lines of code. `setdefault` returns the child, and adds it first if it's missing. The empty string marks the end of a word, because no letter can be equal to it:
 
 ```python
 END = ""
@@ -17,9 +17,9 @@ print(trie)
 {'c': {'a': {'r': {'': True, 'd': {'': True}}}}, 'd': {'o': {'g': {'': True}}}}
 ```
 
-That's fine in an interview if you explain it. In code other people maintain, a class with names is easier to follow.
+That's fine in an interview if you explain it. In code that other people maintain, a class with named fields is easier to follow.
 
-When the words don't change often, keep them in a sorted list and use `bisect`. The matches start where the prefix would go.
+If the words rarely change, keep them in a sorted list and use `bisect`. The matches start at the place where the prefix would go, one after the other:
 
 ```python
 from bisect import bisect_left
@@ -34,13 +34,13 @@ def starting_with(prefix):
     return list(takewhile(lambda word: word.startswith(prefix), following))
 
 
-print(starting_with("car"))
-print(starting_with("d"))
+print("Starting with car:", starting_with("car"))
+print("Starting with d:", starting_with("d"))
 ```
 
 ```output
-['car', 'card', 'care']
-['dog']
+Starting with car: ['car', 'card', 'care']
+Starting with d: ['dog']
 ```
 
-The build uses a recursive function to collect words. Python stops at about 1,000 nested calls, which no real word reaches, but a trie of file paths or DNA might.
+The build collects its words with a recursive function that goes one call deeper for each letter. Python stops at about 1,000 nested calls. No word is that long, but the path of a file or a piece of DNA might be.

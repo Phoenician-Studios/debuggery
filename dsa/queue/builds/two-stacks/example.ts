@@ -7,13 +7,13 @@ class TwoStackQueue<T> {
   }
 
   dequeue(): T {
-    if (this.#leaving.length === 0) this.#pour();
+    if (this.#leaving.length === 0) this.#refill();
     if (this.#leaving.length === 0) throw new Error('The queue is empty');
     return this.#leaving.pop() as T;
   }
 
-  #pour(): void {
-    console.log(`Pouring ${this.#arriving.length}`);
+  #refill(): void {
+    console.log(`Moving ${this.#arriving.length} to the other stack`);
     while (this.#arriving.length > 0) this.#leaving.push(this.#arriving.pop() as T);
   }
 }

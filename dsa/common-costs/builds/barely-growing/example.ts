@@ -5,5 +5,5 @@ function halvings(size: number): number {
 }
 
 for (const size of [1000, 2000, 1_000_000]) {
-  console.log(`${size}: 1 step or ${halvings(size)} halvings`);
+  console.log(`${size} items: 1 step for O(1), ${halvings(size)} for O(log n)`);
 }

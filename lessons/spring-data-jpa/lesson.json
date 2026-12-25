@@ -14,6 +14,6 @@
     "JPQL",
     "Hibernate"
   ],
-  "minutes": 9,
+  "minutes": 10,
   "concepts": ["persistence"]
 }

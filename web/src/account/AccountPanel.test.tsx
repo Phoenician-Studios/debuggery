@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { AccountPanel } from './AccountPanel.tsx';
@@ -8,14 +8,14 @@ import { currentAddress } from '../bug-hunt/useHashRoute.ts';
 type PanelAccount = Parameters<typeof AccountPanel>[0]['account'];
 
 const signedOut: PanelAccount = {
-  session: { signInAvailable: true, player: null },
+  session: { signInWith: ['github'], player: null },
   saveStatus: 'saved',
   signOut: async () => true,
 };
 const signedIn: PanelAccount = {
   ...signedOut,
   session: {
-    signInAvailable: true,
+    signInWith: ['github'],
     player: { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' },
   },
 };
@@ -29,9 +29,10 @@ describe('AccountPanel', () => {
   it('offers to sign in with a form that posts to the API', async () => {
     const { container } = render(<AccountPanel account={signedOut} />);
 
-    const form = screen.getByRole('button', { name: 'Sign in with GitHub' }).closest('form');
-    expect(form).toHaveAttribute('action', '/api/sign-in');
-    expect(form).toHaveAttribute('method', 'post');
+    const button = screen.getByRole('button', { name: 'Sign in with GitHub' });
+    expect(button).toHaveAttribute('formaction', '/api/sign-in');
+    expect(button.closest('form')).toHaveAttribute('method', 'post');
+    expect(screen.queryByRole('button', { name: /Google/ })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'What we store' })).toHaveAttribute(
       'href',
       '/#/privacy',
@@ -39,8 +40,23 @@ describe('AccountPanel', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('offers Google as well on a site that has it', async () => {
+    const { container } = render(
+      <AccountPanel
+        account={{ ...signedOut, session: { signInWith: ['github', 'google'], player: null } }}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Sign in with GitHub' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Sign in with Google' })).toHaveAttribute(
+      'formaction',
+      '/api/sign-in/google',
+    );
+    await expectNoAxeViolations(container);
+  });
+
   it.each([
-    ['is not set up', { signInAvailable: false, player: null }],
+    ['is not set up', { signInWith: [], player: null }],
     ['has not answered', null],
   ])('shows no button when the API %s', async (_, session) => {
     const { container } = render(<AccountPanel account={{ ...signedOut, session }} />);
@@ -67,7 +83,8 @@ describe('AccountPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     rerender(<AccountPanel account={signedOut} />);
 
-    expect(await screen.findByText('You’re signed out.')).toHaveFocus();
+    const message = await screen.findByText('You’re signed out.');
+    await waitFor(() => expect(message).toHaveFocus());
     expect(signOut).toHaveBeenCalledOnce();
   });
 

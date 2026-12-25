@@ -1,5 +1,6 @@
 package com.example.parking;
 
+import java.util.Locale;
 import java.util.Objects;
 
 /** A license plate. "KLM 482", "klm482" and "KLM-482" are the same plate. */
@@ -26,6 +27,6 @@ public final class Plate {
   }
 
   private String normalized() {
-    return text.toUpperCase().replaceAll("[^A-Z0-9]", "");
+    return text.toUpperCase(Locale.ROOT).replaceAll("[^A-Z0-9]", "");
   }
 }

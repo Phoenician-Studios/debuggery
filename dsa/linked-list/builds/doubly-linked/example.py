@@ -46,10 +46,10 @@ notes = recent.add_last("notes")
 photos = recent.add_last("photos")
 recent.add_last("music")
 recent.add_first("mail")
-print(recent)
+print(f"Start: {recent}")
 
 recent.move_to_front(photos)
-print(recent)
+print(f"Photos opened: {recent}")
 
 recent.remove(notes)
-print(recent)
+print(f"Notes closed: {recent}")

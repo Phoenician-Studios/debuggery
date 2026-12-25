@@ -8,7 +8,7 @@ def copies(adds: int, grow: Callable[[int], int]) -> str:
             copied += size
             most = size
             room = grow(room)
-    return f"{copied} copied, at most {most} at once"
+    return f"{copied} copied, at most {most} in one add"
 
 
 print(f"Doubling: {copies(1000, lambda room: room * 2)}")

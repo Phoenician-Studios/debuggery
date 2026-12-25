@@ -1,7 +1,7 @@
 {
   "id": "stacks",
   "track": "javascript",
-  "order": 23,
+  "order": 25,
   "stage": "patterns",
   "title": "Stacks in JavaScript",
   "summary": "The small structure behind undo, nesting and matching pairs.",

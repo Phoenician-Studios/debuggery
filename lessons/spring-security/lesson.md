@@ -1,68 +1,63 @@
-> **Authentication** is checking who someone is. **Authorization** is checking what they're allowed to do.
+> **Authentication** is the process of verifying who someone is. **Authorization** is the process of deciding what they're allowed to do.
 
-In a web API, a request from someone who isn't signed in gets a 401, and a request for something they may not do gets a 403.
+You need both, and each covers something that the other doesn't. An API can check every password correctly and still show one customer the data of another, because it never asked whether that customer was allowed to see it.
 
-Spring Security puts a **filter chain** in front of your controllers. Each filter sees the request before they do and can refuse it. One of them finds out who is asking, and the result is called the **principal**. You describe the rules in one place. Rules are read from top to bottom, and the first one that fits decides.
+Spring Security handles authentication, and the rules that depend only on the URL. Rules that depend on your data, such as who owns a record, are still up to you, and those are the ones that are most often missing.
 
-The rules are in `SecurityRules`. The rest of the example makes two users and tries every address as nobody, as a reader and as a keeper.
+## Rules for each endpoint
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+Spring Security puts a **filter chain** in front of your controllers. Each filter sees a request before they do, and can refuse it. One of them finds out who is asking, and the result is called the **principal**. The rules are read from top to bottom, and the first one that matches decides.
+
+The website of a library has three pages. The opening hours are public, the loans require a login, and the fines are only for the keeper. These are the rules, and the response that each page gives to a visitor who isn't signed in, to a reader and to the keeper:
+
+```java SecurityConfig.java
+import static org.springframework.security.config.Customizer.withDefaults;
+
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.Customizer;
-import org.springframework.security.core.userdetails.*;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.client.RestClient;
 
-@SpringBootApplication
-class LibraryApp {
-    static void main(String[] args) {
-        try (var app = SpringApplication.run(LibraryApp.class, args)) {
-            var port = app.getEnvironment().getProperty("local.server.port");
-            var client = RestClient.create("http://localhost:" + port);
-            for (var path : new String[] {"/opening-hours", "/loans", "/admin/fines"}) {
-                IO.println(path);
-                IO.println("  nobody: " + status(client, path, null));
-                IO.println("  reader: " + status(client, path, "reader"));
-                IO.println("  keeper: " + status(client, path, "keeper"));
-            }
-        }
-    }
-
-    static int status(RestClient client, String path, String user) {
-        return client.get().uri(path)
-            .headers(headers -> {
-                if (user != null) headers.setBasicAuth(user, "example-only");
-            })
-            .exchange((request, response) -> response.getStatusCode().value());
-    }
-}
-
+@Configuration
 @EnableWebSecurity
-@org.springframework.context.annotation.Configuration
-class SecurityRules {
+public class SecurityConfig {
     @Bean
-    SecurityFilterChain rules(HttpSecurity http) throws Exception {
+    public SecurityFilterChain rules(HttpSecurity http) throws Exception {
         return http
             .authorizeHttpRequests(requests -> requests
                 .requestMatchers("/opening-hours").permitAll()
                 .requestMatchers("/admin/**").hasRole("KEEPER")
                 .anyRequest().authenticated())
-            .httpBasic(Customizer.withDefaults())
+            .httpBasic(withDefaults())
             .build();
+    }
+}
+```
+
+```java hidden
+import callers.Requests;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.Bean;
+import org.springframework.security.core.userdetails.*;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.web.bind.annotation.*;
+
+@SpringBootApplication
+class LibraryApp {
+    static void main(String[] args) {
+        try (var requests = Requests.to(LibraryApp.class)) {
+            for (var path : new String[] {"/opening-hours", "/loans", "/admin/fines"}) {
+                requests.getAs(path, "visitor", "reader", "keeper");
+            }
+        }
     }
 
     @Bean
     UserDetailsService users() {
-        // {noop} means the password isn't hashed. That's for examples only.
         return new InMemoryUserDetailsManager(
-            User.withUsername("reader").password("{noop}example-only").roles("READER").build(),
-            User.withUsername("keeper").password("{noop}example-only").roles("KEEPER").build());
+            User.withUsername("reader").password("{noop}" + Requests.PASSWORD).roles("READER").build(),
+            User.withUsername("keeper").password("{noop}" + Requests.PASSWORD).roles("KEEPER").build());
     }
 }
 
@@ -76,66 +71,57 @@ class LibraryController {
 ```
 
 ```output
-/opening-hours
-  nobody: 200
-  reader: 200
-  keeper: 200
-/loans
-  nobody: 401
-  reader: 200
-  keeper: 200
-/admin/fines
-  nobody: 401
-  reader: 403
-  keeper: 200
+Request: GET /opening-hours
+Response status for a visitor: 200 OK
+Response status for a reader: 200 OK
+Response status for a keeper: 200 OK
+
+Request: GET /loans
+Response status for a visitor: 401 Unauthorized
+Response status for a reader: 200 OK
+Response status for a keeper: 200 OK
+
+Request: GET /admin/fines
+Response status for a visitor: 401 Unauthorized
+Response status for a reader: 403 Forbidden
+Response status for a keeper: 200 OK
 ```
 
-End with `anyRequest().authenticated()` or `denyAll()`. A new address that nobody wrote a rule for is then closed, and someone notices. The other way round, it's open, and nobody does.
+The visitor gets a 401 for the loans and the fines. The reader is signed in, but may not see the fines, and gets a 403.
 
-In a real project you add `spring-boot-starter-security`. From then on everything needs a login until you say otherwise. Never store a password, only its hash: `PasswordEncoderFactories.createDelegatingPasswordEncoder()` uses bcrypt, which is slow on purpose and mixes a random salt into each one, so stolen hashes are hard to turn back into passwords. Or let people sign in with an account they have elsewhere through `oauth2Login()`.
+End your rules with `anyRequest().authenticated()` or `denyAll()`. If someone adds an endpoint and forgets to write a rule for it, it's closed, and they notice at once. If the last rule were `permitAll()`, it would be open, and probably nobody would notice.
 
-## Is it yours?
+In your own project, add `spring-boot-starter-security`. From then on, every endpoint requires a login until you say otherwise. Never store a password, only its hash. `PasswordEncoderFactories.createDelegatingPasswordEncoder()` uses bcrypt, which is slow on purpose and adds a random salt to each password, so stolen hashes are hard to turn back into passwords. Or let people sign in with an account that they have elsewhere, through `oauth2Login()`. The lesson on [OAuth 2.0 and OpenID Connect](/#/lessons/oauth) explains how that works.
 
-Now the reader is signed in and asks for `/loans/41`. The rules above say yes. But loan 41 is someone else's.
+## Check who owns the data
 
-No filter can know that, because only your code knows what belongs to whom. A missing check here is called **broken object level authorization**, or an insecure direct object reference (IDOR). OWASP lists it as the first of its top ten API security risks, and trying it takes no skill: change the number in the address.
+A reader who is signed in asks for `/loans/41`, but loan 41 belongs to someone else. The rules above let the request through, because the reader has logged in, and a filter can't know who borrowed what. Only your code knows that.
 
-```java
-import org.springframework.boot.SpringApplication;
-import org.springframework.boot.autoconfigure.SpringBootApplication;
+If this check is missing, it's called **broken object level authorization**, or an insecure direct object reference (IDOR). It comes first in OWASP's list of the ten most important API security risks, and exploiting it takes no skill: you change the number in the URL.
+
+In this repository, `findById` has the problem, and `findByIdFor` doesn't, because the owner is part of the query:
+
+```java LoanRepository.java
+import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
-import java.util.Optional;
-
-@SpringBootApplication
-class LoansApp {
-    static void main(String[] args) {
-        try (var app = SpringApplication.run(LoansApp.class, args)) {
-            var db = app.getBean(JdbcClient.class);
-            db.sql("create table loan (id int, owner varchar(20), book varchar(40))").update();
-            db.sql("insert into loan values (40, 'reader', 'Emma'), (41, 'other', 'Private')").update();
-
-            var loans = app.getBean(LoanRepository.class);
-            IO.println(loans.findById(41));
-            IO.println(loans.findByIdFor(41, "reader"));
-            IO.println(loans.findByIdFor(40, "reader"));
-        }
-    }
-}
 
 @Repository
-class LoanRepository {
+public class LoanRepository {
     private final JdbcClient db;
 
-    LoanRepository(JdbcClient db) {
+    public LoanRepository(JdbcClient db) {
         this.db = db;
     }
 
-    Optional<String> findById(long id) {
-        return db.sql("select book from loan where id = ?").param(id).query(String.class).optional();
+    public Optional<String> findById(long id) {
+        return db.sql("select book from loan where id = ?")
+            .param(id)
+            .query(String.class)
+            .optional();
     }
 
-    Optional<String> findByIdFor(long id, String owner) {
+    public Optional<String> findByIdFor(long id, String owner) {
         return db.sql("select book from loan where id = ? and owner = ?")
             .params(id, owner)
             .query(String.class)
@@ -144,28 +130,60 @@ class LoanRepository {
 }
 ```
 
-```output
-Optional[Private]
-Optional.empty
-Optional[Emma]
+```java hidden
+import callers.Calls;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.jdbc.core.simple.JdbcClient;
+
+@SpringBootApplication
+class LoansApp {
+    static void main(String[] args) {
+        try (var app = SpringApplication.run(LoansApp.class, args)) {
+            var db = app.getBean(JdbcClient.class);
+            db.sql("create table loan (id int, owner varchar(20), book varchar(40))").update();
+            db.sql("insert into loan values (40, 'reader', 'Emma'), (41, 'other', 'Dracula')").update();
+
+            var loans = app.getBean(LoanRepository.class);
+            Calls.show("loans.findById(41)", () -> loans.findById(41));
+            Calls.show("loans.findByIdFor(41, \"reader\")", () -> loans.findByIdFor(41, "reader"));
+            Calls.show("loans.findByIdFor(40, \"reader\")", () -> loans.findByIdFor(40, "reader"));
+        }
+    }
+}
 ```
 
-Put the owner in the query. Then there's no way to forget the check after loading. Take the owner from the session, with `@AuthenticationPrincipal` or a `Principal` parameter, and never from the request, where anyone can write what they like. Answer 404 for someone else's loan, so you don't even confirm that it exists.
+```output
+Call: loans.findById(41)
+  Returned: Optional[Dracula]
+Call: loans.findByIdFor(41, "reader")
+  Returned: Optional.empty
+Call: loans.findByIdFor(40, "reader")
+  Returned: Optional[Emma]
+```
+
+With the owner in the query, nobody can load the loan first and forget to check it afterwards. Take the owner from the session, with `@AuthenticationPrincipal` or a `Principal` parameter. The request itself can't be trusted for this, because anyone can write any name in it. Answer with a 404 for someone else's loan, so that you don't even confirm that it exists.
 
 ## Staying signed in
 
-After signing in, each request has to show who it's from. There are two usual ways.
+After the login, each request has to show who it comes from. There are two common ways to do that:
 
-- With a **session**, the server remembers the user and gives the browser a cookie with a random id. Signing someone out is easy: forget the session.
-- With a **token**, often a JWT, the client sends signed data that says who it is. The server doesn't have to remember anything. It checks the signature, and then the claims inside: that the token hasn't expired (`exp`), and that it was issued by the right server (`iss`) for this API (`aud`). A valid signature alone isn't enough, because an expired token has one too. The price is that a stolen token works until it expires, so keep that time short.
+- **A session.** The server remembers the user, and gives the browser a cookie with a random id. To sign someone out, the server forgets the session.
+- **A token,** often a JWT. The client sends signed data that says who it is, and the server doesn't need to remember anything. It checks the signature, and then the claims inside: that the token hasn't expired (`exp`), that the right server issued it (`iss`), and that it's meant for this API (`aud`). The signature alone isn't enough, because an expired token has a valid one too.
 
-## About CSRF
+The advantage of a token is also its weakness. Since the server remembers nothing, a stolen token works until it expires, so keep that time short.
 
-CSRF stands for cross-site request forgery: another website makes your user's browser send a request to yours, and the browser adds the user's cookie to it. To stop that, Spring Security refuses a `POST` without a secret token that only your own pages have. Whether you can switch that off depends on how your users prove who they are. If it's a cookie, you need the protection. If your client adds an `Authorization` header to every request, another site can't, and `csrf(csrf -> csrf.disable())` is fine.
+## Protect cookies against CSRF
 
-## Test it
+A browser adds your cookie to the requests to your site, and that can include one that another website triggered. An attack that uses this is called **cross-site request forgery**, or CSRF. To prevent it, Spring Security refuses a `POST` without a secret token that only your own pages contain.
 
-Write a test for each rule with someone who should be refused. The tests people write by themselves are signed in as someone who's allowed, and those pass just as well when the rule is missing.
+Marking the cookie `SameSite` stops the browser from sending it with most of these requests. It's a good addition, and it doesn't replace the token, because it has gaps.
+
+Whether you can turn the protection off depends on what the browser does by itself. It sends cookies, and it also sends the name and password of HTTP Basic, which the example above uses. In both cases, you need the protection. If your own code adds a header to every request, such as a bearer token, another website can't do the same, and `csrf(csrf -> csrf.disable())` is safe.
+
+## Test the refusals
+
+Write a test for each rule with someone who should be refused. A test with a user who's allowed passes even when the rule is missing, so it can't tell you that the rule works.
 
 ## Explain it
 
@@ -176,8 +194,8 @@ Answer out loud before you open the points: **how does signing in with a session
 
 - With a session, the server remembers the user, and the browser sends a cookie with a random id.
 - With a token, the client sends signed data that says who it is, and the server remembers nothing.
-- The server checks the signature, and that the token hasn't expired and was meant for this API.
+- The server checks the signature, and that the token hasn't expired and is meant for this API.
 - A session is easy to end. A stolen token works until it expires, so keep that time short.
-- Cookies need protection against CSRF. A token in the `Authorization` header doesn't.
+- Cookies need protection against CSRF. A token that your own code sends in a header doesn't.
 
 </details>

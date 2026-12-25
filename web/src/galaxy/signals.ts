@@ -11,7 +11,7 @@ export type MapLayout = 'tall' | 'small' | 'wide';
  */
 const spots: Readonly<Record<MapLayout, readonly Vec3[]>> = {
   tall: [
-    [-16, 0, 7],
+    [-15.5, 0, 7],
     [8, 0, -7],
     [11, 0, 12],
     [-8, 0, -7],
@@ -35,16 +35,16 @@ const spots: Readonly<Record<MapLayout, readonly Vec3[]>> = {
     [1, 0, -64],
   ],
   wide: [
-    [-15, 0, 7],
+    [-13, 0, 7],
     [11, 0, 1],
     [19, 0, -29],
     [-13, 0, -13],
-    [8, 0, 8],
+    [8, 0, 7],
     [-30, 0, -36],
     [44, 0, -63],
     [8, 0, -11],
     [-1, 0, -42],
-    [-10, 0, 2],
+    [-10, 0, 1],
   ],
 };
 

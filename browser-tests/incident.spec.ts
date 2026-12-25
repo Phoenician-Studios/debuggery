@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Locator } from '@playwright/test';
 import type { IncidentRecording } from '../web/src/incidents/recording.ts';
-import { test } from './site.ts';
+import { expectNoAxeViolations, expectNoSidewaysScroll, test } from './site.ts';
 
 function readIncident(incidentId: string): IncidentRecording {
   const file = new URL(`../web/src/incidents/recordings/${incidentId}.json`, import.meta.url);
@@ -35,4 +35,27 @@ test('shows the whole answer to a wrong guess in an Incident', async ({ page }) 
   const answer = page.getByText(lead.reply);
   await expect(answer).toBeVisible();
   await expect.poll(() => isUncovered(answer)).toBe(true);
+});
+
+test('fits an Incident with long Java names on the screen, up to the explanation', async ({
+  page,
+}) => {
+  const { id, fault, fixes, preventions } = readIncident('empty-gift-card');
+  const fix = fixes.find(({ correct }) => correct);
+  const prevention = preventions.find(({ worth }) => worth === 'best');
+
+  await page.goto(`/#/incidents/${id}`);
+  await page.getByRole('tab', { name: 'Code' }).click();
+  const files = page.getByRole('group', { name: 'Files' });
+  await files.getByRole('button', { name: fault.file.split('/').at(-1) ?? '' }).click();
+  await page.getByRole('button', { name: new RegExp(`^Line ${fault.line}:`) }).click();
+  await page.getByRole('button', { name: `Line ${fault.line} is the problem` }).click();
+  await page.getByRole('button', { name: fix?.summary ?? '' }).click();
+  await page.getByRole('button', { name: prevention?.summary ?? '' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Root cause' })).toBeVisible();
+  await expectNoAxeViolations(page);
+  await expectNoSidewaysScroll(page);
+  const cause = page.getByText(`The cause is on line ${fault.line} of ${fault.file}.`);
+  expect(await cause.evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)).toBe(0);
 });

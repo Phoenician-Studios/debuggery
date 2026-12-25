@@ -7,4 +7,4 @@ def every_pair(items: int) -> int:
 
 
 for items in [5, 100, 1000]:
-    print(f"{items} items: {with_setup(items)} or {every_pair(items)} steps")
+    print(f"{items} items: {with_setup(items)} steps with a setup, {every_pair(items)} for every pair")

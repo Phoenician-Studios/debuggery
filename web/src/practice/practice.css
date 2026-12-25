@@ -4,7 +4,7 @@
 .lesson {
   max-width: 44rem;
   margin: 0 auto;
-  padding: 1.5rem 1.5rem 4rem;
+  padding: 1.5rem var(--edge) 4rem;
 }
 
 .practice-list--wide {
@@ -169,6 +169,10 @@
 
 .prose blockquote p {
   margin: 0;
+}
+
+.prose blockquote p + p {
+  margin-top: 0.5rem;
 }
 
 /* The points of a good answer, closed until somebody has tried it themselves. */
@@ -351,6 +355,32 @@
   font-size: 0.875rem;
 }
 
+.problem__passed summary {
+  cursor: pointer;
+  color: var(--starlight);
+}
+
+.problem__solved {
+  margin: 1.5rem 0;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--good) 28%, var(--line));
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.problem__solved h2 {
+  font-size: 1.35rem;
+}
+
+.problem__solved h3 {
+  margin: 1.5rem 0 0;
+  font-size: 1.1rem;
+}
+
+.problem__solved .prose > :last-child {
+  margin-bottom: 0;
+}
+
 .problem__extras {
   display: grid;
   gap: 1rem;
@@ -418,7 +448,7 @@
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--code-bg);
-  counter-reset: line;
+  counter-reset: line var(--lines-before, 0);
   font-family: var(--mono);
   font-size: 0.875rem;
   line-height: 1.6;
@@ -453,8 +483,27 @@
   display: flow-root;
 }
 
+/* The imports of a file, folded away like in an editor. */
+.code-file__imports {
+  background: var(--code-bg);
+}
+
+.code-file__imports summary {
+  width: fit-content;
+  padding: 0.5rem 0.75rem 0;
+  color: var(--code-muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.code-file__imports summary:hover {
+  color: var(--ink);
+}
+
 /* Lines up with the editor, which takes this code's place once it has loaded. */
-.editor__code .code-viewer {
+.editor__code .code-viewer,
+.code-file .code-viewer {
   border: 0;
   border-radius: 0;
 }
@@ -489,4 +538,33 @@
   border-bottom: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
+}
+
+/* How an answer given out loud went, in Interview practice and under "Explain it". */
+.answer-marks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.answer-marks p {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 650;
+}
+
+.answer-marks [aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--accent-shade);
+}
+
+.answer-marks .answer-marks__saved {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.answer-marks__saved:empty {
+  display: none;
 }

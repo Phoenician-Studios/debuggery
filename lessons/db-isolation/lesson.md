@@ -1,15 +1,17 @@
 > An **isolation level** is the setting that decides which changes by other transactions a transaction can see while it runs.
 
-A transaction groups steps, so that they all happen or none do. It starts with `begin`. `commit` makes its changes final and shows them to everyone, and `rollback` throws them away.
+A transaction groups several steps, so that they all happen or none do. It starts with `begin`. `commit` makes its changes final and shows them to everyone, and `rollback` throws them away. While it's running, other transactions are running too, and they may change the very rows that it's reading.
 
-Full isolation would mean that every transaction behaves as if it ran alone. That costs speed, so databases let you choose how much of it you need. The levels are defined by what can go wrong:
+Full isolation would mean that each transaction behaves as if it ran alone. That costs speed, so databases let you choose how much of it you need. Most applications never change the default, and many developers don't know what it lets through. That matters as soon as a decision depends on data that somebody else can change.
+
+The levels are defined by what can go wrong:
 
 - A **dirty read** sees a change that another transaction hasn't committed yet.
 - A **non-repeatable read** reads the same row twice and gets two values, because another transaction changed it and committed in between.
 - A **phantom read** runs the same query twice and gets different rows, because another transaction added or removed some.
-- A **serialization anomaly** is a result you couldn't get by running the transactions one after the other, in any order.
+- A **serialization anomaly** is a result that you couldn't get by running the transactions one after the other, in any order.
 
-Each level allows fewer of them:
+Each level allows fewer of them than the one above it:
 
 | Level            | What can still happen                                           |
 | ---------------- | --------------------------------------------------------------- |
@@ -18,11 +20,11 @@ Each level allows fewer of them:
 | Repeatable read  | Phantom reads and serialization anomalies                       |
 | Serializable     | None of them                                                    |
 
-That's what the SQL standard says. A database may be stricter, and PostgreSQL is: it never allows dirty reads, and its `repeatable read` allows no phantom reads.
+That's what the SQL standard says. A database may be stricter, and PostgreSQL is: it never allows dirty reads, and its `repeatable read` allows no phantom reads either.
 
 ## read committed: the default
 
-This is where PostgreSQL starts, and many other databases do too. Every statement sees what was committed when that statement started. In the example, somebody makes a report while the front desk takes a new booking.
+PostgreSQL and many other databases start at this level. Every statement sees what was committed at the moment when that statement started. In this example, a hotel prepares a report on its bookings while the front desk takes a new one:
 
 ```sql
 create table booking (room text, guest text);
@@ -53,11 +55,11 @@ Report:
 Report: COMMIT
 ```
 
-The second count includes a row that wasn't there the first time, so this is a phantom read. For a page that shows one list, that's fine. For a report whose total has to match its rows, it isn't.
+The second count includes a booking that wasn't there the first time, so this is a phantom read. For a page that shows a single list, that's fine. For a report whose total has to match its rows, it isn't.
 
 ## repeatable read: one moment in time
 
-At this level, the whole transaction works with a **snapshot**: the database as it was at the transaction's first query, plus its own changes.
+At this level, the whole transaction works with a **snapshot**, which is the database as it was at the transaction's first query, plus the transaction's own changes. This time, the front desk adds a booking and also corrects a name, and the report then tries to change that same name:
 
 ```sql
 create table booking (room text, guest text);
@@ -92,11 +94,11 @@ Report: ERROR: could not serialize access due to concurrent update
 Report: ROLLBACK
 ```
 
-The count stayed the same. The update was refused, because the row had changed since that moment, and writing over it would lose the other change. The answer to this error is to start the whole transaction again, so code that uses this level needs a retry around it.
+The count stayed the same, as the report needs. The update was refused, because the row had changed since the snapshot, and writing over it would have lost the other change. The answer to this error is to run the whole transaction again, so code that uses this level needs a retry around it.
 
 ## What still gets through
 
-Two transactions can each follow the rules and break them together. A pool needs at least one lifeguard on duty. Ana and Ben both want to go home, and both check first.
+Two transactions can each follow the rules and break them together. A pool needs at least one lifeguard on duty. Ana and Ben both want to go home, and each of them first checks that somebody else is there:
 
 ```sql
 create table lifeguard (name text primary key, on_duty boolean);
@@ -139,9 +141,9 @@ Ben:
  0
 ```
 
-Now nobody is on duty. Each changed a different row, so neither update was refused. This is a serialization anomaly known as **write skew**: two transactions read the same data, and each writes something that makes the other's decision wrong.
+Now nobody is on duty. Each of them changed a different row, so neither update was refused. This is a serialization anomaly known as **write skew**: two transactions read the same data, and each writes something that makes the other's decision wrong.
 
-`serializable` prevents it. It guarantees a result that you could also have got by running the transactions one after the other. PostgreSQL does that without making them wait: it watches what they read and write, and stops one when the result could go wrong.
+`serializable` prevents it. It guarantees a result that you could also have got by running the transactions one after the other. PostgreSQL does that without any extra waiting. (Two updates of the same row still wait for each other, as they do at every level.) It watches what the transactions read and write, and stops one of them when the result could go wrong.
 
 ```sql
 create table lifeguard (name text primary key, on_duty boolean);
@@ -184,15 +186,15 @@ Ben:
  Ben
 ```
 
-Ben's transaction failed. When he tries again, he'll see that he's the only one left.
+Ben's transaction failed. When it runs again, it sees that he's the only one left, and he has to stay.
 
-## Choosing
+## Choosing a level
 
-A higher level isn't free. With PostgreSQL's `repeatable read` and `serializable`, your code has to be ready to run a transaction again when it's refused. With `read committed`, you have to prevent [lost updates](/lessons/db-lost-updates) yourself.
+A higher level takes work in your code. With PostgreSQL's `repeatable read` and `serializable`, you have to be ready to run a transaction again when it's refused. With `read committed`, you have to prevent [lost updates](/lessons/db-lost-updates) yourself.
 
-Most applications stay on the default and protect the few places that matter with a constraint, a single `update` or `for update`. Reach for `serializable` when a rule covers several rows and you can't write it as a constraint.
+Most applications stay on the default, and protect the few places that matter with a constraint, a single `update` or `for update`. Use `serializable` when a rule covers several rows and you can't write it as a constraint, as with the lifeguards.
 
-The names are standard and the behavior isn't. MySQL starts on its own version of `repeatable read`, which works differently. It doesn't refuse an update to a row that has changed since the snapshot, so a lost update can get through. Look yours up before you rely on it.
+Before you rely on a level, look up how your database implements it, because the names are standard and the behavior isn't. MySQL, for example, starts at its own version of `repeatable read`. It doesn't refuse an update to a row that has changed since the snapshot, so a lost update can get through.
 
 ## Explain it
 

@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import { conceptIdSchema } from '../../web/src/concepts/concepts.ts';
-import { leadSpecSchema } from '../leads.ts';
+import { acceptedLineSchema, leadSpecSchema } from '../leads.ts';
 
 /** The hand-written part of a Level: levels/<id>/level.json. */
 export const levelSpecSchema = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/),
     title: z.string().min(1),
-    language: z.enum(['java', 'javascript', 'typescript']),
+    language: z.enum(['java', 'javascript', 'typescript', 'python']),
     stack: z.string().min(1),
     difficulty: z.enum(['easy', 'medium', 'hard']),
     topics: z.array(z.string().min(1)),
@@ -22,7 +22,7 @@ export const levelSpecSchema = z
     show: z.array(z.string().min(1)).min(1),
     leads: z.array(leadSpecSchema).optional(),
     /** Code on lines near the faulty one that are part of the same mistake. */
-    acceptedLines: z.array(z.string().min(1)).optional(),
+    acceptedLines: z.array(acceptedLineSchema).optional(),
     /** Each fix's files live in fixes/<id>/ and overlay the project. */
     fixes: z
       .array(
@@ -40,7 +40,7 @@ export const levelSpecSchema = z
     pattern: z.object({ name: z.string().min(1), definition: z.string().min(1) }).optional(),
     /**
      * Set to false when the tests need more of Node than the browser's Runner has, such as
-     * changing the time zone. Players then pick a Fix option instead of writing one.
+     * changing the time zone, or render with React. Players then pick a Fix option instead of writing one.
      */
     runsInBrowser: z.boolean().optional(),
   })

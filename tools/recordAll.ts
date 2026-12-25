@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { DownloadError } from './levels/runners/types.ts';
 
 interface Job {
   /** Has a folder for each item, named by its id. */
@@ -34,6 +35,7 @@ export async function recordAll({ sourceDir, recordingsDir, command, record }: J
       }
       console.log(`${id}: done`);
     } catch (error) {
+      if (error instanceof DownloadError) throw error;
       problems.push(error instanceof Error ? error.message : String(error));
     }
   }

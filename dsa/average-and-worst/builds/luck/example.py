@@ -11,6 +11,6 @@ def steps_to_find(wanted: int) -> int:
 
 
 steps = [steps_to_find(wanted) for wanted in lockers]
-print(f"Best: {min(steps)}")
-print(f"Worst: {max(steps)}")
-print(f"Average: {sum(steps) / len(steps)}")
+print(f"Best case: {min(steps)}")
+print(f"Worst case: {max(steps)}")
+print(f"Average case: {sum(steps) / len(steps)}")

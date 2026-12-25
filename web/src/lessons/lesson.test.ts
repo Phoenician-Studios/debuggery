@@ -3,6 +3,7 @@ import { levels } from '../bug-hunt/catalog.ts';
 import { colorCode } from '../editor/colorCode.ts';
 import { getsNoEasier } from '../learn/depth.ts';
 import { lessons, lessonsIn } from './catalog.ts';
+import { colorFile } from './colorFile.ts';
 import { opensWithDefinition } from './definition.ts';
 import { experimentsIn, parseLesson } from './lesson.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
@@ -49,8 +50,92 @@ describe('parseLesson', () => {
     ]);
   });
 
+  it("keeps the files of a project together, with the code that a reader shouldn't see", () => {
+    const [part] = parseLesson(
+      [
+        '```java Trail.java\nrecord Trail(int km) {}\n```',
+        '```java TrailTest.java\nclass TrailTest {}\n```',
+        '```java hidden Http.java\nclass Http {}\n```',
+        '```java hidden\nclass TrailsApp {}\n```',
+        '```output\n✓ isLong()\n```',
+      ].join('\n\n'),
+      { codeBlock: 'java', language: 'java' },
+    );
+    const file = (name: string, code: string) => ({ name, code, colored: colorCode(code, 'java') });
+    expect(part).toEqual({
+      kind: 'project',
+      files: [
+        file('Trail.java', 'record Trail(int km) {}'),
+        file('TrailTest.java', 'class TrailTest {}'),
+      ],
+      output: '✓ isLong()',
+      hidden: [
+        { name: 'Http.java', code: 'class Http {}' },
+        { name: 'hidden', code: 'class TrailsApp {}' },
+      ],
+    });
+  });
+
+  it('takes files in the other languages of the track, each with its own colors', () => {
+    const [part] = parseLesson(
+      [
+        '```html menu.html\n<nav>Menu</nav>\n```',
+        '```css menu.css\nnav { color: teal; }\n```',
+        '```ts hidden\nopen();\n```',
+        '```output\nMenu\n```',
+      ].join('\n\n'),
+      { codeBlock: 'ts', language: 'typescript', otherLanguages: ['html', 'css'] },
+    );
+    const [html, css] = ['<nav>Menu</nav>', 'nav { color: teal; }'];
+    expect(part).toMatchObject({
+      files: [
+        { name: 'menu.html', code: html, colored: colorFile(html, 'html') },
+        { name: 'menu.css', code: css, colored: colorFile(css, 'css') },
+      ],
+      hidden: [{ name: 'hidden', code: 'open();' }],
+    });
+  });
+
+  it('makes one change after another to the files of a project', () => {
+    const [, first, second] = parseLesson(
+      [
+        '```ts total.ts\nlet total = 1;\ntotal += 1;\n```',
+        '```ts hidden\nshow(total);\n```',
+        '```output\n2\n```',
+        '```diff total.ts\n-let total = 1;\n+let total = 5;\n```',
+        '```output\n6\n```',
+        '```diff total.ts\n let total = 5;\n+total *= 2;\n```',
+        '```output\n11\n```',
+      ].join('\n\n'),
+      { codeBlock: 'ts', language: 'typescript' },
+    );
+    const project = (code: string) => [
+      { name: 'total.ts', code },
+      { name: 'hidden', code: 'show(total);' },
+    ];
+    expect(first).toEqual({
+      kind: 'change',
+      diff: { path: 'total.ts', lines: ['-let total = 1;', '+let total = 5;'] },
+      output: '6',
+      project: project('let total = 5;\ntotal += 1;'),
+    });
+    expect(second).toMatchObject({ project: project('let total = 5;\ntotal *= 2;\ntotal += 1;') });
+  });
+
+  it('refuses a change to a file that the example before it does not have', () => {
+    const example = '```ts\nlet a = 1;\n```\n\n```output\n1\n```';
+    const change = '```diff a.ts\n-let a = 1;\n+let a = 2;\n```\n\n```output\n2\n```';
+    expect(() =>
+      parseLesson(`${example}\n\n${change}`, { codeBlock: 'ts', language: 'typescript' }),
+    ).toThrow(/doesn't fit one place in a.ts/);
+  });
+
   it.each([
     ['without an output', '```ts\nlet a = 1;\n```\n\nText'],
+    ['with a name and no output', '```ts a.ts\nlet a = 1;\n```\n\nText'],
+    ['without a name in a project', '```ts a.ts\n```\n\n```ts\n```\n\n```output\n1\n```'],
+    ['that is hidden and has no files', '```ts hidden\nlet a = 1;\n```\n\n```output\n1\n```'],
+    ['with a change and no output', '```diff a.ts\n-let a = 1;\n+let a = 2;\n```'],
     ['in another language', '```js\nlet a = 1;\n```\n\n```output\n1\n```'],
     ['that is only an output', '```output\n1\n```'],
   ])('refuses a code block %s', (_name, markdown) => {
@@ -86,6 +171,13 @@ describe('the lessons', () => {
       const unknown = buildsOn.filter((wanted) => !earlier.some((lesson) => lesson.id === wanted));
       expect(unknown, id).toEqual([]);
     }
+  });
+
+  it('leave the code that only runs an example off the page', async () => {
+    const parts = (await Promise.all(lessons.map(loadLessonParts))).flat();
+    const projects = parts.filter(({ kind }) => kind === 'project' || kind === 'change');
+    expect(projects.length).toBeGreaterThan(0);
+    expect(projects.filter((part) => 'hidden' in part || 'project' in part)).toEqual([]);
   });
 
   it('open with a definition, so the first line says what the thing is', async () => {

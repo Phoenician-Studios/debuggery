@@ -1,10 +1,12 @@
 import { z } from 'zod/mini';
 import type { CodeLanguage } from '../editor/languages.ts';
 import type { Depth } from '../learn/depth.ts';
+import type { PageLanguage } from './colorFile.ts';
 
 /** The subjects lessons are grouped by, in the order they're listed. */
 export const trackIds = [
   'javascript',
+  'browser',
   'debugging',
   'math',
   'system-design',
@@ -38,6 +40,8 @@ interface Track {
   /** What a lesson's code blocks are marked with. */
   codeBlock: 'ts' | 'tsx' | 'java' | 'python' | 'sql';
   language: CodeLanguage;
+  /** What else a file of an example can be in. */
+  otherLanguages?: readonly PageLanguage[];
   /** Only the browser's own language runs on the site. CI runs the rest. */
   runsInBrowser: boolean;
   /** In reading order. The first one covers the basics, and none is easier than the one before. */
@@ -102,9 +106,57 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       },
     ],
   },
+  browser: {
+    name: 'HTML, CSS and the browser',
+    about: 'What a browser does with your page. The examples ran in Chromium.',
+    after: 'javascript',
+    codeBlock: 'ts',
+    language: 'typescript',
+    otherLanguages: ['html', 'css'],
+    runsInBrowser: false,
+    stages: [
+      {
+        id: 'structure',
+        name: 'Structure',
+        goal: 'Pick elements that a keyboard and a screen reader can use without extra code.',
+        depth: 'basics',
+      },
+      {
+        id: 'style-and-layout',
+        name: 'Style and layout',
+        goal: 'Predict which rule wins, how big a box gets and what ends up in front.',
+        depth: 'basics',
+      },
+      {
+        id: 'a-page-that-responds',
+        name: 'A page that responds',
+        goal: 'Predict who hears a click, and handle it in the right place.',
+        depth: 'basics',
+      },
+      {
+        id: 'a-page-that-is-safe',
+        name: 'A page that is safe',
+        goal: 'Show what a stranger typed without running it.',
+        depth: 'everyday',
+      },
+      {
+        id: 'a-page-that-remembers',
+        name: 'A page that remembers',
+        goal: 'Choose where a page keeps its data, and cope when that data is old or gone.',
+        depth: 'everyday',
+      },
+      {
+        id: 'a-page-that-is-fast',
+        name: 'A page that is fast',
+        goal: 'Explain how a page gets on the screen, and find what holds it up.',
+        depth: 'deep',
+      },
+    ],
+  },
   debugging: {
-    name: 'Debugging',
-    about: 'How to find the cause of a bug step by step, and make sure it stays fixed.',
+    name: 'Debugging and code review',
+    about:
+      'How to find the cause of a bug and fix it for good, and how to review a colleague’s change.',
     codeBlock: 'ts',
     language: 'typescript',
     runsInBrowser: true,
@@ -126,6 +178,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         name: 'Fix it for good',
         goal: 'Correct the mistake itself, and prove that the bug is gone.',
         depth: 'basics',
+      },
+      {
+        id: 'review-a-change',
+        name: 'Review a change',
+        goal: 'Read a colleague’s pull request, and say what has to change before it’s merged.',
+        depth: 'everyday',
       },
     ],
   },
@@ -247,6 +305,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         goal: 'Read a small program, and write one of your own.',
         depth: 'basics',
       },
+      {
+        id: 'everyday-python',
+        name: 'Everyday Python',
+        goal: 'Use the parts of Python that its own libraries are built from, and explain how they work.',
+        depth: 'everyday',
+      },
     ],
   },
   spring: {
@@ -361,7 +425,7 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       {
         id: 'rules-for-the-data',
         name: 'Rules for the data',
-        goal: 'Refuse data that should never be saved, and never run input as SQL.',
+        goal: 'Split data into tables, refuse what should never be saved, and never run input as SQL.',
         depth: 'basics',
       },
       {

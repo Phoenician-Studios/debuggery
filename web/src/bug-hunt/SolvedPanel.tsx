@@ -130,17 +130,21 @@ function NextStopLink({ next }: { next: NextStop<LevelSummary> | null }) {
   if (!next) return <p>You’ve solved every bug.</p>;
   if (next.kind === 'star') {
     return (
-      <a className="button solved__next" href={levelHref(next.level.id)}>
-        Next bug: {next.level.title} →
-      </a>
+      <div className="solved__next">
+        <a className="button" href={levelHref(next.level.id)}>
+          Next bug: {next.level.title} →
+        </a>
+      </div>
     );
   }
   return (
     <>
       <p>You’ve solved every {next.finished.name} bug.</p>
-      <a className="button solved__next" href={galaxyHref(next.galaxy.id)}>
-        Go to {next.galaxy.name} →
-      </a>
+      <div className="solved__next">
+        <a className="button" href={galaxyHref(next.galaxy.id)}>
+          Go to {next.galaxy.name} →
+        </a>
+      </div>
     </>
   );
 }

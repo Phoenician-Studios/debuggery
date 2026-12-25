@@ -16,6 +16,8 @@ function layout(page: Page) {
   return page.evaluate(() =>
     [...document.querySelectorAll('header, h1, h2, p, pre, li, .button, footer')]
       .filter((element) => element.closest('.contents') === null)
+      // The ways to sign in are in a menu that's closed, so they're nowhere on the page yet.
+      .filter((element) => element.checkVisibility())
       .map((element) => {
         const { x, y, width, height } = element.getBoundingClientRect();
         const text = element.textContent.trim().slice(0, 30);
@@ -111,8 +113,9 @@ test('keeps the text when the scripts are gone, and says to reload', async ({ pa
 });
 
 test('keeps the text when only the lesson’s own script is gone', async ({ page }) => {
+  // Requests, because the first page can try again before it counts as loaded.
   let loads = 0;
-  page.on('domcontentloaded', () => (loads += 1));
+  page.on('request', (request) => (loads += request.isNavigationRequest() ? 1 : 0));
   await page.route('**/assets/openBuiltLesson-*.js', (route) => route.abort());
   await page.goto(lesson);
   await expect(page.getByText(/Reload the page to get the rest/)).toBeVisible();

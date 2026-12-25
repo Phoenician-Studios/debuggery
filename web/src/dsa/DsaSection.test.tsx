@@ -13,6 +13,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { currentAddress, useAddress } from '../bug-hunt/useHashRoute.ts';
+import { loadMarks } from '../interview-practice/selfMarks.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { runInPlace } from '../runner/runInPlace.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -155,7 +156,9 @@ describe('a topic', () => {
     const example = await codeNamed('Two stacks, in TypeScript');
     await userEvent.click(within(example).getByRole('button', { name: 'Run it' }));
     expect(await within(example).findByText('Your run prints')).toBeInTheDocument();
-    expect(within(example).getByRole('status')).toHaveTextContent('Pouring 3 Answering Ana');
+    expect(within(example).getByRole('status')).toHaveTextContent(
+      'Moving 3 to the other stack Answering Ana',
+    );
   });
 
   it('points from its costs to Big O', async () => {
@@ -173,12 +176,16 @@ describe('a topic', () => {
     expect(screen.getByRole('heading', { name: 'What it costs' })).toHaveFocus();
   });
 
-  it('ends with the question an interviewer might ask', async () => {
-    const { container } = await open('/#/dsa/stack');
+  it('ends with the question an interviewer might ask, and keeps how the answer went', async () => {
+    const store = inMemoryStore();
+    const { container } = await open('/#/dsa/stack', store);
     Element.prototype.scrollIntoView = vi.fn();
     await userEvent.click(await screen.findByRole('button', { name: 'Explain it' }));
     expect(screen.getByRole('heading', { name: 'Explain it' })).toHaveFocus();
     expect(screen.getByText(/which problems call for a stack/)).toBeInTheDocument();
+    await userEvent.click(screen.getByText('What a good answer covers'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Yes, most of them' }));
+    expect(loadMarks(store).had).toEqual(['topic/stack']);
     await expectNoAxeViolations(container);
   });
 

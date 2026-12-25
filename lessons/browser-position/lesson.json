@@ -1,0 +1,25 @@
+{
+  "id": "browser-position",
+  "track": "browser",
+  "order": 4,
+  "stage": "style-and-layout",
+  "buildsOn": ["browser-layout"],
+  "title": "Display, position and centering",
+  "summary": "What block and inline change, what each position is measured from, and three ways to center something.",
+  "terms": [
+    "display",
+    "block vs inline",
+    "inline-block",
+    "position absolute",
+    "position relative",
+    "position fixed",
+    "position sticky",
+    "center a div",
+    "justify-content",
+    "align-items",
+    "place-items",
+    "display none vs visibility hidden"
+  ],
+  "minutes": 8,
+  "concepts": ["css"]
+}

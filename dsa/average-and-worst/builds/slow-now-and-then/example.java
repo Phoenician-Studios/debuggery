@@ -9,7 +9,7 @@ String copies(int adds, IntUnaryOperator grow) {
             room = grow.applyAsInt(room);
         }
     }
-    return copied + " copied, at most " + most + " at once";
+    return copied + " copied, at most " + most + " in one add";
 }
 
 void main() {

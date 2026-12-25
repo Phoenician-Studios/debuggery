@@ -1,15 +1,16 @@
-JavaScript has nothing built in for this. Real items usually have names, so swap the array for a `Map`. An item that isn't in the map is its own leader, which means you don't need the full list up front.
+JavaScript has no union-find. When the items have names, use a `Map` instead of the array. An item that isn't in the map is its own leader, so you don't have to know all the items at the start. This example groups lamps that are connected to each other:
 
 ```ts
 const parents = new Map<string, string>();
 
 function find(item: string): string {
-  let leader = item;
-  for (let next = parents.get(leader); next !== undefined; next = parents.get(leader)) {
-    leader = next;
+  let current = item;
+  for (let parent = parents.get(current); parent !== undefined; parent = parents.get(current)) {
+    const next = parents.get(parent) ?? parent;
+    parents.set(current, next);
+    current = next;
   }
-  if (leader !== item) parents.set(item, leader);
-  return leader;
+  return current;
 }
 
 function union(a: string, b: string): void {
@@ -17,20 +18,22 @@ function union(a: string, b: string): void {
   if (from !== to) parents.set(from, to);
 }
 
+const together = (a: string, b: string) => find(a) === find(b);
+
 union('kitchen lamp', 'hall lamp');
 union('hall lamp', 'porch lamp');
-console.log(find('kitchen lamp') === find('porch lamp'));
-console.log(find('kitchen lamp') === find('radio'));
+console.log('Kitchen and porch:', together('kitchen lamp', 'porch lamp'));
+console.log('Kitchen and garden:', together('kitchen lamp', 'garden lamp'));
 ```
 
 ```output
-true
-false
+Kitchen and porch: true
+Kitchen and garden: false
 ```
 
-This one has path compression and no union by size, so it's a little slower in theory. For an interview that's a fair trade, as long as you mention it.
+This version shortens its paths, but it doesn't attach the smaller group to the larger one. An operation then costs O(log n) amortized instead of almost O(1). In an interview, that's fine if you say so.
 
-To list the groups at the end, collect the items under their leader.
+To list the groups at the end, collect the items under their leader. Here, `leaders` holds what `find` returned for each name:
 
 ```ts
 const leaders = new Map([
@@ -51,4 +54,4 @@ console.log([...groups.values()]);
 [ [ 'ana', 'bo' ], [ 'cy' ] ]
 ```
 
-With millions of numbered items, an `Int32Array` takes four bytes for each one and starts out filled with zeros.
+For millions of items with numbers, use an `Int32Array`. It takes four bytes for each of them.
