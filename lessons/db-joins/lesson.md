@@ -127,7 +127,7 @@ INSERT 3
 
 A join can return more rows than either table has. If a film has 3 screenings and 4 reviews, and you join it to both tables at once, you get all 12 combinations. A sum over them counts each ticket four times.
 
-Nothing warns you, because the query is valid and the number looks plausible. If a total goes up after you've added a join, look at the rows before they're added up. The solution is to add up each table by itself first, in a [subquery](/#/lessons/db-subqueries), and to join the totals.
+Nothing warns you, because the query is valid and the number looks plausible. If a total goes up after you've added a join, look at the rows before they're added up. The solution is to add up each table by itself first, in a [subquery](/lessons/db-subqueries), and to join the totals.
 
 ## Explain it
 

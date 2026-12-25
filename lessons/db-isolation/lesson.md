@@ -190,7 +190,7 @@ Ben's transaction failed. When it runs again, it sees that he's the only one lef
 
 ## Choosing a level
 
-A higher level takes work in your code. With PostgreSQL's `repeatable read` and `serializable`, you have to be ready to run a transaction again when it's refused. With `read committed`, you have to prevent [lost updates](/#/lessons/db-lost-updates) yourself.
+A higher level takes work in your code. With PostgreSQL's `repeatable read` and `serializable`, you have to be ready to run a transaction again when it's refused. With `read committed`, you have to prevent [lost updates](/lessons/db-lost-updates) yourself.
 
 Most applications stay on the default, and protect the few places that matter with a constraint, a single `update` or `for update`. Use `serializable` when a rule covers several rows and you can't write it as a constraint, as with the lifeguards.
 

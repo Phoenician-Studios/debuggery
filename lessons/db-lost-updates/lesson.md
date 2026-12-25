@@ -126,7 +126,7 @@ Ben: COMMIT
 
 Ben's read had to wait, and then gave him the new number. This is called **pessimistic locking**, because it assumes that there will be a conflict and prevents it. Keep the transaction short, since everyone who wants to change that row, or lock it, is waiting behind you.
 
-A plain `select` doesn't wait. In PostgreSQL, a row lock only stops others from writing or locking the row, so anybody can still read it, and they get the old value. Every piece of code that reads the row in order to change it therefore has to use `for update`. A transaction that locks several rows can also run into a [deadlock](/#/lessons/db-deadlocks), where two transactions wait for each other.
+A plain `select` doesn't wait. In PostgreSQL, a row lock only stops others from writing or locking the row, so anybody can still read it, and they get the old value. Every piece of code that reads the row in order to change it therefore has to use `for update`. A transaction that locks several rows can also run into a [deadlock](/lessons/db-deadlocks), where two transactions wait for each other.
 
 ## 3. Notice that it has changed
 
@@ -162,7 +162,7 @@ lost-updates
 - **Use a version** when people edit things in a form, or when conflicts are rare. Your code has to handle the case where nothing was saved.
 - **Use `for update`** when conflicts are common, or when running into one would mean repeating a lot of work.
 
-A stricter [isolation level](/#/lessons/db-isolation) can help too. At `repeatable read`, PostgreSQL refuses the second update with an error, and your code has to run the transaction again. MySQL uses the same name for a level that lets the update through, so check what yours does.
+A stricter [isolation level](/lessons/db-isolation) can help too. At `repeatable read`, PostgreSQL refuses the second update with an error, and your code has to run the transaction again. MySQL uses the same name for a level that lets the update through, so check what yours does.
 
 ## Explain it
 
@@ -173,7 +173,7 @@ Answer out loud before you open the points: **what's the difference between opti
 
 - Pessimistic locking locks the row when it's read, with `select ... for update`. Others who want to change or lock it have to wait. A plain `select` doesn't wait, and sees the old value.
 - Optimistic locking locks nothing. It keeps a version on the row and saves only if the version is still the same.
-- Pessimistic suits frequent conflicts and short transactions. It costs waiting, and it can cause [deadlocks](/#/lessons/db-deadlocks), where two transactions wait for each other.
+- Pessimistic suits frequent conflicts and short transactions. It costs waiting, and it can cause [deadlocks](/lessons/db-deadlocks), where two transactions wait for each other.
 - Optimistic suits rare conflicts and long edits, such as an open form. The code has to handle the case where nothing was saved.
 - If the change fits in one `update`, neither is needed.
 

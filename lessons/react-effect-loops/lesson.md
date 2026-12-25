@@ -80,7 +80,7 @@ Wait 300 ms
   Page: (no change)
 ```
 
-Now the effect runs again only when the city changes. If that can happen while an answer is on its way, the effect also has to ignore the one that comes too late, as [Effects](/#/lessons/react-effects) shows.
+Now the effect runs again only when the city changes. If that can happen while an answer is on its way, the effect also has to ignore the one that comes too late, as [Effects](/lessons/react-effects) shows.
 
 What to do depends on where the object or function comes from:
 

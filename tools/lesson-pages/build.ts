@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { createElement, StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer } from 'vite';
-import { filesFor, manifestSchema } from './manifest.ts';
+import { filesFor, manifestSchema, moduleOf } from './manifest.ts';
 import { definitionIn, writePage, writeSitemap } from './page.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -41,6 +41,8 @@ try {
   const { loadLessonParts } = await load<typeof import('../../web/src/lessons/loadLessonParts.ts')>(
     '/src/lessons/loadLessonParts.ts',
   );
+  const { experimentsIn } =
+    await load<typeof import('../../web/src/lessons/lesson.ts')>('/src/lessons/lesson.ts');
   const { fullTitle } =
     await load<typeof import('../../web/src/pageTitle.ts')>('/src/pageTitle.ts');
   const { findTrack } =
@@ -48,7 +50,8 @@ try {
 
   const addresses = ['/'];
   for (const lesson of lessons.filter(({ id }) => hasOwnPage(id))) {
-    const [opening] = await loadLessonParts(lesson);
+    const parts = await loadLessonParts(lesson);
+    const [opening] = parts;
     if (opening?.kind !== 'prose') throw new Error(`${lesson.id} has to open with text`);
     const builtPage = await openBuiltLesson(lesson.id);
     const page = writePage(indexHtml, {
@@ -59,7 +62,11 @@ try {
       body: renderToString(createElement(StrictMode, null, createElement(App, { builtPage }))),
       ...filesFor(
         manifest,
-        ['src/lessons/openBuiltLesson.tsx', `../lessons/${lesson.id}/lesson.md?parts`],
+        [
+          'src/lessons/openBuiltLesson.tsx',
+          `../lessons/${lesson.id}/lesson.md?parts`,
+          ...experimentsIn(parts).map((name) => moduleOf(manifest, `src/experiments/${name}`)),
+        ],
         'index.html',
       ),
     });

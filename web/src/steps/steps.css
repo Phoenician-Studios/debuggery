@@ -159,3 +159,10 @@
     opacity: 0;
   }
 }
+
+/* The first step stays, but these buttons need scripts. */
+@media (scripting: none) {
+  .steps__controls {
+    display: none;
+  }
+}

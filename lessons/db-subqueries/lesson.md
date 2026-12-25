@@ -101,7 +101,7 @@ INSERT 3
  122.5
 ```
 
-This also solves the problem of a [join that multiplies rows](/#/lessons/db-joins): add up each table in a CTE of its own, and join the totals.
+This also solves the problem of a [join that multiplies rows](/lessons/db-joins): add up each table in a CTE of its own, and join the totals.
 
 A CTE exists only for the statement that it belongs to, and nothing is stored. If several queries need the same step, create a **view**, which is a query that the database saves under a name. If a step is expensive and you need its result more than once, a temporary table keeps the rows until your connection ends.
 

@@ -212,8 +212,8 @@ The rate for the euro arrived with the third request. The one for `ABC` wasn't r
 - **Retry only what's safe to do twice.** A timeout doesn't tell you whether the work was done. Reading again does no harm. Before you repeat a payment, make sure that the other side recognizes the repeat, usually by an id that you send with it.
 - **Retry in one place.** If three layers each try three times, one click becomes 27 calls.
 
-`@Retryable` works through a [proxy](/#/lessons/spring-proxies), so a call from inside the same class isn't repeated.
+`@Retryable` works through a [proxy](/lessons/spring-proxies), so a call from inside the same class isn't repeated.
 
 ## Call before the transaction starts
 
-Inside a transaction, you'd hold a database connection for as long as the other service takes, including every retry. Make the call first, and save the result afterwards. The lesson on [connection pools](/#/lessons/spring-connection-pools) shows what happens otherwise.
+Inside a transaction, you'd hold a database connection for as long as the other service takes, including every retry. Make the call first, and save the result afterwards. The lesson on [connection pools](/lessons/spring-connection-pools) shows what happens otherwise.

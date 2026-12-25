@@ -5,9 +5,16 @@ import { getsNoEasier } from '../learn/depth.ts';
 import { lessons, lessonsIn } from './catalog.ts';
 import { colorFile } from './colorFile.ts';
 import { opensWithDefinition } from './definition.ts';
-import { parseLesson } from './lesson.ts';
+import { experimentsIn, parseLesson } from './lesson.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
 import { findTrack, trackIds } from './tracks.ts';
+
+it('names the experiments in a lesson', () => {
+  const experiment = { kind: 'experiment', name: 'retry-storm' } as const;
+  expect(experimentsIn([{ kind: 'prose', html: '', sections: [] }, experiment])).toEqual([
+    'retry-storm',
+  ]);
+});
 
 describe('parseLesson', () => {
   it('splits prose from examples and keeps them in order', () => {

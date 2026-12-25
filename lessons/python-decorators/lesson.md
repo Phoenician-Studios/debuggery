@@ -157,7 +157,7 @@ print(ways(80))
 
 Without the cache, the function would calculate the same results again and again, in about 76 quadrillion calls. With it, each number of steps is calculated once.
 
-The arguments have to be hashable, because the cache is a [dictionary](/#/lessons/python-dictionaries). It also never forgets anything, so in a program that runs for weeks it can fill the memory. `@lru_cache(maxsize=1000)` keeps only the last thousand results that were used.
+The arguments have to be hashable, because the cache is a [dictionary](/lessons/python-dictionaries). It also never forgets anything, so in a program that runs for weeks it can fill the memory. `@lru_cache(maxsize=1000)` keeps only the last thousand results that were used.
 
 ## Explain it
 

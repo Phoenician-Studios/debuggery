@@ -188,7 +188,7 @@ The first test passes, although the real application would refuse the second pla
 
 A test like this also can't show you two other things:
 
-- **Mistakes with lazy loading.** The test keeps the transaction open, so a relation loads without trouble. In the application, the same line throws a `LazyInitializationException` if the [persistence context](/#/lessons/spring-data-jpa) has been closed by then.
+- **Mistakes with lazy loading.** The test keeps the transaction open, so a relation loads without trouble. In the application, the same line throws a `LazyInitializationException` if the [persistence context](/lessons/spring-data-jpa) has been closed by then.
 - **What happens after a commit,** such as a `@TransactionalEventListener`. It never runs.
 
 For those, leave out `@Transactional` and delete the rows yourself.

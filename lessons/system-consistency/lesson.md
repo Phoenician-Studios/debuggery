@@ -91,7 +91,7 @@ These three are easy to mix up:
 
 - The [CAP theorem](/#/lessons/system-network-split) is about the rare moment when servers can't reach each other, called a partition. You then have to give up either consistency or availability. The C stands for strong consistency.
 - **PACELC** adds what happens the rest of the time. If there's a partition (P), choose availability or consistency (A or C). Else (E), choose latency or consistency (L or C). You make the second choice on every request.
-- The C in [ACID](/#/lessons/db-constraints) means something else: a transaction leaves the data valid by your own rules, such as no gift without a giver. A database on a single server can promise that without ever thinking about copies.
+- The C in [ACID](/lessons/db-constraints) means something else: a transaction leaves the data valid by your own rules, such as no gift without a giver. A database on a single server can promise that without ever thinking about copies.
 
 ## Choosing for each read
 
@@ -105,7 +105,7 @@ You don't have to choose one promise for the whole system. This page needs three
 
 - **What an old value would do.** Ask that for each screen. If the answer is "nothing", take the cheapest promise. If somebody could lose money or a seat, don't.
 - **How old it may be.** "Eventual" doesn't contain a number. Measure how far the copies are behind, and send an alert when it's more than people would accept.
-- **Whether you're reading or deciding.** Even a strong read can be out of date by the time you act on it. If you read a value and then write, a transaction alone doesn't help. Lock the row while you decide, with `select ... for update`, or let the write check the value again. [Lost updates](/#/lessons/db-lost-updates) shows both.
+- **Whether you're reading or deciding.** Even a strong read can be out of date by the time you act on it. If you read a value and then write, a transaction alone doesn't help. Lock the row while you decide, with `select ... for update`, or let the write check the value again. [Lost updates](/lessons/db-lost-updates) shows both.
 - **What your database does by default.** Some read from any copy unless you ask for more. In DynamoDB, reads are eventually consistent by default, and you request a strong one each time.
 - **Whether there's a cache.** A cache is a copy too. In front of a strongly consistent database, it makes your reads eventual at best, and a copy that nobody deletes stays wrong until it expires.
 

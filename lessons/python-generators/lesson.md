@@ -147,7 +147,7 @@ Error at the call: The size has to be at least 1
 
 ## A short way to write a context manager
 
-A [context manager](/#/lessons/python-exceptions) sets something up before a block and cleans up after it. With `contextlib.contextmanager`, you can write one as a generator with a single `yield`. What's before the `yield` runs first, then the block, then the rest. A script uses it to report each of its steps:
+A [context manager](/lessons/python-exceptions) sets something up before a block and cleans up after it. With `contextlib.contextmanager`, you can write one as a generator with a single `yield`. What's before the `yield` runs first, then the block, then the rest. A script uses it to report each of its steps:
 
 ```python
 from contextlib import contextmanager

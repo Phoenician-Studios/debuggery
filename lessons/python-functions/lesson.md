@@ -107,7 +107,7 @@ Bed 1 ('tulip', 'rose') {'water': 'daily'}
 Bed 2 ('lily', 'iris') {}
 ```
 
-In a call, a star does the opposite, and spreads a list out into separate arguments. You'll mostly see `*args, **kwargs` in code that passes everything on to another function, such as a [decorator](/#/lessons/python-decorators).
+In a call, a star does the opposite, and spreads a list out into separate arguments. You'll mostly see `*args, **kwargs` in code that passes everything on to another function, such as a [decorator](/lessons/python-decorators).
 
 ## Functions are values
 

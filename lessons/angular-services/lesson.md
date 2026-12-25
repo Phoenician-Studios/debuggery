@@ -77,7 +77,7 @@ The list itself is private, and other classes can only use `count` and `add`. Wh
 
 `@Service()` marks a class that the injector can create. Older code has `@Injectable({ providedIn: 'root' })`, which does the same. `inject` only works while Angular is creating something, such as in a field or a constructor. In a click handler, it throws an error.
 
-In a test, you can hand the component another object under the same name, with a provider such as `{ provide: Playlist, useValue: … }`. The lesson on [testing](/#/lessons/angular-testing) shows how.
+In a test, you can hand the component another object under the same name, with a provider such as `{ provide: Playlist, useValue: … }`. The lesson on [testing](/lessons/angular-testing) shows how.
 
 ## One for everyone, or one each
 

@@ -93,7 +93,7 @@ If you run `explain analyze` without the option `costs off`, it shows the estima
 
 1. **Reproduce the slowness.** Use the real values, on data the size of production's. A table with fifty rows is fast whatever you do.
 2. **Run it with `explain analyze`.** Be careful with an `update` or a `delete`, because `analyze` really runs the statement. Put it between `begin` and `rollback`.
-3. **Look for the step that does too much:** many rows read and few passed on, or an estimate that's far off. Either an index is missing, or the query is written so that it [can't use the one that's there](/#/lessons/db-indexes).
+3. **Look for the step that does too much:** many rows read and few passed on, or an estimate that's far off. Either an index is missing, or the query is written so that it [can't use the one that's there](/lessons/db-indexes).
 4. **Change one thing, and look at the plan again.** If you change several at once, you don't know which one helped.
 
 The lines that start with `Buffers` show how many pages were found in memory (`hit`) and how many had to be read from outside it (`read`). A query that's slow only the first time was probably waiting for the disk. `explain analyze` prints these lines by default since version 18. Before that, you add the option `buffers`.

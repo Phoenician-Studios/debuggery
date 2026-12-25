@@ -102,7 +102,7 @@ Click "One more"
   Page: Nights: 2, price: $60
 ```
 
-The number lives in `Stay`, because the price depends on it as well. `Stepper` only reports what was clicked. It doesn't know that it counts nights, so the same button can count guests or tents. `useState` keeps the number between renders, and [State](/#/lessons/react-state) explains how.
+The number lives in `Stay`, because the price depends on it as well. `Stepper` only reports what was clicked. It doesn't know that it counts nights, so the same button can count guests or tents. `useState` keeps the number between renders, and [State](/lessons/react-state) explains how.
 
 Props and state are easy to mix up, because both hold data that a component shows:
 
@@ -168,7 +168,7 @@ Open the page
 
 Building bigger components out of smaller ones like this is called **composition**. It's how React code is reused, where other languages might use inheritance.
 
-Composition also helps against **prop drilling**, which is when a value passes through several components that don't use it, only to reach one far below. If the page creates that inner component itself and hands it down as `children`, the ones in between never see the value. For values that are needed nearly everywhere, such as the signed-in person, there's [context](/#/lessons/react-context).
+Composition also helps against **prop drilling**, which is when a value passes through several components that don't use it, only to reach one far below. If the page creates that inner component itself and hands it down as `children`, the ones in between never see the value. For values that are needed nearly everywhere, such as the signed-in person, there's [context](/lessons/react-context).
 
 ## Explain it
 

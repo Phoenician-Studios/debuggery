@@ -47,11 +47,17 @@ async function holdScripts(page: Page): Promise<() => void> {
   return () => release?.();
 }
 
-for (const width of [320, 1280]) {
-  test(`keeps the page as it was when the app takes over, ${width} px wide`, async ({ page }) => {
+// The second one has a drawing and an experiment.
+for (const [address, width] of [
+  [lesson, 320],
+  [lesson, 1280],
+  ['/lessons/db-lost-updates', 320],
+  ['/lessons/db-lost-updates', 1280],
+] as const) {
+  test(`keeps ${address} as it was when the app takes over, ${width} px wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     const release = await holdScripts(page);
-    await page.goto(lesson, { waitUntil: 'commit' });
+    await page.goto(address, { waitUntil: 'commit' });
     await expect(page.getByRole('contentinfo')).toBeVisible();
     await expect(markAsRead(page)).toBeHidden();
     await stylesAndFonts(page);
@@ -89,6 +95,13 @@ test.describe('with scripts blocked', () => {
     await expect(page.getByRole('link', { name: /^Next lesson: / })).toBeVisible();
     await expect(markAsRead(page)).toBeHidden();
     await expect(sectionList(page)).toBeHidden();
+  });
+
+  test('shows the first step of a drawing, without the buttons', async ({ page }) => {
+    await page.goto('/lessons/db-lost-updates');
+    await expect(page.getByText('Step 1 of')).toBeHidden();
+    await expect(page.getByRole('group').getByRole('img').first()).toBeVisible();
+    await expect(page.locator('.experiment')).toBeHidden();
   });
 });
 
