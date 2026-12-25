@@ -1,6 +1,7 @@
 import { z } from 'zod/mini';
 import type { CodeLanguage } from '../editor/languages.ts';
 import type { Depth } from '../learn/depth.ts';
+import type { PageLanguage } from './colorFile.ts';
 
 /** The subjects lessons are grouped by, in the order they're listed. */
 export const trackIds = [
@@ -39,6 +40,8 @@ interface Track {
   /** What a lesson's code blocks are marked with. */
   codeBlock: 'ts' | 'tsx' | 'java' | 'python' | 'sql';
   language: CodeLanguage;
+  /** What else a file of an example can be in. */
+  otherLanguages?: readonly PageLanguage[];
   /** Only the browser's own language runs on the site. CI runs the rest. */
   runsInBrowser: boolean;
   /** In reading order. The first one covers the basics, and none is easier than the one before. */
@@ -109,6 +112,7 @@ const tracks: Readonly<Record<TrackId, Track>> = {
     after: 'javascript',
     codeBlock: 'ts',
     language: 'typescript',
+    otherLanguages: ['html', 'css'],
     runsInBrowser: false,
     stages: [
       {

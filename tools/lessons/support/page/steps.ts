@@ -65,7 +65,7 @@ declare global {
 const isButtonRow = (line: string) => /^(\[[^\]]*\]( \(disabled\))? ?)+$/.test(line);
 
 /** A label with one line behind it, or with several under it. */
-function labelled(label: string, lines: readonly string[]): string[] {
+export function labelled(label: string, lines: readonly string[]): string[] {
   const [only, ...others] = lines;
   if (only === undefined) return [];
   return others.length === 0
@@ -107,12 +107,18 @@ export const note = (label: string, line: string) => print(`  ${label}: ${line}`
 /** Prints a request that the code of an example sends. */
 export const sent = (request: string) => note('Request', request);
 
+/** What a step changed, from the lines before it and after it. */
+type Changes = (before: readonly string[], now: readonly string[]) => readonly string[];
+
+type Lines = readonly string[] | undefined;
+
 /**
  * Returns a function that takes a step and prints its name, what the code logged during it and
- * what the page shows after it. Once the visitor has left, there's no page to show.
+ * what changed on the page. Once the visitor has left, there's no page to show.
  */
-export function stepPrinter(shown: () => readonly string[] | undefined, label?: string) {
-  let before: readonly string[] | undefined = [];
+export function stepPrinter(shown: () => Lines | Promise<Lines>, changes: Changes = pageAfter) {
+  let before: Lines = [];
+  let isOpen = false;
   return async (name: string, action: () => Promise<unknown>): Promise<void> => {
     log = console.log;
     print(name);
@@ -123,9 +129,11 @@ export function stepPrinter(shown: () => readonly string[] | undefined, label?: 
     } finally {
       console.log = log;
     }
-    const now = shown();
-    if (now) pageAfter(before ?? [], now, label).forEach((line) => print(`  ${line}`));
-    else if (!before && printed === start) print('  (nothing happens)');
+    const now = await shown();
+    if (now) changes(before ?? [], now).forEach((line) => print(`  ${line}`));
+    const couldChange = isOpen && (now !== undefined || before === undefined);
+    if (couldChange && printed === start) print('  (nothing happens)');
     before = now;
+    isOpen = true;
   };
 }

@@ -3,7 +3,7 @@
  * what the code logged and what the page shows after it.
  */
 import { fireEvent, screen } from '@testing-library/dom';
-import { stepPrinter, type Shows } from './steps';
+import { pageAfter, stepPrinter, type Shows } from './steps';
 
 export interface Page {
   click(button: string): Promise<void>;
@@ -31,7 +31,10 @@ export const passTime = stopClock();
 /** Returns the page, and how to add steps to it. `setView` has to say where it is first. */
 export function visit(shows: Shows, run: Run) {
   let view: View | undefined;
-  const print = stepPrinter(() => view && shows.lines(view.container), shows.label);
+  const print = stepPrinter(
+    () => view && shows.lines(view.container),
+    (before, now) => pageAfter(before, now, shows.label),
+  );
   const step = (name: string, action: () => unknown) => print(name, () => run(action));
 
   const page: Page = {

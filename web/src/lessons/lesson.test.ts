@@ -3,6 +3,7 @@ import { levels } from '../bug-hunt/catalog.ts';
 import { colorCode } from '../editor/colorCode.ts';
 import { getsNoEasier } from '../learn/depth.ts';
 import { lessons, lessonsIn } from './catalog.ts';
+import { colorFile } from './colorFile.ts';
 import { opensWithDefinition } from './definition.ts';
 import { parseLesson } from './lesson.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
@@ -65,6 +66,26 @@ describe('parseLesson', () => {
         { name: 'Http.java', code: 'class Http {}' },
         { name: 'hidden', code: 'class TrailsApp {}' },
       ],
+    });
+  });
+
+  it('takes files in the other languages of the track, each with its own colors', () => {
+    const [part] = parseLesson(
+      [
+        '```html menu.html\n<nav>Menu</nav>\n```',
+        '```css menu.css\nnav { color: teal; }\n```',
+        '```ts hidden\nopen();\n```',
+        '```output\nMenu\n```',
+      ].join('\n\n'),
+      { codeBlock: 'ts', language: 'typescript', otherLanguages: ['html', 'css'] },
+    );
+    const [html, css] = ['<nav>Menu</nav>', 'nav { color: teal; }'];
+    expect(part).toMatchObject({
+      files: [
+        { name: 'menu.html', code: html, colored: colorFile(html, 'html') },
+        { name: 'menu.css', code: css, colored: colorFile(css, 'css') },
+      ],
+      hidden: [{ name: 'hidden', code: 'open();' }],
     });
   });
 
