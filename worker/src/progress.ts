@@ -14,12 +14,12 @@ import { readBody } from './readBody.ts';
 /** Saves what a browser has and answers with everything saved, so one request does both ways. */
 export const syncProgress = playerRoute(async (request, env, player) => {
   const update = await readUpdate(request, env);
-  return Response.json(await mergeProgress(env.DB, player.githubId, update));
+  return Response.json(await mergeProgress(env.DB, player.id, update));
 });
 
 export const clearProgress = playerRoute(async (request, env, player) => {
   const { resetId } = await readBody(request, progressResetSchema);
-  return Response.json(await resetProgress(env.DB, player.githubId, resetId));
+  return Response.json(await resetProgress(env.DB, player.id, resetId));
 });
 
 async function readUpdate(request: Request, env: Env): Promise<ProgressUpdate> {

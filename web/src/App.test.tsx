@@ -103,9 +103,7 @@ describe('App', () => {
   });
 
   it('links to the privacy page from the map, even when nobody can sign in', async () => {
-    vi.stubGlobal('fetch', () =>
-      Promise.resolve(Response.json({ signInAvailable: false, player: null })),
-    );
+    vi.stubGlobal('fetch', () => Promise.resolve(Response.json({ signInWith: [], player: null })));
     goTo(universeHref);
     render(<App />);
     await screen.findByRole('heading', { name: 'Find the bug' });
@@ -115,11 +113,11 @@ describe('App', () => {
 
   it('explains a failed sign-in on the page the API sends the player to', async () => {
     vi.stubGlobal('fetch', () =>
-      Promise.resolve(Response.json({ signInAvailable: true, player: null })),
+      Promise.resolve(Response.json({ signInWith: ['github'], player: null })),
     );
     window.history.replaceState(null, '', `/?sign-in=failed${progressHref.slice(1)}`);
     render(<App />);
-    expect(await screen.findByText(/^Signing in with GitHub didn’t work/)).toBeInTheDocument();
+    expect(await screen.findByText(/^Signing in didn’t work/)).toBeInTheDocument();
     expect(await screen.findAllByRole('button', { name: 'Sign in with GitHub' })).toHaveLength(2);
   });
 
@@ -172,7 +170,7 @@ describe('App', () => {
     vi.stubGlobal('fetch', async (path: string, init?: RequestInit) => {
       if (path === '/api/session') {
         return Response.json({
-          signInAvailable: true,
+          signInWith: ['github'],
           player: { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' },
         });
       }

@@ -1,3 +1,4 @@
+import type { Identity } from './provider.ts';
 import { randomToken, sha256 } from './tokens.ts';
 
 const daysToSeconds = (days: number) => days * 24 * 60 * 60;
@@ -7,7 +8,8 @@ export const sessionSeconds = daysToSeconds(30);
 const renewAfterSeconds = daysToSeconds(1);
 
 export interface Player {
-  githubId: number;
+  /** Their GitHub user id, or a made-up negative number if they sign in with Google (ADR 0040). */
+  id: number;
   username: string;
 }
 
@@ -22,26 +24,46 @@ const secondsAfter = (now: Date, seconds: number) =>
   new Date(now.getTime() + seconds * 1000).toISOString();
 
 /** Saves who signed in and returns the token for their session cookie. */
-export async function startSession(db: D1Database, player: Player, now: Date): Promise<string> {
+export async function startSession(
+  db: D1Database,
+  { provider, id, username }: Identity,
+  now: Date,
+): Promise<string> {
   const token = randomToken();
+  const idColumn = provider === 'google' ? 'google_id' : 'github_id';
+  const playerId = provider === 'google' ? madeUpPlayerId() : id;
+  const googleId = provider === 'google' ? id : null;
   const today = now.toISOString();
   await db.batch([
     db
       .prepare(
-        `INSERT INTO players (github_id, username, last_reset_id, signed_up_at, last_played_at)
-         VALUES (?1, ?2, ?4, ?3, ?3)
-         ON CONFLICT (github_id) DO UPDATE SET username = ?2, last_played_at = ?3`,
+        `INSERT INTO players
+           (github_id, google_id, username, last_reset_id, signed_up_at, last_played_at)
+         VALUES (?1, ?5, ?2, ?4, ?3, ?3)
+         ON CONFLICT (${idColumn}) DO UPDATE SET username = ?2, last_played_at = ?3`,
       )
       // A browser that remembers a deleted account has another id, so its old progress stays out.
-      .bind(player.githubId, player.username, today, crypto.randomUUID()),
+      .bind(playerId, username, today, crypto.randomUUID(), googleId),
     db
-      .prepare('DELETE FROM sessions WHERE github_id = ? AND expires_at <= ?')
-      .bind(player.githubId, today),
+      .prepare(
+        `DELETE FROM sessions
+         WHERE github_id = (SELECT github_id FROM players WHERE ${idColumn} = ?) AND expires_at <= ?`,
+      )
+      .bind(id, today),
     db
-      .prepare('INSERT INTO sessions (token_hash, github_id, expires_at) VALUES (?, ?, ?)')
-      .bind(await sha256(token), player.githubId, secondsAfter(now, sessionSeconds)),
+      .prepare(
+        `INSERT INTO sessions (token_hash, github_id, expires_at)
+         SELECT ?, github_id, ? FROM players WHERE ${idColumn} = ?`,
+      )
+      .bind(await sha256(token), secondsAfter(now, sessionSeconds), id),
   ]);
   return token;
+}
+
+/** 52 random bits, so that a JavaScript number holds it exactly. GitHub's ids are never negative. */
+function madeUpPlayerId(): number {
+  const [bits = 0n] = crypto.getRandomValues(new BigUint64Array(1));
+  return -Number(bits >> 12n) - 1;
 }
 
 export async function findSession(
@@ -60,7 +82,7 @@ export async function findSession(
   if (!row) return null;
 
   return {
-    player: { githubId: row.github_id, username: row.username },
+    player: { id: row.github_id, username: row.username },
     signedUpAt: row.signed_up_at,
     isDueRenewal: row.expires_at < secondsAfter(now, sessionSeconds - renewAfterSeconds),
   };
@@ -84,9 +106,9 @@ export async function renewSession(db: D1Database, token: string, now: Date): Pr
 }
 
 /** Deletes the player and everything saved about them, which signs them out everywhere. */
-export async function deletePlayer(db: D1Database, githubId: number): Promise<void> {
+export async function deletePlayer(db: D1Database, playerId: number): Promise<void> {
   // Their sessions and progress go too: every other table deletes along with this row.
-  await db.prepare('DELETE FROM players WHERE github_id = ?').bind(githubId).run();
+  await db.prepare('DELETE FROM players WHERE github_id = ?').bind(playerId).run();
 }
 
 export async function endSession(db: D1Database, token: string): Promise<void> {

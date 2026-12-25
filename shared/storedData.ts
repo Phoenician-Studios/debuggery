@@ -4,10 +4,11 @@
 /** Everything the database keeps about a player. */
 export const storedData = [
   {
-    what: 'Your GitHub user id',
-    why: 'To know it’s you when you come back, even if you change your username.',
+    what: 'The id of your GitHub or Google account',
+    why: 'To know it’s you when you come back, even if you change your name there.',
     columns: [
       'players.github_id',
+      'players.google_id',
       'sessions.github_id',
       'resets.github_id',
       'best_scores.github_id',
@@ -16,7 +17,7 @@ export const storedData = [
     ],
   },
   {
-    what: 'Your GitHub username',
+    what: 'Your GitHub username, or your first name from Google',
     why: 'To show who is signed in.',
     columns: ['players.username'],
   },

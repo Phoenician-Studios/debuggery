@@ -16,6 +16,8 @@ function layout(page: Page) {
   return page.evaluate(() =>
     [...document.querySelectorAll('header, h1, h2, p, pre, li, .button, footer')]
       .filter((element) => element.closest('.contents') === null)
+      // The ways to sign in are in a menu that's closed, so they're nowhere on the page yet.
+      .filter((element) => element.checkVisibility())
       .map((element) => {
         const { x, y, width, height } = element.getBoundingClientRect();
         const text = element.textContent.trim().slice(0, 30);
