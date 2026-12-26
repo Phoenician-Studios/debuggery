@@ -31,6 +31,17 @@ describe('writePage', () => {
     );
   });
 
+  it('has each preview tag once, with the site’s picture', () => {
+    const names = [...html.matchAll(/property="(og:[^"]+)"/g)].map(([, name]) => name);
+    expect(names).toEqual([...new Set(names)]);
+    expect(html).toContain('<meta property="og:type" content="article" />');
+    expect(html).toContain('<meta property="og:description" content="A &quot;box&quot; costs $1."');
+    expect(html).toContain(
+      '<meta property="og:url" content="https://debuggery.io/lessons/java-boxes" />',
+    );
+    expect(html).toContain('<meta property="og:image" content="https://debuggery.io/');
+  });
+
   it('puts the page where the app looks for it, in place of the waiting header', () => {
     expect(html).toContain(
       '<div id="root" data-lesson="java-boxes"><main>Costs $& a box</main></div>',

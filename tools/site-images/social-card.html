@@ -1,0 +1,122 @@
+<!doctype html>
+<!-- The picture in a link preview. Open this file in a browser to change it, then run `pnpm images:draw`. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>The picture in a link preview, 1200 by 630</title>
+    <link
+      rel="stylesheet"
+      href="../../node_modules/@fontsource-variable/hanken-grotesk/index.css"
+    />
+    <link
+      rel="stylesheet"
+      href="../../node_modules/@fontsource-variable/jetbrains-mono/index.css"
+    />
+    <link rel="stylesheet" href="../../node_modules/@fontsource-variable/unbounded/index.css" />
+    <link rel="stylesheet" href="../../web/src/styles.css" />
+    <style>
+      .card {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        grid-template-columns: 1fr 34rem;
+        gap: 2.5rem;
+        align-items: center;
+        width: 1200px;
+        height: 630px;
+        padding: 0 3.5rem 0 4rem;
+        overflow: hidden;
+        background: var(--space);
+      }
+
+      .card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: url('../../web/src/landing/galaxy.webp') 55% 35% / 1500px auto no-repeat;
+        opacity: 0.7;
+        mask-image: linear-gradient(90deg, transparent 8%, #000 60%);
+      }
+
+      .card__name {
+        display: flex;
+        gap: 0.9rem;
+        align-items: center;
+        margin: 0;
+        font-family: 'Unbounded Variable';
+        font-size: 2rem;
+        font-weight: 700;
+      }
+
+      .card__name img {
+        width: 3rem;
+      }
+
+      .card h1 {
+        margin: 2.5rem 0 1.75rem;
+        font-size: 5.25rem;
+        line-height: 1;
+        letter-spacing: -0.035em;
+      }
+
+      .card__about {
+        margin: 0;
+        font-size: 1.75rem;
+        line-height: 1.35;
+        text-wrap: balance;
+      }
+
+      .card__bug {
+        padding: 1.75rem;
+        border: 1px solid var(--line);
+        border-radius: 1.25rem;
+        background: color-mix(in srgb, var(--panel) 92%, transparent);
+        box-shadow: 0 2rem 5rem rgb(0 0 0 / 0.6);
+      }
+
+      .card__bug h2 {
+        margin: 0;
+        font-size: 2rem;
+      }
+
+      .card__bug p {
+        margin: 0.6rem 0 1.4rem;
+        color: var(--ink-soft);
+        font-size: 1.4rem;
+      }
+
+      .card__bug .code-file {
+        margin: 0;
+      }
+
+      .card__bug pre {
+        margin: 0;
+        padding: 1rem 1.4rem;
+        color: var(--ink);
+        font-size: 1.4rem;
+        line-height: 1.75;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <div>
+        <p class="card__name"><img src="../../web/public/favicon.svg" alt="" />Debuggery</p>
+        <h1>Think like an engineer.</h1>
+        <p class="card__about">Practice on real bugs, production incidents and system designs.</p>
+      </div>
+      <div class="card__bug">
+        <!-- The bug on the home page. images.test.ts checks that it's the same. -->
+        <h2>Which line is wrong?</h2>
+        <p>The tenth stamp should earn a free coffee.</p>
+        <!-- prettier-ignore -->
+        <pre class="code-file"><span class="syntax-keyword">function</span> <span class="syntax-function">addStamp</span><span class="syntax-punctuation">(</span>card<span class="syntax-punctuation">) {</span>
+  <span class="syntax-keyword">const</span> stamps <span class="syntax-punctuation">=</span> card<span class="syntax-punctuation">.</span>stamps <span class="syntax-punctuation">+</span> <span class="syntax-value">1</span><span class="syntax-punctuation">;</span>
+  <span class="syntax-keyword">const</span> isFree <span class="syntax-punctuation">=</span> stamps <span class="syntax-punctuation">&gt;</span> <span class="syntax-value">10</span><span class="syntax-punctuation">;</span>
+  <span class="syntax-keyword">return</span> <span class="syntax-punctuation">{</span> stamps<span class="syntax-punctuation">,</span> isFree <span class="syntax-punctuation">};</span>
+<span class="syntax-punctuation">}</span></pre>
+      </div>
+    </div>
+  </body>
+</html>
