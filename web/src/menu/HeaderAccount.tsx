@@ -1,21 +1,18 @@
 import { useRef } from 'react';
 import { FocusedStatus } from '../account/FocusedStatus.tsx';
+import { SignInButton } from '../account/SignInButton.tsx';
 import { signOutOutcome, useAccountRequest } from '../account/useAccountRequest.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
-import { HeaderSignIn } from './HeaderSignIn.tsx';
 import { accountHref, progressHref } from './places.ts';
 
 const menuId = 'account-menu';
 
 interface HeaderAccountProps {
-  address: string;
   account: Pick<Account, 'session' | 'signOut'>;
-  /** Something to solve is open. */
-  isWorkspace: boolean;
 }
 
 /** The way to sign in, or who is signed in with a menu to sign out. */
-export function HeaderAccount({ address, account, isWorkspace }: HeaderAccountProps) {
+export function HeaderAccount({ account }: HeaderAccountProps) {
   const { session, signOut } = account;
   const { isRunning, message, run, clearMessage } = useAccountRequest();
   const menuRef = useRef<HTMLDivElement>(null);
@@ -29,11 +26,7 @@ export function HeaderAccount({ address, account, isWorkspace }: HeaderAccountPr
     return (
       <>
         <FocusedStatus message={message} className="site-header__message" />
-        <HeaderSignIn
-          address={address}
-          signInWith={session?.signInWith ?? []}
-          isWorkspace={isWorkspace}
-        />
+        <SignInButton className="site-header__sign-in">Sign in</SignInButton>
       </>
     );
   }

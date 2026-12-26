@@ -51,7 +51,8 @@ export function PrivacyDetails() {
       </p>
       <p>
         One cookie keeps you signed in for up to 30 days after you last played. Another lasts up to
-        ten minutes while you’re signing in. Neither is used to track you.
+        ten minutes while you’re signing in, and remembers which page to bring you back to. Neither
+        is used to track you.
       </p>
       <p>We delete your account when you ask, or after two years without playing.</p>
 

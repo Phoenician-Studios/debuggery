@@ -7,7 +7,7 @@ import { DeleteAccount } from './DeleteAccount.tsx';
 import { FocusedStatus } from './FocusedStatus.tsx';
 import { saveStatusText } from './saveStatusText.ts';
 import type { Player, Session } from './session.ts';
-import { SignInButtons } from './SignInButtons.tsx';
+import { SignInButton } from './SignInButton.tsx';
 import {
   deleteOutcome,
   signOutEverywhereOutcome,
@@ -149,7 +149,7 @@ function SignedOut({ session }: { session: Session | null | undefined }) {
         An account saves your progress, so you can play on any device. You can play everything
         without one. <a href={privacyHref}>What we store</a>
       </p>
-      <SignInButtons providers={session.signInWith} />
+      <SignInButton className="button">Sign in</SignInButton>
     </>
   );
 }

@@ -39,7 +39,7 @@ export function SiteHeader({ address, bugHuntHref, account, hasPlan }: SiteHeade
           <span className="visually-hidden">Interview</span> Plan
         </a>
       )}
-      <HeaderAccount address={address} account={account} isWorkspace={isWorkspace} />
+      <HeaderAccount account={account} />
     </header>
   );
 }
