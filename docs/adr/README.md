@@ -61,4 +61,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0055](0055-admin-shows-totals.md)                            | Admin shows totals, never one player                                             | Accepted                                         |
 | [0056](0056-admins-read-feedback-on-the-site.md)              | Admins read feedback on the site                                                 | Accepted                                         |
 | [0057](0057-an-email-says-that-messages-arrived.md)           | An email says that messages have arrived                                         | Accepted                                         |
-| [0058](0058-players-can-send-support-tickets.md)              | Players can send support tickets, with an address to answer                      | Accepted                                         |
+| [0061](0061-players-can-send-support-tickets.md)              | Players can send support tickets, with an address to answer                      | Accepted                                         |

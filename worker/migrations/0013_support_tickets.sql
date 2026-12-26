@@ -1,4 +1,4 @@
--- What players ask us for help with, and where to answer them. ADR 0058
+-- What players ask us for help with, and where to answer them. ADR 0061
 CREATE TABLE support_tickets (
   number TEXT PRIMARY KEY,
   email TEXT NOT NULL,

@@ -12,7 +12,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Feedback**: what a visitor sends us about the site from the feedback form. If there's something to do about it, it becomes a ticket. An Admin marks a message as handled once it's been dealt with. _Avoid:_ Bug report (that's part of a Level), review, contact form.
 
-**Support ticket**: a question from someone who needs an answer, sent with an email address from the support form. It has a number, and it's open, answered or closed. Feedback is the other way to write to us: it's anonymous and gets no answer ([0058](docs/adr/0058-players-can-send-support-tickets.md)). Write both words the first time, because a "ticket" on its own is a piece of our own work in Jira. _Avoid:_ request, case, contact form.
+**Support ticket**: a question from someone who needs an answer, sent with an email address from the support form. It has a number, and it's open, answered or closed. Feedback is the other way to write to us: it's anonymous and gets no answer ([0061](docs/adr/0061-players-can-send-support-tickets.md)). Write both words the first time, because a "ticket" on its own is a piece of our own work in Jira. _Avoid:_ request, case, contact form.
 
 **Inbox notice**: the email that tells the owner how many new messages are waiting in admin, at most once an hour. It never says what's in them ([0057](docs/adr/0057-an-email-says-that-messages-arrived.md)). _Avoid:_ alert (an Incident opens with one), notification, digest.
 

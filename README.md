@@ -308,7 +308,7 @@ A message worth acting on becomes a ticket with the label `visitor-feedback`. Wr
 
 ### Support tickets
 
-The form at `#/support` is for anyone who needs an answer. It asks for an email address, works without an account and gives each ticket a number. Admins read them at `#/admin/support` and mark each one as open, answered or closed. [0058](docs/adr/0058-players-can-send-support-tickets.md) covers the limits and what's kept.
+The form at `#/support` is for anyone who needs an answer. It asks for an email address, works without an account and gives each ticket a number. Admins read them at `#/admin/support` and mark each one as open, answered or closed. [0061](docs/adr/0061-players-can-send-support-tickets.md) covers the limits and what's kept.
 
 - An address proves nothing about who owns an account. Never change or delete an account because of one.
 - Tickets are private. Don't copy one to Jira, GitHub or an AI assistant. If one shows something to fix, write that ticket in your own words and leave out who asked.
