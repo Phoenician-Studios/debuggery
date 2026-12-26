@@ -89,6 +89,8 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/incidents/*', (incidentId) => ({ screen: 'incident', incidentId })],
   ['/#/reviews/*', (reviewId) => ({ screen: 'review', reviewId })],
   ['/#/blueprints/*', (blueprintId) => ({ screen: 'blueprint', blueprintId })],
+  // Never linked to, but it's what feedback about a lab makes of its address.
+  ['/#/labs/*', (blueprintId) => ({ screen: 'blueprint', blueprintId })],
   ['/#/problems/*', (problemId) => ({ screen: 'problem', problemId })],
   ['/#/dsa/*/*', (id, language) => topicRoute('dsa', id, language)],
   ['/#/big-o/*/*', (id, language) => topicRoute('big-o', id, language)],
