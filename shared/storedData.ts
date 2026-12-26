@@ -61,6 +61,8 @@ export const feedbackColumns = [
   'feedback.page',
   'feedback.sent_at',
   'feedback.is_handled',
+  // Whether we've been told about it. That's about us, so the page leaves it out.
+  'feedback.is_announced',
 ] as const;
 
 /**

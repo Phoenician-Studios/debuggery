@@ -2,7 +2,7 @@
 
 Status: Accepted (2026-12-26)
 
-Adds to [0052](0052-progress-leads-with-what-to-do-next.md), [0054](0054-players-choose-a-name-and-an-avatar.md) and [0057](0057-the-menu-follows-what-you-came-to-do.md).
+Adds to [0052](0052-progress-leads-with-what-to-do-next.md), [0054](0054-players-choose-a-name-and-an-avatar.md) and [0060](0060-the-menu-follows-what-you-came-to-do.md).
 
 ## Context
 

@@ -13,10 +13,18 @@ import type { Player } from './session.ts';
 
 /** For screen readers, which can't see the pictures, and for everybody to tell them apart by. */
 const avatarNames: Record<AvatarId, string> = {
-  circle: 'Circle',
-  square: 'Square',
-  triangle: 'Triangle',
-  diamond: 'Diamond',
+  planet: 'Planet',
+  rocket: 'Rocket',
+  moon: 'Moon',
+  astronaut: 'Astronaut',
+  sun: 'Sun',
+  comet: 'Comet',
+  earth: 'Earth',
+  satellite: 'Satellite',
+  telescope: 'Telescope',
+  'flying-saucer': 'Flying saucer',
+  'black-hole': 'Black hole',
+  asteroid: 'Asteroid',
 };
 
 interface NameAndAvatarFormProps {
