@@ -31,8 +31,7 @@ const solve = (...ids: string[]) =>
 it('shows a few Levels of each difficulty, every one on request, and where to start', async () => {
   const user = userEvent.setup();
   const { container } = render(<App />);
-  const heading = await screen.findByRole('heading', { name: 'Bug Hunt' });
-  await waitFor(() => expect(heading).toHaveFocus());
+  await waitFor(() => expect(screen.getByRole('heading', { name: 'Bug Hunt' })).toHaveFocus());
   expect(rows().length).toBeLessThan(levels.length / 2);
   await expectNoAxeViolations(container);
 
@@ -124,7 +123,7 @@ it('shows the row of the Level that was left, even among the hidden ones', async
   );
   goTo(levelHref(last.id));
   render(<App />);
-  await screen.findByRole('heading', { name: last.title });
+  await waitFor(() => expect(screen.getByRole('heading', { name: last.title })).toHaveFocus());
   goTo(levelListHref);
   const link = await screen.findByRole('link', { name: new RegExp(`^${last.title}`) });
   await waitFor(() => expect(link).toHaveFocus());

@@ -72,7 +72,7 @@ for (const [section, heading] of Object.entries(headings)) {
     const menu = page.getByRole('navigation', { name: 'Main' });
     await menu.getByRole('link', { name: section }).click();
     await expect(menu.getByRole('link', { name: section })).toHaveAttribute('aria-current', 'true');
-    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeFocused();
     await expectNoAxeViolations(page);
   });
 }
@@ -91,9 +91,9 @@ test('loads once and still works when analytics and the API are blocked', async 
   page.on('domcontentloaded', () => (loads += 1));
 
   await page.goto('/#/bug-hunt');
-  await expect(page.getByRole('heading', { level: 1, name: 'Find the bug' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Find the bug' })).toBeFocused();
   await page.getByRole('link', { name: 'Learn', exact: true }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeFocused();
   // index.html waits a second before it reloads for a missing file.
   await page.waitForTimeout(1_500);
   expect(loads).toBe(1);
@@ -130,7 +130,7 @@ for (const [name, heading] of [
   test(`opens ${name} from the footer`, async ({ page }) => {
     await page.goto('/lessons/java-arrays');
     await page.getByRole('contentinfo').getByRole('link', { name }).click();
-    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeFocused();
     await expect(page.getByRole('contentinfo')).toBeVisible();
     await expectNoSidewaysScroll(page);
   });

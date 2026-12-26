@@ -16,6 +16,6 @@ interface LessonPageProps {
 /** Opens a lesson once its text has arrived. */
 export function LessonPage({ lesson, store, startRun }: LessonPageProps) {
   const parts = useLoaded(() => loadPageFile(`lesson.${lesson.id}`, () => loadLessonParts(lesson)));
-  if (!parts) return <Loading shape="article" />;
+  if (!parts) return <Loading shape="article" title={lesson.title} />;
   return <LessonScreen lesson={lesson} parts={parts} store={store} startRun={startRun} />;
 }
