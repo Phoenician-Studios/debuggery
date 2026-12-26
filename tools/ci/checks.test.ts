@@ -17,6 +17,8 @@ describe('reads', () => {
     ['web/src/App.test.tsx', ['tests']],
     ['lessons/closures/lesson.md', ['browser', 'lessons', 'tests']],
     ['problems/debounce/solution.ts', ['browser', 'problems', 'tests']],
+    ['problems/debounce/hidden.test.ts', ['browser', 'problems', 'tests']],
+    ['shared/plays.test.ts', ['tests']],
     ['levels/cart/project/Cart.java', ['browser', 'levels', 'tests']],
     ['rounds/season-planner/round.json', ['levels', 'tests']],
     ['a-new-folder/file.ts', ['browser', 'tests']],

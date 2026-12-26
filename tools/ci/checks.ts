@@ -90,7 +90,9 @@ export const narrowChecks: Record<'problems' | 'lessons' | 'levels', NarrowCheck
 
 /** The unit tests and the browser tests read almost everything, so these list what they don't. */
 const isAboutTheProject = (file: string) => file.startsWith('docs/') || /^[^/]+\.md$/.test(file);
-const isUnitTest = (file: string) => file.startsWith('worker/test/') || /\.test\.tsx?$/.test(file);
+/** Only the site's own. The tests in a Problem or a Level are part of what the site shows and runs. */
+const isUnitTest = (file: string) =>
+  file.startsWith('worker/test/') || /^(web\/src|tools|shared)\/.*\.test\.tsx?$/.test(file);
 
 const readsNarrowly =
   ({ reads }: NarrowCheck) =>
