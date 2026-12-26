@@ -1,7 +1,7 @@
 import { lessonHref } from '../../addresses/hrefs.ts';
 
 /** Shown once a design survives both mornings. */
-export function Walkthrough() {
+export default function Walkthrough() {
   return (
     <section className="walkthrough prose" aria-labelledby="walkthrough-heading">
       <h2 id="walkthrough-heading">How to think it through</h2>

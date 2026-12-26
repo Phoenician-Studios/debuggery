@@ -4,7 +4,7 @@ import { sums } from './estimate.ts';
 import { sweep, timings } from './timings.ts';
 
 /** Shown once a design survives both afternoons. */
-export function Walkthrough() {
+export default function Walkthrough() {
   return (
     <section className="walkthrough prose" aria-labelledby="walkthrough-heading">
       <h2 id="walkthrough-heading">How to think it through</h2>

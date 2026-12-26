@@ -15,6 +15,7 @@ import { Brief } from './Brief.tsx';
 import { Findings } from './Findings.tsx';
 import { GuessPicker } from './GuessPicker.tsx';
 import type { Lab, LabTypes, RushNames } from './lab.ts';
+import { LateWalkthrough } from './LateWalkthrough.tsx';
 import { momentToOpenAt, sampleAt } from './moments.ts';
 import { Numbers } from './Numbers.tsx';
 import { ReplayCharts } from './ReplayCharts.tsx';
@@ -283,7 +284,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
         )}
         {solved && (
           <>
-            <Walkthrough />
+            <LateWalkthrough Walkthrough={Walkthrough} />
             <NextStep
               store={store}
               currentId={`lab:${summary.id}`}
