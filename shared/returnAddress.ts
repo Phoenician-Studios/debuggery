@@ -6,4 +6,4 @@ import { z } from 'zod/mini';
  */
 export const returnAddressSchema = z
   .string()
-  .check(z.maxLength(200), z.regex(/^\/(?:lessons\/[a-z0-9-]+|#\/[\w\-/?=&+%]*)?$/));
+  .check(z.maxLength(200), z.regex(/^\/(?:lessons\/[a-z0-9-]+|#\/[\w\-./?=&+%*]*)?$/));

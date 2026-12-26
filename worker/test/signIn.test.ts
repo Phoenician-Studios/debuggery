@@ -162,6 +162,7 @@ describe('coming back from GitHub', () => {
   it.each([
     ['the lesson they were reading', '/lessons/java-arrays', '/lessons/java-arrays'],
     ['the list they had filtered', '/#/bugs?language=java', '/#/bugs?language=java'],
+    ['the list they had searched', '/#/bugs?q=Promise.all.then', '/#/bugs?q=Promise.all.then'],
     ['Progress when the form names no page', undefined, '/#/progress'],
     ['Progress instead of another site', '//elsewhere.example', '/#/progress'],
   ])('brings the player to %s', async (_, page, address) => {

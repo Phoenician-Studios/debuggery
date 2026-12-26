@@ -68,10 +68,11 @@ export function beginSignIn(provider: SignInProvider): Handler {
 export function finishSignIn(provider: SignInProvider): Handler {
   return async (request, env) => {
     const params = new URL(request.url).searchParams;
-    const [state, codeVerifier, pageInCookie] =
+    // The tokens have no periods, but the address can.
+    const [state, codeVerifier, ...pageParts] =
       readCookie(request, cookieNames.signIn)?.split('.') ?? [];
     // The cookie can be edited by whoever holds it, so the address in it is checked again.
-    const page = pageToReturnTo(pageInCookie);
+    const page = pageToReturnTo(pageParts.join('.'));
     const app = oauthApp(provider, request, env);
 
     // The state proves this browser started the sign-in, so nobody can be signed in by a planted link.

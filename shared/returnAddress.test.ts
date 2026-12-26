@@ -9,6 +9,8 @@ it.each([
   '/#/bug-hunt/pagination-gap',
   '/#/bugs?language=java&difficulty=easy',
   '/#/bugs?q=race+condition+%26+more',
+  '/#/bugs?q=Promise.all',
+  '/#/bugs?q=SELECT+*',
 ])('comes back to %s', (address) => {
   expect(returnAddressSchema.safeParse(address).data).toBe(address);
 });
