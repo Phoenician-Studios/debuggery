@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { comfortAfter, describeLatest, isStuck } from './feedback.ts';
+import { comfortAfter, describeLatest, isRight, isStuck } from './feedback.ts';
 import type { RoundMove } from './round.ts';
 
 const withProbes = { hasUnopenedProbes: true };
@@ -12,6 +12,19 @@ it('says what a lead costs and why the line is fine', () => {
     'That isn’t the line that causes it. −15.',
   );
   expect(describeLatest({ moves: [], reply: null }, true)).toBe('');
+});
+
+it('counts finding the line and fixing it as right, and nothing else', () => {
+  const moves: RoundMove[] = [
+    'probe',
+    'lead',
+    'wrong-line',
+    'right-line',
+    'wrong-fix',
+    'right-fix',
+  ];
+  expect(moves.filter(isRight)).toEqual(['right-line', 'right-fix']);
+  expect(isRight(undefined)).toBe(false);
 });
 
 it('is kind on the second miss only, whatever came in between', () => {

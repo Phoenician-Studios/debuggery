@@ -20,7 +20,7 @@ interface CodeFileProps {
 
 /**
  * One source file. While the player is hunting, every line that can be the cause is a button that
- * selects it. Lines already ruled out are marked, and once the bug is found its line is highlighted.
+ * selects it. Lines already ruled out are marked, and once the bug is found its line turns green.
  * After solving, every Probe opens so the player can see what each one would have shown.
  */
 export function CodeFile({
@@ -45,13 +45,13 @@ export function CodeFile({
           const ref: LineRef = { file: path, line: index + 1 };
           const probesHere = probes.filter((probe) => probe.line === ref.line);
           const isRuledOut = round.wrongLines.some((wrong) => isSameLine(wrong, ref));
-          const isFoundFault = !isHunting && isSameLine(ref, fault);
+          const isFound = !isHunting && isSameLine(ref, fault);
           const isSelected =
             isHunting && selection.selected !== null && isSameLine(ref, selection.selected);
           const lineClass = [
             'code-line',
             isRuledOut && 'code-line--ruled-out',
-            isFoundFault && 'code-line--fault',
+            isFound && 'code-line--found',
             isSelected && 'code-line--selected',
           ]
             .filter(Boolean)
@@ -74,6 +74,7 @@ export function CodeFile({
                 text={text}
                 colored={colored?.[index]}
                 className={lineClass}
+                verdict={isFound ? 'found' : isRuledOut ? 'ruled-out' : undefined}
                 canSelect={isHunting && !isRuledOut && canBeCause(text)}
                 isSelected={isSelected}
                 onSelect={(button, isByKeyboard) =>
@@ -88,11 +89,15 @@ export function CodeFile({
   );
 }
 
+/** What the marking on a line says to a screen reader. */
+const spokenVerdicts = { found: 'The line you found: ', 'ruled-out': 'Ruled out: ' } as const;
+
 interface LineContentProps {
   number: number;
   text: string;
   colored: ColoredLine | undefined;
   className: string;
+  verdict: keyof typeof spokenVerdicts | undefined;
   canSelect: boolean;
   isSelected: boolean;
   onSelect: (button: HTMLButtonElement, isByKeyboard: boolean) => void;
@@ -103,13 +108,18 @@ function LineContent({
   text,
   colored,
   className,
+  verdict,
   canSelect,
   isSelected,
   onSelect,
 }: LineContentProps) {
   const content = (
     <>
-      <span className="code-line__number" aria-hidden="true">
+      {verdict && <span className="visually-hidden">{spokenVerdicts[verdict]}</span>}
+      <span
+        className={`code-line__number${verdict === 'found' ? ' found-line-number' : ''}`}
+        aria-hidden="true"
+      >
         {number}
       </span>{' '}
       <code className="code-line__text">

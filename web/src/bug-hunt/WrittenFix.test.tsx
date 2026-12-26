@@ -79,6 +79,7 @@ describe('Writing your own fix', () => {
       'aria-selected',
       'true',
     );
+    expect(screen.getByText('That’s the line. Now fix it.')).toHaveClass('right-answer');
     expect(await editorText()).toContain('class LruCache');
     expect(container.querySelector('.cm-marked-line')).toHaveTextContent(
       'return this.entries.get(key);',
