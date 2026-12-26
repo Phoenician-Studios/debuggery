@@ -31,9 +31,13 @@ export function CodeEvidence({
     <>
       <p className="evidence__about">
         The code that’s live right now.{' '}
-        {isHunting
-          ? 'One line in it causes this.'
-          : `The cause is on line ${fault.line} of ${fault.file}.`}
+        {isHunting ? (
+          'One line in it causes this.'
+        ) : (
+          <span className="right-answer">
+            The cause is on line {fault.line} of {fault.file}.
+          </span>
+        )}
       </p>
       <div className="file-picker" role="group" aria-label="Files">
         {files.map(({ path }) => (

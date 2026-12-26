@@ -140,8 +140,10 @@ describe('a code review', () => {
     const results = screen.getByRole('region', { name: 'How it went' });
     expect(results).toHaveTextContent('You requested changes, and so would we');
     expect(results).toHaveTextContent('Your score: 62 of 100.');
-    expect(screen.getByText(/^You found it: /)).toBeInTheDocument();
-    expect(screen.getByText(/^You saw it, and we’d call it security/)).toBeInTheDocument();
+    expect(screen.getByText(/^You found it: /)).toHaveClass('right-answer');
+    expect(screen.getByText(/^You saw it, and we’d call it security/)).not.toHaveClass(
+      'right-answer',
+    );
     expect(screen.getByText('Worth a second look, but this one is right.')).toBeInTheDocument();
     expect(screen.getAllByText('You didn’t mention this.')).toHaveLength(1);
     expect(screen.getByText('You didn’t mention this, and that’s fine.')).toBeInTheDocument();
