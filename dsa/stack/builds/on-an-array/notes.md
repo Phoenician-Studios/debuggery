@@ -1,4 +1,4 @@
-A dynamic array is already fast at its end, so the end is the top of the stack. With the top at position 0, every push would have to move all the other items. The array has to grow from time to time, so a push is O(1) [amortized](/#/big-o/average-and-worst).
+A dynamic array is already fast at its end, so the end is the top of the stack. With the top at position 0, every push would have to move all the other items. The array has to grow from time to time, so a push is O(1) [amortized](/big-o/average-and-worst).
 
 The class adds very little code. What it adds is a restriction: the code that uses the stack can't change anything below the top.
 

@@ -17,6 +17,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(n) at worst, for the sets of keys and the calls that are still open. How many are open depends on how deep the objects are nested. The result is only true or false.
 - **The follow-up:** The function would call itself forever and overflow the stack. Remember the pairs you're already comparing, and don't go into them again. Form data that came as JSON can't contain itself, so this solution leaves it out.
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

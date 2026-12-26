@@ -13,6 +13,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(u) for the counts and the list that gets sorted. The result is only `limit` long.
 - **The follow-up:** Keep the best `limit` tags in a min-heap, and don't sort the rest. With k for `limit`, that's O(n + u log k). The counts still take O(u) space.
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

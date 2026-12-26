@@ -17,6 +17,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(a + v). The list of answers takes a, and `options` holds v numbers for a moment on every step. Keeping only the smallest one so far would do without the second list. The result is one number.
 - **The follow-up:** No. A step only looks back as far as the largest voucher, so that many answers are enough. If you also want to know which vouchers to use, keep one choice for each amount, and that takes O(a) space again.
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

@@ -119,4 +119,4 @@ false
 true
 ```
 
-[Arrays in TypeScript](/#/dsa/dynamic-array/typescript) shows how an array grows, and what each operation costs.
+[Arrays in TypeScript](/dsa/dynamic-array#typescript) shows how an array grows, and what each operation costs.

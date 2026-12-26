@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { hydrateRoot, type HydrationOptions } from 'react-dom/client';
 import { App } from './App.tsx';
 import { loadPageFile } from './loadPageFile.ts';
+import { openBuiltPage } from './openBuiltPage.ts';
 
 /**
  * Brings a page that the build wrote to life. The text is there from the start, so it stays if the
@@ -9,14 +10,11 @@ import { loadPageFile } from './loadPageFile.ts';
  */
 export async function takeOver(
   root: HTMLElement,
-  lessonId: string,
+  address: string,
   options?: HydrationOptions,
 ): Promise<void> {
   try {
-    const builtPage = await loadPageFile(`lesson.${lessonId}`, async () => {
-      const { openBuiltLesson } = await import('./lessons/openBuiltLesson.tsx');
-      return openBuiltLesson(lessonId);
-    });
+    const builtPage = await loadPageFile(address, () => openBuiltPage(address));
     hydrateRoot(
       root,
       <StrictMode>

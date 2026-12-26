@@ -13,6 +13,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(n) at worst, when the text is nothing but openers. The result is one number.
 - **The follow-up:** Yes, O(1). Count the open brackets, and remember where the count last left 0. That's the position to report if the count never gets back to 0.
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

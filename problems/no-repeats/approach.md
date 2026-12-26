@@ -15,6 +15,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(k), where k is the longest stretch without a repeat. The Set never holds more than the window. If no song repeats, that's O(n). The result is one number.
 - **The follow-up:** Yes, if a Map remembers where each song was last played. The time is still O(n). The space grows to one entry for each different song, because songs that left the window stay in the Map.
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

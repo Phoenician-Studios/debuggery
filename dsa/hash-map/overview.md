@@ -10,6 +10,6 @@ Two keys can end up in the same slot, which is called a collision. That's normal
 - **The map has to grow before it's full.** The number of entries divided by the number of slots is called the load factor. When it passes a limit, often three quarters, the map creates more slots, usually twice as many. The slot of a key depends on how many slots there are, so every entry has to be put in again, and about half of them end up in a different slot. That makes this one add O(n).
 - **Equal keys need equal hashes.** The opposite isn't true: two different keys can have the same hash. So after finding the slot, the map still compares the keys themselves.
 - **Don't change a key while it's in the map.** Its hash changes with it, so the map looks in a different slot and doesn't find the entry.
-- **The keys aren't sorted.** To find the smallest one, or all keys between two values, you have to look at every key. A [balanced search tree](/#/dsa/binary-search-tree) keeps them in order.
+- **The keys aren't sorted.** To find the smallest one, or all keys between two values, you have to look at every key. A [balanced search tree](/dsa/binary-search-tree) keeps them in order.
 - **A hash map often turns O(n²) into O(n).** When a loop asks "have I seen this before?" by searching the whole list, let it ask a hash map instead. The map needs memory for every key.
 - **A set is a hash map without the values.** Use it when all you need to know is whether a key is there.

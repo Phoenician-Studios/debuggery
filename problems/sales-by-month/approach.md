@@ -17,6 +17,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(s + p × m). The table is the result and has a cell for every product and month. The Maps and the list of months grow with the sales.
 - **The follow-up:** Most cells are then 0, and p × m can be far larger than s. Returning only the amounts that exist keeps the space at O(s), and the page can show a 0 where there's nothing.
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

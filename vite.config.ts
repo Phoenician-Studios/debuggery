@@ -49,7 +49,7 @@ export default defineConfig({
   build: {
     outDir: '../dist',
     emptyOutDir: true,
-    // Says which files a lesson's page needs. tools/lesson-pages reads it, then deletes it.
+    // Says which files a page needs. tools/pages reads it, then deletes it.
     manifest: true,
     // Small font files would go inside the stylesheet, and be downloaded even when nothing uses them.
     assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined),

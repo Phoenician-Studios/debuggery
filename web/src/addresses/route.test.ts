@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { addressOf, routeAt, type PageRoute } from './route.ts';
+import { returnAddressSchema } from '../../../shared/returnAddress.ts';
+import { addressOf, movedTo, routeAt, type PageRoute } from './route.ts';
 
 /** Every kind of page, at the address we link to. */
 const pages: [address: string, route: PageRoute][] = [
@@ -34,9 +35,9 @@ const pages: [address: string, route: PageRoute][] = [
   ['/lessons/java-arrays', { screen: 'lesson', lessonId: 'java-arrays' }],
   ['/#/dsa', { screen: 'topics', subject: 'dsa' }],
   ['/#/big-o/java', { screen: 'topics', subject: 'big-o', language: 'java' }],
-  ['/#/dsa/hash-map', { screen: 'topic', subject: 'dsa', topicId: 'hash-map' }],
+  ['/dsa/hash-map', { screen: 'topic', subject: 'dsa', topicId: 'hash-map' }],
   [
-    '/#/big-o/memory/python',
+    '/big-o/memory#python',
     { screen: 'topic', subject: 'big-o', topicId: 'memory', language: 'python' },
   ],
   ['/#/progress', { screen: 'progress' }],
@@ -54,14 +55,38 @@ it.each(pages)('links to %s', (address, route) => {
   expect(addressOf(route)).toBe(address);
 });
 
+it.each(pages)('can come back to %s after signing in', (address) => {
+  expect(returnAddressSchema.safeParse(address).data).toBe(address);
+});
+
 it.each([
   ['/', { screen: 'home' }],
   ['/#/bugs?language=java', { screen: 'list' }],
   ['/#/lessons', { screen: 'learn' }],
   ['/#/lessons/java-arrays', { screen: 'lesson', lessonId: 'java-arrays' }],
+  ['/#/dsa/hash-map', { screen: 'topic', subject: 'dsa', topicId: 'hash-map' }],
+  [
+    '/#/big-o/memory/python',
+    { screen: 'topic', subject: 'big-o', topicId: 'memory', language: 'python' },
+  ],
 ])('finds the same page at %s too', (address, route) => {
   expect(routeAt(address)).toEqual(route);
 });
+
+it.each([
+  ['/#/lessons/java-arrays', '/lessons/java-arrays'],
+  ['/#/dsa/hash-map', '/dsa/hash-map'],
+  ['/#/big-o/memory/python', '/big-o/memory#python'],
+])('sends %s on to %s, where the page is now', (address, now) => {
+  expect(movedTo(address)).toBe(now);
+});
+
+it.each([...pages.map(([address]) => address), '/', '/#/lessons', '/#/nowhere'])(
+  'stays at %s',
+  (address) => {
+    expect(movedTo(address)).toBeNull();
+  },
+);
 
 it.each([
   '/#/somewhere-else',
@@ -76,6 +101,8 @@ it.each([
   '/#/lessons/track/cobol/chance',
   '/#/dsa/hash-map/java/more',
   '/#/feedbacks',
+  '/dsa/hash-map/java',
+  '/dsa',
   '/lessons/track/java',
   '/problems/two-things',
   '//elsewhere.example',
@@ -85,6 +112,7 @@ it.each([
 
 it.each([
   ['/#/dsa/hash-map/cobol', { screen: 'topic', subject: 'dsa', topicId: 'hash-map' }],
+  ['/dsa/hash-map#main', { screen: 'topic', subject: 'dsa', topicId: 'hash-map' }],
   ['/#/feedback/<script>', { screen: 'feedback', page: null }],
 ])('leaves out the part of %s that means nothing', (address, route) => {
   expect(routeAt(address)).toEqual(route);

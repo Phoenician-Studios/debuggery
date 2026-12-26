@@ -31,7 +31,7 @@ test('offers both ways to sign in from a dialog that works with the keyboard', a
   await expect(opener).toBeFocused();
 });
 
-for (const address of ['/#/bugs?language=java', '/lessons/java-arrays']) {
+for (const address of ['/#/bugs?language=java', '/lessons/java-arrays', '/dsa/stack#java']) {
   test(`comes back to ${address}, and says so when signing in didn’t work`, async ({ page }) => {
     await offerBothWays(page);
     await page.goto(address);

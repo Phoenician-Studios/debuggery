@@ -86,7 +86,7 @@ The search on the Learn page looks through titles, summaries and `terms`. Titles
 
 ## Data structures and algorithms
 
-Each page at `#/dsa` explains one data structure or algorithm, shows how to write it in more than one way, and can switch between TypeScript, Java and Python. [ADR 0010](docs/adr/0010-one-page-per-structure-three-languages.md) explains the choices behind it. The pages about Big O at `#/big-o` use the same format, and come first.
+Each page at `/dsa/<id>` explains one data structure or algorithm, shows how to write it in more than one way, and can switch between TypeScript, Java and Python. [ADR 0010](docs/adr/0010-one-page-per-structure-three-languages.md) explains the choices behind it. The pages about Big O at `/big-o/<id>` use the same format, and come first in the list. The language goes after a `#`, as in `/dsa/stack#java`.
 
 A page lives in `dsa/<id>/`:
 
@@ -126,7 +126,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Record or check every incident     | `pnpm incidents:record`, `pnpm incidents:check`                 |
 | Record or check every code review  | `pnpm reviews:record`, `pnpm reviews:check`                     |
 
-`pnpm build` also writes a page for each Lesson, at `/lessons/<id>`, and the sitemap that lists them (`tools/lesson-pages/`). Search engines and people without scripts get the text from there, and the app takes over once it has loaded ([ADR 0037](docs/adr/0037-lessons-have-pages-of-their-own.md)). `pnpm dev` doesn't write them, so try those pages with `pnpm preview:api`.
+`pnpm build` also writes a page for each Lesson at `/lessons/<id>`, for each data structure and algorithm at `/dsa/<id>`, and for each topic about Big O at `/big-o/<id>`, with a sitemap that lists them (`tools/pages/`). Search engines and people without scripts get the text from there, and the app takes over once it has loaded ([ADR 0037](docs/adr/0037-lessons-have-pages-of-their-own.md), [0047](docs/adr/0047-one-module-for-addresses-and-pages-for-topics.md)). `pnpm dev` doesn't write them, so try those pages with `pnpm preview:api`.
 
 The other pages are behind `#/`. `web/public/_redirects` leads plain addresses such as `/problems` to them, so add a line there for a new section. Any other address answers 404 with `404.html`, which the same build step writes ([ADR 0046](docs/adr/0046-plain-addresses-and-real-404s.md)).
 

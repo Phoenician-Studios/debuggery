@@ -5,7 +5,7 @@ At work, you'll nearly always use the sort of your language, which has been tune
 ## When to sort
 
 - Sorting first often makes the real question easy. Afterwards, duplicates are next to each other, and so are ranges that overlap and values that are close.
-- If you only need the smallest item or the ten largest, don't sort. A single pass or a [heap](/#/dsa/heap) is cheaper.
+- If you only need the smallest item or the ten largest, don't sort. A single pass or a [heap](/dsa/heap) is cheaper.
 - If the values are small whole numbers, such as ages or ratings, count them. The third build shows how.
 
 ## What matters most

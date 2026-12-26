@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { addressOf, routeAt } from './route.ts';
 
 function subscribe(onChange: () => void): () => void {
   window.addEventListener('hashchange', onChange);
@@ -14,8 +15,13 @@ const slashAtTheEnd = /^([^?]*[^?#])\/(?=\?|$)/;
  */
 export function currentAddress(): string {
   const { pathname, hash } = window.location;
-  const address = pathname === '/' || /^#\//.test(hash) ? `/${hash}` : pathname;
-  return address.replace(slashAtTheEnd, '$1');
+  const behindHash = `/${hash}`;
+  if (pathname === '/' || behindHash.startsWith('/#/'))
+    return behindHash.replace(slashAtTheEnd, '$1');
+  const page = pathname.replace(slashAtTheEnd, '$1');
+  // What follows a `#` counts when it says something about the page, and most of the time it doesn't.
+  const route = routeAt(page + hash);
+  return route.screen === 'lost' ? page : addressOf(route);
 }
 
 /** The current address, kept up to date. A page that the build writes gives its own to start from. */

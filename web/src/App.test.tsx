@@ -142,7 +142,6 @@ describe('App', () => {
     ],
     ['/#/interviews/news-feed', 'Design a news feed'],
     ['/#/lessons/track/java', 'Java'],
-    ['/#/dsa/hash-map/java', 'Hash maps'],
     ['/#/big-o', 'Big O in TypeScript'],
     ['/#/feedback', 'Feedback'],
   ])('opens what’s at %s', async (address, heading) => {
@@ -265,6 +264,16 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Generics' })).toBeInTheDocument();
     await waitFor(() =>
       expect(document.title).toBe('Generics · JavaScript and TypeScript · Debuggery'),
+    );
+  });
+
+  it('opens a topic at its own address, in the language that names', async () => {
+    window.history.replaceState(null, '', '/dsa/hash-map#java');
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Hash maps' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Java/ })).toBeChecked();
+    await waitFor(() =>
+      expect(document.title).toBe('Hash maps · Data structures and algorithms · Debuggery'),
     );
   });
 

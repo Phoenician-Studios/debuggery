@@ -70,11 +70,13 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/lessons/track/*/*', (track, stage) => trackRoute(track, stage)],
   ['/lessons/*', (lessonId) => ({ screen: 'lesson', lessonId })],
   ['/#/dsa', () => ({ screen: 'topics', subject: 'dsa' })],
-  ['/#/dsa/*', (id) => topicRoute('dsa', id)],
-  ['/#/dsa/*/*', (id, language) => topicRoute('dsa', id, language)],
+  ['/#/dsa/*', (language) => topicsRoute('dsa', language)],
+  ['/dsa/*', (id) => topicRoute('dsa', id)],
+  ['/dsa/*#*', (id, language) => topicRoute('dsa', id, language)],
   ['/#/big-o', () => ({ screen: 'topics', subject: 'big-o' })],
-  ['/#/big-o/*', (id) => topicRoute('big-o', id)],
-  ['/#/big-o/*/*', (id, language) => topicRoute('big-o', id, language)],
+  ['/#/big-o/*', (language) => topicsRoute('big-o', language)],
+  ['/big-o/*', (id) => topicRoute('big-o', id)],
+  ['/big-o/*#*', (id, language) => topicRoute('big-o', id, language)],
   ['/#/progress', () => ({ screen: 'progress' })],
   ['/#/account', () => ({ screen: 'account' })],
   ['/#/privacy', () => ({ screen: 'privacy' })],
@@ -83,6 +85,8 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   // Pages that have moved. Links to where they were are still around.
   ['/#/lessons', () => ({ screen: 'learn' })],
   ['/#/lessons/*', (lessonId) => ({ screen: 'lesson', lessonId })],
+  ['/#/dsa/*/*', (id, language) => topicRoute('dsa', id, language)],
+  ['/#/big-o/*/*', (id, language) => topicRoute('big-o', id, language)],
 ];
 
 function questionRoute(kind: string, id: string, plan?: { isInPlan: true }): Route {
@@ -95,19 +99,27 @@ function trackRoute(trackId: string, stage?: string): Route {
   return track ? { screen: 'track', track, stage } : lost;
 }
 
+/** The list in a language. Its place in the address is where a topic used to be. */
+function topicsRoute(subject: SubjectId, languageOrTopicId: string): Route {
+  const { data: language } = languageIdSchema.safeParse(languageOrTopicId);
+  return language
+    ? { screen: 'topics', subject, language }
+    : topicRoute(subject, languageOrTopicId);
+}
+
 function topicRoute(subject: SubjectId, id: string, languageId?: string): Route {
-  const { data: listLanguage } = languageIdSchema.safeParse(id);
-  if (listLanguage) return { screen: 'topics', subject, language: listLanguage };
   const { data: language } = languageIdSchema.safeParse(languageId);
   return { screen: 'topic', subject, topicId: id, language };
 }
 
 const validId = /^[a-z0-9-]+$/;
+/** In brackets, so that splitting keeps them, and `/dsa/queue/java` isn't `/dsa/queue#java`. */
+const separators = /([/#])/;
 
 /** The ids where a shape has its stars, or null when the address doesn't fit it. */
 function idsIn(address: string, shape: string): string[] | null {
-  const steps = address.split('/');
-  const shapeSteps = shape.split('/');
+  const steps = address.split(separators);
+  const shapeSteps = shape.split(separators);
   if (steps.length !== shapeSteps.length) return null;
   const fits = steps.every((step, at) =>
     shapeSteps[at] === '*' ? validId.test(step) : shapeSteps[at] === step,
@@ -163,8 +175,10 @@ export function addressOf(route: PageRoute): string {
       return `/lessons/${route.lessonId}`;
     case 'topics':
       return joined('/#', route.subject, route.language);
-    case 'topic':
-      return joined('/#', route.subject, route.topicId, route.language);
+    case 'topic': {
+      const page = `/${route.subject}/${route.topicId}`;
+      return route.language ? `${page}#${route.language}` : page;
+    }
     case 'feedback':
       return `${feedbackAddress}${route.page ?? ''}`;
     case 'admin':
@@ -179,6 +193,16 @@ export function addressOf(route: PageRoute): string {
       return `/#/${route.screen}`;
   }
 }
+
+/** Where a page behind the `#` is now, if the build writes it these days. Null when it's still there. */
+export function movedTo(address: string): string | null {
+  const route = routeAt(address);
+  if (route.screen === 'lost' || !isBehindHash(address)) return null;
+  const now = addressOf(route);
+  return isBehindHash(now) ? null : now;
+}
+
+const isBehindHash = (address: string) => address.startsWith('/#');
 
 function joined(...steps: (string | undefined)[]): string {
   return steps.filter((step) => step !== undefined).join('/');

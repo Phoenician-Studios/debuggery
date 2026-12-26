@@ -13,6 +13,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(n), because the batches hold every item. That's the result itself, and beside it there are only a few variables. Interviewers differ on whether the result counts, so say which you mean.
 - **The follow-up:** Yes, with a generator that yields one batch at a time. Then only one batch is in memory, which is O(`size`).
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

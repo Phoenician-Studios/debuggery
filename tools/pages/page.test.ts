@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { definitionIn, writeLostPage, writePage, writeSitemap } from './page.ts';
 
 const page = {
-  lessonId: 'java-boxes',
   address: '/lessons/java-boxes',
   title: 'Boxes <T> & more · Java · Debuggery',
   description: 'A "box" costs $1.',
@@ -44,7 +43,7 @@ describe('writePage', () => {
 
   it('puts the page where the app looks for it, in place of the waiting header', () => {
     expect(html).toContain(
-      '<div id="root" data-lesson="java-boxes"><main>Costs $& a box</main></div>',
+      '<div id="root" data-page="/lessons/java-boxes"><main>Costs $& a box</main></div>',
     );
     expect(html).not.toContain('site-header--waiting');
     expect(html).not.toContain('needs JavaScript');
@@ -74,7 +73,7 @@ describe('definitionIn', () => {
     expect(definitionIn(html)).toBe("A map in List<T> isn't &lt;.");
   });
 
-  it('refuses a lesson without one', () => {
+  it('refuses a page without one', () => {
     expect(() => definitionIn('<h2>Boxes</h2>')).toThrow('open with its definition');
   });
 });

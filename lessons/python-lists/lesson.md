@@ -146,7 +146,7 @@ A tuple with one item needs a comma, as in `(3,)`. Without it, `(3)` is just the
 
 Adding or removing at the end and reading by position take the same time however long the list is. `insert(0, …)` and `pop(0)` get slower as it grows, because Python has to move every other item. `in` gets slower too, because it looks at the items one by one.
 
-So use a `collections.deque` when you take items from the front, as in a queue, and a `set` when you often ask whether something is in there. [Arrays in Python](/#/dsa/dynamic-array/python) shows how a list grows.
+So use a `collections.deque` when you take items from the front, as in a queue, and a `set` when you often ask whether something is in there. [Arrays in Python](/dsa/dynamic-array#python) shows how a list grows.
 
 ## Explain it
 

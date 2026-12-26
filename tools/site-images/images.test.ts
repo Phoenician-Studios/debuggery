@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { sampleBug } from '../../web/src/landing/sampleBug.ts';
-import { siteUrl } from '../lesson-pages/page.ts';
+import { siteUrl } from '../pages/page.ts';
 import { sizeOf } from './sizeOf.ts';
 
 const read = (path: string) => readFileSync(path, 'utf8');

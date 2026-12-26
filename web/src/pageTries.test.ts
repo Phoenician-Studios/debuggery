@@ -58,7 +58,8 @@ describe('a page without its main script', () => {
   });
 
   it("leaves a lesson's text alone, and only says so at the end", () => {
-    const page = '<div id="root" data-lesson="arrays"><main>An array holds values.</main></div>';
+    const page =
+      '<div id="root" data-page="/lessons/arrays"><main>An array holds values.</main></div>';
     for (let attempt = 0; attempt < 3; attempt += 1) {
       openPageMissing('module', mainScript, page);
       vi.runAllTimers();

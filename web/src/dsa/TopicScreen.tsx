@@ -1,4 +1,4 @@
-import { use, useRef, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { Contents } from '../contents/Contents.tsx';
 import { sectionHeadingId } from '../contents/sections.ts';
@@ -11,7 +11,6 @@ import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { StepPlayer } from '../steps/StepPlayer.tsx';
 import { topics } from './catalog.ts';
-import { openTopicContent, type LoadContent } from './openTopicContent.ts';
 import { CostTable } from './CostTable.tsx';
 import { drawings } from './drawings/drawings.ts';
 import { GrowthChart, growthChartTitle } from './growth/GrowthChart.tsx';
@@ -19,34 +18,36 @@ import { LanguageExample } from './LanguageExample.tsx';
 import { findLanguage, type LanguageId } from './languages.ts';
 import { LanguageSwitch } from './LanguageSwitch.tsx';
 import { subjectOf } from './subjects.ts';
-import type { TopicKind, TopicSpec } from './topic.ts';
+import type { TopicContent, TopicKind, TopicSpec } from './topic.ts';
 import { useKeepPlace } from './useKeepPlace.ts';
+import { useLanguageChoice } from './useLanguageChoice.ts';
 
 interface TopicScreenProps {
   topic: TopicSpec;
-  language: LanguageId;
+  content: TopicContent;
+  /** The one the address names. Without it, the page opens in the one the reader chose last. */
+  language: LanguageId | undefined;
   store: KeyValueStore;
-  onLanguageChange: (language: LanguageId) => void;
   startRun?: StartRun | undefined;
-  loadContent?: LoadContent | undefined;
 }
 
 export default function TopicScreen({
   topic,
-  language,
+  content: { overviewHtml, builds, languageNotes, explainHtml },
+  language: namedLanguage,
   store,
-  onLanguageChange,
   startRun,
-  loadContent = openTopicContent,
 }: TopicScreenProps) {
-  const { overviewHtml, builds, languageNotes, explainHtml } = use(loadContent(topic.id));
-  const headingRef = usePageHeading();
+  const subject = subjectOf(topic.kind);
+  const headingRef = usePageHeading(subject.title);
+  const [language, chooseLanguage] = useLanguageChoice(store, namedLanguage, (chosen) =>
+    topicHref(topic, chosen),
+  );
   const pageRef = useRef<HTMLElement>(null);
   const rememberPlace = useKeepPlace(pageRef, language);
   const next = topics[topics.indexOf(topic) + 1];
   const { name, version } = findLanguage(language);
   const inLanguage = `In ${name} ${version}`;
-  const subject = subjectOf(topic.kind);
   const buildsTitle = `${countWords[builds.length] ?? builds.length} ${buildsNoun[topic.kind]}`;
   const drawing = drawings[topic.id];
   const hasCosts = topic.costs.length > 0;
@@ -54,7 +55,7 @@ export default function TopicScreen({
 
   const changeLanguage = (chosen: LanguageId) => {
     rememberPlace();
-    onLanguageChange(chosen);
+    chooseLanguage(chosen);
   };
 
   return (

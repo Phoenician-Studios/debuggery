@@ -17,6 +17,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(k) states: at most `limit` in the past and the future together, and the current one.
 - **The follow-up:** Store what each change did and how to reverse it, and not a full copy of the state. Then the space depends on the size of the changes.
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>
