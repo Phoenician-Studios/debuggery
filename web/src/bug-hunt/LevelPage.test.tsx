@@ -7,6 +7,7 @@ import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
+import { inMemoryStore } from './progress.ts';
 import { LevelPage } from './LevelPage.tsx';
 
 vi.mock('../levels/loadRecording.ts', { spy: true });
@@ -22,6 +23,7 @@ function renderLevel() {
       onScoredChange={() => undefined}
       level={level}
       next={null}
+      store={inMemoryStore()}
       onAction={() => undefined}
       onSolved={() => undefined}
     />,

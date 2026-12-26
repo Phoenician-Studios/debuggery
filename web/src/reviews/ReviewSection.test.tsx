@@ -151,6 +151,7 @@ describe('a code review', () => {
     expect(screen.getAllByText('You didn’t mention this.')).toHaveLength(1);
     expect(screen.getByText('You didn’t mention this, and that’s fine.')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: lines.dueDate })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Next code review: / })).toBeInTheDocument();
     expect(loadBestScores(store)[loan.id]).toBe(62);
     expect(
       await screen.findByRole('heading', { name: /^The lessons? behind it$/ }, { timeout: 5_000 }),

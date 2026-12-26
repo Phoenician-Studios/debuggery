@@ -160,6 +160,7 @@ export function BugHunt({
         key={level.id}
         level={level}
         next={nextStop(chart, bestScores, level.id)}
+        store={store}
         startsScored={isScored}
         offersScore={offersScore(isScored, bestScores)}
         onScoredChange={chooseIsScored}

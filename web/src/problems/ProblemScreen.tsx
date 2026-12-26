@@ -1,12 +1,15 @@
 import { Workspace } from '../workspace/Workspace.tsx';
 import { useState } from 'react';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { countSolve, countStart } from '../play-counts/countPlay.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { CodeViewer } from '../code/CodeViewer.tsx';
 import { colorCode } from '../editor/colorCode.ts';
 import { EditorWhenLoaded } from '../editor/EditorWhenLoaded.tsx';
 import { lessonsIn } from '../lessons/catalog.ts';
+import { LessonLinks } from '../lessons/LessonLinks.tsx';
+import { NextStep } from '../next-step/NextStep.tsx';
+import { SaveInvitation } from '../next-step/SaveInvitation.tsx';
 import { getsThePhrase } from '../miss/miss.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { problemHref } from '../addresses/hrefs.ts';
@@ -20,7 +23,7 @@ import { useTypeErrors, type StartTypeChecker } from '../typecheck/useTypeErrors
 import { useControlStyle, useIsTakenOver } from '../useIsTakenOver.ts';
 import { pageKind, problems } from './catalog.ts';
 import { Hints } from './Hints.tsx';
-import { describeConcepts, lessonsBefore } from './ideas.ts';
+import { describeConcepts, lessonsBefore, lessonsBehind } from './ideas.ts';
 import { LessonNames } from './LessonNames.tsx';
 import { loadDraft, loadSolved, saveDraft, saveSolved } from './notebook.ts';
 import { nextStep } from './nextStep.ts';
@@ -32,7 +35,7 @@ import { whereToGo } from './whereToGo.ts';
 
 export interface ProblemScreenProps {
   problem: Problem;
-  store: KeyValueStore;
+  store: ClearableStore;
   onSolved?: (() => void) | undefined;
   startRun?: StartRun | undefined;
   startTypeChecker?: StartTypeChecker | undefined;
@@ -57,6 +60,8 @@ export function ProblemScreen({
   const isSolved = result !== null && !isRunning && allPassed(result);
   const everSolved = isSolved || (isTakenOver && loadSolved(store).includes(problem.id));
   const shownCode = isTakenOver ? code : problem.starter;
+
+  const next = whereToGo(problems, [...loadSolved(store), problem.id], problem.id);
 
   function edit(newCode: string) {
     setCode(newCode);
@@ -157,7 +162,20 @@ export function ProblemScreen({
         </>
       )}
       {everSolved && <SolvedProblem problem={problem} />}
-      {isSolved && <NextProblem currentId={problem.id} solved={loadSolved(store)} />}
+      {everSolved && (
+        <NextStep
+          store={store}
+          currentId={`problem:${problem.id}`}
+          inList={next && { label: `Next: ${next.title}`, href: problemHref(next.id) }}
+          finished="That was the last one. You’ve solved every problem."
+        >
+          <LessonLinks
+            lessonIds={lessonsBehind(problem, lessonsIn('javascript')).map(({ id }) => id)}
+            store={store}
+          />
+          <SaveInvitation store={store} currentId={`problem:${problem.id}`} />
+        </NextStep>
+      )}
       <div className="problem__extras">
         <VisibleTests code={problem.visibleTest} />
         <Solution problem={problem} isSolved={everSolved} />
@@ -182,15 +200,5 @@ function LessonsBefore({ problem }: { problem: Problem }) {
     <p>
       New to this? Read <LessonNames lessons={lessons} />.
     </p>
-  );
-}
-
-function NextProblem({ currentId, solved }: { currentId: string; solved: readonly string[] }) {
-  const next = whereToGo(problems, [...solved, currentId], currentId);
-  if (!next) return <p>That was the last one. You’ve solved every problem.</p>;
-  return (
-    <a className="button" href={problemHref(next.id)}>
-      Next: {next.title} →
-    </a>
   );
 }

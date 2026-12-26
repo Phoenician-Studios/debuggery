@@ -25,7 +25,7 @@ import {
   type RoundStage,
   type RoundState,
 } from './round.ts';
-import { practicedScore } from './progress.ts';
+import { practicedScore, type ClearableStore } from './progress.ts';
 import { ScoredChoice } from './ScoredChoice.tsx';
 import { scoringRules } from './scoring.ts';
 import { useLessonLinksAhead } from '../lessons/LateLessonLinks.tsx';
@@ -39,6 +39,7 @@ export interface LevelScreenProps {
   level: Recording;
   /** Where the solved panel sends the player, or null when nothing is left. */
   next: NextStop<LevelSummary> | null;
+  store: ClearableStore;
   /** Whether the player last chose to play for a score, or to practice. */
   startsScored: boolean;
   /** Whether the player gets that choice yet. */
@@ -54,6 +55,7 @@ export interface LevelScreenProps {
 export function LevelScreen({
   level,
   next,
+  store,
   startsScored,
   offersScore,
   onScoredChange,
@@ -201,6 +203,7 @@ export function LevelScreen({
               isScored={isScored}
               isFirstBug={!hasChoice}
               next={next}
+              store={store}
               onScoredChange={onScoredChange}
             />
           )}

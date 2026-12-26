@@ -13,6 +13,7 @@ import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
+import { inMemoryStore } from './progress.ts';
 import { LevelScreen } from './LevelScreen.tsx';
 
 // These render the real editor and run the Level's real tests, which a busy machine stretches.
@@ -43,6 +44,7 @@ async function findTheBug(onLevel: Recording = level) {
       onScoredChange={() => undefined}
       level={onLevel}
       next={null}
+      store={inMemoryStore()}
       onAction={() => undefined}
       onSolved={onSolved}
       startRun={startRun}
@@ -180,6 +182,7 @@ describe('Writing your own fix', () => {
         onScoredChange={() => undefined}
         level={level}
         next={null}
+        store={inMemoryStore()}
         onAction={() => undefined}
         onSolved={onSolved}
         startRun={slowRun}

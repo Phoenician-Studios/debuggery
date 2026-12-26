@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore, type ClearableStore } from '../bug-hunt/progress.ts';
 import { designSteps } from '../system-design/designSteps.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
@@ -20,7 +20,7 @@ beforeAll(() => {
   });
 });
 
-let store: KeyValueStore;
+let store: ClearableStore;
 beforeEach(() => (store = inMemoryStore()));
 afterEach(cleanup);
 
@@ -104,6 +104,7 @@ describe('a system design interview', () => {
     const end = within(screen.getByRole('region', { name: 'Your interview' }));
     expect(end.queryByText(new RegExp(newsFeed.steps[1].points[0]?.text ?? ''))).toBeNull();
     expect(end.getAllByRole('link', { name: 'Fan-out' })).not.toHaveLength(0);
+    expect(end.getByRole('link', { name: /^Next interview: / })).toBeInTheDocument();
     expect(end.queryByRole('button', { name: 'Copy my answers' })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
   });

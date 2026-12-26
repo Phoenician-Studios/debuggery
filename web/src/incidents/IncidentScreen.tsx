@@ -8,6 +8,7 @@ import { PartHeading } from '../parts/PartHeading.tsx';
 import { Report } from '../parts/Report.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { hashString, seededRandom } from '../random.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { hasStarted, type CaseFile } from './caseFile.ts';
 import { pageKind } from './catalog.ts';
 import { ChoiceList } from './ChoiceList.tsx';
@@ -50,6 +51,7 @@ export interface IncidentScreenProps {
   incident: IncidentRecording;
   /** What the player had done when the page opened. */
   caseFile: CaseFile;
+  store: ClearableStore;
   onChange: (caseFile: CaseFile) => void;
   onStartOver: () => void;
   /** An easy bug for someone who'd rather start there, or null when they're all solved. */
@@ -64,6 +66,7 @@ type EvidenceKind = 'logs' | 'database' | 'deploys' | 'code';
 export function IncidentScreen({
   incident,
   caseFile,
+  store,
   onChange,
   onStartOver,
   easierBug,
@@ -272,6 +275,7 @@ export function IncidentScreen({
               incident={incident}
               investigation={investigation}
               notes={notes}
+              store={store}
               isNew={isNewStage}
             />
           )}

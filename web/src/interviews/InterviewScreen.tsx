@@ -1,6 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { interviewPracticeHref, lessonHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { designStepsLessonId, findDesignStep } from '../system-design/designSteps.ts';
@@ -23,7 +23,7 @@ import './interviews.css';
 
 interface InterviewScreenProps {
   interview: Interview;
-  store: KeyValueStore;
+  store: ClearableStore;
 }
 
 /** One open question, answered a design step at a time. */
@@ -96,7 +96,9 @@ export function InterviewScreen({ interview, store }: InterviewScreenProps) {
           </FoldingStep>
         );
       })}
-      {finished && <InterviewEnd interview={interview} answers={answers} headingRef={endRef} />}
+      {finished && (
+        <InterviewEnd interview={interview} answers={answers} store={store} headingRef={endRef} />
+      )}
       {isStarted(answers) && <StartAgain onStartAgain={startAgain} />}
     </div>
   );

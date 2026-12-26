@@ -5,6 +5,11 @@ import { DiffView } from '../code/DiffView.tsx';
 import { LateLessonLinks } from '../lessons/LateLessonLinks.tsx';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { Prose } from '../parts/Prose.tsx';
+import { loadBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
+import { nextInList } from '../next-step/nextInList.ts';
+import { NextStep } from '../next-step/NextStep.tsx';
+import { SaveInvitation } from '../next-step/SaveInvitation.tsx';
+import { incidents } from './catalog.ts';
 import { LabLink } from './LabLink.tsx';
 import { currentScore, type Investigation } from './investigation.ts';
 import { clockTime, groupByDay } from './moments.ts';
@@ -23,12 +28,13 @@ interface DebriefProps {
   investigation: Investigation;
   /** What the player wrote down along the way. */
   notes: string;
+  store: ClearableStore;
   /** Whether it was resolved just now, and not on an earlier visit. */
   isNew: boolean;
 }
 
 /** What a team would write down afterwards: what happened, the fix, and what to change. */
-export function Debrief({ incident, investigation, notes, isNew }: DebriefProps) {
+export function Debrief({ incident, investigation, notes, store, isNew }: DebriefProps) {
   const { moves, preventionId } = investigation;
   const score = currentScore(investigation);
   const days = groupByDay(incident.timeline);
@@ -38,6 +44,8 @@ export function Debrief({ incident, investigation, notes, isNew }: DebriefProps)
   const isShown = ({ id, worth }: Prevention) => worth === 'best' || id === preventionId;
   const shown = preventions.filter(isShown);
   const others = preventions.filter((prevention) => !isShown(prevention));
+  const scores = loadBestScores(store);
+  const next = nextInList(incidents, incident.id, (id) => scores[id] !== undefined);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -112,8 +120,16 @@ export function Debrief({ incident, investigation, notes, isNew }: DebriefProps)
       <Prose>{incident.bestPractice}</Prose>
       <p className="debrief__topics">Topics: {incident.topics.join(', ')}.</p>
 
-      <LateLessonLinks lessonIds={incident.lessons} />
-      {incident.lab && <LabLink id={incident.lab} />}
+      <NextStep
+        store={store}
+        currentId={`incident:${incident.id}`}
+        inList={next && { label: `Next incident: ${next.title}`, href: incidentHref(next.id) }}
+        finished="You’ve resolved every incident."
+      >
+        <LateLessonLinks lessonIds={incident.lessons} />
+        {incident.lab && <LabLink id={incident.lab} />}
+        <SaveInvitation store={store} currentId={`incident:${incident.id}`} />
+      </NextStep>
 
       <CopyableText
         text={buildShareText({
