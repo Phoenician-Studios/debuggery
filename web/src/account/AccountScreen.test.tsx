@@ -12,6 +12,7 @@ const signedOut: ScreenAccount = {
   session: { signInWith: ['github'], player: null },
   saveStatus: 'saved',
   signOut: async () => true,
+  signOutEverywhere: async () => true,
   deleteAccount: async () => true,
 };
 const mira = {
@@ -68,6 +69,23 @@ describe('AccountScreen', () => {
 
     expect(await screen.findByText(/^Signing out didn’t work\./)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled();
+  });
+
+  it('signs out everywhere', async () => {
+    const user = userEvent.setup();
+    const signOutEverywhere = vi.fn(async () => true);
+    const { container, rerender } = render(
+      <AccountScreen account={{ ...signedIn, signOutEverywhere }} />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Sign out everywhere' }));
+    rerender(<AccountScreen account={signedOut} />);
+
+    const message = await screen.findByText(/^You’re signed out everywhere\./);
+    expect(message).not.toHaveClass('visually-hidden');
+    expect(message).toHaveFocus();
+    expect(signOutEverywhere).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('button', { name: 'Sign out everywhere' })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
   });
 
   it('deletes the account once the player confirms', async () => {

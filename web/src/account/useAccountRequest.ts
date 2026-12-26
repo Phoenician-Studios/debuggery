@@ -13,6 +13,12 @@ export const signOutOutcome: Outcome = {
   failed: { text: 'Signing out didn’t work. Check your connection and try again.' },
 };
 
+export const signOutEverywhereOutcome: Outcome = {
+  // Nothing on this page shows what happened in the other browsers.
+  done: { text: 'You’re signed out everywhere. Your progress is still in this browser.' },
+  failed: signOutOutcome.failed,
+};
+
 export const deleteOutcome: Outcome = {
   done: { text: 'Your account is deleted. Your progress is still in this browser.' },
   failed: { text: 'We couldn’t delete your account. Check your connection and try again.' },

@@ -215,3 +215,21 @@ test('signs out from the menu in the header, which works with the keyboard', asy
   await expect(page.getByRole('button', { name: 'Mark as read' })).toBeVisible();
   await expect(opener).toHaveCount(0);
 });
+
+test('signs out everywhere, and keeps the account', async ({ page, otherPage, db, playerId }) => {
+  const signedInAs = { name: /^Signed in as/ };
+  for (const browser of [page, otherPage]) {
+    await signIn(browser.context(), db, playerId);
+    await browser.goto('/#/account');
+    await expect(browser.getByRole('button', signedInAs)).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Sign out everywhere' }).click();
+  await expect(page.getByText(/^You’re signed out everywhere\./)).toBeFocused();
+
+  const session = otherPage.waitForResponse('/api/session');
+  await otherPage.reload();
+  expect(await (await session).json()).toMatchObject({ player: null });
+  await expect(otherPage.getByRole('button', signedInAs)).toHaveCount(0);
+  expect(await db('SELECT COUNT(*) FROM sessions WHERE github_id = ?', playerId)).toEqual([[0]]);
+  expect(await db('SELECT COUNT(*) FROM players WHERE github_id = ?', playerId)).toEqual([[1]]);
+});
