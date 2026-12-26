@@ -17,6 +17,7 @@ const places: Readonly<Record<Route['screen'], Place>> = {
   list: { section: 'bug-hunt', shape: 'list' },
   level: { section: 'bug-hunt', shape: 'workspace' },
   admin: { section: null, shape: 'article' },
+  'admin-feedback': { section: null, shape: 'article' },
   reviews: { section: 'reviews', shape: 'list' },
   review: { section: 'reviews', shape: 'workspace' },
   incidents: { section: 'incidents', shape: 'list' },

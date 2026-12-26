@@ -1,6 +1,6 @@
 # Four ways through the site
 
-The visitors that the menu is planned for ([ADR 0056](adr/0056-the-menu-follows-what-you-came-to-do.md)), page by page. Each one says what works today and what's still missing. A change to the menu, the home page or what a page leads to next should leave all four with a clear way on.
+The visitors that the menu is planned for ([ADR 0057](adr/0057-the-menu-follows-what-you-came-to-do.md)), page by page. Each one says what works today and what's still missing. A change to the menu, the home page or what a page leads to next should leave all four with a clear way on.
 
 ## A first visit
 

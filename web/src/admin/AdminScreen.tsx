@@ -8,6 +8,7 @@ import { usePageHeading } from '../practice/usePageHeading.ts';
 import { useLoaded } from '../useLoaded.ts';
 import { AccountTotals } from './AccountTotals.tsx';
 import { fetchTotals } from './adminApi.ts';
+import { AdminNav } from './AdminNav.tsx';
 import { CrashTotals } from './CrashTotals.tsx';
 import { PlayTotals } from './PlayTotals.tsx';
 import './admin.css';
@@ -24,6 +25,7 @@ function AdminPage({ totals }: { totals: AdminTotals }) {
   const headingRef = usePageHeading();
   return (
     <div className="admin-page">
+      <AdminNav page="totals" />
       <h1 ref={headingRef} tabIndex={-1}>
         Admin
       </h1>

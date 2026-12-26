@@ -220,7 +220,9 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
     case 'account':
       return <AccountScreen account={account} />;
     case 'admin':
-      return <AdminSection account={account} />;
+      return <AdminSection page="totals" account={account} />;
+    case 'admin-feedback':
+      return <AdminSection page="feedback" account={account} />;
     case 'privacy':
       return <PrivacyScreen />;
     case 'feedback':

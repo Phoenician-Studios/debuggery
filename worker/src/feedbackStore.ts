@@ -1,3 +1,8 @@
+import {
+  maxFeedbackShown,
+  type FeedbackMessage,
+  type HandledMark,
+} from '../../shared/adminFeedback.ts';
 import type { Feedback } from '../../shared/feedback.ts';
 
 /** Stops a flood from filling the database, or burying the messages worth reading. */
@@ -28,6 +33,32 @@ export async function saveFeedback(
       dayAgo.toISOString(),
       maxFeedbackPerDay,
     )
+    .all();
+  return results.length > 0;
+}
+
+/** The newest messages first. A lot of handled ones never push out one that's still open. */
+export async function listFeedback(db: D1Database): Promise<FeedbackMessage[]> {
+  const { results } = await db
+    .prepare(
+      `SELECT id, kind, message, page, sent_at AS sentAt, is_handled AS isHandled
+       FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY is_handled ORDER BY sent_at DESC) AS place
+             FROM feedback)
+       WHERE place <= ? ORDER BY sent_at DESC`,
+    )
+    .bind(maxFeedbackShown)
+    .all<Omit<FeedbackMessage, 'isHandled'> & { isHandled: number }>();
+  return results.map((row) => ({ ...row, isHandled: row.isHandled === 1 }));
+}
+
+/** Marks a message as handled or not, and answers whether it was still there. */
+export async function markFeedback(
+  db: D1Database,
+  { id, isHandled }: HandledMark,
+): Promise<boolean> {
+  const { results } = await db
+    .prepare('UPDATE feedback SET is_handled = ? WHERE id = ? RETURNING id')
+    .bind(Number(isHandled), id)
     .all();
   return results.length > 0;
 }
