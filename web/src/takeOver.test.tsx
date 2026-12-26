@@ -143,6 +143,22 @@ it('switches a topic to another language without leaving the page', async () => 
   expect(currentAddress()).toBe('/dsa/stack#python');
 });
 
+it('switches a lesson to another language, and keeps the text until the other one is here', async () => {
+  await arriveAt('/lessons/variables');
+  const heading = screen.getByRole('heading', { level: 1 });
+  expect(await open('/lessons/variables')).toEqual([]);
+
+  act(() => screen.getByRole('radio', { name: /^Java/ }).click());
+  expect(screen.getByRole('heading', { level: 1 })).toBe(heading);
+  expect(screen.getByText('type inference')).toBeInTheDocument();
+  expect(screen.getByRole('radio', { name: /^Java/ })).toBeChecked();
+
+  expect(await screen.findByText('wrapper class')).toBeInTheDocument();
+  expect(screen.queryByText('type inference')).not.toBeInTheDocument();
+  expect(screen.getByRole('heading', { level: 1 })).toBe(heading);
+  expect(currentAddress()).toBe('/lessons/java-variables');
+});
+
 it('opens a Problem with its starter code, and then the way this player left it', async () => {
   saveCode(window.localStorage, 'connect-once', 'export const once = 1;');
   saveSolved(window.localStorage, 'connect-once');

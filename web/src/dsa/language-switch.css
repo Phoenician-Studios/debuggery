@@ -1,0 +1,99 @@
+/* The languages of a page, in a bar that stays in view. */
+
+/* Solid up to the top edge, so the text doesn't show above the switch as it scrolls past. */
+.language-bar {
+  position: sticky;
+  top: var(--pinned-header);
+  z-index: 2;
+  margin-top: 2.5rem;
+  padding: 0.5rem 0;
+  background: var(--space);
+}
+
+.language-bar__notice:not(:empty) {
+  margin-top: 0.5rem;
+}
+
+/* useKeepPlace keeps the reader's place, and the browser's own way of doing that would add to it. */
+:has(> .language-bar) {
+  overflow-anchor: none;
+}
+
+/* Keeps whatever takes focus clear of the switch. */
+:has(> .language-bar) :is(h2, h3, a, button, [tabindex]) {
+  scroll-margin-top: 5.5rem;
+}
+
+.language-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: max-content;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+/* The marker that slides to the chosen language. */
+.language-switch::before {
+  content: '';
+  position: absolute;
+  inset: 0.25rem auto 0.25rem 0.25rem;
+  width: calc((100% - 0.5rem) / 3);
+  border-radius: var(--radius);
+  background: var(--accent);
+  transform: translateX(calc(100% * var(--chosen)));
+  transition: transform 0.2s ease-out;
+}
+
+.language-switch__choice {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+  column-gap: 0.4rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border-radius: var(--radius);
+  font-weight: 650;
+  line-height: 1.15;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.language-switch__choice:has(:checked) {
+  color: var(--on-light);
+}
+
+.language-switch__choice:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.language-switch__version {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+@media (width < 40rem) {
+  /* The heading of each language's section says which version it is. */
+  .language-switch__version {
+    display: none;
+  }
+
+  .language-switch {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: min(100%, 20rem);
+  }
+
+  .language-switch__choice {
+    padding: 0 0.25rem;
+    font-size: 0.95rem;
+  }
+}

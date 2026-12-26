@@ -1,11 +1,22 @@
 {
   "id": "java-variables",
   "track": "java",
+  "sharedText": "variables",
   "order": 1,
   "stage": "the-basics",
   "title": "Variables and types",
   "summary": "What a variable can hold in Java, and where numbers go wrong.",
-  "terms": ["int", "primitive types", "null", "var"],
+  "terms": [
+    "int",
+    "primitive types",
+    "null",
+    "var",
+    "final",
+    "static typing",
+    "overflow",
+    "boxing",
+    "mutation"
+  ],
   "minutes": 7,
   "concepts": ["variables"]
 }

@@ -1,40 +1,64 @@
-> A **variable** is a name for a value. Python is **dynamically typed**, which means that the value has a type and the name doesn't, so the same name can refer to a number now and to text later.
-
-That makes Python quick to write. It also means that nothing checks your types before the program runs. If a function expects a number and gets text, you find out when that line runs, and that may be weeks later, for the first customer who gets that far.
-
-This program describes a theater, and later marks it as sold out:
+## creating
 
 ```python
 city = "Lisbon"
 seats = 40
-stage_width = 6.5
-is_open = True
+seats = seats + 10
 
-if is_open:
-    print(f"The theater in {city} has {seats} seats")
-    print(f"Its stage is {stage_width} meters wide")
-
-print(type(seats))
-seats = "sold out"
-print(type(seats))
+print(f"The theater in {city} has {seats} seats")
 ```
 
 ```output
-The theater in Lisbon has 40 seats
-Its stage is 6.5 meters wide
-<class 'int'>
-<class 'str'>
+The theater in Lisbon has 50 seats
 ```
 
-You don't declare a variable. The first `=` creates it. The last lines show that Python lets `seats` change from a number to text, but don't do that in real code. Every line that calculates with `seats` would now fail, so give the text a name of its own.
+Python has no keyword for declaring a variable. The first assignment creates it, and a later one gives it another value. Names are written in `snake_case` by convention.
 
-By convention, names are written in `snake_case`, and a value that should never change is in `CAPITALS`. Python doesn't enforce either of them.
+The new value can even have a different type, because in Python the type belongs to the value and not to the variable. `seats = "sold out"` would run, but every line that calculates with `seats` would then fail, so give the text a variable of its own.
 
-The types you'll use most are `int` for whole numbers, `float` for numbers with a fraction, `bool` for `True` and `False`, and `str` for text. `None` says that there's no value.
+A variable that you create inside a function is a **local variable**, and its **scope** is the whole function. It's still there after the `if` or the loop in which you created it.
 
-## Python doesn't convert types for you
+## types
 
-What you read from a form, a file or the keyboard is text, even when it looks like a number. Adding a number to it raises a `TypeError`, so convert it first:
+```python
+swimmer = "Ana"
+laps = 40
+lap_meters = 12.5
+is_finished = True
+
+if is_finished:
+    print(f"{swimmer} swam {laps * lap_meters} meters")
+print(type(swimmer), type(laps), type(lap_meters), type(is_finished))
+```
+
+```output
+Ana swam 500.0 meters
+<class 'str'> <class 'int'> <class 'float'> <class 'bool'>
+```
+
+The types you'll use most are `str` for text, `int` for whole numbers, `float` for numbers with a fraction, and `bool` for `True` and `False`. `type` tells you which one a value has.
+
+Every value in Python is an object, numbers included, and a variable refers to one. Two variables can refer to the same object, so a change made through one of them is visible through the other.
+
+## reassigning
+
+```python
+TREES = ["oak"]
+# TREES = ["elm"] would run without an error
+
+TREES.append("ash")
+print(TREES)
+```
+
+```output
+['oak', 'ash']
+```
+
+Python can't prevent reassignment while the program runs. By convention, a name in capitals marks a constant, but nothing enforces it. If you annotate the variable with `Final` from the `typing` module, a type checker such as mypy reports a second assignment.
+
+If the contents shouldn't change either, use a **tuple** instead of a list, as in `("oak", "ash")`. A tuple is **immutable**: once it's created, you can't add, remove or replace items.
+
+## checking
 
 ```python
 age = "41"
@@ -52,71 +76,62 @@ TypeError: can only concatenate str (not "int") to str
 42
 ```
 
-The `try` is only there to show the message. In your own code, a `TypeError` is a mistake to fix and not something to catch.
+Python is dynamically typed, so nothing goes wrong until the program reaches that line, which may be weeks after the release. The `try` is only there to show the message.
 
-A language that refuses to mix types like this is called **strongly typed**. JavaScript would have answered "411". So Python is both: dynamically typed, because it checks types while the program runs, and strongly typed, because it doesn't convert them without being asked.
+Python is also **strongly typed**, which means that it doesn't convert values to make an operation work. JavaScript, which is weakly typed, would have converted the number to text and answered 411.
 
-## Numbers
+To find these mistakes before the program runs, add **type hints**, as in `def next_age(age: int) -> int:`. Python doesn't enforce them, but a type checker reports every call that passes text, usually while you're still typing.
 
-Division is where people are most often surprised:
+## numbers
 
 ```python
-print("7 / 2 is", 7 / 2)
-print("6 / 2 is", 6 / 2)
-print("7 // 2 is", 7 // 2)
-print("-7 // 2 is", -7 // 2)
-print("2 ** 100 is", 2**100)
-print("0.1 + 0.2 is", 0.1 + 0.2)
+print(7 / 2, 6 / 2)
+print(7 // 2, -7 // 2)
+print(0.1 + 0.2)
+print(2**100)
 ```
 
 ```output
-7 / 2 is 3.5
-6 / 2 is 3.0
-7 // 2 is 3
--7 // 2 is -4
-2 ** 100 is 1267650600228229401496703205376
-0.1 + 0.2 is 0.30000000000000004
+3.5 3.0
+3 -4
+0.30000000000000004
+1267650600228229401496703205376
 ```
 
-- `/` always gives a `float`, even when the result is whole. Use `//` when you need a position in a list, because a `float` can't be one.
-- `//` rounds down. For a negative number that's away from zero, which is why -3.5 becomes -4.
-- An `int` can get as large as your memory allows, so it never overflows as it does in Java.
-- A `float` stores most fractions only approximately. Count money in whole cents, or use `Decimal`.
+- `/` always gives a `float`, even when the result is a whole number.
+- `//` is **floor division**, which rounds down. For a negative result, that's away from zero, so -7 // 2 is -4.
+- An `int` can get as large as your memory allows, so it never overflows.
 
-## Type hints
+For money, Python has `Decimal`.
 
-A **type hint** says which type you expect. Python doesn't check it while the program runs. A type checker such as mypy or Pyright reads the hints and reports mistakes beforehand, usually while you're still typing.
+## missing
 
 ```python
-def double(count: int) -> int:
-    return count * 2
-
-
-print(double(4))
-print(double("ha"))
-```
-
-```output
-8
-haha
-```
-
-The second call passes text where the hint asks for a number. Python runs it anyway, and `"ha" * 2` happens to be valid. A type checker reports that line. That's why larger projects add hints and run a checker in CI: it finds the kind of mistake that dynamic typing lets through.
-
-## None
-
-A function returns `None` when it has nothing to give you, such as when a contact has no phone number. Check for it with `is`:
-
-```python
-contact = {"name": "Ana"}
-phone = contact.get("phone")
+ana = {"name": "Ana"}
+phone = ana.get("phone")
 
 if phone is None:
     print("No phone number")
+else:
+    print(f"Call {phone}")
 ```
 
 ```output
 No phone number
 ```
 
-`==` asks whether two values are equal, and a class can decide what that means for its objects. `is` asks whether both names refer to the same object. There's only one `None`, so `is` always gives the right answer.
+`None` stands for the absence of a value. `get` returns it when a dictionary doesn't have the key, and so does a function that ends without a `return`. Calling a method on `None` raises an `AttributeError`.
+
+Check for it with `is None` and not with `== None`, because a class can decide for itself what `==` means. `if not phone` is a different check, which is also true for 0 and for an empty string.
+
+## explaining
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Reassigning gives the variable another value. Mutating changes the object that the variable refers to.
+- Python can't prevent reassignment while the program runs. A name in capitals is a convention, and only a type checker looks at `Final`.
+- To prevent mutation, use an immutable type, such as a tuple or a frozen dataclass.
+- Neither goes deeper than one level. A list inside a tuple can still change.
+
+</details>

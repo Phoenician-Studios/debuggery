@@ -6,10 +6,9 @@
  * The Java and Spring Boot examples need JDK 27 and Maven, and the Python ones need
  * Python 3.15. The ones about the browser need Chromium: `pnpm test:browser:setup`. The database ones need PostgreSQL 19, at LESSONS_DATABASE_URL or on localhost.
  */
-import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { lessonSpecSchema } from '../../web/src/lessons/lessonSpec.ts';
 import { trackIds, trackIdSchema, type TrackId } from '../../web/src/lessons/trackIds.ts';
 import { findTrack } from '../../web/src/lessons/tracks.ts';
 import { checkBrowser } from './checkers/browser.ts';
@@ -20,6 +19,7 @@ import { checkAngular, checkReact } from './checkers/rendered.ts';
 import { checkSql } from './checkers/sql.ts';
 import type { AnyExample, Checker, Example } from './example.ts';
 import { examplesIn } from './examplesIn.ts';
+import { readLesson } from './readLesson.ts';
 
 const isOneFile = (example: AnyExample): example is Example => 'code' in example;
 
@@ -48,11 +48,11 @@ const checkers: Record<TrackId, Checker<AnyExample>> = {
 
 const lessonsDir = join(process.cwd(), 'lessons');
 
-async function readLesson(lessonId: string): Promise<{ track: TrackId; examples: AnyExample[] }> {
-  const read = (name: string) => readFile(join(lessonsDir, lessonId, name), 'utf8');
-  const { id, track } = lessonSpecSchema.parse(JSON.parse(await read('lesson.json')));
+function readExamples(lessonId: string): { track: TrackId; examples: AnyExample[] } {
+  const { lesson, text } = readLesson(join(lessonsDir, lessonId));
+  const { id, track } = lesson;
   if (id !== lessonId) throw new Error(`lessons/${lessonId} says its id is ${id}`);
-  return { track, examples: examplesIn(await read('lesson.md'), lessonId, findTrack(track)) };
+  return { track, examples: examplesIn(text, lessonId, findTrack(track)) };
 }
 
 async function checkTrack(track: TrackId, examples: readonly AnyExample[]): Promise<string[]> {
@@ -65,7 +65,8 @@ async function checkTrack(track: TrackId, examples: readonly AnyExample[]): Prom
 }
 
 async function main(wanted: readonly TrackId[]): Promise<void> {
-  const lessons = await Promise.all((await readdir(lessonsDir)).map(readLesson));
+  const folders = (await readdir(lessonsDir)).filter((name) => name !== 'shared');
+  const lessons = folders.map(readExamples);
   for (const track of wanted) {
     const examples = lessons.filter((lesson) => lesson.track === track).flatMap((l) => l.examples);
     const mistakes = await checkTrack(track, examples);
