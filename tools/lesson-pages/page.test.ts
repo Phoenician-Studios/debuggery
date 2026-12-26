@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { definitionIn, writePage, writeSitemap } from './page.ts';
+import { definitionIn, writeLostPage, writePage, writeSitemap } from './page.ts';
 
 const page = {
   lessonId: 'java-boxes',
@@ -58,6 +58,13 @@ describe('writePage', () => {
   it('stops when index.html has changed too much to fill in', () => {
     expect(() => writePage('<head></head>', page)).toThrow('once in index.html, not 0 times');
   });
+});
+
+it('writes the page for an address that doesn’t exist, for the app to draw again', () => {
+  const html = writeLostPage(builtIndex, '<main>Page not found</main>');
+  expect(html).toContain('<title>Page not found · Debuggery</title>');
+  expect(html).toContain('<div id="root"><main>Page not found</main></div>');
+  expect(html).not.toContain('needs JavaScript');
 });
 
 describe('definitionIn', () => {
