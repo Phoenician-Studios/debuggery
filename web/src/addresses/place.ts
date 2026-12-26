@@ -47,6 +47,7 @@ const places: Readonly<Record<Route['screen'], Place>> = {
   question: { section: 'interviews', loading: { shape: 'article' } },
   interview: { section: 'interviews', loading: { shape: 'article' } },
   progress: { section: 'progress', loading: { shape: 'overview', title: 'Progress' } },
+  profile: { section: null, loading: { shape: 'profile', title: 'Profile' } },
   account: { section: null, loading: { shape: 'article', title: 'Account' } },
   privacy: {
     section: null,

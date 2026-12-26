@@ -16,6 +16,8 @@ const blocks = {
   panels: 5,
   /** Totals beside a list: Progress. */
   overview: 6,
+  /** Who the player is, and a card for each kind of thing to finish: Profile. */
+  profile: 6,
   /** Something to solve: the report beside the code. */
   workspace: 1,
   /** The map draws itself, so only its text has a stand-in. */
