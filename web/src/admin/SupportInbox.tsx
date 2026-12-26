@@ -1,14 +1,14 @@
 import { maxTicketsShown } from '../../../shared/adminSupportTickets.ts';
-import { Loading } from '../Loading.tsx';
 import { useLoaded } from '../useLoaded.ts';
 import { fetchTickets } from './adminApi.ts';
 import { Inbox } from './Inbox.tsx';
+import { LoadingAdmin } from './LoadingAdmin.tsx';
 import { SupportItem } from './SupportItem.tsx';
 
 /** The support tickets players sent. */
 export function SupportInbox() {
   const tickets = useLoaded(fetchTickets);
-  if (!tickets) return <Loading shape="article" />;
+  if (!tickets) return <LoadingAdmin page="support" title="Support tickets" />;
   return (
     <Inbox
       page="support"

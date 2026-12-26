@@ -264,7 +264,7 @@ describe('the ticket sale', { timeout: simulationTimeout }, () => {
       await screen.findByRole('heading', { name: 'How to think it through' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Design a news feed' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /^Next lab: / })).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /^Next lab: / })).toBeInTheDocument();
     expect(loadSolvedBlueprints(store)).toEqual(['ticket-sale']);
     expect(plays.slice(1)).toEqual([{ item: 'ticket-sale', event: 'solve' }]);
     await expectNoAxeViolations(container);

@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useReducer, useState, type JSX } from 'react
 import { SignInProvider } from './account/SignInProvider.tsx';
 import { loadChoice } from './interview-plan/choice.ts';
 import { FallbackBoundary } from './bug-hunt/FallbackBoundary.tsx';
+import { findLevel } from './bug-hunt/catalog.ts';
 import { browserStore, type ClearableStore } from './bug-hunt/progress.ts';
 import { useAddress } from './addresses/currentAddress.ts';
 import { universeHref } from './addresses/hrefs.ts';
@@ -10,13 +11,14 @@ import { movedTo, routeAt, type Route } from './addresses/route.ts';
 import type { BuiltPage } from './builtPage.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
 import { loadLastView, saveLastView, viewOf, viewHrefs } from './level-list/lastView.ts';
-import { Loading } from './Loading.tsx';
+import { Loading, type LoadingProps } from './Loading.tsx';
 import { loadPageFile } from './loadPageFile.ts';
 import { PlainHeader } from './menu/PlainHeader.tsx';
 import { SiteFooter } from './menu/SiteFooter.tsx';
 import { SiteHeader } from './menu/SiteHeader.tsx';
 import { LostScreen } from './LostScreen.tsx';
 import { MovedPage } from './MovedPage.tsx';
+import { openedAt, saveLastOpened } from './player-progress/lastOpened.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { useAccount, type Account } from './progress-sync/useAccount.ts';
 import { useIsTakenOver } from './useIsTakenOver.ts';
@@ -107,6 +109,10 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
   const view = viewOf(route) ?? lastView;
   if (view !== lastView) setLastView(view);
   useEffect(() => saveLastView(store, lastView), [store, lastView]);
+  useEffect(() => {
+    const opened = openedAt(routeAt(address));
+    if (opened) saveLastOpened(store, opened);
+  }, [store, address]);
   const isLanding = route.screen === 'home';
   const hasPlan = isTakenOver && loadChoice(store) !== null;
   const bugHuntHref = isTakenOver ? viewHrefs[lastView] : universeHref;
@@ -134,7 +140,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
       </FallbackBoundary>
       <main>
         <LoadBoundary page={address}>
-          <Suspense fallback={<Loading shape={placeOf(route).shape} />}>
+          <Suspense fallback={<Loading {...loadingAt(route)} />}>
             {builtPage && address.split('#')[0] === builtPage.address ? (
               builtPage.render({ store, route, onProgress: account.save })
             ) : (
@@ -148,6 +154,13 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
       </FallbackBoundary>
     </SignInProvider>
   );
+}
+
+/** What stands in for a page. The home page has every bug's title, so a bug can show its own. */
+function loadingAt(route: Route): LoadingProps {
+  const { loading } = placeOf(route);
+  if (route.screen !== 'level') return loading;
+  return { ...loading, title: findLevel(route.levelId)?.title };
 }
 
 interface PageProps {
@@ -164,7 +177,7 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
 
   switch (route.screen) {
     case 'home':
-      return <LandingScreen store={store} />;
+      return <LandingScreen store={store} player={account.session?.player ?? null} />;
     case 'map':
     case 'list':
     case 'level':

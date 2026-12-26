@@ -1,14 +1,14 @@
 import { maxFeedbackShown } from '../../../shared/adminFeedback.ts';
-import { Loading } from '../Loading.tsx';
 import { useLoaded } from '../useLoaded.ts';
 import { fetchFeedback } from './adminApi.ts';
 import { FeedbackItem } from './FeedbackItem.tsx';
 import { Inbox } from './Inbox.tsx';
+import { LoadingAdmin } from './LoadingAdmin.tsx';
 
 /** What visitors wrote in the feedback form. */
 export function FeedbackInbox() {
   const messages = useLoaded(fetchFeedback);
-  if (!messages) return <Loading shape="article" />;
+  if (!messages) return <LoadingAdmin page="feedback" title="Feedback" />;
   return (
     <Inbox
       page="feedback"

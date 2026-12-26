@@ -13,6 +13,8 @@ import {
   galaxyHref,
   homeHref,
   incidentsHref,
+  interviewPlanHref,
+  interviewPracticeHref,
   labsHref,
   learnHref,
   levelHref,
@@ -23,6 +25,9 @@ import {
   reviewsHref,
   universeHref,
 } from './addresses/hrefs.ts';
+import { placeOf } from './addresses/place.ts';
+import { routeAt } from './addresses/route.ts';
+import { Loading } from './Loading.tsx';
 import { problems } from './problems/catalog.ts';
 import { saveDraft } from './problems/notebook.ts';
 import { noProgress } from './progress-sync/browserProgress.ts';
@@ -39,6 +44,7 @@ configure({ asyncUtilTimeout: 5_000 });
 beforeAll(async () => {
   await Promise.all([
     import('./bug-hunt/BugHunt.tsx'),
+    import('./landing/ContinueCard.tsx'),
     import('./problems/ProblemSection.tsx'),
     import('./problems/ProblemsScreen.tsx'),
     import('./lessons/LessonSection.tsx'),
@@ -110,7 +116,9 @@ describe('App', () => {
   ])('opens %s and marks its section in the menu', async (address, heading, marked) => {
     goTo(address);
     const { container } = render(<App />);
-    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: heading })).toHaveFocus(),
+    );
     expect(markedInMenu()).toEqual(marked);
     await expectNoAxeViolations(container);
   });
@@ -127,7 +135,9 @@ describe('App', () => {
   ])('opens %s with a slash at the end too', async (address, heading, marked) => {
     goTo(`${address}/`);
     render(<App />);
-    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: heading })).toHaveFocus(),
+    );
     expect(markedInMenu()).toEqual(marked);
   });
 
@@ -148,7 +158,39 @@ describe('App', () => {
   ])('opens what’s at %s', async (address, heading) => {
     goTo(address);
     render(<App />);
-    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: heading })).toHaveFocus(),
+    );
+  });
+
+  it.each([
+    levelListHref,
+    incidentsHref,
+    reviewsHref,
+    labsHref,
+    learnHref,
+    problemsHref,
+    interviewPracticeHref,
+    interviewPlanHref,
+    progressHref,
+    accountHref,
+    privacyHref,
+  ])('has the heading of %s in what stands in for it', async (address) => {
+    const top = () => {
+      const back = document.querySelector('.back-link');
+      return {
+        heading: screen.getByRole('heading', { level: 1 }).textContent,
+        back: back && [back.textContent, back.getAttribute('href')],
+      };
+    };
+    render(<Loading {...placeOf(routeAt(address)).loading} />);
+    const early = top();
+    cleanup();
+
+    goTo(address);
+    render(<App />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+    expect(top()).toEqual(early);
   });
 
   it('has a way back from an address that leads nowhere', async () => {
@@ -168,6 +210,18 @@ describe('App', () => {
     expect(container.querySelector('nav [aria-current]')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Debuggery' })).toHaveAttribute('href', homeHref);
     await expectNoAxeViolations(container);
+  });
+
+  it('leads back from the home page to the bug that was open', async () => {
+    goTo(levelHref(recordings[0]?.id ?? ''));
+    render(<App />);
+    const title = recordings[0]?.title ?? '';
+    await screen.findByRole('heading', { level: 1, name: title });
+    goTo(homeHref);
+    expect(await screen.findByRole('link', { name: `Continue: ${title} →` })).toHaveAttribute(
+      'href',
+      levelHref(recordings[0]?.id ?? ''),
+    );
   });
 
   it('links to the privacy page from the map, even when nobody can sign in', async () => {

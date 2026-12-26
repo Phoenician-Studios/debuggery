@@ -1,25 +1,27 @@
-import { useEffect, useRef } from 'react';
-import { findLevel, firstLevelId, levels } from '../bug-hunt/catalog.ts';
-import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { levelHref } from '../addresses/hrefs.ts';
-import { loadChoice } from '../interview-plan/choice.ts';
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import { nameOf, type Player } from '../account/session.ts';
+import { firstLevelId, levels } from '../bug-hunt/catalog.ts';
+import { loadBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
+import { levelHref, progressHref } from '../addresses/hrefs.ts';
+import { loadPageFile } from '../loadPageFile.ts';
 import { usePageTitle } from '../pageTitle.ts';
-import { HeroActions, NextBug } from './HeroActions.tsx';
-import { IncidentPreview } from './IncidentPreview.tsx';
-import { LabPreview } from './LabPreview.tsx';
+import { hasPlayed } from './hasPlayed.ts';
 import { TryABug } from './TryABug.tsx';
-import { WaysIn } from './WaysIn.tsx';
-import { whereYouAre } from './whereYouAre.ts';
+import { WaysInList } from './WaysInList.tsx';
 import './landing.css';
 
-const firstLevelHref = levelHref(firstLevelId);
-const firstLevelMinutes = findLevel(firstLevelId)?.minutes;
+// It reads the title of everything on the site, which a new visitor doesn't need yet.
+const ContinueCard = lazy(() => loadPageFile('continue', () => import('./ContinueCard.tsx')));
 
-/** The home page: something to solve right away, easy or hard, and the ways in. */
-export function LandingScreen({ store }: { store: KeyValueStore }) {
-  const where = whereYouAre(loadBestScores(store));
-  const { solvedBugs, next } = where;
-  const isReturning = solvedBugs > 0;
+interface LandingScreenProps {
+  store: ClearableStore;
+  /** Who's signed in, if anyone is. */
+  player?: Player | null;
+}
+
+/** The home page: one way to start, with a tiny bug to try, or what a returning player was doing. */
+export function LandingScreen({ store, player = null }: LandingScreenProps) {
+  const isReturning = hasPlayed(store);
   const headingRef = useRef<HTMLHeadingElement>(null);
   usePageTitle();
   useEffect(() => {
@@ -32,46 +34,52 @@ export function LandingScreen({ store }: { store: KeyValueStore }) {
       <div className="landing__hero">
         <div className="landing__pitch">
           <h1 ref={headingRef} tabIndex={-1}>
-            Think like an engineer.
+            {isReturning ? welcome(player) : 'Think like an engineer.'}
           </h1>
-          <p>
-            Practice debugging real code, investigating production incidents and designing systems,
-            for your job or your next interview.
-          </p>
-          <div className="landing__actions">
-            <HeroActions where={where} hasPlan={loadChoice(store) !== null} />
-          </div>
-          <p className="landing__terms">
-            {isReturning
-              ? `You’ve solved ${solvedBugs} of ${levels.length} bugs.`
-              : 'It’s free, and you don’t need an account.'}
-          </p>
+          {isReturning ? <SoFar store={store} /> : <Pitch />}
         </div>
-        <TryABug nextHref={isReturning && next ? levelHref(next.id) : firstLevelHref} />
-      </div>
-
-      <WaysIn />
-      <IncidentPreview />
-      <LabPreview />
-
-      <section className="landing__end" aria-labelledby="landing-end">
-        <h2 id="landing-end">{isReturning ? 'Ready for another?' : 'Start with one bug.'}</h2>
         {isReturning ? (
-          <NextBug next={next} />
+          <Suspense fallback={<div className="continue" aria-hidden="true" />}>
+            <ContinueCard store={store} />
+          </Suspense>
         ) : (
-          <>
-            <p>The first one is short. It takes about {firstLevelMinutes} minutes.</p>
-            <a className="button" href={firstLevelHref}>
-              Open the first bug →
-            </a>
-          </>
+          <TryABug />
         )}
-      </section>
-
+      </div>
+      <WaysInList />
       <p className="landing__small-print">
         The people and companies are made up. The logs, values and results are what came out when we
         ran the code.
       </p>
     </div>
+  );
+}
+
+const welcome = (player: Player | null) =>
+  player ? `Welcome back, ${nameOf(player)}.` : 'Welcome back.';
+
+function Pitch() {
+  return (
+    <>
+      <p>
+        Practice finding bugs, investigating production incidents and reviewing code, for your job
+        or your next interview.
+      </p>
+      <a className="button landing__start" href={levelHref(firstLevelId)}>
+        Start with an easy bug →
+      </a>
+      <p className="landing__terms">It’s free, and you don’t need an account.</p>
+    </>
+  );
+}
+
+function SoFar({ store }: { store: ClearableStore }) {
+  const scores = loadBestScores(store);
+  const solved = levels.filter(({ id }) => scores[id] !== undefined).length;
+  return (
+    <p className="landing__so-far">
+      {solved > 0 && `You’ve solved ${solved} of ${levels.length} bugs. `}
+      <a href={progressHref}>See your progress</a>
+    </p>
   );
 }

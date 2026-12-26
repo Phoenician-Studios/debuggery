@@ -5,7 +5,7 @@ import { test } from './site.ts';
 async function follow(page: Page, name: string | RegExp, address: string | RegExp): Promise<void> {
   await page.getByRole('main').getByRole('link', { name }).first().click();
   await expect(page).toHaveURL(address);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 }
 
 test('follows links between pages without loading the site again', async ({ page }) => {
@@ -50,5 +50,6 @@ test('reads an address with something before the #, as other sites add to shared
     .first()
     .click();
   await expect(page).toHaveURL(/\/#\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Think like an engineer.');
+  // A bug was open, so this isn't a first visit anymore.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back.');
 });
