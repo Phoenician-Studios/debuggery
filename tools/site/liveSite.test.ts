@@ -26,9 +26,13 @@ describe('liveSiteProblems', () => {
     expect(await liveSiteProblems(site(), 'abc')).toEqual([]);
   });
 
+  it('accepts any build when no commit is given', async () => {
+    expect(await liveSiteProblems(site())).toEqual([]);
+  });
+
   it('names both commits when the site serves another build', async () => {
     const [problem] = await liveSiteProblems(site(), 'def');
-    expect(problem).toMatch(/serves abc.*at def/);
+    expect(problem).toMatch(/serves abc.*should serve def/);
   });
 
   it.each([
@@ -40,7 +44,7 @@ describe('liveSiteProblems', () => {
     [
       'the build has no version',
       { '/': { ...html, body: html.body.replace('"abc"', '') } },
-      'The site serves a build with no version, but production is at abc.',
+      'The site serves a build with no version, but it should serve abc.',
     ],
     [
       'the API answers with a page',

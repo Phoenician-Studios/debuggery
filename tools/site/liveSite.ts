@@ -13,26 +13,26 @@ export type Ask = (path: string) => Promise<SiteResponse>;
 
 const health = z.object({ database: z.literal('ok') });
 
-/** Lists what is wrong with a site that should be serving the build of `commit`. */
-export async function liveSiteProblems(ask: Ask, commit: string): Promise<string[]> {
-  const problems = await Promise.all([pageProblems(ask, versionOf(commit)), healthProblems(ask)]);
+/** Lists what is wrong with a site. With a commit, it should be serving the build of that one. */
+export async function liveSiteProblems(ask: Ask, commit?: string): Promise<string[]> {
+  const problems = await Promise.all([pageProblems(ask, commit), healthProblems(ask)]);
   return problems.flat();
 }
 
-async function pageProblems(ask: Ask, version: string): Promise<string[]> {
+async function pageProblems(ask: Ask, commit: string | undefined): Promise<string[]> {
   const page = await answer(ask, '/');
   if (typeof page === 'string') return [page];
   const files = firstLoadAssets(page.body);
   if (!files.some((file) => file.endsWith('.js'))) return ['The home page has no script.'];
   const fromFiles = await Promise.all(files.map((file) => fileProblems(ask, `/${file}`)));
-  return [...versionProblems(page.body, version), ...fromFiles.flat()];
+  return [...(commit ? versionProblems(page.body, versionOf(commit)) : []), ...fromFiles.flat()];
 }
 
 function versionProblems(html: string, version: string): string[] {
   const served = /<meta name="version" content="([^"]*)"/.exec(html)?.[1];
   if (served === version) return [];
   return [
-    `The site serves ${served ?? 'a build with no version'}, but production is at ${version}.`,
+    `The site serves ${served ?? 'a build with no version'}, but it should serve ${version}.`,
   ];
 }
 

@@ -1,6 +1,6 @@
 # 0004: `main` goes to a dev site, and a `production` branch goes to players
 
-Status: Accepted (2026-12-22)
+Status: Accepted (2026-12-22), `production` branch replaced by [0065](0065-main-releases-itself.md)
 
 ## Context
 

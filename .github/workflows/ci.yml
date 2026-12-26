@@ -4,20 +4,53 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Runs every check, whatever passed before: Mondays and Thursdays. It finds what broke without a
+  # change here, and keeps the caches on main that every branch starts from. GitHub drops a cache
+  # that nobody used for a week.
+  schedule:
+    - cron: '41 8 * * 1,4'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  # A run on main has to finish, because that's when GitHub saves the caches everybody starts from.
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  # A run on main may be in the middle of a release. The next one waits, so releases keep their order.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   WRANGLER_SEND_METRICS: 'false'
 
+# A check that passes leaves an artifact named after the files it read. While those files stay the
+# same, on any branch, the check doesn't run again. tools/ci/checks.ts says which files count.
+# A job that is skipped counts as passed for the ruleset, so the jobs run when `plan` fails.
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      markers: ${{ steps.plan.outputs.markers }}
+      passed: ${{ steps.plan.outputs.passed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Find the checks that already passed on these files
+        id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ALL: ${{ (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && '--all' || '' }}
+        run: node tools/ci/plan.ts $ALL
+
   web:
+    needs: plan
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -32,16 +65,40 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm test
+        if: ${{ !contains(needs.plan.outputs.passed, 'tests') }}
       - name: Run every coding problem
+        if: ${{ !contains(needs.plan.outputs.passed, 'problems') }}
         run: pnpm problems:check
+      - name: Remember that these files passed (problems)
+        if: ${{ !contains(needs.plan.outputs.passed, 'problems') }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ fromJSON(needs.plan.outputs.markers || '{}').problems || 'passed-unknown' }}
+          path: package.json
+          retention-days: 30
+          overwrite: true
       - run: pnpm build
+        if: ${{ !contains(needs.plan.outputs.passed, 'tests') }}
       - name: Check the Cloudflare deploy bundles (no upload)
+        if: ${{ !contains(needs.plan.outputs.passed, 'tests') }}
         run: |
           pnpm exec wrangler deploy --dry-run --env=""
           pnpm exec wrangler deploy --dry-run --env dev
+      - name: Remember that these files passed (tests)
+        if: ${{ !contains(needs.plan.outputs.passed, 'tests') }}
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ fromJSON(needs.plan.outputs.markers || '{}').tests || 'passed-unknown' }}
+          path: package.json
+          retention-days: 30
+          overwrite: true
 
   # Not one of the checks a merge needs yet. The ruleset on GitHub decides that.
   browser:
+    needs: plan
+    if: ${{ !cancelled() && !contains(needs.plan.outputs.passed, 'browser') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -56,6 +113,14 @@ jobs:
       - run: pnpm test:browser:setup
       - name: Play the built site in a real browser
         run: pnpm test:browser
+      - name: Remember that these files passed
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ fromJSON(needs.plan.outputs.markers || '{}').browser || 'passed-unknown' }}
+          path: package.json
+          retention-days: 30
+          overwrite: true
       - name: Keep the screenshots and traces of what failed
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -65,6 +130,8 @@ jobs:
           retention-days: 7
 
   lessons:
+    needs: plan
+    if: ${{ !cancelled() && !contains(needs.plan.outputs.passed, 'lessons') }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     services:
@@ -100,8 +167,18 @@ jobs:
         run: pnpm lessons:check
       - name: Run every data structure example in all three languages
         run: pnpm dsa:check
+      - name: Remember that these files passed
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ fromJSON(needs.plan.outputs.markers || '{}').lessons || 'passed-unknown' }}
+          path: package.json
+          retention-days: 30
+          overwrite: true
 
   levels:
+    needs: plan
+    if: ${{ !cancelled() && !contains(needs.plan.outputs.passed, 'levels') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -129,3 +206,52 @@ jobs:
         run: pnpm incidents:check
       - name: Run every code review's project and check that its problems are real
         run: pnpm reviews:check
+      - name: Remember that these files passed
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ fromJSON(needs.plan.outputs.markers || '{}').levels || 'passed-unknown' }}
+          path: package.json
+          retention-days: 30
+          overwrite: true
+
+  # Puts main on debuggery.io once everything above has passed, now or before on the same files.
+  release:
+    needs: [plan, web, browser, lessons, levels]
+    if: ${{ !cancelled() && !failure() && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only main can use this environment, which holds the Cloudflare token.
+    environment:
+      name: production
+      url: https://debuggery.io
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Without this, running an old run again would put an old site back.
+      - name: Stop if main has moved on, because the next run releases this too
+        id: newest
+        run: |
+          if [ "$(git ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA" ]; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::A newer commit is on main. Its run releases this one too."
+          fi
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        if: ${{ steps.newest.outputs.yes }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: ${{ steps.newest.outputs.yes }}
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+        if: ${{ steps.newest.outputs.yes }}
+      - run: pnpm build
+        if: ${{ steps.newest.outputs.yes }}
+        env:
+          SITE_COMMIT: ${{ github.sha }}
+      - name: Update the database, then the site
+        if: ${{ steps.newest.outputs.yes }}
+        run: pnpm run deploy:production
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 04c2afefe9e995bc41ed154d5dc4367c
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
