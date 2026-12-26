@@ -197,6 +197,16 @@ describe('App', () => {
     expect(document.title).toBe('Debuggery');
   });
 
+  it('opens a bug from an old link, and gives it its new address without a step back', async () => {
+    // Other sites add something before the `#` to a link that's shared there.
+    window.history.replaceState(null, '', '/?from=elsewhere#/bug-hunt/coupon-regex-global');
+    const steps = window.history.length;
+    render(<App />);
+    await screen.findByRole('heading', { level: 1, name: 'Every other coupon' });
+    expect(window.location.href).toMatch(/\/#\/bug-hunt\/every-other-coupon$/);
+    expect(window.history).toHaveLength(steps);
+  });
+
   it('forgets scores that another tab reset, so solving a Level does not bring them back', async () => {
     const [first, second] = recordings;
     if (!first || !second) throw new Error('Test setup: needs two Levels');

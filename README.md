@@ -291,6 +291,8 @@ The form at `#/feedback` saves each message in the site's own database for 90 da
 SELECT * FROM feedback ORDER BY sent_at DESC LIMIT 50;
 ```
 
+A page such as `/bug-hunt/every-other-coupon` has the bug's public name. `web/src/bug-hunt/publicNames.ts` says which Level that is.
+
 A message worth acting on becomes a ticket with the label `visitor-feedback`. Write the ticket in your own words and quote only what's needed.
 
 ### Counting plays
@@ -389,6 +391,8 @@ Some bugs are on more than one line, such as a sum of decimals and the compariso
 `pnpm levels:record` copies each Level to a temporary folder and runs its real tests (`node --test`, `mvn test` or `python3 -m unittest`). It fails unless the Visible tests fail on the buggy code, the correct Fix option passes the Visible and Hidden tests, and every other Fix option still fails. Then it runs the code once more with the Probes switched on and writes `web/src/levels/recordings/<id>.json`, the only thing the site reads. The map gets each Level's title and topics from the build, and the rest downloads when the Level opens.
 
 Give a new Level a place in `levels/order.json` too. Within a difficulty, the gentlest comes first, on the map and in lists.
+
+It also needs a public name in `web/src/bug-hunt/publicNames.ts`, which goes in its address. Say what somebody noticed, never the cause, because people see the address before the bug ([ADR 0051](docs/adr/0051-a-bugs-address-says-what-was-noticed.md)).
 
 TypeScript Levels run on the same Node runner: Node 22.18+ strips the types and runs `.ts` files directly, with no build step. So a TypeScript Level must use only syntax that can be erased (no `enum`, `namespace` or constructor parameter properties). Imports name the `.ts` file, and the project ships a `tsconfig.json` with `erasableSyntaxOnly` on, so editors and `tsc` hold it to the same rule. The recorder doesn't type-check yet, so run `npx tsc -p levels/<id>/project` before recording.
 
