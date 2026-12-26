@@ -1,6 +1,6 @@
 # 0032: The site counts crashes in its own code
 
-Status: Accepted (2026-12-24)
+Status: Accepted (2026-12-24). How to read the counts is replaced by [0055](0055-admin-shows-totals.md).
 
 ## Context
 

@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { feedbackSchema, maxFeedbackLength, type FeedbackKind } from '../../../shared/feedback.ts';
-import { homeHref, privacyHref } from '../addresses/hrefs.ts';
-import { movedTo } from '../addresses/route.ts';
+import { homeHref, pageHref, privacyHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { sendFeedback, type SendOutcome } from './feedbackApi.ts';
 import './feedback.css';
@@ -29,7 +28,7 @@ export default function FeedbackScreen({ page }: FeedbackScreenProps) {
   const [isSent, setIsSent] = useState(false);
   return (
     <article className="feedback-page">
-      <a className="back-link" href={page ? hrefTo(page) : homeHref}>
+      <a className="back-link" href={page ? pageHref(page) : homeHref}>
         ← {page ? 'Back to where you were' : 'Home'}
       </a>
       <h1 ref={headingRef} tabIndex={-1}>
@@ -42,11 +41,6 @@ export default function FeedbackScreen({ page }: FeedbackScreenProps) {
       )}
     </article>
   );
-}
-
-/** Pages with an address of their own have left the ones behind the #. */
-function hrefTo(page: string): string {
-  return movedTo(`/#${page}`) ?? `/#${page}`;
 }
 
 function FeedbackForm({ page, onSent }: FeedbackScreenProps & { onSent: () => void }) {

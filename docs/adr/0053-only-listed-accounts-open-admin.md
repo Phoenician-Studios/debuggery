@@ -28,6 +28,6 @@ Status: Accepted (2026-12-26)
 
 - The address is in this public repo, so the 404 doesn't hide that admin exists. It keeps the answer from saying who is an admin, or what's behind the gate.
 - When the API can't be reached, the page says that it didn't load, to everyone. It can't know who's asking.
-- An admin's session is worth more than a player's. Its cookie can't be read by scripts, and code that players write can't make requests ([0006](0006-players-save-progress-with-github.md)).
+- An admin's session is worth more than a player's. Its cookie can't be read by scripts, and code that players write can't call our API ([0006](0006-players-save-progress-with-github.md)).
 - An admin who uses both GitHub and Google needs an entry for each.
 - Nobody can sign in on dev, so admin can't be opened there. The browser tests open it on a local build.

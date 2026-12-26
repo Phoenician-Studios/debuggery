@@ -9,7 +9,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0003](0003-levels-live-on-a-galaxy-map.md)                   | Levels live on a galaxy map                                                      | Accepted, lock replaced by 0026                  |
 | [0004](0004-dev-site-and-a-production-branch.md)              | `main` goes to a dev site, and a `production` branch goes to players             | Accepted                                         |
 | [0005](0005-player-code-runs-in-the-browser.md)               | Code the player writes runs in their own browser                                 | Accepted                                         |
-| [0006](0006-players-save-progress-with-github.md)             | Players can sign in with GitHub to save their progress                           | Accepted, extended by 0043                       |
+| [0006](0006-players-save-progress-with-github.md)             | Players can sign in with GitHub to save their progress                           | Accepted, extended by 0043 and 0055              |
 | [0007](0007-other-languages-in-lessons-run-in-ci.md)          | Lessons in other languages show code that CI ran                                 | Accepted                                         |
 | [0008](0008-three-sections-and-pages-that-load-alone.md)      | Three sections, and pages that load alone                                        | Accepted, menu replaced by 0018                  |
 | [0009](0009-codebase-rounds-in-the-workbench.md)              | Codebase rounds live in the Workbench                                            | Proposed                                         |
@@ -31,11 +31,11 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0025](0025-visitors-can-send-feedback.md)                    | Visitors can send feedback without an account                                    | Accepted                                         |
 | [0026](0026-every-galaxy-is-open.md)                          | Every galaxy is open from the start                                              | Accepted                                         |
 | [0027](0027-learn-is-organized-by-category.md)                | Learn is organized by category                                                   | Accepted                                         |
-| [0028](0028-the-site-counts-plays.md)                         | The site counts how often things are started and solved                          | Accepted                                         |
+| [0028](0028-the-site-counts-plays.md)                         | The site counts how often things are started and solved                          | Accepted, reading replaced by 0055               |
 | [0029](0029-lessons-can-have-experiments.md)                  | A Lesson can have experiments that the reader changes                            | Accepted                                         |
 | [0030](0030-ordinary-names-first.md)                          | The site uses the names people use at work                                       | Accepted                                         |
 | [0031](0031-incidents-can-run-on-postgresql.md)               | An incident can run on PostgreSQL and show its query plans                       | Accepted                                         |
-| [0032](0032-the-site-counts-crashes.md)                       | The site counts crashes in its own code                                          | Accepted                                         |
+| [0032](0032-the-site-counts-crashes.md)                       | The site counts crashes in its own code                                          | Accepted, reading replaced by 0055               |
 | [0033](0033-solved-bugs-lead-to-lessons.md)                   | A solved bug leads to its lesson, and a lesson leads to a bug                    | Accepted                                         |
 | [0034](0034-interviews-are-compared-not-scored.md)            | A Practice interview is compared by the player, and never scored                 | Accepted                                         |
 | [0035](0035-code-reviews-have-planted-problems.md)            | Code reviews have planted problems that CI proves                                | Accepted                                         |
@@ -57,3 +57,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0051](0051-a-bugs-address-says-what-was-noticed.md)          | A bug's address says what somebody noticed, not what the bug is                  | Accepted                                         |
 | [0052](0052-progress-leads-with-what-to-do-next.md)           | Progress leads with what to do next, and counts in bars                          | Accepted                                         |
 | [0053](0053-only-listed-accounts-open-admin.md)               | Only the accounts on a list can open admin                                       | Accepted                                         |
+| [0055](0055-admin-shows-totals.md)                            | Admin shows totals, never one player                                             | Accepted                                         |
