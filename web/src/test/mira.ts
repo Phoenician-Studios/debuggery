@@ -5,7 +5,7 @@ export const mira: Player = {
   id: 42,
   username: 'mira-dev',
   chosenName: null,
-  avatar: 'ladybug',
+  avatar: 'planet',
   provider: 'github',
   signedUpAt: '2026-12-01T12:00:00.000Z',
 };

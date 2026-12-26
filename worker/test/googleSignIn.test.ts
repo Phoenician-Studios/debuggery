@@ -117,7 +117,7 @@ describe('coming back from Google', () => {
       id: expect.any(Number),
       username: 'Mira',
       chosenName: null,
-      avatar: 'ladybug',
+      avatar: 'planet',
       provider: 'google',
       signedUpAt: expect.any(String),
     });
