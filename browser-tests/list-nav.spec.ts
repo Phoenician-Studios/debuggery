@@ -1,5 +1,6 @@
 import { expect } from '@playwright/test';
 import { expectNoAxeViolations, expectNoSidewaysScroll, test } from './site.ts';
+import { stylesAndFonts } from './takingOver.ts';
 
 test('goes from one bug to the next and back, and straight to another', async ({ page }) => {
   await page.goto('/#/bugs');
@@ -48,6 +49,8 @@ test('goes from one Problem to the next, which is a page of its own', async ({ p
   const title = (await next.getAttribute('aria-label'))?.replace('Next: ', '');
   await next.click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(title ?? '');
+  // The text of a new page is there before anything that decides where it goes.
+  await stylesAndFonts(page);
   expect((await next.boundingBox())?.x).toBe(nextLeft);
 
   await page.getByRole('button', { name: /show the list$/ }).click();
