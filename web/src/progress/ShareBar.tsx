@@ -1,5 +1,6 @@
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import type { Share } from './shares.ts';
+import './share-bar.css';
 
 interface ShareBarProps {
   shares: readonly Share[];

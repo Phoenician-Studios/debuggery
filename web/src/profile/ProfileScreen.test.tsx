@@ -1,0 +1,196 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import type { ComponentProps } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SignInContext } from '../account/signInContext.ts';
+import { problemHref, progressHref } from '../addresses/hrefs.ts';
+import { routeAt } from '../addresses/route.ts';
+import { levels } from '../bug-hunt/catalog.ts';
+import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { problems } from '../problems/catalog.ts';
+import { saveDraft, saveSolved } from '../problems/notebook.ts';
+import { expectNoAxeViolations } from '../test/axe.ts';
+import { mira } from '../test/mira.ts';
+import { required } from '../test/required.ts';
+import ProfileScreen from './ProfileScreen.tsx';
+
+type ScreenAccount = ComponentProps<typeof ProfileScreen>['account'];
+
+window.scrollTo = vi.fn();
+afterEach(cleanup);
+
+const signedIn: ScreenAccount = {
+  session: { signInWith: ['github'], player: mira },
+  saveStatus: 'saved',
+  saveProfile: async () => true,
+};
+const signedOut: ScreenAccount = {
+  ...signedIn,
+  session: { signInWith: ['github'], player: null },
+};
+const problem = required(problems[0], 'a problem');
+
+const editButton = () => screen.getByRole('button', { name: 'Edit name and avatar' });
+const cardOf = (title: string) =>
+  required(
+    screen
+      .getAllByRole('listitem')
+      .find((item) => within(item).queryByRole('link', { name: title })),
+    `the card for ${title}`,
+  );
+
+describe('who the player is', () => {
+  it('shows their name, when they joined and how they sign in', async () => {
+    const player = { ...mira, chosenName: 'Mira' };
+    const { container } = render(
+      <ProfileScreen
+        store={inMemoryStore()}
+        account={{ ...signedIn, session: { signInWith: ['github'], player } }}
+      />,
+    );
+    expect(screen.getByRole('heading', { level: 1, name: 'Profile' })).toHaveFocus();
+    expect(screen.getByText('Mira')).toBeInTheDocument();
+    expect(
+      screen.getByText('Joined in December 2026. Signed in with GitHub as mira-dev.'),
+    ).toBeInTheDocument();
+    expect(container.querySelector('img')).toHaveAttribute('src', `/avatars/${mira.avatar}.svg`);
+    await expectNoAxeViolations(container);
+  });
+
+  it('saves a new name, then puts the form away', async () => {
+    const saveProfile = vi.fn(async () => true);
+    const { container } = render(
+      <ProfileScreen store={inMemoryStore()} account={{ ...signedIn, saveProfile }} />,
+    );
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    await userEvent.click(editButton());
+    const field = screen.getByRole('textbox', { name: 'Name' });
+    expect(field).toHaveFocus();
+    expect(screen.queryByRole('button', { name: 'Edit name and avatar' })).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await userEvent.type(field, 'Mira');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Your name and avatar are saved.')).toHaveFocus();
+    expect(saveProfile).toHaveBeenCalledWith({ chosenName: 'Mira', avatar: mira.avatar });
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(editButton()).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('keeps the form and what was typed when saving fails', async () => {
+    const { container } = render(
+      <ProfileScreen
+        store={inMemoryStore()}
+        account={{ ...signedIn, saveProfile: async () => false }}
+      />,
+    );
+    await userEvent.click(editButton());
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Mira');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/^We couldn’t save your name and avatar\./)).toHaveFocus();
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('Mira');
+    await expectNoAxeViolations(container);
+  });
+
+  it('changes nothing on Cancel, and gives the focus back', async () => {
+    const saveProfile = vi.fn(async () => true);
+    const { container } = render(
+      <ProfileScreen store={inMemoryStore()} account={{ ...signedIn, saveProfile }} />,
+    );
+    await userEvent.click(editButton());
+    await userEvent.type(screen.getByRole('textbox', { name: 'Name' }), 'Somebody');
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(editButton()).toHaveFocus();
+    expect(saveProfile).not.toHaveBeenCalled();
+    await userEvent.click(editButton());
+    expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('');
+    await expectNoAxeViolations(container);
+  });
+});
+
+describe('what they’ve solved', () => {
+  it('counts each kind by difficulty, and leads to Progress', async () => {
+    const store = inMemoryStore();
+    saveSolved(store, problem.id);
+    const { container } = render(<ProfileScreen store={store} account={signedIn} />);
+    expect(screen.getByRole('heading', { name: 'What you’ve solved' })).toBeInTheDocument();
+    expect(cardOf('Problems')).toHaveTextContent(`1 of ${problems.length} solved`);
+    expect(cardOf('Problems')).toHaveTextContent(/Easy \d+ of \d+/);
+    expect(cardOf('Bug Hunt')).toHaveTextContent(`${levels.length} bugs`);
+    expect(cardOf('Bug Hunt')).not.toHaveTextContent(/\b0\b/);
+    expect(screen.getByRole('link', { name: 'See your progress' })).toHaveAttribute(
+      'href',
+      progressHref,
+    );
+    await expectNoAxeViolations(container);
+  });
+
+  it('shows somebody new what there is and where to start, and no zeros', async () => {
+    const { container } = render(<ProfileScreen store={inMemoryStore()} account={signedIn} />);
+    const region = screen.getByRole('region', { name: 'What there is to solve' });
+    expect(within(region).getByRole('link', { name: /^Start: / })).toBeInTheDocument();
+    expect(region).not.toHaveTextContent(/\b0\b/);
+    await expectNoAxeViolations(container);
+  });
+
+  it('sends somebody back to the first thing they left half done', async () => {
+    const store = inMemoryStore();
+    saveDraft(store, problem.id, '// half done');
+    const { container } = render(<ProfileScreen store={store} account={signedIn} />);
+    expect(screen.getByRole('link', { name: `Continue: ${problem.title}` })).toHaveAttribute(
+      'href',
+      problemHref(problem.id),
+    );
+    await expectNoAxeViolations(container);
+  });
+
+  it.each([
+    ['saving', 'Saving your progress…'],
+    ['waiting', /^Your progress isn’t saved to your account yet\./],
+  ] as const)(
+    'doesn’t call a player new while the account hasn’t answered (%s)',
+    async (saveStatus, text) => {
+      const { container } = render(
+        <ProfileScreen store={inMemoryStore()} account={{ ...signedIn, saveStatus }} />,
+      );
+      expect(screen.getByText(text)).toBeInTheDocument();
+      expect(screen.queryByText(/^Nothing here is solved yet/)).not.toBeInTheDocument();
+      await expectNoAxeViolations(container);
+    },
+  );
+});
+
+describe('signed out', () => {
+  it('says what an account is for, and offers to sign in', async () => {
+    const openSignIn = vi.fn();
+    const { container } = render(
+      <SignInContext value={openSignIn}>
+        <ProfileScreen store={inMemoryStore()} account={signedOut} />
+      </SignInContext>,
+    );
+    expect(screen.getByText('Your progress on any device.')).toBeInTheDocument();
+    expect(screen.queryByRole('region')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
+    expect(openSignIn).toHaveBeenCalledOnce();
+    await expectNoAxeViolations(container);
+  });
+
+  it.each<[string, ScreenAccount['session'], RegExp]>([
+    ['nobody can sign in', { signInWith: [], player: null }, /^Nobody can sign in on this site\./],
+    ['the API hasn’t answered', null, /^Looking up your account/],
+  ])('explains itself when %s', async (_, session, text) => {
+    const { container } = render(
+      <ProfileScreen store={inMemoryStore()} account={{ ...signedOut, session }} />,
+    );
+    expect(screen.getByText(text)).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+});
+
+it('has no address that names a player', () => {
+  expect(routeAt('/#/profile')).toEqual({ screen: 'profile' });
+  expect(routeAt('/#/profile/mira-dev')).toEqual({ screen: 'lost' });
+});

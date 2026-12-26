@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   avatarIds,
   avatarOrDefault,
@@ -23,14 +23,26 @@ interface NameAndAvatarFormProps {
   player: Player;
   isDisabled: boolean;
   onSave: (profile: Profile) => void;
+  /** For a page that only shows the form when it's asked for. The name then takes the focus. */
+  onCancel?: () => void;
 }
 
 /** What the player goes by on the site: a name of their own, and one of our avatars. */
-export function NameAndAvatarForm({ player, isDisabled, onSave }: NameAndAvatarFormProps) {
+export function NameAndAvatarForm({
+  player,
+  isDisabled,
+  onSave,
+  onCancel,
+}: NameAndAvatarFormProps) {
   const [name, setName] = useState(player.chosenName ?? '');
   const [avatar, setAvatar] = useState(avatarOrDefault(player.avatar));
   const [isRefused, setIsRefused] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
+
+  const isOnRequest = onCancel !== undefined;
+  useLayoutEffect(() => {
+    if (isOnRequest) nameRef.current?.focus();
+  }, [isOnRequest]);
 
   function handleSave() {
     const { data: profile } = profileSchema.safeParse({ chosenName: name.trim() || null, avatar });
@@ -87,9 +99,16 @@ export function NameAndAvatarForm({ player, isDisabled, onSave }: NameAndAvatarF
           </label>
         ))}
       </fieldset>
-      <button type="submit" className="button" disabled={isDisabled}>
-        Save
-      </button>
+      <div className="account-page__form-actions">
+        <button type="submit" className="button" disabled={isDisabled}>
+          Save
+        </button>
+        {onCancel && (
+          <button type="button" className="button button--quiet" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   );
 }

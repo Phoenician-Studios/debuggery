@@ -6,6 +6,7 @@ it.each<[address: string, section: Place['section'], shape: Place['shape']]>([
   ['/#/', null, 'article'],
   ['/#/nowhere', null, 'article'],
   ['/#/privacy', null, 'article'],
+  ['/#/profile', null, 'article'],
   ['/#/account', null, 'article'],
   ['/#/feedback/bug-hunt/pagination-gap', null, 'article'],
   ['/#/bug-hunt', 'bug-hunt', 'map'],

@@ -88,28 +88,6 @@
   background: var(--star);
 }
 
-/* What the rows of circles were: one bar, a part for each difficulty, as wide as its share. */
-.share-bar {
-  display: flex;
-  gap: 3px;
-  height: 0.3rem;
-}
-
-.share-bar > span {
-  flex-basis: 0;
-  min-width: 0.5rem;
-  overflow: hidden;
-  border-radius: 1rem;
-  background: color-mix(in srgb, var(--star) 22%, var(--panel));
-}
-
-.share-bar > span > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: var(--star);
-}
-
 .progress-total .share-bar {
   height: 0.4rem;
 }
