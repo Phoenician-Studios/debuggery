@@ -9,7 +9,7 @@ import { colorCode } from '../editor/colorCode.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
 import { getsThePhrase } from '../miss/miss.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
-import { problemHref, problemsHref } from '../practice/practiceRoute.ts';
+import { problemHref } from '../practice/practiceRoute.ts';
 import { Prose } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { allPassed } from '../runner/project.ts';
@@ -80,9 +80,6 @@ export function ProblemScreen({
       className="problem"
       brief={
         <>
-          <a className="back-link" href={problemsHref}>
-            ← All problems
-          </a>
           <h1 ref={headingRef} tabIndex={-1}>
             {problem.title}
           </h1>

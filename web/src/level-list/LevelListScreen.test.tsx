@@ -110,9 +110,12 @@ it('leads back from a Level to the same row of the same list', async () => {
   const filtered = '/#/bugs?difficulty=easy';
   goTo(filtered);
   render(<App />);
-  await screen.findByLabelText('Search');
+  await userEvent.click(await screen.findByRole('link', { name: /^Free shipping.*Everything/ }));
   goTo(levelHref('free-shipping-zero'));
-  expect(await screen.findByRole('link', { name: '← All bugs' })).toHaveAttribute('href', filtered);
+  expect(await screen.findByRole('link', { name: '← Filtered bugs' })).toHaveAttribute(
+    'href',
+    filtered,
+  );
   goTo(filtered);
   const link = await screen.findByRole('link', { name: /^Free shipping.*Everything/ });
   await waitFor(() => expect(link).toHaveFocus());
@@ -138,10 +141,25 @@ it('keeps what was just typed when a Level is opened right away', async () => {
   expect(currentAddress()).toBe(levelListHref);
   await user.click(screen.getByRole('link', { name: /^Free shipping.*Everything/ }));
   goTo(levelHref('free-shipping-zero'));
-  expect(await screen.findByRole('link', { name: '← All bugs' })).toHaveAttribute(
+  expect(await screen.findByRole('link', { name: '← Filtered bugs' })).toHaveAttribute(
     'href',
     '/#/bugs?q=shipping',
   );
+});
+
+it('goes on to the next bug the filters show, even once this one is solved', async () => {
+  const inJava = levels.filter(({ language }) => language === 'java');
+  const [first, second] = [required(inJava[0], 'a Java Level'), required(inJava[1], 'another')];
+  goTo('/#/bugs?language=java&progress=unsolved');
+  render(<App />);
+  await userEvent.click(await screen.findByRole('link', { name: new RegExp(`^${first.title}`) }));
+  solve(first.id);
+  goTo(levelHref(first.id));
+
+  const next = await screen.findByRole('link', { name: `Next: ${second.title}` });
+  expect(next).toHaveAttribute('href', levelHref(second.id));
+  const place = `1 of ${inJava.length}, show the list`;
+  expect(screen.getByRole('button', { name: place })).toBeInTheDocument();
 });
 
 it('makes the menu open Bug Hunt the way it was last seen', async () => {
