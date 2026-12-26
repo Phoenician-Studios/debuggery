@@ -12,7 +12,7 @@ const sectionList = (page: Page) => page.getByRole('navigation', { name: 'On thi
 
 // The second one has a drawing and an experiment, and the third has editors that
 // guess their height wrong until they're scrolled into view, and suggests something elsewhere on
-// the site, because it's the last in its track.
+// the site, because it's the last in its track. The last one has a switch between languages.
 for (const [address, width] of [
   [lesson, 320],
   [lesson, 1280],
@@ -20,6 +20,8 @@ for (const [address, width] of [
   ['/lessons/db-lost-updates', 1280],
   ['/lessons/math-slopes', 320],
   ['/lessons/math-slopes', 1280],
+  ['/lessons/java-variables', 320],
+  ['/lessons/java-variables', 1280],
 ] as const) {
   test(`keeps ${address} as it was when the app takes over, ${width} px wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

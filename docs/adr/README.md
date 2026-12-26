@@ -66,3 +66,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0062](0062-the-home-page-has-one-first-step.md)              | The home page has one first step                                                 | Accepted                                         |
 | [0063](0063-a-profile-shows-what-a-player-has-done.md)        | A profile shows who the player is and what they have done                        | Accepted                                         |
 | [0065](0065-main-releases-itself.md)                          | `main` releases itself, and a check runs once for the same files                 | Accepted                                         |
+| [0066](0066-languages-can-share-a-lesson.md)                  | Languages can share a lesson                                                     | Accepted                                         |

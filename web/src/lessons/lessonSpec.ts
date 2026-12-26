@@ -7,6 +7,8 @@ import { filledText, positiveInt, slug } from '../schemas.ts';
 export const lessonSpecSchema = z.object({
   id: slug,
   track: trackIdSchema,
+  /** The text it shares with the same lesson in other languages: lessons/shared/<sharedText>.md. */
+  sharedText: z.optional(slug),
   /** Where it comes in its track. Later lessons may lean on earlier ones. */
   order: positiveInt,
   /** The stage of the track it belongs to. */

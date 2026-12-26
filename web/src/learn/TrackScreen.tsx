@@ -13,6 +13,7 @@ import { findLanguage, type LanguageId } from '../dsa/languages.ts';
 import { newsFeedSummary } from '../interviews/catalog.ts';
 import { keptPosition } from '../keptPosition.ts';
 import { findLesson, lessonsIn } from '../lessons/catalog.ts';
+import { languageOf } from '../lessons/inLanguage.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import { readingProgress } from '../lessons/readLessons.ts';
 import type { TrackId } from '../lessons/trackIds.ts';
@@ -21,7 +22,7 @@ import { usePageHeading } from '../practice/usePageHeading.ts';
 import { DesignSteps } from '../system-design/DesignSteps.tsx';
 import { depthNames } from './depthNames.ts';
 import { PageLinks } from './PageLinks.tsx';
-import { languageOf, topicGroups } from './topicLinks.ts';
+import { topicGroups } from './topicLinks.ts';
 import { byStage, readingTime, type StageLessons } from './stages.ts';
 
 interface TrackScreenProps {

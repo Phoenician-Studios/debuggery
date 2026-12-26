@@ -8,7 +8,7 @@ import { useAddress } from './addresses/currentAddress.ts';
 import { universeHref } from './addresses/hrefs.ts';
 import { placeOf } from './addresses/place.ts';
 import { movedTo, routeAt, type Route } from './addresses/route.ts';
-import type { BuiltPage } from './builtPage.ts';
+import { isAt, type BuiltPage } from './builtPage.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
 import { loadLastView, saveLastView, viewOf, viewHrefs } from './level-list/lastView.ts';
 import { Loading, type LoadingProps } from './Loading.tsx';
@@ -141,7 +141,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
       <main>
         <LoadBoundary page={address}>
           <Suspense fallback={<Loading {...loadingAt(route)} />}>
-            {builtPage && address.split('#')[0] === builtPage.address ? (
+            {builtPage && isAt(builtPage, address) ? (
               builtPage.render({ store, route, onProgress: account.save })
             ) : (
               <Page route={route} address={address} store={store} account={{ ...account, reset }} />

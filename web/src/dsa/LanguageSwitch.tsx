@@ -1,14 +1,17 @@
 import { useId, type CSSProperties } from 'react';
 import { useControlStyle } from '../useIsTakenOver.ts';
 import { findLanguage, languageIds, type LanguageId } from './languages.ts';
+import './language-switch.css';
 
 interface LanguageSwitchProps {
   language: LanguageId;
   onChange: (language: LanguageId) => void;
+  /** What went wrong with the last change, or an empty text. Left out where nothing can. */
+  notice?: string;
 }
 
 /** Radio buttons drawn as one bar, so the arrow keys slide from language to language. */
-export function LanguageSwitch({ language, onChange }: LanguageSwitchProps) {
+export function LanguageSwitch({ language, onChange, notice }: LanguageSwitchProps) {
   const name = useId();
   const style = {
     ...useControlStyle(),
@@ -34,6 +37,11 @@ export function LanguageSwitch({ language, onChange }: LanguageSwitchProps) {
           );
         })}
       </fieldset>
+      {notice !== undefined && (
+        <div className="language-bar__notice" role="status">
+          {notice}
+        </div>
+      )}
     </div>
   );
 }

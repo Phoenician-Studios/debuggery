@@ -1,6 +1,7 @@
 {
   "id": "variables",
   "track": "javascript",
+  "sharedText": "variables",
   "order": 1,
   "stage": "the-basics",
   "title": "Variables and types",
@@ -15,8 +16,11 @@
     "var",
     "block scope",
     "temporal dead zone",
-    "type inference"
+    "type inference",
+    "static typing",
+    "readonly",
+    "mutation"
   ],
-  "minutes": 6,
+  "minutes": 7,
   "concepts": ["variables"]
 }

@@ -29,10 +29,10 @@ function write(file: string, text: string) {
   writeFileSync(path, text);
 }
 
-function writeLesson(id: string, order: number, text: string) {
+function writeLesson(id: string, order: number, text: string, sharedText?: string) {
   write(
     `lessons/${id}/lesson.json`,
-    JSON.stringify({ ...lesson, id, order, title: `About ${id}` }),
+    JSON.stringify({ ...lesson, id, order, title: `About ${id}`, sharedText }),
   );
   write(`lessons/${id}/lesson.md`, text);
 }
@@ -53,6 +53,19 @@ describe('readQuestions', () => {
         points: ['It is <strong>x</strong>.'],
       },
       expect.objectContaining({ pageId: 'a-later' }),
+    ]);
+  });
+
+  it('asks a question that languages share with each one’s own points', () => {
+    write('lessons/shared/loops.md', '## Explain it\n\n```in-language\nexplaining\n```\n');
+    const own = section('when does it stop?', 'After `break`.').replace('Explain it', 'explaining');
+    writeLesson('java-loops', 1, own, 'loops');
+    expect(readQuestions(repoRoot)).toEqual([
+      expect.objectContaining({
+        pageId: 'java-loops',
+        question: 'When does it stop?',
+        points: ['After <code>break</code>.'],
+      }),
     ]);
   });
 

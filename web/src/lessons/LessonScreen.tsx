@@ -1,10 +1,14 @@
 import { useState, type ComponentType } from 'react';
 import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { Contents } from '../contents/Contents.tsx';
+import { findLanguage, type LanguageId } from '../dsa/languages.ts';
+import { LanguageSwitch } from '../dsa/LanguageSwitch.tsx';
+import { saveLanguage } from '../dsa/savedLanguage.ts';
 import { ExperimentSlot } from '../experiments/ExperimentSlot.tsx';
 import type { LoadedExperiments } from '../experiments/loadExperiments.ts';
 import { ExplainItAnswer } from '../interview-practice/ExplainItAnswer.tsx';
-import { trackHref } from '../addresses/hrefs.ts';
+import { replaceAddress } from '../addresses/currentAddress.ts';
+import { lessonHref, trackHref } from '../addresses/hrefs.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
@@ -13,6 +17,7 @@ import { findDesignStep } from '../system-design/designSteps.ts';
 import { findDrawing } from './drawings/drawings.ts';
 import { Example } from './Example.tsx';
 import { explainItTitle } from './explainItTitle.ts';
+import { languageOf, lessonIn } from './inLanguage.ts';
 import type { LessonPart } from './lesson.ts';
 import { LessonEnd } from './LessonEnd.tsx';
 import { LessonPractice } from './LessonPractice.tsx';
@@ -28,10 +33,14 @@ import { findTrack } from './tracks.ts';
 interface LessonScreenProps {
   lesson: LessonSpec;
   parts: readonly LessonPart[];
+  /** The lesson at the address. In another language, its text is still on its way. */
+  chosen: LessonSpec;
+  /** The lesson in a language that the reader chose, when its text didn't arrive. */
+  missing: LessonSpec | undefined;
   store: ClearableStore;
   startRun?: StartRun | undefined;
   /** The ones that are here already. The rest download once the lesson is on the screen. */
-  experiments?: LoadedExperiments;
+  experiments?: LoadedExperiments | undefined;
 }
 
 /** With fewer sections than this, a list of them is no help. */
@@ -42,11 +51,14 @@ const exampleKinds: readonly LessonPart['kind'][] = ['example', 'project', 'chan
 export function LessonScreen({
   lesson,
   parts,
+  chosen,
+  missing,
   store,
   startRun,
   experiments = {},
 }: LessonScreenProps) {
   const track = findTrack(lesson.track);
+  const language = chosen.sharedText && languageOf(chosen.track);
   const headingRef = usePageHeading(track.name);
   const isTakenOver = useIsTakenOver();
   const [savedReadIds, setReadIds] = useState(() => loadRead(store));
@@ -54,10 +66,19 @@ export function LessonScreen({
   const sections = parts.flatMap((part) => (part.kind === 'prose' ? part.sections : []));
   const exampleNumber = (index: number) =>
     parts.slice(0, index + 1).filter(({ kind }) => exampleKinds.includes(kind)).length;
+  // Each language has parts of its own, so nothing typed in one example ends up in another.
+  const keyOf = (index: number) => `${lesson.id}-${index}`;
 
   function mark(isRead: boolean) {
     markRead(store, lesson.id, isRead);
     setReadIds(loadRead(store));
+  }
+
+  function changeLanguage(to: LanguageId) {
+    saveLanguage(store, to);
+    const inOther = lessonIn(lesson, to);
+    // Replaces the address, so Back leaves the page instead of going through every language.
+    if (inOther) replaceAddress(lessonHref(inOther.id));
   }
 
   return (
@@ -66,6 +87,7 @@ export function LessonScreen({
         ← {track.name}
       </a>
       <TrackNav
+        key={lesson.track}
         track={lessonPages(lesson.track)}
         currentId={lesson.id}
         readIds={readIds}
@@ -84,49 +106,56 @@ export function LessonScreen({
         )}
       </p>
 
+      {language && (
+        <LanguageSwitch
+          language={language}
+          onChange={changeLanguage}
+          notice={missing ? notLoaded(missing) : ''}
+        />
+      )}
       {sections.length >= fewestToList && <Contents sections={sections} />}
 
       {parts.map((part, index) =>
         part.kind === 'prose' ? (
           part.sections.some(({ title }) => title === explainItTitle) ? (
             <ExplainItAnswer
-              key={index}
+              key={keyOf(index)}
               page={{ source: 'lesson', pageId: lesson.id }}
               store={store}
             >
               <ProseHtml html={part.html} />
             </ExplainItAnswer>
           ) : (
-            <ProseHtml key={index} html={part.html} />
+            <ProseHtml key={keyOf(index)} html={part.html} />
           )
         ) : part.kind === 'walkthrough' ? (
-          <LessonDrawing key={index} name={part.name} />
+          <LessonDrawing key={keyOf(index)} name={part.name} />
         ) : part.kind === 'experiment' ? (
-          <LessonExperiment key={index} name={part.name} ready={experiments[part.name]} />
+          <LessonExperiment key={keyOf(index)} name={part.name} ready={experiments[part.name]} />
         ) : part.kind === 'project' ? (
           <ProjectExample
-            key={index}
+            key={keyOf(index)}
             label={`Example ${exampleNumber(index)}`}
             files={part.files}
             output={part.output}
           />
         ) : part.kind === 'change' ? (
           <ChangedExample
-            key={index}
+            key={keyOf(index)}
             label={`Example ${exampleNumber(index)}`}
             diff={part.diff}
             output={part.output}
           />
         ) : !track.runsInBrowser ? (
           <ReadOnlyExample
-            key={index}
+            key={keyOf(index)}
             label={`Example ${exampleNumber(index)}`}
             colored={part.colored}
             output={part.output}
           />
         ) : (
           <Example
-            key={index}
+            key={keyOf(index)}
             label={`Example ${exampleNumber(index)}`}
             code={part.code}
             colored={part.colored}
@@ -140,6 +169,12 @@ export function LessonScreen({
       <LessonEnd lesson={lesson} store={store} readIds={readIds} onMark={mark} />
     </article>
   );
+}
+
+function notLoaded({ track }: LessonSpec): string {
+  const language = languageOf(track);
+  const name = language ? findLanguage(language).name : findTrack(track).name;
+  return `The ${name} version didn’t load. Check your connection and try again.`;
 }
 
 function LessonExperiment({

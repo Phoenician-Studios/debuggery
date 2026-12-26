@@ -4,8 +4,9 @@ import { lessonHref } from '../addresses/hrefs.ts';
 import { findLesson } from './catalog.ts';
 import { loadSuggest } from '../next-step/loadSuggest.ts';
 import { experimentsIn } from './lesson.ts';
+import { inOtherLanguages } from './inLanguage.ts';
 import { lessonAfter } from './lessonAfter.ts';
-import { LessonScreen } from './LessonScreen.tsx';
+import { LessonPage } from './LessonPage.tsx';
 import { loadLessonParts } from './loadLessonParts.ts';
 import '../practice/practice.css';
 
@@ -16,10 +17,17 @@ export async function openBuiltLesson(lessonId: string): Promise<BuiltPage> {
   const parts = await loadLessonParts(lesson);
   const experiments = await loadExperiments(experimentsIn(parts));
   if (!lessonAfter(lesson, [])) await loadSuggest();
+  const ready = { lesson, parts };
   return {
     address: lessonHref(lessonId),
-    render: ({ store }) => (
-      <LessonScreen lesson={lesson} parts={parts} store={store} experiments={experiments} />
+    alsoAt: inOtherLanguages(lesson).map(({ id }) => lessonHref(id)),
+    render: ({ store, route }) => (
+      <LessonPage
+        lesson={(route.screen === 'lesson' && findLesson(route.lessonId)) || lesson}
+        ready={ready}
+        experiments={experiments}
+        store={store}
+      />
     ),
   };
 }

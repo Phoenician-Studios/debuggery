@@ -21,10 +21,12 @@ export async function lessonPages(load: LoadModule, manifest: Manifest): Promise
       const parts = await loadLessonParts(lesson);
       const [opening] = parts;
       if (opening?.kind !== 'prose') throw new Error(`${lesson.id} has to open with text`);
+      const definition = firstParagraph(opening.html);
       return {
         address: lessonHref(lesson.id),
         title: `${lesson.title} · ${findTrack(lesson.track).name}`,
-        description: firstParagraph(opening.html),
+        // Languages can share the definition, and then the summary says what this page is about.
+        description: lesson.sharedText ? `${lesson.summary} ${definition}` : definition,
         modules: [
           'src/lessons/openBuiltLesson.tsx',
           `../lessons/${lesson.id}/lesson.md?parts`,
