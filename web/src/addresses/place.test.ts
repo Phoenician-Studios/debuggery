@@ -6,6 +6,7 @@ it.each<[address: string, section: Place['section'], shape: Place['loading']['sh
   ['/#/', null, 'article'],
   ['/#/nowhere', null, 'article'],
   ['/#/privacy', null, 'article'],
+  ['/#/profile', null, 'profile'],
   ['/#/account', null, 'article'],
   ['/#/settings', null, 'article'],
   ['/#/feedback/bug-hunt/pagination-gap', null, 'article'],

@@ -25,9 +25,9 @@ describe('AccountPanel', () => {
       const { container } = render(<AccountPanel account={{ session, saveStatus }} />);
 
       expect(screen.getByText(text)).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Your account' })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: 'Your profile' })).toHaveAttribute(
         'href',
-        '/#/account',
+        '/#/profile',
       );
       await expectNoAxeViolations(container);
     },

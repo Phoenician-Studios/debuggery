@@ -18,6 +18,7 @@ import { SiteFooter } from './menu/SiteFooter.tsx';
 import { SiteHeader } from './menu/SiteHeader.tsx';
 import { LostScreen } from './LostScreen.tsx';
 import { MovedPage } from './MovedPage.tsx';
+import { openedAt, saveLastOpened } from './player-progress/lastOpened.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { useAccount, type Account } from './progress-sync/useAccount.ts';
 import { tellOthers, useSaved } from './settings/useSaved.ts';
@@ -72,6 +73,9 @@ const LabsScreen = lazy(() => loadPageFile('labs', () => import('./blueprints/La
 const ProgressScreen = lazy(() =>
   loadPageFile('progress', () => import('./progress/ProgressScreen.tsx')),
 );
+const ProfileScreen = lazy(() =>
+  loadPageFile('profile', () => import('./profile/ProfileScreen.tsx')),
+);
 const AccountScreen = lazy(() =>
   loadPageFile('account', () => import('./account/AccountScreen.tsx')),
 );
@@ -112,6 +116,10 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
     saveLastView(store, openView);
     tellOthers();
   }, [store, openView]);
+  useEffect(() => {
+    const opened = openedAt(routeAt(address));
+    if (opened) saveLastOpened(store, opened);
+  }, [store, address]);
   const isLanding = route.screen === 'home';
   const hasPlan = isTakenOver && loadChoice(store) !== null;
   const bugHuntHref = isTakenOver ? viewHrefs[openView ?? lastView] : universeHref;
@@ -176,7 +184,7 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
 
   switch (route.screen) {
     case 'home':
-      return <LandingScreen store={store} />;
+      return <LandingScreen store={store} player={account.session?.player ?? null} />;
     case 'map':
     case 'list':
     case 'level':
@@ -232,6 +240,8 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
       return <InterviewSection interviewId={route.interviewId} store={store} />;
     case 'progress':
       return <ProgressScreen store={store} account={account} />;
+    case 'profile':
+      return <ProfileScreen store={store} account={account} />;
     case 'account':
       return <AccountScreen account={account} />;
     case 'settings':

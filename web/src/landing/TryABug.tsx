@@ -2,20 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { CodeFile } from '../bug-hunt/CodeFile.tsx';
 import { ConfirmLine } from '../bug-hunt/ConfirmLine.tsx';
 import type { LineRef } from '../bug-hunt/round.ts';
+import { findLevel, firstLevelId } from '../bug-hunt/catalog.ts';
+import { levelHref } from '../addresses/hrefs.ts';
 import { useLineSelection } from '../bug-hunt/useLineSelection.ts';
 import { ColoredText } from '../code/ColoredText.tsx';
 import { StarGlyph } from '../galaxy/StarGlyph.tsx';
 import { sampleBug } from './sampleBug.ts';
 
-interface TryABugProps {
-  /** A real Level to go on to. */
-  nextHref: string;
-}
-
+const firstLevelMinutes = findLevel(firstLevelId)?.minutes;
 const { file, fault, innocent, tenthStamp } = sampleBug;
 
 /** A bug small enough to solve on the home page. It works like a Level, without the score. */
-export function TryABug({ nextHref }: TryABugProps) {
+export function TryABug() {
   const [wrongLines, setWrongLines] = useState<readonly LineRef[]>([]);
   const [isFound, setIsFound] = useState(false);
   const selection = useLineSelection();
@@ -35,7 +33,7 @@ export function TryABug({ nextHref }: TryABugProps) {
 
   return (
     <section className="try" aria-labelledby="try-heading">
-      <h2 id="try-heading">Can you find this one?</h2>
+      <h2 id="try-heading">Or try a small one here</h2>
       <blockquote>{sampleBug.report}</blockquote>
       <CodeFile
         file={file}
@@ -54,9 +52,10 @@ export function TryABug({ nextHref }: TryABugProps) {
           <code className="try__fix">
             <ColoredText line={sampleBug.fix} />
           </code>
-          <a className="button" href={nextHref}>
-            Now try a real one →
+          <a className="button" href={levelHref(firstLevelId)}>
+            Next: a bug in a real program →
           </a>
+          <p className="try__next">It takes about {firstLevelMinutes} minutes.</p>
         </div>
       ) : (
         <>

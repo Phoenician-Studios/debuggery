@@ -28,6 +28,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Setting**: a choice about how the site works for a player, such as the map or the list, that counts beyond the page it's made on. It stays in the browser, and a reset leaves it alone ([0059](docs/adr/0059-settings-have-one-page.md)). _Avoid:_ preference, option (that's a Fix option).
 
+**Profile**: the signed-in player's own page: their name and avatar, and how much of everything they've finished. Only they can open it ([0063](docs/adr/0063-a-profile-shows-what-a-player-has-done.md)). In code, a `Profile` is only the name and avatar that get saved. _Avoid:_ account page, dashboard.
+
 **Avatar**: the small picture beside a player's name, picked from our own set. _Avoid:_ photo, profile picture, icon.
 
 **Crash**: our own code breaking in a visitor's browser. An error in code the player wrote isn't one. _Avoid:_ bug (that's in a Level), incident, exception.

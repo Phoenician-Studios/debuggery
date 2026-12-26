@@ -39,6 +39,7 @@ const pages: [address: string, heading: string][] = [
   ['/#/problems', 'Problems'],
   ['/#/interviews', 'Interview practice'],
   ['/#/progress', 'Progress'],
+  ['/#/profile', 'Profile'],
   ['/#/account', 'Account'],
   ['/#/privacy', 'Privacy'],
   ['/#/bug-hunt/products-nobody-could-find', 'The products nobody could find'],

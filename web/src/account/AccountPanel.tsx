@@ -1,4 +1,4 @@
-import { accountHref } from '../addresses/hrefs.ts';
+import { profileHref } from '../addresses/hrefs.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
 import { saveStatusText } from './saveStatusText.ts';
 import { SignInButton } from './SignInButton.tsx';
@@ -14,7 +14,7 @@ export function AccountPanel({ account: { session, saveStatus } }: AccountPanelP
   }
   return (
     <p className="account__note">
-      {saveStatusText[saveStatus]} <a href={accountHref}>Your account</a>
+      {saveStatusText[saveStatus]} <a href={profileHref}>Your profile</a>
     </p>
   );
 }

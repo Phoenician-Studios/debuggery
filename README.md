@@ -15,7 +15,7 @@ Practice for the parts of coding AI is wearing down: reading, debugging, designi
 
 ## The home page
 
-`web/src/landing/` is what a new visitor sees at `#/`: a tiny bug to solve, the six ways in, one order from an Incident's logs and two runs of the ticket sale. The last two are copies, because their sources are too large for this page, and `featured.test.ts` compares them. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` is a screenshot of the map without its labels, so take a new one when its look changes.
+`web/src/landing/` is what a visitor sees at `#/`: a button to the first bug beside a tiny one to try, or for somebody who has played before, what they were doing (`pickUp.ts`), and then a list of the sections. The map is at `#/bug-hunt`. [ADR 0062](docs/adr/0062-the-home-page-has-one-first-step.md) says what belongs on the page, and [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) why it isn't the map. `galaxy.webp` is a screenshot of the map without its labels, so take a new one when its look changes.
 
 `tools/site-images/social-card.html` is the picture that a link to the site shows in a chat or a post. Open it in a browser to work on it. `pnpm images:draw` then writes it to `web/public/`, along with the icons, which come from `favicon.svg`.
 
@@ -240,29 +240,45 @@ A System design interview is an open design question that the player answers in 
 
 ## Hosting
 
-The pages are static files, served as Cloudflare Workers static assets, which cost nothing. Cloudflare builds two copies from GitHub:
+The pages are static files, served as Cloudflare Workers static assets, which cost nothing. Everything that merges to `main` goes to both sites:
 
-- **Dev**, at [dev.debuggery.io](https://dev.debuggery.io), updates whenever something merges to `main`.
-- **Production**, at [debuggery.io](https://debuggery.io), updates when `main` is merged into `production`. To release, open a pull request from `main` to `production` and merge it.
+- **Dev**, at [dev.debuggery.io](https://dev.debuggery.io), is built by Cloudflare as soon as something merges.
+- **Production**, at [debuggery.io](https://debuggery.io), is released by the `release` job in `.github/workflows/ci.yml`, once every check has passed. A merge that fails a check doesn't reach players, and the next one that passes releases everything since.
 
-`main` and `production` are protected: every change needs a pull request with `web`, `lessons` and `levels` passing. [0004](docs/adr/0004-dev-site-and-a-production-branch.md) explains why there are two sites.
+`main` is protected: every change needs a pull request with `web`, `lessons` and `levels` passing. A release also needs `browser`. [0065](docs/adr/0065-main-releases-itself.md) explains why.
 
 Each site also has a small API under `/api`, with a D1 database of its own, for saving players' progress. Only `/api` runs code, and it's on the free plan too. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs, and [0043](docs/adr/0043-players-can-sign-in-with-google.md) adds Google. The browser always keeps its own copy of the progress, and the two are brought together when the game opens, when something is solved and when the connection comes back (`web/src/progress-sync/`). The API only accepts ids it finds in `progress-catalog.json`, which `pnpm build` writes, so a new Level or Problem needs no extra step.
 
-To set them up from nothing, sign in to the debuggery Cloudflare account, open Workers & Pages, choose Create, then Import a repository. Do it once for each site:
+### Which checks run
 
-| Setting               | Production                   | Dev                   |
-| --------------------- | ---------------------------- | --------------------- |
-| Worker name           | `debuggery`                  | `debuggery-dev`       |
-| Production branch     | `production`                 | `main`                |
-| Build command         | `pnpm build`                 | `pnpm build`          |
-| Deploy command        | `pnpm run deploy:production` | `pnpm run deploy:dev` |
-| Custom domain         | `debuggery.io`               | `dev.debuggery.io`    |
-| Enable Preview Builds | Off                          | Off                   |
+A check that passes leaves a small artifact on GitHub, named after a hash of the files it read. While those files stay the same, on any branch, the check doesn't run again. So a merge that adds nothing new to what its pull request tested goes straight to the release, and a change to a lesson doesn't run every Level. The `plan` job says in its log what runs.
 
-The branch settings are under Settings > Build > Branch control. The names have to match `wrangler.jsonc`. That file also turns off the `workers.dev` addresses Cloudflare would otherwise give each site and each version, so a site answers only at its own domain. Signing in needs two secrets for GitHub and two for Google, covered below. The Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
+`tools/ci/checks.ts` lists the files that each check reads. **When a check starts reading a new folder, add it there.** A test follows the imports, but it can't see a file that code opens by its path. Everything runs on Mondays and Thursdays anyway, and whenever somebody starts CI by hand from the Actions page.
 
-The deploy commands apply any new database migrations first. That needs D1 Edit on the build's API token, which the token Cloudflare creates already has.
+### Setting up the sites
+
+To set up dev from nothing, sign in to the debuggery Cloudflare account, open Workers & Pages, choose Create, then Import a repository:
+
+| Setting               | Value                 |
+| --------------------- | --------------------- |
+| Worker name           | `debuggery-dev`       |
+| Production branch     | `main`                |
+| Build command         | `pnpm build`          |
+| Deploy command        | `pnpm run deploy:dev` |
+| Custom domain         | `dev.debuggery.io`    |
+| Enable Preview Builds | Off                   |
+
+The branch settings are under Settings > Build > Branch control.
+
+Production has no build in Cloudflare. GitHub deploys the Worker `debuggery`, whose custom domain is `debuggery.io`, with an API token:
+
+1. In Cloudflare, create an API token that can edit Workers Scripts and D1, for the debuggery account only. An account token (Manage account > Account API tokens) keeps working when people leave, but only a Super Administrator can create one. A user token (My Profile > API Tokens) works too, until its owner loses access.
+2. On GitHub, open Settings > Environments and create `production`. Let only the branch `main` deploy to it.
+3. Add the token there as the environment secret `CLOUDFLARE_API_TOKEN`.
+
+The Worker names have to match `wrangler.jsonc`. That file also turns off the `workers.dev` addresses Cloudflare would otherwise give each site and each version, so a site answers only at its own domain. Signing in needs two secrets for GitHub and two for Google, covered below. The Node and pnpm versions come from files in this repo. Give Cloudflare's GitHub app access to this repo only.
+
+The deploy commands apply any new database migrations first, which is why the token needs D1.
 
 To deploy production from your own machine instead, run `pnpm wrangler login`, then `pnpm build` and `pnpm run deploy:production`.
 
@@ -362,22 +378,25 @@ The Worker writes one JSON line for each API request: the route, the status, how
 
 ### Database migrations
 
-Migrations are the numbered SQL files in `worker/migrations`. One that merges to `main` runs on the dev database, and it reaches production with the next release. Never edit one that has merged. Add another.
+Migrations are the numbered SQL files in `worker/migrations`. One that merges to `main` runs on the dev database, and on production's with the release a few minutes later. Never edit one that has merged. Add another.
 
-The old code keeps running for a moment after a migration, and comes back if a release is rolled back. So each migration has to work with the release before it: add a column in one release, and remove the old one in a later release.
+The old code keeps running for a moment after a migration, and comes back if a release is rolled back. So each migration has to work with the release before it: add a column in one pull request, and remove the old one in a later one, after the first is live.
 
 ### Knowing when the live site breaks
 
-`.github/workflows/live-site.yml` checks debuggery.io after every release and every few hours in between (it asks for once an hour, and GitHub skips most of those runs): the home page and its scripts load, the API can read its database, and the page names the commit at the head of `production`. After a release it also runs the browser tests against the site. It tries for ten minutes before it fails, so a slow deploy or one lost request doesn't raise an alarm.
+A release that fails turns the CI run on `main` red, and GitHub emails whoever merged. The old site stays up.
 
-A failed run makes GitHub email whoever last changed the workflow's schedule, or after a release, whoever merged it. That needs "Actions" switched on under [notification settings](https://github.com/settings/notifications). The run names what failed. GitHub stops the schedule when a public repo has had no activity for 60 days.
+`.github/workflows/live-site.yml` checks debuggery.io every few hours (it asks for once an hour, and GitHub skips most of those runs): the home page and its scripts load, and the API can read its database. It tries for ten minutes before it fails, so one lost request doesn't raise an alarm. A failed run makes GitHub email whoever last changed the workflow's schedule.
 
-To stop the emails, open Actions > Live site on GitHub and choose Disable workflow. None of these checks count as plays, because the site leaves automated browsers out. To run the same check yourself, use `pnpm site:check https://debuggery.io <commit>`.
+The emails need "Actions" switched on under [notification settings](https://github.com/settings/notifications). The run names what failed. GitHub stops the schedule when a public repo has had no activity for 60 days.
+
+To stop the emails, open Actions > Live site on GitHub and choose Disable workflow. None of these checks count as plays, because the site leaves automated browsers out. To run the same check yourself, use `pnpm site:check https://debuggery.io`, with a commit at the end if it should be serving that one.
 
 When it fails:
 
-- **It serves the wrong commit.** The deploy failed or is still running. Look at the build in Cloudflare, under the Worker's Deployments. The old release is still up, so there's nothing to roll back. After a rollback in Cloudflare this is expected, until `production` is reverted too.
-- **Scripts or pages are missing, or the browser tests fail, right after a release.** The release is bad. Roll it back.
+- **The `release` job failed.** Its log says whether it was the build, the database or the upload. Once that's fixed, run the failed job again from the Actions page.
+- **Every address answers 403.** Cloudflare took GitHub for a bot. The site itself is fine for people. Look at Security > Events in Cloudflare.
+- **Scripts or pages are missing right after a release.** The release is bad. Roll it back.
 - **Nothing answers, and there was no release.** Look at [Cloudflare's status page](https://www.cloudflarestatus.com) first. Rolling back won't help if the trouble is theirs.
 - **Only `/api/health` fails.** The database or a migration is the problem. The game still works without the API, so take the time to read the Worker's logs.
 
@@ -385,11 +404,11 @@ When it fails:
 
 1. In Cloudflare, open Workers & Pages, then the site's Worker, then Deployments. On the version before the broken one, choose the three dots, then Rollback. Check the two version ids and confirm. The old build is live within seconds.
 2. Load the site. The script name in the page's source should have changed, and `/api/health` should answer.
-3. Revert the change on `main` and release that, or the next release brings the problem back.
+3. Revert the change on `main` straight away. Until that merges, the next merge brings the problem back.
 
 To undo the rollback itself, choose Promote version on the newer one.
 
-Rolling back needs someone signed in to the debuggery Cloudflare account. An agent working in the cloud can only do it through the browser in the Claude desktop app, on a computer that's switched on. If nobody can get to Cloudflare, open a pull request into `production` that reverts the release, then make the same change on `main`. It has to pass CI first, so expect it to take around five minutes.
+Rolling back needs someone signed in to the debuggery Cloudflare account. An agent working in the cloud can only do it through the browser in the Claude desktop app, on a computer that's switched on. If nobody can get to Cloudflare, revert the change on `main`. It has to pass CI before and after it merges, so expect it to take around ten minutes.
 
 The Cloudflare route was practiced on dev on 2026-12-23. The revert route hasn't been tried.
 

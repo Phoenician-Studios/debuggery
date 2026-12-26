@@ -1,14 +1,14 @@
 import { setTimeout as wait } from 'node:timers/promises';
 import { liveSiteProblems, untilFine, type Ask } from './liveSite.ts';
 
-/** A release takes a few minutes to reach the site, and one failed request is no reason to email. */
+/** One failed request is no reason to email. */
 const attempts = 10;
 const pauseMs = 60_000;
 const requestTimeoutMs = 15_000;
 
 const [site, commit] = process.argv.slice(2);
-if (!site || !commit) {
-  console.error('Usage: pnpm site:check <address> <commit>');
+if (!site) {
+  console.error('Usage: pnpm site:check <address> [commit]');
   process.exit(2);
 }
 
@@ -38,4 +38,4 @@ if (problems.length > 0) {
   for (const problem of problems) console.error(`::error title=${site} is broken::${problem}`);
   process.exit(1);
 }
-console.log(`${site} is up and serves ${commit}.`);
+console.log(`${site} is up${commit ? ` and serves ${commit}` : ''}.`);

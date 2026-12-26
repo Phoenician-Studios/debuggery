@@ -13,6 +13,7 @@ import { saveSyncRecord } from '../progress-sync/syncRecord.ts';
 import { countedPlays } from '../test/countedPlays.ts';
 import { oneOfEach } from '../test/oneOfEach.ts';
 import { saveBriefWidth } from '../workspace/briefWidth.ts';
+import { saveLastOpened } from './lastOpened.ts';
 import { readPlayerProgress } from './playerProgress.ts';
 import { resetPlayerProgress } from './resetPlayerProgress.ts';
 
@@ -42,6 +43,7 @@ it('deletes everything but settings and bookkeeping', () => {
     finish(store);
   }
   saveChoice(store, firstChoice);
+  saveLastOpened(store, { kind: 'level', id: 'pagination-gap' });
   persistTravelLog(store, { unlockedIds: ['java'] });
   // Left behind by a Problem that isn't on the site anymore, and by a feature that isn't either.
   store.setItem('debuggery.problems.draft.long-gone', 'code');

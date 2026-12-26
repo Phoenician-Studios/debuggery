@@ -89,7 +89,9 @@ describe('the order confirmations', { timeout: simulationTimeout }, () => {
 
     await user.click(screen.getByRole('button', { name: 'Run the big sale' }));
     await screen.findByRole('heading', { name: /^The big sale: 6 of 6/ });
-    expect(screen.getByRole('heading', { name: 'How to think it through' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'How to think it through' }),
+    ).toBeInTheDocument();
     expect(loadSolvedBlueprints(store)).toEqual(['order-confirmations']);
     await expectNoAxeViolations(container);
   });
