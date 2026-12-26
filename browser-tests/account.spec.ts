@@ -12,7 +12,7 @@ import {
   savedScores,
   signIn,
 } from './localPlayers.ts';
-import { expectNoAxeViolations, test as siteTest } from './site.ts';
+import { expectNoAxeViolations, expectNoSidewaysScroll, test as siteTest } from './site.ts';
 
 interface Fixtures {
   db: LocalDatabase;
@@ -154,13 +154,19 @@ test('deletes the account, and leaves the progress in the browser', async ({
   await expect.poll(() => savedScores(db, playerId)).toEqual({ [level.id]: 100 });
 
   await page.goto('/#/privacy');
+  await page.getByRole('link', { name: 'your account page' }).click();
+  await expect(page.getByText(/^Signed in with GitHub\. Joined in /)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await expectNoAxeViolations(page);
   await page.getByRole('button', { name: 'Delete my account' }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(page.getByText(/^Your account is deleted\./)).toBeVisible();
+  const message = page.getByText(/^Your account is deleted\./);
+  await expect(message).toBeFocused();
+  await expect(message).toBeInViewport();
   expect(await rowsAbout(db, playerId)).toBe(0);
 
   await expectSolved(page, 1);
-  await expect(page.getByText(/^Signed in as/)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Signed in as/ })).toHaveCount(0);
 });
 
 test('knows who is signed in on a lesson’s own page', async ({ page, db, playerId }) => {
@@ -193,6 +199,8 @@ test('signs out from the menu in the header, which works with the keyboard', asy
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
   await expect(banner.getByRole('link', { name: 'Progress' }).last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(banner.getByRole('link', { name: 'Account' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(signOut).toBeFocused();
   // A real click, because the header lets clicks through to the page under it.

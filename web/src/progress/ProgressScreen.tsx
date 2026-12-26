@@ -11,7 +11,7 @@ import './progress.css';
 
 interface ProgressScreenProps {
   store: ClearableStore;
-  account: Pick<Account, 'session' | 'saveStatus' | 'signOut'>;
+  account: Pick<Account, 'session' | 'saveStatus'>;
 }
 
 /** What the player has solved and read, what they left half done and what comes next. */

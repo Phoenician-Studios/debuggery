@@ -27,7 +27,7 @@ function fakeSite({ isSignedIn = true } = {}) {
       if (path === '/progress-catalog.json') return Response.json(catalog);
       if (path === '/api/session') {
         const player = site.isSignedIn
-          ? { id: 42, username: 'mira-dev', signedUpAt: site.signedUpAt }
+          ? { id: 42, username: 'mira-dev', provider: 'github', signedUpAt: site.signedUpAt }
           : null;
         return Response.json({ signInWith: ['github'], player });
       }

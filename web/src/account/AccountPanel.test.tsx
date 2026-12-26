@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { AccountPanel } from './AccountPanel.tsx';
 import { currentAddress } from '../bug-hunt/useHashRoute.ts';
@@ -10,13 +10,12 @@ type PanelAccount = Parameters<typeof AccountPanel>[0]['account'];
 const signedOut: PanelAccount = {
   session: { signInWith: ['github'], player: null },
   saveStatus: 'saved',
-  signOut: async () => true,
 };
 const signedIn: PanelAccount = {
   ...signedOut,
   session: {
     signInWith: ['github'],
-    player: { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' },
+    player: { id: 42, username: 'mira-dev', provider: 'github', signedUpAt: '2026-12-01' },
   },
 };
 
@@ -69,34 +68,19 @@ describe('AccountPanel', () => {
     ['saving', /Saving your progress…/],
     ['saved', /Your progress is saved\./],
     ['waiting', /isn’t saved to your account yet/],
-  ] as const)('shows who is signed in while %s', async (saveStatus, text) => {
-    const { container } = render(<AccountPanel account={{ ...signedIn, saveStatus }} />);
+  ] as const)(
+    'says how saving is going while %s, and leads to the account',
+    async (saveStatus, text) => {
+      const { container } = render(<AccountPanel account={{ ...signedIn, saveStatus }} />);
 
-    expect(screen.getByText('mira-dev')).toBeInTheDocument();
-    expect(screen.getByText(text)).toBeInTheDocument();
-    await expectNoAxeViolations(container);
-  });
-
-  it('signs out by going back to the buttons for signing in', async () => {
-    const signOut = vi.fn(async () => true);
-    const { rerender } = render(<AccountPanel account={{ ...signedIn, signOut }} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
-    rerender(<AccountPanel account={signedOut} />);
-
-    // Only screen readers get this. Everybody else sees the name go.
-    const status = await screen.findByText('You’re signed out.');
-    expect(status).toHaveClass('visually-hidden');
-    expect(status).toHaveFocus();
-    expect(signOut).toHaveBeenCalledOnce();
-  });
-
-  it('says so when signing out fails', async () => {
-    render(<AccountPanel account={{ ...signedIn, signOut: async () => false }} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
-
-    expect(await screen.findByText(/Signing out didn’t work/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeEnabled();
-  });
+      expect(screen.getByText(text)).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Your account' })).toHaveAttribute(
+        'href',
+        '/#/account',
+      );
+      await expectNoAxeViolations(container);
+    },
+  );
 
   it('explains a cancelled sign-in once, then tidies the address', async () => {
     window.history.replaceState(null, '', '/?sign-in=cancelled#/');

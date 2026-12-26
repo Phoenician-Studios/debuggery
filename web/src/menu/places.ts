@@ -12,6 +12,7 @@ import { parseDsaRoute } from '../dsa/dsaRoute.ts';
 import { labsHref, learnHref, parsePracticeRoute } from '../practice/practiceRoute.ts';
 
 export const progressHref = '/#/progress';
+export const accountHref = '/#/account';
 
 /** The menu, in order. */
 export const sections = [

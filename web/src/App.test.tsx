@@ -18,7 +18,7 @@ import {
   reviewsHref,
   universeHref,
 } from './bug-hunt/useHashRoute.ts';
-import { progressHref } from './menu/places.ts';
+import { accountHref, progressHref } from './menu/places.ts';
 import { labsHref, learnHref, problemsHref } from './practice/practiceRoute.ts';
 import { problems } from './problems/catalog.ts';
 import { saveDraft } from './problems/notebook.ts';
@@ -44,6 +44,7 @@ beforeAll(async () => {
     import('./reviews/ReviewsScreen.tsx'),
     import('./blueprints/LabsScreen.tsx'),
     import('./progress/ProgressScreen.tsx'),
+    import('./account/AccountScreen.tsx'),
     import('./privacy/PrivacyScreen.tsx'),
     import('./visitor-feedback/FeedbackScreen.tsx'),
   ]);
@@ -111,6 +112,7 @@ describe('App', () => {
     [reviewsHref, 'Code review', 'Bug Hunt'],
     [labsHref, 'System design labs', 'Labs'],
     [progressHref, 'Progress', 'Progress'],
+    [accountHref, 'Account', undefined],
     [privacyHref, 'Privacy', undefined],
   ])('opens %s with a slash at the end too', async (address, heading, section) => {
     goTo(`${address}/`);
@@ -194,7 +196,7 @@ describe('App', () => {
       if (path === '/api/session') {
         return Response.json({
           signInWith: ['github'],
-          player: { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' },
+          player: { id: 42, username: 'mira-dev', provider: 'github', signedUpAt: '2026-12-01' },
         });
       }
       if (path !== '/api/progress') {

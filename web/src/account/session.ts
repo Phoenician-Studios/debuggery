@@ -4,6 +4,8 @@ import { providers } from '../../../shared/signIn.ts';
 const playerSchema = z.object({
   id: z.number(),
   username: z.string(),
+  /** What they signed in with. */
+  provider: z.enum(providers),
   /** Tells a new account from one the same player has deleted. */
   signedUpAt: z.string(),
 });
