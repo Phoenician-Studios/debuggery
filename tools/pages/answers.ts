@@ -1,3 +1,4 @@
+import { JSDOM } from 'jsdom';
 import { marked } from 'marked';
 import { plainText } from './page.ts';
 
@@ -14,6 +15,9 @@ export interface Answers {
   /** What the page is meant to show, in Markdown or code. Some of it can be in an answer as well. */
   given: readonly string[];
 }
+
+/** What's drawn in the middle of a line, colored code included. */
+const insideLine = 'a, b, code, em, i, span, strong';
 
 /** The answers that a page holds, whether they can be seen on it or not. */
 export function answersOn(html: string, answers: Answers): string[] {
@@ -39,9 +43,15 @@ export function answersOn(html: string, answers: Answers): string[] {
 
 /** Everything there is to read in a page, and what's in its attributes, such as links and labels. */
 function readableText(html: string): string {
-  const parts = html.split(/<(?:script|style)\b[\s\S]*?<\/(?:script|style)>/);
-  const attributes = [...parts.join('').matchAll(/="([^"]*)"/g)].map(([, value = '']) => value);
-  return [...parts, ...attributes].map(plainText).join('\n');
+  const { document } = new JSDOM(html).window;
+  for (const element of document.querySelectorAll('script, style')) element.remove();
+  const elements = [...document.querySelectorAll('*')];
+  const attributes = elements.flatMap((element) =>
+    [...element.attributes].map(({ value }) => value),
+  );
+  // Otherwise the last word of a paragraph and the first of the next would read as one.
+  for (const element of elements) if (!element.matches(insideLine)) element.append(' ');
+  return [document.documentElement.textContent, ...attributes].map(collapse).join('\n');
 }
 
 /** Compares word by word, because a link has hyphens where a name has spaces. */

@@ -22,6 +22,7 @@ it.each([
   ['a name, whatever its case', '<p>It’s a token\n bucket.</p>', 'Token bucket'],
   ['a name in a link', '<a href="/lessons/token-bucket">Read this first</a>', 'Token bucket'],
   ['a name for screen readers', '<a aria-label="Next: Refill the machine">Next</a>', 'refill'],
+  ['a name at the end of a paragraph', '<p>Wait for the refill</p><p>Then go.</p>', 'refill'],
   [
     'a sentence, without its Markdown',
     '<li>Give each caller a <strong>budget</strong> of <code>calls</code>.</li>',
@@ -37,7 +38,7 @@ it.each([
 });
 
 it('leaves out longer words, and what only scripts and styles see', () => {
-  const html = '<script>throttle()</script><style>.refill {}</style><p>He was throttled.</p>';
+  const html = '<SCRIPT>throttle()</SCRIPT ><style>.refill {}</style><p>He was throttled.</p>';
   expect(answersOn(html, answers)).toEqual([]);
 });
 
