@@ -4,14 +4,14 @@ import type { Run } from './session.ts';
 
 interface NumbersProps {
   numbers: readonly NumberWording[];
-  /** Seconds before people give up on an answer. */
+  /** Seconds before people give up on a response. */
   patience: number;
-  /** Left out before the first run, when there are only goals. */
+  /** Left out before the first run, when there are only targets. */
   run: Run<unknown> | undefined;
   compared: Run<unknown> | undefined;
 }
 
-/** What a run measured, each next to its goal. */
+/** What a run measured, each next to its target. */
 export function Numbers({ numbers, patience, run, compared }: NumbersProps) {
   return (
     <section className="blueprint__numbers" aria-labelledby="numbers-heading">
@@ -36,9 +36,9 @@ export function Numbers({ numbers, patience, run, compared }: NumbersProps) {
           );
         })}
         <NumberTile
-          name="95 of 100 answers within"
+          name="95 of 100 responses within"
           value={run && seconds(run.result.answeredWithin)}
-          goal={`No goal. After ${seconds(patience)}, people give up`}
+          goal={`No target. After ${seconds(patience)}, people give up`}
           before={compared && `Run ${compared.number}: ${seconds(compared.result.answeredWithin)}`}
         />
       </ul>

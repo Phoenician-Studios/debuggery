@@ -60,7 +60,7 @@ export function whyThePeakDiffers(
 
 /** Why a server got through more or less than the sum says. Null when they're close. */
 export function whyAServerDiffers({ perServer, busy }: MeasuredLoad): string | null {
-  if (busy < 0.9) return 'The servers had time left, so they could have answered more.';
+  if (busy < 0.9) return 'The servers had time left, so they could have handled more.';
   if (perServer > sums.perServer * 1.25) {
     return 'Some requests don’t read the whole map from the database, and those are quicker than the sum says.';
   }

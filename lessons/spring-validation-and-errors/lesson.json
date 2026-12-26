@@ -5,7 +5,7 @@
   "stage": "a-working-api",
   "buildsOn": ["spring-rest"],
   "title": "Validation and error handling",
-  "summary": "Refusing bad input at the door, and answering every failure the same way.",
+  "summary": "Refusing bad input at the door, and reporting every failure the same way.",
   "minutes": 8,
   "concepts": ["validation", "http-apis", "exceptions"]
 }

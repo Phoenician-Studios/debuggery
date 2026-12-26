@@ -7,6 +7,6 @@ export function parseSignInProblem(search: string): SignInProblem | null {
 }
 
 export const signInProblemText: Record<SignInProblem, string> = {
-  cancelled: 'You cancelled signing in. You can keep playing without an account.',
+  cancelled: 'You canceled signing in. You can keep playing without an account.',
   failed: 'Signing in didn’t work. Try again in a few minutes.',
 };

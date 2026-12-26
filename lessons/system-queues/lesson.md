@@ -2,7 +2,7 @@
 
 Somebody uploads a video, and your site creates three smaller versions of it, which takes 40 seconds. If the request that uploads the video also does this work, the page hangs for 40 seconds, and a restart halfway through loses the work.
 
-With a queue, the request only writes a message that says what has to be done, and responds at once. A second program, called a **worker**, takes the messages from the queue one at a time and does the work. The person sees "We're preparing your video", and the message is still there after a restart. In return, you now have work that can fail when nobody is watching, that can be done twice, and that can pile up. This lesson is about those three.
+With a queue, the request only writes a message that says what has to be done, and responds at once. A second program, called a **worker**, takes the messages from the queue one at a time and does the work. In general, a program that puts messages in a queue is a **producer**, and one that processes them is a **consumer**, so a worker is a consumer. The person sees "We're preparing your video", and the message is still there after a restart. In return, you now have work that can fail when nobody is watching, that can be done twice, and that can pile up. This lesson is about those three.
 
 ## When messages pile up
 
@@ -63,7 +63,7 @@ Sam gets two emails. If the worker acknowledged the message first and did the wo
 
 One of the videos is broken, and the worker fails every time it opens the file. The queue delivers the message again, and it fails again. In a queue that keeps a strict order, such a **poison message** blocks everything behind it.
 
-So count the attempts. After a few, move the message to a **dead letter queue**, where a person can look at it:
+So count the attempts. After a few, move the message to a **dead-letter queue**, where a person can look at it:
 
 ```ts
 interface Job {
@@ -86,16 +86,16 @@ while (queue.length > 0) {
     deadLetters.push(job);
   }
 }
-console.log('In the dead letter queue:', deadLetters);
+console.log('In the dead-letter queue:', deadLetters);
 ```
 
 ```output
 Processed: beach
 Processed: sunset
-In the dead letter queue: [ { video: 'broken', attempts: 3 } ]
+In the dead-letter queue: [ { video: 'broken', attempts: 3 } ]
 ```
 
-Messages in a dead letter queue that nobody looks at are lost, only more slowly. Send an alert when one arrives there, and have a way to put the messages back when the bug is fixed.
+Messages in a dead-letter queue that nobody looks at are lost, only more slowly. Send an alert when one arrives there, and have a way to put the messages back when the bug is fixed.
 
 ## Trade-offs
 
@@ -118,6 +118,6 @@ Answer out loud before you open the points: **when would you put work in a queue
 - A queue also absorbs a burst, but it doesn't help when work always arrives faster than it's processed.
 - Not when the person needs the result at once, such as when they sign in.
 - Messages usually arrive at least once, so the work has to be idempotent.
-- A message that keeps failing goes to a dead letter queue. Send alerts for that, and for the age of the oldest message.
+- A message that keeps failing goes to a dead-letter queue. Send alerts for that, and for the age of the oldest message.
 
 </details>

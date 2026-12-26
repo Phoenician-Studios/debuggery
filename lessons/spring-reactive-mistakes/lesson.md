@@ -1,6 +1,6 @@
 > **Subscribing** is what starts the work that a `Mono` or a `Flux` describes. A step that nobody subscribes to never runs, and that's the most common mistake in reactive code.
 
-Such a step doesn't fail either. There's no exception and nothing in the log. The code looks right and returns an answer, but part of the work is missing. The other mistakes in this lesson are quiet in a similar way, because values, empty results and errors travel along the chain, where ordinary Java habits don't catch them.
+Such a step doesn't fail either. There's no exception and nothing in the log. The code looks right and returns a result, but part of the work is missing. The other mistakes in this lesson are quiet in a similar way, because values, empty results and errors travel along the chain, where ordinary Java habits don't catch them.
 
 ## A step that never runs
 
@@ -94,7 +94,7 @@ Without `defer`, `makeCard` was called for Ida, who already had a card. Java eva
 
 ## Errors travel along the chain
 
-An exception inside a step doesn't reach the code that built the chain. It becomes a signal that skips the ordinary steps, until one of them handles it. A `try` around the chain catches only what goes wrong while you build it. The example shows a retry, a time limit, and an error that's replaced with an answer:
+An exception inside a step doesn't reach the code that built the chain. It becomes a signal that skips the ordinary steps, until one of them handles it. A `try` around the chain catches only what goes wrong while you build it. The example shows a retry, a time limit, and an error that's replaced with a fallback value:
 
 ```java
 import java.time.Duration;
@@ -139,7 +139,7 @@ stay at home
 ```
 
 - **`retryWhen`** with `backoff` waits a little longer before each new attempt. Retry only what's safe to do twice.
-- **`timeout`** gives up after a while. A request made with `WebClient` has no limit on the answer unless you set one.
+- **`timeout`** gives up after a while. A request made with `WebClient` waits for the response without a limit unless you set one.
 - **`onErrorReturn` and `onErrorResume`** continue with another value. Name the error that you expect, as the second case does. Otherwise they also hide a `NullPointerException` that you'd want to know about.
 - **`doOnError`** only observes the error, for example to log it. The error continues along the chain.
 

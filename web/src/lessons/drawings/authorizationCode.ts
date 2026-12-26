@@ -29,7 +29,7 @@ export const authorizationCode: Walkthrough = {
       scene: sceneOf({ from: 'You', to: 'App', text: 'click' }),
     },
     {
-      says: 'The app sends your browser to the photo service’s sign-in page. The address says which app it is, what it wants to do and where to return to. It also has the challenge, a hash of the secret.',
+      says: 'The app sends your browser to the photo service’s sign-in page. The URL says which app it is, what it wants to do and where to return to. It also has the challenge, a hash of the secret.',
       scene: sceneOf({ from: 'App', to: 'Sign-in', text: 'challenge' }),
     },
     {
@@ -37,7 +37,7 @@ export const authorizationCode: Walkthrough = {
       scene: sceneOf({ from: 'You', to: 'Sign-in', text: 'agree' }),
     },
     {
-      says: 'The photo service sends your browser back to the app, with a code in the address. The code works once, and only for a short time.',
+      says: 'The photo service sends your browser back to the app, with a code in the URL. The code works once, and only for a short time.',
       scene: sceneOf({ from: 'Sign-in', to: 'App', text: 'code' }),
     },
     {
@@ -49,7 +49,7 @@ export const authorizationCode: Walkthrough = {
       scene: sceneOf({ from: 'Sign-in', to: 'App', text: 'token' }),
     },
     {
-      says: 'The app sends the token with each request for a photo. The service checks it, and answers.',
+      says: 'The app sends the token with each request for a photo. The service checks it, and sends the photo.',
       scene: sceneOf({ from: 'App', to: 'Photos', text: 'token' }),
     },
   ],

@@ -1,6 +1,6 @@
 > A **resource** is Angular's way to load data into signals. It holds the value, the error and whether it's still loading, and it loads again when the signals it depends on change.
 
-Loading data by hand takes three signals: one for the value, one for the error, and one for whether it's still loading. Each handler has to keep them in step. The hard part comes when a visitor changes their mind. Then two requests are on their way, and the page shows whichever answer arrives last, which can be the wrong one.
+Loading data by hand takes three signals: one for the value, one for the error, and one for whether it's still loading. Each handler has to keep them in step. The hard part comes when a visitor changes their mind. Then two requests are on their way, and the page shows whichever response arrives last, which can be the wrong one.
 
 With `resource`, you say what a request depends on and how to send it. Angular does the rest. A library's website shows a book, and visitors can go to the next one before the first has loaded. `fetchTitle` asks the server for the title, which takes 500 ms for book 1 and 200 ms for book 2:
 
@@ -73,7 +73,7 @@ Wait 300 ms
   Page: (no change)
 ```
 
-The click changed `id`, so Angular canceled the first request and sent a new one. Even if the first answer had arrived, the resource would have ignored it. Pass the `abortSignal` on to `fetch`, as `fetchTitle` does, so that the browser stops the download as well.
+The click changed `id`, so Angular canceled the first request and sent a new one. Even if the first response had arrived, the resource would have ignored it. Pass the `abortSignal` on to `fetch`, as `fetchTitle` does, so that the browser stops the download as well.
 
 - **Check the error before the value.** When loading has failed, reading `value()` throws an error. In a `computed`, ask `hasValue()` first.
 - **Return `undefined` from `params` to wait.** Nothing is loaded then. Use it when the visitor hasn't picked anything yet.
@@ -84,7 +84,7 @@ For requests to your own API, `httpResource` is shorter. It uses `HttpClient`, s
 
 `httpResource<Book>(() => '/api/books/' + this.id())`
 
-The type in the angle brackets is only a claim, and nothing checks it at runtime. Describe the shape with a library such as Zod and pass `{ parse: (value) => bookSchema.parse(value) }`. An answer with the wrong shape then becomes an error of this resource. Without the check, it causes a confusing error somewhere else, long after the request.
+The type in the angle brackets is only a claim, and nothing checks it at runtime. Describe the shape with a library such as Zod and pass `{ parse: (value) => bookSchema.parse(value) }`. A response with the wrong shape then becomes an error of this resource. Without the check, it causes a confusing error somewhere else, long after the request.
 
 ## Use it for reading, not for saving
 
@@ -205,4 +205,4 @@ The first attempt failed. The list stayed as it was, and the message says what t
 
 ## Where RxJS still fits
 
-A resource sends its request as soon as a signal changes. For suggestions while someone types, you want to wait until they've stopped, and for a server that keeps sending, there's more than one answer. Use an [observable](/lessons/angular-rxjs) for both. `rxResource` takes one as its loader, so you get the waiting from RxJS, and the value, the error and the loading state from the resource.
+A resource sends its request as soon as a signal changes. For suggestions while someone types, you want to wait until they've stopped, and a server that keeps sending gives you more than one response. Use an [observable](/lessons/angular-rxjs) for both. `rxResource` takes one as its loader, so you get the waiting from RxJS, and the value, the error and the loading state from the resource.

@@ -51,7 +51,7 @@
     },
     {
       "id": "not-found-handler",
-      "summary": "Answer an unknown product code with a 404, so the exception never reaches the filter.",
+      "summary": "Respond to an unknown product code with a 404, so the exception never reaches the filter.",
       "snippet": "@ExceptionHandler\nProblemDetail unknownProduct(UnknownProductException e) {\n  return ProblemDetail.forStatusAndDetail(NOT_FOUND, e.getMessage());\n}",
       "correct": false
     },
@@ -62,7 +62,7 @@
       "correct": false
     }
   ],
-  "explanation": "A server keeps a pool of threads and uses each one for many requests. A ThreadLocal belongs to the thread, so its value stays there until somebody removes it.\n\nWhen Harbor Foods' order failed, doFilter threw an exception and the filter's last line never ran. The next request on that thread came from a visitor. The recorded value before the header is read shows harbor-foods, although the visitor's header is empty.\n\nCatching RuntimeException doesn't help, because Spring wraps the controller's exception in a ServletException, which is checked. Answering an unknown product with a 404 stops this failure, and the next one, such as an order for more than is in stock, leaks the company again. Removing the value when it's read only works if the request gets that far, and this order failed before any price was looked up.",
+  "explanation": "A server keeps a pool of threads and uses each one for many requests. A ThreadLocal belongs to the thread, so its value stays there until somebody removes it.\n\nWhen Harbor Foods' order failed, doFilter threw an exception and the filter's last line never ran. The next request on that thread came from a visitor. The recorded value before the header is read shows harbor-foods, although the visitor's header is empty.\n\nCatching RuntimeException doesn't help, because Spring wraps the controller's exception in a ServletException, which is checked. Responding to an unknown product with a 404 stops this failure, and the next one, such as an order for more than is in stock, leaks the company again. Removing the value when it's read only works if the request gets that far, and this order failed before any price was looked up.",
   "pattern": {
     "name": "Improper cleanup on thrown exception",
     "definition": "An exception skips the code that puts things back in order, so the program carries on with what was left behind."

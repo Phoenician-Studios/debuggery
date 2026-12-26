@@ -1,10 +1,10 @@
-> A **timeout** is a limit on how long a call may take before the caller gives up. Every call to another service needs one, because a thread that waits for an answer can't do anything else.
+> A **timeout** is a limit on how long a call may take before the caller gives up. Every call to another service needs one, because a thread that waits for a response can't do anything else.
 
 A slow service often does more harm than one that's down. If it's down, your call usually fails at once, and the thread is free again. If it's slow, more and more of your threads wait for it, until your application is slow as well, including the parts that don't use that service. A client without a limit can wait for minutes.
 
 ## Set a limit
 
-Set two limits: one for getting a connection, and one for waiting for the answer. `RestClient` is Spring's client for sending requests. In this example, an application asks a weather service for the forecast, and the weather service doesn't answer in time:
+Set two limits: one for getting a connection, and one for waiting for the response. `RestClient` is Spring's client for sending requests. In this example, an application asks a weather service for the forecast, and the weather service doesn't respond in time:
 
 ```java ForecastConfig.java
 import java.net.http.HttpClient;
@@ -85,9 +85,9 @@ Call: forecasts.find("Lisbon")
   Returned: Optional.empty
 ```
 
-Create one client for each service that you call, as a bean like this one, because each service needs its own limits. Base them on how long the service normally takes. If nearly every answer arrives within 200 milliseconds, waiting for ten seconds only makes your own users wait too.
+Create one client for each service that you call, as a bean like this one, because each service needs its own limits. Base them on how long the service normally takes. If nearly every response arrives within 200 milliseconds, waiting for ten seconds only makes your own users wait too.
 
-Then decide what to do without the answer. `RestClientException` covers a timeout as well as a response such as a 500. In both cases, the caller gets an empty `Optional`, so a page can show everything except the forecast.
+Then decide what to do when the call fails. `RestClientException` covers a timeout as well as a response such as a 500. In both cases, the caller gets an empty `Optional`, so a page can show everything except the forecast.
 
 ## Try again when it can help
 

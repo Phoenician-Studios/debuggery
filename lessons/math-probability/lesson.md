@@ -27,7 +27,7 @@ At five million requests, you'll almost certainly see it today. The second line 
 
 ## Many parts that rarely fail
 
-A page needs answers from 20 services before it can show anything. Each service is slow only 1% of the time, so the page is fast only if all of them are:
+A page needs responses from 20 services before it can show anything. Each service is slow only 1% of the time, so the page is fast only if all of them are:
 
 ```ts
 for (const services of [5, 20, 100]) {
@@ -42,7 +42,7 @@ for (const services of [5, 20, 100]) {
 100 services: 63.4% of the pages are slow
 ```
 
-With 20 services, almost one page in five is slow, although each team can truthfully say that 99% of its answers are fast. This is why companies with many services care so much about the [p99](/lessons/math-percentiles).
+With 20 services, almost one page in five is slow, although each team can truthfully say that 99% of its responses are fast. This is why companies with many services care so much about the [p99](/lessons/math-percentiles).
 
 ## When everything has to work, and when one is enough
 

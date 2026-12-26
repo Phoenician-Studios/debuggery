@@ -2,7 +2,7 @@
 
 A school collects money for a trip, and a page shows the total. Ana gives 15 dollars, and the page says 90. She reloads it, and it says 50. Is her money gone?
 
-It isn't. The total is stored on three servers. The primary takes the gifts, and passes them on to two copies a moment later. Ana's second request was answered by a copy that hadn't received her gift yet. Whether that's a bug depends on what the page promises, and most teams have never said. The names in this lesson let you say it, and choose the cheapest promise that's good enough.
+It isn't. The total is stored on three servers. The primary takes the gifts, and passes them on to two copies a moment later. Ana's second request was handled by a copy that hadn't received her gift yet. Whether that's a bug depends on what the page promises, and most teams have never said. The names in this lesson let you say it, and choose the cheapest promise that's good enough.
 
 ## The common promises
 

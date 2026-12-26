@@ -16,7 +16,7 @@ export function WriteFix({ code, ...editor }: WriteFixProps) {
       fallback={
         <>
           <p className="notice" role="alert">
-            The editor didn’t load, so this Level can only be fixed by picking a fix for now.
+            The editor didn’t load, so this bug can only be fixed by picking a fix for now.
           </p>
           {code}
         </>

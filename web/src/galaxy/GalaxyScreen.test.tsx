@@ -284,7 +284,7 @@ describe('galaxies without Levels', () => {
 
     await user.click(dialog.getByRole('button', { name: 'Take my money' }));
     expect(screen.getByRole('dialog', { name: 'It doesn’t exist yet' })).toBeInTheDocument();
-    expect(dialog.getByText(/There are no Rust levels yet/)).toBeInTheDocument();
+    expect(dialog.getByText(/There are no Rust bugs yet/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
     await user.click(dialog.getByRole('button', { name: 'Back to the map' }));

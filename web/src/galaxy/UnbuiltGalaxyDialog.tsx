@@ -18,7 +18,7 @@ export function UnbuiltGalaxyDialog({ galaxy, onClose }: UnbuiltGalaxyDialogProp
         {hasTriedToPay ? (
           <>
             <h2 id="paywall-heading">It doesn’t exist yet</h2>
-            <p>There are no {name} levels yet, so there’s nothing to buy.</p>
+            <p>There are no {name} bugs yet, so there’s nothing to buy.</p>
           </>
         ) : (
           <>

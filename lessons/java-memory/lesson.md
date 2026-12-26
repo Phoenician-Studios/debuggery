@@ -12,7 +12,7 @@ The collector starts from what's certainly in use, called the **GC roots**. Thes
 
 Most objects are needed for a very short time, and the heap is organized around that. It's split into **generations**: new objects start in the young one, which is cleaned often and quickly, and those that survive a few rounds move to the old one. This is how **G1**, the default collector, works. (Before Java 27, the JVM chose the simpler Serial collector on small machines, which included many containers.)
 
-Parts of a collection pause every thread, which is called a **stop-the-world pause**. If a service answers slowly now and then for no visible reason, that's one thing to check. Calling `System.gc()` is only a request, so don't build on it.
+Parts of a collection pause every thread, which is called a **stop-the-world pause**. If a service responds slowly now and then for no visible reason, that's one thing to check. Calling `System.gc()` is only a request, so don't build on it.
 
 ## A collection that only grows
 
