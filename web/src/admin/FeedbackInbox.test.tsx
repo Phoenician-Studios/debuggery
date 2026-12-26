@@ -212,4 +212,15 @@ describe('feedback in admin', () => {
       await screen.findByRole('heading', { name: 'This page didn’t load' }),
     ).toBeInTheDocument();
   });
+
+  it('shows its heading while the messages are on their way', async () => {
+    const { container } = openSite(adminFeedbackHref, signedIn, (path) => {
+      if (path === '/api/admin') return new Response(null, { status: 204 });
+      return path.startsWith('/api/admin') ? new Promise<Response>(() => undefined) : undefined;
+    });
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Feedback' })).toBeInTheDocument();
+    expect(screen.getByText('Loading…')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
 });

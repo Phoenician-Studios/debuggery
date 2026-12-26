@@ -1,4 +1,5 @@
-import type { LoadingShape } from '../Loading.tsx';
+import type { LoadingProps } from '../Loading.tsx';
+import { homeHref, interviewPracticeHref, learnHref, universeHref } from './hrefs.ts';
 import type { Route } from './route.ts';
 
 export type SectionId = 'bug-hunt' | 'incidents' | 'labs' | 'learn' | 'progress';
@@ -6,39 +7,61 @@ export type SectionId = 'bug-hunt' | 'incidents' | 'labs' | 'learn' | 'progress'
 export interface Place {
   /** The section to mark in the menu. The home page and the pages about the site have none. */
   section: SectionId | null;
-  /** What stands in for the page while it downloads. A workspace has something to solve open. */
-  shape: LoadingShape;
+  /** What stands in for the page while it downloads. App.test.tsx checks the headings and links. */
+  loading: LoadingProps;
 }
 
+const backToLearn = { name: 'Learn', href: learnHref };
+
 const places: Readonly<Record<Route['screen'], Place>> = {
-  home: { section: null, shape: 'article' },
-  map: { section: 'bug-hunt', shape: 'map' },
-  list: { section: 'bug-hunt', shape: 'list' },
-  level: { section: 'bug-hunt', shape: 'workspace' },
-  admin: { section: null, shape: 'article' },
-  'admin-feedback': { section: null, shape: 'article' },
-  reviews: { section: 'bug-hunt', shape: 'list' },
-  review: { section: 'bug-hunt', shape: 'workspace' },
-  incidents: { section: 'incidents', shape: 'list' },
-  incident: { section: 'incidents', shape: 'workspace' },
-  labs: { section: 'labs', shape: 'list' },
-  blueprint: { section: 'labs', shape: 'workspace' },
-  learn: { section: 'learn', shape: 'list' },
-  track: { section: 'learn', shape: 'article' },
-  lesson: { section: 'learn', shape: 'article' },
-  topics: { section: 'learn', shape: 'article' },
-  topic: { section: 'learn', shape: 'article' },
-  problems: { section: 'learn', shape: 'list' },
-  problem: { section: 'learn', shape: 'workspace' },
-  'interview-practice': { section: 'learn', shape: 'list' },
-  'interview-plan': { section: 'learn', shape: 'list' },
-  question: { section: 'learn', shape: 'article' },
-  interview: { section: 'learn', shape: 'article' },
-  progress: { section: 'progress', shape: 'list' },
-  account: { section: null, shape: 'article' },
-  privacy: { section: null, shape: 'article' },
-  feedback: { section: null, shape: 'article' },
-  lost: { section: null, shape: 'article' },
+  home: { section: null, loading: { shape: 'article' } },
+  map: { section: 'bug-hunt', loading: { shape: 'map' } },
+  list: { section: 'bug-hunt', loading: { shape: 'rows', title: 'Bug Hunt' } },
+  level: { section: 'bug-hunt', loading: { shape: 'workspace' } },
+  admin: { section: null, loading: { shape: 'article' } },
+  'admin-feedback': { section: null, loading: { shape: 'article' } },
+  reviews: {
+    section: 'bug-hunt',
+    loading: {
+      shape: 'rows',
+      title: 'Code review',
+      back: { name: 'Bug Hunt', href: universeHref },
+    },
+  },
+  review: { section: 'bug-hunt', loading: { shape: 'workspace' } },
+  incidents: { section: 'incidents', loading: { shape: 'rows', title: 'Incidents' } },
+  incident: { section: 'incidents', loading: { shape: 'workspace' } },
+  labs: { section: 'labs', loading: { shape: 'columns', title: 'System design labs' } },
+  blueprint: { section: 'labs', loading: { shape: 'workspace' } },
+  learn: { section: 'learn', loading: { shape: 'panels', title: 'Learn' } },
+  track: { section: 'learn', loading: { shape: 'article' } },
+  lesson: { section: 'learn', loading: { shape: 'article' } },
+  topics: { section: 'learn', loading: { shape: 'article' } },
+  topic: { section: 'learn', loading: { shape: 'article' } },
+  problems: { section: 'learn', loading: { shape: 'cards', title: 'Problems', back: backToLearn } },
+  problem: { section: 'learn', loading: { shape: 'workspace' } },
+  'interview-practice': {
+    section: 'learn',
+    loading: { shape: 'article', title: 'Interview practice', back: backToLearn },
+  },
+  'interview-plan': {
+    section: 'learn',
+    loading: {
+      shape: 'article',
+      title: 'Interview plan',
+      back: { name: 'Interview practice', href: interviewPracticeHref },
+    },
+  },
+  question: { section: 'learn', loading: { shape: 'article' } },
+  interview: { section: 'learn', loading: { shape: 'article' } },
+  progress: { section: 'progress', loading: { shape: 'overview', title: 'Progress' } },
+  account: { section: null, loading: { shape: 'article', title: 'Account' } },
+  privacy: {
+    section: null,
+    loading: { shape: 'article', title: 'Privacy', back: { name: 'Home', href: homeHref } },
+  },
+  feedback: { section: null, loading: { shape: 'article' } },
+  lost: { section: null, loading: { shape: 'article' } },
 };
 
 /** Where a page is in the menu, and how it loads. */

@@ -28,7 +28,7 @@ const [bugHunt, incidents, labs, learn, progress] = sections;
  * work, except for the way back to the plan it was opened from.
  */
 export function SiteFooter({ address, bugHuntHref, hasPlan }: SiteFooterProps) {
-  const { shape } = placeOf(routeAt(address));
+  const { shape } = placeOf(routeAt(address)).loading;
   const isWorkspace = shape === 'workspace';
   const leadsToPlan = hasPlan && address !== interviewPlanHref;
   if (shape === 'map' || (isWorkspace && !leadsToPlan)) return null;

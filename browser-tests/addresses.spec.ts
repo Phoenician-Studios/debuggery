@@ -12,7 +12,7 @@ for (const [typed, address, heading] of [
   test(`leads ${typed} to its page`, async ({ page, baseURL }) => {
     await page.goto(typed);
     await expect(page).toHaveURL(`${baseURL}${address}`);
-    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeFocused();
   });
 }
 
