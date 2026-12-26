@@ -18,6 +18,10 @@ const verdicts: Partial<Record<Move, string>> = {
   'right-fix': 'Fixed. All the tests pass.',
 };
 
+export function isRight(move: Move | undefined): boolean {
+  return move === 'right-line' || move === 'right-fix';
+}
+
 export function isMiss(move: Move | undefined): boolean {
   return move === 'lead' || move === 'wrong-line' || move === 'wrong-fix';
 }

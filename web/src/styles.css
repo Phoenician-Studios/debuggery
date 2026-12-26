@@ -1914,9 +1914,44 @@ main {
   color: var(--code-muted);
 }
 
-.code-line--fault {
-  background: var(--bad-shade);
-  box-shadow: inset 4px 0 var(--bad);
+.code-line--found {
+  background: var(--good-shade);
+  box-shadow: inset 4px 0 var(--good);
+}
+
+/* The number of the line the player found, here and in the editor. */
+.found-line-number {
+  position: relative;
+  color: var(--good);
+  font-weight: 700;
+}
+
+/* What the player got right is green, with a check mark for anyone who can't tell by the color. */
+.right-answer {
+  color: var(--good);
+}
+
+/* Drawn, because the site's fonts have no check mark. */
+.right-answer::before,
+.bug-and-fix dt::before,
+.found-line-number::before {
+  content: '';
+  display: inline-block;
+  width: 0.35em;
+  height: 0.65em;
+  margin: 0 0.55em 0.1em 0.2em;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+.found-line-number::before {
+  position: absolute;
+  top: 0.4em;
+  right: 0.25em;
+  width: 0.3em;
+  height: 0.55em;
+  margin: 0;
 }
 
 /* Probes */
@@ -2223,20 +2258,15 @@ main {
 }
 
 .bug-and-fix__part {
-  --side: var(--bad);
   min-width: 0;
   padding: 0.75rem 1rem;
-  border-left: 3px solid var(--side);
+  border-left: 3px solid var(--good);
   border-radius: 0.25rem 0.75rem 0.75rem 0.25rem;
   background: var(--code-bg);
 }
 
-.bug-and-fix__part[data-kind='fix'] {
-  --side: var(--good);
-}
-
 .bug-and-fix dt {
-  color: var(--side);
+  color: var(--good);
   font-weight: 650;
 }
 

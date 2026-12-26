@@ -27,6 +27,10 @@ export function describeLatest(
   }
 }
 
+export function isRight(move: RoundMove | undefined): boolean {
+  return move === 'right-line' || move === 'right-fix';
+}
+
 /** Whether the latest move is the first of its kind, so that an explanation comes only once. */
 function isFirst(moves: readonly RoundMove[], kind: RoundMove): boolean {
   return moves.indexOf(kind) === moves.length - 1;
