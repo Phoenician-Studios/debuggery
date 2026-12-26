@@ -1,4 +1,4 @@
-import { useId, type CSSProperties } from 'react';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 import { useControlStyle } from '../useIsTakenOver.ts';
 import { findLanguage, languageIds, type LanguageId } from './languages.ts';
 import './language-switch.css';
@@ -6,8 +6,8 @@ import './language-switch.css';
 interface LanguageSwitchProps {
   language: LanguageId;
   onChange: (language: LanguageId) => void;
-  /** What went wrong with the last change, or an empty text. Left out where nothing can. */
-  notice?: string;
+  /** What went wrong with the last change, or null. Left out where nothing can. */
+  notice?: ReactNode;
 }
 
 /** Radio buttons drawn as one bar, so the arrow keys slide from language to language. */

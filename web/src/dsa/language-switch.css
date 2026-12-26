@@ -10,8 +10,8 @@
   background: var(--space);
 }
 
-.language-bar__notice {
-  margin: 0;
+.language-bar__notice:not(:empty) {
+  margin-top: 0.5rem;
 }
 
 /* useKeepPlace keeps the reader's place, and the browser's own way of doing that would add to it. */

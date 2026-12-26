@@ -127,11 +127,15 @@ it('ignores a language that arrives after the reader has chosen another one', as
 
 it('keeps the text and says so when a language can’t be downloaded', async () => {
   const { container } = await open('/lessons/variables');
-  vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
-  vi.mocked(loadLessonParts).mockRejectedValueOnce(new Error('Offline'));
+  // After a release, for example, the file has another name.
+  vi.mocked(loadLessonParts).mockRejectedValueOnce(new Error('Not found'));
   await userEvent.click(screen.getByRole('radio', { name: /^Java/ }));
   const notice = await screen.findByText(/^The Java version didn’t load/);
   expect(notice).toHaveRole('status');
+  expect(within(notice).getByRole('link', { name: 'open its own page' })).toHaveAttribute(
+    'href',
+    '/lessons/java-variables',
+  );
   expect(screen.getByText('type inference')).toBeInTheDocument();
   expect(language('TypeScript')).toBeChecked();
   expect(currentAddress()).toBe('/lessons/variables');

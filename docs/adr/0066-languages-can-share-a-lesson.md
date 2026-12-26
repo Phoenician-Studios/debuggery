@@ -28,5 +28,5 @@ That does suit another kind of lesson, one whose text is the same in every langu
 - What's true in every language can't drift apart any more, and a correction is made once.
 - The shared text can't mention a name from the code, because `lapMeters` in Java is `lap_meters` in Python, and every sentence in it has to be true in all three languages.
 - A new language means a new part for every place in every shared text, and until all of them are there the build stops.
-- Changing the language downloads the other lesson's text. If that fails, the page keeps the text that's there and says so.
+- Changing the language downloads the other lesson's text. If that fails, the page keeps the text that's there, and links to the other lesson's own page.
 - Two pages now have some of the same text. Each names its own address as the original and has its own title and description, so search engines can tell them apart.

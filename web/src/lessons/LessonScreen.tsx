@@ -110,7 +110,7 @@ export function LessonScreen({
         <LanguageSwitch
           language={language}
           onChange={changeLanguage}
-          notice={missing ? notLoaded(missing) : ''}
+          notice={missing ? <NotLoadedNotice lesson={missing} /> : null}
         />
       )}
       {sections.length >= fewestToList && <Contents sections={sections} />}
@@ -171,10 +171,16 @@ export function LessonScreen({
   );
 }
 
-function notLoaded({ track }: LessonSpec): string {
+/** Links to the page, because after a release only a page that loads anew knows the file's new name. */
+function NotLoadedNotice({ lesson: { id, track } }: { lesson: LessonSpec }) {
   const language = languageOf(track);
   const name = language ? findLanguage(language).name : findTrack(track).name;
-  return `The ${name} version didn’t load. Check your connection and try again.`;
+  return (
+    <>
+      The {name} version didn’t load. Check your connection, or{' '}
+      <a href={lessonHref(id)}>open its own page</a>.
+    </>
+  );
 }
 
 function LessonExperiment({

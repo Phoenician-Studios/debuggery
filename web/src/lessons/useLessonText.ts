@@ -37,7 +37,11 @@ export function useLessonText(lesson: LessonSpec, ready?: LessonText): LessonTex
   useEffect(() => {
     if (shownLesson === lesson) return;
     let isCurrent = true;
-    loadPageFile(`lesson.${lesson.id}`, () => loadLessonParts(lesson)).then(
+    const load = () => loadLessonParts(lesson);
+    // A first text can reload the page to try again. With a text on the screen, that would lose the
+    // reader's place and the code they've changed.
+    const arriving = shownLesson ? load() : loadPageFile(`lesson.${lesson.id}`, load);
+    arriving.then(
       (parts) => {
         if (!isCurrent) return;
         rememberPlace();
