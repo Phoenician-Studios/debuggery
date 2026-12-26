@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import { useState, type ComponentType } from 'react';
 import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { Contents } from '../contents/Contents.tsx';
 import { ExperimentSlot } from '../experiments/ExperimentSlot.tsx';
@@ -19,6 +19,10 @@ import { LessonPractice } from './LessonPractice.tsx';
 import type { LessonSpec } from './lessonSpec.ts';
 import { ChangedExample, ProjectExample } from './ProjectExample.tsx';
 import { ReadOnlyExample } from './ReadOnlyExample.tsx';
+import { TrackNav } from '../track-nav/TrackNav.tsx';
+import { lessonPages } from '../track-nav/trackPages.ts';
+import { useIsTakenOver } from '../useIsTakenOver.ts';
+import { loadRead, markRead } from './readLessons.ts';
 import { findTrack } from './tracks.ts';
 
 interface LessonScreenProps {
@@ -44,15 +48,29 @@ export function LessonScreen({
 }: LessonScreenProps) {
   const track = findTrack(lesson.track);
   const headingRef = usePageHeading(track.name);
+  const isTakenOver = useIsTakenOver();
+  const [savedReadIds, setReadIds] = useState(() => loadRead(store));
+  const readIds = isTakenOver ? savedReadIds : [];
   const sections = parts.flatMap((part) => (part.kind === 'prose' ? part.sections : []));
   const exampleNumber = (index: number) =>
     parts.slice(0, index + 1).filter(({ kind }) => exampleKinds.includes(kind)).length;
+
+  function mark(isRead: boolean) {
+    markRead(store, lesson.id, isRead);
+    setReadIds(loadRead(store));
+  }
 
   return (
     <article className="lesson">
       <a className="back-link" href={trackHref(lesson.track, lesson.stage)}>
         ← {track.name}
       </a>
+      <TrackNav
+        track={lessonPages(lesson.track)}
+        currentId={lesson.id}
+        readIds={readIds}
+        headingRef={headingRef}
+      />
       <h1 ref={headingRef} tabIndex={-1}>
         {lesson.title}
       </h1>
@@ -119,7 +137,7 @@ export function LessonScreen({
       )}
 
       <LessonPractice lesson={lesson} store={store} />
-      <LessonEnd lesson={lesson} store={store} />
+      <LessonEnd lesson={lesson} store={store} readIds={readIds} onMark={mark} />
     </article>
   );
 }

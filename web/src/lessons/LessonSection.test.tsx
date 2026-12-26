@@ -121,6 +121,7 @@ describe('Lessons', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Mark as read' }));
     expect(screen.getByText('You’ve read this one.')).toBeInTheDocument();
     await expectNoAxeViolations(container);
+    expect(document.querySelector('.track-nav [aria-current]')).toHaveTextContent(/, read$/);
     expect(loadRead(store)).toEqual([lesson.id]);
 
     cleanup();
