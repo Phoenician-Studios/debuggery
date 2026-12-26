@@ -15,6 +15,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(V + E). The lists of neighbors take most of it. The search only adds O(V) for `cameFrom`, and the result is at most V stations.
 - **The follow-up:** Search from both ends, one ring at a time in turn, and stop when the two meet. This is called bidirectional search. The worst case is the same, but two small circles usually cover far fewer stations than a large one.
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

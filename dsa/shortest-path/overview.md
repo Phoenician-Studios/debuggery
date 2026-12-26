@@ -1,6 +1,6 @@
 > A **shortest path algorithm** finds the cheapest route between two nodes of a graph whose edges have different costs. Dijkstra's algorithm and Bellman-Ford are the best known.
 
-When every step costs the same, a [breadth-first search](/#/dsa/graph-search) is enough. But roads have lengths, tickets have prices and connections have delays, so a route with more steps can be the cheaper one. Both algorithms store the best distance found so far for every place, and improve it whenever they find a better way.
+When every step costs the same, a [breadth-first search](/dsa/graph-search) is enough. But roads have lengths, tickets have prices and connections have delays, so a route with more steps can be the cheaper one. Both algorithms store the best distance found so far for every place, and improve it whenever they find a better way.
 
 ## When to use which
 

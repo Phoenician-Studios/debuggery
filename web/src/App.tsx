@@ -6,7 +6,7 @@ import { browserStore, type ClearableStore } from './bug-hunt/progress.ts';
 import { useAddress } from './addresses/currentAddress.ts';
 import { universeHref } from './addresses/hrefs.ts';
 import { placeOf } from './addresses/place.ts';
-import { addressOf, routeAt, type Route } from './addresses/route.ts';
+import { movedTo, routeAt, type Route } from './addresses/route.ts';
 import type { BuiltPage } from './builtPage.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
 import { loadLastView, saveLastView, viewOf, viewHrefs } from './level-list/lastView.ts';
@@ -131,8 +131,8 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
       <main>
         <LoadBoundary page={address}>
           <Suspense fallback={<Loading shape={placeOf(route).shape} />}>
-            {address === builtPage?.address ? (
-              builtPage.render(store)
+            {builtPage && address.split('#')[0] === builtPage.address ? (
+              builtPage.render(store, route)
             ) : (
               <Page route={route} address={address} store={store} account={{ ...account, reset }} />
             )}
@@ -155,6 +155,9 @@ interface PageProps {
 
 /** The page a route leads to. A kind of page that's missing here is a type error. */
 function Page({ route, address, store, account }: PageProps): JSX.Element {
+  const now = movedTo(address);
+  if (now) return <MovedPage to={now} />;
+
   switch (route.screen) {
     case 'home':
       return <LandingScreen store={store} />;
@@ -190,7 +193,6 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
     case 'track':
       return <LearnSection store={store} track={route.track} stage={route.stage} />;
     case 'lesson':
-      if (address.startsWith('/#')) return <MovedPage to={addressOf(route)} />;
       return <LessonSection lessonId={route.lessonId} store={store} />;
     case 'topics':
     case 'topic':

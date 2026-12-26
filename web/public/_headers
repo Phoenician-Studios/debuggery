@@ -3,7 +3,7 @@
 # when that changes. Styles can be inline, because the map and the editor set them from code. Signing
 # in posts a form that redirects to GitHub or Google.
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-baagUo3rmXuDHflIGflFf0tgIofy/Uqca00vqb3yLOo=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; form-action 'self' https://github.com https://accounts.google.com; frame-ancestors 'none'; base-uri 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-u+kzORKCynt/JvFlgAzzRTQkeoXTtxM1CyJLU6lTvjE=' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; form-action 'self' https://github.com https://accounts.google.com; frame-ancestors 'none'; base-uri 'none'; object-src 'none'
   Referrer-Policy: strict-origin-when-cross-origin
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

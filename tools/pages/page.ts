@@ -2,9 +2,7 @@
 export const siteUrl = 'https://debuggery.io';
 
 export interface PageContents {
-  /** Tells the app which lesson to take over. */
-  lessonId: string;
-  /** The page's address, from the root of the site. */
+  /** The page's address, from the root of the site. It tells the app which page to take over. */
   address: string;
   title: string;
   description: string;
@@ -33,7 +31,7 @@ export function writePage(indexHtml: string, page: PageContents): string {
     changeMeta('property="og:description"', description),
     changeMeta('property="og:url"', url),
     [/(?=<\/head>)/g, `${head.join('\n    ')}\n  `],
-    changeRoot(`<div id="root" data-lesson="${page.lessonId}">${page.body}</div>`),
+    changeRoot(`<div id="root" data-page="${page.address}">${page.body}</div>`),
   ];
   return fillIn(indexHtml, changes);
 }
@@ -74,10 +72,10 @@ function replaceOnce(html: string, place: RegExp, text: string): string {
   return html.replace(place, () => text);
 }
 
-/** The first paragraph of a lesson, which says what it's about, as plain text. */
+/** The first paragraph of a page's text, which says what it's about, as plain text. */
 export function definitionIn(proseHtml: string): string {
   const [, paragraph] = /<p>([\s\S]*?)<\/p>/.exec(proseHtml) ?? [];
-  if (!paragraph) throw new Error('A lesson has to open with its definition');
+  if (!paragraph) throw new Error('A page has to open with its definition');
   // What's between the tags. It's plain text from here on, and writePage escapes it.
   const text = paragraph.split(/<[^>]*>/).join('');
   return unescapeText(text).replace(/\s+/g, ' ');

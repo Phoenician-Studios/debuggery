@@ -192,6 +192,16 @@ export function addressOf(route: PageRoute): string {
   }
 }
 
+/** Where a page behind the `#` is now, if the build writes it these days. Null when it's still there. */
+export function movedTo(address: string): string | null {
+  const route = routeAt(address);
+  if (route.screen === 'lost' || !isBehindHash(address)) return null;
+  const now = addressOf(route);
+  return isBehindHash(now) ? null : now;
+}
+
+const isBehindHash = (address: string) => address.startsWith('/#');
+
 function joined(...steps: (string | undefined)[]): string {
   return steps.filter((step) => step !== undefined).join('/');
 }

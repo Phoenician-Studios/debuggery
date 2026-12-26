@@ -55,6 +55,18 @@ describe('FeedbackScreen', () => {
     expect(sent()).toEqual({ kind: 'bug', message: 'Hi', page: null });
   });
 
+  it.each([
+    ['/learn/java', '/#/learn/java'],
+    ['/dsa/hash-map', '/dsa/hash-map'],
+    ['/lessons/closures', '/lessons/closures'],
+  ])('leads back to %s', (page, href) => {
+    render(<FeedbackScreen page={page} />);
+    expect(screen.getByRole('link', { name: '← Back to where you were' })).toHaveAttribute(
+      'href',
+      href,
+    );
+  });
+
   it('asks for a message instead of sending an empty one', async () => {
     const user = userEvent.setup();
     const { container } = render(<FeedbackScreen page={null} />);

@@ -1,0 +1,19 @@
+import { routeAt } from './addresses/route.ts';
+import type { BuiltPage } from './builtPage.ts';
+
+/** Gets a page ready to draw at once, for the build to write and for the browser to take over. */
+export async function openBuiltPage(address: string): Promise<BuiltPage> {
+  const route = routeAt(address);
+  switch (route.screen) {
+    case 'lesson': {
+      const { openBuiltLesson } = await import('./lessons/openBuiltLesson.tsx');
+      return openBuiltLesson(route.lessonId);
+    }
+    case 'topic': {
+      const { openBuiltTopic } = await import('./dsa/openBuiltTopic.tsx');
+      return openBuiltTopic(route.topicId);
+    }
+    default:
+      throw new Error(`The build writes no page for ${address}`);
+  }
+}

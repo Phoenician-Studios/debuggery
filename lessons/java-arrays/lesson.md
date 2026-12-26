@@ -162,4 +162,4 @@ The second row is why arrays are still used for large amounts of numbers. An `in
 
 `List.of("oak", "ash")` creates a list that can't change, and calling `add` on it throws an `UnsupportedOperationException`. To get one that you can change, pass it to `new ArrayList<>(...)`.
 
-[Arrays in Java](/#/dsa/dynamic-array/java) shows how an array grows, and what each operation costs.
+[Arrays in Java](/dsa/dynamic-array#java) shows how an array grows, and what each operation costs.

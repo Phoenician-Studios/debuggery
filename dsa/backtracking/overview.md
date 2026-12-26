@@ -11,7 +11,7 @@ Both builds answer the same question: which items on a price list cost exactly 9
 - The question asks for all the ways, all combinations or all arrangements.
 - Something has to be filled in according to rules, such as seats, a timetable or a puzzle.
 - The input is small. 20 items have about a million combinations, and trying them all is fine. If the order matters as well, about 10 items is the limit, because 20 items can be put in more orders than a computer could try in 700 years. For thousands of items, look for another approach.
-- If you only need the number of ways, or the best one, [dynamic programming](/#/dsa/dynamic-programming) is often much faster.
+- If you only need the number of ways, or the best one, [dynamic programming](/dsa/dynamic-programming) is often much faster.
 
 ## What matters most
 

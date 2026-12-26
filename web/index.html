@@ -56,14 +56,14 @@
             return undefined;
           }
         };
-        // A lesson's text is in the page already, so it stays, and only the end of the tries is news.
-        const lesson = () => document.querySelector('#root[data-lesson] main');
-        const say = (text) => {
+        // Text that the build wrote is there already, so it stays, and only the end of the tries is news.
+        const text = () => document.querySelector('#root[data-page] main');
+        const say = (message) => {
           const notice = document.createElement('p');
           notice.className = 'notice';
           notice.setAttribute('role', 'status');
-          notice.textContent = text;
-          if (lesson()) lesson().prepend(notice);
+          notice.textContent = message;
+          if (text()) text().prepend(notice);
           else document.getElementById('root').append(notice);
         };
         const onMissing = (event) => {
@@ -74,12 +74,12 @@
           const wait = nextWait();
           if (wait === undefined) {
             say(
-              lesson()
+              text()
                 ? 'Part of this page didn’t load. You can still read it. Reload the page to get the rest.'
                 : 'Debuggery didn’t load. Check your connection, then reload the page.',
             );
           } else {
-            if (!lesson()) say('Still loading…');
+            if (!text()) say('Still loading…');
             setTimeout(() => location.reload(), wait);
           }
         };

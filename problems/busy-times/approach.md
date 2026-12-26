@@ -15,6 +15,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(n) for the sorted copy, even without counting the result, which can hold n blocks as well.
 - **The follow-up:** The pass is all that's left, so the time is O(n), and the extra space beside the result is O(1).
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

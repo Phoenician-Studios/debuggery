@@ -15,6 +15,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(k), where k is `limit`. The cache never holds more than one item above it, and only for a moment.
 - **The follow-up:** It works, but once the cache is full, every new item has to look through all k times to find the oldest. That's O(k) for each `set`.
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

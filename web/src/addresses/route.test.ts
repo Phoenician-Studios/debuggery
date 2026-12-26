@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { returnAddressSchema } from '../../../shared/returnAddress.ts';
-import { addressOf, routeAt, type PageRoute } from './route.ts';
+import { addressOf, movedTo, routeAt, type PageRoute } from './route.ts';
 
 /** Every kind of page, at the address we link to. */
 const pages: [address: string, route: PageRoute][] = [
@@ -72,6 +72,21 @@ it.each([
 ])('finds the same page at %s too', (address, route) => {
   expect(routeAt(address)).toEqual(route);
 });
+
+it.each([
+  ['/#/lessons/java-arrays', '/lessons/java-arrays'],
+  ['/#/dsa/hash-map', '/dsa/hash-map'],
+  ['/#/big-o/memory/python', '/big-o/memory#python'],
+])('sends %s on to %s, where the page is now', (address, now) => {
+  expect(movedTo(address)).toBe(now);
+});
+
+it.each([...pages.map(([address]) => address), '/', '/#/lessons', '/#/nowhere'])(
+  'stays at %s',
+  (address) => {
+    expect(movedTo(address)).toBeNull();
+  },
+);
 
 it.each([
   '/#/somewhere-else',

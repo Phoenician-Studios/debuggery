@@ -56,7 +56,7 @@ describe('Learn', () => {
         .getByRole('link', { name: link })
         .getAttribute('href');
     expect(hrefIn('Languages', 'Data structures in Java')).toBe('/#/dsa/java');
-    expect(hrefIn('Data structures and algorithms', 'Hash maps')).toBe('/#/dsa/hash-map');
+    expect(hrefIn('Data structures and algorithms', 'Hash maps')).toBe('/dsa/hash-map');
     expect(hrefIn('Data structures and algorithms', 'Recursion')).toBe(lessonHref('recursion'));
     expect(hrefIn('Data structures and algorithms', 'Python')).toBe('/#/dsa/python');
     expect(hrefIn('Databases', 'Finding rows fast Intermediate')).toBe(
@@ -74,7 +74,7 @@ describe('Learn', () => {
     );
     expect(topics.getByRole('link', { name: 'Hash maps' })).toHaveAttribute(
       'href',
-      `/#/dsa/hash-map/${track}`,
+      `/dsa/hash-map#${track}`,
     );
     expect(topics.queryByRole('link', { name: 'Recursion' })).not.toBeInTheDocument();
   });

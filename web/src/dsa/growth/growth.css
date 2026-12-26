@@ -68,6 +68,13 @@
   background: var(--panel);
 }
 
+@media (width < 40rem) {
+  /* The build draws the wide chart. This keeps room for the narrow one until the app draws it. */
+  .growth__plot {
+    aspect-ratio: 340 / 300;
+  }
+}
+
 .growth__axis {
   fill: none;
   stroke: var(--line);
