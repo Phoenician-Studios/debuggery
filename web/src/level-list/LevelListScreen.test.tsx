@@ -144,17 +144,19 @@ it('keeps what was just typed when a Level is opened right away', async () => {
   );
 });
 
-it('makes the menu open Bug Hunt the way it was last seen', async () => {
+it('makes the menu and the footer open Bug Hunt the way it was last seen', async () => {
   render(<App />);
   await screen.findByLabelText('Search');
-  const menuLink = () => screen.getByRole('link', { name: 'Bug Hunt' });
-  expect(menuLink()).toHaveAttribute('href', levelListHref);
+  const bugHuntLinks = () =>
+    screen.getAllByRole('link', { name: 'Bug Hunt' }).map((link) => link.getAttribute('href'));
+  expect(bugHuntLinks()).toEqual([levelListHref, levelListHref]);
   cleanup();
 
   goTo('');
   render(<App />);
-  expect(menuLink()).toHaveAttribute('href', levelListHref);
+  expect(bugHuntLinks()).toEqual([levelListHref, levelListHref]);
   goTo(universeHref);
-  expect(menuLink()).toHaveAttribute('href', universeHref);
+  // The map has no footer.
+  expect(bugHuntLinks()).toEqual([universeHref]);
   expect(await screen.findByRole('link', { name: 'Map' })).toHaveAttribute('aria-current');
 });

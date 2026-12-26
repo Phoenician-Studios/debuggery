@@ -159,7 +159,7 @@ describe('App', () => {
     goTo(galaxyHref('java'));
     expect(document.title).toBe('Java · Bug Hunt · Debuggery');
     goTo('/#/learn');
-    await screen.findByRole('heading', { name: 'Learn' });
+    await screen.findByRole('heading', { level: 1, name: 'Learn' });
     expect(document.title).toBe('Learn · Debuggery');
     goTo('/#/admin');
     await isTitled('Admin view · Debuggery');
@@ -219,11 +219,11 @@ describe('App', () => {
     expect(screen.getByText(/^Best: \d+\/100$/)).toBeInTheDocument();
   });
 
-  it('opens the privacy page', () => {
-    render(<App />);
+  it('opens the privacy page', async () => {
+    const { container } = render(<App />);
     goTo('/#/privacy');
-    expect(screen.getByRole('heading', { name: 'Privacy' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
+    expect(await screen.findByRole('heading', { name: 'Privacy' })).toBeInTheDocument();
+    expect(container.querySelector('nav [aria-current]')).not.toBeInTheDocument();
   });
 
   it('opens a lesson at its own address', async () => {

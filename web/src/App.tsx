@@ -23,7 +23,6 @@ import { SiteHeader } from './menu/SiteHeader.tsx';
 import { MovedPage } from './MovedPage.tsx';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { labsHref, lessonHref, parsePracticeRoute } from './practice/practiceRoute.ts';
-import { PrivacyScreen } from './privacy/PrivacyScreen.tsx';
 import { useAccount, type Account } from './progress-sync/useAccount.ts';
 import { useIsTakenOver } from './useIsTakenOver.ts';
 import { parseFeedbackRoute } from './visitor-feedback/feedbackRoute.ts';
@@ -74,6 +73,9 @@ const ProgressScreen = lazy(() =>
 const FeedbackScreen = lazy(() =>
   loadPageFile('feedback', () => import('./visitor-feedback/FeedbackScreen.tsx')),
 );
+const PrivacyScreen = lazy(() =>
+  loadPageFile('privacy', () => import('./privacy/PrivacyScreen.tsx')),
+);
 
 interface AppProps {
   /** The page that's in the HTML already, for the app to take over. */
@@ -99,6 +101,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
   useEffect(() => saveLastView(store, lastView), [store, lastView]);
   const isLanding = isHome(address);
   const hasPlan = isTakenOver && loadChoice(store) !== null;
+  const bugHuntHref = isTakenOver ? viewHrefs[lastView] : universeHref;
   // A reset takes the plan away, and the header has to notice.
   const [, showPlanAgain] = useReducer((resets: number) => resets + 1, 0);
   const reset = () => {
@@ -116,7 +119,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
       <FallbackBoundary fallback={<PlainHeader />}>
         <SiteHeader
           address={address}
-          bugHuntHref={isTakenOver ? viewHrefs[lastView] : universeHref}
+          bugHuntHref={bugHuntHref}
           session={account.session}
           hasPlan={hasPlan}
         />
@@ -133,7 +136,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
         </LoadBoundary>
       </main>
       <FallbackBoundary fallback={null}>
-        <SiteFooter address={address} hasPlan={hasPlan} />
+        <SiteFooter address={address} bugHuntHref={bugHuntHref} hasPlan={hasPlan} />
       </FallbackBoundary>
     </>
   );
