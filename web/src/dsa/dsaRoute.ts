@@ -1,4 +1,5 @@
-import { languageIdSchema, type LanguageId } from './languages.ts';
+import { routeAt } from '../addresses/route.ts';
+import type { LanguageId } from './languages.ts';
 import { subjectOf, type SubjectId } from './subjects.ts';
 import type { TopicSpec } from './topic.ts';
 
@@ -18,17 +19,8 @@ export function topicHref(topic: Pick<TopicSpec, 'id' | 'kind'>, language?: Lang
   );
 }
 
-const dsaPath = /^\/#\/(big-o|dsa)(?:\/([a-z0-9-]+))?(?:\/([a-z]+))?\/?$/;
-
 /** Null when the address belongs to another part of the site. */
 export function parseDsaRoute(address: string): DsaRoute | null {
-  const match = dsaPath.exec(address);
-  if (!match) return null;
-  const [, base, topicId, language] = match;
-  const subject: SubjectId = base === 'big-o' ? 'big-o' : 'dsa';
-  if (!topicId) return { screen: 'topics', subject };
-  const listLanguage = languageIdSchema.safeParse(topicId);
-  if (listLanguage.success) return { screen: 'topics', subject, language: listLanguage.data };
-  const known = languageIdSchema.safeParse(language);
-  return { screen: 'topic', subject, topicId, ...(known.success && { language: known.data }) };
+  const route = routeAt(address);
+  return route.screen === 'topics' || route.screen === 'topic' ? route : null;
 }

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { routeAt } from '../addresses/route.ts';
 
 /** Where in Bug Hunt the player is, read from the address. */
 export type Route =
@@ -9,11 +10,6 @@ export type Route =
   | { screen: 'review'; reviewId: string }
   | { screen: 'admin' }
   | { screen: 'lost' };
-
-const levelPath = /^\/#\/bug-hunt\/([a-z0-9-]+)$/;
-const incidentPath = /^\/#\/incidents\/([a-z0-9-]+)$/;
-const reviewPath = /^\/#\/reviews\/([a-z0-9-]+)$/;
-const galaxyPath = /^\/#\/galaxy\/([a-z0-9-]+)$/;
 
 /**
  * Links start from the root of the site. A bare `#/...` would stay on the page it's on, and not
@@ -46,21 +42,22 @@ export function reviewHref(reviewId: string): string {
 
 /** An address that leads nowhere is `lost`, which has a page of its own. */
 export function parseRoute(address: string): Route {
-  if (address.split('?')[0] === levelListHref) return { screen: 'list' };
-  if (address === adminHref) return { screen: 'admin' };
-  const levelId = levelPath.exec(address)?.[1];
-  if (levelId) return { screen: 'level', levelId };
-  const incidentId = incidentPath.exec(address)?.[1];
-  if (incidentId) return { screen: 'incident', incidentId };
-  const reviewId = reviewPath.exec(address)?.[1];
-  if (reviewId) return { screen: 'review', reviewId };
-  const galaxyId = galaxyPath.exec(address)?.[1];
-  if (galaxyId) return { screen: 'map', galaxyId };
-  return address === universeHref ? { screen: 'map' } : { screen: 'lost' };
+  const route = routeAt(address);
+  switch (route.screen) {
+    case 'map':
+    case 'list':
+    case 'level':
+    case 'incident':
+    case 'review':
+    case 'admin':
+      return route;
+    default:
+      return { screen: 'lost' };
+  }
 }
 
 export function isHome(address: string): boolean {
-  return address === '/' || address === homeHref;
+  return routeAt(address).screen === 'home';
 }
 
 function subscribe(onChange: () => void): () => void {

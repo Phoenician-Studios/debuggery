@@ -1,4 +1,5 @@
-import { trackIdSchema, type TrackId } from '../lessons/tracks.ts';
+import { routeAt } from '../addresses/route.ts';
+import type { TrackId } from '../lessons/tracks.ts';
 
 /** Problems, where you write code, and Learn, where you read about it. */
 export type PracticeRoute =
@@ -56,37 +57,22 @@ export function interviewHref(interviewId: string): string {
   return `${interviewPracticeHref}/${interviewId}`;
 }
 
-const interviewPracticePath = /^\/#\/interviews\/?$/;
-const interviewPlanPath = /^\/#\/interviews\/plan(?:\/((?:lesson|topic)\/[a-z0-9-]+))?\/?$/;
-const questionPath = /^\/#\/interviews\/questions\/((?:lesson|topic)\/[a-z0-9-]+)\/?$/;
-const interviewPath = /^\/#\/interviews\/([a-z0-9-]+)\/?$/;
-const blueprintPath = /^\/#\/blueprints\/([a-z0-9-]+)\/?$/;
-const trackPath = /^\/#\/lessons\/track\/([a-z-]+)(?:\/([a-z0-9-]+))?\/?$/;
-const learnPath = /^\/#\/(learn|lessons)\/?$/;
-const problemPath = /^\/#\/problems(?:\/([a-z0-9-]+))?\/?$/;
-const lessonPath = /^\/(?:#\/)?lessons\/([a-z0-9-]+)\/?$/;
-
 /** Null when the address belongs to another part of the site. */
 export function parsePracticeRoute(address: string): PracticeRoute | null {
-  const [, trackId, stage] = trackPath.exec(address) ?? [];
-  const track = trackIdSchema.safeParse(trackId);
-  if (track.success) return { screen: 'track', track: track.data, ...(stage && { stage }) };
-  // Lessons had a page of their own before Learn, and links to it are still around.
-  if (learnPath.test(address)) return { screen: 'learn' };
-  const blueprintId = blueprintPath.exec(address)?.[1];
-  if (blueprintId) return { screen: 'blueprint', blueprintId };
-  if (interviewPracticePath.test(address)) return { screen: 'interview-practice' };
-  const inPlan = interviewPlanPath.exec(address);
-  if (inPlan?.[1]) return { screen: 'question', questionId: inPlan[1], isInPlan: true };
-  if (inPlan) return { screen: 'interview-plan' };
-  const questionId = questionPath.exec(address)?.[1];
-  if (questionId) return { screen: 'question', questionId };
-  const interviewId = interviewPath.exec(address)?.[1];
-  if (interviewId) return { screen: 'interview', interviewId };
-  const lessonId = lessonPath.exec(address)?.[1];
-  if (lessonId) return { screen: 'lesson', lessonId };
-  const problem = problemPath.exec(address);
-  if (!problem) return null;
-  const [, problemId] = problem;
-  return problemId ? { screen: 'problem', problemId } : { screen: 'problems' };
+  const route = routeAt(address);
+  switch (route.screen) {
+    case 'problems':
+    case 'problem':
+    case 'blueprint':
+    case 'interview-practice':
+    case 'interview-plan':
+    case 'question':
+    case 'interview':
+    case 'learn':
+    case 'track':
+    case 'lesson':
+      return route;
+    default:
+      return null;
+  }
 }
