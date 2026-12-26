@@ -9,11 +9,13 @@ import { Report } from '../parts/Report.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { hashString, seededRandom } from '../random.ts';
 import { hasStarted, type CaseFile } from './caseFile.ts';
+import { pageKind } from './catalog.ts';
 import { ChoiceList } from './ChoiceList.tsx';
 import { CodeEvidence } from './CodeEvidence.tsx';
 import { DatabaseEvidence } from './DatabaseEvidence.tsx';
 import { Debrief } from './Debrief.tsx';
 import { DeploysEvidence } from './DeploysEvidence.tsx';
+import { EvidenceContents } from './EvidenceContents.tsx';
 import { describeLatest, isMiss, isRight } from './feedback.ts';
 import { FixTests } from './FixTests.tsx';
 import { FollowBar } from './FollowBar.tsx';
@@ -39,6 +41,7 @@ import { StartOver } from './StartOver.tsx';
 import { QueryPlans } from './QueryPlans.tsx';
 import { Steps } from './Steps.tsx';
 import { Trail } from './Trail.tsx';
+import { useIsTakenOver } from '../useIsTakenOver.ts';
 import { Tabs, type Tab } from '../evidence/Tabs.tsx';
 import { Workspace } from '../workspace/Workspace.tsx';
 import './incidents.css';
@@ -77,10 +80,12 @@ export function IncidentScreen({
   const [evidence, setEvidence] = useState<EvidenceKind>('logs');
   const [followed, setFollowed] = useState<string | null>(null);
   const names = useMemo(() => findNames(incident), [incident]);
-  const headingRef = usePageHeading();
+  const headingRef = usePageHeading(pageKind);
+  const isTakenOver = useIsTakenOver();
   useLessonLinksAhead();
   const { stage, moves } = investigation;
   const [firstStage] = useState(stage);
+  const isNewStage = stage !== firstStage;
   const score = currentScore(investigation);
   const statusRef = useRef<HTMLDivElement>(null);
   const triedFix = latestFix(incident, investigation);
@@ -88,7 +93,7 @@ export function IncidentScreen({
   const isLatestPhrased = isMiss(moves.at(-1)) && getsThePhrase(misses);
 
   useEffect(() => {
-    if (stage === 'resolved' && firstStage !== 'resolved') onResolved(incident.id, score);
+    if (stage === 'resolved' && isNewStage) onResolved(incident.id, score);
     // Only the moment it's resolved matters. The score and the callback can't change after that.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage]);
@@ -179,7 +184,7 @@ export function IncidentScreen({
     <Workspace
       className="incident"
       style={{ '--star': difficultyColors[incident.difficulty] }}
-      isDeskFirst={stage !== 'find-the-cause'}
+      isDeskFirst={isTakenOver && stage !== 'find-the-cause'}
       brief={
         <>
           <h1 ref={headingRef} tabIndex={-1}>
@@ -204,64 +209,84 @@ export function IncidentScreen({
             </p>
             <Report>{incident.alert.message}</Report>
           </section>
-          <Steps stage={stage} />
+          <Steps stage={isTakenOver ? stage : 'find-the-cause'} />
         </>
       }
       desk={
-        <>
-          {stage !== 'resolved' && (
-            <div ref={statusRef} className="incident__status">
-              <p className="incident__score">
-                Score if you solve it now: <strong>{score}</strong>
-              </p>
-              <p role="status" className="feedback">
-                {/* A new element per move, so two of the same in a row are both announced. */}
-                <span
-                  key={moves.length}
-                  className={`feedback__message${isRight(moves.at(-1)) ? ' right-answer' : ''}`}
-                >
-                  {isLatestPhrased && <MissPhrase />}
-                  {describeLatest(investigation)}
-                </span>
-              </p>
-            </div>
-          )}
-          {triedFix && <FixTests tests={triedFix.tests} />}
-          <Question incident={incident} investigation={investigation} dispatch={dispatch} />
-          {stage !== 'resolved' && (
-            <Notes
-              notes={notes}
-              onChange={(newNotes) => {
-                setNotes(newNotes);
-                onAction();
-              }}
+        isTakenOver && (
+          <>
+            {stage !== 'resolved' && (
+              <div ref={statusRef} className="incident__status">
+                <p className="incident__score">
+                  Score if you solve it now: <strong>{score}</strong>
+                </p>
+                <p role="status" className="feedback">
+                  {/* A new element per move, so two of the same in a row are both announced. */}
+                  <span
+                    key={moves.length}
+                    className={`feedback__message${isRight(moves.at(-1)) ? ' right-answer' : ''}`}
+                  >
+                    {isLatestPhrased && <MissPhrase />}
+                    {describeLatest(investigation)}
+                  </span>
+                </p>
+              </div>
+            )}
+            {triedFix && <FixTests tests={triedFix.tests} />}
+            <Question
+              incident={incident}
+              investigation={investigation}
+              dispatch={dispatch}
+              isNew={isNewStage}
             />
-          )}
-          {(stage !== 'resolved' || investigation.pins.length > 0) && (
-            <PinList pins={investigation.pins} onRemove={pinBoard.toggle} />
-          )}
-          {stage === 'find-the-cause' && (
-            <HintList
-              hints={incident.hints}
-              openedCount={investigation.hintsOpened}
-              onOpen={() => dispatch({ type: 'open-hint' })}
-            />
-          )}
-          {hasStarted({ actions, notes }) && <StartOver onConfirm={onStartOver} />}
-        </>
+            {stage !== 'resolved' && (
+              <Notes
+                notes={notes}
+                onChange={(newNotes) => {
+                  setNotes(newNotes);
+                  onAction();
+                }}
+              />
+            )}
+            {(stage !== 'resolved' || investigation.pins.length > 0) && (
+              <PinList pins={investigation.pins} onRemove={pinBoard.toggle} />
+            )}
+            {stage === 'find-the-cause' && (
+              <HintList
+                hints={incident.hints}
+                openedCount={investigation.hintsOpened}
+                onOpen={() => dispatch({ type: 'open-hint' })}
+              />
+            )}
+            {hasStarted({ actions, notes }) && <StartOver onConfirm={onStartOver} />}
+          </>
+        )
       }
     >
-      {stage === 'resolved' && (
-        <Debrief incident={incident} investigation={investigation} notes={notes} />
+      {isTakenOver ? (
+        <>
+          {stage === 'resolved' && (
+            <Debrief
+              incident={incident}
+              investigation={investigation}
+              notes={notes}
+              isNew={isNewStage}
+            />
+          )}
+          <section aria-labelledby="evidence-heading">
+            <h2 id="evidence-heading" className="visually-hidden">
+              Evidence
+            </h2>
+            <FollowBar {...following} />
+            <Tabs label="Evidence" tabs={tabs} current={evidence} onChange={setEvidence} />
+            {followed !== null && (
+              <Trail name={followed} entries={buildTrail(incident, followed)} />
+            )}
+          </section>
+        </>
+      ) : (
+        <EvidenceContents incident={incident} />
       )}
-      <section aria-labelledby="evidence-heading">
-        <h2 id="evidence-heading" className="visually-hidden">
-          Evidence
-        </h2>
-        <FollowBar {...following} />
-        <Tabs label="Evidence" tabs={tabs} current={evidence} onChange={setEvidence} />
-        {followed !== null && <Trail name={followed} entries={buildTrail(incident, followed)} />}
-      </section>
     </Workspace>
   );
 }
@@ -270,10 +295,11 @@ interface QuestionProps {
   incident: IncidentRecording;
   investigation: Investigation;
   dispatch: (action: InvestigationAction) => void;
+  isNew: boolean;
 }
 
 /** The answers to choose from, in the steps that have any. The cause is found in the evidence. */
-function Question({ incident, investigation, dispatch }: QuestionProps) {
+function Question({ incident, investigation, dispatch, isNew }: QuestionProps) {
   const fixes = useMemo(() => inFixedOrder(incident.fixes, incident.id), [incident]);
   const preventions = useMemo(() => inFixedOrder(incident.preventions, incident.id), [incident]);
 
@@ -293,6 +319,7 @@ function Question({ incident, investigation, dispatch }: QuestionProps) {
               .map(({ id, result }) => [id, result]),
           )}
           onChoose={(fixId) => dispatch({ type: 'choose-fix', fixId })}
+          isNew={isNew}
         >
           Pick the one that fixes it for good. We ran the code with each of them, and a wrong pick
           costs {costs['wrong-fix']} points. On a real call, rolling back is often the right first
@@ -307,6 +334,7 @@ function Question({ incident, investigation, dispatch }: QuestionProps) {
           question="What would you do first, so it doesn’t happen again?"
           choices={preventions}
           onChoose={(preventionId) => dispatch({ type: 'choose-prevention', preventionId })}
+          isNew={isNew}
         >
           There’s more than one good answer, and you get one pick. You’ll see what each of them
           gives you and what it costs.

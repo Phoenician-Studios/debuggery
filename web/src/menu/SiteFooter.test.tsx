@@ -36,7 +36,7 @@ it.each([
   '/#/bug-hunt',
   '/#/galaxy/java',
   '/#/bug-hunt/pagination-gap',
-  '/#/incidents/charged-twice',
+  '/incidents/charged-twice',
 ])('stays away from %s', (address) => {
   const { container } = render(
     <SiteFooter address={address} bugHuntHref={bugHuntHref} hasPlan={false} />,

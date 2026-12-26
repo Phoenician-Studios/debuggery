@@ -9,13 +9,16 @@ import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { LateLessonLinks, useLessonLinksAhead } from '../lessons/LateLessonLinks.tsx';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
+import { useIsTakenOver } from '../useIsTakenOver.ts';
 import { Workspace } from '../workspace/Workspace.tsx';
 import { assess } from './assessment.ts';
+import { pageKindOf } from './catalog.ts';
 import { CommentForm } from './CommentForm.tsx';
 import { DecoyComment, ReviewerComment, YourComment } from './Comments.tsx';
 import { DiffFile } from './DiffFile.tsx';
 import {
   hasStarted,
+  newDraft,
   withComment,
   withDecision,
   withoutComment,
@@ -56,10 +59,11 @@ export function ReviewScreen({
 }: ReviewScreenProps) {
   const [draft, setDraft] = useState(firstDraft);
   const [wasSentBefore] = useState(firstDraft.decision !== null);
-  const headingRef = usePageHeading();
+  const headingRef = usePageHeading(pageKindOf(review));
   useLessonLinksAhead();
   const selection = useLineSelection(onAction);
-  const { comments, decision, isScored } = draft;
+  const isTakenOver = useIsTakenOver();
+  const { comments, decision, isScored } = isTakenOver ? draft : newDraft(false);
   const assessment = useMemo(() => assess(review, { comments }), [review, comments]);
 
   function change(newDraft: Draft) {
@@ -153,7 +157,7 @@ export function ReviewScreen({
                 Its own tests pass. Select a line in the changes to comment on it. At the end,
                 approve the pull request or request changes. Some are fine as they are.
               </p>
-              {offersScore && (
+              {isTakenOver && offersScore && (
                 <ScoredChoice
                   isScored={isScored}
                   isSettled={hasStarted(draft)}
@@ -178,6 +182,9 @@ export function ReviewScreen({
           isNew={!wasSentBefore}
         />
       )}
+      <noscript>
+        <p>You need JavaScript to see every line, comment on it and finish the review.</p>
+      </noscript>
       <section aria-labelledby="changes-heading">
         <PartHeading kind="evidence" id="changes-heading">
           Files changed
@@ -186,7 +193,7 @@ export function ReviewScreen({
           <DiffFile
             key={file.path}
             file={file}
-            selection={decision ? null : selection}
+            selection={isTakenOver && !decision ? selection : null}
             commentedLines={commentedLines(file.path)}
             below={below(file.path)}
           />

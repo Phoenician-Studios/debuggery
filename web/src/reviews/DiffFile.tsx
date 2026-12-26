@@ -5,6 +5,7 @@ import type { LineSelection } from '../bug-hunt/useLineSelection.ts';
 import { FileTab } from '../code/FileTab.tsx';
 import type { ColoredLine } from '../code/coloredLine.ts';
 import '../code/diff.css';
+import { useControlStyle } from '../useIsTakenOver.ts';
 import { foldUnchanged, readRows, type DiffRow } from './diffRows.ts';
 import { lineElementId } from './places.ts';
 import type { ReviewFile } from './recording.ts';
@@ -25,6 +26,7 @@ const spokenKinds = { same: 'Line', added: 'Added line', removed: 'Removed line'
 /** One file of a pull request, with its long unchanged stretches folded away. */
 export function DiffFile({ file, selection, commentedLines, below }: DiffFileProps) {
   const { path, lines, colored } = file;
+  const controlStyle = useControlStyle();
   const rows = useMemo(() => readRows(lines), [lines]);
   const [unfolded, setUnfolded] = useState<readonly number[]>([]);
   const endRef = useRef<HTMLParagraphElement>(null);
@@ -56,7 +58,12 @@ export function DiffFile({ file, selection, commentedLines, below }: DiffFilePro
           if (isFolded && !unfolded.some((line) => inside.includes(line))) {
             return (
               <li key={`fold-${first}`}>
-                <button type="button" className="review-fold" onClick={() => unfold(inside)}>
+                <button
+                  type="button"
+                  className="review-fold"
+                  style={controlStyle}
+                  onClick={() => unfold(inside)}
+                >
                   Show {stretch.length} unchanged lines
                 </button>
               </li>

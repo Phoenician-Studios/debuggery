@@ -53,9 +53,9 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/bugs', () => ({ screen: 'list' })],
   ['/#/admin', () => ({ screen: 'admin' })],
   ['/#/incidents', () => ({ screen: 'incidents' })],
-  ['/#/incidents/*', (incidentId) => ({ screen: 'incident', incidentId })],
+  ['/incidents/*', (incidentId) => ({ screen: 'incident', incidentId })],
   ['/#/reviews', () => ({ screen: 'reviews' })],
-  ['/#/reviews/*', (reviewId) => ({ screen: 'review', reviewId })],
+  ['/reviews/*', (reviewId) => ({ screen: 'review', reviewId })],
   ['/#/labs', () => ({ screen: 'labs' })],
   ['/#/blueprints/*', (blueprintId) => ({ screen: 'blueprint', blueprintId })],
   ['/#/problems', () => ({ screen: 'problems' })],
@@ -85,6 +85,8 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   // Pages that have moved. Links to where they were are still around.
   ['/#/lessons', () => ({ screen: 'learn' })],
   ['/#/lessons/*', (lessonId) => ({ screen: 'lesson', lessonId })],
+  ['/#/incidents/*', (incidentId) => ({ screen: 'incident', incidentId })],
+  ['/#/reviews/*', (reviewId) => ({ screen: 'review', reviewId })],
   ['/#/problems/*', (problemId) => ({ screen: 'problem', problemId })],
   ['/#/dsa/*/*', (id, language) => topicRoute('dsa', id, language)],
   ['/#/big-o/*/*', (id, language) => topicRoute('big-o', id, language)],
@@ -155,9 +157,9 @@ export function addressOf(route: PageRoute): string {
     case 'level':
       return `/#/bug-hunt/${route.levelId}`;
     case 'incident':
-      return `/#/incidents/${route.incidentId}`;
+      return `/incidents/${route.incidentId}`;
     case 'review':
-      return `/#/reviews/${route.reviewId}`;
+      return `/reviews/${route.reviewId}`;
     case 'blueprint':
       return `/#/blueprints/${route.blueprintId}`;
     case 'problem':

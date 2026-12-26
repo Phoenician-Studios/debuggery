@@ -11,9 +11,9 @@ const pages: [address: string, route: PageRoute][] = [
   ['/#/bug-hunt/pagination-gap', { screen: 'level', levelId: 'pagination-gap' }],
   ['/#/admin', { screen: 'admin' }],
   ['/#/incidents', { screen: 'incidents' }],
-  ['/#/incidents/charged-twice', { screen: 'incident', incidentId: 'charged-twice' }],
+  ['/incidents/charged-twice', { screen: 'incident', incidentId: 'charged-twice' }],
   ['/#/reviews', { screen: 'reviews' }],
-  ['/#/reviews/renew-a-loan', { screen: 'review', reviewId: 'renew-a-loan' }],
+  ['/reviews/renew-a-loan', { screen: 'review', reviewId: 'renew-a-loan' }],
   ['/#/labs', { screen: 'labs' }],
   ['/#/blueprints/ticket-sale', { screen: 'blueprint', blueprintId: 'ticket-sale' }],
   ['/#/problems', { screen: 'problems' }],
@@ -64,6 +64,8 @@ it.each([
   ['/#/bugs?language=java', { screen: 'list' }],
   ['/#/lessons', { screen: 'learn' }],
   ['/#/lessons/java-arrays', { screen: 'lesson', lessonId: 'java-arrays' }],
+  ['/#/incidents/charged-twice', { screen: 'incident', incidentId: 'charged-twice' }],
+  ['/#/reviews/renew-a-loan', { screen: 'review', reviewId: 'renew-a-loan' }],
   ['/#/problems/two-things', { screen: 'problem', problemId: 'two-things' }],
   ['/#/dsa/hash-map', { screen: 'topic', subject: 'dsa', topicId: 'hash-map' }],
   [
@@ -76,6 +78,8 @@ it.each([
 
 it.each([
   ['/#/lessons/java-arrays', '/lessons/java-arrays'],
+  ['/#/incidents/charged-twice', '/incidents/charged-twice'],
+  ['/#/reviews/renew-a-loan', '/reviews/renew-a-loan'],
   ['/#/problems/two-things', '/problems/two-things'],
   ['/#/dsa/hash-map', '/dsa/hash-map'],
   ['/#/big-o/memory/python', '/big-o/memory#python'],

@@ -5,6 +5,8 @@ it.each([
   '/',
   '/lessons/java-arrays',
   '/problems/connect-once',
+  '/incidents/charged-twice',
+  '/reviews/renew-a-loan',
   '/dsa/hash-map',
   '/big-o/memory#python',
   '/#/',

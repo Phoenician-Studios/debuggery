@@ -3,7 +3,7 @@ import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { Loading } from '../Loading.tsx';
 import { useLoaded } from '../useLoaded.ts';
 import { newDraft } from './draft.ts';
-import { loadReview } from './loadReview.ts';
+import { loadedReview, loadReview } from './loadReview.ts';
 import type { ReviewRecording } from './recording.ts';
 import { ReviewScreen, type ReviewScreenProps } from './ReviewScreen.tsx';
 import { loadDraft, saveDraft } from './savedReviews.ts';
@@ -19,7 +19,7 @@ interface PassedOn extends Omit<
 
 /** Opens a code review once its Recording has arrived. */
 export default function ReviewPage({ reviewId, ...rest }: PassedOn & { reviewId: string }) {
-  const review = useLoaded(() => loadReview(reviewId));
+  const review = useLoaded(() => loadReview(reviewId), loadedReview(reviewId));
   if (!review) return <Loading shape="workspace" />;
   return <SavedReview review={review} {...rest} />;
 }

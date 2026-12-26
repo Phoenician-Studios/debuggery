@@ -16,21 +16,24 @@ interface ChoiceListProps {
   /** What was wrong with the choices already tried, by id. They can't be picked again. */
   ruledOut?: Readonly<Record<string, string>>;
   onChoose: (id: string) => void;
+  /** Whether the player just got to it, and didn't get here on an earlier visit. */
+  isNew: boolean;
 }
 
-/** A question with a few answers to pick from. It takes focus, since it replaces the last step. */
+/** A question with a few answers to pick from. A new one takes focus, since it replaces the last step. */
 export function ChoiceList({
   question,
   children,
   choices,
   ruledOut = {},
   onChoose,
+  isNew,
 }: ChoiceListProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    headingRef.current?.focus();
-  }, []);
+    if (isNew) headingRef.current?.focus();
+  }, [isNew]);
 
   return (
     <section className="fix-choices" aria-labelledby="question-heading">
