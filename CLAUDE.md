@@ -17,7 +17,7 @@ Statuses: To Do > In Progress > In Review > Done.
 - Branch: `feat/DEB-123-short-description` (use `fix/` for bug fixes).
 - Pull request title: `DEB-123: What changed`.
 - The pull request description lists the ticket's acceptance criteria as a checklist and says how each was verified.
-- `main` only changes through pull requests.
+- `main` only changes through pull requests. A merge goes live on debuggery.io once its checks pass.
 - No `Co-Authored-By` lines in commit messages.
 - This repo is public. Files, commit messages and pull requests never name the person behind a decision or quote a private conversation. Write down the decision and its reason. Personal notes go in the private debuggery-sessions repo.
 
