@@ -1,0 +1,247 @@
+/* Prototype only. The site's own stylesheets do the rest. */
+
+body {
+  padding-bottom: 7rem;
+}
+
+/* The text and the code end at the same place. */
+.lesson.topic:is(.variant-a, .variant-b, .lesson-list) {
+  max-width: calc(44rem + 2 * var(--edge));
+}
+
+.lesson.topic.variant-c {
+  max-width: 76rem;
+  margin: 0 auto;
+}
+
+/* The switch comes first here, right under the title. */
+.variant-a .language-bar,
+.topic .language-bar {
+  margin-top: 1rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .in-language,
+  .language-card__body {
+    animation: appear 0.25s ease-out;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0.2;
+  }
+}
+
+/* B */
+.language-card {
+  max-width: 44rem;
+  margin: 1.25rem 0 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.language-card__tabs {
+  display: flex;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0.5rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.language-card__tabs label {
+  display: grid;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.language-card__tabs label:hover {
+  color: var(--ink);
+}
+
+.language-card__tabs label:has(:checked) {
+  box-shadow: 0 2px 0 var(--accent);
+  color: var(--ink);
+  font-weight: 650;
+}
+
+.language-card__tabs label:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+.language-card__body {
+  padding: 1rem 1.1rem 0.25rem;
+}
+
+.language-card__body .example {
+  margin-top: 0;
+}
+
+.language-card__body .console {
+  background: var(--space);
+}
+
+/* C */
+.compare-pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  margin: 1.25rem 0;
+}
+
+.compare-pick label {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--ink-soft);
+}
+
+.compare-pick select {
+  min-height: 2.75rem;
+  padding: 0 2rem 0 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 650;
+}
+
+.glance {
+  width: 100%;
+  margin: 0 0 1.5rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.glance :is(th, td) {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.glance tbody th {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+.glance code {
+  font-family: var(--mono);
+  font-size: 0.9em;
+}
+
+.compare {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.compare__side {
+  min-width: 0;
+}
+
+.compare__name {
+  margin: 0.5rem 0 0;
+  color: var(--ink-soft);
+  font-weight: 650;
+}
+
+/* The list */
+.any-list {
+  max-width: 44rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.any-list li {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-soft);
+}
+
+.any-list a {
+  font-weight: 650;
+}
+
+/* The bar */
+.prototype-bar {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 1rem;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  padding: 0.25rem 0.5rem;
+  border-radius: 1.6rem;
+  background: var(--starlight);
+  box-shadow: 0 0.5rem 2rem #000a;
+  color: var(--on-light);
+  transform: translateX(-50%);
+}
+
+.prototype-bar > div {
+  display: flex;
+  align-items: center;
+}
+
+.prototype-bar__variant span {
+  min-width: 15.5rem;
+  text-align: center;
+}
+
+.prototype-bar button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.7rem;
+  border: 0;
+  border-radius: 1.4rem;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.prototype-bar button:is(:hover, [aria-pressed='true']) {
+  background: #0002;
+}
+
+.prototype-bar button[aria-pressed='true'] {
+  font-weight: 700;
+}
+
+.prototype-bar button:focus-visible {
+  outline: 3px solid var(--on-light);
+  outline-offset: -3px;
+}
+
+@media (width < 48rem) {
+  .compare {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  /* The site's menu is down here on a phone, and there's no room for both. */
+  .site-header__nav {
+    display: none;
+  }
+
+  .prototype-bar {
+    bottom: 0.5rem;
+  }
+
+  body {
+    padding-bottom: 8rem;
+  }
+}
