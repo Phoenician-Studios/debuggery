@@ -64,7 +64,11 @@ describe('the menu', () => {
 
   it('has the pages about the site behind More, and feedback knows where it came from', async () => {
     const { container } = open(lessonHref('closures'), false);
-    expect(linksIn(panelOf('More'))).toEqual(['/#/feedback/lessons/closures', '/#/privacy']);
+    expect(linksIn(panelOf('More'))).toEqual([
+      '/#/settings',
+      '/#/feedback/lessons/closures',
+      '/#/privacy',
+    ]);
     await expectNoAxeViolations(container);
   });
 

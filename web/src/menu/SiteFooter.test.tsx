@@ -26,6 +26,7 @@ it('links to every section, and to Bug Hunt the way the player left it', async (
     ['Data structures and algorithms', '/#/dsa'],
     ['Interview practice', '/#/interviews'],
     ['Progress', '/#/progress'],
+    ['Settings', '/#/settings'],
     ['Feedback', '/#/feedback/lessons/closures'],
     ['Privacy', '/#/privacy'],
   ]);
