@@ -1,26 +1,21 @@
 import { useEffect, useState } from 'react';
 import { privacyHref } from '../bug-hunt/useHashRoute.ts';
-import type { Account, SaveStatus } from '../progress-sync/useAccount.ts';
-import { FocusedStatus } from './FocusedStatus.tsx';
+import { accountHref } from '../menu/places.ts';
+import type { Account } from '../progress-sync/useAccount.ts';
+import { saveStatusText } from './saveStatusText.ts';
 import { SignInButtons } from './SignInButtons.tsx';
 import { parseSignInProblem, signInProblemText } from './signInProblem.ts';
-import { useSignOut } from './useSignOut.ts';
-
-const saveStatusText: Record<SaveStatus, string> = {
-  saving: 'Saving your progress…',
-  saved: 'Your progress is saved.',
-  waiting:
-    'Your progress isn’t saved to your account yet. It’s safe in this browser, and we’ll try again when you’re back online or solve something.',
-};
 
 interface AccountPanelProps {
-  account: Pick<Account, 'session' | 'saveStatus' | 'signOut'>;
+  account: Pick<Account, 'session' | 'saveStatus'>;
 }
 
-/** Signing in and out. Shows nothing on a site that can't sign people in. */
-export function AccountPanel({ account: { session, saveStatus, signOut } }: AccountPanelProps) {
-  const [signInProblem] = useState(() => parseSignInProblem(window.location.search));
-  const { isSigningOut, spokenMessage, failureMessage, handleSignOut } = useSignOut(signOut);
+/** Whether progress is saved, or the way to sign in. Shows nothing on a site that can't sign people in. */
+export function AccountPanel({ account: { session, saveStatus } }: AccountPanelProps) {
+  const [signInProblem] = useState(() => {
+    const problem = parseSignInProblem(window.location.search);
+    return problem && signInProblemText[problem];
+  });
 
   useEffect(() => {
     // The message has been read from the address, and reloading shouldn't bring it back.
@@ -33,30 +28,13 @@ export function AccountPanel({ account: { session, saveStatus, signOut } }: Acco
     <div className="account">
       {signInProblem && (
         <p className="account__message" role="status">
-          {signInProblemText[signInProblem]}
+          {signInProblem}
         </p>
       )}
-      <FocusedStatus text={spokenMessage} className="visually-hidden" />
       {session?.player && (
-        <>
-          <FocusedStatus text={failureMessage} className="account__message" />
-          <p className="account__player">
-            <span>
-              Signed in as <strong>{session.player.username}</strong>
-            </span>
-            <button
-              type="button"
-              className="text-button"
-              disabled={isSigningOut}
-              onClick={() => void handleSignOut()}
-            >
-              Sign out
-            </button>
-          </p>
-          <p className="account__note">
-            {saveStatusText[saveStatus]} <a href={privacyHref}>What we store</a>
-          </p>
-        </>
+        <p className="account__note">
+          {saveStatusText[saveStatus]} <a href={accountHref}>Your account</a>
+        </p>
       )}
       {session && session.signInWith.length > 0 && !session.player && (
         <>

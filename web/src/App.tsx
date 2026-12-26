@@ -16,7 +16,7 @@ import { LandingScreen } from './landing/LandingScreen.tsx';
 import { loadLastView, saveLastView, viewAt, viewHrefs } from './level-list/lastView.ts';
 import { Loading } from './Loading.tsx';
 import { loadPageFile } from './loadPageFile.ts';
-import { progressHref, shapeOf } from './menu/places.ts';
+import { accountHref, progressHref, shapeOf } from './menu/places.ts';
 import { PlainHeader } from './menu/PlainHeader.tsx';
 import { SiteFooter } from './menu/SiteFooter.tsx';
 import { SiteHeader } from './menu/SiteHeader.tsx';
@@ -69,6 +69,9 @@ const ReviewsScreen = lazy(() =>
 const LabsScreen = lazy(() => loadPageFile('labs', () => import('./blueprints/LabsScreen.tsx')));
 const ProgressScreen = lazy(() =>
   loadPageFile('progress', () => import('./progress/ProgressScreen.tsx')),
+);
+const AccountScreen = lazy(() =>
+  loadPageFile('account', () => import('./account/AccountScreen.tsx')),
 );
 const PrivacyScreen = lazy(() =>
   loadPageFile('privacy', () => import('./privacy/PrivacyScreen.tsx')),
@@ -154,7 +157,8 @@ function Page({ address, store, account }: PageProps) {
   if (address === reviewsHref) return <ReviewsScreen store={store} />;
   if (address === labsHref) return <LabsScreen store={store} />;
   if (address === progressHref) return <ProgressScreen store={store} account={account} />;
-  if (address === privacyHref) return <PrivacyScreen account={account} />;
+  if (address === accountHref) return <AccountScreen account={account} />;
+  if (address === privacyHref) return <PrivacyScreen />;
 
   const feedbackRoute = parseFeedbackRoute(address);
   if (feedbackRoute) return <FeedbackScreen key={address} page={feedbackRoute.page} />;

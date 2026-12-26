@@ -1,13 +1,12 @@
 import { collectsCrashes } from '../../../shared/crashSwitch.ts';
 import { homeHref } from '../bug-hunt/useHashRoute.ts';
+import { accountHref } from '../menu/places.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import type { Account } from '../progress-sync/useAccount.ts';
-import { DeleteAccount } from './DeleteAccount.tsx';
 import { PrivacyDetails } from './PrivacyDetails.tsx';
 import './privacy.css';
 
-/** What Debuggery keeps, in a few sentences, the way to delete it, and the details for whoever wants them. */
-export default function PrivacyScreen({ account }: { account: Account }) {
+/** What Debuggery keeps, in a few sentences, and the details for whoever wants them. */
+export default function PrivacyScreen() {
   const headingRef = usePageHeading();
   return (
     <article className="privacy">
@@ -24,13 +23,11 @@ export default function PrivacyScreen({ account }: { account: Account }) {
       </p>
       <p>
         If you sign in with GitHub or Google, we keep your GitHub username or your first name, the
-        id of that account and your progress. You can delete your account on this page.
+        id of that account and your progress. You can delete it all on{' '}
+        <a href={accountHref}>your account page</a>.
       </p>
       <p>Feedback is anonymous.</p>
       <p>We don’t sell anything about you.</p>
-
-      <h2>Delete your account</h2>
-      <DeleteAccount session={account.session} onDelete={account.deleteAccount} />
 
       <details className="privacy__details">
         <summary>All the details</summary>

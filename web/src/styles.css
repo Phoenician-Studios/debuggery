@@ -290,6 +290,12 @@ main {
   background: var(--line);
 }
 
+.site-header__menu hr {
+  margin: 0.5rem 0.75rem;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
 .site-header__message {
   max-width: 18rem;
   margin: 0;
@@ -1200,15 +1206,6 @@ main {
 
 .button--google:hover {
   border-color: #e3e3e3;
-}
-
-.account__player {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  align-items: baseline;
-  margin: 0;
-  color: var(--ink-soft);
 }
 
 .star-index__links {

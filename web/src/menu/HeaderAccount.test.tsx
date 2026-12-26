@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, createEvent, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import type { Session } from '../account/session.ts';
@@ -9,7 +9,7 @@ const signedOut: Session = { signInWith: ['github'], player: null };
 const withBoth: Session = { signInWith: ['github', 'google'], player: null };
 const signedIn: Session = {
   signInWith: ['github'],
-  player: { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' },
+  player: { id: 42, username: 'mira-dev', provider: 'github', signedUpAt: '2026-12-01' },
 };
 
 interface Shown {
@@ -87,7 +87,14 @@ describe('HeaderAccount', () => {
       const menu = openMenu(container);
       expect(opener).toHaveAttribute('popovertarget', menu.id);
       expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Progress' })).toHaveAttribute('href', '/#/progress');
+      expect(
+        within(menu)
+          .getAllByRole('link')
+          .map((link) => [link.textContent, link.getAttribute('href')]),
+      ).toEqual([
+        ['Progress', '/#/progress'],
+        ['Account', '/#/account'],
+      ]);
       await expectNoAxeViolations(container);
     },
   );
