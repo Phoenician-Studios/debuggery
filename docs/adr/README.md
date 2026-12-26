@@ -40,7 +40,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0034](0034-interviews-are-compared-not-scored.md)          | A Practice interview is compared by the player, and never scored                 | Accepted                        |
 | [0035](0035-code-reviews-have-planted-problems.md)          | Code reviews have planted problems that CI proves                                | Accepted                        |
 | [0036](0036-interview-practice.md)                          | Questions are practiced out loud, and the player marks how it went               | Accepted                        |
-| [0037](0037-lessons-have-pages-of-their-own.md)             | Lessons have pages of their own, written by the build                            | Accepted                        |
+| [0037](0037-lessons-have-pages-of-their-own.md)             | Lessons have pages of their own, written by the build                            | Accepted, 404s replaced by 0046 |
 | [0038](0038-interview-plan.md)                              | An interview plan is one ordered list, cut into days                             | Accepted                        |
 | [0039](0039-browser-lessons-run-in-chromium.md)             | Lesson examples about HTML and CSS run in Chromium                               | Accepted                        |
 | [0040](0040-java-examples-can-have-several-files.md)        | A Java or Spring example can show the files of a project                         | Accepted                        |
@@ -49,3 +49,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0043](0043-players-can-sign-in-with-google.md)             | Players can sign in with Google too                                              | Accepted                        |
 | [0044](0044-a-reset-lists-what-it-keeps.md)                 | A reset lists what it keeps, not what it deletes                                 | Accepted                        |
 | [0045](0045-previous-and-next-follow-the-list.md)           | Previous and Next follow the list the player came from                           | Accepted                        |
+| [0046](0046-plain-addresses-and-real-404s.md)               | Plain addresses lead to their section, and the rest answer 404                   | Accepted                        |

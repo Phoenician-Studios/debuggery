@@ -5,6 +5,7 @@ import { browserStore, type ClearableStore } from './bug-hunt/progress.ts';
 import {
   incidentsHref,
   isHome,
+  parseRoute,
   privacyHref,
   reviewsHref,
   universeHref,
@@ -20,6 +21,7 @@ import { progressHref, shapeOf } from './menu/places.ts';
 import { PlainHeader } from './menu/PlainHeader.tsx';
 import { SiteFooter } from './menu/SiteFooter.tsx';
 import { SiteHeader } from './menu/SiteHeader.tsx';
+import { LostScreen } from './LostScreen.tsx';
 import { MovedPage } from './MovedPage.tsx';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { labsHref, lessonHref, parsePracticeRoute } from './practice/practiceRoute.ts';
@@ -147,7 +149,7 @@ interface PageProps {
   account: Account;
 }
 
-/** The page at an address. Bug Hunt gets the ones nobody else claims, and says so when it's lost. */
+/** The page at an address. Bug Hunt gets the ones nobody else claims. */
 function Page({ address, store, account }: PageProps) {
   if (isHome(address)) return <LandingScreen store={store} />;
   if (address === incidentsHref) return <IncidentsScreen store={store} />;
@@ -192,6 +194,8 @@ function Page({ address, store, account }: PageProps) {
     case 'interview':
       return <InterviewSection interviewId={route.interviewId} store={store} />;
     case undefined:
+      // Known without Bug Hunt's files, so the page the build wrote for this stays on the screen.
+      if (parseRoute(address).screen === 'lost') return <LostScreen />;
       return (
         <BugHunt
           store={store}
