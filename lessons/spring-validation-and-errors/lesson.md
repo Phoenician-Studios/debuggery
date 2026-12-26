@@ -154,13 +154,13 @@ Response body:
   }
 ```
 
-The second booking breaks two of the rules, so Spring answers with a 400 and never calls the controller. The third one follows the rules, but the restaurant has no table for it, so the service throws an exception that becomes a 409.
+The second booking breaks two of the rules, so Spring responds with a 400 and never calls the controller. The third one follows the rules, but the restaurant has no table for it, so the service throws an exception that becomes a 409.
 
 `@RestControllerAdvice` marks a class that turns exceptions into responses for every controller, so that none of them needs its own `try` and `catch`. `ProblemDetail` is Spring's class for the standard JSON format for errors, RFC 9457. Callers can then handle all of your errors in one place.
 
 ## Two kinds of errors
 
-"Guests must be at least 1" concerns only the request itself. You can check it without looking anything up, so it belongs on the record, and the answer is a 400.
+"Guests must be at least 1" concerns only the request itself. You can check it without looking anything up, so it belongs on the record, and the response is a 400.
 
 "There's no table for 9" depends on what else is going on in the restaurant. It's a rule of the business, so the service checks it, and reports it with an exception that has a name of its own. The controller doesn't need to know the rule, and any other code that books a table follows it too.
 

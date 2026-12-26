@@ -41,17 +41,12 @@ export function saveDraft(store: KeyValueStore, problemId: string, code: string)
   }
 }
 
-/** Whether the player has written any code, for a Problem that's still on the site or not. */
-export function hasDrafts(store: ClearableStore): boolean {
-  return draftKeys(store).length > 0;
-}
-
-export function forgetDrafts(store: ClearableStore): void {
-  for (const key of [lastEditedKey, ...draftKeys(store)]) store.removeItem(key);
-}
-
-function draftKeys(store: ClearableStore): string[] {
-  return store.keys().filter((key) => key.startsWith(draftPrefix));
+/** The Problems the player has written code for, even the ones that have left the site since. */
+export function draftedIds(store: ClearableStore): string[] {
+  return store
+    .keys()
+    .filter((key) => key.startsWith(draftPrefix))
+    .map((key) => key.slice(draftPrefix.length));
 }
 
 function readItem(store: KeyValueStore, key: string): string | null {

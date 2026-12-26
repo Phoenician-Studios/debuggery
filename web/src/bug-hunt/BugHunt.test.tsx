@@ -2,11 +2,9 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { firstChoice, loadChoice, saveChoice } from '../interview-plan/choice.ts';
-import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
 import { missPhrase } from '../miss/miss.ts';
 import { trackHref } from '../practice/practiceRoute.ts';
-import { loadDraft, loadLastEdited, saveDraft } from '../problems/notebook.ts';
+import { saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { countedPlays } from '../test/countedPlays.ts';
 import { goTo } from '../test/goTo.ts';
@@ -387,39 +385,16 @@ describe('Bug Hunt', () => {
     vi.useRealTimers();
   });
 
-  it('clears interview question marks, even when they’re all there is', async () => {
-    const player = userEvent.setup();
+  it('offers a reset as soon as a sync brings something to reset', async () => {
     const store = inMemoryStore();
-    saveMarks(store, { had: ['a'], again: ['b'] });
-    render(<BugHunt store={store} />);
-    await player.click(screen.getByRole('button', { name: 'Reset my progress' }));
-    await player.click(screen.getByRole('button', { name: 'Reset' }));
-    expect(loadMarks(store)).toEqual({ had: [], again: [] });
-  });
-
-  it('clears an interview plan, even when it’s all there is', async () => {
-    const player = userEvent.setup();
-    const store = inMemoryStore();
-    saveChoice(store, firstChoice);
-    render(<BugHunt store={store} />);
-    await player.click(screen.getByRole('button', { name: 'Reset my progress' }));
-    await player.click(screen.getByRole('button', { name: 'Reset' }));
-    expect(loadChoice(store)).toBeNull();
-  });
-
-  it('clears the code written for problems, even when it’s all there is', async () => {
-    const player = userEvent.setup();
-    const store = inMemoryStore();
-    saveDraft(store, 'first-to-last', '// half done');
-    render(<BugHunt store={store} />);
-    await player.click(screen.getByRole('button', { name: 'Reset my progress' }));
-    expect(screen.getByRole('dialog')).toHaveTextContent(
-      /the code you wrote for problems, your code reviews/,
-    );
-    await player.click(screen.getByRole('button', { name: 'Reset' }));
-    expect(loadDraft(store, 'first-to-last')).toBeNull();
-    expect(loadLastEdited(store)).toBeNull();
+    const { rerender } = render(<BugHunt store={store} storeVersion={0} />);
+    // The reset is downloaded after the map, so give it the time to arrive and stay hidden.
+    await act(async () => void (await import('../galaxy/ResetProgress.tsx')));
     expect(screen.queryByRole('button', { name: 'Reset my progress' })).not.toBeInTheDocument();
+
+    saveSolved(store, 'first-to-last');
+    rerender(<BugHunt store={store} storeVersion={1} />);
+    expect(await screen.findByRole('button', { name: 'Reset my progress' })).toBeInTheDocument();
   });
 
   it('says so when a Level id is unknown', () => {

@@ -60,7 +60,7 @@ function Answer({ estimate }: { estimate: Estimate }) {
       <dd>
         {verdictOn(estimate.reads, sums.reads)} {databaseQueries} at a time ÷ {timings.readLink}{' '}
         seconds each is {sums.reads} a second. That leaves about {shareForCache} of 100 clicks for a
-        cache to answer.
+        cache to serve.
       </dd>
       <dt>Codes: you said {count(estimate.taken)} of 100 are taken</dt>
       <dd>

@@ -7,7 +7,7 @@
   "buildsOn": ["system-idempotency"],
   "title": "Message queues",
   "summary": "Putting work off until later, and what happens when later never comes.",
-  "terms": ["dead letter queue"],
+  "terms": ["producer", "consumer", "dead-letter queue"],
   "minutes": 8,
   "concepts": ["message-queues", "idempotency"]
 }

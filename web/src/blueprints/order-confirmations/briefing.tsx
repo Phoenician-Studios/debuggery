@@ -21,7 +21,7 @@ export const brief = {
         look at it. And <strong>nobody gets one twice</strong>, or for an order that doesn’t exist.
       </p>
       <p>
-        There are also goals for how fast a checkout is, how soon the confirmation arrives (
+        There are also targets for how fast a checkout is, how soon the confirmation arrives (
         {confirmedWithinSeconds} seconds for 95 of 100) and what the afternoon costs.
       </p>
       <p>
@@ -81,7 +81,8 @@ export const brief = {
       <p>The shop has one call that matters here:</p>
       <ul>
         <li>
-          <strong>Check out</strong> takes an order, and answers “order confirmed” or “sold out”.
+          <strong>Check out</strong> takes an order, and responds with “order confirmed” or “sold
+          out”.
         </li>
       </ul>
       <p>

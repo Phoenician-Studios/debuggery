@@ -34,7 +34,7 @@ const subjects = [
     page('Generics', 'Why a list of integers is not a list of numbers.'),
     page('Queues', 'First come, first served.'),
     page('Too many queries', 'A hundred questions.', 'N+1'),
-    page('Counting', 'A queue at the till.', "Little's law", 'dead letter queue'),
+    page('Counting', 'A queue at the till.', "Little's law", 'dead-letter queue'),
   ),
 ];
 

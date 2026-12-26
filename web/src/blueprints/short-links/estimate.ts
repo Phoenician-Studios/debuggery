@@ -69,6 +69,6 @@ export function whyTheyDiffer({ requests, reads, fromCache }: MeasuredLoad): str
       : []),
     reads > sums.reads * 0.9
       ? 'The database was asked for as much as it can read, or more, so requests had to wait.'
-      : `The cache answered ${percent} of 100 clicks, so the database had time left.`,
+      : `The cache served ${percent} of 100 clicks, so the database had time left.`,
   ];
 }

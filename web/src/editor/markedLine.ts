@@ -1,11 +1,16 @@
-import { StateField, type Extension } from '@codemirror/state';
-import { Decoration, EditorView } from '@codemirror/view';
+import { RangeSet, StateField, type Extension } from '@codemirror/state';
+import { Decoration, EditorView, gutterLineClass, GutterMarker } from '@codemirror/view';
 
 const tint = Decoration.line({ class: 'cm-marked-line' });
 
+class MarkedGutter extends GutterMarker {
+  override elementClass = 'cm-marked-gutter found-line-number';
+}
+const gutterMark = new MarkedGutter();
+
 /**
- * Tints one line, 1-based, and keeps the tint on it as lines are added or removed above.
- * A line the code doesn't have is left alone.
+ * Marks one line, 1-based, together with its number. The mark stays on that line as lines are added
+ * or removed above it. A line the code doesn't have is left alone.
  */
 export function markedLine(line: number): Extension {
   return StateField.define({
@@ -14,7 +19,13 @@ export function markedLine(line: number): Extension {
         ? Decoration.set([tint.range(state.doc.line(line).from)])
         : Decoration.none,
     update: (tints, transaction) => tints.map(transaction.changes),
-    provide: (field) => EditorView.decorations.from(field),
+    provide: (field) => [
+      EditorView.decorations.from(field),
+      gutterLineClass.from(field, (tints) => {
+        const { value, from } = tints.iter();
+        return value ? RangeSet.of(gutterMark.range(from)) : RangeSet.empty;
+      }),
+    ],
   });
 }
 

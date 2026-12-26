@@ -95,7 +95,7 @@ Call: parcels.askOutside(1)
   Printed: connections held during the call: 0
 ```
 
-If the courier takes two seconds to answer, ten people who use `askInside` at the same moment hold all ten connections. Everyone else has to wait, even for a page that has nothing to do with parcels. With `askOutside`, nobody holds a connection during the slow part.
+If the courier takes two seconds to respond, ten people who use `askInside` at the same moment hold all ten connections. Everyone else has to wait, even for a page that has nothing to do with parcels. With `askOutside`, nobody holds a connection during the slow part.
 
 So make the slow call first, then start the transaction, and keep only database work inside it.
 

@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { assess } from './assessment.ts';
 import type { PlayerComment } from './draft.ts';
 import type { CommentKind } from './recording.ts';
-import { answerTo, describeDecision, describeFound } from './results.ts';
+import { answerTo, describeDecision, describeFound, isRightComment } from './results.ts';
 import { sampleReview } from './sampleReview.ts';
 
 const on = (line: number, kind: CommentKind): PlayerComment => ({
@@ -50,5 +50,11 @@ it('answers every comment, and calls none of them wrong', () => {
     'You saw it, and we’d call it correctness: Something on line 1.',
     'Worth a second look, but this one is right.',
     'We didn’t plan for this one. It may well be a fair point.',
+  ]);
+  expect(comments.map((comment) => isRightComment(comment, assessment))).toEqual([
+    true,
+    false,
+    false,
+    false,
   ]);
 });

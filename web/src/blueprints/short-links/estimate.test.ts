@@ -22,7 +22,7 @@ it('takes the busiest slice, and the cache over the whole morning', () => {
 
 it('explains a run that came out differently', () => {
   const calm = { requests: 820, reads: 90, fromCache: 0.9 };
-  expect(whyTheyDiffer(calm)).toEqual([expect.stringMatching(/answered 90 of 100/)]);
+  expect(whyTheyDiffer(calm)).toEqual([expect.stringMatching(/served 90 of 100/)]);
   expect(whyTheyDiffer({ ...calm, requests: 1500 })[0]).toMatch(/click again/);
   expect(whyTheyDiffer({ ...calm, reads: 200 })).toEqual([expect.stringMatching(/had to wait/)]);
 });

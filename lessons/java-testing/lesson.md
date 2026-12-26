@@ -162,6 +162,6 @@ In the application, you pass `Clock.systemDefaultZone()`, and the class works wi
 ## What else you'll meet
 
 - **AssertJ** is a library for assertions that read more like a sentence, and that say more when they fail: `assertThat(names).containsExactly("Ana", "Ben")`.
-- **Mockito** creates a **mock**, an object that stands in for a real one: `when(rates.find("EUR")).thenReturn(1.08)`. Use it for what's slow or out of your control, such as another company's service. If a test consists mostly of `when` lines, it tests the mocks instead of your code. For records and lists, use real ones.
+- **Mockito** creates [test doubles](/lessons/testing-fakes), objects that stand in for real ones, and calls them mocks. With `when(rates.find("EUR")).thenReturn(1.08)`, yours is a **stub**: it returns a fixed value. With `verify(mailer).send(receipt)`, it's a **mock** in the narrower sense, because the test checks how it was called. Use them for what's slow or out of your control, such as another company's service. If a test consists mostly of `when` lines, it tests the doubles instead of your code. For records and lists, use real ones.
 - **`@Nested`** groups tests in an inner class, for example everything about an empty basket.
 - **`@Disabled`** switches a test off. Write down why and until when, or it stays off for good.

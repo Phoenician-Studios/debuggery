@@ -39,7 +39,7 @@ task 6: no, try again later
 task 7: no, try again later
 ```
 
-The first two tasks got a thread, the next three waited, and the last two were refused with a `RejectedExecutionException`. Refusing sounds harsh, but the caller learns at once that the system is busy. The alternative is an answer that arrives a minute later, when nobody is there to read it. A web server would turn the exception into a 503, the status for "too busy, come back later".
+The first two tasks got a thread, the next three waited, and the last two were refused with a `RejectedExecutionException`. Refusing sounds harsh, but the caller learns at once that the system is busy. The alternative is a response that arrives a minute later, when nobody is there to read it. A web server would turn the exception into a 503, the status for "too busy, come back later".
 
 Refusing isn't the only policy. With `CallerRunsPolicy`, the thread that submitted the task does the work itself. While it's busy, it can't submit more, which slows down whoever is sending too much.
 

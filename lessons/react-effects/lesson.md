@@ -153,9 +153,9 @@ Press Ctrl+S
 
 The lint rule `react-hooks/exhaustive-deps` reports a missing value like this one. Switching the rule off hides the report and leaves the bug.
 
-## Ignore answers that come too late
+## Ignore responses that come too late
 
-When an effect loads something for a prop, the prop can change before the answer arrives. Then two requests are on their way, and the page shows whichever answer comes last. That's a race condition.
+When an effect loads something for a prop, the prop can change before the response arrives. Then two requests are on their way, and the page shows whichever response comes last. That's a race condition.
 
 In a warehouse, a screen shows where the selected order has to go. `fetchCity` asks the server for the city, which takes 300 ms for order 17 and 100 ms for order 18.
 
@@ -226,7 +226,7 @@ Wait 200 ms
   Page: Order 18 goes to Oslo
 ```
 
-Order 18 is about to go to Oslo, because the answer for order 17 came last and replaced the right one. Two things are missing. The cleanup function has to mark the old request as out of date, and the component has to remember which order its city belongs to:
+Order 18 is about to go to Oslo, because the response for order 17 came last and replaced the right one. Two things are missing. The cleanup function has to mark the old request as out of date, and the component has to remember which order its city belongs to:
 
 ```diff Destination.tsx
 -  const [city, setCity] = useState<string>();
@@ -282,7 +282,7 @@ Answer out loud before you open the points: **when does an effect run, and what 
 
 - It runs after React has updated the page, the first time and whenever a dependency has changed.
 - The cleanup runs before the effect runs again and when the component unmounts.
-- It stops what the effect started: a timer, a subscription, a request whose answer is no longer wanted.
+- It stops what the effect started: a timer, a subscription, a request whose response is no longer wanted.
 - A missing dependency leaves the effect with a value from an old render.
 - Values that can be worked out while rendering, and answers to a click, don't need an effect.
 

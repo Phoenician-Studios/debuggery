@@ -30,10 +30,10 @@ const kinds = {
   interview: { action: 'Design out loud', activity: 'practice' },
 } as const;
 
-type ItemKind = keyof typeof kinds;
+export type PageKind = keyof typeof kinds;
 
 /** Each kind of page has its own ids, so both count, as in "lesson:closures". */
-export type ItemId = `${ItemKind}:${string}`;
+export type ItemId = `${PageKind}:${string}`;
 
 /** A page of the site, as a plan shows it. */
 export interface PlanPage extends PlanItem {
@@ -59,7 +59,7 @@ interface Page {
 }
 
 function pagesOf<Each extends Page>(
-  kind: ItemKind,
+  kind: PageKind,
   pages: readonly Each[],
   hrefOf: (page: Each) => string,
 ): PlanPage[] {

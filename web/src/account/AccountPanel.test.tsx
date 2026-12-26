@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { AccountPanel } from './AccountPanel.tsx';
@@ -77,14 +77,16 @@ describe('AccountPanel', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('says when the player is signed out', async () => {
+  it('signs out by going back to the buttons for signing in', async () => {
     const signOut = vi.fn(async () => true);
     const { rerender } = render(<AccountPanel account={{ ...signedIn, signOut }} />);
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     rerender(<AccountPanel account={signedOut} />);
 
-    const message = await screen.findByText('You’re signed out.');
-    await waitFor(() => expect(message).toHaveFocus());
+    // Only screen readers get this. Everybody else sees the name go.
+    const status = await screen.findByText('You’re signed out.');
+    expect(status).toHaveClass('visually-hidden');
+    expect(status).toHaveFocus();
     expect(signOut).toHaveBeenCalledOnce();
   });
 
@@ -100,7 +102,7 @@ describe('AccountPanel', () => {
     window.history.replaceState(null, '', '/?sign-in=cancelled#/');
     const { container } = render(<AccountPanel account={signedOut} />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('You cancelled signing in.');
+    expect(screen.getByRole('status')).toHaveTextContent('You canceled signing in.');
     expect(window.location.search).toBe('');
     expect(currentAddress()).toBe('/#/');
     await expectNoAxeViolations(container);

@@ -1,6 +1,6 @@
 > An **observable** is a source of values that arrive over time, and it does nothing until something subscribes to it. **RxJS** is the library that provides observables, and the operators to combine and change them.
 
-A promise gives you one answer. Much of what happens on a page doesn't fit that: a field changes with every key, a server keeps sending messages, and a visitor goes to another page while a request is still on its way. Observables describe all of these as a stream of values that you can filter, delay, combine and cancel. Angular uses them for HTTP requests, for the router and in its older forms.
+A promise gives you one value. Much of what happens on a page doesn't fit that: a field changes with every key, a server keeps sending messages, and a visitor goes to another page while a request is still on its way. Observables describe all of these as a stream of values that you can filter, delay, combine and cancel. Angular uses them for HTTP requests, for the router and in its older forms.
 
 They're easy to start and easy to get wrong, for two reasons: it isn't obvious when one does its work, and many of them never end.
 
@@ -141,7 +141,7 @@ Wait 500 ms
   Page: (no change)
 ```
 
-`StreetApi`, which isn't shown here, sends the request. The letter H never caused one, because the next key came within 300 ms. The answer for "Ha" would have come after the one for "Harb" and replaced it, but `switchMap` had already unsubscribed from it. `HttpClient` cancels a request when that happens.
+`StreetApi`, which isn't shown here, sends the request. The letter H never caused one, because the next key came within 300 ms. The response for "Ha" would have come after the one for "Harb" and replaced it, but `switchMap` had already unsubscribed from it. `HttpClient` cancels a request when that happens.
 
 `catchError` belongs to the single request, which is why it's in `find`. An error that reaches the outer stream ends it, and the field would stop suggesting anything until the page is loaded again. An empty field needs no request at all, so `of([])` clears the suggestions.
 
@@ -154,11 +154,11 @@ Wait 500 ms
 | `mergeMap`   | Both run at the same time     | Independent work           |
 | `exhaustMap` | It's ignored                  | A pay button pressed twice |
 
-Don't use `switchMap` for saving. It stops listening for the answer, but the server may have done the work already.
+Don't use `switchMap` for saving. It stops listening for the response, but the server may have done the work already.
 
 ## Stop when the component is gone
 
-A request ends by itself after its answer. Streams such as `interval`, `valueChanges` and your own subjects don't. If a component subscribes to one and never unsubscribes, the subscription goes on after the component has left the page, and keeps it in memory.
+A request ends by itself after its response. Streams such as `interval`, `valueChanges` and your own subjects don't. If a component subscribes to one and never unsubscribes, the subscription goes on after the component has left the page, and keeps it in memory.
 
 While somebody watches a video, this page tells the server every second that they're still there:
 

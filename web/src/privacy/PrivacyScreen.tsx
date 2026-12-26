@@ -7,7 +7,7 @@ import { PrivacyDetails } from './PrivacyDetails.tsx';
 import './privacy.css';
 
 /** What Debuggery keeps, in a few sentences, the way to delete it, and the details for whoever wants them. */
-export function PrivacyScreen({ account }: { account: Account }) {
+export default function PrivacyScreen({ account }: { account: Account }) {
   const headingRef = usePageHeading();
   return (
     <article className="privacy">
