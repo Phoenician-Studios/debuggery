@@ -3,6 +3,7 @@ import {
   deleteAccount,
   fetchSession,
   signOut,
+  signOutEverywhere,
   type Player,
   type Session,
 } from '../account/session.ts';
@@ -26,6 +27,8 @@ export interface Account {
   reset: () => void;
   /** Resolves to whether the session ended. */
   signOut: () => Promise<boolean>;
+  /** Ends the player's sessions in every browser. Resolves to whether that worked. */
+  signOutEverywhere: () => Promise<boolean>;
   /** Deletes the account and everything in it. Resolves to whether it's gone. */
   deleteAccount: () => Promise<boolean>;
 }
@@ -116,6 +119,7 @@ export function useAccount(store: KeyValueStore): Account {
       save();
     },
     signOut: () => leave(signOut),
+    signOutEverywhere: () => leave(signOutEverywhere),
     // With no reset to compare, progress here joins a new account if the player makes one.
     deleteAccount: () => leave(deleteAccount, { lastResetId: null, pendingResetId: null }),
   };

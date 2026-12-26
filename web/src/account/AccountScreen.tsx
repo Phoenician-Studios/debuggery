@@ -8,20 +8,28 @@ import { FocusedStatus } from './FocusedStatus.tsx';
 import { saveStatusText } from './saveStatusText.ts';
 import type { Player, Session } from './session.ts';
 import { SignInButtons } from './SignInButtons.tsx';
-import { deleteOutcome, signOutOutcome, useAccountRequest } from './useAccountRequest.ts';
+import {
+  deleteOutcome,
+  signOutEverywhereOutcome,
+  signOutOutcome,
+  useAccountRequest,
+} from './useAccountRequest.ts';
 import './account.css';
 
 const monthAndYear = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
 
 interface AccountScreenProps {
-  account: Pick<Account, 'session' | 'saveStatus' | 'signOut' | 'deleteAccount'>;
+  account: Pick<
+    Account,
+    'session' | 'saveStatus' | 'signOut' | 'signOutEverywhere' | 'deleteAccount'
+  >;
 }
 
 /** Who is signed in, what their account keeps, and the ways to leave it. */
 export default function AccountScreen({ account }: AccountScreenProps) {
   const headingRef = usePageHeading();
   const { isRunning, message, run } = useAccountRequest();
-  const { session, saveStatus, signOut, deleteAccount } = account;
+  const { session, saveStatus, signOut, signOutEverywhere, deleteAccount } = account;
   const player = session?.player;
 
   return (
@@ -70,10 +78,24 @@ export default function AccountScreen({ account }: AccountScreenProps) {
         {player && ' A reset while you’re signed in clears your account too.'}
       </p>
       {player && (
-        <DeleteAccount
-          isDisabled={isRunning}
-          onDelete={() => void run(deleteAccount, deleteOutcome)}
-        />
+        <>
+          <p>
+            If you’re still signed in on another computer, you can sign out of every browser from
+            here, this one too. The progress in those browsers stays there.
+          </p>
+          <button
+            type="button"
+            className="button button--quiet"
+            disabled={isRunning}
+            onClick={() => void run(signOutEverywhere, signOutEverywhereOutcome)}
+          >
+            Sign out everywhere
+          </button>
+          <DeleteAccount
+            isDisabled={isRunning}
+            onDelete={() => void run(deleteAccount, deleteOutcome)}
+          />
+        </>
       )}
     </div>
   );

@@ -198,6 +198,31 @@ describe('POST /api/progress/reset', () => {
   });
 });
 
+describe('POST /api/sign-out/everywhere', () => {
+  it('ends every session of the player and nobody else’s, and keeps their progress', async () => {
+    const phone = await startSession(
+      env.DB,
+      { provider: 'github', id: 1, username: 'mira' },
+      new Date(),
+    );
+    const bestScores = { 'pagination-gap': 80 };
+    await sync(mira, { bestScores });
+    const response = await post('/api/sign-out/everywhere', mira);
+
+    expect(response.status).toBe(204);
+    expect(response.headers.get('Set-Cookie')).toMatch(/^__Host-session=; .*Max-Age=0/);
+    expect((await post('/api/progress', mira, nothing)).status).toBe(401);
+    expect((await post('/api/progress', phone, nothing)).status).toBe(401);
+    expect((await post('/api/progress', sam, nothing)).status).toBe(200);
+    const again = await startSession(
+      env.DB,
+      { provider: 'github', id: 1, username: 'mira' },
+      new Date(),
+    );
+    expect(await sync(again, {})).toMatchObject({ bestScores });
+  });
+});
+
 describe('POST /api/account/delete', () => {
   it('deletes every row about the player and signs them out everywhere', async () => {
     const phone = await startSession(
@@ -267,16 +292,18 @@ describe.each(['/api/progress', '/api/progress/reset'])('a day later, %s', (path
   });
 });
 
-describe.each(['/api/progress', '/api/progress/reset', '/api/account/delete'])(
-  'who may use %s',
-  (path) => {
-    it('refuses a request without a live session', async () => {
-      expect((await post(path, 'made-up', nothing)).status).toBe(401);
-      expect((await post(path, '', nothing)).status).toBe(401);
-    });
+describe.each([
+  '/api/progress',
+  '/api/progress/reset',
+  '/api/sign-out/everywhere',
+  '/api/account/delete',
+])('who may use %s', (path) => {
+  it('refuses a request without a live session', async () => {
+    expect((await post(path, 'made-up', nothing)).status).toBe(401);
+    expect((await post(path, '', nothing)).status).toBe(401);
+  });
 
-    it('refuses a request from another site', async () => {
-      expect((await post(path, mira, nothing, 'https://elsewhere.test')).status).toBe(403);
-    });
-  },
-);
+  it('refuses a request from another site', async () => {
+    expect((await post(path, mira, nothing, 'https://elsewhere.test')).status).toBe(403);
+  });
+});

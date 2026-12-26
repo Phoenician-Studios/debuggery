@@ -32,6 +32,9 @@ export async function fetchSession(): Promise<Session | null> {
 /** Resolves to whether the server ended the session. */
 export const signOut = () => post('/api/sign-out');
 
+/** Resolves to whether the server ended the player's sessions in every browser. */
+export const signOutEverywhere = () => post('/api/sign-out/everywhere');
+
 /** Resolves to whether the server deleted the account. */
 export const deleteAccount = () => post('/api/account/delete');
 

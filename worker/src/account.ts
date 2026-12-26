@@ -9,7 +9,14 @@ import { playerRoute, renew } from './playerRoute.ts';
 import type { OAuthApp, SignInProvider } from './provider.ts';
 import type { Handler } from './routes.ts';
 import { requireSameOrigin } from './sameOrigin.ts';
-import { deletePlayer, endSession, findSession, sessionSeconds, startSession } from './sessions.ts';
+import {
+  deletePlayer,
+  endAllSessions,
+  endSession,
+  findSession,
+  sessionSeconds,
+  startSession,
+} from './sessions.ts';
 import { randomToken } from './tokens.ts';
 
 export const signInProviders: Record<Provider, SignInProvider> = { github, google };
@@ -91,19 +98,25 @@ export async function signOut(request: Request, env: Env): Promise<Response> {
   requireSameOrigin(request);
   const token = readCookie(request, cookieNames.session);
   if (token) await endSession(env.DB, token);
+  return signedOutResponse();
+}
+
+export const signOutEverywhere = playerRoute(async (_request, env, player) => {
+  await endAllSessions(env.DB, player.id);
+  return signedOutResponse();
+});
+
+export const deleteAccount = playerRoute(async (_request, env, player) => {
+  await deletePlayer(env.DB, player.id);
+  return signedOutResponse();
+});
+
+function signedOutResponse(): Response {
   return new Response(null, {
     status: 204,
     headers: { 'Set-Cookie': clearCookie(cookieNames.session) },
   });
 }
-
-export const deleteAccount = playerRoute(async (_request, env, player) => {
-  await deletePlayer(env.DB, player.id);
-  return new Response(null, {
-    status: 204,
-    headers: { 'Set-Cookie': clearCookie(cookieNames.session) },
-  });
-});
 
 function oauthApp(provider: SignInProvider, request: Request, env: Env): OAuthApp | null {
   const { clientId, clientSecret } = provider.credentials(env);

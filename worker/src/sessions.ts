@@ -121,6 +121,11 @@ export async function deletePlayer(db: D1Database, playerId: number): Promise<vo
   await db.prepare('DELETE FROM players WHERE github_id = ?').bind(playerId).run();
 }
 
+/** Signs the player out in every browser. Their account and progress stay. */
+export async function endAllSessions(db: D1Database, playerId: number): Promise<void> {
+  await db.prepare('DELETE FROM sessions WHERE github_id = ?').bind(playerId).run();
+}
+
 export async function endSession(db: D1Database, token: string): Promise<void> {
   await db
     .prepare('DELETE FROM sessions WHERE token_hash = ?')
