@@ -14,7 +14,7 @@ import { CodeEvidence } from './CodeEvidence.tsx';
 import { DatabaseEvidence } from './DatabaseEvidence.tsx';
 import { Debrief } from './Debrief.tsx';
 import { DeploysEvidence } from './DeploysEvidence.tsx';
-import { describeLatest, isMiss } from './feedback.ts';
+import { describeLatest, isMiss, isRight } from './feedback.ts';
 import { FixTests } from './FixTests.tsx';
 import { FollowBar } from './FollowBar.tsx';
 import type { Following } from './following.ts';
@@ -221,7 +221,10 @@ export function IncidentScreen({
               </p>
               <p role="status" className="feedback">
                 {/* A new element per move, so two of the same in a row are both announced. */}
-                <span key={moves.length} className="feedback__message">
+                <span
+                  key={moves.length}
+                  className={`feedback__message${isRight(moves.at(-1)) ? ' right-answer' : ''}`}
+                >
                   {isLatestPhrased && <MissPhrase />}
                   {describeLatest(investigation)}
                 </span>

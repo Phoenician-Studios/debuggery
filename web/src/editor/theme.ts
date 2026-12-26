@@ -28,8 +28,11 @@ const surface = EditorView.theme(
       backgroundColor: 'transparent',
       outline: '1px solid var(--starlight)',
     },
-    // The same tint as the faulty line in a Level's read-only code.
-    '.cm-marked-line': { backgroundColor: 'var(--bad-shade)', boxShadow: 'inset 4px 0 var(--bad)' },
+    // The same green as the line the player found in a Level's read-only code.
+    '.cm-marked-gutter, .cm-marked-line, &.cm-focused .cm-marked-line': {
+      backgroundColor: 'var(--good-shade)',
+    },
+    '.cm-marked-gutter': { boxShadow: 'inset 4px 0 var(--good)' },
     // Drawn with text-decoration, because the default is an image in a color of its own.
     '.cm-lintRange-error': {
       backgroundImage: 'none',

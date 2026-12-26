@@ -103,6 +103,7 @@ describe('an incident', () => {
     await user.click(screen.getByRole('button', { name: 'payments.ts' }));
     await guessLine(user, screen.getByRole('button', { name: /idempotencyKey: newKey\(\)/ }));
     expect(screen.getByRole('heading', { name: 'How would you fix the cause?' })).toHaveFocus();
+    expect(screen.getByText(/^That’s the cause/)).toHaveClass('right-answer');
 
     const rollBack = screen.getByRole('button', { name: /Roll back deploy 413/ });
     const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView');

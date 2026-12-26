@@ -6,18 +6,20 @@ interface YourCommentProps {
   comment: PlayerComment;
   /** What we make of it, once the review is sent. */
   answer?: string;
+  /** Whether it's about a real problem, and the right kind. */
+  isRight?: boolean;
   onRemove?: () => void;
 }
 
 /** What the player wrote about a line. */
-export function YourComment({ comment, answer, onRemove }: YourCommentProps) {
+export function YourComment({ comment, answer, isRight = false, onRemove }: YourCommentProps) {
   return (
-    <div className="review-comment" data-from="you">
+    <div className="review-comment" data-from="you" data-outcome={isRight ? 'found' : undefined}>
       <p className="review-comment__from">
         <strong>Your comment</strong> · {kindNames[comment.kind].name}
       </p>
       {comment.note && <p>“{comment.note}”</p>}
-      {answer && <p className="review-comment__answer">{answer}</p>}
+      {answer && <p className={isRight ? 'right-answer' : undefined}>{answer}</p>}
       {onRemove && (
         <button type="button" className="button button--quiet" onClick={onRemove}>
           Remove
