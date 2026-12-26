@@ -60,3 +60,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0054](0054-players-choose-a-name-and-an-avatar.md)           | Players choose a name and one of our avatars                                     | Accepted                                         |
 | [0055](0055-admin-shows-totals.md)                            | Admin shows totals, never one player                                             | Accepted                                         |
 | [0056](0056-admins-read-feedback-on-the-site.md)              | Admins read feedback on the site                                                 | Accepted                                         |
+| [0057](0057-an-email-says-that-messages-arrived.md)           | An email says that messages have arrived                                         | Accepted                                         |

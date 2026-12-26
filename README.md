@@ -306,6 +306,18 @@ A page such as `/bug-hunt/every-other-coupon` has the bug's public name. `web/sr
 
 A message worth acting on becomes a ticket with the label `visitor-feedback`. Write the ticket in your own words and quote only what's needed.
 
+### An email when messages arrive
+
+Once an hour the site looks for feedback that nobody has been told about or handled yet, and sends one email with how many there are and a link to admin. [0057](docs/adr/0057-an-email-says-that-messages-arrived.md) has the reasons. It's off until these three steps are done, in the Cloudflare account that has the site:
+
+1. Open Compute > Email Service > Email Sending, choose Onboard Domain and pick `debuggery.io`. Cloudflare adds the DNS records that let it send from there.
+2. Open Compute > Email Service > Email Routing > Destination Addresses, add the address that should get the emails, and choose Verify email address in the email that Cloudflare sends there. On the free plan it only sends to addresses that did this.
+3. On the site's Worker, open Settings > Variables and Secrets and add the same address as `NOTICE_ADDRESS`, with type Secret.
+
+Each run writes an `inbox-notice` line to the Worker's logs with how many new messages there were and whether an email went out. When one fails, the line has [Cloudflare's code](https://developers.cloudflare.com/email-service/api/send-emails/workers-api/) for it, and the next run tries again. `worker/src/schedule.ts` says what runs on which schedule.
+
+To try it on your own machine, put `NOTICE_ADDRESS` in `.dev.vars` and start `pnpm preview:api`. Then open `http://localhost:8787/cdn-cgi/local/scheduled?cron=43+*+*+*+*`. Nothing is sent: the terminal shows where the email was saved.
+
 ### Counting plays
 
 The API adds up how often each Level, Incident, code review, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. The totals are on `#/admin`. For one item day by day, open Storage & databases > D1 in Cloudflare, choose `debuggery`, and run this in its Console. Days are in UTC.
