@@ -1,4 +1,4 @@
-# 0058: A profile shows who the player is and everything they have finished
+# 0063: A profile shows who the player is and everything they have finished
 
 Status: Accepted (2026-12-26)
 

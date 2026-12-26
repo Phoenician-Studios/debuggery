@@ -61,5 +61,5 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0055](0055-admin-shows-totals.md)                               | Admin shows totals, never one player                                             | Accepted                                         |
 | [0056](0056-admins-read-feedback-on-the-site.md)                 | Admins read feedback on the site                                                 | Accepted                                         |
 | [0057](0057-an-email-says-that-messages-arrived.md)              | An email says that messages have arrived                                         | Accepted                                         |
-| [0058](0058-a-profile-shows-everything-a-player-has-finished.md) | A profile shows who the player is and everything they have finished              | Accepted                                         |
 | [0060](0060-the-menu-follows-what-you-came-to-do.md)             | The menu follows what a visitor came to do                                       | Accepted                                         |
+| [0063](0063-a-profile-shows-everything-a-player-has-finished.md) | A profile shows who the player is and everything they have finished              | Accepted                                         |

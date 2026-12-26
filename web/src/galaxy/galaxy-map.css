@@ -1,14 +1,15 @@
 /* Under a scrolling list on phones, behind a side panel on wide screens. */
 
 .galaxy-screen {
+  /* With the header, 62% of the screen. The map's buttons and its key use this too. */
+  --map-height: max(62svh - var(--header-height), 16rem);
+
   position: relative;
 }
 
 .galaxy-map {
   position: relative;
-  /* With the header, 62% of the screen. */
-  height: calc(62svh - var(--header-height));
-  min-height: 16rem;
+  height: var(--map-height);
   overflow: hidden;
   /* Up and down scrolls the page; sideways turns the galaxy. */
   touch-action: pan-y;
@@ -324,10 +325,10 @@
   opacity: 0;
 }
 
-/* The map's own bottom corner: it's 62svh tall here, and at least 20rem. */
+/* The map's own bottom corner. */
 .map-corner {
   position: absolute;
-  top: calc(max(62svh, 20rem) - 3.5rem);
+  top: calc(var(--map-height) - 3.5rem);
   right: 1rem;
   z-index: 2;
 }
@@ -342,8 +343,8 @@
   position: absolute;
   right: 0;
   bottom: calc(100% + 0.75rem);
-  /* As tall as the page above the controls, which matters on a short phone. */
-  max-height: calc(max(62svh, 20rem) - 5rem);
+  /* As tall as the map above the controls, which matters on a short phone. */
+  max-height: calc(var(--map-height) - 5rem);
   overflow-y: auto;
   width: 17rem;
   padding: 1rem 1.25rem;
