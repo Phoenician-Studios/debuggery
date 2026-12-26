@@ -21,6 +21,10 @@ export async function openBuiltPage(address: string): Promise<BuiltPage> {
       const { openBuiltReview } = await import('./reviews/openBuiltReview.tsx');
       return openBuiltReview(route.reviewId);
     }
+    case 'blueprint': {
+      const { openBuiltBlueprint } = await import('./blueprints/openBuiltBlueprint.tsx');
+      return openBuiltBlueprint(route.blueprintId);
+    }
     case 'problem': {
       const { openBuiltProblem } = await import('./problems/openBuiltProblem.tsx');
       return openBuiltProblem(route.problemId);

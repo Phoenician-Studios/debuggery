@@ -129,7 +129,6 @@ describe('App', () => {
     ['/#/bug-hunt/pagination-gap', 'The products nobody could find'],
     ['/#/galaxy/java', 'Java'],
     ['/#/admin', 'Admin view'],
-    ['/#/blueprints/ticket-sale', 'Sell 1,500 tickets to 20,000 people'],
     ['/#/interviews', 'Interview practice'],
     ['/#/interviews/plan', 'Interview plan'],
     ['/#/interviews/plan/lesson/closures', 'What is a closure, and what would you use one for?'],
@@ -260,6 +259,7 @@ describe('App', () => {
     ['/problems/mailing-batches', 'Split a mailing into batches', 'TypeScript problem'],
     ['/incidents/charged-twice', 'A customer gets charged twice', 'Production incident'],
     ['/reviews/renew-a-loan', 'Let members renew a loan online', 'TypeScript code review'],
+    ['/labs/ticket-sale', 'Sell 1,500 tickets to 20,000 people', 'System design lab'],
   ])('opens %s, an address of its own', async (address, name, kind) => {
     window.history.replaceState(null, '', address);
     render(<App />);

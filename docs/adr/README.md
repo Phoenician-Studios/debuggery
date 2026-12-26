@@ -53,3 +53,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0047](0047-one-module-for-addresses-and-pages-for-topics.md) | One module knows every address, and topics get pages of their own                | Accepted                                         |
 | [0048](0048-a-problems-page-starts-with-the-task.md)          | A Problem's page has the task in it, and never the answer                        | Accepted                                         |
 | [0049](0049-incidents-and-code-reviews-have-pages.md)         | Incidents and code reviews have pages of their own                               | Accepted                                         |
+| [0050](0050-labs-have-pages.md)                               | Labs have pages of their own at `/labs/<id>`                                     | Accepted                                         |

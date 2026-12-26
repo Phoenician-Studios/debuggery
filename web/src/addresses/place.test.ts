@@ -18,7 +18,7 @@ it.each<[address: string, section: Place['section'], shape: Place['shape']]>([
   ['/#/incidents', 'incidents', 'list'],
   ['/incidents/charged-twice', 'incidents', 'workspace'],
   ['/#/labs', 'labs', 'list'],
-  ['/#/blueprints/ticket-sale', 'labs', 'workspace'],
+  ['/labs/ticket-sale', 'labs', 'workspace'],
   ['/#/learn', 'learn', 'list'],
   ['/#/lessons/track/java', 'learn', 'article'],
   ['/lessons/closures', 'learn', 'article'],

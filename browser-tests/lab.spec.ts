@@ -10,7 +10,7 @@ const labs = {
 // The simulation runs in a Worker, which the site's policy has to allow.
 for (const [id, button] of Object.entries(labs)) {
   test(`runs the ${id} simulation`, async ({ page }) => {
-    await page.goto(`/#/blueprints/${id}`);
+    await page.goto(`/labs/${id}`);
     await page.getByRole('button', { name: button }).click();
     await expect(page.getByRole('heading', { name: /of \d targets met/ })).toBeVisible();
     await expectNoAxeViolations(page);
