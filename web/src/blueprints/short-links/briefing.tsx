@@ -11,7 +11,7 @@ export const brief = {
     <>
       <p>
         Radio and podcast hosts read links out loud, so they use a service that makes long links
-        short. <code>say.example/k7Rt2</code> sends you on to the full address. Lately links open
+        short. <code>say.example/k7Rt2</code> sends you on to the full URL. Lately links open
         slowly, and some of them open somebody else’s page.
       </p>
       <p>
@@ -22,8 +22,8 @@ export const brief = {
         that’s taken down <strong>stops within {takenDownWithinSeconds / 60} minutes</strong>.
       </p>
       <p>
-        There are also goals for how fast links open, what the morning costs and how long a code is.
-        Hosts won’t read out more than <strong>{longestCode} characters</strong>.
+        There are also targets for how fast links open, what the morning costs and how long a code
+        is. Hosts won’t read out more than <strong>{longestCode} characters</strong>.
       </p>
       <p>
         Accounts, statistics and links that expire are left out. Once a design meets every target,
@@ -68,7 +68,7 @@ export const brief = {
           saving a link takes it <strong>{timings.readLink} seconds</strong>.
         </li>
         <li>
-          The cache keeps copies of links in memory, and answers right away when it has the one you
+          The cache keeps copies of links in memory, and responds right away when it has the one you
           ask for. Nothing tells it when a link is taken down, so it uses a copy until the copy is
           too old.
         </li>
@@ -80,22 +80,22 @@ export const brief = {
       <p>The service has three calls:</p>
       <ul>
         <li>
-          <strong>Open a link</strong> looks up a code, and answers with the address to go to.
+          <strong>Open a link</strong> looks up a code, and redirects the browser to the full URL.
         </li>
         <li>
-          <strong>Shorten a link</strong> makes a code and saves it with the address.
+          <strong>Shorten a link</strong> makes a code and saves it with the full URL.
         </li>
         <li>
           <strong>Take a link down</strong> marks its code as gone.
         </li>
       </ul>
       <p>
-        There is one table, <strong>links</strong>, with the code, the address and whether it’s been
-        taken down. The code is the key, so looking one up is quick.
+        There is one table, <strong>links</strong>, with the code, the full URL and whether it’s
+        been taken down. The code is the key, so looking one up is quick.
       </p>
       <p>
-        Which call can work with an answer that’s a little old, and how old may it be? And what
-        should happen when a new code is already in the table?
+        Which call can work with data that’s a little old, and how old may it be? And what should
+        happen when a new code is already in the table?
       </p>
     </>
   ),

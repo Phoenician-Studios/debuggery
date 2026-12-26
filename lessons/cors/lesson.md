@@ -31,7 +31,7 @@ So a page on `localhost:5173` and a server on `localhost:8080` have different or
 
 ## The server gives permission
 
-The browser adds an `Origin` header to the request. The server decides, and answers with the header `Access-Control-Allow-Origin`. The browser compares the two, and lets the page read the response only if they match. This server allows two websites:
+The browser adds an `Origin` header to the request. The server decides, and responds with the header `Access-Control-Allow-Origin`. The browser compares the two, and lets the page read the response only if they match. This server allows two websites:
 
 ```ts
 const allowed = new Set(['https://cinema.example', 'https://tickets.example']);
@@ -54,15 +54,15 @@ console.log(corsHeaders('https://somebody-else.example'));
 { Vary: 'Origin' }
 ```
 
-`Vary: Origin` tells caches that the response depends on who asked. Send it with a refusal too, or a cache may hand that refusal to a website that you do allow. For data that anybody may read, the answer can simply be `*`.
+`Vary: Origin` tells caches that the response depends on who asked. Send it with a refusal too, or a cache may hand that refusal to a website that you do allow. For data that anybody may read, the header can simply be `*`.
 
 If the page sends cookies along, with `credentials: 'include'`, `*` isn't enough. The server has to name the origin and add `Access-Control-Allow-Credentials: true`. Never do that for every origin that asks, because any website could then read what your users can see.
 
 ## The request before the request
 
-For some requests, the browser asks for permission first. It sends an `OPTIONS` request, called a **preflight**, and sends the real one only if the answer allows it. That happens for methods such as `PUT`, `PATCH` and `DELETE`, for headers such as `Authorization`, and for a body marked as `application/json`.
+For some requests, the browser asks for permission first. It sends an `OPTIONS` request, called a **preflight**, and sends the real one only if the response allows it. That happens for methods such as `PUT`, `PATCH` and `DELETE`, for headers such as `Authorization`, and for a body marked as `application/json`.
 
-The server answers with `Access-Control-Allow-Methods` and `Access-Control-Allow-Headers`. With `Access-Control-Max-Age`, the browser remembers the answer and doesn't ask each time.
+The server responds with `Access-Control-Allow-Methods` and `Access-Control-Allow-Headers`. With `Access-Control-Max-Age`, the browser caches that response and doesn't ask each time.
 
 A plain `GET`, or an ordinary form sent with `POST`, has no preflight. The request arrives and does its work, and the page just can't read the response. So CORS doesn't protect a server from being called.
 
@@ -86,7 +86,7 @@ Answer out loud before you open the points: **your page gets a CORS error. What 
 - The page asked a different origin: another scheme, host or port.
 - The same-origin policy stops scripts from reading such responses, unless the server allows it.
 - The fix is on the server: `Access-Control-Allow-Origin` with this origin, and the methods and headers that the request uses.
-- Some requests are preceded by a preflight, an `OPTIONS` request, which the server has to answer too.
+- Some requests are preceded by a preflight, an `OPTIONS` request, which the server has to handle too.
 - CORS protects the person using the browser. It isn't access control for your API, because other programs ignore it.
 
 </details>

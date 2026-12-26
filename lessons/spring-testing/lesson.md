@@ -102,7 +102,7 @@ class MuseumApp {}
 ✓ wantsANumber()
 ```
 
-No server was started. `MockMvcTester` hands each request directly to Spring. The last test checks something that you didn't write yourself, and it's still worth having, because callers depend on that answer too.
+No server was started. `MockMvcTester` hands each request directly to Spring. The last test checks something that you didn't write yourself, and it's still worth having, because callers depend on that response too.
 
 `@TestBean` replaces a bean with one that you create in the test. `@MockitoBean` does the same with a mock.
 

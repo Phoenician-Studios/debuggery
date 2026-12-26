@@ -24,6 +24,8 @@ Statuses: To Do > In Progress > In Review > Done.
 ## Words and decisions
 
 - Use the terms in GLOSSARY.md in code, copy, tickets and pull requests: Level, Probe, Hit, Recording, Fault, Fix option, Quick mode, Workbench, Problem, Near-miss, Code review, Lesson, Track, Concept.
+- GLOSSARY.md is this repo's `CONTEXT.md`, for skills and tools that look for one. Check new text against it. When a change adds a term or settles which of two words to use, update it in the same pull request.
+- Check a technical term in its official docs. A reader should be able to repeat any sentence from the site in an interview.
 - Decisions that shape the product are recorded in docs/adr. A change that departs from one, or makes a new one of the same weight, adds a new ADR in the same pull request.
 
 ## Names and tone

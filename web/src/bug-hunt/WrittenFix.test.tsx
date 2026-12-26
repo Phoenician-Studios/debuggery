@@ -79,6 +79,7 @@ describe('Writing your own fix', () => {
       'aria-selected',
       'true',
     );
+    expect(screen.getByText('That’s the line. Now fix it.')).toHaveClass('right-answer');
     expect(await editorText()).toContain('class LruCache');
     expect(container.querySelector('.cm-marked-line')).toHaveTextContent(
       'return this.entries.get(key);',
@@ -100,7 +101,7 @@ describe('Writing your own fix', () => {
     const { container } = await findTheBug();
     await type(fixOption('evict-newest'));
     await runTests();
-    expect(screen.getByText(/^The Visible tests pass\. Hidden tests:/)).toBeInTheDocument();
+    expect(screen.getByText(/^The visible tests pass\. Hidden tests:/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Hidden tests' })).toBeInTheDocument();
     expect(screen.getByText(/still fails the hidden tests/)).toBeInTheDocument();
     expect(score()).toContain('80');

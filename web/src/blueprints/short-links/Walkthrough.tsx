@@ -16,12 +16,12 @@ export function Walkthrough() {
         <li>
           <strong>The cache.</strong> There are 162 reads for every write. That’s the read-to-write
           ratio, and a high one is a good reason for a cache. At 810 clicks a second, the database
-          can only read 200 links. So the cache has to answer three of every four clicks on a normal
+          can only read 200 links. So the cache has to serve three of every four clicks on a normal
           morning, and more during the big show.
         </li>
         <li>
           <strong>Servers.</strong> A click that finds its link in the cache keeps a place busy for
-          0.05 seconds. With 20 places, a server answers 20 ÷ 0.05 = 400 a second. The big show
+          0.05 seconds. With 20 places, a server handles 20 ÷ 0.05 = 400 a second. The big show
           brings 1,500, so four servers can’t quite do it, because some clicks also wait for the
           database. Five keep up, and a sixth helps clear the line when the cache starts again.
         </li>
@@ -63,8 +63,8 @@ export function Walkthrough() {
       <p>
         A real service would tell the cache when a link is taken down, so copies could be kept for
         hours. It would have caches and servers in many countries, more than one database, and rate
-        limits on how many codes one visitor can try. Here the cache never answers slowly, and the
-        numbers are made up, though they’re the size you’d see in practice.
+        limits on how many codes one visitor can try. Here the cache is never slow, and the numbers
+        are made up, though they’re the size you’d see in practice.
       </p>
       <p>
         Codes that are read out loud should also avoid capitals, because nobody can hear them. That

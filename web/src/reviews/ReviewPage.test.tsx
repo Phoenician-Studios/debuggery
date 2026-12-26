@@ -8,7 +8,7 @@ import {
   loadBestScores,
   persistBestScores,
   practicedScore,
-  type KeyValueStore,
+  type ClearableStore,
 } from '../bug-hunt/progress.ts';
 import { reviewHref } from '../bug-hunt/useHashRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -50,7 +50,7 @@ function storeWithASolvedLevel() {
   return store;
 }
 
-async function openReview(store: KeyValueStore = inMemoryStore(), { id, title } = loan) {
+async function openReview(store: ClearableStore = inMemoryStore(), { id, title } = loan) {
   goTo(reviewHref(id));
   const { container, unmount } = render(<BugHunt store={store} onProgress={vi.fn()} />);
   const heading = await screen.findByRole('heading', { level: 1, name: title }, { timeout: 5_000 });
@@ -140,8 +140,10 @@ describe('a code review', () => {
     const results = screen.getByRole('region', { name: 'How it went' });
     expect(results).toHaveTextContent('You requested changes, and so would we');
     expect(results).toHaveTextContent('Your score: 62 of 100.');
-    expect(screen.getByText(/^You found it: /)).toBeInTheDocument();
-    expect(screen.getByText(/^You saw it, and we’d call it security/)).toBeInTheDocument();
+    expect(screen.getByText(/^You found it: /)).toHaveClass('right-answer');
+    expect(screen.getByText(/^You saw it, and we’d call it security/)).not.toHaveClass(
+      'right-answer',
+    );
     expect(screen.getByText('Worth a second look, but this one is right.')).toBeInTheDocument();
     expect(screen.getAllByText('You didn’t mention this.')).toHaveLength(1);
     expect(screen.getByText('You didn’t mention this, and that’s fine.')).toBeInTheDocument();

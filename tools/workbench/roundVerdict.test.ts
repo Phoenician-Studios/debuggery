@@ -20,8 +20,8 @@ describe('describeRoundCheck', () => {
     const lines = describeRoundCheck({
       spec,
       tasks: [
-        { taskId: 'totals', passed: true, output: '' },
-        { taskId: 'coupons', passed: false, output: 'not ok' },
+        { taskId: 'totals', passed: true, loaded: true, output: '' },
+        { taskId: 'coupons', passed: false, loaded: true, output: 'not ok' },
       ],
       newTests: 'catches-the-bug',
       elapsedMs: 754_000,
@@ -38,8 +38,8 @@ describe('describeRoundCheck', () => {
     const lines = describeRoundCheck({
       spec,
       tasks: [
-        { taskId: 'totals', passed: true, output: '' },
-        { taskId: 'coupons', passed: true, output: '' },
+        { taskId: 'totals', passed: true, loaded: true, output: '' },
+        { taskId: 'coupons', passed: true, loaded: true, output: '' },
       ],
       newTests: 'misses-the-bug',
       elapsedMs: 30_000,

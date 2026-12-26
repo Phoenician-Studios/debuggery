@@ -11,7 +11,7 @@ import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { BuggyLine } from './BuggyLine.tsx';
 import { CodeFile } from './CodeFile.tsx';
 import { ConfirmLine } from './ConfirmLine.tsx';
-import { comfortAfter, describeLatest, isStuck } from './feedback.ts';
+import { comfortAfter, describeLatest, isRight, isStuck } from './feedback.ts';
 import { FixChoices } from './FixChoices.tsx';
 import { FixPanel } from './FixPanel.tsx';
 import { FixTabPanel, FixTabs, type FixTab } from './FixTabs.tsx';
@@ -77,6 +77,7 @@ export function LevelScreen({
     hasUnopenedProbes: round.openedProbeIds.length < level.probes.length,
   });
   const isPlaying = round.stage !== 'solved';
+  const isHunting = round.stage === 'find-the-line';
   // A beginner meets the choices before an editor.
   const [fixTab, setFixTab] = useState<FixTab>(level.difficulty === 'easy' ? 'pick' : 'write');
   const tabsId = useId();
@@ -107,6 +108,23 @@ export function LevelScreen({
       }}
     />
   );
+  // A new element per move, so two wrong lines in a row are shown and announced twice.
+  const message = (
+    <span
+      key={round.moves.length}
+      className={`feedback__message${isRight(round.moves.at(-1)) ? ' right-answer' : ''}`}
+    >
+      {comfort && <MissPhrase />}
+      {describeLatest(round, isScored)}
+      {comfort && <span className="feedback__comfort"> {comfort}</span>}
+      {isStuck(round.moves) && (
+        <span className="feedback__comfort">
+          {' '}
+          Stuck? <a href={trackHref('debugging')}>Learn how to find a bug</a>
+        </span>
+      )}
+    </span>
+  );
   const choices = (
     <FixChoices
       fixes={fixes}
@@ -119,7 +137,7 @@ export function LevelScreen({
   return (
     <Workspace
       className="level"
-      isDeskFirst={round.stage !== 'find-the-line'}
+      isDeskFirst={!isHunting}
       style={{ '--star': difficultyColors[level.difficulty] }}
       brief={
         <>
@@ -178,18 +196,7 @@ export function LevelScreen({
               </p>
             )}
             <p role="status" className="feedback">
-              {/* A new element per move, so two wrong lines in a row are shown and announced twice. */}
-              <span key={round.moves.length} className="feedback__message">
-                {comfort && <MissPhrase />}
-                {describeLatest(round, isScored)}
-                {comfort && <span className="feedback__comfort"> {comfort}</span>}
-                {isStuck(round.moves) && (
-                  <span className="feedback__comfort">
-                    {' '}
-                    Stuck? <a href={trackHref('debugging')}>Learn how to find a bug</a>
-                  </span>
-                )}
-              </span>
+              {!isHunting && message}
             </p>
           </div>
           {round.stage === 'solved' && (
@@ -215,10 +222,10 @@ export function LevelScreen({
                   <FixTabs id={tabsId} selected={fixTab} onSelect={setFixTab} />
                   {fixTab === 'write' && (
                     <p className="hint">
-                      Change the code so the tests pass. The Visible tests run first, then Hidden
+                      Change the code so the tests pass. The visible tests run first, then hidden
                       tests check cases they don’t.
                       {isScored &&
-                        ' Running costs nothing until the Visible tests pass and a Hidden one fails.'}
+                        ' Running costs nothing until the visible tests pass and a hidden one fails.'}
                     </p>
                   )}
                   <FixTabPanel id={tabsId} tab="pick" selected={fixTab}>
@@ -253,10 +260,15 @@ export function LevelScreen({
           </Fragment>
         );
       })}
-      {round.stage === 'find-the-line' && (
+      {isHunting && (
         <ConfirmLine
           selection={selection}
           onConfirm={(line) => dispatch({ type: 'accuse-line', line })}
+          reply={
+            <p role="status" className="feedback">
+              {message}
+            </p>
+          }
         >
           Select a line. It only counts once you confirm it.
         </ConfirmLine>
@@ -282,7 +294,7 @@ function promptFor(stage: RoundStage, { fault, leads }: Recording, isScored: boo
         </>
       );
     case 'pick-the-fix':
-      return <strong>You found it on line {fault.line}.</strong>;
+      return <strong className="right-answer">You found it on line {fault.line}.</strong>;
     case 'solved':
       return 'The code as it was, with every value recorded when it ran.';
   }

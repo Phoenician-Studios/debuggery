@@ -214,7 +214,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
       <PartHeading kind="task" id="targets-heading">
         What must always be true
       </PartHeading>
-      <p>However busy it gets. The other targets are the goals next to the numbers.</p>
+      <p>However busy it gets. The other targets are next to the numbers.</p>
       <TargetList promises={lab.promises} />
     </section>
   );

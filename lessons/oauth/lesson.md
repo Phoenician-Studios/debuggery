@@ -23,7 +23,7 @@ When a person is involved, this is the way to get a token:
 authorization-code
 ```
 
-The app first gets a code, and then exchanges it for the token. That looks like a detour, and there's a good reason for it. The answer in step 4 is part of a URL, and URLs end up in the browser's history and in logs. A code that's stolen there is worth little. It lasts for a short time, it works once, and nobody can exchange it without the secret from step 1.
+The app first gets a code, and then exchanges it for the token. That looks like a detour, and there's a good reason for it. The response in step 4 is part of a URL, and URLs end up in the browser's history and in logs. A code that's stolen there is worth little. It lasts for a short time, it works once, and nobody can exchange it without the secret from step 1.
 
 ## What PKCE adds
 
@@ -63,7 +63,7 @@ the same code again: refused: unknown or used code
 a thief with a stolen code: refused: wrong verifier
 ```
 
-PKCE also ties the answer to the sign-in that this browser started. Without it, somebody could slip you a code of their own, and you'd be signed in to their account without noticing. Before PKCE, apps prevented that with a random value called `state`, which they sent along and compared at the end, and many still do.
+PKCE also ties the response to the sign-in that this browser started. Without it, somebody could slip you a code of their own, and you'd be signed in to their account without noticing. Before PKCE, apps prevented that with a random value called `state`, which they sent along and compared at the end, and many still do.
 
 An app with a server of its own also has a **client secret**, which it sends along in step 5. An app that runs only in a browser or on a phone can't have one, because anybody can take the app apart and read it. For those apps, PKCE is required, and it's recommended for all the others.
 

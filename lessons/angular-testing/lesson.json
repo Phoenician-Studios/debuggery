@@ -5,7 +5,7 @@
   "stage": "real-data",
   "buildsOn": ["angular-components", "angular-services", "angular-loading-data"],
   "title": "Testing Angular components and services",
-  "summary": "A page to click on, your own answers from the server, and waiting for signals.",
+  "summary": "A page to click on, responses that you supply, and waiting for signals.",
   "minutes": 7,
   "concepts": ["testing", "components", "http-apis"]
 }

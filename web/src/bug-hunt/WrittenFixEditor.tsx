@@ -131,7 +131,7 @@ export default function WrittenFixEditor({
 function describeTestRun({ visible, hidden }: TestRun): string {
   if (!hidden) return `Visible tests: ${summarize(visible)}`;
   if (allPassed(hidden)) return 'Every test passes.';
-  return `The Visible tests pass. Hidden tests: ${summarize(hidden)}`;
+  return `The visible tests pass. Hidden tests: ${summarize(hidden)}`;
 }
 
 function TestRunReport({ testRun: { visible, hidden } }: { testRun: TestRun }) {

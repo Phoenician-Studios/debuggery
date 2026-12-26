@@ -1,9 +1,10 @@
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore, KeyValueStore } from '../bug-hunt/progress.ts';
 import { loadIds, saveIds } from '../storedIds.ts';
 
 export const solvedKey = 'debuggery.problems.solved';
 const lastEditedKey = 'debuggery.problems.lastEdited';
-const draftKey = (problemId: string) => `debuggery.problems.draft.${problemId}`;
+const draftPrefix = 'debuggery.problems.draft.';
+const draftKey = (problemId: string) => draftPrefix + problemId;
 
 /** The problems this browser has seen solved. */
 export function loadSolved(store: KeyValueStore): readonly string[] {
@@ -38,6 +39,14 @@ export function saveDraft(store: KeyValueStore, problemId: string, code: string)
   } catch {
     // What's on the page is still right.
   }
+}
+
+/** The Problems the player has written code for, even the ones that have left the site since. */
+export function draftedIds(store: ClearableStore): string[] {
+  return store
+    .keys()
+    .filter((key) => key.startsWith(draftPrefix))
+    .map((key) => key.slice(draftPrefix.length));
 }
 
 function readItem(store: KeyValueStore, key: string): string | null {

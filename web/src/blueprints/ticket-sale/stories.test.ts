@@ -70,7 +70,7 @@ describe('pickStories', { timeout: simulationTimeout }, () => {
     ]);
     expect(story?.moments.map(({ text }) => text)).toEqual([
       'Was turned away, the server was full.',
-      'Got no answer in 5 seconds.',
+      'Got no response in 5 seconds.',
       'Gave up and left.',
     ]);
   });

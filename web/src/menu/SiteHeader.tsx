@@ -1,6 +1,6 @@
-import type { Session } from '../account/session.ts';
 import { homeHref } from '../bug-hunt/useHashRoute.ts';
 import { interviewPlanHref } from '../practice/practiceRoute.ts';
+import type { Account } from '../progress-sync/useAccount.ts';
 import { HeaderAccount } from './HeaderAccount.tsx';
 import { placeOf, sections } from './places.ts';
 import { SectionIcon } from './SectionIcon.tsx';
@@ -9,13 +9,13 @@ interface SiteHeaderProps {
   address: string;
   /** Where Bug Hunt opens: the galaxy, or the list for someone who used that last. */
   bugHuntHref: string;
-  session: Session | null;
+  account: Pick<Account, 'session' | 'signOut'>;
   /** The player has an interview plan to go back to. */
   hasPlan: boolean;
 }
 
 /** The logo, the menu and the player's account. On a phone the menu is a bar at the bottom of the screen. */
-export function SiteHeader({ address, bugHuntHref, session, hasPlan }: SiteHeaderProps) {
+export function SiteHeader({ address, bugHuntHref, account, hasPlan }: SiteHeaderProps) {
   const { section, isWorkspace } = placeOf(address);
   return (
     <header className="site-header" data-workspace={isWorkspace}>
@@ -39,7 +39,7 @@ export function SiteHeader({ address, bugHuntHref, session, hasPlan }: SiteHeade
           <span className="visually-hidden">Interview</span> Plan
         </a>
       )}
-      <HeaderAccount address={address} session={session} isWorkspace={isWorkspace} />
+      <HeaderAccount address={address} account={account} isWorkspace={isWorkspace} />
     </header>
   );
 }

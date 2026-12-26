@@ -124,7 +124,7 @@ export const newsFeed: Interview = {
         },
         {
           id: 'cursor',
-          text: 'The feed uses cursor pagination: the app sends the id of the last post it showed, and gets the ones after it.',
+          text: 'The feed uses cursor-based pagination: the app sends the id of the last post it showed, and gets the ones after it.',
           why: 'With page numbers, every new post pushes the others down, and people see some of them twice.',
           practice: lesson('system-api-design'),
         },
@@ -142,7 +142,7 @@ export const newsFeed: Interview = {
         },
         {
           id: 'pictures',
-          text: 'Pictures go to object storage, and the post keeps their address. A CDN delivers them.',
+          text: 'Pictures go to object storage, and the post stores their URL. A CDN delivers them.',
           why: 'Large files are expensive to keep in a database. A CDN is a cache close to the people who look at them.',
           practice: caching,
         },
@@ -155,7 +155,7 @@ export const newsFeed: Interview = {
         },
         {
           question:
-            'The answer to “create a post” gets lost, and the app sends it again. What now?',
+            'The response to “create a post” gets lost, and the app sends it again. What now?',
           answer:
             'The app gives the post an idempotency key before it sends it, and sends the same key again. The server saves a post for each key only once.',
         },
@@ -173,7 +173,7 @@ export const newsFeed: Interview = {
         },
         {
           id: 'save-first',
-          text: 'A new post is saved in the database, and then the author gets an answer.',
+          text: 'A new post is saved in the database, and then the author gets a response.',
           why: 'From there on the post survives a crash of the app, and everything else can happen later.',
           practice: orderLab,
         },

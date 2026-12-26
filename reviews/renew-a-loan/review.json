@@ -15,7 +15,7 @@
       "A renewal adds two weeks to the due date. A loan can be renewed twice.",
       "An overdue tool has to come back first. A tool that's due today isn't overdue yet.",
       "If other people are waiting for the tool, the answer is no, and the page says how many.",
-      "Somebody else's loan gets the same answer as one that doesn't exist, so nobody can find out which loan numbers are real.",
+      "Somebody else's loan gets the same response as one that doesn't exist, so nobody can find out which loan numbers are real.",
       "The page sends the due date it's showing. If that has changed since, nothing happens, so two quick clicks count once.",
       "The route and the button come in the next pull request."
     ]
@@ -154,7 +154,7 @@
           "code": "return { status: 404, body: { reason: 'not-found' } };"
         }
       ],
-      "reply": "403 Forbidden would be the exact answer, but it would also confirm that the loan exists. The description says that's on purpose, and the HTTP standard allows 404 for this case.",
+      "reply": "403 Forbidden would be the exact status, but it would also confirm that the loan exists. The description says that's on purpose, and the HTTP standard allows 404 for this case.",
       "passingTest": "somebody else's loan and a loan that doesn't exist get the same answer"
     },
     {

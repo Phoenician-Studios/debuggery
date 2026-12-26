@@ -96,14 +96,8 @@ export function startedInterviewIds(store: KeyValueStore): string[] {
   return interviews.map(({ id }) => id).filter((id) => isStarted(loadAnswers(store, id)));
 }
 
-/** The ones that were started, and have a step left to compare. */
-export function unfinishedInterviewIds(store: KeyValueStore): string[] {
-  return startedInterviewIds(store).filter((id) => !isFinished(loadAnswers(store, id)));
-}
-
-/** Part of starting the whole site over. */
-export function forgetInterviews(store: KeyValueStore): void {
-  for (const { id } of interviews) saveAnswers(store, id, noAnswers);
+export function finishedInterviewIds(store: KeyValueStore): string[] {
+  return interviews.map(({ id }) => id).filter((id) => isFinished(loadAnswers(store, id)));
 }
 
 /** If storage is full or blocked, the answers only last for this visit. */

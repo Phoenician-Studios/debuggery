@@ -2,10 +2,9 @@
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { firstChoice, loadChoice, saveChoice } from '../interview-plan/choice.ts';
-import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
 import { missPhrase } from '../miss/miss.ts';
 import { trackHref } from '../practice/practiceRoute.ts';
+import { saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { countedPlays } from '../test/countedPlays.ts';
 import { goTo } from '../test/goTo.ts';
@@ -16,7 +15,7 @@ import {
   inMemoryStore,
   loadBestScores,
   persistBestScores,
-  type KeyValueStore,
+  type ClearableStore,
 } from './progress.ts';
 import { saveIsScored, scoredChoiceKey } from './scoredChoice.ts';
 import { galaxyHref, homeHref, levelHref, levelListHref, universeHref } from './useHashRoute.ts';
@@ -265,7 +264,8 @@ describe('Bug Hunt', () => {
 
   it('keeps every best score for the visit even when storage refuses to save', async () => {
     const user = userEvent.setup();
-    const fullStore: KeyValueStore = {
+    const fullStore: ClearableStore = {
+      ...inMemoryStore(),
       getItem: (key) => (key === scoredChoiceKey ? 'yes' : null),
       setItem: () => {
         throw new Error('QuotaExceededError');
@@ -314,7 +314,7 @@ describe('Bug Hunt', () => {
 
     expect(firstReply).not.toBeInTheDocument();
     expect(
-      within(screen.getByRole('status')).getByText(/That isn’t the line that causes it/),
+      within(guessReply()).getByText(/That isn’t the line that causes it/),
     ).toBeInTheDocument();
   });
 
@@ -330,7 +330,7 @@ describe('Bug Hunt', () => {
 
     expect(screen.getByText(/or 5 if there was good reason to suspect it/)).toBeInTheDocument();
     await guessLine(user, screen.getByRole('button', { name: new RegExp(`^Line ${lead.line}:`) }));
-    expect(screen.getByRole('status')).toHaveTextContent(`Not quite. −5. ${lead.reply}`);
+    expect(guessReply()).toHaveTextContent(`Not quite. −5. ${lead.reply}`);
     expect(screen.getByText('95')).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
@@ -342,7 +342,7 @@ describe('Bug Hunt', () => {
     const wrongLines = screen
       .getAllByRole('button', { name: /^Line \d+:/ })
       .filter((line) => !line.getAttribute('aria-label')?.startsWith(`Line ${level.fault.line}:`));
-    const reply = screen.getByRole('status');
+    const reply = guessReply();
 
     await guessLine(user, required(wrongLines[0], 'a wrong line'));
     expect(reply).not.toHaveTextContent(missPhrase);
@@ -385,24 +385,16 @@ describe('Bug Hunt', () => {
     vi.useRealTimers();
   });
 
-  it('clears interview question marks, even when they’re all there is', async () => {
-    const player = userEvent.setup();
+  it('offers a reset as soon as a sync brings something to reset', async () => {
     const store = inMemoryStore();
-    saveMarks(store, { had: ['a'], again: ['b'] });
-    render(<BugHunt store={store} />);
-    await player.click(screen.getByRole('button', { name: 'Reset my progress' }));
-    await player.click(screen.getByRole('button', { name: 'Reset' }));
-    expect(loadMarks(store)).toEqual({ had: [], again: [] });
-  });
+    const { rerender } = render(<BugHunt store={store} storeVersion={0} />);
+    // The reset is downloaded after the map, so give it the time to arrive and stay hidden.
+    await act(async () => void (await import('../galaxy/ResetProgress.tsx')));
+    expect(screen.queryByRole('button', { name: 'Reset my progress' })).not.toBeInTheDocument();
 
-  it('clears an interview plan, even when it’s all there is', async () => {
-    const player = userEvent.setup();
-    const store = inMemoryStore();
-    saveChoice(store, firstChoice);
-    render(<BugHunt store={store} />);
-    await player.click(screen.getByRole('button', { name: 'Reset my progress' }));
-    await player.click(screen.getByRole('button', { name: 'Reset' }));
-    expect(loadChoice(store)).toBeNull();
+    saveSolved(store, 'first-to-last');
+    rerender(<BugHunt store={store} storeVersion={1} />);
+    expect(await screen.findByRole('button', { name: 'Reset my progress' })).toBeInTheDocument();
   });
 
   it('says so when a Level id is unknown', () => {
@@ -423,6 +415,10 @@ describe('Bug Hunt', () => {
     await expectNoAxeViolations(container);
   });
 });
+
+/** The reply shows with the button that asked for it. */
+const guessReply = () =>
+  within(screen.getByRole('group', { name: 'Your guess' })).getByRole('status');
 
 const confirmName = (line: number) => `Line ${line} is the problem`;
 

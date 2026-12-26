@@ -13,15 +13,19 @@ const keys: Readonly<Record<SelfMark, string>> = {
   had: 'debuggery.interview-practice.had',
   again: 'debuggery.interview-practice.again',
 };
-const subjectsKey = 'debuggery.interview-practice.subjects';
+export const subjectsKey = 'debuggery.interview-practice.subjects';
 
 export function loadMarks(store: KeyValueStore): SelfMarks {
   return { had: loadIds(store, keys.had), again: loadIds(store, keys.again) };
 }
 
-export function hasMarks(store: KeyValueStore): boolean {
-  const { had, again } = loadMarks(store);
-  return had.length > 0 || again.length > 0;
+/** The questions with a mark, however they went. */
+export function answeredIds({ had, again }: SelfMarks): readonly string[] {
+  return [...had, ...again];
+}
+
+export function isAnswered(marks: SelfMarks, id: string): boolean {
+  return answeredIds(marks).includes(id);
 }
 
 export function saveMarks(store: KeyValueStore, marks: SelfMarks): void {
@@ -47,8 +51,4 @@ export function loadChosenSubjects(store: KeyValueStore): readonly string[] {
 
 export function saveChosenSubjects(store: KeyValueStore, chosen: readonly string[]): void {
   saveIds(store, subjectsKey, chosen);
-}
-
-export function forgetMarks(store: KeyValueStore): void {
-  saveMarks(store, { had: [], again: [] });
 }

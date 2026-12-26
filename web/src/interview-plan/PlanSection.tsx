@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { interviewPracticeHref } from '../practice/practiceRoute.ts';
 import { choiceAsText, firstChoice, loadChoice, saveChoice, type PlanChoice } from './choice.ts';
@@ -12,7 +12,7 @@ import '../practice/practice.css';
 import './interview-plan.css';
 
 /** What to do each day until an interview, or the questions that decide it. */
-export default function PlanSection({ store }: { store: KeyValueStore }) {
+export default function PlanSection({ store }: { store: ClearableStore }) {
   const headingRef = usePageHeading();
   const [choice, setChoice] = useState(() => loadChoice(store));
   const [isChanging, setIsChanging] = useState(choice === null);

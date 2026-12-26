@@ -5,7 +5,7 @@
   "stage": "behind-the-annotations",
   "buildsOn": ["spring-transactions"],
   "title": "Connection pools",
-  "summary": "Why a server that does almost nothing stops answering.",
+  "summary": "Why a server that does almost nothing stops responding.",
   "terms": ["HikariCP", "pool exhaustion", "connection leak", "Little's law"],
   "minutes": 10,
   "concepts": ["resilience", "transactions", "concurrency"]

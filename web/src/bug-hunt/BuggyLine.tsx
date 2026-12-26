@@ -6,7 +6,7 @@ import { coloredFaultLine, faultLine } from './faultLine.ts';
 export function BuggyLine({ level }: { level: Recording }) {
   const colored = coloredFaultLine(level);
   return (
-    <div className="bug-and-fix__part" data-kind="bug">
+    <div className="bug-and-fix__part">
       <dt>
         The bug, on line {level.fault.line}
         {level.files.length > 1 && ` of ${level.fault.file.split('/').at(-1)}`}

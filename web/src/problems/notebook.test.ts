@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { loadDraft, loadLastEdited, loadSolved, saveDraft, saveSolved } from './notebook.ts';
+import {
+  draftedIds,
+  loadDraft,
+  loadLastEdited,
+  loadSolved,
+  saveDraft,
+  saveSolved,
+} from './notebook.ts';
 
 const blockedStore: KeyValueStore = {
   getItem: () => {
@@ -39,6 +46,15 @@ describe('the problems notebook', () => {
     saveDraft(store, 'a', 'code');
     saveDraft(store, 'b', 'code');
     expect(loadLastEdited(store)).toBe('b');
+  });
+
+  it('lists the problems with a draft, an emptied one too', () => {
+    const store = inMemoryStore();
+    expect(draftedIds(store)).toEqual([]);
+    saveSolved(store, 'c');
+    saveDraft(store, 'a', 'code');
+    saveDraft(store, 'b', '');
+    expect(draftedIds(store)).toEqual(['a', 'b']);
   });
 
   it('carries on when storage is blocked', () => {

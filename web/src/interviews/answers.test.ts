@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import {
   answer,
-  forgetInterviews,
+  finishedInterviewIds,
   isFinished,
   isStarted,
   loadAnswers,
@@ -79,7 +79,11 @@ describe('saved answers', () => {
     saveAnswers(store, newsFeed.id, answers);
     expect(loadAnswers(store, newsFeed.id)).toEqual(answers);
     expect(startedInterviewIds(store)).toEqual([newsFeed.id]);
-    forgetInterviews(store);
+    expect(finishedInterviewIds(store)).toEqual([]);
+    saveAnswers(store, newsFeed.id, after(...compareAll));
+    expect(finishedInterviewIds(store)).toEqual([newsFeed.id]);
+    saveAnswers(store, newsFeed.id, noAnswers);
+    expect(finishedInterviewIds(store)).toEqual([]);
     expect(startedInterviewIds(store)).toEqual([]);
   });
 
