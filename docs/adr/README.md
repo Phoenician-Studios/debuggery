@@ -49,3 +49,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0043](0043-players-can-sign-in-with-google.md)             | Players can sign in with Google too                                              | Accepted                        |
 | [0044](0044-a-reset-lists-what-it-keeps.md)                 | A reset lists what it keeps, not what it deletes                                 | Accepted                        |
 | [0046](0046-plain-addresses-and-real-404s.md)               | Plain addresses lead to their section, and the rest answer 404                   | Accepted                        |
+| [0045](0045-previous-and-next-follow-the-list.md)           | Previous and Next follow the list the player came from                           | Accepted                        |
