@@ -2,13 +2,20 @@ import { blueprints } from '../blueprints/catalog.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { loadBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
 import {
+  blueprintHref,
   incidentHref,
   incidentsHref,
+  interviewHref,
+  labsHref,
+  learnHref,
+  lessonHref,
   levelHref,
+  problemHref,
+  problemsHref,
   reviewHref,
   reviewsHref,
   universeHref,
-} from '../bug-hunt/useHashRoute.ts';
+} from '../addresses/hrefs.ts';
 import type { Difficulty } from '../difficulty/difficulty.ts';
 import { chartGalaxies } from '../galaxy/chart.ts';
 import { chartedGalaxies } from '../galaxy/galaxies.ts';
@@ -19,15 +26,6 @@ import { whereYouStopped } from '../learn/whereYouStopped.ts';
 import { lessons } from '../lessons/catalog.ts';
 import { loadRead } from '../lessons/readLessons.ts';
 import { readPlayerProgress, type ItemKind } from '../player-progress/playerProgress.ts';
-import {
-  blueprintHref,
-  interviewHref,
-  labsHref,
-  learnHref,
-  lessonHref,
-  problemHref,
-  problemsHref,
-} from '../practice/practiceRoute.ts';
 import { problems } from '../problems/catalog.ts';
 import { loadLastEdited, loadSolved } from '../problems/notebook.ts';
 import { whereToGo } from '../problems/whereToGo.ts';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { currentAddress, openAddress } from '../bug-hunt/useHashRoute.ts';
+import { currentAddress, openAddress } from '../addresses/currentAddress.ts';
 import { placeIn, type ItemList } from './itemList.ts';
 import './list-nav.css';
 

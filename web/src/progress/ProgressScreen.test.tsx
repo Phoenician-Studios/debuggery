@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { markRead } from '../lessons/readLessons.ts';
-import { problemHref } from '../practice/practiceRoute.ts';
+import { problemHref } from '../addresses/hrefs.ts';
 import { problems } from '../problems/catalog.ts';
 import { saveDraft, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';

@@ -4,7 +4,7 @@ import { chartedGalaxies } from '../galaxy/galaxies.ts';
 import { required } from '../test/required.ts';
 import { levels } from './catalog.ts';
 import { levelsAround } from './levelsAround.ts';
-import { galaxyHref, levelListHref, universeHref } from './useHashRoute.ts';
+import { galaxyHref, levelListHref, universeHref } from '../addresses/hrefs.ts';
 
 const chart = chartGalaxies(chartedGalaxies, levels);
 const inJava = levels.filter(({ language }) => language === 'java');

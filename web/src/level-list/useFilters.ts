@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { openAddress, replaceAddress, useAddress } from '../bug-hunt/useHashRoute.ts';
+import { openAddress, replaceAddress, useAddress } from '../addresses/currentAddress.ts';
 import { filtersHref, parseFilters, type LevelFilters } from './filters.ts';
 
 /** Safari refuses more than a hundred address changes in half a minute, so typing waits a moment. */

@@ -1,11 +1,10 @@
 import { topics } from '../dsa/catalog.ts';
-import { topicHref } from '../dsa/dsaRoute.ts';
+import { lessonHref, topicHref } from '../addresses/hrefs.ts';
 import type { LanguageId } from '../dsa/languages.ts';
 import type { TopicKind } from '../dsa/topic.ts';
 import { lessons } from '../lessons/catalog.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import { findTrack, type TrackId } from '../lessons/tracks.ts';
-import { lessonHref } from '../practice/practiceRoute.ts';
 import type { Depth } from './depth.ts';
 
 export interface PageLink {

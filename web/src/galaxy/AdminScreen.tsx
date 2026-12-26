@@ -1,4 +1,4 @@
-import { universeHref } from '../bug-hunt/useHashRoute.ts';
+import { universeHref } from '../addresses/hrefs.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import { usePageTitle } from '../pageTitle.ts';
 import type { ChartedConstellation } from './chart.ts';

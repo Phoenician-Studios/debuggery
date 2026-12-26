@@ -1,0 +1,185 @@
+import { sitePageSchema } from '../../../shared/sitePage.ts';
+import { languageIdSchema, type LanguageId } from '../dsa/languages.ts';
+import type { SubjectId } from '../dsa/subjects.ts';
+import { trackIdSchema, type TrackId } from '../lessons/tracks.ts';
+
+/** What an address leads to, with the ids that say which one. */
+export type Route =
+  | { screen: 'home' }
+  | { screen: 'map'; galaxyId?: string }
+  /** The list of bugs. Its filters are its own business. */
+  | { screen: 'list' }
+  | { screen: 'level'; levelId: string }
+  | { screen: 'admin' }
+  | { screen: 'incidents' }
+  | { screen: 'incident'; incidentId: string }
+  | { screen: 'reviews' }
+  | { screen: 'review'; reviewId: string }
+  | { screen: 'labs' }
+  | { screen: 'blueprint'; blueprintId: string }
+  | { screen: 'problems' }
+  | { screen: 'problem'; problemId: string }
+  | { screen: 'interview-practice' }
+  | { screen: 'interview-plan' }
+  /** The id names the page the question is from, as in "lesson/closures". */
+  | { screen: 'question'; questionId: string; isInPlan?: true }
+  | { screen: 'interview'; interviewId: string }
+  | { screen: 'learn' }
+  | { screen: 'track'; track: TrackId; stage?: string | undefined }
+  | { screen: 'lesson'; lessonId: string }
+  /** Without a language, topics open in the one the reader used last. */
+  | { screen: 'topics'; subject: SubjectId; language?: LanguageId | undefined }
+  | { screen: 'topic'; subject: SubjectId; topicId: string; language?: LanguageId | undefined }
+  | { screen: 'progress' }
+  | { screen: 'account' }
+  | { screen: 'privacy' }
+  /** The page is the one the visitor came from. */
+  | { screen: 'feedback'; page: string | null }
+  | { screen: 'lost' };
+
+/** A route that leads somewhere, so there's an address to link to. */
+export type PageRoute = Exclude<Route, { screen: 'lost' }>;
+
+const lost: Route = { screen: 'lost' };
+const feedbackAddress = '/#/feedback';
+
+/** Every address the site has or had, with a star where an id goes. The first that fits counts. */
+const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] = [
+  ['/', () => ({ screen: 'home' })],
+  ['/#/', () => ({ screen: 'home' })],
+  ['/#/bug-hunt', () => ({ screen: 'map' })],
+  ['/#/bug-hunt/*', (levelId) => ({ screen: 'level', levelId })],
+  ['/#/galaxy/*', (galaxyId) => ({ screen: 'map', galaxyId })],
+  ['/#/bugs', () => ({ screen: 'list' })],
+  ['/#/admin', () => ({ screen: 'admin' })],
+  ['/#/incidents', () => ({ screen: 'incidents' })],
+  ['/#/incidents/*', (incidentId) => ({ screen: 'incident', incidentId })],
+  ['/#/reviews', () => ({ screen: 'reviews' })],
+  ['/#/reviews/*', (reviewId) => ({ screen: 'review', reviewId })],
+  ['/#/labs', () => ({ screen: 'labs' })],
+  ['/#/blueprints/*', (blueprintId) => ({ screen: 'blueprint', blueprintId })],
+  ['/#/problems', () => ({ screen: 'problems' })],
+  ['/#/problems/*', (problemId) => ({ screen: 'problem', problemId })],
+  ['/#/interviews', () => ({ screen: 'interview-practice' })],
+  ['/#/interviews/plan', () => ({ screen: 'interview-plan' })],
+  ['/#/interviews/plan/*/*', (kind, id) => questionRoute(kind, id, { isInPlan: true })],
+  ['/#/interviews/questions/*/*', (kind, id) => questionRoute(kind, id)],
+  ['/#/interviews/*', (interviewId) => ({ screen: 'interview', interviewId })],
+  ['/#/learn', () => ({ screen: 'learn' })],
+  ['/#/lessons/track/*', (track) => trackRoute(track)],
+  ['/#/lessons/track/*/*', (track, stage) => trackRoute(track, stage)],
+  ['/lessons/*', (lessonId) => ({ screen: 'lesson', lessonId })],
+  ['/#/dsa', () => ({ screen: 'topics', subject: 'dsa' })],
+  ['/#/dsa/*', (id) => topicRoute('dsa', id)],
+  ['/#/dsa/*/*', (id, language) => topicRoute('dsa', id, language)],
+  ['/#/big-o', () => ({ screen: 'topics', subject: 'big-o' })],
+  ['/#/big-o/*', (id) => topicRoute('big-o', id)],
+  ['/#/big-o/*/*', (id, language) => topicRoute('big-o', id, language)],
+  ['/#/progress', () => ({ screen: 'progress' })],
+  ['/#/account', () => ({ screen: 'account' })],
+  ['/#/privacy', () => ({ screen: 'privacy' })],
+  [feedbackAddress, () => ({ screen: 'feedback', page: null })],
+
+  // Pages that have moved. Links to where they were are still around.
+  ['/#/lessons', () => ({ screen: 'learn' })],
+  ['/#/lessons/*', (lessonId) => ({ screen: 'lesson', lessonId })],
+];
+
+function questionRoute(kind: string, id: string, plan?: { isInPlan: true }): Route {
+  if (kind !== 'lesson' && kind !== 'topic') return lost;
+  return { screen: 'question', questionId: `${kind}/${id}`, ...plan };
+}
+
+function trackRoute(trackId: string, stage?: string): Route {
+  const { data: track } = trackIdSchema.safeParse(trackId);
+  return track ? { screen: 'track', track, stage } : lost;
+}
+
+function topicRoute(subject: SubjectId, id: string, languageId?: string): Route {
+  const { data: listLanguage } = languageIdSchema.safeParse(id);
+  if (listLanguage) return { screen: 'topics', subject, language: listLanguage };
+  const { data: language } = languageIdSchema.safeParse(languageId);
+  return { screen: 'topic', subject, topicId: id, language };
+}
+
+const validId = /^[a-z0-9-]+$/;
+
+/** The ids where a shape has its stars, or null when the address doesn't fit it. */
+function idsIn(address: string, shape: string): string[] | null {
+  const steps = address.split('/');
+  const shapeSteps = shape.split('/');
+  if (steps.length !== shapeSteps.length) return null;
+  const fits = steps.every((step, at) =>
+    shapeSteps[at] === '*' ? validId.test(step) : shapeSteps[at] === step,
+  );
+  return fits ? steps.filter((_, at) => shapeSteps[at] === '*') : null;
+}
+
+/** Where an address leads, whatever's in it. It has the form that `currentAddress` gives. */
+export function routeAt(address: string): Route {
+  // Only the list of bugs has a question mark in its address, for its filters.
+  const path = address.startsWith('/#/bugs?') ? '/#/bugs' : address;
+  if (path.startsWith(`${feedbackAddress}/`)) {
+    const { data: page } = sitePageSchema.safeParse(path.slice(feedbackAddress.length));
+    return { screen: 'feedback', page: page ?? null };
+  }
+  for (const [shape, route] of addresses) {
+    const ids = idsIn(path, shape);
+    if (ids) return route(...ids);
+  }
+  return lost;
+}
+
+/** The address we link to, for a page that may have had others. */
+export function addressOf(route: PageRoute): string {
+  switch (route.screen) {
+    case 'home':
+      return '/#/';
+    case 'map':
+      return route.galaxyId ? `/#/galaxy/${route.galaxyId}` : '/#/bug-hunt';
+    case 'list':
+      return '/#/bugs';
+    case 'level':
+      return `/#/bug-hunt/${route.levelId}`;
+    case 'incident':
+      return `/#/incidents/${route.incidentId}`;
+    case 'review':
+      return `/#/reviews/${route.reviewId}`;
+    case 'blueprint':
+      return `/#/blueprints/${route.blueprintId}`;
+    case 'problem':
+      return `/#/problems/${route.problemId}`;
+    case 'interview-practice':
+      return '/#/interviews';
+    case 'interview-plan':
+      return '/#/interviews/plan';
+    case 'question':
+      return `/#/interviews/${route.isInPlan ? 'plan' : 'questions'}/${route.questionId}`;
+    case 'interview':
+      return `/#/interviews/${route.interviewId}`;
+    case 'track':
+      return joined('/#/lessons/track', route.track, route.stage);
+    case 'lesson':
+      return `/lessons/${route.lessonId}`;
+    case 'topics':
+      return joined('/#', route.subject, route.language);
+    case 'topic':
+      return joined('/#', route.subject, route.topicId, route.language);
+    case 'feedback':
+      return `${feedbackAddress}${route.page ?? ''}`;
+    case 'admin':
+    case 'incidents':
+    case 'reviews':
+    case 'labs':
+    case 'problems':
+    case 'learn':
+    case 'progress':
+    case 'account':
+    case 'privacy':
+      return `/#/${route.screen}`;
+  }
+}
+
+function joined(...steps: (string | undefined)[]): string {
+  return steps.filter((step) => step !== undefined).join('/');
+}

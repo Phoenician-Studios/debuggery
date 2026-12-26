@@ -1,5 +1,6 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { levelListHref, parseRoute, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { levelListHref, universeHref } from '../addresses/hrefs.ts';
+import type { Route } from '../addresses/route.ts';
 
 export type BugHuntView = 'galaxy' | 'list';
 
@@ -10,9 +11,8 @@ export const viewHrefs: Record<BugHuntView, string> = {
   list: levelListHref,
 };
 
-/** The view an address shows, or undefined when it's neither. */
-export function viewAt(address: string): BugHuntView | undefined {
-  const { screen } = parseRoute(address);
+/** The view that's open, or undefined when it's neither. */
+export function viewOf({ screen }: Route): BugHuntView | undefined {
   if (screen === 'list') return 'list';
   return screen === 'map' ? 'galaxy' : undefined;
 }

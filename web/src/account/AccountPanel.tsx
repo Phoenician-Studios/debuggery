@@ -1,4 +1,4 @@
-import { accountHref } from '../menu/places.ts';
+import { accountHref } from '../addresses/hrefs.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
 import { saveStatusText } from './saveStatusText.ts';
 import { SignInButton } from './SignInButton.tsx';

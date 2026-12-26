@@ -1,6 +1,6 @@
 import type { RootOptions } from 'react-dom/client';
 import { collectsCrashes } from '../../../shared/crashSwitch.ts';
-import { currentAddress } from '../bug-hunt/useHashRoute.ts';
+import { currentAddress } from '../addresses/currentAddress.ts';
 import { sendQuietly } from '../sendQuietly.ts';
 import { siteVersion } from '../siteVersion.ts';
 import { describeCrash } from './describeCrash.ts';

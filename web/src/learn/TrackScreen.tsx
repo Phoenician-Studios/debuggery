@@ -1,6 +1,14 @@
 import { useEffect } from 'react';
 import { ticketSale } from '../blueprints/catalog.ts';
-import { topicsHref } from '../dsa/dsaRoute.ts';
+import {
+  blueprintHref,
+  interviewHref,
+  learnHref,
+  lessonHref,
+  problemsHref,
+  topicsHref,
+  trackHref,
+} from '../addresses/hrefs.ts';
 import { findLanguage, type LanguageId } from '../dsa/languages.ts';
 import { newsFeedSummary } from '../interviews/catalog.ts';
 import { keptPosition } from '../keptPosition.ts';
@@ -8,14 +16,6 @@ import { findLesson, lessonsIn } from '../lessons/catalog.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import { readingProgress } from '../lessons/readLessons.ts';
 import { findTrack, type TrackId } from '../lessons/tracks.ts';
-import {
-  blueprintHref,
-  interviewHref,
-  learnHref,
-  lessonHref,
-  problemsHref,
-  trackHref,
-} from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { DesignSteps } from '../system-design/DesignSteps.tsx';
 import { depthNames } from './depthNames.ts';

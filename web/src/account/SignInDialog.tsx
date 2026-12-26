@@ -1,5 +1,5 @@
 import { providerNames, signInPaths, type Provider } from '../../../shared/signIn.ts';
-import { privacyHref } from '../bug-hunt/useHashRoute.ts';
+import { privacyHref } from '../addresses/hrefs.ts';
 import { ModalDialog } from '../ModalDialog.tsx';
 
 const headingId = 'sign-in-heading';

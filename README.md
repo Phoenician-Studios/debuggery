@@ -19,9 +19,15 @@ Practice for the parts of coding AI is wearing down: reading, debugging, designi
 
 `tools/site-images/social-card.html` is the picture that a link to the site shows in a chat or a post. Open it in a browser to work on it. `pnpm images:draw` then writes it to `web/public/`, along with the icons, which come from `favicon.svg`.
 
+## Addresses
+
+`web/src/addresses/` knows every address the site has or had. `routeAt` says what's at one, `addressOf` gives the one to link to, and `placeOf` says which section it belongs to and what stands in for the page while it loads. A link in the code uses a helper from `hrefs.ts`, such as `problemHref(id)`.
+
+For a new kind of page, add its screen to `Route` in `route.ts`. The type checker then asks for its address, its place and what `App.tsx` should draw. An address that stops being the one we link to stays in the list, because there are links to it elsewhere.
+
 ## The menu
 
-The site has five sections: Bug Hunt, Incidents, Labs, Learn and Progress. `web/src/menu/places.ts` lists them and decides which one an address belongs to. [ADR 0018](docs/adr/0018-five-sections.md) explains them, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
+The site has five sections: Bug Hunt, Incidents, Labs, Learn and Progress. `web/src/menu/sections.ts` lists them. [ADR 0018](docs/adr/0018-five-sections.md) explains them, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
 
 ## The workspace
 

@@ -5,7 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { inMemoryStore, persistBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
 import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
 import { loadRead, markRead } from '../lessons/readLessons.ts';
-import { lessonHref, planQuestionHref } from '../practice/practiceRoute.ts';
+import { lessonHref, planQuestionHref } from '../addresses/hrefs.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { firstChoice, loadChoice, saveChoice, type PlanChoice } from './choice.ts';
 import PlanSection from './PlanSection.tsx';

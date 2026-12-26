@@ -14,19 +14,22 @@ import type { Progress, ProgressCatalog } from '../../../shared/progress.ts';
 import { App } from '../App.tsx';
 import { levels } from '../bug-hunt/catalog.ts';
 import { persistBestScores } from '../bug-hunt/progress.ts';
+import { currentAddress } from '../addresses/currentAddress.ts';
 import {
-  currentAddress,
+  accountHref,
   galaxyHref,
   incidentsHref,
+  learnHref,
   levelHref,
   levelListHref,
   privacyHref,
+  problemHref,
+  problemsHref,
+  progressHref,
   reviewsHref,
-} from '../bug-hunt/useHashRoute.ts';
-import { learnHref, problemHref, problemsHref } from '../practice/practiceRoute.ts';
+} from '../addresses/hrefs.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { problems } from '../problems/catalog.ts';
-import { accountHref, progressHref } from '../menu/places.ts';
 import { noProgress } from '../progress-sync/browserProgress.ts';
 import { reviews } from '../reviews/catalog.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';

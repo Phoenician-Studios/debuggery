@@ -4,9 +4,8 @@ import {
   resultText,
   type KeyValueStore,
 } from '../bug-hunt/progress.ts';
-import { reviewHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { lessonHref, reviewHref, universeHref } from '../addresses/hrefs.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
-import { lessonHref } from '../practice/practiceRoute.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { reviews } from './catalog.ts';
 import '../practice/practice.css';

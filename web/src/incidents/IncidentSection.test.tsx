@@ -2,15 +2,14 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { BugHunt } from '../bug-hunt/BugHunt.tsx';
 import { inMemoryStore, loadBestScores } from '../bug-hunt/progress.ts';
-import { incidentHref, levelHref } from '../bug-hunt/useHashRoute.ts';
+import { levelHref } from '../addresses/hrefs.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { countedPlays } from '../test/countedPlays.ts';
-import { goTo } from '../test/goTo.ts';
 import { saveCaseFile } from './caseFile.ts';
+import IncidentSection from './IncidentSection.tsx';
 import { loadIncident } from './loadIncident.ts';
 
 // The links to lessons load every lesson. That takes seconds on a busy machine, so no test pays for it.
@@ -21,13 +20,13 @@ beforeAll(async () => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  goTo('');
 });
 
 async function openIncident(store = inMemoryStore()) {
   const onProgress = vi.fn();
-  goTo(incidentHref('charged-twice'));
-  const { container } = render(<BugHunt store={store} onProgress={onProgress} />);
+  const { container } = render(
+    <IncidentSection incidentId="charged-twice" store={store} onProgress={onProgress} />,
+  );
   await screen.findByRole('heading', { name: 'A customer gets charged twice' }, { timeout: 5_000 });
   return { user: userEvent.setup(), store, onProgress, container };
 }
@@ -307,8 +306,7 @@ describe('an incident', () => {
   });
 
   it('has a page for an incident that does not exist', () => {
-    goTo(incidentHref('nope'));
-    render(<BugHunt store={inMemoryStore()} />);
+    render(<IncidentSection incidentId="nope" store={inMemoryStore()} />);
     expect(screen.getByText(/no incident called “nope”/)).toBeInTheDocument();
   });
 });

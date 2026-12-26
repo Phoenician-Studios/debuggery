@@ -2,7 +2,7 @@ import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { KeyValueStore } from '../../bug-hunt/progress.ts';
 import { countSolve, countStart } from '../../play-counts/countPlay.ts';
 import { PartHeading } from '../../parts/PartHeading.tsx';
-import { labsHref } from '../../practice/practiceRoute.ts';
+import { labsHref } from '../../addresses/hrefs.ts';
 import { usePageHeading } from '../../practice/usePageHeading.ts';
 import { Step } from '../../system-design/StepSection.tsx';
 import { Workspace } from '../../workspace/Workspace.tsx';

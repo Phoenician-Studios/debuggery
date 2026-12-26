@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { ListNav } from '../list-nav/ListNav.tsx';
 import { LostScreen } from '../LostScreen.tsx';
-import { problemHref, problemsHref } from '../practice/practiceRoute.ts';
+import { problemHref, problemsHref } from '../addresses/hrefs.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { StartTypeChecker } from '../typecheck/useTypeErrors.ts';
 import { findProblem, problems } from './catalog.ts';

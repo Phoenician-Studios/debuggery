@@ -1,8 +1,7 @@
 import { depthNames } from '../learn/depthNames.ts';
-import { learnHref } from '../practice/practiceRoute.ts';
+import { learnHref, topicHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { topics } from './catalog.ts';
-import { topicHref } from './dsaRoute.ts';
 import { findLanguage, type LanguageId } from './languages.ts';
 import { LanguageSwitch } from './LanguageSwitch.tsx';
 import type { TopicSubject } from './subjects.ts';

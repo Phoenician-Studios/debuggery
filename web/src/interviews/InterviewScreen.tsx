@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { interviewPracticeHref, lessonHref } from '../practice/practiceRoute.ts';
+import { interviewPracticeHref, lessonHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { designStepsLessonId, findDesignStep } from '../system-design/designSteps.ts';
 import { FoldingStep, goToStep, type StepNumber } from '../system-design/StepSection.tsx';

@@ -1,12 +1,15 @@
-import { privacyHref, reviewsHref } from '../bug-hunt/useHashRoute.ts';
-import { topicsHref } from '../dsa/dsaRoute.ts';
 import {
+  feedbackHref,
   interviewPlanHref,
   interviewPracticeHref,
+  privacyHref,
   problemsHref,
-} from '../practice/practiceRoute.ts';
-import { feedbackHref } from '../visitor-feedback/feedbackRoute.ts';
-import { sections, shapeOf } from './places.ts';
+  reviewsHref,
+  topicsHref,
+} from '../addresses/hrefs.ts';
+import { placeOf } from '../addresses/place.ts';
+import { routeAt } from '../addresses/route.ts';
+import { sections } from './sections.ts';
 
 interface SiteFooterProps {
   address: string;
@@ -25,7 +28,7 @@ const [bugHunt, incidents, labs, learn, progress] = sections;
  * work, except for the way back to the plan it was opened from.
  */
 export function SiteFooter({ address, bugHuntHref, hasPlan }: SiteFooterProps) {
-  const shape = shapeOf(address);
+  const { shape } = placeOf(routeAt(address));
   const isWorkspace = shape === 'workspace';
   const leadsToPlan = hasPlan && address !== interviewPlanHref;
   if (shape === 'map' || (isWorkspace && !leadsToPlan)) return null;

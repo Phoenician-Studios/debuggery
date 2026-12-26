@@ -2,7 +2,6 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { BugHunt } from '../bug-hunt/BugHunt.tsx';
 import {
   inMemoryStore,
   loadBestScores,
@@ -10,10 +9,9 @@ import {
   practicedScore,
   type ClearableStore,
 } from '../bug-hunt/progress.ts';
-import { reviewHref } from '../bug-hunt/useHashRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { countedPlays } from '../test/countedPlays.ts';
-import { goTo } from '../test/goTo.ts';
+import ReviewSection from './ReviewSection.tsx';
 
 const loan = { id: 'renew-a-loan', title: 'Let members renew a loan online' };
 /** The one with nothing that has to change. */
@@ -40,7 +38,6 @@ beforeAll(async () => {
 afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
-  goTo('');
 });
 
 /** Playing for a score is offered after the first solved bug. */
@@ -51,8 +48,7 @@ function storeWithASolvedLevel() {
 }
 
 async function openReview(store: ClearableStore = inMemoryStore(), { id, title } = loan) {
-  goTo(reviewHref(id));
-  const { container, unmount } = render(<BugHunt store={store} onProgress={vi.fn()} />);
+  const { container, unmount } = render(<ReviewSection reviewId={id} store={store} />);
   const heading = await screen.findByRole('heading', { level: 1, name: title }, { timeout: 5_000 });
   // The page puts focus on its heading when it opens. A test that moves focus has to come after that.
   await waitFor(() => expect(heading).toHaveFocus());
@@ -126,6 +122,13 @@ describe('a code review', () => {
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
     unmount();
     await openReview(storeWithASolvedLevel());
+    expect(screen.getByRole('radio', { name: 'Practice' })).toBeChecked();
+  });
+
+  it('offers a score right after the first review, for doing it again', async () => {
+    const { user } = await openReview(undefined, bill);
+    await user.click(button('Approve'));
+    await user.click(button('Review it again'));
     expect(screen.getByRole('radio', { name: 'Practice' })).toBeChecked();
   });
 
@@ -216,6 +219,23 @@ describe('a code review', () => {
     );
   });
 
+  it('is marked as reviewed in the list of reviews once it is sent', async () => {
+    const { user } = await openReview(undefined, bill);
+    const listedReview = async () => {
+      await user.click(screen.getByRole('button', { name: /show the list$/ }));
+      return within(await screen.findByRole('dialog', { name: 'All code reviews' })).getByRole(
+        'link',
+        {
+          name: new RegExp(bill.title),
+        },
+      );
+    };
+    expect(await listedReview()).not.toHaveTextContent('Reviewed');
+    await user.click(button('Close'));
+    await user.click(button('Approve'));
+    expect(await listedReview()).toHaveTextContent('Reviewed');
+  });
+
   it('shows unchanged code when asked', async () => {
     const { user } = await openReview();
     expect(screen.queryByText(/BEGIN/)).not.toBeInTheDocument();
@@ -233,8 +253,7 @@ describe('a code review', () => {
 });
 
 it('says so when there is no such review', async () => {
-  goTo(reviewHref('long-gone'));
-  render(<BugHunt store={inMemoryStore()} onProgress={vi.fn()} />);
+  render(<ReviewSection reviewId="long-gone" store={inMemoryStore()} />);
   expect(await screen.findByText(/There’s no code review called “long-gone”/)).toBeInTheDocument();
   expect(screen.getByRole('link', { name: /All code reviews/ })).toBeInTheDocument();
 });

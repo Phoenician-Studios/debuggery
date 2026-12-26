@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
-import { lessonHref } from '../../web/src/practice/practiceRoute.ts';
+import { lessonHref } from '../../web/src/addresses/hrefs.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 

@@ -1,6 +1,5 @@
 import { providerNames } from '../../../shared/signIn.ts';
-import { privacyHref, universeHref } from '../bug-hunt/useHashRoute.ts';
-import { progressHref } from '../menu/places.ts';
+import { privacyHref, progressHref, universeHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
 import { DeleteAccount } from './DeleteAccount.tsx';

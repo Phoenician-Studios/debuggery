@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { LostScreen } from '../LostScreen.tsx';
-import { learnHref } from '../practice/practiceRoute.ts';
+import { learnHref } from '../addresses/hrefs.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { findLesson } from './catalog.ts';
 import { LessonPage } from './LessonPage.tsx';

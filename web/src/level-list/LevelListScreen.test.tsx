@@ -5,12 +5,8 @@ import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 import { App } from '../App.tsx';
 import { levels } from '../bug-hunt/catalog.ts';
 import { persistBestScores } from '../bug-hunt/progress.ts';
-import {
-  currentAddress,
-  levelHref,
-  levelListHref,
-  universeHref,
-} from '../bug-hunt/useHashRoute.ts';
+import { currentAddress } from '../addresses/currentAddress.ts';
+import { levelHref, levelListHref, universeHref } from '../addresses/hrefs.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
 import { required } from '../test/required.ts';

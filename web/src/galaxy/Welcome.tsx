@@ -1,4 +1,4 @@
-import { homeHref, levelHref } from '../bug-hunt/useHashRoute.ts';
+import { homeHref, levelHref } from '../addresses/hrefs.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import { travelHandlers, type StarLinks } from './starLinks.ts';
 

@@ -1,7 +1,11 @@
 import { firstLevelId } from '../bug-hunt/catalog.ts';
-import { incidentHref, levelHref, universeHref } from '../bug-hunt/useHashRoute.ts';
-import { progressHref } from '../menu/places.ts';
-import { interviewPlanHref } from '../practice/practiceRoute.ts';
+import {
+  incidentHref,
+  interviewPlanHref,
+  levelHref,
+  progressHref,
+  universeHref,
+} from '../addresses/hrefs.ts';
 import type { WhereYouAre } from './whereYouAre.ts';
 
 interface HeroActionsProps {

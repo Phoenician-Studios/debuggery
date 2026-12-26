@@ -9,7 +9,7 @@ import { colorCode } from '../editor/colorCode.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
 import { getsThePhrase } from '../miss/miss.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
-import { problemHref } from '../practice/practiceRoute.ts';
+import { problemHref } from '../addresses/hrefs.ts';
 import { Prose } from '../practice/Prose.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { allPassed } from '../runner/project.ts';

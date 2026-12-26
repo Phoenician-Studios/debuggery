@@ -1,4 +1,4 @@
-import { currentAddress } from './bug-hunt/useHashRoute.ts';
+import { currentAddress } from './addresses/currentAddress.ts';
 import { NotLoaded } from './notLoaded.ts';
 
 /** The parts of the browser this needs, so tests can stand in for them. */

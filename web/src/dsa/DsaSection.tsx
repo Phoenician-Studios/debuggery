@@ -2,12 +2,13 @@ import { lazy, Suspense, useState } from 'react';
 import { Loading } from '../Loading.tsx';
 import { LostScreen } from '../LostScreen.tsx';
 import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { replaceAddress } from '../bug-hunt/useHashRoute.ts';
+import { replaceAddress } from '../addresses/currentAddress.ts';
+import { topicHref, topicsHref } from '../addresses/hrefs.ts';
+import type { Route } from '../addresses/route.ts';
 import { loadPageFile } from '../loadPageFile.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { findTopic } from './catalog.ts';
 import type { LoadContent } from './openTopicContent.ts';
-import { topicHref, topicsHref, type DsaRoute } from './dsaRoute.ts';
 import type { LanguageId } from './languages.ts';
 import { readSavedLanguage, saveLanguage } from './savedLanguage.ts';
 import { subjects } from './subjects.ts';
@@ -19,7 +20,7 @@ import './dsa.css';
 const TopicScreen = lazy(() => loadPageFile('dsa-topic', () => import('./TopicScreen.tsx')));
 
 interface DsaSectionProps {
-  route: DsaRoute;
+  route: Extract<Route, { screen: 'topics' | 'topic' }>;
   /** Where the chosen language is kept. The browser's storage unless a test says so. */
   store?: KeyValueStore;
   startRun?: StartRun;

@@ -6,7 +6,7 @@ import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { problems } from './catalog.ts';
-import { problemHref, problemsHref } from '../practice/practiceRoute.ts';
+import { problemHref, problemsHref } from '../addresses/hrefs.ts';
 import type { RunResult } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';

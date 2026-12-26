@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
-import { lessonHref } from '../../practice/practiceRoute.ts';
+import { lessonHref } from '../../addresses/hrefs.ts';
 import { designStepsLessonId } from '../../system-design/designSteps.ts';
 import { FoldingStep, goToStep } from '../../system-design/StepSection.tsx';
 

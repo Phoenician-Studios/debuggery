@@ -2,10 +2,9 @@
 import { act, cleanup, configure, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App.tsx';
-import { progressHref } from './menu/places.ts';
+import { learnHref, progressHref } from './addresses/hrefs.ts';
 import { SiteFooter } from './menu/SiteFooter.tsx';
 import { SiteHeader } from './menu/SiteHeader.tsx';
-import { learnHref } from './practice/practiceRoute.ts';
 import { useAccount } from './progress-sync/useAccount.ts';
 import { expectNoAxeViolations } from './test/axe.ts';
 import { goTo } from './test/goTo.ts';

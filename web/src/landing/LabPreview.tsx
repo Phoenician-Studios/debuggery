@@ -1,5 +1,5 @@
 import { ticketSale } from '../blueprints/catalog.ts';
-import { blueprintHref } from '../practice/practiceRoute.ts';
+import { blueprintHref } from '../addresses/hrefs.ts';
 import { oneServer, seats, twelveServers, type TicketRun } from './ticketRuns.ts';
 
 const seatsInARow = 60;

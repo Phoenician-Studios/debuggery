@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { feedbackSchema, maxFeedbackLength, type FeedbackKind } from '../../../shared/feedback.ts';
-import { privacyHref, homeHref } from '../bug-hunt/useHashRoute.ts';
+import { homeHref, privacyHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { sendFeedback, type SendOutcome } from './feedbackApi.ts';
 import './feedback.css';

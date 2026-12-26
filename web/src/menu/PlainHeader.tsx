@@ -1,5 +1,5 @@
-import { homeHref } from '../bug-hunt/useHashRoute.ts';
-import { sections } from './places.ts';
+import { homeHref } from '../addresses/hrefs.ts';
+import { sections } from './sections.ts';
 
 /** Stands in for the header when that breaks, so the page under it can still be used. */
 export function PlainHeader() {
