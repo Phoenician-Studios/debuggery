@@ -242,6 +242,7 @@ it.each<[string, (incident: IncidentRecording) => InvestigationAction[]]>([
   await arriveAt('/incidents/charged-twice');
   expect(await open('/incidents/charged-twice')).toEqual([]);
   expect(document.body).toHaveFocus();
+  expect(root.querySelector('.workspace')).toHaveAttribute('data-desk-first', 'false');
   expect(window.scrollTo).not.toHaveBeenCalled();
   expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
 });

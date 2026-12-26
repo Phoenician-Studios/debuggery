@@ -19,17 +19,18 @@ export async function problemPages(load: LoadModule): Promise<SitePage[]> {
 
   return problems.map(({ id, title }) => {
     const problem = readProblem(fileURLToPath(new URL(`../../problems/${id}`, import.meta.url)));
+    const address = problemHref(id);
     return {
-      address: problemHref(id),
+      address,
       title: `${title} · ${pageKind}`,
       description: firstParagraph(marked.parse(problem.brief, { async: false })),
       modules: ['src/problems/openBuiltProblem.tsx', `../problems/${id}/problem.json?whole`],
-      answers: answersTo(problem),
+      answers: { ...answersTo(problem), neededWords: neededWords[address] ?? [] },
     };
   });
 }
 
-function answersTo(problem: Problem): Answers {
+function answersTo(problem: Problem): Omit<Answers, 'neededWords'> {
   const { pattern, terms = [], concepts, hints, testHints, nearMisses } = problem;
   return {
     names: [
@@ -37,7 +38,6 @@ function answersTo(problem: Problem): Answers {
       ...terms,
       ...concepts.filter(namesThePattern).map(conceptName),
     ],
-    neededWords: neededWords[problem.id] ?? [],
     texts: [
       problem.approach,
       ...(pattern ? [pattern.definition] : []),

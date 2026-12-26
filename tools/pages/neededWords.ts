@@ -1,14 +1,14 @@
 /**
- * Words that a page can't do without although they name its answer, by Problem. A page that has any
- * other name of its pattern stops the build, so add one here only when the statement needs it.
+ * Words that a page can't do without although they name its answer, by address. A page that has any
+ * other name for its answer stops the build, so add one here only when its text needs it.
  */
 export const neededWords: Readonly<Record<string, readonly string[]>> = {
   // The function to write.
-  'connect-once': ['once'],
-  'save-while-drawing': ['throttle'],
-  'search-as-you-type': ['debounce'],
+  '/problems/connect-once': ['once'],
+  '/problems/save-while-drawing': ['throttle'],
+  '/problems/search-as-you-type': ['debounce'],
   // What the statement's example calls the result.
-  'undo-and-redo': ['history'],
+  '/problems/undo-and-redo': ['history'],
   // The type of the function's parameter.
-  'check-the-forecast': ['unknown'],
+  '/problems/check-the-forecast': ['unknown'],
 };

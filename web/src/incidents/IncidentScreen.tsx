@@ -82,6 +82,7 @@ export function IncidentScreen({
   const names = useMemo(() => findNames(incident), [incident]);
   const headingRef = usePageHeading(pageKind);
   const isTakenOver = useIsTakenOver();
+  const [isFromBuild] = useState(!isTakenOver);
   useLessonLinksAhead();
   const { stage, moves } = investigation;
   const [firstStage] = useState(stage);
@@ -184,7 +185,8 @@ export function IncidentScreen({
     <Workspace
       className="incident"
       style={{ '--star': difficultyColors[incident.difficulty] }}
-      isDeskFirst={isTakenOver && stage !== 'find-the-cause'}
+      // The alert stays where it is while somebody reads it, until they get to another step.
+      isDeskFirst={stage !== 'find-the-cause' && (isNewStage || !isFromBuild)}
       brief={
         <>
           <h1 ref={headingRef} tabIndex={-1}>

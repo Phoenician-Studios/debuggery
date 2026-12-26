@@ -12,10 +12,12 @@ import { renderToString } from 'react-dom/server';
 import { createServer } from 'vite';
 import type { BuiltPage } from '../../web/src/builtPage.ts';
 import { answersOn } from './answers.ts';
+import { incidentPages } from './incidentPages.ts';
 import { lessonPages } from './lessonPages.ts';
 import { filesFor, manifestSchema } from './manifest.ts';
 import { writeLostPage, writePage, writeSitemap } from './page.ts';
 import { problemPages } from './problemPages.ts';
+import { reviewPages } from './reviewPages.ts';
 import { topicPages } from './topicPages.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -50,6 +52,8 @@ try {
   const pages = [
     ...(await lessonPages(load, manifest)),
     ...(await topicPages(load)),
+    ...(await incidentPages(load)),
+    ...(await reviewPages(load)),
     ...(await problemPages(load)),
   ];
   const givenAway: string[] = [];

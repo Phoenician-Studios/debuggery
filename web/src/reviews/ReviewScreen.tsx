@@ -63,7 +63,8 @@ export function ReviewScreen({
   useLessonLinksAhead();
   const selection = useLineSelection(onAction);
   const isTakenOver = useIsTakenOver();
-  const { comments, decision, isScored } = isTakenOver ? draft : newDraft(false);
+  const shownDraft = isTakenOver ? draft : newDraft(false);
+  const { comments, decision, isScored } = shownDraft;
   const assessment = useMemo(() => assess(review, { comments }), [review, comments]);
 
   function change(newDraft: Draft) {
@@ -213,7 +214,7 @@ export function ReviewScreen({
           </button>
         </>
       ) : (
-        <FinishReview draft={draft} files={review.files} onDecide={send} />
+        <FinishReview draft={shownDraft} files={review.files} onDecide={send} />
       )}
     </Workspace>
   );
