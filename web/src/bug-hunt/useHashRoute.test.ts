@@ -65,6 +65,12 @@ it.each([
   ['/lessons/java-arrays', '/lessons/java-arrays'],
   ['/lessons/java-arrays#main', '/lessons/java-arrays'],
   ['/lessons/java-arrays#/bugs', '/#/bugs'],
+  ['/#/', '/#/'],
+  ['/#/labs/', '/#/labs'],
+  ['/#/bug-hunt/pagination-gap/', '/#/bug-hunt/pagination-gap'],
+  ['/#/bugs/?language=java', '/#/bugs?language=java'],
+  ['/#/bugs?q=a/', '/#/bugs?q=a/'],
+  ['/lessons/java-arrays/', '/lessons/java-arrays'],
 ])('is at %s as %s', (url, address) => {
   window.history.replaceState(null, '', url);
   expect(currentAddress()).toBe(address);

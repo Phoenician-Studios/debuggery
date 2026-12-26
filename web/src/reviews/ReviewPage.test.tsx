@@ -8,7 +8,7 @@ import {
   loadBestScores,
   persistBestScores,
   practicedScore,
-  type KeyValueStore,
+  type ClearableStore,
 } from '../bug-hunt/progress.ts';
 import { reviewHref } from '../bug-hunt/useHashRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -50,7 +50,7 @@ function storeWithASolvedLevel() {
   return store;
 }
 
-async function openReview(store: KeyValueStore = inMemoryStore(), { id, title } = loan) {
+async function openReview(store: ClearableStore = inMemoryStore(), { id, title } = loan) {
   goTo(reviewHref(id));
   const { container, unmount } = render(<BugHunt store={store} onProgress={vi.fn()} />);
   const heading = await screen.findByRole('heading', { level: 1, name: title }, { timeout: 5_000 });
