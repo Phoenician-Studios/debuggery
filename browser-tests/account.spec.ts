@@ -181,7 +181,7 @@ test('shows a chosen name and avatar in every browser', async ({
   await signIn(page.context(), db, playerId);
   await page.goto('/#/account');
   await page.getByRole('textbox', { name: 'Name' }).fill(longName);
-  await page.getByRole('radio', { name: 'Bee' }).check();
+  await page.getByRole('radio', { name: 'Bee', exact: true }).check();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Your name and avatar are saved.')).toBeFocused();
   await expect(page.getByText('Your name and avatar are saved.')).toBeInViewport();
