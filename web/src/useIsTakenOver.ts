@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useSyncExternalStore, type CSSProperties } from 'react';
 
 const neverChanges = () => () => undefined;
 
@@ -13,4 +13,9 @@ export function useIsTakenOver(): boolean {
     () => true,
     () => false,
   );
+}
+
+/** For a control, which does nothing until the app is running. Until then it only keeps its place. */
+export function useControlStyle(): CSSProperties | undefined {
+  return useIsTakenOver() ? undefined : { visibility: 'hidden' };
 }

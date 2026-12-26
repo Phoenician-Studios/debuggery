@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { currentAddress, openAddress } from '../addresses/currentAddress.ts';
+import { useControlStyle } from '../useIsTakenOver.ts';
 import { placeIn, type ItemList } from './itemList.ts';
 import './list-nav.css';
 
@@ -12,6 +13,7 @@ interface ListNavProps {
 /** The way back to a list, to the items before and after this one, and to any other. */
 export function ListNav({ list, currentId }: ListNavProps) {
   const [picker, setPicker] = useState<typeof import('./ListPicker.tsx')>();
+  const controlStyle = useControlStyle();
   const place = placeIn(list.items, currentId);
   const placeText = `${place?.number} of ${list.items.length}`;
 
@@ -37,6 +39,7 @@ export function ListNav({ list, currentId }: ListNavProps) {
             type="button"
             aria-label={`${placeText}, show the list`}
             aria-haspopup="dialog"
+            style={controlStyle}
             onClick={() => void pick()}
           >
             {placeText}

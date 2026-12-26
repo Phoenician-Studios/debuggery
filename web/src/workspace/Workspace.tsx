@@ -1,5 +1,6 @@
 import { useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { useControlStyle, useIsTakenOver } from '../useIsTakenOver.ts';
 import {
   briefWidths,
   loadBriefWidth,
@@ -38,6 +39,8 @@ export function Workspace({
   store: givenStore,
 }: WorkspaceProps) {
   const [store] = useState(() => givenStore ?? browserStore());
+  const isTakenOver = useIsTakenOver();
+  const controlStyle = useControlStyle();
   const [width, setWidth] = useState(() => loadBriefWidth(store));
   const briefRef = useRef<HTMLDivElement>(null);
 
@@ -57,7 +60,8 @@ export function Workspace({
       className={`workspace ${className}`}
       data-has-desk={desk !== undefined}
       data-desk-first={isDeskFirst}
-      style={{ ...style, '--brief-width': `${width}rem` }}
+      // Until the app is there, the script in index.html says how wide this browser left it.
+      style={{ ...style, ...(isTakenOver && { '--brief-width': `${width}rem` }) }}
     >
       <div className="workspace__side">
         <div className="workspace__brief" ref={briefRef}>
@@ -73,8 +77,9 @@ export function Workspace({
         aria-label="Width of the left column"
         aria-valuemin={briefWidths.least}
         aria-valuemax={briefWidths.most}
-        aria-valuenow={width}
+        aria-valuenow={isTakenOver ? width : briefWidths.usual}
         tabIndex={0}
+        style={controlStyle}
         onKeyDown={(event) => {
           const newWidth = widthAfterKey(event.key, width);
           if (newWidth === undefined) return;

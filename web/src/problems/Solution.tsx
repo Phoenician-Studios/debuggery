@@ -3,6 +3,7 @@ import { CodeViewer } from '../code/CodeViewer.tsx';
 import { colorCode } from '../editor/colorCode.ts';
 import { PatternNote } from '../patterns/PatternNote.tsx';
 import { Prose } from '../practice/Prose.tsx';
+import { useControlStyle } from '../useIsTakenOver.ts';
 import { splitApproach } from './lastQuestion.ts';
 import type { Problem } from './problem.ts';
 
@@ -19,7 +20,10 @@ interface SolutionProps {
 export function Solution(props: SolutionProps) {
   const [isOpen, setIsOpen] = useState(false);
   return (
-    <details onToggle={({ currentTarget }) => setIsOpen(currentTarget.open)}>
+    <details
+      style={useControlStyle()}
+      onToggle={({ currentTarget }) => setIsOpen(currentTarget.open)}
+    >
       <summary>Show a solution</summary>
       {isOpen && <SolutionNotes {...props} />}
     </details>

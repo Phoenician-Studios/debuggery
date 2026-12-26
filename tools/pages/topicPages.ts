@@ -1,4 +1,4 @@
-import { definitionIn } from './page.ts';
+import { firstParagraph } from './page.ts';
 import type { LoadModule, SitePage } from './sitePage.ts';
 
 /** A page for every data structure and algorithm, and for each one about Big O. */
@@ -14,7 +14,7 @@ export async function topicPages(load: LoadModule): Promise<SitePage[]> {
     topics.map(async (topic) => ({
       address: topicHref(topic),
       title: `${topic.title} · ${subjectOf(topic.kind).title}`,
-      description: definitionIn((await loadTopicContent(topic.id)).overviewHtml),
+      description: firstParagraph((await loadTopicContent(topic.id)).overviewHtml),
       modules: ['src/dsa/openBuiltTopic.tsx', `../dsa/${topic.id}/topic.json?content`],
     })),
   );

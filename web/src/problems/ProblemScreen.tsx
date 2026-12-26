@@ -4,8 +4,8 @@ import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { countSolve, countStart } from '../play-counts/countPlay.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { CodeViewer } from '../code/CodeViewer.tsx';
-import { CodeEditor } from '../editor/CodeEditor.tsx';
 import { colorCode } from '../editor/colorCode.ts';
+import { EditorWhenLoaded } from '../editor/EditorWhenLoaded.tsx';
 import { lessonsIn } from '../lessons/catalog.ts';
 import { getsThePhrase } from '../miss/miss.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
@@ -17,7 +17,8 @@ import { ConsoleOutput, StoppedEarly, summarize } from '../runner/RunReport.tsx'
 import { useProjectRunner, type StartRun } from '../runner/useProjectRunner.ts';
 import { TypeErrors } from '../typecheck/TypeErrors.tsx';
 import { useTypeErrors, type StartTypeChecker } from '../typecheck/useTypeErrors.ts';
-import { problems } from './catalog.ts';
+import { useControlStyle, useIsTakenOver } from '../useIsTakenOver.ts';
+import { pageKind, problems } from './catalog.ts';
 import { Hints } from './Hints.tsx';
 import { describeConcepts, lessonsBefore } from './ideas.ts';
 import { LessonNames } from './LessonNames.tsx';
@@ -44,7 +45,9 @@ export function ProblemScreen({
   startRun,
   startTypeChecker,
 }: ProblemScreenProps) {
-  const headingRef = usePageHeading();
+  const headingRef = usePageHeading(pageKind);
+  const isTakenOver = useIsTakenOver();
+  const controlStyle = useControlStyle();
   const [code, setCode] = useState(() => loadDraft(store, problem.id) ?? problem.starter);
   /** Counts the times the player started over, to give the editor a fresh copy. */
   const [restarts, setRestarts] = useState(0);
@@ -52,7 +55,8 @@ export function ProblemScreen({
   const { result, isRunning, run, clear } = useProjectRunner(startRun);
   const types = useTypeErrors(code, startTypeChecker);
   const isSolved = result !== null && !isRunning && allPassed(result);
-  const everSolved = isSolved || loadSolved(store).includes(problem.id);
+  const everSolved = isSolved || (isTakenOver && loadSolved(store).includes(problem.id));
+  const shownCode = isTakenOver ? code : problem.starter;
 
   function edit(newCode: string) {
     setCode(newCode);
@@ -97,11 +101,15 @@ export function ProblemScreen({
         <strong>Write your code here, then run the tests.</strong> Nothing is scored, so run them as
         often as you like.
       </p>
-      <CodeEditor
-        key={restarts}
+      <noscript>
+        <p>You need JavaScript to write and run code here.</p>
+      </noscript>
+      <EditorWhenLoaded
+        copy={restarts}
         label="Your code"
         fileName={solutionPath}
         initialCode={code}
+        colored={colorCode(shownCode, 'typescript')}
         onChange={(newCode) => {
           edit(newCode);
           countStart(store, problem.id);
@@ -110,7 +118,7 @@ export function ProblemScreen({
         marks={types.status === 'checked' && types.code === code ? types.errors : undefined}
       />
       <TypeErrors report={types} />
-      <div className="problem__actions">
+      <div className="problem__actions" style={controlStyle}>
         <button type="button" className="button" onClick={() => void runTests()}>
           Run the tests
         </button>
@@ -118,7 +126,7 @@ export function ProblemScreen({
           type="button"
           className="button button--quiet"
           onClick={startOver}
-          disabled={code === problem.starter}
+          disabled={shownCode === problem.starter}
         >
           Start over
         </button>

@@ -59,7 +59,7 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/labs', () => ({ screen: 'labs' })],
   ['/#/blueprints/*', (blueprintId) => ({ screen: 'blueprint', blueprintId })],
   ['/#/problems', () => ({ screen: 'problems' })],
-  ['/#/problems/*', (problemId) => ({ screen: 'problem', problemId })],
+  ['/problems/*', (problemId) => ({ screen: 'problem', problemId })],
   ['/#/interviews', () => ({ screen: 'interview-practice' })],
   ['/#/interviews/plan', () => ({ screen: 'interview-plan' })],
   ['/#/interviews/plan/*/*', (kind, id) => questionRoute(kind, id, { isInPlan: true })],
@@ -85,6 +85,7 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   // Pages that have moved. Links to where they were are still around.
   ['/#/lessons', () => ({ screen: 'learn' })],
   ['/#/lessons/*', (lessonId) => ({ screen: 'lesson', lessonId })],
+  ['/#/problems/*', (problemId) => ({ screen: 'problem', problemId })],
   ['/#/dsa/*/*', (id, language) => topicRoute('dsa', id, language)],
   ['/#/big-o/*/*', (id, language) => topicRoute('big-o', id, language)],
 ];
@@ -160,7 +161,7 @@ export function addressOf(route: PageRoute): string {
     case 'blueprint':
       return `/#/blueprints/${route.blueprintId}`;
     case 'problem':
-      return `/#/problems/${route.problemId}`;
+      return `/problems/${route.problemId}`;
     case 'interview-practice':
       return '/#/interviews';
     case 'interview-plan':

@@ -1,5 +1,5 @@
 import { useId, type CSSProperties } from 'react';
-import { useIsTakenOver } from '../useIsTakenOver.ts';
+import { useControlStyle } from '../useIsTakenOver.ts';
 import { findLanguage, languageIds, type LanguageId } from './languages.ts';
 
 interface LanguageSwitchProps {
@@ -10,11 +10,9 @@ interface LanguageSwitchProps {
 /** Radio buttons drawn as one bar, so the arrow keys slide from language to language. */
 export function LanguageSwitch({ language, onChange }: LanguageSwitchProps) {
   const name = useId();
-  const isTakenOver = useIsTakenOver();
   const style = {
+    ...useControlStyle(),
     '--chosen': languageIds.indexOf(language),
-    // Does nothing until the app is running, so it only keeps its place until then.
-    ...(!isTakenOver && { visibility: 'hidden' }),
   } as CSSProperties;
   return (
     <div className="language-bar">

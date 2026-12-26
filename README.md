@@ -126,7 +126,9 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Record or check every incident     | `pnpm incidents:record`, `pnpm incidents:check`                 |
 | Record or check every code review  | `pnpm reviews:record`, `pnpm reviews:check`                     |
 
-`pnpm build` also writes a page for each Lesson at `/lessons/<id>`, for each data structure and algorithm at `/dsa/<id>`, and for each topic about Big O at `/big-o/<id>`, with a sitemap that lists them (`tools/pages/`). Search engines and people without scripts get the text from there, and the app takes over once it has loaded ([ADR 0037](docs/adr/0037-lessons-have-pages-of-their-own.md), [0047](docs/adr/0047-one-module-for-addresses-and-pages-for-topics.md)). `pnpm dev` doesn't write them, so try those pages with `pnpm preview:api`.
+`pnpm build` also writes a page for each Lesson at `/lessons/<id>`, for each data structure and algorithm at `/dsa/<id>`, for each topic about Big O at `/big-o/<id>`, and for each Problem at `/problems/<id>`, with a sitemap that lists them (`tools/pages/`). Search engines and people without scripts get the text from there, and the app takes over once it has loaded ([ADR 0037](docs/adr/0037-lessons-have-pages-of-their-own.md), [0047](docs/adr/0047-one-module-for-addresses-and-pages-for-topics.md)). `pnpm dev` doesn't write them, so try those pages with `pnpm preview:api`.
+
+The build stops when a Problem's page gives its answer away: the name of its pattern, a search term, or anything from the solution, the approach or the hints. If the statement can't do without a word, such as the name of the function to write, allow it for that Problem in `tools/pages/neededWords.ts` ([ADR 0048](docs/adr/0048-a-problems-page-starts-with-the-task.md)).
 
 The other pages are behind `#/`. `web/public/_redirects` leads plain addresses such as `/problems` to them, so add a line there for a new section. Any other address answers 404 with `404.html`, which the same build step writes ([ADR 0046](docs/adr/0046-plain-addresses-and-real-404s.md)).
 

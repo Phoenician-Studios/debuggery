@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { definitionIn, writeLostPage, writePage, writeSitemap } from './page.ts';
+import { firstParagraph, writeLostPage, writePage, writeSitemap } from './page.ts';
 
 const page = {
   address: '/lessons/java-boxes',
@@ -66,15 +66,15 @@ it('writes the page for an address that doesn’t exist, for the app to draw aga
   expect(html).not.toContain('needs JavaScript');
 });
 
-describe('definitionIn', () => {
+describe('firstParagraph', () => {
   it('is the first paragraph as plain text', () => {
     const html =
       '<blockquote>\n<p>A <strong>map</strong>\n in <code>List&lt;T&gt;</code> isn&#39;t &amp;lt;.</p>\n</blockquote>\n<p>More.</p>';
-    expect(definitionIn(html)).toBe("A map in List<T> isn't &lt;.");
+    expect(firstParagraph(html)).toBe("A map in List<T> isn't &lt;.");
   });
 
   it('refuses a page without one', () => {
-    expect(() => definitionIn('<h2>Boxes</h2>')).toThrow('open with its definition');
+    expect(() => firstParagraph('<h2>Boxes</h2>')).toThrow('open with a paragraph');
   });
 });
 

@@ -132,7 +132,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
         <LoadBoundary page={address}>
           <Suspense fallback={<Loading shape={placeOf(route).shape} />}>
             {builtPage && address.split('#')[0] === builtPage.address ? (
-              builtPage.render(store, route)
+              builtPage.render({ store, route, onProgress: account.save })
             ) : (
               <Page route={route} address={address} store={store} account={{ ...account, reset }} />
             )}

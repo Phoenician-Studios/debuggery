@@ -1,5 +1,5 @@
 import { moduleOf, type Manifest } from './manifest.ts';
-import { definitionIn } from './page.ts';
+import { firstParagraph } from './page.ts';
 import type { LoadModule, SitePage } from './sitePage.ts';
 
 /** A page for every lesson. */
@@ -24,7 +24,7 @@ export async function lessonPages(load: LoadModule, manifest: Manifest): Promise
       return {
         address: lessonHref(lesson.id),
         title: `${lesson.title} · ${findTrack(lesson.track).name}`,
-        description: definitionIn(opening.html),
+        description: firstParagraph(opening.html),
         modules: [
           'src/lessons/openBuiltLesson.tsx',
           `../lessons/${lesson.id}/lesson.md?parts`,

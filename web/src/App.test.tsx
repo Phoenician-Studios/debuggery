@@ -132,7 +132,6 @@ describe('App', () => {
     ['/#/incidents/charged-twice', 'A customer gets charged twice'],
     ['/#/reviews/renew-a-loan', 'Let members renew a loan online'],
     ['/#/blueprints/ticket-sale', 'Sell 1,500 tickets to 20,000 people'],
-    ['/#/problems/mailing-batches', 'Split a mailing into batches'],
     ['/#/interviews', 'Interview practice'],
     ['/#/interviews/plan', 'Interview plan'],
     ['/#/interviews/plan/lesson/closures', 'What is a closure, and what would you use one for?'],
@@ -258,13 +257,14 @@ describe('App', () => {
     expect(container.querySelector('nav [aria-current]')).not.toBeInTheDocument();
   });
 
-  it('opens a lesson at its own address', async () => {
-    window.history.replaceState(null, '', '/lessons/generics');
+  it.each([
+    ['/lessons/generics', 'Generics', 'JavaScript and TypeScript'],
+    ['/problems/mailing-batches', 'Split a mailing into batches', 'TypeScript problem'],
+  ])('opens %s, an address of its own', async (address, name, kind) => {
+    window.history.replaceState(null, '', address);
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Generics' })).toBeInTheDocument();
-    await waitFor(() =>
-      expect(document.title).toBe('Generics · JavaScript and TypeScript · Debuggery'),
-    );
+    expect(await screen.findByRole('heading', { level: 1, name })).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe(`${name} · ${kind} · Debuggery`));
   });
 
   it('opens a topic at its own address, in the language that names', async () => {

@@ -154,6 +154,7 @@ test('tells search engines about every page with an address of its own', async (
   expect(urls).toContain(`https://debuggery.io${lesson}`);
   expect(urls).toContain('https://debuggery.io/dsa/hash-map');
   expect(urls).toContain('https://debuggery.io/big-o/memory');
+  expect(urls).toContain('https://debuggery.io/problems/connect-once');
   const titles = new Set<string | undefined>();
   for (const url of urls.filter((each) => !each.endsWith('/'))) {
     const response = await request.get(new URL(url).pathname, { maxRedirects: 0 });
