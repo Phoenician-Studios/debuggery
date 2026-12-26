@@ -2,7 +2,7 @@ import { z } from 'zod/mini';
 import type { Player } from '../account/session.ts';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 
-const storageKey = 'debuggery.sync';
+export const syncRecordKey = 'debuggery.sync';
 
 const syncRecordSchema = z.object({
   playerId: z.number(),
@@ -22,7 +22,7 @@ export type SyncRecord = Readonly<z.infer<typeof syncRecordSchema>>;
 
 export function loadSyncRecord(store: KeyValueStore): SyncRecord | null {
   try {
-    const parsed = syncRecordSchema.safeParse(JSON.parse(store.getItem(storageKey) ?? 'null'));
+    const parsed = syncRecordSchema.safeParse(JSON.parse(store.getItem(syncRecordKey) ?? 'null'));
     return parsed.success ? parsed.data : null;
   } catch {
     return null;
@@ -45,7 +45,7 @@ export function isSameRecord(a: SyncRecord | null, b: SyncRecord | null): boolea
 
 export function saveSyncRecord(store: KeyValueStore, record: SyncRecord): void {
   try {
-    store.setItem(storageKey, JSON.stringify(record));
+    store.setItem(syncRecordKey, JSON.stringify(record));
   } catch {
     // Without a record the next sync only adds progress, which is safe.
   }

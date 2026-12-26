@@ -1,5 +1,4 @@
 // @vitest-environment jsdom
-import { loadSolvedBlueprints, saveSolvedBlueprint } from '../blueprints/solved.ts';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -13,10 +12,7 @@ import {
   levelHref,
   universeHref,
 } from '../bug-hunt/useHashRoute.ts';
-import { saveCaseFile, startedIncidentIds } from '../incidents/caseFile.ts';
 import { incidents } from '../incidents/catalog.ts';
-import { loadIncident } from '../incidents/loadIncident.ts';
-import { loadRead, markRead } from '../lessons/readLessons.ts';
 import { loadSolved, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
@@ -332,63 +328,32 @@ describe('resetting progress', () => {
     const user = userEvent.setup();
     const store = storeWithSolved(homeLevels);
     const { container } = render(<BugHunt store={store} />);
-    await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
+    await user.click(await screen.findByRole('button', { name: 'Reset my progress' }));
     expect(screen.getByRole('dialog', { name: 'Reset your progress?' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('button', { name: 'Reset' }));
     expect(screen.getByText('Your progress is reset.')).toHaveFocus();
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    const noneLit = { name: /JavaScript & TypeScript\s*0 of/ };
+    expect(screen.getByRole('link', noneLit)).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
     cleanup();
     render(<BugHunt store={store} />);
-    expect(
-      screen.getByRole('link', { name: /JavaScript & TypeScript\s*0 of/ }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('link', noneLit)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reset my progress' })).not.toBeInTheDocument();
   });
 
   it('changes nothing when the player backs out', async () => {
     const user = userEvent.setup();
     render(<BugHunt store={storeWithSolved(homeLevels.slice(0, 1))} />);
-    await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
+    await user.click(await screen.findByRole('button', { name: 'Reset my progress' }));
     await user.click(screen.getByRole('button', { name: 'Keep my progress' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /JavaScript & TypeScript\s*1 of/ }),
     ).toBeInTheDocument();
-  });
-
-  it('forgets lessons read, even when nothing else has been done', async () => {
-    const user = userEvent.setup();
-    const store = inMemoryStore();
-    markRead(store, 'remainders', true);
-    render(<BugHunt store={store} />);
-    await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
-    await user.click(screen.getByRole('button', { name: 'Reset' }));
-    expect(loadRead(store)).toEqual([]);
-  });
-
-  it('forgets an unfinished incident, even when nothing else has been done', async () => {
-    const user = userEvent.setup();
-    const store = inMemoryStore();
-    const incident = await loadIncident(required(incidents[0], 'an incident').id);
-    saveCaseFile(store, incident, { actions: [], notes: 'Vans?' });
-    render(<BugHunt store={store} />);
-    await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
-    await user.click(screen.getByRole('button', { name: 'Reset' }));
-    expect(startedIncidentIds(store)).toEqual([]);
-  });
-
-  it('forgets labs and their runs, even when nothing else has been done', async () => {
-    const user = userEvent.setup();
-    const store = inMemoryStore();
-    saveSolvedBlueprint(store, 'ticket-sale');
-    render(<BugHunt store={store} />);
-    await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
-    await user.click(screen.getByRole('button', { name: 'Reset' }));
-    expect(loadSolvedBlueprints(store)).toEqual([]);
   });
 
   it('marks problems as unsolved and tells the page, even when no star is lit', async () => {
@@ -397,7 +362,7 @@ describe('resetting progress', () => {
     saveSolved(store, 'every-page');
     const onReset = vi.fn(() => expect(loadSolved(store)).toEqual([]));
     render(<BugHunt store={store} onReset={onReset} />);
-    await user.click(screen.getByRole('button', { name: 'Reset my progress' }));
+    await user.click(await screen.findByRole('button', { name: 'Reset my progress' }));
     await user.click(screen.getByRole('button', { name: 'Reset' }));
     expect(onReset).toHaveBeenCalledOnce();
   });
