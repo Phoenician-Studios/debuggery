@@ -176,6 +176,13 @@ test('knows who is signed in on a lesson’s own page', async ({ page, db, playe
   await expect(page.getByRole('button', { name: 'Mark as read' })).toBeVisible();
 });
 
+test('shows who is signed in while a bug is open', async ({ page, db, playerId }) => {
+  await signIn(page.context(), db, playerId);
+  await page.goto(`/#/bug-hunt/${level.id}`);
+  await expect(page.getByRole('button', { name: /^Signed in as/ })).toBeInViewport();
+  await expectNoSidewaysScroll(page);
+});
+
 test('signs out from the menu in the header, which works with the keyboard', async ({
   page,
   db,

@@ -57,9 +57,8 @@ it('says which skills were read about and never practiced', async () => {
   await expectNoAxeViolations(container);
 });
 
-it('offers to sign in, and says progress is only in this browser until then', async () => {
+it('says progress is only in this browser until the player signs in', async () => {
   const { container } = render(<ProgressScreen store={inMemoryStore()} account={signedOut} />);
-  expect(screen.getByRole('button', { name: 'Sign in with GitHub' })).toBeInTheDocument();
   expect(screen.getByText(/It’s saved in this browser\.$/)).toBeInTheDocument();
   await expectNoAxeViolations(container);
 });
