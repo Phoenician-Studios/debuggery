@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { expectNoAxeViolations, test } from './site.ts';
+import { expectNoAxeViolations, expectNoSidewaysScroll, test } from './site.ts';
 
 const analyticsScript = 'https://static.cloudflareinsights.com/beacon.min.js';
 
@@ -67,3 +67,18 @@ test('has the picture and icons that chats and phones ask for', async ({ page, r
     );
   }
 });
+
+for (const [name, heading] of [
+  ['Problems', 'Problems'],
+  ['Code review', 'Code review'],
+  ['Interview practice', 'Interview practice'],
+  ['Data structures and algorithms', 'Data structures and algorithms'],
+] as const) {
+  test(`opens ${name} from the footer, because the menu leaves it out`, async ({ page }) => {
+    await page.goto('/lessons/java-arrays');
+    await page.getByRole('contentinfo').getByRole('link', { name }).click();
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await expect(page.getByRole('contentinfo')).toBeVisible();
+    await expectNoSidewaysScroll(page);
+  });
+}
