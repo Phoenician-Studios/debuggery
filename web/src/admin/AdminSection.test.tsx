@@ -1,14 +1,12 @@
 // @vitest-environment jsdom
-import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, configure, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { maxCrashesShown, type AdminTotals } from '../../../shared/adminTotals.ts';
-import type { Session } from '../account/session.ts';
 import { adminHref, feedbackHref, levelHref, problemHref } from '../addresses/hrefs.ts';
-import { App } from '../App.tsx';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
-import { mira } from '../test/mira.ts';
+import { openSite, signedIn, signedOut } from '../test/openSite.tsx';
 
 // Showing a page for the first time can take over a second on a busy machine.
 configure({ asyncUtilTimeout: 5_000 });
@@ -24,13 +22,6 @@ afterEach(() => {
   goTo('');
 });
 
-const signedOut: Session = { signInWith: ['github'], player: null };
-
-const signedIn: Session = {
-  ...signedOut,
-  player: mira,
-};
-
 const noTotals: AdminTotals = {
   accounts: { total: 1, usedIn7Days: 1, usedIn30Days: 1, signUps: [] },
   plays: [],
@@ -38,19 +29,17 @@ const noTotals: AdminTotals = {
 };
 
 /** The site at an address, with an API that gives this answer to whoever asks for admin. */
-function openSite(
+function openAdmin(
   address: string,
   adminAnswer: () => Response,
   session = signedOut,
   totals: AdminTotals | null = noTotals,
 ) {
-  vi.stubGlobal('fetch', async (path: string) => {
+  return openSite(address, session, (path) => {
     if (path === '/api/admin') return adminAnswer();
-    if (path !== '/api/admin/totals') return Response.json(session);
+    if (path !== '/api/admin/totals') return undefined;
     return totals ? Response.json(totals) : new Response(null, { status: 500 });
   });
-  goTo(address);
-  return render(<App />);
 }
 
 const admin = () => new Response(null, { status: 204 });
@@ -62,7 +51,7 @@ const hasFocus = (name: string) =>
 describe('the admin page', () => {
   it('looks like an address that doesn’t exist to everyone else', async () => {
     const whatShows = async (address: string) => {
-      const { container, unmount } = openSite(address, notFound);
+      const { container, unmount } = openAdmin(address, notFound);
       await hasFocus('Page not found');
       await screen.findByRole('button', { name: 'Sign in' });
       const seen = {
@@ -78,7 +67,7 @@ describe('the admin page', () => {
   });
 
   it('opens for an admin', async () => {
-    const { container } = openSite(adminHref, admin, signedIn);
+    const { container } = openAdmin(adminHref, admin, signedIn);
 
     await hasFocus('Admin');
     expect(document.title).toBe('Admin · Debuggery');
@@ -86,7 +75,7 @@ describe('the admin page', () => {
   });
 
   it('can’t say who’s an admin while the API is down, so it offers to try again', async () => {
-    openSite(adminHref, () => new Response(null, { status: 500 }));
+    openAdmin(adminHref, () => new Response(null, { status: 500 }));
 
     expect(
       await screen.findByRole('heading', { name: 'This page didn’t load' }),
@@ -96,7 +85,7 @@ describe('the admin page', () => {
 
   it('closes when the admin signs out on it', async () => {
     const user = userEvent.setup();
-    openSite(adminHref, admin, signedIn);
+    openAdmin(adminHref, admin, signedIn);
     await screen.findByRole('heading', { level: 1, name: 'Admin' });
     await user.click(await screen.findByRole('button', { name: /mira-dev/ }));
     await user.click(screen.getByRole('button', { name: 'Sign out', hidden: true }));
@@ -106,7 +95,7 @@ describe('the admin page', () => {
 
   it('has the test of the map, which says so when there’s nothing to time', async () => {
     const user = userEvent.setup();
-    const { container } = openSite(adminHref, admin, signedIn);
+    const { container } = openAdmin(adminHref, admin, signedIn);
     await hasFocus('Admin');
     vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
     try {
@@ -129,7 +118,7 @@ describe('the totals in admin', () => {
     within(screen.getByRole('table', { name })).getAllByRole('row').slice(1).map(cellsOf);
 
   async function openTotals(totals: Partial<AdminTotals>) {
-    const site = openSite(adminHref, admin, signedIn, { ...noTotals, ...totals });
+    const site = openAdmin(adminHref, admin, signedIn, { ...noTotals, ...totals });
     await hasFocus('Admin');
     return site;
   }
@@ -279,7 +268,7 @@ describe('the totals in admin', () => {
   });
 
   it('offers to try again when the totals don’t arrive', async () => {
-    openSite(adminHref, admin, signedIn, null);
+    openAdmin(adminHref, admin, signedIn, null);
 
     expect(
       await screen.findByRole('heading', { name: 'This page didn’t load' }),

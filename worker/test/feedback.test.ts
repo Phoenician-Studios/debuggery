@@ -38,7 +38,12 @@ describe('POST /api/feedback', () => {
 
     expect(response.status).toBe(204);
     expect(await saved()).toEqual([
-      { ...feedback, id: expect.any(String), sent_at: expect.stringMatching(/^\d{4}-.*Z$/) },
+      {
+        ...feedback,
+        id: expect.any(String),
+        sent_at: expect.stringMatching(/^\d{4}-.*Z$/),
+        is_handled: 0,
+      },
     ]);
   });
 

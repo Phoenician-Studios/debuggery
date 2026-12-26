@@ -63,9 +63,9 @@ export function PrivacyDetails() {
       <h2>Feedback</h2>
       <p>
         We keep what you write in the feedback form, whether it’s a problem or an idea, when you
-        sent it, and the page you were on unless you take it off, for 90 days. Claude, an AI
-        assistant from Anthropic, helps us read it, and we may copy it to our task list in Jira,
-        which Atlassian runs, where it can stay longer.
+        sent it, the page you were on unless you take it off, and whether we’ve dealt with it, for
+        90 days. Claude, an AI assistant from Anthropic, helps us read it, and we may copy it to our
+        task list in Jira, which Atlassian runs, where it can stay longer.
       </p>
 
       <h2>Who else sees it</h2>

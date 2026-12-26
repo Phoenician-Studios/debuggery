@@ -11,6 +11,7 @@ const pages: [address: string, route: PageRoute][] = [
   ['/#/bug-hunt/every-other-coupon', { screen: 'level', levelId: 'coupon-regex-global' }],
   ['/#/bug-hunt/welcome-again', { screen: 'level', levelId: 'welcome-again' }],
   ['/#/admin', { screen: 'admin' }],
+  ['/#/admin/feedback', { screen: 'admin-feedback' }],
   ['/#/incidents', { screen: 'incidents' }],
   ['/incidents/charged-twice', { screen: 'incident', incidentId: 'charged-twice' }],
   ['/#/reviews', { screen: 'reviews' }],
