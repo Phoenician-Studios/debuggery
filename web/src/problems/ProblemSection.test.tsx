@@ -117,8 +117,7 @@ describe('Problems', () => {
     await runTests();
     expect(await screen.findByText(/^\d of \d tests fail\.$/)).toBeInTheDocument();
     expect(screen.getAllByText(/Not written yet/).length).toBeGreaterThan(1);
-    // Only with the solution, which is folded away.
-    expect(screen.getByText(patternName).closest('details')).not.toHaveAttribute('open');
+    expect(screen.queryByText(patternName)).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
 
     expect(plays).toEqual([]);
@@ -134,6 +133,7 @@ describe('Problems', () => {
     unmount();
     render(<ProblemSection problemId={problem.id} store={store} startRun={startRun} />);
     expect(editorText()).toContain('finished ??=');
+    expect(screen.queryByText('One way to write it')).not.toBeInTheDocument();
     cleanup();
     render(<ProblemsScreen store={store} />);
     expect(screen.getByText('Solved')).toBeInTheDocument();
@@ -180,12 +180,15 @@ describe('Problems', () => {
         wholeProblems.find((each) => each.id === id),
         id,
       );
-      const question = () => screen.getByRole('heading', { name: title, hidden: true });
+      const question = () => screen.getByRole('heading', { name: title });
       const { container } = render(
         <ProblemSection problemId={id} store={inMemoryStore()} startRun={startRun} />,
       );
       await screen.findByRole('textbox', { name: 'Your code' });
-      expect(question().closest('details')).toContainElement(screen.getByText('Show a solution'));
+      const solution = screen.getByText('Show a solution');
+      expect(screen.queryByText(title)).not.toBeInTheDocument();
+      await userEvent.click(solution);
+      expect((await screen.findByText(title)).closest('details')).toContainElement(solution);
 
       type(asking.solution);
       await runTests();
@@ -278,6 +281,25 @@ describe('Problems', () => {
     await runTests();
     expect(await screen.findByText(/^\d of \d tests fail\.$/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('has its solution on the page only while that’s open', async () => {
+    const { container } = render(<ProblemSection problemId={problem.id} store={inMemoryStore()} />);
+    const mistakes = () => screen.queryByRole('heading', { name: /^Mistakes/, hidden: true });
+    expect(container).not.toHaveTextContent('finished ??=');
+    expect(container).not.toHaveTextContent(patternName);
+    expect(mistakes()).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByText('Show a solution'));
+    expect(await screen.findByRole('group', { name: 'Reference solution' })).toHaveTextContent(
+      'finished ??=',
+    );
+    expect(screen.getByText(patternName)).toBeInTheDocument();
+    expect(mistakes()).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await userEvent.click(screen.getByText('Show a solution'));
+    await waitFor(() => expect(mistakes()).not.toBeInTheDocument());
   });
 
   it('puts the starter code back on request', async () => {

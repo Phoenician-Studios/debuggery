@@ -17,3 +17,17 @@ test('runs the code a player writes', async ({ page }) => {
   await page.getByRole('button', { name: 'Run the tests' }).click();
   await expect(page.getByText(/^All \d+ tests pass/)).toBeVisible();
 });
+
+test('has the solution on the page only once it’s opened', async ({ page }) => {
+  await page.goto(`/#/problems/${problemId}`);
+  await expect(page.getByRole('textbox', { name: 'Your code' })).toBeVisible();
+  // Hidden or not, because the browser's search and search engines read both.
+  const answer = page.getByText('One way to write it');
+  await expect(answer).toHaveCount(0);
+
+  await page.getByText('Show a solution').focus();
+  await page.keyboard.press('Enter');
+  await expect(answer).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(answer).toHaveCount(0);
+});
