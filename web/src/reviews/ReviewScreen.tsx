@@ -183,13 +183,13 @@ export function ReviewScreen({
           isNew={!wasSentBefore}
         />
       )}
-      <noscript>
-        <p>You need JavaScript to see every line, comment on it and finish the review.</p>
-      </noscript>
       <section aria-labelledby="changes-heading">
         <PartHeading kind="evidence" id="changes-heading">
           Files changed
         </PartHeading>
+        <noscript>
+          <p>You need JavaScript to see every line, comment on it and finish the review.</p>
+        </noscript>
         {review.files.map((file) => (
           <DiffFile
             key={file.path}

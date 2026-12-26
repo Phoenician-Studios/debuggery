@@ -4,7 +4,7 @@ import type { IncidentRecording } from './recording.ts';
 export function EvidenceContents({ incident }: { incident: IncidentRecording }) {
   const { logs, tables, deploys, files } = incident;
   return (
-    <section className="evidence-contents" aria-labelledby="evidence-heading">
+    <section aria-labelledby="evidence-heading">
       <h2 id="evidence-heading">Evidence</h2>
       <ul aria-labelledby="evidence-heading">
         <li>{counted(logs, 'log line')}</li>
