@@ -36,7 +36,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0030](0030-ordinary-names-first.md)                          | The site uses the names people use at work                                       | Accepted                                         |
 | [0031](0031-incidents-can-run-on-postgresql.md)               | An incident can run on PostgreSQL and show its query plans                       | Accepted                                         |
 | [0032](0032-the-site-counts-crashes.md)                       | The site counts crashes in its own code                                          | Accepted, reading replaced by 0055               |
-| [0033](0033-solved-bugs-lead-to-lessons.md)                   | A solved bug leads to its lesson, and a lesson leads to a bug                    | Accepted                                         |
+| [0033](0033-solved-bugs-lead-to-lessons.md)                   | A solved bug leads to its lesson, and a lesson leads to a bug                    | Accepted, point 3 replaced by 0061               |
 | [0034](0034-interviews-are-compared-not-scored.md)            | A Practice interview is compared by the player, and never scored                 | Accepted                                         |
 | [0035](0035-code-reviews-have-planted-problems.md)            | Code reviews have planted problems that CI proves                                | Accepted                                         |
 | [0036](0036-interview-practice.md)                            | Questions are practiced out loud, and the player marks how it went               | Accepted                                         |
@@ -62,4 +62,5 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0056](0056-admins-read-feedback-on-the-site.md)              | Admins read feedback on the site                                                 | Accepted                                         |
 | [0057](0057-an-email-says-that-messages-arrived.md)           | An email says that messages have arrived                                         | Accepted                                         |
 | [0060](0060-the-menu-follows-what-you-came-to-do.md)          | The menu follows what a visitor came to do                                       | Accepted                                         |
+| [0061](0061-every-finished-page-has-a-next-step.md)           | Every finished page has a next step                                              | Accepted                                         |
 | [0062](0062-the-home-page-has-one-first-step.md)              | The home page has one first step                                                 | Accepted                                         |

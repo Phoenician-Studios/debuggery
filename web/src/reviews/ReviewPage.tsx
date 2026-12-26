@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { Loading } from '../Loading.tsx';
 import { useLoaded } from '../useLoaded.ts';
 import { newDraft } from './draft.ts';
@@ -12,7 +12,7 @@ interface PassedOn extends Omit<
   ReviewScreenProps,
   'review' | 'draft' | 'onChange' | 'onStartOver'
 > {
-  store: KeyValueStore;
+  store: ClearableStore;
   /** Whether the player last chose to play for a score, or to practice. */
   startsScored: boolean;
 }
@@ -36,6 +36,7 @@ function SavedReview({
     <ReviewScreen
       key={restarts}
       review={review}
+      store={store}
       draft={loadDraft(store, review) ?? newDraft(startsScored)}
       onChange={(draft) => saveDraft(store, review, draft)}
       onStartOver={() => {

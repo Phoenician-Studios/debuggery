@@ -1,4 +1,4 @@
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { interviewPracticeHref } from '../addresses/hrefs.ts';
 import { chatApp } from './chat-app/chatApp.ts';
@@ -8,7 +8,7 @@ import { rateLimiter } from './rate-limiter/rateLimiter.ts';
 
 interface InterviewSectionProps {
   interviewId: string;
-  store: KeyValueStore;
+  store: ClearableStore;
 }
 
 /** The page of one System design interview. */

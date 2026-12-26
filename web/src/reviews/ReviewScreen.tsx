@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { ScoredChoice } from '../bug-hunt/ScoredChoice.tsx';
 import { isSameLine, type LineRef } from '../bug-hunt/round.ts';
-import { practicedScore } from '../bug-hunt/progress.ts';
+import { loadBestScores, practicedScore, type ClearableStore } from '../bug-hunt/progress.ts';
 import { useLineSelection } from '../bug-hunt/useLineSelection.ts';
 import { DiffView } from '../code/DiffView.tsx';
 import { difficultyColors } from '../difficulty/difficulty.ts';
@@ -11,8 +11,12 @@ import { PartHeading } from '../parts/PartHeading.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { useIsTakenOver } from '../useIsTakenOver.ts';
 import { Workspace } from '../workspace/Workspace.tsx';
+import { reviewHref } from '../addresses/hrefs.ts';
+import { nextInList } from '../next-step/nextInList.ts';
+import { NextStep } from '../next-step/NextStep.tsx';
+import { SaveInvitation } from '../next-step/SaveInvitation.tsx';
 import { assess } from './assessment.ts';
-import { pageKindOf } from './catalog.ts';
+import { pageKindOf, reviews } from './catalog.ts';
 import { CommentForm } from './CommentForm.tsx';
 import { DecoyComment, ReviewerComment, YourComment } from './Comments.tsx';
 import { DiffFile } from './DiffFile.tsx';
@@ -36,6 +40,7 @@ export interface ReviewScreenProps {
   review: ReviewRecording;
   /** What the player had written when the page opened. */
   draft: Draft;
+  store: ClearableStore;
   /** Whether the player can play for a score, or only practice for now. */
   offersScore: boolean;
   onChange: (draft: Draft) => void;
@@ -50,6 +55,7 @@ export interface ReviewScreenProps {
 export function ReviewScreen({
   review,
   draft: firstDraft,
+  store,
   offersScore,
   onChange,
   onScoredChange,
@@ -66,6 +72,9 @@ export function ReviewScreen({
   const shownDraft = isTakenOver ? draft : newDraft(false);
   const { comments, decision, isScored } = shownDraft;
   const assessment = useMemo(() => assess(review, { comments }), [review, comments]);
+
+  const scores = loadBestScores(store);
+  const next = nextInList(reviews, review.id, (id) => scores[id] !== undefined);
 
   function change(newDraft: Draft) {
     setDraft(newDraft);
@@ -208,10 +217,18 @@ export function ReviewScreen({
               <DiffView key={diff.path} diff={diff} />
             ))}
           </details>
-          <LateLessonLinks lessonIds={review.lessons} />
           <button type="button" className="button button--quiet" onClick={onStartOver}>
             Review it again
           </button>
+          <NextStep
+            store={store}
+            currentId={`review:${review.id}`}
+            inList={next && { label: `Next code review: ${next.title}`, href: reviewHref(next.id) }}
+            finished="You’ve done every code review."
+          >
+            <LateLessonLinks lessonIds={review.lessons} />
+            <SaveInvitation store={store} currentId={`review:${review.id}`} />
+          </NextStep>
         </>
       ) : (
         <FinishReview draft={shownDraft} files={review.files} onDecide={send} />

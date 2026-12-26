@@ -1,5 +1,5 @@
 import { Loading } from '../Loading.tsx';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { loadPageFile } from '../loadPageFile.ts';
 import { useLoaded } from '../useLoaded.ts';
@@ -9,7 +9,7 @@ import { loadLessonParts } from './loadLessonParts.ts';
 
 interface LessonPageProps {
   lesson: LessonSpec;
-  store: KeyValueStore;
+  store: ClearableStore;
   startRun?: StartRun | undefined;
 }
 

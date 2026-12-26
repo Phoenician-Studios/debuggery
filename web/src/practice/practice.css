@@ -212,6 +212,11 @@
   margin-top: 2.5rem;
 }
 
+.lesson__last {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .lesson__read {
   color: var(--good);
 }

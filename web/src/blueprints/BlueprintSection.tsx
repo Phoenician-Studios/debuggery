@@ -1,4 +1,4 @@
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { labsHref } from '../addresses/hrefs.ts';
 import { orderConfirmations, shortLinks, ticketSale } from './catalog.ts';
@@ -10,7 +10,7 @@ import '../practice/practice.css';
 
 interface BlueprintSectionProps {
   blueprintId: string;
-  store: KeyValueStore;
+  store: ClearableStore;
 }
 
 /** The page of one Blueprint. */

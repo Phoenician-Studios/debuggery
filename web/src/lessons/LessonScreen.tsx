@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { Contents } from '../contents/Contents.tsx';
 import { ExperimentSlot } from '../experiments/ExperimentSlot.tsx';
 import type { LoadedExperiments } from '../experiments/loadExperiments.ts';
@@ -24,7 +24,7 @@ import { findTrack } from './tracks.ts';
 interface LessonScreenProps {
   lesson: LessonSpec;
   parts: readonly LessonPart[];
-  store: KeyValueStore;
+  store: ClearableStore;
   startRun?: StartRun | undefined;
   /** The ones that are here already. The rest download once the lesson is on the screen. */
   experiments?: LoadedExperiments;
