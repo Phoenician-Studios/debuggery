@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProgressUpdate } from '../../../shared/progress.ts';
 import { inMemoryStore, type ClearableStore, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { resetPlayerProgress } from '../player-progress/resetPlayerProgress.ts';
+import { mira } from '../test/mira.ts';
 import { addProgress, noProgress, readProgress, replaceProgress } from './browserProgress.ts';
 import { loadSyncRecord } from './syncRecord.ts';
 import { useAccount } from './useAccount.ts';
@@ -26,9 +27,7 @@ function fakeSite({ isSignedIn = true } = {}) {
       if (!site.isOnline) throw new Error('offline');
       if (path === '/progress-catalog.json') return Response.json(catalog);
       if (path === '/api/session') {
-        const player = site.isSignedIn
-          ? { id: 42, username: 'mira-dev', provider: 'github', signedUpAt: site.signedUpAt }
-          : null;
+        const player = site.isSignedIn ? { ...mira, signedUpAt: site.signedUpAt } : null;
         return Response.json({ signInWith: ['github'], player });
       }
       if (!site.isSignedIn) return new Response('', { status: 401 });

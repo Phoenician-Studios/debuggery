@@ -2,13 +2,14 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { mira } from '../test/mira.ts';
 import { AccountPanel } from './AccountPanel.tsx';
 
 type PanelAccount = Parameters<typeof AccountPanel>[0]['account'];
 
 const session: PanelAccount['session'] = {
   signInWith: ['github'],
-  player: { id: 42, username: 'mira-dev', provider: 'github', signedUpAt: '2026-12-01' },
+  player: mira,
 };
 
 afterEach(cleanup);

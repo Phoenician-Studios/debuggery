@@ -2,17 +2,19 @@ import { providerNames } from '../../../shared/signIn.ts';
 import { privacyHref, progressHref, universeHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
-import { DeleteAccount } from './DeleteAccount.tsx';
-import { FocusedStatus } from './FocusedStatus.tsx';
-import { saveStatusText } from './saveStatusText.ts';
-import type { Player, Session } from './session.ts';
-import { SignInButton } from './SignInButton.tsx';
 import {
   deleteOutcome,
+  saveProfileOutcome,
   signOutEverywhereOutcome,
-  signOutOutcome,
-  useAccountRequest,
-} from './useAccountRequest.ts';
+} from './accountPageOutcomes.ts';
+import { Avatar } from './Avatar.tsx';
+import { DeleteAccount } from './DeleteAccount.tsx';
+import { FocusedStatus } from './FocusedStatus.tsx';
+import { NameAndAvatarForm } from './NameAndAvatarForm.tsx';
+import { saveStatusText } from './saveStatusText.ts';
+import { nameOf, type Player, type Session } from './session.ts';
+import { SignInButton } from './SignInButton.tsx';
+import { signOutOutcome, useAccountRequest } from './useAccountRequest.ts';
 import './account.css';
 
 const monthAndYear = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' });
@@ -20,7 +22,7 @@ const monthAndYear = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'nu
 interface AccountScreenProps {
   account: Pick<
     Account,
-    'session' | 'saveStatus' | 'signOut' | 'signOutEverywhere' | 'deleteAccount'
+    'session' | 'saveStatus' | 'saveProfile' | 'signOut' | 'signOutEverywhere' | 'deleteAccount'
   >;
 }
 
@@ -28,7 +30,7 @@ interface AccountScreenProps {
 export default function AccountScreen({ account }: AccountScreenProps) {
   const headingRef = usePageHeading();
   const { isRunning, message, run } = useAccountRequest();
-  const { session, saveStatus, signOut, signOutEverywhere, deleteAccount } = account;
+  const { session, saveStatus, saveProfile, signOut, signOutEverywhere, deleteAccount } = account;
   const player = session?.player;
 
   return (
@@ -43,6 +45,11 @@ export default function AccountScreen({ account }: AccountScreenProps) {
             player={player}
             isDisabled={isRunning}
             onSignOut={() => void run(signOut, signOutOutcome)}
+          />
+          <NameAndAvatarForm
+            player={player}
+            isDisabled={isRunning}
+            onSave={(profile) => void run(() => saveProfile(profile), saveProfileOutcome)}
           />
           <h2>Your progress</h2>
           <p>
@@ -107,14 +114,16 @@ interface PlayerCardProps {
 }
 
 function PlayerCard({ player, isDisabled, onSignOut }: PlayerCardProps) {
-  const { username, provider, signedUpAt } = player;
+  const { username, chosenName, avatar, provider, signedUpAt } = player;
   return (
     <div className="account-page__player">
+      <Avatar id={avatar} />
       <p>
         <span className="visually-hidden">Signed in as </span>
-        <strong>{username}</strong>
+        <strong>{nameOf(player)}</strong>
         <span>
-          Signed in with {providerNames[provider]}. Joined in{' '}
+          Signed in with {providerNames[provider]}
+          {chosenName !== null && ` as ${username}`}. Joined in{' '}
           {monthAndYear.format(new Date(signedUpAt))}.
         </span>
       </p>

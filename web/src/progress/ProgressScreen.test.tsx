@@ -5,6 +5,7 @@ import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { markRead } from '../lessons/readLessons.ts';
+import type { Session } from '../account/session.ts';
 import { SignInContext } from '../account/signInContext.ts';
 import { levelHref, problemHref, problemsHref, reviewsHref } from '../addresses/hrefs.ts';
 import { blueprints } from '../blueprints/catalog.ts';
@@ -16,6 +17,7 @@ import { problems } from '../problems/catalog.ts';
 import { saveDraft, saveSolved } from '../problems/notebook.ts';
 import { reviews } from '../reviews/catalog.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { mira } from '../test/mira.ts';
 import { required } from '../test/required.ts';
 import ProgressScreen from './ProgressScreen.tsx';
 
@@ -216,9 +218,7 @@ it('offers to sign in where that is possible', async () => {
 });
 
 it('tells a signed-in player what their account keeps and what it doesn’t', async () => {
-  const provider = 'github' as const;
-  const player = { id: 42, username: 'mira-dev', provider, signedUpAt: '2026-12-01' };
-  const session = { signInWith: [provider], player };
+  const session: Session = { signInWith: ['github'], player: mira };
   const { container } = render(
     <ProgressScreen store={inMemoryStore()} account={{ ...signedOut, session }} />,
   );

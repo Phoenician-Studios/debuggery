@@ -1,3 +1,4 @@
+import { avatarOrDefault, type Profile } from '../../shared/profile.ts';
 import type { Provider } from '../../shared/signIn.ts';
 import type { Identity } from './provider.ts';
 import { randomToken, sha256 } from './tokens.ts';
@@ -16,6 +17,8 @@ export interface Player {
 
 export interface Session {
   player: Player;
+  /** What they've chosen to be shown by. */
+  profile: Profile;
   provider: Provider;
   signedUpAt: string;
   /** True once the session has been used on a new day. */
@@ -75,8 +78,8 @@ export async function findSession(
 ): Promise<Session | null> {
   const row = await db
     .prepare(
-      `SELECT players.github_id, players.google_id, players.username, players.signed_up_at,
-              sessions.expires_at
+      `SELECT players.github_id, players.google_id, players.username, players.chosen_name,
+              players.avatar, players.signed_up_at, sessions.expires_at
        FROM sessions JOIN players USING (github_id)
        WHERE sessions.token_hash = ? AND sessions.expires_at > ?`,
     )
@@ -85,6 +88,8 @@ export async function findSession(
       github_id: number;
       google_id: string | null;
       username: string;
+      chosen_name: string | null;
+      avatar: string | null;
       signed_up_at: string;
       expires_at: string;
     }>();
@@ -92,6 +97,7 @@ export async function findSession(
 
   return {
     player: { id: row.github_id, username: row.username },
+    profile: { chosenName: row.chosen_name, avatar: avatarOrDefault(row.avatar) },
     provider: row.google_id === null ? 'github' : 'google',
     signedUpAt: row.signed_up_at,
     isDueRenewal: row.expires_at < secondsAfter(now, sessionSeconds - renewAfterSeconds),
@@ -113,6 +119,18 @@ export async function renewSession(db: D1Database, token: string, now: Date): Pr
       .bind(now.toISOString(), tokenHash),
   ]);
   return (session?.results.length ?? 0) > 0;
+}
+
+/** Replaces the name and avatar the player had chosen. */
+export async function saveProfile(
+  db: D1Database,
+  playerId: number,
+  { chosenName, avatar }: Profile,
+): Promise<void> {
+  await db
+    .prepare('UPDATE players SET chosen_name = ?, avatar = ? WHERE github_id = ?')
+    .bind(chosenName, avatar, playerId)
+    .run();
 }
 
 /** Deletes the player and everything saved about them, which signs them out everywhere. */

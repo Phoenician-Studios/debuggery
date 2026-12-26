@@ -116,6 +116,8 @@ describe('coming back from Google', () => {
     expect(player).toEqual({
       id: expect.any(Number),
       username: 'Mira',
+      chosenName: null,
+      avatar: 'circle',
       provider: 'google',
       signedUpAt: expect.any(String),
     });
@@ -125,6 +127,8 @@ describe('coming back from Google', () => {
         github_id: expect.any(Number),
         google_id: googleId,
         username: 'Mira',
+        chosen_name: null,
+        avatar: null,
         last_reset_id: expect.any(String),
         signed_up_at: expect.any(String),
         last_played_at: expect.any(String),

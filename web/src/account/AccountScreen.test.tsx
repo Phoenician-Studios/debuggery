@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { mira } from '../test/mira.ts';
 import AccountScreen from './AccountScreen.tsx';
 
 type ScreenAccount = ComponentProps<typeof AccountScreen>['account'];
@@ -11,16 +12,11 @@ type ScreenAccount = ComponentProps<typeof AccountScreen>['account'];
 const signedOut: ScreenAccount = {
   session: { signInWith: ['github'], player: null },
   saveStatus: 'saved',
+  saveProfile: async () => true,
   signOut: async () => true,
   signOutEverywhere: async () => true,
   deleteAccount: async () => true,
 };
-const mira = {
-  id: 42,
-  username: 'mira-dev',
-  provider: 'github',
-  signedUpAt: '2026-11-15T12:00:00.000Z',
-} as const;
 const signedIn: ScreenAccount = { ...signedOut, session: { signInWith: ['github'], player: mira } };
 
 afterEach(cleanup);
@@ -30,11 +26,22 @@ describe('AccountScreen', () => {
     const { container } = render(<AccountScreen account={signedIn} />);
 
     expect(screen.getByRole('heading', { name: 'Account' })).toHaveFocus();
-    expect(screen.getByText('mira-dev')).toBeInTheDocument();
-    expect(screen.getByText('Signed in with GitHub. Joined in November 2026.')).toBeInTheDocument();
+    const card = screen.getByText('Signed in as').closest('p');
+    expect(card).toHaveTextContent(/^Signed in as mira-dev/);
+    expect(screen.getByText('Signed in with GitHub. Joined in December 2026.')).toBeInTheDocument();
     expect(screen.getByText(/^Your progress is saved\./)).toBeInTheDocument();
     expect(screen.getByText(/sign out first, then/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('says which account it is when the player goes by another name', () => {
+    const player = { ...mira, chosenName: 'Mira' };
+    render(
+      <AccountScreen account={{ ...signedIn, session: { signInWith: ['github'], player } }} />,
+    );
+    const card = screen.getByText('Signed in as').closest('p');
+    expect(card).toHaveTextContent(/^Signed in as Mira/);
+    expect(card).toHaveTextContent('Signed in with GitHub as mira-dev. Joined in December 2026.');
   });
 
   it('names Google for somebody who signed in with it', () => {
@@ -95,7 +102,8 @@ describe('AccountScreen', () => {
       <AccountScreen account={{ ...signedIn, deleteAccount }} />,
     );
     await user.click(screen.getByRole('button', { name: 'Delete my account' }));
-    expect(screen.getByRole('dialog', { name: 'Delete your account?' })).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: 'Delete your account?' });
+    expect(dialog).toHaveTextContent(/deletes your saved progress, your name and your avatar/);
     expect(deleteAccount).not.toHaveBeenCalled();
     await expectNoAxeViolations(container);
 

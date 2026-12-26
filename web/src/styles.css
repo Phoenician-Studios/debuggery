@@ -235,7 +235,7 @@ main {
   padding-right: 0.75rem;
 }
 
-.site-header__account svg {
+.site-header__arrow {
   flex: none;
   width: 1rem;
   height: 1rem;
@@ -250,6 +250,21 @@ main {
   max-width: 9rem;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Beside the plan, the smallest phones only have room for the avatar. Screen readers still get the name. */
+@media (width < 22rem) {
+  .site-header__plan ~ .site-header__account .site-header__player {
+    max-width: 0;
+  }
+}
+
+.avatar {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  background: var(--panel-raised);
 }
 
 /* It opens above the page, so it's placed from the page's corner and not from the button. */

@@ -6,7 +6,7 @@ export const pageBudgetsKb: Readonly<Record<string, number>> = {
   BugHunt: 150,
   IncidentSection: 160,
   ReviewSection: 160,
-  BlueprintSection: 145,
+  BlueprintSection: 146,
 };
 
 const staticImport = /\b(?:from|import)\s*["']\.\/([^"']+\.js)["']/g;
