@@ -37,7 +37,9 @@
   --edge: 1.25rem;
 
   color-scheme: dark;
-  font-family: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  font-family:
+    'Hanken Grotesk Variable', 'Hanken Grotesk Stand-in', 'Hanken Grotesk Stand-in for Android',
+    system-ui, sans-serif;
   /* The code font can join !== or => into one symbol. Here people need to see what was typed. */
   font-variant-ligatures: no-contextual;
   line-height: 1.5;
@@ -1141,6 +1143,10 @@ main {
   }
 }
 
+.status-bar + :is(.fix-panel, .solved) {
+  margin-top: 1.25rem;
+}
+
 @media (width < 64rem) {
   .status-bar--pinned {
     position: sticky;
@@ -1164,10 +1170,6 @@ main {
     display: grid;
     align-content: end;
     min-height: 3rem;
-  }
-
-  .status-bar + :is(.fix-panel, .solved) {
-    margin-top: 1.25rem;
   }
 
   .level[data-desk-first='true'] .status-bar {

@@ -23,7 +23,7 @@ describe('Learn', () => {
     expect(screen.getByRole('heading', { name: 'Learn' })).toHaveFocus();
     for (const id of trackIds) {
       const card = screen.getByRole('link', {
-        name: new RegExp(`^${findTrack(id).name}\\s.* min`),
+        name: new RegExp(`^${findTrack(id).name}\\s.*\\smin`),
       });
       expect(card).toHaveAttribute('href', trackHref(id));
       expect(card).toHaveTextContent(`${lessonsIn(id).length} lessons · `);
@@ -174,7 +174,7 @@ describe('Learn', () => {
   it('says which subject to read first', () => {
     render(<LearnSection store={inMemoryStore()} />);
     expect(screen.getByRole('link', { name: /^Spring Boot/ })).toHaveTextContent('Builds on Java');
-    expect(screen.getByRole('link', { name: /^Java[^S].* min/ })).not.toHaveTextContent(
+    expect(screen.getByRole('link', { name: /^Java[^S].*\smin/ })).not.toHaveTextContent(
       'Builds on',
     );
   });

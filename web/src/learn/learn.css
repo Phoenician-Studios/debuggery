@@ -339,6 +339,14 @@
 
 [data-category]:not([data-category='dsa']) .page-links li {
   flex: 1 1 100%;
+  container-type: inline-size;
+}
+
+/* All of them do the same in a narrow column, or some depths would be beside the name and some under it. */
+@container (width < 15.5rem) {
+  [data-category]:not([data-category='dsa']) .page-links a {
+    flex-direction: column;
+  }
 }
 
 /* The one that goes all the way across has room for its stages side by side. */

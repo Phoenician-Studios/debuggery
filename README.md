@@ -27,7 +27,7 @@ For a new kind of page, add its screen to `Route` in `route.ts`. The type checke
 
 ## The menu
 
-The menu is Practice, Learn, Interviews, Progress and More. Practice opens the five sections with something to solve: Bug Hunt, Incidents, Code review, Problems and Labs. More has the pages about the site. `web/src/menu/sections.ts` lists the sections, and a new one goes there. `SiteHeader.tsx` has the links under More. [ADR 0057](docs/adr/0057-the-menu-follows-what-you-came-to-do.md) explains the menu, [docs/journeys.md](docs/journeys.md) follows four visitors through the site, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
+The menu is Practice, Learn, Interviews, Progress and More. Practice opens the five sections with something to solve: Bug Hunt, Incidents, Code review, Problems and Labs. More has the pages about the site. `web/src/menu/sections.ts` lists the sections, and a new one goes there. `SiteHeader.tsx` has the links under More. [ADR 0059](docs/adr/0059-the-menu-follows-what-you-came-to-do.md) explains the menu, [docs/journeys.md](docs/journeys.md) follows four visitors through the site, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
 
 On a computer the header stays at the top of pages to read or browse. Anything else that's pinned to the top of such a page starts at `var(--pinned-header)`, so that it ends up under the header.
 
@@ -307,6 +307,18 @@ The form at `#/feedback` saves each message in the site's own database for 90 da
 A page such as `/bug-hunt/every-other-coupon` has the bug's public name. `web/src/bug-hunt/publicNames.ts` says which Level that is.
 
 A message worth acting on becomes a ticket with the label `visitor-feedback`. Write the ticket in your own words and quote only what's needed.
+
+### An email when messages arrive
+
+Once an hour the site looks for feedback that nobody has been told about or handled yet, and sends one email with how many there are and a link to admin. [0057](docs/adr/0057-an-email-says-that-messages-arrived.md) has the reasons. It's off until these three steps are done, in the Cloudflare account that has the site:
+
+1. Open Compute > Email Service > Email Sending, choose Onboard Domain and pick `debuggery.io`. Cloudflare adds the DNS records that let it send from there.
+2. Open Compute > Email Service > Email Routing > Destination Addresses, add the address that should get the emails, and choose Verify email address in the email that Cloudflare sends there. On the free plan it only sends to addresses that did this.
+3. On the site's Worker, open Settings > Variables and Secrets and add the same address as `NOTICE_ADDRESS`, with type Secret.
+
+Each run writes an `inbox-notice` line to the Worker's logs with how many new messages there were and whether an email went out. When one fails, the line has [Cloudflare's code](https://developers.cloudflare.com/email-service/api/send-emails/workers-api/) for it, and the next run tries again. `worker/src/schedule.ts` says what runs on which schedule.
+
+To try it on your own machine, put `NOTICE_ADDRESS` in `.dev.vars` and start `pnpm preview:api`. Then open `http://localhost:8787/cdn-cgi/local/scheduled?cron=43+*+*+*+*`. Nothing is sent: the terminal shows where the email was saved.
 
 ### Counting plays
 

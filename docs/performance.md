@@ -10,6 +10,10 @@ If a change goes over, look first for something the page doesn't need yet and lo
 
 Code that runs in the browser checks its data with `zod/mini`, which is 20 kB smaller than `zod`. Lint enforces that in `web/` and `shared/`. The checks that come up most are in `web/src/schemas.ts`.
 
+## Text that holds still
+
+A page shows a font the device has until Hanken Grotesk arrives. `web/src/fonts.css` gives that font the same width and height, so the text doesn't move when they swap. `browser-tests/steady-layout.spec.ts` holds the fonts back and checks that the layout shift stays under 0.1, which is what [Web Vitals](https://web.dev/articles/cls) calls good. If the site's font changes, `size-adjust` and the numbers next to it have to change too.
+
 ## Measurements, 24 December 2026
 
 The median of five visits to a production build in Chromium, over HTTP/2 with brotli. The phone is emulated: an iPhone 13 screen, 4 times slower processor, 1.6 Mbit/s with a 150 ms delay. A page is readable when its heading is on screen. The scripts include what a page fetches after that.
