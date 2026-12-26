@@ -109,7 +109,7 @@ You don't have to choose one promise for the whole system. This page needs three
 - **What your database does by default.** Some read from any copy unless you ask for more. In DynamoDB, reads are eventually consistent by default, and you request a strong one each time.
 - **Whether there's a cache.** A cache is a copy too. In front of a strongly consistent database, it makes your reads eventual at best, and a copy that nobody deletes stays wrong until it expires.
 
-**Try it:** in the first example, suppose that Ana has already seen 120. Which servers may answer her now, and what happens if the primary is down?
+**Try it:** in the first example, suppose that Ana has already seen 120. Which servers may handle her next request, and what happens if the primary is down?
 
 ## Explain it
 

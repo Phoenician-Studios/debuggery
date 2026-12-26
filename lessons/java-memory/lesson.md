@@ -111,7 +111,7 @@ void main() throws Exception {
         pool.submit(() -> {
             currentUser.set("Ben");
             try {
-                // Answer the request.
+                // Respond to the request.
             } finally {
                 currentUser.remove();
             }

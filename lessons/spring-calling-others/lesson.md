@@ -67,7 +67,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 class ForecastApp {
     static void main() throws IOException {
         var weather = HttpServer.create(new InetSocketAddress("localhost", 0), 0);
-        weather.createContext("/", _ -> {}); // never answers
+        weather.createContext("/", _ -> {}); // never responds
         weather.start();
         var url = "http://localhost:" + weather.getAddress().getPort();
         try (var app = SpringApplication.run(ForecastApp.class, "--forecast.url=" + url)) {
@@ -91,7 +91,7 @@ Then decide what to do when the call fails. `RestClientException` covers a timeo
 
 ## Try again when it can help
 
-Many failures last only a moment. Spring Framework 7 can repeat a call for you, without another library. Put `@EnableResilientMethods` on a configuration class, and `@Retryable` on the method. The service in this example looks up exchange rates. The other server is too busy to answer the first two requests, and later refuses `ABC`, because there's no such currency:
+Many failures last only a moment. Spring Framework 7 can repeat a call for you, without another library. Put `@EnableResilientMethods` on a configuration class, and `@Retryable` on the method. The service in this example looks up exchange rates. The other server is too busy to respond to the first two requests, and later refuses `ABC`, because there's no such currency:
 
 ```java RateService.java
 import org.springframework.resilience.annotation.Retryable;

@@ -5,7 +5,7 @@
   "stage": "when-traffic-grows",
   "designStep": 4,
   "title": "Caching",
-  "summary": "Answers that are fast, sometimes wrong, and all missing at the same moment.",
+  "summary": "Copies that are fast, sometimes out of date, and all missing at the same moment.",
   "terms": ["cache-aside", "write-through", "cache stampede", "TTL"],
   "minutes": 9,
   "concepts": ["caching"]
