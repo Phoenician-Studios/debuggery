@@ -96,9 +96,8 @@ export function startedInterviewIds(store: KeyValueStore): string[] {
   return interviews.map(({ id }) => id).filter((id) => isStarted(loadAnswers(store, id)));
 }
 
-/** The ones that were started, and have a step left to compare. */
-export function unfinishedInterviewIds(store: KeyValueStore): string[] {
-  return startedInterviewIds(store).filter((id) => !isFinished(loadAnswers(store, id)));
+export function finishedInterviewIds(store: KeyValueStore): string[] {
+  return interviews.map(({ id }) => id).filter((id) => isFinished(loadAnswers(store, id)));
 }
 
 /** Part of starting the whole site over. */

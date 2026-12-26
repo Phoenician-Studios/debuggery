@@ -1,16 +1,14 @@
 import { blueprints } from '../blueprints/catalog.ts';
-import { loadSolvedBlueprints } from '../blueprints/solved.ts';
 import { levels } from '../bug-hunt/catalog.ts';
-import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { incidentsHref, reviewsHref } from '../bug-hunt/useHashRoute.ts';
 import { skillOf, skills, type SkillId } from '../concepts/skills.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { lessons } from '../lessons/catalog.ts';
-import { loadRead } from '../lessons/readLessons.ts';
 import { filtersHref, noFilters } from '../level-list/filters.ts';
+import { readPlayerProgress, type ItemKind } from '../player-progress/playerProgress.ts';
 import { blueprintHref, problemHref } from '../practice/practiceRoute.ts';
 import { problems } from '../problems/catalog.ts';
-import { loadSolved } from '../problems/notebook.ts';
 import { reviews } from '../reviews/catalog.ts';
 import type { PageLink } from './activities.ts';
 
@@ -77,41 +75,39 @@ export function isStarted({ practice, reading }: SkillProgress): boolean {
 }
 
 /** The skills of everything on the site, as far as this browser knows. */
-export function skillProgressOf(store: KeyValueStore): SkillProgress[] {
-  const scores = loadBestScores(store);
-  const solvedProblems = loadSolved(store);
-  const solvedLabs = loadSolvedBlueprints(store);
-  const readLessons = loadRead(store);
+export function skillProgressOf(store: ClearableStore): SkillProgress[] {
+  const { stateOf } = readPlayerProgress(store);
+  const isDone = (kind: ItemKind, id: string) => stateOf(kind, id) === 'done';
   return countSkills(
     [
       ...levels.map((level) => ({
         skill: skillOf(level),
-        isDone: level.id in scores,
+        isDone: isDone('level', level.id),
         link: bugsAbout(skillOf(level)),
       })),
       ...problems.map((problem) => ({
         skill: skillOf(problem),
-        isDone: solvedProblems.includes(problem.id),
+        isDone: isDone('problem', problem.id),
         link: { title: problem.title, href: problemHref(problem.id) },
       })),
       ...blueprints.map(({ id, title }) => ({
         skill: 'system-design' as const,
-        isDone: solvedLabs.includes(id),
+        isDone: isDone('lab', id),
         link: { title, href: blueprintHref(id) },
       })),
       ...incidents.map((incident) => ({
         skill: skillOf(incident),
-        isDone: incident.id in scores,
+        isDone: isDone('incident', incident.id),
         // Naming the one that fits would give its cause away.
         link: { title: 'Look into an incident', href: incidentsHref },
       })),
       ...reviews.map((review) => ({
         skill: skillOf(review),
-        isDone: review.id in scores,
+        isDone: isDone('review', review.id),
         link: { title: 'Review a pull request', href: reviewsHref },
       })),
     ],
-    lessons.map((lesson) => ({ skill: skillOf(lesson), isDone: readLessons.includes(lesson.id) })),
+    lessons.map((lesson) => ({ skill: skillOf(lesson), isDone: isDone('lesson', lesson.id) })),
   );
 }
 

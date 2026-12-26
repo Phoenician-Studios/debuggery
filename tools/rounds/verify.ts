@@ -12,7 +12,7 @@ import { hiddenTestPath, readRoundSpec, type RoundSpec } from './spec.ts';
  * Checks that a Round works as designed, and returns every problem it finds:
  * the shipped tests pass (a Round starts from a green suite that misses the bugs),
  * every task's Hidden tests fail on the shipped code and pass with the solution,
- * and every near-miss still fails its task.
+ * and every near-miss loads and still fails its task.
  */
 export async function verifyRound(
   roundDir: string,
@@ -48,8 +48,13 @@ export async function verifyRound(
     log(`${spec.id}: trying near-miss ${nearMiss.id}`);
     const layers = [project, solution, join(roundDir, 'near-misses', nearMiss.id)];
     const results = await runTasks({ spec, roundDir, layers, runner });
-    if (results.find((result) => result.taskId === nearMiss.task)?.passed) {
+    const result = results.find(({ taskId }) => taskId === nearMiss.task);
+    if (result?.passed) {
       problems.push(`${spec.id}: near-miss ${nearMiss.id} passes task ${nearMiss.task}`);
+    } else if (!result?.loaded) {
+      problems.push(
+        `${spec.id}: near-miss ${nearMiss.id} doesn't load, so it proves nothing about task ${nearMiss.task}\n${result?.output}`,
+      );
     }
   }
   return problems;

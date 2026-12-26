@@ -68,6 +68,19 @@ describe('verifyRound', () => {
     expect(await verifyRound(dir)).toEqual(['tally: near-miss only-small-lists passes task count']);
   });
 
+  it.each([
+    ['has a syntax error', 'export function countAbove(numbers {'],
+    ['lacks the function its task tests', 'export const reset = () => 0;'],
+  ])('refuses a near-miss that %s, because its tests never ran', async (_, source) => {
+    const dir = await copyFixture();
+    await writeFile(join(dir, 'near-misses/only-small-lists/src/tally.js'), source);
+    expect(await verifyRound(dir)).toEqual([
+      expect.stringMatching(
+        /^tally: near-miss only-small-lists doesn't load, so it proves nothing about task count\n[^]*SyntaxError/,
+      ),
+    ]);
+  });
+
   it('reports missing and stray files before running anything', async () => {
     const dir = await copyFixture();
     await rm(join(dir, 'hidden/test/round-reset.test.js'));

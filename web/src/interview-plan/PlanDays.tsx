@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { markOf, type SelfMarks } from '../interview-practice/selfMarks.ts';
+import { isAnswered, markOf, type SelfMarks } from '../interview-practice/selfMarks.ts';
 import { planQuestionHref } from '../practice/practiceRoute.ts';
 import { daysAsText, type PlanChoice } from './choice.ts';
-import { isAnswered, type Finished } from './finished.ts';
+import type { Finished } from './finished.ts';
 import { currentDay, gapsFor, planFor, practiceLeft, questionsToRepeat } from './plan.ts';
 import { minutesOfDay, minutesPerQuestion, type StudyDay, type Task } from './planDays.ts';
 import type { PlanPage } from './planItems.ts';
