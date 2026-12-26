@@ -23,8 +23,8 @@
 .landing__hero {
   position: relative;
   display: grid;
-  gap: 3rem;
-  padding: calc(var(--header-height) + 2rem) var(--gutter) 4rem;
+  gap: 1.5rem;
+  padding: calc(var(--header-height) + 1rem) var(--gutter) 3rem;
 }
 
 .landing__hero::before {
@@ -55,21 +55,10 @@
   font-size: 1.15rem;
 }
 
-.landing__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-}
-
-.landing__actions .button {
+.landing__start {
+  justify-self: start;
   padding: 0.9rem 1.5rem;
   font-size: 1.05rem;
-}
-
-.landing__actions .button--quiet {
-  border-color: var(--ink-soft);
-  background: color-mix(in srgb, var(--space) 60%, transparent);
 }
 
 .landing__pitch .landing__terms {
@@ -166,63 +155,95 @@
   overflow-wrap: anywhere;
 }
 
-/* The ways in */
+.try__next {
+  color: var(--ink-soft);
+}
+
+.landing__so-far a {
+  white-space: nowrap;
+}
+
+/* What a returning player goes on with, in the same place */
+
+.continue {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  align-self: center;
+  gap: 1rem;
+  min-width: 0;
+  /* As tall as it usually gets, so nothing below moves when it arrives. */
+  min-height: 14rem;
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  box-shadow: 0 2rem 5rem rgb(0 0 0 / 0.55);
+}
+
+.landing .continue h2 {
+  font-size: 1.75rem;
+}
+
+.continue__label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--ink-soft);
+}
+
+.continue__label .section-icon {
+  flex: none;
+  width: 1.5rem;
+  color: var(--accent);
+}
+
+.continue__second {
+  color: var(--ink-soft);
+}
+
+/* The other sections */
 
 .ways {
-  padding: 1rem var(--gutter) 3rem;
+  padding: 3rem var(--gutter);
 }
 
 .ways ul {
-  display: grid;
-  gap: 0.75rem;
-  margin: 0;
+  margin: 1.5rem 0 0;
   padding: 0;
   list-style: none;
 }
 
+.ways li {
+  border-top: 1px solid var(--line);
+}
+
+.ways li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
 .ways a {
   display: grid;
-  grid-template-columns: 1.75rem 1fr;
-  grid-template-rows: auto 1fr;
-  gap: 0.35rem 0.75rem;
-  height: 100%;
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
+  grid-template-columns: 1.75rem minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  padding: 1.1rem 0.25rem;
   color: var(--ink);
   text-decoration: none;
 }
 
 .ways a:hover {
-  border-color: var(--ink-soft);
-  background: var(--panel-raised);
+  background: var(--panel);
 }
 
 .ways .section-icon {
   align-self: center;
   width: 1.75rem;
+  color: var(--ink-soft);
+}
+
+.ways a:hover .section-icon {
   color: var(--accent);
-}
-
-.ways [data-section='incidents'] {
-  color: var(--report);
-}
-
-.ways [data-section='labs'] {
-  color: var(--evidence);
-}
-
-.ways [data-section='learn'] {
-  color: var(--signal);
-}
-
-.ways [data-section='interviews'] {
-  color: var(--good);
-}
-
-.ways [data-section='reviews'] {
-  color: var(--starlight);
 }
 
 .ways__name {
@@ -230,117 +251,19 @@
   font-weight: 650;
 }
 
+.ways__amount {
+  grid-row: 1;
+  grid-column: 3;
+}
+
 .ways__about,
-.ways__amount {
-  grid-column: 1 / -1;
+.ways__example {
+  grid-column: 2 / -1;
 }
 
-.ways__amount {
+.ways__amount,
+.ways__example {
   color: var(--ink-soft);
-  font-size: 0.9375rem;
-}
-
-/* A look inside an Incident and a Blueprint */
-
-.preview {
-  display: grid;
-  gap: 2rem;
-  align-items: center;
-  padding: 3rem var(--gutter);
-}
-
-.preview > * {
-  min-width: 0;
-}
-
-.preview__text {
-  display: grid;
-  gap: 1rem;
-  justify-items: start;
-}
-
-.preview__text p {
-  max-width: 34rem;
-  color: var(--ink-soft);
-  font-size: 1.1rem;
-}
-
-.preview__text .preview__facts {
-  display: flex;
-  gap: 1.25rem;
-  font-size: 1rem;
-}
-
-.preview__panel {
-  --inset: 1.25rem;
-
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--code-bg);
-}
-
-.preview__panel ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.preview__panel figcaption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 1rem;
-  padding: 0.75rem var(--inset);
-  background: var(--panel);
-}
-
-.preview__runs {
-  display: grid;
-  gap: 1px;
-  background: var(--line);
-}
-
-.preview__runs figure {
-  margin: 0;
-  background: var(--code-bg);
-}
-
-.preview__runs p {
-  padding: 0 var(--inset) 0.35rem;
-  color: var(--ink-soft);
-}
-
-.preview__runs p strong {
-  color: var(--starlight);
-  font-size: 1.5rem;
-}
-
-.preview__runs p:last-child {
-  padding-bottom: 1.25rem;
-}
-
-.seats-sold {
-  display: block;
-  width: calc(100% - 2 * var(--inset));
-  margin: 1.25rem var(--inset) 0.75rem;
-}
-
-.seats-sold__free {
-  fill: var(--line);
-}
-
-.seats-sold__sold {
-  fill: var(--starlight);
-}
-
-.landing__end {
-  padding: 2rem var(--gutter) 3rem;
-}
-
-.landing__end :is(h2, p) {
-  margin: 0 0 1rem;
 }
 
 .landing__small-print {
@@ -349,19 +272,29 @@
   color: var(--ink-soft);
 }
 
-@media (min-width: 40rem) {
-  .ways ul {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .preview__runs {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
 @media (min-width: 60rem) {
-  .ways ul {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .ways a {
+    grid-template-columns: 1.75rem 9rem minmax(0, 1.5fr) minmax(0, 1fr) 13rem;
+    gap: 1.25rem;
+  }
+
+  .ways__about,
+  .ways__example,
+  .ways__amount {
+    grid-row: 1;
+  }
+
+  .ways__about {
+    grid-column: 3;
+  }
+
+  .ways__example {
+    grid-column: 4;
+  }
+
+  .ways__amount {
+    grid-column: 5;
+    text-align: end;
   }
 
   .landing__hero {
@@ -379,11 +312,5 @@
     mask-image:
       linear-gradient(#000 65%, transparent), linear-gradient(90deg, transparent 30%, #000 62%);
     mask-composite: intersect;
-  }
-
-  .preview {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 4rem;
-    padding-block: 4rem;
   }
 }
