@@ -9,7 +9,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0003](0003-levels-live-on-a-galaxy-map.md)                   | Levels live on a galaxy map                                                      | Accepted, lock replaced by 0026                  |
 | [0004](0004-dev-site-and-a-production-branch.md)              | `main` goes to a dev site, and a `production` branch goes to players             | Accepted                                         |
 | [0005](0005-player-code-runs-in-the-browser.md)               | Code the player writes runs in their own browser                                 | Accepted                                         |
-| [0006](0006-players-save-progress-with-github.md)             | Players can sign in with GitHub to save their progress                           | Accepted, extended by 0043 and 0053              |
+| [0006](0006-players-save-progress-with-github.md)             | Players can sign in with GitHub to save their progress                           | Accepted, extended by 0043 and 0054              |
 | [0007](0007-other-languages-in-lessons-run-in-ci.md)          | Lessons in other languages show code that CI ran                                 | Accepted                                         |
 | [0008](0008-three-sections-and-pages-that-load-alone.md)      | Three sections, and pages that load alone                                        | Accepted, menu replaced by 0018                  |
 | [0009](0009-codebase-rounds-in-the-workbench.md)              | Codebase rounds live in the Workbench                                            | Proposed                                         |
@@ -56,4 +56,5 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0050](0050-labs-have-pages.md)                               | Labs have pages of their own at `/labs/<id>`                                     | Accepted                                         |
 | [0051](0051-a-bugs-address-says-what-was-noticed.md)          | A bug's address says what somebody noticed, not what the bug is                  | Accepted                                         |
 | [0052](0052-progress-leads-with-what-to-do-next.md)           | Progress leads with what to do next, and counts in bars                          | Accepted                                         |
-| [0053](0053-players-choose-a-name-and-an-avatar.md)           | Players choose a name and one of our avatars                                     | Accepted                                         |
+| [0053](0053-only-listed-accounts-open-admin.md)               | Only the accounts on a list can open admin                                       | Accepted                                         |
+| [0054](0054-players-choose-a-name-and-an-avatar.md)           | Players choose a name and one of our avatars                                     | Accepted                                         |

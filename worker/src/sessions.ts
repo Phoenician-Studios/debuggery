@@ -20,6 +20,8 @@ export interface Session {
   /** What they've chosen to be shown by. */
   profile: Profile;
   provider: Provider;
+  /** The id their provider gives the account. Google's are too long for a number. */
+  accountId: string;
   signedUpAt: string;
   /** True once the session has been used on a new day. */
   isDueRenewal: boolean;
@@ -99,6 +101,7 @@ export async function findSession(
     player: { id: row.github_id, username: row.username },
     profile: { chosenName: row.chosen_name, avatar: avatarOrDefault(row.avatar) },
     provider: row.google_id === null ? 'github' : 'google',
+    accountId: row.google_id ?? String(row.github_id),
     signedUpAt: row.signed_up_at,
     isDueRenewal: row.expires_at < secondsAfter(now, sessionSeconds - renewAfterSeconds),
   };

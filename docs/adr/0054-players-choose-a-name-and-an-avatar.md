@@ -1,4 +1,4 @@
-# 0053: Players choose a name and one of our avatars
+# 0054: Players choose a name and one of our avatars
 
 Status: Accepted (2026-12-26)
 

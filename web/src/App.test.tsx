@@ -129,7 +129,6 @@ describe('App', () => {
   it.each<[address: string, heading: string]>([
     ['/#/bug-hunt/pagination-gap', 'The products nobody could find'],
     ['/#/galaxy/java', 'Java'],
-    ['/#/admin', 'Admin view'],
     ['/#/interviews', 'Interview practice'],
     ['/#/interviews/plan', 'Interview plan'],
     ['/#/interviews/plan/lesson/closures', 'What is a closure, and what would you use one for?'],
@@ -190,8 +189,6 @@ describe('App', () => {
     goTo('/#/learn');
     await screen.findByRole('heading', { level: 1, name: 'Learn' });
     expect(document.title).toBe('Learn · Debuggery');
-    goTo('/#/admin');
-    await isTitled('Admin view · Debuggery');
     goTo('/#/nowhere');
     expect(document.title).toBe('Page not found · Debuggery');
     goTo('');

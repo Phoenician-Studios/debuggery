@@ -11,7 +11,7 @@ it.each<[address: string, section: Place['section'], shape: Place['shape']]>([
   ['/#/bug-hunt', 'bug-hunt', 'map'],
   ['/#/galaxy/java', 'bug-hunt', 'map'],
   ['/#/bugs?language=java', 'bug-hunt', 'list'],
-  ['/#/admin', 'bug-hunt', 'list'],
+  ['/#/admin', null, 'article'],
   ['/#/bug-hunt/pagination-gap', 'bug-hunt', 'workspace'],
   ['/#/reviews', 'bug-hunt', 'list'],
   ['/reviews/renew-a-loan', 'bug-hunt', 'workspace'],

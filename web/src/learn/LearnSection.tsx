@@ -1,5 +1,5 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import type { TrackId } from '../lessons/tracks.ts';
+import type { TrackId } from '../lessons/trackIds.ts';
 import { loadRead } from '../lessons/readLessons.ts';
 import { LearnScreen } from './LearnScreen.tsx';
 import { TrackScreen } from './TrackScreen.tsx';
