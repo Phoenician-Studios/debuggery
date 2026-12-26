@@ -19,7 +19,7 @@ export function SolvedSection({ store, saveStatus }: SolvedSectionProps) {
   const isNew = !hasSolved && saveStatus === 'saved';
   return (
     <section aria-labelledby="solved-heading">
-      <h2 id="solved-heading">{isNew ? 'What there is to solve' : 'What you’ve solved'}</h2>
+      <h2 id="solved-heading">{hasSolved ? 'What you’ve solved' : 'What there is to solve'}</h2>
       {isNew ? <FirstStep store={store} /> : <p>{saveStatusText[saveStatus]}</p>}
       <ul className="solved-cards">
         {record.map((kind) => (

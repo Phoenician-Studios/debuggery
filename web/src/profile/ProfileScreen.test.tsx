@@ -165,6 +165,8 @@ describe('what they’ve solved', () => {
         <ProfileScreen store={inMemoryStore()} account={{ ...signedIn, saveStatus }} />,
       );
       expect(screen.getByText(text)).toBeInTheDocument();
+      // Under “What you’ve solved”, the number of bugs there are would read as solved ones.
+      expect(screen.getByRole('heading', { name: 'What there is to solve' })).toBeInTheDocument();
       expect(screen.queryByText(/^Nothing here is solved yet/)).not.toBeInTheDocument();
       await expectNoAxeViolations(container);
     },
