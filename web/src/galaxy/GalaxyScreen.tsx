@@ -14,6 +14,8 @@ import { GalaxyIndex, UniverseIndex } from './StarIndex.tsx';
 import { suggestedLevel } from './suggestedLevel.ts';
 import { UnbuiltGalaxyDialog } from './UnbuiltGalaxyDialog.tsx';
 import type { MapView } from './views.ts';
+import './galaxy-map.css';
+import './star-index.css';
 
 /** Long enough to fly in, watch the star go off and take it in. */
 const showcaseMilliseconds = 3800;

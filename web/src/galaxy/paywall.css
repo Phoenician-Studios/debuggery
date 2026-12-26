@@ -1,0 +1,19 @@
+.paywall__price {
+  margin: 1rem 0 0.25rem;
+  color: var(--starlight);
+  font-size: 1.8rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+}
+
+.paywall ul {
+  padding-left: 1.2rem;
+  color: var(--ink-soft);
+}
+
+.paywall__small-print {
+  margin: 1rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
