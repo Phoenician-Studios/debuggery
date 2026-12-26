@@ -92,6 +92,15 @@ it.each([
   expect(movedTo(address)).toBe(now);
 });
 
+const plainAddresses = pages
+  .map(([address]) => address)
+  .filter((address) => !address.includes('#'));
+
+// Feedback names a page without the `#`, so its way back can't tell a plain address from another.
+it.each(plainAddresses)('leads to %s from the same address behind the #', (address) => {
+  expect(movedTo(`/#${address}`)).toBe(address);
+});
+
 it.each([
   ...pages.map(([address]) => address),
   '/',

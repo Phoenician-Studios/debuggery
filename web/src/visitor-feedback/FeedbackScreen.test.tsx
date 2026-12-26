@@ -59,6 +59,7 @@ describe('FeedbackScreen', () => {
     ['/learn/java', '/#/learn/java'],
     ['/dsa/hash-map', '/dsa/hash-map'],
     ['/lessons/closures', '/lessons/closures'],
+    ['/labs/ticket-sale', '/labs/ticket-sale'],
     ['/bug-hunt/coupon-regex-global', '/#/bug-hunt/every-other-coupon'],
   ])('leads back to %s', (page, href) => {
     render(<FeedbackScreen page={page} />);
