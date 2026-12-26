@@ -42,8 +42,10 @@ export function hasStarted({ actions, notes }: CaseFile): boolean {
 /** What the player did so far, or nothing if the incident has changed since. */
 export function loadCaseFile(store: KeyValueStore, incident: IncidentRecording): CaseFile {
   const saved = savedSchema.safeParse(loadAll(store)[incident.id]);
-  if (!saved.success || saved.data.fingerprint !== fingerprintOf(incident)) return emptyCaseFile;
-  const { actions, notes } = saved.data;
+  if (!saved.success) return emptyCaseFile;
+  const { fingerprint, actions, notes } = saved.data;
+  const current = recoloredFingerprints.get(fingerprint) ?? fingerprint;
+  if (current !== fingerprintOf(incident)) return emptyCaseFile;
   return { actions, notes };
 }
 
@@ -65,13 +67,36 @@ export function startedIncidentIds(store: KeyValueStore): string[] {
   });
 }
 
+/**
+ * Fingerprints used to count the colors too. These are the ones that debuggery.io saved, each with
+ * what it is without the colors. A line stops matching once its incident changes. DEB-339 removes
+ * them all, from 2027-01-26.
+ */
+const recoloredFingerprints: ReadonlyMap<number, number> = new Map([
+  [2975143337, 2093795396], // charged-twice
+  [2529080300, 2405943008], // empty-gift-card
+  [1906245293, 4270785720], // frozen-bookings
+  [1386135691, 2416161758], // full-shelves
+  [230174692, 2530127172], // left-the-team
+  [3417434760, 3570703037], // members-only-pool
+  [2785191824, 788702824], // missing-boxes
+  [1320709674, 3002708290], // slow-today
+  [3687533836, 1307385214], // vanishing-names
+]);
+
 const fingerprints = new WeakMap<IncidentRecording, number>();
 
-/** Any change counts, even to the wording, because a pin or a note may be about it. */
+/**
+ * Any change counts, even to the wording, because a pin or a note may be about it. The colors of
+ * the code don't, since they come from the build and nobody writes about them.
+ */
 function fingerprintOf(incident: IncidentRecording): number {
   const known = fingerprints.get(incident);
   if (known !== undefined) return known;
-  const fingerprint = hashString(JSON.stringify(incident));
+  const withoutColors = JSON.stringify(incident, (key, value: unknown) =>
+    key === 'colored' ? undefined : value,
+  );
+  const fingerprint = hashString(withoutColors);
   fingerprints.set(incident, fingerprint);
   return fingerprint;
 }
