@@ -49,7 +49,6 @@ export interface IncidentScreenProps {
   caseFile: CaseFile;
   onChange: (caseFile: CaseFile) => void;
   onStartOver: () => void;
-  wayBack: { name: string; href: string };
   /** An easy bug for someone who'd rather start there, or null when they're all solved. */
   easierBug: { href: string } | null;
   /** Called for everything the player does that's worth keeping, the first of which is the start. */
@@ -64,7 +63,6 @@ export function IncidentScreen({
   caseFile,
   onChange,
   onStartOver,
-  wayBack,
   easierBug,
   onAction,
   onResolved,
@@ -184,9 +182,6 @@ export function IncidentScreen({
       isDeskFirst={stage !== 'find-the-cause'}
       brief={
         <>
-          <a className="back-link" href={wayBack.href}>
-            ← {wayBack.name}
-          </a>
           <h1 ref={headingRef} tabIndex={-1}>
             {incident.title}
           </h1>

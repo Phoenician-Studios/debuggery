@@ -6,7 +6,7 @@ import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { problems } from './catalog.ts';
-import { problemHref } from '../practice/practiceRoute.ts';
+import { problemHref, problemsHref } from '../practice/practiceRoute.ts';
 import type { RunResult } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
@@ -127,7 +127,7 @@ describe('Problems', () => {
     await runTests();
     expect(await screen.findByText(/^All \d tests pass\.$/)).toBeInTheDocument();
     expect(plays.slice(1)).toEqual([{ item: problem.id, event: 'solve' }]);
-    expect(screen.getByRole('link', { name: /^Next: / })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Next: .* →$/ })).toBeInTheDocument();
     expect(screen.getByText(patternName).closest('details')).toBeNull();
     await expectNoAxeViolations(container);
 
@@ -337,6 +337,24 @@ describe('Problems', () => {
     expect(stop).not.toHaveBeenCalled();
     await runTests();
     expect(stop).toHaveBeenCalledOnce();
+  });
+
+  it('leads to the problems before and after it, solved or not, and to any other', async () => {
+    const store = inMemoryStore();
+    const problemAt = (index: number) => required(problems[index], `problem ${index}`);
+    const [previous, current, next] = [problemAt(0), problemAt(1), problemAt(2)];
+    saveSolved(store, previous.id);
+    render(<ProblemSection problemId={current.id} store={store} />);
+
+    const link = (name: string) => screen.getByRole('link', { name });
+    expect(link('← All problems')).toHaveAttribute('href', problemsHref);
+    expect(link(`Previous: ${previous.title}`)).toHaveAttribute('href', problemHref(previous.id));
+    expect(link(`Next: ${next.title}`)).toHaveAttribute('href', problemHref(next.id));
+
+    await userEvent.click(screen.getByRole('button', { name: /^2 of \d+, show the list$/ }));
+    const list = await screen.findByRole('dialog', { name: 'All problems' });
+    expect(within(list).getAllByRole('link')).toHaveLength(problems.length);
+    expect(within(list).getAllByText('Solved')).toHaveLength(1);
   });
 
   it('says so when a problem is unknown', () => {
