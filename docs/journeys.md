@@ -11,7 +11,7 @@ Somebody follows a link and wants to know what this is.
 3. **The same page, solved.** It explains the cause, and leads to the next bug and to a lesson about this one.
 4. They finish with a second bug, or open **Practice** in the menu to see what else there is.
 
-A link to a lesson in search results starts at `/lessons/<lesson>` instead. The menu is in view from the start there, and stays.
+A link to a lesson in search results starts at `/lessons/<lesson>` instead. The menu is in view from the start there, and stays. The other lessons of the track are listed beside the text, or folded away above it on a phone.
 
 _Still missing:_ the home page has 11 links that start something, so the first step isn't obvious (DEB-356).
 
