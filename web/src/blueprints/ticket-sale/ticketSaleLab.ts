@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { ticketSale } from '../catalog.ts';
 import { count } from '../lab/format.ts';
 import type { Lab } from '../lab/lab.ts';
@@ -16,7 +17,6 @@ import { secondsPerSample } from './simulate.ts';
 import { SystemDiagram } from './SystemDiagram.tsx';
 import { seatsToSell, sellWithinMinutes } from './targets.ts';
 import { timings } from './timings.ts';
-import { Walkthrough } from './Walkthrough.tsx';
 import { designWording, numbers, promises, weakSpots } from './wording.ts';
 import { clockTime } from './words.ts';
 
@@ -69,5 +69,5 @@ export const ticketSaleLab: Lab<TicketSaleTypes> = {
   EstimateCheck,
   SystemDiagram,
   Evidence,
-  Walkthrough,
+  Walkthrough: lazy(() => import('./Walkthrough.tsx')),
 };
