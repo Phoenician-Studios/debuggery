@@ -10,6 +10,7 @@ import {
   feedbackHref,
   levelHref,
   problemHref,
+  supportHref,
 } from '../addresses/hrefs.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
@@ -64,8 +65,10 @@ describe('the admin page', () => {
         await hasFocus('Page not found');
         await screen.findByRole('button', { name: 'Sign in' });
         const seen = {
-          // The link in the footer says which page the feedback is about.
-          page: container.innerHTML.replace(feedbackHref(address), 'feedback'),
+          // The links in the menu and the footer say which page the message is about.
+          page: container.innerHTML
+            .replaceAll(feedbackHref(address), 'feedback')
+            .replaceAll(supportHref(address), 'support'),
           title: document.title,
         };
         unmount();

@@ -1,4 +1,4 @@
-# 0061: Players can send support tickets
+# 0064: Players can send support tickets
 
 Status: Accepted (2026-12-26)
 
@@ -17,7 +17,7 @@ An answer needs an address, and the site has never stored one.
 
 ## Decision
 
-**A form of its own at `#/support`.** It asks for an email address and a message. It adds the page the player came from, unless they take it off. Feedback and support link to each other, and each says what the other is for.
+**A form of its own at `#/support`.** It asks for an email address and a message. It adds the page the player came from, unless they take it off. Feedback and support link to each other, and each says what the other is for. Support is under More in the menu, where [0060](0060-the-menu-follows-what-you-came-to-do.md) kept a place for it.
 
 **It works without an account, and we don't save who was signed in.** An address proves nothing: anyone can type someone else's. We never change or delete an account because of an address alone. The site stores no address for an account, so there's nothing to compare it with either.
 

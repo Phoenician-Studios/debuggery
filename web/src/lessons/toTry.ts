@@ -1,18 +1,37 @@
 import type { BestScores } from '../bug-hunt/progress.ts';
 import { relatedBy } from '../concepts/concepts.ts';
+import { skillOf } from '../concepts/skills.ts';
+import { noFilters, type LevelFilters } from '../level-list/filters.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import type { ProblemSummary } from '../problems/problem.ts';
 import type { LessonSpec } from './lessonSpec.ts';
 
 const mostProblems = 3;
 
-/** The first unsolved Level that this lesson explains. The Levels come easiest first. */
-export function levelToTry(
+/** With fewer bugs than this in a list, the list gives away what's wrong in them. */
+const fewestBugs = 2;
+
+/**
+ * A list of unsolved bugs with one in it that this lesson explains. Leading straight to that bug
+ * would give away its cause. Undefined when the lesson explains none that's left, or when it's the
+ * only unsolved bug.
+ */
+export function bugsToTry(
   lesson: Pick<LessonSpec, 'id'>,
   levels: readonly LevelSummary[],
   bestScores: BestScores,
-): LevelSummary | undefined {
-  return levels.find(({ id, lessons }) => lessons.includes(lesson.id) && !(id in bestScores));
+): LevelFilters | undefined {
+  const unsolved = levels.filter(({ id }) => !(id in bestScores));
+  const explained = unsolved.find(({ lessons }) => lessons.includes(lesson.id));
+  if (!explained) return undefined;
+  const { language } = explained;
+  const skill = skillOf(explained);
+  const all: LevelFilters = { ...noFilters, progress: 'unsolved' };
+  const inLanguage = unsolved.filter((level) => level.language === language);
+  const alike = inLanguage.filter((level) => skillOf(level) === skill);
+  if (alike.length >= fewestBugs) return { ...all, language, skill };
+  if (inLanguage.length >= fewestBugs) return { ...all, language };
+  return unsolved.length >= fewestBugs ? all : undefined;
 }
 
 /** The Problems closest to this lesson: the unsolved ones first, and only a few. */

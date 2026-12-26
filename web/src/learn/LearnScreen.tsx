@@ -65,7 +65,7 @@ export function LearnScreen({ readIds, store }: LearnScreenProps) {
   );
 }
 
-/** Problems are part of Learn, and easy to miss under that name. */
+/** Where to write what you've just read about. Problems have a section of their own. */
 function ProblemsDoor({ solvedCount }: { solvedCount: number }) {
   return (
     <a className="learn__problems" href={problemsHref}>

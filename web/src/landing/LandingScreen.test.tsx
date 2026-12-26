@@ -8,13 +8,15 @@ import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import {
   blueprintHref,
   incidentHref,
+  incidentsHref,
   interviewPlanHref,
   interviewPracticeHref,
+  labsHref,
+  learnHref,
   levelHref,
   reviewsHref,
   universeHref,
 } from '../addresses/hrefs.ts';
-import { sections } from '../menu/sections.ts';
 import { saveChoice } from '../interview-plan/choice.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
@@ -106,7 +108,10 @@ describe('LandingScreen', () => {
     const ways = screen.getByRole('navigation', { name: 'What you can do here' });
     const names = ['Bug Hunt', 'Incidents', 'Labs', 'Learn', 'Code review', 'Interview practice'];
     const hrefs = [
-      ...sections.slice(0, 4).map(({ href }) => href),
+      universeHref,
+      incidentsHref,
+      labsHref,
+      learnHref,
       reviewsHref,
       interviewPracticeHref,
     ];

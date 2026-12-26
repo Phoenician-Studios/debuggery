@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { browserStore, type ClearableStore } from '../bug-hunt/progress.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { learnHref } from '../addresses/hrefs.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
@@ -10,7 +10,7 @@ import '../practice/practice.css';
 interface LessonSectionProps {
   lessonId: string;
   /** Where read lessons are kept. The browser's storage unless a test says so. */
-  store?: KeyValueStore;
+  store?: ClearableStore;
   startRun?: StartRun;
 }
 

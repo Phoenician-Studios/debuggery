@@ -1,9 +1,16 @@
-import { homeHref, interviewPlanHref } from '../addresses/hrefs.ts';
+import {
+  feedbackHref,
+  homeHref,
+  interviewPlanHref,
+  privacyHref,
+  supportHref,
+} from '../addresses/hrefs.ts';
 import { placeOf } from '../addresses/place.ts';
 import { routeAt } from '../addresses/route.ts';
-import { sections } from './sections.ts';
+import { isPracticeSection, menuSections, practiceSections } from './sections.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
 import { HeaderAccount } from './HeaderAccount.tsx';
+import { MenuPanel } from './MenuPanel.tsx';
 import { SectionIcon } from './SectionIcon.tsx';
 
 interface SiteHeaderProps {
@@ -24,16 +31,37 @@ export function SiteHeader({ address, bugHuntHref, account, hasPlan }: SiteHeade
         Debuggery
       </a>
       <nav className="site-header__nav" aria-label="Main">
-        {sections.map(({ id, name, href }) => (
-          <a
-            key={id}
-            href={id === 'bug-hunt' ? bugHuntHref : href}
-            aria-current={id === section ? 'true' : undefined}
-          >
+        <MenuPanel name="Practice" icon="practice" isCurrent={isPracticeSection(section)}>
+          {practiceSections.map(({ id, name, href, about }) => (
+            <li key={id}>
+              <a
+                href={id === 'bug-hunt' ? bugHuntHref : href}
+                aria-current={id === section ? 'true' : undefined}
+              >
+                <SectionIcon section={id} />
+                <span className="menu-panel__name">{name}</span>
+                <span className="menu-panel__about">{about}</span>
+              </a>
+            </li>
+          ))}
+        </MenuPanel>
+        {menuSections.map(({ id, name, href }) => (
+          <a key={id} href={href} aria-current={id === section ? 'true' : undefined}>
             <SectionIcon section={id} />
             {name}
           </a>
         ))}
+        <MenuPanel name="More" icon="more" isCurrent={false}>
+          <li>
+            <a href={supportHref(address)}>Support</a>
+          </li>
+          <li>
+            <a href={feedbackHref(address)}>Feedback</a>
+          </li>
+          <li>
+            <a href={privacyHref}>Privacy</a>
+          </li>
+        </MenuPanel>
       </nav>
       {hasPlan && address !== interviewPlanHref && (
         <a className="site-header__plan" href={interviewPlanHref}>

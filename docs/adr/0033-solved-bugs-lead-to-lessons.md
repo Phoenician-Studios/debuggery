@@ -1,6 +1,6 @@
 # 0033: A solved bug leads to its lesson, and a lesson leads to a bug
 
-Status: Accepted (2026-12-24)
+Status: Accepted (2026-12-24), point 3 replaced by [0061](0061-every-finished-page-has-a-next-step.md)
 
 ## Context
 

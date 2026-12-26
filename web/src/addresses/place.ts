@@ -1,7 +1,8 @@
 import type { LoadingShape } from '../Loading.tsx';
 import type { Route } from './route.ts';
 
-export type SectionId = 'bug-hunt' | 'incidents' | 'labs' | 'learn' | 'progress';
+export type SectionId =
+  'bug-hunt' | 'incidents' | 'reviews' | 'problems' | 'labs' | 'learn' | 'interviews' | 'progress';
 
 export interface Place {
   /** The section to mark in the menu. The home page and the pages about the site have none. */
@@ -18,8 +19,8 @@ const places: Readonly<Record<Route['screen'], Place>> = {
   admin: { section: null, shape: 'article' },
   'admin-feedback': { section: null, shape: 'article' },
   'admin-support': { section: null, shape: 'article' },
-  reviews: { section: 'bug-hunt', shape: 'list' },
-  review: { section: 'bug-hunt', shape: 'workspace' },
+  reviews: { section: 'reviews', shape: 'list' },
+  review: { section: 'reviews', shape: 'workspace' },
   incidents: { section: 'incidents', shape: 'list' },
   incident: { section: 'incidents', shape: 'workspace' },
   labs: { section: 'labs', shape: 'list' },
@@ -29,12 +30,12 @@ const places: Readonly<Record<Route['screen'], Place>> = {
   lesson: { section: 'learn', shape: 'article' },
   topics: { section: 'learn', shape: 'article' },
   topic: { section: 'learn', shape: 'article' },
-  problems: { section: 'learn', shape: 'list' },
-  problem: { section: 'learn', shape: 'workspace' },
-  'interview-practice': { section: 'learn', shape: 'list' },
-  'interview-plan': { section: 'learn', shape: 'list' },
-  question: { section: 'learn', shape: 'article' },
-  interview: { section: 'learn', shape: 'article' },
+  problems: { section: 'problems', shape: 'list' },
+  problem: { section: 'problems', shape: 'workspace' },
+  'interview-practice': { section: 'interviews', shape: 'list' },
+  'interview-plan': { section: 'interviews', shape: 'list' },
+  question: { section: 'interviews', shape: 'article' },
+  interview: { section: 'interviews', shape: 'article' },
   progress: { section: 'progress', shape: 'list' },
   account: { section: null, shape: 'article' },
   privacy: { section: null, shape: 'article' },

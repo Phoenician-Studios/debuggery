@@ -14,7 +14,7 @@ for (const width of [320, 1280]) {
     const release = await holdScripts(page);
     await page.goto(problem, { waitUntil: 'commit' });
     await expect(statement(page)).toBeVisible();
-    await expect(page.getByRole('button')).toHaveCount(0);
+    await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
     await stylesAndFonts(page);
     await expectNoSidewaysScroll(page);
     const before = await layout(page);
