@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { BestScores } from '../bug-hunt/progress.ts';
+import type { BestScores, ClearableStore } from '../bug-hunt/progress.ts';
 import { levelHref, openAddress, universeHref } from '../bug-hunt/useHashRoute.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import { usePageTitle } from '../pageTitle.ts';
@@ -30,7 +30,9 @@ interface GalaxyScreenProps {
   onIgnite: () => void;
   /** Called when the camera has flown into a star, right before its Level opens. */
   onLand: (levelId: string) => void;
-  hasProgress: boolean;
+  /** Where the player's progress is kept, for the reset in the list. */
+  store: ClearableStore;
+  /** Called once a reset has cleared the store. */
   onReset: () => void;
 }
 
@@ -42,7 +44,7 @@ export function GalaxyScreen({
   newlyLitLevelId,
   onIgnite,
   onLand,
-  hasProgress,
+  store,
   onReset,
 }: GalaxyScreenProps) {
   const hasMotion = !useReducedMotion();
@@ -163,7 +165,7 @@ export function GalaxyScreen({
             bestScores={bestScores}
             next={nextLevel}
             links={links}
-            hasProgress={hasProgress}
+            store={store}
             onReset={onReset}
           />
         )}

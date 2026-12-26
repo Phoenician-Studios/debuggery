@@ -36,10 +36,6 @@ export function saveDraft(store: KeyValueStore, review: Review, draft: Draft): v
   saveAll(store, { ...loadAll(store), [review.id]: saved });
 }
 
-export function forgetReviews(store: KeyValueStore): void {
-  saveAll(store, {});
-}
-
 /** The reviews with something in them, sent or not. */
 export function startedReviewIds(store: KeyValueStore): string[] {
   return Object.entries(loadAll(store)).flatMap(([id, value]) => {
