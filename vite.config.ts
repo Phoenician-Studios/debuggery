@@ -40,8 +40,8 @@ export default defineConfig({
     reviewSummaries(import.meta.dirname),
     wholeProblems(),
     progressCatalogFile(import.meta.dirname),
-    // Cloudflare sets this while it builds.
-    siteVersionTag(process.env.WORKERS_CI_COMMIT_SHA),
+    // CI sets the first for a release. Cloudflare sets the second while it builds the dev site.
+    siteVersionTag(process.env.SITE_COMMIT ?? process.env.WORKERS_CI_COMMIT_SHA),
   ],
   // Problems and lessons live beside web/, and the dev server only reads its root by default.
   server: { fs: { allow: ['..'] } },

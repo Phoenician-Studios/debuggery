@@ -7,7 +7,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0001](0001-levels-run-in-ci-not-the-browser.md)              | Levels run in CI, not in the player's browser                                    | Accepted                                         |
 | [0002](0002-quick-mode-and-workbench.md)                      | Every Level is playable in Quick mode and the Workbench                          | Accepted                                         |
 | [0003](0003-levels-live-on-a-galaxy-map.md)                   | Levels live on a galaxy map                                                      | Accepted, lock replaced by 0026                  |
-| [0004](0004-dev-site-and-a-production-branch.md)              | `main` goes to a dev site, and a `production` branch goes to players             | Accepted                                         |
+| [0004](0004-dev-site-and-a-production-branch.md)              | `main` goes to a dev site, and a `production` branch goes to players             | Accepted, `production` branch replaced by 0065   |
 | [0005](0005-player-code-runs-in-the-browser.md)               | Code the player writes runs in their own browser                                 | Accepted                                         |
 | [0006](0006-players-save-progress-with-github.md)             | Players can sign in with GitHub to save their progress                           | Accepted, extended by 0043, 0054 and 0055        |
 | [0007](0007-other-languages-in-lessons-run-in-ci.md)          | Lessons in other languages show code that CI ran                                 | Accepted                                         |
@@ -63,3 +63,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0057](0057-an-email-says-that-messages-arrived.md)           | An email says that messages have arrived                                         | Accepted                                         |
 | [0060](0060-the-menu-follows-what-you-came-to-do.md)          | The menu follows what a visitor came to do                                       | Accepted                                         |
 | [0061](0061-every-finished-page-has-a-next-step.md)           | Every finished page has a next step                                              | Accepted                                         |
+| [0065](0065-main-releases-itself.md)                          | `main` releases itself, and a check runs once for the same files                 | Accepted                                         |
