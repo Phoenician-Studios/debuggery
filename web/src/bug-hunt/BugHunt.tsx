@@ -24,6 +24,7 @@ import {
 import { offersScore } from './scoredChoice.ts';
 import { useIsScored } from './useIsScored.ts';
 import { levelHref, levelListHref, universeHref } from '../addresses/hrefs.ts';
+import { placeOf } from '../addresses/place.ts';
 import type { Route } from '../addresses/route.ts';
 
 const LevelListScreen = lazy(() =>
@@ -89,7 +90,7 @@ export function BugHunt({
   if (route.screen === 'list') {
     return (
       <LoadBoundary>
-        <Suspense fallback={<Loading shape="list" />}>
+        <Suspense fallback={<Loading {...placeOf(route).loading} />}>
           <LevelListScreen
             chart={chart}
             bestScores={bestScores}

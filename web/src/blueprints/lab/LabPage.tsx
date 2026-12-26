@@ -8,7 +8,7 @@ import { Step } from '../../system-design/StepSection.tsx';
 import { useControlStyle, useIsTakenOver } from '../../useIsTakenOver.ts';
 import { Workspace } from '../../workspace/Workspace.tsx';
 import { nextInList } from '../../next-step/nextInList.ts';
-import { NextStep } from '../../next-step/NextStep.tsx';
+import { LateNextStep, useNextStepAhead } from '../../next-step/LateNextStep.tsx';
 import { blueprints, pageKind } from '../catalog.ts';
 import { loadSolvedBlueprints, saveSolvedBlueprint } from '../solved.ts';
 import { Brief } from './Brief.tsx';
@@ -49,6 +49,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
   const { summary, format, rushes, clockTime } = lab;
   const { EstimateForm, DesignForm, EstimateCheck, SystemDiagram, Evidence, Walkthrough } = lab;
   const headingRef = usePageHeading(pageKind);
+  useNextStepAhead();
   const isTakenOver = useIsTakenOver();
   const controlStyle = useControlStyle();
   const [saved, dispatch] = useReducer(
@@ -284,7 +285,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
         {solved && (
           <>
             <Walkthrough />
-            <NextStep
+            <LateNextStep
               store={store}
               currentId={`lab:${summary.id}`}
               inList={next && { label: `Next lab: ${next.title}`, href: blueprintHref(next.id) }}

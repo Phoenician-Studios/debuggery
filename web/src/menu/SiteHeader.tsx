@@ -18,9 +18,9 @@ interface SiteHeaderProps {
 
 /** The logo, the menu and the player's account. On a phone the menu is a bar at the bottom of the screen. */
 export function SiteHeader({ address, bugHuntHref, account, hasPlan }: SiteHeaderProps) {
-  const { section, shape } = placeOf(routeAt(address));
+  const { section, loading } = placeOf(routeAt(address));
   return (
-    <header className="site-header" data-workspace={shape === 'workspace'}>
+    <header className="site-header" data-workspace={loading.shape === 'workspace'}>
       <a className="site-header__name" href={homeHref}>
         Debuggery
       </a>

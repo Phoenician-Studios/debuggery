@@ -39,15 +39,15 @@ describe('LevelPage', () => {
   it('says the Level is loading, then opens it', async () => {
     const { container } = renderLevel();
     expect(screen.getByText('Loading…')).toBeInTheDocument();
-    const heading = await screen.findByRole('heading', { name: level.title });
-    await waitFor(() => expect(heading).toHaveFocus());
+    expect(screen.getByRole('heading', { name: level.title })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole('heading', { name: level.title })).toHaveFocus());
     expect(container.querySelector('.code-file .syntax-keyword')).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
   it('says what to do and what a mistake costs, then shows the bug beside the fixes', async () => {
     const { container } = renderLevel();
-    await screen.findByRole('heading', { name: level.title });
+    await screen.findByText('Which line has the bug?');
     const currentStep = () => container.querySelector('[aria-current="step"]');
     expect(currentStep()).toHaveTextContent(/^Find the line with the bug.*Inspect.*10 points/);
     expect(screen.getByText(/A wrong line costs 15 points/)).toBeInTheDocument();

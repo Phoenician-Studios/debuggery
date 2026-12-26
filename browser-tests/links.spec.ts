@@ -5,7 +5,7 @@ import { test } from './site.ts';
 async function follow(page: Page, name: string | RegExp, address: string | RegExp): Promise<void> {
   await page.getByRole('main').getByRole('link', { name }).first().click();
   await expect(page).toHaveURL(address);
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
 }
 
 test('follows links between pages without loading the site again', async ({ page }) => {
