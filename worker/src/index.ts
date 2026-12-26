@@ -1,9 +1,9 @@
 import { adminPath, isAdminPath, requireAdmin } from './adminGate.ts';
-import { cleanUp } from './cleanUp.ts';
 import type { Env } from './env.ts';
 import { HandledError } from './handledError.ts';
 import { describeError, logRequest } from './requestLog.ts';
 import { matchRoute, type Match } from './routes.ts';
+import { jobFor } from './schedule.ts';
 
 interface Outcome {
   route: string;
@@ -51,7 +51,7 @@ function failure(status: number, code: string): Response {
   return Response.json({ error: code }, { status });
 }
 
-/** Everything under `/api`, and the daily clean-up. Pages and assets don't run any of this. */
+/** Everything under `/api`, and what runs on a schedule. Pages and assets don't run any of this. */
 export default {
   async fetch(request, env) {
     const startedAt = Date.now();
@@ -71,12 +71,11 @@ export default {
     return response;
   },
 
-  /** Runs once a day, on the schedule in wrangler.jsonc. */
-  async scheduled({ scheduledTime }, env) {
+  async scheduled({ cron, scheduledTime }, env) {
     const startedAt = Date.now();
-    const event = 'clean-up';
+    const { event, run } = jobFor(cron);
     try {
-      const result = await cleanUp(env.DB, new Date(scheduledTime));
+      const result = await run(env, new Date(scheduledTime));
       console.log(JSON.stringify({ event, ...result, durationMs: Date.now() - startedAt }));
     } catch (error) {
       console.error(JSON.stringify({ event, error: describeError(error) }));

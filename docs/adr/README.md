@@ -17,12 +17,12 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0011](0011-cloudflare-counts-visits.md)                      | Cloudflare counts visits                                                         | Accepted                                         |
 | [0012](0012-players-write-their-own-fix.md)                   | Players write their own fix on JavaScript and TypeScript Levels                  | Proposed                                         |
 | [0013](0013-production-incidents.md)                          | Production incidents are recorded like Levels, and stay off the path to a Galaxy | Proposed                                         |
-| [0014](0014-a-home-page-before-the-map.md)                    | A home page before the map                                                       | Accepted, returning players replaced by 0058     |
+| [0014](0014-a-home-page-before-the-map.md)                    | A home page before the map                                                       | Accepted, returning players replaced by 0062     |
 | [0015](0015-learn-shows-how-deep-each-part-goes.md)           | Learn shows how deep each part goes                                              | Accepted                                         |
 | [0016](0016-blueprints-play-a-design-in-the-browser.md)       | Blueprints play a design in the player's browser                                 | Proposed                                         |
 | [0017](0017-a-map-to-explore-and-a-place-to-work.md)          | A map to explore, and a place to work                                            | Accepted                                         |
-| [0018](0018-five-sections.md)                                 | Five sections in the menu                                                        | Accepted, menu replaced by 0057                  |
-| [0019](0019-the-home-page-shows-the-work.md)                  | The home page shows the work                                                     | Accepted, contents replaced by 0058              |
+| [0018](0018-five-sections.md)                                 | Five sections in the menu                                                        | Accepted, menu replaced by 0060                  |
+| [0019](0019-the-home-page-shows-the-work.md)                  | The home page shows the work                                                     | Accepted, contents replaced by 0062              |
 | [0020](0020-follow-a-name-through-an-incident.md)             | Players follow a name through an incident, and the page never says what matters  | Accepted                                         |
 | [0021](0021-an-unfinished-incident-stays-in-the-browser.md)   | An unfinished incident stays in the browser, as what the player did              | Accepted                                         |
 | [0022](0022-bug-hunt-as-a-list.md)                            | Bug Hunt is a map and a list                                                     | Accepted                                         |
@@ -60,5 +60,6 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0054](0054-players-choose-a-name-and-an-avatar.md)           | Players choose a name and one of our avatars                                     | Accepted                                         |
 | [0055](0055-admin-shows-totals.md)                            | Admin shows totals, never one player                                             | Accepted                                         |
 | [0056](0056-admins-read-feedback-on-the-site.md)              | Admins read feedback on the site                                                 | Accepted                                         |
-| [0057](0057-the-menu-follows-what-you-came-to-do.md)          | The menu follows what a visitor came to do                                       | Accepted                                         |
-| [0058](0058-the-home-page-has-one-first-step.md)              | The home page has one first step                                                 | Accepted                                         |
+| [0057](0057-an-email-says-that-messages-arrived.md)           | An email says that messages have arrived                                         | Accepted                                         |
+| [0060](0060-the-menu-follows-what-you-came-to-do.md)          | The menu follows what a visitor came to do                                       | Accepted                                         |
+| [0062](0062-the-home-page-has-one-first-step.md)              | The home page has one first step                                                 | Accepted                                         |

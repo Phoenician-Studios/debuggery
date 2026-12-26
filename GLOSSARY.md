@@ -14,6 +14,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Feedback**: what a visitor sends us about the site from the feedback form. If there's something to do about it, it becomes a ticket. An Admin marks a message as handled once it's been dealt with. _Avoid:_ Bug report (that's part of a Level), review, contact form.
 
+**Inbox notice**: the email that tells the owner how many new messages are waiting in admin, at most once an hour. It never says what's in them ([0057](docs/adr/0057-an-email-says-that-messages-arrived.md)). _Avoid:_ alert (an Incident opens with one), notification, digest.
+
 **Admin**: an account that can open the site's own pages at `#/admin`, because it's on the list in the site's settings ([0053](docs/adr/0053-only-listed-accounts-open-admin.md)). The pages are called admin too. _Avoid:_ owner, superuser, moderator.
 
 **Play**: one start or one solve of a Level, Incident, Code review, Problem or lab, counted once per browser. We keep daily totals and nothing about who. _Avoid:_ event, session, conversion.

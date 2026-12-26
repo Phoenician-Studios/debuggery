@@ -26,7 +26,10 @@ afterEach(() => {
 });
 
 const runCleanUp = () =>
-  worker.scheduled({ scheduledTime: now.getTime(), cron: '', noRetry: () => undefined }, env);
+  worker.scheduled(
+    { scheduledTime: now.getTime(), cron: '17 9 * * *', noRetry: () => undefined },
+    env,
+  );
 
 it('deletes players unused for two years, with their progress, and old sessions', async () => {
   await signIn(1, '2027-03-10T03:59:00Z');

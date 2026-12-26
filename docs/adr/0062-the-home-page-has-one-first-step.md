@@ -1,4 +1,4 @@
-# 0058: The home page has one first step
+# 0062: The home page has one first step
 
 Status: Accepted (2026-12-26)
 
@@ -20,7 +20,7 @@ The two previews lower down also gave something away. The log lines of one order
 4. The browser remembers the one bug, incident, code review, problem, lab, interview or lesson that was open last, and nothing older. It has no date, it isn't sent to the account, and a reset deletes it.
 5. Having only opened a lesson doesn't make somebody a returning player. A search engine may have brought them, and they still don't know what the site is.
 6. Being signed in changes only the greeting, which has the player's name.
-7. Below that is one list of the sections, in the menu's order ([0057](0057-the-menu-follows-what-you-came-to-do.md)). Each has the title of one thing in it, because titles describe a symptom or a task and never the cause. There are no previews.
+7. Below that is one list of the sections, in the menu's order ([0060](0060-the-menu-follows-what-you-came-to-do.md)). Each has the title of one thing in it, because titles describe a symptom or a task and never the cause. There are no previews.
 
 Two simpler tops were compared. With only the tiny bug, there was no button to say where to start. With only the button, nothing on the page could be tried. This has both, and the button is the only cream thing on the screen until the tiny bug is solved.
 
