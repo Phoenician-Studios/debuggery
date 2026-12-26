@@ -1,11 +1,11 @@
 import { expect } from '@playwright/test';
 import { expectNoAxeViolations, expectNoSidewaysScroll, test } from './site.ts';
 
-test('goes from one problem to the next and back, and straight to another', async ({ page }) => {
-  await page.goto('/#/problems');
-  const links = page.getByRole('main').getByRole('listitem').getByRole('link');
+test('goes from one bug to the next and back, and straight to another', async ({ page }) => {
+  await page.goto('/#/bugs');
+  const links = page.locator('.level-list__rows').getByRole('link');
   await expect(links.first()).toBeVisible();
-  const titles = await links.locator('.practice-card__title').allTextContents();
+  const titles = await links.locator('.level-row__title').allTextContents();
   const [first = '', second = ''] = titles;
   const last = titles.at(-1) ?? '';
   const heading = (name: string) => page.getByRole('heading', { level: 1, name });
@@ -28,7 +28,7 @@ test('goes from one problem to the next and back, and straight to another', asyn
 
   const place = page.getByRole('button', { name: /show the list$/ });
   await place.click();
-  const list = page.getByRole('dialog', { name: 'All problems' });
+  const list = page.getByRole('dialog', { name: 'All bugs' });
   await expect(list.getByRole('link', { name: first })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(list).toBeHidden();
@@ -39,6 +39,23 @@ test('goes from one problem to the next and back, and straight to another', asyn
   await expect(heading(last)).toBeFocused();
   await expect(list).toBeHidden();
   await expect(page.getByRole('link', { name: 'Next', exact: true })).toBeDisabled();
+});
+
+test('goes from one Problem to the next, which is a page of its own', async ({ page }) => {
+  await page.goto('/problems/mailing-batches');
+  const next = page.getByRole('link', { name: 'Next: ' });
+  const nextLeft = (await next.boundingBox())?.x;
+  const title = (await next.getAttribute('aria-label'))?.replace('Next: ', '');
+  await next.click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title ?? '');
+  expect((await next.boundingBox())?.x).toBe(nextLeft);
+
+  await page.getByRole('button', { name: /show the list$/ }).click();
+  const list = page.getByRole('dialog', { name: 'All problems' });
+  await list.getByRole('link', { name: 'Do the setup only once' }).click();
+  await expect(page).toHaveURL(/\/problems\/connect-once$/);
+  await page.goBack();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(title ?? '');
 });
 
 // axe takes a link that's scrolled out of sight for a broken skip link, so this list has to be short.
