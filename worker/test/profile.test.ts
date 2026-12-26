@@ -41,24 +41,24 @@ describe('POST /api/account/profile', () => {
     const phone = await signInAsMira();
     const laptop = await signInAsMira();
 
-    const response = await save(phone, { chosenName: 'Mira', avatar: 'square' });
+    const response = await save(phone, { chosenName: 'Mira', avatar: 'bee' });
 
     expect(response.status).toBe(204);
     for (const token of [phone, laptop]) {
       expect(await playerFor(token)).toMatchObject({
         username: 'mira-dev',
         chosenName: 'Mira',
-        avatar: 'square',
+        avatar: 'bee',
       });
     }
   });
 
   it('gives players the default once the avatar they picked is gone from the set', async () => {
     const token = await signInAsMira();
-    await save(token, { chosenName: 'Mira', avatar: 'square' });
+    await save(token, { chosenName: 'Mira', avatar: 'bee' });
     await env.DB.exec("UPDATE players SET avatar = 'an-old-one'");
 
-    expect(await playerFor(token)).toMatchObject({ chosenName: 'Mira', avatar: 'circle' });
+    expect(await playerFor(token)).toMatchObject({ chosenName: 'Mira', avatar: 'ladybug' });
   });
 
   it.each([
@@ -71,7 +71,7 @@ describe('POST /api/account/profile', () => {
     ['one character', 'M', 'M'],
   ])('takes a name with %s', async (_, chosenName, saved) => {
     const token = await signInAsMira();
-    expect((await save(token, { chosenName, avatar: 'circle' })).status).toBe(204);
+    expect((await save(token, { chosenName, avatar: 'ladybug' })).status).toBe(204);
     expect(await playerFor(token)).toMatchObject({ chosenName: saved });
   });
 
@@ -91,33 +91,33 @@ describe('POST /api/account/profile', () => {
     ['no avatar', { avatar: undefined }],
   ])('refuses %s, and keeps what was saved', async (_, bad) => {
     const token = await signInAsMira();
-    await save(token, { chosenName: 'Mira', avatar: 'square' });
+    await save(token, { chosenName: 'Mira', avatar: 'bee' });
 
-    const response = await save(token, { chosenName: 'Other', avatar: 'circle', ...bad });
+    const response = await save(token, { chosenName: 'Other', avatar: 'ladybug', ...bad });
 
     expect(response.status).toBe(400);
-    expect(await playerFor(token)).toMatchObject({ chosenName: 'Mira', avatar: 'square' });
+    expect(await playerFor(token)).toMatchObject({ chosenName: 'Mira', avatar: 'bee' });
   });
 
   it('goes back to the account’s own name when the player clears theirs', async () => {
     const token = await signInAsMira();
-    await save(token, { chosenName: 'Mira', avatar: 'square' });
-    await save(token, { chosenName: null, avatar: 'square' });
+    await save(token, { chosenName: 'Mira', avatar: 'bee' });
+    await save(token, { chosenName: null, avatar: 'bee' });
 
     expect(await playerFor(token)).toMatchObject({
       username: 'mira-dev',
       chosenName: null,
-      avatar: 'square',
+      avatar: 'bee',
     });
   });
 
   it('keeps both when the player signs in again, even with a new username', async () => {
-    await save(await signInAsMira(), { chosenName: 'Mira', avatar: 'square' });
+    await save(await signInAsMira(), { chosenName: 'Mira', avatar: 'bee' });
 
     expect(await playerFor(await signInAsMira('mira-renamed'))).toMatchObject({
       username: 'mira-renamed',
       chosenName: 'Mira',
-      avatar: 'square',
+      avatar: 'bee',
     });
   });
 
@@ -128,25 +128,25 @@ describe('POST /api/account/profile', () => {
       { provider: 'google', id: '110169484474386276334', username: 'Sam' },
       new Date(),
     );
-    await save(mira, { chosenName: 'Mira', avatar: 'square' });
+    await save(mira, { chosenName: 'Mira', avatar: 'bee' });
 
-    expect(await playerFor(sam)).toMatchObject({ chosenName: null, avatar: 'circle' });
+    expect(await playerFor(sam)).toMatchObject({ chosenName: null, avatar: 'ladybug' });
   });
 
   it('deletes both with the account', async () => {
     const token = await signInAsMira();
-    await save(token, { chosenName: 'Mira', avatar: 'square' });
+    await save(token, { chosenName: 'Mira', avatar: 'bee' });
     await post('/api/account/delete', token);
 
     expect(await playerFor(await signInAsMira())).toMatchObject({
       chosenName: null,
-      avatar: 'circle',
+      avatar: 'ladybug',
     });
   });
 
   it('needs a live session, and a request from the site itself', async () => {
     const token = await signInAsMira();
-    const profile = { chosenName: 'Mira', avatar: 'square' };
+    const profile = { chosenName: 'Mira', avatar: 'bee' };
 
     expect((await save('from-somewhere-else', profile)).status).toBe(401);
     const planted = await post('/api/account/profile', token, profile, 'https://elsewhere.test');

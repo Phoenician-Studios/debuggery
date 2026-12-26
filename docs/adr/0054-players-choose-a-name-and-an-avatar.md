@@ -33,4 +33,5 @@ They're deleted with the account, like everything else in 0006.
 - A chosen name is text that a player wrote, the first we keep with an account. It never goes in the logs.
 - Nobody checks names for bad words, because nobody else sees them. If profiles become public or names appear beside other players', that needs a new decision first.
 - Both columns can be empty, so the release before this one works with the new database and we can roll back.
-- To add an avatar, add its file, its id in `shared/profile.ts` and its name in `NameAndAvatarForm.tsx`. The first four are plain shapes that stand in until the real ones are drawn.
+- To add an avatar, add its file, its id in `shared/profile.ts` and its name in `NameAndAvatarForm.tsx`.
+- The set is twelve cartoon bugs, to go with the site's name. They were drawn for Debuggery as SVG, so no license applies and each one is a small file. Each has its own outline and its own background color, because the header shows them 24 pixels wide. The ladybug is the default.

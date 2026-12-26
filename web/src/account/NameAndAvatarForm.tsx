@@ -13,10 +13,18 @@ import type { Player } from './session.ts';
 
 /** For screen readers, which can't see the pictures, and for everybody to tell them apart by. */
 const avatarNames: Record<AvatarId, string> = {
-  circle: 'Circle',
-  square: 'Square',
-  triangle: 'Triangle',
-  diamond: 'Diamond',
+  ladybug: 'Ladybug',
+  bee: 'Bee',
+  beetle: 'Beetle',
+  butterfly: 'Butterfly',
+  caterpillar: 'Caterpillar',
+  mantis: 'Mantis',
+  moth: 'Moth',
+  firefly: 'Firefly',
+  dragonfly: 'Dragonfly',
+  ant: 'Ant',
+  fly: 'Fly',
+  spider: 'Spider',
 };
 
 interface NameAndAvatarFormProps {

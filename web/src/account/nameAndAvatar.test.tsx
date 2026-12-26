@@ -25,7 +25,7 @@ afterEach(() => {
   goTo('');
 });
 
-const notChosen: Profile = { chosenName: null, avatar: 'circle' };
+const notChosen: Profile = { chosenName: null, avatar: 'ladybug' };
 
 /**
  * The site at an address, for a player whose account has this name and avatar. Saving others gets
@@ -59,7 +59,7 @@ const avatarIn = (element: HTMLElement) => element.querySelector('img')?.getAttr
 
 describe('the header', () => {
   it.each([
-    ['the name and avatar the player chose', { chosenName: 'Mira', avatar: 'square' }, 'Mira'],
+    ['the name and avatar the player chose', { chosenName: 'Mira', avatar: 'bee' }, 'Mira'],
     ['the name from GitHub until they choose one', notChosen, 'mira-dev'],
   ])('shows %s', async (_, profile, name) => {
     const { container } = openSite(learnHref, profile);
@@ -83,16 +83,16 @@ describe('the form on the Account page', () => {
   it('saves a name and an avatar, and the header shows them', async () => {
     const { container, saved } = openSite(accountHref, notChosen);
     expect(await nameField()).toHaveValue('');
-    expect(avatarChoice('Circle')).toBeChecked();
+    expect(avatarChoice('Ladybug')).toBeChecked();
     await expectNoAxeViolations(container);
 
     await userEvent.type(await nameField(), ' Mira ');
-    await userEvent.click(avatarChoice('Square'));
+    await userEvent.click(avatarChoice('Bee'));
     await save();
 
     const button = await nameInHeader('Mira');
-    expect(avatarIn(button)).toBe('/avatars/square.svg');
-    expect(saved).toEqual([{ chosenName: 'Mira', avatar: 'square' }]);
+    expect(avatarIn(button)).toBe('/avatars/bee.svg');
+    expect(saved).toEqual([{ chosenName: 'Mira', avatar: 'bee' }]);
     expect(await nameField()).toHaveValue('Mira');
     const message = screen.getByText('Your name and avatar are saved.');
     expect(message).toHaveFocus();
@@ -104,7 +104,7 @@ describe('the form on the Account page', () => {
     ['nothing', ''],
     ['only spaces', '   '],
   ])('goes back to the name from GitHub for %s', async (_, typed) => {
-    const { saved } = openSite(accountHref, { chosenName: 'Mira', avatar: 'square' });
+    const { saved } = openSite(accountHref, { chosenName: 'Mira', avatar: 'bee' });
     const field = await nameField();
     expect(field).toHaveValue('Mira');
     expect(field).toHaveAccessibleDescription(
@@ -115,7 +115,7 @@ describe('the form on the Account page', () => {
     await save();
 
     expect(await nameInHeader('mira-dev')).toBeInTheDocument();
-    expect(saved).toEqual([{ chosenName: null, avatar: 'square' }]);
+    expect(saved).toEqual([{ chosenName: null, avatar: 'bee' }]);
   });
 
   it('says when a name is too long, and sends nothing until it’s shorter', async () => {
@@ -139,14 +139,14 @@ describe('the form on the Account page', () => {
   });
 
   it('keeps what was typed when saving fails', async () => {
-    const { container } = openSite(accountHref, { chosenName: 'Mira', avatar: 'square' }, 503);
+    const { container } = openSite(accountHref, { chosenName: 'Mira', avatar: 'bee' }, 503);
     await userEvent.type(await nameField(), '-Lou');
-    await userEvent.click(avatarChoice('Diamond'));
+    await userEvent.click(avatarChoice('Mantis'));
     await save();
 
     expect(await screen.findByText(/^We couldn’t save your name and avatar\./)).toHaveFocus();
     expect(await nameField()).toHaveValue('Mira-Lou');
-    expect(avatarChoice('Diamond')).toBeChecked();
+    expect(avatarChoice('Mantis')).toBeChecked();
     expect(await nameInHeader('Mira')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Save' })).toBeEnabled();
     await expectNoAxeViolations(container);
