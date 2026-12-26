@@ -16,6 +16,22 @@
   }
 }
 
+/* The code needs the width, so the list of pages stays folded until both margins have room. */
+@media (78rem <= width < 88rem) {
+  .topic .track-nav {
+    position: static;
+    float: none;
+    width: auto;
+    margin: 0.25rem 0 0;
+  }
+}
+
+@media (min-width: 88rem) {
+  .lesson.topic {
+    margin-left: max(16rem, (100% - 59rem) / 2);
+  }
+}
+
 .topic :is(.prose, .cost-table) {
   max-width: 44rem;
 }

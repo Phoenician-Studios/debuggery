@@ -11,6 +11,8 @@ import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { StepPlayer } from '../steps/StepPlayer.tsx';
+import { TrackNav } from '../track-nav/TrackNav.tsx';
+import { topicPages } from '../track-nav/trackPages.ts';
 import { topics } from './catalog.ts';
 import { CostTable } from './CostTable.tsx';
 import { drawings } from './drawings/drawings.ts';
@@ -64,6 +66,12 @@ export default function TopicScreen({
       <a className="back-link" href={topicsHref(subject.id, language)}>
         ← {subject.title}
       </a>
+      <TrackNav
+        track={topicPages(subject, language)}
+        currentId={topic.id}
+        headingRef={headingRef}
+        roomFrom="88rem"
+      />
       <h1 ref={headingRef} tabIndex={-1}>
         {topic.title}
       </h1>
