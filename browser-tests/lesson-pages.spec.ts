@@ -211,3 +211,28 @@ test('changes and runs an example on the lesson’s own page', async ({ page }) 
   await expect(example.getByText('Your run prints')).toBeVisible();
   await expect(example.getByRole('status')).toContainText('42');
 });
+
+test.describe('in a narrow window with a mouse', () => {
+  // A touch screen doesn't show the note about the keyboard.
+  test.use({ viewport: { width: 390, height: 800 }, isMobile: false, hasTouch: false });
+
+  test('shows the whole note under an editor, and holds still when it arrives', async ({
+    page,
+  }) => {
+    const release = await holdScripts(page);
+    await page.goto('/lessons/references', { waitUntil: 'commit' });
+    await expect(page.getByRole('contentinfo')).toBeVisible();
+    await stylesAndFonts(page);
+    const before = await layout(page);
+
+    release();
+    const example = page.getByRole('region', { name: 'Example 1' });
+    await expect(example.getByRole('textbox', { name: 'Example 1, code' })).toBeVisible();
+    await expect(page.getByText('The editor is still loading')).toHaveCount(0);
+    expect(await layout(page)).toEqual(before);
+    const cutOff = await example
+      .locator('.editor-place')
+      .evaluate(({ scrollHeight, clientHeight }) => scrollHeight - clientHeight);
+    expect(cutOff).toBe(0);
+  });
+});

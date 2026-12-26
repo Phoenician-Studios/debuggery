@@ -4,6 +4,7 @@ import { CodeViewer } from '../code/CodeViewer.tsx';
 import { FileTab } from '../code/FileTab.tsx';
 import { useIsTakenOver } from '../useIsTakenOver.ts';
 import type { CodeEditor, CodeEditorProps } from './CodeEditor.tsx';
+import { editorKeys } from './editorKeys.ts';
 
 type LoadEditor = () => Promise<{ CodeEditor: typeof CodeEditor }>;
 
@@ -84,10 +85,19 @@ export function EditorWhenLoaded({
               The editor didn’t load, so you can’t change this code. You can still run it.
             </p>
           ) : (
-            // It isn't true of a page that the build wrote until the app is there.
-            <p className="editor__note" style={isTakenOver ? undefined : { visibility: 'hidden' }}>
-              The editor is still loading. You can already run this code.
-            </p>
+            <div className="editor__notes">
+              {/* It isn't true of a page that the build wrote until the app is there. */}
+              <p
+                className="editor__note"
+                style={isTakenOver ? undefined : { visibility: 'hidden' }}
+              >
+                The editor is still loading. You can already run this code.
+              </p>
+              {/* The editor's own note can take more lines, and it has to fit in the same room. */}
+              <p className="editor__note" style={{ visibility: 'hidden' }}>
+                {editorKeys}
+              </p>
+            </div>
           )}
         </div>
       )}
