@@ -21,6 +21,7 @@
     "test:browser:setup": "playwright install --with-deps chromium",
     "test:watch": "vitest",
     "site:check": "tsx tools/site/checkLive.ts",
+    "images:draw": "tsx tools/site-images/draw.ts",
     "deploy:production": "wrangler d1 migrations apply DB --remote --env=\"\" && wrangler deploy --env=\"\"",
     "deploy:dev": "wrangler d1 migrations apply DB --remote --env dev && wrangler deploy --env dev",
     "levels:record": "tsx tools/levels/record.ts",
