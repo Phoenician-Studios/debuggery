@@ -104,6 +104,34 @@ describe('who the player is', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('takes no changes while it saves, because they would be lost', async () => {
+    let failToSave = () => {};
+    const saving = new Promise<boolean>((resolve) => {
+      failToSave = () => resolve(false);
+    });
+    const { container } = render(
+      <ProfileScreen
+        store={inMemoryStore()}
+        account={{ ...signedIn, saveProfile: () => saving }}
+      />,
+    );
+    await userEvent.click(editButton());
+    const field = screen.getByRole('textbox', { name: 'Name' });
+    await userEvent.type(field, 'Mira');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+    await userEvent.type(field, '-Lou');
+    expect(field).toHaveValue('Mira');
+    screen.getAllByRole('radio').forEach((avatar) => expect(avatar).toBeDisabled());
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    await expectNoAxeViolations(container);
+
+    failToSave();
+    expect(await screen.findByText(/^We couldn’t save your name and avatar\./)).toHaveFocus();
+    await userEvent.type(field, '-Lou');
+    expect(field).toHaveValue('Mira-Lou');
+  });
+
   it('changes nothing on Cancel, and gives the focus back', async () => {
     const saveProfile = vi.fn(async () => true);
     const { container } = render(
