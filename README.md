@@ -327,7 +327,7 @@ The old code keeps running for a moment after a migration, and comes back if a r
 
 ### Knowing when the live site breaks
 
-`.github/workflows/live-site.yml` checks debuggery.io once an hour and after every release: the home page and its scripts load, the API can read its database, and the page names the commit at the head of `production`. After a release it also runs the browser tests against the site. It tries for ten minutes before it fails, so a slow deploy or one lost request doesn't raise an alarm.
+`.github/workflows/live-site.yml` checks debuggery.io after every release and every few hours in between (it asks for once an hour, and GitHub skips most of those runs): the home page and its scripts load, the API can read its database, and the page names the commit at the head of `production`. After a release it also runs the browser tests against the site. It tries for ten minutes before it fails, so a slow deploy or one lost request doesn't raise an alarm.
 
 A failed run makes GitHub email whoever last changed the workflow's schedule, or after a release, whoever merged it. That needs "Actions" switched on under [notification settings](https://github.com/settings/notifications). The run names what failed. GitHub stops the schedule when a public repo has had no activity for 60 days.
 
