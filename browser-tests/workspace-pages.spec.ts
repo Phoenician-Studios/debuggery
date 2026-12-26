@@ -9,6 +9,7 @@ const pages = [
   {
     kind: 'an incident',
     address: '/incidents/charged-twice',
+    oldAddress: '/#/incidents/charged-twice',
     title: 'A customer gets charged twice',
     list: { address: '/#/incidents', name: 'All incidents' },
     statement: /they all say they only pressed Pay once/,
@@ -26,6 +27,7 @@ const pages = [
   {
     kind: 'a code review',
     address: '/reviews/renew-a-loan',
+    oldAddress: '/#/reviews/renew-a-loan',
     title: 'Let members renew a loan online',
     list: { address: '/#/reviews', name: 'All code reviews' },
     statement: /lends drills and ladders/,
@@ -40,6 +42,23 @@ const pages = [
     },
     whatWasLeft: (page: Page) => page.getByText('“Where I left off”'),
     missing: 'There’s no code review called “nope”.',
+  },
+  {
+    kind: 'a lab',
+    address: '/labs/ticket-sale',
+    oldAddress: '/#/blueprints/ticket-sale',
+    title: 'Sell 1,500 tickets to 20,000 people',
+    list: { address: '/#/labs', name: 'All labs' },
+    statement: /the site stopped responding, and two people were sold the same seat/,
+    toSelect: (page: Page) => page.getByText(/two people were sold the same seat/),
+    fixed: '.workspace',
+    whenOpen: (page: Page) => page.getByRole('button', { name: 'Run the evening' }),
+    playSome: async (page: Page) => {
+      await page.getByRole('button', { name: 'Run the evening' }).click();
+      await expect(page.getByRole('heading', { name: /of \d targets met/ })).toBeVisible();
+    },
+    whatWasLeft: (page: Page) => page.getByRole('heading', { name: /of \d targets met/ }),
+    missing: 'There’s no lab called “nope”.',
   },
 ];
 
@@ -104,7 +123,7 @@ for (const { kind, address, title, list, statement, ...rest } of pages) {
 
     test('is where an old link leads, which Back skips', async ({ page }) => {
       await page.goto(list.address);
-      await page.goto(`/#${address}`);
+      await page.goto(rest.oldAddress);
       await expect(page).toHaveURL(new RegExp(`[^#]${address}$`));
       await expect(page.getByText(statement)).toBeVisible();
       await page.goBack();

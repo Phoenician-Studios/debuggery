@@ -23,7 +23,7 @@ export async function labPages(load: LoadModule): Promise<SitePage[]> {
       description: summary.about,
       modules: ['src/blueprints/openBuiltBlueprint.tsx'],
       answers: {
-        names: weakSpots.flatMap(namesOf),
+        names: weakSpots.flatMap(termsOf),
         neededWords: neededWords[address] ?? [],
         texts: [...weakSpots.map(({ finding }) => finding), ...passagesOf(Walkthrough)],
         code: '',
@@ -33,9 +33,9 @@ export async function labPages(load: LoadModule): Promise<SitePage[]> {
   });
 }
 
-/** What the player can guess, and what engineers call it. */
-function namesOf({ name, term }: WeakSpotWording): string[] {
-  return term ? [name, term.replace(/^an? /, '')] : [name];
+/** What engineers call a weak spot. Its plain name is one of the guesses, which the page shows. */
+function termsOf({ term }: WeakSpotWording): string[] {
+  return term ? [term.replace(/^an? /, '')] : [];
 }
 
 /** Each paragraph and point of a walkthrough, as text. */

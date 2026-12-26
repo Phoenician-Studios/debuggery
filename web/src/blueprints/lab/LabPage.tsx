@@ -175,13 +175,11 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
               Put your design through the {rushes.any}. See what gives way first, repair it, and
               look at what the repair costs.
             </p>
-            {isTakenOver && (
-              <GuessPicker
-                weakSpots={lab.weakSpots}
-                guess={guess}
-                onGuess={(next) => dispatch({ type: 'guess', guess: next })}
-              />
-            )}
+            <GuessPicker
+              weakSpots={lab.weakSpots}
+              guess={guess}
+              onGuess={(next) => dispatch({ type: 'guess', guess: next })}
+            />
           </Step>
         </fieldset>
       </div>

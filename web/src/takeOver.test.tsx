@@ -259,7 +259,7 @@ it('opens a lab with the first design, and then the way this player left it', as
   expect(screen.getByLabelText('How many')).toHaveValue(1);
   expect(screen.getByLabelText('How many')).toBeDisabled();
   expect(screen.getByRole('heading', { name: '1 server' })).toBeInTheDocument();
-  expect(screen.queryByText('What will break first?')).not.toBeInTheDocument();
+  expect(screen.getByLabelText('The servers')).not.toBeChecked();
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
 
   expect(await open('/labs/ticket-sale')).toEqual([]);
