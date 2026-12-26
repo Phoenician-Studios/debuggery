@@ -2,12 +2,14 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { copyFiles, copyTree } from '../levels/files.ts';
-import { RunnerError, type Runner, type RunResult } from '../levels/runners/types.ts';
+import { RunnerError, type Runner } from '../levels/runners/types.ts';
 import { hiddenTestPath, type RoundSpec } from './spec.ts';
 
 export interface TaskResult {
   taskId: string;
   passed: boolean;
+  /** False when the code never got as far as running a test, which fails the task too. */
+  loaded: boolean;
   output: string;
 }
 
@@ -36,8 +38,7 @@ export async function runTasks({
     try {
       for (const layer of layers) await copyTree(layer, scratch);
       await copyFiles(join(roundDir, 'hidden'), scratch, [hiddenTestPath(spec, task.id)]);
-      const { passed, output } = await runReportingBuildErrors(runner, scratch);
-      results.push({ taskId: task.id, passed, output });
+      results.push({ taskId: task.id, ...(await runReportingBuildErrors(runner, scratch)) });
     } finally {
       await rm(scratch, { recursive: true, force: true });
     }
@@ -46,11 +47,16 @@ export async function runTasks({
 }
 
 /** Code that doesn't load fails every task; it isn't a crash of the tool. */
-async function runReportingBuildErrors(runner: Runner, projectDir: string): Promise<RunResult> {
+async function runReportingBuildErrors(
+  runner: Runner,
+  projectDir: string,
+): Promise<Omit<TaskResult, 'taskId'>> {
   try {
-    return await runner.run(projectDir);
+    return { loaded: true, ...(await runner.run(projectDir)) };
   } catch (error) {
-    if (error instanceof RunnerError) return { passed: false, output: error.message };
+    if (error instanceof RunnerError) {
+      return { passed: false, loaded: false, output: error.message };
+    }
     throw error;
   }
 }

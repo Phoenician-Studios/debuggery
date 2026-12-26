@@ -151,7 +151,7 @@ The Workbench is the same bug as a real project, fixed in your own editor, the w
 
 A Round is a longer Workbench session, closer to an interview on a real codebase: a small app, a `BRIEF.md` with a few Bug reports and a feature to build, and about an hour. Start one the same way, `pnpm workbench start season-planner`, and run `pnpm workbench check season-planner` whenever you want to see which tasks are done. When everything passes, or you run `reveal`, it shows the reference solution with a note on each task.
 
-To write one, see [0009](docs/adr/0009-codebase-rounds-in-the-workbench.md) for the layout. `pnpm rounds:check` proves the shipped code fails every task, the reference solution passes them all, and each near-miss fails the task it's for.
+To write one, see [0009](docs/adr/0009-codebase-rounds-in-the-workbench.md) for the layout. `pnpm rounds:check` proves the shipped code fails every task, the reference solution passes them all, and each near-miss loads but fails the task it's for.
 
 ## Production incidents
 
