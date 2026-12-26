@@ -1,6 +1,7 @@
 import { expect, type Locator } from '@playwright/test';
 import { accuse, readIncident } from './incidents.ts';
 import { expectNoAxeViolations, expectNoSidewaysScroll, test } from './site.ts';
+import { stylesAndFonts } from './takingOver.ts';
 
 /** Playwright calls something visible even when something else is drawn over it. */
 async function isUncovered(locator: Locator): Promise<boolean> {
@@ -10,6 +11,14 @@ async function isUncovered(locator: Locator): Promise<boolean> {
       const drawn = document.elementFromPoint(left + 4, y);
       return drawn !== null && element.contains(drawn);
     });
+  });
+}
+
+/** Where something is on the page, however far the page has scrolled. */
+async function placeOnPage(locator: Locator): Promise<{ top: number; height: number }> {
+  return locator.evaluate((element) => {
+    const { top, height } = element.getBoundingClientRect();
+    return { top: Math.round(top + window.scrollY), height: Math.round(height) };
   });
 }
 
@@ -44,4 +53,31 @@ test('fits an Incident with long Java names on the screen, up to the explanation
   await expectNoSidewaysScroll(page);
   const cause = page.getByText(`The cause is on line ${fault.line} of ${fault.file}.`);
   expect(await cause.evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)).toBe(0);
+});
+
+test('names the columns of a table that are cut off, and shows them on a press', async ({
+  page,
+}) => {
+  await page.goto('/incidents/charged-twice');
+  await page.getByRole('tab', { name: 'Database' }).click();
+  await stylesAndFonts(page);
+  const table = page.getByRole('region', { name: 'charges' });
+  const chargedAt = table.getByRole('columnheader', { name: 'charged_at' });
+  // The charges are the last table, so the last button is theirs.
+  const button = page.getByRole('button', { name: /^(More columns|Back to)/ }).last();
+  await expect(button).toHaveText(/^More columns: .*charged_at$/);
+  await expectNoAxeViolations(page);
+  const before = await placeOnPage(table);
+
+  // A narrow screen takes more than one press.
+  for (let label = await button.innerText(); label.startsWith('More');) {
+    await button.click();
+    await expect(button).not.toHaveText(label);
+    label = await button.innerText();
+  }
+
+  await expect(chargedAt).toBeInViewport({ ratio: 1 });
+  expect(await placeOnPage(table)).toEqual(before);
+  await expectNoAxeViolations(page);
+  await expectNoSidewaysScroll(page);
 });

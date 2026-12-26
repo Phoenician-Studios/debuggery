@@ -184,7 +184,44 @@
 }
 
 .data-table__scroll {
+  --fade-left: 0px;
+  --fade-right: 0px;
   overflow-x: auto;
+}
+
+/* An edge fades where the table goes on past it. The focus outline would fade along with it. */
+.data-table__scroll[data-more-left='true'] {
+  --fade-left: 1.5rem;
+}
+
+.data-table__scroll[data-more-right='true'] {
+  --fade-right: 1.5rem;
+}
+
+.data-table__scroll:not(:focus-visible) {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--fade-left),
+    #000 calc(100% - var(--fade-right)),
+    transparent
+  );
+}
+
+/* One line whatever it says, so the table below it stays where it is. */
+.data-table__more {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--starlight);
+  font-size: 0.9375rem;
+  line-height: 2.75rem;
+  text-decoration: underline;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .data-table table {
@@ -198,6 +235,11 @@
 .data-table :is(th, td) {
   padding: 0.3rem 1.1rem 0.3rem 0;
   text-align: left;
+}
+
+/* Without the space after it, a last column that fits counts as one that does. */
+.data-table :is(th, td):last-child {
+  padding-right: 0;
 }
 
 .data-table th {
