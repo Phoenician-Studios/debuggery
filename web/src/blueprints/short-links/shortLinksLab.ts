@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { shortLinks } from '../catalog.ts';
 import { count } from '../lab/format.ts';
 import type { Lab } from '../lab/lab.ts';
@@ -15,7 +16,6 @@ import { shortLinksFormat } from './sessionFormat.ts';
 import { secondsPerSample } from './simulate.ts';
 import { SystemDiagram } from './SystemDiagram.tsx';
 import { timings } from './timings.ts';
-import { Walkthrough } from './Walkthrough.tsx';
 import { designWording, numbers, promises, weakSpots } from './wording.ts';
 import { clockTime } from './words.ts';
 
@@ -63,5 +63,5 @@ export const shortLinksLab: Lab<ShortLinksTypes> = {
   EstimateCheck,
   SystemDiagram,
   Evidence,
-  Walkthrough,
+  Walkthrough: lazy(() => import('./Walkthrough.tsx')),
 };
