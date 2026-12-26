@@ -175,8 +175,10 @@ export function addressOf(route: PageRoute): string {
       return `/lessons/${route.lessonId}`;
     case 'topics':
       return joined('/#', route.subject, route.language);
-    case 'topic':
-      return `/${route.subject}/${route.topicId}${route.language ? `#${route.language}` : ''}`;
+    case 'topic': {
+      const page = `/${route.subject}/${route.topicId}`;
+      return route.language ? `${page}#${route.language}` : page;
+    }
     case 'feedback':
       return `${feedbackAddress}${route.page ?? ''}`;
     case 'admin':

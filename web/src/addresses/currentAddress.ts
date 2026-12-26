@@ -15,7 +15,9 @@ const slashAtTheEnd = /^([^?]*[^?#])\/(?=\?|$)/;
  */
 export function currentAddress(): string {
   const { pathname, hash } = window.location;
-  if (pathname === '/' || hash.startsWith('#/')) return `/${hash}`.replace(slashAtTheEnd, '$1');
+  const behindHash = `/${hash}`;
+  if (pathname === '/' || behindHash.startsWith('/#/'))
+    return behindHash.replace(slashAtTheEnd, '$1');
   const page = pathname.replace(slashAtTheEnd, '$1');
   // What follows a `#` counts when it says something about the page, and most of the time it doesn't.
   const route = routeAt(page + hash);
