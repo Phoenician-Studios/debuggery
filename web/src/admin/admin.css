@@ -174,7 +174,7 @@
   border-bottom: 1px solid var(--line);
 }
 
-.inbox__message :is(h2, .inbox__about, .copyable__text) {
+.inbox__message :is(h2, .inbox__about, .inbox__text, .copyable__text) {
   flex: 0 0 100%;
   margin: 0;
 }
@@ -204,6 +204,18 @@
 .inbox__message .copyable__text {
   margin: 0.25rem 0 0.5rem;
   font: inherit;
+}
+
+.inbox__message .inbox__text {
+  max-width: none;
+  margin: 0.25rem 0 0.5rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.inbox__email {
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .inbox__message [role='status'] {

@@ -19,7 +19,7 @@ describe('PrivacyScreen', () => {
     expect(screen.getByRole('heading', { name: 'Privacy' })).toHaveFocus();
     expect(screen.getByText(/then stay in your browser/)).toBeVisible();
     expect(screen.getByText(/any name and avatar you choose here/)).toBeVisible();
-    expect(screen.getByText('Feedback is anonymous.')).toBeVisible();
+    expect(screen.getByText(/^Feedback is anonymous\. A support ticket isn’t/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'your account page' })).toHaveAttribute(
       'href',
       '/#/account',
@@ -41,6 +41,21 @@ describe('PrivacyScreen', () => {
     expect(screen.getByText(/^We count how many accounts there are/)).toBeVisible();
     expect(screen.getByText(/we may copy it to our task list in Jira/)).toBeVisible();
     expect(screen.getByText(/whether we’ve dealt with it/)).toBeVisible();
+  });
+
+  it('covers support tickets, and sends questions to them', async () => {
+    const user = userEvent.setup();
+    render(<PrivacyScreen />);
+    await user.click(screen.getByText('All the details'));
+
+    const kept = screen.getByText(/^When you send a support ticket, we keep your email address/);
+    expect(kept).toBeVisible();
+    expect(kept).toHaveTextContent('90 days after the last message');
+    expect(screen.getByRole('link', { name: 'Send us a support ticket' })).toHaveAttribute(
+      'href',
+      '/#/support/privacy',
+    );
+    expect(screen.queryByRole('link', { name: /GitHub/ })).not.toBeInTheDocument();
   });
 
   it('mentions crashes only while the site counts them', () => {

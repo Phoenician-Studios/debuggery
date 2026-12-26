@@ -80,6 +80,9 @@ const PrivacyScreen = lazy(() =>
 const FeedbackScreen = lazy(() =>
   loadPageFile('feedback', () => import('./visitor-feedback/FeedbackScreen.tsx')),
 );
+const SupportScreen = lazy(() =>
+  loadPageFile('support', () => import('./support/SupportScreen.tsx')),
+);
 
 interface AppProps {
   /** The page that's in the HTML already, for the app to take over. */
@@ -223,10 +226,14 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
       return <AdminSection page="totals" account={account} />;
     case 'admin-feedback':
       return <AdminSection page="feedback" account={account} />;
+    case 'admin-support':
+      return <AdminSection page="support" account={account} />;
     case 'privacy':
       return <PrivacyScreen />;
     case 'feedback':
       return <FeedbackScreen key={address} page={route.page} />;
+    case 'support':
+      return <SupportScreen key={address} page={route.page} />;
     case 'lost':
       return <LostScreen />;
   }

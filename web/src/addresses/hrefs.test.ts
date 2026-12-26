@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { trackIds } from '../lessons/trackIds.ts';
-import { feedbackHref, topicHref, topicsHref, trackHref } from './hrefs.ts';
+import { feedbackHref, supportHref, topicHref, topicsHref, trackHref } from './hrefs.ts';
 import { routeAt } from './route.ts';
 
 it('links to a topic in the subject its kind belongs to', () => {
@@ -23,6 +23,17 @@ it.each([
   ['/#/<script>', '/#/feedback'],
   ['/#/feedback', '/#/feedback'],
   ['/#/feedback/learn', '/#/feedback/learn'],
-])('from %s the form is at %s', (from, href) => {
+  ['/#/support', '/#/feedback'],
+  ['/#/support/learn/java', '/#/feedback/learn/java'],
+])('from %s the feedback form is at %s', (from, href) => {
   expect(feedbackHref(from)).toBe(href);
+});
+
+it.each([
+  ['/#/privacy', '/#/support/privacy'],
+  ['/#/feedback/learn/java', '/#/support/learn/java'],
+  ['/#/feedback', '/#/support'],
+  ['/#/support/learn/java', '/#/support/learn/java'],
+])('from %s the support form is at %s', (from, href) => {
+  expect(supportHref(from)).toBe(href);
 });

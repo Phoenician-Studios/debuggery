@@ -1,30 +1,35 @@
-import { useState } from 'react';
-import type { FeedbackMessage, HandledMark } from '../../../shared/adminFeedback.ts';
+import type { FeedbackMessage } from '../../../shared/adminFeedback.ts';
 import { keptUntil } from '../../../shared/retention.ts';
 import { pageHref } from '../addresses/hrefs.ts';
 import { CopyableText } from '../CopyableText.tsx';
 import { kindNames } from '../visitor-feedback/kindNames.ts';
+import { saveMark } from './adminApi.ts';
 import { formatDate } from './formats.ts';
+import { itemHeadingId } from './Inbox.tsx';
 import { ticketDraft } from './ticketDraft.ts';
-
-export const itemHeadingId = (messageId: string) => `feedback-${messageId}`;
+import { useSaving } from './useSaving.ts';
 
 interface FeedbackItemProps {
   message: FeedbackMessage;
-  /** Answers whether it was saved. */
-  onMark: (mark: HandledMark) => Promise<boolean>;
+  /** Called with the message as it is now, and what happened to it. */
+  onChange: (message: FeedbackMessage, status: string) => void;
 }
 
-export function FeedbackItem({ message, onMark }: FeedbackItemProps) {
+export function FeedbackItem({ message, onChange }: FeedbackItemProps) {
   const { id, kind, page, sentAt, isHandled } = message;
   const headingId = itemHeadingId(id);
-  const [saving, setSaving] = useState<'idle' | 'saving' | 'failed'>('idle');
+  const { hasFailed, save } = useSaving();
 
-  // The button isn't disabled while it saves, because that drops the focus.
-  async function toggle() {
-    if (saving === 'saving') return;
-    setSaving('saving');
-    setSaving((await onMark({ id, isHandled: !isHandled })) ? 'idle' : 'failed');
+  function toggle() {
+    const mark = { id, isHandled: !isHandled };
+    return save(
+      () => saveMark(mark),
+      () =>
+        onChange(
+          { ...message, ...mark },
+          mark.isHandled ? 'Marked as handled.' : 'Marked as not handled.',
+        ),
+    );
   }
 
   return (
@@ -50,7 +55,7 @@ export function FeedbackItem({ message, onMark }: FeedbackItemProps) {
         {isHandled ? 'Mark as not handled' : 'Mark as handled'}
       </button>
       <span role="status" className="inbox__problem">
-        {saving === 'failed' && 'That didn’t save. Reload the page and try again.'}
+        {hasFailed && 'That didn’t save. Reload the page and try again.'}
       </span>
     </article>
   );

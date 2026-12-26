@@ -12,6 +12,7 @@ const pages: [address: string, route: PageRoute][] = [
   ['/#/bug-hunt/welcome-again', { screen: 'level', levelId: 'welcome-again' }],
   ['/#/admin', { screen: 'admin' }],
   ['/#/admin/feedback', { screen: 'admin-feedback' }],
+  ['/#/admin/support', { screen: 'admin-support' }],
   ['/#/incidents', { screen: 'incidents' }],
   ['/incidents/charged-twice', { screen: 'incident', incidentId: 'charged-twice' }],
   ['/#/reviews', { screen: 'reviews' }],
@@ -47,6 +48,8 @@ const pages: [address: string, route: PageRoute][] = [
   ['/#/privacy', { screen: 'privacy' }],
   ['/#/feedback', { screen: 'feedback', page: null }],
   ['/#/feedback/bug-hunt/pagination-gap', { screen: 'feedback', page: '/bug-hunt/pagination-gap' }],
+  ['/#/support', { screen: 'support', page: null }],
+  ['/#/support/learn/java', { screen: 'support', page: '/learn/java' }],
 ];
 
 it.each(pages)('finds the page at %s', (address, route) => {
@@ -125,6 +128,7 @@ it.each([
   '/#/lessons/track/cobol/chance',
   '/#/dsa/hash-map/java/more',
   '/#/feedbacks',
+  '/#/supported',
   '/dsa/hash-map/java',
   '/dsa',
   '/lessons/track/java',
@@ -139,6 +143,7 @@ it.each([
   ['/#/dsa/hash-map/cobol', { screen: 'topic', subject: 'dsa', topicId: 'hash-map' }],
   ['/dsa/hash-map#main', { screen: 'topic', subject: 'dsa', topicId: 'hash-map' }],
   ['/#/feedback/<script>', { screen: 'feedback', page: null }],
+  ['/#/support/<script>', { screen: 'support', page: null }],
 ])('leaves out the part of %s that means nothing', (address, route) => {
   expect(routeAt(address)).toEqual(route);
 });

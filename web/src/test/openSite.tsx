@@ -10,7 +10,7 @@ export const signedOut: Session = { signInWith: ['github'], player: null };
 export const signedIn: Session = { ...signedOut, player: mira };
 
 /** What the API says to a request. Without an answer, it says who is signed in. */
-type Answer = (path: string, body: unknown) => Response | undefined;
+type Answer = (path: string, body: unknown) => Response | Promise<Response> | undefined;
 
 /** The whole site at an address, with a made-up API. */
 export function openSite(address: string, session: Session, answer: Answer) {

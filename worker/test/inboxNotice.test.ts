@@ -2,6 +2,7 @@ import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../src/index.ts';
 import { saveFeedback } from '../src/feedbackStore.ts';
+import { saveTicket } from '../src/supportTicketStore.ts';
 
 const address = 'owner@example.com';
 
@@ -29,6 +30,7 @@ beforeEach(async () => {
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
   errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
   await env.DB.prepare('DELETE FROM feedback').run();
+  await env.DB.prepare('DELETE FROM support_tickets').run();
 });
 
 afterEach(() => {
@@ -120,5 +122,35 @@ describe('the inbox notice', () => {
     // It isn't forgotten either.
     await runHourly('2026-12-28T11:43:00Z');
     expect(subjects()).toEqual(['1 new message on Debuggery']);
+  });
+
+  it('counts support tickets too, and links to each kind that has something new', async () => {
+    const ask = (message: string, sentAt: string) =>
+      saveTicket(env.DB, { email: 'sam@example.com', message, page: null }, new Date(sentAt));
+    await ask('I can’t sign in', '2026-12-28T10:05:00.000Z');
+    await runHourly('2026-12-28T10:43:00Z');
+    await ask('My progress is gone', '2026-12-28T11:05:00.000Z');
+    await send('More SQL, please', '2026-12-28T11:06:00.000Z');
+    await send('And more Java', '2026-12-28T11:07:00.000Z');
+    await runHourly('2026-12-28T11:43:00Z');
+    await runHourly('2026-12-28T12:43:00Z');
+
+    const support = 'Support tickets: 1\nhttps://debuggery.io/#/admin/support\n';
+    const feedback = 'Feedback: 2\nhttps://debuggery.io/#/admin/feedback\n';
+    const texts = emails.map(({ text }) => text);
+    expect(subjects()).toEqual(['1 new message on Debuggery', '3 new messages on Debuggery']);
+    expect(texts[0]).toContain(support);
+    expect(texts[0]).not.toContain('Feedback');
+    expect(texts[1]).toContain(`${support}\n${feedback}`);
+    expect(JSON.stringify(emails)).not.toMatch(/sam@example|sign in|progress|SQL|Java/);
+  });
+
+  it('leaves out a ticket that’s been answered or closed already', async () => {
+    const ticket = { email: 'sam@example.com', message: 'Hi', page: null };
+    await saveTicket(env.DB, ticket, new Date('2026-12-28T10:05:00.000Z'));
+    await env.DB.exec("UPDATE support_tickets SET state = 'answered'");
+    await runHourly('2026-12-28T10:43:00Z');
+
+    expect(emails).toEqual([]);
   });
 });

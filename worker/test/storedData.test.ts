@@ -5,6 +5,7 @@ import {
   feedbackColumns,
   playCountColumns,
   storedData,
+  supportTicketColumns,
 } from '../../shared/storedData.ts';
 
 it('knows every column of the database, so the privacy page can cover it', async () => {
@@ -19,6 +20,7 @@ it('knows every column of the database, so the privacy page can cover it', async
     [
       ...storedData.flatMap(({ columns }) => [...columns]),
       ...feedbackColumns,
+      ...supportTicketColumns,
       ...playCountColumns,
       ...crashColumns,
     ].sort(),

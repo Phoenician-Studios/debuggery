@@ -3,7 +3,14 @@ import { act, cleanup, configure, screen, waitFor, within } from '@testing-libra
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { maxCrashesShown, type AdminTotals } from '../../../shared/adminTotals.ts';
-import { adminHref, feedbackHref, levelHref, problemHref } from '../addresses/hrefs.ts';
+import {
+  adminFeedbackHref,
+  adminHref,
+  adminSupportHref,
+  feedbackHref,
+  levelHref,
+  problemHref,
+} from '../addresses/hrefs.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
 import { openSite, signedIn, signedOut } from '../test/openSite.tsx';
@@ -49,22 +56,25 @@ const hasFocus = (name: string) =>
   waitFor(() => expect(screen.getByRole('heading', { level: 1, name })).toHaveFocus());
 
 describe('the admin page', () => {
-  it('looks like an address that doesn’t exist to everyone else', async () => {
-    const whatShows = async (address: string) => {
-      const { container, unmount } = openAdmin(address, notFound);
-      await hasFocus('Page not found');
-      await screen.findByRole('button', { name: 'Sign in' });
-      const seen = {
-        // The link in the footer says which page the feedback is about.
-        page: container.innerHTML.replace(feedbackHref(address), 'feedback'),
-        title: document.title,
+  it.each([adminHref, adminFeedbackHref, adminSupportHref])(
+    'looks like an address that doesn’t exist to everyone else: %s',
+    async (href) => {
+      const whatShows = async (address: string) => {
+        const { container, unmount } = openAdmin(address, notFound);
+        await hasFocus('Page not found');
+        await screen.findByRole('button', { name: 'Sign in' });
+        const seen = {
+          // The link in the footer says which page the feedback is about.
+          page: container.innerHTML.replace(feedbackHref(address), 'feedback'),
+          title: document.title,
+        };
+        unmount();
+        return seen;
       };
-      unmount();
-      return seen;
-    };
 
-    expect(await whatShows(adminHref)).toEqual(await whatShows('/#/nowhere'));
-  });
+      expect(await whatShows(href)).toEqual(await whatShows('/#/nowhere'));
+    },
+  );
 
   it('opens for an admin', async () => {
     const { container } = openAdmin(adminHref, admin, signedIn);

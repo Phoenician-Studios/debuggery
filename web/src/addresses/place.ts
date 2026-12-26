@@ -17,6 +17,7 @@ const places: Readonly<Record<Route['screen'], Place>> = {
   level: { section: 'bug-hunt', shape: 'workspace' },
   admin: { section: null, shape: 'article' },
   'admin-feedback': { section: null, shape: 'article' },
+  'admin-support': { section: null, shape: 'article' },
   reviews: { section: 'bug-hunt', shape: 'list' },
   review: { section: 'bug-hunt', shape: 'workspace' },
   incidents: { section: 'incidents', shape: 'list' },
@@ -38,6 +39,7 @@ const places: Readonly<Record<Route['screen'], Place>> = {
   account: { section: null, shape: 'article' },
   privacy: { section: null, shape: 'article' },
   feedback: { section: null, shape: 'article' },
+  support: { section: null, shape: 'article' },
   lost: { section: null, shape: 'article' },
 };
 

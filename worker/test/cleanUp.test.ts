@@ -19,6 +19,7 @@ beforeEach(async () => {
   await env.DB.prepare('DELETE FROM players').run();
   await env.DB.prepare('DELETE FROM feedback').run();
   await env.DB.prepare('DELETE FROM crashes').run();
+  await env.DB.prepare('DELETE FROM support_tickets').run();
 });
 
 afterEach(() => {
@@ -46,6 +47,7 @@ it('deletes players unused for two years, with their progress, and old sessions'
     deletedPlayers: 1,
     deletedSessions: 2,
     deletedFeedback: 0,
+    deletedSupportTickets: 0,
     deletedCrashes: 0,
     durationMs: expect.any(Number),
   });
@@ -60,6 +62,22 @@ it('deletes feedback 90 days after it was sent', async () => {
   const { results } = await env.DB.prepare('SELECT id FROM feedback').all();
   expect(results).toEqual([{ id: 'recent' }]);
   expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toMatchObject({ deletedFeedback: 1 });
+});
+
+it('deletes a support ticket 90 days after its last message, whatever its state', async () => {
+  const insert = env.DB.prepare(
+    `INSERT INTO support_tickets (number, email, message, state, sent_at, last_message_at)
+     VALUES (?1, 'a@example.com', 'Hi', ?2, '2028-11-01T00:00:00.000Z', ?3)`,
+  );
+  await env.DB.batch([
+    insert.bind('old', 'open', '2028-12-10T03:59:00.000Z'),
+    insert.bind('recent', 'closed', '2028-12-10T04:01:00.000Z'),
+  ]);
+  await runCleanUp();
+
+  const { results } = await env.DB.prepare('SELECT number FROM support_tickets').all();
+  expect(results).toEqual([{ number: 'recent' }]);
+  expect(JSON.parse(String(log.mock.calls[0]?.[0]))).toMatchObject({ deletedSupportTickets: 1 });
 });
 
 it('deletes crash counts after 90 days', async () => {

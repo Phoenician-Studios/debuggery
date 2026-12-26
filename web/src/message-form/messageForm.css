@@ -1,10 +1,10 @@
-.feedback-page {
+.message-form {
   max-width: 44rem;
   margin: 0 auto;
   padding: 1.5rem var(--edge) 3rem;
 }
 
-.feedback-page__kinds {
+.message-form__kinds {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -13,15 +13,15 @@
   border: 0;
 }
 
-.feedback-page__kinds legend,
-.feedback-page__label {
+.message-form__kinds legend,
+.message-form__label {
   display: block;
   margin-bottom: 0.6rem;
   padding: 0;
   font-weight: 650;
 }
 
-.feedback-page__kinds label {
+.message-form__kinds label {
   display: flex;
   gap: 0.5rem;
   align-items: center;
@@ -32,15 +32,15 @@
   cursor: pointer;
 }
 
-.feedback-page__kinds label:hover {
+.message-form__kinds label:hover {
   background: var(--panel-raised);
 }
 
-.feedback-page__kinds label:has(:checked) {
+.message-form__kinds label:has(:checked) {
   border-color: var(--accent);
 }
 
-.feedback-page__kinds input {
+.message-form__kinds input {
   flex: none;
   width: 1.15rem;
   height: 1.15rem;
@@ -48,41 +48,65 @@
   accent-color: var(--accent);
 }
 
-.feedback-page textarea {
+.message-form :is(input[type='email'], textarea) {
   display: block;
   width: 100%;
-  min-height: 10rem;
   padding: 0.75rem 0.9rem;
   border: 1px solid var(--code-muted);
   border-radius: var(--radius);
   background: var(--code-bg);
   color: var(--ink);
   font: inherit;
+}
+
+.message-form textarea {
+  min-height: 10rem;
   resize: vertical;
 }
 
-.feedback-page__note,
-.feedback-page__about {
+.message-form input[type='email'] {
+  max-width: 26rem;
+}
+
+.message-form [aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+.message-form__note,
+.message-form__about {
   color: var(--ink-soft);
   font-size: 0.9rem;
 }
 
-.feedback-page__about {
+.message-form__about {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 1rem;
   align-items: baseline;
 }
 
-.feedback-page__about code {
+.message-form__about code {
   overflow-wrap: anywhere;
 }
 
-.feedback-page__problem {
+.message-form__problem {
   color: var(--bad);
   font-weight: 650;
 }
 
-.feedback-page__problem:empty {
+.message-form__problem:empty {
   margin: 0;
+}
+
+.message-form__label:not(:first-of-type) {
+  margin-top: 1.75rem;
+}
+
+.message-form__number {
+  font-family: var(--mono);
+  white-space: nowrap;
+}
+
+.message-form__email {
+  overflow-wrap: anywhere;
 }

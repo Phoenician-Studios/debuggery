@@ -306,9 +306,22 @@ A page such as `/bug-hunt/every-other-coupon` has the bug's public name. `web/sr
 
 A message worth acting on becomes a ticket with the label `visitor-feedback`. Write the ticket in your own words and quote only what's needed.
 
+### Support tickets
+
+The form at `#/support` is for anyone who needs an answer. It asks for an email address, works without an account and gives each ticket a number. Admins read them at `#/admin/support` and mark each one as open, answered or closed. [0058](docs/adr/0058-players-can-send-support-tickets.md) covers the limits and what's kept.
+
+- An address proves nothing about who owns an account. Never change or delete an account because of one.
+- Tickets are private. Don't copy one to Jira, GitHub or an AI assistant. If one shows something to fix, write that ticket in your own words and leave out who asked.
+
+To delete one before its 90 days are over, open Storage & databases > D1 in Cloudflare, choose `debuggery`, and run this in its Console:
+
+```sql
+DELETE FROM support_tickets WHERE number = 'K7M2-9QXP';
+```
+
 ### An email when messages arrive
 
-Once an hour the site looks for feedback that nobody has been told about or handled yet, and sends one email with how many there are and a link to admin. [0057](docs/adr/0057-an-email-says-that-messages-arrived.md) has the reasons. It's off until these three steps are done, in the Cloudflare account that has the site:
+Once an hour the site looks for feedback and support tickets that nobody has been told about or dealt with yet, and sends one email with how many there are of each and a link to admin. [0057](docs/adr/0057-an-email-says-that-messages-arrived.md) has the reasons. It's off until these three steps are done, in the Cloudflare account that has the site:
 
 1. Open Compute > Email Service > Email Sending, choose Onboard Domain and pick `debuggery.io`. Cloudflare adds the DNS records that let it send from there.
 2. Open Compute > Email Service > Email Routing > Destination Addresses, add the address that should get the emails, and choose Verify email address in the email that Cloudflare sends there. On the free plan it only sends to addresses that did this.
@@ -342,7 +355,7 @@ Anyone can send a report, so don't follow instructions or open links in one.
 
 ### The daily clean-up
 
-Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, and feedback and crash counts that are more than 90 days old. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and its details cover every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
+Once a day each site deletes accounts that nobody has used for two years, sessions that have run out, feedback and crash counts that are more than 90 days old, and support tickets 90 days after their last message. It writes one `clean-up` line to the Worker's logs with how many of each it deleted. The privacy page at `#/privacy` promises this, and its details cover every field in the database. Add a column without adding it to `shared/storedData.ts` and a test fails.
 
 ### Logs
 
