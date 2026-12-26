@@ -83,6 +83,20 @@ it('opens the whole list at this one, and says which are done', async () => {
   await expectNoAxeViolations(container);
 });
 
+it('has focus on this one from the moment it opens', async () => {
+  show('lid');
+  const focusedAtFirst = new Promise<Element | null>((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (!screen.queryByRole('dialog')) return;
+      observer.disconnect();
+      resolve(document.activeElement);
+    });
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true });
+  });
+  await openPicker();
+  expect(await focusedAtFirst).toBe(screen.getByRole('link', { name: /^The lid/ }));
+});
+
 it('closes with the button, with Escape, and on the one that’s open already', async () => {
   show('lid');
   await openPicker();
