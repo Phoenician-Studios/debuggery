@@ -44,6 +44,7 @@ configure({ asyncUtilTimeout: 5_000 });
 beforeAll(async () => {
   await Promise.all([
     import('./bug-hunt/BugHunt.tsx'),
+    import('./landing/ContinueCard.tsx'),
     import('./problems/ProblemSection.tsx'),
     import('./problems/ProblemsScreen.tsx'),
     import('./lessons/LessonSection.tsx'),
@@ -209,6 +210,18 @@ describe('App', () => {
     expect(container.querySelector('nav [aria-current]')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Debuggery' })).toHaveAttribute('href', homeHref);
     await expectNoAxeViolations(container);
+  });
+
+  it('leads back from the home page to the bug that was open', async () => {
+    goTo(levelHref(recordings[0]?.id ?? ''));
+    render(<App />);
+    const title = recordings[0]?.title ?? '';
+    await screen.findByRole('heading', { level: 1, name: title });
+    goTo(homeHref);
+    expect(await screen.findByRole('link', { name: `Continue: ${title} →` })).toHaveAttribute(
+      'href',
+      levelHref(recordings[0]?.id ?? ''),
+    );
   });
 
   it('links to the privacy page from the map, even when nobody can sign in', async () => {

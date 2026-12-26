@@ -18,6 +18,7 @@ import { SiteFooter } from './menu/SiteFooter.tsx';
 import { SiteHeader } from './menu/SiteHeader.tsx';
 import { LostScreen } from './LostScreen.tsx';
 import { MovedPage } from './MovedPage.tsx';
+import { openedAt, saveLastOpened } from './player-progress/lastOpened.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { useAccount, type Account } from './progress-sync/useAccount.ts';
 import { useIsTakenOver } from './useIsTakenOver.ts';
@@ -105,6 +106,10 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
   const view = viewOf(route) ?? lastView;
   if (view !== lastView) setLastView(view);
   useEffect(() => saveLastView(store, lastView), [store, lastView]);
+  useEffect(() => {
+    const opened = openedAt(routeAt(address));
+    if (opened) saveLastOpened(store, opened);
+  }, [store, address]);
   const isLanding = route.screen === 'home';
   const hasPlan = isTakenOver && loadChoice(store) !== null;
   const bugHuntHref = isTakenOver ? viewHrefs[lastView] : universeHref;
@@ -169,7 +174,7 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
 
   switch (route.screen) {
     case 'home':
-      return <LandingScreen store={store} />;
+      return <LandingScreen store={store} player={account.session?.player ?? null} />;
     case 'map':
     case 'list':
     case 'level':
