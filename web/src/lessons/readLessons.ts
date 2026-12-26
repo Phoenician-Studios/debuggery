@@ -17,10 +17,6 @@ export function markRead(store: KeyValueStore, lessonId: string, isRead: boolean
   saveIds(store, readKey, [...read]);
 }
 
-export function forgetRead(store: KeyValueStore): void {
-  saveIds(store, readKey, []);
-}
-
 export interface ReadingProgress {
   readCount: number;
   /** The first lesson that isn't read, or undefined when they all are. */

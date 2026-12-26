@@ -3,7 +3,6 @@ import { inMemoryStore } from '../bug-hunt/progress.ts';
 import {
   answer,
   finishedInterviewIds,
-  forgetInterviews,
   isFinished,
   isStarted,
   loadAnswers,
@@ -83,7 +82,7 @@ describe('saved answers', () => {
     expect(finishedInterviewIds(store)).toEqual([]);
     saveAnswers(store, newsFeed.id, after(...compareAll));
     expect(finishedInterviewIds(store)).toEqual([newsFeed.id]);
-    forgetInterviews(store);
+    saveAnswers(store, newsFeed.id, noAnswers);
     expect(finishedInterviewIds(store)).toEqual([]);
     expect(startedInterviewIds(store)).toEqual([]);
   });

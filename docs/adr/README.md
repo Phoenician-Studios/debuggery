@@ -47,3 +47,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0041](0041-react-examples-show-files-steps-and-changes.md) | React examples show component files, the steps on the page and what changes      | Accepted                        |
 | [0042](0042-browser-examples-are-pages.md)                  | Examples about HTML and CSS are pages, and their results are measured            | Accepted                        |
 | [0043](0043-players-can-sign-in-with-google.md)             | Players can sign in with Google too                                              | Accepted                        |
+| [0044](0044-a-reset-lists-what-it-keeps.md)                 | A reset lists what it keeps, not what it deletes                                 | Accepted                        |

@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { ModalDialog } from '../ModalDialog.tsx';
+import { readPlayerProgress } from '../player-progress/playerProgress.ts';
+import { resetPlayerProgress } from '../player-progress/resetPlayerProgress.ts';
 
-interface ResetProgressProps {
-  hasProgress: boolean;
+export interface ResetProgressProps {
+  store: ClearableStore;
+  /** Called once the store is cleared. */
   onReset: () => void;
 }
 
 /** Lets the player start over, once they've confirmed. Hidden when there's nothing to reset. */
-export function ResetProgress({ hasProgress, onReset }: ResetProgressProps) {
+export default function ResetProgress({ store, onReset }: ResetProgressProps) {
   const [step, setStep] = useState<'idle' | 'confirming' | 'done'>('idle');
   const doneRef = useRef<HTMLParagraphElement>(null);
 
@@ -23,7 +27,7 @@ export function ResetProgress({ hasProgress, onReset }: ResetProgressProps) {
       </p>
     );
   }
-  if (!hasProgress) return null;
+  if (!readPlayerProgress(store).hasSomethingToReset) return null;
 
   return (
     <div className="star-index__reset">
@@ -48,6 +52,7 @@ export function ResetProgress({ hasProgress, onReset }: ResetProgressProps) {
                 type="button"
                 className="button button--quiet"
                 onClick={() => {
+                  resetPlayerProgress(store);
                   onReset();
                   setStep('done');
                 }}

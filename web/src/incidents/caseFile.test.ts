@@ -2,7 +2,6 @@ import { expect, it } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import {
   emptyCaseFile,
-  forgetCaseFiles,
   hasStarted,
   loadCaseFile,
   saveCaseFile,
@@ -57,13 +56,11 @@ it('carries on when the browser refuses to store anything', () => {
   expect(loadCaseFile(store, incident)).toEqual(emptyCaseFile);
 });
 
-it('lists only incidents where something was done, until they are forgotten', () => {
+it('lists only incidents where something was done', () => {
   const store = inMemoryStore();
   saveCaseFile(store, incident, { actions: [], notes: 'Vans?' });
   saveCaseFile(store, other, emptyCaseFile);
   expect(startedIncidentIds(store)).toEqual(['charged-twice']);
-  forgetCaseFiles(store);
-  expect(startedIncidentIds(store)).toEqual([]);
 });
 
 it('does not count blank notes as a start', () => {
