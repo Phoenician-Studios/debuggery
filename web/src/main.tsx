@@ -9,6 +9,7 @@ import { takeOver } from './takeOver.tsx';
 import '@fontsource-variable/hanken-grotesk';
 import '@fontsource-variable/jetbrains-mono';
 import '@fontsource-variable/unbounded';
+import './fonts.css';
 import './styles.css';
 
 forgetPageTries();
