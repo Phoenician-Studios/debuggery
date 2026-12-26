@@ -55,12 +55,12 @@ describe('the experiments', () => {
 
   it('show that only jitter spreads a crowd', async () => {
     const { container, experiment, result } = await open('retry-waits');
-    expect(result).toHaveTextContent('Everyone has an answer after 10 seconds.');
+    expect(result).toHaveTextContent('Everyone has a response after 10 seconds.');
     expect(result).toHaveTextContent('got 5,500 calls and turned 4,500 of them away');
     await userEvent.click(screen.getByLabelText(/^Exponential backoff:/));
     expect(result).toHaveTextContent('after 63 seconds');
     expect(experiment.getByRole('img')).toHaveAccessibleName(
-      /^Calls in a tenth of a second, over 120 seconds\. The busiest: between 0 and 1\.2 s, 100 answered and 900 turned away; between 2\.4 and 3\.6 s, /,
+      /^Calls in a tenth of a second, over 120 seconds\. The busiest: between 0 and 1\.2 s, 100 handled and 900 turned away; between 2\.4 and 3\.6 s, /,
     );
     await userEvent.click(screen.getByLabelText(/full jitter/));
     expect(experiment.getByRole('img')).toHaveAccessibleName(
@@ -99,7 +99,7 @@ describe('the experiments', () => {
     const { container, experiment, result } = await open('rate-limits');
     expect(result).toHaveTextContent('200 requests got through within 60 seconds.');
     expect(experiment.getByRole('img')).toHaveAccessibleName(
-      'Calls in a second, over 120 seconds. The busiest: between 59 and 60 s, 100 answered and 0 turned away; between 61 and 62 s, 100 answered and 0 turned away.',
+      'Calls in a second, over 120 seconds. The busiest: between 59 and 60 s, 100 handled and 0 turned away; between 61 and 62 s, 100 handled and 0 turned away.',
     );
     await expectNoAxeViolations(container);
     await userEvent.click(screen.getByLabelText(/^Sliding window/));
@@ -146,21 +146,23 @@ describe('the experiments', () => {
     expect(experiment.getByText('9 free')).toBeInTheDocument();
   });
 
-  it('say so when some clients never get an answer', async () => {
+  it('say so when some clients never get a response', async () => {
     const { result } = await open('retry-waits');
     await userEvent.click(screen.getByLabelText(/^Exponential backoff:/));
     await type('How many', '5000');
-    await type('Answers', '10');
-    expect(result).toHaveTextContent(/After 2 minutes, 4,\d+ clients still have no answer/);
+    await type('Handles', '10');
+    expect(result).toHaveTextContent(/After 2 minutes, 4,\d+ clients still have no response/);
   });
 
   it('tell a screen reader about the last change only, once it has settled', async () => {
     const { experiment } = await open('retry-waits');
     const announced = experiment.getByRole('status');
     expect(announced).toBeEmptyDOMElement();
-    await type('Answers', '500');
+    await type('Handles', '500');
     expect(announced).toBeEmptyDOMElement();
-    await waitFor(() => expect(announced).toHaveTextContent(/^Everyone has an answer after 2 sec/));
+    await waitFor(() =>
+      expect(announced).toHaveTextContent(/^Everyone has a response after 2 sec/),
+    );
   });
 
   it('tell a screen reader about every step, also one that changes nothing yet', async () => {

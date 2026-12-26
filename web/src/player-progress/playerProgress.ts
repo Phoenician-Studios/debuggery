@@ -2,6 +2,7 @@ import { loadSolvedBlueprints } from '../blueprints/solved.ts';
 import { startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
 import { loadBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
 import { startedIncidentIds } from '../incidents/caseFile.ts';
+import { loadChoice } from '../interview-plan/choice.ts';
 import { answeredIds, loadMarks } from '../interview-practice/selfMarks.ts';
 import { finishedInterviewIds, startedInterviewIds } from '../interviews/answers.ts';
 import { loadRead } from '../lessons/readLessons.ts';
@@ -16,6 +17,8 @@ export type ItemState = 'new' | 'started' | 'done';
 
 export interface PlayerProgress {
   stateOf: (kind: ItemKind, id: string) => ItemState;
+  /** Something is started or done, or there's an interview plan. */
+  hasSomethingToReset: boolean;
 }
 
 interface SavedIds {
@@ -27,12 +30,14 @@ interface SavedIds {
 /** What this browser knows now. Read it again after something changes. */
 export function readPlayerProgress(store: ClearableStore): PlayerProgress {
   const saved = savedIds(store);
+  const hasAny = Object.values(saved).some(({ done, started }) => done.length + started.length > 0);
   return {
     stateOf: (kind, id) => {
       const { done, started } = saved[kind];
       if (done.includes(id)) return 'done';
       return started.includes(id) ? 'started' : 'new';
     },
+    hasSomethingToReset: hasAny || loadChoice(store) !== null,
   };
 }
 

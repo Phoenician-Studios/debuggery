@@ -40,6 +40,13 @@ export function answerTo(comment: PlayerComment, { points, decoys }: Assessment)
   return 'We didn’t plan for this one. It may well be a fair point.';
 }
 
+/** Whether a comment names a planted problem and calls it what it is. */
+export function isRightComment(comment: PlayerComment, { points }: Assessment): boolean {
+  return points.some(
+    ({ point, comments }) => comments.includes(comment) && comment.kind === point.kind,
+  );
+}
+
 function describeMatch({ kind }: PlayerComment, { point }: AssessedPoint): string {
   if (kind === point.kind) return `You found it: ${point.title}.`;
   return `You saw it, and we’d call it ${kindNames[point.kind].name.toLowerCase()}: ${point.title}.`;

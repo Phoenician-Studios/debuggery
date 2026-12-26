@@ -24,7 +24,7 @@ import {
 } from './draft.ts';
 import { FinishReview } from './FinishReview.tsx';
 import type { ReviewRecording } from './recording.ts';
-import { answerTo } from './results.ts';
+import { answerTo, isRightComment } from './results.ts';
 import { ReviewResults } from './ReviewResults.tsx';
 import { scoreReview } from './scoring.ts';
 import './reviews.css';
@@ -90,7 +90,10 @@ export function ReviewScreen({
             key={comment.kind}
             comment={comment}
             {...(decision
-              ? { answer: answerTo(comment, assessment) }
+              ? {
+                  answer: answerTo(comment, assessment),
+                  isRight: isRightComment(comment, assessment),
+                }
               : { onRemove: () => change(withoutComment(draft, comment)) })}
           />
         ))}

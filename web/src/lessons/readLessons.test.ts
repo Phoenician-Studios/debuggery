@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { lessonsIn } from './catalog.ts';
-import { forgetRead, loadRead, markRead, readingProgress } from './readLessons.ts';
+import { loadRead, markRead, readingProgress } from './readLessons.ts';
 
 describe('marking lessons as read', () => {
-  it('keeps each one once, and forgets one or all of them', () => {
+  it('keeps each one once, until it’s marked as unread', () => {
     const store = inMemoryStore();
     markRead(store, 'a', true);
     markRead(store, 'b', true);
@@ -12,8 +12,6 @@ describe('marking lessons as read', () => {
     expect(loadRead(store)).toEqual(['a', 'b']);
     markRead(store, 'a', false);
     expect(loadRead(store)).toEqual(['b']);
-    forgetRead(store);
-    expect(loadRead(store)).toEqual([]);
   });
 });
 

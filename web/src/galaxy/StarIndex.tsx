@@ -1,4 +1,4 @@
-import { resultText, type BestScores } from '../bug-hunt/progress.ts';
+import { resultText, type BestScores, type ClearableStore } from '../bug-hunt/progress.ts';
 import {
   galaxyHref,
   incidentHref,
@@ -17,7 +17,7 @@ import { progressIn } from './galaxyProgress.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { DifficultyKey } from './DifficultyKey.tsx';
 import { galaxies, type ChartedGalaxy } from './galaxies.ts';
-import { ResetProgress } from './ResetProgress.tsx';
+import { LateResetProgress } from './LateResetProgress.tsx';
 import { StarGlyph } from './StarGlyph.tsx';
 import { travelHandlers, type StarLinks } from './starLinks.ts';
 import { Welcome } from './Welcome.tsx';
@@ -27,7 +27,7 @@ interface UniverseIndexProps {
   bestScores: BestScores;
   next: LevelSummary | undefined;
   links: StarLinks;
-  hasProgress: boolean;
+  store: ClearableStore;
   onReset: () => void;
 }
 
@@ -37,7 +37,7 @@ export function UniverseIndex({
   bestScores,
   next,
   links,
-  hasProgress,
+  store,
   onReset,
 }: UniverseIndexProps) {
   const isFirstVisit = next !== undefined && Object.keys(bestScores).length === 0;
@@ -84,11 +84,11 @@ export function UniverseIndex({
       </ul>
       <IncidentList bestScores={bestScores} />
       <ReviewLink />
-      <ResetProgress hasProgress={hasProgress} onReset={onReset} />
       <p className="star-index__links">
         <a href={feedbackHref()}>Feedback</a>
         <a href={privacyHref}>Privacy</a>
       </p>
+      <LateResetProgress store={store} onReset={onReset} />
     </>
   );
 }

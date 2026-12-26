@@ -1,4 +1,4 @@
-> **State** is data that a component remembers between renders. When you change it with its **setter**, React renders the component again with the new value.
+> **State** is data that a component remembers between renders. When you change it with its **setter**, React renders the component again with the new value, which is called a **re-render**.
 
 An ordinary variable can't do this. React calls the component's function again for every render, so a variable inside it starts from the beginning each time, and React wouldn't know that it had changed.
 

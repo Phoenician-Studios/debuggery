@@ -7,7 +7,7 @@ describe('describeBusiest', () => {
   it('names the moments with calls in the order they came', () => {
     const bars = [none, { answered: 100, turnedAway: 0 }, none, { answered: 40, turnedAway: 1060 }];
     expect(describeBusiest(bars, 2)).toBe(
-      'The busiest: between 0.5 and 1 s, 100 answered and 0 turned away; between 1.5 and 2 s, 40 answered and 1,060 turned away.',
+      'The busiest: between 0.5 and 1 s, 100 handled and 0 turned away; between 1.5 and 2 s, 40 handled and 1,060 turned away.',
     );
   });
 

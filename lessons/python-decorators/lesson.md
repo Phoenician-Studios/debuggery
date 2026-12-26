@@ -78,7 +78,7 @@ GET /hours: 9 to 5
 
 `@route("/hours")` has parentheses, so there's one more level than before. Python calls `route("/hours")` first, and what that returns is the decorator.
 
-The same goes for a decorator that repeats a call when the connection fails. Here a weather service fails once before it answers:
+The same goes for a decorator that repeats a call when the connection fails. Here a weather service fails once before it responds:
 
 ```python
 from functools import wraps

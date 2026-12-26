@@ -161,7 +161,7 @@ Nothing complains when the page opens. Clicking "Reserve" marks every field as *
 
 - **The action runs only when all rules are met.** The first click sent nothing.
 - **It doesn't run twice at once.** The third click came while the request was on its way, and was ignored.
-- **The server's answer belongs to a field.** With `fieldTree`, "All boats are taken that day" appears where the other messages do. It goes away as soon as the customer picks another day.
+- **An error from the server belongs to a field.** With `fieldTree`, "All boats are taken that day" appears where the other messages do. It goes away as soon as the customer picks another day.
 
 A request can also fail because the connection drops. Catch that in the action, and return an error without a `fieldTree`. It then belongs to the form as a whole, and `rentalForm().errors()` has it.
 

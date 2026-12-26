@@ -25,7 +25,6 @@ import { LostScreen } from './LostScreen.tsx';
 import { MovedPage } from './MovedPage.tsx';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { labsHref, lessonHref, parsePracticeRoute } from './practice/practiceRoute.ts';
-import { PrivacyScreen } from './privacy/PrivacyScreen.tsx';
 import { useAccount, type Account } from './progress-sync/useAccount.ts';
 import { useIsTakenOver } from './useIsTakenOver.ts';
 import { parseFeedbackRoute } from './visitor-feedback/feedbackRoute.ts';
@@ -73,6 +72,9 @@ const LabsScreen = lazy(() => loadPageFile('labs', () => import('./blueprints/La
 const ProgressScreen = lazy(() =>
   loadPageFile('progress', () => import('./progress/ProgressScreen.tsx')),
 );
+const PrivacyScreen = lazy(() =>
+  loadPageFile('privacy', () => import('./privacy/PrivacyScreen.tsx')),
+);
 const FeedbackScreen = lazy(() =>
   loadPageFile('feedback', () => import('./visitor-feedback/FeedbackScreen.tsx')),
 );
@@ -119,7 +121,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
         <SiteHeader
           address={address}
           bugHuntHref={isTakenOver ? viewHrefs[lastView] : universeHref}
-          session={account.session}
+          account={account}
           hasPlan={hasPlan}
         />
       </FallbackBoundary>

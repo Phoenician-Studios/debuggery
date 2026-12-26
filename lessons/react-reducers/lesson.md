@@ -123,9 +123,9 @@ Wait 200 ms
   Gone: [Cancel]
 ```
 
-The first answer arrived after the click on "Cancel", and nothing changed. The component only says what happened, and shows what the state says. TypeScript checks both parts. `state.photos` can only be read where the status is `'open'`, and when you add an action, it reports that the reducer doesn't handle it yet.
+The first response arrived after the click on "Cancel", and nothing changed. The component only says what happened, and shows what the state says. TypeScript checks both parts. `state.photos` can only be read where the status is `'open'`, and when you add an action, it reports that the reducer doesn't handle it yet.
 
-One thing this reducer can't do is tell two requests apart. If someone cancels and opens the album again at once, the answer to the first request counts for the second. Here, both bring the same photos. Where it matters, give each request an id, and keep it in the state and in the actions.
+One thing this reducer can't do is tell two requests apart. If someone cancels and opens the album again at once, the response to the first request counts for the second. Here, both bring the same photos. Where it matters, give each request an id, and keep it in the state and in the actions.
 
 ## Keep it pure
 

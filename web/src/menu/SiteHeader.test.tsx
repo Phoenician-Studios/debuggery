@@ -10,7 +10,12 @@ afterEach(cleanup);
 
 const open = (address: string, hasPlan: boolean) =>
   render(
-    <SiteHeader address={address} bugHuntHref={universeHref} session={null} hasPlan={hasPlan} />,
+    <SiteHeader
+      address={address}
+      bugHuntHref={universeHref}
+      account={{ session: null, signOut: async () => true }}
+      hasPlan={hasPlan}
+    />,
   );
 const planLink = () => screen.queryByRole('link', { name: 'Interview Plan' });
 

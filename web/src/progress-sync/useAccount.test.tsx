@@ -2,7 +2,8 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProgressUpdate } from '../../../shared/progress.ts';
-import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore, type ClearableStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { resetPlayerProgress } from '../player-progress/resetPlayerProgress.ts';
 import { addProgress, noProgress, readProgress, replaceProgress } from './browserProgress.ts';
 import { loadSyncRecord } from './syncRecord.ts';
 import { useAccount } from './useAccount.ts';
@@ -59,7 +60,7 @@ function fakeSite({ isSignedIn = true } = {}) {
 const solve = (store: KeyValueStore, levelId: string, score: number) =>
   addProgress(store, { ...noProgress, bestScores: { [levelId]: score } });
 
-let store: KeyValueStore;
+let store: ClearableStore;
 
 beforeEach(() => {
   store = inMemoryStore();
@@ -127,11 +128,30 @@ describe('useAccount', () => {
     const site = fakeSite();
     solve(site.account, 'a', 80);
     const game = await openGame();
-    replaceProgress(store, noProgress);
+    resetPlayerProgress(store);
     act(() => game.current.reset());
 
     await waitFor(() => expect(site.resetCount).toBe(1));
     expect(readProgress(site.account)).toEqual(noProgress);
+  });
+
+  it('clears the account once it can be reached, when the player resets without a connection', async () => {
+    const site = fakeSite();
+    solve(site.account, 'a', 80);
+    await openGame();
+    cleanup();
+
+    // The next visit doesn't know who is signed in, so only the last sync's record can tell.
+    site.isOnline = false;
+    const { result } = renderHook(() => useAccount(store));
+    resetPlayerProgress(store);
+    act(() => result.current.reset());
+    site.isOnline = true;
+    act(() => void window.dispatchEvent(new Event('online')));
+
+    await waitFor(() => expect(result.current.saveStatus).toBe('saved'));
+    expect(readProgress(site.account)).toEqual(noProgress);
+    expect(readProgress(store)).toEqual(noProgress);
   });
 
   it('clears the account when the player resets before the first sync gets going', async () => {
@@ -172,7 +192,7 @@ describe('useAccount', () => {
     solve(site.account, 'a', 80);
     const game = await openGame();
     await act(async () => void (await game.current.signOut()));
-    replaceProgress(store, noProgress);
+    resetPlayerProgress(store);
     act(() => game.current.reset());
 
     expect(game.current.session?.player).toBeNull();

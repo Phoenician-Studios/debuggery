@@ -46,7 +46,7 @@ For a single flag, such as `private volatile boolean stopped`, you don't need a 
 
 When a thread needs two locks, the order in which it takes them matters. Picture a house where the kitchen and the garage have one key each. Ana takes the key to the kitchen, and then wants the one to the garage. Ben takes the key to the garage, and then wants the one to the kitchen. If both hold on to what they have, neither can ever go on. This is called a **deadlock**.
 
-A deadlock is hard to notice, because nothing fails. There's no exception and no line in the log. Requests simply stop being answered.
+A deadlock is hard to notice, because nothing fails. There's no exception and no line in the log. Requests simply never get a response.
 
 In real code, it only happens when the timing is just wrong. The next example forces it, and uses two classes to do that. A `CountDownLatch` makes a thread wait at `await()` until others have called `countDown()` often enough, so both threads have their first lock before either tries the second. A `ReentrantLock` is a lock that you take and give back yourself, and its `tryLock()` returns `false` when somebody else has it, instead of waiting:
 

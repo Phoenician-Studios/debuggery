@@ -14,7 +14,7 @@ export function Walkthrough() {
         <li>
           <strong>The order and the stock belong together.</strong> “Order confirmed” is a promise
           that there’s a plant for you. So the shop has to save the order and take the plant out of
-          stock before it answers, in one transaction. With the stock on the queue, checkouts look
+          stock before it responds, in one transaction. With the stock on the queue, checkouts look
           at a number that’s out of date and sell plants that are gone. This is called overselling.
         </li>
         <li>
@@ -31,7 +31,7 @@ export function Walkthrough() {
         transaction as the order, so there’s never one without the other. A small program, the
         relay, sends saved jobs to the queue every second and tries again when it can’t. The relay
         can send a job twice, so the worker still has to cope with repeats. This is the
-        transactional outbox, the usual answer to the{' '}
+        transactional outbox, the usual solution to the{' '}
         <a href={lessonHref('system-two-systems')}>dual-write problem</a>.
       </p>
       <p>

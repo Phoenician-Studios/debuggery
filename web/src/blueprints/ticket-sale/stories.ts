@@ -23,7 +23,7 @@ const sentences: Record<EventKind, (event: LogEvent) => string> = {
       : `Picked ${name(seat)}, but someone else had it by then.`,
   'no seats free': () => 'Found no free seats.',
   'request failed': ({ took = 0 }) =>
-    took < 1 ? 'Was turned away, the server was full.' : `Got no answer in ${secondsText(took)}.`,
+    took < 1 ? 'Was turned away, the server was full.' : `Got no response in ${secondsText(took)}.`,
   'walked away': () => 'Closed the page without paying.',
   'hold ran out': ({ seat }) => `Lost ${name(seat)}, because the time to pay was up.`,
   'got a ticket': ({ seat }) => `Paid, and got a ticket for ${name(seat)}.`,
@@ -53,7 +53,7 @@ export function pickStories(outcome: Outcome): Story[] {
     add(second?.customer, `Bought the same seat, ${seatName(seat)}`);
   }
   add(firstWith(outcome.log, 'paid for a lost seat'), 'Paid, and has no seat');
-  add(leftAfterFailures(evenings), 'Gave up after three tries without an answer');
+  add(leftAfterFailures(evenings), 'Gave up after three tries without a response');
   add(firstWith(outcome.log, 'walked away'), 'Got a seat and never paid');
   add(mostRefused(evenings), 'Kept losing the seat to someone faster');
   add(longestOutside(evenings), 'Waited longest to be let in');

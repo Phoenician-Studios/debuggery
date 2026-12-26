@@ -35,7 +35,7 @@ export function RetryWaits() {
 
   return (
     <ExperimentFrame
-      question="Backoff and jitter: how soon does everyone get an answer?"
+      question="Backoff and jitter: how soon does everyone get a response?"
       about="A service restarts and drops all its clients at once. It’s back right away, but it turns calls away when too many come at the same moment. Those clients wait and try again. Compare the three waits."
       result={resultOf(summary)}
       details={`The service got ${count(summary.calls)} calls and turned ${count(summary.turnedAway)} of them away.`}
@@ -52,7 +52,7 @@ export function RetryWaits() {
       </Decision>
       <Decision name="The service">
         <NumberField
-          label="Answers"
+          label="Handles"
           unit="calls in a tenth of a second"
           value={answersPerTick}
           {...limits.answersPerTick}
@@ -72,8 +72,8 @@ export function RetryWaits() {
 
 function resultOf({ seconds, unanswered }: Summary): string {
   return unanswered > 0
-    ? `After ${longestSeconds / 60} minutes, ${count(unanswered)} clients still have no answer.`
-    : `Everyone has an answer after ${seconds} ${seconds === 1 ? 'second' : 'seconds'}.`;
+    ? `After ${longestSeconds / 60} minutes, ${count(unanswered)} clients still have no response.`
+    : `Everyone has a response after ${seconds} ${seconds === 1 ? 'second' : 'seconds'}.`;
 }
 
 const count = (value: number) => value.toLocaleString('en-US');

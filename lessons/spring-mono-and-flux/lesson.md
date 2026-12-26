@@ -1,6 +1,6 @@
 > A **`Mono`** is a description of work that will produce one value, no value, or an error. A **`Flux`** is the same for any number of values. Neither of them does anything until something subscribes to it.
 
-Both come from a library called Reactor. WebFlux, Spring's non-blocking web framework, is built on them. Your methods return a description of how to get the answer, and Spring runs it when it needs the answer, so no thread has to wait in the meantime.
+Both come from a library called Reactor. WebFlux, Spring's non-blocking web framework, is built on them. Your methods return a description of how to get the result, and Spring runs it when it needs the result, so no thread has to wait in the meantime.
 
 Code like this looks like a row of ordinary method calls, but it runs later than it appears to, and sometimes more than once. Once you read it as a description of work, most of its behavior makes sense.
 
@@ -41,7 +41,7 @@ In an application, you rarely call `block()`. You return the `Mono` from your co
 
 Use `map` for a step that has its result immediately. A step that has to wait, for a request or a database, returns a `Mono` itself. For those, use `flatMap`, which waits for the inner `Mono` and continues with its value.
 
-On a `Flux`, `flatMap` starts several of them at once, so the results can arrive in a different order. This example asks for the weather in three cities. The answer for Lima takes longest, and the one for Rome is the fastest.
+On a `Flux`, `flatMap` starts several of them at once, so the results can arrive in a different order. This example asks for the weather in three cities. The response for Lima takes longest, and the one for Rome is the fastest.
 
 ```java
 import java.time.Duration;

@@ -22,7 +22,7 @@ export function BugAndFix({ level, writtenFix }: BugAndFixProps) {
     <dl className="bug-and-fix">
       <BuggyLine level={level} />
       {yours && (
-        <div className="bug-and-fix__part" data-kind="fix">
+        <div className="bug-and-fix__part">
           <dt>
             Your fix
             {yours.lines.length > 0
@@ -39,7 +39,7 @@ export function BugAndFix({ level, writtenFix }: BugAndFixProps) {
         </div>
       )}
       {fix && (
-        <div className="bug-and-fix__part" data-kind="fix">
+        <div className="bug-and-fix__part">
           <dt>{yours ? 'Our fix' : 'The fix'}</dt>
           <dd>
             <p>{fix.summary}</p>

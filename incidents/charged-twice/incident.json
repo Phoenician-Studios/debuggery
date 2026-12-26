@@ -106,7 +106,7 @@
       "summary": "Roll back deploy 413, so we wait 10 seconds before trying again.",
       "snippet": "export const paymentTimeoutMs = 10_000;",
       "correct": false,
-      "result": "That would calm things down tonight, and on a real call you'd probably do it first. But when the card is charged and the answer gets lost on the way back, the customer still pays twice."
+      "result": "That would calm things down tonight, and on a real call you'd probably do it first. But when the card is charged and the response gets lost on the way back, the customer still pays twice."
     },
     {
       "id": "look-before-retry",
@@ -126,7 +126,7 @@
   "preventions": [
     {
       "id": "lost-answer-test",
-      "summary": "Add a test where the card is charged but no answer reaches us.",
+      "summary": "Add a test where the card is charged but no response reaches us.",
       "worth": "best",
       "tradeoff": "This would have failed on the day the retries were written. The test we had only loses the request on its way out, which is the safe half of the problem. The cost is small: one more case in the fake provider."
     },
@@ -140,7 +140,7 @@
       "id": "no-retries",
       "summary": "Stop retrying payments, and ask the customer to press Pay again.",
       "worth": "weak",
-      "tradeoff": "The customer becomes the retry. Pressing Pay again makes a new order with a new key, so a lost answer still charges them twice. And every dropped connection now costs a sale."
+      "tradeoff": "The customer becomes the retry. Pressing Pay again makes a new order with a new key, so a lost response still charges them twice. And every dropped connection now costs a sale."
     },
     {
       "id": "second-reviewer",
@@ -150,12 +150,12 @@
     }
   ],
   "impact": "Priya, Lucia and Femi each paid twice for one order. Together they're owed $225.00.",
-  "explanation": "When we give up on a slow request, we stop waiting, but the provider doesn't stop working. No answer means we don't know what happened, not that nothing did. Trying again is only safe if the provider can tell it's the same payment, and that's the job of the idempotency key. An operation is idempotent when doing it more than once has the same effect as doing it once. Ours was made inside the loop, so each try looked like a new payment. With a 10-second limit almost every first try had time to answer, so nobody noticed. Deploy 413 cut the limit to 2 seconds, and a busy evening did the rest.",
+  "explanation": "When we give up on a slow request, we stop waiting, but the provider doesn't stop working. No response means we don't know what happened, not that nothing did. Trying again is only safe if the provider can tell it's the same payment, and that's the job of the idempotency key. An operation is idempotent when doing it more than once has the same effect as doing it once. Ours was made inside the loop, so each try looked like a new payment. With a 10-second limit almost every first try had time to respond, so nobody noticed. Deploy 413 cut the limit to 2 seconds, and a busy evening did the rest.",
   "bestPractice": "Before you retry anything that costs money, sends something or adds a row, ask what happens if the first try worked and you never heard. Make the key when the work is decided, not when the request is sent, and reuse it for every try.",
   "timeline": [
     {
       "at": "2026-11-12T17:55:00Z",
-      "text": "Deploy 413 goes out. Payments now give up after 2 seconds instead of 10. Nothing breaks yet, because the provider is answering in under half a second."
+      "text": "Deploy 413 goes out. Payments now give up after 2 seconds instead of 10. Nothing breaks yet, because the provider is responding in under half a second."
     },
     {
       "at": "2026-11-12T18:34:22Z",

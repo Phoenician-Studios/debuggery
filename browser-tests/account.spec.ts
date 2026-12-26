@@ -12,7 +12,7 @@ import {
   savedScores,
   signIn,
 } from './localPlayers.ts';
-import { test as siteTest } from './site.ts';
+import { expectNoAxeViolations, test as siteTest } from './site.ts';
 
 interface Fixtures {
   db: LocalDatabase;
@@ -166,6 +166,44 @@ test('deletes the account, and leaves the progress in the browser', async ({
 test('knows who is signed in on a lesson’s own page', async ({ page, db, playerId }) => {
   await signIn(page.context(), db, playerId);
   await page.goto('/lessons/java-arrays');
-  await expect(page.getByRole('banner').getByText('Signed in as')).toBeAttached();
+  await expect(page.getByRole('button', { name: /^Signed in as/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mark as read' })).toBeVisible();
+});
+
+test('signs out from the menu in the header, which works with the keyboard', async ({
+  page,
+  db,
+  playerId,
+}) => {
+  await signIn(page.context(), db, playerId);
+  await page.goto('/lessons/java-arrays');
+  const banner = page.getByRole('banner');
+  const opener = banner.getByRole('button', { name: `Signed in as test-player-${playerId}` });
+  const signOut = banner.getByRole('button', { name: 'Sign out' });
+  await expect(opener).toBeVisible();
+  await expect(signOut).toBeHidden();
+
+  await opener.press('Enter');
+  await expect(signOut).toBeInViewport({ ratio: 1 });
+  await expectNoAxeViolations(page);
+  await page.keyboard.press('Escape');
+  await expect(signOut).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(banner.getByRole('link', { name: 'Progress' }).last()).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(signOut).toBeFocused();
+  // A real click, because the header lets clicks through to the page under it.
+  await signOut.click();
+
+  await expect(banner.getByText(/^You’re signed out\./)).toBeFocused();
+  await expect(opener).toHaveCount(0);
+  await expectNoAxeViolations(page);
+  const sessions = await db('SELECT COUNT(*) FROM sessions WHERE github_id = ?', playerId);
+  expect(sessions).toEqual([[0]]);
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Mark as read' })).toBeVisible();
+  await expect(opener).toHaveCount(0);
 });
