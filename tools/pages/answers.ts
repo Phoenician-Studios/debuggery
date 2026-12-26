@@ -39,9 +39,9 @@ export function answersOn(html: string, answers: Answers): string[] {
 
 /** Everything there is to read in a page, and what's in its attributes, such as links and labels. */
 function readableText(html: string): string {
-  const content = html.replace(/<(script|style)\b[\s\S]*?<\/\1>/g, '');
-  const attributes = [...content.matchAll(/="([^"]*)"/g)].map(([, value = '']) => value);
-  return [content, ...attributes].map(plainText).join('\n');
+  const parts = html.split(/<(?:script|style)\b[\s\S]*?<\/(?:script|style)>/);
+  const attributes = [...parts.join('').matchAll(/="([^"]*)"/g)].map(([, value = '']) => value);
+  return [...parts, ...attributes].map(plainText).join('\n');
 }
 
 /** Compares word by word, because a link has hyphens where a name has spaces. */
