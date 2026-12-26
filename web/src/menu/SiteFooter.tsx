@@ -1,4 +1,10 @@
-import { feedbackHref, interviewPlanHref, privacyHref, topicsHref } from '../addresses/hrefs.ts';
+import {
+  feedbackHref,
+  interviewPlanHref,
+  privacyHref,
+  topicsHref,
+  settingsHref,
+} from '../addresses/hrefs.ts';
 import { placeOf } from '../addresses/place.ts';
 import { routeAt } from '../addresses/route.ts';
 import { menuSections, practiceSections } from './sections.ts';
@@ -57,6 +63,7 @@ export function SiteFooter({ address, bugHuntHref, hasPlan }: SiteFooterProps) {
               title="More"
               links={[
                 [progress.name, progress.href],
+                ['Settings', settingsHref],
                 ['Feedback', feedbackHref(address)],
                 ['Privacy', privacyHref],
               ]}

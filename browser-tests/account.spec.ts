@@ -154,8 +154,8 @@ test('deletes the account, and leaves the progress in the browser', async ({
   await expect.poll(() => savedScores(db, playerId)).toEqual({ [level.id]: 100 });
 
   await page.goto('/#/privacy');
-  await page.getByRole('link', { name: 'your account page' }).click();
-  await expect(page.getByText(/^Signed in with GitHub\. Joined in /)).toBeVisible();
+  await page.getByRole('article').getByRole('link', { name: 'Settings' }).click();
+  await expect(page.getByRole('heading', { name: 'Your account' })).toBeVisible();
   await expectNoSidewaysScroll(page);
   await expectNoAxeViolations(page);
   await page.getByRole('button', { name: 'Delete my account' }).click();
@@ -259,7 +259,7 @@ test('signs out from the menu in the header, which works with the keyboard', asy
   await page.keyboard.press('Tab');
   await expect(banner.getByRole('link', { name: 'Progress' }).last()).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(banner.getByRole('link', { name: 'Account' })).toBeFocused();
+  await expect(banner.getByRole('link', { name: 'Settings' }).last()).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(signOut).toBeFocused();
   // A real click, because the header lets clicks through to the page under it.
@@ -279,7 +279,7 @@ test('signs out everywhere, and keeps the account', async ({ page, otherPage, db
   const signedInAs = { name: /^Signed in as/ };
   for (const browser of [page, otherPage]) {
     await signIn(browser.context(), db, playerId);
-    await browser.goto('/#/account');
+    await browser.goto('/#/settings');
     await expect(browser.getByRole('button', signedInAs)).toBeVisible();
   }
   await page.getByRole('button', { name: 'Sign out everywhere' }).click();

@@ -67,7 +67,7 @@ export function NameAndAvatarForm({
   return (
     <form
       noValidate
-      className="account-page__form"
+      className="profile-form"
       onSubmit={(event) => {
         event.preventDefault();
         handleSave();
@@ -87,10 +87,10 @@ export function NameAndAvatarForm({
         aria-describedby={isRefused ? 'chosen-name-problem chosen-name-note' : 'chosen-name-note'}
         onChange={(event) => setName(event.target.value)}
       />
-      <p id="chosen-name-problem" className="account-page__problem" role="alert">
+      <p id="chosen-name-problem" className="profile-form__problem" role="alert">
         {isRefused && `Use up to ${maxNameLength} letters, numbers or symbols.`}
       </p>
-      <p id="chosen-name-note" className="account-page__note">
+      <p id="chosen-name-note" className="profile-form__note">
         Leave it empty to go by “{player.username}”, your name from {providerNames[player.provider]}
         .
       </p>
@@ -110,7 +110,7 @@ export function NameAndAvatarForm({
           </label>
         ))}
       </fieldset>
-      <div className="account-page__form-actions">
+      <div className="profile-form__actions">
         <button type="submit" className="button" disabled={isDisabled}>
           Save
         </button>

@@ -20,10 +20,7 @@ describe('PrivacyScreen', () => {
     expect(screen.getByText(/then stay in your browser/)).toBeVisible();
     expect(screen.getByText(/any name and avatar you choose here/)).toBeVisible();
     expect(screen.getByText('Feedback is anonymous.')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'your account page' })).toHaveAttribute(
-      'href',
-      '/#/account',
-    );
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/#/settings');
     for (const { what } of storedData) expect(screen.getByText(what)).not.toBeVisible();
     await expectNoAxeViolations(container);
 

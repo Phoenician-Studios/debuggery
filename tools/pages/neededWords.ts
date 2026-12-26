@@ -11,4 +11,6 @@ export const neededWords: Readonly<Record<string, readonly string[]>> = {
   '/problems/undo-and-redo': ['history'],
   // The type of the function's parameter.
   '/problems/check-the-forecast': ['unknown'],
+  // The menu's link to the settings page.
+  '/incidents/members-only-pool': ['settings'],
 };

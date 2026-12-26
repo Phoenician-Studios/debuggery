@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { accountHref, privacyHref, profileHref } from './hrefs.ts';
+import { privacyHref, profileHref, settingsHref } from './hrefs.ts';
 import { routeAt } from './route.ts';
 import { allSections } from '../menu/sections.ts';
 
@@ -22,12 +22,16 @@ it.each(allSections)('$name has one, because it’s in the menu', ({ href }) => 
   expect(redirects.get(href.replace('/#', ''))).toBe(href);
 });
 
-it.each([profileHref, accountHref, privacyHref])(
+it.each([privacyHref, profileHref, settingsHref])(
   '%s has one, though it isn’t in the menu',
   (href) => {
     expect(redirects.get(href.replace('/#', ''))).toBe(href);
   },
 );
+
+it('leads from where the Account page was to the profile', () => {
+  expect(redirects.get('/account')).toBe(profileHref);
+});
 
 it('notices an address that leads nowhere', () => {
   expect(isPage('/#/nowhere')).toBe(false);

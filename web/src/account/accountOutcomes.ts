@@ -10,7 +10,7 @@ export const saveProfileOutcome: Outcome = {
 };
 
 export const signOutEverywhereOutcome: Outcome = {
-  // Nothing on this page shows what happened in the other browsers.
+  // Nothing on the page shows what happened in the other browsers.
   done: { text: 'You’re signed out everywhere. Your progress is still in this browser.' },
   failed: signOutOutcome.failed,
 };

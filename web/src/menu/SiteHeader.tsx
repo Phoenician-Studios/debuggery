@@ -1,4 +1,10 @@
-import { feedbackHref, homeHref, interviewPlanHref, privacyHref } from '../addresses/hrefs.ts';
+import {
+  feedbackHref,
+  homeHref,
+  interviewPlanHref,
+  privacyHref,
+  settingsHref,
+} from '../addresses/hrefs.ts';
 import { placeOf } from '../addresses/place.ts';
 import { routeAt } from '../addresses/route.ts';
 import { isPracticeSection, menuSections, practiceSections } from './sections.ts';
@@ -46,6 +52,9 @@ export function SiteHeader({ address, bugHuntHref, account, hasPlan }: SiteHeade
           </a>
         ))}
         <MenuPanel name="More" icon="more" isCurrent={false}>
+          <li>
+            <a href={settingsHref}>Settings</a>
+          </li>
           <li>
             <a href={feedbackHref(address)}>Feedback</a>
           </li>

@@ -31,6 +31,16 @@ The menu is Practice, Learn, Interviews, Progress and More. Practice opens the f
 
 On a computer the header stays at the top of pages to read or browse. Anything else that's pinned to the top of such a page starts at `var(--pinned-header)`, so that it ends up under the header.
 
+## Settings
+
+`#/settings` has the choices a player makes about the whole site. They stay in the browser. To add one:
+
+1. Give it a module next to the feature it's about, with its storage key, a function to read it and one to save it. `web/src/learn/chosenDepth.ts` is an example. The key starts with `debuggery.`.
+2. Add it to `web/src/settings/settings.ts` with a name, a sentence on what it changes, and its choices. The page shows it, and a reset leaves it alone.
+3. Read it in a component with `useSaved`, and call `tellOthers` after saving it anywhere but on the settings page. Then a change shows up everywhere at once, in other tabs too.
+
+[ADR 0059](docs/adr/0059-settings-have-one-page.md) says what belongs there and why.
+
 ## The workspace
 
 `web/src/workspace/Workspace.tsx` lays out whatever there is to solve: a brief, the work and a desk to answer at. Wide screens have them side by side, a laptop has the desk and the brief in one column, and a phone has them all in one. Nothing that appears on the desk can move the work, so put anything that comes and goes there.

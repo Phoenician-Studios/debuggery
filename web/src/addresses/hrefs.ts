@@ -23,7 +23,7 @@ export const interviewPlanHref = addressOf({ screen: 'interview-plan' });
 export const progressHref = addressOf({ screen: 'progress' });
 /** The player's own page. It has no id in it, so nobody can open anybody else's. */
 export const profileHref = addressOf({ screen: 'profile' });
-export const accountHref = addressOf({ screen: 'account' });
+export const settingsHref = addressOf({ screen: 'settings' });
 export const privacyHref = addressOf({ screen: 'privacy' });
 export const adminHref = addressOf({ screen: 'admin' });
 /** The messages visitors sent, for an admin to read. */

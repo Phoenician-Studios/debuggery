@@ -13,6 +13,7 @@ import {
 } from '../addresses/hrefs.ts';
 import { saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { chooseElsewhere } from '../test/chooseElsewhere.ts';
 import { countedPlays } from '../test/countedPlays.ts';
 import { goTo } from '../test/goTo.ts';
 import { guessLine } from '../test/guessLine.ts';
@@ -255,6 +256,23 @@ describe('Bug Hunt', () => {
     expect(screen.queryByText(new RegExp(name, 'i'))).not.toBeInTheDocument();
     await solveCleanly(level, user);
     expect(screen.getByText(`Kind of bug: ${name}.`)).toBeInTheDocument();
+  });
+
+  it('follows a choice made elsewhere until the first move', async () => {
+    const store = inMemoryStore();
+    const { container } = render(<BugHuntHere store={store} />);
+    goTo(levelHref(level.id));
+    expect(screen.getByText('Practice, not scored')).toBeInTheDocument();
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+
+    chooseElsewhere(store, true);
+    expect(screen.getByText(/^Score if you solve it now/)).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'For a score' })).toBeChecked();
+    await expectNoAxeViolations(container);
+
+    await userEvent.click(screen.getByRole('button', { name: /Inspect: total when returned/ }));
+    chooseElsewhere(store, false);
+    expect(screen.getByText(/^Score if you solve it now/)).toBeInTheDocument();
   });
 
   it('keeps a best score when the Level is practiced later', async () => {

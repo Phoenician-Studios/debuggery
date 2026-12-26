@@ -1,73 +1,17 @@
-.account-page {
-  max-width: 44rem;
-  margin: 0 auto;
-  padding: 1.5rem var(--edge) 4rem;
-}
-
-.account-page h2 {
-  margin: 2.25rem 0 0.5rem;
-  font-size: 1.35rem;
-}
-
-.account-page__player {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1rem 1.5rem;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 1.5rem;
-  padding: 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
-}
-
-.account-page__player p {
-  margin: 0;
-  color: var(--ink-soft);
-}
-
-.account-page__player strong {
-  display: block;
-  color: var(--ink);
-  font-weight: 650;
-  font-size: 1.2rem;
-  /* A name can be 39 characters without a space. */
-  overflow-wrap: anywhere;
-}
-
-.account-page__kept dt {
-  font-weight: 650;
-}
-
-.account-page__kept dd {
-  margin: 0.15rem 0 1rem;
-  color: var(--ink-soft);
-}
-
-.account-page__player .avatar {
-  width: 3rem;
-  height: 3rem;
-}
-
-.account-page__form .avatar {
+.profile-form .avatar {
   width: 2rem;
   height: 2rem;
 }
 
-.account-page__player p {
-  flex: 1 1 14rem;
-}
-
-.account-page__form > label,
-.account-page__form legend {
+.profile-form > label,
+.profile-form legend {
   display: block;
   margin-bottom: 0.6rem;
   padding: 0;
   font-weight: 650;
 }
 
-.account-page__form > input {
+.profile-form > input {
   display: block;
   width: 100%;
   max-width: 24rem;
@@ -80,34 +24,34 @@
   font: inherit;
 }
 
-.account-page__form > input[aria-invalid='true'] {
+.profile-form > input[aria-invalid='true'] {
   border-color: var(--bad);
 }
 
-.account-page__form-actions {
+.profile-form__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
 }
 
-.account-page__note {
+.profile-form__note {
   margin: 0.5rem 0 0;
   color: var(--ink-soft);
   font-size: 0.9rem;
   overflow-wrap: anywhere;
 }
 
-.account-page__problem {
+.profile-form__problem {
   margin: 0.5rem 0 0;
   color: var(--bad);
   font-weight: 650;
 }
 
-.account-page__problem:empty {
+.profile-form__problem:empty {
   margin: 0;
 }
 
-.account-page__form fieldset {
+.profile-form fieldset {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -116,7 +60,7 @@
   border: 0;
 }
 
-.account-page__form fieldset label {
+.profile-form fieldset label {
   display: flex;
   gap: 0.6rem;
   align-items: center;
@@ -127,15 +71,15 @@
   cursor: pointer;
 }
 
-.account-page__form fieldset label:hover {
+.profile-form fieldset label:hover {
   background: var(--panel-raised);
 }
 
-.account-page__form fieldset label:has(:checked) {
+.profile-form fieldset label:has(:checked) {
   border-color: var(--accent);
 }
 
-.account-page__form fieldset input {
+.profile-form fieldset input {
   flex: none;
   width: 1.15rem;
   height: 1.15rem;
