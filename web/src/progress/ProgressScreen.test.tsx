@@ -7,7 +7,11 @@ import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { markRead } from '../lessons/readLessons.ts';
 import { SignInContext } from '../account/signInContext.ts';
 import { levelHref, problemHref, problemsHref, reviewsHref } from '../addresses/hrefs.ts';
+import { blueprints } from '../blueprints/catalog.ts';
+import { saveSolvedBlueprint } from '../blueprints/solved.ts';
 import { levels } from '../bug-hunt/catalog.ts';
+import { incidents } from '../incidents/catalog.ts';
+import { lessons } from '../lessons/catalog.ts';
 import { problems } from '../problems/catalog.ts';
 import { saveDraft, saveSolved } from '../problems/notebook.ts';
 import { reviews } from '../reviews/catalog.ts';
@@ -104,6 +108,28 @@ it('keeps a finished activity in the list, last and with nothing left to open', 
     'href',
     reviewsHref,
   );
+  await expectNoAxeViolations(container);
+});
+
+it('has nothing left to open once everything is done', async () => {
+  const store = inMemoryStore();
+  const scored = [...levels, ...incidents, ...reviews];
+  persistBestScores(store, Object.fromEntries(scored.map(({ id }) => [id, 80])));
+  problems.forEach(({ id }) => saveSolved(store, id));
+  blueprints.forEach(({ id }) => saveSolvedBlueprint(store, id));
+  lessons.forEach(({ id }) => markRead(store, id, true));
+  const { container } = render(<ProgressScreen store={store} account={signedOut} />);
+  const toSolve = scored.length + problems.length + blueprints.length;
+  expect(screen.getByText('solved', { selector: 'strong' }).parentElement).toHaveTextContent(
+    `${toSolve} of ${toSolve} solved`,
+  );
+  expect(screen.getByText('read', { selector: 'strong' }).parentElement).toHaveTextContent(
+    `${lessons.length} of ${lessons.length} read`,
+  );
+  const rows = [...rowsOf(practice()), ...rowsOf(screen.getByRole('region', { name: 'Reading' }))];
+  expect(rows).toHaveLength(6);
+  rows.forEach((row) => expect(row).toHaveTextContent('All done.'));
+  expect(screen.queryByRole('link', { name: /^(Continue|Start|Open): / })).not.toBeInTheDocument();
   await expectNoAxeViolations(container);
 });
 
