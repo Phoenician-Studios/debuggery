@@ -1,7 +1,7 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { depths, type Depth } from './depth.ts';
 
-const depthKey = 'debuggery.learn.depth';
+export const depthKey = 'debuggery.learn.depth';
 
 /** The depth the reader chose last, or undefined when they want to see everything. */
 export function readChosenDepth(store: KeyValueStore): Depth | undefined {

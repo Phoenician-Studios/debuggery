@@ -4,7 +4,7 @@ import { loadIds, saveIds } from '../storedIds.ts';
 import { sendPlay } from './sendPlay.ts';
 
 /** What this browser has already counted, so that it never counts the same thing twice. */
-const countedKeys: Record<PlayEvent, string> = {
+export const countedKeys: Record<PlayEvent, string> = {
   start: 'debuggery.plays.started',
   solve: 'debuggery.plays.solved',
 };

@@ -100,11 +100,6 @@ export function finishedInterviewIds(store: KeyValueStore): string[] {
   return interviews.map(({ id }) => id).filter((id) => isFinished(loadAnswers(store, id)));
 }
 
-/** Part of starting the whole site over. */
-export function forgetInterviews(store: KeyValueStore): void {
-  for (const { id } of interviews) saveAnswers(store, id, noAnswers);
-}
-
 /** If storage is full or blocked, the answers only last for this visit. */
 export function saveAnswers(store: KeyValueStore, interviewId: string, answers: Answers): void {
   try {

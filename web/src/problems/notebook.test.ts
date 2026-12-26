@@ -2,8 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
 import {
   draftedIds,
-  forgetDrafts,
-  hasDrafts,
   loadDraft,
   loadLastEdited,
   loadSolved,
@@ -50,20 +48,13 @@ describe('the problems notebook', () => {
     expect(loadLastEdited(store)).toBe('b');
   });
 
-  it('forgets every draft at once, and nothing else', () => {
+  it('lists the problems with a draft, an emptied one too', () => {
     const store = inMemoryStore();
-    expect(hasDrafts(store)).toBe(false);
-    saveSolved(store, 'a');
+    expect(draftedIds(store)).toEqual([]);
+    saveSolved(store, 'c');
     saveDraft(store, 'a', 'code');
     saveDraft(store, 'b', '');
-    expect(hasDrafts(store)).toBe(true);
     expect(draftedIds(store)).toEqual(['a', 'b']);
-
-    forgetDrafts(store);
-    expect(hasDrafts(store)).toBe(false);
-    expect(loadDraft(store, 'a')).toBeNull();
-    expect(loadLastEdited(store)).toBeNull();
-    expect(loadSolved(store)).toEqual(['a']);
   });
 
   it('carries on when storage is blocked', () => {

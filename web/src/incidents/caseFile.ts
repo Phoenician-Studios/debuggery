@@ -57,10 +57,6 @@ export function saveCaseFile(
   saveAll(store, { ...loadAll(store), [incident.id]: saved });
 }
 
-export function forgetCaseFiles(store: KeyValueStore): void {
-  saveAll(store, {});
-}
-
 /** The incidents with something saved, whether or not they were resolved in the end. */
 export function startedIncidentIds(store: KeyValueStore): string[] {
   return Object.entries(loadAll(store)).flatMap(([id, value]) => {
