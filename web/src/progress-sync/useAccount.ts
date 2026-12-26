@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Profile } from '../../../shared/profile.ts';
 import {
   deleteAccount,
   fetchSession,
+  saveProfile,
   signOut,
   signOutEverywhere,
   type Player,
@@ -25,6 +27,8 @@ export interface Account {
   save: () => void;
   /** Clears the account as well, now or once it can be reached. */
   reset: () => void;
+  /** Saves the name and avatar the player chose. Resolves to whether that worked. */
+  saveProfile: (profile: Profile) => Promise<boolean>;
   /** Resolves to whether the session ended. */
   signOut: () => Promise<boolean>;
   /** Ends the player's sessions in every browser. Resolves to whether that worked. */
@@ -40,6 +44,15 @@ export function useAccount(store: KeyValueStore): Account {
   const [storeVersion, setStoreVersion] = useState(0);
   /** One sync at a time. Anything that comes up during one is left for a second. */
   const work = useRef({ isRunning: false, isWaiting: false });
+
+  /** Shows that nobody is signed in. The progress here stays. */
+  const dropPlayer = useCallback(
+    (change: Partial<SyncRecord> = {}) => {
+      updateSyncRecord(store, { ...change, isSignedIn: false });
+      setSession((current) => current && { ...current, player: null });
+    },
+    [store],
+  );
 
   const sync = useCallback(
     async (player: Player) => {
@@ -58,15 +71,12 @@ export function useAccount(store: KeyValueStore): Account {
         setStoreVersion((version) => version + 1);
       } catch (error) {
         setSaveStatus('waiting');
-        if (error instanceof SignedOutError) {
-          updateSyncRecord(store, { isSignedIn: false });
-          setSession((current) => current && { ...current, player: null });
-        }
+        if (error instanceof SignedOutError) dropPlayer();
       } finally {
         work.current.isRunning = false;
       }
     },
-    [store],
+    [store, dropPlayer],
   );
 
   useEffect(() => {
@@ -96,17 +106,26 @@ export function useAccount(store: KeyValueStore): Account {
     if (player) void sync(player);
   }, [player, sync]);
 
-  /** Shows the player as signed out once the server agrees. Their progress here stays. */
+  /** Shows the player as signed out once the server agrees. */
   async function leave(
     request: () => Promise<boolean>,
     change: Partial<SyncRecord> = {},
   ): Promise<boolean> {
     const hasLeft = await request();
-    if (hasLeft) {
-      updateSyncRecord(store, { ...change, isSignedIn: false });
-      setSession((current) => current && { ...current, player: null });
-    }
+    if (hasLeft) dropPlayer(change);
     return hasLeft;
+  }
+
+  async function changeProfile(profile: Profile): Promise<boolean> {
+    const outcome = await saveProfile(profile);
+    if (outcome === 'signed-out') dropPlayer();
+    if (outcome === 'saved') {
+      setSession(
+        (current) =>
+          current && { ...current, player: current.player && { ...current.player, ...profile } },
+      );
+    }
+    return outcome === 'saved';
   }
 
   return {
@@ -118,6 +137,7 @@ export function useAccount(store: KeyValueStore): Account {
       noteReset(store, player);
       save();
     },
+    saveProfile: changeProfile,
     signOut: () => leave(signOut),
     signOutEverywhere: () => leave(signOutEverywhere),
     // With no reset to compare, progress here joins a new account if the player makes one.

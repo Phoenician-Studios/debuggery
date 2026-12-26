@@ -1,5 +1,7 @@
 import { useRef } from 'react';
+import { Avatar } from '../account/Avatar.tsx';
 import { FocusedStatus } from '../account/FocusedStatus.tsx';
+import { nameOf } from '../account/session.ts';
 import { SignInButton } from '../account/SignInButton.tsx';
 import { signOutOutcome, useAccountRequest } from '../account/useAccountRequest.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
@@ -33,11 +35,12 @@ export function HeaderAccount({ account }: HeaderAccountProps) {
   return (
     <>
       <button type="button" className="site-header__account" popoverTarget={menuId}>
+        <Avatar id={player.avatar} />
         <span className="visually-hidden">Signed in as</span>{' '}
-        <span className="site-header__player" title={player.username}>
-          {player.username}
+        <span className="site-header__player" title={nameOf(player)}>
+          {nameOf(player)}
         </span>
-        <svg viewBox="0 0 16 16" aria-hidden="true">
+        <svg className="site-header__arrow" viewBox="0 0 16 16" aria-hidden="true">
           <path d="m4 6 4 4 4-4" />
         </svg>
       </button>

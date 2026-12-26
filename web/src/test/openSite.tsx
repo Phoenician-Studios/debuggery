@@ -3,13 +3,11 @@ import { vi } from 'vitest';
 import type { Session } from '../account/session.ts';
 import { App } from '../App.tsx';
 import { goTo } from './goTo.ts';
+import { mira } from './mira.ts';
 
 export const signedOut: Session = { signInWith: ['github'], player: null };
 
-export const signedIn: Session = {
-  ...signedOut,
-  player: { id: 42, username: 'mira-dev', provider: 'github', signedUpAt: '2026-12-01' },
-};
+export const signedIn: Session = { ...signedOut, player: mira };
 
 /** What the API says to a request. Without an answer, it says who is signed in. */
 type Answer = (path: string, body: unknown) => Response | undefined;

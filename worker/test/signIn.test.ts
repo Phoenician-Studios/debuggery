@@ -112,6 +112,8 @@ describe('coming back from GitHub', () => {
       player: {
         id: 42,
         username: 'mira-dev',
+        chosenName: null,
+        avatar: 'circle',
         provider: 'github',
         signedUpAt: expect.any(String),
       },
@@ -122,6 +124,8 @@ describe('coming back from GitHub', () => {
         github_id: 42,
         google_id: null,
         username: 'mira-dev',
+        chosen_name: null,
+        avatar: null,
         last_reset_id: expect.any(String),
         signed_up_at: expect.any(String),
         last_played_at: expect.any(String),

@@ -18,7 +18,10 @@ export function DeleteAccount({ isDisabled, onDelete }: DeleteAccountProps) {
   return (
     <section aria-labelledby="delete-account">
       <h2 id="delete-account">Delete your account</h2>
-      <p>This deletes your saved progress and signs you out on every device.</p>
+      <p>
+        This deletes your saved progress, your name and your avatar, and signs you out on every
+        device.
+      </p>
       <button
         type="button"
         className="button button--quiet"
@@ -32,8 +35,9 @@ export function DeleteAccount({ isDisabled, onDelete }: DeleteAccountProps) {
           <div className="modal__content">
             <h2 id="delete-heading">Delete your account?</h2>
             <p>
-              This deletes your saved progress and signs you out on every device. You can’t undo it.
-              The progress in this browser stays until you reset it.
+              This deletes your saved progress, your name and your avatar, and signs you out on
+              every device. You can’t undo it. The progress in this browser stays until you reset
+              it.
             </p>
             <div className="modal__actions">
               <button type="button" className="button" onClick={() => setIsConfirming(false)}>

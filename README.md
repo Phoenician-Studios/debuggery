@@ -144,7 +144,7 @@ Get the browser once with `pnpm test:browser:setup`, and run `pnpm build` before
 SITE_URL=https://debuggery.io pnpm test:browser
 ```
 
-`account.spec.ts` checks that a signed-in player's progress reaches the database and their other browsers. It makes up a player in the local database and gives the browser a session, so it needs no GitHub or Google app and is skipped when `SITE_URL` is set. Signing in through GitHub and Google is covered by the API's tests, with their answers made up. `sign-in.spec.ts` checks the way back after a sign-in that failed. On a deployed site it answers in GitHub's place, so no test ever signs in there. `admin.spec.ts` opens admin with a made-up player. `playwright.config.ts` starts the API with that player on the list of admins, so the test needs that server and not one of your own that's still running.
+`account.spec.ts` checks that a signed-in player's progress, name and avatar reach the database and their other browsers. It makes up a player in the local database and gives the browser a session, so it needs no GitHub or Google app and is skipped when `SITE_URL` is set. Signing in through GitHub and Google is covered by the API's tests, with their answers made up. `sign-in.spec.ts` checks the way back after a sign-in that failed. On a deployed site it answers in GitHub's place, so no test ever signs in there. `admin.spec.ts` opens admin with a made-up player. `playwright.config.ts` starts the API with that player on the list of admins, so the test needs that server and not one of your own that's still running.
 
 dev.debuggery.io asks for a Cloudflare sign-in, so the tests can't open it. A failure leaves a screenshot and a trace in `test-results/`. In CI they're in the `playwright-report` artifact of the run.
 

@@ -30,6 +30,7 @@ import { App } from './App.tsx';
 import { expectNoAxeViolations } from './test/axe.ts';
 import { goTo } from './test/goTo.ts';
 import { guessLine } from './test/guessLine.ts';
+import { mira } from './test/mira.ts';
 
 // Showing a page for the first time can take over a second on a busy machine.
 configure({ asyncUtilTimeout: 5_000 });
@@ -228,7 +229,7 @@ describe('App', () => {
       if (path === '/api/session') {
         return Response.json({
           signInWith: ['github'],
-          player: { id: 42, username: 'mira-dev', provider: 'github', signedUpAt: '2026-12-01' },
+          player: mira,
         });
       }
       if (path !== '/api/progress') {
