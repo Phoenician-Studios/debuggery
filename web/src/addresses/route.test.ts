@@ -1,20 +1,14 @@
 import { expect, it } from 'vitest';
-import { routeAt } from './route.ts';
+import { addressOf, routeAt, type PageRoute } from './route.ts';
 
-it.each([
-  ['/', { screen: 'home' }],
+/** Every kind of page, at the address we link to. */
+const pages: [address: string, route: PageRoute][] = [
   ['/#/', { screen: 'home' }],
   ['/#/bug-hunt', { screen: 'map' }],
   ['/#/galaxy/java', { screen: 'map', galaxyId: 'java' }],
   ['/#/bugs', { screen: 'list' }],
-  ['/#/bugs?language=java', { screen: 'list' }],
   ['/#/bug-hunt/pagination-gap', { screen: 'level', levelId: 'pagination-gap' }],
   ['/#/admin', { screen: 'admin' }],
-])('finds Bug Hunt’s own pages: %s', (address, route) => {
-  expect(routeAt(address)).toEqual(route);
-});
-
-it.each([
   ['/#/incidents', { screen: 'incidents' }],
   ['/#/incidents/charged-twice', { screen: 'incident', incidentId: 'charged-twice' }],
   ['/#/reviews', { screen: 'reviews' }],
@@ -34,11 +28,6 @@ it.each([
     '/#/interviews/questions/lesson/closures',
     { screen: 'question', questionId: 'lesson/closures' },
   ],
-])('finds what there is to practise: %s', (address, route) => {
-  expect(routeAt(address)).toEqual(route);
-});
-
-it.each([
   ['/#/learn', { screen: 'learn' }],
   ['/#/lessons/track/java', { screen: 'track', track: 'java' }],
   ['/#/lessons/track/math/chance', { screen: 'track', track: 'math', stage: 'chance' }],
@@ -50,24 +39,27 @@ it.each([
     '/#/big-o/memory/python',
     { screen: 'topic', subject: 'big-o', topicId: 'memory', language: 'python' },
   ],
-])('finds what there is to read: %s', (address, route) => {
-  expect(routeAt(address)).toEqual(route);
-});
-
-it.each([
   ['/#/progress', { screen: 'progress' }],
   ['/#/account', { screen: 'account' }],
   ['/#/privacy', { screen: 'privacy' }],
   ['/#/feedback', { screen: 'feedback', page: null }],
   ['/#/feedback/bug-hunt/pagination-gap', { screen: 'feedback', page: '/bug-hunt/pagination-gap' }],
-])('finds the pages about the site and its visitor: %s', (address, route) => {
+];
+
+it.each(pages)('finds the page at %s', (address, route) => {
   expect(routeAt(address)).toEqual(route);
 });
 
+it.each(pages)('links to %s', (address, route) => {
+  expect(addressOf(route)).toBe(address);
+});
+
 it.each([
+  ['/', { screen: 'home' }],
+  ['/#/bugs?language=java', { screen: 'list' }],
   ['/#/lessons', { screen: 'learn' }],
   ['/#/lessons/java-arrays', { screen: 'lesson', lessonId: 'java-arrays' }],
-])('still finds a page at the address it used to have: %s', (address, route) => {
+])('finds the same page at %s too', (address, route) => {
   expect(routeAt(address)).toEqual(route);
 });
 

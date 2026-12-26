@@ -37,7 +37,11 @@ export type Route =
   | { screen: 'feedback'; page: string | null }
   | { screen: 'lost' };
 
+/** A route that leads somewhere, so there's an address to link to. */
+export type PageRoute = Exclude<Route, { screen: 'lost' }>;
+
 const lost: Route = { screen: 'lost' };
+const feedbackAddress = '/#/feedback';
 
 /** Every address the site has or had, with a star where an id goes. The first that fits counts. */
 const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] = [
@@ -74,7 +78,7 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/progress', () => ({ screen: 'progress' })],
   ['/#/account', () => ({ screen: 'account' })],
   ['/#/privacy', () => ({ screen: 'privacy' })],
-  ['/#/feedback', () => ({ screen: 'feedback', page: null })],
+  [feedbackAddress, () => ({ screen: 'feedback', page: null })],
 
   // Pages that have moved. Links to where they were are still around.
   ['/#/lessons', () => ({ screen: 'learn' })],
@@ -111,8 +115,6 @@ function idsIn(address: string, shape: string): string[] | null {
   return fits ? steps.filter((_, at) => shapeSteps[at] === '*') : null;
 }
 
-const feedbackAddress = '/#/feedback';
-
 /** Where an address leads, whatever's in it. It has the form that `currentAddress` gives. */
 export function routeAt(address: string): Route {
   // Only the list of bugs has a question mark in its address, for its filters.
@@ -126,4 +128,58 @@ export function routeAt(address: string): Route {
     if (ids) return route(...ids);
   }
   return lost;
+}
+
+/** The address we link to, for a page that may have had others. */
+export function addressOf(route: PageRoute): string {
+  switch (route.screen) {
+    case 'home':
+      return '/#/';
+    case 'map':
+      return route.galaxyId ? `/#/galaxy/${route.galaxyId}` : '/#/bug-hunt';
+    case 'list':
+      return '/#/bugs';
+    case 'level':
+      return `/#/bug-hunt/${route.levelId}`;
+    case 'incident':
+      return `/#/incidents/${route.incidentId}`;
+    case 'review':
+      return `/#/reviews/${route.reviewId}`;
+    case 'blueprint':
+      return `/#/blueprints/${route.blueprintId}`;
+    case 'problem':
+      return `/#/problems/${route.problemId}`;
+    case 'interview-practice':
+      return '/#/interviews';
+    case 'interview-plan':
+      return '/#/interviews/plan';
+    case 'question':
+      return `/#/interviews/${route.isInPlan ? 'plan' : 'questions'}/${route.questionId}`;
+    case 'interview':
+      return `/#/interviews/${route.interviewId}`;
+    case 'track':
+      return joined('/#/lessons/track', route.track, route.stage);
+    case 'lesson':
+      return `/lessons/${route.lessonId}`;
+    case 'topics':
+      return joined('/#', route.subject, route.language);
+    case 'topic':
+      return joined('/#', route.subject, route.topicId, route.language);
+    case 'feedback':
+      return `${feedbackAddress}${route.page ?? ''}`;
+    case 'admin':
+    case 'incidents':
+    case 'reviews':
+    case 'labs':
+    case 'problems':
+    case 'learn':
+    case 'progress':
+    case 'account':
+    case 'privacy':
+      return `/#/${route.screen}`;
+  }
+}
+
+function joined(...steps: (string | undefined)[]): string {
+  return steps.filter((step) => step !== undefined).join('/');
 }
