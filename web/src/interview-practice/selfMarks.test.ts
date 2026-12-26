@@ -1,6 +1,14 @@
 import { expect, it } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
-import { forgetMarks, hasMarks, loadMarks, markOf, saveMarks, withMark } from './selfMarks.ts';
+import {
+  forgetMarks,
+  hasMarks,
+  isAnswered,
+  loadMarks,
+  markOf,
+  saveMarks,
+  withMark,
+} from './selfMarks.ts';
 
 const noMarks = { had: [], again: [] };
 
@@ -16,6 +24,7 @@ it('tells which mark a question has', () => {
   expect(markOf(marks, 'a')).toBe('had');
   expect(markOf(marks, 'b')).toBe('again');
   expect(markOf(marks, 'c')).toBeUndefined();
+  expect(['a', 'b', 'c'].filter((id) => isAnswered(marks, id))).toEqual(['a', 'b']);
 });
 
 it('keeps the marks in the browser until they’re reset', () => {

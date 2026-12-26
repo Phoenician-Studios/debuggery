@@ -41,7 +41,11 @@ export function saveDraft(store: KeyValueStore, problemId: string, code: string)
   }
 }
 
-/** Whether the player has written any code, for a Problem that's still on the site or not. */
+/** The Problems the player has written code for, even the ones that have left the site since. */
+export function draftedIds(store: ClearableStore): string[] {
+  return draftKeys(store).map((key) => key.slice(draftPrefix.length));
+}
+
 export function hasDrafts(store: ClearableStore): boolean {
   return draftKeys(store).length > 0;
 }

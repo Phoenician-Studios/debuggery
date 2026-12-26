@@ -19,9 +19,17 @@ export function loadMarks(store: KeyValueStore): SelfMarks {
   return { had: loadIds(store, keys.had), again: loadIds(store, keys.again) };
 }
 
+/** The questions with a mark, however they went. */
+export function answeredIds({ had, again }: SelfMarks): readonly string[] {
+  return [...had, ...again];
+}
+
+export function isAnswered(marks: SelfMarks, id: string): boolean {
+  return answeredIds(marks).includes(id);
+}
+
 export function hasMarks(store: KeyValueStore): boolean {
-  const { had, again } = loadMarks(store);
-  return had.length > 0 || again.length > 0;
+  return answeredIds(loadMarks(store)).length > 0;
 }
 
 export function saveMarks(store: KeyValueStore, marks: SelfMarks): void {
