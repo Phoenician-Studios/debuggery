@@ -305,14 +305,14 @@ describe('App', () => {
     saveDraft(window.localStorage, problem.id, '// half done');
     goTo(progressHref);
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Left half done' })).toBeInTheDocument();
+    expect(await screen.findByText('Half done')).toBeInTheDocument();
 
     goTo(universeHref);
     await user.click(await screen.findByRole('button', { name: 'Reset my progress' }));
     await user.click(screen.getByRole('button', { name: 'Reset' }));
     goTo(progressHref);
     await screen.findByRole('heading', { level: 1, name: 'Progress' });
-    expect(screen.queryByRole('heading', { name: 'Left half done' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Half done')).not.toBeInTheDocument();
   });
 
   it('opens the feedback form from a lesson, with the lesson’s address', async () => {

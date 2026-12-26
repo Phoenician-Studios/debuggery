@@ -1,88 +1,297 @@
-.progress,
-.progress__unfinished {
-  margin: 1rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.progress {
-  border-top: 1px solid var(--line);
-}
-
-.progress__row {
+/* Two columns: how far the player is, beside what to do about it. */
+.progress-page {
   display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.6rem 1.5rem;
-  align-items: baseline;
-  padding: 1.25rem 0;
-  border-bottom: 1px solid var(--line);
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 2.25rem 4.5rem;
+  align-items: start;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--edge) 4rem;
 }
 
-.progress__row > * {
+.progress-side {
+  position: sticky;
+  top: 1.5rem;
+  display: grid;
+  gap: 2.25rem;
+}
+
+.progress-side h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.progress-saved {
+  margin-top: 0.6rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.progress-saved p {
   margin: 0;
 }
 
-.progress__row h3 {
-  font-size: 1.2rem;
+.progress-saved .text-button {
+  font-size: inherit;
 }
 
-.progress__row h3 a {
+.progress-total {
+  --star: var(--starlight);
+}
+
+.progress-total[data-kind='reading'],
+.progress-main [data-kind='reading'] {
+  --star: var(--signal);
+}
+
+.progress-total__count {
+  margin: 0 0 0.9rem;
+  color: var(--ink-soft);
+  font-size: 1.1rem;
+}
+
+.progress-total__count b {
+  display: block;
+  margin-bottom: 0.5rem;
   color: var(--ink);
+  font-size: clamp(4.5rem, 8vw, 6.5rem);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+}
+
+.progress-total__count strong {
+  color: var(--star);
+  font-weight: 650;
+}
+
+.progress-total__key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  margin: 0.8rem 0 0;
+  padding: 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.progress-total__key li::before {
+  content: '';
+  display: inline-block;
+  width: 0.45rem;
+  height: 0.45rem;
+  margin-right: 0.4rem;
+  border-radius: 50%;
+  background: var(--star);
+}
+
+/* What the rows of circles were: one bar, a part for each difficulty, as wide as its share. */
+.share-bar {
+  display: flex;
+  gap: 3px;
+  height: 0.3rem;
+}
+
+.share-bar > span {
+  flex-basis: 0;
+  min-width: 0.5rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--star) 22%, var(--panel));
+}
+
+.share-bar > span > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--star);
+}
+
+.progress-total .share-bar {
+  height: 0.4rem;
+}
+
+.progress-main h2 {
+  margin: 0;
+  padding-bottom: 0.75rem;
+  color: var(--ink-soft);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.progress-main section + section {
+  margin-top: 3rem;
+}
+
+.up-next,
+.skill-ledger {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.up-next__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) 9rem 6.5rem;
+  gap: 0.2rem 1.5rem;
+  align-items: center;
+  padding: 1.05rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.up-next__row > * {
+  margin: 0;
+}
+
+.up-next__kind {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.up-next__kind .section-icon {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+/* The whole row opens what it names, so the links inside it have to sit above that. */
+.up-next__kind a,
+.up-next__also a {
+  position: relative;
+  z-index: 1;
+}
+
+.up-next__kind a {
+  color: inherit;
   text-decoration: none;
 }
 
-.progress__row h3 a:hover {
+.up-next__kind a:hover {
+  color: var(--ink);
   text-decoration: underline;
 }
 
-.progress__count {
+.up-next__item > * {
+  margin: 0;
+}
+
+.up-next__item h3 {
+  font-size: 1.15rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.up-next__state {
+  margin-bottom: 0.15rem;
+  color: var(--starlight);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.up-next__done,
+.up-next__also {
   color: var(--ink-soft);
 }
 
-.progress__lights {
-  display: flex;
-  flex-wrap: wrap;
-  grid-column: 1 / -1;
-  gap: 0.45rem;
+.up-next__also {
+  margin-top: 0.3rem;
+  font-size: 0.9rem;
+}
+
+.up-next__also a {
+  color: inherit;
+}
+
+.up-next__also a:hover {
+  color: var(--ink);
+}
+
+.up-next__count {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.up-next__go {
+  justify-self: end;
   color: var(--starlight);
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.progress__lights span {
-  width: 0.7rem;
-  height: 0.7rem;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-  opacity: 0.55;
+.up-next__go::after {
+  content: '';
+  position: absolute;
+  inset: 0 -0.75rem;
+  border-radius: var(--radius);
 }
 
-.progress__lights [data-done='true'] {
-  background: currentColor;
-  box-shadow: 0 0 0.6rem currentColor;
-  opacity: 1;
+.up-next__go:hover::after {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
 }
 
-.progress__next {
-  grid-column: 1 / -1;
+/* Cream fills only the first thing to do. */
+.up-next__row[data-first] {
+  padding-block: 1.4rem;
 }
 
-.progress__unfinished li {
-  padding: 0.35rem 0;
+.up-next__row[data-first] h3 {
+  font-size: 1.4rem;
+  letter-spacing: -0.02em;
+}
+
+.up-next__row[data-first] .up-next__go {
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius);
+  background: var(--starlight);
+  color: var(--on-light);
 }
 
 /* The name, then practice and reading beside each other, so one can't pass for the other. */
-.progress__skill {
-  grid-template-columns: 1.2fr 1fr 1fr;
+.skill-ledger li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.3rem 2rem;
+  align-items: center;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line);
 }
 
-.progress__skill h3 {
-  font-size: 1.05rem;
+.skill-ledger li > * {
+  margin: 0;
 }
 
-.progress__bar {
+.skill-ledger h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.skill-ledger__bar {
   color: var(--ink-soft);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
 }
 
-.progress__bar > span {
+.skill-ledger__bar > span {
   display: block;
   height: 0.3rem;
   margin-top: 0.4rem;
@@ -91,28 +300,104 @@
   background: var(--panel-raised);
 }
 
-.progress__bar > span > span {
+.skill-ledger__bar > span > span {
   display: block;
   height: 100%;
   border-radius: inherit;
   background: var(--starlight);
 }
 
-.progress__bar[data-kind='reading'] > span > span {
+.skill-ledger__bar[data-kind='reading'] > span > span {
   background: var(--signal);
 }
 
-.progress__not-started {
-  margin-top: 1rem;
+.skill-ledger__tip {
+  grid-column: 2 / -1;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.skill-ledger__rest,
+.progress-kept {
+  margin: 1rem 0 0;
   color: var(--ink-soft);
 }
 
-@media (max-width: 40rem) {
-  .progress__skill {
-    grid-template-columns: 1fr 1fr;
+.progress-kept {
+  max-width: 40rem;
+  margin-top: 3rem;
+  font-size: 0.9rem;
+}
+
+@media (width < 62rem) {
+  .progress-page {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .progress__skill h3 {
+  .progress-side {
+    position: static;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  .progress-side > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* The list is under this now. Two lines are kept free, so it stays put when the account answers. */
+  .progress-saved {
+    min-height: 2lh;
+  }
+
+  .progress-total__count {
+    font-size: 1rem;
+  }
+
+  .progress-total__count b {
+    font-size: 4.25rem;
+  }
+}
+
+@media (width < 48rem) {
+  .up-next__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.45rem 1rem;
+    padding: 1rem 0;
+  }
+
+  .up-next__kind {
+    font-size: 0.9rem;
+  }
+
+  .up-next__item {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .up-next__count {
+    grid-row: 1;
+    grid-column: 2;
+    grid-template-columns: auto 3.5rem;
+    gap: 0.6rem;
+    align-items: center;
+  }
+
+  .up-next__go {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+
+  .up-next__row[data-first] .up-next__go {
+    margin-top: 0.35rem;
+  }
+
+  .skill-ledger li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.4rem 1rem;
+  }
+
+  .skill-ledger h3,
+  .skill-ledger__tip {
     grid-column: 1 / -1;
   }
 }

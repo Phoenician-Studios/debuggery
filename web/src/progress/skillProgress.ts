@@ -10,6 +10,7 @@ import { readPlayerProgress, type ItemKind } from '../player-progress/playerProg
 import { problems } from '../problems/catalog.ts';
 import { reviews } from '../reviews/catalog.ts';
 import type { PageLink } from './activities.ts';
+import { countOf, type Count } from './shares.ts';
 
 /** Something to solve that trains one skill, and where to find it. */
 export interface PracticeItem {
@@ -21,11 +22,6 @@ export interface PracticeItem {
 export interface ReadingItem {
   skill: SkillId | undefined;
   isDone: boolean;
-}
-
-export interface Count {
-  done: number;
-  total: number;
 }
 
 export interface SkillProgress {
@@ -63,10 +59,6 @@ export function countSkills(
       suggestion: isOnlyRead ? toPractice[0]?.link : undefined,
     };
   });
-}
-
-function countOf(items: readonly { isDone: boolean }[]): Count {
-  return { done: items.filter(({ isDone }) => isDone).length, total: items.length };
 }
 
 export function isStarted({ practice, reading }: SkillProgress): boolean {

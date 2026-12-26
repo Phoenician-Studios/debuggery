@@ -1,12 +1,12 @@
 import { AccountPanel } from '../account/AccountPanel.tsx';
 import type { ClearableStore } from '../bug-hunt/progress.ts';
-import { difficultyColors } from '../difficulty/difficulty.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
-import { overviewOf, type Activity } from './activities.ts';
+import { overviewOf } from './activities.ts';
 import { SkillList } from './SkillList.tsx';
 import { skillProgressOf } from './skillProgress.ts';
-import '../practice/practice.css';
+import { TotalCount } from './TotalCount.tsx';
+import { UpNextRow } from './UpNextRow.tsx';
 import './progress.css';
 
 interface ProgressScreenProps {
@@ -14,85 +14,60 @@ interface ProgressScreenProps {
   account: Pick<Account, 'session' | 'saveStatus'>;
 }
 
-/** What the player has solved and read, what they left half done and what comes next. */
+/** How far the player is, beside what they left half done and what comes next. */
 export default function ProgressScreen({ store, account }: ProgressScreenProps) {
   const headingRef = usePageHeading();
-  const { unfinished, practice, reading } = overviewOf(store);
-  const hasStarted = [...practice, reading].some(({ parts }) => parts.some(({ isDone }) => isDone));
+  const { practice, reading, totals } = overviewOf(store);
+  const hasHalfDone = practice.some(({ halfDone }) => halfDone.length > 0);
+  const isNew = totals.practice.done + totals.reading.done === 0 && !hasHalfDone;
   return (
-    <div className="practice-list practice-list--wide">
-      <h1 ref={headingRef} tabIndex={-1}>
-        Progress
-      </h1>
-      <p>
-        {hasStarted || unfinished.length > 0
-          ? 'Every filled circle is something you’ve finished.'
-          : 'Nothing finished yet. Each thing you solve or read shows up here.'}{' '}
-        {account.session?.player
-          ? 'Your account keeps your scores and solved problems. Labs, lessons and anything half done stay in this browser.'
-          : 'It’s saved in this browser.'}
-      </p>
-      <AccountPanel account={account} />
-      {unfinished.length > 0 && (
-        <section aria-labelledby="unfinished-heading">
-          <h2 id="unfinished-heading">Left half done</h2>
-          <ul className="progress__unfinished">
-            {unfinished.map(({ title, href }) => (
-              <li key={href}>
-                <a href={href}>{title}</a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      <section aria-labelledby="practice-heading">
-        <h2 id="practice-heading">Practice</h2>
-        <ul className="progress">
-          {practice.map((activity) => (
-            <ActivityRow key={activity.href} activity={activity} />
-          ))}
-        </ul>
-      </section>
-      <section aria-labelledby="reading-heading">
-        <h2 id="reading-heading">Reading</h2>
-        <ul className="progress">
-          <ActivityRow activity={reading} />
-        </ul>
-      </section>
-      <SkillList skills={skillProgressOf(store)} />
-    </div>
-  );
-}
-
-function ActivityRow({ activity }: { activity: Activity }) {
-  const { title, href, done, parts, next } = activity;
-  const doneCount = parts.filter(({ isDone }) => isDone).length;
-  return (
-    <li className="progress__row">
-      <h3>
-        <a href={href}>{title}</a>
-      </h3>
-      <p className="progress__count">
-        {doneCount} of {parts.length} {done}
-      </p>
-      <div className="progress__lights" aria-hidden="true">
-        {parts.map(({ id, difficulty, isDone }) => (
-          <span
-            key={id}
-            data-done={isDone}
-            style={difficulty && { color: difficultyColors[difficulty] }}
-          />
-        ))}
+    <div className="progress-page">
+      <div className="progress-side">
+        <div>
+          <h1 ref={headingRef} tabIndex={-1}>
+            Progress
+          </h1>
+          <div className="progress-saved">
+            {!account.session?.player && <p>It’s saved in this browser.</p>}
+            <AccountPanel account={account} />
+          </div>
+        </div>
+        <TotalCount
+          kind="practice"
+          count={totals.practice}
+          done="solved"
+          shares={totals.practice.shares}
+        />
+        <TotalCount kind="reading" count={totals.reading} done="read" shares={reading.shares} />
       </div>
-      <p className="progress__next">
-        {next ? (
-          <>
-            {doneCount === 0 ? 'Start with' : 'Next'}: <a href={next.href}>{next.title}</a>
-          </>
-        ) : (
-          'All done.'
+      <div className="progress-main">
+        <section aria-labelledby="practice-heading">
+          <h2 id="practice-heading">Practice</h2>
+          <ol className="up-next">
+            {practice.map((activity, index) => (
+              <UpNextRow
+                key={activity.href}
+                activity={activity}
+                isStart={isNew && index === 0}
+                isFirstToDo={index === 0}
+              />
+            ))}
+          </ol>
+        </section>
+        <section aria-labelledby="reading-heading" data-kind="reading">
+          <h2 id="reading-heading">Reading</h2>
+          <ol className="up-next">
+            <UpNextRow activity={reading} />
+          </ol>
+        </section>
+        <SkillList skills={skillProgressOf(store)} />
+        {account.session?.player && (
+          <p className="progress-kept">
+            Your account keeps your scores and solved problems. Labs, lessons and anything half done
+            stay in this browser.
+          </p>
         )}
-      </p>
-    </li>
+      </div>
+    </div>
   );
 }
