@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CodeViewer } from '../code/CodeViewer.tsx';
 import { colorCode } from '../editor/colorCode.ts';
 import { PatternNote } from '../patterns/PatternNote.tsx';
@@ -11,11 +12,23 @@ interface SolutionProps {
   isSolved: boolean;
 }
 
-/** The reference solution, folded away until the player asks for it. */
-export function Solution({ problem, isSolved }: SolutionProps) {
+/**
+ * The reference solution, once the player asks for it. Until then it isn't on the page at all, because
+ * the browser's search and search engines also read what's folded away.
+ */
+export function Solution(props: SolutionProps) {
+  const [isOpen, setIsOpen] = useState(false);
   return (
-    <details>
+    <details onToggle={({ currentTarget }) => setIsOpen(currentTarget.open)}>
       <summary>Show a solution</summary>
+      {isOpen && <SolutionNotes {...props} />}
+    </details>
+  );
+}
+
+function SolutionNotes({ problem, isSolved }: SolutionProps) {
+  return (
+    <>
       {!isSolved && problem.pattern && <PatternNote label="Pattern" pattern={problem.pattern} />}
       <h2>One way to write it</h2>
       <CodeViewer
@@ -31,6 +44,6 @@ export function Solution({ problem, isSolved }: SolutionProps) {
           </li>
         ))}
       </ul>
-    </details>
+    </>
   );
 }
