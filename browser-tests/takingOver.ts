@@ -24,11 +24,13 @@ export function layout(page: Page, within = 'body') {
         .filter((element) => element.checkVisibility())
         .map((element) => {
           const { x, y, width, height } = element.getBoundingClientRect();
+          // A pinned header keeps its place on the screen, and everything else its place on the page.
+          const top = getComputedStyle(element).position === 'sticky' ? y : y + scrollY;
           const isEditor = element.matches('.editor-place');
           const seen = element.cloneNode(true) as Element;
           for (const unseen of seen.querySelectorAll('.visually-hidden')) unseen.remove();
           const text = isEditor ? 'editor' : seen.textContent.trim().slice(0, 30);
-          return [text, ...[x, y + scrollY, width, height].map(Math.round)].join(' ');
+          return [text, ...[x, top, width, height].map(Math.round)].join(' ');
         }),
     within,
   );

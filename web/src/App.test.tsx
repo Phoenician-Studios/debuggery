@@ -77,55 +77,60 @@ async function solve(level: (typeof recordings)[number]) {
   await user.click(screen.getByText(level.fixes.find((fix) => fix.correct)?.summary ?? ''));
 }
 
+/** What the menu marks as open: a section, and the button it's behind if it has one. */
+function markedInMenu(): (string | undefined)[] {
+  const menu = screen.getByRole('navigation', { name: 'Main' });
+  return [...menu.querySelectorAll('[aria-current]')].map(
+    (item) => (item.querySelector('.menu-panel__name') ?? item).textContent ?? undefined,
+  );
+}
+
 describe('App', () => {
   it('has the same header as the page shown while it loads', () => {
     const html = readFileSync('web/index.html', 'utf8');
     const links = (page: Document) =>
-      [...page.querySelectorAll('.site-header a')].map((link) => [
-        link.textContent.trim(),
-        link.getAttribute('href'),
-        link.className,
-      ]);
+      [...page.querySelectorAll('.site-header > a, .site-header__nav > :is(a, button)')].map(
+        (link) => [link.textContent.trim(), link.getAttribute('href'), link.className],
+      );
     render(<App />);
     expect(links(new DOMParser().parseFromString(html, 'text/html'))).toEqual(links(document));
   });
 
-  it.each<[string, string, string]>([
-    [universeHref, 'Find the bug', 'Bug Hunt'],
-    [levelListHref, 'Bug Hunt', 'Bug Hunt'],
-    [incidentsHref, 'Incidents', 'Incidents'],
-    [labsHref, 'System design labs', 'Labs'],
-    [learnHref, 'Learn', 'Learn'],
-    ['/#/lessons', 'Learn', 'Learn'],
-    [problemsHref, 'Problems', 'Learn'],
-    ['/#/dsa', 'Data structures and algorithms in TypeScript', 'Learn'],
-    [progressHref, 'Progress', 'Progress'],
-  ])('opens %s and marks its section in the menu', async (address, heading, section) => {
+  it.each<[address: string, heading: string, marked: string[]]>([
+    [universeHref, 'Find the bug', ['Practice', 'Bug Hunt']],
+    [levelListHref, 'Bug Hunt', ['Practice', 'Bug Hunt']],
+    [incidentsHref, 'Incidents', ['Practice', 'Incidents']],
+    [reviewsHref, 'Code review', ['Practice', 'Code review']],
+    [problemsHref, 'Problems', ['Practice', 'Problems']],
+    [labsHref, 'System design labs', ['Practice', 'Labs']],
+    [learnHref, 'Learn', ['Learn']],
+    ['/#/lessons', 'Learn', ['Learn']],
+    ['/#/dsa', 'Data structures and algorithms in TypeScript', ['Learn']],
+    ['/#/interviews', 'Interview practice', ['Interviews']],
+    [progressHref, 'Progress', ['Progress']],
+  ])('opens %s and marks its section in the menu', async (address, heading, marked) => {
     goTo(address);
     const { container } = render(<App />);
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
-    const menu = screen.getByRole('navigation', { name: 'Main' });
-    const current = menu.querySelectorAll('[aria-current]');
-    expect([...current].map(({ textContent }) => textContent)).toEqual([section]);
+    expect(markedInMenu()).toEqual(marked);
     await expectNoAxeViolations(container);
   });
 
-  it.each<[string, string, string | undefined]>([
-    [universeHref, 'Find the bug', 'Bug Hunt'],
-    [levelListHref, 'Bug Hunt', 'Bug Hunt'],
-    [incidentsHref, 'Incidents', 'Incidents'],
-    [reviewsHref, 'Code review', 'Bug Hunt'],
-    [labsHref, 'System design labs', 'Labs'],
-    [progressHref, 'Progress', 'Progress'],
-    [accountHref, 'Account', undefined],
-    [settingsHref, 'Settings', undefined],
-    [privacyHref, 'Privacy', undefined],
-  ])('opens %s with a slash at the end too', async (address, heading, section) => {
+  it.each<[address: string, heading: string, marked: string[]]>([
+    [universeHref, 'Find the bug', ['Practice', 'Bug Hunt']],
+    [levelListHref, 'Bug Hunt', ['Practice', 'Bug Hunt']],
+    [incidentsHref, 'Incidents', ['Practice', 'Incidents']],
+    [reviewsHref, 'Code review', ['Practice', 'Code review']],
+    [labsHref, 'System design labs', ['Practice', 'Labs']],
+    [progressHref, 'Progress', ['Progress']],
+    [accountHref, 'Account', []],
+    [settingsHref, 'Settings', []],
+    [privacyHref, 'Privacy', []],
+  ])('opens %s with a slash at the end too', async (address, heading, marked) => {
     goTo(`${address}/`);
     render(<App />);
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
-    const menu = screen.getByRole('navigation', { name: 'Main' });
-    expect(menu.querySelector('[aria-current]')?.textContent).toBe(section);
+    expect(markedInMenu()).toEqual(marked);
   });
 
   it.each<[address: string, heading: string]>([

@@ -27,7 +27,19 @@ For a new kind of page, add its screen to `Route` in `route.ts`. The type checke
 
 ## The menu
 
-The site has five sections: Bug Hunt, Incidents, Labs, Learn and Progress. `web/src/menu/sections.ts` lists them. [ADR 0018](docs/adr/0018-five-sections.md) explains them, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
+The menu is Practice, Learn, Interviews, Progress and More. Practice opens the five sections with something to solve: Bug Hunt, Incidents, Code review, Problems and Labs. More has the pages about the site. `web/src/menu/sections.ts` lists the sections, and a new one goes there. `SiteHeader.tsx` has the links under More. [ADR 0057](docs/adr/0057-the-menu-follows-what-you-came-to-do.md) explains the menu, [docs/journeys.md](docs/journeys.md) follows four visitors through the site, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
+
+On a computer the header stays at the top of pages to read or browse. Anything else that's pinned to the top of such a page starts at `var(--pinned-header)`, so that it ends up under the header.
+
+## Settings
+
+`#/settings` has the choices a player makes about the whole site. They stay in the browser. To add one:
+
+1. Give it a module next to the feature it's about, with its storage key, a function to read it and one to save it. `web/src/learn/chosenDepth.ts` is an example. The key starts with `debuggery.`.
+2. Add it to `web/src/settings/settings.ts` with a name, a sentence on what it changes, and its choices. The page shows it, and a reset leaves it alone.
+3. Read it in a component with `useSaved`, and call `tellOthers` after saving it anywhere but on the settings page. Then a change shows up everywhere at once, in other tabs too.
+
+[ADR 0058](docs/adr/0058-settings-have-one-page.md) says what belongs there and why.
 
 ## The workspace
 

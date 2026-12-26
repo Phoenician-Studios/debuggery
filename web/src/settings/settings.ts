@@ -28,11 +28,7 @@ export interface Setting extends Pick<SettingSpec<string>, 'key' | 'name' | 'abo
 }
 
 /** Checks that a setting can save each of its own choices, and then forgets which type they are. */
-function setting<Value extends string>({
-  choices,
-  save,
-  ...rest
-}: SettingSpec<Value>): Setting {
+function setting<Value extends string>({ choices, save, ...rest }: SettingSpec<Value>): Setting {
   return {
     ...rest,
     choices: choices.map((choice) => ({

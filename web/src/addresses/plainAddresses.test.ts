@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { accountHref, privacyHref, settingsHref } from './hrefs.ts';
 import { routeAt } from './route.ts';
-import { sections } from '../menu/sections.ts';
+import { allSections } from '../menu/sections.ts';
 
 /** Where each plain address leads, such as `/problems` to `/#/problems`. */
 const redirects = new Map(
@@ -18,13 +18,16 @@ it.each([...redirects])('%s leads to a page that exists, %s', (_, to) => {
   expect(isPage(to)).toBe(true);
 });
 
-it.each(sections)('$name has one, because it’s in the menu', ({ href }) => {
+it.each(allSections)('$name has one, because it’s in the menu', ({ href }) => {
   expect(redirects.get(href.replace('/#', ''))).toBe(href);
 });
 
-it.each([accountHref, privacyHref, settingsHref])('%s has one, though it isn’t in the menu', (href) => {
-  expect(redirects.get(href.replace('/#', ''))).toBe(href);
-});
+it.each([accountHref, privacyHref, settingsHref])(
+  '%s has one, though it isn’t in the menu',
+  (href) => {
+    expect(redirects.get(href.replace('/#', ''))).toBe(href);
+  },
+);
 
 it('notices an address that leads nowhere', () => {
   expect(isPage('/#/nowhere')).toBe(false);
