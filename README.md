@@ -300,11 +300,7 @@ Files in `/assets` have a hash in their name, but browsers still ask whether the
 
 ### Feedback
 
-The form at `#/feedback` saves each message in the site's own database for 90 days. [0025](docs/adr/0025-visitors-can-send-feedback.md) covers what's kept and the limits. The API can't read messages back. To see them, open Storage & databases > D1 in Cloudflare, choose `debuggery`, and run this in its Console:
-
-```sql
-SELECT * FROM feedback ORDER BY sent_at DESC LIMIT 50;
-```
+The form at `#/feedback` saves each message in the site's own database for 90 days. [0025](docs/adr/0025-visitors-can-send-feedback.md) covers what's kept and the limits. Admins read them at `#/admin/feedback`, mark what's been handled and copy one as a draft for a ticket ([0056](docs/adr/0056-admins-read-feedback-on-the-site.md)).
 
 A page such as `/bug-hunt/every-other-coupon` has the bug's public name. `web/src/bug-hunt/publicNames.ts` says which Level that is.
 
@@ -312,7 +308,7 @@ A message worth acting on becomes a ticket with the label `visitor-feedback`. Wr
 
 ### Counting plays
 
-The API adds up how often each Level, Incident, code review, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. The totals are on `#/admin`. For one item day by day, run this in the same Console. Days are in UTC.
+The API adds up how often each Level, Incident, code review, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. The totals are on `#/admin`. For one item day by day, open Storage & databases > D1 in Cloudflare, choose `debuggery`, and run this in its Console. Days are in UTC.
 
 ```sql
 SELECT * FROM play_counts WHERE item = 'pagination-gap' ORDER BY day;

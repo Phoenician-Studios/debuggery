@@ -55,6 +55,7 @@ export const feedbackColumns = [
   'feedback.kind',
   'feedback.page',
   'feedback.sent_at',
+  'feedback.is_handled',
 ] as const;
 
 /**

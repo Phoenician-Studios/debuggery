@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import { feedbackSchema, maxFeedbackLength, type FeedbackKind } from '../../../shared/feedback.ts';
+import {
+  feedbackKinds,
+  feedbackSchema,
+  maxFeedbackLength,
+  type FeedbackKind,
+} from '../../../shared/feedback.ts';
 import { homeHref, pageHref, privacyHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { sendFeedback, type SendOutcome } from './feedbackApi.ts';
+import { kindNames } from './kindNames.ts';
 import './feedback.css';
-
-const kinds: { id: FeedbackKind; name: string }[] = [
-  { id: 'bug', name: 'Something’s broken' },
-  { id: 'idea', name: 'I have an idea' },
-  { id: 'other', name: 'Something else' },
-];
 
 const problemText: Record<Exclude<SendOutcome, 'sent'> | 'empty', string> = {
   empty: 'Write a few words first.',
@@ -80,7 +80,7 @@ function FeedbackForm({ page, onSent }: FeedbackScreenProps & { onSent: () => vo
       <p>Tell us what’s broken, confusing or missing. We read all of it.</p>
       <fieldset className="feedback-page__kinds">
         <legend>What is it?</legend>
-        {kinds.map(({ id, name }) => (
+        {feedbackKinds.map((id) => (
           <label key={id}>
             <input
               type="radio"
@@ -90,7 +90,7 @@ function FeedbackForm({ page, onSent }: FeedbackScreenProps & { onSent: () => vo
               aria-disabled={isSending}
               onChange={() => !isSending && setKind(id)}
             />
-            {name}
+            {kindNames[id]}
           </label>
         ))}
       </fieldset>

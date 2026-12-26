@@ -148,6 +148,68 @@
   break-inside: avoid;
 }
 
+.inbox-filter {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0.5rem 0 1rem;
+  padding: 0.25rem 0;
+  cursor: pointer;
+}
+
+.inbox {
+  max-width: 48rem;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.inbox__message {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.inbox__message :is(h2, .inbox__about, .copyable__text) {
+  flex: 0 0 100%;
+  margin: 0;
+}
+
+.inbox__message h2 {
+  font-size: 1.15rem;
+}
+
+.inbox__about {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.25rem;
+  color: var(--ink-soft);
+  font-size: 0.95rem;
+}
+
+.inbox__about strong {
+  color: var(--good);
+  font-weight: 600;
+}
+
+/* Its button sits in one row with the other one. */
+.inbox__message .copyable {
+  display: contents;
+}
+
+.inbox__message .copyable__text {
+  margin: 0.25rem 0 0.5rem;
+  font: inherit;
+}
+
+.inbox__message [role='status'] {
+  order: 1;
+}
+
 @media (width < 40rem) {
   .admin-figures {
     gap: 1.25rem 2rem;

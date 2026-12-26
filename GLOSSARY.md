@@ -10,7 +10,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Learn**: the section of the site for reading. It lists every Track and leads to the Problems. _Avoid:_ Resources, academy.
 
-**Feedback**: what a visitor sends us about the site from the feedback form. If there's something to do about it, it becomes a ticket. _Avoid:_ Bug report (that's part of a Level), review, contact form.
+**Feedback**: what a visitor sends us about the site from the feedback form. If there's something to do about it, it becomes a ticket. An Admin marks a message as handled once it's been dealt with. _Avoid:_ Bug report (that's part of a Level), review, contact form.
 
 **Admin**: an account that can open the site's own pages at `#/admin`, because it's on the list in the site's settings ([0053](docs/adr/0053-only-listed-accounts-open-admin.md)). The pages are called admin too. _Avoid:_ owner, superuser, moderator.
 

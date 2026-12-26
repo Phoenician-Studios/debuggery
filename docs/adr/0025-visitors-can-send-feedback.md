@@ -1,6 +1,6 @@
 # 0025: Visitors can send feedback without an account
 
-Status: Accepted (2026-12-23)
+Status: Accepted (2026-12-23). How to read the messages is replaced by [0056](0056-admins-read-feedback-on-the-site.md).
 
 ## Context
 
