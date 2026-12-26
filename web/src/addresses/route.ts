@@ -12,6 +12,8 @@ export type Route =
   | { screen: 'list' }
   | { screen: 'level'; levelId: string }
   | { screen: 'admin' }
+  /** The messages visitors sent. The form they wrote them in is `feedback`. */
+  | { screen: 'admin-feedback' }
   | { screen: 'incidents' }
   | { screen: 'incident'; incidentId: string }
   | { screen: 'reviews' }
@@ -53,6 +55,7 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/galaxy/*', (galaxyId) => ({ screen: 'map', galaxyId })],
   ['/#/bugs', () => ({ screen: 'list' })],
   ['/#/admin', () => ({ screen: 'admin' })],
+  ['/#/admin/feedback', () => ({ screen: 'admin-feedback' })],
   ['/#/incidents', () => ({ screen: 'incidents' })],
   ['/incidents/*', (incidentId) => ({ screen: 'incident', incidentId })],
   ['/#/reviews', () => ({ screen: 'reviews' })],
@@ -188,6 +191,8 @@ export function addressOf(route: PageRoute): string {
     }
     case 'feedback':
       return `${feedbackAddress}${route.page ?? ''}`;
+    case 'admin-feedback':
+      return '/#/admin/feedback';
     case 'admin':
     case 'incidents':
     case 'reviews':

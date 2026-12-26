@@ -28,7 +28,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0022](0022-bug-hunt-as-a-list.md)                            | Bug Hunt is a map and a list                                                     | Accepted                                         |
 | [0023](0023-practice-without-a-score.md)                      | Levels can be practiced without a score                                          | Accepted                                         |
 | [0024](0024-a-lab-keeps-every-run-as-a-design.md)             | A lab keeps every Run as a design, and plays it again when it's needed           | Proposed                                         |
-| [0025](0025-visitors-can-send-feedback.md)                    | Visitors can send feedback without an account                                    | Accepted                                         |
+| [0025](0025-visitors-can-send-feedback.md)                    | Visitors can send feedback without an account                                    | Accepted, reading replaced by 0056               |
 | [0026](0026-every-galaxy-is-open.md)                          | Every galaxy is open from the start                                              | Accepted                                         |
 | [0027](0027-learn-is-organized-by-category.md)                | Learn is organized by category                                                   | Accepted                                         |
 | [0028](0028-the-site-counts-plays.md)                         | The site counts how often things are started and solved                          | Accepted, reading replaced by 0055               |
@@ -59,3 +59,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0053](0053-only-listed-accounts-open-admin.md)               | Only the accounts on a list can open admin                                       | Accepted                                         |
 | [0054](0054-players-choose-a-name-and-an-avatar.md)           | Players choose a name and one of our avatars                                     | Accepted                                         |
 | [0055](0055-admin-shows-totals.md)                            | Admin shows totals, never one player                                             | Accepted                                         |
+| [0056](0056-admins-read-feedback-on-the-site.md)              | Admins read feedback on the site                                                 | Accepted                                         |

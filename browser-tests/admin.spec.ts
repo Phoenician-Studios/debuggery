@@ -4,6 +4,8 @@ import { addPlayer, openLocalDatabase, removePlayer, signIn } from './localPlaye
 import { expectNoAxeViolations, expectNoSidewaysScroll, test } from './site.ts';
 
 test.skip(Boolean(process.env['SITE_URL']), 'Made-up players only go in a local database');
+// Each project has one admin, so its tests take turns.
+test.describe.configure({ mode: 'default' });
 
 test('opens admin for an account on the list, and for nobody else', async ({ page, baseURL }, {
   project,
@@ -40,4 +42,45 @@ test('opens admin for an account on the list, and for nobody else', async ({ pag
   await page.reload();
   await expect(lost).toBeVisible();
   await removePlayer(db, playerId);
+});
+
+test('shows an admin a message, and hides it once it’s been handled', async ({ page, baseURL }, {
+  project,
+}) => {
+  const db = await openLocalDatabase(baseURL ?? '');
+  const adminId = localAdminId(project.name);
+  const id = `test-message-${project.name}`;
+  await removePlayer(db, adminId);
+  await addPlayer(db, adminId);
+  await signIn(page.context(), db, adminId);
+  await db('DELETE FROM feedback WHERE id = ?', id);
+  await db(
+    `INSERT INTO feedback (id, kind, message, page, sent_at)
+     VALUES (?1, 'bug', ?1, '/problems/mailing-batches', ?2)`,
+    id,
+    new Date().toISOString(),
+  );
+
+  await page.goto('/#/admin');
+  await page
+    .getByRole('navigation', { name: 'Admin' })
+    .getByRole('link', { name: 'Feedback' })
+    .click();
+  const message = page.getByRole('article').filter({ hasText: id });
+  await expect(message).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await expectNoAxeViolations(page);
+
+  await message.getByRole('button', { name: 'Mark as handled' }).click();
+  await expect(message).toBeHidden();
+
+  await page.reload();
+  const showHandled = page.getByRole('checkbox', { name: /^Show handled messages/ });
+  await expect(showHandled).toBeVisible();
+  await expect(message).toBeHidden();
+  await showHandled.check();
+  await expect(message).toBeVisible();
+
+  await db('DELETE FROM feedback WHERE id = ?', id);
+  await removePlayer(db, adminId);
 });

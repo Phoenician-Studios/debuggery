@@ -1,7 +1,7 @@
+import { daysKept } from '../../shared/retention.ts';
+
 /** ADR 0006 and the privacy page both promise this. */
 const yearsKept = 2;
-/** ADR 0025, ADR 0032 and the privacy page promise this for feedback and crash counts. */
-const daysKept = 90;
 
 export interface CleanUpResult {
   deletedPlayers: number;
