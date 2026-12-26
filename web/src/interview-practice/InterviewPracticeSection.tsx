@@ -2,11 +2,7 @@ import { useState } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { loadChoice } from '../interview-plan/choice.ts';
 import { LostScreen } from '../LostScreen.tsx';
-import {
-  interviewPlanHref,
-  interviewPracticeHref,
-  questionHref,
-} from '../practice/practiceRoute.ts';
+import { interviewPlanHref, interviewPracticeHref, questionHref } from '../addresses/hrefs.ts';
 import { findQuestion, questions, subjects } from './catalog.ts';
 import { InterviewPracticeScreen } from './InterviewPracticeScreen.tsx';
 import { nextQuestion, questionsAbout } from './practiceOrder.ts';

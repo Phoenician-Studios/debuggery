@@ -1,41 +1,7 @@
 // @vitest-environment jsdom
 import { expect, it, vi } from 'vitest';
-import {
-  adminHref,
-  currentAddress,
-  galaxyHref,
-  homeHref,
-  incidentHref,
-  isHome,
-  levelHref,
-  openAddress,
-  parseRoute,
-  replaceAddress,
-  reviewHref,
-  universeHref,
-} from './useHashRoute.ts';
-
-it.each([
-  [universeHref, { screen: 'map' }],
-  ['/#/somewhere-else', { screen: 'lost' }],
-  ['/#/bug-hunt/Not Valid', { screen: 'lost' }],
-  [galaxyHref('java'), { screen: 'map', galaxyId: 'java' }],
-  [levelHref('pagination-gap'), { screen: 'level', levelId: 'pagination-gap' }],
-  [incidentHref('charged-twice'), { screen: 'incident', incidentId: 'charged-twice' }],
-  [reviewHref('renew-a-loan'), { screen: 'review', reviewId: 'renew-a-loan' }],
-  [adminHref, { screen: 'admin' }],
-])('reads %j', (address, route) => {
-  expect(parseRoute(address)).toEqual(route);
-});
-
-it.each([
-  ['/', true],
-  [homeHref, true],
-  [universeHref, false],
-  ['/#/somewhere-else', false],
-])('knows whether %j is the home page', (address, expected) => {
-  expect(isHome(address)).toBe(expected);
-});
+import { currentAddress, openAddress, replaceAddress } from './currentAddress.ts';
+import { universeHref } from './hrefs.ts';
 
 it('opens an address with a step for the Back button', () => {
   window.history.replaceState(null, '', '/');

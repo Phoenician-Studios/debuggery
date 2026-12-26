@@ -1,7 +1,7 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { difficulties, type Difficulty } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
-import { learnHref, problemHref, trackHref } from '../practice/practiceRoute.ts';
+import { learnHref, problemHref, trackHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from './catalog.ts';
 import { describeConcepts } from './ideas.ts';

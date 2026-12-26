@@ -1,5 +1,4 @@
-import { incidentHref } from '../../bug-hunt/useHashRoute.ts';
-import { lessonHref } from '../../practice/practiceRoute.ts';
+import { incidentHref, lessonHref } from '../../addresses/hrefs.ts';
 import { sale } from './afternoon.ts';
 import { sums } from './estimate.ts';
 import { sweep, timings } from './timings.ts';

@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { privacyHref } from '../bug-hunt/useHashRoute.ts';
-import { parseFeedbackRoute } from '../visitor-feedback/feedbackRoute.ts';
-import { accountHref, placeOf, sections } from './places.ts';
+import { accountHref, privacyHref } from './hrefs.ts';
+import { routeAt } from './route.ts';
+import { sections } from '../menu/sections.ts';
 
 /** Where each plain address leads, such as `/problems` to `/#/problems`. */
 const redirects = new Map(
@@ -12,11 +12,7 @@ const redirects = new Map(
     .map((line) => line.split(/\s+/) as [from: string, to: string]),
 );
 
-const isPage = (address: string) =>
-  placeOf(address).section !== null ||
-  address === accountHref ||
-  address === privacyHref ||
-  parseFeedbackRoute(address) !== null;
+const isPage = (address: string) => routeAt(address).screen !== 'lost';
 
 it.each([...redirects])('%s leads to a page that exists, %s', (_, to) => {
   expect(isPage(to)).toBe(true);

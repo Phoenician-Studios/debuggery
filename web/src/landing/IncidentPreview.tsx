@@ -1,4 +1,4 @@
-import { incidentHref } from '../bug-hunt/useHashRoute.ts';
+import { incidentHref } from '../addresses/hrefs.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { findIncident } from '../incidents/catalog.ts';
 import { LogLineText } from '../incidents/LogLineText.tsx';

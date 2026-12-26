@@ -1,5 +1,5 @@
 import { PartHeading } from '../../parts/PartHeading.tsx';
-import { lessonHref } from '../../practice/practiceRoute.ts';
+import { lessonHref } from '../../addresses/hrefs.ts';
 import type { WeakSpotWording } from './lab.ts';
 import type { WeakSpot } from './report.ts';
 import { nothing, type Guess } from './session.ts';

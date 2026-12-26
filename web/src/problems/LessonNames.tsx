@@ -1,5 +1,5 @@
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
-import { lessonHref } from '../practice/practiceRoute.ts';
+import { lessonHref } from '../addresses/hrefs.ts';
 
 /** Links to lessons, to read as part of a sentence. */
 export function LessonNames({ lessons }: { lessons: readonly LessonSpec[] }) {

@@ -1,12 +1,12 @@
-import { reviewsHref } from '../bug-hunt/useHashRoute.ts';
-import { choiceAsText, type PlanChoice } from '../interview-plan/choice.ts';
-import { interviews } from '../interviews/catalog.ts';
 import {
   interviewHref,
   interviewPlanHref,
   learnHref,
   problemsHref,
-} from '../practice/practiceRoute.ts';
+  reviewsHref,
+} from '../addresses/hrefs.ts';
+import { choiceAsText, type PlanChoice } from '../interview-plan/choice.ts';
+import { interviews } from '../interviews/catalog.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { QuestionSubject } from './question.ts';
 import { SubjectChoice } from './SubjectChoice.tsx';

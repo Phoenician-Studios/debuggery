@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
-import { blueprintHref, interviewPracticeHref } from '../practice/practiceRoute.ts';
+import { blueprintHref, interviewPracticeHref } from '../addresses/hrefs.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { blueprints, shortLinks } from './catalog.ts';
 import LabsScreen from './LabsScreen.tsx';

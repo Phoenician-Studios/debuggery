@@ -1,6 +1,6 @@
 import type { BlueprintSummary } from '../blueprints/catalog.ts';
 import { findLesson } from '../lessons/catalog.ts';
-import { blueprintHref, lessonHref } from '../practice/practiceRoute.ts';
+import { blueprintHref, lessonHref } from '../addresses/hrefs.ts';
 import type { PracticeLink } from './interview.ts';
 
 /** A lesson that explains a point, by the name it has everywhere else. */

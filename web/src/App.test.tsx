@@ -9,17 +9,20 @@ import { recordings } from './test/recordings.ts';
 import { bestScoresKey, loadBestScores, persistBestScores } from './bug-hunt/progress.ts';
 import { scoredChoiceKey } from './bug-hunt/scoredChoice.ts';
 import {
+  accountHref,
   galaxyHref,
   homeHref,
   incidentsHref,
+  labsHref,
+  learnHref,
   levelHref,
   levelListHref,
   privacyHref,
+  problemsHref,
+  progressHref,
   reviewsHref,
   universeHref,
-} from './bug-hunt/useHashRoute.ts';
-import { accountHref, progressHref } from './menu/places.ts';
-import { labsHref, learnHref, problemsHref } from './practice/practiceRoute.ts';
+} from './addresses/hrefs.ts';
 import { problems } from './problems/catalog.ts';
 import { saveDraft } from './problems/notebook.ts';
 import { noProgress } from './progress-sync/browserProgress.ts';
@@ -120,6 +123,43 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
     const menu = screen.getByRole('navigation', { name: 'Main' });
     expect(menu.querySelector('[aria-current]')?.textContent).toBe(section);
+  });
+
+  it.each<[address: string, heading: string]>([
+    ['/#/bug-hunt/pagination-gap', 'The products nobody could find'],
+    ['/#/galaxy/java', 'Java'],
+    ['/#/admin', 'Admin view'],
+    ['/#/incidents/charged-twice', 'A customer gets charged twice'],
+    ['/#/reviews/renew-a-loan', 'Let members renew a loan online'],
+    ['/#/blueprints/ticket-sale', 'Sell 1,500 tickets to 20,000 people'],
+    ['/#/problems/mailing-batches', 'Split a mailing into batches'],
+    ['/#/interviews', 'Interview practice'],
+    ['/#/interviews/plan', 'Interview plan'],
+    ['/#/interviews/plan/lesson/closures', 'What is a closure, and what would you use one for?'],
+    [
+      '/#/interviews/questions/lesson/closures',
+      'What is a closure, and what would you use one for?',
+    ],
+    ['/#/interviews/news-feed', 'Design a news feed'],
+    ['/#/lessons/track/java', 'Java'],
+    ['/#/dsa/hash-map/java', 'Hash maps'],
+    ['/#/big-o', 'Big O in TypeScript'],
+    ['/#/feedback', 'Feedback'],
+  ])('opens what’s at %s', async (address, heading) => {
+    goTo(address);
+    render(<App />);
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+  });
+
+  it('has a way back from an address that leads nowhere', async () => {
+    const { container } = render(<App />);
+    goTo('/#/nowhere');
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute(
+      'href',
+      homeHref,
+    );
+    await expectNoAxeViolations(container);
   });
 
   it('opens on the home page, and the logo leads back to it', async () => {

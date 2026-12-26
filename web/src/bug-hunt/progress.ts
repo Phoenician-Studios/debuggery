@@ -102,6 +102,13 @@ export function mergeBestScores(first: BestScores, second: BestScores): BestScor
   );
 }
 
+/** Saves the score of a Level, an incident or a code review if it's the best yet. Returns them all. */
+export function saveBestScore(store: KeyValueStore, id: string, score: number): BestScores {
+  const scores = withScore(loadBestScores(store), id, score);
+  persistBestScores(store, scores);
+  return scores;
+}
+
 /**
  * Writes the scores for next time. If storage is full or blocked the write is dropped:
  * the scores still hold for this visit, they just won't survive a reload.

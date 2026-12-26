@@ -1,6 +1,5 @@
 import { collectsCrashes } from '../../../shared/crashSwitch.ts';
-import { homeHref } from '../bug-hunt/useHashRoute.ts';
-import { accountHref } from '../menu/places.ts';
+import { accountHref, homeHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { PrivacyDetails } from './PrivacyDetails.tsx';
 import './privacy.css';

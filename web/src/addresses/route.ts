@@ -25,11 +25,11 @@ export type Route =
   | { screen: 'question'; questionId: string; isInPlan?: true }
   | { screen: 'interview'; interviewId: string }
   | { screen: 'learn' }
-  | { screen: 'track'; track: TrackId; stage?: string }
+  | { screen: 'track'; track: TrackId; stage?: string | undefined }
   | { screen: 'lesson'; lessonId: string }
   /** Without a language, topics open in the one the reader used last. */
-  | { screen: 'topics'; subject: SubjectId; language?: LanguageId }
-  | { screen: 'topic'; subject: SubjectId; topicId: string; language?: LanguageId }
+  | { screen: 'topics'; subject: SubjectId; language?: LanguageId | undefined }
+  | { screen: 'topic'; subject: SubjectId; topicId: string; language?: LanguageId | undefined }
   | { screen: 'progress' }
   | { screen: 'account' }
   | { screen: 'privacy' }
@@ -92,14 +92,14 @@ function questionRoute(kind: string, id: string, plan?: { isInPlan: true }): Rou
 
 function trackRoute(trackId: string, stage?: string): Route {
   const { data: track } = trackIdSchema.safeParse(trackId);
-  return track ? { screen: 'track', track, ...(stage && { stage }) } : lost;
+  return track ? { screen: 'track', track, stage } : lost;
 }
 
 function topicRoute(subject: SubjectId, id: string, languageId?: string): Route {
   const { data: listLanguage } = languageIdSchema.safeParse(id);
   if (listLanguage) return { screen: 'topics', subject, language: listLanguage };
   const { data: language } = languageIdSchema.safeParse(languageId);
-  return { screen: 'topic', subject, topicId: id, ...(language && { language }) };
+  return { screen: 'topic', subject, topicId: id, language };
 }
 
 const validId = /^[a-z0-9-]+$/;

@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { interviewPlanHref } from '../practice/practiceRoute.ts';
+import { interviewPlanHref } from '../addresses/hrefs.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { SiteFooter } from './SiteFooter.tsx';
 

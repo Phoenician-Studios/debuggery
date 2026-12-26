@@ -5,7 +5,7 @@ import type { NextStop } from '../galaxy/nextStop.ts';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { Report } from '../parts/Report.tsx';
-import { trackHref } from '../practice/practiceRoute.ts';
+import { trackHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { BuggyLine } from './BuggyLine.tsx';

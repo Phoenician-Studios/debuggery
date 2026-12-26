@@ -27,5 +27,5 @@ Incidents could only be found on the map and under it, and the ticket sale only 
 
 - Labs opens with a single Blueprint, so its page shows that one instead of a list. A second one turns it into a list.
 - Problems are one click further away than before.
-- `web/src/menu/places.ts` decides which section an address belongs to. A new kind of page has to be added there, or the menu marks nothing.
+- `web/src/addresses/place.ts` decides which section a page belongs to. A new kind of page has to be added there.
 - Incidents and Blueprints don't save half-finished work, so Progress can't list those as left half done yet.

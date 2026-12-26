@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { lessonHref } from '../../practice/practiceRoute.ts';
+import { lessonHref } from '../../addresses/hrefs.ts';
 import { EstimateField, EstimateSheet } from '../lab/EstimateField.tsx';
 import { verdictOn } from '../lab/estimates.ts';
 import { count } from '../lab/format.ts';

@@ -1,6 +1,6 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { LostScreen } from '../LostScreen.tsx';
-import { interviewPracticeHref } from '../practice/practiceRoute.ts';
+import { interviewPracticeHref } from '../addresses/hrefs.ts';
 import { chatApp } from './chat-app/chatApp.ts';
 import { InterviewScreen } from './InterviewScreen.tsx';
 import { newsFeed } from './news-feed/newsFeed.ts';

@@ -1,8 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { universeHref } from '../bug-hunt/useHashRoute.ts';
-import { interviewPlanHref, lessonHref } from '../practice/practiceRoute.ts';
+import { interviewPlanHref, lessonHref, universeHref } from '../addresses/hrefs.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { SiteHeader } from './SiteHeader.tsx';
 

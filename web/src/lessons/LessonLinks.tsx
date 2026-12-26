@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
-import { lessonHref } from '../practice/practiceRoute.ts';
+import { lessonHref } from '../addresses/hrefs.ts';
 import { findLesson } from './catalog.ts';
 import { loadRead } from './readLessons.ts';
 import { findTrack } from './tracks.ts';

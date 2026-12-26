@@ -1,4 +1,4 @@
-import { homeHref } from './bug-hunt/useHashRoute.ts';
+import { homeHref } from './addresses/hrefs.ts';
 import { usePageHeading } from './practice/usePageHeading.ts';
 
 interface LostScreenProps {

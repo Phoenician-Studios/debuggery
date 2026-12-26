@@ -4,7 +4,7 @@ import { Contents } from '../contents/Contents.tsx';
 import { ExperimentSlot } from '../experiments/ExperimentSlot.tsx';
 import type { LoadedExperiments } from '../experiments/loadExperiments.ts';
 import { ExplainItAnswer } from '../interview-practice/ExplainItAnswer.tsx';
-import { trackHref } from '../practice/practiceRoute.ts';
+import { trackHref } from '../addresses/hrefs.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';

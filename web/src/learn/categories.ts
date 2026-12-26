@@ -1,11 +1,10 @@
 import { topics } from '../dsa/catalog.ts';
-import { topicHref, topicsHref } from '../dsa/dsaRoute.ts';
+import { lessonHref, topicHref, topicsHref, trackHref } from '../addresses/hrefs.ts';
 import type { LanguageId } from '../dsa/languages.ts';
 import type { TopicSpec } from '../dsa/topic.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
 import { conceptName } from '../concepts/concepts.ts';
 import { findTrack, type TrackId } from '../lessons/tracks.ts';
-import { lessonHref, trackHref } from '../practice/practiceRoute.ts';
 import type { Depth } from './depth.ts';
 import { depthNames } from './depthNames.ts';
 import { byStage } from './stages.ts';

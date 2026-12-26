@@ -1,6 +1,6 @@
 import { skills, type SkillId } from '../concepts/skills.ts';
 import { difficulties, type Difficulty } from '../difficulty/difficulty.ts';
-import { levelListHref } from '../bug-hunt/useHashRoute.ts';
+import { levelListHref } from '../addresses/hrefs.ts';
 
 export const languages = {
   javascript: 'JavaScript',

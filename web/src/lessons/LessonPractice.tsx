@@ -1,8 +1,7 @@
 import { levels } from '../bug-hunt/catalog.ts';
 import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { levelHref } from '../bug-hunt/useHashRoute.ts';
+import { levelHref, problemHref } from '../addresses/hrefs.ts';
 import { languages } from '../level-list/filters.ts';
-import { problemHref } from '../practice/practiceRoute.ts';
 import { problems } from '../problems/catalog.ts';
 import { loadSolved } from '../problems/notebook.ts';
 import type { LessonSpec } from './lessonSpec.ts';

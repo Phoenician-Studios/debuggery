@@ -1,4 +1,4 @@
-import { lessonHref } from '../../practice/practiceRoute.ts';
+import { lessonHref } from '../../addresses/hrefs.ts';
 
 /** Shown once a design survives both mornings. */
 export function Walkthrough() {

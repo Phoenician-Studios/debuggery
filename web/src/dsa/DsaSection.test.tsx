@@ -12,14 +12,14 @@ import {
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { currentAddress, useAddress } from '../bug-hunt/useHashRoute.ts';
+import { currentAddress, useAddress } from '../addresses/currentAddress.ts';
+import { routeAt } from '../addresses/route.ts';
 import { loadMarks } from '../interview-practice/selfMarks.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { runInPlace } from '../runner/runInPlace.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { topics } from './catalog.ts';
 import DsaSection from './DsaSection.tsx';
-import { parseDsaRoute } from './dsaRoute.ts';
 
 // The page loads the editor and draws several of them, which takes a busy machine a while.
 configure({ asyncUtilTimeout: 5_000 });
@@ -27,10 +27,10 @@ vi.setConfig({ testTimeout: 20_000 });
 
 /** The section as the site shows it, following the address. */
 function Section({ store }: { store: KeyValueStore }) {
-  const route = parseDsaRoute(useAddress());
+  const route = routeAt(useAddress());
   return (
     <LoadBoundary>
-      {route && (
+      {(route.screen === 'topics' || route.screen === 'topic') && (
         <DsaSection
           route={route}
           store={store}

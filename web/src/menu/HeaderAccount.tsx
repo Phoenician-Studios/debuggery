@@ -3,7 +3,7 @@ import { FocusedStatus } from '../account/FocusedStatus.tsx';
 import { SignInButton } from '../account/SignInButton.tsx';
 import { signOutOutcome, useAccountRequest } from '../account/useAccountRequest.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
-import { accountHref, progressHref } from './places.ts';
+import { accountHref, progressHref } from '../addresses/hrefs.ts';
 
 const menuId = 'account-menu';
 

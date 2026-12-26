@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { incidentHref } from '../bug-hunt/useHashRoute.ts';
+import { incidentHref } from '../addresses/hrefs.ts';
 import { CopyableText } from '../CopyableText.tsx';
 import { DiffView } from '../code/DiffView.tsx';
 import { LateLessonLinks } from '../lessons/LateLessonLinks.tsx';

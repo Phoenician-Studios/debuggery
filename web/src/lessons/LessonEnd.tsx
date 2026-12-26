@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { lessonHref } from '../practice/practiceRoute.ts';
+import { lessonHref } from '../addresses/hrefs.ts';
 import { useIsTakenOver } from '../useIsTakenOver.ts';
 import { lessonsIn } from './catalog.ts';
 import type { LessonSpec } from './lessonSpec.ts';

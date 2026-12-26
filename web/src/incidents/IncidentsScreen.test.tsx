@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
-import { incidentHref } from '../bug-hunt/useHashRoute.ts';
+import { incidentHref } from '../addresses/hrefs.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
 import { incidents } from './catalog.ts';

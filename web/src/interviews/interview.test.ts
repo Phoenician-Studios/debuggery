@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { blueprints } from '../blueprints/catalog.ts';
 import { findLesson } from '../lessons/catalog.ts';
-import { parsePracticeRoute } from '../practice/practiceRoute.ts';
+import { routeAt } from '../addresses/route.ts';
 import { chatApp } from './chat-app/chatApp.ts';
 import { interviews } from './catalog.ts';
 import { minutesOf, stepNumbers } from './interview.ts';
@@ -23,8 +23,8 @@ describe.each([rateLimiter, newsFeed, chatApp])('$title', (interview) => {
 
   it('sends people to lessons and labs that exist, by their own names', () => {
     for (const { practice } of points) {
-      const route = parsePracticeRoute(practice.href);
-      if (route?.screen === 'lesson') {
+      const route = routeAt(practice.href);
+      if (route.screen === 'lesson') {
         expect(practice.name).toBe(findLesson(route.lessonId)?.title);
       } else {
         const lab = blueprints.find(({ id }) => practice.href.endsWith(`/${id}`));

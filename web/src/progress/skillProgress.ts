@@ -1,13 +1,12 @@
 import { blueprints } from '../blueprints/catalog.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import type { ClearableStore } from '../bug-hunt/progress.ts';
-import { incidentsHref, reviewsHref } from '../bug-hunt/useHashRoute.ts';
+import { blueprintHref, incidentsHref, problemHref, reviewsHref } from '../addresses/hrefs.ts';
 import { skillOf, skills, type SkillId } from '../concepts/skills.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { lessons } from '../lessons/catalog.ts';
 import { filtersHref, noFilters } from '../level-list/filters.ts';
 import { readPlayerProgress, type ItemKind } from '../player-progress/playerProgress.ts';
-import { blueprintHref, problemHref } from '../practice/practiceRoute.ts';
 import { problems } from '../problems/catalog.ts';
 import { reviews } from '../reviews/catalog.ts';
 import type { PageLink } from './activities.ts';

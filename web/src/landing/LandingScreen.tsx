@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { findLevel, firstLevelId, levels } from '../bug-hunt/catalog.ts';
 import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { levelHref } from '../bug-hunt/useHashRoute.ts';
+import { levelHref } from '../addresses/hrefs.ts';
 import { loadChoice } from '../interview-plan/choice.ts';
 import { usePageTitle } from '../pageTitle.ts';
 import { HeroActions, NextBug } from './HeroActions.tsx';

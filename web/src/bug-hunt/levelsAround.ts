@@ -2,7 +2,7 @@ import type { ChartedConstellation } from '../galaxy/chart.ts';
 import type { ItemList } from '../list-nav/itemList.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import { levels } from './catalog.ts';
-import { galaxyHref, universeHref } from './useHashRoute.ts';
+import { galaxyHref, universeHref } from '../addresses/hrefs.ts';
 
 /**
  * The Level list as it was when a Level was opened from it. It's kept because solving that Level can
