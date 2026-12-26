@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import type { SectionId } from '../addresses/place.ts';
 
-/** The sections in the menu, and the two parts of them that have a door on the home page. */
-export type IconId = SectionId | 'reviews' | 'interviews';
+/** The sections in the menu, and the parts of them that have a door on another page. */
+export type IconId = SectionId | 'reviews' | 'interviews' | 'problems';
 
 /** The drawing next to a section's name, always the same one. Pages can show it in color. */
 export function SectionIcon({ section }: { section: IconId }) {
@@ -34,5 +34,7 @@ const icons: Record<IconId, ReactNode> = {
   reviews: <path d="M4 4h16v16H4zM12 4v16M6.5 9h3M14.5 9h3M16 7.5v3M6.5 14h3M14.5 14h3" />,
   // Two people talking.
   interviews: <path d="M3.5 4.5h11v7.5H8l-2.5 2.5V12h-2zM17.5 9.5h3V17h-2v2.5L16 17H9.5v-2" />,
+  // The brackets around code, with a line through them: a function to write.
+  problems: <path d="M8.5 7.5L4 12l4.5 4.5M15.5 7.5L20 12l-4.5 4.5M13.5 5l-3 14" />,
   progress: <path d="M4 20V13M9.5 20V9M15 20v-6M20.5 20V4" />,
 };

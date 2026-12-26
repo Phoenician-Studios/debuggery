@@ -55,3 +55,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0049](0049-incidents-and-code-reviews-have-pages.md)         | Incidents and code reviews have pages of their own                               | Accepted                                         |
 | [0050](0050-labs-have-pages.md)                               | Labs have pages of their own at `/labs/<id>`                                     | Accepted                                         |
 | [0051](0051-a-bugs-address-says-what-was-noticed.md)          | A bug's address says what somebody noticed, not what the bug is                  | Accepted                                         |
+| [0052](0052-progress-leads-with-what-to-do-next.md)           | Progress leads with what to do next, and counts in bars                          | Accepted                                         |

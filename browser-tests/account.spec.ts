@@ -140,7 +140,7 @@ test('clears a reset from the account and from the other browser', async ({
   await expect.poll(() => savedScores(db, playerId)).toEqual({});
 
   await otherPage.reload();
-  await expect(otherPage.getByText(/^Nothing finished yet\./)).toBeVisible();
+  await expect(otherPage.getByText(/^0 of \d+ solved$/)).toBeVisible();
   expect(await savedScores(db, playerId)).toEqual({});
 });
 
