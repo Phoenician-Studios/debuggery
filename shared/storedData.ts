@@ -87,3 +87,6 @@ export const crashColumns = [
   'crashes.page',
   'crashes.count',
 ] as const;
+
+/** Which messages the owner has heard about. It's one date, and nothing about a visitor. */
+export const inboxNoticeColumns = ['inbox_notice.id', 'inbox_notice.announced_up_to'] as const;
