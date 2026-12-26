@@ -8,6 +8,8 @@ import { problemHref, progressHref } from '../addresses/hrefs.ts';
 import { routeAt } from '../addresses/route.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { lessons } from '../lessons/catalog.ts';
+import { markRead } from '../lessons/readLessons.ts';
 import { problems } from '../problems/catalog.ts';
 import { saveDraft, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -119,12 +121,12 @@ describe('who the player is', () => {
   });
 });
 
-describe('what they’ve solved', () => {
+describe('what they’ve done', () => {
   it('counts each kind by difficulty, and leads to Progress', async () => {
     const store = inMemoryStore();
     saveSolved(store, problem.id);
     const { container } = render(<ProfileScreen store={store} account={signedIn} />);
-    expect(screen.getByRole('heading', { name: 'What you’ve solved' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'What you’ve done' })).toBeInTheDocument();
     expect(cardOf('Problems')).toHaveTextContent(`1 of ${problems.length} solved`);
     expect(cardOf('Problems')).toHaveTextContent(/Easy \d+ of \d+/);
     expect(cardOf('Bug Hunt')).toHaveTextContent(`${levels.length} bugs`);
@@ -136,9 +138,21 @@ describe('what they’ve solved', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('says which numbers are only in this browser', async () => {
+    const store = inMemoryStore();
+    markRead(store, required(lessons[0], 'a lesson').id, true);
+    const { container } = render(<ProfileScreen store={store} account={signedIn} />);
+    expect(screen.getByRole('heading', { name: 'What you’ve done' })).toBeInTheDocument();
+    expect(cardOf('Lessons')).toHaveTextContent(`1 of ${lessons.length} read`);
+    for (const title of ['Labs', 'Lessons'])
+      expect(cardOf(title)).toHaveTextContent('Saved in this browser only');
+    expect(cardOf('Problems')).not.toHaveTextContent('Saved in this browser only');
+    await expectNoAxeViolations(container);
+  });
+
   it('shows somebody new what there is and where to start, and no zeros', async () => {
     const { container } = render(<ProfileScreen store={inMemoryStore()} account={signedIn} />);
-    const region = screen.getByRole('region', { name: 'What there is to solve' });
+    const region = screen.getByRole('region', { name: 'What there is to do' });
     expect(within(region).getByRole('link', { name: /^Start: / })).toBeInTheDocument();
     expect(region).not.toHaveTextContent(/\b0\b/);
     await expectNoAxeViolations(container);
@@ -165,9 +179,9 @@ describe('what they’ve solved', () => {
         <ProfileScreen store={inMemoryStore()} account={{ ...signedIn, saveStatus }} />,
       );
       expect(screen.getByText(text)).toBeInTheDocument();
-      // Under “What you’ve solved”, the number of bugs there are would read as solved ones.
-      expect(screen.getByRole('heading', { name: 'What there is to solve' })).toBeInTheDocument();
-      expect(screen.queryByText(/^Nothing here is solved yet/)).not.toBeInTheDocument();
+      // Under “What you’ve done”, the number of bugs there are would read as solved ones.
+      expect(screen.getByRole('heading', { name: 'What there is to do' })).toBeInTheDocument();
+      expect(screen.queryByText(/^Nothing here is done yet/)).not.toBeInTheDocument();
       await expectNoAxeViolations(container);
     },
   );

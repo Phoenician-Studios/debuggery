@@ -45,7 +45,7 @@
   margin-top: 0.9rem;
 }
 
-.solved-cards {
+.finished-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   gap: 1rem;
@@ -54,14 +54,14 @@
   list-style: none;
 }
 
-.solved-card {
+.finished-card {
   padding: 1.25rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--panel);
 }
 
-.solved-card h3 {
+.finished-card h3 {
   display: flex;
   gap: 0.55rem;
   align-items: center;
@@ -70,22 +70,22 @@
   letter-spacing: 0;
 }
 
-.solved-card h3 a {
+.finished-card h3 a {
   color: inherit;
 }
 
-.solved-card .section-icon {
+.finished-card .section-icon {
   flex: none;
   width: 1.25rem;
   height: 1.25rem;
 }
 
-.solved-card__count {
+.finished-card__count {
   margin: 0.6rem 0 0.9rem;
   color: var(--ink-soft);
 }
 
-.solved-card__count b {
+.finished-card__count b {
   margin-right: 0.15rem;
   color: var(--ink);
   font-size: 2.5rem;
@@ -95,7 +95,17 @@
   line-height: 1.1;
 }
 
-.solved-card__key {
+.finished-card[data-kind='reading'] {
+  --star: var(--signal);
+}
+
+.finished-card__note {
+  margin: 0.8rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.finished-card__key {
   display: flex;
   flex-wrap: wrap;
   gap: 0.2rem 1rem;
@@ -107,7 +117,7 @@
   list-style: none;
 }
 
-.solved-card__key li::before {
+.finished-card__key li::before {
   content: '';
   display: inline-block;
   width: 0.45rem;

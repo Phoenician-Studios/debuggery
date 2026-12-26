@@ -3,32 +3,32 @@ import { progressHref } from '../addresses/hrefs.ts';
 import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { overviewOf } from '../progress/activities.ts';
 import type { SaveStatus } from '../progress-sync/useAccount.ts';
-import { SolvedCard } from './SolvedCard.tsx';
-import { solvedRecordOf } from './solvedRecord.ts';
+import { FinishedCard } from './FinishedCard.tsx';
+import { finishedRecordOf } from './finishedRecord.ts';
 
-interface SolvedSectionProps {
+interface FinishedSectionProps {
   store: ClearableStore;
   saveStatus: SaveStatus;
 }
 
-/** What the player has solved, or for somebody new, what there is and where to start. */
-export function SolvedSection({ store, saveStatus }: SolvedSectionProps) {
-  const record = solvedRecordOf(store);
-  const hasSolved = record.some(({ done }) => done > 0);
+/** What the player has finished, or for somebody new, what there is and where to start. */
+export function FinishedSection({ store, saveStatus }: FinishedSectionProps) {
+  const record = finishedRecordOf(store);
+  const hasFinished = record.some(({ done }) => done > 0);
   // Until the account has answered, a new browser can't tell a new player from a returning one.
-  const isNew = !hasSolved && saveStatus === 'saved';
+  const isNew = !hasFinished && saveStatus === 'saved';
   return (
-    <section aria-labelledby="solved-heading">
-      <h2 id="solved-heading">{hasSolved ? 'What you’ve solved' : 'What there is to solve'}</h2>
+    <section aria-labelledby="finished-heading">
+      <h2 id="finished-heading">{hasFinished ? 'What you’ve done' : 'What there is to do'}</h2>
       {isNew ? <FirstStep store={store} /> : <p>{saveStatusText[saveStatus]}</p>}
-      <ul className="solved-cards">
+      <ul className="finished-cards">
         {record.map((kind) => (
-          <SolvedCard key={kind.title} kind={kind} />
+          <FinishedCard key={kind.title} kind={kind} />
         ))}
       </ul>
       <p>
-        <a href={progressHref}>See your progress</a> for what to do next, and for the labs and
-        lessons you’ve done in this browser.
+        <a href={progressHref}>See your progress</a> for what you left half done and what to do
+        next.
       </p>
     </section>
   );
@@ -41,7 +41,7 @@ function FirstStep({ store }: { store: ClearableStore }) {
   const step = leftOff ?? activity?.next;
   return (
     <div className="profile-first-step">
-      <p>Nothing here is solved yet. What you solve is counted here, on every device you use.</p>
+      <p>Nothing here is done yet. Everything you solve and read is counted here.</p>
       {step && (
         <a className="button" href={step.href}>
           {leftOff ? 'Continue' : 'Start'}: {step.title}

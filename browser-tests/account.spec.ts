@@ -169,7 +169,7 @@ test('deletes the account, and leaves the progress in the browser', async ({
   await expect(page.getByRole('button', { name: /^Signed in as/ })).toHaveCount(0);
 });
 
-test('shows what the account keeps on the profile in another browser', async ({
+test('shows a solve on the profile in another browser', async ({
   page,
   otherPage,
   db,
@@ -177,7 +177,7 @@ test('shows what the account keeps on the profile in another browser', async ({
 }) => {
   await signIn(page.context(), db, playerId);
   await page.goto('/#/profile');
-  await expect(page.getByRole('heading', { name: 'What there is to solve' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'What there is to do' })).toBeVisible();
   await expectNoSidewaysScroll(page);
   await expectNoAxeViolations(page);
   await solve(page, level);

@@ -10,7 +10,7 @@ import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
 import { PlayerHeader } from './PlayerHeader.tsx';
 import { SignedOutProfile } from './SignedOutProfile.tsx';
-import { SolvedSection } from './SolvedSection.tsx';
+import { FinishedSection } from './FinishedSection.tsx';
 import '../account/account.css';
 import './profile.css';
 
@@ -19,7 +19,7 @@ interface ProfileScreenProps {
   account: Pick<Account, 'session' | 'saveStatus' | 'saveProfile'>;
 }
 
-/** The player's own page: who they are here, and what they've solved. Nobody else can open it. */
+/** The player's own page: who they are here, and what they've done. Nobody else can open it. */
 export default function ProfileScreen({ store, account }: ProfileScreenProps) {
   const headingRef = usePageHeading();
   const { isRunning, message, run, clearMessage } = useAccountRequest();
@@ -64,7 +64,7 @@ export default function ProfileScreen({ store, account }: ProfileScreenProps) {
               onCancel={handleCancel}
             />
           )}
-          <SolvedSection store={store} saveStatus={saveStatus} />
+          <FinishedSection store={store} saveStatus={saveStatus} />
         </>
       ) : (
         <SignedOutProfile session={session ?? null} />

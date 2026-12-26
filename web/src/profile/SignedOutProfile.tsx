@@ -29,8 +29,8 @@ export function SignedOutProfile({ session }: { session: Session | null }) {
           is added when you sign in.
         </li>
         <li>
-          <strong>A profile.</strong> It shows the bugs, incidents, code reviews and problems you’ve
-          solved, by difficulty.
+          <strong>A profile.</strong> It counts the bugs, incidents, code reviews and problems
+          you’ve solved on any device.
         </li>
         <li>
           <strong>A name and an avatar.</strong> Only you can see them.
