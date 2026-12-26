@@ -83,6 +83,11 @@
 
 /* On a phone the arrows do without their words, which leaves room for the way back. */
 @media (width < 48rem) {
+  .list-nav {
+    /* A name of two lines fits, so the page starts at the same height below every bar. */
+    min-height: 3.5rem;
+  }
+
   .list-nav__step span {
     display: none;
   }

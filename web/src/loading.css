@@ -1,0 +1,240 @@
+/* What a page shows while it's still downloading. */
+
+/* Comes late enough that a fast connection never sees it, whatever somebody's motion setting is. */
+.skeleton {
+  --delay: calc(0.2s - var(--time-loading, 0ms));
+  animation: appear 0.01s var(--delay) both;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton {
+    animation:
+      appear 0.3s var(--delay) both,
+      breathe 1.4s calc(var(--delay) + 0.8s) ease-in-out infinite alternate;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes breathe {
+  to {
+    opacity: 0.55;
+  }
+}
+
+.skeleton__line {
+  display: block;
+  height: 0.8rem;
+  border-radius: var(--radius);
+  background: var(--line);
+}
+
+.skeleton__line:nth-child(3n + 2) {
+  width: 85%;
+}
+
+.skeleton__line:nth-child(3n) {
+  width: 55%;
+}
+
+.loading {
+  /* Keeps the footer off the screen, or the page would push it away when it arrives. */
+  min-height: 100svh;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--edge) 4rem;
+}
+
+.loading[data-shape='article'] {
+  max-width: 44rem;
+}
+
+.loading__title {
+  width: min(60%, 20rem);
+  height: 2.3rem;
+  margin-block: 1.35rem;
+  border-radius: var(--radius);
+  background: var(--line);
+}
+
+.loading__text {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 40rem;
+}
+
+.loading__blocks {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 2.5rem;
+}
+
+.loading__block {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.loading__block .skeleton__line:first-child {
+  width: 40%;
+}
+
+.loading[data-shape='article'] .loading__block {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.loading[data-shape='article'] .loading__blocks {
+  gap: 2.5rem;
+}
+
+.loading[data-shape='cards'] .loading__blocks {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+}
+
+.loading[data-shape='columns'] .loading__blocks {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1.5rem;
+}
+
+.loading[data-shape='columns'] .loading__block {
+  min-height: 27rem;
+}
+
+.loading[data-shape='panels'] .loading__block {
+  min-height: 9rem;
+}
+
+/* The heading of Progress is smaller, and at the very top. */
+.loading[data-shape='overview'] h1 {
+  margin: 0 0 1rem;
+  font-size: 2rem;
+}
+
+.loading[data-shape='overview'] .loading__block {
+  border-width: 1px 0 0;
+  border-radius: 0;
+  background: none;
+}
+
+.loading__meta {
+  margin-top: 0.85rem;
+}
+
+.loading__code {
+  margin-top: 2.25rem;
+  background: var(--code-bg);
+}
+
+/* The map comes first on a phone, and beside the text on a wide screen. */
+.loading[data-shape='map'] {
+  max-width: none;
+  padding-top: calc(62svh - var(--header-height));
+}
+
+/* The same columns as in workspace.css, which isn't here yet. */
+.loading[data-shape='workspace'] {
+  max-width: 100rem;
+  padding-top: 0.75rem;
+}
+
+.loading[data-shape='workspace'] .loading__top {
+  padding-top: 0.5rem;
+}
+
+.loading[data-shape='workspace'] h1 {
+  margin: 0.5rem 0 0;
+  font-size: clamp(1.75rem, 1.5rem + 1vw, 2.2rem);
+}
+
+.loading[data-shape='workspace'] .loading__title {
+  margin: 0.5rem 0 0;
+}
+
+.loading[data-shape='workspace'] .loading__text {
+  margin-top: 1rem;
+}
+
+.loading__nav {
+  width: 11.5rem;
+  height: 2.875rem;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+
+.loading__report {
+  margin-top: 1.25rem;
+}
+
+/* The height of the bar in list-nav.css. */
+@media (width < 48rem) {
+  .loading__nav {
+    margin-block: 0.3125rem;
+  }
+}
+
+@media (min-width: 48rem) {
+  .loading[data-shape='panels'] .loading__blocks {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .loading[data-shape='panels'] .loading__block:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 62rem) {
+  .loading[data-shape='overview'] {
+    display: grid;
+    grid-template-columns: 17rem minmax(0, 1fr);
+    column-gap: 4.5rem;
+    align-items: start;
+  }
+
+  .loading[data-shape='overview'] .loading__blocks {
+    margin-top: 0;
+  }
+}
+
+@media (min-width: 64rem) {
+  .loading[data-shape='map'] {
+    padding-top: 1.25rem;
+  }
+
+  .loading[data-shape='map'] .loading__text {
+    max-width: 18rem;
+  }
+
+  .loading[data-shape='workspace'] {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-template-columns: var(--brief-width, 21rem) minmax(0, 1fr);
+    column-gap: 2rem;
+  }
+
+  .loading__nav {
+    grid-column: 1 / -1;
+  }
+
+  .loading[data-shape='workspace'] .loading__blocks {
+    align-content: start;
+    margin-top: 2.25rem;
+  }
+}
+
+/* Room for the desk, as in workspace.css. */
+@media (min-width: 76rem) {
+  .loading[data-shape='workspace'] .loading__blocks {
+    margin-right: calc(clamp(20rem, 26vw, 26rem) + 2rem);
+  }
+}

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, cleanup, configure, render, screen } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App.tsx';
 import { learnHref, progressHref } from './addresses/hrefs.ts';
@@ -37,7 +37,9 @@ describe('when the site itself breaks', () => {
     goTo(learnHref);
     const { container } = render(<App />);
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Learn' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Learn' })).toHaveFocus(),
+    );
     const menu = screen.getByRole('navigation', { name: 'Main' });
     expect([...menu.querySelectorAll('a')].map(({ textContent }) => textContent)).toEqual([
       'Bug Hunt',
@@ -62,6 +64,8 @@ describe('when the site itself breaks', () => {
 
     vi.mocked(useAccount).mockReset();
     act(() => goTo(progressHref));
-    expect(await screen.findByRole('heading', { level: 1, name: 'Progress' })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: 'Progress' })).toHaveFocus(),
+    );
   });
 });
