@@ -128,14 +128,14 @@ console.log(await loans.dueBefore('2027-03-10'));
 []
 ```
 
-Many people call every test double a mock. More important than the name is what the test checks. "One email went to Kai" is about the result. "`send` was called before `save`, with these four arguments" is about how the code is written, and that test breaks as soon as you reorganize the code, even if it still works.
+Many people call every test double a mock. In the strict sense, a mock even knows beforehand which calls to expect, and fails the test when they don't come. Vitest leaves that check to your test. More important than the name is what the test checks. "One email went to Kai" is about the result. "`send` was called before `save`, with these four arguments" is about how the code is written, and that test breaks as soon as you reorganize the code, even if it still works.
 
 ## When you can't change the code
 
 Sometimes the code looks at the clock itself, and you can't change it. Test runners can replace things from outside:
 
 - `vi.useFakeTimers()` gives you a clock that stands still. `vi.setSystemTime(...)` sets it, and `vi.advanceTimersByTime(5000)` moves it forward by five seconds without waiting. Use it for anything with `setTimeout`.
-- **Mock Service Worker** catches requests on their way out and answers them, so your code calls `fetch` as it always does.
+- **Mock Service Worker** intercepts requests on their way out and responds to them, so your code calls `fetch` as it always does.
 - `vi.mock('./mailer')` replaces a whole file. Use it last, because the test then depends on where the code is stored.
 
 Put everything back after each test, or the next one runs with your clock.

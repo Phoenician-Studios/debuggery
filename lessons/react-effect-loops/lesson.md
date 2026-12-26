@@ -54,7 +54,7 @@ Wait 300 ms
   Page: (no change)
 ```
 
-The page was right after the first answer. But that answer changed the state, the state caused a render, the render created a new `filter`, and a new `filter` starts the effect again. The lint rule `react-hooks/exhaustive-deps` warns about an object like this one, because it makes the dependencies change on every render.
+The page was right after the first response. But that response changed the state, the state caused a render, the render created a new `filter`, and a new `filter` starts the effect again. The lint rule `react-hooks/exhaustive-deps` warns about an object like this one, because it makes the dependencies change on every render.
 
 ## Depend on plain values
 
@@ -80,7 +80,7 @@ Wait 300 ms
   Page: (no change)
 ```
 
-Now the effect runs again only when the city changes. If that can happen while an answer is on its way, the effect also has to ignore the one that comes too late, as [Effects](/lessons/react-effects) shows.
+Now the effect runs again only when the city changes. If that can happen while a response is on its way, the effect also has to ignore the one that comes too late, as [Effects](/lessons/react-effects) shows.
 
 What to do depends on where the object or function comes from:
 

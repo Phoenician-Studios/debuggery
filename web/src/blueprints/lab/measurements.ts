@@ -16,7 +16,7 @@ export function requestsIn(secondsPerSample: number): Measurement<Sample> {
 export const responseTime: Measurement<Sample> = {
   id: 'response-time',
   name: 'Response time',
-  title: '95 of 100 answers within',
+  title: '95 of 100 responses within',
   value: ({ answeredWithin }) => answeredWithin,
   format: seconds,
 };

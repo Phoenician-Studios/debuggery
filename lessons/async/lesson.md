@@ -80,7 +80,7 @@ Could not open: Still closed
 
 The `await` has to be inside the `try`. If you call `openShop(7)` there without it, the `try` block is over by the time the promise is rejected, and your `catch` never hears about it.
 
-## Cancelling a timer
+## Canceling a timer
 
 `setTimeout` returns an id. If you pass that to `clearTimeout` before the time is up, the function never runs. Clearing a timer that has already run does nothing, so there's no need to check first:
 

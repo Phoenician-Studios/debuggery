@@ -27,7 +27,7 @@ export function describeBusiest(bars: readonly Arrivals[], seconds: number): str
   if (busiest.length === 0) return '';
   const moments = busiest.map(
     ({ bar, answered, turnedAway }) =>
-      `between ${time(bar)} and ${time(bar + 1)} s, ${count(answered)} answered and ${count(turnedAway)} turned away`,
+      `between ${time(bar)} and ${time(bar + 1)} s, ${count(answered)} handled and ${count(turnedAway)} turned away`,
   );
   return `The busiest: ${moments.join('; ')}.`;
 }

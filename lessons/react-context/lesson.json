@@ -5,7 +5,7 @@
   "stage": "drawing-too-often",
   "buildsOn": ["react-custom-hooks", "react-memo"],
   "title": "Context",
-  "summary": "Sharing a value with the whole tree, and what renders again when it changes.",
+  "summary": "Sharing a value with the whole tree, and what re-renders when it changes.",
   "terms": ["useContext", "prop drilling", "provider"],
   "minutes": 6,
   "concepts": ["state", "components"]

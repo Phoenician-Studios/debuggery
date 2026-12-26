@@ -1,6 +1,6 @@
-> **Concurrency** is having several operations in progress at the same time. A **concurrency limit** caps how many, so that a large batch of requests doesn't overwhelm the server that has to answer them.
+> **Concurrency** is having several operations in progress at the same time. A **concurrency limit** caps how many, so that a large batch of requests doesn't overwhelm the server that has to handle them.
 
-`Promise.all` starts everything at once, and that's fine for three requests. With three thousand, the server may refuse most of them, and a single failure makes you lose all the answers. This lesson covers what you need in between: keeping the answers that arrived, limiting how many requests run at a time, and giving up on one that takes too long.
+`Promise.all` starts everything at once, and that's fine for three requests. With three thousand, the server may refuse most of them, and a single failure makes you lose all the results. This lesson covers what you need in between: keeping the results that arrived, limiting how many requests run at a time, and giving up on one that takes too long.
 
 ## Keep what worked
 
@@ -28,7 +28,7 @@ console.log(problems);
 
 A promise is **fulfilled** when the work succeeded, and **rejected** when it failed.
 
-Use `allSettled` when some answers are better than none. When you need all of them, `Promise.all` is right. It doesn't stop the other requests when one fails, though. They carry on, and their answers are ignored.
+Use `allSettled` when some results are better than none. When you need all of them, `Promise.all` is right. It doesn't stop the other requests when one fails, though. They carry on, and their results are ignored.
 
 ## A few at a time
 
@@ -76,7 +76,7 @@ Each result is stored at the index of its item, since a later item may finish fi
 
 ## Stop waiting
 
-A promise can't be cancelled from outside. What you can do is pass the work an `AbortSignal`, and let it stop itself. `fetch` accepts one, and rejects as soon as the signal is aborted. This example does the same for a timer that would take ten seconds:
+A promise can't be canceled from outside. What you can do is pass the work an `AbortSignal`, and let it stop itself. `fetch` accepts one, and rejects as soon as the signal is aborted. This example does the same for a timer that would take ten seconds:
 
 ```ts
 function wait(ms: number, signal: AbortSignal): Promise<void> {
@@ -116,4 +116,4 @@ Two helpers save you from creating controllers by hand:
 - `AbortSignal.timeout(5000)` aborts by itself after five seconds. `fetch` has no time limit of its own that you can rely on, so give it one: `fetch(url, { signal: AbortSignal.timeout(5000) })`.
 - `AbortSignal.any([a, b])` aborts as soon as either signal does, for example when the user leaves or when it takes too long.
 
-Cancelling only stops you from waiting. The server may already have done the work, so don't rely on it to undo anything.
+Canceling only stops you from waiting. The server may already have done the work, so don't rely on it to undo anything.

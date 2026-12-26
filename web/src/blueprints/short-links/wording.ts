@@ -38,21 +38,21 @@ export const numbers: readonly (NumberWording & { id: NumberId })[] = [
   {
     id: 'answers',
     name: `Requests failed or over ${timings.quickAnswer} s`,
-    goal: `Goal: ${percent(mostPoorRequests)} or less`,
+    goal: `Target: ${percent(mostPoorRequests)} or less`,
     actual: percent,
     short: (share) => `${percent(share)} slow or failed`,
   },
   {
     id: 'code-length',
     name: 'Characters in a code',
-    goal: `Goal: ${longestCode} or fewer`,
+    goal: `Target: ${longestCode} or fewer`,
     actual: count,
     short: (characters) => `codes of ${characters}`,
   },
   {
     id: 'budget',
     name: 'Cost of the morning',
-    goal: `Goal: $${budget} or less`,
+    goal: `Target: $${budget} or less`,
     actual: (dollars) => `$${count(dollars)}`,
     short: (dollars) => `$${count(dollars)}`,
   },
@@ -116,7 +116,7 @@ export const codeWording: Record<Design['codes'], string> = {
 
 export const missWording: Record<Design['onMiss'], string> = {
   'everyone-asks': 'Every request asks the database',
-  'one-asks': 'The first one asks, and the rest wait for its answer',
+  'one-asks': 'The first one asks, and the rest wait for its result',
 };
 
 const shortCodes: Record<Design['codes'], string> = {

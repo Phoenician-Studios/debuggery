@@ -28,7 +28,7 @@ export function EstimateForm({ estimate, onEstimate }: EstimateFormProps) {
         onChange={setPeak}
       />
       <EstimateField
-        label="Map requests a second one server can answer, if the database keeps up"
+        label="Map requests a second one server can handle, if the database keeps up"
         hint="How long does one request take, and how many can a server work on at once?"
         value={perServer}
         onChange={setPerServer}

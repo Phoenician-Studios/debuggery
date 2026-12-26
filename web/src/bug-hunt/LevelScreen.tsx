@@ -217,10 +217,10 @@ export function LevelScreen({
                   <FixTabs id={tabsId} selected={fixTab} onSelect={setFixTab} />
                   {fixTab === 'write' && (
                     <p className="hint">
-                      Change the code so the tests pass. The Visible tests run first, then Hidden
+                      Change the code so the tests pass. The visible tests run first, then hidden
                       tests check cases they don’t.
                       {isScored &&
-                        ' Running costs nothing until the Visible tests pass and a Hidden one fails.'}
+                        ' Running costs nothing until the visible tests pass and a hidden one fails.'}
                     </p>
                   )}
                   <FixTabPanel id={tabsId} tab="pick" selected={fixTab}>

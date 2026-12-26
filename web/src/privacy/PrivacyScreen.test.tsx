@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { storedData } from '../../../shared/storedData.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
-import { PrivacyScreen } from './PrivacyScreen.tsx';
+import PrivacyScreen from './PrivacyScreen.tsx';
 
 const theSwitch = vi.hoisted(() => ({ collectsCrashes: true }));
 vi.mock('../../../shared/crashSwitch.ts', () => theSwitch);

@@ -113,7 +113,7 @@ export const chatApp: Interview = {
         {
           id: 'client-id',
           text: 'The app gives each message an id of its own before it sends it.',
-          why: 'If the answer gets lost, it sends the message again with the same id, and the server saves it only once. The id is an idempotency key.',
+          why: 'If the acknowledgement gets lost, it sends the message again with the same id, and the server saves it only once. The id is an idempotency key.',
           practice: idempotency,
         },
         {
@@ -161,7 +161,7 @@ export const chatApp: Interview = {
         {
           id: 'save-first',
           text: 'Ana’s server saves the message with its number, and then tells her phone that it’s sent.',
-          why: 'If it answered first and then crashed, the message would be gone while her phone says it was sent.',
+          why: 'If it acknowledged the message first and then crashed, the message would be gone while her phone says it was sent.',
           practice: lab(orderConfirmations),
         },
         {

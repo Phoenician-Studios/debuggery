@@ -8,16 +8,16 @@ export const brief = {
     <>
       <p>
         The Paper Lanterns are playing one night, in a hall with {hallSize} seats. When a show like
-        this last went on sale, the site stopped answering, and two people were sold the same seat.
+        this last went on sale, the site stopped responding, and two people were sold the same seat.
       </p>
       <p>
         People have to be able to see which seats are free, claim one and pay for it. Two things
         must always be true, however busy it gets: <strong>no seat is sold twice</strong>, and{' '}
-        <strong>nobody pays for a seat they’ve lost</strong>. Next to those are goals for how much
-        sells, how fast the site answers and what the evening costs.
+        <strong>nobody pays for a seat they’ve lost</strong>. Next to those are targets for how much
+        sells, how fast the site responds and what the evening costs.
       </p>
       <p>
-        Bots, refunds and a payment company that stops answering are left out. Once a design meets
+        Bots, refunds and a payment company that stops responding are left out. Once a design meets
         all five targets there’s a second, busier night, and something will stop working in the
         middle of it.
       </p>
@@ -26,7 +26,7 @@ export const brief = {
   facts: (
     <>
       <p>
-        Work out how many requests come in when it’s busiest, and how many one server can answer.
+        Work out how many requests come in when it’s busiest, and how many one server can handle.
       </p>
       <h3>The visitors</h3>
       <ul>
@@ -48,7 +48,7 @@ export const brief = {
           request. One in four never pay.
         </li>
         <li>
-          Someone who waits <strong>{timings.patience} seconds</strong> for an answer tries again.
+          Someone who waits <strong>{timings.patience} seconds</strong> for a response tries again.
           After three failed tries they leave.
         </li>
       </ul>
@@ -75,7 +75,7 @@ export const brief = {
       <p>The site has three calls:</p>
       <ul>
         <li>
-          <strong>See the map</strong> reads every seat, and answers with the free ones.
+          <strong>See the map</strong> reads every seat, and returns the free ones.
         </li>
         <li>
           <strong>Claim a seat</strong> looks at one seat, and saves who has it and since when.
@@ -89,8 +89,8 @@ export const brief = {
         <strong>Tickets</strong> has a row for each one sold.
       </p>
       <p>
-        Which of the three calls will be made most? And which of them can never work with an old
-        answer?
+        Which of the three calls will be made most? And which of them can never work with
+        out-of-date data?
       </p>
     </>
   ),

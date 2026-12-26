@@ -2,7 +2,7 @@
 
 Sending a form takes a moment, and that moment is where forms go wrong. People click twice, the server turns the values down, or the connection drops, and whatever they typed is gone. A good form says what's happening, sends one request, and keeps the text when there's a problem.
 
-The browser already remembers what's typed, so most forms don't need state for every field. What you do need is the last answer and whether a new one is on its way, and `useActionState` keeps track of both.
+The browser already remembers what's typed, so most forms don't need state for every field. What you do need is the result of the last submission and whether another one is in progress, and `useActionState` keeps track of both.
 
 In a chat app, a team chooses a name for its workspace, and every name can be used once. The action gets the previous state and the form, and returns the next state. `reserveName` asks the server for the name and returns `false` when it's taken:
 

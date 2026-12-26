@@ -115,7 +115,7 @@ A post can now reach a feed in two ways, and you have to test and monitor both. 
 
 ## Scrolling down
 
-People read a feed one page at a time, and new posts arrive while they do. If the app asks for "page 2", everything has moved down in the meantime, and the reader sees some posts twice. Use **cursor pagination** instead: the app sends the last post that the reader saw and asks for the ones after it. [API design](/lessons/system-api-design) shows both ways, and what the cursor has to contain.
+People read a feed one page at a time, and new posts arrive while they do. If the app asks for "page 2", everything has moved down in the meantime, and the reader sees some posts twice. Use **cursor-based pagination** instead: the app sends the last post that the reader saw and asks for the ones after it. [API design](/lessons/system-api-design) shows both ways, and what the cursor has to contain.
 
 ## Trade-offs
 

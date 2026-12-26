@@ -64,8 +64,8 @@ describe('the ticket sale', { timeout: simulationTimeout }, () => {
     expect(screen.getByRole('status')).toHaveTextContent('Not run yet');
     expect(screen.getByRole('heading', { name: '1 server' })).toBeInTheDocument();
     expect(screen.getByText('No seat is sold twice')).toBeInTheDocument();
-    expect(numberOf('Seats sold')).toHaveTextContent(/Not run yet.*Goal: 1,350 or more$/);
-    expect(numberOf('Cost')).toHaveTextContent(/Goal: \$300 or less$/);
+    expect(numberOf('Seats sold')).toHaveTextContent(/Not run yet.*Target: 1,350 or more$/);
+    expect(numberOf('Cost')).toHaveTextContent(/Target: \$300 or less$/);
     await expectNoAxeViolations(container);
   });
 
@@ -174,9 +174,9 @@ describe('the ticket sale', { timeout: simulationTimeout }, () => {
     const { user } = open();
     await user.click(screen.getByRole('button', { name: 'Run the evening' }));
     await screen.findByRole('heading', { name: /2 of 5 targets met/ });
-    expect(numberOf('Seats sold')).toHaveTextContent(/915Missed\. Goal: 1,350 or more$/);
-    expect(numberOf('Cost')).toHaveTextContent(/\$60Met\. Goal: \$300 or less$/);
-    expect(numberOf('95 of 100')).toHaveTextContent('No goal');
+    expect(numberOf('Seats sold')).toHaveTextContent(/915Missed\. Target: 1,350 or more$/);
+    expect(numberOf('Cost')).toHaveTextContent(/\$60Met\. Target: \$300 or less$/);
+    expect(numberOf('95 of 100')).toHaveTextContent('No target');
   });
 
   it('shows one chart at a time, with what broke on it', async () => {
