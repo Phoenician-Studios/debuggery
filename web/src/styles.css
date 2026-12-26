@@ -143,6 +143,7 @@ main {
   position: relative;
   z-index: 2;
   display: flex;
+  gap: 0.75rem;
   align-items: center;
   height: var(--header-height);
   padding: 0 var(--edge);
@@ -164,7 +165,7 @@ main {
 .site-header__nav {
   display: flex;
   gap: 1.25rem;
-  margin-left: 2.5rem;
+  margin-left: 1.75rem;
   pointer-events: auto;
 }
 
@@ -199,20 +200,17 @@ main {
 
 /* The account arrives after the page does. At the far end it moves nothing else. */
 .site-header__sign-in,
-.site-header__player {
+.site-header__account {
   margin-left: auto;
   pointer-events: auto;
 }
 
-.site-header__plan ~ .site-header__sign-in {
-  margin-left: 0.75rem;
-}
-
-.site-header__plan ~ .site-header__player {
+.site-header__plan ~ :is(.site-header__sign-in, .site-header__account) {
   margin-left: 0;
 }
 
-.site-header__sign-in > button {
+.site-header__sign-in > button,
+.site-header__account {
   min-height: 2.75rem;
   padding: 0 1rem;
   border: 1px solid var(--line);
@@ -223,40 +221,79 @@ main {
   white-space: nowrap;
 }
 
-.site-header__sign-in > button:hover {
+.site-header__sign-in > button:hover,
+.site-header__account:hover {
   border-color: var(--ink-soft);
 }
 
+.site-header__account {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  /* A long name gives way to the rest of the header. */
+  min-width: 0;
+  padding-right: 0.75rem;
+}
+
+.site-header__account svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.site-header__player {
+  max-width: 9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* It opens above the page, so it's placed from the page's corner and not from the button. */
-.site-header__choices {
+.site-header__menu {
   position: absolute;
   inset: var(--header-height) var(--edge) auto auto;
+  max-width: calc(100% - 2 * var(--edge));
   margin: 0;
   padding: 0.75rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
   background: var(--panel);
   color: var(--ink);
+  pointer-events: auto;
 }
 
-.site-header__choices .sign-in-buttons {
+.site-header__menu .sign-in-buttons {
   flex-direction: column;
 }
 
-.site-header__player {
-  max-width: 11rem;
-  /* Keeps a long name off the logo on a narrow phone. */
-  padding-left: 1rem;
-  overflow: hidden;
-  color: var(--ink-soft);
+.site-header__menu > a,
+.site-header__menu > button {
+  display: block;
+  width: 100%;
+  min-width: 10rem;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--ink);
   line-height: 2.75rem;
+  text-align: start;
   text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
-.site-header__player:hover {
-  color: var(--ink);
+.site-header__menu > a:hover,
+.site-header__menu > button:hover {
+  background: var(--line);
+}
+
+.site-header__message {
+  max-width: 18rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
 }
 
 .section-icon {
@@ -344,7 +381,7 @@ main {
 
   /* Whatever is being solved gets that room until it's solved. Its back link leads out. */
   .site-header[data-workspace='true']:not(:has(~ main .solved))
-    :is(.site-header__nav, .site-header__player),
+    :is(.site-header__nav, .site-header__account),
   .site-header--waiting .site-header__nav {
     display: none;
   }
@@ -1132,10 +1169,6 @@ main {
 
 .account__message {
   margin: 0 0 0.75rem;
-}
-
-.account__message:empty {
-  margin: 0;
 }
 
 .account__note {

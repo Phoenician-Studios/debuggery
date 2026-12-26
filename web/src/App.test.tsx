@@ -44,6 +44,7 @@ beforeAll(async () => {
     import('./reviews/ReviewsScreen.tsx'),
     import('./blueprints/LabsScreen.tsx'),
     import('./progress/ProgressScreen.tsx'),
+    import('./privacy/PrivacyScreen.tsx'),
     import('./visitor-feedback/FeedbackScreen.tsx'),
   ]);
 });
@@ -219,10 +220,10 @@ describe('App', () => {
     expect(screen.getByText(/^Best: \d+\/100$/)).toBeInTheDocument();
   });
 
-  it('opens the privacy page', () => {
+  it('opens the privacy page', async () => {
     render(<App />);
     goTo('/#/privacy');
-    expect(screen.getByRole('heading', { name: 'Privacy' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Privacy' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
   });
 
