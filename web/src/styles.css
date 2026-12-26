@@ -209,7 +209,7 @@ main {
   margin-left: 0;
 }
 
-.site-header__sign-in > button,
+.site-header__sign-in,
 .site-header__account {
   min-height: 2.75rem;
   padding: 0 1rem;
@@ -221,7 +221,7 @@ main {
   white-space: nowrap;
 }
 
-.site-header__sign-in > button:hover,
+.site-header__sign-in:hover,
 .site-header__account:hover {
   border-color: var(--ink-soft);
 }
@@ -264,10 +264,6 @@ main {
   background: var(--panel);
   color: var(--ink);
   pointer-events: auto;
-}
-
-.site-header__menu .sign-in-buttons {
-  flex-direction: column;
 }
 
 .site-header__menu > a,
@@ -421,8 +417,7 @@ main {
   }
 
   /* Whatever is being solved gets that room until it's solved. Its back link leads out. */
-  .site-header[data-workspace='true']:not(:has(~ main .solved))
-    :is(.site-header__nav, .site-header__account),
+  .site-header[data-workspace='true']:not(:has(~ main .solved)) .site-header__nav,
   .site-header--waiting .site-header__nav {
     display: none;
   }
@@ -1214,31 +1209,36 @@ main {
   line-height: 1.3;
 }
 
-.account {
-  margin: 1.5rem 0 0;
-  font-size: 0.9rem;
-}
-
-.account__message {
-  margin: 0 0 0.75rem;
-}
-
 .account__note {
   margin: 0.5rem 0 0;
   color: var(--ink-soft);
+  font-size: 0.9rem;
 }
 
-.sign-in-buttons {
-  display: flex;
-  flex-wrap: wrap;
+.sign-in__ways {
+  display: grid;
   gap: 0.75rem;
+  margin-top: 1.5rem;
 }
 
-.sign-in-buttons .button {
+.sign-in__problem {
+  font-weight: 650;
+}
+
+.sign-in__ways .button {
+  padding-inline: 0.75rem;
   display: flex;
   gap: 0.625rem;
   align-items: center;
   justify-content: center;
+}
+
+.sign-in__end {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.25rem;
 }
 
 /* Google's rules for its button set these colors and the logo.

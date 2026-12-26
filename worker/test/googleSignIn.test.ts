@@ -210,10 +210,10 @@ describe('coming back from Google', () => {
     expect(await count('sessions')).toBe(0);
   });
 
-  it('says so when the player cancels', async () => {
+  it('says nothing when the player cancels', async () => {
     const { cookie, state } = await beginSignIn();
     const response = await comeBack({ error: 'access_denied', state }, cookie);
-    expect(response.headers.get('Location')).toBe('/?sign-in=cancelled#/progress');
+    expect(response.headers.get('Location')).toBe('/#/progress');
   });
 
   it.each([

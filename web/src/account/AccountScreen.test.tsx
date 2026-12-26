@@ -58,7 +58,7 @@ describe('AccountScreen', () => {
     expect(status).toHaveFocus();
     expect(signOut).toHaveBeenCalledOnce();
     expect(screen.queryByText('mira-dev')).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign in with GitHub' })).toBeInTheDocument();
+    expect(screen.getByText(/^An account saves your progress/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 

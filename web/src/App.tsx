@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useReducer, useState } from 'react';
+import { SignInProvider } from './account/SignInProvider.tsx';
 import { loadChoice } from './interview-plan/choice.ts';
 import { FallbackBoundary } from './bug-hunt/FallbackBoundary.tsx';
 import { browserStore, type ClearableStore } from './bug-hunt/progress.ts';
@@ -120,7 +121,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
   }, [isLanding]);
 
   return (
-    <>
+    <SignInProvider address={address} session={account.session} store={store}>
       <FallbackBoundary fallback={<PlainHeader />}>
         <SiteHeader
           address={address}
@@ -143,7 +144,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
       <FallbackBoundary fallback={null}>
         <SiteFooter address={address} bugHuntHref={bugHuntHref} hasPlan={hasPlan} />
       </FallbackBoundary>
-    </>
+    </SignInProvider>
   );
 }
 

@@ -1,4 +1,4 @@
-import { lessonPageSchema } from '../../shared/lessonPage.ts';
+import { returnAddressSchema } from '../../shared/returnAddress.ts';
 import { providers, type Provider } from '../../shared/signIn.ts';
 import { clearCookie, cookieNames, readCookie, setCookie } from './cookies.ts';
 import type { Env } from './env.ts';
@@ -48,17 +48,17 @@ export async function showSession(request: Request, env: Env): Promise<Response>
 export function beginSignIn(provider: SignInProvider): Handler {
   return async (request, env) => {
     requireSameOrigin(request);
-    const app = oauthApp(provider, request, env);
-    if (!app) return backToSite('failed');
-
     const form = await request.formData().catch(() => null);
-    const { data: lessonPage = '' } = lessonPageSchema.safeParse(form?.get('page'));
+    const page = pageToReturnTo(form?.get('page'));
+    const app = oauthApp(provider, request, env);
+    if (!app) return backToSite(failedAt(page));
+
     const state = randomToken();
     const codeVerifier = randomToken();
     const response = redirect(await provider.authorizeUrl(app, state, codeVerifier));
     response.headers.append(
       'Set-Cookie',
-      setCookie(cookieNames.signIn, [state, codeVerifier, lessonPage].join('.'), signInSeconds),
+      setCookie(cookieNames.signIn, [state, codeVerifier, page].join('.'), signInSeconds),
     );
     return response;
   };
@@ -68,28 +68,29 @@ export function beginSignIn(provider: SignInProvider): Handler {
 export function finishSignIn(provider: SignInProvider): Handler {
   return async (request, env) => {
     const params = new URL(request.url).searchParams;
-    const [state, codeVerifier, lessonPage] =
+    const [state, codeVerifier, pageInCookie] =
       readCookie(request, cookieNames.signIn)?.split('.') ?? [];
+    // The cookie can be edited by whoever holds it, so the address in it is checked again.
+    const page = pageToReturnTo(pageInCookie);
     const app = oauthApp(provider, request, env);
 
     // The state proves this browser started the sign-in, so nobody can be signed in by a planted link.
     if (!app || !state || !codeVerifier || params.get('state') !== state) {
-      return backToSite('failed');
+      return backToSite(failedAt(page));
     }
-    if (params.get('error') === 'access_denied') return backToSite('cancelled');
+    if (params.get('error') === 'access_denied') return backToSite(page);
     const code = params.get('code');
-    if (!code) return backToSite('failed');
+    if (!code) return backToSite(failedAt(page));
 
     try {
       const identity = await provider.fetchIdentity(app, code, codeVerifier);
       const token = await startSession(env.DB, identity, new Date());
-      // The cookie can be edited by whoever holds it, so the address in it is checked again.
-      const response = backToSite('done', lessonPageSchema.safeParse(lessonPage).data);
+      const response = backToSite(page);
       response.headers.append('Set-Cookie', setCookie(cookieNames.session, token, sessionSeconds));
       return response;
     } catch (error) {
       const reason = error instanceof Error ? error.message : 'unknown';
-      throw new HandledError(`Sign-in failed. ${reason}`, backToSite('failed'));
+      throw new HandledError(`Sign-in failed. ${reason}`, backToSite(failedAt(page)));
     }
   };
 }
@@ -128,14 +129,20 @@ function oauthApp(provider: SignInProvider, request: Request, env: Env): OAuthAp
   };
 }
 
-/** The page with the player's account, which also says why signing in didn't work. */
-const progressPage = '/#/progress';
+/** The page the player was on, or Progress when the address isn't one of ours. */
+function pageToReturnTo(address: unknown): string {
+  return returnAddressSchema.safeParse(address).data ?? '/#/progress';
+}
+
+/** The same page, with the site's own note that signing in didn't work. */
+function failedAt(page: string): string {
+  const [path, route] = page.split('#');
+  return `${path}?sign-in=failed${route === undefined ? '' : `#${route}`}`;
+}
 
 /** Every way back from a provider spends the sign-in cookie, so an old answer can't be used again. */
-function backToSite(outcome: 'done' | 'cancelled' | 'failed', page = progressPage): Response {
-  const response = redirect(
-    outcome === 'done' ? page : `/?sign-in=${outcome}${progressPage.slice(1)}`,
-  );
+function backToSite(address: string): Response {
+  const response = redirect(address);
   response.headers.append('Set-Cookie', clearCookie(cookieNames.signIn));
   return response;
 }

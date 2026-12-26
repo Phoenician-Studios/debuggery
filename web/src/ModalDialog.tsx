@@ -3,13 +3,21 @@ import { useLayoutEffect, useRef, type ReactNode } from 'react';
 interface ModalDialogProps {
   /** The id of the heading inside that names the dialog. */
   labelledBy: string;
+  /** The id of what a screen reader should read out as the dialog opens. */
+  describedBy?: string | undefined;
   className?: string;
   onClose: () => void;
   children: ReactNode;
 }
 
 /** A dialog that is open for as long as it's rendered. Escape and the backdrop both close it. */
-export function ModalDialog({ labelledBy, className, onClose, children }: ModalDialogProps) {
+export function ModalDialog({
+  labelledBy,
+  describedBy,
+  className,
+  onClose,
+  children,
+}: ModalDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   useLayoutEffect(() => {
@@ -24,6 +32,7 @@ export function ModalDialog({ labelledBy, className, onClose, children }: ModalD
       ref={dialogRef}
       className={className ? `modal ${className}` : 'modal'}
       aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
