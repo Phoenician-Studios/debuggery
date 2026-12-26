@@ -53,6 +53,7 @@ for (const { kind, address, title, list, statement, ...rest } of pages) {
         await expect(page.getByRole('button')).toHaveCount(0);
         await stylesAndFonts(page);
         await expectNoSidewaysScroll(page);
+        await expectNoAxeViolations(page);
         const before = await layout(page, rest.fixed);
         await page.getByText(statement).selectText();
         const text = await selected(page);
