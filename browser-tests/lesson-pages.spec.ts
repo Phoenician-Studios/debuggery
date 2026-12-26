@@ -199,9 +199,9 @@ test('tells search engines about the lessons and nothing else', async ({ page, r
     expect(await response.text()).toContain(`<link rel="canonical" href="${url}" />`);
   }
 
-  await page.goto(`${lesson}-and-more`);
-  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  const missing = await page.goto(`${lesson}-and-more`);
+  expect(missing?.status()).toBe(404);
+  await expect(page.getByText('There’s no lesson called “java-arrays-and-more”.')).toBeVisible();
 });
 
 test('changes and runs an example on the lesson’s own page', async ({ page }) => {

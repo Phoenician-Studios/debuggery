@@ -315,26 +315,61 @@ main {
 }
 
 .site-footer {
+  display: grid;
+  justify-items: start;
+  gap: 2rem;
+  padding: 1rem var(--edge) 2rem;
+}
+
+.site-footer__site {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  align-items: center;
-  padding: 1rem var(--edge) 1.5rem;
+  gap: 2rem 4rem;
+  justify-content: space-between;
+  width: 100%;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
 }
 
-.site-footer__links {
-  display: flex;
-  gap: 1.5rem;
-  margin-left: auto;
-}
-
-.site-footer__links a {
-  padding: 0.5rem 0;
+.site-footer p {
+  max-width: 20rem;
+  margin: 0 0 0.5rem;
   color: var(--ink-soft);
 }
 
-.site-footer__links a:hover {
+.site-footer .site-footer__name {
   color: var(--ink);
+  font-family: 'Unbounded Variable', system-ui, sans-serif;
+  font-weight: 700;
+}
+
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 4rem;
+}
+
+.site-footer h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.site-footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer li a {
+  display: inline-block;
+  padding: 0.35rem 0;
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.site-footer li a:hover {
+  color: var(--ink);
+  text-decoration: underline;
 }
 
 /* The header in index.html. The web fonts would hold up the app on a slow connection. */
@@ -404,6 +439,17 @@ main {
 
   .site-footer {
     padding-bottom: calc(var(--menu-height) + 1.5rem);
+  }
+
+  .site-footer nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 2rem;
+  }
+
+  /* The longest list has a column to itself. */
+  .site-footer nav > :first-child {
+    grid-row: span 2;
   }
 }
 

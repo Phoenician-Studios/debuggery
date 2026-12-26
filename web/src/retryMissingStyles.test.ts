@@ -18,7 +18,7 @@ const setSheet = (link: HTMLLinkElement | null, sheet: object | null) => {
 const currentLink = () => document.querySelector('link');
 
 const styles = { cssRules: [{}] };
-const homePage = { cssRules: [] };
+const emptySheet = { cssRules: [] };
 const failedDownload = {
   get cssRules() {
     throw new DOMException('Cannot access rules', 'SecurityError');
@@ -42,7 +42,7 @@ describe('retryMissingStyles', () => {
 
   it.each([
     ['nothing came back', null],
-    ['the home page came back', homePage],
+    ['what came back has no rules', emptySheet],
     ['the download failed', failedDownload],
   ])('asks again, in the same place, when %s', (_, sheet) => {
     const link = addLink(sheet);
@@ -54,7 +54,7 @@ describe('retryMissingStyles', () => {
   });
 
   it('stops asking once it loads', () => {
-    addLink(homePage);
+    addLink(emptySheet);
     retryMissingStyles();
     vi.runAllTimers();
     const second = currentLink();
@@ -65,7 +65,7 @@ describe('retryMissingStyles', () => {
   });
 
   it.each(['load', 'error'])('gives up after three tries that end in "%s"', (ending) => {
-    addLink(homePage);
+    addLink(emptySheet);
     retryMissingStyles();
     const tried = new Set<HTMLLinkElement | null>();
     for (let failure = 0; failure < 6; failure += 1) {

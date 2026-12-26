@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import { homeHref } from './bug-hunt/useHashRoute.ts';
 import { usePageHeading } from './practice/usePageHeading.ts';
 
@@ -15,7 +14,6 @@ export function LostScreen({
   nearby,
 }: LostScreenProps) {
   const headingRef = usePageHeading();
-  useEffect(keepOutOfSearch, []);
   return (
     <section className="lost" aria-labelledby="lost-heading">
       <span className="lost__star" aria-hidden="true" />
@@ -31,13 +29,4 @@ export function LostScreen({
       </p>
     </section>
   );
-}
-
-/** A wrong address still gets an answer from the server, so only this tells search engines to skip it. */
-function keepOutOfSearch() {
-  const robots = document.createElement('meta');
-  robots.name = 'robots';
-  robots.content = 'noindex';
-  document.head.append(robots);
-  return () => robots.remove();
 }
