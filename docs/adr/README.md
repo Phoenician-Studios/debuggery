@@ -56,3 +56,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0050](0050-labs-have-pages.md)                               | Labs have pages of their own at `/labs/<id>`                                     | Accepted                                         |
 | [0051](0051-a-bugs-address-says-what-was-noticed.md)          | A bug's address says what somebody noticed, not what the bug is                  | Accepted                                         |
 | [0052](0052-progress-leads-with-what-to-do-next.md)           | Progress leads with what to do next, and counts in bars                          | Accepted                                         |
+| [0053](0053-only-listed-accounts-open-admin.md)               | Only the accounts on a list can open admin                                       | Accepted                                         |

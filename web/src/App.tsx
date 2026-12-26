@@ -73,6 +73,7 @@ const ProgressScreen = lazy(() =>
 const AccountScreen = lazy(() =>
   loadPageFile('account', () => import('./account/AccountScreen.tsx')),
 );
+const AdminSection = lazy(() => loadPageFile('admin', () => import('./admin/AdminSection.tsx')));
 const PrivacyScreen = lazy(() =>
   loadPageFile('privacy', () => import('./privacy/PrivacyScreen.tsx')),
 );
@@ -164,7 +165,6 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
     case 'map':
     case 'list':
     case 'level':
-    case 'admin':
       return (
         <BugHunt
           route={route}
@@ -219,6 +219,8 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
       return <ProgressScreen store={store} account={account} />;
     case 'account':
       return <AccountScreen account={account} />;
+    case 'admin':
+      return <AdminSection account={account} />;
     case 'privacy':
       return <PrivacyScreen />;
     case 'feedback':

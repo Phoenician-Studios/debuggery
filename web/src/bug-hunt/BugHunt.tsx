@@ -26,7 +26,6 @@ import { useIsScored } from './useIsScored.ts';
 import { levelHref, levelListHref, universeHref } from '../addresses/hrefs.ts';
 import type { Route } from '../addresses/route.ts';
 
-const AdminScreen = lazy(() => loadPageFile('admin', () => import('../galaxy/AdminScreen.tsx')));
 const LevelListScreen = lazy(() =>
   loadPageFile('level-list', () => import('../level-list/LevelListScreen.tsx')),
 );
@@ -34,7 +33,7 @@ const LevelListScreen = lazy(() =>
 const chart = chartGalaxies(chartedGalaxies, levels);
 
 interface BugHuntProps {
-  route: Extract<Route, { screen: 'map' | 'list' | 'level' | 'admin' }>;
+  route: Extract<Route, { screen: 'map' | 'list' | 'level' }>;
   /** Where progress is kept. The browser's storage unless a test passes its own. */
   store?: ClearableStore;
   /** Goes up whenever the player's account or another tab changed the progress in the store. */
@@ -85,16 +84,6 @@ export function BugHunt({
   function showReset() {
     setBestScores({});
     onReset?.();
-  }
-
-  if (route.screen === 'admin') {
-    return (
-      <LoadBoundary>
-        <Suspense fallback={<Loading shape="article" />}>
-          <AdminScreen chart={chart} />
-        </Suspense>
-      </LoadBoundary>
-    );
   }
 
   if (route.screen === 'list') {

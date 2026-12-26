@@ -1,8 +1,9 @@
+import { adminPath, isAdminPath, requireAdmin } from './adminGate.ts';
 import { cleanUp } from './cleanUp.ts';
 import type { Env } from './env.ts';
 import { HandledError } from './handledError.ts';
 import { describeError, logRequest } from './requestLog.ts';
-import { matchRoute } from './routes.ts';
+import { matchRoute, type Match } from './routes.ts';
 
 interface Outcome {
   route: string;
@@ -11,8 +12,19 @@ interface Outcome {
 }
 
 async function respond(request: Request, env: Env): Promise<Outcome> {
-  const match = matchRoute(request.method, new URL(request.url).pathname);
+  const path = new URL(request.url).pathname;
+  if (isAdminPath(path)) {
+    // Before the routes, so that nobody else can tell which ones there are.
+    try {
+      await requireAdmin(request, env);
+    } catch (error) {
+      return failedOutcome(adminPath, error);
+    }
+  }
+  return runRoute(request, env, matchRoute(request.method, path));
+}
 
+async function runRoute(request: Request, env: Env, match: Match): Promise<Outcome> {
   if (match.kind === 'unknown') {
     return { route: 'unknown', response: failure(404, 'not-found') };
   }
@@ -26,9 +38,13 @@ async function respond(request: Request, env: Env): Promise<Outcome> {
   try {
     return { route: path, response: await handle(request, env) };
   } catch (error) {
-    const response = error instanceof HandledError ? error.response : failure(500, 'internal');
-    return { route: path, response, error: describeError(error) };
+    return failedOutcome(path, error);
   }
+}
+
+function failedOutcome(route: string, error: unknown): Outcome {
+  const response = error instanceof HandledError ? error.response : failure(500, 'internal');
+  return { route, response, error: describeError(error) };
 }
 
 function failure(status: number, code: string): Response {

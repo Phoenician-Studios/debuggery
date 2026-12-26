@@ -11,6 +11,8 @@ export interface Env {
   /** The site's Google OAuth client, which works the same way. */
   GOOGLE_CLIENT_ID?: string;
   GOOGLE_CLIENT_SECRET?: string;
+  /** Who can open admin, such as `github:1234, google:5678`. Without it, nobody can. */
+  ADMINS?: string;
   /** Slows down one address that keeps sending feedback. */
   FEEDBACK_LIMIT: RateLimit;
   /** Slows down one address that keeps counting plays. */

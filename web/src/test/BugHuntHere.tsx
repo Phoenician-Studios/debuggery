@@ -10,7 +10,6 @@ export function BugHuntHere(props: Omit<ComponentProps<typeof BugHunt>, 'route'>
     case 'map':
     case 'list':
     case 'level':
-    case 'admin':
       return <BugHunt route={route} {...props} />;
     default:
       return null;

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { adminList } from './browser-tests/localAdmins.ts';
 
 /** The site to play. Without one, this serves the build in `dist/` with its API on this machine. */
 const deployedSite = process.env['SITE_URL'];
@@ -26,7 +27,7 @@ export default defineConfig({
   ],
   ...(!deployedSite && {
     webServer: {
-      command: 'pnpm preview:api',
+      command: `pnpm preview:api --var ADMINS:${adminList}`,
       url: `${localSite}/api/health`,
       env: { CI: '1' },
       reuseExistingServer: !process.env['CI'],

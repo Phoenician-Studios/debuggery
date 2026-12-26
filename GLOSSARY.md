@@ -12,6 +12,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Feedback**: what a visitor sends us about the site from the feedback form. If there's something to do about it, it becomes a ticket. _Avoid:_ Bug report (that's part of a Level), review, contact form.
 
+**Admin**: an account that can open the site's own pages at `#/admin`, because it's on the list in the site's settings ([0053](docs/adr/0053-only-listed-accounts-open-admin.md)). The pages are called admin too. _Avoid:_ owner, superuser, moderator.
+
 **Play**: one start or one solve of a Level, Incident, Code review, Problem or lab, counted once per browser. We keep daily totals and nothing about who. _Avoid:_ event, session, conversion.
 
 **Player progress**: what the player has started and finished, for every kind of item on the site. Each feature saves its own part and decides what done means there. In code, one module of the same name says it for all of them. An account keeps only the scores, the opened Galaxies and the solved Problems. A reset deletes all of it ([0044](docs/adr/0044-a-reset-lists-what-it-keeps.md)). _Avoid:_ history, stats, Play (that's an anonymous count).

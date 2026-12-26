@@ -42,7 +42,7 @@ Levels are Stars, grouped into Constellations by the kind of problem, inside one
 - **Adding a Level** needs no map work. Its language and topics decide its Constellation; the rules are in `web/src/galaxy/galaxies.ts`.
 - **How the sky is drawn**: `web/src/galaxy/sky/` has one file per layer, and `skyRenderer.ts` puts them together. Progress becomes light in `lights.ts`.
 - **Opening a new Galaxy** means giving it `languages` and `constellations` in the same file.
-- **Checking that the map is smooth** on a phone or laptop: open `#/admin` and run the test.
+- **Checking that the map is smooth** on a phone or laptop: sign in as an [admin](#admin), open `#/admin` and run the test.
 
 [ADR 0003](docs/adr/0003-levels-live-on-a-galaxy-map.md) explains why it works this way, and [ADR 0026](docs/adr/0026-every-galaxy-is-open.md) why nothing is locked.
 
@@ -144,7 +144,7 @@ Get the browser once with `pnpm test:browser:setup`, and run `pnpm build` before
 SITE_URL=https://debuggery.io pnpm test:browser
 ```
 
-`account.spec.ts` checks that a signed-in player's progress reaches the database and their other browsers. It makes up a player in the local database and gives the browser a session, so it needs no GitHub or Google app and is skipped when `SITE_URL` is set. Signing in through GitHub and Google is covered by the API's tests, with their answers made up. `sign-in.spec.ts` checks the way back after a sign-in that failed. On a deployed site it answers in GitHub's place, so no test ever signs in there.
+`account.spec.ts` checks that a signed-in player's progress reaches the database and their other browsers. It makes up a player in the local database and gives the browser a session, so it needs no GitHub or Google app and is skipped when `SITE_URL` is set. Signing in through GitHub and Google is covered by the API's tests, with their answers made up. `sign-in.spec.ts` checks the way back after a sign-in that failed. On a deployed site it answers in GitHub's place, so no test ever signs in there. `admin.spec.ts` opens admin with a made-up player. `playwright.config.ts` starts the API with that player on the list of admins, so the test needs that server and not one of your own that's still running.
 
 dev.debuggery.io asks for a Cloudflare sign-in, so the tests can't open it. A failure leaves a screenshot and a trace in `test-results/`. In CI they're in the `playwright-report` artifact of the run.
 
@@ -278,6 +278,21 @@ This works the same way, with a Google OAuth client for each site and a button t
 4. In Cloudflare, open that site's Worker, then Settings > Variables and Secrets. Add the client's id as `GOOGLE_CLIENT_ID` and its secret as `GOOGLE_CLIENT_SECRET`, both with type Secret.
 
 To try it on your own machine, make another client for `http://localhost:8787` and put the two names in `.dev.vars`.
+
+### Admin
+
+`#/admin` opens for the accounts in the secret `ADMINS`, and is "Page not found" for everyone else. [0053](docs/adr/0053-only-listed-accounts-open-admin.md) has the reasons. The list looks like this, with a comma between accounts:
+
+```
+github:1234, google:109876543210987654321
+```
+
+- **A GitHub id** is the `id` at `https://api.github.com/users/<username>`.
+- **A Google id** is only known once the account has signed in. Then run `SELECT google_id, username, signed_up_at FROM players WHERE google_id IS NOT NULL ORDER BY signed_up_at DESC` in the database's Console.
+
+Set it in Cloudflare, on that site's Worker, under Settings > Variables and Secrets, with type Secret. It counts from the next request after you deploy it. If nobody gets in, look for `/api/admin` in the Worker's logs: the line says whether the list is missing, which entry can't be read, or that the account isn't on it. To try it on your own machine, put `ADMINS` in `.dev.vars`.
+
+Every address under `/api/admin` is behind the same gate (`worker/src/adminGate.ts`), so a new route there needs no check of its own.
 
 `web/public/_headers` says what a browser lets the site do: run its own scripts and Cloudflare's visitor count, and nothing from anywhere else. No other site can show it in a frame, and dev asks search engines to stay away. The browser tests fail when the policy blocks something the site needs. The code players write runs on the site's origin, so its script has a rule of its own that stops it from making requests. `pnpm build` fails if either rule is missing, and prints the hash to add when the script in `index.html` changes.
 

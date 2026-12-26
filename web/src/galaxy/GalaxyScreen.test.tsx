@@ -1,17 +1,11 @@
 // @vitest-environment jsdom
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BugHuntHere } from '../test/BugHuntHere.tsx';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { currentAddress } from '../addresses/currentAddress.ts';
-import {
-  adminHref,
-  galaxyHref,
-  incidentHref,
-  levelHref,
-  universeHref,
-} from '../addresses/hrefs.ts';
+import { galaxyHref, incidentHref, levelHref, universeHref } from '../addresses/hrefs.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { loadSolved, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -365,24 +359,6 @@ describe('resetting progress', () => {
     await user.click(await screen.findByRole('button', { name: 'Reset my progress' }));
     await user.click(screen.getByRole('button', { name: 'Reset' }));
     expect(onReset).toHaveBeenCalledOnce();
-  });
-});
-
-describe('admin view', () => {
-  it('says so when the smoothness test has nothing to time', async () => {
-    const user = userEvent.setup();
-    const { container } = render(<BugHuntHere store={inMemoryStore()} />);
-    goTo(adminHref);
-    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
-    try {
-      await user.click(await screen.findByRole('button', { name: 'Test the map' }));
-      expect(screen.getByText('Testing…')).toBeInTheDocument();
-      act(() => vi.advanceTimersByTime(12_000));
-      expect(screen.getByText(/couldn’t draw the map/)).toBeInTheDocument();
-    } finally {
-      vi.useRealTimers();
-    }
-    await expectNoAxeViolations(container);
   });
 });
 

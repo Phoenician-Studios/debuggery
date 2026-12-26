@@ -46,4 +46,4 @@ Taken before the home page existed, when the site opened on the map. Compressed 
 - The first edit to a Problem downloads the type checker, another 1.1 MB.
 - On an emulated phone (Pixel 7 screen, 4 times slower processor, 1.6 Mbit/s with a 150 ms delay), the home page's heading took 2.9 seconds to appear, the median of five visits.
 
-Nobody has timed the site on a real phone yet. "Test the map" on `#/admin` measures how smoothly the map moves on whatever device opens it.
+Nobody has timed the site on a real phone yet. "Test the map" on `#/admin` measures how smoothly the map moves on whatever device an admin opens it on.
