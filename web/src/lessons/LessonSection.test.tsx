@@ -92,10 +92,10 @@ describe('Lessons', () => {
     const bug = 'Find a bug that comes from this';
     const { container } = render(<LessonSection lessonId="spring-fetching" store={store} />);
     const [first] = levels.filter(({ lessons }) => lessons.includes('spring-fetching'));
-    const { id, title } = required(first, 'a Level about it');
+    const { title } = required(first, 'a Level about it');
     expect(await screen.findByRole('link', { name: bug })).toHaveAttribute(
       'href',
-      `/#/bug-hunt/${id}`,
+      '/#/bug-hunt/dashboard-slower-every-week',
     );
     expect(screen.queryByText(title)).not.toBeInTheDocument();
     await expectNoAxeViolations(container);

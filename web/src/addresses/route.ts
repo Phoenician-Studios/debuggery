@@ -1,4 +1,5 @@
 import { sitePageSchema } from '../../../shared/sitePage.ts';
+import { levelIdOf, publicNameOf } from '../bug-hunt/publicNames.ts';
 import { languageIdSchema, type LanguageId } from '../dsa/languages.ts';
 import type { SubjectId } from '../dsa/subjects.ts';
 import { trackIdSchema, type TrackId } from '../lessons/tracks.ts';
@@ -48,7 +49,7 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/', () => ({ screen: 'home' })],
   ['/#/', () => ({ screen: 'home' })],
   ['/#/bug-hunt', () => ({ screen: 'map' })],
-  ['/#/bug-hunt/*', (levelId) => ({ screen: 'level', levelId })],
+  ['/#/bug-hunt/*', (name) => ({ screen: 'level', levelId: levelIdOf(name) })],
   ['/#/galaxy/*', (galaxyId) => ({ screen: 'map', galaxyId })],
   ['/#/bugs', () => ({ screen: 'list' })],
   ['/#/admin', () => ({ screen: 'admin' })],
@@ -156,7 +157,7 @@ export function addressOf(route: PageRoute): string {
     case 'list':
       return '/#/bugs';
     case 'level':
-      return `/#/bug-hunt/${route.levelId}`;
+      return `/#/bug-hunt/${publicNameOf(route.levelId)}`;
     case 'incident':
       return `/incidents/${route.incidentId}`;
     case 'review':
@@ -198,15 +199,20 @@ export function addressOf(route: PageRoute): string {
   }
 }
 
-/** Where a page behind the `#` is now, if the build writes it these days. Null when it's still there. */
+/**
+ * Where a page behind the `#` is now, if the build writes it these days or it's a Level at its id
+ * instead of its public name. Null when it's still there.
+ */
 export function movedTo(address: string): string | null {
   const route = routeAt(address);
   if (route.screen === 'lost' || !isBehindHash(address)) return null;
   const now = addressOf(route);
-  return isBehindHash(now) ? null : now;
+  const hasMoved = route.screen === 'level' ? now !== address : !isBehindHash(now);
+  return hasMoved ? now : null;
 }
 
-const isBehindHash = (address: string) => address.startsWith('/#');
+/** Whether the app opens an address by itself, without loading a page. */
+export const isBehindHash = (address: string) => address.startsWith('/#');
 
 function joined(...steps: (string | undefined)[]): string {
   return steps.filter((step) => step !== undefined).join('/');

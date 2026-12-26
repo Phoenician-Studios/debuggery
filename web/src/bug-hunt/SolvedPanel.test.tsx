@@ -10,7 +10,10 @@ import { faultLine } from './faultLine.ts';
 import { newRound, type RoundState } from './round.ts';
 import { SolvedPanel } from './SolvedPanel.tsx';
 
-const level = required(recordings[0], 'a Level');
+const level = required(
+  recordings.find(({ id }) => id === 'coupon-regex-global'),
+  'the Level about coupons',
+);
 const cleanRound: RoundState = {
   ...newRound,
   stage: 'solved',
@@ -67,7 +70,7 @@ describe('SolvedPanel', () => {
     renderPanel();
     expect(screen.getByRole('link', { name: 'Something wrong with this one?' })).toHaveAttribute(
       'href',
-      `/#/feedback/bug-hunt/${level.id}`,
+      '/#/feedback/bug-hunt/every-other-coupon',
     );
   });
 
@@ -94,6 +97,7 @@ describe('SolvedPanel', () => {
 
     await user.click(screen.getByRole('button', { name: 'Copy result' }));
     expect(copy).toHaveBeenCalledWith(expect.stringContaining(level.title));
+    expect(copy).toHaveBeenCalledWith(expect.stringMatching(/\/#\/bug-hunt\/every-other-coupon$/));
     expect(within(document.body).getByText(/^Copied\./)).toBeInTheDocument();
 
     copy.mockRejectedValueOnce(new Error('Not allowed'));

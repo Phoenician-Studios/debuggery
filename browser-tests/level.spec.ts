@@ -1,4 +1,5 @@
 import { expect } from '@playwright/test';
+import { levelIdOf } from '../web/src/bug-hunt/publicNames.ts';
 import { readRecording } from './levels.ts';
 import { expectNoAxeViolations, test } from './site.ts';
 
@@ -8,7 +9,7 @@ test('plays the first Level from the home page to the explanation', async ({ pag
 
   await page.getByRole('link', { name: 'Start with an easy bug' }).click();
   await expect(page).toHaveURL(/#\/bug-hunt\/[a-z0-9-]+$/);
-  const level = readRecording(page.url().split('/').at(-1) ?? '');
+  const level = readRecording(levelIdOf(page.url().split('/').at(-1) ?? ''));
   await expect(page.getByRole('heading', { level: 1, name: level.title })).toBeVisible();
 
   const probe = page.getByRole('button', { name: /Inspect:/ }).first();

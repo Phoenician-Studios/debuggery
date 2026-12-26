@@ -59,6 +59,7 @@ describe('FeedbackScreen', () => {
     ['/learn/java', '/#/learn/java'],
     ['/dsa/hash-map', '/dsa/hash-map'],
     ['/lessons/closures', '/lessons/closures'],
+    ['/bug-hunt/coupon-regex-global', '/#/bug-hunt/every-other-coupon'],
   ])('leads back to %s', (page, href) => {
     render(<FeedbackScreen page={page} />);
     expect(screen.getByRole('link', { name: '← Back to where you were' })).toHaveAttribute(

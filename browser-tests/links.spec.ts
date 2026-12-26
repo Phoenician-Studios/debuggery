@@ -17,7 +17,7 @@ test('follows links between pages without loading the site again', async ({ page
 
   await page.goto('/#/bugs?difficulty=easy');
   const list = page.url();
-  await follow(page, /free shipping/i, /\/#\/bug-hunt\/free-shipping-zero$/);
+  await follow(page, /free shipping/i, /\/#\/bug-hunt\/still-paying-for-shipping$/);
   await page.goBack();
   await expect(page).toHaveURL(list);
 
@@ -27,6 +27,15 @@ test('follows links between pages without loading the site again', async ({ page
   await follow(page, /Back to where you were/, /\/#\/dsa\/python$/);
 
   expect(loads).toBe(1);
+});
+
+test('opens a bug from an old link, and Back leaves it', async ({ page }) => {
+  await page.goto('/#/bugs');
+  await page.goto('/#/bug-hunt/coupon-regex-global');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Every other coupon');
+  await expect(page).toHaveURL(/\/#\/bug-hunt\/every-other-coupon$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/#\/bugs$/);
 });
 
 test('reads an address with something before the #, as other sites add to shared links', async ({
