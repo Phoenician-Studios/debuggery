@@ -12,7 +12,7 @@ import { forgetBlueprints, startedBlueprintIds } from '../blueprints/startedBlue
 import { loadChoice, saveChoice } from '../interview-plan/choice.ts';
 import { forgetMarks, hasMarks } from '../interview-practice/selfMarks.ts';
 import { forgetRead, loadRead } from '../lessons/readLessons.ts';
-import { loadSolved } from '../problems/notebook.ts';
+import { forgetDrafts, hasDrafts, loadSolved } from '../problems/notebook.ts';
 import { forgetInterviews, startedInterviewIds } from '../interviews/answers.ts';
 import { forgetCaseFiles, startedIncidentIds } from '../incidents/caseFile.ts';
 import { findIncident } from '../incidents/catalog.ts';
@@ -29,7 +29,7 @@ import {
   mergeBestScores,
   persistBestScores,
   withScore,
-  type KeyValueStore,
+  type ClearableStore,
 } from './progress.ts';
 import { loadIsScored, offersScore, saveIsScored } from './scoredChoice.ts';
 import {
@@ -56,7 +56,7 @@ const chart = chartGalaxies(chartedGalaxies, levels);
 
 interface BugHuntProps {
   /** Where progress is kept. The browser's storage unless a test passes its own. */
-  store?: KeyValueStore;
+  store?: ClearableStore;
   /** Goes up whenever the player's account or another tab changed the progress in the store. */
   storeVersion?: number;
   /** Called once new progress is in the store. */
@@ -122,6 +122,7 @@ export function BugHunt({
 
   function resetProgress() {
     replaceProgress(store, noProgress);
+    forgetDrafts(store);
     forgetRead(store);
     forgetCaseFiles(store);
     forgetReviews(store);
@@ -176,6 +177,7 @@ export function BugHunt({
         hasProgress={
           Object.keys(bestScores).length > 0 ||
           loadSolved(store).length > 0 ||
+          hasDrafts(store) ||
           loadRead(store).length > 0 ||
           startedIncidentIds(store).length > 0 ||
           startedReviewIds(store).length > 0 ||

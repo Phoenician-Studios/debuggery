@@ -74,6 +74,7 @@ describe('keepingFailedWrites', () => {
         if (state.isFull) throw new DOMException('Full', 'QuotaExceededError');
         storage.setItem(key, value);
       },
+      removeItem: (key) => storage.removeItem(key),
     });
     return { storage, state, store };
   }
@@ -103,6 +104,16 @@ describe('keepingFailedWrites', () => {
     store.setItem('scores', 'saved');
     expect(store.getItem('scores')).toBe('saved');
     expect(storage.getItem('scores')).toBe('saved');
+  });
+
+  it('lists and removes a value that there was no room for', () => {
+    const { state, store } = storageWithRoom();
+    state.isFull = true;
+    store.setItem('scores', 'unsaved');
+    expect(store.keys()).toContain('scores');
+    store.removeItem('scores');
+    expect(store.keys()).not.toContain('scores');
+    expect(store.getItem('scores')).toBeNull();
   });
 });
 
