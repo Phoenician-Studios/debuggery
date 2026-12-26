@@ -27,6 +27,22 @@ test.describe('the map', () => {
     }
   });
 
+  for (const height of [500, 800]) {
+    test(`keeps its buttons and its key on itself, ${height} px tall`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height });
+      await page.goto('/#/bug-hunt');
+      const edges = async (selector: string) => {
+        const box = await page.locator(selector).boundingBox();
+        return { top: box?.y ?? NaN, bottom: (box?.y ?? NaN) + (box?.height ?? NaN) };
+      };
+      await page.getByRole('button', { name: 'What the symbols mean' }).click();
+      await expect(page.getByRole('region', { name: 'Map key' })).toBeVisible();
+      const map = await edges('.galaxy-map');
+      expect((await edges('.map-controls')).bottom).toBeLessThan(map.bottom);
+      expect((await edges('.map-key')).top).toBeGreaterThanOrEqual(map.top);
+    });
+  }
+
   test('has styles the home page doesn’t download', async ({ request }) => {
     const homePage = await (await request.get('/')).text();
     const sheets = [...homePage.matchAll(/href="(\/assets\/[^"]+\.css)"/g)];
