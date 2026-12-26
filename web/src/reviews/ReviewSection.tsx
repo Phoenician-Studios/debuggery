@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useReducer, useState } from 'react';
 import { reviewHref, reviewsHref } from '../addresses/hrefs.ts';
 import {
   browserStore,
@@ -30,6 +30,8 @@ export default function ReviewSection({
 }: ReviewSectionProps) {
   const [store] = useState(() => givenStore ?? browserStore());
   const bestScores = loadBestScores(store);
+  // Finishing the first review is what makes playing for a score possible, on this page as well.
+  const [, showNewScore] = useReducer((finished: number) => finished + 1, 0);
   const [isScored, chooseIsScored] = useIsScored(store, bestScores);
   const review = findReview(reviewId);
   const list = { name: 'All code reviews', href: reviewsHref };
@@ -56,6 +58,7 @@ export default function ReviewSection({
         onSent={(id, score) => {
           countSolve(store, id);
           saveBestScore(store, id, score);
+          showNewScore();
           onProgress?.();
         }}
       />

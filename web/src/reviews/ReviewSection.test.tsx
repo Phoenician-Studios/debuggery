@@ -125,6 +125,13 @@ describe('a code review', () => {
     expect(screen.getByRole('radio', { name: 'Practice' })).toBeChecked();
   });
 
+  it('offers a score right after the first review, for doing it again', async () => {
+    const { user } = await openReview(undefined, bill);
+    await user.click(button('Approve'));
+    await user.click(button('Review it again'));
+    expect(screen.getByRole('radio', { name: 'Practice' })).toBeChecked();
+  });
+
   it('compares the review with a senior reviewer’s', async () => {
     const { user, store, container } = await openReview(storeWithASolvedLevel());
     await user.click(screen.getByRole('radio', { name: /score/i }));
