@@ -72,6 +72,9 @@ const LabsScreen = lazy(() => loadPageFile('labs', () => import('./blueprints/La
 const ProgressScreen = lazy(() =>
   loadPageFile('progress', () => import('./progress/ProgressScreen.tsx')),
 );
+const ProfileScreen = lazy(() =>
+  loadPageFile('profile', () => import('./profile/ProfileScreen.tsx')),
+);
 const AccountScreen = lazy(() =>
   loadPageFile('account', () => import('./account/AccountScreen.tsx')),
 );
@@ -230,6 +233,8 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
       return <InterviewSection interviewId={route.interviewId} store={store} />;
     case 'progress':
       return <ProgressScreen store={store} account={account} />;
+    case 'profile':
+      return <ProfileScreen store={store} account={account} />;
     case 'account':
       return <AccountScreen account={account} />;
     case 'admin':

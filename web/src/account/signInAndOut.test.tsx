@@ -17,6 +17,7 @@ import { persistBestScores } from '../bug-hunt/progress.ts';
 import { currentAddress } from '../addresses/currentAddress.ts';
 import {
   accountHref,
+  profileHref,
   galaxyHref,
   incidentsHref,
   learnHref,
@@ -215,7 +216,7 @@ describe('signing in', () => {
 });
 
 describe('the menu under the player’s name', () => {
-  it('leads to Progress and Account, and has Sign out', async () => {
+  it('leads to the player’s pages, and has Sign out', async () => {
     const { container } = openSite(learnHref, signedIn);
 
     const opener = await screen.findByRole('button', { name: 'Signed in as mira-dev' });
@@ -224,6 +225,7 @@ describe('the menu under the player’s name', () => {
     expect(opener).toHaveAttribute('popovertarget', menu.id);
     const links = within(menu).getAllByRole('link');
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Profile', profileHref],
       ['Progress', progressHref],
       ['Account', accountHref],
     ]);
