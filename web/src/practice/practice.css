@@ -204,7 +204,6 @@
   padding: 0.25rem 1.25rem 1.1rem 2.25rem;
 }
 
-.problem h1,
 .lesson__end {
   display: flex;
   flex-wrap: wrap;
@@ -239,7 +238,8 @@
   outline-offset: 3px;
 }
 
-.problem .editor__code .cm-content {
+/* The code before the editor loads too, because the editor gets the room that it took up. */
+.problem .editor__code :is(.cm-content, .code-viewer) {
   min-height: 16rem;
 }
 
@@ -326,17 +326,19 @@
 }
 
 .test-results li {
-  padding: 0.5rem 0;
+  /* The room for the verdict, which hangs in it. A long name then wraps under its own start. */
+  --verdict: 2.9rem;
+  padding: 0.5rem 0 0.5rem var(--verdict);
   border-bottom: 1px solid var(--line);
 }
 
 .test-results pre {
-  margin: 0.4rem 0 0 2.9rem;
+  margin: 0.4rem 0 0;
   color: var(--ink-soft);
 }
 
 .test-results__hint {
-  margin: 0.4rem 0 0 2.9rem;
+  margin: 0.4rem 0 0;
 }
 
 .test-results__hint summary {
@@ -347,6 +349,7 @@
 .test-results__verdict {
   display: inline-block;
   width: 2.6rem;
+  margin-left: calc(-1 * var(--verdict));
   color: var(--good);
   font-weight: 650;
 }

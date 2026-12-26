@@ -106,5 +106,6 @@ export const reviewSummarySchema = z.pick(reviewRecordingSchema, {
   concepts: true,
   minutes: true,
   summary: true,
+  stack: true,
 });
 export type ReviewSummary = z.infer<typeof reviewSummarySchema>;

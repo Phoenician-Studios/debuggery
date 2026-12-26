@@ -30,7 +30,7 @@ export default function ReviewsScreen({ store }: { store: KeyValueStore }) {
         <a href={lessonHref('code-review')}>what to look for, and how to word a comment</a> first.
       </p>
       <ul className="review-list">
-        {reviews.map(({ id, title, summary, difficulty, minutes }) => {
+        {reviews.map(({ id, title, summary, stack, difficulty, minutes }) => {
           const best = bestScores[id];
           return (
             <li key={id}>
@@ -39,6 +39,7 @@ export default function ReviewsScreen({ store }: { store: KeyValueStore }) {
                 <span>{summary}</span>
                 <span className="review-list__meta">
                   <DifficultyLabel difficulty={difficulty} />
+                  <span>{stack}</span>
                   <span>About {minutes} min</span>
                   {best !== undefined && (
                     <span className="review-list__done">

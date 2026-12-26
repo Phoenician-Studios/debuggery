@@ -1,12 +1,25 @@
 import { z } from 'zod/mini';
 
 /** The avatars to pick from, in the order they're offered. Each one is a file in `web/public/avatars`. */
-export const avatarIds = ['circle', 'square', 'triangle', 'diamond'] as const;
+export const avatarIds = [
+  'planet',
+  'rocket',
+  'moon',
+  'astronaut',
+  'sun',
+  'comet',
+  'earth',
+  'satellite',
+  'telescope',
+  'flying-saucer',
+  'black-hole',
+  'asteroid',
+] as const;
 
 export type AvatarId = (typeof avatarIds)[number];
 
 /** For players who haven't picked one, or whose pick isn't in the set any more. */
-const defaultAvatar: AvatarId = 'circle';
+const defaultAvatar: AvatarId = 'planet';
 
 export const avatarOrDefault = (saved: string | null): AvatarId =>
   avatarIds.find((id) => id === saved) ?? defaultAvatar;

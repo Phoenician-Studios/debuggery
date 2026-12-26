@@ -43,6 +43,7 @@ describe('POST /api/feedback', () => {
         id: expect.any(String),
         sent_at: expect.stringMatching(/^\d{4}-.*Z$/),
         is_handled: 0,
+        is_announced: 0,
       },
     ]);
   });

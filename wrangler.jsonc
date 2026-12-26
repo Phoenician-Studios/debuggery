@@ -16,8 +16,9 @@
     // Only the API runs code. Everything else is a free static asset request.
     "run_worker_first": ["/api/*"],
   },
-  // Deletes what we promised not to keep. Daily, at 09:17 UTC.
-  "triggers": { "crons": ["17 9 * * *"] },
+  // In UTC. worker/src/schedule.ts says what each one runs: a daily clean-up, and an hourly look for
+  // new messages.
+  "triggers": { "crons": ["17 9 * * *", "43 * * * *"] },
   // Cloudflare's own request logs hold IP addresses, which we promise not to store. Ours don't.
   "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } },
   "vars": { "SITE": "production" },
@@ -27,6 +28,8 @@
     { "name": "PLAYS_LIMIT", "namespace_id": "1003", "simple": { "limit": 20, "period": 60 } },
     { "name": "CRASHES_LIMIT", "namespace_id": "1005", "simple": { "limit": 10, "period": 60 } },
   ],
+  // Tells the owner about new messages. The address is the secret NOTICE_ADDRESS, not in this file.
+  "send_email": [{ "name": "EMAIL" }],
   "d1_databases": [
     {
       "binding": "DB",
@@ -57,6 +60,8 @@
           "simple": { "limit": 10, "period": 60 },
         },
       ],
+      // Dev has no NOTICE_ADDRESS, so it never sends one.
+      "send_email": [{ "name": "EMAIL" }],
       "d1_databases": [
         {
           "binding": "DB",
