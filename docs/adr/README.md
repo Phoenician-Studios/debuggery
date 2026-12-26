@@ -64,5 +64,6 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0060](0060-the-menu-follows-what-you-came-to-do.md)          | The menu follows what a visitor came to do                                       | Accepted                                         |
 | [0061](0061-every-finished-page-has-a-next-step.md)           | Every finished page has a next step                                              | Accepted                                         |
 | [0062](0062-the-home-page-has-one-first-step.md)              | The home page has one first step                                                 | Accepted                                         |
+| [0063](0063-a-profile-shows-what-a-player-has-done.md)        | A profile shows who the player is and what they have done                        | Accepted                                         |
 | [0064](0064-players-can-send-support-tickets.md)              | Players can send support tickets, with an address to answer                      | Accepted                                         |
 | [0065](0065-main-releases-itself.md)                          | `main` releases itself, and a check runs once for the same files                 | Accepted                                         |

@@ -41,6 +41,7 @@ export type Route =
   | { screen: 'topics'; subject: SubjectId; language?: LanguageId | undefined }
   | { screen: 'topic'; subject: SubjectId; topicId: string; language?: LanguageId | undefined }
   | { screen: 'progress' }
+  | { screen: 'profile' }
   | { screen: 'account' }
   | { screen: 'privacy' }
   /** The page is the one the visitor came from. */
@@ -89,6 +90,7 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/big-o/*', (id) => topicRoute('big-o', id)],
   ['/big-o/*#*', (id, language) => topicRoute('big-o', id, language)],
   ['/#/progress', () => ({ screen: 'progress' })],
+  ['/#/profile', () => ({ screen: 'profile' })],
   ['/#/account', () => ({ screen: 'account' })],
   ['/#/privacy', () => ({ screen: 'privacy' })],
   ['/#/feedback', () => ({ screen: 'feedback', page: null })],
@@ -212,6 +214,7 @@ export function addressOf(route: PageRoute): string {
     case 'problems':
     case 'learn':
     case 'progress':
+    case 'profile':
     case 'account':
     case 'privacy':
       return `/#/${route.screen}`;

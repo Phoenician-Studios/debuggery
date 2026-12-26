@@ -10,6 +10,7 @@ import { bestScoresKey, loadBestScores, persistBestScores } from './bug-hunt/pro
 import { scoredChoiceKey } from './bug-hunt/scoredChoice.ts';
 import {
   accountHref,
+  profileHref,
   galaxyHref,
   homeHref,
   incidentsHref,
@@ -55,6 +56,7 @@ beforeAll(async () => {
     import('./blueprints/LabsScreen.tsx'),
     import('./progress/ProgressScreen.tsx'),
     import('./account/AccountScreen.tsx'),
+    import('./profile/ProfileScreen.tsx'),
     import('./privacy/PrivacyScreen.tsx'),
     import('./visitor-feedback/FeedbackScreen.tsx'),
   ]);
@@ -130,6 +132,7 @@ describe('App', () => {
     [reviewsHref, 'Code review', ['Practice', 'Code review']],
     [labsHref, 'System design labs', ['Practice', 'Labs']],
     [progressHref, 'Progress', ['Progress']],
+    [profileHref, 'Profile', []],
     [accountHref, 'Account', []],
     [privacyHref, 'Privacy', []],
   ])('opens %s with a slash at the end too', async (address, heading, marked) => {
@@ -174,6 +177,7 @@ describe('App', () => {
     interviewPlanHref,
     progressHref,
     accountHref,
+    profileHref,
     privacyHref,
   ])('has the heading of %s in what stands in for it', async (address) => {
     const top = () => {

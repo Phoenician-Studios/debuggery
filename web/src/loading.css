@@ -114,6 +114,21 @@
   min-height: 9rem;
 }
 
+/* The same width, heading and cards as in profile.css, which isn't here yet. */
+.loading[data-shape='profile'] {
+  max-width: 60rem;
+}
+
+.loading[data-shape='profile'] h1 {
+  margin: 0 0 1.5rem;
+  font-size: 2rem;
+}
+
+.loading[data-shape='profile'] .loading__blocks {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: 1rem;
+}
+
 /* The heading of Progress is smaller, and at the very top. */
 .loading[data-shape='overview'] h1 {
   margin: 0 0 1rem;

@@ -44,6 +44,7 @@ const pages: [address: string, route: PageRoute][] = [
     { screen: 'topic', subject: 'big-o', topicId: 'memory', language: 'python' },
   ],
   ['/#/progress', { screen: 'progress' }],
+  ['/#/profile', { screen: 'profile' }],
   ['/#/account', { screen: 'account' }],
   ['/#/privacy', { screen: 'privacy' }],
   ['/#/feedback', { screen: 'feedback', page: null }],

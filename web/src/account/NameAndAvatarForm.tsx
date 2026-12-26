@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
   avatarIds,
   avatarOrDefault,
@@ -29,16 +29,29 @@ const avatarNames: Record<AvatarId, string> = {
 
 interface NameAndAvatarFormProps {
   player: Player;
+  /** While a request is running. What's changed then would be lost when the form closes. */
   isDisabled: boolean;
   onSave: (profile: Profile) => void;
+  /** For a page that only shows the form when it's asked for. The name then takes the focus. */
+  onCancel?: () => void;
 }
 
 /** What the player goes by on the site: a name of their own, and one of our avatars. */
-export function NameAndAvatarForm({ player, isDisabled, onSave }: NameAndAvatarFormProps) {
+export function NameAndAvatarForm({
+  player,
+  isDisabled,
+  onSave,
+  onCancel,
+}: NameAndAvatarFormProps) {
   const [name, setName] = useState(player.chosenName ?? '');
   const [avatar, setAvatar] = useState(avatarOrDefault(player.avatar));
   const [isRefused, setIsRefused] = useState(false);
   const nameRef = useRef<HTMLInputElement>(null);
+
+  const isOnRequest = onCancel !== undefined;
+  useLayoutEffect(() => {
+    if (isOnRequest) nameRef.current?.focus();
+  }, [isOnRequest]);
 
   function handleSave() {
     const { data: profile } = profileSchema.safeParse({ chosenName: name.trim() || null, avatar });
@@ -67,6 +80,8 @@ export function NameAndAvatarForm({ player, isDisabled, onSave }: NameAndAvatarF
         ref={nameRef}
         type="text"
         value={name}
+        // Not disabled, which would take the focus away from somebody who pressed Enter in it.
+        readOnly={isDisabled}
         autoComplete="nickname"
         aria-invalid={isRefused}
         aria-describedby={isRefused ? 'chosen-name-problem chosen-name-note' : 'chosen-name-note'}
@@ -79,7 +94,7 @@ export function NameAndAvatarForm({ player, isDisabled, onSave }: NameAndAvatarF
         Leave it empty to go by “{player.username}”, your name from {providerNames[player.provider]}
         .
       </p>
-      <fieldset>
+      <fieldset disabled={isDisabled}>
         <legend>Avatar</legend>
         {avatarIds.map((id) => (
           <label key={id}>
@@ -95,9 +110,21 @@ export function NameAndAvatarForm({ player, isDisabled, onSave }: NameAndAvatarF
           </label>
         ))}
       </fieldset>
-      <button type="submit" className="button" disabled={isDisabled}>
-        Save
-      </button>
+      <div className="account-page__form-actions">
+        <button type="submit" className="button" disabled={isDisabled}>
+          Save
+        </button>
+        {onCancel && (
+          <button
+            type="button"
+            className="button button--quiet"
+            disabled={isDisabled}
+            onClick={onCancel}
+          >
+            Cancel
+          </button>
+        )}
+      </div>
     </form>
   );
 }

@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
-import { accountHref, privacyHref, supportHref } from './hrefs.ts';
+import { accountHref, privacyHref, profileHref, supportHref } from './hrefs.ts';
 import { routeAt } from './route.ts';
 import { allSections } from '../menu/sections.ts';
 
@@ -22,7 +22,7 @@ it.each(allSections)('$name has one, because it’s in the menu', ({ href }) => 
   expect(redirects.get(href.replace('/#', ''))).toBe(href);
 });
 
-it.each([accountHref, privacyHref, supportHref()])(
+it.each([profileHref, accountHref, privacyHref, supportHref()])(
   '%s has one, though it isn’t in the menu',
   (href) => {
     expect(redirects.get(href.replace('/#', ''))).toBe(href);

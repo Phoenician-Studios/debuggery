@@ -40,10 +40,10 @@ Somebody wants to keep their progress.
 
 1. **Sign in**, in the header of any page, or in the invitation under the next step once they've solved three things. GitHub or Google asks for permission.
 2. **The page they were on.** Their avatar and name are in the header now, and what they did in this browser is added to the account.
-3. **The menu under their name**, which leads to the page with their name and avatar. That's Account today, and becomes Profile (DEB-362).
+3. **The menu under their name**, which leads to the page with their name and avatar. That's Profile. Until they have chosen either, it asks them to.
 4. **Progress**, or back to what they were doing.
 
-_Still missing:_ nothing invites somebody to choose a name and an avatar (DEB-362).
+_Still missing:_ nothing.
 
 ## Getting stuck
 

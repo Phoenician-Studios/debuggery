@@ -28,6 +28,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Chosen name**: what a player wants to be called on the site, up to 30 characters. Without one, the site shows their GitHub username or their first name from Google. Only the player sees it ([0054](docs/adr/0054-players-choose-a-name-and-an-avatar.md)). On screen the label is _Name_. _Avoid:_ display name, nickname, username (that's the one from GitHub or Google).
 
+**Profile**: the signed-in player's own page: their name and avatar, and how much of everything they've finished. Only they can open it ([0063](docs/adr/0063-a-profile-shows-what-a-player-has-done.md)). In code, a `Profile` is only the name and avatar that get saved. _Avoid:_ account page, dashboard.
+
 **Avatar**: the small picture beside a player's name, picked from our own set. _Avoid:_ photo, profile picture, icon.
 
 **Crash**: our own code breaking in a visitor's browser. An error in code the player wrote isn't one. _Avoid:_ bug (that's in a Level), incident, exception.
