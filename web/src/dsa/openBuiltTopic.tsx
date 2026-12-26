@@ -1,6 +1,7 @@
 import { topicHref } from '../addresses/hrefs.ts';
 import type { BuiltPage } from '../builtPage.ts';
-import { findTopic, loadTopicContent } from './catalog.ts';
+import { loadSuggest } from '../next-step/loadSuggest.ts';
+import { findTopic, loadTopicContent, topics } from './catalog.ts';
 import TopicScreen from './TopicScreen.tsx';
 import '../practice/practice.css';
 import './dsa.css';
@@ -10,6 +11,7 @@ export async function openBuiltTopic(topicId: string): Promise<BuiltPage> {
   const topic = findTopic(topicId);
   if (!topic) throw new Error(`There’s no topic called ${topicId}`);
   const content = await loadTopicContent(topicId);
+  if (topic === topics.at(-1)) await loadSuggest();
   return {
     address: topicHref(topic),
     render: ({ store, route }) => (

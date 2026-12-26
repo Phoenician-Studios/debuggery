@@ -1,9 +1,10 @@
 import { useRef, type ReactNode } from 'react';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { Contents } from '../contents/Contents.tsx';
 import { sectionHeadingId } from '../contents/sections.ts';
 import { ExplainItAnswer } from '../interview-practice/ExplainItAnswer.tsx';
 import { explainItTitle } from '../lessons/explainItTitle.ts';
+import { NextStep } from '../next-step/NextStep.tsx';
 import { problemHref, topicHref, topicsHref } from '../addresses/hrefs.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
@@ -29,7 +30,7 @@ interface TopicScreenProps {
   content: TopicContent;
   /** The one the address names. Without it, the page opens in the one the reader chose last. */
   language: LanguageId | undefined;
-  store: KeyValueStore;
+  store: ClearableStore;
   startRun?: StartRun | undefined;
 }
 
@@ -165,11 +166,12 @@ export default function TopicScreen({
         </Section>
       )}
 
-      {next && (
-        <a className="button" href={topicHref(next, language)}>
-          Next: {next.title} →
-        </a>
-      )}
+      <NextStep
+        store={store}
+        currentId={`topic:${topic.id}`}
+        inList={next && { label: `Next: ${next.title}`, href: topicHref(next, language) }}
+        finished="That was the last one."
+      />
     </article>
   );
 }

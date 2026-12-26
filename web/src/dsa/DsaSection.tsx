@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { topicHref, topicsHref } from '../addresses/hrefs.ts';
 import type { Route } from '../addresses/route.ts';
-import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { browserStore, type ClearableStore } from '../bug-hunt/progress.ts';
 import { Loading } from '../Loading.tsx';
 import { loadPageFile } from '../loadPageFile.ts';
 import { LostScreen } from '../LostScreen.tsx';
@@ -20,7 +20,7 @@ const TopicPage = lazy(() => loadPageFile('dsa-topic', () => import('./TopicPage
 interface DsaSectionProps {
   route: Extract<Route, { screen: 'topics' | 'topic' }>;
   /** Where the chosen language is kept. The browser's storage unless a test says so. */
-  store?: KeyValueStore;
+  store?: ClearableStore;
   startRun?: StartRun;
   loadContent?: LoadContent;
 }

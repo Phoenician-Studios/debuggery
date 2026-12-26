@@ -1,13 +1,19 @@
 import type { Ref } from 'react';
 import { CopyableText } from '../CopyableText.tsx';
+import { interviewHref } from '../addresses/hrefs.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
+import { nextInList } from '../next-step/nextInList.ts';
+import { NextStep } from '../next-step/NextStep.tsx';
 import { PartHeading } from '../parts/PartHeading.tsx';
-import { toPractice, type Answers, type PracticeTopic } from './answers.ts';
+import { finishedInterviewIds, toPractice, type Answers, type PracticeTopic } from './answers.ts';
 import { answersAsText } from './answersAsText.ts';
+import { interviews } from './catalog.ts';
 import type { Interview } from './interview.ts';
 
 interface InterviewEndProps {
   interview: Interview;
   answers: Answers;
+  store: ClearableStore;
   headingRef: Ref<HTMLHeadingElement>;
 }
 
@@ -15,9 +21,12 @@ interface InterviewEndProps {
 const shownFirst = 3;
 
 /** What to take along from an interview, once every step has been compared. */
-export function InterviewEnd({ interview, answers, headingRef }: InterviewEndProps) {
+export function InterviewEnd({ interview, answers, store, headingRef }: InterviewEndProps) {
   const missed = toPractice(interview, answers);
   const written = answersAsText(interview, answers);
+  const next = nextInList(interviews, interview.id, (id) =>
+    finishedInterviewIds(store).includes(id),
+  );
   return (
     <section className="interview__end prose" aria-labelledby="interview-end">
       <h2 id="interview-end" ref={headingRef} tabIndex={-1}>
@@ -61,6 +70,12 @@ export function InterviewEnd({ interview, answers, headingRef }: InterviewEndPro
           />
         </>
       )}
+      <NextStep
+        store={store}
+        currentId={`interview:${interview.id}`}
+        inList={next && { label: `Next interview: ${next.title}`, href: interviewHref(next.id) }}
+        finished="You’ve done every system design interview."
+      />
     </section>
   );
 }

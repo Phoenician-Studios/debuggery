@@ -8,6 +8,10 @@ import { PartHeading } from '../parts/PartHeading.tsx';
 import { Prose } from '../parts/Prose.tsx';
 import { PatternNote } from '../patterns/PatternNote.tsx';
 import { BugAndFix } from './BugAndFix.tsx';
+import type { ClearableStore } from './progress.ts';
+import { SaveInvitation } from '../next-step/SaveInvitation.tsx';
+import type { Suggestion } from '../next-step/suggestion.ts';
+import { useSuggestion } from '../next-step/useSuggestion.ts';
 import { costsOf, currentScore, type RoundState } from './round.ts';
 import { chargesFor, scoringRules, type RoundCosts } from './scoring.ts';
 import { buildShareText, resultLine } from './shareText.ts';
@@ -20,6 +24,7 @@ interface SolvedPanelProps {
   /** The first bug this player solved, which is when they hear about scores. */
   isFirstBug: boolean;
   next: NextStop<LevelSummary> | null;
+  store: ClearableStore;
   onScoredChange: (isScored: boolean) => void;
 }
 
@@ -29,6 +34,7 @@ export function SolvedPanel({
   isScored,
   isFirstBug,
   next,
+  store,
   onScoredChange,
 }: SolvedPanelProps) {
   const { moves } = round;
@@ -80,9 +86,8 @@ export function SolvedPanel({
           <p className="solved__topics">{level.topics.join(', ')}</p>
         </>
       )}
-      <LateLessonLinks lessonIds={level.lessons} />
 
-      <NextStopLink next={next} />
+      <NextStopLink next={next} levelId={level.id} store={store} />
       {isFirstBug && next && (
         <p className="solved__new">
           From now on you can also play for a score. You start with {scoringRules.startingScore}{' '}
@@ -94,6 +99,7 @@ export function SolvedPanel({
           Or play the next one for a score
         </a>
       )}
+      <LateLessonLinks lessonIds={level.lessons} />
       {isScored && (
         <CopyableText
           text={buildShareText({ levelTitle: level.title, levelUrl, score, moves })}
@@ -102,6 +108,7 @@ export function SolvedPanel({
           copiedMessage="Copied. It doesn’t give away the answer."
         />
       )}
+      <SaveInvitation store={store} currentId={`level:${level.id}`} />
       <a className="solved__aside" href={feedbackHref(levelHref(level.id))}>
         Something wrong with this one?
       </a>
@@ -125,25 +132,33 @@ function Charges({ costs }: { costs: RoundCosts }) {
   );
 }
 
-function NextStopLink({ next }: { next: NextStop<LevelSummary> | null }) {
-  if (!next) return <p>You’ve solved every bug.</p>;
-  if (next.kind === 'star') {
-    return (
-      <div className="solved__next">
-        <a className="button" href={levelHref(next.level.id)}>
-          Next bug: {next.level.title} →
-        </a>
-      </div>
-    );
-  }
+interface NextStopLinkProps {
+  next: NextStop<LevelSummary> | null;
+  levelId: string;
+  store: ClearableStore;
+}
+
+function NextStopLink({ next, levelId, store }: NextStopLinkProps) {
+  const suggestion = useSuggestion(store, `level:${levelId}`, inBugHunt(next));
   return (
     <>
-      <p>You’ve solved every {next.finished.name} bug.</p>
-      <div className="solved__next">
-        <a className="button" href={galaxyHref(next.galaxy.id)}>
-          Go to {next.galaxy.name} →
-        </a>
-      </div>
+      {next?.kind !== 'star' && (
+        <p>You’ve solved every {next ? `${next.finished.name} bug` : 'bug'}.</p>
+      )}
+      {suggestion && (
+        <div className="solved__next">
+          <a className="button" href={suggestion.href}>
+            {suggestion.label} →
+          </a>
+        </div>
+      )}
     </>
   );
+}
+
+function inBugHunt(next: NextStop<LevelSummary> | null): Suggestion | undefined {
+  if (!next) return undefined;
+  return next.kind === 'star'
+    ? { label: `Next bug: ${next.level.title}`, href: levelHref(next.level.id) }
+    : { label: `Go to ${next.galaxy.name}`, href: galaxyHref(next.galaxy.id) };
 }

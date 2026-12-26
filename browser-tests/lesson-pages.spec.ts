@@ -11,7 +11,8 @@ const trackList = (page: Page) => page.getByRole('navigation', { name: 'Java, al
 const sectionList = (page: Page) => page.getByRole('navigation', { name: 'On this page' });
 
 // The second one has a drawing and an experiment, and the third has editors that
-// guess their height wrong until they're scrolled into view.
+// guess their height wrong until they're scrolled into view, and suggests something elsewhere on
+// the site, because it's the last in its track.
 for (const [address, width] of [
   [lesson, 320],
   [lesson, 1280],
