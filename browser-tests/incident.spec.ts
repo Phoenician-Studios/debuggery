@@ -22,6 +22,12 @@ async function placeOnPage(locator: Locator): Promise<{ top: number; height: num
   });
 }
 
+/** How much of a column lies past the right edge of its table. */
+async function pixelsCutOff(column: Locator, table: Locator): Promise<number> {
+  const rightOf = (element: Element) => element.getBoundingClientRect().right;
+  return (await column.evaluate(rightOf)) - (await table.evaluate(rightOf));
+}
+
 test('shows the whole answer to a wrong guess in an Incident', async ({ page }) => {
   const { id, leads, fault } = readIncident('charged-twice');
   // In a file longer than the screen, where bars stay at the bottom of it.
@@ -66,6 +72,7 @@ test('names the columns of a table that are cut off, and shows them on a press',
   // The charges are the last table, so the last button is theirs.
   const button = page.getByRole('button', { name: /^(More columns|Back to)/ }).last();
   await expect(button).toHaveText(/^More columns: .*charged_at$/);
+  expect(await pixelsCutOff(chargedAt, table)).toBeGreaterThan(1);
   await expectNoAxeViolations(page);
   const before = await placeOnPage(table);
 
@@ -76,7 +83,7 @@ test('names the columns of a table that are cut off, and shows them on a press',
     label = await button.innerText();
   }
 
-  await expect(chargedAt).toBeInViewport({ ratio: 1 });
+  expect(await pixelsCutOff(chargedAt, table)).toBeLessThanOrEqual(1);
   expect(await placeOnPage(table)).toEqual(before);
   await expectNoAxeViolations(page);
   await expectNoSidewaysScroll(page);
