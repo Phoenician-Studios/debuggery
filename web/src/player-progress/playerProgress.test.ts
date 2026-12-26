@@ -3,7 +3,9 @@ import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { markRead } from '../lessons/readLessons.ts';
 import { oneOfEach } from '../test/oneOfEach.ts';
+import { saveLastOpened } from './lastOpened.ts';
 import { readPlayerProgress, type ItemKind } from './playerProgress.ts';
+import { resetPlayerProgress } from './resetPlayerProgress.ts';
 
 const kinds = Object.keys(oneOfEach) as ItemKind[];
 
@@ -35,5 +37,13 @@ it('counts an interview plan as something to reset', () => {
   saveChoice(store, firstChoice);
   expect(readPlayerProgress(store).hasSomethingToReset).toBe(true);
   saveChoice(store, null);
+  expect(readPlayerProgress(store).hasSomethingToReset).toBe(false);
+});
+
+it('counts the page that was open last as something to reset', () => {
+  const store = inMemoryStore();
+  saveLastOpened(store, { kind: 'level', id: 'pagination-gap' });
+  expect(readPlayerProgress(store).hasSomethingToReset).toBe(true);
+  resetPlayerProgress(store);
   expect(readPlayerProgress(store).hasSomethingToReset).toBe(false);
 });
