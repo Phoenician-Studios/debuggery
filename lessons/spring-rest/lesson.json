@@ -4,7 +4,7 @@
   "order": 2,
   "stage": "a-working-api",
   "title": "REST controllers",
-  "summary": "Turning requests into method calls, and answering with the right status.",
+  "summary": "Turning requests into method calls, and returning the right status.",
   "terms": ["REST", "DTO", "idempotent", "safe methods", "DispatcherServlet", "status codes"],
   "minutes": 10,
   "concepts": ["http-apis"]

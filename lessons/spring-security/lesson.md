@@ -162,7 +162,7 @@ Call: loans.findByIdFor(40, "reader")
   Returned: Optional[Emma]
 ```
 
-With the owner in the query, nobody can load the loan first and forget to check it afterwards. Take the owner from the session, with `@AuthenticationPrincipal` or a `Principal` parameter. The request itself can't be trusted for this, because anyone can write any name in it. Answer with a 404 for someone else's loan, so that you don't even confirm that it exists.
+With the owner in the query, nobody can load the loan first and forget to check it afterwards. Take the owner from the session, with `@AuthenticationPrincipal` or a `Principal` parameter. The request itself can't be trusted for this, because anyone can write any name in it. Respond with a 404 for someone else's loan, so that you don't even confirm that it exists.
 
 ## Staying signed in
 

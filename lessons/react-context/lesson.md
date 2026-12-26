@@ -2,7 +2,7 @@
 
 Some values are needed nearly everywhere: the theme, the language, who is signed in. With props, each of them has to go through every layer of the page, also through components that have no use for it. That's called **prop drilling**, and it means that adding one value changes ten files.
 
-Context has a cost that props don't have. When the value changes, every component that reads it renders again, even one that's wrapped in `memo`. And "changes" is measured with `Object.is`, so a new object counts as a change, even with the same data in it.
+Context has a cost that props don't have. When the value changes, every component that reads it re-renders, even one that's wrapped in `memo`. And "changes" is measured with `Object.is`, so a new object counts as a change, even with the same data in it.
 
 An online shop keeps the account of the person who is signed in, with a name and a language, in a context. The provider is part of the layout, which also has a button for the menu:
 
@@ -74,7 +74,7 @@ Click "Menu"
 
 `Greeting` can be anywhere inside `Layout`, and no component in between has to know about the account. A component outside of any provider gets the value from `createContext`, which is the guest. `use(AccountContext)` is the newer way to write `useContext(AccountContext)`, and it can also be called inside an `if`.
 
-The output also shows the cost. Opening the menu has nothing to do with the account, and `Greeting` rendered again. The state of `Layout` changed, so `Layout` rendered and created a new object for the context. With `useMemo`, the object stays the same until the name or the language changes:
+The output also shows the cost. Opening the menu has nothing to do with the account, and `Greeting` re-rendered. The state of `Layout` changed, so `Layout` rendered and created a new object for the context. With `useMemo`, the object stays the same until the name or the language changes:
 
 ```diff Layout.tsx
 -import { useState, type ReactNode } from 'react';
@@ -195,7 +195,7 @@ Answer out loud before you open the points: **what does context solve, and what 
 <summary>What a good answer covers</summary>
 
 - It gives a value to components far below without prop drilling.
-- Every component that reads it renders again when the value changes, and `memo` doesn't prevent that.
+- Every component that reads it re-renders when the value changes, and `memo` doesn't prevent that.
 - An object made in the provider's render counts as a change each time. `useMemo` keeps it the same.
 - Splitting it in two helps: one context for the value, one for the function that changes it.
 - It passes a value on. The state itself still lives in `useState` or `useReducer`.

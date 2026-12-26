@@ -26,7 +26,7 @@ const lineFor: Record<EventKind, Pick<LogLine, 'level' | 'message'>> = {
   'email without order': { level: 'warn', message: 'confirmation delivered, no such order' },
   'repeat refused': { level: 'info', message: 'mail provider knows this key, not sent again' },
   'repeat skipped': { level: 'info', message: 'confirmation already recorded, job skipped' },
-  'email failed': { level: 'error', message: 'mail provider answered 503' },
+  'email failed': { level: 'error', message: 'mail provider returned 503' },
   'invoice failed': { level: 'error', message: 'invoice not made, gift note has no text' },
   'job dropped': { level: 'warn', message: 'job failed, not tried again' },
   'email given up': { level: 'warn', message: 'confirmation failed, not tried again' },

@@ -19,7 +19,7 @@
     {
       "file": "src/invoices.ts",
       "line": "if (!invoice) return { status: 404 };",
-      "reply": "This is the right answer when there's no such invoice. In the report there was one, so think about which invoices should count."
+      "reply": "This is the right response when there's no such invoice. In the report there was one, so think about which invoices should count."
     },
     {
       "file": "src/invoices.ts",
@@ -48,7 +48,7 @@
     },
     {
       "id": "refuse-with-403",
-      "summary": "Check whose invoice it is, and answer 403 if it belongs to another company.",
+      "summary": "Check whose invoice it is, and respond with 403 if it belongs to another company.",
       "snippet": "if (invoice.accountId !== session.accountId) return { status: 403 };",
       "correct": false
     }

@@ -1,4 +1,4 @@
-> A **hash map** is a data structure that stores values under keys. It turns each key into a number, called its hash, and uses that number to decide where the value goes, so finding a key takes constant time on average.
+> A **hash map**, also called a hash table, is a data structure that stores values under keys. It turns each key into a number, called its hash, and uses that number to decide where the value goes, so finding a key takes constant time on average.
 
 The hash selects a slot in an array. To look up a key, the map does the same calculation, goes to the same slot, and doesn't have to search the others.
 

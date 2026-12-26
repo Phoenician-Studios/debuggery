@@ -134,9 +134,9 @@ export class CityFinder {
 
 The second test covers what's hard to try by hand, because you would have to turn off your location first. `satisfies Partial<CityFinder>` makes TypeScript compare the replacement with the real class. If someone renames `find`, the test no longer compiles. Without it, the test would go on checking a method that the application doesn't have.
 
-## Answer a request yourself
+## Supply the response yourself
 
-A service that uses `HttpClient` needs a server. `provideHttpClientTesting` takes its place, and your test decides what the answer is. This service of a train company asks for the stations of a line, and tries a second time when the first request fails:
+A service that uses `HttpClient` needs a server. `provideHttpClientTesting` takes its place, and your test decides what the response is. This service of a train company asks for the stations of a line, and tries a second time when the first request fails:
 
 ```ts stations.ts
 import { HttpClient } from '@angular/common/http';
@@ -192,12 +192,12 @@ it('tries again after an error', async () => {
 ✓ tries again after an error
 ```
 
-`expectOne` fails unless there's exactly one open request to that address, and `flush` answers it. `verify` runs after each test, and fails if there was a request that the test didn't expect. That's how you find a service that asks for the same thing twice.
+`expectOne` fails unless there's exactly one open request to that URL, and `flush` gives it a response. `verify` runs after each test, and fails if there was a request that the test didn't expect. That's how you find a service that asks for the same thing twice.
 
 ## What to test where
 
 - **Rules and calculations** are plain functions. Test them without `TestBed`.
-- **Services** need an answer from the server, and an error as well.
+- **Services** need a response from the server, and an error as well.
 - **Components** need the page, and what happens when someone uses it.
 - **The few paths that must never break**, such as signing in or paying, are worth a test in a real browser with a tool such as Playwright.
 

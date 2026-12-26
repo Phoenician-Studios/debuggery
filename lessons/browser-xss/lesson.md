@@ -78,7 +78,7 @@ When the HTML is put together on a server, the same protection is called **escap
 
 Escape when you print a value, not when you save it. The same name also goes into emails and JSON, where the codes would be wrong.
 
-What's safe also depends on where the value goes. Between tags, and in a quoted attribute such as `title`, escaping is enough. A URL needs more. Guests of the park can add the address of their website, and one of them enters code instead:
+What's safe also depends on where the value goes. Between tags, and in a quoted attribute such as `title`, escaping is enough. A URL needs more. Guests of the park can add the URL of their website, and one of them enters code instead:
 
 ```html website.html
 <p>Ada, <a class="website">my website</a></p>
@@ -116,7 +116,7 @@ Click "my website"
   Called: stealSession()
 ```
 
-There was nothing to escape in that address, and it still runs when somebody clicks. Only allow the protocols that you expect, and leave the link without an address otherwise, so that it goes nowhere:
+There was nothing to escape in that URL, and it still runs when somebody clicks. Only allow the protocols that you expect, and leave the link without a URL otherwise, so that it goes nowhere:
 
 ```diff website.ts
    const link = document.querySelector<HTMLAnchorElement>('.website');
@@ -144,7 +144,7 @@ Sometimes people may write formatted text, and escaping would show them their ow
 
 ## What React does for you
 
-React escapes every string you put in JSX, so `<p>{comment}</p>` is safe. React 19 also refuses `javascript:` addresses in `href` and `src`. The rest is up to you:
+React escapes every string you put in JSX, so `<p>{comment}</p>` is safe. React 19 also refuses `javascript:` URLs in `href` and `src`. The rest is up to you:
 
 - **`dangerouslySetInnerHTML`**, and `innerHTML` through a ref. Both skip the escaping, so sanitize first.
 - **Addresses from users.** React stops `javascript:`, but not a link to a fake sign-in page.
@@ -158,7 +158,7 @@ A CSP limits the damage when you've missed a place, and that place still needs i
 
 ## XSS or CSRF
 
-In cross-site request forgery (CSRF), another website makes the visitor's browser send a request to yours. It runs no code in your page and can't read the answer. XSS does both, so it also gets around most protection against CSRF: the injected code can read the secret token and send it along.
+In cross-site request forgery (CSRF), another website makes the visitor's browser send a request to yours. It runs no code in your page and can't read the response. XSS does both, so it also gets around most protection against CSRF: the injected code can read the secret token and send it along.
 
 ## Explain it
 
@@ -170,7 +170,7 @@ Answer out loud before you open the points: **what is cross-site scripting, and 
 - An attacker's input runs as code in your page, with everything that the signed-in visitor may do.
 - It's stored on the server, reflected from the request, or DOM-based, where the page's own JavaScript writes it.
 - The main defense is to escape on output, for the place where the value goes. Frameworks do that by default.
-- The gaps are `innerHTML`, `dangerouslySetInnerHTML` and addresses such as `javascript:`. Sanitize HTML that users write, and check the protocol of their links.
+- The gaps are `innerHTML`, `dangerouslySetInnerHTML` and `javascript:` URLs. Sanitize HTML that users write, and check the protocol of their links.
 - CSRF only sends a request from another site. XSS runs inside yours, so it can also read.
 - A Content Security Policy and `HttpOnly` cookies limit the damage. They don't remove the bug.
 

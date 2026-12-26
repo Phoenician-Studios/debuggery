@@ -2,7 +2,7 @@
 
 People mix the two up, partly because the words are so similar, and the mistake has consequences. An API that only checks whether you're signed in will show you anybody's order if you change the number in the URL.
 
-Authentication usually happens once, when somebody signs in. Authorization has to happen for every request after that: may Ines open this order? An API answers `401` if it doesn't know who's asking, and `403` if it knows and the answer is no.
+Authentication usually happens once, when somebody signs in. Authorization has to happen for every request after that: may Ines open this order? An API returns `401` if it doesn't know who's asking, and `403` if it knows and the answer is no.
 
 ## Storing passwords
 

@@ -106,11 +106,11 @@ The number lives in `Stay`, because the price depends on it as well. `Stepper` o
 
 Props and state are easy to mix up, because both hold data that a component shows:
 
-| Question                      | Props                       | State                       |
-| ----------------------------- | --------------------------- | --------------------------- |
-| Who sets it?                  | The parent                  | The component itself        |
-| Can the component change it?  | No                          | Yes, with the setter        |
-| What happens when it changes? | The component renders again | The component renders again |
+| Question                      | Props                    | State                    |
+| ----------------------------- | ------------------------ | ------------------------ |
+| Who sets it?                  | The parent               | The component itself     |
+| Can the component change it?  | No                       | Yes, with the setter     |
+| What happens when it changes? | The component re-renders | The component re-renders |
 
 A value that can be calculated from props needs neither. `Stay` works out the price while it renders, so the price can't get out of step with the nights.
 
@@ -179,7 +179,7 @@ Answer out loud before you open the points: **what's the difference between prop
 
 - Props come from the parent, and the component can only read them.
 - State belongs to the component, which changes it with a setter.
-- A change to either makes the component render again.
+- A change to either makes the component re-render.
 - A parent often passes its state down as a prop, along with a function to change it.
 - A value that can be calculated from props doesn't need to be state.
 

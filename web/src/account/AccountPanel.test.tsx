@@ -102,7 +102,7 @@ describe('AccountPanel', () => {
     window.history.replaceState(null, '', '/?sign-in=cancelled#/');
     const { container } = render(<AccountPanel account={signedOut} />);
 
-    expect(screen.getByRole('status')).toHaveTextContent('You cancelled signing in.');
+    expect(screen.getByRole('status')).toHaveTextContent('You canceled signing in.');
     expect(window.location.search).toBe('');
     expect(currentAddress()).toBe('/#/');
     await expectNoAxeViolations(container);

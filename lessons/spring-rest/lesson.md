@@ -132,7 +132,7 @@ An annotation on each argument says where it comes from:
 
 `NewTrail` is a **DTO**, a data transfer object, which is a type that describes only what goes over the network. Keep it separate from the entity that you store in the database. If you accept the entity itself, a client can set columns that you never meant to expose, and renaming a column breaks everyone who calls you.
 
-The last request searches for trails of up to 5 km and finds none. Its answer is an empty list with status 200, because an empty result is a valid answer to a search. Trail 7 is different. There's no resource at that URL, so the answer is 404. `find` returns an `Optional`, and `ResponseEntity.of` turns an empty one into that 404.
+The last request searches for trails of up to 5 km and finds none. Its response is an empty list with status 200, because an empty result is a valid answer to a search. Trail 7 is different. There's no resource at that URL, so the response is a 404. `find` returns an `Optional`, and `ResponseEntity.of` turns an empty one into that 404.
 
 ## Choose the status code
 
@@ -140,7 +140,7 @@ Clients use the status code to decide what to do next, so an error that arrives 
 
 | Code | Name                  | Meaning                                                |
 | ---- | --------------------- | ------------------------------------------------------ |
-| 200  | OK                    | It worked, and the answer is in the body               |
+| 200  | OK                    | It worked, and the result is in the body               |
 | 201  | Created               | A new resource exists, and the body usually holds it   |
 | 204  | No Content            | It worked, and there's no body, such as after a delete |
 | 400  | Bad Request           | The request is malformed or breaks a rule              |

@@ -7,7 +7,13 @@
   "buildsOn": ["system-idempotency"],
   "title": "API design",
   "summary": "Resources, pages, errors and versions that callers can rely on.",
-  "terms": ["REST", "cursor pagination", "offset pagination", "idempotency key", "API versioning"],
+  "terms": [
+    "REST",
+    "cursor-based pagination",
+    "offset pagination",
+    "idempotency key",
+    "API versioning"
+  ],
   "minutes": 11,
   "concepts": ["http-apis", "idempotency"]
 }

@@ -5,7 +5,7 @@
   "stage": "drawing-too-often",
   "buildsOn": ["react-state"],
   "title": "Memoization",
-  "summary": "What makes React render again, and when it's worth stopping it.",
+  "summary": "What makes React re-render, and when it's worth stopping it.",
   "terms": [
     "useMemo",
     "useCallback",

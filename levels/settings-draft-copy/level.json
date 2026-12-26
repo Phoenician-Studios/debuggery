@@ -8,7 +8,7 @@
   "concepts": ["references"],
   "lessons": ["references"],
   "minutes": 5,
-  "bugReport": "On the account settings screen, if you uncheck email notifications and press Cancel, email notifications are off anyway. Changing your display name and pressing Cancel works fine. Muting a thread and cancelling also sticks.",
+  "bugReport": "On the account settings screen, if you uncheck email notifications and press Cancel, email notifications are off anyway. Changing your display name and pressing Cancel works fine. Muting a thread and canceling also sticks.",
   "show": ["src/settingsDraft.ts"],
   "fixes": [
     {
@@ -35,5 +35,5 @@
     "name": "Shallow copy",
     "definition": "A copy whose nested objects are still shared with the original, so a change to one shows up in both."
   },
-  "bestPractice": "When an edit has to be cancellable, copy deeply: structuredClone handles nested objects, arrays, Maps and Dates. Spread and Object.assign are fine only when every value is a primitive. If you use JSON to copy, check that nothing in the data is a Date, Map, Set or undefined."
+  "bestPractice": "When an edit has to be cancelable, copy deeply: structuredClone handles nested objects, arrays, Maps and Dates. Spread and Object.assign are fine only when every value is a primitive. If you use JSON to copy, check that nothing in the data is a Date, Map, Set or undefined."
 }

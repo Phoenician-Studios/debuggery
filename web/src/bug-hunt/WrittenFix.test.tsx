@@ -101,7 +101,7 @@ describe('Writing your own fix', () => {
     const { container } = await findTheBug();
     await type(fixOption('evict-newest'));
     await runTests();
-    expect(screen.getByText(/^The Visible tests pass\. Hidden tests:/)).toBeInTheDocument();
+    expect(screen.getByText(/^The visible tests pass\. Hidden tests:/)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Hidden tests' })).toBeInTheDocument();
     expect(screen.getByText(/still fails the hidden tests/)).toBeInTheDocument();
     expect(score()).toContain('80');

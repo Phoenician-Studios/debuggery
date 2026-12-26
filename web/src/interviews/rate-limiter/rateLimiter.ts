@@ -100,7 +100,7 @@ export const rateLimiter: Interview = {
       points: [
         {
           id: 'call',
-          text: 'One call: may this key make a request that costs this much? The answer is yes or no, what’s left, and how long to wait.',
+          text: 'One call: may this key make a request that costs this much? It returns yes or no, what’s left, and how long to wait.',
           why: 'With a cost in the call, a search across ten years of data can count for more than a lookup.',
           practice: rateLimiting,
         },

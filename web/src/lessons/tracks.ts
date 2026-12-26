@@ -83,7 +83,7 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       {
         id: 'talking-to-a-server',
         name: 'Talking to a server',
-        goal: 'Send a request, read the answer, and explain cookies, caching and CORS.',
+        goal: 'Send a request, read the response, and explain cookies, caching and CORS.',
         depth: 'everyday',
       },
       {
@@ -376,7 +376,7 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       {
         id: 'drawing-too-often',
         name: 'When it renders too often',
-        goal: 'Find out why a component renders again, and stop an effect that never ends.',
+        goal: 'Find out why a component re-renders, and stop an effect that never ends.',
         depth: 'deep',
       },
     ],

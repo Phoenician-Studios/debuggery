@@ -58,7 +58,7 @@
     },
     {
       "id": "known-plans",
-      "summary": "Check that the plan in the request is one that we sell, and answer 400 if it isn't.",
+      "summary": "Check that the plan in the request is one that we sell, and respond with 400 if it isn't.",
       "snippet": "if (!PLANS.contains(changes.getPlan())) {\n  throw new ResponseStatusException(BAD_REQUEST);\n}",
       "correct": false
     }

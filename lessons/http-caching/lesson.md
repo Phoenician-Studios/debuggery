@@ -1,4 +1,4 @@
-> **HTTP caching** is the reuse of a stored response, in the browser or in a server along the way, so that the same request can be answered without asking the original server.
+> **HTTP caching** is the reuse of a stored response, in the browser or in a server along the way, so that the same request doesn't have to go to the original server again.
 
 No optimization makes a request as fast as not sending it. Caching a response is simple. Knowing when the copy is out of date isn't, and if you get it wrong, people see yesterday's page and you can't reach their browsers to correct it. So the server decides, and says with each response how long it may be used. It does that in the header `Cache-Control`:
 
@@ -17,7 +17,7 @@ A **shared cache** sits between the server and many people. A CDN, a network of 
 
 ## Asking whether it changed
 
-When a copy is too old, the browser doesn't have to download everything again. The server can give each version of a response a label, called an **ETag**. The browser sends that label back in the header `If-None-Match`. If nothing has changed, the server answers `304 Not Modified` without a body. This is called **revalidation**.
+When a copy is too old, the browser doesn't have to download everything again. The server can give each version of a response a label, called an **ETag**. The browser sends that label back in the header `If-None-Match`. If nothing has changed, the server responds with `304 Not Modified` and no body. This is called **revalidation**.
 
 A museum has a page with its opening hours. The example opens it twice, changes the hours, and opens it a third time:
 
@@ -76,7 +76,7 @@ Answer out loud before you open the points: **what's the difference between no-c
 
 - `no-store` forbids keeping a copy. `no-cache` allows it, but the copy has to be checked with the server before each use.
 - An ETag is a label for one version of a response.
-- The browser sends it back in `If-None-Match`. If it's still current, the server answers `304` without a body.
+- The browser sends it back in `If-None-Match`. If it's still current, the server responds with `304` and no body.
 - That saves the download, not the round trip. `max-age` saves both, at the risk of an outdated copy.
 - Personal data gets `private` or `no-store`, so that no shared cache serves it to someone else.
 

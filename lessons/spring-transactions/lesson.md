@@ -168,7 +168,7 @@ The first note was saved, even though the method failed. The same thing happens 
 ## Choose where a transaction begins and ends
 
 - **Put `@Transactional` on service methods, around one complete job.** A controller method also does work that has nothing to do with the database, and a single repository call is too small to keep related changes together.
-- **Don't call another company's API inside a transaction.** It holds a database connection and its locks while you wait for the answer, and a rollback can't take back an email or a payment.
+- **Don't call another company's API inside a transaction.** It holds a database connection and its locks while you wait for the response, and a rollback can't take back an email or a payment.
 - **Use `@Transactional(readOnly = true)` for methods that only read.** JPA then doesn't have to look for changes to save.
 - **Add a `@Version` field when two people can edit the same row.** A transaction doesn't stop them from saving one after the other, each from an old copy. With the version, the second save fails instead of overwriting the first. This is called **optimistic locking**.
 

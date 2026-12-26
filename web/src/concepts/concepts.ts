@@ -136,7 +136,7 @@ const concepts = {
   'load-balancing': { name: 'Load balancing', about: 'Spreading requests over several servers.' },
   sharding: { name: 'Sharding', about: 'Splitting data over several databases, a part on each.' },
   estimating: {
-    name: 'Capacity estimation',
+    name: 'Back-of-the-envelope estimation',
     about: 'Rough numbers for load and storage before building.',
   },
   monitoring: {

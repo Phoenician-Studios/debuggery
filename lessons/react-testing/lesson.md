@@ -131,7 +131,7 @@ it('says so when the news cannot be loaded', async () => {
 
 The last two are the ones that people forget, in the test and in the component.
 
-Here, `load` is a prop, so a test can pass its own. When a component calls `fetch` itself, use Mock Service Worker. It catches the request before it leaves and answers it, so the component runs exactly as it does for a visitor.
+Here, `load` is a prop, so a test can pass its own. When a component calls `fetch` itself, use Mock Service Worker. It intercepts the request before it leaves and responds to it, so the component runs exactly as it does for a visitor.
 
 If a warning mentions `act`, something changed on the page after the test had stopped looking. Wait for what a person would see at that point, for example with `findBy`, and the warning goes away.
 

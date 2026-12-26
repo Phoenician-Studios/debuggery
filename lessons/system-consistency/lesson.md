@@ -2,7 +2,7 @@
 
 A school collects money for a trip, and a page shows the total. Ana gives 15 dollars, and the page says 90. She reloads it, and it says 50. Is her money gone?
 
-It isn't. The total is stored on three servers. The primary takes the gifts, and passes them on to two copies a moment later. Ana's second request was answered by a copy that hadn't received her gift yet. Whether that's a bug depends on what the page promises, and most teams have never said. The names in this lesson let you say it, and choose the cheapest promise that's good enough.
+It isn't. The total is stored on three servers. The primary takes the gifts, and passes them on to two copies a moment later. Ana's second request was handled by a copy that hadn't received her gift yet. Whether that's a bug depends on what the page promises, and most teams have never said. The names in this lesson let you say it, and choose the cheapest promise that's good enough.
 
 ## The common promises
 
@@ -109,7 +109,7 @@ You don't have to choose one promise for the whole system. This page needs three
 - **What your database does by default.** Some read from any copy unless you ask for more. In DynamoDB, reads are eventually consistent by default, and you request a strong one each time.
 - **Whether there's a cache.** A cache is a copy too. In front of a strongly consistent database, it makes your reads eventual at best, and a copy that nobody deletes stays wrong until it expires.
 
-**Try it:** in the first example, suppose that Ana has already seen 120. Which servers may answer her now, and what happens if the primary is down?
+**Try it:** in the first example, suppose that Ana has already seen 120. Which servers may handle her next request, and what happens if the primary is down?
 
 ## Explain it
 
