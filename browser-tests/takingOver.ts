@@ -41,7 +41,14 @@ export async function stylesAndFonts(page: Page): Promise<void> {
       ({ sheet }) => sheet !== null,
     ),
   );
-  await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load())));
+  // A stand-in is a font of the device's own, and no device has all of them.
+  await page.evaluate(() =>
+    Promise.all(
+      [...document.fonts]
+        .filter(({ family }) => !family.includes('Stand-in'))
+        .map((font) => font.load()),
+    ),
+  );
 }
 
 /** Keeps the scripts back until the test lets them go, as a slow connection would. */

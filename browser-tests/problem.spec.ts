@@ -18,6 +18,33 @@ test('runs the code a player writes', async ({ page }) => {
   await expect(page.getByText(/^All \d+ tests pass/)).toBeVisible();
 });
 
+test('shows the whole editor', async ({ page }) => {
+  await page.goto(`/problems/${problemId}`);
+  await expect(page.getByRole('textbox', { name: 'Your code' })).toBeVisible();
+  // It takes the place of code that's only for reading, and what doesn't fit there is cut off.
+  const cutOff = await page
+    .locator('.editor-place')
+    .evaluate((place) => place.scrollHeight - place.clientHeight);
+  expect(cutOff).toBeLessThanOrEqual(1);
+});
+
+test('wraps the name of a test under its own start', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto(`/problems/${problemId}`);
+  await page.getByRole('button', { name: 'Run the tests' }).click();
+  const result = page.getByRole('listitem').filter({ hasText: /^Fail/ }).first();
+  const lineStarts = await result.evaluate((item) => {
+    const range = document.createRange();
+    const name = [...item.childNodes].filter(({ nodeType }) => nodeType === Node.TEXT_NODE);
+    range.setStartBefore(name[0] ?? item);
+    range.setEndAfter(name.at(-1) ?? item);
+    return [...range.getClientRects()].filter(({ width }) => width > 10).map(({ left }) => left);
+  });
+  expect(lineStarts.length).toBeGreaterThan(1);
+  // The first line starts with the space after the verdict.
+  expect(Math.max(...lineStarts) - Math.min(...lineStarts)).toBeLessThan(8);
+});
+
 test('has the solution on the page only once it’s opened', async ({ page }) => {
   await page.goto(`/problems/${problemId}`);
   await expect(page.getByRole('textbox', { name: 'Your code' })).toBeVisible();

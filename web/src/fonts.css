@@ -1,0 +1,64 @@
+/*
+ * Fonts every device already has, stretched to take up the room of Hanken Grotesk. The page shows
+ * them until it arrives, so without this the text would break in other places and jump.
+ *
+ * `size-adjust` is the average width of a letter in our lessons, compared between the two fonts.
+ * The rest is Hanken Grotesk's own height (1 em up, 0.303 em down), divided by it.
+ * `unicode-range` is what its Latin file covers. Anything else, such as an arrow, never changes.
+ */
+
+/* Windows, macOS and iOS have Arial, and Linux has Liberation Sans, which is as wide. */
+@font-face {
+  font-family: 'Hanken Grotesk Stand-in';
+  font-weight: 100 599;
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('LiberationSans');
+  size-adjust: 100.89%;
+  ascent-override: 99.12%;
+  descent-override: 30.03%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Hanken Grotesk Stand-in';
+  font-weight: 600 900;
+  src:
+    local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+    local('LiberationSans-Bold');
+  size-adjust: 95.02%;
+  ascent-override: 105.25%;
+  descent-override: 31.89%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Android has Roboto instead. Its regular and bold need the same change. */
+@font-face {
+  font-family: 'Hanken Grotesk Stand-in for Android';
+  font-weight: 100 599;
+  src: local('Roboto'), local('Roboto-Regular');
+  size-adjust: 101.2%;
+  ascent-override: 98.82%;
+  descent-override: 29.94%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Hanken Grotesk Stand-in for Android';
+  font-weight: 600 900;
+  src: local('Roboto Bold'), local('Roboto-Bold');
+  size-adjust: 101.12%;
+  ascent-override: 98.9%;
+  descent-override: 29.97%;
+  line-gap-override: 0%;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}

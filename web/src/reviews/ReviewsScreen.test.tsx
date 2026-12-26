@@ -26,6 +26,13 @@ it('lists every pull request to review', async () => {
   await expectNoAxeViolations(container);
 });
 
+it('says which language each one is in', () => {
+  render(<ReviewsScreen store={inMemoryStore()} />);
+  for (const { title, stack } of reviews) {
+    expect(screen.getByRole('link', { name: new RegExp(title) })).toHaveTextContent(stack);
+  }
+});
+
 it('leads somebody new to the lesson about reviewing', () => {
   render(<ReviewsScreen store={inMemoryStore()} />);
   expect(screen.getByRole('link', { name: /^what to look for/ })).toHaveAttribute(
