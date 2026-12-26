@@ -2,7 +2,7 @@ import { pageAt } from '../../../shared/sitePage.ts';
 import type { LanguageId } from '../dsa/languages.ts';
 import { subjectOf, type SubjectId } from '../dsa/subjects.ts';
 import type { TopicSpec } from '../dsa/topic.ts';
-import type { TrackId } from '../lessons/tracks.ts';
+import type { TrackId } from '../lessons/trackIds.ts';
 import { addressOf, routeAt } from './route.ts';
 
 export const homeHref = addressOf({ screen: 'home' });

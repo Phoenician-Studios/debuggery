@@ -1,6 +1,6 @@
 import { z } from 'zod/mini';
 import { conceptIdSchema } from '../concepts/concepts.ts';
-import { trackIdSchema } from './tracks.ts';
+import { trackIdSchema } from './trackIds.ts';
 import { filledText, positiveInt, slug } from '../schemas.ts';
 
 /** The settings of a lesson: lessons/<id>/lesson.json. */

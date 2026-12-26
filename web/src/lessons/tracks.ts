@@ -1,26 +1,7 @@
-import { z } from 'zod/mini';
 import type { CodeLanguage } from '../editor/languages.ts';
 import type { Depth } from '../learn/depth.ts';
 import type { PageLanguage } from './colorFile.ts';
-
-/** The subjects lessons are grouped by, in the order they're listed. */
-export const trackIds = [
-  'javascript',
-  'browser',
-  'debugging',
-  'math',
-  'system-design',
-  'java',
-  'python',
-  'spring',
-  'react',
-  'angular',
-  'databases',
-] as const;
-
-export type TrackId = (typeof trackIds)[number];
-
-export const trackIdSchema = z.enum(trackIds);
+import type { TrackId } from './trackIds.ts';
 
 /** A step in a track that gets harder as it goes. */
 export interface Stage {

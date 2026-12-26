@@ -7,7 +7,8 @@ import { colorFile } from './colorFile.ts';
 import { opensWithDefinition } from './definition.ts';
 import { experimentsIn, parseLesson } from './lesson.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
-import { findTrack, trackIds } from './tracks.ts';
+import { trackIds } from './trackIds.ts';
+import { findTrack } from './tracks.ts';
 
 it('names the experiments in a lesson', () => {
   const experiment = { kind: 'experiment', name: 'retry-storm' } as const;
