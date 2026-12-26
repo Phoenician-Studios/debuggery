@@ -1,7 +1,7 @@
 /**
  * Writes a page into the build for every lesson, the sitemap that lists them, and the page for an
  * address that doesn't exist. `pnpm build` runs it after Vite. See
- * docs/adr/0037-lessons-have-pages-of-their-own.md and docs/adr/0044-plain-addresses-and-real-404s.md.
+ * docs/adr/0037-lessons-have-pages-of-their-own.md and docs/adr/0046-plain-addresses-and-real-404s.md.
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

@@ -120,7 +120,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 
 `pnpm build` also writes a page for each Lesson, at `/lessons/<id>`, and the sitemap that lists them (`tools/lesson-pages/`). Search engines and people without scripts get the text from there, and the app takes over once it has loaded ([ADR 0037](docs/adr/0037-lessons-have-pages-of-their-own.md)). `pnpm dev` doesn't write them, so try those pages with `pnpm preview:api`.
 
-The other pages are behind `#/`. `web/public/_redirects` leads plain addresses such as `/problems` to them, so add a line there for a new section. Any other address answers 404 with `404.html`, which the same build step writes ([ADR 0044](docs/adr/0044-plain-addresses-and-real-404s.md)).
+The other pages are behind `#/`. `web/public/_redirects` leads plain addresses such as `/problems` to them, so add a line there for a new section. Any other address answers 404 with `404.html`, which the same build step writes ([ADR 0046](docs/adr/0046-plain-addresses-and-real-404s.md)).
 
 `pnpm build` fails when the home page's download goes over its budget. [docs/performance.md](docs/performance.md) has the numbers.
 

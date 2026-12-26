@@ -1,4 +1,4 @@
-# 0044: Plain addresses lead to their section, and the rest answer 404
+# 0046: Plain addresses lead to their section, and the rest answer 404
 
 Status: Accepted (2026-12-26)
 
