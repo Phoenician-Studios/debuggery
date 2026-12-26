@@ -10,6 +10,7 @@ const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 for (const [address, width] of [
   ['/dsa/hash-map', 320],
   ['/dsa/hash-map', 1280],
+  ['/dsa/hash-map', 1440],
   ['/big-o/common-costs', 320],
   ['/big-o/common-costs', 1280],
 ] as const) {
