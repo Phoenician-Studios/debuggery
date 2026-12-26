@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import type { KeyValueStore } from '../../bug-hunt/progress.ts';
+import type { ClearableStore } from '../../bug-hunt/progress.ts';
 import { countSolve, countStart } from '../../play-counts/countPlay.ts';
 import { PartHeading } from '../../parts/PartHeading.tsx';
-import { labsHref } from '../../addresses/hrefs.ts';
+import { blueprintHref, labsHref } from '../../addresses/hrefs.ts';
 import { usePageHeading } from '../../practice/usePageHeading.ts';
 import { Step } from '../../system-design/StepSection.tsx';
 import { useControlStyle, useIsTakenOver } from '../../useIsTakenOver.ts';
 import { Workspace } from '../../workspace/Workspace.tsx';
-import { pageKind } from '../catalog.ts';
-import { saveSolvedBlueprint } from '../solved.ts';
+import { nextInList } from '../../next-step/nextInList.ts';
+import { NextStep } from '../../next-step/NextStep.tsx';
+import { blueprints, pageKind } from '../catalog.ts';
+import { loadSolvedBlueprints, saveSolvedBlueprint } from '../solved.ts';
 import { Brief } from './Brief.tsx';
 import { Findings } from './Findings.tsx';
 import { GuessPicker } from './GuessPicker.tsx';
@@ -37,7 +39,7 @@ import '../blueprints.css';
 
 interface LabPageProps<T extends LabTypes> {
   lab: Lab<T>;
-  store: KeyValueStore;
+  store: ClearableStore;
 }
 
 /** The page of any lab: its brief, the design, and everything a run shows. */
@@ -78,6 +80,8 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
   const timeRef = useRef<HTMLInputElement>(null);
   const rush = nextRush(session);
   const solved = isSolved(session);
+
+  const next = nextInList(blueprints, summary.id, (id) => loadSolvedBlueprints(store).includes(id));
 
   const finished = useRef(false);
   useEffect(() => {
@@ -277,7 +281,17 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
             />
           </section>
         )}
-        {solved && <Walkthrough />}
+        {solved && (
+          <>
+            <Walkthrough />
+            <NextStep
+              store={store}
+              currentId={`lab:${summary.id}`}
+              inList={next && { label: `Next lab: ${next.title}`, href: blueprintHref(next.id) }}
+              finished="You’ve solved every lab."
+            />
+          </>
+        )}
         {latest && report && (
           <section aria-labelledby="evidence-heading">
             <PartHeading kind="evidence" id="evidence-heading">
