@@ -36,7 +36,6 @@ function versionProblems(html: string, version: string): string[] {
   ];
 }
 
-/** A missing file is answered with the home page and status 200, so the type is what gives it away. */
 async function fileProblems(ask: Ask, path: string): Promise<string[]> {
   const file = await answer(ask, path);
   if (typeof file === 'string') return [file];

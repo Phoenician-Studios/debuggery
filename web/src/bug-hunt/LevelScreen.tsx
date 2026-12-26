@@ -5,7 +5,7 @@ import type { NextStop } from '../galaxy/nextStop.ts';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { Report } from '../parts/Report.tsx';
-import { trackHref } from '../practice/practiceRoute.ts';
+import { trackHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { BuggyLine } from './BuggyLine.tsx';
@@ -37,7 +37,6 @@ import type { StartRun } from '../runner/useProjectRunner.ts';
 
 export interface LevelScreenProps {
   level: Recording;
-  wayBack: { name: string; href: string };
   /** Where the solved panel sends the player, or null when nothing is left. */
   next: NextStop<LevelSummary> | null;
   /** Whether the player last chose to play for a score, or to practice. */
@@ -54,7 +53,6 @@ export interface LevelScreenProps {
 
 export function LevelScreen({
   level,
-  wayBack,
   next,
   startsScored,
   offersScore,
@@ -141,9 +139,6 @@ export function LevelScreen({
       style={{ '--star': difficultyColors[level.difficulty] }}
       brief={
         <>
-          <a className="back-link" href={wayBack.href}>
-            ← {wayBack.name}
-          </a>
           <h1 ref={headingRef} tabIndex={-1}>
             {level.title}
           </h1>

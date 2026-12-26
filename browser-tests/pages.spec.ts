@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { expectNoAxeViolations, test } from './site.ts';
+import { expectNoAxeViolations, expectNoSidewaysScroll, test } from './site.ts';
 
 const analyticsScript = 'https://static.cloudflareinsights.com/beacon.min.js';
 
@@ -45,8 +45,40 @@ test('loads once and still works when analytics and the API are blocked', async 
 });
 
 test('keeps the footer out of sight while a page loads, so nothing jumps', async ({ page }) => {
-  await page.route('**/assets/TopicScreen-*.js', () => undefined);
-  await page.goto('/#/dsa/stack');
+  await page.route('**/assets/ProgressScreen-*.js', () => undefined);
+  await page.goto('/#/progress');
   await expect(page.getByText('Loading…')).toBeAttached();
   await expect(page.getByRole('link', { name: 'Privacy' })).not.toBeInViewport();
 });
+
+test('has the picture and icons that chats and phones ask for', async ({ page, request }) => {
+  await page.goto('/');
+  const files = await page.evaluate(() =>
+    [...document.querySelectorAll('link[rel*="icon"], link[rel="manifest"]')].map((link) =>
+      link.getAttribute('href'),
+    ),
+  );
+  const picture = await page.locator('meta[property="og:image"]').getAttribute('content');
+  for (const file of [...files, new URL(picture ?? '').pathname]) {
+    const response = await request.get(file ?? '');
+    // A missing file can be answered with the home page, so the type is what tells them apart.
+    expect(response.headers()['content-type'], file ?? '').toMatch(
+      /^(image\/|application\/manifest)/,
+    );
+  }
+});
+
+for (const [name, heading] of [
+  ['Problems', 'Problems'],
+  ['Code review', 'Code review'],
+  ['Interview practice', 'Interview practice'],
+  ['Data structures and algorithms', 'Data structures and algorithms'],
+] as const) {
+  test(`opens ${name} from the footer, because the menu leaves it out`, async ({ page }) => {
+    await page.goto('/lessons/java-arrays');
+    await page.getByRole('contentinfo').getByRole('link', { name }).click();
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await expect(page.getByRole('contentinfo')).toBeVisible();
+    await expectNoSidewaysScroll(page);
+  });
+}

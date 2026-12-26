@@ -12,6 +12,8 @@ const loadCodeEditor: LoadEditor = () => import('./CodeEditor.tsx');
 interface EditorWhenLoadedProps extends CodeEditorProps {
   /** `initialCode`, colored. */
   colored: readonly ColoredLine[];
+  /** Change it to put `initialCode` back in the editor. */
+  copy?: number;
   loadEditor?: LoadEditor;
 }
 
@@ -21,6 +23,7 @@ interface EditorWhenLoadedProps extends CodeEditorProps {
  */
 export function EditorWhenLoaded({
   colored,
+  copy,
   loadEditor = loadCodeEditor,
   ...editorProps
 }: EditorWhenLoadedProps) {
@@ -29,10 +32,10 @@ export function EditorWhenLoaded({
   const [hasFailed, setHasFailed] = useState(false);
   const hostRef = useRef<HTMLDivElement>(null);
   /**
-   * The height the code took up. The editor guesses its own until it's scrolled into view, too high
+   * The room the code took up. The editor guesses its height until it's scrolled into view, too high
    * or too low, so without this the page would jump under someone reading further down.
    */
-  const [heldHeight, setHeldHeight] = useState<number>();
+  const [heldSize, setHeldSize] = useState<DOMRect>();
 
   useEffect(() => {
     let isCurrent = true;
@@ -40,7 +43,7 @@ export function EditorWhenLoaded({
       (editor) => {
         if (!isCurrent) return;
         // Not offsetHeight, which is rounded, so a page with a few editors would still move.
-        setHeldHeight(hostRef.current?.getBoundingClientRect().height);
+        setHeldSize(hostRef.current?.getBoundingClientRect());
         setEditor(() => editor.CodeEditor);
       },
       () => isCurrent && setHasFailed(true),
@@ -51,22 +54,25 @@ export function EditorWhenLoaded({
   }, [loadEditor]);
 
   useEffect(() => {
-    if (heldHeight === undefined) return;
-    const letGo = () => setHeldHeight(undefined);
-    window.addEventListener('resize', letGo);
-    return () => window.removeEventListener('resize', letGo);
-  }, [heldHeight]);
+    if (!heldSize) return;
+    // A phone that hides its address bar resizes the window too, and the code is as high as it was.
+    const letGoAtNewWidth = () => {
+      if (hostRef.current?.getBoundingClientRect().width !== heldSize.width) setHeldSize(undefined);
+    };
+    window.addEventListener('resize', letGoAtNewWidth);
+    return () => window.removeEventListener('resize', letGoAtNewWidth);
+  }, [heldSize]);
 
   return (
     <div
       ref={hostRef}
       className="editor-place"
-      style={heldHeight === undefined ? undefined : { height: heldHeight, overflow: 'clip' }}
+      style={heldSize && { height: heldSize.height, overflow: 'clip' }}
       // By now it's on screen, and typing may make it shorter.
-      onFocus={() => Editor && setHeldHeight(undefined)}
+      onFocus={() => Editor && setHeldSize(undefined)}
     >
       {Editor ? (
-        <Editor {...editorProps} />
+        <Editor key={copy} {...editorProps} />
       ) : (
         <div className="editor">
           <div className="editor__code">

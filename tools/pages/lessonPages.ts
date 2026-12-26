@@ -1,0 +1,36 @@
+import { moduleOf, type Manifest } from './manifest.ts';
+import { firstParagraph } from './page.ts';
+import type { LoadModule, SitePage } from './sitePage.ts';
+
+/** A page for every lesson. */
+export async function lessonPages(load: LoadModule, manifest: Manifest): Promise<SitePage[]> {
+  const { lessons } =
+    await load<typeof import('../../web/src/lessons/catalog.ts')>('/src/lessons/catalog.ts');
+  const { loadLessonParts } = await load<typeof import('../../web/src/lessons/loadLessonParts.ts')>(
+    '/src/lessons/loadLessonParts.ts',
+  );
+  const { experimentsIn } =
+    await load<typeof import('../../web/src/lessons/lesson.ts')>('/src/lessons/lesson.ts');
+  const { findTrack } =
+    await load<typeof import('../../web/src/lessons/tracks.ts')>('/src/lessons/tracks.ts');
+  const { lessonHref } =
+    await load<typeof import('../../web/src/addresses/hrefs.ts')>('/src/addresses/hrefs.ts');
+
+  return Promise.all(
+    lessons.map(async (lesson) => {
+      const parts = await loadLessonParts(lesson);
+      const [opening] = parts;
+      if (opening?.kind !== 'prose') throw new Error(`${lesson.id} has to open with text`);
+      return {
+        address: lessonHref(lesson.id),
+        title: `${lesson.title} · ${findTrack(lesson.track).name}`,
+        description: firstParagraph(opening.html),
+        modules: [
+          'src/lessons/openBuiltLesson.tsx',
+          `../lessons/${lesson.id}/lesson.md?parts`,
+          ...experimentsIn(parts).map((name) => moduleOf(manifest, `src/experiments/${name}`)),
+        ],
+      };
+    }),
+  );
+}

@@ -2,16 +2,16 @@
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { BugHunt } from '../bug-hunt/BugHunt.tsx';
+import { BugHuntHere } from '../test/BugHuntHere.tsx';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
+import { currentAddress } from '../addresses/currentAddress.ts';
 import {
-  currentAddress,
   adminHref,
   galaxyHref,
   incidentHref,
   levelHref,
   universeHref,
-} from '../bug-hunt/useHashRoute.ts';
+} from '../addresses/hrefs.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { loadSolved, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -56,7 +56,7 @@ afterEach(() => {
 
 describe('the universe', () => {
   it('tells a first-time visitor what this is and opens an easy Level', async () => {
-    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const { container } = render(<BugHuntHere store={inMemoryStore()} />);
     expect(screen.getByRole('heading', { name: 'Find the bug' })).toBeInTheDocument();
     const start = screen.getByRole('link', { name: /Start with an easy one/ });
     const easy = homeLevels.filter(({ difficulty }) => difficulty === 'easy');
@@ -67,7 +67,7 @@ describe('the universe', () => {
 
   it('lists every galaxy, suggests the next star and passes axe', async () => {
     const solved = homeLevels.slice(0, 1);
-    const { container } = render(<BugHunt store={storeWithSolved(solved)} />);
+    const { container } = render(<BugHuntHere store={storeWithSolved(solved)} />);
     expect(screen.getByRole('heading', { name: 'Bug Hunt' })).toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: /JavaScript & TypeScript\s*1 of/ }),
@@ -78,7 +78,7 @@ describe('the universe', () => {
   });
 
   it('offers every link once, with the map hidden from the tab order', () => {
-    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const { container } = render(<BugHuntHere store={inMemoryStore()} />);
     const map = required(container.querySelector('.galaxy-map'), 'the map');
     expect(map).toHaveAttribute('aria-hidden', 'true');
     for (const control of map.querySelectorAll('a, button')) {
@@ -88,7 +88,7 @@ describe('the universe', () => {
 
   it('lists incidents after the galaxies, and puts a signal on the map for each', async () => {
     const incident = required(incidents[0], 'an incident');
-    const { container, unmount } = render(<BugHunt store={inMemoryStore()} />);
+    const { container, unmount } = render(<BugHuntHere store={inMemoryStore()} />);
     const list = within(screen.getByRole('region', { name: 'Incidents' }));
     const link = list.getByRole('link', { name: new RegExp(incident.title) });
     expect(link).toHaveAttribute('href', incidentHref(incident.id));
@@ -101,7 +101,7 @@ describe('the universe', () => {
     await expectNoAxeViolations(container);
     unmount();
 
-    const { container: later } = render(<BugHunt store={storeWithSolved([incident])} />);
+    const { container: later } = render(<BugHuntHere store={storeWithSolved([incident])} />);
     expect(screen.getByRole('link', { name: new RegExp(incident.title) })).toHaveTextContent(
       'Best: 80/100',
     );
@@ -110,7 +110,7 @@ describe('the universe', () => {
   });
 
   it('congratulates the player when nothing is left', () => {
-    render(<BugHunt store={storeWithSolved(recordings)} />);
+    render(<BugHuntHere store={storeWithSolved(recordings)} />);
     expect(screen.getByText(/solved every bug/)).toBeInTheDocument();
   });
 });
@@ -118,7 +118,7 @@ describe('the universe', () => {
 describe('inside a galaxy', () => {
   it('links to every Level with its difficulty and best score, and passes axe', async () => {
     const solved = required(homeLevels[0], 'a Level');
-    const { container } = render(<BugHunt store={storeWithSolved([solved])} />);
+    const { container } = render(<BugHuntHere store={storeWithSolved([solved])} />);
     goTo(galaxyHref('javascript'));
     expect(screen.getByText(`1 of ${homeLevels.length} solved`)).toBeInTheDocument();
     for (const level of homeLevels) {
@@ -132,7 +132,7 @@ describe('inside a galaxy', () => {
 
   it('explains the difficulties and counts the lit stars of each', () => {
     const solved = required(homeLevels[0], 'a Level');
-    render(<BugHunt store={storeWithSolved([solved])} />);
+    render(<BugHuntHere store={storeWithSolved([solved])} />);
     goTo(galaxyHref('javascript'));
     const key = screen.getByRole('list', { name: 'Stars by difficulty' });
     const total = homeLevels.filter((level) => level.difficulty === solved.difficulty).length;
@@ -141,7 +141,7 @@ describe('inside a galaxy', () => {
 
   it('zooms to a constellation and back', async () => {
     const user = userEvent.setup();
-    render(<BugHunt store={inMemoryStore()} />);
+    render(<BugHuntHere store={inMemoryStore()} />);
     goTo(galaxyHref('javascript'));
     const zoom = screen.getByRole('button', { name: 'Zoom to Async' });
     await user.click(zoom);
@@ -152,7 +152,7 @@ describe('inside a galaxy', () => {
 
   it('returns the keyboard to the star the player came back from', () => {
     const level = required(homeLevels[0], 'a Level');
-    render(<BugHunt store={inMemoryStore()} />);
+    render(<BugHuntHere store={inMemoryStore()} />);
     goTo(levelHref(level.id));
     goTo(galaxyHref('javascript'));
     expect(document.getElementById(`star-${level.id}`)).toHaveFocus();
@@ -160,7 +160,7 @@ describe('inside a galaxy', () => {
 
   it('starts at the top after a first solve, where the map shows the star lighting up', async () => {
     const level = required(homeLevels[0], 'a Level');
-    render(<BugHunt store={inMemoryStore()} />);
+    render(<BugHuntHere store={inMemoryStore()} />);
     goTo(levelHref(level.id));
     await guessLine(
       userEvent,
@@ -177,7 +177,7 @@ describe('inside a galaxy', () => {
 
   it('goes back to the star only straight after its Level', () => {
     const level = required(homeLevels[0], 'a Level');
-    render(<BugHunt store={inMemoryStore()} />);
+    render(<BugHuntHere store={inMemoryStore()} />);
     goTo(levelHref(level.id));
     goTo(galaxyHref('javascript'));
     expect(document.getElementById(`star-${level.id}`)).toHaveFocus();
@@ -189,7 +189,7 @@ describe('inside a galaxy', () => {
 
   it('starts at the top with the heading focused, and so does going back', () => {
     const scrollTo = vi.spyOn(window, 'scrollTo');
-    render(<BugHunt store={storeWithSolved(homeLevels.slice(0, 1))} />);
+    render(<BugHuntHere store={storeWithSolved(homeLevels.slice(0, 1))} />);
     for (const [href, name] of [
       [galaxyHref('javascript'), 'JavaScript & TypeScript'],
       [universeHref, 'Bug Hunt'],
@@ -209,7 +209,7 @@ describe('inside a galaxy', () => {
     turnMotionOn();
     const user = userEvent.setup();
     const level = required(homeLevels[0], 'a Level');
-    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const { container } = render(<BugHuntHere store={inMemoryStore()} />);
     goTo(galaxyHref('javascript'));
     await user.click(
       required(document.getElementById(`star-${level.id}`), 'the row for the Level'),
@@ -222,7 +222,7 @@ describe('inside a galaxy', () => {
 
   it('opens a Level without the light of a star when nobody flew there', () => {
     turnMotionOn();
-    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const { container } = render(<BugHuntHere store={inMemoryStore()} />);
     goTo(levelHref(required(homeLevels[0], 'a Level').id));
     expect(container.querySelector('.starlight')).not.toBeInTheDocument();
   });
@@ -231,7 +231,7 @@ describe('inside a galaxy', () => {
     turnMotionOn();
     const user = userEvent.setup();
     const level = required(homeLevels[0], 'a Level');
-    render(<BugHunt store={inMemoryStore()} />);
+    render(<BugHuntHere store={inMemoryStore()} />);
     goTo(galaxyHref('javascript'));
     await user.click(
       required(document.getElementById(`star-${level.id}`), 'the row for the Level'),
@@ -244,7 +244,7 @@ describe('inside a galaxy', () => {
     turnMotionOn();
     const user = userEvent.setup();
     const level = required(homeLevels[0], 'a Level');
-    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const { container } = render(<BugHuntHere store={inMemoryStore()} />);
     const map = required(container.querySelector('.galaxy-map'), 'the map');
     goTo(galaxyHref('javascript'));
     await user.click(
@@ -258,7 +258,7 @@ describe('inside a galaxy', () => {
   });
 
   it('suggests a star in the next galaxy once this one is finished', () => {
-    render(<BugHunt store={storeWithSolved(homeLevels)} />);
+    render(<BugHuntHere store={storeWithSolved(homeLevels)} />);
     goTo(galaxyHref('javascript'));
     const suggested = screen.getByRole('link', { name: /Next up/ }).getAttribute('href');
     const javaHrefs = recordings
@@ -271,7 +271,7 @@ describe('inside a galaxy', () => {
 describe('galaxies without Levels', () => {
   it('jokes about a price, then admits there is nothing there', async () => {
     const user = userEvent.setup();
-    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const { container } = render(<BugHuntHere store={inMemoryStore()} />);
     goTo(galaxyHref('rust'));
     const dialog = within(screen.getByRole('dialog', { name: 'Rust Premium' }));
     expect(dialog.getByText(/This is a joke/)).toBeInTheDocument();
@@ -291,7 +291,7 @@ describe('galaxies without Levels', () => {
     const user = userEvent.setup();
     const last = required(homeLevels[0], 'a Level');
     const store = storeWithSolved(homeLevels.slice(1));
-    render(<BugHunt store={store} />);
+    render(<BugHuntHere store={store} />);
     goTo(levelHref(last.id));
     await guessLine(
       user,
@@ -309,7 +309,7 @@ describe('galaxies without Levels', () => {
   });
 
   it('has Java open for someone who has solved nothing', async () => {
-    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const { container } = render(<BugHuntHere store={inMemoryStore()} />);
     expect(screen.getByRole('link', { name: /^Java\s*0 of \d+ solved$/ })).toBeInTheDocument();
     goTo(galaxyHref('java'));
     expect(screen.getByRole('heading', { name: 'Java' })).toBeInTheDocument();
@@ -327,7 +327,7 @@ describe('resetting progress', () => {
   it('puts out every star, for good', async () => {
     const user = userEvent.setup();
     const store = storeWithSolved(homeLevels);
-    const { container } = render(<BugHunt store={store} />);
+    const { container } = render(<BugHuntHere store={store} />);
     await user.click(await screen.findByRole('button', { name: 'Reset my progress' }));
     expect(screen.getByRole('dialog', { name: 'Reset your progress?' })).toBeInTheDocument();
     await expectNoAxeViolations(container);
@@ -340,14 +340,14 @@ describe('resetting progress', () => {
     await expectNoAxeViolations(container);
 
     cleanup();
-    render(<BugHunt store={store} />);
+    render(<BugHuntHere store={store} />);
     expect(screen.getByRole('link', noneLit)).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Reset my progress' })).not.toBeInTheDocument();
   });
 
   it('changes nothing when the player backs out', async () => {
     const user = userEvent.setup();
-    render(<BugHunt store={storeWithSolved(homeLevels.slice(0, 1))} />);
+    render(<BugHuntHere store={storeWithSolved(homeLevels.slice(0, 1))} />);
     await user.click(await screen.findByRole('button', { name: 'Reset my progress' }));
     await user.click(screen.getByRole('button', { name: 'Keep my progress' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -361,7 +361,7 @@ describe('resetting progress', () => {
     const store = inMemoryStore();
     saveSolved(store, 'every-page');
     const onReset = vi.fn(() => expect(loadSolved(store)).toEqual([]));
-    render(<BugHunt store={store} onReset={onReset} />);
+    render(<BugHuntHere store={store} onReset={onReset} />);
     await user.click(await screen.findByRole('button', { name: 'Reset my progress' }));
     await user.click(screen.getByRole('button', { name: 'Reset' }));
     expect(onReset).toHaveBeenCalledOnce();
@@ -371,7 +371,7 @@ describe('resetting progress', () => {
 describe('admin view', () => {
   it('says so when the smoothness test has nothing to time', async () => {
     const user = userEvent.setup();
-    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const { container } = render(<BugHuntHere store={inMemoryStore()} />);
     goTo(adminHref);
     vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] });
     try {
@@ -389,11 +389,11 @@ describe('admin view', () => {
 describe('progress from the player’s account', () => {
   it('lights stars once it is in the store', () => {
     const store = inMemoryStore();
-    const { rerender } = render(<BugHunt store={store} storeVersion={0} />);
+    const { rerender } = render(<BugHuntHere store={store} storeVersion={0} />);
     expect(screen.getByRole('link', { name: /TypeScript\s*0 of/ })).toBeInTheDocument();
 
     persistBestScores(store, Object.fromEntries(homeLevels.slice(1).map(({ id }) => [id, 80])));
-    rerender(<BugHunt store={store} storeVersion={1} />);
+    rerender(<BugHuntHere store={store} storeVersion={1} />);
     expect(
       screen.getByRole('link', { name: new RegExp(`TypeScript\\s*${homeLevels.length - 1} of`) }),
     ).toBeInTheDocument();

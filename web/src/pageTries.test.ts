@@ -1,14 +1,7 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { forgetPageTries, pageTriesKey } from './pageTries.ts';
-import { required } from './test/required.ts';
-
-const html = readFileSync('web/index.html', 'utf8');
-const inlineScript = required(
-  new DOMParser().parseFromString(html, 'text/html').querySelector('head script:not([type])'),
-  "the page's own script",
-).textContent;
+import { inlineScript } from './test/inlineScript.ts';
 
 const reload = vi.fn();
 
@@ -58,7 +51,8 @@ describe('a page without its main script', () => {
   });
 
   it("leaves a lesson's text alone, and only says so at the end", () => {
-    const page = '<div id="root" data-lesson="arrays"><main>An array holds values.</main></div>';
+    const page =
+      '<div id="root" data-page="/lessons/arrays"><main>An array holds values.</main></div>';
     for (let attempt = 0; attempt < 3; attempt += 1) {
       openPageMissing('module', mainScript, page);
       vi.runAllTimers();

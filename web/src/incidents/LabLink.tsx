@@ -1,6 +1,6 @@
 import { blueprints } from '../blueprints/catalog.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
-import { blueprintHref } from '../practice/practiceRoute.ts';
+import { blueprintHref } from '../addresses/hrefs.ts';
 import '../lessons/lesson-links.css';
 
 /** Leads from an incident to the lab where the player designs a system like it. */

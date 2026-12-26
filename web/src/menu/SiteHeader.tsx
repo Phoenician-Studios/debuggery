@@ -1,8 +1,9 @@
-import { homeHref } from '../bug-hunt/useHashRoute.ts';
-import { interviewPlanHref } from '../practice/practiceRoute.ts';
+import { homeHref, interviewPlanHref } from '../addresses/hrefs.ts';
+import { placeOf } from '../addresses/place.ts';
+import { routeAt } from '../addresses/route.ts';
+import { sections } from './sections.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
 import { HeaderAccount } from './HeaderAccount.tsx';
-import { placeOf, sections } from './places.ts';
 import { SectionIcon } from './SectionIcon.tsx';
 
 interface SiteHeaderProps {
@@ -16,9 +17,9 @@ interface SiteHeaderProps {
 
 /** The logo, the menu and the player's account. On a phone the menu is a bar at the bottom of the screen. */
 export function SiteHeader({ address, bugHuntHref, account, hasPlan }: SiteHeaderProps) {
-  const { section, isWorkspace } = placeOf(address);
+  const { section, shape } = placeOf(routeAt(address));
   return (
-    <header className="site-header" data-workspace={isWorkspace}>
+    <header className="site-header" data-workspace={shape === 'workspace'}>
       <a className="site-header__name" href={homeHref}>
         Debuggery
       </a>
@@ -39,7 +40,7 @@ export function SiteHeader({ address, bugHuntHref, account, hasPlan }: SiteHeade
           <span className="visually-hidden">Interview</span> Plan
         </a>
       )}
-      <HeaderAccount address={address} account={account} isWorkspace={isWorkspace} />
+      <HeaderAccount account={account} />
     </header>
   );
 }

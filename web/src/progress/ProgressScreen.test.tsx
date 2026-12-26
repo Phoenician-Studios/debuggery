@@ -4,7 +4,7 @@ import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { markRead } from '../lessons/readLessons.ts';
-import { problemHref } from '../practice/practiceRoute.ts';
+import { problemHref } from '../addresses/hrefs.ts';
 import { problems } from '../problems/catalog.ts';
 import { saveDraft, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -17,7 +17,6 @@ afterEach(cleanup);
 const signedOut: ComponentProps<typeof ProgressScreen>['account'] = {
   session: { signInWith: ['github'], player: null },
   saveStatus: 'saved',
-  signOut: async () => true,
 };
 
 const [first, second] = problems.map(({ id, title }) => ({ id, title }));
@@ -58,16 +57,16 @@ it('says which skills were read about and never practiced', async () => {
   await expectNoAxeViolations(container);
 });
 
-it('offers to sign in, and says progress is only in this browser until then', async () => {
+it('says progress is only in this browser until the player signs in', async () => {
   const { container } = render(<ProgressScreen store={inMemoryStore()} account={signedOut} />);
-  expect(screen.getByRole('button', { name: 'Sign in with GitHub' })).toBeInTheDocument();
   expect(screen.getByText(/It’s saved in this browser\.$/)).toBeInTheDocument();
   await expectNoAxeViolations(container);
 });
 
 it('tells a signed-in player what their account keeps and what it doesn’t', async () => {
-  const player = { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' };
-  const session = { signInWith: ['github' as const], player };
+  const provider = 'github' as const;
+  const player = { id: 42, username: 'mira-dev', provider, signedUpAt: '2026-12-01' };
+  const session = { signInWith: [provider], player };
   const { container } = render(
     <ProgressScreen store={inMemoryStore()} account={{ ...signedOut, session }} />,
   );

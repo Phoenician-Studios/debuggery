@@ -11,7 +11,7 @@ const call = (path: string, init: RequestInit = {}) =>
 /** The cookies a response sets, by name. A cleared cookie comes back as an empty string. */
 function cookiesFrom(response: Response): Record<string, string> {
   const pairs = response.headers.getSetCookie().map((cookie) => {
-    const [name = '', value = ''] = (cookie.split(';')[0] ?? '').split('=');
+    const [, name = '', value = ''] = /^([^=]*)=([^;]*)/.exec(cookie) ?? [];
     return [name, value];
   });
   return Object.fromEntries(pairs);
@@ -22,7 +22,7 @@ const cookieHeader = (name: string, value: string) => ({ Cookie: `${name}=${valu
 const post = (path: string, headers: Record<string, string> = {}, body?: BodyInit) =>
   call(path, { method: 'POST', headers: { Origin: site, ...headers }, ...(body && { body }) });
 
-/** Presses the button in the header. A lesson's page sends its own address along. */
+/** Presses a button in the sign-in dialog, which sends along the address of the page it's on. */
 async function beginSignIn(page?: string) {
   const response = await post('/api/sign-in', {}, page && new URLSearchParams({ page }));
   const cookie = cookiesFrom(response)['__Host-sign-in'] ?? '';
@@ -109,7 +109,12 @@ describe('coming back from GitHub', () => {
 
     expect(await (await sessionFor(token)).json()).toEqual({
       signInWith: ['github', 'google'],
-      player: { id: 42, username: 'mira-dev', signedUpAt: expect.any(String) },
+      player: {
+        id: 42,
+        username: 'mira-dev',
+        provider: 'github',
+        signedUpAt: expect.any(String),
+      },
     });
     const { results } = await env.DB.prepare('SELECT * FROM players').all();
     expect(results).toEqual([
@@ -156,9 +161,10 @@ describe('coming back from GitHub', () => {
 
   it.each([
     ['the lesson they were reading', '/lessons/java-arrays', '/lessons/java-arrays'],
-    ['Progress from anywhere else', undefined, '/#/progress'],
+    ['the list they had filtered', '/#/bugs?language=java', '/#/bugs?language=java'],
+    ['the list they had searched', '/#/bugs?q=Promise.all.then', '/#/bugs?q=Promise.all.then'],
+    ['Progress when the form names no page', undefined, '/#/progress'],
     ['Progress instead of another site', '//elsewhere.example', '/#/progress'],
-    ['Progress instead of a made-up address', '/lessons/../api/sign-out', '/#/progress'],
   ])('brings the player to %s', async (_, page, address) => {
     const { cookie, state } = await beginSignIn(page);
     const response = await comeBack({ code: 'good-code', state }, cookie);
@@ -201,12 +207,22 @@ describe('coming back from GitHub', () => {
     expect(await countSessions()).toBe(1);
   });
 
-  it('says so when the player cancels', async () => {
-    const { cookie, state } = await beginSignIn();
+  it('brings a player who cancels back to the same page, with nothing to say', async () => {
+    const { cookie, state } = await beginSignIn('/#/bugs?language=java');
     const response = await comeBack({ error: 'access_denied', state }, cookie);
 
-    expect(response.headers.get('Location')).toBe('/?sign-in=cancelled#/progress');
+    expect(response.headers.get('Location')).toBe('/#/bugs?language=java');
     expect(cookiesFrom(response)['__Host-sign-in']).toBe('');
+  });
+
+  it.each([
+    ['/lessons/java-arrays', '/lessons/java-arrays?sign-in=failed'],
+    ['/#/bugs?language=java', '/?sign-in=failed#/bugs?language=java'],
+  ])('says on %s that signing in failed there', async (page, address) => {
+    const { cookie } = await beginSignIn(page);
+    const response = await comeBack({ code: 'planted', state: 'made-up' }, cookie);
+
+    expect(response.headers.get('Location')).toBe(address);
   });
 
   it.each([

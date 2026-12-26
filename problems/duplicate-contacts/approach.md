@@ -15,6 +15,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(n) for the keys in the Set, when every email is different. The result takes up to O(n) as well.
 - **The follow-up:** Then you only compare each key with the one before. The Set isn't needed, and the extra space is O(1). Sorting first to get there costs O(n log n) and loses the original order.
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

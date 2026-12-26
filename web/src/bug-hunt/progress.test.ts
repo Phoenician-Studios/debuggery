@@ -7,6 +7,7 @@ import {
   mergeBestScores,
   persistBestScores,
   resultText,
+  saveBestScore,
   withScore,
   type KeyValueStore,
 } from './progress.ts';
@@ -24,6 +25,17 @@ describe('best scores', () => {
   it('merges two sets of scores, keeping the higher one per Level', () => {
     const merged = mergeBestScores({ a: 70, b: 20 }, { b: 90, c: 40 });
     expect(merged).toEqual({ a: 70, b: 90, c: 40 });
+  });
+
+  it('saves a score next to the ones another tab saved, and never a lower one', () => {
+    const store = inMemoryStore();
+    persistBestScores(store, { 'off-by-one': 90, 'stale-closure': 40 });
+    expect(saveBestScore(store, 'off-by-one', 50)).toEqual({
+      'off-by-one': 90,
+      'stale-closure': 40,
+    });
+    saveBestScore(store, 'stale-closure', 70);
+    expect(loadBestScores(store)).toEqual({ 'off-by-one': 90, 'stale-closure': 70 });
   });
 
   it('round-trips through storage', () => {

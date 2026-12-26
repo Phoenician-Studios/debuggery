@@ -3,15 +3,15 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { reviewsHref } from '../bug-hunt/useHashRoute.ts';
-import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
-import { interviews } from '../interviews/catalog.ts';
 import {
   interviewPlanHref,
   learnHref,
   problemsHref,
   questionHref,
-} from '../practice/practiceRoute.ts';
+  reviewsHref,
+} from '../addresses/hrefs.ts';
+import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
+import { interviews } from '../interviews/catalog.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
 import { questions } from './catalog.ts';

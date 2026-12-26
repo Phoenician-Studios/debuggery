@@ -15,6 +15,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(r × c) at worst, when the whole floor is wet. The Set then holds every square. The result is one number.
 - **The follow-up:** Yes, if the floor is made of lists you're allowed to change: dry each square as you add it to the list of squares to visit. Ask first, because the caller loses the plan. The worst case doesn't change, because that list can still grow with the floor.
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

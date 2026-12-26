@@ -17,6 +17,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(n × d) at worst too. While the deepest group is merged, every level above it still holds its own copy of that group. The result alone, which is a full copy, is O(n).
 - **The follow-up:** Copy the defaults once at the top. Then let an inner function write into that copy as it goes down. That makes both the time and the space O(n).
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

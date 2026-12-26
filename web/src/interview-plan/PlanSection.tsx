@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import { interviewPracticeHref } from '../practice/practiceRoute.ts';
+import { interviewPracticeHref } from '../addresses/hrefs.ts';
 import { choiceAsText, firstChoice, loadChoice, saveChoice, type PlanChoice } from './choice.ts';
 import { finishedIn } from './finished.ts';
 import { PlanDays } from './PlanDays.tsx';

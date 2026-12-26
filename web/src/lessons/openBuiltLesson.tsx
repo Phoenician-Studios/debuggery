@@ -1,6 +1,6 @@
 import type { BuiltPage } from '../builtPage.ts';
 import { loadExperiments } from '../experiments/loadExperiments.ts';
-import { lessonHref } from '../practice/practiceRoute.ts';
+import { lessonHref } from '../addresses/hrefs.ts';
 import { findLesson } from './catalog.ts';
 import { experimentsIn } from './lesson.ts';
 import { LessonScreen } from './LessonScreen.tsx';
@@ -15,7 +15,7 @@ export async function openBuiltLesson(lessonId: string): Promise<BuiltPage> {
   const experiments = await loadExperiments(experimentsIn(parts));
   return {
     address: lessonHref(lessonId),
-    render: (store) => (
+    render: ({ store }) => (
       <LessonScreen lesson={lesson} parts={parts} store={store} experiments={experiments} />
     ),
   };

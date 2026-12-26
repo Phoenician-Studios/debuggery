@@ -3,13 +3,20 @@ import { act, cleanup, fireEvent, render, screen, within } from '@testing-librar
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { missPhrase } from '../miss/miss.ts';
-import { trackHref } from '../practice/practiceRoute.ts';
+import {
+  galaxyHref,
+  homeHref,
+  levelHref,
+  levelListHref,
+  trackHref,
+  universeHref,
+} from '../addresses/hrefs.ts';
 import { saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { countedPlays } from '../test/countedPlays.ts';
 import { goTo } from '../test/goTo.ts';
 import { guessLine } from '../test/guessLine.ts';
-import { BugHunt } from './BugHunt.tsx';
+import { BugHuntHere } from '../test/BugHuntHere.tsx';
 import { recordings } from '../test/recordings.ts';
 import {
   inMemoryStore,
@@ -18,7 +25,6 @@ import {
   type ClearableStore,
 } from './progress.ts';
 import { saveIsScored, scoredChoiceKey } from './scoredChoice.ts';
-import { galaxyHref, homeHref, levelHref, levelListHref, universeHref } from './useHashRoute.ts';
 import { required } from '../test/required.ts';
 
 const level = required(
@@ -53,7 +59,7 @@ describe('Bug Hunt', () => {
   it('counts a Level once it’s started and once it’s solved, in practice too', async () => {
     const plays = countedPlays();
     const user = userEvent.setup();
-    render(<BugHunt store={inMemoryStore()} />);
+    render(<BugHuntHere store={inMemoryStore()} />);
     goTo(levelHref(level.id));
     expect(plays).toEqual([]);
 
@@ -72,7 +78,7 @@ describe('Bug Hunt', () => {
 
   it('counts a Probe as the start of a Level', async () => {
     const plays = countedPlays();
-    render(<BugHunt store={inMemoryStore()} />);
+    render(<BugHuntHere store={inMemoryStore()} />);
     goTo(levelHref(level.id));
     await userEvent.click(screen.getByRole('button', { name: /Inspect: total when returned/ }));
     expect(plays).toEqual([{ item: level.id, event: 'start' }]);
@@ -81,7 +87,7 @@ describe('Bug Hunt', () => {
   it('plays a Level from bug report to share card', async () => {
     const user = userEvent.setup();
     const store = scoringStore();
-    const { container } = render(<BugHunt store={store} />);
+    const { container } = render(<BugHuntHere store={store} />);
     goTo(levelHref(level.id));
 
     expect(screen.getByRole('heading', { name: level.title })).toBeInTheDocument();
@@ -128,7 +134,7 @@ describe('Bug Hunt', () => {
     'plays %s to the end with the keyboard alone',
     async (_id, eachLevel) => {
       const user = userEvent.setup();
-      render(<BugHunt store={scoringStore()} />);
+      render(<BugHuntHere store={scoringStore()} />);
       goTo(levelHref(eachLevel.id));
 
       // Line numbers repeat across files, so look only inside the file with the bug.
@@ -167,7 +173,7 @@ describe('Bug Hunt', () => {
 
   it('counts a line only once the player confirms it', async () => {
     const user = userEvent.setup();
-    const { container } = render(<BugHunt store={scoringStore()} />);
+    const { container } = render(<BugHuntHere store={scoringStore()} />);
     goTo(levelHref(level.id));
     const lineFive = screen.getByRole('button', { name: /^Line 5:/ });
     const faultyLine = screen.getByRole('button', {
@@ -207,7 +213,7 @@ describe('Bug Hunt', () => {
 
   it('lets someone new practice: nothing costs points, and the star still lights', async () => {
     const user = userEvent.setup();
-    const { container } = render(<BugHunt store={inMemoryStore()} />);
+    const { container } = render(<BugHuntHere store={inMemoryStore()} />);
     goTo(levelHref(level.id));
     // The choice comes after the first solved bug.
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
@@ -242,7 +248,7 @@ describe('Bug Hunt', () => {
 
   it('names the topics and the kind of bug only once it is found, because they hint at it', async () => {
     const user = userEvent.setup();
-    render(<BugHunt store={inMemoryStore()} />);
+    render(<BugHuntHere store={inMemoryStore()} />);
     goTo(levelHref(level.id));
     const { name } = required(level.pattern, 'the kind of bug');
     expect(screen.queryByText(new RegExp(level.topics.join(', '), 'i'))).not.toBeInTheDocument();
@@ -255,7 +261,7 @@ describe('Bug Hunt', () => {
     const user = userEvent.setup();
     const store = scoringStore();
     persistBestScores(store, { [level.id]: 70 });
-    render(<BugHunt store={store} />);
+    render(<BugHuntHere store={store} />);
     goTo(levelHref(level.id));
     await user.click(screen.getByRole('radio', { name: 'Practice' }));
     await solveCleanly(level, user);
@@ -271,7 +277,7 @@ describe('Bug Hunt', () => {
         throw new Error('QuotaExceededError');
       },
     };
-    render(<BugHunt store={fullStore} />);
+    render(<BugHuntHere store={fullStore} />);
     for (const each of recordings.filter(({ language }) => language === 'javascript').slice(0, 2)) {
       goTo(levelHref(each.id));
       await solveCleanly(each, user);
@@ -287,7 +293,7 @@ describe('Bug Hunt', () => {
       required(recordings[0], 'a Level'),
       required(recordings[1], 'a Level'),
     ];
-    render(<BugHunt store={sharedStore} />);
+    render(<BugHuntHere store={sharedStore} />);
     // Another tab solves the first Level after this one has loaded.
     sharedStore.setItem('debuggery.bug-hunt.best-scores', JSON.stringify({ [firstLevel.id]: 80 }));
 
@@ -302,7 +308,7 @@ describe('Bug Hunt', () => {
 
   it('replaces the reply after every move, even when the words are the same', async () => {
     const user = userEvent.setup();
-    render(<BugHunt store={scoringStore()} />);
+    render(<BugHuntHere store={scoringStore()} />);
     goTo(levelHref(level.id));
     const [firstWrong, secondWrong] = screen
       .getAllByRole('button', { name: /^Line \d+:/ })
@@ -320,7 +326,7 @@ describe('Bug Hunt', () => {
 
   it('answers a reasonable wrong line and charges less for it', async () => {
     const user = userEvent.setup();
-    const { container } = render(<BugHunt store={scoringStore()} />);
+    const { container } = render(<BugHuntHere store={scoringStore()} />);
     const pagination = required(
       recordings.find(({ id }) => id === 'pagination-gap'),
       'the pagination-gap Level',
@@ -337,7 +343,7 @@ describe('Bug Hunt', () => {
 
   it('asks what the debuggery this is on the second miss, then says something kind', async () => {
     const user = userEvent.setup();
-    const { container } = render(<BugHunt store={scoringStore()} />);
+    const { container } = render(<BugHuntHere store={scoringStore()} />);
     goTo(levelHref(level.id));
     const wrongLines = screen
       .getAllByRole('button', { name: /^Line \d+:/ })
@@ -366,7 +372,7 @@ describe('Bug Hunt', () => {
       .mockImplementation(
         (media) => Object.assign(new EventTarget(), { media, matches: false }) as MediaQueryList,
       );
-    const { container } = render(<BugHunt store={scoringStore()} />);
+    const { container } = render(<BugHuntHere store={scoringStore()} />);
     const shownView = () => container.querySelector('.galaxy-map')?.getAttribute('data-view');
     goTo(levelHref(level.id));
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }));
@@ -387,26 +393,62 @@ describe('Bug Hunt', () => {
 
   it('offers a reset as soon as a sync brings something to reset', async () => {
     const store = inMemoryStore();
-    const { rerender } = render(<BugHunt store={store} storeVersion={0} />);
+    const { rerender } = render(<BugHuntHere store={store} storeVersion={0} />);
     // The reset is downloaded after the map, so give it the time to arrive and stay hidden.
     await act(async () => void (await import('../galaxy/ResetProgress.tsx')));
     expect(screen.queryByRole('button', { name: 'Reset my progress' })).not.toBeInTheDocument();
 
     saveSolved(store, 'first-to-last');
-    rerender(<BugHunt store={store} storeVersion={1} />);
+    rerender(<BugHuntHere store={store} storeVersion={1} />);
     expect(await screen.findByRole('button', { name: 'Reset my progress' })).toBeInTheDocument();
   });
 
+  it('leads to the bugs before and after it in its galaxy, before and after solving it', async () => {
+    const store = inMemoryStore();
+    render(<BugHuntHere store={store} />);
+    goTo(levelHref(level.id));
+    const nav = screen.getByRole('navigation', { name: 'JavaScript & TypeScript' });
+    const hrefs = () =>
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'));
+    const before = hrefs();
+    expect(before).toHaveLength(3);
+    expect(before[0]).toBe(galaxyHref('javascript'));
+
+    const buggyLine = screen.getByRole('button', {
+      name: new RegExp(`^Line ${level.fault.line}:`),
+    });
+    await guessLine(userEvent, buggyLine);
+    await userEvent.click(
+      screen.getByRole('button', { name: new RegExp(`^${correctFix.summary}`) }),
+    );
+    expect(hrefs()).toEqual(before);
+
+    await userEvent.click(within(nav).getByRole('button', { name: /show the list$/ }));
+    const list = await screen.findByRole('dialog', { name: 'JavaScript & TypeScript' });
+    expect(within(list).getByRole('link', { current: 'page' })).toHaveTextContent(
+      `${level.title}${level.difficulty}Solved`,
+    );
+
+    goTo(required(before[2], 'the next bug'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: `Previous: ${level.title}` })).toHaveAttribute(
+      'href',
+      levelHref(level.id),
+    );
+  });
+
   it('says so when a Level id is unknown', () => {
-    render(<BugHunt store={scoringStore()} />);
+    render(<BugHuntHere store={scoringStore()} />);
     goTo('/#/bug-hunt/no-such-bug');
     expect(screen.getByText(/no bug called/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'All bugs' })).toHaveAttribute('href', levelListHref);
   });
 
-  it.each(['/#/nowhere', '/#/galaxy/no-such-galaxy'])('has a way back from %s', async (address) => {
-    const { container } = render(<BugHunt store={scoringStore()} />);
-    goTo(address);
+  it('has a way back from a galaxy that does not exist', async () => {
+    const { container } = render(<BugHuntHere store={scoringStore()} />);
+    goTo('/#/galaxy/no-such-galaxy');
     expect(screen.getByRole('heading', { name: 'Page not found' })).toHaveFocus();
     expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute(
       'href',

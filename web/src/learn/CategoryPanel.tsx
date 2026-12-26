@@ -1,4 +1,4 @@
-import { topicsHref } from '../dsa/dsaRoute.ts';
+import { topicsHref } from '../addresses/hrefs.ts';
 import { findLanguage, languageIds } from '../dsa/languages.ts';
 import type { Category } from './categories.ts';
 import type { Depth } from './depth.ts';

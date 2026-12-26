@@ -1,6 +1,6 @@
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { LostScreen } from '../LostScreen.tsx';
-import { labsHref } from '../practice/practiceRoute.ts';
+import { labsHref } from '../addresses/hrefs.ts';
 import { orderConfirmations, shortLinks, ticketSale } from './catalog.ts';
 import { LabPage } from './lab/LabPage.tsx';
 import { orderConfirmationsLab } from './order-confirmations/orderConfirmationsLab.ts';

@@ -12,7 +12,7 @@ import {
   savedScores,
   signIn,
 } from './localPlayers.ts';
-import { expectNoAxeViolations, test as siteTest } from './site.ts';
+import { expectNoAxeViolations, expectNoSidewaysScroll, test as siteTest } from './site.ts';
 
 interface Fixtures {
   db: LocalDatabase;
@@ -108,7 +108,7 @@ test('keeps the better score, whichever browser it comes from', async ({
 
 test('saves a solved Problem', async ({ page, otherPage, db, playerId }) => {
   await signIn(page.context(), db, playerId);
-  await page.goto('/#/problems/connect-once');
+  await page.goto('/problems/connect-once');
   // `fill` can leave the starting code in place on a slow machine.
   await page.getByRole('textbox', { name: 'Your code' }).press('ControlOrMeta+a');
   await page.keyboard.insertText(
@@ -154,13 +154,19 @@ test('deletes the account, and leaves the progress in the browser', async ({
   await expect.poll(() => savedScores(db, playerId)).toEqual({ [level.id]: 100 });
 
   await page.goto('/#/privacy');
+  await page.getByRole('link', { name: 'your account page' }).click();
+  await expect(page.getByText(/^Signed in with GitHub\. Joined in /)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await expectNoAxeViolations(page);
   await page.getByRole('button', { name: 'Delete my account' }).click();
   await page.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(page.getByText(/^Your account is deleted\./)).toBeVisible();
+  const message = page.getByText(/^Your account is deleted\./);
+  await expect(message).toBeFocused();
+  await expect(message).toBeInViewport();
   expect(await rowsAbout(db, playerId)).toBe(0);
 
   await expectSolved(page, 1);
-  await expect(page.getByText(/^Signed in as/)).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /^Signed in as/ })).toHaveCount(0);
 });
 
 test('knows who is signed in on a lesson’s own page', async ({ page, db, playerId }) => {
@@ -168,6 +174,13 @@ test('knows who is signed in on a lesson’s own page', async ({ page, db, playe
   await page.goto('/lessons/java-arrays');
   await expect(page.getByRole('button', { name: /^Signed in as/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Mark as read' })).toBeVisible();
+});
+
+test('shows who is signed in while a bug is open', async ({ page, db, playerId }) => {
+  await signIn(page.context(), db, playerId);
+  await page.goto(`/#/bug-hunt/${level.id}`);
+  await expect(page.getByRole('button', { name: /^Signed in as/ })).toBeInViewport();
+  await expectNoSidewaysScroll(page);
 });
 
 test('signs out from the menu in the header, which works with the keyboard', async ({
@@ -194,6 +207,8 @@ test('signs out from the menu in the header, which works with the keyboard', asy
   await page.keyboard.press('Tab');
   await expect(banner.getByRole('link', { name: 'Progress' }).last()).toBeFocused();
   await page.keyboard.press('Tab');
+  await expect(banner.getByRole('link', { name: 'Account' })).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(signOut).toBeFocused();
   // A real click, because the header lets clicks through to the page under it.
   await signOut.click();
@@ -206,4 +221,22 @@ test('signs out from the menu in the header, which works with the keyboard', asy
   await page.reload();
   await expect(page.getByRole('button', { name: 'Mark as read' })).toBeVisible();
   await expect(opener).toHaveCount(0);
+});
+
+test('signs out everywhere, and keeps the account', async ({ page, otherPage, db, playerId }) => {
+  const signedInAs = { name: /^Signed in as/ };
+  for (const browser of [page, otherPage]) {
+    await signIn(browser.context(), db, playerId);
+    await browser.goto('/#/account');
+    await expect(browser.getByRole('button', signedInAs)).toBeVisible();
+  }
+  await page.getByRole('button', { name: 'Sign out everywhere' }).click();
+  await expect(page.getByText(/^You’re signed out everywhere\./)).toBeFocused();
+
+  const session = otherPage.waitForResponse('/api/session');
+  await otherPage.reload();
+  expect(await (await session).json()).toMatchObject({ player: null });
+  await expect(otherPage.getByRole('button', signedInAs)).toHaveCount(0);
+  expect(await db('SELECT COUNT(*) FROM sessions WHERE github_id = ?', playerId)).toEqual([[0]]);
+  expect(await db('SELECT COUNT(*) FROM players WHERE github_id = ?', playerId)).toEqual([[1]]);
 });

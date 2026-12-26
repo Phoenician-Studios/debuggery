@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { SectionId } from './places.ts';
+import type { SectionId } from '../addresses/place.ts';
 
 /** The sections in the menu, and the two parts of them that have a door on the home page. */
 export type IconId = SectionId | 'reviews' | 'interviews';

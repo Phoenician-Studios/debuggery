@@ -1,12 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { expect, type Locator } from '@playwright/test';
-import type { IncidentRecording } from '../web/src/incidents/recording.ts';
+import { accuse, readIncident } from './incidents.ts';
 import { expectNoAxeViolations, expectNoSidewaysScroll, test } from './site.ts';
-
-function readIncident(incidentId: string): IncidentRecording {
-  const file = new URL(`../web/src/incidents/recordings/${incidentId}.json`, import.meta.url);
-  return JSON.parse(readFileSync(file, 'utf8')) as IncidentRecording;
-}
 
 /** Playwright calls something visible even when something else is drawn over it. */
 async function isUncovered(locator: Locator): Promise<boolean> {
@@ -25,12 +19,8 @@ test('shows the whole answer to a wrong guess in an Incident', async ({ page }) 
   const lead = leads.find(({ file }) => file === fault.file);
   if (!lead) throw new Error(`${id} needs a lead`);
 
-  await page.goto(`/#/incidents/${id}`);
-  await page.getByRole('tab', { name: 'Code' }).click();
-  const files = page.getByRole('group', { name: 'Files' });
-  await files.getByRole('button', { name: lead.file.split('/').at(-1) ?? '', exact: true }).click();
-  await page.getByRole('button', { name: new RegExp(`^Line ${lead.line}:`) }).click();
-  await page.getByRole('button', { name: `Line ${lead.line} is the problem` }).click();
+  await page.goto(`/incidents/${id}`);
+  await accuse(page, lead);
 
   const answer = page.getByText(lead.reply);
   await expect(answer).toBeVisible();
@@ -44,12 +34,8 @@ test('fits an Incident with long Java names on the screen, up to the explanation
   const fix = fixes.find(({ correct }) => correct);
   const prevention = preventions.find(({ worth }) => worth === 'best');
 
-  await page.goto(`/#/incidents/${id}`);
-  await page.getByRole('tab', { name: 'Code' }).click();
-  const files = page.getByRole('group', { name: 'Files' });
-  await files.getByRole('button', { name: fault.file.split('/').at(-1) ?? '' }).click();
-  await page.getByRole('button', { name: new RegExp(`^Line ${fault.line}:`) }).click();
-  await page.getByRole('button', { name: `Line ${fault.line} is the problem` }).click();
+  await page.goto(`/incidents/${id}`);
+  await accuse(page, fault);
   await page.getByRole('button', { name: fix?.summary ?? '' }).click();
   await page.getByRole('button', { name: prevention?.summary ?? '' }).click();
 

@@ -1,0 +1,87 @@
+import { pageAt } from '../../../shared/sitePage.ts';
+import type { LanguageId } from '../dsa/languages.ts';
+import { subjectOf, type SubjectId } from '../dsa/subjects.ts';
+import type { TopicSpec } from '../dsa/topic.ts';
+import type { TrackId } from '../lessons/tracks.ts';
+import { addressOf, routeAt } from './route.ts';
+
+export const homeHref = addressOf({ screen: 'home' });
+/** Bug Hunt's map. */
+export const universeHref = addressOf({ screen: 'map' });
+/** Every bug in a list. Its filters come after a question mark. */
+export const levelListHref = addressOf({ screen: 'list' });
+export const incidentsHref = addressOf({ screen: 'incidents' });
+export const reviewsHref = addressOf({ screen: 'reviews' });
+/** The section for Blueprints. */
+export const labsHref = addressOf({ screen: 'labs' });
+export const learnHref = addressOf({ screen: 'learn' });
+export const problemsHref = addressOf({ screen: 'problems' });
+/** Questions to answer out loud, and the system design interviews. */
+export const interviewPracticeHref = addressOf({ screen: 'interview-practice' });
+/** What to do each day until the interview. */
+export const interviewPlanHref = addressOf({ screen: 'interview-plan' });
+export const progressHref = addressOf({ screen: 'progress' });
+export const accountHref = addressOf({ screen: 'account' });
+export const privacyHref = addressOf({ screen: 'privacy' });
+export const adminHref = addressOf({ screen: 'admin' });
+
+export function galaxyHref(galaxyId: string): string {
+  return addressOf({ screen: 'map', galaxyId });
+}
+
+export function levelHref(levelId: string): string {
+  return addressOf({ screen: 'level', levelId });
+}
+
+export function incidentHref(incidentId: string): string {
+  return addressOf({ screen: 'incident', incidentId });
+}
+
+export function reviewHref(reviewId: string): string {
+  return addressOf({ screen: 'review', reviewId });
+}
+
+export function blueprintHref(blueprintId: string): string {
+  return addressOf({ screen: 'blueprint', blueprintId });
+}
+
+export function problemHref(problemId: string): string {
+  return addressOf({ screen: 'problem', problemId });
+}
+
+export function lessonHref(lessonId: string): string {
+  return addressOf({ screen: 'lesson', lessonId });
+}
+
+/** With a stage, the page opens at that part of the track. */
+export function trackHref(track: TrackId, stage?: string): string {
+  return addressOf({ screen: 'track', track, stage });
+}
+
+export function topicsHref(subject: SubjectId, language?: LanguageId): string {
+  return addressOf({ screen: 'topics', subject, language });
+}
+
+export function topicHref(topic: Pick<TopicSpec, 'id' | 'kind'>, language?: LanguageId): string {
+  const subject = subjectOf(topic.kind).id;
+  return addressOf({ screen: 'topic', subject, topicId: topic.id, language });
+}
+
+export function questionHref(questionId: string): string {
+  return addressOf({ screen: 'question', questionId });
+}
+
+/** A question that leads back to the plan. */
+export function planQuestionHref(questionId: string): string {
+  return addressOf({ screen: 'question', questionId, isInPlan: true });
+}
+
+export function interviewHref(interviewId: string): string {
+  return addressOf({ screen: 'interview', interviewId });
+}
+
+/** The feedback form's address, which carries the page someone is coming from. */
+export function feedbackHref(fromAddress = ''): string {
+  if (routeAt(fromAddress).screen === 'feedback') return fromAddress;
+  return addressOf({ screen: 'feedback', page: pageAt(fromAddress) });
+}

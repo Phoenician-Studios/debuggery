@@ -108,8 +108,16 @@ describe('coming back from Google', () => {
   it('signs the player in and stores only their id and first name', async () => {
     const token = await signIn();
 
-    expect(await (await call('/api/session', { headers: session(token) })).json()).toMatchObject({
-      player: { id: expect.any(Number), username: 'Mira' },
+    const { player } = await (
+      await call('/api/session', { headers: session(token) })
+    ).json<{
+      player: unknown;
+    }>();
+    expect(player).toEqual({
+      id: expect.any(Number),
+      username: 'Mira',
+      provider: 'google',
+      signedUpAt: expect.any(String),
     });
     const { results } = await env.DB.prepare('SELECT * FROM players').all();
     expect(results).toEqual([
@@ -202,10 +210,10 @@ describe('coming back from Google', () => {
     expect(await count('sessions')).toBe(0);
   });
 
-  it('says so when the player cancels', async () => {
+  it('says nothing when the player cancels', async () => {
     const { cookie, state } = await beginSignIn();
     const response = await comeBack({ error: 'access_denied', state }, cookie);
-    expect(response.headers.get('Location')).toBe('/?sign-in=cancelled#/progress');
+    expect(response.headers.get('Location')).toBe('/#/progress');
   });
 
   it.each([

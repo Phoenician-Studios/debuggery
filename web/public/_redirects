@@ -1,0 +1,21 @@
+# The sections live behind #/, where the server can't see them. These are for someone who types
+# /problems, or cuts /lessons/closures short. They're temporary (302), because a section may get a
+# page of its own one day, as the lessons did.
+/bug-hunt    /#/bug-hunt
+/bugs        /#/bugs
+/incidents   /#/incidents
+/reviews     /#/reviews
+/labs        /#/labs
+/learn       /#/learn
+/lessons     /#/learn
+/problems    /#/problems
+/dsa         /#/dsa
+/big-o       /#/big-o
+/interviews  /#/interviews
+/progress    /#/progress
+/account     /#/account
+/feedback    /#/feedback
+/privacy     /#/privacy
+
+# The same addresses with a slash at the end.
+/:section/   /:section

@@ -19,9 +19,9 @@ const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 
 const options = watchForCrashes();
-const { lesson } = root.dataset;
-if (lesson) {
-  void takeOver(root, lesson, options);
+const { page } = root.dataset;
+if (page) {
+  void takeOver(root, page, options);
 } else {
   createRoot(root, options).render(
     <StrictMode>

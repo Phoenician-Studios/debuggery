@@ -5,6 +5,7 @@ import type { LineSelection } from '../bug-hunt/useLineSelection.ts';
 import { FileTab } from '../code/FileTab.tsx';
 import type { ColoredLine } from '../code/coloredLine.ts';
 import '../code/diff.css';
+import { useControlStyle } from '../useIsTakenOver.ts';
 import { foldUnchanged, readRows, type DiffRow } from './diffRows.ts';
 import { lineElementId } from './places.ts';
 import type { ReviewFile } from './recording.ts';
@@ -25,6 +26,7 @@ const spokenKinds = { same: 'Line', added: 'Added line', removed: 'Removed line'
 /** One file of a pull request, with its long unchanged stretches folded away. */
 export function DiffFile({ file, selection, commentedLines, below }: DiffFileProps) {
   const { path, lines, colored } = file;
+  const controlStyle = useControlStyle();
   const rows = useMemo(() => readRows(lines), [lines]);
   const [unfolded, setUnfolded] = useState<readonly number[]>([]);
   const endRef = useRef<HTMLParagraphElement>(null);
@@ -56,7 +58,12 @@ export function DiffFile({ file, selection, commentedLines, below }: DiffFilePro
           if (isFolded && !unfolded.some((line) => inside.includes(line))) {
             return (
               <li key={`fold-${first}`}>
-                <button type="button" className="review-fold" onClick={() => unfold(inside)}>
+                <button
+                  type="button"
+                  className="review-fold"
+                  style={controlStyle}
+                  onClick={() => unfold(inside)}
+                >
                   Show {stretch.length} unchanged lines
                 </button>
               </li>
@@ -89,47 +96,41 @@ interface RowProps {
   selection: LineSelection | null;
 }
 
+/** The button lies over the code, so the code stays the same element whether there is one or not. */
 function Row({ path, row, colored, selection }: RowProps) {
   const { line, kind, text, number } = row;
   const isSelected = selection?.selected?.file === path && selection.selected.line === line;
-  const content = (
-    <>
+  const spokenPlace = `${spokenKinds[kind]} ${number}`;
+  const canSelect = selection !== null && text.trim() !== '';
+  return (
+    <div
+      className={`code-line review-line${isSelected ? ' code-line--selected' : ''}`}
+      data-kind={kind}
+    >
+      {canSelect && (
+        <button
+          type="button"
+          className="review-line__select"
+          aria-label={`${spokenPlace}: ${text.trim()}`}
+          aria-pressed={isSelected}
+          onClick={(event) =>
+            selection.toggle(
+              { file: path, line, isByKeyboard: event.detail === 0 },
+              event.currentTarget,
+            )
+          }
+        />
+      )}
+      {!canSelect && kind !== 'same' && <span className="visually-hidden">{spokenPlace}: </span>}
       <span className="code-line__number" aria-hidden="true">
         {number}
       </span>
       <span className="diff-line__sign" aria-hidden="true">
         {signs[kind]}
       </span>
-      <code className="code-line__text">
+      <code className="code-line__text" aria-hidden={canSelect}>
         <CodeText text={text} colored={colored} />
       </code>
-    </>
-  );
-  const className = `code-line review-line${isSelected ? ' code-line--selected' : ''}`;
-  const spokenPlace = `${spokenKinds[kind]} ${number}`;
-  if (!selection || text.trim() === '') {
-    return (
-      <div className={className} data-kind={kind}>
-        {kind !== 'same' && <span className="visually-hidden">{spokenPlace}: </span>}
-        {content}
-      </div>
-    );
-  }
-  return (
-    <button
-      type="button"
-      className={`${className} code-line--selectable`}
-      data-kind={kind}
-      aria-label={`${spokenPlace}: ${text.trim()}`}
-      aria-pressed={isSelected}
-      onClick={(event) =>
-        selection.toggle(
-          { file: path, line, isByKeyboard: event.detail === 0 },
-          event.currentTarget,
-        )
-      }
-    >
-      {content}
-    </button>
+    </div>
   );
 }

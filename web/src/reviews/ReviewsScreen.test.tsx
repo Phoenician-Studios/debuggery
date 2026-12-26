@@ -2,9 +2,8 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inMemoryStore, persistBestScores, practicedScore } from '../bug-hunt/progress.ts';
-import { reviewHref, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { lessonHref, reviewHref, universeHref } from '../addresses/hrefs.ts';
 import { lessons } from '../lessons/catalog.ts';
-import { lessonHref } from '../practice/practiceRoute.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
 import { reviews } from './catalog.ts';

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { BestScores, ClearableStore } from '../bug-hunt/progress.ts';
-import { levelHref, openAddress, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { openAddress } from '../addresses/currentAddress.ts';
+import { levelHref, universeHref } from '../addresses/hrefs.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import { usePageTitle } from '../pageTitle.ts';
 import { useReducedMotion } from '../useMediaQuery.ts';

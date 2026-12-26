@@ -9,17 +9,20 @@ import { recordings } from './test/recordings.ts';
 import { bestScoresKey, loadBestScores, persistBestScores } from './bug-hunt/progress.ts';
 import { scoredChoiceKey } from './bug-hunt/scoredChoice.ts';
 import {
+  accountHref,
   galaxyHref,
   homeHref,
   incidentsHref,
+  labsHref,
+  learnHref,
   levelHref,
   levelListHref,
   privacyHref,
+  problemsHref,
+  progressHref,
   reviewsHref,
   universeHref,
-} from './bug-hunt/useHashRoute.ts';
-import { progressHref } from './menu/places.ts';
-import { labsHref, learnHref, problemsHref } from './practice/practiceRoute.ts';
+} from './addresses/hrefs.ts';
 import { problems } from './problems/catalog.ts';
 import { saveDraft } from './problems/notebook.ts';
 import { noProgress } from './progress-sync/browserProgress.ts';
@@ -44,6 +47,7 @@ beforeAll(async () => {
     import('./reviews/ReviewsScreen.tsx'),
     import('./blueprints/LabsScreen.tsx'),
     import('./progress/ProgressScreen.tsx'),
+    import('./account/AccountScreen.tsx'),
     import('./privacy/PrivacyScreen.tsx'),
     import('./visitor-feedback/FeedbackScreen.tsx'),
   ]);
@@ -111,6 +115,7 @@ describe('App', () => {
     [reviewsHref, 'Code review', 'Bug Hunt'],
     [labsHref, 'System design labs', 'Labs'],
     [progressHref, 'Progress', 'Progress'],
+    [accountHref, 'Account', undefined],
     [privacyHref, 'Privacy', undefined],
   ])('opens %s with a slash at the end too', async (address, heading, section) => {
     goTo(`${address}/`);
@@ -118,6 +123,38 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
     const menu = screen.getByRole('navigation', { name: 'Main' });
     expect(menu.querySelector('[aria-current]')?.textContent).toBe(section);
+  });
+
+  it.each<[address: string, heading: string]>([
+    ['/#/bug-hunt/pagination-gap', 'The products nobody could find'],
+    ['/#/galaxy/java', 'Java'],
+    ['/#/admin', 'Admin view'],
+    ['/#/interviews', 'Interview practice'],
+    ['/#/interviews/plan', 'Interview plan'],
+    ['/#/interviews/plan/lesson/closures', 'What is a closure, and what would you use one for?'],
+    [
+      '/#/interviews/questions/lesson/closures',
+      'What is a closure, and what would you use one for?',
+    ],
+    ['/#/interviews/news-feed', 'Design a news feed'],
+    ['/#/lessons/track/java', 'Java'],
+    ['/#/big-o', 'Big O in TypeScript'],
+    ['/#/feedback', 'Feedback'],
+  ])('opens what’s at %s', async (address, heading) => {
+    goTo(address);
+    render(<App />);
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+  });
+
+  it('has a way back from an address that leads nowhere', async () => {
+    const { container } = render(<App />);
+    goTo('/#/nowhere');
+    expect(screen.getByRole('heading', { name: 'Page not found' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute(
+      'href',
+      homeHref,
+    );
+    await expectNoAxeViolations(container);
   });
 
   it('opens on the home page, and the logo leads back to it', async () => {
@@ -137,16 +174,6 @@ describe('App', () => {
     expect(screen.queryByRole('button', { name: /Sign in/ })).not.toBeInTheDocument();
   });
 
-  it('explains a failed sign-in on the page the API sends the player to', async () => {
-    vi.stubGlobal('fetch', () =>
-      Promise.resolve(Response.json({ signInWith: ['github'], player: null })),
-    );
-    window.history.replaceState(null, '', `/?sign-in=failed${progressHref.slice(1)}`);
-    render(<App />);
-    expect(await screen.findByText(/^Signing in didn’t work/)).toBeInTheDocument();
-    expect(await screen.findAllByRole('button', { name: 'Sign in with GitHub' })).toHaveLength(2);
-  });
-
   it('names the tab after the screen, on the way back too', async () => {
     render(<App />);
     expect(document.title).toBe('Debuggery');
@@ -160,7 +187,7 @@ describe('App', () => {
     goTo(galaxyHref('java'));
     expect(document.title).toBe('Java · Bug Hunt · Debuggery');
     goTo('/#/learn');
-    await screen.findByRole('heading', { name: 'Learn' });
+    await screen.findByRole('heading', { level: 1, name: 'Learn' });
     expect(document.title).toBe('Learn · Debuggery');
     goTo('/#/admin');
     await isTitled('Admin view · Debuggery');
@@ -194,7 +221,7 @@ describe('App', () => {
       if (path === '/api/session') {
         return Response.json({
           signInWith: ['github'],
-          player: { id: 42, username: 'mira-dev', signedUpAt: '2026-12-01' },
+          player: { id: 42, username: 'mira-dev', provider: 'github', signedUpAt: '2026-12-01' },
         });
       }
       if (path !== '/api/progress') {
@@ -221,18 +248,32 @@ describe('App', () => {
   });
 
   it('opens the privacy page', async () => {
-    render(<App />);
+    const { container } = render(<App />);
     goTo('/#/privacy');
     expect(await screen.findByRole('heading', { name: 'Privacy' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Bug Hunt' })).not.toHaveAttribute('aria-current');
+    expect(container.querySelector('nav [aria-current]')).not.toBeInTheDocument();
   });
 
-  it('opens a lesson at its own address', async () => {
-    window.history.replaceState(null, '', '/lessons/generics');
+  it.each([
+    ['/lessons/generics', 'Generics', 'JavaScript and TypeScript'],
+    ['/problems/mailing-batches', 'Split a mailing into batches', 'TypeScript problem'],
+    ['/incidents/charged-twice', 'A customer gets charged twice', 'Production incident'],
+    ['/reviews/renew-a-loan', 'Let members renew a loan online', 'TypeScript code review'],
+    ['/labs/ticket-sale', 'Sell 1,500 tickets to 20,000 people', 'System design lab'],
+  ])('opens %s, an address of its own', async (address, name, kind) => {
+    window.history.replaceState(null, '', address);
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Generics' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name })).toBeInTheDocument();
+    await waitFor(() => expect(document.title).toBe(`${name} · ${kind} · Debuggery`));
+  });
+
+  it('opens a topic at its own address, in the language that names', async () => {
+    window.history.replaceState(null, '', '/dsa/hash-map#java');
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Hash maps' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Java/ })).toBeChecked();
     await waitFor(() =>
-      expect(document.title).toBe('Generics · JavaScript and TypeScript · Debuggery'),
+      expect(document.title).toBe('Hash maps · Data structures and algorithms · Debuggery'),
     );
   });
 

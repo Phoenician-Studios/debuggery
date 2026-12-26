@@ -1,10 +1,9 @@
 import { blueprints } from '../blueprints/catalog.ts';
 import { levels } from '../bug-hunt/catalog.ts';
-import { reviewsHref } from '../bug-hunt/useHashRoute.ts';
+import { interviewPracticeHref, reviewsHref } from '../addresses/hrefs.ts';
+import { sections } from '../menu/sections.ts';
 import { incidents } from '../incidents/catalog.ts';
-import { sections } from '../menu/places.ts';
 import { SectionIcon, type IconId } from '../menu/SectionIcon.tsx';
-import { interviewPracticeHref } from '../practice/practiceRoute.ts';
 import { problems } from '../problems/catalog.ts';
 import { reviews } from '../reviews/catalog.ts';
 

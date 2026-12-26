@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
-import { problemHref } from '../practice/practiceRoute.ts';
+import { problemHref } from '../addresses/hrefs.ts';
 import type { ProblemSummary } from '../problems/problem.ts';
 import type { FoundPage } from './findPages.ts';
 

@@ -4,7 +4,7 @@ import { Loading } from '../Loading.tsx';
 import { useLoaded } from '../useLoaded.ts';
 import { emptyCaseFile, loadCaseFile, saveCaseFile } from './caseFile.ts';
 import { IncidentScreen, type IncidentScreenProps } from './IncidentScreen.tsx';
-import { loadIncident } from './loadIncident.ts';
+import { loadedIncident, loadIncident } from './loadIncident.ts';
 import type { IncidentRecording } from './recording.ts';
 
 type PassedOn = Omit<IncidentScreenProps, 'incident' | 'caseFile' | 'onChange' | 'onStartOver'>;
@@ -16,7 +16,7 @@ interface IncidentPageProps extends PassedOn {
 
 /** Opens an incident once its Recording has arrived. */
 export default function IncidentPage({ incidentId, ...rest }: IncidentPageProps) {
-  const incident = useLoaded(() => loadIncident(incidentId));
+  const incident = useLoaded(() => loadIncident(incidentId), loadedIncident(incidentId));
   if (!incident) return <Loading shape="workspace" />;
   return <SavedIncident incident={incident} {...rest} />;
 }

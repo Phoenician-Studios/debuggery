@@ -6,7 +6,7 @@ import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { problems } from './catalog.ts';
-import { problemHref } from '../practice/practiceRoute.ts';
+import { problemHref, problemsHref } from '../addresses/hrefs.ts';
 import type { RunResult } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
@@ -38,13 +38,19 @@ const answerWith =
   (result: RunResult): StartRun =>
   () => ({ result: Promise.resolve(result), stop: () => undefined });
 
-function type(code: string) {
-  const content = screen.getByRole('textbox', { name: 'Your code' });
+const findEditor = () => screen.findByRole('textbox', { name: 'Your code' });
+
+/** Replaces what's in the editor, once that has arrived. */
+async function type(code: string) {
+  replaceCode(await findEditor(), code);
+}
+
+function replaceCode(content: HTMLElement, code: string) {
   const view = required(EditorView.findFromDOM(content), 'the editor');
   act(() => view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: code } }));
 }
 
-const editorText = () => screen.getByRole('textbox', { name: 'Your code' }).textContent;
+const editorText = async () => (await findEditor()).textContent;
 const runTests = () => userEvent.click(screen.getByRole('button', { name: 'Run the tests' }));
 
 afterEach(() => {
@@ -117,23 +123,23 @@ describe('Problems', () => {
     await runTests();
     expect(await screen.findByText(/^\d of \d tests fail\.$/)).toBeInTheDocument();
     expect(screen.getAllByText(/Not written yet/).length).toBeGreaterThan(1);
-    // Only with the solution, which is folded away.
-    expect(screen.getByText(patternName).closest('details')).not.toHaveAttribute('open');
+    expect(screen.queryByText(patternName)).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
 
     expect(plays).toEqual([]);
-    type(problem.solution);
+    await type(problem.solution);
     expect(plays).toEqual([{ item: problem.id, event: 'start' }]);
     await runTests();
     expect(await screen.findByText(/^All \d tests pass\.$/)).toBeInTheDocument();
     expect(plays.slice(1)).toEqual([{ item: problem.id, event: 'solve' }]);
-    expect(screen.getByRole('link', { name: /^Next: / })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Next: .* →$/ })).toBeInTheDocument();
     expect(screen.getByText(patternName).closest('details')).toBeNull();
     await expectNoAxeViolations(container);
 
     unmount();
     render(<ProblemSection problemId={problem.id} store={store} startRun={startRun} />);
-    expect(editorText()).toContain('finished ??=');
+    expect(await editorText()).toContain('finished ??=');
+    expect(screen.queryByText('One way to write it')).not.toBeInTheDocument();
     cleanup();
     render(<ProblemsScreen store={store} />);
     expect(screen.getByText('Solved')).toBeInTheDocument();
@@ -154,7 +160,7 @@ describe('Problems', () => {
       <ProblemSection problemId={brackets.id} store={store} startRun={startRun} />,
     );
     expect(screen.queryByText(/Stacks/)).not.toBeInTheDocument();
-    type(brackets.solution);
+    await type(brackets.solution);
     await runTests();
     expect(await screen.findByRole('link', { name: 'Stacks in JavaScript' })).toBeInTheDocument();
     expect(screen.getByText(/· Stacks$/)).toBeInTheDocument();
@@ -180,14 +186,17 @@ describe('Problems', () => {
         wholeProblems.find((each) => each.id === id),
         id,
       );
-      const question = () => screen.getByRole('heading', { name: title, hidden: true });
+      const question = () => screen.getByRole('heading', { name: title });
       const { container } = render(
         <ProblemSection problemId={id} store={inMemoryStore()} startRun={startRun} />,
       );
       await screen.findByRole('textbox', { name: 'Your code' });
-      expect(question().closest('details')).toContainElement(screen.getByText('Show a solution'));
+      const solution = screen.getByText('Show a solution');
+      expect(screen.queryByText(title)).not.toBeInTheDocument();
+      await userEvent.click(solution);
+      expect((await screen.findByText(title)).closest('details')).toContainElement(solution);
 
-      type(asking.solution);
+      await type(asking.solution);
       await runTests();
       const solved = await screen.findByRole('region', { name: 'Solved' });
       expect(solved).toContainElement(question());
@@ -213,11 +222,11 @@ describe('Problems', () => {
       />,
     );
     const types = within(screen.getByRole('region', { name: 'Type errors' }));
-    type('fine');
+    await type('fine');
     expect(await types.findByText('No type errors.')).toBeInTheDocument();
 
-    type('wron');
-    type('wrong');
+    await type('wron');
+    await type('wrong');
     expect(await types.findByText(/^TypeScript found 1 error\./)).toBeInTheDocument();
     expect(types.getByRole('listitem')).toHaveTextContent(`Line 1 ${error.message}`);
     // The editor underlines it in an effect, which can come just after the list appears.
@@ -235,24 +244,25 @@ describe('Problems', () => {
   });
 
   it('leaves the type checker alone until the first edit', async () => {
+    const startTypeChecker = vi.fn(() => ({
+      check: () => new Promise<never>(() => undefined),
+      stop: () => undefined,
+    }));
+    render(
+      <ProblemSection
+        problemId={problem.id}
+        store={inMemoryStore()}
+        startTypeChecker={startTypeChecker}
+      />,
+    );
+    const editor = await findEditor();
     vi.useFakeTimers();
     try {
-      const startTypeChecker = vi.fn(() => ({
-        check: () => new Promise<never>(() => undefined),
-        stop: () => undefined,
-      }));
-      render(
-        <ProblemSection
-          problemId={problem.id}
-          store={inMemoryStore()}
-          startTypeChecker={startTypeChecker}
-        />,
-      );
       await act(() => vi.advanceTimersByTimeAsync(5_000));
       expect(startTypeChecker).not.toHaveBeenCalled();
       expect(screen.getByText('Type errors show here once you start typing.')).toBeInTheDocument();
 
-      type('edited');
+      replaceCode(editor, 'edited');
       await act(() => vi.advanceTimersByTimeAsync(5_000));
       expect(startTypeChecker).toHaveBeenCalledOnce();
       expect(screen.getByText('Loading the type checker…')).toBeInTheDocument();
@@ -273,20 +283,39 @@ describe('Problems', () => {
         })}
       />,
     );
-    type(`${problem.starter}\n`);
+    await type(`${problem.starter}\n`);
     expect(await screen.findByText(/^The type checker didn’t load\./)).toBeInTheDocument();
     await runTests();
     expect(await screen.findByText(/^\d of \d tests fail\.$/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 
+  it('has its solution on the page only while that’s open', async () => {
+    const { container } = render(<ProblemSection problemId={problem.id} store={inMemoryStore()} />);
+    const mistakes = () => screen.queryByRole('heading', { name: /^Mistakes/, hidden: true });
+    expect(container).not.toHaveTextContent('finished ??=');
+    expect(container).not.toHaveTextContent(patternName);
+    expect(mistakes()).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByText('Show a solution'));
+    expect(await screen.findByRole('group', { name: 'Reference solution' })).toHaveTextContent(
+      'finished ??=',
+    );
+    expect(screen.getByText(patternName)).toBeInTheDocument();
+    expect(mistakes()).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await userEvent.click(screen.getByText('Show a solution'));
+    await waitFor(() => expect(mistakes()).not.toBeInTheDocument());
+  });
+
   it('puts the starter code back on request', async () => {
     render(<ProblemSection problemId={problem.id} store={inMemoryStore()} startRun={startRun} />);
     const startOver = screen.getByRole('button', { name: 'Start over' });
     expect(startOver).toBeDisabled();
-    type('// all wrong');
+    await type('// all wrong');
     await userEvent.click(startOver);
-    expect(editorText()).toContain('Not written yet');
+    expect(await editorText()).toContain('Not written yet');
   });
 
   it('shows hints one at a time', async () => {
@@ -337,6 +366,24 @@ describe('Problems', () => {
     expect(stop).not.toHaveBeenCalled();
     await runTests();
     expect(stop).toHaveBeenCalledOnce();
+  });
+
+  it('leads to the problems before and after it, solved or not, and to any other', async () => {
+    const store = inMemoryStore();
+    const problemAt = (index: number) => required(problems[index], `problem ${index}`);
+    const [previous, current, next] = [problemAt(0), problemAt(1), problemAt(2)];
+    saveSolved(store, previous.id);
+    render(<ProblemSection problemId={current.id} store={store} />);
+
+    const link = (name: string) => screen.getByRole('link', { name });
+    expect(link('← All problems')).toHaveAttribute('href', problemsHref);
+    expect(link(`Previous: ${previous.title}`)).toHaveAttribute('href', problemHref(previous.id));
+    expect(link(`Next: ${next.title}`)).toHaveAttribute('href', problemHref(next.id));
+
+    await userEvent.click(screen.getByRole('button', { name: /^2 of \d+, show the list$/ }));
+    const list = await screen.findByRole('dialog', { name: 'All problems' });
+    expect(within(list).getAllByRole('link')).toHaveLength(problems.length);
+    expect(within(list).getAllByText('Solved')).toHaveLength(1);
   });
 
   it('says so when a problem is unknown', () => {

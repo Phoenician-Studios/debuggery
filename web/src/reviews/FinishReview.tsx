@@ -1,5 +1,6 @@
 import { useId } from 'react';
 import { PartHeading } from '../parts/PartHeading.tsx';
+import { useControlStyle } from '../useIsTakenOver.ts';
 import { kindNames } from './commentKinds.ts';
 import { canDecide, type Decision, type Draft } from './draft.ts';
 import { placeName } from './places.ts';
@@ -14,6 +15,7 @@ interface FinishReviewProps {
 /** The end of a review: what the player has said so far, and the decision that sends it. */
 export function FinishReview({ draft, files, onDecide }: FinishReviewProps) {
   const id = useId();
+  const controlStyle = useControlStyle();
   const { comments } = draft;
   const canRequest = canDecide(draft, 'request-changes');
   return (
@@ -36,7 +38,7 @@ export function FinishReview({ draft, files, onDecide }: FinishReviewProps) {
           ? 'Would you let this merge? You can’t change your review once it’s sent.'
           : 'Would you let this merge? To request changes, comment on a line first.'}
       </p>
-      <div className="finish-review__decisions">
+      <div className="finish-review__decisions" style={controlStyle}>
         <button type="button" className="button" onClick={() => onDecide('approve')}>
           Approve
         </button>

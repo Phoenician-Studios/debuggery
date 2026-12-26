@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { blueprintHref, interviewPracticeHref, trackHref } from '../practice/practiceRoute.ts';
+import { blueprintHref, interviewPracticeHref, trackHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { orderConfirmations, shortLinks, ticketSale, type BlueprintSummary } from './catalog.ts';
 import { firstDesign as firstOrderConfirmations } from './order-confirmations/design.ts';

@@ -7,7 +7,7 @@ Both start at one node and follow the edges until they've visited everything tha
 - **Breadth first:** to find the fewest steps, moves or clicks, when every step counts the same.
 - **Depth first:** to find out whether something can be reached at all, how many separate groups there are, whether there's a cycle, or what has to come before what.
 - **Either one:** for grids and mazes. Each square is a node, and the squares next to it are its neighbors.
-- **Neither:** when the steps have different costs. The page on [shortest paths](/#/dsa/shortest-path) covers that.
+- **Neither:** when the steps have different costs. The page on [shortest paths](/dsa/shortest-path) covers that.
 
 ## What matters most
 

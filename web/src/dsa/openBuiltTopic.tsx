@@ -1,0 +1,24 @@
+import { topicHref } from '../addresses/hrefs.ts';
+import type { BuiltPage } from '../builtPage.ts';
+import { findTopic, loadTopicContent } from './catalog.ts';
+import TopicScreen from './TopicScreen.tsx';
+import '../practice/practice.css';
+import './dsa.css';
+
+/** Gets a topic ready to draw at once, for the build to write and for the browser to take over. */
+export async function openBuiltTopic(topicId: string): Promise<BuiltPage> {
+  const topic = findTopic(topicId);
+  if (!topic) throw new Error(`There’s no topic called ${topicId}`);
+  const content = await loadTopicContent(topicId);
+  return {
+    address: topicHref(topic),
+    render: ({ store, route }) => (
+      <TopicScreen
+        topic={topic}
+        content={content}
+        store={store}
+        language={route.screen === 'topic' ? route.language : undefined}
+      />
+    ),
+  };
+}

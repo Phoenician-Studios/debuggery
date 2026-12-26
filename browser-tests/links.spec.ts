@@ -22,21 +22,9 @@ test('follows links between pages without loading the site again', async ({ page
   await expect(page).toHaveURL(list);
 
   await page.goto('/#/dsa/python');
-  await follow(page, /^Arrays/, /\/#\/dsa\/dynamic-array\/python$/);
   await page.getByRole('contentinfo').getByRole('link', { name: 'Feedback' }).click();
-  await expect(page).toHaveURL(/\/#\/feedback\/dsa\/dynamic-array\/python$/);
-  await follow(page, /Back to where you were/, /\/#\/dsa\/dynamic-array\/python$/);
-
-  for (const [list, item] of [
-    ['/#/incidents', '/#/incidents/'],
-    ['/#/problems', '/#/problems/'],
-    ['/#/labs', '/#/blueprints/'],
-  ] as const) {
-    await page.goto(list);
-    await page.getByRole('main').locator(`a[href^="${item}"]`).first().click();
-    await expect(page).toHaveURL(new RegExp(`${item}[a-z-]+$`));
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  }
+  await expect(page).toHaveURL(/\/#\/feedback\/dsa\/python$/);
+  await follow(page, /Back to where you were/, /\/#\/dsa\/python$/);
 
   expect(loads).toBe(1);
 });

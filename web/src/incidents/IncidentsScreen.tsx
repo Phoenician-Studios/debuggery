@@ -1,5 +1,5 @@
 import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { incidentHref } from '../bug-hunt/useHashRoute.ts';
+import { incidentHref } from '../addresses/hrefs.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { incidents } from './catalog.ts';

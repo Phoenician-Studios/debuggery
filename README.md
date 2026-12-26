@@ -17,13 +17,23 @@ Practice for the parts of coding AI is wearing down: reading, debugging, designi
 
 `web/src/landing/` is what a new visitor sees at `#/`: a tiny bug to solve, the six ways in, one order from an Incident's logs and two runs of the ticket sale. The last two are copies, because their sources are too large for this page, and `featured.test.ts` compares them. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` is a screenshot of the map without its labels, so take a new one when its look changes.
 
+`tools/site-images/social-card.html` is the picture that a link to the site shows in a chat or a post. Open it in a browser to work on it. `pnpm images:draw` then writes it to `web/public/`, along with the icons, which come from `favicon.svg`.
+
+## Addresses
+
+`web/src/addresses/` knows every address the site has or had. `routeAt` says what's at one, `addressOf` gives the one to link to, and `placeOf` says which section it belongs to and what stands in for the page while it loads. A link in the code uses a helper from `hrefs.ts`, such as `problemHref(id)`.
+
+For a new kind of page, add its screen to `Route` in `route.ts`. The type checker then asks for its address, its place and what `App.tsx` should draw. An address that stops being the one we link to stays in the list, because there are links to it elsewhere.
+
 ## The menu
 
-The site has five sections: Bug Hunt, Incidents, Labs, Learn and Progress. `web/src/menu/places.ts` lists them and decides which one an address belongs to. [ADR 0018](docs/adr/0018-five-sections.md) explains them, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
+The site has five sections: Bug Hunt, Incidents, Labs, Learn and Progress. `web/src/menu/sections.ts` lists them. [ADR 0018](docs/adr/0018-five-sections.md) explains them, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
 
 ## The workspace
 
 `web/src/workspace/Workspace.tsx` lays out whatever there is to solve: a brief, the work and a desk to answer at. Wide screens have them side by side, a laptop has the desk and the brief in one column, and a phone has them all in one. Nothing that appears on the desk can move the work, so put anything that comes and goes there.
+
+Above it, `web/src/list-nav/ListNav.tsx` has the way back to the list, Previous and Next, and a button that opens the whole list. Give it the list and the id of what's open. For a bug, `web/src/bug-hunt/levelsAround.ts` decides which list that is ([ADR 0045](docs/adr/0045-previous-and-next-follow-the-list.md)).
 
 ## The galaxy map
 
@@ -76,7 +86,7 @@ The search on the Learn page looks through titles, summaries and `terms`. Titles
 
 ## Data structures and algorithms
 
-Each page at `#/dsa` explains one data structure or algorithm, shows how to write it in more than one way, and can switch between TypeScript, Java and Python. [ADR 0010](docs/adr/0010-one-page-per-structure-three-languages.md) explains the choices behind it. The pages about Big O at `#/big-o` use the same format, and come first.
+Each page at `/dsa/<id>` explains one data structure or algorithm, shows how to write it in more than one way, and can switch between TypeScript, Java and Python. [ADR 0010](docs/adr/0010-one-page-per-structure-three-languages.md) explains the choices behind it. The pages about Big O at `/big-o/<id>` use the same format, and come first in the list. The language goes after a `#`, as in `/dsa/stack#java`.
 
 A page lives in `dsa/<id>/`:
 
@@ -111,11 +121,16 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Check every Problem and Lesson     | `pnpm problems:check`, `pnpm lessons:check`                     |
 | Check every data structure example | `pnpm dsa:check`                                                |
 | Practice a Level in the Workbench  | `pnpm workbench list`, see below                                |
+| Draw the preview picture and icons | `pnpm images:draw`                                              |
 | Check every Round                  | `pnpm rounds:check`                                             |
 | Record or check every incident     | `pnpm incidents:record`, `pnpm incidents:check`                 |
 | Record or check every code review  | `pnpm reviews:record`, `pnpm reviews:check`                     |
 
-`pnpm build` also writes a page for each Lesson, at `/lessons/<id>`, and the sitemap that lists them (`tools/lesson-pages/`). Search engines and people without scripts get the text from there, and the app takes over once it has loaded ([ADR 0037](docs/adr/0037-lessons-have-pages-of-their-own.md)). `pnpm dev` doesn't write them, so try those pages with `pnpm preview:api`.
+`pnpm build` also writes a page for each Lesson at `/lessons/<id>`, for each data structure and algorithm at `/dsa/<id>`, for each topic about Big O at `/big-o/<id>`, for each incident at `/incidents/<id>`, for each code review at `/reviews/<id>`, for each lab at `/labs/<id>`, and for each Problem at `/problems/<id>`, with a sitemap that lists them (`tools/pages/`). Search engines and people without scripts get the text from there, and the app takes over once it has loaded ([ADR 0037](docs/adr/0037-lessons-have-pages-of-their-own.md), [0047](docs/adr/0047-one-module-for-addresses-and-pages-for-topics.md)). `pnpm dev` doesn't write them, so try those pages with `pnpm preview:api`.
+
+The build stops when a page about something to solve gives its answer away. For a Problem that's the name of its pattern, a search term, or anything from the solution, the approach or the hints. `incidentPages.ts`, `reviewPages.ts` and `labPages.ts` list what it is for the others. If a page can't do without a word, such as the name of the function to write, allow it for that address in `tools/pages/neededWords.ts` (ADRs [0048](docs/adr/0048-a-problems-page-starts-with-the-task.md), [0049](docs/adr/0049-incidents-and-code-reviews-have-pages.md) and [0050](docs/adr/0050-labs-have-pages.md)).
+
+The other pages are behind `#/`. `web/public/_redirects` leads plain addresses such as `/problems` to them, so add a line there for a new section. Any other address answers 404 with `404.html`, which the same build step writes ([ADR 0046](docs/adr/0046-plain-addresses-and-real-404s.md)).
 
 `pnpm build` fails when the home page's download goes over its budget. [docs/performance.md](docs/performance.md) has the numbers.
 
@@ -155,7 +170,7 @@ To write one, see [0009](docs/adr/0009-codebase-rounds-in-the-workbench.md) for 
 
 ## Production incidents
 
-An incident starts from an alert instead of a bug report. The player gets logs, database rows, recent deploys and several code files, finds the line that caused it, picks a fix, and says what they'd change so it doesn't happen again. The easiest one, and a good first look, is at `#/incidents/members-only-pool`.
+An incident starts from an alert instead of a bug report. The player gets logs, database rows, recent deploys and several code files, finds the line that caused it, picks a fix, and says what they'd change so it doesn't happen again. The easiest one, and a good first look, is at `/incidents/members-only-pool`.
 
 Each incident lives in `incidents/<id>/`:
 
@@ -199,9 +214,9 @@ Each one lives in `reviews/<id>/`. Every folder holds only the files it changes,
 
 ## Blueprints
 
-A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening, morning or afternoon against it in their browser. There are three: a ticket sale at `#/blueprints/ticket-sale`, a link shortener at `#/blueprints/short-links` and order confirmations at `#/blueprints/order-confirmations`. `#/labs` leads to all of them. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
+A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening, morning or afternoon against it in their browser. There are three: a ticket sale at `/labs/ticket-sale`, a link shortener at `/labs/short-links` and order confirmations at `/labs/order-confirmations`. `#/labs` leads to all of them. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
 
-The shared simulation is in `web/src/blueprints/engine/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. The page every Blueprint shares is in `web/src/blueprints/lab/`: the steps, the replay, the charts and the list of runs. Each Blueprint has a folder of its own with its model, targets and wording, and describes itself to that page with a `Lab` (see `ticketSaleLab.ts`). `designs.test.ts` there proves that the first design fails, that different good designs pass both rushes, and that each weak choice misses the target it should. Run it after changing any number in the model, and raise `modelVersion` in its `sessionFormat.ts` if designs now get other results ([ADR 0024](docs/adr/0024-a-lab-keeps-every-run-as-a-design.md)).
+The shared simulation is in `web/src/blueprints/engine/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. The page every Blueprint shares is in `web/src/blueprints/lab/`: the steps, the replay, the charts and the list of runs. Each Blueprint has a folder of its own with its model, targets and wording, and describes itself to that page with a `Lab` (see `ticketSaleLab.ts`). `designs.test.ts` there proves that the first design fails, that different good designs pass both rushes, and that each weak choice misses the target it should. Run it after changing any number in the model, and raise `modelVersion` in its `sessionFormat.ts` if designs now get other results ([ADR 0024](docs/adr/0024-a-lab-keeps-every-run-as-a-design.md)). Add a new Blueprint to `catalog.ts` and to `labs.ts`, which the build writes its page from ([ADR 0050](docs/adr/0050-labs-have-pages.md)).
 
 ## Interview practice
 
@@ -322,7 +337,7 @@ The old code keeps running for a moment after a migration, and comes back if a r
 
 ### Knowing when the live site breaks
 
-`.github/workflows/live-site.yml` checks debuggery.io once an hour and after every release: the home page and its scripts load, the API can read its database, and the page names the commit at the head of `production`. After a release it also runs the browser tests against the site. It tries for ten minutes before it fails, so a slow deploy or one lost request doesn't raise an alarm.
+`.github/workflows/live-site.yml` checks debuggery.io after every release and every few hours in between (it asks for once an hour, and GitHub skips most of those runs): the home page and its scripts load, the API can read its database, and the page names the commit at the head of `production`. After a release it also runs the browser tests against the site. It tries for ten minutes before it fails, so a slow deploy or one lost request doesn't raise an alarm.
 
 A failed run makes GitHub email whoever last changed the workflow's schedule, or after a release, whoever merged it. That needs "Actions" switched on under [notification settings](https://github.com/settings/notifications). The run names what failed. GitHub stops the schedule when a public repo has had no activity for 60 days.
 

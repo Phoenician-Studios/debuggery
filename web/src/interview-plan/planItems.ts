@@ -1,20 +1,22 @@
 import { blueprints } from '../blueprints/catalog.ts';
 import { levels } from '../bug-hunt/catalog.ts';
-import { incidentHref, levelHref, reviewHref } from '../bug-hunt/useHashRoute.ts';
+import {
+  blueprintHref,
+  incidentHref,
+  interviewHref,
+  lessonHref,
+  levelHref,
+  problemHref,
+  reviewHref,
+  topicHref,
+} from '../addresses/hrefs.ts';
 import type { Difficulty } from '../difficulty/difficulty.ts';
 import { topics } from '../dsa/catalog.ts';
-import { topicHref } from '../dsa/dsaRoute.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { questions } from '../interview-practice/catalog.ts';
 import { questionId } from '../interview-practice/question.ts';
 import { interviews } from '../interviews/catalog.ts';
 import { lessons } from '../lessons/catalog.ts';
-import {
-  blueprintHref,
-  interviewHref,
-  lessonHref,
-  problemHref,
-} from '../practice/practiceRoute.ts';
 import { problems } from '../problems/catalog.ts';
 import { reviews } from '../reviews/catalog.ts';
 import type { PlanItem } from './planDays.ts';

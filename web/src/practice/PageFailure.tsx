@@ -1,7 +1,8 @@
-import { currentAddress, homeHref, isHome, universeHref } from '../bug-hunt/useHashRoute.ts';
+import { currentAddress } from '../addresses/currentAddress.ts';
+import { feedbackHref, homeHref, universeHref } from '../addresses/hrefs.ts';
+import { routeAt } from '../addresses/route.ts';
 import { NotLoaded } from '../notLoaded.ts';
 import { useIsOnline } from '../useIsOnline.ts';
-import { feedbackHref, parseFeedbackRoute } from '../visitor-feedback/feedbackRoute.ts';
 import { usePageHeading } from './usePageHeading.ts';
 
 const wording = {
@@ -30,6 +31,7 @@ interface FailureProps {
 function Failure({ heading, reason, isOnline }: FailureProps) {
   const headingRef = usePageHeading();
   const address = currentAddress();
+  const { screen } = routeAt(address);
   return (
     <section className="lost" aria-labelledby="failure-heading">
       <span className="lost__star" aria-hidden="true" />
@@ -44,10 +46,10 @@ function Failure({ heading, reason, isOnline }: FailureProps) {
             Reload
           </button>
         )}
-        {isOnline && !parseFeedbackRoute(address) && (
+        {isOnline && screen !== 'feedback' && (
           <a href={feedbackHref(address)}>Tell us what happened</a>
         )}
-        {isHome(address) ? (
+        {screen === 'home' ? (
           <a href={universeHref}>Go to the map</a>
         ) : (
           <a href={homeHref}>Go to the home page</a>

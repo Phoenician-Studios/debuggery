@@ -3,7 +3,7 @@ import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { lessons } from '../lessons/catalog.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import { findTrack } from '../lessons/tracks.ts';
-import { interviewPracticeHref, lessonHref, problemsHref } from '../practice/practiceRoute.ts';
+import { interviewPracticeHref, lessonHref, problemsHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import { loadSolved } from '../problems/notebook.ts';

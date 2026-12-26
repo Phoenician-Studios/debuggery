@@ -1,0 +1,46 @@
+.account-page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--edge) 4rem;
+}
+
+.account-page h2 {
+  margin: 2.25rem 0 0.5rem;
+  font-size: 1.35rem;
+}
+
+.account-page__player {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.account-page__player p {
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.account-page__player strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 650;
+  font-size: 1.2rem;
+  /* A name can be 39 characters without a space. */
+  overflow-wrap: anywhere;
+}
+
+.account-page__kept dt {
+  font-weight: 650;
+}
+
+.account-page__kept dd {
+  margin: 0.15rem 0 1rem;
+  color: var(--ink-soft);
+}

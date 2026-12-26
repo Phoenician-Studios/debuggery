@@ -15,6 +15,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(n). The result holds a copy of every post, and the Map takes another O(n) beside it.
 - **The follow-up:** Searching the whole list again for every post is O(n²). For 10,000 posts that's 100 million steps. It also calls itself once per level, so a very long chain of replies can overflow the call stack.
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

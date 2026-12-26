@@ -1,5 +1,5 @@
 import { resultText } from '../bug-hunt/progress.ts';
-import { levelHref } from '../bug-hunt/useHashRoute.ts';
+import { levelHref } from '../addresses/hrefs.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { StarGlyph } from '../galaxy/StarGlyph.tsx';
 import { languages } from './filters.ts';

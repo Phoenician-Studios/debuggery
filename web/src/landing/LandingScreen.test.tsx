@@ -5,14 +5,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ticketSale } from '../blueprints/catalog.ts';
 import { firstLevelId, levels } from '../bug-hunt/catalog.ts';
 import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
-import { incidentHref, levelHref, reviewsHref, universeHref } from '../bug-hunt/useHashRoute.ts';
-import { saveChoice } from '../interview-plan/choice.ts';
-import { sections } from '../menu/places.ts';
 import {
   blueprintHref,
+  incidentHref,
   interviewPlanHref,
   interviewPracticeHref,
-} from '../practice/practiceRoute.ts';
+  levelHref,
+  reviewsHref,
+  universeHref,
+} from '../addresses/hrefs.ts';
+import { sections } from '../menu/sections.ts';
+import { saveChoice } from '../interview-plan/choice.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { LandingScreen } from './LandingScreen.tsx';

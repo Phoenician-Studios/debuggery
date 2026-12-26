@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { ListNav } from '../list-nav/ListNav.tsx';
 import { LostScreen } from '../LostScreen.tsx';
-import { problemsHref } from '../practice/practiceRoute.ts';
+import { problemHref, problemsHref } from '../addresses/hrefs.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { StartTypeChecker } from '../typecheck/useTypeErrors.ts';
-import { findProblem } from './catalog.ts';
+import { findProblem, problems } from './catalog.ts';
+import { loadSolved } from './notebook.ts';
 import { ProblemPage } from './ProblemPage.tsx';
 import '../practice/practice.css';
 
@@ -28,22 +30,31 @@ export default function ProblemSection({
 }: ProblemSectionProps) {
   const [store] = useState(() => givenStore ?? browserStore());
   const problem = findProblem(problemId);
+  const list = { name: 'All problems', href: problemsHref };
   if (!problem) {
-    return (
-      <LostScreen
-        message={`There’s no problem called “${problemId}”.`}
-        nearby={{ name: 'All problems', href: problemsHref }}
-      />
-    );
+    return <LostScreen message={`There’s no problem called “${problemId}”.`} nearby={list} />;
   }
   return (
-    <ProblemPage
-      key={problem.id}
-      problemId={problem.id}
-      store={store}
-      onSolved={onProgress}
-      startRun={startRun}
-      startTypeChecker={startTypeChecker}
-    />
+    <>
+      <ListNav
+        key={`nav-${problem.id}`}
+        list={{
+          ...list,
+          items: problems,
+          hrefOf: problemHref,
+          isDone: (id) => loadSolved(store).includes(id),
+          doneWord: 'Solved',
+        }}
+        currentId={problem.id}
+      />
+      <ProblemPage
+        key={problem.id}
+        problemId={problem.id}
+        store={store}
+        onSolved={onProgress}
+        startRun={startRun}
+        startTypeChecker={startTypeChecker}
+      />
+    </>
   );
 }

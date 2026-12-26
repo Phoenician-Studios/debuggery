@@ -1,6 +1,6 @@
 import { newsFeedSummary } from '../../interviews/catalog.ts';
 import { PartHeading } from '../../parts/PartHeading.tsx';
-import { interviewHref, lessonHref } from '../../practice/practiceRoute.ts';
+import { interviewHref, lessonHref } from '../../addresses/hrefs.ts';
 
 /** Shown once a design survives both nights. */
 export function Walkthrough() {

@@ -1,56 +1,12 @@
 import { expect, type Page } from '@playwright/test';
 import { expectNoAxeViolations, test } from './site.ts';
+import { holdScripts, layout, scripts, stylesAndFonts } from './takingOver.ts';
 
 const lesson = '/lessons/java-arrays';
-const scripts = '**/assets/*.js';
 
 const markAsRead = (page: Page) => page.getByRole('button', { name: 'Mark as read' });
 
 const sectionList = (page: Page) => page.getByRole('navigation', { name: 'On this page' });
-
-/**
- * Where each part of the page is, to compare before and after the app takes over. The list of
- * sections is left out, because on a wide screen it only appears then, in the empty margin. So is
- * what's inside an editor, which isn't the code that was there to read.
- */
-function layout(page: Page) {
-  return page.evaluate(() =>
-    [...document.querySelectorAll('header, h1, h2, p, pre, li, .button, .editor-place, footer')]
-      .filter(
-        (element) =>
-          !element.closest('.contents') && !element.parentElement?.closest('.editor-place'),
-      )
-      // The ways to sign in are in a menu that's closed, so they're nowhere on the page yet.
-      .filter((element) => element.checkVisibility())
-      .map((element) => {
-        const { x, y, width, height } = element.getBoundingClientRect();
-        const isEditor = element.matches('.editor-place');
-        const text = isEditor ? 'editor' : element.textContent.trim().slice(0, 30);
-        return [text, ...[x, y + scrollY, width, height].map(Math.round)].join(' ');
-      }),
-  );
-}
-
-/** Waits for the files that change how the page looks, whether the app is there or not. */
-async function stylesAndFonts(page: Page): Promise<void> {
-  await page.waitForFunction(() =>
-    [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')].every(
-      ({ sheet }) => sheet !== null,
-    ),
-  );
-  await page.evaluate(() => Promise.all([...document.fonts].map((font) => font.load())));
-}
-
-/** Keeps the scripts back until the test lets them go, as a slow connection would. */
-async function holdScripts(page: Page): Promise<() => void> {
-  let release: (() => void) | undefined;
-  const released = new Promise((resolve) => (release = () => resolve(undefined)));
-  await page.route(scripts, async (route) => {
-    await released;
-    await route.continue();
-  });
-  return () => release?.();
-}
 
 // The second one has a drawing and an experiment, and the third has editors that
 // guess their height wrong until they're scrolled into view.
@@ -189,19 +145,33 @@ test('sends an old link on to the lesson', async ({ page }) => {
   await expect(page).toHaveURL(/\/#\/bugs$/);
 });
 
-test('tells search engines about the lessons and nothing else', async ({ page, request }) => {
+test('tells search engines about every page with an address of its own', async ({
+  page,
+  request,
+}) => {
   const sitemap = await (await request.get('/sitemap.xml')).text();
   const urls = [...sitemap.matchAll(/<loc>(.+?)<\/loc>/g)].map(([, url = '']) => url);
   expect(urls).toContain(`https://debuggery.io${lesson}`);
+  expect(urls).toContain('https://debuggery.io/dsa/hash-map');
+  expect(urls).toContain('https://debuggery.io/big-o/memory');
+  expect(urls).toContain('https://debuggery.io/problems/connect-once');
+  expect(urls).toContain('https://debuggery.io/incidents/charged-twice');
+  expect(urls).toContain('https://debuggery.io/reviews/renew-a-loan');
+  expect(urls).toContain('https://debuggery.io/labs/ticket-sale');
+  const titles = new Set<string | undefined>();
   for (const url of urls.filter((each) => !each.endsWith('/'))) {
     const response = await request.get(new URL(url).pathname, { maxRedirects: 0 });
     expect(response.status(), url).toBe(200);
-    expect(await response.text()).toContain(`<link rel="canonical" href="${url}" />`);
+    const html = await response.text();
+    expect(html).toContain(`<link rel="canonical" href="${url}" />`);
+    titles.add(/<title>(.+?)<\/title>/.exec(html)?.[1]);
+    expect(html, url).toMatch(/<meta name="description" content=".+"/);
   }
+  expect(titles.size).toBe(urls.length - 1);
 
-  await page.goto(`${lesson}-and-more`);
-  await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible();
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  const missing = await page.goto(`${lesson}-and-more`);
+  expect(missing?.status()).toBe(404);
+  await expect(page.getByText('There’s no lesson called “java-arrays-and-more”.')).toBeVisible();
 });
 
 test('changes and runs an example on the lesson’s own page', async ({ page }) => {

@@ -15,6 +15,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(V) for the Maps, the result and the calls that are still open. In a long chain of tasks, there can be V open calls.
 - **The follow-up:** Use Kahn's algorithm in rounds. All tasks that wait for nothing can be done together. Take them out, and the ones that now wait for nothing are the next group.
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

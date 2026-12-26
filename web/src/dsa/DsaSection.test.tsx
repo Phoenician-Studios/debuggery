@@ -12,14 +12,14 @@ import {
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
-import { currentAddress, useAddress } from '../bug-hunt/useHashRoute.ts';
+import { currentAddress, useAddress } from '../addresses/currentAddress.ts';
+import { routeAt } from '../addresses/route.ts';
 import { loadMarks } from '../interview-practice/selfMarks.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { runInPlace } from '../runner/runInPlace.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { topics } from './catalog.ts';
 import DsaSection from './DsaSection.tsx';
-import { parseDsaRoute } from './dsaRoute.ts';
 
 // The page loads the editor and draws several of them, which takes a busy machine a while.
 configure({ asyncUtilTimeout: 5_000 });
@@ -27,10 +27,10 @@ vi.setConfig({ testTimeout: 20_000 });
 
 /** The section as the site shows it, following the address. */
 function Section({ store }: { store: KeyValueStore }) {
-  const route = parseDsaRoute(useAddress());
+  const route = routeAt(useAddress());
   return (
     <LoadBoundary>
-      {route && (
+      {(route.screen === 'topics' || route.screen === 'topic') && (
         <DsaSection
           route={route}
           store={store}
@@ -77,7 +77,7 @@ describe('the list', () => {
       screen.getByRole('heading', { name: 'Data structures and algorithms in Java' }),
     ).toBeInTheDocument();
     const stacks = () => screen.getByRole('link', { name: /^Stacks/ });
-    expect(stacks()).toHaveAttribute('href', '/#/dsa/stack/java');
+    expect(stacks()).toHaveAttribute('href', '/dsa/stack#java');
 
     await userEvent.click(screen.getByRole('radio', { name: /^Python/ }));
     expect(currentAddress()).toBe('/#/dsa/python');
@@ -88,7 +88,7 @@ describe('the list', () => {
     expect(screen.getByRole('heading', { name: 'Big O in TypeScript' })).toHaveFocus();
     const links = screen.getAllByRole('link', { name: / min$/ });
     expect(links.map((link) => link.getAttribute('href'))).toEqual(
-      topics.filter(({ kind }) => kind === 'cost').map(({ id }) => `/#/big-o/${id}/typescript`),
+      topics.filter(({ kind }) => kind === 'cost').map(({ id }) => `/big-o/${id}#typescript`),
     );
     await expectNoAxeViolations(container);
   });
@@ -96,7 +96,7 @@ describe('the list', () => {
 
 describe('a topic', () => {
   it('says it is loading, then opens in TypeScript', async () => {
-    goStraightTo('/#/dsa/stack');
+    goStraightTo('/dsa/stack');
     const { container } = render(<Section store={inMemoryStore()} />);
     expect(screen.getByText('Loading…')).toBeInTheDocument();
     await expectNoAxeViolations(container);
@@ -109,19 +109,15 @@ describe('a topic', () => {
   });
 
   it('leads back to the list in the language it is in', async () => {
-    await open('/#/dsa/java');
-    await userEvent.click(screen.getByRole('link', { name: /^Tries/ }));
-    await userEvent.click(
-      await screen.findByRole('link', { name: '← Data structures and algorithms' }),
-    );
+    await open('/dsa/trie#java');
     expect(
-      await screen.findByRole('heading', { name: 'Data structures and algorithms in Java' }),
-    ).toBeInTheDocument();
+      await screen.findByRole('link', { name: '← Data structures and algorithms' }),
+    ).toHaveAttribute('href', '/#/dsa/java');
   });
 
   it('switches language, changes the address and remembers the choice', async () => {
     const store = inMemoryStore();
-    const { container } = await open('/#/dsa/stack', store);
+    const { container } = await open('/dsa/stack', store);
     await codeNamed('Linked nodes, in TypeScript');
 
     await chooseLanguage(/Java/);
@@ -129,30 +125,30 @@ describe('a topic', () => {
     expect(within(java).getByRole('group')).toHaveTextContent('record Node<T>');
     expect(within(java).queryByRole('button', { name: 'Run it' })).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'In Java 27' })).toBeInTheDocument();
-    expect(currentAddress()).toBe('/#/dsa/stack/java');
+    expect(currentAddress()).toBe('/dsa/stack#java');
     expect(screen.getByRole('link', { name: /^Next: / })).toHaveAttribute(
       'href',
-      '/#/dsa/queue/java',
+      '/dsa/queue#java',
     );
     await expectNoAxeViolations(container);
 
     cleanup();
-    await open('/#/dsa/queue', store);
+    await open('/dsa/queue', store);
     expect(await screen.findByRole('radio', { name: /Java/ })).toBeChecked();
   });
 
   it('opens in the language of the address, whatever was used last', async () => {
     const store = inMemoryStore();
-    await open('/#/dsa/stack/java', store);
+    await open('/dsa/stack#java', store);
     await screen.findByRole('radio', { name: /Java/ });
     await chooseLanguage(/Java/);
     cleanup();
-    await open('/#/dsa/stack/python', store);
+    await open('/dsa/stack#python', store);
     expect(await screen.findByRole('radio', { name: /Python/ })).toBeChecked();
   });
 
   it('runs a TypeScript example', async () => {
-    await open('/#/dsa/queue/typescript');
+    await open('/dsa/queue#typescript');
     const example = await codeNamed('Two stacks, in TypeScript');
     await userEvent.click(within(example).getByRole('button', { name: 'Run it' }));
     expect(await within(example).findByText('Your run prints')).toBeInTheDocument();
@@ -162,15 +158,15 @@ describe('a topic', () => {
   });
 
   it('points from its costs to Big O', async () => {
-    await open('/#/dsa/stack');
+    await open('/dsa/stack');
     expect(await screen.findByRole('link', { name: 'Start with Big O' })).toHaveAttribute(
       'href',
-      '/#/big-o/reading-big-o',
+      '/big-o/reading-big-o',
     );
   });
 
   it('jumps to a section from the contents', async () => {
-    await open('/#/dsa/stack');
+    await open('/dsa/stack');
     Element.prototype.scrollIntoView = vi.fn();
     await userEvent.click(await screen.findByRole('button', { name: 'What it costs' }));
     expect(screen.getByRole('heading', { name: 'What it costs' })).toHaveFocus();
@@ -178,7 +174,7 @@ describe('a topic', () => {
 
   it('ends with the question an interviewer might ask, and keeps how the answer went', async () => {
     const store = inMemoryStore();
-    const { container } = await open('/#/dsa/stack', store);
+    const { container } = await open('/dsa/stack', store);
     Element.prototype.scrollIntoView = vi.fn();
     await userEvent.click(await screen.findByRole('button', { name: 'Explain it' }));
     expect(screen.getByRole('heading', { name: 'Explain it' })).toHaveFocus();
@@ -190,13 +186,13 @@ describe('a topic', () => {
   });
 
   it('leaves the question out for a topic without one', async () => {
-    await open('/#/big-o/memory');
+    await open('/big-o/memory');
     expect(await screen.findByRole('heading', { name: 'Two examples' })).toBeInTheDocument();
     expect(screen.queryByText('Explain it')).not.toBeInTheDocument();
   });
 
   it('says so when there is no such topic', async () => {
-    const { container } = await open('/#/dsa/pancake');
+    const { container } = await open('/dsa/pancake');
     expect(screen.getByText(/no page called “pancake”/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
@@ -224,7 +220,7 @@ describe('a topic', () => {
 
 describe('a page about costs', () => {
   it('has examples instead of a cost table, and leads back to Big O', async () => {
-    const { container } = await open('/#/big-o/memory');
+    const { container } = await open('/big-o/memory');
     expect(await screen.findByRole('heading', { name: 'Two examples' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'What it costs' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: '← Big O' })).toHaveAttribute(
@@ -235,7 +231,7 @@ describe('a page about costs', () => {
   });
 
   it('redraws the growth chart for the chosen input size', async () => {
-    const { container } = await open('/#/big-o/common-costs');
+    const { container } = await open('/big-o/common-costs');
     const slider = await screen.findByRole('slider', { name: 'Input size' });
     const steps = within(screen.getByRole('region', { name: 'Steps for each cost' }));
     const everyPair = () => steps.getByRole('row', { name: /Compare every pair/ });

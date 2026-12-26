@@ -11,8 +11,7 @@ import { BugAndFix } from './BugAndFix.tsx';
 import { costsOf, currentScore, type RoundState } from './round.ts';
 import { chargesFor, scoringRules, type RoundCosts } from './scoring.ts';
 import { buildShareText, resultLine } from './shareText.ts';
-import { galaxyHref, levelHref } from './useHashRoute.ts';
-import { feedbackHref } from '../visitor-feedback/feedbackRoute.ts';
+import { feedbackHref, galaxyHref, levelHref } from '../addresses/hrefs.ts';
 
 interface SolvedPanelProps {
   level: Recording;

@@ -8,7 +8,28 @@
       content="Practice debugging real code, investigating production incidents and designing systems, for your job or your next interview. Free, with no account needed."
     />
     <title>Debuggery</title>
+    <!-- What a link to the site looks like in a chat or a post. Lessons put in their own words, and keep the picture. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Debuggery" />
+    <meta property="og:title" content="Debuggery: think like an engineer" />
+    <meta
+      property="og:description"
+      content="Practice debugging real code, investigating production incidents and designing systems. Free, with no account needed."
+    />
+    <meta property="og:url" content="https://debuggery.io/" />
+    <meta property="og:image" content="https://debuggery.io/social-card.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="Debuggery. Think like an engineer. Beside it, a short function with a bug to find."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b0d17" />
+    <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <style>
       /* Going to a lesson loads a new page, which fades in. Chrome looks for this before a stylesheet
          of its own has been read, and gives up on the fade without it. */
@@ -35,14 +56,14 @@
             return undefined;
           }
         };
-        // A lesson's text is in the page already, so it stays, and only the end of the tries is news.
-        const lesson = () => document.querySelector('#root[data-lesson] main');
-        const say = (text) => {
+        // Text that the build wrote is there already, so it stays, and only the end of the tries is news.
+        const text = () => document.querySelector('#root[data-page] main');
+        const say = (message) => {
           const notice = document.createElement('p');
           notice.className = 'notice';
           notice.setAttribute('role', 'status');
-          notice.textContent = text;
-          if (lesson()) lesson().prepend(notice);
+          notice.textContent = message;
+          if (text()) text().prepend(notice);
           else document.getElementById('root').append(notice);
         };
         const onMissing = (event) => {
@@ -53,18 +74,27 @@
           const wait = nextWait();
           if (wait === undefined) {
             say(
-              lesson()
+              text()
                 ? 'Part of this page didn’t load. You can still read it. Reload the page to get the rest.'
                 : 'Debuggery didn’t load. Check your connection, then reload the page.',
             );
           } else {
-            if (!lesson()) say('Still loading…');
+            if (!text()) say('Still loading…');
             setTimeout(() => location.reload(), wait);
           }
         };
         // A file that didn't arrive only tells its own element, on the way down.
         addEventListener('error', onMissing, true);
       })();
+
+      // How wide this browser left the column with what there is to solve. The build can't know that,
+      // so without this the text would move when the app arrives. Workspace.tsx takes it from there.
+      try {
+        const width = Number(localStorage.getItem('debuggery.workspace.brief-width'));
+        if (width) document.documentElement.style.setProperty('--brief-width', `${width}rem`);
+      } catch {
+        // Without storage, it has the usual width.
+      }
     </script>
   </head>
   <body>

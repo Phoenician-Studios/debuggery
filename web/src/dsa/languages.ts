@@ -20,6 +20,9 @@ const languageList = {
 
 export type LanguageId = keyof typeof languageList;
 
+/** For somebody who hasn't chosen one. It's the one that runs on the page. */
+export const defaultLanguage: LanguageId = 'typescript';
+
 export const languageIds = Object.keys(languageList) as LanguageId[];
 export const languageIdSchema = z.enum(languageIds);
 

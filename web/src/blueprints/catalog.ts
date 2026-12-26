@@ -28,5 +28,8 @@ export const orderConfirmations: BlueprintSummary = {
   minutes: 25,
 };
 
+/** Says what a page is about in a tab or a search result, after its own title. */
+export const pageKind = 'System design lab';
+
 /** In the order to play them. */
 export const blueprints: readonly BlueprintSummary[] = [ticketSale, shortLinks, orderConfirmations];

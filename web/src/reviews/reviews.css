@@ -38,6 +38,32 @@
   flex-basis: 1.5rem;
 }
 
+.review-line {
+  position: relative;
+}
+
+.review-line__select {
+  position: absolute;
+  inset: 0;
+  scroll-margin-bottom: 14rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.review-line__select:focus-visible {
+  outline-offset: -3px;
+}
+
+/* `:where` lets the color of an added or removed line count for more. */
+.review-line:where(
+  :not(.code-line--selected):has(.review-line__select:is(:hover, :focus-visible))
+) {
+  background: var(--panel-raised);
+  box-shadow: inset 3px 0 var(--accent);
+}
+
 .review-line[data-kind='added'] {
   background: var(--good-shade);
 }

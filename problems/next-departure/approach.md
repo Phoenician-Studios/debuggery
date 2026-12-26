@@ -17,6 +17,6 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 - **Space:** O(1). There are three numbers, however long the list is.
 - **The follow-up:** Then you have to look at every departure, which is O(n). Sorting first costs O(n log n), so it only pays off if you search the same timetable many times.
 
-New to costs like these? [Start with Big O](#/big-o/reading-big-o).
+New to costs like these? [Start with Big O](/big-o/reading-big-o).
 
 </details>

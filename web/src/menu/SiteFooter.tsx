@@ -1,20 +1,34 @@
-import { privacyHref } from '../bug-hunt/useHashRoute.ts';
-import { interviewPlanHref } from '../practice/practiceRoute.ts';
-import { feedbackHref } from '../visitor-feedback/feedbackRoute.ts';
-import { shapeOf } from './places.ts';
+import {
+  feedbackHref,
+  interviewPlanHref,
+  interviewPracticeHref,
+  privacyHref,
+  problemsHref,
+  reviewsHref,
+  topicsHref,
+} from '../addresses/hrefs.ts';
+import { placeOf } from '../addresses/place.ts';
+import { routeAt } from '../addresses/route.ts';
+import { sections } from './sections.ts';
 
 interface SiteFooterProps {
   address: string;
+  /** The map or the list, whichever the player used last. */
+  bugHuntHref: string;
   /** The player has an interview plan to go back to. */
   hasPlan: boolean;
 }
 
+type FooterLink = readonly [name: string, href: string];
+
+const [bugHunt, incidents, labs, learn, progress] = sections;
+
 /**
- * The links at the end of a page. The map has its own. A workspace keeps to the work, except for the
- * way back to the plan it was opened from.
+ * The end of a page, with a link to every section. The map does without. A workspace keeps to the
+ * work, except for the way back to the plan it was opened from.
  */
-export function SiteFooter({ address, hasPlan }: SiteFooterProps) {
-  const shape = shapeOf(address);
+export function SiteFooter({ address, bugHuntHref, hasPlan }: SiteFooterProps) {
+  const { shape } = placeOf(routeAt(address));
   const isWorkspace = shape === 'workspace';
   const leadsToPlan = hasPlan && address !== interviewPlanHref;
   if (shape === 'map' || (isWorkspace && !leadsToPlan)) return null;
@@ -26,11 +40,56 @@ export function SiteFooter({ address, hasPlan }: SiteFooterProps) {
         </a>
       )}
       {!isWorkspace && (
-        <nav className="site-footer__links" aria-label="About this site">
-          <a href={feedbackHref(address)}>Feedback</a>
-          <a href={privacyHref}>Privacy</a>
-        </nav>
+        <div className="site-footer__site">
+          <div>
+            <p className="site-footer__name">Debuggery</p>
+            <p>Practice for reading, debugging, designing and reviewing code.</p>
+          </div>
+          <nav aria-label="Footer">
+            <LinkGroup
+              title="Practice"
+              links={[
+                [bugHunt.name, bugHuntHref],
+                [incidents.name, incidents.href],
+                ['Code review', reviewsHref],
+                [labs.name, labs.href],
+                ['Problems', problemsHref],
+              ]}
+            />
+            <LinkGroup
+              title={learn.name}
+              links={[
+                ['Lessons', learn.href],
+                ['Data structures and algorithms', topicsHref('dsa')],
+                ['Interview practice', interviewPracticeHref],
+              ]}
+            />
+            <LinkGroup
+              title="More"
+              links={[
+                [progress.name, progress.href],
+                ['Feedback', feedbackHref(address)],
+                ['Privacy', privacyHref],
+              ]}
+            />
+          </nav>
+        </div>
       )}
     </footer>
+  );
+}
+
+function LinkGroup({ title, links }: { title: string; links: readonly FooterLink[] }) {
+  return (
+    <div>
+      <h2>{title}</h2>
+      <ul>
+        {links.map(([name, href]) => (
+          <li key={name}>
+            <a href={href}>{name}</a>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

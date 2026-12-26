@@ -1,22 +1,26 @@
 import { depthNames } from '../learn/depthNames.ts';
-import { learnHref } from '../practice/practiceRoute.ts';
+import { learnHref, topicHref, topicsHref } from '../addresses/hrefs.ts';
+import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { topics } from './catalog.ts';
-import { topicHref } from './dsaRoute.ts';
 import { findLanguage, type LanguageId } from './languages.ts';
 import { LanguageSwitch } from './LanguageSwitch.tsx';
 import type { TopicSubject } from './subjects.ts';
 import type { TopicKind } from './topic.ts';
+import { useLanguageChoice } from './useLanguageChoice.ts';
 
 interface TopicsScreenProps {
   subject: TopicSubject;
-  /** The language its pages open in. */
-  language: LanguageId;
-  onLanguageChange: (language: LanguageId) => void;
+  /** The one the address names. Without it, the list opens in the one the reader chose last. */
+  language: LanguageId | undefined;
+  store: KeyValueStore;
 }
 
-export function TopicsScreen({ subject, language, onLanguageChange }: TopicsScreenProps) {
+export function TopicsScreen({ subject, language: namedLanguage, store }: TopicsScreenProps) {
   const headingRef = usePageHeading();
+  const [language, chooseLanguage] = useLanguageChoice(store, namedLanguage, (chosen) =>
+    topicsHref(subject.id, chosen),
+  );
   return (
     <div className="practice-list">
       <a className="back-link" href={learnHref}>
@@ -26,7 +30,7 @@ export function TopicsScreen({ subject, language, onLanguageChange }: TopicsScre
         {subject.title} in {findLanguage(language).name}
       </h1>
       <p>{subject.about}</p>
-      <LanguageSwitch language={language} onChange={onLanguageChange} />
+      <LanguageSwitch language={language} onChange={chooseLanguage} />
       {subject.groups.map(({ kind, title }) => (
         <section key={kind} aria-labelledby={`topics-${kind}`}>
           <h2 id={`topics-${kind}`}>{title}</h2>

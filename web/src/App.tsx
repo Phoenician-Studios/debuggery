@@ -1,31 +1,25 @@
-import { lazy, Suspense, useEffect, useReducer, useState } from 'react';
+import { lazy, Suspense, useEffect, useReducer, useState, type JSX } from 'react';
+import { SignInProvider } from './account/SignInProvider.tsx';
 import { loadChoice } from './interview-plan/choice.ts';
 import { FallbackBoundary } from './bug-hunt/FallbackBoundary.tsx';
 import { browserStore, type ClearableStore } from './bug-hunt/progress.ts';
-import {
-  incidentsHref,
-  isHome,
-  privacyHref,
-  reviewsHref,
-  universeHref,
-  useAddress,
-} from './bug-hunt/useHashRoute.ts';
+import { useAddress } from './addresses/currentAddress.ts';
+import { universeHref } from './addresses/hrefs.ts';
+import { placeOf } from './addresses/place.ts';
+import { movedTo, routeAt, type Route } from './addresses/route.ts';
 import type { BuiltPage } from './builtPage.ts';
-import { parseDsaRoute } from './dsa/dsaRoute.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
-import { loadLastView, saveLastView, viewAt, viewHrefs } from './level-list/lastView.ts';
+import { loadLastView, saveLastView, viewOf, viewHrefs } from './level-list/lastView.ts';
 import { Loading } from './Loading.tsx';
 import { loadPageFile } from './loadPageFile.ts';
-import { progressHref, shapeOf } from './menu/places.ts';
 import { PlainHeader } from './menu/PlainHeader.tsx';
 import { SiteFooter } from './menu/SiteFooter.tsx';
 import { SiteHeader } from './menu/SiteHeader.tsx';
+import { LostScreen } from './LostScreen.tsx';
 import { MovedPage } from './MovedPage.tsx';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
-import { labsHref, lessonHref, parsePracticeRoute } from './practice/practiceRoute.ts';
 import { useAccount, type Account } from './progress-sync/useAccount.ts';
 import { useIsTakenOver } from './useIsTakenOver.ts';
-import { parseFeedbackRoute } from './visitor-feedback/feedbackRoute.ts';
 
 const loadBugHunt = () => import('./bug-hunt/BugHunt.tsx');
 const BugHunt = lazy(() =>
@@ -63,12 +57,21 @@ const LearnSection = lazy(() => loadPageFile('learn', () => import('./learn/Lear
 const IncidentsScreen = lazy(() =>
   loadPageFile('incidents', () => import('./incidents/IncidentsScreen.tsx')),
 );
+const IncidentSection = lazy(() =>
+  loadPageFile('incident', () => import('./incidents/IncidentSection.tsx')),
+);
 const ReviewsScreen = lazy(() =>
   loadPageFile('reviews', () => import('./reviews/ReviewsScreen.tsx')),
+);
+const ReviewSection = lazy(() =>
+  loadPageFile('review', () => import('./reviews/ReviewSection.tsx')),
 );
 const LabsScreen = lazy(() => loadPageFile('labs', () => import('./blueprints/LabsScreen.tsx')));
 const ProgressScreen = lazy(() =>
   loadPageFile('progress', () => import('./progress/ProgressScreen.tsx')),
+);
+const AccountScreen = lazy(() =>
+  loadPageFile('account', () => import('./account/AccountScreen.tsx')),
 );
 const PrivacyScreen = lazy(() =>
   loadPageFile('privacy', () => import('./privacy/PrivacyScreen.tsx')),
@@ -96,11 +99,13 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
   const account = useAccount(store);
   const isTakenOver = useIsTakenOver();
   const [lastView, setLastView] = useState(() => loadLastView(store));
-  const view = viewAt(address) ?? lastView;
+  const route = routeAt(address);
+  const view = viewOf(route) ?? lastView;
   if (view !== lastView) setLastView(view);
   useEffect(() => saveLastView(store, lastView), [store, lastView]);
-  const isLanding = isHome(address);
+  const isLanding = route.screen === 'home';
   const hasPlan = isTakenOver && loadChoice(store) !== null;
+  const bugHuntHref = isTakenOver ? viewHrefs[lastView] : universeHref;
   // A reset takes the plan away, and the header has to notice.
   const [, showPlanAgain] = useReducer((resets: number) => resets + 1, 0);
   const reset = () => {
@@ -114,69 +119,88 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
   }, [isLanding]);
 
   return (
-    <>
+    <SignInProvider address={address} session={account.session} store={store}>
       <FallbackBoundary fallback={<PlainHeader />}>
         <SiteHeader
           address={address}
-          bugHuntHref={isTakenOver ? viewHrefs[lastView] : universeHref}
+          bugHuntHref={bugHuntHref}
           account={account}
           hasPlan={hasPlan}
         />
       </FallbackBoundary>
       <main>
         <LoadBoundary page={address}>
-          <Suspense fallback={<Loading shape={shapeOf(address)} />}>
-            {address === builtPage?.address ? (
-              builtPage.render(store)
+          <Suspense fallback={<Loading shape={placeOf(route).shape} />}>
+            {builtPage && address.split('#')[0] === builtPage.address ? (
+              builtPage.render({ store, route, onProgress: account.save })
             ) : (
-              <Page address={address} store={store} account={{ ...account, reset }} />
+              <Page route={route} address={address} store={store} account={{ ...account, reset }} />
             )}
           </Suspense>
         </LoadBoundary>
       </main>
       <FallbackBoundary fallback={null}>
-        <SiteFooter address={address} hasPlan={hasPlan} />
+        <SiteFooter address={address} bugHuntHref={bugHuntHref} hasPlan={hasPlan} />
       </FallbackBoundary>
-    </>
+    </SignInProvider>
   );
 }
 
 interface PageProps {
+  route: Route;
   address: string;
   store: ClearableStore;
   account: Account;
 }
 
-/** The page at an address. Bug Hunt gets the ones nobody else claims, and says so when it's lost. */
-function Page({ address, store, account }: PageProps) {
-  if (isHome(address)) return <LandingScreen store={store} />;
-  if (address === incidentsHref) return <IncidentsScreen store={store} />;
-  if (address === reviewsHref) return <ReviewsScreen store={store} />;
-  if (address === labsHref) return <LabsScreen store={store} />;
-  if (address === progressHref) return <ProgressScreen store={store} account={account} />;
-  if (address === privacyHref) return <PrivacyScreen account={account} />;
+/** The page a route leads to. A kind of page that's missing here is a type error. */
+function Page({ route, address, store, account }: PageProps): JSX.Element {
+  const now = movedTo(address);
+  if (now) return <MovedPage to={now} />;
 
-  const feedbackRoute = parseFeedbackRoute(address);
-  if (feedbackRoute) return <FeedbackScreen key={address} page={feedbackRoute.page} />;
-
-  const dsaRoute = parseDsaRoute(address);
-  if (dsaRoute) return <DsaSection route={dsaRoute} store={store} />;
-
-  const route = parsePracticeRoute(address);
-  switch (route?.screen) {
+  switch (route.screen) {
+    case 'home':
+      return <LandingScreen store={store} />;
+    case 'map':
+    case 'list':
+    case 'level':
+    case 'admin':
+      return (
+        <BugHunt
+          route={route}
+          store={store}
+          storeVersion={account.storeVersion}
+          onProgress={account.save}
+          onReset={account.reset}
+        />
+      );
+    case 'incidents':
+      return <IncidentsScreen store={store} />;
+    case 'incident':
+      return (
+        <IncidentSection incidentId={route.incidentId} store={store} onProgress={account.save} />
+      );
+    case 'reviews':
+      return <ReviewsScreen store={store} />;
+    case 'review':
+      return <ReviewSection reviewId={route.reviewId} store={store} onProgress={account.save} />;
+    case 'labs':
+      return <LabsScreen store={store} />;
+    case 'blueprint':
+      return <BlueprintSection blueprintId={route.blueprintId} store={store} />;
     case 'learn':
       return <LearnSection store={store} />;
     case 'track':
       return <LearnSection store={store} track={route.track} stage={route.stage} />;
     case 'lesson':
-      if (address.startsWith('/#')) return <MovedPage to={lessonHref(route.lessonId)} />;
       return <LessonSection lessonId={route.lessonId} store={store} />;
+    case 'topics':
+    case 'topic':
+      return <DsaSection route={route} store={store} />;
     case 'problems':
       return <ProblemsScreen store={store} />;
     case 'problem':
       return <ProblemSection problemId={route.problemId} store={store} onProgress={account.save} />;
-    case 'blueprint':
-      return <BlueprintSection blueprintId={route.blueprintId} store={store} />;
     case 'interview-practice':
       return <InterviewPracticeSection store={store} />;
     case 'interview-plan':
@@ -191,14 +215,15 @@ function Page({ address, store, account }: PageProps) {
       );
     case 'interview':
       return <InterviewSection interviewId={route.interviewId} store={store} />;
-    case undefined:
-      return (
-        <BugHunt
-          store={store}
-          storeVersion={account.storeVersion}
-          onProgress={account.save}
-          onReset={account.reset}
-        />
-      );
+    case 'progress':
+      return <ProgressScreen store={store} account={account} />;
+    case 'account':
+      return <AccountScreen account={account} />;
+    case 'privacy':
+      return <PrivacyScreen />;
+    case 'feedback':
+      return <FeedbackScreen key={address} page={route.page} />;
+    case 'lost':
+      return <LostScreen />;
   }
 }

@@ -1,14 +1,14 @@
 import { resultText, type BestScores, type ClearableStore } from '../bug-hunt/progress.ts';
 import {
+  feedbackHref,
   galaxyHref,
   incidentHref,
-  reviewsHref,
   levelHref,
   privacyHref,
+  reviewsHref,
   universeHref,
-} from '../bug-hunt/useHashRoute.ts';
+} from '../addresses/hrefs.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
-import { feedbackHref } from '../visitor-feedback/feedbackRoute.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { SignalGlyph } from '../incidents/SignalGlyph.tsx';
 import { ViewSwitch } from '../level-list/ViewSwitch.tsx';

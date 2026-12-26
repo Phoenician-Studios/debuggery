@@ -5,12 +5,8 @@ import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 import { App } from '../App.tsx';
 import { levels } from '../bug-hunt/catalog.ts';
 import { persistBestScores } from '../bug-hunt/progress.ts';
-import {
-  currentAddress,
-  levelHref,
-  levelListHref,
-  universeHref,
-} from '../bug-hunt/useHashRoute.ts';
+import { currentAddress } from '../addresses/currentAddress.ts';
+import { levelHref, levelListHref, universeHref } from '../addresses/hrefs.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
 import { required } from '../test/required.ts';
@@ -110,9 +106,12 @@ it('leads back from a Level to the same row of the same list', async () => {
   const filtered = '/#/bugs?difficulty=easy';
   goTo(filtered);
   render(<App />);
-  await screen.findByLabelText('Search');
+  await userEvent.click(await screen.findByRole('link', { name: /^Free shipping.*Everything/ }));
   goTo(levelHref('free-shipping-zero'));
-  expect(await screen.findByRole('link', { name: '← All bugs' })).toHaveAttribute('href', filtered);
+  expect(await screen.findByRole('link', { name: '← Filtered bugs' })).toHaveAttribute(
+    'href',
+    filtered,
+  );
   goTo(filtered);
   const link = await screen.findByRole('link', { name: /^Free shipping.*Everything/ });
   await waitFor(() => expect(link).toHaveFocus());
@@ -138,23 +137,40 @@ it('keeps what was just typed when a Level is opened right away', async () => {
   expect(currentAddress()).toBe(levelListHref);
   await user.click(screen.getByRole('link', { name: /^Free shipping.*Everything/ }));
   goTo(levelHref('free-shipping-zero'));
-  expect(await screen.findByRole('link', { name: '← All bugs' })).toHaveAttribute(
+  expect(await screen.findByRole('link', { name: '← Filtered bugs' })).toHaveAttribute(
     'href',
     '/#/bugs?q=shipping',
   );
 });
 
-it('makes the menu open Bug Hunt the way it was last seen', async () => {
+it('goes on to the next bug the filters show, even once this one is solved', async () => {
+  const inJava = levels.filter(({ language }) => language === 'java');
+  const [first, second] = [required(inJava[0], 'a Java Level'), required(inJava[1], 'another')];
+  goTo('/#/bugs?language=java&progress=unsolved');
+  render(<App />);
+  await userEvent.click(await screen.findByRole('link', { name: new RegExp(`^${first.title}`) }));
+  solve(first.id);
+  goTo(levelHref(first.id));
+
+  const next = await screen.findByRole('link', { name: `Next: ${second.title}` });
+  expect(next).toHaveAttribute('href', levelHref(second.id));
+  const place = `1 of ${inJava.length}, show the list`;
+  expect(screen.getByRole('button', { name: place })).toBeInTheDocument();
+});
+
+it('makes the menu and the footer open Bug Hunt the way it was last seen', async () => {
   render(<App />);
   await screen.findByLabelText('Search');
-  const menuLink = () => screen.getByRole('link', { name: 'Bug Hunt' });
-  expect(menuLink()).toHaveAttribute('href', levelListHref);
+  const bugHuntLinks = () =>
+    screen.getAllByRole('link', { name: 'Bug Hunt' }).map((link) => link.getAttribute('href'));
+  expect(bugHuntLinks()).toEqual([levelListHref, levelListHref]);
   cleanup();
 
   goTo('');
   render(<App />);
-  expect(menuLink()).toHaveAttribute('href', levelListHref);
+  expect(bugHuntLinks()).toEqual([levelListHref, levelListHref]);
   goTo(universeHref);
-  expect(menuLink()).toHaveAttribute('href', universeHref);
+  // The map has no footer.
+  expect(bugHuntLinks()).toEqual([universeHref]);
   expect(await screen.findByRole('link', { name: 'Map' })).toHaveAttribute('aria-current');
 });

@@ -7,6 +7,7 @@ import {
   showSession,
   signInProviders,
   signOut,
+  signOutEverywhere,
 } from './account.ts';
 import { countCrash } from './crashes.ts';
 import type { Env } from './env.ts';
@@ -34,6 +35,7 @@ const routes: Route[] = [
     ];
   }),
   { method: 'POST', path: '/api/sign-out', handle: signOut },
+  { method: 'POST', path: '/api/sign-out/everywhere', handle: signOutEverywhere },
   { method: 'POST', path: '/api/account/delete', handle: deleteAccount },
   { method: 'POST', path: '/api/progress', handle: syncProgress },
   { method: 'POST', path: '/api/progress/reset', handle: clearProgress },

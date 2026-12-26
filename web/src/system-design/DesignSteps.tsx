@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import { lessonsIn } from '../lessons/catalog.ts';
-import { lessonHref } from '../practice/practiceRoute.ts';
+import { lessonHref } from '../addresses/hrefs.ts';
 import { designSteps, designStepsLessonId } from './designSteps.ts';
 import './designSteps.css';
 

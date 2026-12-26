@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { lessonHref } from '../practice/practiceRoute.ts';
-import { useIsTakenOver } from '../useIsTakenOver.ts';
+import { lessonHref } from '../addresses/hrefs.ts';
+import { useControlStyle, useIsTakenOver } from '../useIsTakenOver.ts';
 import { lessonsIn } from './catalog.ts';
 import type { LessonSpec } from './lessonSpec.ts';
 import { loadRead, markRead } from './readLessons.ts';
@@ -9,6 +9,7 @@ import { loadRead, markRead } from './readLessons.ts';
 /** The way on from a lesson. Going to the next one counts this one as read. */
 export function LessonEnd({ lesson, store }: { lesson: LessonSpec; store: KeyValueStore }) {
   const isTakenOver = useIsTakenOver();
+  const controlStyle = useControlStyle();
   const [wasRead, setIsRead] = useState(() => loadRead(store).includes(lesson.id));
   const isRead = isTakenOver && wasRead;
   const inTrack = lessonsIn(lesson.track);
@@ -29,8 +30,7 @@ export function LessonEnd({ lesson, store }: { lesson: LessonSpec; store: KeyVal
       <button
         type="button"
         className={next ? 'button button--quiet' : 'button'}
-        // Does nothing until the app is running, so it only keeps its place until then.
-        style={isTakenOver ? undefined : { visibility: 'hidden' }}
+        style={controlStyle}
         onClick={() => mark(!isRead)}
       >
         {isRead ? 'Mark as unread' : 'Mark as read'}

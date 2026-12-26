@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import reports from 'virtual:level-reports';
 import type { BestScores } from '../bug-hunt/progress.ts';
-import { levelHref, reviewsHref } from '../bug-hunt/useHashRoute.ts';
+import { levelHref, reviewsHref } from '../addresses/hrefs.ts';
 import { difficulties } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { ChartedConstellation } from '../galaxy/chart.ts';
@@ -9,8 +9,9 @@ import { suggestedLevel } from '../galaxy/suggestedLevel.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import { usePageTitle } from '../pageTitle.ts';
+import type { OpenedList } from '../bug-hunt/levelsAround.ts';
 import { FilterBar } from './FilterBar.tsx';
-import { isFiltered, noFilters } from './filters.ts';
+import { filtersHref, isFiltered, noFilters } from './filters.ts';
 import { findLevels, type ListedLevel } from './findLevels.ts';
 import { LevelGroup } from './LevelGroup.tsx';
 import { LevelRow, levelRowId } from './LevelRow.tsx';
@@ -30,6 +31,8 @@ interface LevelListScreenProps {
   bestScores: BestScores;
   /** The Level the player just left, so they carry on where they were in the list. */
   cameFromLevelId: string | undefined;
+  /** Called before a link in the list is followed, with what the list shows. */
+  onOpen: (list: OpenedList) => void;
 }
 
 /** Every Level in one list, to search and filter. */
@@ -37,6 +40,7 @@ export default function LevelListScreen({
   chart,
   bestScores,
   cameFromLevelId,
+  onOpen,
 }: LevelListScreenProps) {
   usePageTitle('All bugs · Bug Hunt');
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -73,7 +77,10 @@ export default function LevelListScreen({
     <div
       className="practice-list practice-list--wide level-list"
       // Before the link that was clicked leads away, so the way back has the whole search.
-      onClickCapture={saveSearch}
+      onClickCapture={() => {
+        saveSearch();
+        onOpen({ href: filtersHref(filters), levelIds: found.map(({ id }) => id) });
+      }}
     >
       <div className="level-list__top">
         <h1 ref={headingRef} tabIndex={-1}>

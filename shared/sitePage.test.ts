@@ -4,6 +4,8 @@ import { pageAt } from './sitePage.ts';
 it.each([
   ['/#/bug-hunt/pagination-gap', '/bug-hunt/pagination-gap'],
   ['/#/bugs?search=my-secret', '/bugs'],
+  ['/lessons/java-arrays', '/lessons/java-arrays'],
+  ['/dsa/hash-map#java', '/dsa/hash-map'],
   ['', null],
   ['/#/', null],
   ['/#/<script>', null],
