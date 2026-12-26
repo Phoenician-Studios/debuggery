@@ -53,7 +53,7 @@ void main() {
   // The page's background is the darkest the sky gets, so the canvas has no visible edge.
   shown = space + shown * (1.0 - space);
   // A trace of noise hides the banding dark gradients get on most screens.
-  float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
+  float grain = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00593715))));
   result = vec4(shown + (grain - 0.5) / 255.0, 1.0);
 }`;
 

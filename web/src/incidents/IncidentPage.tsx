@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { Loading } from '../Loading.tsx';
 import { useLoaded } from '../useLoaded.ts';
 import { emptyCaseFile, loadCaseFile, saveCaseFile } from './caseFile.ts';
@@ -11,7 +11,7 @@ type PassedOn = Omit<IncidentScreenProps, 'incident' | 'caseFile' | 'onChange' |
 
 interface IncidentPageProps extends PassedOn {
   incidentId: string;
-  store: KeyValueStore;
+  store: ClearableStore;
 }
 
 /** Opens an incident once its Recording has arrived. */
@@ -23,7 +23,7 @@ export default function IncidentPage({ incidentId, ...rest }: IncidentPageProps)
 
 interface SavedIncidentProps extends PassedOn {
   incident: IncidentRecording;
-  store: KeyValueStore;
+  store: ClearableStore;
 }
 
 /** Opens the incident where the player left it, and keeps what they do from there. */
@@ -32,6 +32,7 @@ function SavedIncident({ incident, store, ...rest }: SavedIncidentProps) {
   return (
     <IncidentScreen
       key={restarts}
+      store={store}
       incident={incident}
       caseFile={loadCaseFile(store, incident)}
       onChange={(caseFile) => saveCaseFile(store, incident, caseFile)}
