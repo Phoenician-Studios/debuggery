@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect } from 'react';
 import { privacyHref } from '../bug-hunt/useHashRoute.ts';
 import type { Account, SaveStatus } from '../progress-sync/useAccount.ts';
 import { SignInButtons } from './SignInButtons.tsx';
 import { parseSignInProblem, signInProblemText } from './signInProblem.ts';
+import { useSignOut } from './useSignOut.ts';
 
 const saveStatusText: Record<SaveStatus, string> = {
   saving: 'Saving your progress…',
@@ -17,12 +18,10 @@ interface AccountPanelProps {
 
 /** Signing in and out. Shows nothing on a site that can't sign people in. */
 export function AccountPanel({ account: { session, saveStatus, signOut } }: AccountPanelProps) {
-  const [message, setMessage] = useState(() => {
+  const { message, messageRef, isSigningOut, handleSignOut } = useSignOut(signOut, () => {
     const problem = parseSignInProblem(window.location.search);
     return problem && signInProblemText[problem];
   });
-  const [isSigningOut, setIsSigningOut] = useState(false);
-  const messageRef = useRef<HTMLParagraphElement>(null);
 
   useEffect(() => {
     // The message has been read from the address, and reloading shouldn't bring it back.
@@ -30,17 +29,6 @@ export function AccountPanel({ account: { session, saveStatus, signOut } }: Acco
       window.history.replaceState(null, '', window.location.pathname + window.location.hash);
     }
   }, []);
-
-  async function handleSignOut() {
-    setIsSigningOut(true);
-    const isSignedOut = await signOut();
-    setIsSigningOut(false);
-    setMessage(
-      isSignedOut ? 'You’re signed out.' : 'Signing out didn’t work. Check your connection.',
-    );
-    // The button that had focus may be gone, so the message takes it.
-    messageRef.current?.focus();
-  }
 
   return (
     <div className="account">

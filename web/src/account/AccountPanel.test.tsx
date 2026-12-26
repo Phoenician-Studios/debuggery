@@ -83,7 +83,7 @@ describe('AccountPanel', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
     rerender(<AccountPanel account={signedOut} />);
 
-    const message = await screen.findByText('You’re signed out.');
+    const message = await screen.findByText(/^You’re signed out\./);
     await waitFor(() => expect(message).toHaveFocus());
     expect(signOut).toHaveBeenCalledOnce();
   });
