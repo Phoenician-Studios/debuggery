@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { describeLatest } from './feedback.ts';
+import { describeLatest, isRight } from './feedback.ts';
+import type { Move } from './investigation.ts';
 import { fieldsText, filterLogs, isTrouble } from './logLines.ts';
 import { clockTime, dayAndTime, groupByDay, preciseTime, spansYears } from './moments.ts';
 import type { LogLine } from './recording.ts';
@@ -79,6 +80,12 @@ describe('describeLatest', () => {
       'That’s the cause. Now pick a fix.',
     );
   });
+});
+
+it('counts finding the cause and fixing it as right, and nothing else', () => {
+  const moves: Move[] = ['hint', 'lead', 'right-line', 'wrong-fix', 'right-fix', 'prevention-weak'];
+  expect(moves.filter(isRight)).toEqual(['right-line', 'right-fix']);
+  expect(isRight(undefined)).toBe(false);
 });
 
 it('shares the path and the score, never the answer', () => {

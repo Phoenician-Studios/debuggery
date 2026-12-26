@@ -1,8 +1,8 @@
 > **Memoization** means keeping the result of earlier work and reusing it while the inputs stay the same. In React, `memo` does this for a component, `useMemo` for a value and `useCallback` for a function.
 
-When a component's state changes, React renders that component again, and then every component inside it, whether their props changed or not. Most of the time that's fine. Calling a function is cheap, and React only touches the page where the result is different.
+When a component's state changes, React re-renders that component, and then every component inside it, whether their props changed or not. Most of the time that's fine. Calling a function is cheap, and React only touches the page where the result is different.
 
-It becomes a problem when one of those components is slow, and something fast, such as typing, makes it render again and again. `memo` tells React to skip a component when its props are the same as last time. Whether that works depends on what "the same" means: React compares each prop with `Object.is` and doesn't look inside objects, which is called a **shallow comparison**.
+It becomes a problem when one of those components is slow, and something fast, such as typing, makes it re-render again and again. `memo` tells React to skip a component when its props are the same as last time. Whether that works depends on what "the same" means: React compares each prop with `Object.is` and doesn't look inside objects, which is called a **shallow comparison**.
 
 A power company shows its customers how much electricity they used in each hour. They can click an hour and write a note about it. The chart is slow, so somebody wrapped it in `memo`:
 
@@ -173,7 +173,7 @@ Click "5 kWh"
 
 Typing doesn't render the chart any more. It only renders when someone picks another hour, because that changes the state of the page. The [key](/lessons/react-keys) then gives the new hour an empty field, which `pickHour` did before.
 
-When the component with the state goes around the slow one, such as a panel that opens and closes, pass the slow one in as `children`: `<Panel><SlowChart … /></Panel>`. The panel gets the same `children` as before when its own state changes, so React doesn't render them again.
+When the component with the state goes around the slow one, such as a panel that opens and closes, pass the slow one in as `children`: `<Panel><SlowChart … /></Panel>`. The panel gets the same `children` as before when its own state changes, so React doesn't re-render them.
 
 ## Before you optimize
 
@@ -185,7 +185,7 @@ Memoization isn't free. React keeps the old result in memory and compares the in
 
 ## Explain it
 
-Answer out loud before you open the points: **you wrapped a component in `memo`, and it still renders every time. Why?**
+Answer out loud before you open the points: **you wrapped a component in `memo`, and it still re-renders every time. Why?**
 
 <details>
 <summary>What a good answer covers</summary>
@@ -193,7 +193,7 @@ Answer out loud before you open the points: **you wrapped a component in `memo`,
 - One of its props is a new object, array or function on each render, and the comparison is shallow.
 - `useCallback` keeps the function and `useMemo` keeps the value, so the prop stays the same.
 - `children` is a prop too, and JSX written in the parent is a new object each time.
-- `memo` doesn't stop a render caused by the component's own state or by a context it reads.
+- `memo` doesn't stop a re-render caused by the component's own state or by a context it reads.
 - Often moving the state down, or passing the slow part as `children`, solves it without `memo`.
 - If the project uses the React Compiler, it adds this memoization when the code is built.
 

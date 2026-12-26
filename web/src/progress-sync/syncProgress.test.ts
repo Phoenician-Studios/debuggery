@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Progress, SavedProgress } from '../../../shared/progress.ts';
-import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore, type ClearableStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { resetPlayerProgress } from '../player-progress/resetPlayerProgress.ts';
 import { addProgress, noProgress, readProgress, replaceProgress } from './browserProgress.ts';
 import type { ProgressApi } from './progressApi.ts';
 import { syncProgress } from './syncProgress.ts';
@@ -33,15 +34,15 @@ function fakeAccount() {
   return { api, saved, countResets: () => resets.size };
 }
 
-const browserWith = (progress: Partial<Progress>): KeyValueStore => {
+const browserWith = (progress: Partial<Progress>): ClearableStore => {
   const store = inMemoryStore();
   replaceProgress(store, { ...noProgress, ...progress });
   return store;
 };
 
 /** What the reset button does while the player is signed in. */
-function resetIn(store: KeyValueStore) {
-  replaceProgress(store, noProgress);
+function resetIn(store: ClearableStore) {
+  resetPlayerProgress(store);
   updateSyncRecord(store, { pendingResetId: crypto.randomUUID() });
 }
 

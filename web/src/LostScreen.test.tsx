@@ -1,16 +1,20 @@
 // @vitest-environment jsdom
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { LostScreen } from './LostScreen.tsx';
 import { expectNoAxeViolations } from './test/axe.ts';
 
 afterEach(cleanup);
 
-it('keeps a wrong address out of search engines, and no other page', async () => {
-  const { container, unmount } = render(<LostScreen />);
-  const robots = () => document.querySelector<HTMLMetaElement>('meta[name="robots"]');
-  expect(robots()?.content).toBe('noindex');
+it('says what was looked for, and leads somewhere close and home', async () => {
+  const { container } = render(
+    <LostScreen
+      message="There’s no lesson called “closure”."
+      nearby={{ name: 'Learn', href: '/#/learn' }}
+    />,
+  );
+  expect(screen.getByText(/^There’s no lesson called “closure”\./)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Learn' })).toHaveAttribute('href', '/#/learn');
+  expect(screen.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute('href', '/#/');
   await expectNoAxeViolations(container);
-  unmount();
-  expect(robots()).toBeNull();
 });

@@ -183,7 +183,7 @@ Moving the change into a `setTimeout` makes the error go away, but the page is t
 
 A method in a template runs each time its component is checked. If `{{ total() }}` adds up a thousand prices, every click in that component does it again. Make `total` a `computed`, and it's calculated again only when a price has changed.
 
-Before you change anything else, find out where the time goes. Angular adds its own track to the performance panel of Chrome, which shows how long each component took.
+Before you change anything else, find out where the time goes. Run `ng.enableProfiling()` in the browser's console while you're in development mode, and Angular adds its own track to the performance panel of Chrome. It shows how long each component took.
 
 ## Explain it
 

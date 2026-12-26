@@ -87,7 +87,7 @@ The lesson on [references](/lessons/references) explains why.
 
 ## Types are gone when the code runs
 
-TypeScript checks the types and then removes them. What runs is JavaScript, and it doesn't check anything. So data from outside, such as an answer from a server, can be something other than its type says. In this example, the server sent an age as text:
+TypeScript checks the types and then removes them. What runs is JavaScript, and it doesn't check anything. So data from outside, such as a response from a server, can be something other than its type says. In this example, the server sent an age as text:
 
 ```ts
 const answer = JSON.parse('{ "age": "41" }') as { age: number };

@@ -22,26 +22,49 @@ export function writePage(indexHtml: string, page: PageContents): string {
   const url = siteUrl + page.address;
   const head = [
     `<link rel="canonical" href="${url}" />`,
-    `<meta property="og:type" content="article" />`,
-    `<meta property="og:site_name" content="Debuggery" />`,
-    `<meta property="og:title" content="${title}" />`,
-    `<meta property="og:description" content="${description}" />`,
-    `<meta property="og:url" content="${url}" />`,
     ...page.styles.map((file) => `<link rel="stylesheet" crossorigin href="/${file}">`),
     ...page.scripts.map((file) => `<link rel="modulepreload" crossorigin href="/${file}">`),
   ];
-  return [
+  const changes: Change[] = [
     [/<title>[^<]*<\/title>/g, `<title>${title}</title>`],
-    [
-      /<meta\s+name="description"\s+content="[^"]*"\s*\/>/g,
-      `<meta name="description" content="${description}" />`,
-    ],
+    changeMeta('name="description"', description),
+    changeMeta('property="og:type"', 'article'),
+    changeMeta('property="og:title"', title),
+    changeMeta('property="og:description"', description),
+    changeMeta('property="og:url"', url),
     [/(?=<\/head>)/g, `${head.join('\n    ')}\n  `],
-    [
-      /<div id="root">[\s\S]*<\/div>(?=\s*<\/body>)/g,
-      `<div id="root" data-lesson="${page.lessonId}">${page.body}</div>`,
-    ],
-  ].reduce((html, [place, text]) => replaceOnce(html, place as RegExp, text as string), indexHtml);
+    changeRoot(`<div id="root" data-lesson="${page.lessonId}">${page.body}</div>`),
+  ];
+  return fillIn(indexHtml, changes);
+}
+
+/**
+ * Fills the built index.html with the page for an address that doesn't exist. The app draws it again
+ * instead of taking it over, because it can be at any address.
+ */
+export function writeLostPage(indexHtml: string, body: string): string {
+  return fillIn(indexHtml, [
+    [/<title>[^<]*<\/title>/g, '<title>Page not found · Debuggery</title>'],
+    changeRoot(`<div id="root">${body}</div>`),
+  ]);
+}
+
+/** A place in index.html, and what goes there instead. */
+type Change = readonly [place: RegExp, text: string];
+
+function changeMeta(name: string, content: string): Change {
+  return [
+    new RegExp(`<meta\\s+${name}\\s+content="[^"]*"\\s*/>`, 'g'),
+    `<meta ${name} content="${content}" />`,
+  ];
+}
+
+function changeRoot(root: string): Change {
+  return [/<div id="root">[\s\S]*<\/div>(?=\s*<\/body>)/g, root];
+}
+
+function fillIn(indexHtml: string, changes: readonly Change[]): string {
+  return changes.reduce((html, [place, text]) => replaceOnce(html, place, text), indexHtml);
 }
 
 function replaceOnce(html: string, place: RegExp, text: string): string {

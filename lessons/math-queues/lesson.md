@@ -2,7 +2,7 @@
 
 A service that has always been fast can become ten times slower within a day, without a new release and without anything breaking. All it takes is more traffic on a server that was already busy most of the time. If you know how waiting time grows, you can add capacity before that happens, and you don't waste a day looking for a bug that isn't there.
 
-As an example, take a server that spends 10 ms on an average request. At noon it's busy half of the time and answers in about 20 ms. In the evening there's almost twice as much traffic. The server is now busy 95% of the time, and an answer takes 200 ms. Nearly all of that is waiting.
+As an example, take a server that spends 10 ms on an average request. At noon it's busy half of the time and responds in about 20 ms. In the evening there's almost twice as much traffic. The server is now busy 95% of the time, and a response takes 200 ms. Nearly all of that is waiting.
 
 ## Where the line comes from
 
@@ -47,7 +47,7 @@ The server is busy 91% of the time in both cases. When the requests are evenly s
 
 ## The curve
 
-Real requests don't all take the same time either, and a slow one holds up everybody behind it. If the work varies at random in the same way as the gaps, there's a simple formula for the average time from the arrival of a request to its answer. Divide the time that the work takes by the share of the time that the server is free:
+Real requests don't all take the same time either, and a slow one holds up everybody behind it. If the work varies at random in the same way as the gaps, there's a simple formula for the average time from the arrival of a request to its response. Divide the time that the work takes by the share of the time that the server is free:
 
 ```ts
 const averageTime = (work: number, busy: number) => work / (1 - busy);

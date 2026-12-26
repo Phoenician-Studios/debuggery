@@ -44,6 +44,7 @@ beforeAll(async () => {
     import('./reviews/ReviewsScreen.tsx'),
     import('./blueprints/LabsScreen.tsx'),
     import('./progress/ProgressScreen.tsx'),
+    import('./privacy/PrivacyScreen.tsx'),
     import('./visitor-feedback/FeedbackScreen.tsx'),
   ]);
 });

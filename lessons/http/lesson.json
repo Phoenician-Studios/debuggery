@@ -5,7 +5,7 @@
   "stage": "talking-to-a-server",
   "buildsOn": ["async", "json"],
   "title": "HTTP requests and responses",
-  "summary": "What a browser and a server say to each other, and what the answer codes mean.",
+  "summary": "What a browser and a server say to each other, and what the status codes mean.",
   "terms": [
     "http methods",
     "status codes",

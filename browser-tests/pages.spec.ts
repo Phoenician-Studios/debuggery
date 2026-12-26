@@ -51,6 +51,23 @@ test('keeps the footer out of sight while a page loads, so nothing jumps', async
   await expect(page.getByRole('link', { name: 'Privacy' })).not.toBeInViewport();
 });
 
+test('has the picture and icons that chats and phones ask for', async ({ page, request }) => {
+  await page.goto('/');
+  const files = await page.evaluate(() =>
+    [...document.querySelectorAll('link[rel*="icon"], link[rel="manifest"]')].map((link) =>
+      link.getAttribute('href'),
+    ),
+  );
+  const picture = await page.locator('meta[property="og:image"]').getAttribute('content');
+  for (const file of [...files, new URL(picture ?? '').pathname]) {
+    const response = await request.get(file ?? '');
+    // A missing file can be answered with the home page, so the type is what tells them apart.
+    expect(response.headers()['content-type'], file ?? '').toMatch(
+      /^(image\/|application\/manifest)/,
+    );
+  }
+});
+
 for (const [name, heading] of [
   ['Problems', 'Problems'],
   ['Code review', 'Code review'],

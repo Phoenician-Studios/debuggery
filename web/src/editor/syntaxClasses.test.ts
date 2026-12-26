@@ -21,7 +21,7 @@ const backgrounds = {
   normal: colorIn(':root', '--code-bg'),
   hovered: colorIn('.code-line--selectable:focus-visible', 'background'),
   selected: colorIn('.code-line--selected:is(:hover, :focus-visible)', 'background'),
-  fault: colorIn('.code-line--fault', 'background'),
+  found: colorIn('.code-line--found', 'background'),
 };
 
 it.each(syntaxClasses.map((entry) => entry.class))('%s is readable on every line', (name) => {

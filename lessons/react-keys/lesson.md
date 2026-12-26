@@ -1,6 +1,6 @@
 > A **key** is a string or a number that identifies an item of a list, so that React can match each item with the one it rendered before.
 
-When a component renders again, React compares the new elements with the previous ones and updates only what's different on the page. That comparison is called **reconciliation**. In a list, it can't tell a new first item from an old one that has changed, so it asks you for a `key` on every element that you create in a `map`.
+When a component re-renders, React compares the new elements with the previous ones and updates only what's different on the page. That comparison is called **reconciliation**. In a list, it can't tell a new first item from an old one that has changed, so it asks you for a `key` on every element that you create in a `map`.
 
 The position in the array looks like a handy key, because `map` already gives it to you. It works until an item is added at the top, removed or moved. From then on, the text on the page is still right, which is why the mistake gets through a review. What's wrong is everything React keeps for an item, such as the words someone typed into it.
 

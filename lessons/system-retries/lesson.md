@@ -31,7 +31,7 @@ To choose the limit, measure how long the call takes on a normal day, and decide
 
 ## Retries multiply
 
-Many failures are over within a moment, so it's worth trying again. The trouble starts when several services do that for the same request. Here a page calls an orders service, which calls a stock service, which calls a database that's too busy to answer. Each of them makes up to three attempts:
+Many failures are over within a moment, so it's worth trying again. The trouble starts when several services do that for the same request. Here a page calls an orders service, which calls a stock service, which calls a database that's too busy to respond. Each of them makes up to three attempts:
 
 ```ts
 let databaseCalls = 0;
@@ -69,7 +69,7 @@ The visitor sees: Error: Too busy
 Calls to the database: 27
 ```
 
-The database was too busy, and the services answered with 27 times the work. This is called a **retry storm**, and it can keep a system down long after the original problem is gone. So retry in one place only, usually in the service that made the failed call, and let the others pass the error on. In this example, that makes 3 calls instead of 27.
+The database was too busy, and the retries gave it 27 times the work. This is called a **retry storm**, and it can keep a system down long after the original problem is gone. So retry in one place only, usually in the service that made the failed call, and let the others pass the error on. In this example, that makes 3 calls instead of 27.
 
 Compare the two yourself. Start with every service retrying, and see how the number changes when you add a service or an attempt:
 

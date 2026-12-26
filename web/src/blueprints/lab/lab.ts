@@ -72,7 +72,7 @@ export interface Lab<T extends LabTypes> {
   numbers: readonly NumberWording[];
   weakSpots: readonly WeakSpotWording[];
   measurements: readonly Measurement<SampleOf<T>>[];
-  /** Seconds before people give up on an answer. */
+  /** Seconds before people give up on a response. */
   patience: number;
   /** The time on the clock, from seconds after the start. */
   clockTime: (seconds: number) => string;

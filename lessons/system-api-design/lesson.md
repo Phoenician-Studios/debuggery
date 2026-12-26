@@ -18,7 +18,7 @@ In a design, write down the endpoints before you draw anything. Four or five are
 
 ## Pagination
 
-A show can have 3,000 episodes, so the response has to be split into pages. The obvious way is to say how many episodes to skip, which is called **offset pagination**. The other way is to say where the last page ended, which is called **cursor pagination**. Here somebody reads the first page, a new episode is published, and then they ask for the next page:
+A show can have 3,000 episodes, so the response has to be split into pages. The obvious way is to say how many episodes to skip, which is called **offset pagination**. The other way is to say where the last page ended, which is called **cursor-based pagination**. Here somebody reads the first page, a new episode is published, and then they ask for the next page:
 
 ```ts
 let episodes = [6, 5, 4, 3, 2, 1]; // ids, newest first

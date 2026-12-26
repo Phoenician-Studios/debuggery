@@ -17,6 +17,8 @@ Practice for the parts of coding AI is wearing down: reading, debugging, designi
 
 `web/src/landing/` is what a new visitor sees at `#/`: a tiny bug to solve, the six ways in, one order from an Incident's logs and two runs of the ticket sale. The last two are copies, because their sources are too large for this page, and `featured.test.ts` compares them. The map is at `#/bug-hunt`. [ADR 0014](docs/adr/0014-a-home-page-before-the-map.md) explains the split. `galaxy.webp` is a screenshot of the map without its labels, so take a new one when its look changes.
 
+`tools/site-images/social-card.html` is the picture that a link to the site shows in a chat or a post. Open it in a browser to work on it. `pnpm images:draw` then writes it to `web/public/`, along with the icons, which come from `favicon.svg`.
+
 ## The menu
 
 The site has five sections: Bug Hunt, Incidents, Labs, Learn and Progress. `web/src/menu/places.ts` lists them and decides which one an address belongs to. [ADR 0018](docs/adr/0018-five-sections.md) explains them, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
@@ -111,11 +113,14 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Check every Problem and Lesson     | `pnpm problems:check`, `pnpm lessons:check`                     |
 | Check every data structure example | `pnpm dsa:check`                                                |
 | Practice a Level in the Workbench  | `pnpm workbench list`, see below                                |
+| Draw the preview picture and icons | `pnpm images:draw`                                              |
 | Check every Round                  | `pnpm rounds:check`                                             |
 | Record or check every incident     | `pnpm incidents:record`, `pnpm incidents:check`                 |
 | Record or check every code review  | `pnpm reviews:record`, `pnpm reviews:check`                     |
 
 `pnpm build` also writes a page for each Lesson, at `/lessons/<id>`, and the sitemap that lists them (`tools/lesson-pages/`). Search engines and people without scripts get the text from there, and the app takes over once it has loaded ([ADR 0037](docs/adr/0037-lessons-have-pages-of-their-own.md)). `pnpm dev` doesn't write them, so try those pages with `pnpm preview:api`.
+
+The other pages are behind `#/`. `web/public/_redirects` leads plain addresses such as `/problems` to them, so add a line there for a new section. Any other address answers 404 with `404.html`, which the same build step writes ([ADR 0046](docs/adr/0046-plain-addresses-and-real-404s.md)).
 
 `pnpm build` fails when the home page's download goes over its budget. [docs/performance.md](docs/performance.md) has the numbers.
 
@@ -322,7 +327,7 @@ The old code keeps running for a moment after a migration, and comes back if a r
 
 ### Knowing when the live site breaks
 
-`.github/workflows/live-site.yml` checks debuggery.io once an hour and after every release: the home page and its scripts load, the API can read its database, and the page names the commit at the head of `production`. After a release it also runs the browser tests against the site. It tries for ten minutes before it fails, so a slow deploy or one lost request doesn't raise an alarm.
+`.github/workflows/live-site.yml` checks debuggery.io after every release and every few hours in between (it asks for once an hour, and GitHub skips most of those runs): the home page and its scripts load, the API can read its database, and the page names the commit at the head of `production`. After a release it also runs the browser tests against the site. It tries for ten minutes before it fails, so a slow deploy or one lost request doesn't raise an alarm.
 
 A failed run makes GitHub email whoever last changed the workflow's schedule, or after a release, whoever merged it. That needs "Actions" switched on under [notification settings](https://github.com/settings/notifications). The run names what failed. GitHub stops the schedule when a public repo has had no activity for 60 days.
 

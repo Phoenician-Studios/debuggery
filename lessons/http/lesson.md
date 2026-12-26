@@ -47,7 +47,7 @@ The method says what the request wants to do with the **resource**, which is wha
 | `PATCH`  | Change a part of it                     | No   | No         |
 | `DELETE` | Remove it                               | No   | Yes        |
 
-A method is **safe** if it only reads. It's **idempotent** if sending the request several times has the same effect on the server as sending it once. The responses may differ: a second `DELETE` can answer `404`, and the book is gone either way.
+A method is **safe** if it only reads. It's **idempotent** if sending the request several times has the same effect on the server as sending it once. The responses may differ: a second `DELETE` can return `404`, and the book is gone either way.
 
 This matters as soon as a connection breaks. After a timeout, the client can't know whether its request arrived. A `GET`, `PUT` or `DELETE` can simply be sent again. A second `POST` might create a second order. To make a `POST` safe to repeat, the client sends an **idempotency key**, a random id that the server remembers, so that it recognizes the same order when it comes again.
 
@@ -57,30 +57,30 @@ The server has to keep these promises itself, because nothing enforces them. If 
 
 The first digit tells you most of it. 2 means that it worked, 3 means that you should look somewhere else, 4 means that the request was wrong, and 5 means that the server failed.
 
-| Code                        | What it means                                                  |
-| --------------------------- | -------------------------------------------------------------- |
-| `200` OK                    | It worked                                                      |
-| `201` Created               | It worked, and there's a new resource                          |
-| `204` No Content            | It worked, and there's nothing to send                         |
-| `301` Moved Permanently     | Use the new URL from now on                                    |
-| `304` Not Modified          | The copy you already have is still right                       |
-| `400` Bad Request           | The server can't make sense of the request                     |
-| `401` Unauthorized          | You haven't said who you are, or the server doesn't believe it |
-| `403` Forbidden             | The server knows who you are, and you may not do this          |
-| `404` Not Found             | There's nothing here, or you aren't allowed to know            |
-| `409` Conflict              | It doesn't fit the current state, such as a name already taken |
-| `422` Unprocessable Content | The format is right, but the content isn't                     |
-| `429` Too Many Requests     | Slow down                                                      |
-| `500` Internal Server Error | Something in the server broke                                  |
-| `502` Bad Gateway           | A server in between got a bad answer from the one behind it    |
-| `503` Service Unavailable   | The server can't take requests right now                       |
-| `504` Gateway Timeout       | A server in between got no answer in time                      |
+| Code                        | What it means                                                      |
+| --------------------------- | ------------------------------------------------------------------ |
+| `200` OK                    | It worked                                                          |
+| `201` Created               | It worked, and there's a new resource                              |
+| `204` No Content            | It worked, and there's nothing to send                             |
+| `301` Moved Permanently     | Use the new URL from now on                                        |
+| `304` Not Modified          | The copy you already have is still right                           |
+| `400` Bad Request           | The server can't make sense of the request                         |
+| `401` Unauthorized          | You haven't said who you are, or the server doesn't believe it     |
+| `403` Forbidden             | The server knows who you are, and you may not do this              |
+| `404` Not Found             | There's nothing here, or you aren't allowed to know                |
+| `409` Conflict              | It doesn't fit the current state, such as a name already taken     |
+| `422` Unprocessable Content | The format is right, but the content isn't                         |
+| `429` Too Many Requests     | Slow down                                                          |
+| `500` Internal Server Error | Something in the server broke                                      |
+| `502` Bad Gateway           | A server in between got an invalid response from the one behind it |
+| `503` Service Unavailable   | The server can't take requests right now                           |
+| `504` Gateway Timeout       | A server in between got no response in time                        |
 
 `401` and `403` are often mixed up. The name of `401` is misleading, because it's about **authentication**, who you are. `403` is about **authorization**, what you may do. Signing in can help with the first and not with the second.
 
 ## fetch doesn't fail when the server says no
 
-`fetch` rejects its promise when it has no response to give you: there's no connection, the request was aborted, or [CORS](/lessons/cors) keeps the page from reading the answer. A `404` or a `500` is a response, so you have to check for it yourself. This program loads book 99 and prints its title, and the library has no such book:
+`fetch` rejects its promise when it has no response to give you: there's no connection, the request was aborted, or [CORS](/lessons/cors) keeps the page from reading it. A `404` or a `500` is a response, so you have to check for it yourself. This program loads book 99 and prints its title, and the library has no such book:
 
 ```ts
 // Stands in for fetch, with a server that doesn't have the book.
@@ -110,7 +110,7 @@ Answer out loud before you open the points: **what does idempotent mean, and whi
 
 - Sending the request several times has the same effect on the server as sending it once.
 - `GET`, `PUT` and `DELETE` are idempotent. `POST` isn't, and `PATCH` isn't guaranteed to be.
-- It's about the effect, not the response: the second `DELETE` may answer `404`.
+- It's about the effect, not the response: the second `DELETE` may return `404`.
 - It matters for retries. After a timeout, the client can't know whether the first request arrived.
 - To make a `POST` safe to retry, send an idempotency key that the server remembers.
 

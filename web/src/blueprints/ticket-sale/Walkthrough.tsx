@@ -18,14 +18,14 @@ export function Walkthrough() {
       </p>
       <p>
         A request keeps a place on a server busy for 0.06 seconds, and about 0.02 more while the
-        database works. With 6 places, one server answers 6 ÷ 0.08 = 75 a second. Two servers can
+        database works. With 6 places, one server handles 6 ÷ 0.08 = 75 a second. Two servers can
         keep up. Add one, because one will stop, and one more so you don’t run at the limit. The
         smallest database is enough.
       </p>
       <h3>Let everyone in, for $280</h3>
       <p>
         Without a waiting room, close to 700 requests a second come in during the second minute.
-        Eight servers answer about 600, and the line that forms is short enough to clear before
+        Eight servers handle about 600, and the line that forms is short enough to clear before
         anyone notices. That’s with the middle database, and with copies of the map, or reading it
         would keep the database busy all by itself. Nobody waits outside. The seats don’t sell any
         faster, though, because the slow part is people paying.
@@ -62,7 +62,7 @@ export function Walkthrough() {
         out.
       </p>
       <p>
-        Real sales also deal with bots, payment companies that stop answering, slow networks and a
+        Real sales also deal with bots, payment companies that stop responding, slow networks and a
         database that goes down. Here every server is equally fast, and the numbers are made up,
         though they’re the size you’d see in practice. For what to do when the payment company goes
         quiet, read about <a href={lessonHref('system-retries')}>retries</a>.

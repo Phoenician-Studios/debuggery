@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { definitionIn, writePage, writeSitemap } from './page.ts';
+import { definitionIn, writeLostPage, writePage, writeSitemap } from './page.ts';
 
 const page = {
   lessonId: 'java-boxes',
@@ -31,6 +31,17 @@ describe('writePage', () => {
     );
   });
 
+  it('has each preview tag once, with the site’s picture', () => {
+    const names = [...html.matchAll(/property="(og:[^"]+)"/g)].map(([, name]) => name);
+    expect(names).toEqual([...new Set(names)]);
+    expect(html).toContain('<meta property="og:type" content="article" />');
+    expect(html).toContain('<meta property="og:description" content="A &quot;box&quot; costs $1."');
+    expect(html).toContain(
+      '<meta property="og:url" content="https://debuggery.io/lessons/java-boxes" />',
+    );
+    expect(html).toContain('<meta property="og:image" content="https://debuggery.io/');
+  });
+
   it('puts the page where the app looks for it, in place of the waiting header', () => {
     expect(html).toContain(
       '<div id="root" data-lesson="java-boxes"><main>Costs $& a box</main></div>',
@@ -47,6 +58,13 @@ describe('writePage', () => {
   it('stops when index.html has changed too much to fill in', () => {
     expect(() => writePage('<head></head>', page)).toThrow('once in index.html, not 0 times');
   });
+});
+
+it('writes the page for an address that doesn’t exist, for the app to draw again', () => {
+  const html = writeLostPage(builtIndex, '<main>Page not found</main>');
+  expect(html).toContain('<title>Page not found · Debuggery</title>');
+  expect(html).toContain('<div id="root"><main>Page not found</main></div>');
+  expect(html).not.toContain('needs JavaScript');
 });
 
 describe('definitionIn', () => {

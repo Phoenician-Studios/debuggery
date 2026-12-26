@@ -2,7 +2,7 @@
 
 This one mechanism explains several things that look unrelated: why a page freezes during a long calculation, why a timer comes late, and why the lines of a program sometimes print in an order that you didn't expect.
 
-When something finishes later, such as a timer or a request, its callback is put into a queue. It runs only after the code that's running now has finished and the call stack is empty. There are two queues:
+When something finishes later, such as a timer or a request, its callback is put into a queue. It runs only after the code that's running now has finished and the call stack is empty. Such a callback is called a **job**, and jobs wait in one of two queues:
 
 - The **task queue** holds the callbacks of timers, clicks and network events. Many people call it the macrotask queue.
 - The **microtask queue** holds what comes after an `await` or in a `.then`. It's emptied completely before the next task gets its turn.

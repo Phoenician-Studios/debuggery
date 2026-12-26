@@ -24,7 +24,7 @@ export function ArrivalChart({ seconds, bars, moment }: ArrivalChartProps) {
       <figcaption>
         Calls at the busiest moment <strong>{busiestMoment}</strong>
         <span aria-hidden="true">
-          <span className="arrivals__key arrivals__key--answered">answered</span>
+          <span className="arrivals__key arrivals__key--answered">handled</span>
           <span className="arrivals__key arrivals__key--turned-away">turned away</span>
         </span>
       </figcaption>

@@ -11,7 +11,7 @@ import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { BuggyLine } from './BuggyLine.tsx';
 import { CodeFile } from './CodeFile.tsx';
 import { ConfirmLine } from './ConfirmLine.tsx';
-import { comfortAfter, describeLatest, isStuck } from './feedback.ts';
+import { comfortAfter, describeLatest, isRight, isStuck } from './feedback.ts';
 import { FixChoices } from './FixChoices.tsx';
 import { FixPanel } from './FixPanel.tsx';
 import { FixTabPanel, FixTabs, type FixTab } from './FixTabs.tsx';
@@ -110,7 +110,10 @@ export function LevelScreen({
   );
   // A new element per move, so two wrong lines in a row are shown and announced twice.
   const message = (
-    <span key={round.moves.length} className="feedback__message">
+    <span
+      key={round.moves.length}
+      className={`feedback__message${isRight(round.moves.at(-1)) ? ' right-answer' : ''}`}
+    >
       {comfort && <MissPhrase />}
       {describeLatest(round, isScored)}
       {comfort && <span className="feedback__comfort"> {comfort}</span>}
@@ -219,10 +222,10 @@ export function LevelScreen({
                   <FixTabs id={tabsId} selected={fixTab} onSelect={setFixTab} />
                   {fixTab === 'write' && (
                     <p className="hint">
-                      Change the code so the tests pass. The Visible tests run first, then Hidden
+                      Change the code so the tests pass. The visible tests run first, then hidden
                       tests check cases they don’t.
                       {isScored &&
-                        ' Running costs nothing until the Visible tests pass and a Hidden one fails.'}
+                        ' Running costs nothing until the visible tests pass and a hidden one fails.'}
                     </p>
                   )}
                   <FixTabPanel id={tabsId} tab="pick" selected={fixTab}>
@@ -291,7 +294,7 @@ function promptFor(stage: RoundStage, { fault, leads }: Recording, isScored: boo
         </>
       );
     case 'pick-the-fix':
-      return <strong>You found it on line {fault.line}.</strong>;
+      return <strong className="right-answer">You found it on line {fault.line}.</strong>;
     case 'solved':
       return 'The code as it was, with every value recorded when it ran.';
   }

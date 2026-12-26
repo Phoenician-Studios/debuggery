@@ -68,7 +68,7 @@ describe('the order confirmations', { timeout: simulationTimeout }, () => {
     await expectNoAxeViolations(container);
 
     await user.click(screen.getByRole('tab', { name: 'Logs' }));
-    expect(screen.getAllByText(/mail provider answered 503/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/mail provider returned 503/).length).toBeGreaterThan(0);
     await expectNoAxeViolations(container);
   });
 

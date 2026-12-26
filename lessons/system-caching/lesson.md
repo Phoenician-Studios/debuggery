@@ -6,7 +6,7 @@ A cache is one of the simplest ways to make a slow page fast. It's also a second
 
 A recipe site shows its ten most popular recipes on every page. The database needs a while to calculate that list, and the list hardly changes within an hour. So the site looks in the cache first. If the list isn't there, it asks the database and stores a copy for the next reader. This pattern is called **cache-aside**.
 
-The share of requests that the cache can answer is its **hit rate**, and the database gets all the others. This is what's left for the database at 5,000 requests a second:
+The share of requests that the cache can serve is its **hit rate**, and the database gets all the others. This is what's left for the database at 5,000 requests a second:
 
 ```ts
 const requestsPerSecond = 5000;

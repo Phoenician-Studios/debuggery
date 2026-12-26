@@ -6,19 +6,9 @@ import { chartedGalaxies, findGalaxy } from '../galaxy/galaxies.ts';
 import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
 import { nextStop } from '../galaxy/nextStop.ts';
 import { Starlight } from '../galaxy/Starlight.tsx';
-import { noProgress, replaceProgress } from '../progress-sync/browserProgress.ts';
-import { loadSolvedBlueprints } from '../blueprints/solved.ts';
-import { forgetBlueprints, startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
-import { loadChoice, saveChoice } from '../interview-plan/choice.ts';
-import { forgetMarks, hasMarks } from '../interview-practice/selfMarks.ts';
-import { forgetRead, loadRead } from '../lessons/readLessons.ts';
-import { forgetDrafts, hasDrafts, loadSolved } from '../problems/notebook.ts';
-import { forgetInterviews, startedInterviewIds } from '../interviews/answers.ts';
-import { forgetCaseFiles, startedIncidentIds } from '../incidents/caseFile.ts';
 import { findIncident } from '../incidents/catalog.ts';
 import { loadPageFile } from '../loadPageFile.ts';
 import { findReview } from '../reviews/catalog.ts';
-import { forgetReviews, startedReviewIds } from '../reviews/savedReviews.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { findLevel, levels } from './catalog.ts';
 import { LostScreen } from '../LostScreen.tsx';
@@ -120,16 +110,8 @@ export function BugHunt({
     saveIsScored(store, choice);
   }
 
-  function resetProgress() {
-    replaceProgress(store, noProgress);
-    forgetDrafts(store);
-    forgetRead(store);
-    forgetCaseFiles(store);
-    forgetReviews(store);
-    forgetBlueprints(store);
-    forgetInterviews(store);
-    forgetMarks(store);
-    saveChoice(store, null);
+  /** The store is empty by now. This puts out the stars before the rest of the site hears of it. */
+  function showReset() {
     setBestScores({});
     onReset?.();
   }
@@ -174,20 +156,8 @@ export function BugHunt({
         newlyLitLevelId={newlyLitLevelId}
         onIgnite={() => setNewlyLitLevelId(undefined)}
         onLand={setLandedLevelId}
-        hasProgress={
-          Object.keys(bestScores).length > 0 ||
-          loadSolved(store).length > 0 ||
-          hasDrafts(store) ||
-          loadRead(store).length > 0 ||
-          startedIncidentIds(store).length > 0 ||
-          startedReviewIds(store).length > 0 ||
-          loadSolvedBlueprints(store).length > 0 ||
-          startedBlueprintIds(store).length > 0 ||
-          startedInterviewIds(store).length > 0 ||
-          hasMarks(store) ||
-          loadChoice(store) !== null
-        }
-        onReset={resetProgress}
+        store={store}
+        onReset={showReset}
       />
     );
   }
