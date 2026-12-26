@@ -31,7 +31,7 @@
   /* In the margin, for as long as the page scrolls. Taking no height keeps the text where it is. */
   .contents {
     position: sticky;
-    top: 5.5rem;
+    top: calc(var(--pinned-header) + 1.5rem);
     left: 100%;
     float: right;
     width: 13rem;

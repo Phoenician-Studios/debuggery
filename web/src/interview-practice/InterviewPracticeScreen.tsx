@@ -1,10 +1,4 @@
-import {
-  interviewHref,
-  interviewPlanHref,
-  learnHref,
-  problemsHref,
-  reviewsHref,
-} from '../addresses/hrefs.ts';
+import { interviewHref, interviewPlanHref, problemsHref, reviewsHref } from '../addresses/hrefs.ts';
 import { choiceAsText, type PlanChoice } from '../interview-plan/choice.ts';
 import { interviews } from '../interviews/catalog.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
@@ -40,9 +34,6 @@ export function InterviewPracticeScreen({
   const headingRef = usePageHeading();
   return (
     <div className="interview-practice">
-      <a className="back-link" href={learnHref}>
-        ← Learn
-      </a>
       <h1 ref={headingRef} tabIndex={-1}>
         Interview practice
       </h1>

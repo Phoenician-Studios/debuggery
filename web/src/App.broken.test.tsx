@@ -42,8 +42,11 @@ describe('when the site itself breaks', () => {
     expect([...menu.querySelectorAll('a')].map(({ textContent }) => textContent)).toEqual([
       'Bug Hunt',
       'Incidents',
+      'Code review',
+      'Problems',
       'Labs',
       'Learn',
+      'Interviews',
       'Progress',
     ]);
     await expectNoAxeViolations(container);
