@@ -28,6 +28,10 @@ test('opens admin for an account on the list, and for nobody else', async ({ pag
   await signIn(page.context(), db, adminId);
   await page.reload();
   await expect(admin).toBeVisible();
+  // This admin and the player are in a real database, so there are two at least.
+  const accounts = page.getByRole('region', { name: 'Accounts' });
+  await expect(accounts.getByRole('definition').first()).toHaveText(/^([2-9]|\d\d+)$/);
+  await expect(accounts.getByRole('table', { name: 'Sign-ups by day' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Test the map' })).toBeVisible();
   await expectNoSidewaysScroll(page);
   await expectNoAxeViolations(page);

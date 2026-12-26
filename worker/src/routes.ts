@@ -9,7 +9,7 @@ import {
   signOut,
   signOutEverywhere,
 } from './account.ts';
-import { openAdmin } from './admin.ts';
+import { openAdmin, showTotals } from './admin.ts';
 import { countCrash } from './crashes.ts';
 import type { Env } from './env.ts';
 import { receiveFeedback } from './feedback.ts';
@@ -44,6 +44,7 @@ export const routes: Route[] = [
   { method: 'POST', path: '/api/plays', handle: countPlay },
   ...(collectsCrashes ? [{ method: 'POST', path: '/api/crashes', handle: countCrash }] : []),
   { method: 'GET', path: '/api/admin', handle: openAdmin },
+  { method: 'GET', path: '/api/admin/totals', handle: showTotals },
 ];
 
 export type Match =

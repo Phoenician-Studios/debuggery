@@ -37,18 +37,19 @@ describe('PrivacyScreen', () => {
     await user.click(screen.getByText('All the details'));
     expect(screen.getByText(/^Cloudflare Web Analytics counts visits/)).toBeVisible();
     expect(screen.getByText(/is started and solved each day/)).toBeVisible();
+    expect(screen.getByText(/^We count how many accounts there are/)).toBeVisible();
     expect(screen.getByText(/we may copy it to our task list in Jira/)).toBeVisible();
   });
 
   it('mentions crashes only while the site counts them', () => {
     render(<PrivacyScreen />);
-    expect(screen.getByText(/^We count visits, plays and crashes\./)).toBeInTheDocument();
+    expect(screen.getByText(/^We count visits, accounts, plays and crashes\./)).toBeInTheDocument();
     expect(screen.getByText(/If the site breaks/)).toBeInTheDocument();
     cleanup();
 
     theSwitch.collectsCrashes = false;
     render(<PrivacyScreen />);
-    expect(screen.getByText(/^We count visits and plays\./)).toBeInTheDocument();
+    expect(screen.getByText(/^We count visits, accounts and plays\./)).toBeInTheDocument();
     expect(screen.queryByText(/If the site breaks/)).not.toBeInTheDocument();
     theSwitch.collectsCrashes = true;
   });

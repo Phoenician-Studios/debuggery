@@ -17,8 +17,10 @@ export default function PrivacyScreen() {
       </h1>
       <p>You can play without an account. Your scores, code and notes then stay in your browser.</p>
       <p>
-        {collectsCrashes ? 'We count visits, plays and crashes.' : 'We count visits and plays.'} The
-        counts don’t say who you are.
+        {collectsCrashes
+          ? 'We count visits, accounts, plays and crashes.'
+          : 'We count visits, accounts and plays.'}{' '}
+        The counts don’t say who you are.
       </p>
       <p>
         If you sign in with GitHub or Google, we keep your GitHub username or your first name, the
