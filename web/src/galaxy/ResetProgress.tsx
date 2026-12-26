@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ClearableStore } from '../bug-hunt/progress.ts';
-import { ModalDialog } from '../ModalDialog.tsx';
 import { readPlayerProgress } from '../player-progress/playerProgress.ts';
-import { resetPlayerProgress } from '../player-progress/resetPlayerProgress.ts';
+import { ResetDialog } from '../player-progress/ResetDialog.tsx';
 
 export interface ResetProgressProps {
   store: ClearableStore;
@@ -35,33 +34,14 @@ export default function ResetProgress({ store, onReset }: ResetProgressProps) {
         Reset my progress
       </button>
       {step === 'confirming' && (
-        <ModalDialog labelledBy="reset-heading" onClose={() => setStep('idle')}>
-          <div className="modal__content">
-            <h2 id="reset-heading">Reset your progress?</h2>
-            <p>
-              This deletes your scores, the code you wrote for problems, your code reviews, lab
-              runs, incident notes, interview plan and answers. It marks every problem as unsolved
-              and every lesson as unread. If you’re signed in, it clears your account too. You can’t
-              undo it.
-            </p>
-            <div className="modal__actions">
-              <button type="button" className="button" onClick={() => setStep('idle')}>
-                Keep my progress
-              </button>
-              <button
-                type="button"
-                className="button button--quiet"
-                onClick={() => {
-                  resetPlayerProgress(store);
-                  onReset();
-                  setStep('done');
-                }}
-              >
-                Reset
-              </button>
-            </div>
-          </div>
-        </ModalDialog>
+        <ResetDialog
+          store={store}
+          onKeep={() => setStep('idle')}
+          onReset={() => {
+            onReset();
+            setStep('done');
+          }}
+        />
       )}
     </div>
   );

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { lessons } from '../lessons/catalog.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
@@ -7,6 +6,7 @@ import { interviewPracticeHref, lessonHref, problemsHref } from '../addresses/hr
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import { loadSolved } from '../problems/notebook.ts';
+import { tellOthers, useSaved } from '../settings/useSaved.ts';
 import { CategoryPanel } from './CategoryPanel.tsx';
 import { categories, searchedSubjects } from './categories.ts';
 import { readChosenDepth, saveChosenDepth } from './chosenDepth.ts';
@@ -27,13 +27,13 @@ interface LearnScreenProps {
 export function LearnScreen({ readIds, store }: LearnScreenProps) {
   const headingRef = usePageHeading();
   const [search, setSearch] = useSearch();
-  const [depth, setDepth] = useState(() => readChosenDepth(store));
+  const depth = useSaved(store, readChosenDepth);
   const next = whereYouStopped(readIds);
   const solvedIds = loadSolved(store);
   const solvedCount = problems.filter(({ id }) => solvedIds.includes(id)).length;
   const chooseDepth = (chosen: Depth | undefined) => {
-    setDepth(chosen);
     saveChosenDepth(store, chosen);
+    tellOthers();
   };
   return (
     <div className="learn">

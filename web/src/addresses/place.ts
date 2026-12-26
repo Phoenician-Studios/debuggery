@@ -36,6 +36,7 @@ const places: Readonly<Record<Route['screen'], Place>> = {
   interview: { section: 'learn', shape: 'article' },
   progress: { section: 'progress', shape: 'list' },
   account: { section: null, shape: 'article' },
+  settings: { section: null, shape: 'article' },
   privacy: { section: null, shape: 'article' },
   feedback: { section: null, shape: 'article' },
   lost: { section: null, shape: 'article' },

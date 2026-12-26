@@ -44,6 +44,7 @@ const pages: [address: string, route: PageRoute][] = [
   ],
   ['/#/progress', { screen: 'progress' }],
   ['/#/account', { screen: 'account' }],
+  ['/#/settings', { screen: 'settings' }],
   ['/#/privacy', { screen: 'privacy' }],
   ['/#/feedback', { screen: 'feedback', page: null }],
   ['/#/feedback/bug-hunt/pagination-gap', { screen: 'feedback', page: '/bug-hunt/pagination-gap' }],

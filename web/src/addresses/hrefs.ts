@@ -22,6 +22,7 @@ export const interviewPracticeHref = addressOf({ screen: 'interview-practice' })
 export const interviewPlanHref = addressOf({ screen: 'interview-plan' });
 export const progressHref = addressOf({ screen: 'progress' });
 export const accountHref = addressOf({ screen: 'account' });
+export const settingsHref = addressOf({ screen: 'settings' });
 export const privacyHref = addressOf({ screen: 'privacy' });
 export const adminHref = addressOf({ screen: 'admin' });
 /** The messages visitors sent, for an admin to read. */

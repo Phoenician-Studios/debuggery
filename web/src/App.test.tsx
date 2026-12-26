@@ -10,6 +10,7 @@ import { bestScoresKey, loadBestScores, persistBestScores } from './bug-hunt/pro
 import { scoredChoiceKey } from './bug-hunt/scoredChoice.ts';
 import {
   accountHref,
+  settingsHref,
   galaxyHref,
   homeHref,
   incidentsHref,
@@ -117,6 +118,7 @@ describe('App', () => {
     [labsHref, 'System design labs', 'Labs'],
     [progressHref, 'Progress', 'Progress'],
     [accountHref, 'Account', undefined],
+    [settingsHref, 'Settings', undefined],
     [privacyHref, 'Privacy', undefined],
   ])('opens %s with a slash at the end too', async (address, heading, section) => {
     goTo(`${address}/`);

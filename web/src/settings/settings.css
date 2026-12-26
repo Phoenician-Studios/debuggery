@@ -1,0 +1,103 @@
+.settings {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--edge) 4rem;
+}
+
+.settings h2 {
+  margin: 2.25rem 0 0.75rem;
+  font-size: 1.35rem;
+}
+
+.settings h3 {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.settings strong {
+  /* A name can be 39 characters without a space. */
+  overflow-wrap: anywhere;
+}
+
+.settings__panel {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+}
+
+.setting {
+  /* A fieldset is as wide as what's in it unless it's told otherwise. */
+  min-width: 0;
+  margin: 0;
+  padding: 1.25rem;
+  border: 0;
+}
+
+.setting + .setting {
+  border-top: 1px solid var(--line);
+}
+
+.setting legend {
+  /* Floating takes it off the fieldset's border and puts it inside the padding. */
+  float: left;
+  width: 100%;
+  padding: 0;
+  font-weight: 650;
+}
+
+.setting p {
+  clear: both;
+  margin: 0;
+  color: var(--ink-soft);
+}
+
+.setting__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.setting__choices label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 1px solid var(--ink-soft);
+  border-radius: var(--radius);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.setting__choices label:hover {
+  background: var(--panel-raised);
+}
+
+.setting__choices label:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-light);
+}
+
+.setting__choices label:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* What can't be undone has a box of its own, in the color of its button. */
+.settings__final {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid var(--bad);
+  border-radius: var(--radius-card);
+}
+
+.settings__final h3 {
+  margin-top: 0;
+}
+
+.settings__final .settings__nothing {
+  margin-bottom: 0;
+  color: var(--ink-soft);
+}

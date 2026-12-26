@@ -1,5 +1,5 @@
 import { collectsCrashes } from '../../../shared/crashSwitch.ts';
-import { accountHref, homeHref } from '../addresses/hrefs.ts';
+import { homeHref, settingsHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { PrivacyDetails } from './PrivacyDetails.tsx';
 import './privacy.css';
@@ -24,8 +24,8 @@ export default function PrivacyScreen() {
       </p>
       <p>
         If you sign in with GitHub or Google, we keep the id of that account, your username or first
-        name there, any name and avatar you choose here, and your progress. You can delete it all on{' '}
-        <a href={accountHref}>your account page</a>.
+        name there, any name and avatar you choose here, and your progress. You can delete it all in{' '}
+        <a href={settingsHref}>Settings</a>.
       </p>
       <p>Feedback is anonymous.</p>
       <p>We don’t sell anything about you.</p>

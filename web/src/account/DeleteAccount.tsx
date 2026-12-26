@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ModalDialog } from '../ModalDialog.tsx';
+import { DeleteAccountDialog } from './DeleteAccountDialog.tsx';
 
 interface DeleteAccountProps {
   isDisabled: boolean;
@@ -31,24 +31,7 @@ export function DeleteAccount({ isDisabled, onDelete }: DeleteAccountProps) {
         Delete my account
       </button>
       {isConfirming && (
-        <ModalDialog labelledBy="delete-heading" onClose={() => setIsConfirming(false)}>
-          <div className="modal__content">
-            <h2 id="delete-heading">Delete your account?</h2>
-            <p>
-              This deletes your saved progress, your name and your avatar, and signs you out on
-              every device. You can’t undo it. The progress in this browser stays until you reset
-              it.
-            </p>
-            <div className="modal__actions">
-              <button type="button" className="button" onClick={() => setIsConfirming(false)}>
-                Keep my account
-              </button>
-              <button type="button" className="button button--quiet" onClick={handleDelete}>
-                Delete
-              </button>
-            </div>
-          </div>
-        </ModalDialog>
+        <DeleteAccountDialog onKeep={() => setIsConfirming(false)} onDelete={handleDelete} />
       )}
     </section>
   );

@@ -124,6 +124,17 @@ button:disabled {
   background: none;
 }
 
+/* For what can't be undone. */
+.button--danger {
+  border-color: var(--bad);
+  background: none;
+  color: var(--bad);
+}
+
+.button--danger:hover:not(:disabled) {
+  background: var(--bad-shade);
+}
+
 .difficulty-label {
   /* ::first-letter needs a box of its own. */
   display: inline-block;
