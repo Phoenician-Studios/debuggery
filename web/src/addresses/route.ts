@@ -57,7 +57,7 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/reviews', () => ({ screen: 'reviews' })],
   ['/reviews/*', (reviewId) => ({ screen: 'review', reviewId })],
   ['/#/labs', () => ({ screen: 'labs' })],
-  ['/#/blueprints/*', (blueprintId) => ({ screen: 'blueprint', blueprintId })],
+  ['/labs/*', (blueprintId) => ({ screen: 'blueprint', blueprintId })],
   ['/#/problems', () => ({ screen: 'problems' })],
   ['/problems/*', (problemId) => ({ screen: 'problem', problemId })],
   ['/#/interviews', () => ({ screen: 'interview-practice' })],
@@ -87,6 +87,7 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/lessons/*', (lessonId) => ({ screen: 'lesson', lessonId })],
   ['/#/incidents/*', (incidentId) => ({ screen: 'incident', incidentId })],
   ['/#/reviews/*', (reviewId) => ({ screen: 'review', reviewId })],
+  ['/#/blueprints/*', (blueprintId) => ({ screen: 'blueprint', blueprintId })],
   ['/#/problems/*', (problemId) => ({ screen: 'problem', problemId })],
   ['/#/dsa/*/*', (id, language) => topicRoute('dsa', id, language)],
   ['/#/big-o/*/*', (id, language) => topicRoute('big-o', id, language)],
@@ -161,7 +162,7 @@ export function addressOf(route: PageRoute): string {
     case 'review':
       return `/reviews/${route.reviewId}`;
     case 'blueprint':
-      return `/#/blueprints/${route.blueprintId}`;
+      return `/labs/${route.blueprintId}`;
     case 'problem':
       return `/problems/${route.problemId}`;
     case 'interview-practice':

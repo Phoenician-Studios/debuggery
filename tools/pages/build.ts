@@ -13,6 +13,7 @@ import { createServer } from 'vite';
 import type { BuiltPage } from '../../web/src/builtPage.ts';
 import { answersOn } from './answers.ts';
 import { incidentPages } from './incidentPages.ts';
+import { labPages } from './labPages.ts';
 import { lessonPages } from './lessonPages.ts';
 import { filesFor, manifestSchema } from './manifest.ts';
 import { writeLostPage, writePage, writeSitemap } from './page.ts';
@@ -54,6 +55,7 @@ try {
     ...(await topicPages(load)),
     ...(await incidentPages(load)),
     ...(await reviewPages(load)),
+    ...(await labPages(load)),
     ...(await problemPages(load)),
   ];
   const givenAway: string[] = [];

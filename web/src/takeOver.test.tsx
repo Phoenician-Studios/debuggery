@@ -7,6 +7,11 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { currentAddress } from './addresses/currentAddress.ts';
 import { App } from './App.tsx';
 import { persistBestScores, practicedScore } from './bug-hunt/progress.ts';
+import { loadSession, saveSession } from './blueprints/lab/savedSession.ts';
+import type { Session } from './blueprints/lab/session.ts';
+import { firstDesign, type Design } from './blueprints/ticket-sale/design.ts';
+import type { Estimate } from './blueprints/ticket-sale/estimate.ts';
+import { ticketSaleFormat } from './blueprints/ticket-sale/sessionFormat.ts';
 import { levels } from './bug-hunt/catalog.ts';
 import { languageKey } from './dsa/savedLanguage.ts';
 import { saveCaseFile } from './incidents/caseFile.ts';
@@ -101,6 +106,9 @@ it.each([
   '/big-o/common-costs',
   '/incidents/charged-twice',
   '/reviews/cache-the-menu',
+  '/labs/ticket-sale',
+  '/labs/short-links',
+  '/labs/order-confirmations',
   '/problems/connect-once',
   '/problems/count-the-puddles',
 ])('matches %s, with its drawing and experiment there from the start', async (address) => {
@@ -219,6 +227,65 @@ it('stays at the description when the app arrives and the review was sent before
   expect(screen.getByRole('region', { name: 'How it went' })).toBeInTheDocument();
   expect(document.body).toHaveFocus();
   expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+});
+
+it('opens a lab with the first design, and then the way this player left it', async () => {
+  // It plays the last run again to show it, which this test doesn't wait for.
+  vi.stubGlobal(
+    'Worker',
+    class extends EventTarget {
+      postMessage() {}
+      terminate() {}
+    },
+  );
+  const session: Session<Design, Estimate> = {
+    design: { ...firstDesign, servers: 4 },
+    estimate: { peak: 300, perServer: 60 },
+    guess: 'servers',
+    runs: [
+      {
+        number: 1,
+        design: firstDesign,
+        rush: 'first',
+        guess: null,
+        result: { targets: [{ id: 'budget', isMet: true, actual: 40 }], answeredWithin: 9 },
+      },
+    ],
+    comparedWith: null,
+  };
+  saveSession(window.localStorage, ticketSaleFormat, session);
+  await arriveAt('/labs/ticket-sale');
+  const requirement = screen.getByText('no seat is sold twice');
+  expect(screen.getByLabelText('How many')).toHaveValue(1);
+  expect(screen.getByLabelText('How many')).toBeDisabled();
+  expect(screen.getByRole('heading', { name: '1 server' })).toBeInTheDocument();
+  expect(screen.queryByText('What will break first?')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+
+  expect(await open('/labs/ticket-sale')).toEqual([]);
+  expect(screen.getByText('no seat is sold twice')).toBe(requirement);
+  expect(requirement).toBeVisible();
+  expect(screen.getByLabelText('How many')).toHaveValue(4);
+  expect(screen.getByLabelText('How many')).toBeEnabled();
+  expect(screen.getByLabelText(/^Requests a second in the first/)).toHaveValue(300);
+  expect(screen.getByLabelText('The servers')).toBeChecked();
+  expect(screen.getByRole('heading', { name: /^How the evening went/ })).toBeInTheDocument();
+  expect(document.body).toHaveFocus();
+  expect(loadSession(window.localStorage, ticketSaleFormat)).toEqual(session);
+});
+
+it('folds a step of a lab that was opened before the app arrived', async () => {
+  await arriveAt('/labs/ticket-sale');
+  const [, second, calls] = root.querySelectorAll<HTMLDetailsElement>('details.step');
+  const numbers = required(second, 'the second step');
+  // The browser says so right away, when nobody is listening yet.
+  const isSaid = new Promise((resolve) => numbers.addEventListener('toggle', resolve));
+  numbers.open = true;
+  await isSaid;
+  await open('/labs/ticket-sale');
+  act(() => within(numbers).getByRole('button', { name: /^Next/ }).click());
+  expect(numbers).not.toHaveAttribute('open');
+  expect(calls).toHaveAttribute('open');
 });
 
 it.each<[string, (incident: IncidentRecording) => InvestigationAction[]]>([

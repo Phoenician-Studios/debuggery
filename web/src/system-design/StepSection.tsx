@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { useControlStyle } from '../useIsTakenOver.ts';
 import { designSteps } from './designSteps.ts';
 import './stepSection.css';
 
@@ -65,8 +66,19 @@ interface FoldingStepProps extends StepProps {
 /** A step to read. It folds away, so nobody has to scroll past what they've read. */
 export function FoldingStep(props: FoldingStepProps) {
   const { number, note, isDone = false, isOpen, onToggle, onNext, children } = props;
+  const controlStyle = useControlStyle();
+  const detailsRef = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const { open = isOpen } = detailsRef.current ?? {};
+    if (open !== isOpen) onToggle(open);
+    // Only what somebody opened or folded before the app arrived. After that, onToggle hears it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   return (
     <details
+      ref={detailsRef}
       className="step prose"
       open={isOpen}
       onToggle={(event) => {
@@ -79,7 +91,12 @@ export function FoldingStep(props: FoldingStepProps) {
       </summary>
       {children}
       {onNext && (
-        <button type="button" className="button button--quiet" onClick={onNext}>
+        <button
+          type="button"
+          className="button button--quiet"
+          style={controlStyle}
+          onClick={onNext}
+        >
           Next: {designSteps[number]?.name}
         </button>
       )}

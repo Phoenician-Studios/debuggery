@@ -3,6 +3,9 @@
  * other name for its answer stops the build, so add one here only when its text needs it.
  */
 export const neededWords: Readonly<Record<string, readonly string[]>> = {
+  // Parts of the system, which its numbers are about.
+  '/labs/ticket-sale': ['The servers', 'The database'],
+  '/labs/short-links': ['The database'],
   // The function to write.
   '/problems/connect-once': ['once'],
   '/problems/save-while-drawing': ['throttle'],

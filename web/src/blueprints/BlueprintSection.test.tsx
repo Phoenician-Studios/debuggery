@@ -5,12 +5,17 @@ import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import BlueprintSection from './BlueprintSection.tsx';
 import { blueprints, shortLinks, ticketSale } from './catalog.ts';
+import { labs } from './labs.ts';
 
 afterEach(cleanup);
 
 it.each(blueprints)('opens $id', ({ id, title }) => {
   render(<BlueprintSection blueprintId={id} store={inMemoryStore()} />);
   expect(screen.getByRole('heading', { level: 1, name: title })).toBeInTheDocument();
+});
+
+it('has every lab in the list that the build writes pages from', () => {
+  expect(labs.map(({ summary }) => summary)).toEqual(blueprints);
 });
 
 it('starts each lab with its own design when you go straight from one to another', () => {

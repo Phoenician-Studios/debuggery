@@ -5,7 +5,9 @@ import { PartHeading } from '../../parts/PartHeading.tsx';
 import { labsHref } from '../../addresses/hrefs.ts';
 import { usePageHeading } from '../../practice/usePageHeading.ts';
 import { Step } from '../../system-design/StepSection.tsx';
+import { useControlStyle, useIsTakenOver } from '../../useIsTakenOver.ts';
 import { Workspace } from '../../workspace/Workspace.tsx';
+import { pageKind } from '../catalog.ts';
 import { saveSolvedBlueprint } from '../solved.ts';
 import { Brief } from './Brief.tsx';
 import { Findings } from './Findings.tsx';
@@ -22,6 +24,7 @@ import {
   isSameDesign,
   isSolved,
   meetsTargets,
+  newSession,
   nextRush,
   play,
   type Session,
@@ -43,13 +46,16 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
   type Estimate = T['estimate'];
   const { summary, format, rushes, clockTime } = lab;
   const { EstimateForm, DesignForm, EstimateCheck, SystemDiagram, Evidence, Walkthrough } = lab;
-  const headingRef = usePageHeading();
-  const [session, dispatch] = useReducer(
+  const headingRef = usePageHeading(pageKind);
+  const isTakenOver = useIsTakenOver();
+  const controlStyle = useControlStyle();
+  const [saved, dispatch] = useReducer(
     (current: Session<Design, Estimate>, action: SessionAction<Design, Estimate>) =>
       play(current, action),
     store,
-    (saved) => loadSession(saved, format),
+    (from) => loadSession(from, format),
   );
+  const session = isTakenOver ? saved : newSession(format.firstDesign);
   const [status, setStatus] = useState<'idle' | 'running' | 'failed'>('idle');
   /** Counts fresh starts, so a new one also empties the fields nobody has checked yet. */
   const [fresh, setFresh] = useState(0);
@@ -83,7 +89,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
   useEffect(() => {
     if (solved) saveSolvedBlueprint(store, summary.id);
   }, [solved, store, summary]);
-  useEffect(() => saveSession(store, format, session), [store, format, session]);
+  useEffect(() => saveSession(store, format, saved), [store, format, saved]);
 
   async function run() {
     if (status === 'running') return;
@@ -132,15 +138,19 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
       </p>
       <Brief
         key={fresh}
-        hasRun={runs.length > 0}
+        hasRun={saved.runs.length > 0}
         requirements={lab.brief.requirements}
         numbers={
           <>
             {lab.brief.facts}
-            <EstimateForm
-              estimate={estimate}
-              onEstimate={(next) => dispatch({ type: 'estimate', estimate: next })}
-            />
+            <div style={controlStyle}>
+              {/* Its fields start from the saved estimate, so it starts over once that's here. */}
+              <EstimateForm
+                key={String(isTakenOver)}
+                estimate={estimate}
+                onEstimate={(next) => dispatch({ type: 'estimate', estimate: next })}
+              />
+            </div>
           </>
         }
         calls={lab.brief.calls}
@@ -148,10 +158,13 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
       />
       <div className="blueprint__design" ref={designRef} tabIndex={-1}>
         {/* Fixed during a run, so the results always belong to what's on screen. */}
-        <fieldset className="blueprint__fields" disabled={status === 'running'}>
+        <fieldset className="blueprint__fields" disabled={!isTakenOver || status === 'running'}>
           <legend className="visually-hidden">Design and guess</legend>
           <Step number={4}>
             {lab.brief.firstDesign}
+            <noscript>
+              <p>You need JavaScript to change the design and run it.</p>
+            </noscript>
             <DesignForm
               design={design}
               onChange={(change) => dispatch({ type: 'change', change })}
@@ -162,11 +175,13 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
               Put your design through the {rushes.any}. See what gives way first, repair it, and
               look at what the repair costs.
             </p>
-            <GuessPicker
-              weakSpots={lab.weakSpots}
-              guess={guess}
-              onGuess={(next) => dispatch({ type: 'guess', guess: next })}
-            />
+            {isTakenOver && (
+              <GuessPicker
+                weakSpots={lab.weakSpots}
+                guess={guess}
+                onGuess={(next) => dispatch({ type: 'guess', guess: next })}
+              />
+            )}
           </Step>
         </fieldset>
       </div>
@@ -322,6 +337,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
         <button
           type="button"
           className="button"
+          style={controlStyle}
           aria-disabled={status === 'running'}
           onClick={() => void run()}
         >
