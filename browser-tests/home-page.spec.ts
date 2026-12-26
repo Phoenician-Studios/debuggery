@@ -17,6 +17,8 @@ test('shows a new visitor the first step without scrolling', async ({ page }) =>
 test('leads somebody back to the incident they had open', async ({ page }) => {
   await page.goto('/incidents/members-only-pool');
   const title = await page.getByRole('heading', { level: 1 }).innerText();
+  // The build wrote the text, so it's there before the app that remembers this page.
+  await page.waitForFunction(() => localStorage.getItem('debuggery.last-opened') !== null);
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back.');
   const back = page.getByRole('link', { name: title });
