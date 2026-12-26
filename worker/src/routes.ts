@@ -9,6 +9,7 @@ import {
   signOut,
   signOutEverywhere,
 } from './account.ts';
+import { openAdmin } from './admin.ts';
 import { countCrash } from './crashes.ts';
 import type { Env } from './env.ts';
 import { receiveFeedback } from './feedback.ts';
@@ -24,7 +25,7 @@ interface Route {
   handle: Handler;
 }
 
-const routes: Route[] = [
+export const routes: Route[] = [
   { method: 'GET', path: '/api/health', handle: health },
   { method: 'GET', path: '/api/session', handle: showSession },
   ...providers.flatMap((name) => {
@@ -42,6 +43,7 @@ const routes: Route[] = [
   { method: 'POST', path: '/api/feedback', handle: receiveFeedback },
   { method: 'POST', path: '/api/plays', handle: countPlay },
   ...(collectsCrashes ? [{ method: 'POST', path: '/api/crashes', handle: countCrash }] : []),
+  { method: 'GET', path: '/api/admin', handle: openAdmin },
 ];
 
 export type Match =

@@ -13,7 +13,8 @@ import { required } from '../test/required.ts';
 import { findLesson, lessonsIn } from './catalog.ts';
 import LessonSection from './LessonSection.tsx';
 import { loadRead } from './readLessons.ts';
-import { findTrack, trackIds } from './tracks.ts';
+import { trackIds } from './trackIds.ts';
+import { findTrack } from './tracks.ts';
 
 // These render the real editor, which a busy machine takes a while to load.
 configure({ asyncUtilTimeout: 5_000 });

@@ -1,5 +1,5 @@
 import { lessonSpecSchema, type LessonSpec } from './lessonSpec.ts';
-import { trackIds, type TrackId } from './tracks.ts';
+import { trackIds, type TrackId } from './trackIds.ts';
 
 const specs = import.meta.glob<unknown>('../../../lessons/*/lesson.json', {
   eager: true,

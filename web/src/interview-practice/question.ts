@@ -1,4 +1,4 @@
-import type { TrackId } from '../lessons/tracks.ts';
+import type { TrackId } from '../lessons/trackIds.ts';
 
 /** What a question is about: the track of its lesson, or data structures and algorithms. */
 export type QuestionSubject = TrackId | 'dsa';
