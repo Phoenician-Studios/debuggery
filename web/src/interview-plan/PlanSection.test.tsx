@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore, persistBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore, persistBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
 import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
 import { loadRead, markRead } from '../lessons/readLessons.ts';
 import { lessonHref, planQuestionHref } from '../practice/practiceRoute.ts';
@@ -13,7 +13,7 @@ import { prioritiesFor } from './priorities.ts';
 
 vi.mock('./priorities.ts', { spy: true });
 
-let store: KeyValueStore;
+let store: ClearableStore;
 beforeAll(() => (window.scrollTo = vi.fn()));
 beforeEach(() => (store = inMemoryStore()));
 afterEach(() => {

@@ -1,6 +1,6 @@
-import type { SelfMarks } from '../interview-practice/selfMarks.ts';
+import { isAnswered, type SelfMarks } from '../interview-practice/selfMarks.ts';
 import type { JobId, PlanChoice, StackId } from './choice.ts';
-import { isAnswered, type Finished } from './finished.ts';
+import type { Finished } from './finished.ts';
 import { minutesPerQuestion, planDays, type StudyDay } from './planDays.ts';
 import { findPage, type PlanPage } from './planItems.ts';
 import { prioritiesFor } from './priorities.ts';

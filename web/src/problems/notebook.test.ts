@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
 import {
+  draftedIds,
   forgetDrafts,
   hasDrafts,
   loadDraft,
@@ -56,6 +57,7 @@ describe('the problems notebook', () => {
     saveDraft(store, 'a', 'code');
     saveDraft(store, 'b', '');
     expect(hasDrafts(store)).toBe(true);
+    expect(draftedIds(store)).toEqual(['a', 'b']);
 
     forgetDrafts(store);
     expect(hasDrafts(store)).toBe(false);
