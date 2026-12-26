@@ -38,7 +38,7 @@
 @media (min-width: 64rem) {
   .workspace {
     display: grid;
-    grid-template-columns: var(--brief-width) 1.5rem minmax(0, 1fr);
+    grid-template-columns: var(--brief-width, 21rem) 1.5rem minmax(0, 1fr);
     grid-template-areas: 'side divider work';
   }
 
@@ -95,7 +95,7 @@
 
 @media (min-width: 76rem) {
   .workspace[data-has-desk='true'] {
-    grid-template-columns: var(--brief-width) 1.5rem minmax(0, 1fr) clamp(20rem, 26vw, 26rem);
+    grid-template-columns: var(--brief-width, 21rem) 1.5rem minmax(0, 1fr) clamp(20rem, 26vw, 26rem);
     grid-template-areas: 'brief divider work desk';
   }
 

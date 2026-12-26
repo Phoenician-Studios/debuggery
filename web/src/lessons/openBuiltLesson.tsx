@@ -15,7 +15,7 @@ export async function openBuiltLesson(lessonId: string): Promise<BuiltPage> {
   const experiments = await loadExperiments(experimentsIn(parts));
   return {
     address: lessonHref(lessonId),
-    render: (store) => (
+    render: ({ store }) => (
       <LessonScreen lesson={lesson} parts={parts} store={store} experiments={experiments} />
     ),
   };

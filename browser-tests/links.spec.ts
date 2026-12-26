@@ -28,7 +28,7 @@ test('follows links between pages without loading the site again', async ({ page
 
   for (const [list, item] of [
     ['/#/incidents', '/#/incidents/'],
-    ['/#/problems', '/#/problems/'],
+    ['/#/reviews', '/#/reviews/'],
     ['/#/labs', '/#/blueprints/'],
   ] as const) {
     await page.goto(list);

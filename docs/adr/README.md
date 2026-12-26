@@ -51,3 +51,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0045](0045-previous-and-next-follow-the-list.md)             | Previous and Next follow the list the player came from                           | Accepted                                         |
 | [0046](0046-plain-addresses-and-real-404s.md)                 | Plain addresses lead to their section, and the rest answer 404                   | Accepted, point 4 replaced by 0047               |
 | [0047](0047-one-module-for-addresses-and-pages-for-topics.md) | One module knows every address, and topics get pages of their own                | Accepted                                         |
+| [0048](0048-a-problems-page-starts-with-the-task.md)          | A Problem's page has the task in it, and never the answer                        | Accepted                                         |

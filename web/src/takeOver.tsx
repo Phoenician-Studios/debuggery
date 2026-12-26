@@ -1,21 +1,21 @@
 import { StrictMode } from 'react';
-import { hydrateRoot, type HydrationOptions } from 'react-dom/client';
+import { hydrateRoot, type HydrationOptions, type Root } from 'react-dom/client';
 import { App } from './App.tsx';
 import { loadPageFile } from './loadPageFile.ts';
 import { openBuiltPage } from './openBuiltPage.ts';
 
 /**
  * Brings a page that the build wrote to life. The text is there from the start, so it stays if the
- * files that do this don't arrive.
+ * files that do this don't arrive. Then there's no app to give either.
  */
 export async function takeOver(
   root: HTMLElement,
   address: string,
   options?: HydrationOptions,
-): Promise<void> {
+): Promise<Root | undefined> {
   try {
     const builtPage = await loadPageFile(address, () => openBuiltPage(address));
-    hydrateRoot(
+    return hydrateRoot(
       root,
       <StrictMode>
         <App builtPage={builtPage} />

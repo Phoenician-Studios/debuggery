@@ -4,6 +4,7 @@ import { returnAddressSchema } from './returnAddress.ts';
 it.each([
   '/',
   '/lessons/java-arrays',
+  '/problems/connect-once',
   '/dsa/hash-map',
   '/big-o/memory#python',
   '/#/',
@@ -26,6 +27,7 @@ it.each([
   ['the API', '/api/sign-out'],
   ['the API, by way of a lesson', '/lessons/../api/sign-out'],
   ['the API, by way of a topic', '/dsa/hash-map/../../api/sign-out'],
+  ['the API, by way of a Problem', '/problems/../api/sign-out'],
   ['a page we don’t have', '/elsewhere/hash-map'],
   ['more than a language after a topic', '/dsa/hash-map#java&next=//elsewhere.example'],
   ['a second header, behind a language', '/dsa/hash-map#java\r\nSet-Cookie: a=b'],

@@ -12,7 +12,7 @@ export async function openBuiltTopic(topicId: string): Promise<BuiltPage> {
   const content = await loadTopicContent(topicId);
   return {
     address: topicHref(topic),
-    render: (store, route) => (
+    render: ({ store, route }) => (
       <TopicScreen
         topic={topic}
         content={content}

@@ -11,9 +11,11 @@ import { createElement, StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer } from 'vite';
 import type { BuiltPage } from '../../web/src/builtPage.ts';
+import { answersOn } from './answers.ts';
 import { lessonPages } from './lessonPages.ts';
 import { filesFor, manifestSchema } from './manifest.ts';
 import { writeLostPage, writePage, writeSitemap } from './page.ts';
+import { problemPages } from './problemPages.ts';
 import { topicPages } from './topicPages.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -45,20 +47,27 @@ try {
   const draw = (builtPage: BuiltPage) =>
     renderToString(createElement(StrictMode, null, createElement(App, { builtPage })));
 
-  const pages = [...(await lessonPages(load, manifest)), ...(await topicPages(load))];
-  for (const { address, title, description, modules } of pages) {
+  const pages = [
+    ...(await lessonPages(load, manifest)),
+    ...(await topicPages(load)),
+    ...(await problemPages(load)),
+  ];
+  const givenAway: string[] = [];
+  for (const { address, title, description, modules, answers } of pages) {
     const file = `${dist}${address.slice(1)}.html`;
     mkdirSync(dirname(file), { recursive: true });
-    writeFileSync(
-      file,
-      writePage(indexHtml, {
-        address,
-        title: fullTitle(title),
-        description,
-        body: draw(await openBuiltPage(address)),
-        ...filesFor(manifest, modules, 'index.html'),
-      }),
-    );
+    const html = writePage(indexHtml, {
+      address,
+      title: fullTitle(title),
+      description,
+      body: draw(await openBuiltPage(address)),
+      ...filesFor(manifest, modules, 'index.html'),
+    });
+    writeFileSync(file, html);
+    if (answers) givenAway.push(...answersOn(html, answers).map((each) => `${address}: ${each}`));
+  }
+  if (givenAway.length > 0) {
+    throw new Error(`These pages give an answer away:\n${givenAway.join('\n')}`);
   }
   const lostPage: BuiltPage = { address: '/404', render: () => createElement(LostScreen) };
   writeFileSync(`${dist}404.html`, writeLostPage(indexHtml, draw(lostPage)));

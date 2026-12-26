@@ -86,6 +86,15 @@
         // A file that didn't arrive only tells its own element, on the way down.
         addEventListener('error', onMissing, true);
       })();
+
+      // How wide this browser left the column with what there is to solve. The build can't know that,
+      // so without this the text would move when the app arrives. Workspace.tsx takes it from there.
+      try {
+        const width = Number(localStorage.getItem('debuggery.workspace.brief-width'));
+        if (width) document.documentElement.style.setProperty('--brief-width', `${width}rem`);
+      } catch {
+        // Without storage, it has the usual width.
+      }
     </script>
   </head>
   <body>

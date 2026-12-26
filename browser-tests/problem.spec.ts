@@ -10,7 +10,7 @@ const solution = readFileSync(
 
 // The code runs in a Worker with a policy of its own, which only a real browser enforces.
 test('runs the code a player writes', async ({ page }) => {
-  await page.goto(`/#/problems/${problemId}`);
+  await page.goto(`/problems/${problemId}`);
   // With `fill`, a slow machine types before the editor has noticed that everything is selected.
   await page.getByRole('textbox', { name: 'Your code' }).press('ControlOrMeta+a');
   await page.keyboard.insertText(solution);
@@ -19,7 +19,7 @@ test('runs the code a player writes', async ({ page }) => {
 });
 
 test('has the solution on the page only once it’s opened', async ({ page }) => {
-  await page.goto(`/#/problems/${problemId}`);
+  await page.goto(`/problems/${problemId}`);
   await expect(page.getByRole('textbox', { name: 'Your code' })).toBeVisible();
   // Hidden or not, because the browser's search and search engines read both.
   const answer = page.getByText('One way to write it');

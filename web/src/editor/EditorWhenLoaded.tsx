@@ -12,6 +12,8 @@ const loadCodeEditor: LoadEditor = () => import('./CodeEditor.tsx');
 interface EditorWhenLoadedProps extends CodeEditorProps {
   /** `initialCode`, colored. */
   colored: readonly ColoredLine[];
+  /** Change it to put `initialCode` back in the editor. */
+  copy?: number;
   loadEditor?: LoadEditor;
 }
 
@@ -21,6 +23,7 @@ interface EditorWhenLoadedProps extends CodeEditorProps {
  */
 export function EditorWhenLoaded({
   colored,
+  copy,
   loadEditor = loadCodeEditor,
   ...editorProps
 }: EditorWhenLoadedProps) {
@@ -69,7 +72,7 @@ export function EditorWhenLoaded({
       onFocus={() => Editor && setHeldSize(undefined)}
     >
       {Editor ? (
-        <Editor {...editorProps} />
+        <Editor key={copy} {...editorProps} />
       ) : (
         <div className="editor">
           <div className="editor__code">

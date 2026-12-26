@@ -108,7 +108,7 @@ test('keeps the better score, whichever browser it comes from', async ({
 
 test('saves a solved Problem', async ({ page, otherPage, db, playerId }) => {
   await signIn(page.context(), db, playerId);
-  await page.goto('/#/problems/connect-once');
+  await page.goto('/problems/connect-once');
   // `fill` can leave the starting code in place on a slow machine.
   await page.getByRole('textbox', { name: 'Your code' }).press('ControlOrMeta+a');
   await page.keyboard.insertText(

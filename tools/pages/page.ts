@@ -73,11 +73,15 @@ function replaceOnce(html: string, place: RegExp, text: string): string {
 }
 
 /** The first paragraph of a page's text, which says what it's about, as plain text. */
-export function definitionIn(proseHtml: string): string {
+export function firstParagraph(proseHtml: string): string {
   const [, paragraph] = /<p>([\s\S]*?)<\/p>/.exec(proseHtml) ?? [];
-  if (!paragraph) throw new Error('A page has to open with its definition');
-  // What's between the tags. It's plain text from here on, and writePage escapes it.
-  const text = paragraph.split(/<[^>]*>/).join('');
+  if (!paragraph) throw new Error('A page has to open with a paragraph');
+  return plainText(paragraph);
+}
+
+/** What's between the tags. `writePage` escapes it again where that's needed. */
+export function plainText(html: string): string {
+  const text = html.split(/<[^>]*>/).join('');
   return unescapeText(text).replace(/\s+/g, ' ');
 }
 

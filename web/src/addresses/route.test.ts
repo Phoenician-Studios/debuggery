@@ -17,7 +17,7 @@ const pages: [address: string, route: PageRoute][] = [
   ['/#/labs', { screen: 'labs' }],
   ['/#/blueprints/ticket-sale', { screen: 'blueprint', blueprintId: 'ticket-sale' }],
   ['/#/problems', { screen: 'problems' }],
-  ['/#/problems/two-things', { screen: 'problem', problemId: 'two-things' }],
+  ['/problems/two-things', { screen: 'problem', problemId: 'two-things' }],
   ['/#/interviews', { screen: 'interview-practice' }],
   ['/#/interviews/news-feed', { screen: 'interview', interviewId: 'news-feed' }],
   ['/#/interviews/plan', { screen: 'interview-plan' }],
@@ -64,6 +64,7 @@ it.each([
   ['/#/bugs?language=java', { screen: 'list' }],
   ['/#/lessons', { screen: 'learn' }],
   ['/#/lessons/java-arrays', { screen: 'lesson', lessonId: 'java-arrays' }],
+  ['/#/problems/two-things', { screen: 'problem', problemId: 'two-things' }],
   ['/#/dsa/hash-map', { screen: 'topic', subject: 'dsa', topicId: 'hash-map' }],
   [
     '/#/big-o/memory/python',
@@ -75,6 +76,7 @@ it.each([
 
 it.each([
   ['/#/lessons/java-arrays', '/lessons/java-arrays'],
+  ['/#/problems/two-things', '/problems/two-things'],
   ['/#/dsa/hash-map', '/dsa/hash-map'],
   ['/#/big-o/memory/python', '/big-o/memory#python'],
 ])('sends %s on to %s, where the page is now', (address, now) => {
@@ -104,7 +106,8 @@ it.each([
   '/dsa/hash-map/java',
   '/dsa',
   '/lessons/track/java',
-  '/problems/two-things',
+  '/problems',
+  '/problems/two-things/solution',
   '//elsewhere.example',
 ])('leads nowhere from %s', (address) => {
   expect(routeAt(address)).toEqual({ screen: 'lost' });

@@ -1,14 +1,7 @@
 // @vitest-environment jsdom
-import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { forgetPageTries, pageTriesKey } from './pageTries.ts';
-import { required } from './test/required.ts';
-
-const html = readFileSync('web/index.html', 'utf8');
-const inlineScript = required(
-  new DOMParser().parseFromString(html, 'text/html').querySelector('head script:not([type])'),
-  "the page's own script",
-).textContent;
+import { inlineScript } from './test/inlineScript.ts';
 
 const reload = vi.fn();
 

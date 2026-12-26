@@ -44,7 +44,7 @@ it.each([
   expect(container).toBeEmptyDOMElement();
 });
 
-it.each(['/lessons/closures', '/#/bug-hunt/pagination-gap', '/#/problems/connect-once'])(
+it.each(['/lessons/closures', '/#/bug-hunt/pagination-gap', '/problems/connect-once'])(
   'leads from the end of %s back to the plan',
   async (address) => {
     const { container } = render(
