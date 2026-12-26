@@ -61,4 +61,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0055](0055-admin-shows-totals.md)                            | Admin shows totals, never one player                                             | Accepted                                         |
 | [0056](0056-admins-read-feedback-on-the-site.md)              | Admins read feedback on the site                                                 | Accepted                                         |
 | [0057](0057-the-menu-follows-what-you-came-to-do.md)          | The menu follows what a visitor came to do                                       | Accepted                                         |
-| [0058](0058-settings-have-one-page.md)                        | Settings have one page, and stay in the browser                                  | Accepted                                         |
+| [0059](0059-settings-have-one-page.md)                        | Settings have one page, and stay in the browser                                  | Accepted                                         |

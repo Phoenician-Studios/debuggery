@@ -1,4 +1,4 @@
-# 0058: Settings have one page, and stay in the browser
+# 0059: Settings have one page, and stay in the browser
 
 Status: Accepted (2026-12-26)
 
