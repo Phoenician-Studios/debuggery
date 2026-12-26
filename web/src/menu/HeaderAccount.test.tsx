@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import type { Session } from '../account/session.ts';
 import { HeaderAccount } from './HeaderAccount.tsx';
@@ -92,34 +92,22 @@ describe('HeaderAccount', () => {
     },
   );
 
-  it('signs out once, and says so until the menu closes', async () => {
-    const signOut = vi.fn(async () => true);
-    const { container, rerender } = render(header({ session: signedIn, signOut }));
-    const menu = openMenu(container);
-    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
-    expect(screen.getByRole('button', { name: 'Sign out' })).toBeDisabled();
-    rerender(header({ session: signedOut, signOut }));
-
-    const message = await screen.findByText(/^You’re signed out\./);
-    expect(message).toHaveFocus();
-    expect(signOut).toHaveBeenCalledOnce();
-    expect(screen.queryByText('mira-dev')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Sign out' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Sign in with GitHub' })).toBeInTheDocument();
-    await expectNoAxeViolations(container);
-
-    closeMenu(menu);
-    expect(message).not.toBeInTheDocument();
-  });
-
-  it('says that it worked where there’s no button to sign in', async () => {
-    const { container, rerender } = render(header({ session: signedIn, isWorkspace: true }));
+  it.each([
+    ['', false],
+    [', also while something to solve is open', true],
+  ])('signs out by going back to how it was%s', async (_, isWorkspace) => {
+    const { container, rerender } = render(header({ session: signedIn, isWorkspace }));
     openMenu(container);
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
-    rerender(header({ session: signedOut, isWorkspace: true }));
+    rerender(header({ session: signedOut, isWorkspace }));
 
-    expect(await screen.findByText(/^You’re signed out\./)).toHaveFocus();
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    // Only screen readers get this. Everybody else sees the name go.
+    const status = await screen.findByText('You’re signed out.');
+    expect(status).toHaveClass('visually-hidden');
+    expect(status).toHaveFocus();
+    expect(screen.queryByText('mira-dev')).not.toBeInTheDocument();
+    expect(container.querySelector('[popover]')).not.toBeInTheDocument();
+    await expectNoAxeViolations(container);
   });
 
   it('says when signing out fails, and lets the player try again', async () => {
@@ -133,7 +121,7 @@ describe('HeaderAccount', () => {
     await expectNoAxeViolations(container);
 
     closeMenu(menu);
-    expect(message).toBeEmptyDOMElement();
+    expect(message).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Signed in as mira-dev' })).toBeInTheDocument();
   });
 

@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { privacyHref } from '../bug-hunt/useHashRoute.ts';
 import type { Account, SaveStatus } from '../progress-sync/useAccount.ts';
+import { FocusedStatus } from './FocusedStatus.tsx';
 import { SignInButtons } from './SignInButtons.tsx';
 import { parseSignInProblem, signInProblemText } from './signInProblem.ts';
 import { useSignOut } from './useSignOut.ts';
@@ -18,10 +19,8 @@ interface AccountPanelProps {
 
 /** Signing in and out. Shows nothing on a site that can't sign people in. */
 export function AccountPanel({ account: { session, saveStatus, signOut } }: AccountPanelProps) {
-  const { message, messageRef, isSigningOut, handleSignOut } = useSignOut(signOut, () => {
-    const problem = parseSignInProblem(window.location.search);
-    return problem && signInProblemText[problem];
-  });
+  const [signInProblem] = useState(() => parseSignInProblem(window.location.search));
+  const { isSigningOut, spokenMessage, failureMessage, handleSignOut } = useSignOut(signOut);
 
   useEffect(() => {
     // The message has been read from the address, and reloading shouldn't bring it back.
@@ -32,11 +31,15 @@ export function AccountPanel({ account: { session, saveStatus, signOut } }: Acco
 
   return (
     <div className="account">
-      <p ref={messageRef} className="account__message" role="status" tabIndex={-1}>
-        {message}
-      </p>
+      {signInProblem && (
+        <p className="account__message" role="status">
+          {signInProblemText[signInProblem]}
+        </p>
+      )}
+      <FocusedStatus text={spokenMessage} className="visually-hidden" />
       {session?.player && (
         <>
+          <FocusedStatus text={failureMessage} className="account__message" />
           <p className="account__player">
             <span>
               Signed in as <strong>{session.player.username}</strong>

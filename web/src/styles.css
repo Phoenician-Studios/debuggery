@@ -296,10 +296,6 @@ main {
   padding: 0.5rem 0.75rem;
 }
 
-.site-header__message:empty {
-  padding: 0;
-}
-
 .section-icon {
   fill: none;
   stroke: currentColor;
@@ -1173,10 +1169,6 @@ main {
 
 .account__message {
   margin: 0 0 0.75rem;
-}
-
-.account__message:empty {
-  margin: 0;
 }
 
 .account__note {
