@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Route } from './addresses/route.ts';
-import type { KeyValueStore } from './bug-hunt/progress.ts';
+import type { ClearableStore } from './bug-hunt/progress.ts';
 
 /** A page that the build has already written into the HTML. */
 export interface BuiltPage {
@@ -11,7 +11,7 @@ export interface BuiltPage {
 
 /** What only the app knows about the page that's open. */
 export interface Visit {
-  store: KeyValueStore;
+  store: ClearableStore;
   /** Can say more than the address of the HTML, such as the language of the code. */
   route: Route;
   /** To call once new progress is in the store. */

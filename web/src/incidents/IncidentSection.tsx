@@ -5,7 +5,7 @@ import {
   browserStore,
   loadBestScores,
   saveBestScore,
-  type KeyValueStore,
+  type ClearableStore,
 } from '../bug-hunt/progress.ts';
 import { ListNav } from '../list-nav/ListNav.tsx';
 import { LostScreen } from '../LostScreen.tsx';
@@ -17,7 +17,7 @@ import IncidentPage from './IncidentPage.tsx';
 interface IncidentSectionProps {
   incidentId: string;
   /** Where progress is kept. The browser's storage unless a test says so. */
-  store?: KeyValueStore;
+  store?: ClearableStore;
   /** Called once a resolved incident is in the store. */
   onProgress?: () => void;
 }

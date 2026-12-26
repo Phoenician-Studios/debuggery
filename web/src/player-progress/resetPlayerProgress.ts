@@ -4,6 +4,7 @@ import { languageKey } from '../dsa/savedLanguage.ts';
 import { subjectsKey } from '../interview-practice/selfMarks.ts';
 import { depthKey } from '../learn/chosenDepth.ts';
 import { lastViewKey } from '../level-list/lastView.ts';
+import { declinedKey } from '../next-step/invitation.ts';
 import { countedKeys } from '../play-counts/countPlay.ts';
 import { syncRecordKey } from '../progress-sync/syncRecord.ts';
 import { briefWidthKey } from '../workspace/briefWidth.ts';
@@ -24,6 +25,8 @@ const keptKeys: ReadonlySet<string> = new Set([
   depthKey,
   subjectsKey,
   briefWidthKey,
+  // They said no to signing in.
+  declinedKey,
   // The reset the player's account still has to hear about.
   syncRecordKey,
   // What this browser has counted, so that solving it again doesn't count twice.

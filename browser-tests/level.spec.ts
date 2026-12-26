@@ -29,10 +29,12 @@ test('plays the first Level from the home page to the explanation', async ({ pag
   if (!isMobile) {
     const next = page.getByRole('link', { name: /^Next bug: / });
     await expect(next).toBeInViewport({ ratio: 1 });
-    const lesson = page.locator('.solved').getByRole('link').first();
+    // The pinned button mustn't cover the lesson link under it.
+    const lesson = page.locator('.solved').locator('.onward').getByRole('link').first();
     await lesson.focus();
+    await expect(lesson).toBeInViewport({ ratio: 1 });
     const [lessonBox, nextBox] = await Promise.all([lesson.boundingBox(), next.boundingBox()]);
-    expect((lessonBox?.y ?? 0) + (lessonBox?.height ?? 0)).toBeLessThanOrEqual(nextBox?.y ?? 0);
+    expect(lessonBox?.y ?? 0).toBeGreaterThanOrEqual((nextBox?.y ?? 0) + (nextBox?.height ?? 0));
   }
   // On a phone the menu makes room while a Level is being solved, and then it's back.
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();

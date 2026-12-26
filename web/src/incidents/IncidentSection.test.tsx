@@ -133,6 +133,7 @@ describe('an incident', () => {
     expect(
       await screen.findByRole('heading', { name: /^The lessons? behind it$/ }, { timeout: 5_000 }),
     ).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Next incident: / })).toBeInTheDocument();
     expect(loadBestScores(store)).toEqual({ 'charged-twice': 75 });
     expect(onProgress).toHaveBeenCalled();
     expect(plays).toEqual([

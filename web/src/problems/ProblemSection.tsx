@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { browserStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { browserStore, type ClearableStore } from '../bug-hunt/progress.ts';
 import { ListNav } from '../list-nav/ListNav.tsx';
 import { LostScreen } from '../LostScreen.tsx';
 import { problemHref, problemsHref } from '../addresses/hrefs.ts';
@@ -13,7 +13,7 @@ import '../practice/practice.css';
 interface ProblemSectionProps {
   problemId: string;
   /** Where drafts and solved problems are kept. The browser's storage unless a test says so. */
-  store?: KeyValueStore;
+  store?: ClearableStore;
   /** Called once a newly solved problem is in the store. */
   onProgress?: () => void;
   startRun?: StartRun;

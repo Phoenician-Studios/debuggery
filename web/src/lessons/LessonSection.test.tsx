@@ -60,11 +60,18 @@ describe('Lessons', () => {
     expect(screen.getByRole('region', { name: 'Example 2' })).toBeInTheDocument();
   });
 
-  it('ends each track without a next lesson', async () => {
-    const last = required(lessonsIn('javascript').at(-1), 'a lesson');
-    render(<LessonSection lessonId={last.id} />);
-    await screen.findByRole('heading', { name: last.title });
+  it.each([
+    ['java', /^Next in Spring Boot: /],
+    ['python', /^Next in Bug Hunt: /],
+  ] as const)('leads on from the last lesson about %s', async (track, name) => {
+    const last = required(lessonsIn(track).at(-1), 'a lesson');
+    const store = inMemoryStore();
+    render(<LessonSection lessonId={last.id} store={store} />);
+    expect(await screen.findByText(/^That was the last lesson in /)).toBeInTheDocument();
+    const next = await screen.findByRole('link', { name });
     expect(screen.queryByRole('link', { name: /^Next lesson: / })).not.toBeInTheDocument();
+    await userEvent.click(next);
+    expect(loadRead(store)).toEqual([last.id]);
   });
 
   it('shows what an example prints, and what it prints after a run', async () => {
@@ -88,15 +95,15 @@ describe('Lessons', () => {
     );
   });
 
-  it('sends the reader to a bug it explains without naming it, until it’s solved', async () => {
+  it('sends the reader to a list with a bug it explains, until it’s solved', async () => {
     const store = inMemoryStore();
-    const bug = 'Find a bug that comes from this';
+    const bug = 'Find a bug yourself';
     const { container } = render(<LessonSection lessonId="spring-fetching" store={store} />);
     const [first] = levels.filter(({ lessons }) => lessons.includes('spring-fetching'));
     const { title } = required(first, 'a Level about it');
     expect(await screen.findByRole('link', { name: bug })).toHaveAttribute(
       'href',
-      '/#/bug-hunt/dashboard-slower-every-week',
+      expect.stringMatching(/\?language=java.*&progress=unsolved$/),
     );
     expect(screen.queryByText(title)).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
