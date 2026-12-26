@@ -34,6 +34,7 @@ import { noProgress } from '../progress-sync/browserProgress.ts';
 import { reviews } from '../reviews/catalog.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
+import { mira } from '../test/mira.ts';
 import { required } from '../test/required.ts';
 import type { Session } from './session.ts';
 
@@ -103,7 +104,7 @@ const review = required(reviews[0], 'a code review');
 const signedOut: Session = { signInWith: ['github', 'google'], player: null };
 const signedIn: Session = {
   ...signedOut,
-  player: { id: 42, username: 'mira-dev', provider: 'github', signedUpAt: '2026-12-01' },
+  player: mira,
 };
 
 describe('signing in', () => {

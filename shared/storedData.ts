@@ -22,6 +22,11 @@ export const storedData = [
     columns: ['players.username'],
   },
   {
+    what: 'The name and avatar you choose, if you do',
+    why: 'To show those instead. The avatar is one of our own pictures, never a photo of you.',
+    columns: ['players.chosen_name', 'players.avatar'],
+  },
+  {
     what: 'Your best score for each bug, incident and code review, the galaxies you’ve opened and the problems you’ve solved',
     why: 'This is the progress you signed in to save.',
     columns: [

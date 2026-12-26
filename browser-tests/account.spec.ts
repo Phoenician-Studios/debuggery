@@ -169,6 +169,35 @@ test('deletes the account, and leaves the progress in the browser', async ({
   await expect(page.getByRole('button', { name: /^Signed in as/ })).toHaveCount(0);
 });
 
+test('shows a chosen name and avatar in every browser', async ({
+  page,
+  otherPage,
+  db,
+  playerId,
+}) => {
+  const header = (browser: Page) =>
+    browser.getByRole('banner').getByRole('button', { name: /^Signed in as/ });
+  const longName = 'W'.repeat(30);
+  await signIn(page.context(), db, playerId);
+  await page.goto('/#/account');
+  await page.getByRole('textbox', { name: 'Name' }).fill(longName);
+  await page.getByRole('radio', { name: 'Square' }).check();
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Your name and avatar are saved.')).toBeFocused();
+  await expect(page.getByText('Your name and avatar are saved.')).toBeInViewport();
+  await expectNoSidewaysScroll(page);
+  await expectNoAxeViolations(page);
+
+  await otherPage.setViewportSize({ width: 320, height: 640 });
+  await otherPage.goto('/lessons/java-arrays');
+  await expect(header(otherPage)).toHaveAccessibleName(`Signed in as ${longName}`);
+  await expect(header(otherPage)).toBeInViewport({ ratio: 1 });
+  const avatar = header(otherPage).locator('img');
+  await expect(avatar).toHaveAttribute('src', '/avatars/square.svg');
+  expect(await avatar.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  await expectNoSidewaysScroll(otherPage);
+});
+
 test('knows who is signed in on a lesson’s own page', async ({ page, db, playerId }) => {
   await signIn(page.context(), db, playerId);
   await page.goto('/lessons/java-arrays');

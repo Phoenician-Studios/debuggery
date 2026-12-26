@@ -23,8 +23,8 @@ export default function PrivacyScreen() {
         The counts don’t say who you are.
       </p>
       <p>
-        If you sign in with GitHub or Google, we keep your GitHub username or your first name, the
-        id of that account and your progress. You can delete it all on{' '}
+        If you sign in with GitHub or Google, we keep the id of that account, your username or first
+        name there, any name and avatar you choose here, and your progress. You can delete it all on{' '}
         <a href={accountHref}>your account page</a>.
       </p>
       <p>Feedback is anonymous.</p>

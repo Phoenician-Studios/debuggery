@@ -18,6 +18,7 @@ describe('PrivacyScreen', () => {
 
     expect(screen.getByRole('heading', { name: 'Privacy' })).toHaveFocus();
     expect(screen.getByText(/then stay in your browser/)).toBeVisible();
+    expect(screen.getByText(/any name and avatar you choose here/)).toBeVisible();
     expect(screen.getByText('Feedback is anonymous.')).toBeVisible();
     expect(screen.getByRole('link', { name: 'your account page' })).toHaveAttribute(
       'href',

@@ -8,6 +8,7 @@ import { adminHref, feedbackHref, levelHref, problemHref } from '../addresses/hr
 import { App } from '../App.tsx';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
+import { mira } from '../test/mira.ts';
 
 // Showing a page for the first time can take over a second on a busy machine.
 configure({ asyncUtilTimeout: 5_000 });
@@ -27,7 +28,7 @@ const signedOut: Session = { signInWith: ['github'], player: null };
 
 const signedIn: Session = {
   ...signedOut,
-  player: { id: 42, username: 'mira-dev', provider: 'github', signedUpAt: '2026-12-01' },
+  player: mira,
 };
 
 const noTotals: AdminTotals = {

@@ -32,6 +32,7 @@ export async function showSession(request: Request, env: Env): Promise<Response>
     player: session && {
       id: session.player.id,
       username: session.player.username,
+      ...session.profile,
       provider: session.provider,
       signedUpAt: session.signedUpAt,
     },

@@ -44,3 +44,95 @@
   margin: 0.15rem 0 1rem;
   color: var(--ink-soft);
 }
+
+.account-page__player .avatar {
+  width: 3rem;
+  height: 3rem;
+}
+
+.account-page__form .avatar {
+  width: 2rem;
+  height: 2rem;
+}
+
+.account-page__player p {
+  flex: 1 1 14rem;
+}
+
+.account-page__form > label,
+.account-page__form legend {
+  display: block;
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-weight: 650;
+}
+
+.account-page__form > input {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  min-height: 2.75rem;
+  padding: 0 0.9rem;
+  border: 1px solid var(--code-muted);
+  border-radius: var(--radius);
+  background: var(--code-bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.account-page__form > input[aria-invalid='true'] {
+  border-color: var(--bad);
+}
+
+.account-page__note {
+  margin: 0.5rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.account-page__problem {
+  margin: 0.5rem 0 0;
+  color: var(--bad);
+  font-weight: 650;
+}
+
+.account-page__problem:empty {
+  margin: 0;
+}
+
+.account-page__form fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  border: 0;
+}
+
+.account-page__form fieldset label {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.9rem 0.5rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  cursor: pointer;
+}
+
+.account-page__form fieldset label:hover {
+  background: var(--panel-raised);
+}
+
+.account-page__form fieldset label:has(:checked) {
+  border-color: var(--accent);
+}
+
+.account-page__form fieldset input {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin: 0;
+  accent-color: var(--accent);
+}
