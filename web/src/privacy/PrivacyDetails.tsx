@@ -19,6 +19,10 @@ export function PrivacyDetails() {
         everything here still works.
       </p>
       <p>
+        We count how many accounts there are, how many were used in the last week and month, and how
+        many people signed up each day. We only look at the totals.
+      </p>
+      <p>
         We count how many times each bug, incident, code review, problem and lab is started and
         solved each day.
       </p>

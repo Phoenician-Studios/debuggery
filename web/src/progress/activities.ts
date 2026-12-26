@@ -1,37 +1,28 @@
-import { blueprints } from '../blueprints/catalog.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { loadBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
-import {
-  blueprintHref,
-  incidentHref,
-  incidentsHref,
-  interviewHref,
-  interviewPracticeHref,
-  labsHref,
-  learnHref,
-  lessonHref,
-  levelHref,
-  problemHref,
-  problemsHref,
-  reviewHref,
-  reviewsHref,
-  universeHref,
-} from '../addresses/hrefs.ts';
+import { interviewHref, interviewPracticeHref } from '../addresses/hrefs.ts';
 import type { Difficulty } from '../difficulty/difficulty.ts';
 import { chartGalaxies } from '../galaxy/chart.ts';
 import { chartedGalaxies } from '../galaxy/galaxies.ts';
 import { nextStop } from '../galaxy/nextStop.ts';
-import { incidents } from '../incidents/catalog.ts';
 import { interviews } from '../interviews/catalog.ts';
 import { whereYouStopped } from '../learn/whereYouStopped.ts';
-import { lessons } from '../lessons/catalog.ts';
 import { loadRead } from '../lessons/readLessons.ts';
-import type { IconId } from '../menu/SectionIcon.tsx';
-import { readPlayerProgress, type ItemKind } from '../player-progress/playerProgress.ts';
+import { readPlayerProgress } from '../player-progress/playerProgress.ts';
 import { problems } from '../problems/catalog.ts';
 import { loadLastEdited, loadSolved } from '../problems/notebook.ts';
 import { whereToGo } from '../problems/whereToGo.ts';
-import { reviews } from '../reviews/catalog.ts';
+import {
+  bugHunt,
+  codeReview,
+  incidentRoom,
+  labs,
+  lessonShelf,
+  problemSet,
+  type HrefOf,
+  type Item,
+  type Section,
+} from './sections.ts';
 import { countOf, sharesOf, type Count, type Share } from './shares.ts';
 
 export interface PageLink {
@@ -39,12 +30,7 @@ export interface PageLink {
   href: string;
 }
 
-export interface Activity extends PageLink {
-  /** What a finished one is called, as in "2 of 9 solved". */
-  done: 'solved' | 'reviewed' | 'read';
-  /** What the things in it are called on screen, as in "43 bugs". */
-  plural: string;
-  icon: IconId;
+export interface Activity extends Pick<Section, 'title' | 'href' | 'done' | 'plural' | 'icon'> {
   /** Every part of it, in order. The ones without a difficulty have no color of their own. */
   parts: readonly { id: string; difficulty?: Difficulty; isDone: boolean }[];
   /** The same parts counted by difficulty, for a bar that says how far each one is. */
@@ -69,82 +55,6 @@ export interface ProgressOverview {
     reading: Count;
   };
 }
-
-interface Item {
-  id: string;
-  title: string;
-  difficulty?: Difficulty;
-}
-
-type HrefOf = (id: string) => string;
-
-/** One kind of thing to do: where its list is, what's in it and where each one opens. */
-interface Section extends Pick<Activity, 'title' | 'href' | 'done' | 'plural' | 'icon'> {
-  kind: ItemKind;
-  items: readonly Item[];
-  hrefOf: HrefOf;
-}
-
-const bugHunt: Section = {
-  title: 'Bug Hunt',
-  href: universeHref,
-  done: 'solved',
-  plural: 'bugs',
-  icon: 'bug-hunt',
-  kind: 'level',
-  items: levels,
-  hrefOf: levelHref,
-};
-const incidentRoom: Section = {
-  title: 'Incidents',
-  href: incidentsHref,
-  done: 'solved',
-  plural: 'incidents',
-  icon: 'incidents',
-  kind: 'incident',
-  items: incidents,
-  hrefOf: incidentHref,
-};
-const codeReview: Section = {
-  title: 'Code review',
-  href: reviewsHref,
-  done: 'reviewed',
-  plural: 'code reviews',
-  icon: 'reviews',
-  kind: 'review',
-  items: reviews,
-  hrefOf: reviewHref,
-};
-const problemSet: Section = {
-  title: 'Problems',
-  href: problemsHref,
-  done: 'solved',
-  plural: 'problems',
-  icon: 'problems',
-  kind: 'problem',
-  items: problems,
-  hrefOf: problemHref,
-};
-const labs: Section = {
-  title: 'Labs',
-  href: labsHref,
-  done: 'solved',
-  plural: 'labs',
-  icon: 'labs',
-  kind: 'lab',
-  items: blueprints,
-  hrefOf: blueprintHref,
-};
-const lessonShelf: Section = {
-  title: 'Lessons',
-  href: learnHref,
-  done: 'read',
-  plural: 'lessons',
-  icon: 'learn',
-  kind: 'lesson',
-  items: lessons,
-  hrefOf: lessonHref,
-};
 
 /** Everything this browser knows about what the player has done. */
 export function overviewOf(store: ClearableStore): ProgressOverview {

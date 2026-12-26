@@ -281,7 +281,7 @@ To try it on your own machine, make another client for `http://localhost:8787` a
 
 ### Admin
 
-`#/admin` opens for the accounts in the secret `ADMINS`, and is "Page not found" for everyone else. [0053](docs/adr/0053-only-listed-accounts-open-admin.md) has the reasons. The list looks like this, with a comma between accounts:
+`#/admin` shows how many accounts there are, what people start and solve, and what crashed. [0055](docs/adr/0055-admin-shows-totals.md) says why it's only totals. It opens for the accounts in the secret `ADMINS`, and is "Page not found" for everyone else. [0053](docs/adr/0053-only-listed-accounts-open-admin.md) has the reasons. The list looks like this, with a comma between accounts:
 
 ```
 github:1234, google:109876543210987654321
@@ -312,23 +312,17 @@ A message worth acting on becomes a ticket with the label `visitor-feedback`. Wr
 
 ### Counting plays
 
-The API adds up how often each Level, Incident, code review, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. There's no page for them. In the same Console, run this for one line per item:
+The API adds up how often each Level, Incident, code review, Problem and lab is started and solved in a day. [0028](docs/adr/0028-the-site-counts-plays.md) covers what counts as a start and what the numbers can't tell you. The totals are on `#/admin`. For one item day by day, run this in the same Console. Days are in UTC.
 
 ```sql
-SELECT * FROM play_totals;
+SELECT * FROM play_counts WHERE item = 'pagination-gap' ORDER BY day;
 ```
-
-For one item day by day, use `SELECT * FROM play_counts WHERE item = 'pagination-gap' ORDER BY day;`. Days are in UTC.
 
 ### Counting crashes
 
-When our own code breaks, the visitor's browser reports it, and the API counts each crash by day. [0032](docs/adr/0032-the-site-counts-crashes.md) says what a report holds, what's left out and what doesn't count. `collectsCrashes` in `shared/crashSwitch.ts` turns it off, together with the section on the privacy page. To read the counts, run this in the same Console:
+When our own code breaks, the visitor's browser reports it, and the API counts each crash by day. [0032](docs/adr/0032-the-site-counts-crashes.md) says what a report holds, what's left out and what doesn't count. `collectsCrashes` in `shared/crashSwitch.ts` turns it off, together with the section on the privacy page. The newest are on `#/admin`, and the rest are in the table `crashes`.
 
-```sql
-SELECT * FROM crashes ORDER BY day DESC, count DESC LIMIT 50;
-```
-
-`place` is a line and column in a built file. To find it in our source, check out the commit in `version`, then:
+The place in the code is a line and column in a built file. To find it in our source, check out the commit that's the site's version, then:
 
 ```sh
 pnpm install

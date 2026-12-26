@@ -3,7 +3,7 @@ import type { LanguageId } from '../dsa/languages.ts';
 import { subjectOf, type SubjectId } from '../dsa/subjects.ts';
 import type { TopicSpec } from '../dsa/topic.ts';
 import type { TrackId } from '../lessons/trackIds.ts';
-import { addressOf, routeAt } from './route.ts';
+import { addressOf, movedTo, routeAt } from './route.ts';
 
 export const homeHref = addressOf({ screen: 'home' });
 /** Bug Hunt's map. */
@@ -84,4 +84,9 @@ export function interviewHref(interviewId: string): string {
 export function feedbackHref(fromAddress = ''): string {
   if (routeAt(fromAddress).screen === 'feedback') return fromAddress;
   return addressOf({ screen: 'feedback', page: pageAt(fromAddress) });
+}
+
+/** A page that a message or a crash came from, such as `/learn/java`, where it's found today. */
+export function pageHref(page: string): string {
+  return movedTo(`/#${page}`) ?? `/#${page}`;
 }
