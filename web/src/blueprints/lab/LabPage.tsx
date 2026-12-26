@@ -48,7 +48,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
   type Design = T['design'];
   type Estimate = T['estimate'];
   const { summary, format, rushes, clockTime } = lab;
-  const { EstimateForm, DesignForm, EstimateCheck, SystemDiagram, Evidence } = lab;
+  const { EstimateForm, DesignForm, EstimateCheck, SystemDiagram, Evidence, Walkthrough } = lab;
   const headingRef = usePageHeading(pageKind);
   useNextStepAhead();
   const isTakenOver = useIsTakenOver();
@@ -283,18 +283,16 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
             />
           </section>
         )}
-        <LateWalkthrough
-          load={lab.loadWalkthrough}
-          hasRun={latest !== undefined}
-          isSolved={solved}
-        />
         {solved && (
-          <LateNextStep
-            store={store}
-            currentId={`lab:${summary.id}`}
-            inList={next && { label: `Next lab: ${next.title}`, href: blueprintHref(next.id) }}
-            finished="You’ve solved every lab."
-          />
+          <>
+            <LateWalkthrough Walkthrough={Walkthrough} />
+            <LateNextStep
+              store={store}
+              currentId={`lab:${summary.id}`}
+              inList={next && { label: `Next lab: ${next.title}`, href: blueprintHref(next.id) }}
+              finished="You’ve solved every lab."
+            />
+          </>
         )}
         {latest && report && (
           <section aria-labelledby="evidence-heading">

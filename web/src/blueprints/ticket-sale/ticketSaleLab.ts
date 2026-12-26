@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { ticketSale } from '../catalog.ts';
 import { count } from '../lab/format.ts';
 import type { Lab } from '../lab/lab.ts';
@@ -68,5 +69,5 @@ export const ticketSaleLab: Lab<TicketSaleTypes> = {
   EstimateCheck,
   SystemDiagram,
   Evidence,
-  loadWalkthrough: async () => (await import('./Walkthrough.tsx')).Walkthrough,
+  Walkthrough: lazy(() => import('./Walkthrough.tsx')),
 };

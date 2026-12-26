@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { shortLinks } from '../catalog.ts';
 import { count } from '../lab/format.ts';
 import type { Lab } from '../lab/lab.ts';
@@ -62,5 +63,5 @@ export const shortLinksLab: Lab<ShortLinksTypes> = {
   EstimateCheck,
   SystemDiagram,
   Evidence,
-  loadWalkthrough: async () => (await import('./Walkthrough.tsx')).Walkthrough,
+  Walkthrough: lazy(() => import('./Walkthrough.tsx')),
 };

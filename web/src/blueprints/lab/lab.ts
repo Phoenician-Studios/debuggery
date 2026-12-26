@@ -101,6 +101,6 @@ export interface Lab<T extends LabTypes> {
     isOutdated?: boolean;
   }>;
   Evidence: ComponentType<{ report: T['report'] }>;
-  /** How to think it through, which the page fetches later because it's only for a solved lab. */
-  loadWalkthrough: () => Promise<ComponentType>;
+  /** Downloads when it's first drawn, once the lab is solved. */
+  Walkthrough: ComponentType;
 }
