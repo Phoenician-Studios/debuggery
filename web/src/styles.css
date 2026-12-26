@@ -2135,7 +2135,7 @@ main {
 /* Solved */
 
 .solved {
-  scroll-margin-top: 5rem;
+  scroll-margin-top: calc(5rem + var(--list-nav-height, 0rem));
   margin-bottom: 1.75rem;
   padding: 1.5rem;
   border-radius: var(--radius-card);

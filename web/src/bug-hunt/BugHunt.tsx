@@ -6,13 +6,15 @@ import { chartedGalaxies, findGalaxy } from '../galaxy/galaxies.ts';
 import { GalaxyScreen } from '../galaxy/GalaxyScreen.tsx';
 import { nextStop } from '../galaxy/nextStop.ts';
 import { Starlight } from '../galaxy/Starlight.tsx';
-import { findIncident } from '../incidents/catalog.ts';
+import { findIncident, incidents } from '../incidents/catalog.ts';
 import { loadPageFile } from '../loadPageFile.ts';
-import { findReview } from '../reviews/catalog.ts';
+import { findReview, reviews } from '../reviews/catalog.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
+import { ListNav } from '../list-nav/ListNav.tsx';
 import { findLevel, levels } from './catalog.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { LevelPage } from './LevelPage.tsx';
+import { levelsAround, type OpenedList } from './levelsAround.ts';
 import {
   browserStore,
   loadBestScores,
@@ -23,8 +25,9 @@ import {
 } from './progress.ts';
 import { loadIsScored, offersScore, saveIsScored } from './scoredChoice.ts';
 import {
-  galaxyHref,
+  incidentHref,
   incidentsHref,
+  reviewHref,
   reviewsHref,
   levelHref,
   levelListHref,
@@ -73,15 +76,15 @@ export function BugHunt({
   const [chosenIsScored, setIsScored] = useState<boolean>();
   const isScored = chosenIsScored ?? loadIsScored(store, bestScores);
   const [lastLevelId, setLastLevelId] = useState<string>();
-  /** The list with its filters, if the player came to a Level from there. */
-  const [listHref, setListHref] = useState<string>();
-  if (route.screen === 'list' && listHref !== address) setListHref(address);
-  if (route.screen === 'map' && listHref) setListHref(undefined);
+  const [openedList, setOpenedList] = useState<OpenedList>();
+  if (route.screen === 'map' && openedList) setOpenedList(undefined);
   /** A star lit for the first time, until the map has shown it going off. */
   const [newlyLitLevelId, setNewlyLitLevelId] = useState<string>();
 
   /** The Level the player just flew to, whose star is still shining. */
   const [landedLevelId, setLandedLevelId] = useState<string>();
+
+  const isDone = (id: string) => bestScores[id] !== undefined;
 
   /** Saves the score of a Level, an incident or a code review if it's the best yet. */
   function saveScore(id: string, score: number) {
@@ -132,7 +135,12 @@ export function BugHunt({
     return (
       <LoadBoundary>
         <Suspense fallback={<Loading shape="list" />}>
-          <LevelListScreen chart={chart} bestScores={bestScores} cameFromLevelId={lastLevelId} />
+          <LevelListScreen
+            chart={chart}
+            bestScores={bestScores}
+            cameFromLevelId={lastLevelId}
+            onOpen={setOpenedList}
+          />
         </Suspense>
       </LoadBoundary>
     );
@@ -164,61 +172,74 @@ export function BugHunt({
 
   if (route.screen === 'incident') {
     const incident = findIncident(route.incidentId);
+    const list = { name: 'All incidents', href: incidentsHref };
     if (!incident) {
       return (
-        <LostScreen
-          message={`There’s no incident called “${route.incidentId}”.`}
-          nearby={{ name: 'All incidents', href: incidentsHref }}
-        />
+        <LostScreen message={`There’s no incident called “${route.incidentId}”.`} nearby={list} />
       );
     }
     const easierBug = levels.find(
       ({ id, difficulty }) => difficulty === 'easy' && bestScores[id] === undefined,
     );
     return (
-      <LoadBoundary>
-        <Suspense fallback={<Loading shape="workspace" />}>
-          <IncidentPage
-            key={incident.id}
-            incidentId={incident.id}
-            store={store}
-            wayBack={{ name: 'All incidents', href: incidentsHref }}
-            easierBug={easierBug ? { href: levelHref(easierBug.id) } : null}
-            onAction={() => countStart(store, incident.id)}
-            onResolved={recordFinished}
-          />
-        </Suspense>
-      </LoadBoundary>
+      <>
+        <ListNav
+          key={incident.id}
+          list={{
+            ...list,
+            items: incidents,
+            hrefOf: incidentHref,
+            isDone,
+            doneWord: 'Resolved',
+          }}
+          currentId={incident.id}
+        />
+        <LoadBoundary>
+          <Suspense fallback={<Loading shape="workspace" />}>
+            <IncidentPage
+              key={incident.id}
+              incidentId={incident.id}
+              store={store}
+              easierBug={easierBug ? { href: levelHref(easierBug.id) } : null}
+              onAction={() => countStart(store, incident.id)}
+              onResolved={recordFinished}
+            />
+          </Suspense>
+        </LoadBoundary>
+      </>
     );
   }
 
   if (route.screen === 'review') {
     const review = findReview(route.reviewId);
-    const wayBack = { name: 'All code reviews', href: reviewsHref };
+    const list = { name: 'All code reviews', href: reviewsHref };
     if (!review) {
       return (
-        <LostScreen
-          message={`There’s no code review called “${route.reviewId}”.`}
-          nearby={wayBack}
-        />
+        <LostScreen message={`There’s no code review called “${route.reviewId}”.`} nearby={list} />
       );
     }
     return (
-      <LoadBoundary>
-        <Suspense fallback={<Loading shape="workspace" />}>
-          <ReviewPage
-            key={review.id}
-            reviewId={review.id}
-            store={store}
-            wayBack={wayBack}
-            startsScored={isScored}
-            offersScore={offersScore(isScored, bestScores)}
-            onScoredChange={rememberIsScored}
-            onAction={() => countStart(store, review.id)}
-            onSent={recordFinished}
-          />
-        </Suspense>
-      </LoadBoundary>
+      <>
+        <ListNav
+          key={review.id}
+          list={{ ...list, items: reviews, hrefOf: reviewHref, isDone, doneWord: 'Reviewed' }}
+          currentId={review.id}
+        />
+        <LoadBoundary>
+          <Suspense fallback={<Loading shape="workspace" />}>
+            <ReviewPage
+              key={review.id}
+              reviewId={review.id}
+              store={store}
+              startsScored={isScored}
+              offersScore={offersScore(isScored, bestScores)}
+              onScoredChange={rememberIsScored}
+              onAction={() => countStart(store, review.id)}
+              onSent={recordFinished}
+            />
+          </Suspense>
+        </LoadBoundary>
+      </>
     );
   }
 
@@ -232,10 +253,6 @@ export function BugHunt({
     );
   }
   if (lastLevelId !== level.id) setLastLevelId(level.id);
-  const home = chart.find(({ stars }) => stars.some((star) => star.level === level));
-  const wayToMap = home
-    ? { name: home.galaxy.name, href: galaxyHref(home.galaxy.id) }
-    : { name: 'All galaxies', href: universeHref };
   return (
     <>
       {landedLevelId === level.id && (
@@ -245,11 +262,20 @@ export function BugHunt({
           onDone={() => setLandedLevelId(undefined)}
         />
       )}
+      <ListNav
+        key={`nav-${level.id}`}
+        list={{
+          ...levelsAround(level.id, chart, openedList),
+          hrefOf: levelHref,
+          isDone,
+          doneWord: 'Solved',
+        }}
+        currentId={level.id}
+      />
       <LevelPage
         // A fresh round whenever the player switches Level.
         key={level.id}
         level={level}
-        wayBack={listHref ? { name: 'All bugs', href: listHref } : wayToMap}
         next={nextStop(chart, bestScores, level.id)}
         startsScored={isScored}
         offersScore={offersScore(isScored, bestScores)}

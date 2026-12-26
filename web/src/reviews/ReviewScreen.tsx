@@ -33,7 +33,6 @@ export interface ReviewScreenProps {
   review: ReviewRecording;
   /** What the player had written when the page opened. */
   draft: Draft;
-  wayBack: { name: string; href: string };
   /** Whether the player can play for a score, or only practice for now. */
   offersScore: boolean;
   onChange: (draft: Draft) => void;
@@ -48,7 +47,6 @@ export interface ReviewScreenProps {
 export function ReviewScreen({
   review,
   draft: firstDraft,
-  wayBack,
   offersScore,
   onChange,
   onScoredChange,
@@ -127,9 +125,6 @@ export function ReviewScreen({
       style={{ '--star': difficultyColors[review.difficulty] }}
       brief={
         <>
-          <a className="back-link" href={wayBack.href}>
-            ← {wayBack.name}
-          </a>
           <h1 ref={headingRef} tabIndex={-1}>
             {review.title}
           </h1>
