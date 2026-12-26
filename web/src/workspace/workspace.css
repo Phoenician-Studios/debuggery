@@ -50,7 +50,7 @@
     flex-direction: column;
     align-self: start;
     /* Ends above the fold even before the page is scrolled. */
-    max-height: calc(100svh - var(--header-height) - 2rem);
+    max-height: calc(100svh - var(--header-height) - var(--list-nav-height, 0rem) - 2rem);
     overflow-y: auto;
   }
 
@@ -111,7 +111,7 @@
     position: sticky;
     top: 1.5rem;
     align-self: start;
-    max-height: calc(100svh - 3rem);
+    max-height: calc(100svh - var(--list-nav-height, 0rem) - 3rem);
     margin: 0;
     overflow-y: auto;
   }

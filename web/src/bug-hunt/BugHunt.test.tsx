@@ -397,6 +397,42 @@ describe('Bug Hunt', () => {
     expect(await screen.findByRole('button', { name: 'Reset my progress' })).toBeInTheDocument();
   });
 
+  it('leads to the bugs before and after it in its galaxy, before and after solving it', async () => {
+    const store = inMemoryStore();
+    render(<BugHunt store={store} />);
+    goTo(levelHref(level.id));
+    const nav = screen.getByRole('navigation', { name: 'JavaScript & TypeScript' });
+    const hrefs = () =>
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'));
+    const before = hrefs();
+    expect(before).toHaveLength(3);
+    expect(before[0]).toBe(galaxyHref('javascript'));
+
+    const buggyLine = screen.getByRole('button', {
+      name: new RegExp(`^Line ${level.fault.line}:`),
+    });
+    await guessLine(userEvent, buggyLine);
+    await userEvent.click(
+      screen.getByRole('button', { name: new RegExp(`^${correctFix.summary}`) }),
+    );
+    expect(hrefs()).toEqual(before);
+
+    await userEvent.click(within(nav).getByRole('button', { name: /show the list$/ }));
+    const list = await screen.findByRole('dialog', { name: 'JavaScript & TypeScript' });
+    expect(within(list).getByRole('link', { current: 'page' })).toHaveTextContent(
+      `${level.title}${level.difficulty}Solved`,
+    );
+
+    goTo(required(before[2], 'the next bug'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: `Previous: ${level.title}` })).toHaveAttribute(
+      'href',
+      levelHref(level.id),
+    );
+  });
+
   it('says so when a Level id is unknown', () => {
     render(<BugHunt store={scoringStore()} />);
     goTo('/#/bug-hunt/no-such-bug');
