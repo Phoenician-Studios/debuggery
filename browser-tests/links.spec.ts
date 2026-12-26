@@ -50,5 +50,6 @@ test('reads an address with something before the #, as other sites add to shared
     .first()
     .click();
   await expect(page).toHaveURL(/\/#\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Think like an engineer.');
+  // A bug was open, so this isn't a first visit anymore.
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome back.');
 });

@@ -6,25 +6,23 @@ The visitors that the menu is planned for ([ADR 0057](adr/0057-the-menu-follows-
 
 Somebody follows a link and wants to know what this is.
 
-1. **Home page**, `#/`. It says what the site is, and has a tiny bug to solve right there. The main button opens the first bug.
+1. **Home page**, `#/`. It says what the site is. One button opens the first bug, and a tiny bug to solve right there leads to the same place.
 2. **The first bug**, `#/bug-hunt/<bug>`. They read the bug report, find the line and choose a fix. The menu scrolls away, or on a phone makes room.
 3. **The same page, solved.** It explains the cause, and leads to a lesson about it and to the next bug.
 4. They finish with a second bug, or open **Practice** in the menu to see what else there is.
 
 A link to a lesson in search results starts at `/lessons/<lesson>` instead. The menu is in view from the start there, and stays.
 
-_Still missing:_ the home page has 11 links that start something, so the first step isn't obvious (DEB-356).
-
 ## Coming back
 
 Somebody solved a few things last week, in this browser or signed in.
 
-1. **Home page**, `#/`. The main button is the next bug.
+1. **Home page**, `#/`. The one button continues what they had open last, in any section, or what follows it.
 2. Or **Progress**, `#/progress`, one click away in the menu. Its first row is whatever was left half done, in any section.
 3. **What they were doing**, where they left it.
 4. When it's solved, they go on to the next one in the same list.
 
-_Still missing:_ the home page only knows about bugs, so an incident or a lesson that was left half done takes the detour through Progress (DEB-356). The last item in a list leads nowhere (DEB-357).
+_Still missing:_ the last item in a list leads nowhere (DEB-357).
 
 ## Preparing for an interview
 
