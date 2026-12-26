@@ -35,9 +35,10 @@ export function ResetProgress({ hasProgress, onReset }: ResetProgressProps) {
           <div className="modal__content">
             <h2 id="reset-heading">Reset your progress?</h2>
             <p>
-              This deletes your scores, lab runs, incident notes, interview plan and answers, and
-              marks every problem as unsolved and every lesson as unread. If you’re signed in, it
-              clears your account too. You can’t undo it.
+              This deletes your scores, the code you wrote for problems, your code reviews, lab
+              runs, incident notes, interview plan and answers. It marks every problem as unsolved
+              and every lesson as unread. If you’re signed in, it clears your account too. You can’t
+              undo it.
             </p>
             <div className="modal__actions">
               <button type="button" className="button" onClick={() => setStep('idle')}>

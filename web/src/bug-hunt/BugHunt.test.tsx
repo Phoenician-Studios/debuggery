@@ -6,6 +6,7 @@ import { firstChoice, loadChoice, saveChoice } from '../interview-plan/choice.ts
 import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
 import { missPhrase } from '../miss/miss.ts';
 import { trackHref } from '../practice/practiceRoute.ts';
+import { loadDraft, loadLastEdited, saveDraft } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { countedPlays } from '../test/countedPlays.ts';
 import { goTo } from '../test/goTo.ts';
@@ -16,7 +17,7 @@ import {
   inMemoryStore,
   loadBestScores,
   persistBestScores,
-  type KeyValueStore,
+  type ClearableStore,
 } from './progress.ts';
 import { saveIsScored, scoredChoiceKey } from './scoredChoice.ts';
 import { galaxyHref, homeHref, levelHref, levelListHref, universeHref } from './useHashRoute.ts';
@@ -265,7 +266,8 @@ describe('Bug Hunt', () => {
 
   it('keeps every best score for the visit even when storage refuses to save', async () => {
     const user = userEvent.setup();
-    const fullStore: KeyValueStore = {
+    const fullStore: ClearableStore = {
+      ...inMemoryStore(),
       getItem: (key) => (key === scoredChoiceKey ? 'yes' : null),
       setItem: () => {
         throw new Error('QuotaExceededError');
@@ -403,6 +405,21 @@ describe('Bug Hunt', () => {
     await player.click(screen.getByRole('button', { name: 'Reset my progress' }));
     await player.click(screen.getByRole('button', { name: 'Reset' }));
     expect(loadChoice(store)).toBeNull();
+  });
+
+  it('clears the code written for problems, even when it’s all there is', async () => {
+    const player = userEvent.setup();
+    const store = inMemoryStore();
+    saveDraft(store, 'first-to-last', '// half done');
+    render(<BugHunt store={store} />);
+    await player.click(screen.getByRole('button', { name: 'Reset my progress' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent(
+      /the code you wrote for problems, your code reviews/,
+    );
+    await player.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(loadDraft(store, 'first-to-last')).toBeNull();
+    expect(loadLastEdited(store)).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Reset my progress' })).not.toBeInTheDocument();
   });
 
   it('says so when a Level id is unknown', () => {

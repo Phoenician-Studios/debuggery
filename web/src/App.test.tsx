@@ -14,10 +14,14 @@ import {
   incidentsHref,
   levelHref,
   levelListHref,
+  privacyHref,
+  reviewsHref,
   universeHref,
 } from './bug-hunt/useHashRoute.ts';
 import { progressHref } from './menu/places.ts';
 import { labsHref, learnHref, problemsHref } from './practice/practiceRoute.ts';
+import { problems } from './problems/catalog.ts';
+import { saveDraft } from './problems/notebook.ts';
 import { noProgress } from './progress-sync/browserProgress.ts';
 import { App } from './App.tsx';
 import { expectNoAxeViolations } from './test/axe.ts';
@@ -37,6 +41,7 @@ beforeAll(async () => {
     import('./learn/LearnSection.tsx'),
     import('./dsa/DsaSection.tsx'),
     import('./incidents/IncidentsScreen.tsx'),
+    import('./reviews/ReviewsScreen.tsx'),
     import('./blueprints/LabsScreen.tsx'),
     import('./progress/ProgressScreen.tsx'),
     import('./visitor-feedback/FeedbackScreen.tsx'),
@@ -96,6 +101,22 @@ describe('App', () => {
     const current = menu.querySelectorAll('[aria-current]');
     expect([...current].map(({ textContent }) => textContent)).toEqual([section]);
     await expectNoAxeViolations(container);
+  });
+
+  it.each<[string, string, string | undefined]>([
+    [universeHref, 'Find the bug', 'Bug Hunt'],
+    [levelListHref, 'Bug Hunt', 'Bug Hunt'],
+    [incidentsHref, 'Incidents', 'Incidents'],
+    [reviewsHref, 'Code review', 'Bug Hunt'],
+    [labsHref, 'System design labs', 'Labs'],
+    [progressHref, 'Progress', 'Progress'],
+    [privacyHref, 'Privacy', undefined],
+  ])('opens %s with a slash at the end too', async (address, heading, section) => {
+    goTo(`${address}/`);
+    render(<App />);
+    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    const menu = screen.getByRole('navigation', { name: 'Main' });
+    expect(menu.querySelector('[aria-current]')?.textContent).toBe(section);
   });
 
   it('opens on the home page, and the logo leads back to it', async () => {
@@ -223,6 +244,23 @@ describe('App', () => {
     await user.click(await screen.findByRole('button', { name: 'Reset my progress' }));
     await user.click(screen.getByRole('button', { name: 'Reset' }));
     expect(screen.queryByRole('link', { name: 'Interview Plan' })).not.toBeInTheDocument();
+  });
+
+  it('has nothing left half done after a reset', async () => {
+    const user = userEvent.setup();
+    const [problem] = problems;
+    if (!problem) throw new Error('Test setup: needs a Problem');
+    saveDraft(window.localStorage, problem.id, '// half done');
+    goTo(progressHref);
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Left half done' })).toBeInTheDocument();
+
+    goTo(universeHref);
+    await user.click(await screen.findByRole('button', { name: 'Reset my progress' }));
+    await user.click(screen.getByRole('button', { name: 'Reset' }));
+    goTo(progressHref);
+    await screen.findByRole('heading', { level: 1, name: 'Progress' });
+    expect(screen.queryByRole('heading', { name: 'Left half done' })).not.toBeInTheDocument();
   });
 
   it('opens the feedback form from a lesson, with the lesson’s address', async () => {

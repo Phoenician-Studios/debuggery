@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useReducer, useState } from 'react';
 import { loadChoice } from './interview-plan/choice.ts';
 import { FallbackBoundary } from './bug-hunt/FallbackBoundary.tsx';
-import { browserStore, type KeyValueStore } from './bug-hunt/progress.ts';
+import { browserStore, type ClearableStore } from './bug-hunt/progress.ts';
 import {
   incidentsHref,
   isHome,
@@ -141,7 +141,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
 
 interface PageProps {
   address: string;
-  store: KeyValueStore;
+  store: ClearableStore;
   account: Account;
 }
 
