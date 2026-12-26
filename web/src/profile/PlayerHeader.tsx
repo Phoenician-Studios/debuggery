@@ -27,7 +27,7 @@ export function PlayerHeader({ player, editRef, onEdit }: PlayerHeaderProps) {
         </p>
         {onEdit && (
           <button ref={editRef} type="button" className="button button--quiet" onClick={onEdit}>
-            Edit name and avatar
+            {chosenName === null ? 'Choose a name and avatar' : 'Edit name and avatar'}
           </button>
         )}
       </div>

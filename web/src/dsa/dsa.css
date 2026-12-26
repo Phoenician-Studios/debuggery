@@ -42,7 +42,7 @@
 /* Solid up to the top edge, so the text doesn't show above the switch as it scrolls past. */
 .language-bar {
   position: sticky;
-  top: 0;
+  top: var(--pinned-header);
   z-index: 2;
   margin-top: 2.5rem;
   padding: 0.5rem 0;

@@ -273,7 +273,7 @@ describe('the menu under the player’s name', () => {
 
 /** jsdom hides popovers but can't open or close them, so these two do the browser's part. */
 function openMenu(): HTMLElement {
-  const menu = required(document.querySelector<HTMLElement>('[popover]'), 'a menu');
+  const menu = required(document.querySelector<HTMLElement>('.site-header__menu'), 'a menu');
   menu.style.display = 'block';
   return menu;
 }

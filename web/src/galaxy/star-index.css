@@ -180,10 +180,10 @@
 @media (min-width: 60rem) {
   .star-index {
     position: absolute;
-    top: var(--header-height);
+    top: 0;
     left: 0.75rem;
     width: 23.5rem;
-    max-height: calc(100svh - var(--header-height));
+    max-height: 100%;
     padding: 1.25rem 0.75rem 3rem;
     overflow-y: auto;
     scrollbar-color: var(--line) transparent;

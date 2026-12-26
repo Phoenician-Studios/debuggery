@@ -31,7 +31,7 @@ const signedOut: ScreenAccount = {
 };
 const problem = required(problems[0], 'a problem');
 
-const editButton = () => screen.getByRole('button', { name: 'Edit name and avatar' });
+const editButton = () => screen.getByRole('button', { name: /name and avatar$/ });
 const cardOf = (title: string) =>
   required(
     screen
@@ -54,7 +54,15 @@ describe('who the player is', () => {
     expect(
       screen.getByText('Joined in December 2026. Signed in with GitHub as mira-dev.'),
     ).toBeInTheDocument();
+    expect(editButton()).toHaveAccessibleName('Edit name and avatar');
     expect(container.querySelector('img')).toHaveAttribute('src', `/avatars/${mira.avatar}.svg`);
+    await expectNoAxeViolations(container);
+  });
+
+  it('asks somebody who goes by their GitHub name to choose one', async () => {
+    const { container } = render(<ProfileScreen store={inMemoryStore()} account={signedIn} />);
+    expect(screen.getByText('mira-dev')).toBeInTheDocument();
+    expect(editButton()).toHaveAccessibleName('Choose a name and avatar');
     await expectNoAxeViolations(container);
   });
 
@@ -67,7 +75,7 @@ describe('who the player is', () => {
     await userEvent.click(editButton());
     const field = screen.getByRole('textbox', { name: 'Name' });
     expect(field).toHaveFocus();
-    expect(screen.queryByRole('button', { name: 'Edit name and avatar' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /name and avatar$/ })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
 
     await userEvent.type(field, 'Mira');

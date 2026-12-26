@@ -169,6 +169,26 @@ test('deletes the account, and leaves the progress in the browser', async ({
   await expect(page.getByRole('button', { name: /^Signed in as/ })).toHaveCount(0);
 });
 
+test('shows what the account keeps on the profile in another browser', async ({
+  page,
+  otherPage,
+  db,
+  playerId,
+}) => {
+  await signIn(page.context(), db, playerId);
+  await page.goto('/#/profile');
+  await expect(page.getByRole('heading', { name: 'What there is to solve' })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await expectNoAxeViolations(page);
+  await solve(page, level);
+  await expect.poll(() => savedScores(db, playerId)).toEqual({ [level.id]: 100 });
+
+  await otherPage.goto('/#/profile');
+  await expect(otherPage.getByText(/^1 of \d+ solved$/)).toBeVisible();
+  await expectNoSidewaysScroll(otherPage);
+  await expectNoAxeViolations(otherPage);
+});
+
 test('shows a chosen name and avatar in every browser', async ({
   page,
   otherPage,
@@ -179,7 +199,8 @@ test('shows a chosen name and avatar in every browser', async ({
     browser.getByRole('banner').getByRole('button', { name: /^Signed in as/ });
   const longName = 'W'.repeat(30);
   await signIn(page.context(), db, playerId);
-  await page.goto('/#/account');
+  await page.goto('/#/profile');
+  await page.getByRole('button', { name: 'Choose a name and avatar' }).click();
   await page.getByRole('textbox', { name: 'Name' }).fill(longName);
   await page.getByRole('radio', { name: 'Square' }).check();
   await page.getByRole('button', { name: 'Save' }).click();
@@ -233,6 +254,8 @@ test('signs out from the menu in the header, which works with the keyboard', asy
   await expect(opener).toBeFocused();
 
   await page.keyboard.press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(banner.getByRole('link', { name: 'Profile' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(banner.getByRole('link', { name: 'Progress' }).last()).toBeFocused();
   await page.keyboard.press('Tab');

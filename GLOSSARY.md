@@ -6,9 +6,11 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Arcade**: the Debuggery site as a whole. It started as a set of short games, and now has Incidents, Labs, Problems and Lessons too. In copy, say Debuggery or the site. _Avoid:_ platform, app.
 
+**Practice menu**: the part of the menu with everything there is to solve: Bug Hunt, Incidents, Code review, Problems and Labs. On screen it says _Practice_. In text about the site, say the Practice menu, because Practice alone is a way to play a Level. _Avoid:_ games, activities.
+
 **Labs**: the section of the site where the Blueprints are. The player sees the word lab, and the code says Blueprint.
 
-**Learn**: the section of the site for reading. It lists every Track and leads to the Problems. _Avoid:_ Resources, academy.
+**Learn**: the section of the site for reading. It lists every Track, and leads to the Problems, which have a section of their own. _Avoid:_ Resources, academy.
 
 **Feedback**: what a visitor sends us about the site from the feedback form. If there's something to do about it, it becomes a ticket. An Admin marks a message as handled once it's been dealt with. _Avoid:_ Bug report (that's part of a Level), review, contact form.
 
@@ -19,6 +21,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 **Player progress**: what the player has started and finished, for every kind of item on the site. Each feature saves its own part and decides what done means there. In code, one module of the same name says it for all of them. An account keeps only the scores, the opened Galaxies and the solved Problems. A reset deletes all of it ([0044](docs/adr/0044-a-reset-lists-what-it-keeps.md)). _Avoid:_ history, stats, Play (that's an anonymous count).
 
 **Chosen name**: what a player wants to be called on the site, up to 30 characters. Without one, the site shows their GitHub username or their first name from Google. Only the player sees it ([0054](docs/adr/0054-players-choose-a-name-and-an-avatar.md)). On screen the label is _Name_. _Avoid:_ display name, nickname, username (that's the one from GitHub or Google).
+
+**Profile**: the signed-in player's own page: their name and avatar, and what they've solved. Only they can open it ([0058](docs/adr/0058-a-profile-shows-what-the-account-keeps.md)). In code, a `Profile` is only the name and avatar that get saved. _Avoid:_ account page, dashboard.
 
 **Avatar**: the small picture beside a player's name, picked from our own set. _Avoid:_ photo, profile picture, icon.
 
@@ -158,7 +162,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **System design interview**: an open system design question that the player answers in their own words, a Design step at a time, and then compares with a good answer. Nothing is scored or solved. _Avoid:_ practice interview (too close to the page's name), mock interview, quiz, interview round (that's in the Workbench).
 
-**Interview practice**: the page with every "Explain it" question, asked one at a time, the System design interviews, and links to the Problems and Code reviews. _Avoid:_ flashcards, quiz.
+**Interview practice**: the page with every "Explain it" question, asked one at a time, the System design interviews, and links to the Problems and Code reviews. The menu calls it _Interviews_, which fits on a phone. _Avoid:_ flashcards, quiz.
 
 **Interview plan**: what to do each day until an interview, made from the kind of job, the language or framework, the days left and the time a day. _Avoid:_ course, schedule (it has no dates), study path (that's a Track).
 
