@@ -1,7 +1,6 @@
 import { blueprints } from '../blueprints/catalog.ts';
 import { levels } from '../bug-hunt/catalog.ts';
-import { interviewPracticeHref, reviewsHref } from '../addresses/hrefs.ts';
-import { sections } from '../menu/sections.ts';
+import { menuSections, practiceSections } from '../menu/sections.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { SectionIcon, type IconId } from '../menu/SectionIcon.tsx';
 import { problems } from '../problems/catalog.ts';
@@ -15,7 +14,8 @@ interface WayIn {
   amount: string;
 }
 
-const [bugHunt, incidentList, labs, learn] = sections;
+const [bugHunt, incidentList, codeReview, , labs] = practiceSections;
+const [learn, interviewPractice] = menuSections;
 
 const waysIn: readonly WayIn[] = [
   {
@@ -39,16 +39,13 @@ const waysIn: readonly WayIn[] = [
     amount: `Lessons and ${problems.length} problems`,
   },
   {
-    id: 'reviews',
-    name: 'Code review',
-    href: reviewsHref,
+    ...codeReview,
     about: 'Read a pull request, comment on it and say what you’d change.',
     amount: `${reviews.length} pull requests, from ${Math.min(...reviews.map(({ minutes }) => minutes))} minutes`,
   },
   {
-    id: 'interviews',
+    ...interviewPractice,
     name: 'Interview practice',
-    href: interviewPracticeHref,
     about: 'Answer interview questions out loud, and compare with the points a good answer covers.',
     amount: 'By subject, one at a time',
   },

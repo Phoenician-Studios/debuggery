@@ -27,7 +27,9 @@ For a new kind of page, add its screen to `Route` in `route.ts`. The type checke
 
 ## The menu
 
-The site has five sections: Bug Hunt, Incidents, Labs, Learn and Progress. `web/src/menu/sections.ts` lists them. [ADR 0018](docs/adr/0018-five-sections.md) explains them, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
+The menu is Practice, Learn, Interviews, Progress and More. Practice opens the five sections with something to solve: Bug Hunt, Incidents, Code review, Problems and Labs. More has the pages about the site. `web/src/menu/sections.ts` lists the sections, and a new one goes there. `SiteHeader.tsx` has the links under More. [ADR 0056](docs/adr/0056-the-menu-follows-what-you-came-to-do.md) explains the menu, [docs/journeys.md](docs/journeys.md) follows four visitors through the site, and [ADR 0017](docs/adr/0017-a-map-to-explore-and-a-place-to-work.md) explains the colors.
+
+On a computer the header stays at the top of pages to read or browse. Anything else that's pinned to the top of such a page starts at `var(--pinned-header)`, so that it ends up under the header.
 
 ## The workspace
 

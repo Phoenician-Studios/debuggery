@@ -31,6 +31,8 @@
   --mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
   --header-height: 4rem;
   --menu-height: 3.75rem;
+  /* How much of the top of the screen the header covers while the page scrolls. */
+  --pinned-header: 0rem;
   /* The space between a page and the side of the screen. */
   --edge: 1.25rem;
 
@@ -141,14 +143,28 @@ main {
 
 .site-header {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   display: flex;
   gap: 0.75rem;
   align-items: center;
   height: var(--header-height);
   padding: 0 var(--edge);
-  background: linear-gradient(var(--space), transparent);
-  pointer-events: none;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+/* It stays in view on pages to read or browse. Where there's something to solve, the work gets the room. */
+@media (min-width: 48rem) {
+  :root:has(.site-header[data-workspace='false']) {
+    --pinned-header: var(--header-height);
+
+    scroll-padding-top: var(--pinned-header);
+  }
+
+  .site-header[data-workspace='false'] {
+    position: sticky;
+    top: 0;
+  }
 }
 
 .site-header__name {
@@ -159,29 +175,28 @@ main {
   min-width: 6.93em;
   color: var(--ink);
   text-decoration: none;
-  pointer-events: auto;
 }
 
 .site-header__nav {
   display: flex;
   gap: 1.25rem;
   margin-left: 1.75rem;
-  pointer-events: auto;
 }
 
-.site-header__nav a {
+.site-header__nav > :is(a, button) {
   padding: 0.5rem 0;
+  border: 0;
+  background: none;
   color: var(--ink-soft);
   text-decoration: none;
   white-space: nowrap;
 }
 
-.site-header__nav a:hover,
-.site-header__nav a[aria-current] {
+.site-header__nav > :is(a, button):is(:hover, [aria-current]) {
   color: var(--ink);
 }
 
-.site-header__nav a[aria-current] {
+.site-header__nav > [aria-current] {
   box-shadow: 0 2px 0 var(--accent);
 }
 
@@ -191,7 +206,6 @@ main {
   padding: 0.5rem 0 0.5rem 1rem;
   color: var(--ink-soft);
   text-decoration: none;
-  pointer-events: auto;
 }
 
 .site-header__plan:hover {
@@ -202,7 +216,6 @@ main {
 .site-header__sign-in,
 .site-header__account {
   margin-left: auto;
-  pointer-events: auto;
 }
 
 .site-header__plan ~ :is(.site-header__sign-in, .site-header__account) {
@@ -278,7 +291,13 @@ main {
   border-radius: var(--radius-card);
   background: var(--panel);
   color: var(--ink);
-  pointer-events: auto;
+}
+
+/* Under a pinned header, the corner is the screen's. */
+@media (min-width: 48rem) {
+  .site-header[data-workspace='false'] .site-header__menu {
+    position: fixed;
+  }
 }
 
 .site-header__menu > a,
@@ -321,8 +340,70 @@ main {
   stroke-linejoin: round;
 }
 
-.site-header__nav svg {
+.site-header__nav > * > .section-icon {
   display: none;
+}
+
+.site-header__nav .site-header__arrow {
+  margin: 0 -0.2rem -0.15rem 0.15rem;
+}
+
+.menu-panel {
+  position: fixed;
+  inset: calc(var(--header-height) - 0.25rem) auto auto 10rem;
+  min-width: 12rem;
+  margin: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel);
+  color: var(--ink);
+  list-style: none;
+}
+
+@supports (position-area: end span-end) {
+  .menu-panel {
+    position-area: end span-end;
+    inset: auto;
+    margin-top: 0.75rem;
+  }
+}
+
+.menu-panel a {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 0.75rem;
+  align-content: center;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.menu-panel a:hover {
+  background: var(--line);
+}
+
+.menu-panel a[aria-current] {
+  background: var(--accent-shade);
+}
+
+.menu-panel .section-icon {
+  grid-row: span 2;
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.menu-panel__name {
+  font-weight: 600;
+}
+
+.menu-panel__about {
+  grid-column: 2;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
 }
 
 .site-footer {
@@ -400,10 +481,10 @@ main {
     height: var(--menu-height);
     margin-left: 0;
     border-top: 1px solid var(--line);
-    background: var(--space);
+    background: var(--panel);
   }
 
-  .site-header__nav a {
+  .site-header__nav > :is(a, button) {
     display: grid;
     gap: 0.2rem;
     place-content: center;
@@ -413,22 +494,36 @@ main {
     font-weight: 600;
   }
 
-  .site-header__nav a:focus-visible {
+  .site-header__nav > :focus-visible {
     outline-offset: -3px;
   }
 
-  .site-header__nav a[aria-current] {
+  .site-header__nav > [aria-current] {
     box-shadow: inset 0 2px 0 var(--accent);
   }
 
-  .site-header__nav svg {
+  .site-header__nav > * > .section-icon {
     display: block;
     width: 1.5rem;
     height: 1.5rem;
   }
 
-  .site-header__nav a[aria-current] svg {
+  .site-header__nav > [aria-current] > .section-icon {
     color: var(--accent);
+  }
+
+  .site-header__nav .site-header__arrow {
+    display: none;
+  }
+
+  /* Comes up from the bar, across the screen, so a thumb reaches all of it. */
+  .menu-panel {
+    position-area: none;
+    inset: auto 0.5rem calc(var(--menu-height) + 0.5rem);
+    width: auto;
+    max-height: calc(100svh - var(--menu-height) - 1rem);
+    margin: 0;
+    overflow-y: auto;
   }
 
   /* Whatever is being solved gets that room until it's solved. Its back link leads out. */
@@ -497,7 +592,7 @@ main {
 /* The map comes first on a phone, and beside the text on a wide screen. */
 .loading[data-shape='map'] {
   max-width: none;
-  padding-top: 62svh;
+  padding-top: calc(62svh - var(--header-height));
 }
 
 .loading span {

@@ -66,8 +66,8 @@ describe('the admin page', () => {
       await hasFocus('Page not found');
       await screen.findByRole('button', { name: 'Sign in' });
       const seen = {
-        // The link in the footer says which page the feedback is about.
-        page: container.innerHTML.replace(feedbackHref(address), 'feedback'),
+        // The links in the menu and the footer say which page the feedback is about.
+        page: container.innerHTML.replaceAll(feedbackHref(address), 'feedback'),
         title: document.title,
       };
       unmount();

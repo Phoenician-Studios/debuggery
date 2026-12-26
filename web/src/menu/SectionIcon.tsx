@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import type { SectionId } from '../addresses/place.ts';
 
-/** The sections in the menu, and the parts of them that have a door on another page. */
-export type IconId = SectionId | 'reviews' | 'interviews' | 'problems';
+/** The sections, and the two buttons in the menu that open more links. */
+export type IconId = SectionId | 'practice' | 'more';
 
 /** The drawing next to a section's name, always the same one. Pages can show it in color. */
 export function SectionIcon({ section }: { section: IconId }) {
@@ -14,6 +14,15 @@ export function SectionIcon({ section }: { section: IconId }) {
 }
 
 const icons: Record<IconId, ReactNode> = {
+  // A prompt in a terminal, waiting for you.
+  practice: <path d="M3.5 4.5h17v15h-17zM7 9l3 3-3 3M12.5 15h4" />,
+  more: (
+    <>
+      <circle cx="5.5" cy="12" r="1.25" />
+      <circle cx="12" cy="12" r="1.25" />
+      <circle cx="18.5" cy="12" r="1.25" />
+    </>
+  ),
   // A star, like the ones on the map.
   'bug-hunt': <path d="M12 3l2 7 7 2-7 2-2 7-2-7-7-2 7-2z" />,
   // The signal an incident sends out there.
