@@ -12,6 +12,7 @@ const pages = [
     title: 'A customer gets charged twice',
     list: { address: '/#/incidents', name: 'All incidents' },
     statement: /they all say they only pressed Pay once/,
+    toSelect: (page: Page) => page.getByText(/they all say they only pressed Pay once/),
     /** What stays where it is. The list of evidence makes room for the evidence. */
     fixed: '.workspace__brief',
     whenOpen: (page: Page) => page.getByRole('tab', { name: 'Logs' }),
@@ -28,6 +29,7 @@ const pages = [
     title: 'Let members renew a loan online',
     list: { address: '/#/reviews', name: 'All code reviews' },
     statement: /lends drills and ladders/,
+    toSelect: (page: Page) => page.locator('code').first(),
     fixed: '.workspace',
     whenOpen: (page: Page) => page.getByRole('button', { name: 'Approve' }),
     playSome: async (page: Page) => {
@@ -55,7 +57,7 @@ for (const { kind, address, title, list, statement, ...rest } of pages) {
         await expectNoSidewaysScroll(page);
         await expectNoAxeViolations(page);
         const before = await layout(page, rest.fixed);
-        await page.getByText(statement).selectText();
+        await rest.toSelect(page).selectText();
         const text = await selected(page);
         await page.evaluate(() => scrollTo(0, 40));
 

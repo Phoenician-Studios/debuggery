@@ -194,15 +194,16 @@ it('opens a review with its description, and then the way this player left it', 
   solveEveryBug();
   await arriveAt('/reviews/renew-a-loan');
   const description = screen.getByText(/lends drills and ladders/);
-  expect(screen.getByRole('region', { name: 'Files changed' })).toHaveTextContent(
-    'const dueOn = addDays',
-  );
+  const changes = screen.getByRole('region', { name: 'Files changed' });
+  const isDueDate = ({ textContent }: Element) => textContent.includes('const dueOn = addDays');
+  const code = required([...changes.querySelectorAll('code')].find(isDueDate), 'the due date');
   expect(screen.queryByText(/Counts from today/)).not.toBeInTheDocument();
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
   expect(screen.queryByRole('radio')).not.toBeInTheDocument();
 
   expect(await open('/reviews/renew-a-loan')).toEqual([]);
   expect(screen.getByText(/lends drills and ladders/)).toBe(description);
+  expect(code).toBeInTheDocument();
   expect(screen.getAllByText(/Counts from today/)[0]).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Request changes' })).toBeEnabled();
   expect(screen.getByRole('group', { name: 'How to play' })).toBeInTheDocument();

@@ -96,47 +96,41 @@ interface RowProps {
   selection: LineSelection | null;
 }
 
+/** The button lies over the code, so the code stays the same element whether there is one or not. */
 function Row({ path, row, colored, selection }: RowProps) {
   const { line, kind, text, number } = row;
   const isSelected = selection?.selected?.file === path && selection.selected.line === line;
-  const content = (
-    <>
+  const spokenPlace = `${spokenKinds[kind]} ${number}`;
+  const canSelect = selection !== null && text.trim() !== '';
+  return (
+    <div
+      className={`code-line review-line${isSelected ? ' code-line--selected' : ''}`}
+      data-kind={kind}
+    >
+      {canSelect && (
+        <button
+          type="button"
+          className="review-line__select"
+          aria-label={`${spokenPlace}: ${text.trim()}`}
+          aria-pressed={isSelected}
+          onClick={(event) =>
+            selection.toggle(
+              { file: path, line, isByKeyboard: event.detail === 0 },
+              event.currentTarget,
+            )
+          }
+        />
+      )}
+      {!canSelect && kind !== 'same' && <span className="visually-hidden">{spokenPlace}: </span>}
       <span className="code-line__number" aria-hidden="true">
         {number}
       </span>
       <span className="diff-line__sign" aria-hidden="true">
         {signs[kind]}
       </span>
-      <code className="code-line__text">
+      <code className="code-line__text" aria-hidden={canSelect}>
         <CodeText text={text} colored={colored} />
       </code>
-    </>
-  );
-  const className = `code-line review-line${isSelected ? ' code-line--selected' : ''}`;
-  const spokenPlace = `${spokenKinds[kind]} ${number}`;
-  if (!selection || text.trim() === '') {
-    return (
-      <div className={className} data-kind={kind}>
-        {kind !== 'same' && <span className="visually-hidden">{spokenPlace}: </span>}
-        {content}
-      </div>
-    );
-  }
-  return (
-    <button
-      type="button"
-      className={`${className} code-line--selectable`}
-      data-kind={kind}
-      aria-label={`${spokenPlace}: ${text.trim()}`}
-      aria-pressed={isSelected}
-      onClick={(event) =>
-        selection.toggle(
-          { file: path, line, isByKeyboard: event.detail === 0 },
-          event.currentTarget,
-        )
-      }
-    >
-      {content}
-    </button>
+    </div>
   );
 }
