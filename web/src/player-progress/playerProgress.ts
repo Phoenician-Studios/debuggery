@@ -8,6 +8,7 @@ import { finishedInterviewIds, startedInterviewIds } from '../interviews/answers
 import { loadRead } from '../lessons/readLessons.ts';
 import { draftedIds, loadSolved } from '../problems/notebook.ts';
 import { startedReviewIds } from '../reviews/savedReviews.ts';
+import { loadLastOpened } from './lastOpened.ts';
 
 /** Everything on the site that a player can finish. */
 export type ItemKind =
@@ -17,7 +18,7 @@ export type ItemState = 'new' | 'started' | 'done';
 
 export interface PlayerProgress {
   stateOf: (kind: ItemKind, id: string) => ItemState;
-  /** Something is started or done, or there's an interview plan. */
+  /** Something is opened, started or done, or there's an interview plan. */
   hasSomethingToReset: boolean;
 }
 
@@ -37,7 +38,8 @@ export function readPlayerProgress(store: ClearableStore): PlayerProgress {
       if (done.includes(id)) return 'done';
       return started.includes(id) ? 'started' : 'new';
     },
-    hasSomethingToReset: hasAny || loadChoice(store) !== null,
+    hasSomethingToReset:
+      hasAny || loadChoice(store) !== null || loadLastOpened(store) !== undefined,
   };
 }
 
