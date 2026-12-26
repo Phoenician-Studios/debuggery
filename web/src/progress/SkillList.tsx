@@ -1,4 +1,5 @@
-import { isStarted, type Count, type SkillProgress } from './skillProgress.ts';
+import type { Count } from './shares.ts';
+import { isStarted, type SkillProgress } from './skillProgress.ts';
 
 /** What the player has practiced and read, by skill. Nothing before they've started one. */
 export function SkillList({ skills }: { skills: readonly SkillProgress[] }) {
@@ -8,14 +9,14 @@ export function SkillList({ skills }: { skills: readonly SkillProgress[] }) {
   return (
     <section aria-labelledby="skills-heading">
       <h2 id="skills-heading">Skills</h2>
-      <ul className="progress">
+      <ul className="skill-ledger">
         {started.map(({ id, name, practice, reading, suggestion }) => (
-          <li key={id} className="progress__row progress__skill">
+          <li key={id}>
             <h3>{name}</h3>
             <CountBar kind="practice" count={practice} done="practiced" />
             <CountBar kind="reading" count={reading} done="read" />
             {suggestion && (
-              <p className="progress__next">
+              <p className="skill-ledger__tip">
                 Not practiced yet. <a href={suggestion.href}>{suggestion.title}</a>
               </p>
             )}
@@ -23,7 +24,7 @@ export function SkillList({ skills }: { skills: readonly SkillProgress[] }) {
         ))}
       </ul>
       {notStarted.length > 0 && (
-        <p className="progress__not-started">
+        <p className="skill-ledger__rest">
           Not started: {notStarted.map(({ name }) => name).join(', ')}.
         </p>
       )}
@@ -38,9 +39,9 @@ interface CountBarProps {
 }
 
 function CountBar({ kind, count: { done: doneCount, total }, done }: CountBarProps) {
-  if (total === 0) return <p className="progress__bar">Nothing to practice on yet</p>;
+  if (total === 0) return <p className="skill-ledger__bar">Nothing to practice on yet</p>;
   return (
-    <p className="progress__bar" data-kind={kind}>
+    <p className="skill-ledger__bar" data-kind={kind}>
       {doneCount} of {total} {done}
       <span aria-hidden="true">
         <span style={{ width: `${(doneCount / total) * 100}%` }} />

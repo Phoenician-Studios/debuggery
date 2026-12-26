@@ -34,6 +34,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Level**: one puzzle in a game: a small runnable project with one bug, its Bug report, Probes, Fix options and an explanation. On screen, call it a bug. _Avoid:_ challenge, kata, exercise.
 
+**Public name**: what a Level is called in its address, such as `every-other-coupon`. It says what somebody noticed, because people share addresses and most ids name the bug. _Avoid:_ slug, title.
+
 **Bug report**: what a user or teammate saw go wrong, written the way they would file it. It describes symptoms, never the cause. The list of Levels shows its first sentence alone, so that sentence says what goes wrong.
 
 **Probe**: a point in a Level's code where the player can look at what really happened, such as a variable's value or how many queries had run. Using one costs points in a scored round. On screen the button says _Inspect_, the word debuggers use. _Avoid:_ hint (a probe shows facts, not advice).

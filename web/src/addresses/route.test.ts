@@ -8,7 +8,8 @@ const pages: [address: string, route: PageRoute][] = [
   ['/#/bug-hunt', { screen: 'map' }],
   ['/#/galaxy/java', { screen: 'map', galaxyId: 'java' }],
   ['/#/bugs', { screen: 'list' }],
-  ['/#/bug-hunt/pagination-gap', { screen: 'level', levelId: 'pagination-gap' }],
+  ['/#/bug-hunt/every-other-coupon', { screen: 'level', levelId: 'coupon-regex-global' }],
+  ['/#/bug-hunt/welcome-again', { screen: 'level', levelId: 'welcome-again' }],
   ['/#/admin', { screen: 'admin' }],
   ['/#/incidents', { screen: 'incidents' }],
   ['/incidents/charged-twice', { screen: 'incident', incidentId: 'charged-twice' }],
@@ -62,6 +63,7 @@ it.each(pages)('can come back to %s after signing in', (address) => {
 it.each([
   ['/', { screen: 'home' }],
   ['/#/bugs?language=java', { screen: 'list' }],
+  ['/#/bug-hunt/coupon-regex-global', { screen: 'level', levelId: 'coupon-regex-global' }],
   ['/#/lessons', { screen: 'learn' }],
   ['/#/lessons/java-arrays', { screen: 'lesson', lessonId: 'java-arrays' }],
   ['/#/incidents/charged-twice', { screen: 'incident', incidentId: 'charged-twice' }],
@@ -78,6 +80,7 @@ it.each([
 });
 
 it.each([
+  ['/#/bug-hunt/coupon-regex-global', '/#/bug-hunt/every-other-coupon'],
   ['/#/lessons/java-arrays', '/lessons/java-arrays'],
   ['/#/incidents/charged-twice', '/incidents/charged-twice'],
   ['/#/reviews/renew-a-loan', '/reviews/renew-a-loan'],
@@ -89,12 +92,24 @@ it.each([
   expect(movedTo(address)).toBe(now);
 });
 
-it.each([...pages.map(([address]) => address), '/', '/#/lessons', '/#/nowhere'])(
-  'stays at %s',
-  (address) => {
-    expect(movedTo(address)).toBeNull();
-  },
-);
+const plainAddresses = pages
+  .map(([address]) => address)
+  .filter((address) => !address.includes('#'));
+
+// Feedback names a page without the `#`, so its way back can't tell a plain address from another.
+it.each(plainAddresses)('leads to %s from the same address behind the #', (address) => {
+  expect(movedTo(`/#${address}`)).toBe(address);
+});
+
+it.each([
+  ...pages.map(([address]) => address),
+  '/',
+  '/#/lessons',
+  '/#/bug-hunt/no-such-bug',
+  '/#/nowhere',
+])('stays at %s', (address) => {
+  expect(movedTo(address)).toBeNull();
+});
 
 it.each([
   '/#/somewhere-else',
