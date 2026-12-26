@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ModalDialog } from '../ModalDialog.tsx';
 import type { UnchartedGalaxy } from './galaxies.ts';
+import './paywall.css';
 
 interface UnbuiltGalaxyDialogProps {
   galaxy: UnchartedGalaxy;

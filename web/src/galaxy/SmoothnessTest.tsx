@@ -4,6 +4,7 @@ import type { LevelSummary } from '../levels/recording.ts';
 import type { ChartedConstellation } from './chart.ts';
 import { describeFrames, reportFrames } from './frameReport.ts';
 import { startTestFlight, type Landing } from './testFlight.ts';
+import './galaxy-map.css';
 
 interface SmoothnessTestProps {
   chart: readonly ChartedConstellation<LevelSummary>[];

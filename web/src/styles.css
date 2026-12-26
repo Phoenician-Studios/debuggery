@@ -613,216 +613,25 @@ main {
   }
 }
 
-/* Galaxy map: under a scrolling list on phones, behind a side panel on wide screens */
+/* The symbols of a Level and an incident, on the map and in every list */
 
-.galaxy-screen {
-  position: relative;
-  margin-top: calc(-1 * var(--header-height));
+.star-glyph {
+  display: block;
+  width: 1.75rem;
+  overflow: visible;
+  fill: var(--space);
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
 }
 
-.galaxy-map {
-  position: relative;
-  height: 62svh;
-  min-height: 20rem;
-  overflow: hidden;
-  /* Up and down scrolls the page; sideways turns the galaxy. */
-  touch-action: pan-y;
-  user-select: none;
-  cursor: grab;
+.star-glyph[data-lit='true'] {
+  fill: currentColor;
 }
 
-.galaxy-map:active {
-  cursor: grabbing;
-}
-
-.galaxy-map__sky,
-.galaxy-map__overlay,
-.galaxy-map__lines {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.galaxy-map__sky {
-  /* On a phone the map ends partway down the page, so it fades out instead of stopping. */
-  mask-image: linear-gradient(#000 78%, transparent);
-}
-
-.galaxy-map__clearing {
-  position: absolute;
-  /* Stops above the row of buttons. */
-  inset: var(--header-height) 0 4.25rem;
-}
-
-.galaxy-map__lines line {
-  stroke: var(--starlight);
-  stroke-width: 1;
-  stroke-opacity: 0;
-  transition: stroke-opacity 0.6s;
-}
-
-.galaxy-map__lines line[data-shown='true'] {
-  stroke-opacity: 0.3;
-}
-
-.map-galaxy,
-.map-signal,
-.map-constellation,
-.map-star {
-  position: absolute;
-  top: 0;
-  left: 0;
-  opacity: 0;
-  pointer-events: none;
-  text-shadow:
-    0 0 0.3em var(--space),
-    0 0 0.8em var(--space);
-  transition: opacity 0.5s;
-}
-
-.map-galaxy[data-shown='true'],
-.map-signal[data-shown='true'],
-.map-constellation[data-shown='true'],
-.map-star[data-shown='true'] {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.map-galaxy {
-  width: calc(var(--reach) * 1.7);
-  height: calc(var(--reach) * 1.25);
-  border-radius: 50%;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.map-galaxy__name {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  padding: 0.3rem 0.8rem;
-  border-radius: var(--radius);
-  font-size: 0.95rem;
-  white-space: nowrap;
-  transform: translate(-50%, 60%);
-  font-weight: 650;
-}
-
-.map-galaxy:hover .map-galaxy__name {
-  position: absolute;
-  bottom: 0;
-  left: 50%;
-  background: var(--starlight);
-  color: var(--on-light);
-  text-shadow: none;
-}
-
-/* A thin mark and a slow ring, so it reads as a message and never as another star. */
-.map-signal {
-  text-decoration: none;
-}
-
-.map-signal .signal-glyph {
-  position: absolute;
-  top: -1.375rem;
-  left: -1.375rem;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0.55rem;
-}
-
-.map-signal::before {
-  content: '';
-  position: absolute;
-  top: -2.75rem;
-  left: -2.75rem;
-  width: 5.5rem;
-  height: 5.5rem;
-  border: 1px solid;
-  border-radius: 50%;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.map-signal[data-resolved='false']::before {
-  animation: signal-out 4s ease-out infinite;
-}
-
-@keyframes signal-out {
-  from {
-    opacity: 0.7;
-    transform: scale(0.2);
-  }
-
-  70%,
-  to {
-    opacity: 0;
-    transform: scale(1);
-  }
-}
-
-.map-signal__name {
-  position: absolute;
-  top: 1.1rem;
-  left: 0;
-  width: max-content;
-  max-width: 9rem;
-  padding: 0.25rem 0.6rem;
-  border-radius: var(--radius-card);
-  color: var(--ink-soft);
-  font-size: 0.875rem;
-  line-height: 1.25;
-  text-align: center;
-  transform: translateX(calc(-50% + var(--nudge, 0px)));
-}
-
-/*
- * Only the next incident to try shows its name. Nine of them hid the galaxies. The others show theirs
- * under a mouse, and the star index has them all.
- */
-.map-signal[data-next='false'] .map-signal__name {
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.15s;
-}
-
-/* A short or very narrow map doesn't have room for that name either. */
-@media (width < 60rem) {
-  [data-layout='small'] .map-signal .map-signal__name {
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-
-@media (width < 60rem) and (height < 40rem) {
-  [data-layout='wide'] .map-signal .map-signal__name {
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-
-@media (max-width: 22rem) {
-  .map-signal .map-signal__name {
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-
-@media (hover: hover) {
-  .map-signal:hover {
-    z-index: 1;
-  }
-
-  [data-layout] .map-signal:hover .map-signal__name {
-    opacity: 1;
-  }
-}
-
-.map-signal:hover .map-signal__name {
-  background: var(--starlight);
-  color: var(--on-light);
-  text-shadow: none;
+.star-glyph .star-glyph__ring {
+  fill: none;
+  stroke-width: 0.9;
 }
 
 .signal-glyph {
@@ -837,294 +646,6 @@ main {
 .signal-glyph__source {
   fill: currentColor;
   stroke: none;
-}
-
-.map-constellation {
-  color: var(--ink);
-  padding: 0.4rem 0.75rem;
-  border: 0;
-  background: none;
-  font-size: 1rem;
-  white-space: nowrap;
-  font-weight: 650;
-}
-
-.map-constellation:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-}
-
-.map-star {
-  width: 0;
-  height: 0;
-}
-
-.map-star::before {
-  content: '';
-  position: absolute;
-  inset: -1.4rem;
-  border-radius: 50%;
-}
-
-.map-star__body {
-  position: absolute;
-  inset: -1.5rem;
-  display: grid;
-  place-items: center;
-  transform: scale(var(--zoom, 1));
-  pointer-events: none;
-}
-
-.map-star .star-glyph {
-  position: relative;
-  width: 1.4rem;
-  fill: color-mix(in srgb, var(--space) 35%, transparent);
-}
-
-/* Close up, the light in the sky takes over from the symbol. */
-.galaxy-map[data-view='star'] .map-star {
-  opacity: 0;
-  transition-duration: 0.2s;
-}
-
-.map-star::after {
-  content: '';
-  position: absolute;
-  inset: -1.6rem;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-  opacity: 0;
-  transform: scale(1.5);
-  transition:
-    opacity 0.2s,
-    transform 0.2s;
-}
-
-.map-star[data-highlighted='true']::after {
-  opacity: 1;
-  transform: none;
-}
-
-.map-star__name {
-  position: absolute;
-  top: var(--offset, 1.9rem);
-  left: 0;
-  box-sizing: content-box;
-  width: max-content;
-  max-width: 10.5rem;
-  padding: 0.15rem 0.5rem;
-  border-radius: var(--radius);
-  background: color-mix(in srgb, var(--space) 62%, transparent);
-  text-wrap: balance;
-  color: var(--ink);
-  font-size: 0.9rem;
-  font-weight: 550;
-  line-height: 1.25;
-  text-align: center;
-  opacity: 0;
-  transform: translateX(-50%);
-  transition: opacity 0.25s;
-  pointer-events: none;
-}
-
-.map-star__name[data-side='above'] {
-  top: auto;
-  bottom: var(--offset);
-}
-
-.map-star[data-named='true'] .map-star__name,
-.map-star[data-highlighted='true'] .map-star__name {
-  opacity: 1;
-}
-
-.map-star[data-highlighted='true'] {
-  z-index: 1;
-}
-
-.map-star[data-highlighted='true'] .map-star__name {
-  background: var(--space);
-}
-
-.galaxy-map[data-view='star'] .map-star__name {
-  opacity: 0;
-}
-
-/* The map's own bottom corner: it's 62svh tall here, and at least 20rem. */
-.map-corner {
-  position: absolute;
-  top: calc(max(62svh, 20rem) - 3.5rem);
-  right: 1rem;
-  z-index: 2;
-}
-
-.map-controls {
-  display: grid;
-  grid-auto-flow: column;
-  gap: 0.5rem;
-}
-
-.map-key {
-  position: absolute;
-  right: 0;
-  bottom: calc(100% + 0.75rem);
-  /* As tall as the page above the controls, which matters on a short phone. */
-  max-height: calc(max(62svh, 20rem) - 5rem);
-  overflow-y: auto;
-  width: 17rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-  background: var(--panel);
-}
-
-.map-key ul {
-  display: grid;
-  gap: 0.6rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.map-key li {
-  display: grid;
-  grid-template-columns: 1.75rem 1fr;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.map-key p {
-  margin: 0.9rem 0 0;
-  color: var(--ink-soft);
-  font-size: 0.9375rem;
-}
-
-.map-controls button {
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--panel) 80%, transparent);
-  color: var(--ink);
-  font-size: 1.3rem;
-  line-height: 1;
-}
-
-.map-controls svg {
-  width: 1.05rem;
-  margin: auto;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-}
-
-.map-controls [aria-expanded='true'] {
-  border-color: var(--starlight);
-  color: var(--starlight);
-}
-
-.map-controls button:hover {
-  border-color: var(--starlight);
-}
-
-.test-flight {
-  position: fixed;
-  inset: 0;
-  z-index: 4;
-  width: 100vw;
-  height: 100svh;
-}
-
-/*
- * The light of the star the camera flies into. As the Level opens behind it, it fades and settles
- * in the corner, where `.level::before` keeps shining.
- */
-.starlight {
-  position: fixed;
-  /* A square far bigger than the screen, so its edges stay out of sight while it moves. */
-  inset: calc(50% - 100vmax);
-  z-index: 3;
-  background: radial-gradient(
-    closest-side,
-    var(--star),
-    color-mix(in oklab, var(--star) 45%, var(--space)) 13%,
-    var(--space) 44%
-  );
-  /* Only its animations show it, so it can't stay on screen when somebody turns motion off. */
-  opacity: 0;
-  pointer-events: none;
-}
-
-.starlight--rising {
-  animation: starlight-rise 1.3s ease-in both;
-}
-
-.starlight--fading {
-  animation: starlight-settle 0.9s cubic-bezier(0.3, 0, 0.2, 1) both;
-}
-
-@keyframes starlight-rise {
-  0%,
-  72% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-
-@keyframes starlight-settle {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    transform: translate(calc(12rem - 50vw), calc(2rem - 50vh));
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-
-/* Star index */
-
-.star-glyph {
-  display: block;
-  width: 1.75rem;
-  overflow: visible;
-  fill: var(--space);
-  stroke: currentColor;
-  stroke-width: 1.2;
-  stroke-linejoin: round;
-}
-
-.star-glyph[data-lit='true'],
-.map-star .star-glyph[data-lit='true'] {
-  fill: currentColor;
-}
-
-.star-glyph .star-glyph__ring {
-  fill: none;
-  stroke-width: 0.9;
-}
-
-.star-index {
-  position: relative;
-  padding: 0.5rem var(--edge) 4rem;
-}
-
-.star-index h1 {
-  margin: 0.25rem 0 0.5rem;
-  font-size: 2.1rem;
-}
-
-.star-index h2 {
-  margin: 2rem 0 0.5rem;
-  font-size: 1.15rem;
-}
-
-.star-index ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 /* The galaxy or the list. */
@@ -1155,31 +676,6 @@ main {
   font-weight: 600;
 }
 
-.star-index__intro,
-.star-index__progress {
-  margin: 0 0 1.25rem;
-  color: var(--ink-soft);
-}
-
-.welcome__start {
-  display: block;
-  padding: 0.95rem 1.25rem;
-  font-size: 1.1rem;
-  text-align: center;
-}
-
-.welcome__explain {
-  display: block;
-  width: fit-content;
-  margin: 0.4rem auto 0;
-  padding: 0.6rem;
-  color: var(--ink-soft);
-}
-
-.welcome__explain:hover {
-  color: var(--ink);
-}
-
 .next-up {
   display: grid;
   gap: 0.15rem;
@@ -1208,6 +704,15 @@ main {
   font-size: 1.05rem;
   line-height: 1.3;
 }
+
+.next-up--done {
+  margin: 0;
+  border-color: transparent;
+  background: var(--panel-raised);
+  color: var(--ink);
+}
+
+/* Signing in */
 
 .account__note {
   margin: 0.5rem 0 0;
@@ -1254,23 +759,6 @@ main {
   border-color: #e3e3e3;
 }
 
-.star-index__links {
-  display: flex;
-  gap: 1.5rem;
-  margin: 1.5rem 0 0;
-  font-size: 0.9rem;
-}
-
-.star-index__links a {
-  color: var(--ink-soft);
-}
-
-.star-index__reset {
-  margin: 1.5rem 0 0;
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-}
-
 .text-button {
   padding: 0.25rem 0;
   border: 0;
@@ -1283,198 +771,7 @@ main {
   color: var(--ink);
 }
 
-.next-up--done {
-  margin: 0;
-  border-color: transparent;
-  background: var(--panel-raised);
-  color: var(--ink);
-}
-
-.galaxy-row,
-.star-row {
-  display: grid;
-  align-items: center;
-  column-gap: 0.75rem;
-  min-height: 3rem;
-  margin: 0 -0.75rem;
-  padding: 0.5rem 0.75rem;
-  border-radius: var(--radius-card);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.galaxy-row:hover,
-.star-row:hover {
-  background: var(--panel-raised);
-}
-
-.galaxy-row {
-  grid-template-columns: 2.25rem 1fr auto;
-}
-
-.galaxy-row__swatch {
-  height: 1.4rem;
-  border-radius: 50%;
-  transform: rotate(-18deg);
-}
-
-.galaxy-row[data-open='false'] .galaxy-row__swatch {
-  opacity: 0.55;
-}
-
-.galaxy-row__name {
-  font-weight: 600;
-}
-
-.galaxy-row__status {
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-}
-
-.constellation h2 {
-  margin-bottom: 0;
-}
-
-.constellation h2 button {
-  padding: 0.25rem 0;
-  border: 0;
-  background: none;
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-}
-
-.constellation h2 button:hover,
-.constellation h2 button[aria-pressed='true'] {
-  text-decoration: underline;
-  text-underline-offset: 0.3em;
-}
-
-.constellation__about,
-.star-index__about {
-  margin: 0 0 0.4rem;
-  color: var(--ink-soft);
-  font-size: 0.9rem;
-}
-
-.star-row {
-  grid-template-columns: 1.75rem 1fr;
-}
-
-.star-row .star-glyph,
-.star-row .signal-glyph {
-  grid-row: span 2;
-}
-
-.star-row__title {
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-.star-row__meta {
-  display: flex;
-  gap: 0.75rem;
-  color: var(--ink-soft);
-  font-size: 0.875rem;
-}
-
-.difficulty-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-}
-
-.star-index .difficulty-key {
-  margin-bottom: 1.25rem;
-}
-
-.difficulty-key li {
-  display: grid;
-  grid-template-columns: 1.75rem auto;
-  align-items: center;
-  column-gap: 0.6rem;
-  line-height: 1.3;
-}
-
-.difficulty-key .star-glyph {
-  grid-row: span 2;
-}
-
-.difficulty-key__count {
-  color: var(--ink-soft);
-  font-size: 0.875rem;
-}
-
-@media (min-width: 60rem) {
-  .galaxy-screen {
-    height: 100svh;
-    overflow: hidden;
-  }
-
-  .galaxy-map {
-    height: 100%;
-    touch-action: none;
-    isolation: isolate;
-  }
-
-  .galaxy-map__clearing {
-    inset: 3.5rem 1.5rem 3.5rem 26rem;
-  }
-
-  .galaxy-map__sky {
-    mask-image: none;
-  }
-
-  /* Stars that slide under the list leave with it, instead of crossing the text. Names stay above its shade. */
-  .galaxy-map__overlay {
-    z-index: 1;
-    mask-image: linear-gradient(90deg, transparent 23rem, #000 28rem);
-  }
-
-  /* The list floats on the sky, which darkens behind it instead of being boxed off. */
-  .galaxy-map::after {
-    content: '';
-    position: absolute;
-    inset: 0 auto 0 0;
-    width: 34rem;
-    background: linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--space) 94%, transparent) 50%,
-      color-mix(in srgb, var(--space) 60%, transparent) 75%,
-      transparent
-    );
-    pointer-events: none;
-  }
-
-  .star-index {
-    position: absolute;
-    top: var(--header-height);
-    left: 0.75rem;
-    width: 23.5rem;
-    max-height: calc(100svh - var(--header-height));
-    padding: 1.25rem 0.75rem 3rem;
-    overflow-y: auto;
-    scrollbar-color: var(--line) transparent;
-  }
-
-  .map-corner {
-    top: auto;
-    right: 1.5rem;
-    bottom: 1.5rem;
-  }
-
-  .map-controls {
-    grid-auto-flow: row;
-  }
-
-  .map-key {
-    right: calc(100% + 0.75rem);
-    bottom: 0;
-    max-height: none;
-  }
-}
-
-/* Paywall joke */
+/* Dialogs */
 
 .modal {
   width: min(27rem, calc(100vw - 2rem));
@@ -1498,22 +795,8 @@ main {
   font-size: 1.5rem;
 }
 
-.paywall__price {
-  margin: 1rem 0 0.25rem;
-  color: var(--starlight);
-  font-size: 1.8rem;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-  font-weight: 700;
-}
-
 .modal p {
   text-wrap: pretty;
-}
-
-.paywall ul {
-  padding-left: 1.2rem;
-  color: var(--ink-soft);
 }
 
 .modal__actions {
@@ -1521,12 +804,6 @@ main {
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.5rem;
-}
-
-.paywall__small-print {
-  margin: 1rem 0 0;
-  color: var(--ink-soft);
-  font-size: 0.875rem;
 }
 
 /* Level screen */

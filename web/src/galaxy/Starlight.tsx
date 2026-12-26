@@ -1,4 +1,5 @@
 import { difficultyColors, type Difficulty } from '../difficulty/difficulty.ts';
+import './starlight.css';
 
 interface StarlightProps {
   difficulty: Difficulty;
