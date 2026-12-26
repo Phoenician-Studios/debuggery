@@ -64,6 +64,8 @@ test('fits an Incident with long Java names on the screen, up to the explanation
 test('names the columns of a table that are cut off, and shows them on a press', async ({
   page,
 }) => {
+  // The button's words follow the scrolling, so a press halfway could already land on "Back".
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/incidents/charged-twice');
   await page.getByRole('tab', { name: 'Database' }).click();
   await stylesAndFonts(page);
