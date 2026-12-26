@@ -34,7 +34,9 @@ describe('readingTime', () => {
     [[5, 40], '45 min'],
     [[30, 30], '1 h'],
     [[60, 65], '2 h 5 min'],
-  ])('adds up %j', (minutes, expected) => {
-    expect(readingTime(minutes.map((each) => lesson('a', each)))).toBe(expected);
+  ])('adds up %j, in words that stay on one line', (minutes, expected) => {
+    expect(readingTime(minutes.map((each) => lesson('a', each)))).toBe(
+      expected.replaceAll(' ', '\u00a0'),
+    );
   });
 });
