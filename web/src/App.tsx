@@ -76,9 +76,6 @@ const ProgressScreen = lazy(() =>
 const ProfileScreen = lazy(() =>
   loadPageFile('profile', () => import('./profile/ProfileScreen.tsx')),
 );
-const AccountScreen = lazy(() =>
-  loadPageFile('account', () => import('./account/AccountScreen.tsx')),
-);
 const SettingsScreen = lazy(() =>
   loadPageFile('settings', () => import('./settings/SettingsScreen.tsx')),
 );
@@ -242,8 +239,6 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
       return <ProgressScreen store={store} account={account} />;
     case 'profile':
       return <ProfileScreen store={store} account={account} />;
-    case 'account':
-      return <AccountScreen account={account} />;
     case 'settings':
       return <SettingsScreen store={store} account={account} />;
     case 'admin':

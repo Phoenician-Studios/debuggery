@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import type { Profile } from '../../../shared/profile.ts';
-import { saveProfileOutcome } from '../account/accountPageOutcomes.ts';
+import { saveProfileOutcome } from '../account/accountOutcomes.ts';
 import { FocusedStatus } from '../account/FocusedStatus.tsx';
 import { NameAndAvatarForm } from '../account/NameAndAvatarForm.tsx';
 import { useAccountRequest } from '../account/useAccountRequest.ts';
+import { settingsHref } from '../addresses/hrefs.ts';
 import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
@@ -48,7 +49,7 @@ export default function ProfileScreen({ store, account }: ProfileScreenProps) {
       <h1 ref={headingRef} tabIndex={-1}>
         Profile
       </h1>
-      <FocusedStatus message={message} className="account-page__message" />
+      <FocusedStatus message={message} className="profile-page__message" />
       {player ? (
         <>
           <PlayerHeader
@@ -65,6 +66,10 @@ export default function ProfileScreen({ store, account }: ProfileScreenProps) {
             />
           )}
           <FinishedSection store={store} saveStatus={saveStatus} />
+          <p>
+            To sign out everywhere or delete your account, go to <a href={settingsHref}>Settings</a>
+            .
+          </p>
         </>
       ) : (
         <SignedOutProfile session={session ?? null} />

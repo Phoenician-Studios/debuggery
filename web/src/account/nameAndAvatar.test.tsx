@@ -3,7 +3,7 @@ import { cleanup, configure, render, screen, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Profile } from '../../../shared/profile.ts';
-import { accountHref, learnHref } from '../addresses/hrefs.ts';
+import { learnHref, profileHref } from '../addresses/hrefs.ts';
 import { App } from '../App.tsx';
 import { noProgress } from '../progress-sync/browserProgress.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
@@ -14,7 +14,7 @@ import { mira } from '../test/mira.ts';
 configure({ asyncUtilTimeout: 5_000 });
 
 beforeAll(async () => {
-  await Promise.all([import('./AccountScreen.tsx'), import('../learn/LearnSection.tsx')]);
+  await Promise.all([import('../profile/ProfileScreen.tsx'), import('../learn/LearnSection.tsx')]);
 });
 
 afterEach(() => {
@@ -74,14 +74,17 @@ describe('the header', () => {
   });
 });
 
+const editButton = { name: /name and avatar$/ };
+const openForm = async () => userEvent.click(await screen.findByRole('button', editButton));
 const nameField = () => screen.findByRole('textbox', { name: 'Name' });
 const avatarChoice = (name: string) =>
   within(screen.getByRole('group', { name: 'Avatar' })).getByRole('radio', { name });
 const save = () => userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
-describe('the form on the Account page', () => {
+describe('the form on the profile', () => {
   it('saves a name and an avatar, and the header shows them', async () => {
-    const { container, saved } = openSite(accountHref, notChosen);
+    const { container, saved } = openSite(profileHref, notChosen);
+    await openForm();
     expect(await nameField()).toHaveValue('');
     expect(avatarChoice('Planet')).toBeChecked();
     await expectNoAxeViolations(container);
@@ -93,7 +96,6 @@ describe('the form on the Account page', () => {
     const button = await nameInHeader('Mira');
     expect(avatarIn(button)).toBe('/avatars/rocket.svg');
     expect(saved).toEqual([{ chosenName: 'Mira', avatar: 'rocket' }]);
-    expect(await nameField()).toHaveValue('Mira');
     const message = screen.getByText('Your name and avatar are saved.');
     expect(message).toHaveFocus();
     expect(message).not.toHaveClass('visually-hidden');
@@ -104,7 +106,8 @@ describe('the form on the Account page', () => {
     ['nothing', ''],
     ['only spaces', '   '],
   ])('goes back to the name from GitHub for %s', async (_, typed) => {
-    const { saved } = openSite(accountHref, { chosenName: 'Mira', avatar: 'rocket' });
+    const { saved } = openSite(profileHref, { chosenName: 'Mira', avatar: 'rocket' });
+    await openForm();
     const field = await nameField();
     expect(field).toHaveValue('Mira');
     expect(field).toHaveAccessibleDescription(
@@ -119,7 +122,8 @@ describe('the form on the Account page', () => {
   });
 
   it('says when a name is too long, and sends nothing until it’s shorter', async () => {
-    const { container, saved } = openSite(accountHref, notChosen);
+    const { container, saved } = openSite(profileHref, notChosen);
+    await openForm();
     const field = await nameField();
     await userEvent.type(field, 'm'.repeat(31));
     await save();
@@ -134,12 +138,12 @@ describe('the form on the Account page', () => {
     await userEvent.type(field, '{Backspace}');
     await save();
     expect(await nameInHeader('m'.repeat(30))).toBeInTheDocument();
-    expect(field).toBeValid();
     expect(screen.queryByText(/^Use up to 30 letters/)).not.toBeInTheDocument();
   });
 
   it('keeps what was typed when saving fails', async () => {
-    const { container } = openSite(accountHref, { chosenName: 'Mira', avatar: 'rocket' }, 503);
+    const { container } = openSite(profileHref, { chosenName: 'Mira', avatar: 'rocket' }, 503);
+    await openForm();
     await userEvent.type(await nameField(), '-Lou');
     await userEvent.click(avatarChoice('Moon'));
     await save();
@@ -153,7 +157,8 @@ describe('the form on the Account page', () => {
   });
 
   it('offers to sign in again when the session has ended', async () => {
-    const { container } = openSite(accountHref, notChosen, 401);
+    const { container } = openSite(profileHref, notChosen, 401);
+    await openForm();
     await userEvent.type(await nameField(), 'Mira');
     await save();
 

@@ -259,7 +259,7 @@ test('signs out from the menu in the header, which works with the keyboard', asy
   await page.keyboard.press('Tab');
   await expect(banner.getByRole('link', { name: 'Progress' }).last()).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(banner.getByRole('link', { name: 'Account' })).toBeFocused();
+  await expect(banner.getByRole('link', { name: 'Settings' }).last()).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(signOut).toBeFocused();
   // A real click, because the header lets clicks through to the page under it.

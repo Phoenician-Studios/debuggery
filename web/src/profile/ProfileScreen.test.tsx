@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SignInContext } from '../account/signInContext.ts';
-import { problemHref, progressHref } from '../addresses/hrefs.ts';
+import { problemHref, progressHref, settingsHref } from '../addresses/hrefs.ts';
 import { routeAt } from '../addresses/route.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
@@ -164,6 +164,11 @@ describe('what they’ve done', () => {
       progressHref,
     );
     await expectNoAxeViolations(container);
+  });
+
+  it('leads to Settings for the ways to leave the account', () => {
+    render(<ProfileScreen store={inMemoryStore()} account={signedIn} />);
+    expect(screen.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', settingsHref);
   });
 
   it('says which numbers are only in this browser', async () => {

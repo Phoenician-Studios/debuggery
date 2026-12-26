@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { deleteOutcome, signOutEverywhereOutcome } from '../account/accountPageOutcomes.ts';
+import { deleteOutcome, signOutEverywhereOutcome } from '../account/accountOutcomes.ts';
 import { DeleteAccountDialog } from '../account/DeleteAccountDialog.tsx';
 import { FocusedStatus } from '../account/FocusedStatus.tsx';
 import { nameOf } from '../account/session.ts';
