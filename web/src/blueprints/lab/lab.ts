@@ -101,5 +101,6 @@ export interface Lab<T extends LabTypes> {
     isOutdated?: boolean;
   }>;
   Evidence: ComponentType<{ report: T['report'] }>;
+  /** Downloads when it's first drawn, once the lab is solved. */
   Walkthrough: ComponentType;
 }

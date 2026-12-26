@@ -1,3 +1,4 @@
+import { lazy } from 'react';
 import { orderConfirmations } from '../catalog.ts';
 import { count } from '../lab/format.ts';
 import type { Lab } from '../lab/lab.ts';
@@ -15,7 +16,6 @@ import { orderConfirmationsFormat } from './sessionFormat.ts';
 import { secondsPerSample } from './simulate.ts';
 import { SystemDiagram } from './SystemDiagram.tsx';
 import { timings } from './timings.ts';
-import { Walkthrough } from './Walkthrough.tsx';
 import { designWording, numbers, promises, weakSpots } from './wording.ts';
 import { clockTime } from './words.ts';
 
@@ -63,5 +63,5 @@ export const orderConfirmationsLab: Lab<OrderConfirmationsTypes> = {
   EstimateCheck,
   SystemDiagram,
   Evidence,
-  Walkthrough,
+  Walkthrough: lazy(() => import('./Walkthrough.tsx')),
 };

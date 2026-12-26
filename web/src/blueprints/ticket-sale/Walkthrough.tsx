@@ -3,7 +3,7 @@ import { PartHeading } from '../../parts/PartHeading.tsx';
 import { interviewHref, lessonHref } from '../../addresses/hrefs.ts';
 
 /** Shown once a design survives both nights. */
-export function Walkthrough() {
+export default function Walkthrough() {
   return (
     <section className="walkthrough prose" aria-labelledby="walkthrough-heading">
       <PartHeading kind="answer" id="walkthrough-heading">

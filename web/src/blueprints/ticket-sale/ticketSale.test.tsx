@@ -260,7 +260,9 @@ describe('the ticket sale', { timeout: simulationTimeout }, () => {
 
     await user.click(screen.getByRole('button', { name: 'Run the second night' }));
     await screen.findByRole('heading', { name: /^The second night: 5 of 5/ });
-    expect(screen.getByRole('heading', { name: 'How to think it through' })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'How to think it through' }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Design a news feed' })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: /^Next lab: / })).toBeInTheDocument();
     expect(loadSolvedBlueprints(store)).toEqual(['ticket-sale']);
