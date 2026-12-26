@@ -15,7 +15,6 @@ import { shortLinksFormat } from './sessionFormat.ts';
 import { secondsPerSample } from './simulate.ts';
 import { SystemDiagram } from './SystemDiagram.tsx';
 import { timings } from './timings.ts';
-import { Walkthrough } from './Walkthrough.tsx';
 import { designWording, numbers, promises, weakSpots } from './wording.ts';
 import { clockTime } from './words.ts';
 
@@ -63,5 +62,5 @@ export const shortLinksLab: Lab<ShortLinksTypes> = {
   EstimateCheck,
   SystemDiagram,
   Evidence,
-  Walkthrough,
+  loadWalkthrough: async () => (await import('./Walkthrough.tsx')).Walkthrough,
 };

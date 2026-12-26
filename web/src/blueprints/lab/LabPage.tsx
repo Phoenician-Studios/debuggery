@@ -15,6 +15,7 @@ import { Brief } from './Brief.tsx';
 import { Findings } from './Findings.tsx';
 import { GuessPicker } from './GuessPicker.tsx';
 import type { Lab, LabTypes, RushNames } from './lab.ts';
+import { LateWalkthrough } from './LateWalkthrough.tsx';
 import { momentToOpenAt, sampleAt } from './moments.ts';
 import { Numbers } from './Numbers.tsx';
 import { ReplayCharts } from './ReplayCharts.tsx';
@@ -47,7 +48,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
   type Design = T['design'];
   type Estimate = T['estimate'];
   const { summary, format, rushes, clockTime } = lab;
-  const { EstimateForm, DesignForm, EstimateCheck, SystemDiagram, Evidence, Walkthrough } = lab;
+  const { EstimateForm, DesignForm, EstimateCheck, SystemDiagram, Evidence } = lab;
   const headingRef = usePageHeading(pageKind);
   const isTakenOver = useIsTakenOver();
   const controlStyle = useControlStyle();
@@ -281,16 +282,18 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
             />
           </section>
         )}
+        <LateWalkthrough
+          load={lab.loadWalkthrough}
+          hasRun={latest !== undefined}
+          isSolved={solved}
+        />
         {solved && (
-          <>
-            <Walkthrough />
-            <NextStep
-              store={store}
-              currentId={`lab:${summary.id}`}
-              inList={next && { label: `Next lab: ${next.title}`, href: blueprintHref(next.id) }}
-              finished="You’ve solved every lab."
-            />
-          </>
+          <NextStep
+            store={store}
+            currentId={`lab:${summary.id}`}
+            inList={next && { label: `Next lab: ${next.title}`, href: blueprintHref(next.id) }}
+            finished="You’ve solved every lab."
+          />
         )}
         {latest && report && (
           <section aria-labelledby="evidence-heading">
