@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useReducer, useState, type JSX } from 'react
 import { SignInProvider } from './account/SignInProvider.tsx';
 import { loadChoice } from './interview-plan/choice.ts';
 import { FallbackBoundary } from './bug-hunt/FallbackBoundary.tsx';
+import { findLevel } from './bug-hunt/catalog.ts';
 import { browserStore, type ClearableStore } from './bug-hunt/progress.ts';
 import { useAddress } from './addresses/currentAddress.ts';
 import { universeHref } from './addresses/hrefs.ts';
@@ -10,7 +11,7 @@ import { movedTo, routeAt, type Route } from './addresses/route.ts';
 import type { BuiltPage } from './builtPage.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
 import { loadLastView, saveLastView, viewOf, viewHrefs } from './level-list/lastView.ts';
-import { Loading } from './Loading.tsx';
+import { Loading, type LoadingProps } from './Loading.tsx';
 import { loadPageFile } from './loadPageFile.ts';
 import { PlainHeader } from './menu/PlainHeader.tsx';
 import { SiteFooter } from './menu/SiteFooter.tsx';
@@ -134,7 +135,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
       </FallbackBoundary>
       <main>
         <LoadBoundary page={address}>
-          <Suspense fallback={<Loading shape={placeOf(route).shape} />}>
+          <Suspense fallback={<Loading {...loadingAt(route)} />}>
             {builtPage && address.split('#')[0] === builtPage.address ? (
               builtPage.render({ store, route, onProgress: account.save })
             ) : (
@@ -148,6 +149,13 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
       </FallbackBoundary>
     </SignInProvider>
   );
+}
+
+/** What stands in for a page. The home page has every bug's title, so a bug can show its own. */
+function loadingAt(route: Route): LoadingProps {
+  const { loading } = placeOf(route);
+  if (route.screen !== 'level') return loading;
+  return { ...loading, title: findLevel(route.levelId)?.title };
 }
 
 interface PageProps {

@@ -6,6 +6,8 @@ declare module 'react' {
     '--star'?: string;
     '--category'?: string;
     '--brief-width'?: string;
+    /** How long a page had been loading when this stand-in drew. */
+    '--time-loading'?: string;
     /** How far in a wrapped line of code continues. */
     '--hang'?: string;
     /** How many lines of a file come before the code that's shown. */

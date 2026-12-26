@@ -14,6 +14,8 @@ import {
   galaxyHref,
   homeHref,
   incidentsHref,
+  interviewPlanHref,
+  interviewPracticeHref,
   labsHref,
   learnHref,
   levelHref,
@@ -24,6 +26,9 @@ import {
   reviewsHref,
   universeHref,
 } from './addresses/hrefs.ts';
+import { placeOf } from './addresses/place.ts';
+import { routeAt } from './addresses/route.ts';
+import { Loading } from './Loading.tsx';
 import { problems } from './problems/catalog.ts';
 import { saveDraft } from './problems/notebook.ts';
 import { noProgress } from './progress-sync/browserProgress.ts';
@@ -112,7 +117,9 @@ describe('App', () => {
   ])('opens %s and marks its section in the menu', async (address, heading, marked) => {
     goTo(address);
     const { container } = render(<App />);
-    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: heading })).toHaveFocus(),
+    );
     expect(markedInMenu()).toEqual(marked);
     await expectNoAxeViolations(container);
   });
@@ -130,7 +137,9 @@ describe('App', () => {
   ])('opens %s with a slash at the end too', async (address, heading, marked) => {
     goTo(`${address}/`);
     render(<App />);
-    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: heading })).toHaveFocus(),
+    );
     expect(markedInMenu()).toEqual(marked);
   });
 
@@ -151,7 +160,40 @@ describe('App', () => {
   ])('opens what’s at %s', async (address, heading) => {
     goTo(address);
     render(<App />);
-    expect(await screen.findByRole('heading', { level: 1, name: heading })).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByRole('heading', { level: 1, name: heading })).toHaveFocus(),
+    );
+  });
+
+  it.each([
+    levelListHref,
+    incidentsHref,
+    reviewsHref,
+    labsHref,
+    learnHref,
+    problemsHref,
+    interviewPracticeHref,
+    interviewPlanHref,
+    progressHref,
+    accountHref,
+    profileHref,
+    privacyHref,
+  ])('has the heading of %s in what stands in for it', async (address) => {
+    const top = () => {
+      const back = document.querySelector('.back-link');
+      return {
+        heading: screen.getByRole('heading', { level: 1 }).textContent,
+        back: back && [back.textContent, back.getAttribute('href')],
+      };
+    };
+    render(<Loading {...placeOf(routeAt(address)).loading} />);
+    const early = top();
+    cleanup();
+
+    goTo(address);
+    render(<App />);
+    await waitFor(() => expect(screen.getByRole('heading', { level: 1 })).toHaveFocus());
+    expect(top()).toEqual(early);
   });
 
   it('has a way back from an address that leads nowhere', async () => {

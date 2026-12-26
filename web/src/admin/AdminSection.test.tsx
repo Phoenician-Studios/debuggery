@@ -267,6 +267,17 @@ describe('the totals in admin', () => {
     expect(screen.queryByText(/Only the newest/)).not.toBeInTheDocument();
   });
 
+  it('shows the heading of admin while the totals are on their way', async () => {
+    const { container } = openSite(adminHref, signedIn, (path) => {
+      if (path === '/api/admin') return admin();
+      return path === '/api/admin/totals' ? new Promise<Response>(() => undefined) : undefined;
+    });
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Admin' })).toBeInTheDocument();
+    expect(screen.getByText('Loading…')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
   it('offers to try again when the totals don’t arrive', async () => {
     openAdmin(adminHref, admin, signedIn, null);
 
