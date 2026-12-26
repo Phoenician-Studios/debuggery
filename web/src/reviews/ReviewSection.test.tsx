@@ -10,6 +10,7 @@ import {
   type ClearableStore,
 } from '../bug-hunt/progress.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { chooseElsewhere } from '../test/chooseElsewhere.ts';
 import { countedPlays } from '../test/countedPlays.ts';
 import ReviewSection from './ReviewSection.tsx';
 
@@ -129,6 +130,26 @@ describe('a code review', () => {
     const { user } = await openReview(undefined, bill);
     await user.click(button('Approve'));
     await user.click(button('Review it again'));
+    expect(screen.getByRole('radio', { name: 'Practice' })).toBeChecked();
+  });
+
+  it('follows a choice made elsewhere until there’s a comment', async () => {
+    const { user, store } = await openReview(storeWithASolvedLevel());
+    chooseElsewhere(store, true);
+    expect(screen.getByRole('radio', { name: 'For a score' })).toBeChecked();
+    await comment(user, lines.dueDate, 'Correctness');
+    chooseElsewhere(store, false);
+    expect(screen.getByRole('radio', { name: 'For a score' })).toBeChecked();
+    await user.click(button('Remove'));
+    expect(screen.getByRole('radio', { name: 'Practice' })).toBeChecked();
+  });
+
+  it('goes by the choice as it is now when it opens again with nothing in it', async () => {
+    const { user, store, unmount } = await openReview(storeWithASolvedLevel());
+    await user.click(screen.getByRole('radio', { name: 'For a score' }));
+    unmount();
+    chooseElsewhere(store, false);
+    await openReview(store);
     expect(screen.getByRole('radio', { name: 'Practice' })).toBeChecked();
   });
 
