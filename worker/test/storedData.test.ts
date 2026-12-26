@@ -3,7 +3,6 @@ import { expect, it } from 'vitest';
 import {
   crashColumns,
   feedbackColumns,
-  inboxNoticeColumns,
   playCountColumns,
   storedData,
 } from '../../shared/storedData.ts';
@@ -20,7 +19,6 @@ it('knows every column of the database, so the privacy page can cover it', async
     [
       ...storedData.flatMap(({ columns }) => [...columns]),
       ...feedbackColumns,
-      ...inboxNoticeColumns,
       ...playCountColumns,
       ...crashColumns,
     ].sort(),

@@ -19,7 +19,7 @@ Feedback waits in admin ([0056](0056-admins-read-feedback-on-the-site.md)) until
 
 **It says how many, with a link to admin, and nothing else.** What visitors write stays on the site, where it's deleted after 90 days. A mailbox would keep it for good.
 
-**When it can't be sent, the messages are still there.** Saving a message and telling us about it are two separate runs. The database remembers how far the last email got, and that only moves after one is sent, so the next hour tries again. The failure goes to the logs with Cloudflare's code for it. Cloudflare's full message is left out, because it can contain the address.
+**When it can't be sent, the messages are still there.** Saving a message and telling us about it are two separate runs. A message is marked as announced only after the email that counted it has been sent, so the next hour tries again. The failure goes to the logs with Cloudflare's code for it. Cloudflare's full message is left out, because it can contain the address.
 
 **The address is a secret on the Worker,** called `NOTICE_ADDRESS`, because this repo is public. Without it the site sends nothing. Dev doesn't have one.
 

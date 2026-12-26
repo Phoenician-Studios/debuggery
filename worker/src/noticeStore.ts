@@ -1,29 +1,18 @@
-export interface NewMessages {
-  count: number;
-  /** When the last of them was sent. */
-  newestSentAt: string;
+/** The ids of the messages that no email has counted and no admin has handled. */
+export async function findNewMessages(db: D1Database): Promise<string[]> {
+  const { results } = await db
+    .prepare('SELECT id FROM feedback WHERE is_announced = 0 AND is_handled = 0')
+    .all<{ id: string }>();
+  return results.map(({ id }) => id);
 }
 
-/** The messages that no notice has counted, or null when there are none. */
-export async function findNewMessages(db: D1Database): Promise<NewMessages | null> {
-  const row = await db
-    .prepare(
-      `SELECT COUNT(*) AS count, MAX(sent_at) AS newestSentAt
-       FROM feedback
-       WHERE is_handled = 0
-         AND sent_at > COALESCE((SELECT announced_up_to FROM inbox_notice), '')`,
-    )
-    .first<{ count: number; newestSentAt: string | null }>();
-  return row?.newestSentAt ? { count: row.count, newestSentAt: row.newestSentAt } : null;
-}
-
-/** Remembers that a notice has counted these. */
-export async function markAnnounced(db: D1Database, { newestSentAt }: NewMessages): Promise<void> {
+/**
+ * Remembers that an email has counted these. It goes by id and not by time, because a message that
+ * was sent before the others can still be saved after them.
+ */
+export async function markAnnounced(db: D1Database, ids: string[]): Promise<void> {
   await db
-    .prepare(
-      `INSERT INTO inbox_notice (id, announced_up_to) VALUES (1, ?1)
-       ON CONFLICT (id) DO UPDATE SET announced_up_to = ?1`,
-    )
-    .bind(newestSentAt)
+    .prepare('UPDATE feedback SET is_announced = 1 WHERE id IN (SELECT value FROM json_each(?))')
+    .bind(JSON.stringify(ids))
     .run();
 }

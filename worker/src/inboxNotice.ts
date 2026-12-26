@@ -9,8 +9,8 @@ interface NoticeResult {
 /** Tells the owner by email that messages have arrived, but never what's in them. ADR 0057 */
 export async function sendInboxNotice({ DB, EMAIL, NOTICE_ADDRESS }: Env): Promise<NoticeResult> {
   const messages = await findNewMessages(DB);
-  const newMessages = messages?.count ?? 0;
-  if (!messages || !NOTICE_ADDRESS) return { newMessages, isSent: false };
+  const newMessages = messages.length;
+  if (newMessages === 0 || !NOTICE_ADDRESS) return { newMessages, isSent: false };
 
   await deliver(EMAIL, {
     from: { name: 'Debuggery', email: 'inbox@debuggery.io' },

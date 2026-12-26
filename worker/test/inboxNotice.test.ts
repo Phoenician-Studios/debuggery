@@ -28,7 +28,7 @@ beforeEach(async () => {
   emails = [];
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
   errors = vi.spyOn(console, 'error').mockImplementation(() => undefined);
-  await env.DB.exec('DELETE FROM feedback; DELETE FROM inbox_notice;');
+  await env.DB.prepare('DELETE FROM feedback').run();
 });
 
 afterEach(() => {
@@ -65,6 +65,22 @@ describe('the inbox notice', () => {
     await send('Third', '2026-12-28T12:06:00.000Z');
     await runHourly('2026-12-28T12:43:00Z');
     expect(subjects()).toEqual(['1 new message on Debuggery', '2 new messages on Debuggery']);
+  });
+
+  it('counts a message that was still being saved when the last email went out', async () => {
+    await send('First', '2026-12-28T10:42:59.900Z');
+    await runHourly('2026-12-28T10:43:00Z', {
+      NOTICE_ADDRESS: address,
+      EMAIL: {
+        send: async (email: EmailMessage | EmailMessageBuilder) => {
+          await send('Sent before the first, and saved after it', '2026-12-28T10:42:59.800Z');
+          return deliver(email);
+        },
+      },
+    });
+    await runHourly('2026-12-28T11:43:00Z');
+
+    expect(subjects()).toEqual(['1 new message on Debuggery', '1 new message on Debuggery']);
   });
 
   it('leaves out what an admin has handled already', async () => {
