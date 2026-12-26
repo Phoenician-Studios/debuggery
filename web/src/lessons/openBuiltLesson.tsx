@@ -2,7 +2,9 @@ import type { BuiltPage } from '../builtPage.ts';
 import { loadExperiments } from '../experiments/loadExperiments.ts';
 import { lessonHref } from '../addresses/hrefs.ts';
 import { findLesson } from './catalog.ts';
+import { loadSuggest } from '../next-step/loadSuggest.ts';
 import { experimentsIn } from './lesson.ts';
+import { lessonAfter } from './lessonAfter.ts';
 import { LessonScreen } from './LessonScreen.tsx';
 import { loadLessonParts } from './loadLessonParts.ts';
 import '../practice/practice.css';
@@ -13,6 +15,7 @@ export async function openBuiltLesson(lessonId: string): Promise<BuiltPage> {
   if (!lesson) throw new Error(`There’s no lesson called ${lessonId}`);
   const parts = await loadLessonParts(lesson);
   const experiments = await loadExperiments(experimentsIn(parts));
+  if (!lessonAfter(lesson, [])) await loadSuggest();
   return {
     address: lessonHref(lessonId),
     render: ({ store }) => (

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { renderToString } from 'react-dom/server';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -11,6 +12,7 @@ import {
 } from '../bug-hunt/progress.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { loadSuggest } from './loadSuggest.ts';
 import { NextStep } from './NextStep.tsx';
 import { SaveInvitation } from './SaveInvitation.tsx';
 
@@ -76,6 +78,21 @@ describe('the next step', () => {
     expect(screen.getByText('You’ve resolved every incident.')).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: /^Next in Bug Hunt: / })).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('is in a page that the build writes, as somebody new would see it', async () => {
+    const { suggest } = await import('./suggest.ts');
+    await loadSuggest();
+    const html = renderToString(
+      <NextStep
+        store={storeWith('pagination-gap')}
+        currentId="topic:trie"
+        inList={undefined}
+        finished="That was the last one."
+      />,
+    );
+    const forSomebodyNew = suggest(inMemoryStore(), 'topic:trie', undefined);
+    expect(html).toContain(`href="${forSomebodyNew.href}"`);
   });
 
   it('goes on with the interview plan of somebody who has one', async () => {
