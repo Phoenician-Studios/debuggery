@@ -13,6 +13,14 @@ export async function openBuiltPage(address: string): Promise<BuiltPage> {
       const { openBuiltTopic } = await import('./dsa/openBuiltTopic.tsx');
       return openBuiltTopic(route.topicId);
     }
+    case 'incident': {
+      const { openBuiltIncident } = await import('./incidents/openBuiltIncident.tsx');
+      return openBuiltIncident(route.incidentId);
+    }
+    case 'review': {
+      const { openBuiltReview } = await import('./reviews/openBuiltReview.tsx');
+      return openBuiltReview(route.reviewId);
+    }
     case 'problem': {
       const { openBuiltProblem } = await import('./problems/openBuiltProblem.tsx');
       return openBuiltProblem(route.problemId);

@@ -10,6 +10,7 @@ import {
 import { ListNav } from '../list-nav/ListNav.tsx';
 import { LostScreen } from '../LostScreen.tsx';
 import { countSolve, countStart } from '../play-counts/countPlay.ts';
+import { useIsTakenOver } from '../useIsTakenOver.ts';
 import { findIncident, incidents } from './catalog.ts';
 import IncidentPage from './IncidentPage.tsx';
 
@@ -28,6 +29,7 @@ export default function IncidentSection({
   onProgress,
 }: IncidentSectionProps) {
   const [store] = useState(() => givenStore ?? browserStore());
+  const isTakenOver = useIsTakenOver();
   const incident = findIncident(incidentId);
   const list = { name: 'All incidents', href: incidentsHref };
   if (!incident) {
@@ -35,7 +37,9 @@ export default function IncidentSection({
   }
 
   const isDone = (id: string) => loadBestScores(store)[id] !== undefined;
-  const easierBug = levels.find(({ id, difficulty }) => difficulty === 'easy' && !isDone(id));
+  const easierBug = levels.find(
+    ({ id, difficulty }) => difficulty === 'easy' && !(isTakenOver && isDone(id)),
+  );
   return (
     <>
       <ListNav

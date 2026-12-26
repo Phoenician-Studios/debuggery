@@ -35,6 +35,8 @@ for (const address of [
   '/#/bugs?language=java',
   '/lessons/java-arrays',
   '/dsa/stack#java',
+  '/incidents/charged-twice',
+  '/reviews/renew-a-loan',
   '/problems/connect-once',
 ]) {
   test(`comes back to ${address}, and says so when signing in didn’t work`, async ({ page }) => {

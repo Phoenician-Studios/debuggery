@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { firstParagraph, writeLostPage, writePage, writeSitemap } from './page.ts';
+import { firstParagraph, openingOf, writeLostPage, writePage, writeSitemap } from './page.ts';
 
 const page = {
   address: '/lessons/java-boxes',
@@ -75,6 +75,18 @@ describe('firstParagraph', () => {
 
   it('refuses a page without one', () => {
     expect(() => firstParagraph('<h2>Boxes</h2>')).toThrow('open with a paragraph');
+  });
+});
+
+describe('openingOf', () => {
+  const report = 'The page froze. It did that at 9.30 too! Can we get a bigger server?';
+
+  it.each([
+    ['as many sentences as fit', 40, 'The page froze. It did that at 9.30 too!'],
+    ['the first sentence, however long it is', 5, 'The page froze.'],
+    ['a short text as it is', 200, report],
+  ])('keeps %s', (_, length, opening) => {
+    expect(openingOf(report, length)).toBe(opening);
   });
 });
 

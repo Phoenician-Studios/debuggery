@@ -5,23 +5,32 @@ export const scripts = '**/assets/*.js';
 /**
  * Where each part of the page is, to compare before and after the app takes over. The list of
  * sections is left out, because on a wide screen it only appears then, in the empty margin. So is
- * what's inside an editor, which isn't the code that was there to read.
+ * what's inside an editor, which isn't the code that was there to read. Give a selector to compare
+ * only what's in there.
  */
-export function layout(page: Page) {
-  return page.evaluate(() =>
-    [...document.querySelectorAll('header, h1, h2, p, pre, li, .button, .editor-place, footer')]
-      .filter(
-        (element) =>
-          !element.closest('.contents') && !element.parentElement?.closest('.editor-place'),
-      )
-      // The ways to sign in are in a menu that's closed, so they're nowhere on the page yet.
-      .filter((element) => element.checkVisibility())
-      .map((element) => {
-        const { x, y, width, height } = element.getBoundingClientRect();
-        const isEditor = element.matches('.editor-place');
-        const text = isEditor ? 'editor' : element.textContent.trim().slice(0, 30);
-        return [text, ...[x, y + scrollY, width, height].map(Math.round)].join(' ');
-      }),
+export function layout(page: Page, within = 'body') {
+  return page.evaluate(
+    (selector) =>
+      [
+        ...document.querySelectorAll(
+          `${selector} :is(header, h1, h2, p, pre, li, .button, .editor-place, footer)`,
+        ),
+      ]
+        .filter(
+          (element) =>
+            !element.closest('.contents') && !element.parentElement?.closest('.editor-place'),
+        )
+        // The ways to sign in are in a menu that's closed, so they're nowhere on the page yet.
+        .filter((element) => element.checkVisibility())
+        .map((element) => {
+          const { x, y, width, height } = element.getBoundingClientRect();
+          const isEditor = element.matches('.editor-place');
+          const seen = element.cloneNode(true) as Element;
+          for (const unseen of seen.querySelectorAll('.visually-hidden')) unseen.remove();
+          const text = isEditor ? 'editor' : seen.textContent.trim().slice(0, 30);
+          return [text, ...[x, y + scrollY, width, height].map(Math.round)].join(' ');
+        }),
+    within,
   );
 }
 

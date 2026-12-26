@@ -2,18 +2,25 @@
 import { StrictMode } from 'react';
 import type { Root } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { currentAddress } from './addresses/currentAddress.ts';
 import { App } from './App.tsx';
-import { bestScoresKey } from './bug-hunt/progress.ts';
+import { persistBestScores, practicedScore } from './bug-hunt/progress.ts';
 import { levels } from './bug-hunt/catalog.ts';
 import { languageKey } from './dsa/savedLanguage.ts';
+import { saveCaseFile } from './incidents/caseFile.ts';
+import type { InvestigationAction } from './incidents/investigation.ts';
+import { loadIncident } from './incidents/loadIncident.ts';
+import type { IncidentRecording } from './incidents/recording.ts';
 import { saveChoice } from './interview-plan/choice.ts';
 import { lastViewKey } from './level-list/lastView.ts';
 import { loadRead, markRead } from './lessons/readLessons.ts';
 import { openBuiltPage } from './openBuiltPage.ts';
-import { saveDraft, saveSolved } from './problems/notebook.ts';
+import { saveDraft as saveCode, saveSolved } from './problems/notebook.ts';
+import { newDraft, withComment, withDecision } from './reviews/draft.ts';
+import { loadReview } from './reviews/loadReview.ts';
+import { saveDraft } from './reviews/savedReviews.ts';
 import { takeOver } from './takeOver.tsx';
 import { required } from './test/required.ts';
 import { saveBriefWidth } from './workspace/briefWidth.ts';
@@ -61,12 +68,16 @@ async function open(page = lesson): Promise<unknown[]> {
   return corrections;
 }
 
+function solveEveryBug() {
+  persistBestScores(
+    window.localStorage,
+    Object.fromEntries(levels.map(({ id }) => [id, practicedScore])),
+  );
+}
+
 it('matches the page, even for a reader the build knows nothing about', async () => {
   markRead(window.localStorage, lessonId, true);
-  window.localStorage.setItem(
-    bestScoresKey,
-    JSON.stringify(Object.fromEntries(levels.map(({ id }) => [id, 100]))),
-  );
+  solveEveryBug();
   window.localStorage.setItem(lastViewKey, 'list');
   saveChoice(window.localStorage, { job: 'backend', stack: 'java', days: 3, minutesPerDay: 60 });
   const heading = screen.getByRole('heading', { level: 1 });
@@ -88,6 +99,8 @@ it.each([
   '/dsa/hash-map',
   '/dsa/binary-search',
   '/big-o/common-costs',
+  '/incidents/charged-twice',
+  '/reviews/cache-the-menu',
   '/problems/connect-once',
   '/problems/count-the-puddles',
 ])('matches %s, with its drawing and experiment there from the start', async (address) => {
@@ -123,7 +136,7 @@ it('switches a topic to another language without leaving the page', async () => 
 });
 
 it('opens a Problem with its starter code, and then the way this player left it', async () => {
-  saveDraft(window.localStorage, 'connect-once', 'export const once = 1;');
+  saveCode(window.localStorage, 'connect-once', 'export const once = 1;');
   saveSolved(window.localStorage, 'connect-once');
   saveBriefWidth(window.localStorage, 30);
   await arriveAt('/problems/connect-once');
@@ -140,6 +153,99 @@ it('opens a Problem with its starter code, and then the way this player left it'
   expect(screen.getByRole('heading', { name: 'Solved' })).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Run the tests' })).toBeInTheDocument();
   expect(screen.getByRole('separator')).toHaveAttribute('aria-valuenow', '30');
+});
+
+it('opens an incident with its alert, and then the way this player left it', async () => {
+  const incident = await loadIncident('charged-twice');
+  const { fault } = incident;
+  saveCaseFile(window.localStorage, incident, {
+    actions: [{ type: 'accuse-line', line: fault }],
+    notes: 'A retry without a key?',
+  });
+  solveEveryBug();
+  await arriveAt('/incidents/charged-twice');
+  const alert = screen.getByText(/they all say they only pressed Pay once/);
+  const evidence = screen.getByRole('list', { name: 'Evidence' });
+  expect(
+    within(evidence)
+      .getAllByRole('listitem')
+      .map((item) => item.textContent),
+  ).toEqual(['82 log lines', '3 database tables', '4 deploys', '5 files of code']);
+  expect(screen.getByRole('list', { name: 'Steps' })).toHaveTextContent(/^Find the causeLook/);
+  expect(screen.getByRole('link', { name: 'Start with a smaller bug' })).toBeInTheDocument();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+
+  expect(await open('/incidents/charged-twice')).toEqual([]);
+  expect(screen.getByText(/they all say they only pressed Pay once/)).toBe(alert);
+  expect(screen.getByRole('region', { name: 'How would you fix the cause?' })).toBeInTheDocument();
+  expect(screen.getByLabelText('What do you think is going on?')).toHaveValue(
+    'A retry without a key?',
+  );
+  expect(screen.getByRole('tab', { name: 'Logs' })).toBeInTheDocument();
+  expect(screen.queryByRole('link', { name: /smaller bug/ })).not.toBeInTheDocument();
+});
+
+it('opens a review with its description, and then the way this player left it', async () => {
+  const review = await loadReview('renew-a-loan');
+  const line = { file: 'src/renewLoan.ts', line: 37 };
+  const comment = { line, kind: 'correctness', note: 'Counts from today.' } as const;
+  const draft = withComment(newDraft(true), comment);
+  saveDraft(window.localStorage, review, draft);
+  solveEveryBug();
+  await arriveAt('/reviews/renew-a-loan');
+  const description = screen.getByText(/lends drills and ladders/);
+  const changes = screen.getByRole('region', { name: 'Files changed' });
+  const isDueDate = ({ textContent }: Element) => textContent.includes('const dueOn = addDays');
+  const code = required([...changes.querySelectorAll('code')].find(isDueDate), 'the due date');
+  expect(screen.queryByText(/Counts from today/)).not.toBeInTheDocument();
+  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+
+  expect(await open('/reviews/renew-a-loan')).toEqual([]);
+  expect(screen.getByText(/lends drills and ladders/)).toBe(description);
+  expect(code).toBeInTheDocument();
+  expect(screen.getAllByText(/Counts from today/)[0]).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Request changes' })).toBeEnabled();
+  expect(screen.getByRole('group', { name: 'How to play' })).toBeInTheDocument();
+});
+
+it('stays at the description when the app arrives and the review was sent before', async () => {
+  const review = await loadReview('split-a-bill');
+  saveDraft(window.localStorage, review, withDecision(newDraft(false), 'approve'));
+  await arriveAt('/reviews/split-a-bill');
+  expect(screen.queryByRole('region', { name: 'How it went' })).not.toBeInTheDocument();
+
+  expect(await open('/reviews/split-a-bill')).toEqual([]);
+  expect(screen.getByRole('region', { name: 'How it went' })).toBeInTheDocument();
+  expect(document.body).toHaveFocus();
+  expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
+});
+
+it.each<[string, (incident: IncidentRecording) => InvestigationAction[]]>([
+  ['halfway', ({ fault }) => [{ type: 'accuse-line', line: fault }]],
+  [
+    'resolved',
+    ({ fault, fixes, preventions: [prevention] }) => [
+      { type: 'accuse-line', line: fault },
+      {
+        type: 'choose-fix',
+        fixId: required(
+          fixes.find(({ correct }) => correct),
+          'the fix',
+        ).id,
+      },
+      { type: 'choose-prevention', preventionId: required(prevention, 'a prevention').id },
+    ],
+  ],
+])('stays at the alert when the app arrives, with the incident %s', async (_, actionsFor) => {
+  const incident = await loadIncident('charged-twice');
+  saveCaseFile(window.localStorage, incident, { actions: actionsFor(incident), notes: '' });
+  await arriveAt('/incidents/charged-twice');
+  expect(await open('/incidents/charged-twice')).toEqual([]);
+  expect(document.body).toHaveFocus();
+  expect(root.querySelector('.workspace')).toHaveAttribute('data-desk-first', 'false');
+  expect(window.scrollTo).not.toHaveBeenCalled();
+  expect(Element.prototype.scrollIntoView).not.toHaveBeenCalled();
 });
 
 it('leaves the reader where they are', async () => {

@@ -79,6 +79,20 @@ export function firstParagraph(proseHtml: string): string {
   return plainText(paragraph);
 }
 
+/** The first sentences of a text, as many as fit in this many characters, and always one. */
+export function openingOf(text: string, length: number): string {
+  const [first = '', ...others] = text.split(/(?<=[.!?])\s/);
+  return others.reduce(
+    ({ opening, isFull }, sentence) => {
+      const longer = `${opening} ${sentence}`;
+      return isFull || longer.length > length
+        ? { opening, isFull: true }
+        : { opening: longer, isFull };
+    },
+    { opening: first, isFull: false },
+  ).opening;
+}
+
 /** What's between the tags. `writePage` escapes it again where that's needed. */
 export function plainText(html: string): string {
   const text = html.split(/<[^>]*>/).join('');

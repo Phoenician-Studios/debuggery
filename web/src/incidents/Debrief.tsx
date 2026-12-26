@@ -23,10 +23,12 @@ interface DebriefProps {
   investigation: Investigation;
   /** What the player wrote down along the way. */
   notes: string;
+  /** Whether it was resolved just now, and not on an earlier visit. */
+  isNew: boolean;
 }
 
 /** What a team would write down afterwards: what happened, the fix, and what to change. */
-export function Debrief({ incident, investigation, notes }: DebriefProps) {
+export function Debrief({ incident, investigation, notes, isNew }: DebriefProps) {
   const { moves, preventionId } = investigation;
   const score = currentScore(investigation);
   const days = groupByDay(incident.timeline);
@@ -39,9 +41,10 @@ export function Debrief({ incident, investigation, notes }: DebriefProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
+    if (!isNew) return;
     headingRef.current?.focus({ preventScroll: true });
     headingRef.current?.closest('section')?.scrollIntoView({ block: 'start' });
-  }, []);
+  }, [isNew]);
 
   return (
     <section className="solved debrief" aria-labelledby="debrief-heading">
