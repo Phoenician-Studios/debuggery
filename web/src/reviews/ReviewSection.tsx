@@ -4,7 +4,7 @@ import {
   browserStore,
   loadBestScores,
   saveBestScore,
-  type KeyValueStore,
+  type ClearableStore,
 } from '../bug-hunt/progress.ts';
 import { offersScore } from '../bug-hunt/scoredChoice.ts';
 import { useIsScored } from '../bug-hunt/useIsScored.ts';
@@ -17,7 +17,7 @@ import ReviewPage from './ReviewPage.tsx';
 interface ReviewSectionProps {
   reviewId: string;
   /** Where progress is kept. The browser's storage unless a test says so. */
-  store?: KeyValueStore;
+  store?: ClearableStore;
   /** Called once a finished review is in the store. */
   onProgress?: () => void;
 }

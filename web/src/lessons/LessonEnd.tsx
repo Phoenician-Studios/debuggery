@@ -1,37 +1,48 @@
-import { useState } from 'react';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { lessonHref } from '../addresses/hrefs.ts';
-import { useControlStyle, useIsTakenOver } from '../useIsTakenOver.ts';
-import { lessonsIn } from './catalog.ts';
+import { useSuggestion } from '../next-step/useSuggestion.ts';
+import { useControlStyle } from '../useIsTakenOver.ts';
+import { lessonAfter } from './lessonAfter.ts';
 import type { LessonSpec } from './lessonSpec.ts';
-import { loadRead, markRead } from './readLessons.ts';
+import { findTrack } from './tracks.ts';
+
+interface LessonEndProps {
+  lesson: LessonSpec;
+  store: ClearableStore;
+  readIds: readonly string[];
+  onMark: (isRead: boolean) => void;
+}
 
 /** The way on from a lesson. Going to the next one counts this one as read. */
-export function LessonEnd({ lesson, store }: { lesson: LessonSpec; store: KeyValueStore }) {
-  const isTakenOver = useIsTakenOver();
+export function LessonEnd({ lesson, store, readIds, onMark }: LessonEndProps) {
   const controlStyle = useControlStyle();
-  const [wasRead, setIsRead] = useState(() => loadRead(store).includes(lesson.id));
-  const isRead = isTakenOver && wasRead;
-  const inTrack = lessonsIn(lesson.track);
-  const next = inTrack[inTrack.indexOf(lesson) + 1];
-
-  function mark(newIsRead: boolean) {
-    markRead(store, lesson.id, newIsRead);
-    setIsRead(newIsRead);
-  }
+  const isRead = readIds.includes(lesson.id);
+  const next = lessonAfter(lesson, readIds);
+  const isLast = next?.track !== lesson.track;
+  const suggestion = useSuggestion(
+    store,
+    `lesson:${lesson.id}`,
+    next && {
+      label: `Next ${isLast ? `in ${findTrack(next.track).name}` : 'lesson'}: ${next.title}`,
+      href: lessonHref(next.id),
+    },
+  );
 
   return (
     <div className="lesson__end">
-      {next && (
-        <a className="button" href={lessonHref(next.id)} onClick={() => mark(true)}>
-          Next lesson: {next.title} →
+      {isLast && (
+        <p className="lesson__last">That was the last lesson in {findTrack(lesson.track).name}.</p>
+      )}
+      {suggestion && (
+        <a className="button" href={suggestion.href} onClick={() => onMark(true)}>
+          {suggestion.label} →
         </a>
       )}
       <button
         type="button"
-        className={next ? 'button button--quiet' : 'button'}
+        className="button button--quiet"
         style={controlStyle}
-        onClick={() => mark(!isRead)}
+        onClick={() => onMark(!isRead)}
       >
         {isRead ? 'Mark as unread' : 'Mark as read'}
       </button>

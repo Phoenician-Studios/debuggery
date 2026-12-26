@@ -1,15 +1,18 @@
 import { useRef, type ReactNode } from 'react';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { Contents } from '../contents/Contents.tsx';
 import { sectionHeadingId } from '../contents/sections.ts';
 import { ExplainItAnswer } from '../interview-practice/ExplainItAnswer.tsx';
 import { explainItTitle } from '../lessons/explainItTitle.ts';
+import { NextStep } from '../next-step/NextStep.tsx';
 import { problemHref, topicHref, topicsHref } from '../addresses/hrefs.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { StepPlayer } from '../steps/StepPlayer.tsx';
+import { TrackNav } from '../track-nav/TrackNav.tsx';
+import { topicPages } from '../track-nav/trackPages.ts';
 import { topics } from './catalog.ts';
 import { CostTable } from './CostTable.tsx';
 import { drawings } from './drawings/drawings.ts';
@@ -27,7 +30,7 @@ interface TopicScreenProps {
   content: TopicContent;
   /** The one the address names. Without it, the page opens in the one the reader chose last. */
   language: LanguageId | undefined;
-  store: KeyValueStore;
+  store: ClearableStore;
   startRun?: StartRun | undefined;
 }
 
@@ -63,6 +66,12 @@ export default function TopicScreen({
       <a className="back-link" href={topicsHref(subject.id, language)}>
         ← {subject.title}
       </a>
+      <TrackNav
+        track={topicPages(subject, language)}
+        currentId={topic.id}
+        headingRef={headingRef}
+        roomFrom="88rem"
+      />
       <h1 ref={headingRef} tabIndex={-1}>
         {topic.title}
       </h1>
@@ -157,11 +166,12 @@ export default function TopicScreen({
         </Section>
       )}
 
-      {next && (
-        <a className="button" href={topicHref(next, language)}>
-          Next: {next.title} →
-        </a>
-      )}
+      <NextStep
+        store={store}
+        currentId={`topic:${topic.id}`}
+        inList={next && { label: `Next: ${next.title}`, href: topicHref(next, language) }}
+        finished="That was the last one."
+      />
     </article>
   );
 }

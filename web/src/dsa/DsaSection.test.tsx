@@ -11,13 +11,15 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore, type ClearableStore } from '../bug-hunt/progress.ts';
 import { currentAddress, useAddress } from '../addresses/currentAddress.ts';
 import { routeAt } from '../addresses/route.ts';
 import { loadMarks } from '../interview-practice/selfMarks.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { runInPlace } from '../runner/runInPlace.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { topicHref } from '../addresses/hrefs.ts';
+import { required } from '../test/required.ts';
 import { topics } from './catalog.ts';
 import DsaSection from './DsaSection.tsx';
 
@@ -26,7 +28,7 @@ configure({ asyncUtilTimeout: 5_000 });
 vi.setConfig({ testTimeout: 20_000 });
 
 /** The section as the site shows it, following the address. */
-function Section({ store }: { store: KeyValueStore }) {
+function Section({ store }: { store: ClearableStore }) {
   const route = routeAt(useAddress());
   return (
     <LoadBoundary>
@@ -135,6 +137,13 @@ describe('a topic', () => {
     cleanup();
     await open('/dsa/queue', store);
     expect(await screen.findByRole('radio', { name: /Java/ })).toBeChecked();
+  });
+
+  it('leads somewhere else after the last page', async () => {
+    const last = required(topics.at(-1), 'a page');
+    await open(topicHref(last));
+    expect(await screen.findByText('That was the last one.')).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /^Next in Bug Hunt: / })).toBeInTheDocument();
   });
 
   it('opens in the language of the address, whatever was used last', async () => {

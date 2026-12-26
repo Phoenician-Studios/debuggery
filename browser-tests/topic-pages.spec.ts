@@ -7,11 +7,14 @@ const language = (page: Page, name: string) =>
 
 const heading = (page: Page) => page.getByRole('heading', { level: 1 });
 
+// The last one suggests something elsewhere on the site.
 for (const [address, width] of [
   ['/dsa/hash-map', 320],
   ['/dsa/hash-map', 1280],
+  ['/dsa/hash-map', 1440],
   ['/big-o/common-costs', 320],
   ['/big-o/common-costs', 1280],
+  ['/dsa/dynamic-programming', 320],
 ] as const) {
   test(`keeps ${address} as it was when the app takes over, ${width} px wide`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });

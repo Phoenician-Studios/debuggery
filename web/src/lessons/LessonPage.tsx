@@ -1,5 +1,5 @@
 import { Loading } from '../Loading.tsx';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../bug-hunt/progress.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { loadPageFile } from '../loadPageFile.ts';
 import { useLoaded } from '../useLoaded.ts';
@@ -9,13 +9,13 @@ import { loadLessonParts } from './loadLessonParts.ts';
 
 interface LessonPageProps {
   lesson: LessonSpec;
-  store: KeyValueStore;
+  store: ClearableStore;
   startRun?: StartRun | undefined;
 }
 
 /** Opens a lesson once its text has arrived. */
 export function LessonPage({ lesson, store, startRun }: LessonPageProps) {
   const parts = useLoaded(() => loadPageFile(`lesson.${lesson.id}`, () => loadLessonParts(lesson)));
-  if (!parts) return <Loading shape="article" />;
+  if (!parts) return <Loading shape="article" title={lesson.title} />;
   return <LessonScreen lesson={lesson} parts={parts} store={store} startRun={startRun} />;
 }

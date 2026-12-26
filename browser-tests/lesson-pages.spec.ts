@@ -6,10 +6,13 @@ const lesson = '/lessons/java-arrays';
 
 const markAsRead = (page: Page) => page.getByRole('button', { name: 'Mark as read' });
 
+const trackList = (page: Page) => page.getByRole('navigation', { name: 'Java, all lessons' });
+
 const sectionList = (page: Page) => page.getByRole('navigation', { name: 'On this page' });
 
 // The second one has a drawing and an experiment, and the third has editors that
-// guess their height wrong until they're scrolled into view.
+// guess their height wrong until they're scrolled into view, and suggests something elsewhere on
+// the site, because it's the last in its track.
 for (const [address, width] of [
   [lesson, 320],
   [lesson, 1280],
@@ -62,6 +65,15 @@ test.describe('with scripts blocked', () => {
     await expect(sectionList(page)).toBeHidden();
   });
 
+  test('leads to the other lessons of the track', async ({ page }) => {
+    await page.goto(lesson);
+    await trackList(page)
+      .getByText(/^All \d+ lessons$/)
+      .click();
+    await trackList(page).getByRole('link', { name: 'Threads' }).first().click();
+    await expect(page).toHaveURL(/\/lessons\/java-/);
+  });
+
   test('shows the code of an example, without the buttons', async ({ page }) => {
     await page.goto('/lessons/arrays');
     await expect(page.getByRole('group', { name: 'Example 1, code' })).toBeVisible();
@@ -74,6 +86,20 @@ test.describe('with scripts blocked', () => {
     await expect(page.getByRole('group').getByRole('img').first()).toBeVisible();
     await expect(page.locator('.experiment')).toBeHidden();
   });
+});
+
+test('keeps the list of lessons in view, and clear of the footer', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 800 });
+  await page.goto(lesson);
+  const open = trackList(page).getByRole('link', { name: 'Arrays and ArrayList' });
+  await expect(open).toHaveAttribute('aria-current', 'page');
+  await page.evaluate(() => scrollTo(0, 1200));
+  await expect(open).toBeInViewport();
+
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  const list = await trackList(page).boundingBox();
+  const footer = await page.getByRole('contentinfo').boundingBox();
+  expect((list?.y ?? 0) + (list?.height ?? 0)).toBeLessThanOrEqual(footer?.y ?? 0);
 });
 
 test('keeps the text when the scripts are gone, and says to reload', async ({ page }) => {

@@ -5,18 +5,18 @@ import {
   type FeedbackMessage,
   type HandledMark,
 } from '../../../shared/adminFeedback.ts';
-import { Loading } from '../Loading.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { useLoaded } from '../useLoaded.ts';
 import { fetchFeedback, saveMark } from './adminApi.ts';
 import { AdminNav } from './AdminNav.tsx';
 import { FeedbackItem, itemHeadingId } from './FeedbackItem.tsx';
+import { LoadingAdmin } from './LoadingAdmin.tsx';
 import './admin.css';
 
 /** What visitors wrote in the feedback form. */
 export function FeedbackInbox() {
   const messages = useLoaded(fetchFeedback);
-  return messages ? <Inbox loaded={messages} /> : <Loading shape="article" />;
+  return messages ? <Inbox loaded={messages} /> : <LoadingAdmin page="feedback" title="Feedback" />;
 }
 
 const emptyId = 'inbox-empty';

@@ -6,6 +6,7 @@ import type { Recording } from '../levels/recording.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
+import { inMemoryStore } from './progress.ts';
 import { faultLine } from './faultLine.ts';
 import { newRound, type RoundState } from './round.ts';
 import { SolvedPanel } from './SolvedPanel.tsx';
@@ -28,6 +29,7 @@ const renderPanel = (round: RoundState = cleanRound, shown: Recording = level) =
       level={shown}
       round={round}
       next={null}
+      store={inMemoryStore()}
       onScoredChange={() => undefined}
     />,
   );
@@ -65,6 +67,14 @@ describe('SolvedPanel', () => {
     expect(screen.getByText(level.topics.join(', '))).toBeInTheDocument();
     expect(screen.queryByText(/^Kind of bug/)).not.toBeInTheDocument();
   });
+
+  it('leads somewhere else after the last bug', async () => {
+    renderPanel();
+    expect(screen.getByText('You’ve solved every bug.')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('link', { name: /^Next in / }, { timeout: 20_000 }),
+    ).toBeInTheDocument();
+  }, 30_000);
 
   it('has a way to say something is wrong with the Level', () => {
     renderPanel();

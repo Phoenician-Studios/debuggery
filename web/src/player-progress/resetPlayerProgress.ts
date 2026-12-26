@@ -1,5 +1,6 @@
 import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { subjectsKey } from '../interview-practice/selfMarks.ts';
+import { declinedKey } from '../next-step/invitation.ts';
 import { countedKeys } from '../play-counts/countPlay.ts';
 import { syncRecordKey } from '../progress-sync/syncRecord.ts';
 import { settings } from '../settings/settings.ts';
@@ -18,6 +19,8 @@ const keptKeys: ReadonlySet<string> = new Set([
   ...settings.map(({ key }) => key),
   subjectsKey,
   briefWidthKey,
+  // They said no to signing in.
+  declinedKey,
   // The reset the player's account still has to hear about.
   syncRecordKey,
   // What this browser has counted, so that solving it again doesn't count twice.

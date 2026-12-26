@@ -1,0 +1,91 @@
+.track-nav {
+  margin-top: 0.25rem;
+}
+
+.track-nav summary {
+  width: fit-content;
+  padding: 0.6rem 0;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.track-nav :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.track-nav__groups > li + li {
+  margin-top: 1rem;
+}
+
+.track-nav__group {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+
+.track-nav ol {
+  border-left: 1px solid var(--line);
+}
+
+.track-nav a {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-left: -1px;
+  padding: 0.5rem 0.5rem 0.5rem 0.9rem;
+  border-left: 2px solid transparent;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.track-nav a:hover {
+  color: var(--ink);
+}
+
+.track-nav a[aria-current] {
+  border-left-color: var(--accent);
+  color: var(--ink);
+}
+
+/* The box that scrolls would cut off an outline around the link. */
+.track-nav a:focus-visible {
+  outline-offset: -3px;
+}
+
+.track-nav__read {
+  color: var(--good);
+}
+
+/* Only there for the keyboard, which would otherwise go through every link to reach the text. */
+.track-nav__skip:not(:focus) {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (min-width: 78rem) {
+  /* In the empty margin, for as long as the page scrolls, so the text stays where it is. */
+  .track-nav {
+    position: sticky;
+    top: calc(var(--pinned-header) + 1.5rem);
+    float: left;
+    width: 13rem;
+    margin: 0 0 0 -15rem;
+  }
+
+  .track-nav__box {
+    position: relative;
+    overflow-y: auto;
+    max-height: calc(100vh - var(--pinned-header) - 3rem);
+    scrollbar-width: thin;
+  }
+
+  .track-nav a {
+    padding-block: 0.3rem;
+  }
+}
