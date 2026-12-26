@@ -138,13 +138,13 @@
 /* The map comes first on a phone, and beside the text on a wide screen. */
 .loading[data-shape='map'] {
   max-width: none;
-  padding-top: 62svh;
+  padding-top: calc(62svh - var(--header-height));
 }
 
 /* The same columns as in workspace.css, which isn't here yet. */
 .loading[data-shape='workspace'] {
   max-width: 100rem;
-  padding-top: 0;
+  padding-top: 0.75rem;
 }
 
 .loading[data-shape='workspace'] .loading__top {

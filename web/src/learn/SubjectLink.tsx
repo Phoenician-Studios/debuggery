@@ -43,8 +43,8 @@ export function SubjectLink({ subject, depth, readIds, isNamed = true }: Subject
         {depth && !start && `Nothing under ${depthNames[depth]} yet · `}
         {shown.length} {unit} · {readingTime(shown)}
         {readCount > 0 && ` · ${readCount} read`}
-        {after && ` · Builds on ${after}`}
       </span>
+      {after && <span className="subject-link__meta"> Builds on {after}</span>}
     </a>
   );
 }

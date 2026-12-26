@@ -3,11 +3,66 @@ import { expectNoAxeViolations, expectNoSidewaysScroll, test } from './site.ts';
 
 const analyticsScript = 'https://static.cloudflareinsights.com/beacon.min.js';
 
-const headings = {
+const practice = {
   'Bug Hunt': 'Find the bug',
   Incidents: 'Incidents',
+  'Code review': 'Code review',
+  Problems: 'Problems',
   Labs: 'Labs',
+};
+
+for (const [section, heading] of Object.entries(practice)) {
+  test(`opens ${section} from Practice in the menu`, async ({ page }) => {
+    await page.goto('/');
+    const menu = page.getByRole('navigation', { name: 'Main' });
+    const opener = menu.getByRole('button', { name: 'Practice' });
+    const link = menu.getByRole('link', { name: section });
+    await expect(link).toBeHidden();
+    await opener.click();
+    await expect(menu.getByRole('link', { name: 'Labs' })).toBeInViewport({ ratio: 1 });
+    await expectNoAxeViolations(page);
+    await link.click();
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    await expect(link).toBeHidden();
+    await expect(opener).toHaveAttribute('aria-current', 'true');
+    await expectNoSidewaysScroll(page);
+  });
+}
+
+test('opens Practice with the keyboard, on a page that has been scrolled', async ({ page }) => {
+  await page.goto('/lessons/java-arrays');
+  const menu = page.getByRole('navigation', { name: 'Main' });
+  const opener = menu.getByRole('button', { name: 'Practice' });
+  await expect(menu.getByRole('link', { name: 'Learn' })).toHaveAttribute('aria-current', 'true');
+  await page.evaluate(() => window.scrollTo(0, 1_000));
+  await opener.press('Enter');
+  await expect(menu.getByRole('link', { name: 'Bug Hunt' })).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Tab');
+  await expect(menu.getByRole('link', { name: 'Bug Hunt' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menu.getByRole('link', { name: 'Bug Hunt' })).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+test('keeps the menu in view on a page to read, and not where there’s something to solve', async ({
+  page,
+}) => {
+  const learn = page
+    .getByRole('navigation', { name: 'Main' })
+    .getByRole('link', { name: 'Learn', includeHidden: true });
+  const scrollDown = () => page.evaluate(() => window.scrollTo(0, 600));
+  await page.goto('/lessons/java-arrays');
+  await scrollDown();
+  await expect(learn).toBeInViewport({ ratio: 1 });
+  await page.goto('/problems/connect-once');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await scrollDown();
+  await expect(learn).not.toBeInViewport();
+});
+
+const headings = {
   Learn: 'Learn',
+  Interviews: 'Interview practice',
   Progress: 'Progress',
 };
 
@@ -69,12 +124,10 @@ test('has the picture and icons that chats and phones ask for', async ({ page, r
 });
 
 for (const [name, heading] of [
-  ['Problems', 'Problems'],
-  ['Code review', 'Code review'],
   ['Interview practice', 'Interview practice'],
   ['Data structures and algorithms', 'Data structures and algorithms'],
 ] as const) {
-  test(`opens ${name} from the footer, because the menu leaves it out`, async ({ page }) => {
+  test(`opens ${name} from the footer`, async ({ page }) => {
     await page.goto('/lessons/java-arrays');
     await page.getByRole('contentinfo').getByRole('link', { name }).click();
     await expect(page.getByRole('heading', { level: 1, name: heading })).toBeFocused();

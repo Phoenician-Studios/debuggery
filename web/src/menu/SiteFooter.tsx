@@ -1,15 +1,7 @@
-import {
-  feedbackHref,
-  interviewPlanHref,
-  interviewPracticeHref,
-  privacyHref,
-  problemsHref,
-  reviewsHref,
-  topicsHref,
-} from '../addresses/hrefs.ts';
+import { feedbackHref, interviewPlanHref, privacyHref, topicsHref } from '../addresses/hrefs.ts';
 import { placeOf } from '../addresses/place.ts';
 import { routeAt } from '../addresses/route.ts';
-import { sections } from './sections.ts';
+import { menuSections, practiceSections } from './sections.ts';
 
 interface SiteFooterProps {
   address: string;
@@ -21,7 +13,7 @@ interface SiteFooterProps {
 
 type FooterLink = readonly [name: string, href: string];
 
-const [bugHunt, incidents, labs, learn, progress] = sections;
+const [learn, interviews, progress] = menuSections;
 
 /**
  * The end of a page, with a link to every section. The map does without. A workspace keeps to the
@@ -48,20 +40,17 @@ export function SiteFooter({ address, bugHuntHref, hasPlan }: SiteFooterProps) {
           <nav aria-label="Footer">
             <LinkGroup
               title="Practice"
-              links={[
-                [bugHunt.name, bugHuntHref],
-                [incidents.name, incidents.href],
-                ['Code review', reviewsHref],
-                [labs.name, labs.href],
-                ['Problems', problemsHref],
-              ]}
+              links={practiceSections.map(({ id, name, href }) => [
+                name,
+                id === 'bug-hunt' ? bugHuntHref : href,
+              ])}
             />
             <LinkGroup
               title={learn.name}
               links={[
                 ['Lessons', learn.href],
                 ['Data structures and algorithms', topicsHref('dsa')],
-                ['Interview practice', interviewPracticeHref],
+                ['Interview practice', interviews.href],
               ]}
             />
             <LinkGroup

@@ -181,7 +181,7 @@ it('opens an incident with its alert, and then the way this player left it', asy
   ).toEqual(['82 log lines', '3 database tables', '4 deploys', '5 files of code']);
   expect(screen.getByRole('list', { name: 'Steps' })).toHaveTextContent(/^Find the causeLook/);
   expect(screen.getByRole('link', { name: 'Start with a smaller bug' })).toBeInTheDocument();
-  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  expect(within(screen.getByRole('main')).queryByRole('button')).not.toBeInTheDocument();
 
   expect(await open('/incidents/charged-twice')).toEqual([]);
   expect(screen.getByText(/they all say they only pressed Pay once/)).toBe(alert);
@@ -206,7 +206,7 @@ it('opens a review with its description, and then the way this player left it', 
   const isDueDate = ({ textContent }: Element) => textContent.includes('const dueOn = addDays');
   const code = required([...changes.querySelectorAll('code')].find(isDueDate), 'the due date');
   expect(screen.queryByText(/Counts from today/)).not.toBeInTheDocument();
-  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  expect(within(screen.getByRole('main')).queryByRole('button')).not.toBeInTheDocument();
   expect(screen.queryByRole('radio')).not.toBeInTheDocument();
 
   expect(await open('/reviews/renew-a-loan')).toEqual([]);
@@ -260,7 +260,7 @@ it('opens a lab with the first design, and then the way this player left it', as
   expect(screen.getByLabelText('How many')).toBeDisabled();
   expect(screen.getByRole('heading', { name: '1 server' })).toBeInTheDocument();
   expect(screen.getByLabelText('The servers')).not.toBeChecked();
-  expect(screen.queryByRole('button')).not.toBeInTheDocument();
+  expect(within(screen.getByRole('main')).queryByRole('button')).not.toBeInTheDocument();
 
   expect(await open('/labs/ticket-sale')).toEqual([]);
   expect(screen.getByText('no seat is sold twice')).toBe(requirement);

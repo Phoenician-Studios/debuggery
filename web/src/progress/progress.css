@@ -11,7 +11,7 @@
 
 .progress-side {
   position: sticky;
-  top: 1.5rem;
+  top: calc(var(--pinned-header) + 1.5rem);
   display: grid;
   gap: 2.25rem;
 }

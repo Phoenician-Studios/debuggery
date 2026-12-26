@@ -4,7 +4,7 @@ import {
   resultText,
   type KeyValueStore,
 } from '../bug-hunt/progress.ts';
-import { lessonHref, reviewHref, universeHref } from '../addresses/hrefs.ts';
+import { lessonHref, reviewHref } from '../addresses/hrefs.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { reviews } from './catalog.ts';
@@ -17,9 +17,6 @@ export default function ReviewsScreen({ store }: { store: KeyValueStore }) {
   const bestScores = loadBestScores(store);
   return (
     <div className="practice-list practice-list--wide">
-      <a className="back-link" href={universeHref}>
-        ← Bug Hunt
-      </a>
       <h1 ref={headingRef} tabIndex={-1}>
         Code review
       </h1>
@@ -33,7 +30,7 @@ export default function ReviewsScreen({ store }: { store: KeyValueStore }) {
         <a href={lessonHref('code-review')}>what to look for, and how to word a comment</a> first.
       </p>
       <ul className="review-list">
-        {reviews.map(({ id, title, summary, difficulty, minutes }) => {
+        {reviews.map(({ id, title, summary, stack, difficulty, minutes }) => {
           const best = bestScores[id];
           return (
             <li key={id}>
@@ -42,6 +39,7 @@ export default function ReviewsScreen({ store }: { store: KeyValueStore }) {
                 <span>{summary}</span>
                 <span className="review-list__meta">
                   <DifficultyLabel difficulty={difficulty} />
+                  <span>{stack}</span>
                   <span>About {minutes} min</span>
                   {best !== undefined && (
                     <span className="review-list__done">

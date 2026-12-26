@@ -13,6 +13,10 @@ export interface Env {
   GOOGLE_CLIENT_SECRET?: string;
   /** Who can open admin, such as `github:1234, google:5678`. Without it, nobody can. */
   ADMINS?: string;
+  /** Sends email, on Cloudflare's free plan only to addresses that have been confirmed there. */
+  EMAIL: SendEmail;
+  /** Who hears about new messages. Without it, nobody does. */
+  NOTICE_ADDRESS?: string;
   /** Slows down one address that keeps sending feedback. */
   FEEDBACK_LIMIT: RateLimit;
   /** Slows down one address that keeps counting plays. */

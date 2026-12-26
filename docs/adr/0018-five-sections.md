@@ -1,6 +1,6 @@
 # 0018: Five sections in the menu
 
-Status: Accepted (2026-12-23)
+Status: Accepted (2026-12-23). The menu is replaced by [0060](0060-the-menu-follows-what-you-came-to-do.md).
 
 Replaces the menu in [0008](0008-three-sections-and-pages-that-load-alone.md). The rest of that record, one download per page, still holds.
 

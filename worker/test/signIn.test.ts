@@ -113,7 +113,7 @@ describe('coming back from GitHub', () => {
         id: 42,
         username: 'mira-dev',
         chosenName: null,
-        avatar: 'circle',
+        avatar: 'planet',
         provider: 'github',
         signedUpAt: expect.any(String),
       },

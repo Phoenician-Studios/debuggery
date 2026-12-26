@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { ModalDialog } from '../ModalDialog.tsx';
 import type { ItemList } from './itemList.ts';
@@ -12,7 +12,8 @@ interface ListPickerProps {
 /** The whole list, to go straight to any item in it. It opens at the one the player is on. */
 export function ListPicker({ list, currentId, onClose }: ListPickerProps) {
   const currentRef = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
+  // Before anything is drawn, so a key pressed right away already goes to the list.
+  useLayoutEffect(() => {
     currentRef.current?.focus({ preventScroll: true });
     currentRef.current?.scrollIntoView({ block: 'center' });
   }, []);

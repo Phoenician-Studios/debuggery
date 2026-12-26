@@ -71,7 +71,7 @@ for (const { kind, address, title, list, statement, ...rest } of pages) {
         const release = await holdScripts(page);
         await page.goto(address, { waitUntil: 'commit' });
         await expect(page.getByText(statement)).toBeVisible();
-        await expect(page.getByRole('button')).toHaveCount(0);
+        await expect(page.getByRole('main').getByRole('button')).toHaveCount(0);
         await stylesAndFonts(page);
         await expectNoSidewaysScroll(page);
         await expectNoAxeViolations(page);

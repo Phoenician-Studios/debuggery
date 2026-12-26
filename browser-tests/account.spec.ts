@@ -181,7 +181,7 @@ test('shows a chosen name and avatar in every browser', async ({
   await signIn(page.context(), db, playerId);
   await page.goto('/#/account');
   await page.getByRole('textbox', { name: 'Name' }).fill(longName);
-  await page.getByRole('radio', { name: 'Square' }).check();
+  await page.getByRole('radio', { name: 'Rocket' }).check();
   await page.getByRole('button', { name: 'Save' }).click();
   await expect(page.getByText('Your name and avatar are saved.')).toBeFocused();
   await expect(page.getByText('Your name and avatar are saved.')).toBeInViewport();
@@ -193,7 +193,7 @@ test('shows a chosen name and avatar in every browser', async ({
   await expect(header(otherPage)).toHaveAccessibleName(`Signed in as ${longName}`);
   await expect(header(otherPage)).toBeInViewport({ ratio: 1 });
   const avatar = header(otherPage).locator('img');
-  await expect(avatar).toHaveAttribute('src', '/avatars/square.svg');
+  await expect(avatar).toHaveAttribute('src', '/avatars/rocket.svg');
   expect(await avatar.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
   await expectNoSidewaysScroll(otherPage);
 });

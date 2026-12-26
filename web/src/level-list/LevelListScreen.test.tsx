@@ -161,7 +161,10 @@ it('makes the menu and the footer open Bug Hunt the way it was last seen', async
   render(<App />);
   await screen.findByLabelText('Search');
   const bugHuntLinks = () =>
-    screen.getAllByRole('link', { name: 'Bug Hunt' }).map((link) => link.getAttribute('href'));
+    // The one in the menu is hidden until Practice is open.
+    [...document.querySelectorAll('.site-header a, .site-footer a')]
+      .filter(({ textContent }) => textContent.startsWith('Bug Hunt'))
+      .map((link) => link.getAttribute('href'));
   expect(bugHuntLinks()).toEqual([levelListHref, levelListHref]);
   cleanup();
 

@@ -1,5 +1,5 @@
 import { homeHref } from '../addresses/hrefs.ts';
-import { sections } from './sections.ts';
+import { allSections } from './sections.ts';
 
 /** Stands in for the header when that breaks, so the page under it can still be used. */
 export function PlainHeader() {
@@ -9,7 +9,7 @@ export function PlainHeader() {
         Debuggery
       </a>
       <nav className="site-header__nav" aria-label="Main">
-        {sections.map(({ id, name, href }) => (
+        {allSections.map(({ id, name, href }) => (
           <a key={id} href={href}>
             {name}
           </a>
