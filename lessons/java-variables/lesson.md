@@ -1,15 +1,33 @@
-> A **variable** is a named place in memory that holds a value. In Java, every variable has a **type**, which is fixed when you declare it, and the compiler refuses any value that doesn't fit it.
-
-Fixed types cost you a few more words, and they pay for themselves as a program grows. If a method expects a number and somebody passes text, the program doesn't compile, so the mistake never reaches a customer. The types also tell the next reader what each value is.
-
-This program works out how far somebody swam. It declares four variables, each with a type, a name and a first value:
+## creating
 
 ```java
 void main() {
+    String city = "Lisbon";
+    int seats = 40;
+    seats = seats + 10;
+
+    IO.println("The theater in " + city + " has " + seats + " seats");
+}
+```
+
+```output
+The theater in Lisbon has 50 seats
+```
+
+In Java, you declare a variable with its type, its name and usually a first value. The type is fixed from then on, and the code won't compile if you assign a value of an incompatible type, such as text to an `int`.
+
+If the type is obvious from the value, you can write `var` and let the compiler infer it, as in `var names = new ArrayList<String>()`.
+
+The **scope** of a variable is the block where it's declared. Outside those braces, the variable doesn't exist.
+
+## types
+
+```java
+void main() {
+    String swimmer = "Ana";
     int laps = 40;
     double lapMeters = 12.5;
     boolean isFinished = true;
-    String swimmer = "Ana";
 
     if (isFinished) {
         IO.println(swimmer + " swam " + laps * lapMeters + " meters");
@@ -21,86 +39,111 @@ void main() {
 Ana swam 500.0 meters
 ```
 
-## Primitive and reference types
+Java has two kinds of type:
 
-Java has two kinds of type, and the difference explains a lot of what comes later:
+- A variable of a **primitive type** holds the value itself. There are eight primitive types, and the ones you'll use most are `int` and `long` for whole numbers, `double` for numbers with a fraction, and `boolean` for true or false.
+- A variable of a **reference type** holds a reference to an object. `String`, arrays and all classes are reference types. Two variables can refer to the same object, so a change made through one of them is visible through the other.
 
-- A **primitive type** holds the value itself. There are eight of them, and their names start with a small letter. You'll mostly use `int` and `long` for whole numbers, `double` for fractions, `boolean` for true or false, and `char` for a single character.
-- A **reference type** holds a reference, which tells Java where to find an object. `String`, arrays and every class are reference types. A variable of a reference type can also hold `null`, which means that it refers to no object at all.
-
-## var and final
-
-With `var`, the compiler works out the type from the value on the right, which saves you from writing a long type twice. The type is still fixed. `final` means that the variable can't be given another value. A reader who sees it doesn't have to look for a line that changes it.
+## reassigning
 
 ```java
 void main() {
-    var count = 3; // an int, from now on
-    count = count + 1;
-    // count = "four"; doesn't compile
+    final var trees = new ArrayList<>(List.of("oak"));
+    // trees = new ArrayList<>(); doesn't compile
 
-    final var limit = 10;
-    // limit = 11; doesn't compile
-    IO.println(count + " of " + limit);
+    trees.add("ash");
+    IO.println(trees);
 }
 ```
 
 ```output
-4 of 10
+[oak, ash]
 ```
 
-Use `var` when the type is obvious from the line, as in `var names = new ArrayList<String>()`. When it isn't, as in `var result = load()`, writing the type out helps whoever reads it next.
+A `final` variable can only be assigned once, and the compiler rejects a second assignment. You can use `final` on local variables, parameters and fields. A constant that belongs to a class is `static final`, and its name is written in capitals: `static final int MAX_SEATS = 50;`.
 
-## Numbers
+`final` has no effect on the object itself. If the list shouldn't change either, use the one that `List.of` returns, which is **unmodifiable**. Calling `add` on that list throws an `UnsupportedOperationException`.
 
-Arithmetic in Java has three rules that catch people out, and none of them gives you an error:
+## checking
 
-- If you divide one `int` by another, the result is an `int` too, so the fraction is dropped.
-- If an `int` goes past its largest value, it continues from the lowest one. This is called **overflow**.
-- If you cast a `double` to `int`, the fraction is cut off. It isn't rounded.
+```java
+void main() {
+    String age = "41";
+    // int next = age + 1; doesn't compile
+
+    int next = Integer.parseInt(age) + 1;
+    IO.println(next);
+}
+```
+
+```output
+42
+```
+
+Java is statically typed. When one side of `+` is a `String`, the result is a `String` too, and the compiler won't assign that to an `int`. The mistake never reaches production. You still have to convert the text yourself, and `Integer.parseInt` throws a `NumberFormatException` if it isn't a whole number.
+
+The compiler checks types, however, and not whether the result makes sense. `IO.println(age + 1)` compiles, because any value can be printed, and it prints 411.
+
+## numbers
 
 ```java
 void main() {
     IO.println(7 / 2);
     IO.println(7 / 2.0);
-
-    int largest = Integer.MAX_VALUE;
-    IO.println(largest + " + 1 = " + (largest + 1));
-
     IO.println((int) 3.9);
+    IO.println(0.1 + 0.2);
+    IO.println(Integer.MAX_VALUE + 1);
 }
 ```
 
 ```output
 3
 3.5
-2147483647 + 1 = -2147483648
 3
+0.30000000000000004
+-2147483648
 ```
 
-An `int` goes up to about two billion, which sounds like a lot until you count milliseconds or add up a company's sales in cents. Use `long` for numbers that can grow like that. Where a wrong result would do real damage, use `Math.addExact`, which throws an exception when the result doesn't fit.
+- Dividing one `int` by another gives an `int`, so the fraction is discarded. If either side is a `double`, the fraction is kept.
+- Casting a `double` to an `int` also discards the fraction. It doesn't round.
+- The largest `int` is a little over 2 billion. Adding 1 gives the smallest `int`, without an error. This is called **overflow**.
 
-Never keep money in a `double`. It stores numbers in binary, and most decimal fractions, 0.1 among them, have no exact binary form, so small errors add up. Use `BigDecimal`, or count in whole cents.
+Use `long` for values that can grow past 2 billion, such as a time in milliseconds. If a wrong result would cause real damage, use `Math.addExact`, which throws an exception when the result doesn't fit. For money, Java has `BigDecimal`.
 
-## null and wrapper classes
-
-A primitive always has a value, so it can't say "unknown". A person's age in a database can be missing, however, and for that each primitive type has a **wrapper class** whose variables can be `null`, such as `Integer` for `int`. Java converts between the two by itself. Going from `int` to `Integer` is called **boxing**, and going back is called **unboxing**.
-
-Unboxing can fail. If you call a method on `null`, you get a `NullPointerException`, and unboxing calls a method on the object behind the scenes. In this example, the exception comes from a line that only seems to copy a number:
+## missing
 
 ```java
+record Contact(String name, String phone) {}
+
 void main() {
-    Integer age = null;
-    try {
-        int years = age;
-        IO.println(years);
-    } catch (NullPointerException e) {
-        IO.println("There's no number in there");
+    var ana = new Contact("Ana", null);
+
+    if (ana.phone() == null) {
+        IO.println("No phone number");
+    } else {
+        IO.println("Call " + ana.phone());
     }
 }
 ```
 
 ```output
-There's no number in there
+No phone number
 ```
 
-Prefer the primitive, because it can't be `null`. Use the wrapper class when a value can really be missing, or when you put numbers in a collection: `List<Integer>` is allowed, and `List<int>` isn't.
+A variable of a reference type can hold `null`, which means that it doesn't refer to any object. Calling a method on `null` throws a `NullPointerException`, without any warning from the compiler.
+
+A primitive can't be `null`. If a number can be missing, such as an age in a database, use the **wrapper class** of its type, which is `Integer` for `int`. Collections need it as well: `List<Integer>` is allowed, and `List<int>` isn't.
+
+Java converts between the two automatically, which is called **boxing** and **unboxing**. Unboxing `null` throws a `NullPointerException` too, so `int years = person.age();` fails when `age()` returns an `Integer` that is `null`.
+
+## explaining
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Reassigning gives the variable another value. Mutating changes the object that the variable refers to.
+- `final` prevents reassignment, because a second assignment doesn't compile. You can still add to an `ArrayList` in a `final` variable.
+- To prevent mutation, use an object that can't change, such as a record or a list from `List.of`.
+- Neither goes deeper than one level. A record can still hold an `ArrayList`, and that list can change.
+
+</details>

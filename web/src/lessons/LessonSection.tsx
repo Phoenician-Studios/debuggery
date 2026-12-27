@@ -30,5 +30,13 @@ export default function LessonSection({
       />
     );
   }
-  return <LessonPage key={lesson.id} lesson={lesson} store={store} startRun={startRun} />;
+  return (
+    <LessonPage
+      // The languages of a lesson are one page, so changing the language doesn't open a new one.
+      key={lesson.sharedText ?? lesson.id}
+      lesson={lesson}
+      store={store}
+      startRun={startRun}
+    />
+  );
 }

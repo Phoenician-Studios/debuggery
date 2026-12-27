@@ -8,7 +8,7 @@ import { useAddress } from './addresses/currentAddress.ts';
 import { universeHref } from './addresses/hrefs.ts';
 import { placeOf } from './addresses/place.ts';
 import { movedTo, routeAt, type Route } from './addresses/route.ts';
-import type { BuiltPage } from './builtPage.ts';
+import { isAt, type BuiltPage } from './builtPage.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
 import { loadLastView, saveLastView, viewOf, viewHrefs } from './level-list/lastView.ts';
 import { Loading, type LoadingProps } from './Loading.tsx';
@@ -21,6 +21,7 @@ import { MovedPage } from './MovedPage.tsx';
 import { openedAt, saveLastOpened } from './player-progress/lastOpened.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { useAccount, type Account } from './progress-sync/useAccount.ts';
+import { tellOthers, useSaved } from './settings/useSaved.ts';
 import { useIsTakenOver } from './useIsTakenOver.ts';
 
 const loadBugHunt = () => import('./bug-hunt/BugHunt.tsx');
@@ -75,8 +76,8 @@ const ProgressScreen = lazy(() =>
 const ProfileScreen = lazy(() =>
   loadPageFile('profile', () => import('./profile/ProfileScreen.tsx')),
 );
-const AccountScreen = lazy(() =>
-  loadPageFile('account', () => import('./account/AccountScreen.tsx')),
+const SettingsScreen = lazy(() =>
+  loadPageFile('settings', () => import('./settings/SettingsScreen.tsx')),
 );
 const AdminSection = lazy(() => loadPageFile('admin', () => import('./admin/AdminSection.tsx')));
 const PrivacyScreen = lazy(() =>
@@ -107,18 +108,21 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
   const [store] = useState(browserStore);
   const account = useAccount(store);
   const isTakenOver = useIsTakenOver();
-  const [lastView, setLastView] = useState(() => loadLastView(store));
   const route = routeAt(address);
-  const view = viewOf(route) ?? lastView;
-  if (view !== lastView) setLastView(view);
-  useEffect(() => saveLastView(store, lastView), [store, lastView]);
+  const openView = viewOf(route);
+  const lastView = useSaved(store, loadLastView);
+  useEffect(() => {
+    if (!openView) return;
+    saveLastView(store, openView);
+    tellOthers();
+  }, [store, openView]);
   useEffect(() => {
     const opened = openedAt(routeAt(address));
     if (opened) saveLastOpened(store, opened);
   }, [store, address]);
   const isLanding = route.screen === 'home';
   const hasPlan = isTakenOver && loadChoice(store) !== null;
-  const bugHuntHref = isTakenOver ? viewHrefs[lastView] : universeHref;
+  const bugHuntHref = isTakenOver ? viewHrefs[openView ?? lastView] : universeHref;
   // A reset takes the plan away, and the header has to notice.
   const [, showPlanAgain] = useReducer((resets: number) => resets + 1, 0);
   const reset = () => {
@@ -144,7 +148,7 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
       <main>
         <LoadBoundary page={address}>
           <Suspense fallback={<Loading {...loadingAt(route)} />}>
-            {builtPage && address.split('#')[0] === builtPage.address ? (
+            {builtPage && isAt(builtPage, address) ? (
               builtPage.render({ store, route, onProgress: account.save })
             ) : (
               <Page route={route} address={address} store={store} account={{ ...account, reset }} />
@@ -238,8 +242,8 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
       return <ProgressScreen store={store} account={account} />;
     case 'profile':
       return <ProfileScreen store={store} account={account} />;
-    case 'account':
-      return <AccountScreen account={account} />;
+    case 'settings':
+      return <SettingsScreen store={store} account={account} />;
     case 'admin':
       return <AdminSection page="totals" account={account} />;
     case 'admin-feedback':

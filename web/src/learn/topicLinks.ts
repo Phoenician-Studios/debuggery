@@ -4,7 +4,6 @@ import type { LanguageId } from '../dsa/languages.ts';
 import type { TopicKind } from '../dsa/topic.ts';
 import { lessons } from '../lessons/catalog.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
-import type { TrackId } from '../lessons/trackIds.ts';
 import { findTrack } from '../lessons/tracks.ts';
 import type { Depth } from './depth.ts';
 
@@ -20,17 +19,6 @@ export interface LinkGroup {
   /** Left out when the links need no introduction. */
   name?: string;
   links: readonly PageLink[];
-}
-
-/** The tracks that teach a language, with the one their data structures are shown in. */
-const trackLanguages: Partial<Record<TrackId, LanguageId>> = {
-  javascript: 'typescript',
-  java: 'java',
-  python: 'python',
-};
-
-export function languageOf(track: TrackId): LanguageId | undefined {
-  return trackLanguages[track];
 }
 
 /** Lessons about an algorithm, in the JavaScript track until they have a page in every language. */

@@ -42,7 +42,7 @@ export type Route =
   | { screen: 'topic'; subject: SubjectId; topicId: string; language?: LanguageId | undefined }
   | { screen: 'progress' }
   | { screen: 'profile' }
-  | { screen: 'account' }
+  | { screen: 'settings' }
   | { screen: 'privacy' }
   /** The page is the one the visitor came from. */
   | { screen: FormScreen; page: string | null }
@@ -91,13 +91,14 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/big-o/*#*', (id, language) => topicRoute('big-o', id, language)],
   ['/#/progress', () => ({ screen: 'progress' })],
   ['/#/profile', () => ({ screen: 'profile' })],
-  ['/#/account', () => ({ screen: 'account' })],
+  ['/#/settings', () => ({ screen: 'settings' })],
   ['/#/privacy', () => ({ screen: 'privacy' })],
   ['/#/feedback', () => ({ screen: 'feedback', page: null })],
   ['/#/support', () => ({ screen: 'support', page: null })],
 
   // Pages that have moved. Links to where they were are still around.
   ['/#/lessons', () => ({ screen: 'learn' })],
+  ['/#/account', () => ({ screen: 'profile' })],
   ['/#/lessons/*', (lessonId) => ({ screen: 'lesson', lessonId })],
   ['/#/incidents/*', (incidentId) => ({ screen: 'incident', incidentId })],
   ['/#/reviews/*', (reviewId) => ({ screen: 'review', reviewId })],
@@ -215,7 +216,7 @@ export function addressOf(route: PageRoute): string {
     case 'learn':
     case 'progress':
     case 'profile':
-    case 'account':
+    case 'settings':
     case 'privacy':
       return `/#/${route.screen}`;
   }

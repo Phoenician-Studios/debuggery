@@ -249,6 +249,15 @@
   font-size: 0.875rem;
 }
 
+/* One on top of the other, so there's room for the longest. */
+.editor__notes {
+  display: grid;
+}
+
+.editor__notes > * {
+  grid-area: 1 / 1;
+}
+
 /* Keyboard shortcuts are no use on a touch screen. Screen readers still get the note. */
 @media (hover: none) and (pointer: coarse) {
   .editor__note:not(.editor__note--failed) {
@@ -434,6 +443,11 @@
 .lesson__drawing figcaption {
   margin-bottom: 0.5rem;
   font-weight: 650;
+}
+
+/* Two classes, so it wins whichever stylesheet loads first. */
+.lesson .language-bar {
+  margin-top: 1rem;
 }
 
 .lesson h2 {

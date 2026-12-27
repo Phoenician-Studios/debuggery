@@ -31,6 +31,16 @@ The menu is Practice, Learn, Interviews, Progress and More. Practice opens the f
 
 On a computer the header stays at the top of pages to read or browse. Anything else that's pinned to the top of such a page starts at `var(--pinned-header)`, so that it ends up under the header.
 
+## Settings
+
+`#/settings` has the choices a player makes about the whole site. They stay in the browser. To add one:
+
+1. Give it a module next to the feature it's about, with its storage key, a function to read it and one to save it. `web/src/learn/chosenDepth.ts` is an example. The key starts with `debuggery.`.
+2. Add it to `web/src/settings/settings.ts` with a name, a sentence on what it changes, and its choices. The page shows it, and a reset leaves it alone.
+3. Read it in a component with `useSaved`, and call `tellOthers` after saving it anywhere but on the settings page. Then a change shows up everywhere at once, in other tabs too.
+
+[ADR 0059](docs/adr/0059-settings-have-one-page.md) says what belongs there and why.
+
 ## The workspace
 
 `web/src/workspace/Workspace.tsx` lays out whatever there is to solve: a brief, the work and a desk to answer at. Wide screens have them side by side, a laptop has the desk and the brief in one column, and a phone has them all in one. Nothing that appears on the desk can move the work, so put anything that comes and goes there.
@@ -65,6 +75,8 @@ Each Problem lives in `problems/<id>/`:
 | `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                                                                                           |
 
 Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`, and an `experiment` block shows that Experiment from `web/src/experiments/` ([ADR 0029](docs/adr/0029-lessons-can-have-experiments.md)). The Lesson's `track` decides the language: `tsx` for React, `java` for Java and Spring Boot, `python` for Python, `sql` for databases, and `ts` for the rest. Link to another Lesson as `/lessons/<id>`, and to any other page with a slash in front, as in `/#/problems`, because `#/...` only works from the home page. A test checks both.
+
+A Lesson on something that TypeScript, Java and Python all have can share its text between them ([ADR 0066](docs/adr/0066-languages-can-share-a-lesson.md)). What's true in all three goes in `lessons/shared/<name>.md`, with an `in-language` block wherever a language has something of its own to say. Each of the three Lessons names that file in `sharedText`, and its `lesson.md` has a `## <part>` for every block, with the code, the output and the text. The page then has a switch between them. The build stops when a language is missing a part. `variables` is one of these.
 
 Spring Boot examples, and Java ones with tests, are laid out like a project ([ADR 0040](docs/adr/0040-java-examples-can-have-several-files.md)). Give each class a block of its own with the file's name after the language, such as `java TrailController.java`, and write it the way you would for production. What only makes the example run, such as the application class or test data, goes in a last block marked `java hidden`. CI runs it, and the page leaves it out. There, `Requests` sends requests to the application and `Calls` calls its beans, and both print each call with its result, which is what the `output` block shows. Every part of a result has a label, such as `Response status:` or `Returned:`, so a reader never has to guess what a line is. JSON has one property per line. Leave out a header unless the lesson is about it, and use the same labels wherever a lesson shows a request and its response. `spring-rest` and `spring-transactions` have one of each.
 

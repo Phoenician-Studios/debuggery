@@ -41,6 +41,8 @@ export interface ReviewScreenProps {
   /** What the player had written when the page opened. */
   draft: Draft;
   store: ClearableStore;
+  /** Whether the player last chose to play for a score, or to practice. */
+  startsScored: boolean;
   /** Whether the player can play for a score, or only practice for now. */
   offersScore: boolean;
   onChange: (draft: Draft) => void;
@@ -56,6 +58,7 @@ export function ReviewScreen({
   review,
   draft: firstDraft,
   store,
+  startsScored,
   offersScore,
   onChange,
   onScoredChange,
@@ -64,6 +67,12 @@ export function ReviewScreen({
   onSent,
 }: ReviewScreenProps) {
   const [draft, setDraft] = useState(firstDraft);
+  const [followedChoice, setFollowedChoice] = useState(startsScored);
+  // Until there's a comment, the review follows a choice made in Settings or another tab.
+  if (!hasStarted(draft) && followedChoice !== startsScored) {
+    setFollowedChoice(startsScored);
+    setDraft({ ...draft, isScored: startsScored });
+  }
   const [wasSentBefore] = useState(firstDraft.decision !== null);
   const headingRef = usePageHeading(pageKindOf(review));
   useLessonLinksAhead();

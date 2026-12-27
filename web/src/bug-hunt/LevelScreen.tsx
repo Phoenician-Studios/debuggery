@@ -70,7 +70,16 @@ export function LevelScreen({
   const selection = useLineSelection(onAction);
   const [isScored, setIsScored] = useState(startsScored);
   // Solving the first bug brings the choice, but this round has been played without it.
-  const [hasChoice] = useState(offersScore);
+  const [hasChoice, setHasChoice] = useState(offersScore);
+  const [followedChoice, setFollowedChoice] = useState(startsScored);
+  // Until the first move, the round follows a choice made in Settings or another tab.
+  if (round.moves.length === 0) {
+    if (followedChoice !== startsScored) {
+      setFollowedChoice(startsScored);
+      setIsScored(startsScored);
+    }
+    if (hasChoice !== offersScore) setHasChoice(offersScore);
+  }
   const fixes = useMemo(() => shuffleFixes(level.fixes, level.id), [level]);
   const score = isScored ? currentScore(round) : practicedScore;
   const comfort = comfortAfter(round.moves, {

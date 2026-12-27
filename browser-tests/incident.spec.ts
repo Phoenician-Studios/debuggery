@@ -1,6 +1,7 @@
 import { expect, type Locator } from '@playwright/test';
 import { accuse, readIncident } from './incidents.ts';
 import { expectNoAxeViolations, expectNoSidewaysScroll, test } from './site.ts';
+import { stylesAndFonts } from './takingOver.ts';
 
 /** Playwright calls something visible even when something else is drawn over it. */
 async function isUncovered(locator: Locator): Promise<boolean> {
@@ -11,6 +12,20 @@ async function isUncovered(locator: Locator): Promise<boolean> {
       return drawn !== null && element.contains(drawn);
     });
   });
+}
+
+/** Where something is on the page, however far the page has scrolled. */
+async function placeOnPage(locator: Locator): Promise<{ top: number; height: number }> {
+  return locator.evaluate((element) => {
+    const { top, height } = element.getBoundingClientRect();
+    return { top: Math.round(top + window.scrollY), height: Math.round(height) };
+  });
+}
+
+/** How much of a column lies past the right edge of its table. */
+async function pixelsCutOff(column: Locator, table: Locator): Promise<number> {
+  const rightOf = (element: Element) => element.getBoundingClientRect().right;
+  return (await column.evaluate(rightOf)) - (await table.evaluate(rightOf));
 }
 
 test('shows the whole answer to a wrong guess in an Incident', async ({ page }) => {
@@ -44,4 +59,34 @@ test('fits an Incident with long Java names on the screen, up to the explanation
   await expectNoSidewaysScroll(page);
   const cause = page.getByText(`The cause is on line ${fault.line} of ${fault.file}.`);
   expect(await cause.evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)).toBe(0);
+});
+
+test('names the columns of a table that are cut off, and shows them on a press', async ({
+  page,
+}) => {
+  // The button's words follow the scrolling, so a press halfway could already land on "Back".
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/incidents/charged-twice');
+  await page.getByRole('tab', { name: 'Database' }).click();
+  await stylesAndFonts(page);
+  const table = page.getByRole('region', { name: 'charges' });
+  const chargedAt = table.getByRole('columnheader', { name: 'charged_at' });
+  // The charges are the last table, so the last button is theirs.
+  const button = page.getByRole('button', { name: /^(More columns|Back to)/ }).last();
+  await expect(button).toHaveText(/^More columns: .*charged_at$/);
+  expect(await pixelsCutOff(chargedAt, table)).toBeGreaterThan(1);
+  await expectNoAxeViolations(page);
+  const before = await placeOnPage(table);
+
+  // A narrow screen takes more than one press.
+  for (let label = await button.innerText(); label.startsWith('More');) {
+    await button.click();
+    await expect(button).not.toHaveText(label);
+    label = await button.innerText();
+  }
+
+  expect(await pixelsCutOff(chargedAt, table)).toBeLessThanOrEqual(1);
+  expect(await placeOnPage(table)).toEqual(before);
+  await expectNoAxeViolations(page);
+  await expectNoSidewaysScroll(page);
 });

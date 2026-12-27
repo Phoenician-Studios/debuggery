@@ -5,7 +5,7 @@ import { topicSpecSchema } from '../../web/src/dsa/topic.ts';
 import { lessonHref, topicHref } from '../../web/src/addresses/hrefs.ts';
 import type { PracticeQuestion } from '../../web/src/interview-practice/question.ts';
 import { explainIt } from '../../web/src/lessons/explainIt.ts';
-import { lessonSpecSchema } from '../../web/src/lessons/lessonSpec.ts';
+import { readLesson } from '../lessons/readLesson.ts';
 
 type QuestionPage = Omit<PracticeQuestion, 'question' | 'points'>;
 
@@ -23,23 +23,20 @@ const asSentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 const readJson = (file: string): unknown => JSON.parse(readFileSync(file, 'utf8'));
 
 /** The question in a page's text, or an empty list if the page has none. */
-function questionOf(page: QuestionPage, textFile: string): PracticeQuestion[] {
-  const found = explainIt(readFileSync(textFile, 'utf8'));
+function questionOf(page: QuestionPage, text: string): PracticeQuestion[] {
+  const found = explainIt(text);
   if (!found) return [];
   return [{ ...page, question: html(asSentence(found.question)), points: found.points.map(html) }];
 }
 
 function lessonQuestions(repoRoot: string): PracticeQuestion[] {
   return foldersWith('lesson.md', join(repoRoot, 'lessons'))
-    .map((folder) => ({
-      lesson: lessonSpecSchema.parse(readJson(join(folder, 'lesson.json'))),
-      textFile: join(folder, 'lesson.md'),
-    }))
+    .map((folder) => readLesson(folder))
     .sort((a, b) => a.lesson.order - b.lesson.order)
-    .flatMap(({ lesson: { id, title, track }, textFile }) =>
+    .flatMap(({ lesson: { id, title, track }, text }) =>
       questionOf(
         { source: 'lesson', pageId: id, title, href: lessonHref(id), subject: track },
-        textFile,
+        text,
       ),
     );
 }
@@ -48,10 +45,10 @@ function topicQuestions(repoRoot: string): PracticeQuestion[] {
   return foldersWith('explain.md', join(repoRoot, 'dsa'))
     .map((folder) => ({
       topic: topicSpecSchema.parse(readJson(join(folder, 'topic.json'))),
-      textFile: join(folder, 'explain.md'),
+      text: readFileSync(join(folder, 'explain.md'), 'utf8'),
     }))
     .sort((a, b) => a.topic.order - b.topic.order)
-    .flatMap(({ topic, textFile }) =>
+    .flatMap(({ topic, text }) =>
       questionOf(
         {
           source: 'topic',
@@ -60,7 +57,7 @@ function topicQuestions(repoRoot: string): PracticeQuestion[] {
           href: topicHref(topic),
           subject: 'dsa',
         },
-        textFile,
+        text,
       ),
     );
 }

@@ -5,7 +5,7 @@ import { nameOf } from '../account/session.ts';
 import { SignInButton } from '../account/SignInButton.tsx';
 import { signOutOutcome, useAccountRequest } from '../account/useAccountRequest.ts';
 import type { Account } from '../progress-sync/useAccount.ts';
-import { accountHref, profileHref, progressHref } from '../addresses/hrefs.ts';
+import { profileHref, progressHref, settingsHref } from '../addresses/hrefs.ts';
 
 const menuId = 'account-menu';
 
@@ -58,8 +58,8 @@ export function HeaderAccount({ account }: HeaderAccountProps) {
         <a href={progressHref} onClick={closeMenu}>
           Progress
         </a>
-        <a href={accountHref} onClick={closeMenu}>
-          Account
+        <a href={settingsHref} onClick={closeMenu}>
+          Settings
         </a>
         <hr />
         <button

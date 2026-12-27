@@ -1,4 +1,4 @@
-import { useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { Contents } from '../contents/Contents.tsx';
 import { sectionHeadingId } from '../contents/sections.ts';
@@ -46,8 +46,7 @@ export default function TopicScreen({
   const [language, chooseLanguage] = useLanguageChoice(store, namedLanguage, (chosen) =>
     topicHref(topic, chosen),
   );
-  const pageRef = useRef<HTMLElement>(null);
-  const rememberPlace = useKeepPlace(pageRef, language);
+  const rememberPlace = useKeepPlace(language);
   const next = topics[topics.indexOf(topic) + 1];
   const { name, version } = findLanguage(language);
   const inLanguage = `In ${name} ${version}`;
@@ -62,7 +61,7 @@ export default function TopicScreen({
   };
 
   return (
-    <article className="lesson topic" ref={pageRef}>
+    <article className="lesson topic">
       <a className="back-link" href={topicsHref(subject.id, language)}>
         ← {subject.title}
       </a>

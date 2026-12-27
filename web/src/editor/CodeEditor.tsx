@@ -12,6 +12,7 @@ import {
 } from '@codemirror/view';
 import { useEffect, useId, useRef } from 'react';
 import { FileTab } from '../code/FileTab.tsx';
+import { editorKeys } from './editorKeys.ts';
 import { markedLine, scrollToLine } from './markedLine.ts';
 import { editorTheme } from './theme.ts';
 import { wrappedLines } from './wrappedLines.ts';
@@ -119,7 +120,7 @@ export function CodeEditor({
         <div ref={hostRef} />
       </div>
       <p id={noteId} className="editor__note">
-        Ctrl+Enter or ⌘+Enter runs it. Press Escape, then Tab, to leave the editor.
+        {editorKeys}
       </p>
     </div>
   );

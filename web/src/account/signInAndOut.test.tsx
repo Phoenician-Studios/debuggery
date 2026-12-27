@@ -16,7 +16,6 @@ import { levels } from '../bug-hunt/catalog.ts';
 import { persistBestScores } from '../bug-hunt/progress.ts';
 import { currentAddress } from '../addresses/currentAddress.ts';
 import {
-  accountHref,
   profileHref,
   galaxyHref,
   incidentsHref,
@@ -28,6 +27,7 @@ import {
   problemsHref,
   progressHref,
   reviewsHref,
+  settingsHref,
 } from '../addresses/hrefs.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { problems } from '../problems/catalog.ts';
@@ -49,7 +49,7 @@ beforeAll(async () => {
     import('../learn/LearnSection.tsx'),
     import('../privacy/PrivacyScreen.tsx'),
     import('../progress/ProgressScreen.tsx'),
-    import('./AccountScreen.tsx'),
+    import('../profile/ProfileScreen.tsx'),
     import('../problems/ProblemsScreen.tsx'),
     import('../reviews/ReviewsScreen.tsx'),
     import('../problems/ProblemSection.tsx'),
@@ -133,7 +133,7 @@ describe('signing in', () => {
 
   it.each([
     ['Progress', progressHref, 'Sign in to play on any device'],
-    ['Account', accountHref, 'Sign in'],
+    ['Profile', profileHref, 'Sign in'],
   ])('opens the same dialog from %s', async (_, address, name) => {
     const user = userEvent.setup();
     const { container } = openSite(address, signedOut);
@@ -227,7 +227,7 @@ describe('the menu under the player’s name', () => {
     expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
       ['Profile', profileHref],
       ['Progress', progressHref],
-      ['Account', accountHref],
+      ['Settings', settingsHref],
     ]);
     expect(within(menu).getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
     await expectNoAxeViolations(container);

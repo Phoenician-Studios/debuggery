@@ -28,6 +28,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Chosen name**: what a player wants to be called on the site, up to 30 characters. Without one, the site shows their GitHub username or their first name from Google. Only the player sees it ([0054](docs/adr/0054-players-choose-a-name-and-an-avatar.md)). On screen the label is _Name_. _Avoid:_ display name, nickname, username (that's the one from GitHub or Google).
 
+**Setting**: a choice about how the site works for a player, such as the map or the list, that counts beyond the page it's made on. It stays in the browser, and a reset leaves it alone ([0059](docs/adr/0059-settings-have-one-page.md)). _Avoid:_ preference, option (that's a Fix option).
+
 **Profile**: the signed-in player's own page: their name and avatar, and how much of everything they've finished. Only they can open it ([0063](docs/adr/0063-a-profile-shows-what-a-player-has-done.md)). In code, a `Profile` is only the name and avatar that get saved. _Avoid:_ account page, dashboard.
 
 **Avatar**: the small picture beside a player's name, picked from our own set. _Avoid:_ photo, profile picture, icon.
@@ -130,7 +132,9 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
 
-**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the examples about JavaScript and TypeScript, debugging, math and system design. A Lesson never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). _Avoid:_ tutorial, course, post.
+**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the examples about JavaScript and TypeScript, debugging, math and system design. A Lesson never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). A Lesson is in one language, and the same Lesson in another language is a switch away when the two share a text. _Avoid:_ tutorial, course, post.
+
+**Shared text**: what a Lesson says that's true in TypeScript, Java and Python alike. It's written once, and each language adds its own parts ([0066](docs/adr/0066-languages-can-share-a-lesson.md)). _Avoid:_ template, common text.
 
 **Explain it**: the interview question at the end of a Lesson or a data structure page, with the points of a good answer folded away. The reader answers out loud first. _Avoid:_ quiz, exercise, flashcard.
 
@@ -146,7 +150,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Experiment**: a small model inside a Lesson. The reader changes a few settings and the result follows at once. _Avoid:_ simulation, demo, widget. A Blueprint is bigger: it has targets, and it can be solved.
 
-**Data structure page**: a page that explains one data structure or algorithm once and shows its code in TypeScript, Java or Python. In code it's a `Topic`. _Avoid:_ lesson (a Lesson has one language).
+**Data structure page**: a page that explains one data structure or algorithm once and shows its code in TypeScript, Java or Python. In code it's a `Topic`. _Avoid:_ lesson (each language of a Lesson has its own page).
 
 **Big O page**: a page about working out and comparing what code costs. It's a `Topic` of the kind `cost`, with examples where a data structure page has ways to build it. _Avoid:_ complexity page.
 

@@ -3,6 +3,7 @@ import {
   homeHref,
   interviewPlanHref,
   privacyHref,
+  settingsHref,
   supportHref,
 } from '../addresses/hrefs.ts';
 import { placeOf } from '../addresses/place.ts';
@@ -52,6 +53,9 @@ export function SiteHeader({ address, bugHuntHref, account, hasPlan }: SiteHeade
           </a>
         ))}
         <MenuPanel name="More" icon="more" isCurrent={false}>
+          <li>
+            <a href={settingsHref}>Settings</a>
+          </li>
           <li>
             <a href={supportHref(address)}>Support</a>
           </li>
