@@ -1,11 +1,23 @@
 {
   "id": "python-strings",
   "track": "python",
+  "sharedText": "strings",
   "order": 2,
   "stage": "the-basics",
   "title": "Strings",
-  "summary": "Working with text in Python: slices, f-strings and joining.",
-  "terms": ["str", "f-string", "slice", "immutable"],
-  "minutes": 6,
+  "summary": "Working with text in Python, and why the original never changes.",
+  "terms": [
+    "str",
+    "f-string",
+    "slice",
+    "immutable",
+    "join",
+    "casefold",
+    "docstring",
+    "ValueError",
+    "Unicode",
+    "code point"
+  ],
+  "minutes": 8,
   "concepts": ["strings"]
 }

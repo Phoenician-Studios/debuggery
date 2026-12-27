@@ -1,6 +1,4 @@
-> A **string** is a sequence of characters. In Java it's an object of the class `String`, and it's **immutable**, which means that no method can change it. Methods that seem to, such as `toUpperCase`, return a new string.
-
-This program removes the spaces around a street name that somebody typed into a form, and it takes two attempts:
+## immutable
 
 ```java
 void main() {
@@ -18,97 +16,46 @@ void main() {
 [Mill Lane]
 ```
 
-The first call to `strip` returned a clean string, but nobody kept it, and the compiler doesn't warn you about that. In return for this small inconvenience, you can pass a string to any method, share it between threads or use it as a key in a map, and be sure that nobody changes it.
-
-## The methods you'll use most
-
-A line from a CSV file with the names of three trees is enough to show them:
+## operations
 
 ```java
 void main() {
     String line = "oak,birch,ash";
 
-    IO.println(line.length());
-    IO.println(line.charAt(0));
+    IO.println(line.length() + " " + line.charAt(0));
     IO.println(line.substring(4, 9));
-    IO.println(line.contains("ash"));
+    IO.println(line.contains("ash") + " " + line.indexOf("ash"));
     IO.println(line.replace(",", " and "));
 
     String[] trees = line.split(",");
     IO.println(trees.length + " trees, the last is " + trees[2]);
     IO.println(String.join(" / ", trees));
-    IO.println("%s has %d letters".formatted(trees[1], trees[1].length()));
 }
 ```
 
 ```output
-13
-o
+13 o
 birch
-true
+true 10
 oak and birch and ash
 3 trees, the last is ash
 oak / birch / ash
-birch has 5 letters
 ```
 
-Positions start at 0. The two arguments of `substring(4, 9)` are where it starts and where it stops, and the character at the second position isn't included. That's why the length of the result is simply 9 − 4. A `String` goes in double quotes, and a single `char` in single quotes.
+A `String` goes in double quotes, and a single `char`, which is what `charAt` returns, in single quotes.
 
 `split` takes a regular expression instead of plain text. For a comma, that makes no difference. A dot, however, means "any character" there, so to split at dots you have to write `split("\\.")`.
 
-## Comparing
-
-Compare strings with `equals`. The operator `==` checks whether two variables refer to the same object, and two strings with the same characters can be two different objects. In this example, `new String` creates a second object on purpose, which is what happens when text comes from a file or a request:
+## formatting
 
 ```java
 void main() {
-    String typed = new String("oak");
-    IO.println(typed == "oak");
-    IO.println(typed.equals("oak"));
-    IO.println(typed.equalsIgnoreCase("OAK"));
-}
-```
+    String tree = "birch";
+    double height = 14.257;
+    int seeds = 1234567;
 
-```output
-false
-true
-true
-```
-
-`==` often gives the right answer while you're testing, and the wrong one with real input. The lesson on [== and equals](/lessons/java-equality) explains why.
-
-## Text and numbers
-
-If one side of a `+` is a string, Java joins the two as text. It never turns text into a number by itself, so you have to ask for that with `Integer.parseInt`:
-
-```java
-void main() {
-    String typed = "5";
-    IO.println(typed + 1);
-    IO.println(Integer.parseInt(typed) + 1);
-}
-```
-
-```output
-51
-6
-```
-
-`parseInt` throws a `NumberFormatException` for text that isn't a whole number, including an empty string or one with spaces around it. If the text was typed by a person, expect that to happen, and decide what your program answers.
-
-## Building a long string
-
-Immutability has one real cost. In a loop, `text += word` creates a new string on every round and copies all of the text so far into it. For n words of similar length, that's O(n²) work. You won't notice it with 100 words. With 100,000 short ones, it takes several seconds, and the `StringBuilder` below needs about a millisecond.
-
-A **`StringBuilder`** holds text that can change, so it adds to what's already there without copying everything each time. The example also shows a **text block**, which is the easiest way to write text with more than one line:
-
-```java
-void main() {
-    var line = new StringBuilder();
-    for (int step = 1; step <= 5; step++) {
-        line.append(step).append(' ');
-    }
-    IO.println(line.toString().strip());
+    IO.println("The %s is %.1f m tall".formatted(tree, height));
+    IO.println("It dropped %,d seeds".formatted(seeds));
 
     IO.println("""
             Dear Ana,
@@ -117,21 +64,131 @@ void main() {
 ```
 
 ```output
-1 2 3 4 5
+The birch is 14.3 m tall
+It dropped 1,234,567 seeds
 Dear Ana,
   see you at six.
 ```
 
-In a text block, the indentation that all of the lines share is left out, so you can indent it like the rest of your code. For a few pieces that you join on one line, use `+`. It's easier to read, and the compiler already makes it efficient.
+Each `%` marks the place of a value: `%s` for a string, `%d` for a whole number, and `%.1f` for a number with one digit after the point. The result depends on the computer's language settings, so a German one prints 14,3. If a program has to read the text, use `String.format(Locale.ROOT, ...)`.
 
-## Explain it
+Text between three double quotes is a **text block**, which can go over several lines. The indentation that all of its lines share is left out, so you can indent it like the rest of your code.
 
-Answer out loud before you open the points: **what does it mean that a `String` is immutable, and when does it cost you something?**
+## comparing
+
+```java
+void main() {
+    String answer = "OAK";
+    IO.println(answer.equals("oak"));
+    IO.println(answer.equalsIgnoreCase("oak"));
+
+    String typed = new String("oak");
+    IO.println(typed == "oak");
+    IO.println(typed.equals("oak"));
+}
+```
+
+```output
+false
+true
+false
+true
+```
+
+Compare strings with `equals`. The operator `==` checks whether two variables refer to the same object, and two strings with the same characters can be two different objects. Here, `new String` creates a second one on purpose. The same happens when text comes from a file or a request.
+
+`==` often gives the right answer while you're testing, and the wrong one with real input. The lesson on [== and equals](/lessons/java-equality) explains why.
+
+## sorting
+
+```java
+void main() {
+    var names = new ArrayList<>(List.of("Zoe", "ana", "Émile"));
+
+    names.sort(null);
+    IO.println(names);
+
+    names.sort(Collator.getInstance(Locale.ENGLISH));
+    IO.println(names);
+}
+```
+
+```output
+[Zoe, ana, Émile]
+[ana, Émile, Zoe]
+```
+
+`sort(null)` uses the order that strings have by themselves. A `Collator` compares them by the rules of a language, which is English here.
+
+## converting
+
+```java
+void main() {
+    IO.println(Integer.parseInt("41") + 1);
+
+    try {
+        Integer.parseInt("forty");
+    } catch (NumberFormatException e) {
+        IO.println(e.getMessage());
+    }
+}
+```
+
+```output
+42
+For input string: "forty"
+```
+
+`parseInt` throws a `NumberFormatException` for text that isn't a whole number, including an empty string or one with spaces around the number. If a person typed the text, expect that to happen, and catch the exception where you can ask them again.
+
+## building
+
+```java
+void main() {
+    var line = new StringBuilder();
+    for (int step = 1; step <= 5; step++) {
+        if (step > 1) line.append(", ");
+        line.append("step ").append(step);
+    }
+    IO.println(line);
+}
+```
+
+```output
+step 1, step 2, step 3, step 4, step 5
+```
+
+A **`StringBuilder`** holds text that can change, so `append` adds to what's already there. `line += ...` would copy everything on every round. You won't notice it with 100 words. With 100,000 short ones, it takes several seconds, and a `StringBuilder` needs about a millisecond.
+
+If you already have the pieces in a list, `String.join(", ", pieces)` does the same. For a few pieces on one line, use `+`. It's easier to read, and the compiler already makes it efficient.
+
+## length
+
+```java
+void main() {
+    String message = "hi👍";
+    String flag = "🇵🇹";
+
+    IO.println(message.length() + " " + message.codePointCount(0, message.length()));
+    IO.println(flag.length() + " " + flag.codePointCount(0, flag.length()));
+}
+```
+
+```output
+4 3
+4 2
+```
+
+`length` counts `char` values, which are 16 bits each. A letter takes one of them, and most emoji take two or more. `codePointCount` counts Unicode code points, so the thumb counts as one. The flag still consists of two code points.
+
+To split a string into what people see as characters, use `BreakIterator.getCharacterInstance()`.
+
+## explaining
 
 <details>
 <summary>What a good answer covers</summary>
 
-- No method changes a string. `toUpperCase` and the others return a new one, so you have to keep the result.
+- No method changes a string. `toUpperCase` and the others return a new one, so you have to store the result.
 - That makes strings safe to share between threads and to use as keys in a map.
 - Joining with `+=` in a loop copies all of the text so far on every round, which is O(n²) work.
 - A `StringBuilder` can change, so it avoids those copies. For a few pieces on one line, `+` is fine.

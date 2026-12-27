@@ -14,8 +14,8 @@ const sectionList = (page: Page) => page.getByRole('navigation', { name: 'On thi
 // guess their height wrong until they're scrolled into view, and suggests something elsewhere on
 // the site, because it's the last in its track. The last one has a switch between languages.
 for (const [address, width] of [
-  [lesson, 320],
-  [lesson, 1280],
+  ['/lessons/java-streams', 320],
+  ['/lessons/java-streams', 1280],
   ['/lessons/db-lost-updates', 320],
   ['/lessons/db-lost-updates', 1280],
   ['/lessons/math-slopes', 320],
@@ -60,8 +60,8 @@ test.describe('with scripts blocked', () => {
   test('shows the text and the code', async ({ page }) => {
     await page.goto(lesson);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Arrays and ArrayList');
-    await expect(page.getByText('holds a fixed number of values of one type')).toBeVisible();
-    await expect(page.getByRole('group', { name: 'Example 1, code' })).toContainText('int[]');
+    await expect(page.getByText('is an ordered collection of values')).toBeVisible();
+    await expect(page.getByRole('group', { name: 'Example 1, code' })).toContainText('ArrayList');
     await expect(page.getByRole('link', { name: /^Next lesson: / })).toBeVisible();
     await expect(markAsRead(page)).toBeHidden();
     await expect(sectionList(page)).toBeHidden();
@@ -108,7 +108,7 @@ test('keeps the text when the scripts are gone, and says to reload', async ({ pa
   await page.route(scripts, (route) => route.abort());
   await page.goto(lesson);
   await expect(page.getByText(/Reload the page to get the rest/)).toBeVisible({ timeout: 40_000 });
-  await expect(page.getByText('holds a fixed number of values of one type')).toBeVisible();
+  await expect(page.getByText('is an ordered collection of values')).toBeVisible();
 });
 
 test('keeps the text when only the lesson’s own script is gone', async ({ page }) => {
@@ -118,7 +118,7 @@ test('keeps the text when only the lesson’s own script is gone', async ({ page
   await page.route('**/assets/openBuiltLesson-*.js', (route) => route.abort());
   await page.goto(lesson);
   await expect(page.getByText(/Reload the page to get the rest/)).toBeVisible();
-  await expect(page.getByText('holds a fixed number of values of one type')).toBeVisible();
+  await expect(page.getByText('is an ordered collection of values')).toBeVisible();
   // It tries the page once more by itself, which gets the new names after a release.
   expect(loads).toBe(2);
 });

@@ -1,8 +1,4 @@
-> A **class** is a template for objects. It defines the data that each object holds, called **attributes**, and what it can do, called **methods**. An **object** is one instance of a class.
-
-You could keep the data in dictionaries and pass them to functions. That works until several places change the same data, and each has to remember the rules, such as that nobody can deposit a negative amount. A class puts the data and its rules in one place.
-
-This class is an account at a bank. It counts money in whole cents, because a `float` can't store most fractions exactly:
+## account
 
 ```python
 class Account:
@@ -12,7 +8,7 @@ class Account:
 
     def deposit(self, cents):
         if cents <= 0:
-            raise ValueError("A deposit has to be more than 0")
+            raise ValueError("Deposit something")
         self._cents += cents
 
     def summary(self):
@@ -31,13 +27,43 @@ Ana has 500 cents
 Bo has 0 cents
 ```
 
-Calling the class creates an object, and Python runs `__init__` to set it up. `self` is the object that the method was called on. Python passes it for you: `ana.deposit(500)` runs `Account.deposit(ana, 500)`. That's why every method has `self` as its first parameter.
+The data that an object holds is in its **attributes**. Calling the class creates an object, and Python runs `__init__` to set it up.
 
-Python has no `private`. The underscore in `_cents` tells other people not to use the attribute from outside, and nothing stops them. It's a convention that most teams take seriously, because someone who writes to `_cents` goes around the check in `deposit`. With two underscores, Python renames the attribute: `__cents` in `Account` becomes `_Account__cents`. This is called **name mangling**. It keeps a subclass from using the same name by accident, and it doesn't make anything private.
+`self` is the object that the method was called on. Python passes it for you: `ana.deposit(500)` runs `Account.deposit(ana, 500)`. That's why every method has `self` as its first parameter.
 
-## Attributes of the class
+## private
 
-An attribute that you write directly in the class belongs to the class, and all its objects share it. That's fine for a constant. For a list, it's a bug:
+Python has no `private`. The underscore in `_cents` tells other people not to use the attribute from outside, and nothing stops them. It's a convention that most teams take seriously, because code that writes to `_cents` goes around the check in `deposit`.
+
+With two underscores, Python renames the attribute: `__cents` in `Account` becomes `_Account__cents`. This is called **name mangling**. It keeps a subclass from using the same name by accident, and it doesn't make anything private.
+
+## static
+
+```python
+class Route:
+    KM_PER_MILE = 1.609344
+
+    def __init__(self, miles):
+        self.miles = miles
+
+    def kilometers(self):
+        return self.to_kilometers(self.miles)
+
+    @staticmethod
+    def to_kilometers(miles):
+        return miles * Route.KM_PER_MILE
+
+
+print(Route(50).kilometers())
+print(Route.to_kilometers(10))
+```
+
+```output
+80.4672
+16.09344
+```
+
+An attribute that you write directly in the class is a **class attribute**, and all objects share it. That's fine for a constant. For a list, it's a bug:
 
 ```python
 class Team:
@@ -78,88 +104,123 @@ print("Blue team:", blue.members)
 Blue team: []
 ```
 
-## Inheritance
-
-A class can take over the attributes and methods of another one, which is called **inheritance**. It can also replace a method, which is called **overriding**. `super()` calls the version of the parent. Here a loud alarm rings like any other, only in capitals:
+## interfaces
 
 ```python
-class Alarm:
-    def __init__(self, sound="beep"):
-        self.sound = sound
-
-    def ring(self):
-        return f"{self.sound} {self.sound}"
-
-
-class LoudAlarm(Alarm):
-    def ring(self):
-        return super().ring().upper()
-
-
-print(Alarm().ring())
-print(LoudAlarm().ring())
-```
-
-```output
-beep beep
-BEEP BEEP
-```
-
-Use inheritance sparingly. A child depends on how its parent works inside, so a change to `Alarm` can break every class that inherits from it. If a class only needs the help of another one, give it an attribute of that type instead. This is known as **composition over inheritance**.
-
-## Duck typing
-
-When you call a method, Python looks for it on the object at that moment. It doesn't matter which class the object has. This is called **duck typing**: if it walks like a duck and quacks like a duck, it's treated as a duck. These two shapes have nothing in common except a method called `area`, and the loop needs nothing more:
-
-```python
-from dataclasses import dataclass
 from math import pi
 
 
-@dataclass
 class Square:
-    side: float
+    def __init__(self, side):
+        self.side = side
 
     def area(self):
         return self.side**2
 
 
-@dataclass
 class Circle:
-    radius: float
+    def __init__(self, radius):
+        self.radius = radius
 
     def area(self):
         return pi * self.radius**2
 
 
 for shape in [Square(2), Circle(1)]:
-    print(shape, f"has an area of {shape.area():.2f}")
-
-print(Square(2) == Square(2))
+    print(f"{shape.area():.2f}")
 ```
 
 ```output
-Square(side=2) has an area of 4.00
-Circle(radius=1) has an area of 3.14
+4.00
+3.14
+```
+
+The two classes have nothing in common except a method called `area`, and the loop needs nothing more. When you call a method, Python looks for it on the object at that moment, whatever its class is. This is called **duck typing**: if it walks like a duck and quacks like a duck, it's treated as a duck. It also makes testing easy, because a test can pass any object that has the right method.
+
+In Java, both classes would have to implement the same **interface**, and the compiler would check that. In Python, a class without `area` fails with an `AttributeError` when the loop gets there. To find the mistake earlier, describe the interface with a `Protocol` and run a type checker.
+
+## inheritance
+
+```python
+class Alarm:
+    def sound(self):
+        return "beep"
+
+    def ring(self):
+        return f"{self.sound()} {self.sound()}"
+
+
+class Rooster(Alarm):
+    def sound(self):
+        return "cock-a-doodle-doo"
+
+
+print(Alarm().ring())
+print(Rooster().ring())
+```
+
+```output
+beep beep
+cock-a-doodle-doo cock-a-doodle-doo
+```
+
+A method that replaces another one can still call the parent's version, with `super().sound()`. If the child has an `__init__` of its own, call `super().__init__(...)` in it, because Python doesn't run the parent's for you.
+
+## data
+
+```python
+from dataclasses import dataclass, replace
+
+
+@dataclass
+class Film:
+    title: str
+    minutes: int
+
+
+film = Film("Harbor", 96)
+longer = replace(film, minutes=120)
+
+print(film.minutes, longer.minutes)
+print(film)
+```
+
+```output
+96 120
+Film(title='Harbor', minutes=96)
+```
+
+`@dataclass` writes the `__init__` for you, and a readable way to print the object. `replace` creates a new object with some of the values changed. With `@dataclass(frozen=True)`, the attributes can't be assigned again.
+
+## comparing
+
+```python
+from dataclasses import dataclass
+
+
+class Seat:
+    def __init__(self, number):
+        self.number = number
+
+
+@dataclass
+class Film:
+    title: str
+    minutes: int
+
+
+print(Seat(7) == Seat(7))
+print(Film("Harbor", 96) == Film("Harbor", 96))
+```
+
+```output
+False
 True
 ```
 
-That also makes testing easy, because a test can pass any object that has the right method.
+Two objects of an ordinary class are only equal if they're the same object, unless the class defines `__eq__`. A dataclass gets an `__eq__` that compares all of its attributes.
 
-In Java, both classes would have to implement the same interface, and the compiler would check it. In Python, a class without `area` fails with an `AttributeError` when the loop gets to it. To find that earlier, describe the interface with a `Protocol` and run a type checker.
-
-`@dataclass` saves you from writing the same code for each class. It adds `__init__`, a readable way to print the object, and `==`. Without it, two objects are only equal if they're the same object, or if you define `__eq__` yourself.
-
-## The four ideas of object-oriented programming
-
-Interviewers like to ask for these by name, together with an example:
-
-- **Encapsulation** means that an object looks after its own data. `Account` does, because deposits go through a method that checks them.
-- **Abstraction** means that code depends on what something does, and not on how. The loop over the shapes only needs `area`.
-- **Inheritance** means that a class takes over the attributes and methods of another, as `LoudAlarm` does.
-- **Polymorphism** means that the same call does different things, depending on the object. `shape.area()` calculates a square's area one way and a circle's another.
-
-## Explain it
+## explaining
 
 Answer out loud before you open the points: **what is duck typing, and what do you give up compared with interfaces in Java?**
 
