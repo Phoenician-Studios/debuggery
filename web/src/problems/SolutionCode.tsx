@@ -3,12 +3,24 @@ import type { ColoredLine } from '../code/coloredLine.ts';
 import { CodeViewer } from '../code/CodeViewer.tsx';
 import { colorCode } from '../editor/colorCode.ts';
 import { findLanguage } from '../languages/languages.ts';
+import { Prose } from '../practice/Prose.tsx';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { loadOtherSolution, type LoadOtherSolution } from './loadOtherSolution.ts';
 import type { OtherLanguage, OtherSolution } from './otherSolution.ts';
 
-export function TypeScriptSolution({ code }: { code: string }) {
-  return <ReferenceSolution lines={colorCode(code.trimEnd(), 'typescript')} />;
+interface TypeScriptSolutionProps {
+  code: string;
+  /** Markdown, for what's only true in TypeScript. */
+  notes?: string | undefined;
+}
+
+export function TypeScriptSolution({ code, notes }: TypeScriptSolutionProps) {
+  return (
+    <>
+      <ReferenceSolution lines={colorCode(code.trimEnd(), 'typescript')} />
+      {notes && <Prose markdown={notes} />}
+    </>
+  );
 }
 
 interface OtherSolutionCodeProps {

@@ -4,12 +4,16 @@ import { marked } from 'marked';
 import type { OtherSolution } from '../../web/src/problems/otherSolution.ts';
 import { colorFile } from '../code-colors/colorFile.ts';
 
-/** The notes about a solution in one language, which it doesn't have to have. */
-export const notesBeside = (file: string) => path.join(path.dirname(file), 'notes.md');
+/** The notes that belong to a solution, such as java/Solution.java. It doesn't have to have any. */
+export function notesFor(file: string): string {
+  const languageFolder = path.dirname(file);
+  const name = `${path.basename(languageFolder)}.md`;
+  return path.join(path.dirname(languageFolder), 'languages', name);
+}
 
 /** Reads a solution in Java or Python, with its notes. */
 export function readOtherSolution(file: string): OtherSolution {
-  const notes = notesBeside(file);
+  const notes = notesFor(file);
   return {
     colored: colorFile(file, readFileSync(file, 'utf8').trimEnd()),
     ...(existsSync(notes) && {

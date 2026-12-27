@@ -3,7 +3,7 @@ import path from 'node:path';
 import { conceptName } from '../../web/src/concepts/concepts.ts';
 import { namesThePattern } from '../../web/src/problems/ideas.ts';
 import { otherSolutionPaths } from '../../web/src/problems/otherSolution.ts';
-import { notesBeside } from '../whole-problems/readOtherSolution.ts';
+import { notesFor } from '../whole-problems/readOtherSolution.ts';
 import { readProblem } from '../whole-problems/readProblem.ts';
 import type { Answers } from './answers.ts';
 
@@ -24,7 +24,8 @@ export function problemAnswers(folder: string): Omit<Answers, 'neededWords'> {
       ...hints,
       ...Object.values(testHints),
       ...nearMisses.map(({ why }) => why),
-      ...readThoseThere(otherSolutions.map(notesBeside)),
+      problem.typeScriptNotes ?? '',
+      ...readThoseThere(otherSolutions.map(notesFor)),
     ],
     code: [problem.solution, ...readThoseThere(otherSolutions)].join('\n'),
     given: [problem.brief, problem.starter, problem.visibleTest],

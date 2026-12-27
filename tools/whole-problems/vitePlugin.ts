@@ -1,8 +1,8 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
-import { notesBeside, readOtherSolution } from './readOtherSolution.ts';
-import { problemFiles, readProblem } from './readProblem.ts';
+import { notesFor, readOtherSolution } from './readOtherSolution.ts';
+import { problemFilesIn, readProblem } from './readProblem.ts';
 
 const wholeProblem = 'problem.json?whole';
 const otherSolution = '?solution';
@@ -18,12 +18,12 @@ export function wholeProblems(): Plugin {
     load(id) {
       if (id.endsWith(wholeProblem)) {
         const folder = path.dirname(id);
-        for (const name of problemFiles) this.addWatchFile(path.join(folder, name));
+        for (const name of problemFilesIn(folder)) this.addWatchFile(path.join(folder, name));
         return asModule(readProblem(folder));
       }
       if (id.endsWith(otherSolution)) {
         const file = id.slice(0, -otherSolution.length);
-        for (const read of [file, notesBeside(file)]) if (existsSync(read)) this.addWatchFile(read);
+        for (const read of [file, notesFor(file)]) if (existsSync(read)) this.addWatchFile(read);
         return asModule(readOtherSolution(file));
       }
       return undefined;

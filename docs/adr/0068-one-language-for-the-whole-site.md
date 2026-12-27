@@ -31,6 +31,6 @@ We considered showing the three solutions one below the other. Whoever wants to 
 
 - The build's check for answers covers the new solutions and their notes, as [0048](0048-a-problems-page-starts-with-the-task.md) asks. The browser downloads a solution in Java or Python only when the reader opens it in that language.
 - A new test for a Problem also needs a test in Java and in Python, and `pnpm solutions:check` fails until they're there.
-- `approach.md` is read next to all three solutions, so it can't rely on a name that only one of them has. What's true in one language goes in that language's `notes.md`.
+- `approach.md` is read next to all three solutions, so it can't rely on a name that only one of them has. What's only true in one language goes in `languages/java.md`, for example, and is shown under the solution in that language.
 - Built pages are the same for everybody, so a link to a lesson leads to the TypeScript one until the app takes over the page.
 - Writing Java or Python on the site is still possible later. It needs a record of its own, for the download, the license and what the Runner has to do.

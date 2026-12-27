@@ -51,7 +51,7 @@ function SolutionNotes({ problem, isSolved, store }: SolutionProps) {
       {hasOthers && language !== 'typescript' ? (
         <OtherSolutionCode key={language} problemId={problem.id} language={language} />
       ) : (
-        <TypeScriptSolution code={problem.solution} />
+        <TypeScriptSolution code={problem.solution} notes={problem.typeScriptNotes} />
       )}
       <Prose markdown={isSolved ? splitApproach(problem.approach).approach : problem.approach} />
       <h3>Mistakes the hidden tests look for</h3>
