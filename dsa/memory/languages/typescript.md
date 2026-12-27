@@ -1,4 +1,4 @@
-If a function calls itself too often, JavaScript throws a `RangeError`. The limit depends on the engine and on how much each call has to keep, and it's often around ten thousand calls:
+If a function calls itself too often, the call stack is full and JavaScript throws an error, which is a `RangeError` in most browsers and an `InternalError` in Firefox. The limit depends on the engine and on how much each call has to keep, and it's often around ten thousand calls:
 
 ```ts
 const depth = (n: number): number => (n === 0 ? 0 : 1 + depth(n - 1));
@@ -6,14 +6,14 @@ const depth = (n: number): number => (n === 0 ? 0 : 1 + depth(n - 1));
 console.log('1,000 calls deep:', depth(1000));
 try {
   depth(10_000_000);
-} catch (error) {
-  console.log('10 million calls deep:', (error as Error).name);
+} catch {
+  console.log('10 million calls deep: stack overflow');
 }
 ```
 
 ```output
 1,000 calls deep: 1000
-10 million calls deep: RangeError
+10 million calls deep: stack overflow
 ```
 
 To go through many items without storing them all, use a generator, which creates one at a time. This one adds up a million numbers without an array:

@@ -20,7 +20,7 @@ Popped: undefined
 
 `pop` on an empty array returns `undefined` and doesn't throw. With `strict` on, its type is `string | undefined`, so the compiler makes you handle that case. The same goes for `at(-1)`. `undo[undo.length - 1]` can be `undefined` as well, but the compiler doesn't say so by default.
 
-Recursion that goes too deep ends with `RangeError: Maximum call stack size exceeded`. How deep it can go depends on the engine and on how much each call has to remember. An array of your own has no such limit. This one adds up a list that's nested 100,000 levels deep:
+Recursion that goes too deep ends with `RangeError: Maximum call stack size exceeded`, or in Firefox with `InternalError: too much recursion`. How deep it can go depends on the engine and on how much each call has to remember. An array of your own has no such limit. This one adds up a list that's nested 100,000 levels deep:
 
 ```ts
 type Nested = (number | Nested)[];
@@ -48,4 +48,4 @@ console.log('Sum:', sum(deep));
 Sum: 100001
 ```
 
-The items are pushed one at a time for a reason. `waiting.push(...next)` is shorter, but it passes every item as an argument of its own, and arguments need room on the call stack too. With a list of a few hundred thousand items, it throws the same `RangeError` again.
+The items are pushed one at a time for a reason. `waiting.push(...next)` is shorter, but it passes every item as an argument of its own, and arguments need room on the call stack too. With a list of a few hundred thousand items, it throws an error as well.
