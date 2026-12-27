@@ -1,12 +1,9 @@
-> A **condition** is an expression that's either true or false, and it decides which code runs. A **loop** runs the same code repeatedly, for as long as a condition is true or once for each item in a collection.
-
-Every rule in a program ends up as one of these two: only members get a discount, or every line of an invoice counts toward the total. They're simple to write, and many everyday bugs come from their edges, such as a value that's exactly at the limit, an empty list, or a loop that runs one time too many.
-
-This program describes the weather. Java tries the conditions from top to bottom, runs the first block whose condition is true, and skips the rest:
+## conditions
 
 ```java
 void main() {
     int degrees = 3;
+
     if (degrees < 0) {
         IO.println("Freezing");
     } else if (degrees < 10) {
@@ -27,21 +24,59 @@ Take a coat
 
 The last lines use the **conditional operator**, `condition ? a : b`, which picks one of two values. It suits a short choice like this one. For anything longer, an `if` is easier to read.
 
-A condition has to be a `boolean`. JavaScript and Python treat 0 or an empty string as false, but in Java that doesn't compile, so you write out what you mean, such as `count > 0`.
+## combining
 
-`&&` means "and", and `||` means "or". Both stop as soon as the answer is known, which is called **short-circuit evaluation**. You can rely on that: in `name != null && name.isEmpty()`, the second part only runs when `name` isn't `null`, so it can't fail.
+```java
+String greet(String name) {
+    if (name != null && !name.isEmpty()) {
+        return "Hello, " + name;
+    }
+    return "Hello";
+}
 
-## switch
+void main() {
+    IO.println(greet("Ana"));
+    IO.println(greet(null));
+}
+```
 
-When you compare one value with a list of possibilities, a `switch` is clearer than a chain of `if` statements. As an expression, it produces a value, here the opening hours of a library for a given day:
+```output
+Hello, Ana
+Hello
+```
+
+`&&` means "and", `||` means "or", and `!` means "not". In the second call, `name` is `null`, so `name.isEmpty()` never runs and can't throw a `NullPointerException`.
+
+## truth
 
 ```java
 void main() {
-    for (String day : List.of("Friday", "Sunday", "Holiday")) {
+    Integer unread = 0;
+    // if (unread) doesn't compile
+
+    if (unread != null) {
+        IO.println(unread + " unread");
+    } else {
+        IO.println("We could not load this");
+    }
+}
+```
+
+```output
+0 unread
+```
+
+In Java, a condition has to be a `boolean`. JavaScript and Python also accept a number or a string there, and treat 0 as false. Java makes you write out the comparison, such as `unread != null` or `count > 0`, so 0 can't be mistaken for a missing answer.
+
+## choosing
+
+```java
+void main() {
+    for (String day : List.of("Sunday", "Holiday", "Friday")) {
         String hours = switch (day) {
             case "Saturday", "Sunday" -> "10 to 4";
-            case "Monday", "Tuesday", "Wednesday", "Thursday", "Friday" -> "9 to 6";
-            default -> "closed";
+            case "Holiday" -> "closed";
+            default -> "9 to 6";
         };
         IO.println(day + ": " + hours);
     }
@@ -49,32 +84,28 @@ void main() {
 ```
 
 ```output
-Friday: 9 to 6
 Sunday: 10 to 4
 Holiday: closed
+Friday: 9 to 6
 ```
 
-With arrows, only the matching case runs, and one case can list several values. A `switch` that produces a value has to cover every possibility, so with strings you need a `default`.
+Here, the `switch` is an expression, so it produces a value. With arrows, only the matching case runs, and one case can list several values. A `switch` that produces a value has to cover every possibility, so with strings you need a `default`.
 
-In older code you'll see `case "Friday":` with a colon. There, the code continues into the next case unless you write `break`, which is called **fall-through**. A forgotten `break` is a classic bug, so use the arrows in new code.
+In older code you'll see `case "Friday":` with a colon. There, the code continues into the next case unless you write `break`, which is called **fall-through**. It's easy to forget that `break`, so use the arrows in new code.
 
-## Three loops
-
-Java has a loop for each of three situations. The first two in this example go through a list of trees. The third works out how many days a stock of 20 lasts, if 6 are used every day:
+## loops
 
 ```java
 void main() {
     List<String> trees = List.of("oak", "birch", "ash");
 
     for (String tree : trees) {
-        IO.print(tree + " ");
+        IO.println(tree);
     }
-    IO.println("");
 
     for (int i = 0; i < trees.size(); i++) {
-        IO.print(i + "=" + trees.get(i) + " ");
+        IO.println(i + " " + trees.get(i));
     }
-    IO.println("");
 
     int stock = 20;
     int days = 0;
@@ -87,15 +118,53 @@ void main() {
 ```
 
 ```output
-oak birch ash
-0=oak 1=birch 2=ash
+oak
+birch
+ash
+0 oak
+1 birch
+2 ash
 Empty after 4 days
 ```
 
-- The **enhanced for** loop, also called for-each, gives you the items one by one. Start with this one, because there's no counter that you could get wrong.
-- The **for** loop with a counter is for when you need the position. Since positions start at 0, write `i < size`, not `i <= size`. Running one time too many or too few is known as an **off-by-one error**.
-- The **while** loop is for when you can't know beforehand how often it will run. Check that something inside it brings the end closer. If nothing does, it never stops.
+The first one is the **enhanced for** loop, also called for-each. In the second one, write `i < trees.size()` and not `i <= trees.size()`. With `<=`, the last round asks for a position that doesn't exist, and `get` throws an `IndexOutOfBoundsException`.
 
-`break` leaves the loop, and `continue` skips to the next round.
+## removing
 
-Don't remove items from a list inside an enhanced for loop over that same list. The loop loses its place, and usually throws a `ConcurrentModificationException`. The lesson on [collections](/lessons/java-collections) shows why, and what to do instead.
+```java
+void main() {
+    var scores = new ArrayList<>(List.of(2, 4, 9, 7));
+    try {
+        for (Integer score : scores) {
+            if (score < 5) scores.remove(score);
+        }
+    } catch (ConcurrentModificationException e) {
+        IO.println("Stopped at " + scores);
+    }
+
+    scores = new ArrayList<>(List.of(2, 4, 9, 7));
+    scores.removeIf(score -> score < 5);
+    IO.println(scores);
+}
+```
+
+```output
+Stopped at [4, 9, 7]
+[9, 7]
+```
+
+After 2 was removed, the loop noticed that the list had changed and threw a `ConcurrentModificationException`. The `try` is only there so that the example can go on. Don't rely on the exception, because Java doesn't promise it. If you remove the second to last item, for example, the loop just ends early.
+
+`removeIf` goes through the list by itself and removes every item for which the condition is true. The lesson on [collections](/lessons/java-collections) shows other ways.
+
+## explaining
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Removing an item moves all of the later ones forward by one place, and the loop loses its position.
+- An enhanced for loop usually throws a `ConcurrentModificationException`, but that isn't guaranteed.
+- A loop with a counter reports nothing, and skips the item after the one that you removed.
+- Use `removeIf`, or collect the items to keep in a new list.
+
+</details>

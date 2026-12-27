@@ -1,8 +1,4 @@
-> A **condition** is an expression that decides which code runs. A **loop** runs the same code repeatedly, for as long as a condition holds or once for each item in a collection.
-
-Conditions and loops are simple to write, and many everyday bugs come from their edges, such as an empty list, a value that's exactly at the limit, or a 0 that's treated as if it were missing.
-
-This program describes the weather. JavaScript tries the conditions from top to bottom, runs the first block whose condition holds, and skips the rest:
+## conditions
 
 ```ts
 const degrees: number = 3;
@@ -24,18 +20,38 @@ Cold
 Take a coat
 ```
 
-The last lines use the **conditional operator**, `condition ? a : b`, which picks one of two values. It suits a short choice like this one, and for anything longer, an `if` is easier to read.
+The last lines use the **conditional operator**, `condition ? a : b`, which picks one of two values. It suits a short choice like this one. For anything longer, an `if` is easier to read.
 
-`&&` means "and", `||` means "or", and `!` means "not". `&&` and `||` stop as soon as the answer is known, so in `user && user.name`, the second part is only reached if there is a user.
+## combining
 
-## Truthy and falsy
+```ts
+interface User {
+  name: string;
+}
 
-A condition doesn't have to be `true` or `false`, because JavaScript converts whatever you give it. A few values, such as `0`, `''`, `null` and `undefined`, count as false and are called **falsy**. All others are **truthy**. The complete list is in the lesson on [converting values](/lessons/conversions).
+function greet(user: User | null) {
+  if (user !== null && user.name !== '') {
+    return `Hello, ${user.name}`;
+  }
+  return 'Hello';
+}
 
-A mail program shows the number of unread messages, or an explanation if it couldn't load that number. Today, there are 0:
+console.log(greet({ name: 'Ana' }));
+console.log(greet(null));
+```
+
+```output
+Hello, Ana
+Hello
+```
+
+`&&` means "and", `||` means "or", and `!` means "not". In the second call, `user` is `null`, so `user.name` is never read and nothing fails.
+
+## truth
 
 ```ts
 const unread: number | undefined = 0;
+
 console.log(unread ? `${unread} unread` : 'We could not load this');
 console.log(unread !== undefined ? `${unread} unread` : 'We could not load this');
 ```
@@ -45,13 +61,37 @@ We could not load this
 0 unread
 ```
 
-The first condition has a bug that's easy to write. 0 is a good answer, and the condition treats it as a missing one. Say what you mean, as the second condition does.
+JavaScript accepts any value as a condition and converts it. A few values, such as `0`, `''`, `null` and `undefined`, count as false and are called **falsy**. All others are **truthy**. The first condition therefore treats 0 as a missing answer. The complete list is in the lesson on [converting values](/lessons/conversions).
 
 When you compare two values, use `===`. The older `==` converts one side first, and the results are often surprising.
 
-## Three loops
+## choosing
 
-The first loop in this example prints every tree. The second one also needs the position, and skips one tree. The third one works out how many days a stock of 20 lasts, if 6 are used every day:
+```ts
+function hours(day: string) {
+  switch (day) {
+    case 'Saturday':
+    case 'Sunday':
+      return '10 to 4';
+    case 'Holiday':
+      return 'closed';
+    default:
+      return '9 to 6';
+  }
+}
+
+console.log(hours('Sunday'), hours('Holiday'), hours('Friday'));
+```
+
+```output
+10 to 4 closed 9 to 6
+```
+
+Without a `return` or a `break`, a `switch` continues into the next case, which is called **fall-through**. That's useful for the two weekend days here, and a bug almost everywhere else.
+
+If each value only leads to another value, an object that maps one to the other is shorter: `{ Saturday: '10 to 4', Sunday: '10 to 4' }`.
+
+## loops
 
 ```ts
 const trees = ['oak', 'birch', 'ash'];
@@ -61,7 +101,6 @@ for (const tree of trees) {
 }
 
 for (const [i, tree] of trees.entries()) {
-  if (i === 1) continue;
   console.log(i, tree);
 }
 
@@ -79,21 +118,16 @@ oak
 birch
 ash
 0 oak
+1 birch
 2 ash
 Empty after 4 days
 ```
 
-- **`for...of`** goes through the items, and is the one to start with. If you need the position as well, use `entries()`.
-- **`for (let i = 0; i < n; i++)`** counts. Use it when you need to skip items or go backwards.
-- **`while`** is for when you can't know beforehand how often it will run. Check that something inside it brings the end closer, or it never stops.
-
-`break` leaves the loop, and `continue` skips to the next round.
+`for...of` goes through the items, and `entries()` adds the position. To count without a list, or to go backward, write `for (let i = 0; i < n; i++)`.
 
 `for...in` looks almost the same as `for...of`, and goes through the names of an object's properties instead. On an array, it gives you the positions, and as strings: `'0'`, `'1'`, `'2'`.
 
-## Changing an array while you loop over it
-
-When you remove an item, all of the later ones move forward by one place, and the loop moves on as if nothing had happened. It therefore skips the item after the one that you removed. This program should remove every score below 5, first inside a loop and then with `filter`:
+## removing
 
 ```ts
 const scores = [2, 4, 9, 7];
@@ -110,29 +144,18 @@ console.log([2, 4, 9, 7].filter((score) => score >= 5));
 [ 9, 7 ]
 ```
 
-The loop left a 4 behind, and JavaScript didn't report anything. `filter` leaves the original alone and returns a new array with the items to keep, so there's nothing to skip.
+The loop left a 4 behind, and JavaScript didn't report anything. After 2 was removed, 4 moved to the first position. The loop went on with the second one, so it never looked at the 4.
 
-## switch
+`filter` leaves the original alone and returns a new array with the items to keep, so there's nothing to skip.
 
-A `switch` compares one value with a list of possibilities. This one looks up the opening hours of a library:
+## explaining
 
-```ts
-function hours(day: string) {
-  switch (day) {
-    case 'Saturday':
-    case 'Sunday':
-      return '10 to 4';
-    case 'Holiday':
-      return 'closed';
-    default:
-      return '9 to 6';
-  }
-}
-console.log(hours('Sunday'), hours('Holiday'), hours('Friday'));
-```
+<details>
+<summary>What a good answer covers</summary>
 
-```output
-10 to 4 closed 9 to 6
-```
+- Removing an item moves all of the later ones forward by one place.
+- The loop goes on to the next position, so it skips the item that has just moved into the current one.
+- JavaScript reports no error, so the mistake only shows in the result.
+- Build a new array with the items to keep, with `filter`.
 
-Without a `return` or a `break`, the code continues into the next case, which is called **fall-through**. That's useful for the two weekend days here, and a bug almost everywhere else.
+</details>
