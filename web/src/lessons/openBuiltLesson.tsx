@@ -24,6 +24,7 @@ export async function openBuiltLesson(lessonId: string): Promise<BuiltPage> {
     render: ({ store, route }) => (
       <LessonPage
         lesson={(route.screen === 'lesson' && findLesson(route.lessonId)) || lesson}
+        language={route.screen === 'lesson' ? route.language : undefined}
         ready={ready}
         experiments={experiments}
         store={store}

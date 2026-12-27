@@ -35,6 +35,7 @@ const pages: [address: string, route: PageRoute][] = [
   ['/#/lessons/track/java', { screen: 'track', track: 'java' }],
   ['/#/lessons/track/math/chance', { screen: 'track', track: 'math', stage: 'chance' }],
   ['/lessons/java-arrays', { screen: 'lesson', lessonId: 'java-arrays' }],
+  ['/lessons/coupling#python', { screen: 'lesson', lessonId: 'coupling', language: 'python' }],
   ['/#/dsa', { screen: 'topics', subject: 'dsa' }],
   ['/#/big-o/java', { screen: 'topics', subject: 'big-o', language: 'java' }],
   ['/dsa/hash-map', { screen: 'topic', subject: 'dsa', topicId: 'hash-map' }],

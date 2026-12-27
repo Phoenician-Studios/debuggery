@@ -2,6 +2,12 @@ import { marked, Renderer, type Token, type Tokens } from 'marked';
 import type { ColoredLine } from '../code/coloredLine.ts';
 import type { FileDiff } from '../code/fileDiff.ts';
 import { sectionHeadingId, sectionIdOf, type PageSection } from '../contents/sections.ts';
+import {
+  findLanguage,
+  forEachLanguage,
+  languageIds,
+  type LanguageId,
+} from '../languages/languages.ts';
 import { colorCode } from '../editor/colorCode.ts';
 import type { CodeLanguage } from '../editor/languages.ts';
 import { changeFile } from './changeFile.ts';
@@ -20,6 +26,8 @@ export interface ExampleFormat {
   language: CodeLanguage;
   /** What else the files of an example can be in. Their blocks are marked with the same word. */
   otherLanguages?: readonly PageLanguage[];
+  /** Whether each example is written in every language that the site teaches. */
+  inEveryLanguage?: boolean | undefined;
 }
 
 /** Something that the page draws in place, by name: a drawing or an experiment. */
@@ -55,7 +63,17 @@ export interface ChangePart {
   project?: SourceFile[];
 }
 
-export type LessonPart = TextPart | ProjectPart | ChangePart | NamedPart;
+/** The same example in each language. All of them print the same output. */
+export interface ExampleInEveryLanguage {
+  kind: 'example-in-every-language';
+  code: Record<LanguageId, string>;
+  colored: Record<LanguageId, ColoredLine[]>;
+  output: string;
+}
+
+export type LessonPart = TextPart | ExampleInEveryLanguage | ProjectPart | ChangePart | NamedPart;
+
+export type ExamplePart = Exclude<LessonPart, { kind: 'prose' } | NamedPart>;
 
 const namedKinds: readonly NamedPart['kind'][] = ['walkthrough', 'experiment'];
 
@@ -106,6 +124,25 @@ function projectOf(blocks: readonly NamedBlock[], output: string): ProjectPart {
   return { kind: 'project', files, output, ...(hidden.length > 0 && { hidden }) };
 }
 
+/** The example that starts here: a block for each language, in the order of the switch. */
+function exampleInEveryLanguage(tokens: readonly Token[], start: number): ExampleInEveryLanguage {
+  const textAt = (offset: number, mark: string) => {
+    const token = tokens[start + offset];
+    if (isCode(token, mark)) return token.text;
+    const marks = languageIds.map((id) => findLanguage(id).codeBlock).join(', ');
+    throw new Error(
+      `Every example needs a block for each language (${marks}) and then one output. This one doesn't have them:\n${tokens[start]?.raw}`,
+    );
+  };
+  const code = forEachLanguage((id) => textAt(languageIds.indexOf(id), findLanguage(id).codeBlock));
+  return {
+    kind: 'example-in-every-language',
+    code,
+    colored: forEachLanguage((id) => colorCode(code[id], id)),
+    output: textAt(languageIds.length, 'output'),
+  };
+}
+
 /** Every file of the last project in these parts, as the changes after it left them. */
 function lastProjectIn(parts: readonly LessonPart[]): readonly SourceFile[] {
   const last = parts.findLast(({ kind }) => kind === 'project' || kind === 'change');
@@ -151,6 +188,8 @@ function proseOf(tokens: Token[]): TextPart {
  * called `hidden` when it needs code to run that a reader shouldn't have to look at. A `diff` block
  * after it changes one of its files, with `@@` for the lines between two places, and has the output
  * of the changed example under it.
+ * In a lesson with its examples in every language, each example is a block for every one of them and
+ * then the one output they share.
  * A `walkthrough` block holds the name of a drawing, and an `experiment` block that of an experiment.
  */
 export function parseLesson(markdown: string, format: ExampleFormat): LessonPart[] {
@@ -174,6 +213,12 @@ export function parseLesson(markdown: string, format: ExampleFormat): LessonPart
     if (named) {
       endProse();
       parts.push({ kind: named, name: (token as Tokens.Code).text });
+      continue;
+    }
+    if (format.inEveryLanguage) {
+      endProse();
+      parts.push(exampleInEveryLanguage(tokens, index));
+      index += languageIds.length;
       continue;
     }
     const blocks = namedBlocksFrom(tokens, index, format);
