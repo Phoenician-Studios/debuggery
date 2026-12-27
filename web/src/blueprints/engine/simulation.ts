@@ -26,7 +26,12 @@ export class Simulation {
   }
 
   after(seconds: number, happen: () => void): void {
-    this.#add({ at: this.#now + Math.max(0, seconds), order: this.#order++, happen });
+    this.at(this.#now + Math.max(0, seconds), happen);
+  }
+
+  /** Plans something for a moment on the clock. One that has passed happens next. */
+  at(moment: number, happen: () => void): void {
+    this.#add({ at: Math.max(this.#now, moment), order: this.#order++, happen });
   }
 
   /** Plays every event up to and including this moment. */

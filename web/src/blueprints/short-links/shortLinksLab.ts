@@ -23,6 +23,7 @@ export interface ShortLinksTypes {
   design: Design;
   estimate: Estimate;
   report: MorningReport;
+  crowd: never;
 }
 
 export const shortLinksLab: Lab<ShortLinksTypes> = {

@@ -1,6 +1,7 @@
 import { count, percent } from '../lab/format.ts';
 import type { NumberWording, PromiseWording, WeakSpotWording } from '../lab/lab.ts';
 import { databaseQueries, type Design } from './design.ts';
+import type { OwnCrowd } from './ownCrowd.ts';
 import {
   budget,
   mostPoorRequests,
@@ -127,5 +128,16 @@ export function designWording(design: Design): string {
     claimWording[claim].charAt(0).toLowerCase() + claimWording[claim].slice(1),
     holdMinutes === null ? 'seats kept until paid for' : `seats kept ${holdMinutes} min`,
     letInPerMinute === null ? 'no waiting room' : `${count(letInPerMinute)} let in a minute`,
+  ].join(' · ');
+}
+
+/** The crowd's settings in one line, for telling runs apart. */
+export function crowdWording({ people, halfWithinSeconds, serverStopsAtMinute }: OwnCrowd): string {
+  return [
+    `${count(people)} people`,
+    `half within ${count(halfWithinSeconds)} s`,
+    serverStopsAtMinute === null
+      ? 'no server stops'
+      : `a server stops after ${serverStopsAtMinute} min`,
   ].join(' · ');
 }

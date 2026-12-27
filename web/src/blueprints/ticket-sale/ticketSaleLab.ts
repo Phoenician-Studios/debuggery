@@ -5,25 +5,28 @@ import type { Lab } from '../lab/lab.ts';
 import { requestsIn, responseTime } from '../lab/measurements.ts';
 import { runIn } from '../lab/startRun.ts';
 import { brief } from './briefing.tsx';
+import { CrowdForm } from './CrowdForm.tsx';
 import type { Design } from './design.ts';
 import { DesignForm } from './DesignForm.tsx';
 import type { Estimate } from './estimate.ts';
 import { EstimateCheck } from './EstimateCheck.tsx';
 import { EstimateForm } from './EstimateForm.tsx';
 import { Evidence } from './Evidence.tsx';
+import { firstCrowd, type OwnCrowd } from './ownCrowd.ts';
 import type { EveningReport } from './report.ts';
 import { ticketSaleFormat } from './sessionFormat.ts';
 import { secondsPerSample } from './simulate.ts';
 import { SystemDiagram } from './SystemDiagram.tsx';
 import { seatsToSell, sellWithinMinutes } from './targets.ts';
 import { timings } from './timings.ts';
-import { designWording, numbers, promises, weakSpots } from './wording.ts';
+import { crowdWording, designWording, numbers, promises, weakSpots } from './wording.ts';
 import { clockTime } from './words.ts';
 
 export interface TicketSaleTypes {
   design: Design;
   estimate: Estimate;
   report: EveningReport;
+  crowd: OwnCrowd;
 }
 
 export const ticketSaleLab: Lab<TicketSaleTypes> = {
@@ -63,6 +66,7 @@ export const ticketSaleLab: Lab<TicketSaleTypes> = {
   patience: timings.patience,
   clockTime,
   describe: designWording,
+  ownCrowd: { first: firstCrowd, describe: crowdWording, Form: CrowdForm },
   brief,
   EstimateForm,
   DesignForm,

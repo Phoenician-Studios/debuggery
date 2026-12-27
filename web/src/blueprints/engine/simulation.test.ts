@@ -46,6 +46,17 @@ describe('Simulation', () => {
     expect(played).toEqual([1, 3]);
   });
 
+  it('plays an event at a moment on the clock, or right away when that has passed', () => {
+    const simulation = new Simulation();
+    const played: number[] = [];
+    simulation.after(5, () => {
+      simulation.at(8, () => played.push(simulation.now));
+      simulation.at(2, () => played.push(simulation.now));
+    });
+    simulation.runUntil(10);
+    expect(played).toEqual([5, 8]);
+  });
+
   it('gives up on a run that never ends', () => {
     const simulation = new Simulation(100);
     const again = () => simulation.after(0, again);

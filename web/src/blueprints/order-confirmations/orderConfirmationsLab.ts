@@ -23,6 +23,7 @@ export interface OrderConfirmationsTypes {
   design: Design;
   estimate: Estimate;
   report: AfternoonReport;
+  crowd: never;
 }
 
 export const orderConfirmationsLab: Lab<OrderConfirmationsTypes> = {

@@ -9,7 +9,7 @@ import { expectNoAxeViolations } from '../../test/axe.ts';
 import { simulationTimeout } from '../../test/simulationTimeout.ts';
 import { LabPage } from '../lab/LabPage.tsx';
 import { loadSolvedBlueprints } from '../solved.ts';
-import { openingNight, secondNight } from './evening.ts';
+import { eveningOf } from './ownCrowd.ts';
 import { reportOn } from './report.ts';
 import { ticketSaleLab, type TicketSaleTypes } from './ticketSaleLab.ts';
 
@@ -22,7 +22,7 @@ afterEach(() => {
 
 /** The real simulation, without the Worker that jsdom doesn't have. */
 const playHere: StartEvening = ({ design, rush }) => ({
-  report: Promise.resolve(reportOn(design, rush === 'second' ? secondNight : openingNight)),
+  report: Promise.resolve(reportOn(design, eveningOf(rush))),
   stop: () => undefined,
 });
 
@@ -268,6 +268,65 @@ describe('the ticket sale', { timeout: simulationTimeout }, () => {
     expect(loadSolvedBlueprints(store)).toEqual(['ticket-sale']);
     expect(plays.slice(1)).toEqual([{ item: 'ticket-sale', event: 'solve' }]);
     await expectNoAxeViolations(container);
+  });
+
+  it('runs a crowd of the player’s own, which never solves the lab', async () => {
+    const plays = countedPlays();
+    const start = vi.fn(playHere);
+    const { user, store, container } = open(start);
+    await repair(user);
+    await user.click(screen.getByLabelText('My own crowd'));
+    const people = screen.getByLabelText('How many come');
+    expect(people).toHaveDisplayValue('20000');
+    await user.clear(people);
+    await user.type(people, '9000');
+    const seconds = screen.getByLabelText('Half are there within');
+    await user.clear(seconds);
+    await user.type(seconds, '30');
+    await user.click(screen.getByLabelText(/^One server stops/));
+    expect(screen.getByLabelText('It stops after')).toHaveDisplayValue('3');
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: 'Run your own crowd' }));
+    await screen.findByRole('heading', { name: 'Your own crowd: 5 of 5 targets met' });
+    const ownCrowd = { people: 9000, halfWithinSeconds: 30, serverStopsAtMinute: 3 };
+    expect(start).toHaveBeenLastCalledWith(expect.objectContaining({ rush: { ownCrowd } }));
+    expect(screen.getByRole('status')).toHaveTextContent('Your own crowd: 5 of 5 targets met');
+    expect(screen.getByText(/doesn’t count toward solving the lab/)).toBeInTheDocument();
+    expect(
+      screen.getByText('9,000 people · half within 30 s · a server stops after 3 min'),
+    ).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    // Again, now that it has passed: still the same crowd, and still not solved.
+    await user.click(screen.getByRole('button', { name: 'Run your own crowd' }));
+    await screen.findByText('Run 2');
+    expect(screen.queryByText('How to think it through')).not.toBeInTheDocument();
+    expect(loadSolvedBlueprints(store)).toEqual([]);
+    expect(plays.filter(({ event }) => event === 'solve')).toEqual([]);
+
+    await user.click(screen.getByLabelText('The evening in the brief'));
+    expect(screen.getByRole('button', { name: 'Run the evening' })).toBeInTheDocument();
+    await user.click(screen.getByLabelText('My own crowd'));
+    expect(screen.getByLabelText('How many come')).toHaveDisplayValue('9000');
+  });
+
+  it('keeps a crowd of the player’s own apart from the evening', async () => {
+    const { user } = open();
+    await user.type(screen.getByLabelText(/^Requests a second in the first/), '200');
+    await user.type(screen.getByLabelText(/^Map requests a second one server/), '60');
+    await user.keyboard('{Enter}');
+    await user.click(screen.getByRole('button', { name: 'Run the evening' }));
+    await screen.findByRole('region', { name: 'Your estimate and this run' });
+
+    await user.click(screen.getByLabelText('My own crowd'));
+    await user.click(screen.getByRole('button', { name: 'Run your own crowd' }));
+    await screen.findByRole('heading', { name: /^Your own crowd: / });
+    expect(screen.queryByRole('button', { name: /^Compare with/ })).not.toBeInTheDocument();
+    expect(numberOf('Seats sold')).not.toHaveTextContent('Run 1');
+    expect(
+      screen.queryByRole('region', { name: 'Your estimate and this run' }),
+    ).not.toBeInTheDocument();
   });
 
   it('compares the latest run with any earlier one', async () => {

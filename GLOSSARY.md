@@ -164,9 +164,11 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Rush**: the busy time a Blueprint plays against a design, such as an opening night. Every Blueprint has two, and the second is busier, with something breaking in the middle. The player sees its own name, such as the evening or the second night. _Avoid:_ round (that's a Workbench interview), load test.
 
-**Run**: one Rush played against one design. The player can compare the latest Run with an earlier one, or start again from its design.
+**Own crowd**: a Rush the player makes up, to find where a design stops working. In the ticket sale they set how many people come, how fast, and whether a server stops. It never solves the Blueprint ([0067](docs/adr/0067-an-own-crowd-never-counts.md)). _Avoid:_ custom Rush, sandbox, workload (in copy).
 
-**Target**: something a Blueprint's design has to manage, such as responding to 99 of 100 requests within 2 seconds. A Blueprint is solved when one design meets every Target in both Rushes. _Avoid:_ goal.
+**Run**: one Rush played against one design. The player can compare the latest Run with an earlier one of the same Rush, or start again from its design.
+
+**Target**: something a Blueprint's design has to manage, such as responding to 99 of 100 requests within 2 seconds. A Blueprint is solved when one design meets every Target in both of its own Rushes. _Avoid:_ goal.
 
 **System design interview**: an open system design question that the player answers in their own words, a Design step at a time, and then compares with a good answer. Nothing is scored or solved. _Avoid:_ practice interview (too close to the page's name), mock interview, quiz, interview round (that's in the Workbench).
 

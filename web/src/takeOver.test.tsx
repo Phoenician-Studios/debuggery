@@ -256,6 +256,7 @@ it('opens a lab with the first design, and then the way this player left it', as
   );
   const session: Session<Design, Estimate> = {
     design: { ...firstDesign, servers: 4 },
+    ownCrowd: null,
     estimate: { peak: 300, perServer: 60 },
     guess: 'servers',
     runs: [

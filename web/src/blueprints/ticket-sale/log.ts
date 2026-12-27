@@ -20,11 +20,11 @@ export interface LogEvent {
   kind: EventKind;
   /** Null when it isn't about one customer. */
   customer: number | null;
-  seat?: number;
+  seat?: number | undefined;
   /** How long the request took, in seconds. */
-  took?: number;
+  took?: number | undefined;
   /** The seat was gone already when this customer was sent the map. */
-  wasGone?: boolean;
+  wasGone?: boolean | undefined;
 }
 
 export type Note = (

@@ -1,8 +1,8 @@
 import type { Rush } from './session.ts';
 
-export interface RunOrder<Design> {
+export interface RunOrder<Design, Crowd extends object = never> {
   design: Design;
-  rush: Rush;
+  rush: Rush<Crowd>;
 }
 
 export interface StartedRun<Report> {
@@ -11,10 +11,14 @@ export interface StartedRun<Report> {
   stop: () => void;
 }
 
-export type StartRun<Design, Report> = (order: RunOrder<Design>) => StartedRun<Report>;
+export type StartRun<Design, Report, Crowd extends object = never> = (
+  order: RunOrder<Design, Crowd>,
+) => StartedRun<Report>;
 
 /** Plays a rush in a Worker, because it takes long enough to freeze the page. */
-export function runIn<Design, Report>(startWorker: () => Worker): StartRun<Design, Report> {
+export function runIn<Design, Report, Crowd extends object = never>(
+  startWorker: () => Worker,
+): StartRun<Design, Report, Crowd> {
   return (order) => {
     const worker = startWorker();
     const report = new Promise<Report>((resolve, reject) => {
