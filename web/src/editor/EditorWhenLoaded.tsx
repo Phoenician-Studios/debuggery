@@ -10,7 +10,7 @@ type LoadEditor = () => Promise<{ CodeEditor: typeof CodeEditor }>;
 
 const loadCodeEditor: LoadEditor = () => import('./CodeEditor.tsx');
 
-interface EditorWhenLoadedProps extends CodeEditorProps {
+export interface EditorWhenLoadedProps extends CodeEditorProps {
   /** `initialCode`, colored. */
   colored: readonly ColoredLine[];
   /** Change it to put `initialCode` back in the editor. */

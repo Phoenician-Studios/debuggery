@@ -50,6 +50,7 @@ describe('Learn', () => {
       'Frameworks',
       'SQL and databases',
       'System design',
+      'Software architecture',
       'Math',
     ]);
     const hrefIn = (category: string, link: string) =>

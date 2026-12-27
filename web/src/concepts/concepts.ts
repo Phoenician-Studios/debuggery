@@ -119,6 +119,11 @@ const concepts = {
   security: { name: 'Security', about: 'Who may do what, and how that is enforced.' },
   forms: { name: 'Forms', about: 'Reading and checking what people enter.' },
   queries: { name: 'Database queries', about: 'How a database finds rows, and what that costs.' },
+  joins: { name: 'Joins', about: 'Putting the rows of two tables together.' },
+  aggregates: {
+    name: 'Grouping rows',
+    about: 'One result, such as a sum, for each group of rows.',
+  },
   retries: { name: 'Retries', about: 'Sending a request again after it failed.' },
   idempotency: {
     name: 'Idempotency',
@@ -138,6 +143,14 @@ const concepts = {
   estimating: {
     name: 'Back-of-the-envelope estimation',
     about: 'Rough numbers for load and storage before building.',
+  },
+  coupling: {
+    name: 'Coupling and cohesion',
+    about: 'What depends on what, and which code belongs together.',
+  },
+  architecture: {
+    name: 'Architecture styles',
+    about: 'How an application is divided into parts that are deployed together or apart.',
   },
   monitoring: {
     name: 'Monitoring',

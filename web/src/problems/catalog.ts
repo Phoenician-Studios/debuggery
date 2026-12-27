@@ -9,7 +9,9 @@ import type { ProblemSummary } from './problem.ts';
 export const problems: readonly ProblemSummary[] = summaries.toSorted(byDifficulty);
 
 /** Says what a page is about in a tab or a search result, after its own title. */
-export const pageKind = 'TypeScript problem';
+export function pageKindOf({ language }: Pick<ProblemSummary, 'language'>): string {
+  return language === 'sql' ? 'SQL problem' : 'TypeScript problem';
+}
 
 export function findProblem(id: string): ProblemSummary | undefined {
   return problems.find((problem) => problem.id === id);

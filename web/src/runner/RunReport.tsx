@@ -11,18 +11,27 @@ export function ConsoleOutput({ logs }: { logs: readonly string[] }) {
   );
 }
 
-/** Why a run stopped before the end, or nothing if it didn't. */
-export function StoppedEarly({ outcome }: { outcome: Outcome }) {
-  if (outcome.kind === 'finished') return null;
-  return <p className="run-problem">{explain(outcome)}</p>;
+interface StoppedEarlyProps {
+  outcome: Outcome;
+  /** What usually takes forever in this language. */
+  suspects?: string;
 }
 
-function explain(outcome: Exclude<Outcome, { kind: 'finished' }>): string {
+const suspectsInTypeScript =
+  "a loop that never ends, a promise that never settles or a timer that's never cleared";
+
+/** Why a run stopped before the end, or nothing if it didn't. */
+export function StoppedEarly({ outcome, suspects = suspectsInTypeScript }: StoppedEarlyProps) {
+  if (outcome.kind === 'finished') return null;
+  return <p className="run-problem">{explain(outcome, suspects)}</p>;
+}
+
+function explain(outcome: Exclude<Outcome, { kind: 'finished' }>, suspects: string): string {
   if (outcome.kind === 'crashed') {
     return outcome.place ? `Line ${outcome.place.line}: ${outcome.message}` : outcome.message;
   }
   const during = outcome.during ? ` during “${outcome.during}”` : '';
-  return `Stopped after ${outcome.seconds} seconds${during}. Look for a loop that never ends, a promise that never settles or a timer that's never cleared.`;
+  return `Stopped after ${outcome.seconds} seconds${during}. Look for ${suspects}.`;
 }
 
 /** One sentence on how the tests went, for the status line. */
