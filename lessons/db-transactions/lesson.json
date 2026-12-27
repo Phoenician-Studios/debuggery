@@ -1,0 +1,21 @@
+{
+  "id": "db-transactions",
+  "track": "databases",
+  "order": 7,
+  "stage": "rules-for-the-data",
+  "buildsOn": ["db-changing-rows"],
+  "title": "Transactions",
+  "summary": "How to make several changes as one, so a failure never leaves half of them.",
+  "terms": [
+    "ACID",
+    "BEGIN",
+    "COMMIT",
+    "ROLLBACK",
+    "atomicity",
+    "durability",
+    "write-ahead log",
+    "autocommit"
+  ],
+  "minutes": 8,
+  "concepts": ["transactions"]
+}

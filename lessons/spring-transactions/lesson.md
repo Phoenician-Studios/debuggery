@@ -4,7 +4,7 @@ Many operations consist of several changes that only make sense together. When a
 
 In Spring, one annotation is enough to start a transaction. What people get wrong is when it rolls back, because there are failures after which Spring commits anyway.
 
-The guarantees that a transaction gives are known as **ACID**:
+The guarantees that a transaction gives are known as **ACID**, and [Transactions in SQL](/lessons/db-transactions) shows them at work:
 
 - **Atomicity:** all of its changes happen, or none do.
 - **Consistency:** it takes the database from one valid state to another, so constraints hold afterwards.

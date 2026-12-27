@@ -1,9 +1,9 @@
 {
   "id": "db-isolation",
   "track": "databases",
-  "order": 13,
+  "order": 16,
   "stage": "two-people-at-once",
-  "buildsOn": ["db-lost-updates"],
+  "buildsOn": ["db-transactions", "db-lost-updates"],
   "title": "Isolation levels",
   "summary": "What a transaction sees while others are writing.",
   "terms": [
