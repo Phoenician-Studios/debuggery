@@ -356,7 +356,7 @@ it('keeps the text and says so when the lesson’s files don’t arrive', async 
   vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
   await open('/lessons/no-such-lesson');
   expect(screen.getByText(/Reload the page to get the rest\.$/)).toHaveAttribute('role', 'status');
-  expect(screen.getByText(/holds a fixed number of values/)).toBeInTheDocument();
+  expect(screen.getByText(/ordered collection of values/)).toBeInTheDocument();
 });
 
 it.each([
