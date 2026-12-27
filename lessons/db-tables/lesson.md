@@ -133,7 +133,7 @@ The two values of `moment` are the same instant, shown in each reader's own time
 
 - **Use `bigint`.** An `int` key ends at about 2.1 billion. With 100 new rows a second, that's after eight months, and changing the type of such a large table is slow. A `bigint` takes only four more bytes.
 - **Don't expect the numbers to be complete.** An insert that's refused or rolled back can use up a number. If your invoices need numbers without gaps, count them separately.
-- **Consider a `uuid` when ids are created outside the database,** for example on a phone that's offline. `uuidv7()` creates ones that sort by the time they were made. New rows then go to the end of the index, while random ones are spread all over it, which is slower on a large table.
+- **Consider a `uuid` when ids are created outside the database,** for example on a phone that's offline. Choose version 7, because those ids sort by the time at which they were made. New rows then go to the end of the index, while the random ids of version 4 are spread all over it, which is slower on a large table. Libraries can create them in your app, and PostgreSQL has had a function for it, `uuidv7()`, since version 18.
 
 ## Explain it
 

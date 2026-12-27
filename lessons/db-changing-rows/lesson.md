@@ -72,7 +72,7 @@ A condition that's too broad does the same damage as a missing one. So if you ch
 1. **Write the condition in a `select` first.** Look at the rows, and count them. If you mean one row, use its primary key, because there may be a second Olive.
 2. **Start a [transaction](/lessons/db-transactions).** Until you commit it, you can still undo the change.
 3. **Use the same condition in the `update` or `delete`,** and compare its count with yours.
-4. **Commit if the two match.** If they don't, roll back.
+4. **Commit if the two match.** If they don't, roll back. Do one or the other soon, because nobody else can change those rows until you do.
 
 The new value can depend on the old one, as in `set weight = weight + 0.5`. That's also the safe way to change a number when several people may do it at once, as the lesson on [lost updates](/lessons/db-lost-updates) shows.
 
