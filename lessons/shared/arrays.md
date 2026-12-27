@@ -32,7 +32,7 @@ part
 
 A half-open range has two advantages. Its length is simply the end minus the start, and the next range begins where this one ended, so no day is missing and none is counted twice.
 
-Being one position too far or too short is an **off-by-one error**. It usually comes from `<=` where a loop needs `<`, or from adding 1 to the end of a range that didn't need it. When you work with positions, check the first and the last item by hand.
+Being one position too far or too short is an **off-by-one error**. It usually comes from `<=` where a loop needs `<`, or from adding 1 to an end that was already right. When you work with positions, check the first and the last item by hand.
 
 ## Two variables, one list
 

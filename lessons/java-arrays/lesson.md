@@ -1,6 +1,6 @@
 ## kinds
 
-Java has two. An **array** has a fixed length, which is set when you create it. An **`ArrayList`** can grow and shrink, and in everyday code you'll use it far more often. You still need to know both, because an `ArrayList` keeps its items in an array, and because interview questions often hand you an `int[]`.
+Java has two. An **array** has a fixed length, which is set when the array is created. An **`ArrayList`** can grow and shrink, and in everyday code you'll use it far more often. You still need to know both, because an `ArrayList` keeps its items in an array, and because interview questions often hand you an `int[]`.
 
 ## reading
 

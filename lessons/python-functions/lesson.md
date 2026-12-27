@@ -192,7 +192,7 @@ Answer out loud before you open the points: **what's wrong with `def add(item, i
 <summary>What a good answer covers</summary>
 
 - Python evaluates the default once, when it runs the `def`, and not on every call.
-- So every call that leaves `items` out shares the same list, and items from earlier calls are still in it.
+- So every call that leaves `items` out shares the same list, which still holds the items from earlier calls.
 - Use `items=None`, and create the list inside the function.
 - The same goes for every default that can change, such as a dictionary or a set.
 

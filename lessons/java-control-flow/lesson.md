@@ -153,7 +153,7 @@ Stopped at [4, 9, 7]
 [9, 7]
 ```
 
-After 2 was removed, the loop noticed that the list had changed and threw a `ConcurrentModificationException`. The `try` is only there so that the example can go on. Don't rely on the exception, because Java doesn't promise it. If you remove the second to last item, for example, the loop just ends early.
+After 2 was removed, the loop noticed that the list had changed and threw a `ConcurrentModificationException`. The `try` is only there so that the example can go on. Don't rely on the exception, because Java doesn't guarantee one. If you remove the second to last item, for example, the loop just ends early.
 
 `removeIf` goes through the list by itself and removes every item for which the condition is true. The lesson on [collections](/lessons/java-collections) shows other ways.
 

@@ -132,7 +132,7 @@ void main() {
 
 ## scope
 
-A variable that's declared outside the methods is a **field**, and every method of the class can use it. The lesson on [classes and objects](/lessons/java-classes) shows how to keep other code from changing it.
+A variable that's declared outside the methods is a **field**, and every method of the class can use it. The lesson on [classes and objects](/lessons/java-classes) shows how to protect a field from other code.
 
 A lambda can also use the local variables around it, but only if nobody assigns them again. Such a variable is **effectively final**, and the compiler checks that. So a lambda can't be surprised by a new value, although it can still see changes inside an object.
 

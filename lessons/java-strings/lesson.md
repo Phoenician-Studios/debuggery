@@ -139,7 +139,7 @@ void main() {
 For input string: "forty"
 ```
 
-`parseInt` throws a `NumberFormatException` for text that isn't a whole number, including an empty string or one with spaces around it. If a person typed the text, expect that to happen, and catch the exception where you can ask them again.
+`parseInt` throws a `NumberFormatException` for text that isn't a whole number, including an empty string or one with spaces around the number. If a person typed the text, expect that to happen, and catch the exception where you can ask them again.
 
 ## building
 

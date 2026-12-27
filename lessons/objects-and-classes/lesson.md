@@ -35,9 +35,9 @@ Bo has 0 cents
 
 ## private
 
-A property that starts with `#` is private, and code outside the class can't reach it. TypeScript also has the keyword `private`, but that's only checked before the code runs. `#` still holds while it runs.
+A property that starts with `#` is private, and can't be reached from outside the class. TypeScript also has the keyword `private`, but that's only checked before the code runs. `#` still holds while it runs.
 
-`readonly` lets other code read a property and not assign it. Like `private`, it's only checked by TypeScript.
+`readonly` lets other code read a property, but not give it another value. Like `private`, only TypeScript checks this.
 
 ## static
 
@@ -171,7 +171,7 @@ Harbor by somebody
 
 In JavaScript, you can create an object by writing it down, without a class. Most data travels this way, and many programs need few classes of their own.
 
-- `{ ...film, minutes: 120 }` creates a new object with the same properties, and replaces the one you write after it.
+- `{ ...film, minutes: 120 }` creates a new object with the same properties, and gives `minutes` another value.
 - `{ title }` on the left side of `=` takes a property out, which is called **destructuring**.
 - The `?` in the interface makes a property optional. `?.` is **optional chaining**: if the value before it is `undefined` or `null`, the result is `undefined`, and nothing throws.
 
@@ -203,7 +203,7 @@ Answer out loud before you open the points: **what's the difference between an i
 
 - An interface only describes a shape. It's used by the type checker and is gone when the code runs.
 - A class exists while the code runs. You can create objects from it, and check them with `instanceof`.
-- An object fits an interface if it has the right properties. It doesn't have to say that it implements it.
+- An object fits an interface if it has the right properties. It doesn't have to name the interface.
 - A class also counts as a type, so you can use its name wherever a type goes.
 
 </details>

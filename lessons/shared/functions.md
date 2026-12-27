@@ -1,10 +1,10 @@
-> A **function** is a reusable block of code that takes values, called **parameters**, and can return a result.
+> A **function** is a reusable block of code that performs a task. It gets its input through **parameters** and can return a result.
 
 A good function lets the reader skip its details. If the name says what it does, you only open the function when you need to know how. It also gives a rule a single home, so when the rule changes, you change one place.
 
 ## Parameters and arguments
 
-A restaurant's website adds a tip to the bill. It counts in whole cents, because decimal fractions such as 0.1 can't be stored exactly:
+A restaurant's website adds a tip to the bill. It counts in whole cents, because a floating-point number can't store an amount such as 0.10 exactly:
 
 ```in-language
 calling
@@ -38,7 +38,7 @@ changing
 
 - The caller still has 1, because assigning 99 changed only the function's own variable.
 - Bo was added to the list that both sides refer to, so the caller sees Bo.
-- The last assignment made the function's own variable refer to a new list. Cy is in that one, and the caller never sees it.
+- The last assignment made the function's own variable refer to a new list. Cy is in that one, so the caller never sees Cy.
 
 ```in-language
 passing

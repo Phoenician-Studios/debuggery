@@ -8,7 +8,7 @@ immutable
 
 The first call returned a clean string, but the program never stored it, so the variable still holds the original. The second attempt assigns the result to the variable.
 
-In return for this small inconvenience, you can pass a string to any function, or use it as a key, and be sure that nobody changes it.
+In return for this small inconvenience, you can pass a string to any function, or use it as a key, and be sure that its text stays the same.
 
 ## Common operations
 

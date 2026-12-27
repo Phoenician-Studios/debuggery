@@ -20,7 +20,7 @@ print(degrees[0], degrees[-1], len(degrees))
 
 A negative position counts from the end, so `-1` is the last item. Reading a position that doesn't exist raises an `IndexError`, so a mistake shows up at once.
 
-`insert(1, x)` adds an item at a position. `remove(x)` looks for a value and removes the first match, while `pop()` removes the last item and returns it.
+`insert(1, x)` adds an item at a position. `remove(x)` looks for a value and removes the first match, while `pop()` removes and returns the last item.
 
 ## selecting
 
@@ -45,7 +45,7 @@ True False
 
 A **list comprehension** builds a new list by going through another one. Read it from the middle: for each `d` in `degrees`, if it's above 20, take `d`. When it no longer fits on one line, write a loop.
 
-`any` asks whether the condition is true for at least one item, and `all` asks whether it's true for all of them.
+`any` asks whether at least one item meets the condition, and `all` asks whether every item does.
 
 ## part
 

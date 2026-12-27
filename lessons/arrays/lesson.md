@@ -165,6 +165,6 @@ Answer out loud before you open the points: **what's the difference between `sor
 - `sort` changes the array and returns the same one. `toSorted` returns a new array and leaves the original as it was.
 - Assigning an array or passing it to a function doesn't copy it, so other code may use the same one.
 - That code sees the new order after a `sort`, which it probably doesn't expect.
-- Use `toSorted`, or copy the array first, unless you know that nobody else uses it.
+- Use `toSorted`, or copy the array first, unless you know that no other code uses the array.
 
 </details>
