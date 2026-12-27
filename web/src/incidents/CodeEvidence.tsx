@@ -57,14 +57,11 @@ export function CodeEvidence({
       {file && (
         <CodeFile
           file={file}
-          probes={[]}
           round={{
             stage: isHunting ? 'find-the-line' : 'pick-the-fix',
-            openedProbeIds: [],
             wrongLines,
           }}
           fault={fault}
-          isScored={false}
           selection={selection}
         />
       )}

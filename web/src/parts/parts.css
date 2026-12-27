@@ -13,7 +13,7 @@
 }
 
 [data-part='clue'] {
-  --part: var(--probe-ink);
+  --part: var(--clue);
 }
 
 [data-part='answer'] {

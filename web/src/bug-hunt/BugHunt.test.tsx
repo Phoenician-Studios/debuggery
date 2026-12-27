@@ -17,6 +17,7 @@ import { chooseElsewhere } from '../test/chooseElsewhere.ts';
 import { countedPlays } from '../test/countedPlays.ts';
 import { goTo } from '../test/goTo.ts';
 import { guessLine } from '../test/guessLine.ts';
+import { openInspectMenu } from '../test/inspectMenu.ts';
 import { BugHuntHere } from '../test/BugHuntHere.tsx';
 import { recordings } from '../test/recordings.ts';
 import {
@@ -27,6 +28,7 @@ import {
 } from './progress.ts';
 import { saveIsScored, scoredChoiceKey } from './scoredChoice.ts';
 import { required } from '../test/required.ts';
+import { setWindowWidth } from '../test/windowWidth.ts';
 
 const level = required(
   recordings.find(({ id }) => id === 'async-foreach-total'),
@@ -81,8 +83,138 @@ describe('Bug Hunt', () => {
     const plays = countedPlays();
     render(<BugHuntHere store={inMemoryStore()} />);
     goTo(levelHref(level.id));
-    await userEvent.click(screen.getByRole('button', { name: /Inspect: total when returned/ }));
+    await userEvent.click(
+      within(openInspectMenu()).getByRole('button', { name: /Inspect total when returned/ }),
+    );
     expect(plays).toEqual([{ item: level.id, event: 'start' }]);
+  });
+
+  it('lists the values beside the code, and marks the line of the one pointed at', async () => {
+    setWindowWidth(90);
+    const user = userEvent.setup();
+    const { container } = render(<BugHuntHere store={scoringStore()} />);
+    goTo(levelHref(level.id));
+    const code = required(container.querySelector('.code-file'), 'the code');
+    const values = screen.getByRole('region', { name: 'Values from the run' });
+    const entries = () => within(values).getAllByRole('listitem');
+    expect(entries()[0]).toHaveTextContent('warehouse and its count');
+    expect(entries()[0]).toHaveTextContent('just before line 9');
+    expect(within(code as HTMLElement).queryByText(/warehouse and its count/)).toBeNull();
+    expect(values).toHaveTextContent('Each one costs 10 points.');
+
+    await user.hover(required(entries()[1], 'the second value'));
+    expect(container.querySelector('.code-line--pointed')).toHaveTextContent(/^11 /);
+    await user.unhover(required(entries()[1], 'the second value'));
+    expect(container.querySelector('.code-line--pointed')).toBeNull();
+
+    const inspect = within(values).getByRole('button', {
+      name: 'Inspect total when returned −10',
+    });
+    await pressEnterOn(inspect, user);
+    const opened = within(values).getByRole('group', { name: 'Inspected: total when returned' });
+    expect(opened).toHaveTextContent(/step \d+ 0$/);
+    expect(opened).toHaveFocus();
+    expect(container.querySelector('.code-line--pointed')).toHaveTextContent(/^11 /);
+    expect(within(code as HTMLElement).queryByText('total when returned')).toBeNull();
+    expect(screen.getByText('90')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('keeps the values in the list while the bug is fixed, then shows them all at their lines', async () => {
+    setWindowWidth(90);
+    const user = userEvent.setup();
+    const { container } = render(<BugHuntHere store={scoringStore()} />);
+    goTo(levelHref(level.id));
+    await user.click(screen.getByRole('button', { name: /^Inspect total when returned/ }));
+    await guessLine(
+      user,
+      screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }),
+    );
+    const values = screen.getByRole('region', { name: 'Values from the run' });
+    expect(within(values).getByRole('group', { name: /total when returned/ })).toBeInTheDocument();
+    await user.click(within(values).getByRole('button', { name: /^Inspect warehouse/ }));
+    expect(screen.getByText('80')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+
+    await user.click(screen.getByRole('button', { name: new RegExp(escape(correctFix.summary)) }));
+    expect(screen.getByRole('heading', { name: 'Solved, 80/100' })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Values from the run' })).toBeNull();
+    const code = required(container.querySelector<HTMLElement>('.code-file'), 'the code');
+    expect(within(code).getAllByRole('group', { name: /^Inspected: / })).toHaveLength(
+      level.probes.length,
+    );
+    expect(container.querySelector('.code-line--pointed')).toBeNull();
+    await expectNoAxeViolations(container);
+  });
+
+  it('offers the values from one button under the code in a narrower window', async () => {
+    setWindowWidth(75);
+    const user = userEvent.setup();
+    const { container } = render(<BugHuntHere store={scoringStore()} />);
+    goTo(levelHref(level.id));
+    const code = required(container.querySelector<HTMLElement>('.code-file'), 'the code');
+    const bar = screen.getByRole('group', { name: 'Your guess' });
+    expect(within(bar).getByRole('button', { name: 'Inspect a value −10 points' })).toBeEnabled();
+    expect(within(code).queryByText(/Inspect/)).toBeNull();
+    await expectNoAxeViolations(container);
+
+    const choices = openInspectMenu();
+    expect(choices).toHaveAccessibleName('Values you can inspect');
+    await expectNoAxeViolations(container);
+    await user.click(
+      within(choices).getByRole('button', {
+        name: 'Inspect total when returned just before line 11 −10',
+      }),
+    );
+    const opened = within(code).getByRole('group', { name: 'Inspected: total when returned' });
+    expect(opened).toHaveFocus();
+    expect(opened).toHaveAccessibleDescription(/^step \d+ 0$/);
+    expect(opened.closest('li')).toHaveTextContent(/11 return total;$/);
+    expect(screen.getByText('90')).toBeInTheDocument();
+    expect(within(choices).queryByRole('button', { name: /total when returned/ })).toBeNull();
+    await expectNoAxeViolations(container);
+
+    for (const { label } of level.probes.filter(({ label }) => label !== 'total when returned')) {
+      await user.click(
+        within(choices).getByRole('button', { name: new RegExp(`^Inspect ${escape(label)}`) }),
+      );
+    }
+    expect(within(bar).queryByRole('button', { name: /^Inspect a value/ })).toBeNull();
+  });
+
+  it('charges for a value once, also when the window changes and while the bug is fixed', async () => {
+    setWindowWidth(90);
+    const user = userEvent.setup();
+    const { container } = render(<BugHuntHere store={scoringStore()} />);
+    goTo(levelHref(level.id));
+    const code = () => required(container.querySelector<HTMLElement>('.code-file'), 'the code');
+    const inspected = { name: 'Inspected: total when returned' };
+    await user.click(screen.getByRole('button', { name: /^Inspect total when returned/ }));
+    const line = screen.getByRole('button', { name: /^Line 5:/ });
+    line.focus();
+
+    act(() => setWindowWidth(60));
+    expect(within(code()).getByRole('group', inspected)).toBeInTheDocument();
+    expect(line).toHaveFocus();
+    const stillClosed = within(openInspectMenu()).getAllByRole('button');
+    expect(stillClosed).toHaveLength(level.probes.length - 1);
+    expect(screen.getByText('90')).toBeInTheDocument();
+
+    await guessLine(
+      user,
+      screen.getByRole('button', { name: new RegExp(`^Line ${level.fault.line}:`) }),
+    );
+    const values = screen.getByRole('region', { name: 'Values from the run' });
+    expect(within(values).getByRole('group', inspected)).toBeInTheDocument();
+    expect(screen.getAllByRole('group', inspected)).toHaveLength(1);
+    // The list comes after the code here, because the desk has no room for it.
+    expect(code().compareDocumentPosition(values) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expectNoAxeViolations(container);
+
+    act(() => setWindowWidth(90));
+    expect(screen.getAllByRole('group', inspected)).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: new RegExp(escape(correctFix.summary)) }));
+    expect(screen.getByRole('heading', { name: 'Solved, 90/100' })).toBeInTheDocument();
   });
 
   it('plays a Level from bug report to share card', async () => {
@@ -94,7 +226,9 @@ describe('Bug Hunt', () => {
     expect(screen.getByRole('heading', { name: level.title })).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
-    await user.click(screen.getByRole('button', { name: /Inspect: total when returned/ }));
+    await user.click(
+      within(openInspectMenu()).getByRole('button', { name: /Inspect total when returned/ }),
+    );
     expect(
       within(screen.getByRole('group', { name: /total when returned/ })).getByText('0'),
     ).toBeInTheDocument();
@@ -220,7 +354,9 @@ describe('Bug Hunt', () => {
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
     expect(screen.getByText('Practice, not scored')).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Inspect: total when returned/ }));
+    await user.click(
+      within(openInspectMenu()).getByRole('button', { name: /Inspect total when returned/ }),
+    );
     expect(screen.getByText(/^Value shown\. Steps count/)).toBeInTheDocument();
     await guessLine(user, screen.getByRole('button', { name: /^Line 5:/ }));
     await guessLine(
@@ -270,7 +406,9 @@ describe('Bug Hunt', () => {
     expect(screen.getByRole('radio', { name: 'For a score' })).toBeChecked();
     await expectNoAxeViolations(container);
 
-    await userEvent.click(screen.getByRole('button', { name: /Inspect: total when returned/ }));
+    await userEvent.click(
+      within(openInspectMenu()).getByRole('button', { name: /Inspect total when returned/ }),
+    );
     chooseElsewhere(store, false);
     expect(screen.getByText(/^Score if you solve it now/)).toBeInTheDocument();
   });
