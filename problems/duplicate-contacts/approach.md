@@ -10,10 +10,10 @@ The algorithm goes through the contacts once. For each contact, it does the foll
 
 The normalized address is only used for the comparison. The contacts in the result still have the address that was entered.
 
-| Email address        | Normalized        | Result   |
-| -------------------- | ----------------- | -------- |
-| `'ana@example.com'`  | `ana@example.com` | kept     |
-| `'Ana@Example.com '` | `ana@example.com` | left out |
+| Contact | Normalized address | Already in the set?   |
+| ------- | ------------------ | --------------------- |
+| Ana     | `ana@example.com`  | no, so it's kept      |
+| Ana M.  | `ana@example.com`  | yes, so it's left out |
 
 **Why it's faster than brute force:** The brute-force solution compares each contact with every contact that was kept before it, which takes O(n²) time if there are no duplicates. With the set, each contact needs only one lookup, so the algorithm takes O(n) time on average. In return, it needs O(n) space for the set.
 
