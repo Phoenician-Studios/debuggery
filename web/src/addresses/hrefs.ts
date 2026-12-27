@@ -53,8 +53,8 @@ export function problemHref(problemId: string): string {
   return addressOf({ screen: 'problem', problemId });
 }
 
-export function lessonHref(lessonId: string): string {
-  return addressOf({ screen: 'lesson', lessonId });
+export function lessonHref(lessonId: string, language?: LanguageId): string {
+  return addressOf({ screen: 'lesson', lessonId, language });
 }
 
 /** With a stage, the page opens at that part of the track. */

@@ -1,3 +1,4 @@
+import type { LanguageId } from '../../web/src/languages/languages.ts';
 import {
   hiddenMark,
   parseLesson,
@@ -5,11 +6,15 @@ import {
   type LessonPart,
   type SourceFile,
 } from '../../web/src/lessons/lesson.ts';
-import type { AnyExample } from './example.ts';
+import type { AnyExample, Example } from './example.ts';
 
-type RunPart = Extract<LessonPart, { output: string }>;
+type RunPart = Exclude<
+  Extract<LessonPart, { output: string }>,
+  { kind: 'example-in-every-language' }
+>;
 
-const isRun = (part: LessonPart): part is RunPart => 'output' in part;
+const isRun = (part: LessonPart): part is RunPart =>
+  'output' in part && part.kind !== 'example-in-every-language';
 
 /** What to call the file with the code that runs a project, so that its language accepts it. */
 const hiddenFiles: Partial<Record<string, string>> = {
@@ -41,7 +46,23 @@ function withFilesFrom(
   return all;
 }
 
-/** The examples of a lesson, in the form that the checkers run. */
+/** One language's version of each example, in a lesson that has them in every language. */
+export function examplesInLanguage(
+  markdown: string,
+  lessonId: string,
+  format: ExampleFormat,
+  language: LanguageId,
+): Example[] {
+  return parseLesson(markdown, format)
+    .filter((part) => part.kind === 'example-in-every-language')
+    .map(({ code, output }, index) => ({
+      name: `${lessonId}-${index + 1}`,
+      code: code[language],
+      output,
+    }));
+}
+
+/** The examples of a lesson in its track's language, in the form that the checkers run. */
 export function examplesIn(
   markdown: string,
   lessonId: string,

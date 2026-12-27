@@ -213,7 +213,7 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
     case 'track':
       return <LearnSection store={store} track={route.track} stage={route.stage} />;
     case 'lesson':
-      return <LessonSection lessonId={route.lessonId} store={store} />;
+      return <LessonSection lessonId={route.lessonId} language={route.language} store={store} />;
     case 'topics':
     case 'topic':
       return <DsaSection route={route} store={store} />;
