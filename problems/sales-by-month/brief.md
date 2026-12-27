@@ -1,9 +1,9 @@
-A report page gets its data as one long list, with a line for every sale. The table on the screen needs a row for each product and a column for each month. Write `salesTable`, which turns one into the other.
+A report gets its data as one long list with an entry for every sale. The table on the page needs a row for each product and a column for each month. Implement `salesTable`, which turns the list into that table.
 
-- `months` holds every month that has at least one sale, earliest first.
-- There's one row for each product, in the order in which the products first appear.
-- `amounts` has one number for each of the `months`, with 0 where the product sold nothing.
-- A product can have several sales in one month. Add them up.
+- **Input:** `sales`, each with a `product`, a `month` such as `2027-01`, and an amount in `cents`.
+- **Output:** an object with `months` and `rows`.
+- `months` holds every month with at least one sale, the earliest first.
+- `rows` has one entry for each product, in the order the products first appear. Its `amounts` has a number for each of the `months`: the sum of the product's sales in that month, or 0 if there were none.
 
 ```ts
 salesTable([
@@ -18,3 +18,5 @@ salesTable([
 //   ],
 // }
 ```
+
+**Constraints:** There are up to 10,000 sales. The name of a product can be any string.

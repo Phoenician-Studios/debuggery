@@ -10,7 +10,7 @@
   "terms": ["deep equal", "isEqual"],
   "hints": [
     "`===` on two objects asks whether they're the same object. You want to know whether they say the same.",
-    "Two groups are the same when every key has the same value on both sides. Checking a value inside a group is the same job again.",
+    "Two objects are the same when every key has the same value on both sides. Checking a value inside an object is the same job again.",
     "Which keys do you go through? If you only take those of one side, you miss what was added or removed on the other."
   ],
   "testHints": {
@@ -38,7 +38,7 @@
     },
     {
       "id": "forgets-about-null",
-      "why": "`typeof null` is 'object' too, so a missing value is taken for a group and the check crashes"
+      "why": "`typeof null` is 'object' too, so a missing value is taken for an object and the check crashes"
     }
   ]
 }

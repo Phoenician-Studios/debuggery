@@ -1,10 +1,28 @@
-Get the simple cases out of the way first. If the two are identical, nothing has changed. If one of them isn't an object, or they're different kinds of thing, something has. What's left is two lists, two dates or two plain objects.
+This problem is a version of **JSON Deep Equal**, a common interview question, with dates added.
 
-Dates need their own line, because everything they know is hidden: `Object.keys(new Date())` is empty, so all dates look alike to code that goes by keys.
+The optimal solution uses **recursion** to check for **deep equality**. Deep equality compares two values by their contents, nested ones included, and not by whether they're the same object. Recursion is a technique in which a function calls itself to solve a smaller part of the same problem. In this solution, the smaller parts are the values inside an object or a list.
 
-For the rest, take the keys of both sides and compare each value with the same function. A missing key reads as `undefined`, which is just what the brief wants. The one exception is a key such as `toString`, which every object inherits, so the solution asks `Object.hasOwn` first. Lists work too, since their keys are 0, 1, 2 and so on.
+To compare two values, the function does the following:
 
-`JSON.stringify(a) !== JSON.stringify(b)` is the quick way, and it's wrong when the keys come in another order. That happens as soon as the server and the form build their objects differently. In a real project you'd use a library such as `fast-deep-equal`, or `isDeepStrictEqual` in Node. Interviewers ask you to write it because it shows how you think about edge cases.
+1. If the values are identical, such as two equal strings or two references to the same object, nothing has changed.
+2. If at least one of them isn't an object, they're different.
+3. If both are dates, compare the moments that they stand for. If only one is a date, they're different.
+4. If only one of them is a list, they're different.
+5. Otherwise, collect the keys of both, and compare the two values for each key with these same steps. If any two are different, something has changed.
+
+Lists don't need a step of their own, because their keys are the positions 0, 1, 2 and so on. That's also why the order matters in a list and not in an object. Step 5 needs the keys of both objects, because each of them can have a key that's missing in the other. The value for a missing key is `undefined`, so it's the same as a key that's set to `undefined`. The solution reads it with `Object.hasOwn`, because every object also inherits some keys, such as `toString`.
+
+This is how the second example is compared:
+
+| Key           | Saved   | Current     | Result            |
+| ------------- | ------- | ----------- | ----------------- |
+| `name`        | `'Zoe'` | `'Zoe'`     | the same          |
+| `tags`        | `['a']` | `[]`        | compare the lists |
+| `0` in `tags` | `'a'`   | `undefined` | different         |
+
+Comparing the results of `JSON.stringify` is shorter, but it isn't correct. The text depends on the order of the keys, so the two objects in the first example would count as different.
+
+**Why it's optimal:** If nothing has changed, every solution has to look at all n values to know that. This one compares each pair of values once and stops at the first difference, so it takes O(n) time.
 
 ### Time and space complexity
 

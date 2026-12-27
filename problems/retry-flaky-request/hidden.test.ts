@@ -2,12 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { retry } from './solution.ts';
 
-/** A request that always fails, and says which try it was. */
+/** A request that always fails, and says which attempt it was. */
 function failingRequest() {
   const startedAt: number[] = [];
   const send = async () => {
     startedAt.push(performance.now());
-    throw new Error(`Try ${startedAt.length} failed`);
+    throw new Error(`Attempt ${startedAt.length} failed`);
   };
   return { send, startedAt };
 }
@@ -18,19 +18,19 @@ test("a request that works the first time isn't sent again", async () => {
   assert.equal(calls, 1);
 });
 
-test('when every try fails, the last error comes through', async () => {
+test('when every attempt fails, the last error comes through', async () => {
   const { send, startedAt } = failingRequest();
-  await assert.rejects(retry(send, { attempts: 3, delayMs: 1 }), /Try 3 failed/);
+  await assert.rejects(retry(send, { attempts: 3, delayMs: 1 }), /Attempt 3 failed/);
   assert.equal(startedAt.length, 3);
 });
 
 test('with one attempt there are no retries', async () => {
   const { send, startedAt } = failingRequest();
-  await assert.rejects(retry(send, { attempts: 1, delayMs: 1 }), /Try 1 failed/);
+  await assert.rejects(retry(send, { attempts: 1, delayMs: 1 }), /Attempt 1 failed/);
   assert.equal(startedAt.length, 1);
 });
 
-test('the wait doubles before each new try', async () => {
+test('the wait doubles before each new attempt', async () => {
   const { send, startedAt } = failingRequest();
   await assert.rejects(retry(send, { attempts: 3, delayMs: 40 }));
   const [first = 0, second = 0, third = 0] = startedAt;
@@ -39,7 +39,7 @@ test('the wait doubles before each new try', async () => {
   assert.ok(third - second >= 75, 'the second wait should be about 80 ms');
 });
 
-test("there's no waiting after the last try", async () => {
+test("there's no waiting after the last attempt", async () => {
   const { send } = failingRequest();
   const startedAt = performance.now();
   await assert.rejects(retry(send, { attempts: 1, delayMs: 400 }));

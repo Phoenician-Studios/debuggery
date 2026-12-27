@@ -1,0 +1,1 @@
+The operator `??=` only evaluates its right side if the variable is `null` or `undefined`, so `setup` runs only if there's no record yet. The record is an object, `{ result: … }`, and an object is never `null`, whatever `setup` returns.

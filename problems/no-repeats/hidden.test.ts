@@ -17,3 +17,11 @@ test('a copy from before the stretch no longer matters', () => {
 test('the longest stretch can be in the middle', () => {
   assert.equal(longestWithoutRepeat(['A', 'A', 'B', 'C', 'D', 'D', 'A']), 4);
 });
+
+test('handles 10,000 songs in half a second', () => {
+  const songs = Array.from({ length: 10_000 }, (_, i) => `Song ${i % 5_000}`);
+  const start = performance.now();
+  assert.equal(longestWithoutRepeat(songs), 5_000);
+  const took = Math.round(performance.now() - start);
+  assert.ok(took < 500, `took ${took} ms`);
+});

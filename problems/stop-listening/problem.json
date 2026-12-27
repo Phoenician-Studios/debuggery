@@ -14,7 +14,7 @@
     "The same function can be added twice. Wrapping each one in an object of its own, `{ listener }`, makes every entry different."
   ],
   "testHints": {
-    "everyone listening hears an announcement, in order": "Keep the listeners in a container that remembers the order they were added.",
+    "everyone listening hears an announcement, in order": "Keep the listeners in a collection that remembers the order they were added.",
     "after stopping, a listener hears nothing more": "`listen` returns a function. What does that function need to remember to remove the right one?",
     "an announcement with nobody listening is fine": "What does your code do with an empty list of listeners?",
     "a listener that stops itself doesn't make the next one miss out": "The list gets shorter while you're walking through it. What could you walk through that stays the same?",

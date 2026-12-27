@@ -1,8 +1,22 @@
-Sorting by start does most of the work. Once the meetings are in order, each one either touches the block you're building or starts a new one, so a single pass is enough.
+This problem is a version of **Merge Intervals**, a common interview question.
 
-The end of a joined block is the later of the two ends. Taking the newer meeting's end looks right until a half-hour call sits inside a three-hour workshop.
+The standard solution sorts the meetings by their start and then merges them in a single pass. **Merging intervals** means replacing intervals that overlap with one that covers them all. Once they're sorted by start, each one only has to be compared with the last merged interval. In this solution, the intervals are the meetings, and the merged intervals are the blocks.
 
-`toSorted` leaves the caller's array alone, and spreading each meeting into a new object means that stretching a block can't change the meeting it started from.
+The algorithm works as follows:
+
+1. Copy the list of meetings, and sort the copy by start.
+2. For each meeting, compare its start with the end of the last block. If the meeting starts later, or if there are no blocks yet, add a copy of the meeting as a new block.
+3. Otherwise, the meeting overlaps with the last block or touches it. Set the end of the block to the later of the two ends.
+
+Step 3 needs the later end, because a meeting can lie completely inside a block. A call from 560 to 590 can't shorten a block that goes from 540 to 720. The copies keep the original meetings unchanged when the end of a block moves.
+
+| Meeting | Compared with | Blocks           |
+| ------- | ------------- | ---------------- |
+| 540–615 |               | 540–615          |
+| 600–660 | 540–615       | 540–660          |
+| 780–810 | 540–660       | 540–660, 780–810 |
+
+**Why it's faster than brute force:** The brute-force solution compares every meeting with every other one, and starts over after each merge, because the larger block can overlap with more meetings. That can take O(n³) time in the worst case. Here, the sort takes O(n log n) time and the pass after it O(n), so the algorithm takes O(n log n) time.
 
 ### Time and space complexity
 

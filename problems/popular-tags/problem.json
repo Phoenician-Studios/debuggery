@@ -10,7 +10,7 @@
   "terms": ["top k frequent elements", "frequency count"],
   "hints": [
     "Count first, then sort the counts. They're two separate steps.",
-    "People can type anything as a tag. Which container is safe with a key like `constructor`?",
+    "People can type anything as a tag. Which collection is safe with a key like `constructor`?",
     "A comparator can fall back to a second rule when the first one is a tie: `b.count - a.count || ...`"
   ],
   "testHints": {
@@ -25,7 +25,7 @@
   "nearMisses": [
     {
       "id": "counts-in-an-object",
-      "why": "a plain object already has a `constructor`, so that tag's count starts out wrong"
+      "why": "a plain object inherits a `constructor`, so that tag's count starts out wrong"
     },
     {
       "id": "leaves-ties-alone",

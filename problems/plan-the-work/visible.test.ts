@@ -11,7 +11,7 @@ test('puts each task after the one it waits for', () => {
   assert.deepEqual(order, ['buy tape', 'pack boxes', 'load van']);
 });
 
-test('refuses two tasks that wait for each other', () => {
+test('throws if two tasks wait for each other', () => {
   const tasks = [
     { name: 'clean', after: ['paint'] },
     { name: 'paint', after: ['clean'] },

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readForecast } from './solution.ts';
 
-test('0 degrees is a fine temperature', () => {
+test('0 degrees is a valid temperature', () => {
   const forecast = { city: 'Oslo', days: [{ date: '2027-01-01', high: 0, rain: 0 }] };
   assert.deepEqual(readForecast(forecast), forecast);
 });
@@ -16,13 +16,13 @@ test('rain may be missing, and is a number when it is there', () => {
   });
 });
 
-test("refuses an answer that isn't an object", () => {
+test("throws if the data isn't an object", () => {
   for (const data of [null, undefined, 'oops', []]) {
     assert.throws(() => readForecast(data), { message: 'forecast should be an object' });
   }
 });
 
-test("refuses days that aren't an array, or a day that isn't an object", () => {
+test("throws if days isn't an array, or if a day isn't an object", () => {
   for (const days of [undefined, null, {}, 'Monday']) {
     assert.throws(() => readForecast({ city: 'Porto', days }), {
       message: 'days should be an array',

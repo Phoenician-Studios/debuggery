@@ -1,10 +1,20 @@
-Go through the changes one key at a time. If both sides hold a group, merge the two groups with the same function. Otherwise the change wins.
+The solution is **recursive**, which means that the function calls itself to solve a smaller part of the same problem. In this solution, the smaller part is a group inside the settings, which is merged in the same way as the settings as a whole. This is called a **deep merge**. A shallow merge only looks at the top level, so in the example it would replace the whole `editor` group, and `wrap` would be lost.
 
-`structuredClone` makes a deep copy, so the result shares nothing with the defaults or the changes. Spreading with `...` copies only the top level, and the groups inside would still be the same objects.
+The algorithm works as follows:
 
-The `__proto__` rule matters more than it looks. `JSON.parse` creates a normal key with that name, but `merged['__proto__'] = change` sets the object's prototype. In a version that writes into nested groups directly, it can even add settings to every object in the program. That's called prototype pollution, and it has caused real security holes in widely used merge libraries. Skipping the key at every level closes it.
+1. Create a deep copy of the defaults. A **deep copy** shares nothing with the original, while a **shallow copy** copies only the top level and shares everything below it.
+2. For each key in the changes, look at the new value.
+3. If the new value is a group, and the copy has a group for this key too, merge the two by calling the function again.
+4. Otherwise, replace the value in the copy with a deep copy of the new one. This includes lists and `null`.
 
-Every group in the changes goes through `mergeSettings`, even when the defaults have nothing under that key. That way the check covers the groups inside it too.
+The copies have to be deep, because the result can't share any groups or lists with the inputs. Otherwise, editing the result later would also change the defaults.
+
+| Key                    | New value | Result               |
+| ---------------------- | --------- | -------------------- |
+| `theme`                | none      | stays `'light'`      |
+| `editor`               | a group   | merge the two groups |
+| `fontSize` in `editor` | 18        | becomes 18           |
+| `wrap` in `editor`     | none      | stays `true`         |
 
 ### Time and space complexity
 

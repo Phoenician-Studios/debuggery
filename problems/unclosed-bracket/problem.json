@@ -5,7 +5,7 @@
   "concepts": ["stacks"],
   "pattern": {
     "name": "Stack",
-    "definition": "A collection where the last item added is the first one removed. Interviewers call this problem \"valid parentheses\"."
+    "definition": "A collection where the last item added is the first one removed, known as LIFO (last in, first out). This is a version of the interview problem \"valid parentheses\"."
   },
   "terms": ["valid parentheses", "balanced brackets"],
   "hints": [
@@ -25,7 +25,7 @@
   "nearMisses": [
     {
       "id": "counts-only",
-      "why": "counting openers and closers accepts `([)]`"
+      "why": "counting opening and closing brackets accepts `([)]`"
     },
     {
       "id": "reports-the-latest",

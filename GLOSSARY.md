@@ -184,6 +184,12 @@ Ordinary software terms where the site once used two words for one thing, or whe
 
 **Response**: what a server sends back for a request. It _responds with_ or _returns_ a status. This is the word in the HTTP standard. People, interviewers and database queries have answers. _Avoid:_ answer, reply.
 
+**Result**: what a function returns, or what a promise is fulfilled with. A request gets a response, and a call gets a result. _Avoid:_ answer.
+
+**Throw and reject**: a function throws an error, and a promise rejects with one. An `async` function that throws returns a promise that rejects. _Avoid:_ refuse, for either of them.
+
+**Attempt and retry**: an attempt is one call, the first one included. A retry is an attempt that follows a failed one, so three attempts are at most two retries.
+
 **URL**: where something is on the web. _Avoid:_ address. That's fine for the browser's address bar, email and IP addresses.
 
 **Re-render**: React rendering a component again, because its state, its parent or a context changed. React's documentation uses it as a noun and a verb. _Avoid:_ render again, redraw.
@@ -194,10 +200,18 @@ Ordinary software terms where the site once used two words for one thing, or whe
 
 **Dead-letter queue**: where a message goes after it has failed too many times. With the hyphen, as AWS and Azure write it.
 
-**Cursor-based pagination**: asking for the items after the last one that was seen, instead of skipping a number of them (offset pagination). _Avoid:_ cursor pagination, infinite scroll (that's what the screen does).
+**Cursor-based pagination**: loading a list in pages, where the server returns a marker with each page, the cursor, and the client sends it back to get the next one. With keyset pagination, the cursor holds the sort values of the last item. With offset pagination, the client says how many items to skip. _Avoid:_ cursor pagination, infinite scroll (that's what the screen does).
 
 **Stub, fake, mock and spy**: the kinds of test double. A stub returns fixed values, a fake works in a simple way, and a mock is checked for how it was called. A spy records its calls while the real function still runs. Mockito says mock for a stub as well, so make clear which one is meant.
 
 **Back-of-the-envelope estimation**: working out rough numbers for load and storage before choosing a design. The Design step is called rough numbers. _Avoid:_ capacity estimation, except as another name to search for.
 
 **Hash map**: the data structure that finds a value by its key. A lesson on a language or a database may use that one's own name, such as `HashMap`, `dict` or hash join. Say once that it's also called a hash table.
+
+**Evict and invalidate**: a cache evicts an entry to make room for another. It invalidates one because the original has changed. _Avoid:_ drop, push out.
+
+**Brute force**: solving a problem by trying every possibility. It's what an optimal solution gets compared with. _Avoid:_ direct solution, naive solution.
+
+**Cycle**: a path through a graph that ends where it began. A brief can say that tasks wait for each other in a circle, and what comes after solving says cycle. _Avoid:_ loop, which is a statement in code.
+
+**Sliding window**: a technique that keeps a contiguous range of a sequence and moves it along, adding elements at the end and removing them from the start. The window is the range. _Avoid:_ sliding window algorithm, since many algorithms use the technique.

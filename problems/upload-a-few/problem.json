@@ -5,7 +5,7 @@
   "concepts": ["async"],
   "pattern": {
     "name": "Worker pool",
-    "definition": "A fixed number of workers that each take the next task when they finish one, so no more than that many run at once. These workers are async functions, not threads."
+    "definition": "A fixed number of workers that each take the next task when they finish one, so no more than that many run at once. In JavaScript, the workers are async functions, not threads."
   },
   "terms": ["concurrency limit", "semaphore"],
   "hints": [

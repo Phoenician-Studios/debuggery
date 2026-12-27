@@ -178,13 +178,13 @@ it('opens a Problem with its starter code, and then the way this player left it'
   saveSolved(window.localStorage, 'connect-once');
   saveBriefWidth(window.localStorage, 30);
   await arriveAt('/problems/connect-once');
-  const statement = screen.getByText(/ask for the database connection/);
+  const statement = screen.getByText(/need the database connection/);
   expect(screen.getByRole('group', { name: 'Your code' })).toHaveTextContent('Not written yet');
   expect(screen.queryByRole('heading', { name: 'Solved' })).not.toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Run the tests' })).not.toBeInTheDocument();
 
   expect(await open('/problems/connect-once')).toEqual([]);
-  expect(screen.getByText(/ask for the database connection/)).toBe(statement);
+  expect(screen.getByText(/need the database connection/)).toBe(statement);
   expect(await screen.findByRole('textbox', { name: 'Your code' })).toHaveTextContent(
     'export const once = 1;',
   );

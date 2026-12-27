@@ -1,12 +1,31 @@
-Data from outside is `unknown`, whatever the documentation says. Writing `data as Forecast` makes TypeScript happy and checks nothing. The mistake then shows up later, somewhere on the page, as `NaN` or "Cannot read properties of undefined".
+The function has to guarantee that the value it returns really is a `Forecast`, and that the error for any other data says which field is wrong.
 
-Each check narrows the type a little further, and by the end TypeScript agrees that it's a `Forecast` without a single `as`. If you find yourself reaching for one, a check is missing.
+The solution uses **input validation**, which checks whether data meets a program's requirements before the program uses it. A **type assertion** such as `data as Forecast` can't replace it. An assertion tells the compiler which type a value has, and nothing is checked at run time. Wrong data would then cause an error later, in code that has nothing to do with it.
 
-Compare with `typeof`, and don't ask whether a value is truthy. A high of 0 degrees is an ordinary winter day.
+The checks go from the outside to the inside, because a field can only be read once it's certain that the value around it is an object:
 
-An error that names the place saves an hour of searching. "Something is wrong" would be true as well.
+1. Check that the data is an object.
+2. Check that `city` is a string and that `days` is an array.
+3. For each day, check that it's an object, that `date` is a string and that `high` is a number.
+4. If a day has a value for `rain`, check that it's a number.
+5. Return a new object that only contains the checked fields.
 
-In a project you'd describe the shape with a library such as Zod, which writes these checks and the type for you. After doing one by hand, you'll know what it does.
+The first check that fails throws an error with the path of the field, such as `days[0].high`, and the type that it should have. This is how the second example is checked:
+
+| Path           | Should be | Result                               |
+| -------------- | --------- | ------------------------------------ |
+| `forecast`     | an object | correct                              |
+| `city`         | a string  | correct                              |
+| `days`         | an array  | correct                              |
+| `days[0]`      | an object | correct                              |
+| `days[0].date` | a string  | correct                              |
+| `days[0].high` | a number  | it's a string, so an error is thrown |
+
+TypeScript works out a more specific type for a value from each of these checks, which is called **narrowing**. The new object in step 5 therefore has the type `Forecast` without an assertion.
+
+The checks use `typeof`, and not whether a value is truthy, because a high of 0 degrees is valid. For `null` and for arrays, `typeof` returns `'object'` too, so the check for an object has to exclude both.
+
+In production, a library such as Zod usually does this work. It checks data against a **schema**, a description of the fields and types that the data must have, and TypeScript derives the type from the same schema.
 
 ### A follow-up question
 
@@ -15,8 +34,8 @@ Answer out loud before you open the points: **where in an app would you run this
 <details>
 <summary>What a good answer covers</summary>
 
-- **Where:** Once, at the edge of the app, right where the answer comes in. The code behind it can then rely on the type and doesn't check again.
-- **When it fails:** Log which field was wrong, so that you notice when the other company changes something. Show the last good forecast or a message. Trying again rarely helps, because the next answer has the same shape.
+- **Where:** Once, at the edge of the app, right where the response comes in. The code behind it can then rely on the type and doesn't check again.
+- **When it fails:** Log which field was wrong, so that you notice when the other company changes something. Show the last good forecast or a message. Trying again rarely helps, because the next response has the same shape.
 - **All or nothing:** This version rejects the whole forecast because of one bad day. Leaving out that day keeps the page working, but then somebody has to be told that a day is missing. Either can be right.
 - **What shouldn't fail:** A field you don't know. The other company can then add one without breaking your page.
 

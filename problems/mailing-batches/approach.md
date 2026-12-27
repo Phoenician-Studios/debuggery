@@ -1,6 +1,21 @@
-Step through the list `size` items at a time and `slice` out each batch. `slice` stops at the end of the array by itself, so the smaller last batch needs no special case.
+This problem is a version of **Chunk Array**, a common interview question.
 
-Two choices are worth saying out loud in an interview. `slice` copies, while `splice` would remove the items from the caller's array. And checking `size` first matters because a size of 0 would loop forever.
+The optimal solution uses **chunking**, which means splitting a sequence into consecutive parts of a fixed size, where the last part can be smaller. In this solution, each part is one batch of the mailing.
+
+The algorithm works as follows:
+
+1. If the batch size isn't a whole number of 1 or more, throw an error.
+2. Set the current position to the start of the list.
+3. While the position is inside the list, copy the items from there into a new batch, until the batch is full or the list ends. Then move the position forward by the batch size.
+
+Without step 1, a size of 0 would cause an endless loop, because the position would never move. Apart from the batches, the algorithm only stores the current position, and it doesn't change the original list.
+
+| Position | Batch   |
+| -------- | ------- |
+| 0        | ana, bo |
+| 2        | cy      |
+
+**Why it's optimal:** Every item has to be copied into a batch, so no solution can be faster than linear. This one copies each of the n items exactly once, so it takes O(n) time.
 
 ### Time and space complexity
 

@@ -7,6 +7,6 @@ test('finds the first one after a moment in between', () => {
   assert.equal(nextDeparture([15, 30, 45, 60], 0), 15);
 });
 
-test('returns undefined when nothing leaves any more', () => {
+test('returns undefined when no departure is left', () => {
   assert.equal(nextDeparture([15, 30, 45, 60], 61), undefined);
 });

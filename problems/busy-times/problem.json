@@ -5,7 +5,7 @@
   "concepts": ["sorting", "references"],
   "pattern": {
     "name": "Merging intervals",
-    "definition": "Sorting ranges by their start and joining each one with the previous range if they overlap."
+    "definition": "Replacing ranges that overlap with one that covers them all. Once they're sorted by start, each one only has to be compared with the last merged range."
   },
   "terms": ["merge intervals", "overlapping intervals"],
   "hints": [

@@ -5,7 +5,7 @@
   "concepts": ["maps-and-sets", "arrays"],
   "pattern": {
     "name": "Pivot table",
-    "definition": "A table that turns the values of one column into columns of their own and sums up the rows behind each cell."
+    "definition": "A table that turns the values of one column into columns of their own and combines the rows behind each cell into one value, such as their sum."
   },
   "terms": ["pivot", "group by"],
   "hints": [
@@ -36,7 +36,7 @@
     },
     {
       "id": "trips-over-a-name",
-      "why": "a plain object already has something called `constructor`"
+      "why": "a plain object inherits a property called `constructor`"
     }
   ]
 }

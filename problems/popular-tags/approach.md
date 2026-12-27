@@ -1,6 +1,22 @@
-Count with a `Map`, then sort the entries by count and break ties by name.
+This problem is a version of **Top K Frequent Words**, a common interview question, with tags instead of words.
 
-The Map is what makes "any text" safe. A plain object inherits things like `constructor` and `toString`, so `counts['constructor']` finds a function before you've counted anything, and adding 1 to it makes nonsense.
+The solution counts the tags with a **map**, and then sorts them by their counts. A map stores values under unique keys. With a hash table behind it, finding a key takes O(1) time on average. In this solution, the keys are the tags, and the values are their counts.
+
+The algorithm works as follows:
+
+1. For each tag in the list, add 1 to its count in the map. A tag that isn't in the map yet starts at 0.
+2. Sort the different tags by their counts, the highest first. If two counts are equal, sort those tags alphabetically.
+3. Return the first tags, up to the limit.
+
+The limit has to come last, because the position of a tag is only known after the sort. In the example, `node` comes before `git` in the list, but after it in the sorted order.
+
+| Tag  | Count | In the result      |
+| ---- | ----- | ------------------ |
+| css  | 2     | yes                |
+| git  | 1     | yes                |
+| node | 1     | no, the limit is 2 |
+
+**Why it's faster than brute force:** The brute-force solution goes through the whole list once for every different tag to count it. For n tags, u of them different, that takes O(n × u) time. The map counts all the tags in a single pass, so the algorithm takes O(n + u log u) time on average, including the sort. If the limit is much smaller than u, a heap can replace the sort, as the follow-up question below shows.
 
 ### Time and space complexity
 
