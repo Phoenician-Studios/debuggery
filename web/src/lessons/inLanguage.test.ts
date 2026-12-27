@@ -31,11 +31,10 @@ describe('lessonIn', () => {
 });
 
 describe('inReadersLanguage', () => {
-  it('goes to the reader’s language where a lesson has it, and keeps the others', () => {
-    const lessons = [lesson('variables'), lesson('closures')];
-    expect(inReadersLanguage(lessons, 'java').map(({ id }) => id)).toEqual([
-      'java-variables',
-      'closures',
-    ]);
+  it.each([
+    ['goes to the reader’s language when a lesson has it', 'variables', 'java-variables'],
+    ['keeps a lesson about one language', 'closures', 'closures'],
+  ])('%s', (_, id, expected) => {
+    expect(inReadersLanguage(lesson(id), 'java').id).toBe(expected);
   });
 });

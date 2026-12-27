@@ -25,10 +25,7 @@ export function lessonIn(lesson: LessonSpec, language: LanguageId): LessonSpec |
   return [lesson, ...inOtherLanguages(lesson)].find(({ track }) => languageOf(track) === language);
 }
 
-/** Lessons to link to, each in the reader's language if it has that one. */
-export function inReadersLanguage(
-  lessons: readonly LessonSpec[],
-  language: LanguageId,
-): LessonSpec[] {
-  return lessons.map((lesson) => lessonIn(lesson, language) ?? lesson);
+/** The lesson to link to: the one in the reader's language, or this one if it doesn't have that. */
+export function inReadersLanguage(lesson: LessonSpec, language: LanguageId): LessonSpec {
+  return lessonIn(lesson, language) ?? lesson;
 }

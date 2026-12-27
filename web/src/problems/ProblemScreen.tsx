@@ -174,10 +174,9 @@ export function ProblemScreen({
           finished="That was the last one. You’ve solved every problem."
         >
           <LessonLinks
-            lessonIds={inReadersLanguage(
-              lessonsBehind(problem, lessonsIn('javascript')),
-              language,
-            ).map(({ id }) => id)}
+            lessonIds={lessonsBehind(problem, lessonsIn('javascript')).map(
+              (lesson) => inReadersLanguage(lesson, language).id,
+            )}
             store={store}
           />
           <SaveInvitation store={store} currentId={`problem:${problem.id}`} />
@@ -201,11 +200,11 @@ function VisibleTests({ code }: { code: string }) {
 }
 
 function LessonsBefore({ problem, language }: { problem: Problem; language: LanguageId }) {
-  const lessons = inReadersLanguage(lessonsBefore(problem, lessonsIn('javascript')), language);
+  const lessons = lessonsBefore(problem, lessonsIn('javascript'));
   if (lessons.length === 0) return null;
   return (
     <p>
-      New to this? Read <LessonNames lessons={lessons} />.
+      New to this? Read <LessonNames lessons={lessons} language={language} />.
     </p>
   );
 }
