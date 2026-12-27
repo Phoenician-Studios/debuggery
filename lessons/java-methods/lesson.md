@@ -1,8 +1,4 @@
-> A **method** is a named block of code that belongs to a class. It takes values called **parameters**, and it returns a value of the type that it declares, or nothing if that type is `void`.
-
-A good method lets the reader skip its details. When you come across `withTip(4000, 15)`, the name tells you what happens, and you only open the method if you need to know how. It also gives a rule a single home, so when the rule changes, you change one place.
-
-This one adds a tip to the bill in a restaurant. The amounts are in cents:
+## calling
 
 ```java
 int withTip(int bill, int percent) {
@@ -18,35 +14,35 @@ void main() {
 4600
 ```
 
-The names in the declaration, `bill` and `percent`, are the parameters. The values that you pass, 4000 and 15, are the **arguments**. The method's name and its parameter types together are its **signature**, and no two methods in a class can have the same one.
+In Java, every function belongs to a class and is called a **method**. The type before the name is what the method returns, and `void` means that it returns nothing.
 
-## Overloading
+The method's name and its parameter types together are its **signature**. No two methods in a class can have the same one.
 
-Two methods in a class can share a name if their parameters differ. That's called **overloading**, and the compiler picks one of them by looking at the arguments.
-
-Java has no default values for parameters, so overloading is how you make one optional. The shorter version calls the longer one and fills in the missing value, which keeps the actual work in a single place:
+## optional
 
 ```java
-String greet(String name) {
-    return greet(name, "Hello");
+int withTip(int bill) {
+    return withTip(bill, 10);
 }
 
-String greet(String name, String greeting) {
-    return greeting + ", " + name;
+int withTip(int bill, int percent) {
+    return bill + bill * percent / 100;
 }
 
 void main() {
-    IO.println(greet("Ana"));
-    IO.println(greet("Ana", "Welcome back"));
+    IO.println(withTip(4000));
+    IO.println(withTip(4000, 15));
 }
 ```
 
 ```output
-Hello, Ana
-Welcome back, Ana
+4400
+4600
 ```
 
-If a method should accept any number of arguments, put three dots after the last type. This is called **varargs**, and inside the method the arguments arrive as an array. In this example, a table in a restaurant can order as many dishes as it likes:
+Java has no default values for parameters, so you write a second method with the same name. That's called **overloading**, and the compiler picks one of them by looking at the arguments. The shorter version calls the longer one and fills in the missing value, which keeps the actual work in a single place.
+
+## many
 
 ```java
 String order(int table, String... dishes) {
@@ -62,18 +58,15 @@ void main() {
 Table 4: soup and bread
 ```
 
-## Java passes everything by value
+Three dots after the last type are called **varargs**. Inside the method, the arguments arrive as an array.
 
-When you call a method, each parameter receives a copy of the argument. For a primitive, that's a copy of the number. For an object, it's a copy of the reference, and both references lead to the same object. So a method can change the object that you gave it, but it can't make your variable refer to another one.
-
-This method tries three changes, so that you can see which of them reach the caller:
+## changing
 
 ```java
 void change(int count, List<String> names) {
     count = 99;
     names.add("Bo");
-    names = new ArrayList<>();
-    names.add("Cy");
+    names = new ArrayList<>(List.of("Cy"));
 }
 
 void main() {
@@ -88,17 +81,13 @@ void main() {
 1 [Ana, Bo]
 ```
 
-- `count = 99` changed only the method's own copy, so the caller still has 1.
-- `names.add("Bo")` changed the list that both sides refer to, so the caller sees Bo.
-- `names = new ArrayList<>()` made the method's own copy refer to a new list. Cy went into that one, and the caller never sees it.
+## passing
 
-This is a popular interview question, and "objects are passed by reference" is the wrong answer. If it were true, the caller's list would have been replaced. It matters in daily work too: when you pass a list to a method, that method can change it, so say so in its name or its documentation, or don't do it.
+Java passes every argument **by value**. For a primitive, the method gets a copy of the number. For an object, it gets a copy of the reference, and both references lead to the same object.
 
-## Passing a method to a method
+"Objects are passed by reference" is therefore the wrong answer in an interview. If it were true, the caller's list would have been replaced.
 
-Sometimes the part that varies isn't a value but a piece of behavior: how to sort, which items to keep, what to do when a button is pressed. You can pass such a piece of code as a **lambda**. The parameter's type has to be a **functional interface**, which is an interface with exactly one abstract method, and the lambda supplies that method.
-
-Here, `twice` applies whatever change it's given two times:
+## values
 
 ```java
 String twice(String text, UnaryOperator<String> change) {
@@ -116,46 +105,38 @@ hey!!
 oak
 ```
 
+`text -> text + "!"` is a **lambda**, a short function without a name. The parameter that receives one has to have a **functional interface** as its type, which is an interface with exactly one abstract method. The lambda supplies that method, and `twice` calls it with `apply`.
+
 `String::strip` is a **method reference**, a shorter way to write `text -> text.strip()`. [Streams](/lessons/java-streams) are built on this idea.
 
-## static
-
-An ordinary method, also called an instance method, works on one object and can use its fields. A `static` method belongs to the class itself. It isn't called on an object, so there's no `this`, and it can't use an instance field unless it's given an object.
-
-In this example, `kilometers` needs the length of a particular route, so it's an instance method. `toKilometers` works for any distance, so it can be static:
+## outside
 
 ```java
-class Route {
-    static final double KM_PER_MILE = 1.609344;
-    final double miles;
+int discount = 10;
 
-    Route(double miles) {
-        this.miles = miles;
-    }
-
-    double kilometers() {
-        return toKilometers(miles);
-    }
-
-    static double toKilometers(double miles) {
-        return miles * KM_PER_MILE;
-    }
+int price(int cents) {
+    return cents - cents * discount / 100;
 }
 
 void main() {
-    IO.println(new Route(50).kilometers());
-    IO.println(Route.toKilometers(10));
+    IO.println(price(1000));
+    discount = 50;
+    IO.println(price(1000));
 }
 ```
 
 ```output
-80.4672
-16.09344
+900
+500
 ```
 
-Make a method static when it needs nothing from the object. That doesn't promise that the result depends only on the arguments, because a static method can still use static fields. `KM_PER_MILE` is harmless, since it never changes. Be careful with static fields that do. There's only one of each, shared by the whole program and all of its threads, so one test or one request can affect another.
+## scope
 
-## Explain it
+A variable that's declared outside the methods is a **field**, and every method of the class can use it. The lesson on [classes and objects](/lessons/java-classes) shows how to keep other code from changing it.
+
+A lambda can also use the local variables around it, but only if nobody assigns them again. Such a variable is **effectively final**, and the compiler checks that. So a lambda can't be surprised by a new value, although it can still see changes inside an object.
+
+## explaining
 
 Answer out loud before you open the points: **does Java pass objects by reference?**
 
