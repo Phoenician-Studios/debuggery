@@ -1,7 +1,7 @@
 import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { loadIsScored, saveIsScored, scoredChoiceKey } from '../bug-hunt/scoredChoice.ts';
-import { findLanguage, languageIds } from '../dsa/languages.ts';
-import { languageKey, readSavedLanguage, saveLanguage } from '../dsa/savedLanguage.ts';
+import { findLanguage, languageIds } from '../languages/languages.ts';
+import { languageKey, readSavedLanguage, saveLanguage } from '../languages/savedLanguage.ts';
 import { depthKey, readChosenDepth, saveChosenDepth } from '../learn/chosenDepth.ts';
 import { depths } from '../learn/depth.ts';
 import { depthNames } from '../learn/depthNames.ts';

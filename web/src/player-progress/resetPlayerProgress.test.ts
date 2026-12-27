@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { saveIsScored } from '../bug-hunt/scoredChoice.ts';
-import { saveLanguage } from '../dsa/savedLanguage.ts';
+import { saveLanguage } from '../languages/savedLanguage.ts';
 import { persistTravelLog } from '../galaxy/travelLog.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { saveChosenSubjects } from '../interview-practice/selfMarks.ts';

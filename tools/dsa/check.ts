@@ -3,7 +3,7 @@
  *                         prints something other than what its page shows
  * pnpm dsa:check python   checks only that language
  *
- * It needs the versions the pages promise: see web/src/dsa/languages.ts.
+ * It needs the versions the pages promise: see web/src/languages/languages.ts.
  */
 import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -13,7 +13,7 @@ import {
   languageIds,
   languageIdSchema,
   type LanguageId,
-} from '../../web/src/dsa/languages.ts';
+} from '../../web/src/languages/languages.ts';
 import type { Example } from '../lessons/example.ts';
 import { exec } from '../levels/runners/exec.ts';
 import { checkers, versionCommands } from './checkers.ts';

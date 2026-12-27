@@ -1,6 +1,6 @@
 import { topics } from '../dsa/catalog.ts';
 import { lessonHref, topicHref } from '../addresses/hrefs.ts';
-import type { LanguageId } from '../dsa/languages.ts';
+import type { LanguageId } from '../languages/languages.ts';
 import type { TopicKind } from '../dsa/topic.ts';
 import { lessons } from '../lessons/catalog.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';

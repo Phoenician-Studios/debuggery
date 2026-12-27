@@ -1,6 +1,6 @@
 import { sitePageSchema } from '../../../shared/sitePage.ts';
 import { levelIdOf, publicNameOf } from '../bug-hunt/publicNames.ts';
-import { languageIdSchema, type LanguageId } from '../dsa/languages.ts';
+import { languageIdSchema, type LanguageId } from '../languages/languages.ts';
 import type { SubjectId } from '../dsa/subjects.ts';
 import { trackIdSchema, type TrackId } from '../lessons/trackIds.ts';
 

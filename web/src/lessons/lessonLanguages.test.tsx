@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { currentAddress } from '../addresses/currentAddress.ts';
 import { App } from '../App.tsx';
-import { languageKey } from '../dsa/savedLanguage.ts';
+import { languageKey } from '../languages/savedLanguage.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import type { LessonPart } from './lesson.ts';
 import { loadLessonParts } from './loadLessonParts.ts';

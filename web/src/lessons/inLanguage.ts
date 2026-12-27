@@ -1,4 +1,4 @@
-import type { LanguageId } from '../dsa/languages.ts';
+import type { LanguageId } from '../languages/languages.ts';
 import { lessons } from './catalog.ts';
 import type { LessonSpec } from './lessonSpec.ts';
 import type { TrackId } from './trackIds.ts';
