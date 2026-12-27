@@ -17,7 +17,7 @@ If the second call in the example comes after 100 ms, this is what happens:
 | ------ | ----------------- | ---------------------------------------------------- |
 | 0 ms   | `search('de')`    | expires at 300 ms                                    |
 | 100 ms | `search('debug')` | the first is canceled, the new one expires at 400 ms |
-| 400 ms | the timer expires | `fetchResults('debug')` runs                         |
+| 400 ms | the timer expires | `fetchResults` is called with `'debug'`              |
 
 **How it differs from throttling:** **Throttling** makes sure that a function runs at most once in a given time, however often it's called. A throttled function keeps running while the calls continue, which suits scrolling. A debounced one waits until they stop, which suits a search box.
 
