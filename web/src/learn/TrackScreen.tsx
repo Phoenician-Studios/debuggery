@@ -9,7 +9,7 @@ import {
   topicsHref,
   trackHref,
 } from '../addresses/hrefs.ts';
-import { findLanguage, type LanguageId } from '../dsa/languages.ts';
+import { findLanguage, type LanguageId } from '../languages/languages.ts';
 import { newsFeedSummary } from '../interviews/catalog.ts';
 import { keptPosition } from '../keptPosition.ts';
 import { findLesson, lessonsIn } from '../lessons/catalog.ts';

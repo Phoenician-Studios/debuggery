@@ -1,6 +1,6 @@
 import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import type { LanguageId } from '../../web/src/dsa/languages.ts';
+import type { LanguageId } from '../../web/src/languages/languages.ts';
 import { checkJava } from '../lessons/checkers/java.ts';
 import { checkJavaScript } from '../lessons/checkers/javascript.ts';
 import { difference, type Checker } from '../lessons/example.ts';

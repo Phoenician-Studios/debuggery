@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { languageIds } from '../dsa/languages.ts';
+import { languageIds } from '../languages/languages.ts';
 import { required } from '../test/required.ts';
 import { findLesson, lessons } from './catalog.ts';
 import { lessonIn } from './inLanguage.ts';

@@ -1,9 +1,9 @@
 import { useState, type ComponentType } from 'react';
 import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { Contents } from '../contents/Contents.tsx';
-import { findLanguage, type LanguageId } from '../dsa/languages.ts';
-import { LanguageSwitch } from '../dsa/LanguageSwitch.tsx';
-import { saveLanguage } from '../dsa/savedLanguage.ts';
+import { findLanguage, type LanguageId } from '../languages/languages.ts';
+import { LanguageSwitch } from '../languages/LanguageSwitch.tsx';
+import { saveLanguage } from '../languages/savedLanguage.ts';
 import { ExperimentSlot } from '../experiments/ExperimentSlot.tsx';
 import type { LoadedExperiments } from '../experiments/loadExperiments.ts';
 import { ExplainItAnswer } from '../interview-practice/ExplainItAnswer.tsx';

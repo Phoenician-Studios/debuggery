@@ -1,6 +1,6 @@
 import { lessonHref, topicHref, topicsHref, trackHref } from '../addresses/hrefs.ts';
 import { topics } from '../dsa/catalog.ts';
-import type { LanguageId } from '../dsa/languages.ts';
+import type { LanguageId } from '../languages/languages.ts';
 import type { TopicSubject } from '../dsa/subjects.ts';
 import { byStage } from '../learn/stages.ts';
 import { lessonsIn } from '../lessons/catalog.ts';

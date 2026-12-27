@@ -3,11 +3,11 @@ import { learnHref, topicHref, topicsHref } from '../addresses/hrefs.ts';
 import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { topics } from './catalog.ts';
-import { findLanguage, type LanguageId } from './languages.ts';
-import { LanguageSwitch } from './LanguageSwitch.tsx';
+import { findLanguage, type LanguageId } from '../languages/languages.ts';
+import { LanguageSwitch } from '../languages/LanguageSwitch.tsx';
 import type { TopicSubject } from './subjects.ts';
 import type { TopicKind } from './topic.ts';
-import { useLanguageChoice } from './useLanguageChoice.ts';
+import { useLanguageChoice } from '../languages/useLanguageChoice.ts';
 
 interface TopicsScreenProps {
   subject: TopicSubject;

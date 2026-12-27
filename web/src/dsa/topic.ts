@@ -1,7 +1,7 @@
 import { z } from 'zod/mini';
 import type { ColoredLine } from '../code/coloredLine.ts';
 import type { TextPart } from '../lessons/lesson.ts';
-import type { LanguageId } from './languages.ts';
+import type { LanguageId } from '../languages/languages.ts';
 import { depths } from '../learn/depth.ts';
 import { filledText, positiveInt, slug } from '../schemas.ts';
 
