@@ -25,6 +25,33 @@ describe('TestResults', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('opens the first failing test, and the others when they are selected', async () => {
+    const { container } = render(
+      <TestResults
+        tests={[
+          { name: 'adds', passed: true },
+          { name: 'subtracts', passed: false, message: 'Received: 3' },
+          { name: 'divides', passed: false, message: 'Received: Infinity' },
+        ]}
+        hints={{}}
+      />,
+    );
+    expect(screen.getByText('Received: 3')).toBeVisible();
+    expect(screen.getByText('divides')).toBeVisible();
+    expect(screen.getByText('Received: Infinity')).not.toBeVisible();
+
+    await userEvent.click(screen.getByText('divides'));
+    expect(screen.getByText('Received: Infinity')).toBeVisible();
+    expect(screen.getByText('Received: 3')).toBeVisible();
+    await expectNoAxeViolations(container);
+  });
+
+  it('has nothing to open in a test without a message', () => {
+    render(<TestResults tests={results(['adds'])} hints={{}} />);
+    expect(screen.getByText('Fail')).toBeVisible();
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  });
+
   it.each([
     ['every test passes', results([]), hints],
     ['the failing test has no hint', results(['adds']), {}],
