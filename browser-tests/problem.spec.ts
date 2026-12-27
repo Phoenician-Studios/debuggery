@@ -32,12 +32,11 @@ test('wraps the name of a test under its own start', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(`/problems/${problemId}`);
   await page.getByRole('button', { name: 'Run the tests' }).click();
-  const result = page.getByRole('listitem').filter({ hasText: /^Fail/ }).first();
-  const lineStarts = await result.evaluate((item) => {
+  const verdict = page.locator('.test-results__verdict').first();
+  const lineStarts = await verdict.evaluate((element) => {
     const range = document.createRange();
-    const name = [...item.childNodes].filter(({ nodeType }) => nodeType === Node.TEXT_NODE);
-    range.setStartBefore(name[0] ?? item);
-    range.setEndAfter(name.at(-1) ?? item);
+    range.setStartAfter(element);
+    range.setEndAfter(element.parentElement?.lastChild ?? element);
     return [...range.getClientRects()].filter(({ width }) => width > 10).map(({ left }) => left);
   });
   expect(lineStarts.length).toBeGreaterThan(1);

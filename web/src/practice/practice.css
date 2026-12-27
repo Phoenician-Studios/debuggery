@@ -346,6 +346,39 @@
   color: var(--ink-soft);
 }
 
+/* The whole row opens the message, so it reaches over the li's padding and the verdict's room. */
+.test-results__failure > summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 1rem;
+  align-items: baseline;
+  margin: -0.5rem 0 -0.5rem calc(-1 * var(--verdict));
+  padding: 0.5rem 0.35rem 0.5rem var(--verdict);
+  cursor: pointer;
+}
+
+.test-results__failure > summary:hover {
+  background: var(--panel);
+}
+
+.test-results__failure[open] > summary {
+  margin-bottom: 0;
+}
+
+/* A chevron, which points up while the message is open. */
+.test-results__failure > summary::after {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--ink-soft);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-0.2rem) rotate(45deg);
+  content: '';
+}
+
+.test-results__failure[open] > summary::after {
+  transform: rotate(225deg);
+}
+
 .test-results__hint {
   margin: 0.4rem 0 0;
 }
