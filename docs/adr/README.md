@@ -10,7 +10,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0004](0004-dev-site-and-a-production-branch.md)              | `main` goes to a dev site, and a `production` branch goes to players             | Accepted, `production` branch replaced by 0065   |
 | [0005](0005-player-code-runs-in-the-browser.md)               | Code the player writes runs in their own browser                                 | Accepted                                         |
 | [0006](0006-players-save-progress-with-github.md)             | Players can sign in with GitHub to save their progress                           | Accepted, extended by 0043, 0054 and 0055        |
-| [0007](0007-other-languages-in-lessons-run-in-ci.md)          | Lessons in other languages show code that CI ran                                 | Accepted                                         |
+| [0007](0007-other-languages-in-lessons-run-in-ci.md)          | Lessons in other languages show code that CI ran                                 | Accepted, Problems changed by 0068               |
 | [0008](0008-three-sections-and-pages-that-load-alone.md)      | Three sections, and pages that load alone                                        | Accepted, menu replaced by 0018                  |
 | [0009](0009-codebase-rounds-in-the-workbench.md)              | Codebase rounds live in the Workbench                                            | Proposed                                         |
 | [0010](0010-one-page-per-structure-three-languages.md)        | One page per data structure, with the code in three languages                    | Accepted, addresses changed by 0047              |
@@ -69,3 +69,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0065](0065-main-releases-itself.md)                          | `main` releases itself, and a check runs once for the same files                 | Accepted                                         |
 | [0066](0066-languages-can-share-a-lesson.md)                  | Languages can share a lesson                                                     | Accepted                                         |
 | [0067](0067-an-own-crowd-never-counts.md)                     | A lab can take a crowd of the player's own, which never counts                   | Accepted                                         |
+| [0068](0068-one-language-for-the-whole-site.md)               | One language for the whole site, and solutions in Java and Python                | Accepted                                         |

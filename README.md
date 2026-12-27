@@ -73,6 +73,9 @@ Each Problem lives in `problems/<id>/`:
 | `starter.ts`, `solution.ts`         | The code the player starts from, and one good answer                                                                                       |
 | `visible.test.ts`, `hidden.test.ts` | The tests. The names of Hidden tests are shown, so write them for people                                                                   |
 | `near-misses/<id>.ts`               | Believable wrong answers the tests have to catch                                                                                           |
+| `java/`, `python/`                  | The solution in that language, its tests, and `notes.md` for what's different there                                                        |
+
+The player writes TypeScript, and the solutions in Java and Python are there to compare with ([ADR 0068](docs/adr/0068-one-language-for-the-whole-site.md)). A Problem has both of them or neither, because some are about promises and timers in the browser. Write them the way a good developer in that language would, and give their tests the same names as the TypeScript ones. `pnpm solutions:check` runs them with the same versions of Java and Python as the lessons, or only one language with `pnpm solutions:check java`. `notes.md` can be left out. `approach.md` is shown next to all three solutions, so keep names that only one of them has out of it. `no-repeats` is one of these.
 
 Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`, and an `experiment` block shows that Experiment from `web/src/experiments/` ([ADR 0029](docs/adr/0029-lessons-can-have-experiments.md)). The Lesson's `track` decides the language: `tsx` for React, `java` for Java and Spring Boot, `python` for Python, `sql` for databases, and `ts` for the rest. Link to another Lesson as `/lessons/<id>`, and to any other page with a slash in front, as in `/#/problems`, because `#/...` only works from the home page. A test checks both.
 
@@ -133,6 +136,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Deploy to Cloudflare               | `pnpm run deploy:dev`, `pnpm run deploy:production`             |
 | Record or check every Level        | `pnpm levels:record`, `pnpm levels:check`                       |
 | Check every Problem and Lesson     | `pnpm problems:check`, `pnpm lessons:check`                     |
+| Check solutions in Java and Python | `pnpm solutions:check`                                          |
 | Check every data structure example | `pnpm dsa:check`                                                |
 | Practice a Level in the Workbench  | `pnpm workbench list`, see below                                |
 | Draw the preview picture and icons | `pnpm images:draw`                                              |
@@ -142,7 +146,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 
 `pnpm build` also writes a page for each Lesson at `/lessons/<id>`, for each data structure and algorithm at `/dsa/<id>`, for each topic about Big O at `/big-o/<id>`, for each incident at `/incidents/<id>`, for each code review at `/reviews/<id>`, for each lab at `/labs/<id>`, and for each Problem at `/problems/<id>`, with a sitemap that lists them (`tools/pages/`). Search engines and people without scripts get the text from there, and the app takes over once it has loaded ([ADR 0037](docs/adr/0037-lessons-have-pages-of-their-own.md), [0047](docs/adr/0047-one-module-for-addresses-and-pages-for-topics.md)). `pnpm dev` doesn't write them, so try those pages with `pnpm preview:api`.
 
-The build stops when a page about something to solve gives its answer away. For a Problem that's the name of its pattern, a search term, or anything from the solution, the approach or the hints. `incidentPages.ts`, `reviewPages.ts` and `labPages.ts` list what it is for the others. If a page can't do without a word, such as the name of the function to write, allow it for that address in `tools/pages/neededWords.ts` (ADRs [0048](docs/adr/0048-a-problems-page-starts-with-the-task.md), [0049](docs/adr/0049-incidents-and-code-reviews-have-pages.md) and [0050](docs/adr/0050-labs-have-pages.md)).
+The build stops when a page about something to solve gives its answer away. For a Problem that's the name of its pattern, a search term, or anything from its solutions, the approach or the hints. `incidentPages.ts`, `reviewPages.ts` and `labPages.ts` list what it is for the others. If a page can't do without a word, such as the name of the function to write, allow it for that address in `tools/pages/neededWords.ts` (ADRs [0048](docs/adr/0048-a-problems-page-starts-with-the-task.md), [0049](docs/adr/0049-incidents-and-code-reviews-have-pages.md) and [0050](docs/adr/0050-labs-have-pages.md)).
 
 The other pages are behind `#/`. `web/public/_redirects` leads plain addresses such as `/problems` to them, so add a line there for a new section. Any other address answers 404 with `404.html`, which the same build step writes ([ADR 0046](docs/adr/0046-plain-addresses-and-real-404s.md)).
 
