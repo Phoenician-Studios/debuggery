@@ -16,7 +16,7 @@ import {
   otherLanguages,
   otherSolutionPaths,
   type OtherLanguage,
-} from '../../../web/src/problems/otherLanguages.ts';
+} from '../../../web/src/problems/otherSolution.ts';
 import { versionMistakes } from '../../dsa/versionMistakes.ts';
 import { readProblemSpec } from '../verifyProblem.ts';
 import { runTests, type SolutionFolder } from './runTests.ts';

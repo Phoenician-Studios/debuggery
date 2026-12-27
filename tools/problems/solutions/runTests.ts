@@ -1,6 +1,6 @@
 import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
-import type { OtherLanguage } from '../../../web/src/problems/otherLanguages.ts';
+import type { OtherLanguage } from '../../../web/src/problems/otherSolution.ts';
 import { librariesForTests, printedBy, runJava, testRunner } from '../../lessons/jvm.ts';
 import { exec } from '../../levels/runners/exec.ts';
 

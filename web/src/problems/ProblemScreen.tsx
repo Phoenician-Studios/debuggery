@@ -178,7 +178,7 @@ export function ProblemScreen({
       )}
       <div className="problem__extras">
         <VisibleTests code={problem.visibleTest} />
-        <Solution problem={problem} isSolved={everSolved} />
+        <Solution problem={problem} isSolved={everSolved} store={store} />
       </div>
     </Workspace>
   );

@@ -1,3 +1,4 @@
+import type { ColoredLine } from '../code/coloredLine.ts';
 import type { LanguageId } from '../languages/languages.ts';
 
 /** A language that Problems can have a solution in, although the player can't write it here. */
@@ -10,3 +11,10 @@ export const otherSolutionPaths: Record<OtherLanguage, string> = {
 };
 
 export const otherLanguages = Object.keys(otherSolutionPaths) as OtherLanguage[];
+
+/** A Problem's solution in a language that's only there to read. */
+export interface OtherSolution {
+  colored: readonly ColoredLine[];
+  /** What's different in this language, if there's something to say. */
+  notesHtml?: string;
+}

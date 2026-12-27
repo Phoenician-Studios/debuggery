@@ -1,0 +1,84 @@
+// @vitest-environment jsdom
+import { cleanup, configure, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it } from 'vitest';
+import { inMemoryStore } from '../bug-hunt/progress.ts';
+import type { LanguageId } from '../languages/languages.ts';
+import { readSavedLanguage, saveLanguage } from '../languages/savedLanguage.ts';
+import { expectNoAxeViolations } from '../test/axe.ts';
+import type { LoadOtherSolution } from './loadOtherSolution.ts';
+import ProblemSection from './ProblemSection.tsx';
+import { OtherSolutionCode } from './SolutionCode.tsx';
+// Loads every Problem first, so opening one doesn't wait.
+import '../test/problems.ts';
+
+configure({ asyncUtilTimeout: 5_000 });
+afterEach(cleanup);
+
+function open(problemId: string, language: LanguageId) {
+  const store = inMemoryStore();
+  saveLanguage(store, language);
+  const { container } = render(<ProblemSection problemId={problemId} store={store} />);
+  return { store, container };
+}
+
+const openSolution = () => userEvent.click(screen.getByText(/^Show a solution/));
+const solution = () => screen.findByRole('group', { name: 'Reference solution' });
+const language = (name: string) => screen.getByRole('radio', { name: new RegExp(`^${name}`) });
+
+describe('the solution to a Problem', () => {
+  it('opens in the reader’s language', async () => {
+    const { container } = open('no-repeats', 'java');
+    expect(screen.getByText('Show a solution in TypeScript, Java or Python')).toBeInTheDocument();
+    await openSolution();
+    expect(await solution()).toHaveTextContent('static int longestWithoutRepeat(');
+    expect(language('Java')).toBeChecked();
+    expect(container).toHaveTextContent('returns false when the set already has the song');
+    await expectNoAxeViolations(container);
+  });
+
+  it('changes the language for the whole site, and keeps the focus', async () => {
+    const { store } = open('no-repeats', 'java');
+    await openSolution();
+    await userEvent.click(language('Python'));
+    expect(await solution()).toHaveTextContent('def longest_without_repeat(');
+    expect(language('Python')).toHaveFocus();
+    expect(readSavedLanguage(store)).toBe('python');
+
+    await userEvent.click(language('TypeScript'));
+    expect(await solution()).toHaveTextContent('export function longestWithoutRepeat(');
+  });
+
+  it('says so when there’s only one in TypeScript', async () => {
+    const { container } = open('search-as-you-type', 'python');
+    await openSolution();
+    expect(await solution()).toHaveTextContent('export function debounce');
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    expect(screen.getByText('This problem only has a solution in TypeScript.')).toBeInTheDocument();
+    await expectNoAxeViolations(container);
+  });
+
+  it('doesn’t mention other languages to somebody who reads TypeScript', async () => {
+    open('search-as-you-type', 'typescript');
+    await openSolution();
+    await solution();
+    expect(screen.queryByText(/only has a solution/)).not.toBeInTheDocument();
+  });
+});
+
+describe('a solution on its way', () => {
+  const show = (load: LoadOtherSolution) =>
+    render(<OtherSolutionCode problemId="no-repeats" language="java" load={load} />);
+
+  it('says that it’s loading', () => {
+    show(() => new Promise(() => undefined));
+    expect(screen.getByRole('status')).toHaveTextContent('Loading the Java solution…');
+  });
+
+  it('says what to do when it doesn’t arrive', async () => {
+    const { container } = show(() => Promise.reject(new Error('Offline')));
+    expect(await screen.findByText(/^The Java solution didn’t load\./)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Your code is saved');
+    await expectNoAxeViolations(container);
+  });
+});

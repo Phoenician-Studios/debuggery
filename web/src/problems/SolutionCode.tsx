@@ -1,0 +1,61 @@
+import { useEffect, useState } from 'react';
+import type { ColoredLine } from '../code/coloredLine.ts';
+import { CodeViewer } from '../code/CodeViewer.tsx';
+import { colorCode } from '../editor/colorCode.ts';
+import { findLanguage } from '../languages/languages.ts';
+import { ProseHtml } from '../practice/ProseHtml.tsx';
+import { loadOtherSolution, type LoadOtherSolution } from './loadOtherSolution.ts';
+import type { OtherLanguage, OtherSolution } from './otherSolution.ts';
+
+export function TypeScriptSolution({ code }: { code: string }) {
+  return <ReferenceSolution lines={colorCode(code.trimEnd(), 'typescript')} />;
+}
+
+interface OtherSolutionCodeProps {
+  problemId: string;
+  language: OtherLanguage;
+  /** Only tests need another way. */
+  load?: LoadOtherSolution;
+}
+
+/** The solution in Java or Python, which downloads when it's first shown. Needs a `key` per language. */
+export function OtherSolutionCode({
+  problemId,
+  language,
+  load = loadOtherSolution,
+}: OtherSolutionCodeProps) {
+  const [solution, setSolution] = useState<OtherSolution>();
+  const [isMissing, setIsMissing] = useState(false);
+
+  useEffect(() => {
+    let isCurrent = true;
+    load(problemId, language).then(
+      (arrived) => isCurrent && setSolution(arrived),
+      () => isCurrent && setIsMissing(true),
+    );
+    return () => {
+      isCurrent = false;
+    };
+  }, [problemId, language, load]);
+
+  if (!solution) {
+    const { name } = findLanguage(language);
+    return (
+      <p role="status">
+        {isMissing
+          ? `The ${name} solution didn’t load. Your code is saved, so check your connection and reload the page.`
+          : `Loading the ${name} solution…`}
+      </p>
+    );
+  }
+  return (
+    <>
+      <ReferenceSolution lines={solution.colored} />
+      {solution.notesHtml && <ProseHtml html={solution.notesHtml} />}
+    </>
+  );
+}
+
+function ReferenceSolution({ lines }: { lines: readonly ColoredLine[] }) {
+  return <CodeViewer label="Reference solution" lines={lines} />;
+}
