@@ -86,7 +86,7 @@ export const settingGroups: readonly { title: string; settings: readonly Setting
         key: languageKey,
         name: 'Your language',
         about:
-          'For lessons, data structures and solutions to Problems, where there’s a choice. You can switch on each page too. To solve a Problem, you write your code in TypeScript.',
+          'For lessons, data structures and solutions to Problems, where there’s a choice. You can switch on each page too. To solve a Problem, you write your code in TypeScript, or in SQL where the Problem is about a database.',
         choices: languageIds.map((id) => ({ value: id, name: findLanguage(id).name })),
         read: readSavedLanguage,
         save: saveLanguage,

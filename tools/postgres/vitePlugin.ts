@@ -43,7 +43,8 @@ export function postgresFiles(): Plugin {
       order: 'post',
       handler(_options, bundle) {
         for (const name of Object.keys(bundle)) {
-          if (/(pglite|initdb)-[^/]+\.(wasm|data)$/.test(name)) delete bundle[name];
+          if (/(pglite|initdb)-[^/]+\.(wasm|data)$/.test(name))
+            Reflect.deleteProperty(bundle, name);
         }
       },
     },

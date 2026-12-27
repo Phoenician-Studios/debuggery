@@ -133,8 +133,8 @@ export function ProblemScreen({
         {isSql ? (
           <>
             <strong>Write one query for PostgreSQL, then run the tests.</strong> The first run
-            downloads PostgreSQL to your browser, which is {megabytes} MB. Nothing is scored, so run
-            the tests as often as you like.
+            downloads PostgreSQL to your browser, which is {megabytes}&nbsp;MB. Nothing is scored,
+            so run the tests as often as you like.
           </>
         ) : (
           <>

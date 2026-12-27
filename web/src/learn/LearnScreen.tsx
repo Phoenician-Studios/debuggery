@@ -71,7 +71,8 @@ function ProblemsDoor({ solvedCount }: { solvedCount: number }) {
     <a className="learn__problems" href={problemsHref}>
       <strong>Write the code yourself</strong>
       <span>
-        {problems.length} problems to solve in TypeScript, with tests that tell you how it went.
+        {problems.length} problems to solve in TypeScript or SQL, with tests that tell you how it
+        went.
       </span>
       {solvedCount > 0 && (
         <span className="learn__problems-count">

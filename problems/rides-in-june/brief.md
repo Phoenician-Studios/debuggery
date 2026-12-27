@@ -8,7 +8,9 @@ create table station (
 
 create table ride (
   id int primary key,
-  station_id int not null references station, -- where the ride started
+  -- where the ride started
+  station_id int not null
+    references station,
   started_at timestamptz not null
 );
 ```
