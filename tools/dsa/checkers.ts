@@ -5,12 +5,7 @@ import { checkJava } from '../lessons/checkers/java.ts';
 import { checkJavaScript } from '../lessons/checkers/javascript.ts';
 import { difference, type Checker } from '../lessons/example.ts';
 import { exec } from '../levels/runners/exec.ts';
-
-/**
- * TypeScript 7, which has no compiler API the way 6 did. The site still needs that API to check
- * code in the browser, so the repo has both, and this one goes by another name.
- */
-const latestTsc = join(process.cwd(), 'node_modules/typescript-latest/bin/tsc');
+import { latestTsc } from './latestTsc.ts';
 
 const checkTypeScript: Checker = async (examples, scratchDir) => {
   const mistakes = await checkJavaScript(examples, scratchDir);
@@ -35,11 +30,4 @@ export const checkers: Record<LanguageId, Checker> = {
   typescript: checkTypeScript,
   java: checkJava,
   python: checkPython,
-};
-
-/** Commands that print the version each checker uses. */
-export const versionCommands: Record<LanguageId, [command: string, ...args: string[]]> = {
-  typescript: [process.execPath, latestTsc, '--version'],
-  java: ['java', '--version'],
-  python: ['python3', '--version'],
 };

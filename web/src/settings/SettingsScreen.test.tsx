@@ -52,6 +52,15 @@ describe('the settings', () => {
     }
   });
 
+  it('have one language for the whole site', () => {
+    render(<SettingsScreen store={inMemoryStore()} account={signedOut} />);
+    const language = screen.getByRole('group', { name: 'Your language' });
+    expect(within(language).getAllByRole('radio')).toHaveLength(3);
+    expect(language).toHaveAccessibleDescription(/lessons.*data structures.*Problems/i);
+    expect(language).toHaveAccessibleDescription(/write .* in TypeScript/);
+    expect(screen.queryAllByRole('group', { name: /language/i })).toEqual([language]);
+  });
+
   it('follow a change in another tab', () => {
     const store = inMemoryStore();
     render(<SettingsScreen store={store} account={signedOut} />);

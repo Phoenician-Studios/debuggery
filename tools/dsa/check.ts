@@ -15,10 +15,9 @@ import {
   type LanguageId,
 } from '../../web/src/languages/languages.ts';
 import type { Example } from '../lessons/example.ts';
-import { exec } from '../levels/runners/exec.ts';
-import { checkers, versionCommands } from './checkers.ts';
+import { checkers } from './checkers.ts';
 import { readTopicContent } from './readTopic.ts';
-import { isRelease } from './version.ts';
+import { versionMistakes } from './versionMistakes.ts';
 
 const dsaDir = join(process.cwd(), 'dsa');
 
@@ -34,15 +33,6 @@ function examplesIn(topicId: string, language: LanguageId): Example[] {
       .filter((part) => part.kind === 'example')
       .map(({ code, output }, index) => ({ name: `${topicId}-notes-${index + 1}`, code, output })),
   ];
-}
-
-async function versionMistakes(language: LanguageId): Promise<string[]> {
-  const { name, version } = findLanguage(language);
-  const [command, ...args] = versionCommands[language];
-  const { output } = await exec(command, args, { cwd: process.cwd() });
-  return isRelease(output, version)
-    ? []
-    : [`The pages are written for ${name} ${version}, and this is:\n${output}`];
 }
 
 async function check(language: LanguageId, examples: readonly Example[]): Promise<string[]> {
