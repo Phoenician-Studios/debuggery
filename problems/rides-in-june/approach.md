@@ -5,7 +5,7 @@ The solution uses a **left join**. It returns every row of the first table, toge
 The query does the following:
 
 1. Join each station with its rides in June. The dates are part of the condition after `on`, so they only decide which rides match.
-2. Group the rows by the station's `id`, because two stations can have the same name.
+2. Group the rows by the station's `id`, because two stations can have the same name. The `id` is the primary key, so every group has only one name, and the query can select `station.name` without grouping by it.
 3. Count the rides of each group with `count(ride.id)`, which skips `null`. The row of a station without a ride in June therefore counts as 0.
 4. Order the groups by that number, and by the name where the numbers are the same.
 
@@ -17,9 +17,11 @@ These are the rows of the example after the join, and what the count makes of th
 | Harbor   | 3         | 1     |
 | Museum   | 1 and 2   | 2     |
 
-**Why the dates aren't in `where`:** The database applies `where` after the join. A station without a ride in June would then lose its rows, because `null >= '2026-06-01'` isn't true, and the station would be missing from the result.
+**Why the dates aren't in `where`:** The database applies `where` after the join. If the join only compares the stations, the row of Old Mill has its ride in May. `where` removes that row, because May isn't June, and Old Mill is missing from the result. A station that never had a ride is missing too. Its row has `null` as the date, and `null >= '2026-06-01'` isn't true.
 
 **Why June ends before 1 July:** Compared with a moment, `'2026-06-30'` is midnight at the start of that day. A range that ends there leaves out nearly every ride of 30 June. `started_at < '2026-07-01'` includes the whole day, and it works the same way for every month.
+
+**Another correct answer:** Select the name, and count the rides of that station in a subquery with `count(*)`, which returns 0 when it finds none. PostgreSQL runs that subquery again for every station. That's fine for one station or a few. For all of them, prefer the join, because it can read the rides once. It also takes only one more expression to add a second number, such as the time of the last ride.
 
 ### A follow-up question
 
