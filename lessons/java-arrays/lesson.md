@@ -22,6 +22,8 @@ void main() {
 
 `get(i)` reads the item at a position. If the position doesn't exist, it throws an `IndexOutOfBoundsException`, so a mistake shows up at once.
 
+`add(1, x)` inserts an item at a position, and moves every item after it up by one. `contains(x)` tells you whether the list has an item.
+
 Declare the variable as `List`, which is the interface, and create an `ArrayList`. The rest of your code then doesn't depend on the kind of list, and you can change your mind in one place.
 
 With a list of numbers, be careful with `remove`. It takes either a position or an item, and for an `int`, Java picks the position. To remove the value 7, write `degrees.remove(Integer.valueOf(7))`.
