@@ -54,6 +54,8 @@ export function createQueryRunner({ createWorker, downloadPostgres }: QueryRunne
         try {
           send({ project, postgres: await getPostgres() });
         } catch {
+          // It was stopped during the download, and then it never settles.
+          if (isOver) return result;
           stop();
           return { logs: [], tests: [], outcome: { kind: 'crashed', message: downloadFailed } };
         }

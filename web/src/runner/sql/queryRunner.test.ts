@@ -98,4 +98,21 @@ describe('running queries', () => {
     await start();
     expect(workers.at(-1)?.postMessage).toHaveBeenLastCalledWith({ project, postgres });
   });
+
+  it('never settles a run that was stopped before its download failed', async () => {
+    let failDownload = () => {};
+    const { start } = setUp(
+      vi.fn(
+        () =>
+          new Promise<never>((_, reject) => (failDownload = () => reject(new Error('offline')))),
+      ),
+    );
+    const run = await start();
+    const settled = vi.fn();
+    void run.result.then(settled);
+    run.stop();
+    failDownload();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(settled).not.toHaveBeenCalled();
+  });
 });
