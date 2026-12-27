@@ -1,0 +1,185 @@
+/* Values recorded while the code ran: in the list beside the code, or at their lines. */
+
+.probe-hits {
+  font-size: 0.875rem;
+  line-height: 1.35rem;
+  overflow-wrap: anywhere;
+}
+
+.probe-hits ol {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.probe-hits li {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.probe-hits code {
+  font-size: 0.8125rem;
+}
+
+.probe-hits__label,
+.probe-hits__step,
+.probe-hits__never,
+.probe-place,
+.probe-cost {
+  color: var(--ink-soft);
+}
+
+.probe-hits__label,
+.probe-place {
+  display: block;
+}
+
+.probe-place {
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.probe-cost {
+  font-weight: 400;
+}
+
+/* Between the lines of code, a value starts where its line does. */
+
+.value-at-line {
+  display: flex;
+  padding: 0.2rem 1rem 0.35rem 0;
+}
+
+/* The line number's column and the indentation, measured in the font of the code. */
+.value-at-line::before {
+  content: '';
+  flex: none;
+  width: calc(var(--gutter, 3.25rem) + var(--indent));
+  font-family: var(--mono);
+  font-size: 0.875rem;
+}
+
+.value-at-line .probe-hits {
+  min-width: 0;
+  padding-left: 0.7rem;
+  border-left: 2px solid color-mix(in srgb, var(--ink-soft) 55%, transparent);
+}
+
+@media (width < 40rem) {
+  .value-at-line {
+    --gutter: 2.25rem;
+    padding-right: 0.5rem;
+  }
+
+  .value-at-line::before {
+    font-size: 0.8rem;
+  }
+}
+
+/* The list */
+
+.values-list {
+  margin-top: 1.5rem;
+}
+
+.values-list .part-heading {
+  margin-bottom: 0.25rem;
+}
+
+.values-list__intro {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.values-list > ul {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.values-list > ul > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.values-list__name {
+  flex: 1 1 9rem;
+  font-weight: 600;
+}
+
+.values-list .probe-hits {
+  flex-basis: 100%;
+}
+
+.button.inspect-button {
+  padding: 0.3rem 0.85rem;
+  font-size: 0.9375rem;
+}
+
+/* The same choices behind one button in the bar under the code */
+
+.confirm-line:has(.inspect-menu) > p:not(.feedback) {
+  flex: 1 1 8rem;
+}
+
+.confirm-line .inspect-button {
+  line-height: 1.25;
+}
+
+.confirm-line .inspect-button .probe-cost {
+  display: block;
+  font-size: 0.875rem;
+}
+
+.inspect-menu {
+  position: fixed;
+  inset: auto var(--edge) 5.5rem auto;
+  width: min(22rem, calc(100vw - 2 * var(--edge)));
+  margin: 0;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--panel-raised);
+  box-shadow: 0 0.75rem 2rem rgb(0 0 0 / 0.55);
+  color: var(--ink);
+  list-style: none;
+}
+
+@supports (position-area: block-start span-inline-start) {
+  .inspect-menu {
+    position-area: block-start span-inline-start;
+    inset: auto;
+    margin-bottom: 0.6rem;
+  }
+}
+
+.inspect-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+}
+
+.inspect-menu button:hover {
+  background: var(--line);
+}

@@ -20,7 +20,7 @@ it.each([
   'report',
   'evidence',
   'signal',
-  'probe-ink',
+  'clue',
 ])('--%s is readable on the page and on every panel', (name) => {
   for (const surface of surfaces) {
     expect(contrast(color(name), color(surface)), surface).toBeGreaterThanOrEqual(4.5);
@@ -33,7 +33,7 @@ it.each(difficulties)('%s is readable as text on every panel', (difficulty) => {
   }
 });
 
-it.each(['starlight', 'accent', 'probe-ink'])('--on-light is readable on --%s', (name) => {
+it.each(['starlight', 'accent', 'clue'])('--on-light is readable on --%s', (name) => {
   expect(contrast(color('on-light'), color(name))).toBeGreaterThanOrEqual(4.5);
 });
 

@@ -14,9 +14,7 @@ function show(round: ComponentProps<typeof CodeFile>['round']) {
   return render(
     <CodeFile
       file={{ path: 'src/tip.js', lines }}
-      probes={[]}
       round={round}
-      isScored
       fault={inTip(3)}
       selection={{ selected: null, toggle: vi.fn(), cancel: vi.fn(), reset: vi.fn() }}
     />,
@@ -24,7 +22,7 @@ function show(round: ComponentProps<typeof CodeFile>['round']) {
 }
 
 it('shows every line, and lets the player pick only those that can be the cause', async () => {
-  const { container } = show({ stage: 'find-the-line', openedProbeIds: [], wrongLines: [] });
+  const { container } = show({ stage: 'find-the-line', wrongLines: [] });
   expect(screen.getAllByRole('listitem')).toHaveLength(5);
   expect(screen.getByText('// Adds the tip')).toBeInTheDocument();
   expect(screen.getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual([
@@ -37,7 +35,7 @@ it('shows every line, and lets the player pick only those that can be the cause'
 it('says which lines are ruled out, and never gives the bug away while the player looks', async () => {
   const { container } = show({
     stage: 'find-the-line',
-    openedProbeIds: [],
+
     wrongLines: [inTip(2)],
   });
   expect(screen.getAllByRole('listitem')[1]).toHaveTextContent('Ruled out: 2 function withTip');
@@ -49,11 +47,30 @@ it('says which lines are ruled out, and never gives the bug away while the playe
 it('marks the line the player found as a right answer, in words too', async () => {
   const { container } = show({
     stage: 'pick-the-fix',
-    openedProbeIds: [],
+
     wrongLines: [inTip(2)],
   });
   const found = container.querySelectorAll('.code-line--found');
   expect(found).toHaveLength(1);
   expect(found[0]).toHaveTextContent('The line you found: 3 return bill * 1.1;');
+  await expectNoAxeViolations(container);
+});
+
+it('puts what belongs to a line just above it, and marks the line that’s pointed at', async () => {
+  const { container } = render(
+    <CodeFile
+      file={{ path: 'src/tip.js', lines }}
+      round={{ stage: 'find-the-line', wrongLines: [] }}
+      fault={inTip(3)}
+      selection={{ selected: null, toggle: vi.fn(), cancel: vi.fn(), reset: vi.fn() }}
+      pointedLine={inTip(3)}
+      aboveLine={({ line }) => line === 3 && <p>bill is 20</p>}
+    />,
+  );
+  const [, second, third] = screen.getAllByRole('listitem');
+  expect(second).not.toHaveTextContent('bill is 20');
+  expect(third).toHaveTextContent(/^bill is 20 ?3 return bill/);
+  expect(container.querySelectorAll('.code-line--pointed')).toHaveLength(1);
+  expect(third?.querySelector('.code-line--pointed')).not.toBeNull();
   await expectNoAxeViolations(container);
 });

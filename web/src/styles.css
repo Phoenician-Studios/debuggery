@@ -19,11 +19,12 @@
   --signal: #8fc1ff;
   --code-bg: #10131f;
   --code-muted: #9094ad;
-  /* What went wrong, and what the system left behind. The other parts use colors from above. */
+  /* What went wrong, what the system left behind, and help along the way. The other parts use
+     colors from above. */
   --report: #ff9fbf;
   --evidence: #5fe0d2;
-  --probe: #2c2719;
-  --probe-ink: #ffdf96;
+  --clue-shade: #2c2719;
+  --clue: #ffdf96;
   /* A Level or an incident sets this to the color of its difficulty. */
   --star: var(--starlight);
   --radius: 0.5rem;
@@ -1205,7 +1206,8 @@ main {
   font-family: inherit;
 }
 
-/* Keeps a line that takes focus clear of the bar under it, also when that holds a reply. */
+/* Keeps a line that's scrolled to clear of the bar under it, also when that holds a reply. */
+.code-file__row,
 .code-line--selectable {
   scroll-margin-bottom: 14rem;
 }
@@ -1240,6 +1242,10 @@ main {
   min-height: 4.25rem;
   padding-block: 0.6rem;
   background: var(--space);
+}
+
+.confirm-line .button {
+  min-height: 3.05rem;
 }
 
 @media (width < 24rem) {
@@ -1332,57 +1338,11 @@ main {
   margin: 0;
 }
 
-/* Probes */
-
-.probe {
-  --indent: 3.25rem;
-  display: block;
-  width: fit-content;
-  max-width: calc(100% - var(--indent) - 1rem);
-  margin: 0.3rem 1rem 0.3rem var(--indent);
-  padding: 0.3rem 0.75rem;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
-  background: var(--probe);
-  color: var(--probe-ink);
-  font-family: var(--mono);
-  font-size: 0.8125rem;
-  overflow-wrap: anywhere;
-}
-
-.probe--closed {
-  border: 1px dashed color-mix(in srgb, var(--probe-ink) 50%, var(--probe));
-  text-align: left;
-}
-
-.probe--closed:hover:not(:disabled) {
-  border-style: solid;
-  border-color: var(--probe-ink);
-}
-
-.probe__cost {
-  margin-left: 0.5rem;
-  font-weight: 600;
-}
-
-.probe__label {
-  font-weight: 600;
-}
-
-.probe__hits {
-  margin: 0.25rem 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--ink);
-}
-
-.probe__hits li {
-  display: grid;
-  grid-template-columns: 4rem minmax(0, 1fr);
-}
-
-.probe__step {
-  color: var(--ink-soft);
+/* The line that something in a list beside the code belongs to, while the player points at it. */
+.code-line--pointed,
+.code-line--pointed:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--evidence) 14%, transparent);
+  box-shadow: inset 3px 0 var(--evidence);
 }
 
 /* Room for a long name on one line, so it doesn't break in the middle. */
@@ -1396,10 +1356,6 @@ main {
     flex-basis: 2.25rem;
     padding-right: 0.6rem;
   }
-
-  .probe {
-    --indent: 1rem;
-  }
 }
 
 /* Fingers need more room than a mouse does. */
@@ -1407,10 +1363,6 @@ main {
   .code-line {
     min-height: 2.25rem;
     padding-block: 0.45rem;
-  }
-
-  .probe--closed {
-    min-height: 2.75rem;
   }
 }
 

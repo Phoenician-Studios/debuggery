@@ -116,14 +116,29 @@
   font-weight: 650;
 }
 
-.try .probe {
-  max-width: 100%;
-  margin: 0.75rem 0 0;
+.try__inspect,
+.try__value {
+  margin-top: 0.75rem;
 }
 
-.try .probe--open code {
+.try .try__inspect {
+  padding: 0.3rem 0.85rem;
+  font-size: 0.9375rem;
+}
+
+/* Drawn like the values on a Level. */
+.try__value {
+  width: fit-content;
+  padding-left: 0.7rem;
+  border-left: 2px solid color-mix(in srgb, var(--ink-soft) 55%, transparent);
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.try__value code {
   display: block;
-  margin-top: 0.25rem;
+  color: var(--ink);
+  font-size: 0.8125rem;
 }
 
 .try__answer {
