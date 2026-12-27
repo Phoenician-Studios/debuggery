@@ -8,6 +8,7 @@ export type StartRun = (project: Project) => Run;
 export function useProjectRunner(startRun: StartRun = runProject) {
   const [result, setResult] = useState<RunResult | null>(null);
   const [isRunning, setIsRunning] = useState(false);
+  const [waitsFor, setWaitsFor] = useState<string>();
   const currentRun = useRef<Run | null>(null);
 
   useEffect(() => () => currentRun.current?.stop(), []);
@@ -17,6 +18,7 @@ export function useProjectRunner(startRun: StartRun = runProject) {
     const next = startRun(project);
     currentRun.current = next;
     setIsRunning(true);
+    setWaitsFor(next.waitsFor);
     const finished = await next.result;
     setResult(finished);
     setIsRunning(false);
@@ -29,5 +31,5 @@ export function useProjectRunner(startRun: StartRun = runProject) {
     setIsRunning(false);
   }
 
-  return { result, isRunning, run, clear };
+  return { result, isRunning, waitsFor, run, clear };
 }

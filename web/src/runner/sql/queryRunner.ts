@@ -66,7 +66,7 @@ export function createQueryRunner({ createWorker, downloadPostgres }: QueryRunne
       }
       return finished;
     };
-    return { result: follow(), stop };
+    return { result: follow(), stop, ...(!hasPostgres && { waitsFor: 'PostgreSQL to start' }) };
   };
 }
 

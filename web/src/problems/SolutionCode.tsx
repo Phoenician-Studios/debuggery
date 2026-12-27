@@ -7,17 +7,20 @@ import { Prose } from '../practice/Prose.tsx';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { loadOtherSolution, type LoadOtherSolution } from './loadOtherSolution.ts';
 import type { OtherLanguage, OtherSolution } from './otherSolution.ts';
+import type { Problem } from './problem.ts';
 
-interface TypeScriptSolutionProps {
+interface WrittenSolutionProps {
   code: string;
+  language: Problem['language'];
   /** Markdown, for what's only true in TypeScript. */
   notes?: string | undefined;
 }
 
-export function TypeScriptSolution({ code, notes }: TypeScriptSolutionProps) {
+/** The solution in the language that players write theirs in. */
+export function WrittenSolution({ code, language, notes }: WrittenSolutionProps) {
   return (
     <>
-      <ReferenceSolution lines={colorCode(code.trimEnd(), 'typescript')} />
+      <ReferenceSolution lines={colorCode(code.trimEnd(), language)} />
       {notes && <Prose markdown={notes} />}
     </>
   );

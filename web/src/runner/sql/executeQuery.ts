@@ -1,12 +1,9 @@
 import type { PGlite } from '@electric-sql/pglite';
 import type { Place, Project, RunEvent } from '../project.ts';
+import { queryPath, tablesPath } from './paths.ts';
 import { readQueryTests } from './queryTests.ts';
 import type { ResultTable } from './resultTable.ts';
 import { wrongResult } from './wrongResult.ts';
-
-/** What a project in SQL has beside its test files. */
-export const tablesPath = 'tables.sql';
-export const queryPath = 'query.sql';
 
 /** The part of the database that this needs. */
 export type Database = Pick<PGlite, 'exec' | 'query' | 'describeQuery'>;

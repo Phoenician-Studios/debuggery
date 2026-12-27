@@ -8,7 +8,7 @@ import { readSavedLanguage, saveLanguage } from '../languages/savedLanguage.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import type { LoadOtherSolution } from './loadOtherSolution.ts';
 import ProblemSection from './ProblemSection.tsx';
-import { OtherSolutionCode, TypeScriptSolution } from './SolutionCode.tsx';
+import { OtherSolutionCode, WrittenSolution } from './SolutionCode.tsx';
 // Loads every Problem first, so opening one doesn't wait.
 import '../test/problems.ts';
 
@@ -75,7 +75,9 @@ describe('the page of a Problem', () => {
 
 describe('the solution in TypeScript', () => {
   it('has notes when something is only true there', () => {
-    render(<TypeScriptSolution code="new Map();" notes="A `Map` keeps its order." />);
+    render(
+      <WrittenSolution code="new Map();" language="typescript" notes="A `Map` keeps its order." />,
+    );
     expect(screen.getByText(/keeps its order\.$/)).toBeInTheDocument();
   });
 });

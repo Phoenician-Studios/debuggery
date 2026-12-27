@@ -12,6 +12,8 @@ export interface Run {
   /** Never settles once the run has been stopped. */
   result: Promise<RunResult>;
   stop: () => void;
+  /** What has to happen before the code can run, when that takes longer than the run itself. */
+  waitsFor?: string;
 }
 
 function createRunnerWorker(): Worker {

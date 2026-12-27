@@ -35,10 +35,12 @@ describe('running queries', () => {
 
     const first = await start();
     expect(workers[0]?.postMessage).toHaveBeenLastCalledWith({ project, postgres });
+    expect(first.waitsFor).toBe('PostgreSQL to start');
     workers[0]?.say({ kind: 'finished' });
     await first.result;
 
-    await start();
+    const second = await start();
+    expect(second.waitsFor).toBeUndefined();
     expect(workers[0]?.postMessage).toHaveBeenLastCalledWith({ project });
     expect(workers).toHaveLength(1);
   });

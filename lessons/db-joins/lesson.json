@@ -16,5 +16,5 @@
     "anti join"
   ],
   "minutes": 7,
-  "concepts": ["queries"]
+  "concepts": ["joins", "queries"]
 }
