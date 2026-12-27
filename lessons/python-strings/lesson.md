@@ -1,6 +1,4 @@
-> A **string** is a sequence of characters. In Python its type is `str`, and it's **immutable**, which means that no method can change it. Methods that seem to, such as `upper`, return a new string.
-
-Forgetting the second part is an easy mistake to make, because the code looks right and raises no error. This program removes the spaces around a street name that somebody typed into a form. It takes two attempts:
+## immutable
 
 ```python
 name = "  Mill Lane "
@@ -16,20 +14,14 @@ print(f"[{name}]")
 [Mill Lane]
 ```
 
-The first call to `strip` returned a clean string, but nothing kept it. Whenever you call a method on a string, do something with the result.
-
-Single and double quotes mean the same. Python has no separate type for one character, so `"oak"[0]` is a string of length 1.
-
-## The operations you'll use most
-
-A line from a file with the names of three trees is enough to show them:
+## operations
 
 ```python
 line = "oak,birch,ash"
 
 print(len(line), line[0], line[-1])
 print(line[4:9])
-print("ash" in line)
+print("ash" in line, line.index("ash"))
 print(line.replace(",", " and "))
 
 trees = line.split(",")
@@ -40,43 +32,45 @@ print(" / ".join(trees))
 ```output
 13 o h
 birch
-True
+True 10
 oak and birch and ash
 ['oak', 'birch', 'ash']
 oak / birch / ash
 ```
 
-Positions start at 0, and a negative one counts from the end. `line[4:9]` is a **slice**: it starts at position 4 and stops before position 9. Leave out one of the two to go all the way, as in `line[4:]`.
+`line[4:9]` is a **slice**. Leave out one of the two positions to go all the way, as in `line[4:]`. A negative position counts from the end.
 
 `join` is a method of the separator and not of the list, which looks backward at first. The reason is that it works with anything you can loop over, so it can't belong to `list` alone.
 
-## f-strings
+Single and double quotes mean the same. Python has no separate type for one character, so `"oak"[0]` is a string of length 1.
 
-Put an `f` before the quotes, and you can write any expression in curly braces. After a colon, you say how to format it. Here are a tree that has been measured and the seeds that came from it:
+## formatting
 
 ```python
 tree = "birch"
 height = 14.257
+seeds = 1234567
 
 print(f"The {tree} is {height:.1f} m tall")
-print(f"{1234567:,} seeds, and {0.183:.0%} of them sprouted")
+print(f"It dropped {seeds:,} seeds, and {0.183:.0%} of them sprouted")
 print(f"{height * 2 = }")
 ```
 
 ```output
 The birch is 14.3 m tall
-1,234,567 seeds, and 18% of them sprouted
+It dropped 1,234,567 seeds, and 18% of them sprouted
 height * 2 = 28.514
 ```
 
-`.1f` means one digit after the point, `,` separates the thousands, and `.0%` turns a fraction into a percentage. The `=` in the last line prints the expression in front of its value, which saves typing while you're debugging.
+A string with an `f` before its quotes is an **f-string**. You can put any expression between the curly braces, and say how to format it after a colon. `.1f` means one digit after the point, `,` separates the thousands, and `.0%` turns a fraction into a percentage. The `=` in the last line prints the expression in front of its value, which helps while you're debugging.
 
-## Comparing
+Three quotes, `"""`, start a string that can go over several lines. People also use them for a **docstring**, the text at the top of a function that says what it does.
 
-`==` compares two strings character by character, and an uppercase letter isn't the same as a lowercase one. If that difference doesn't matter, as with an answer in a quiz, convert both sides first:
+## comparing
 
 ```python
 answer = "OAK"
+
 print(answer == "oak")
 print(answer.casefold() == "oak".casefold())
 ```
@@ -88,11 +82,43 @@ True
 
 `casefold` is made for comparing. `lower` works for English, but it leaves some letters of other languages as they are, such as the German ß, which `casefold` turns into "ss".
 
-Don't compare strings with `is`. It asks whether both are the same object in memory. Python reuses some short strings, so `is` can work in your tests and fail later with a longer one.
+Don't compare strings with `is`. It asks whether both are the same object in memory. Python reuses some strings, so `is` can work in your tests and fail later with another one.
 
-## Building a long string
+## sorting
 
-When you build a string in a loop, collect the parts in a list and call `join` once at the end:
+```python
+names = ["Zoe", "ana", "Émile"]
+
+print(sorted(names))
+print(sorted(names, key=str.casefold))
+```
+
+```output
+['Zoe', 'ana', 'Émile']
+['ana', 'Zoe', 'Émile']
+```
+
+With `key=str.casefold`, uppercase and lowercase letters no longer matter, but É still comes after Z. To sort by the rules of a language, use `locale.strxfrm` as the key, after choosing the language with `locale.setlocale`.
+
+## converting
+
+```python
+print(int(" 41 ") + 1)
+
+try:
+    int("forty")
+except ValueError as error:
+    print("ValueError:", error)
+```
+
+```output
+42
+ValueError: invalid literal for int() with base 10: 'forty'
+```
+
+`int` ignores spaces around a number, and raises a `ValueError` for text that isn't a whole number, including an empty string. If a person typed the text, expect that to happen, and catch the error where you can ask them again. `float` does the same for numbers with a fraction.
+
+## building
 
 ```python
 steps = []
@@ -105,6 +131,35 @@ print(", ".join(steps))
 step 1, step 2, step 3, step 4, step 5
 ```
 
-Adding to a string with `text += part` looks simpler. But a string can't change, so Python may have to copy everything you have so far each time around the loop. For n parts, that's O(n²) work, and `join` does it in O(n).
+`join` also puts the separators in the right places, without an extra one at the end. `text += part` looks simpler, and Python can sometimes avoid the copy, but you can't rely on that.
 
-Three quotes, `"""`, start a string that can go over several lines. People also use them for a **docstring**, the text at the top of a function that says what it does.
+## length
+
+```python
+message = "hi👍"
+flag = "🇵🇹"
+
+print(len(message))
+print(len(flag))
+```
+
+```output
+3
+2
+```
+
+`len` counts Unicode code points. The thumb is one code point, so Python counts it once. The flag consists of two, one for each letter of the country's code.
+
+To split a string into what people see as characters, use `unicodedata.iter_graphemes`, which is new in Python 3.15.
+
+## explaining
+
+<details>
+<summary>What a good answer covers</summary>
+
+- No method changes a string. `upper` and the others return a new one, so you have to store the result.
+- That makes a string safe to share, and it can be a key in a dictionary.
+- Adding to a string in a loop can copy all of the text so far on every round, which is O(n²) work.
+- Collecting the pieces in a list and calling `join` once is O(n).
+
+</details>

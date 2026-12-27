@@ -1,6 +1,4 @@
-> A **string** is a sequence of characters. In JavaScript it's a primitive value, and it's **immutable**, which means that no method can change it. Methods that seem to, such as `toUpperCase`, return a new string.
-
-It's easy to forget the second part, and the code then looks right and does nothing. This program removes the spaces around a street name that somebody typed into a form, and it takes two attempts:
+## immutable
 
 ```ts
 let name = '  Mill Lane ';
@@ -16,13 +14,7 @@ console.log(`[${name}]`);
 [Mill Lane]
 ```
 
-The first call to `trim` returned a clean string, but nobody kept it. Whenever you call a method on a string, assign the result to a variable.
-
-Text between backticks is a **template literal**. `${...}` puts a value into it, and it can go over several lines.
-
-## The methods you'll use most
-
-A line from a file with the names of three trees is enough to show them:
+## operations
 
 ```ts
 const line = 'oak,birch,ash';
@@ -35,7 +27,6 @@ console.log(line.replaceAll(',', ' and '));
 const trees = line.split(',');
 console.log(trees);
 console.log(trees.join(' / '));
-console.log('7'.padStart(3, '0'));
 ```
 
 ```output
@@ -45,53 +36,79 @@ true 10
 oak and birch and ash
 [ 'oak', 'birch', 'ash' ]
 oak / birch / ash
-007
 ```
 
-Positions start at 0. The arguments of `slice(4, 9)` are where it starts and where it stops, and the character at the second position isn't included. `replace` with a string changes only the first match, which often isn't what you want, so use `replaceAll`.
+If you pass a string to `replace`, only the first match changes. That often isn't what you want, so use `replaceAll`.
 
-## Comparing and sorting
-
-`===` compares strings by their characters, so two strings with the same text are equal. `<` and `>` go by the code of each character, and in that order, the capital letters from A to Z all come before the small ones. For a list that people read, use `localeCompare`, which knows the rules of the language:
+## formatting
 
 ```ts
-console.log('oak' === ['o', 'a', 'k'].join(''));
-console.log('Zoe' < 'ana');
-console.log(['Zoe', 'ana', 'Émile'].sort());
-console.log(['Zoe', 'ana', 'Émile'].sort((a, b) => a.localeCompare(b, 'en')));
+const tree = 'birch';
+const height = 14.257;
+const seeds = 1234567;
+
+console.log(`The ${tree} is ${height.toFixed(1)} m tall`);
+console.log(`It dropped ${seeds.toLocaleString('en-US')} seeds`);
+console.log(`Bed ${String(7).padStart(3, '0')}`);
 ```
 
 ```output
+The birch is 14.3 m tall
+It dropped 1,234,567 seeds
+Bed 007
+```
+
+Text between backticks is a **template literal**. You can put any expression between `${` and `}`, and the text can go over several lines. `toLocaleString` writes a number the way people in a country expect, and `padStart` fills a string up to a fixed length.
+
+## comparing
+
+```ts
+const answer: string = 'OAK';
+
+console.log(answer === 'oak');
+console.log(answer.toLowerCase() === 'oak');
+```
+
+```output
+false
 true
-true
+```
+
+A string is a primitive value in JavaScript, so `===` compares the characters. For text in other languages, `toLowerCase` isn't always enough. `localeCompare` with the option `sensitivity: 'accent'` ignores uppercase and lowercase, and returns 0 if the strings are equal.
+
+## sorting
+
+```ts
+const names = ['Zoe', 'ana', 'Émile'];
+
+console.log(names.toSorted());
+console.log(names.toSorted((a, b) => a.localeCompare(b, 'en')));
+```
+
+```output
 [ 'Zoe', 'ana', 'Émile' ]
 [ 'ana', 'Émile', 'Zoe' ]
 ```
 
-In the plain sort, "Émile" came last, because the code of É is higher than that of any unaccented letter. Nobody would look for the name there.
+`localeCompare` compares two strings by the rules of a language, which is English here.
 
-## Text and numbers
-
-Everything that people type into a form reaches your code as text, even if it looks like a number. `+` joins as soon as one side is a string, so convert the text first:
+## converting
 
 ```ts
-const typed: string = '5';
-console.log(typed + 1);
-console.log(Number(typed) + 1);
-console.log(Number('five'), Number(''));
+console.log(Number('41') + 1);
+console.log(Number('forty'), Number(''));
 ```
 
 ```output
-51
-6
+42
 NaN 0
 ```
 
-`NaN` means "not a number", and it's what you get for text that can't be converted. It isn't equal to anything, including itself, so check for it with `Number.isNaN`. An empty string becomes 0, which is rarely right for a box that somebody left empty. The lesson on [converting values](/lessons/conversions) covers the other cases.
+`NaN` means "not a number", and it's what you get for text that can't be converted. No error is thrown, so the `NaN` spreads through every calculation that uses it. It isn't equal to anything, including itself, so check for it with `Number.isNaN`.
 
-## Building a long string
+An empty string becomes 0, which is rarely right for a field that somebody left empty. The lesson on [converting values](/lessons/conversions) covers the other cases.
 
-For a few pieces, use a template literal. For many, collect them in an array and `join` them. That also puts the separators in the right places, without an extra one at the end:
+## building
 
 ```ts
 const steps: string[] = [];
@@ -105,19 +122,35 @@ console.log(steps.join(', '));
 step 1, step 2, step 3, step 4, step 5
 ```
 
-## Length isn't always the number of characters
+`join` also puts the separators in the right places, without an extra one at the end. JavaScript engines avoid many of the copies that `+=` would need, so a short loop with `+=` is fine too.
 
-`length` counts UTF-16 code units, which are 16 bits each. A letter takes one of them, and most emoji take two or more:
+## length
 
 ```ts
 const message = 'hi👍';
+const flag = '🇵🇹';
+
 console.log(message.length, [...message].length);
+console.log(flag.length, [...flag].length);
 ```
 
 ```output
 4 3
+4 2
 ```
 
-This matters when you limit the length of a text. If you cut a message at a fixed number of code units, you can cut an emoji in half, and the reader sees a broken character.
+`length` counts UTF-16 code units, which are 16 bits each. A letter takes one of them, and most emoji take two or more. The spread operator, `...`, takes a string apart into code points, which keeps the thumb whole. The flag still consists of two code points.
 
-The spread operator, `...`, takes a string apart into code points, which keeps this emoji whole. Others, such as flags and families, consist of several code points. To split a string into what people see as characters, use `Intl.Segmenter`.
+To split a string into what people see as characters, use `Intl.Segmenter`.
+
+## explaining
+
+<details>
+<summary>What a good answer covers</summary>
+
+- No method changes a string. `toUpperCase` and the others return a new one, so you have to store the result.
+- You can share a string freely, because nobody can change it.
+- Adding to a string in a loop can copy all of the text so far on every round, which is O(n²) work.
+- Collecting the pieces in an array and calling `join` once is O(n).
+
+</details>
