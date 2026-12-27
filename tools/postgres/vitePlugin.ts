@@ -38,6 +38,15 @@ export function postgresFiles(): Plugin {
         `export const megabytes = ${(bytes / 1_000_000).toFixed(1)};`,
       ].join('\n');
     },
+    /** The Worker's script brings the same files along, not compressed, and never asks for them. */
+    generateBundle: {
+      order: 'post',
+      handler(_options, bundle) {
+        for (const name of Object.keys(bundle)) {
+          if (/(pglite|initdb)-[^/]+\.(wasm|data)$/.test(name)) delete bundle[name];
+        }
+      },
+    },
     /** The dev server doesn't write files, so it answers for them. */
     configureServer({ middlewares }) {
       for (const file of Object.values(files)) {

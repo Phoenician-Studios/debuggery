@@ -11,7 +11,10 @@ let database: Promise<PGlite> | undefined;
  */
 self.addEventListener('message', ({ data: { project, postgres } }: MessageEvent<QueryRequest>) => {
   if (postgres) database = start(postgres);
-  void database?.then((ready) => executeQuery(project, ready, (event) => self.postMessage(event)));
+  database
+    ?.then((ready) => executeQuery(project, ready, (event) => self.postMessage(event)))
+    // The page only hears about an error that nobody caught.
+    .catch(reportError);
 });
 
 async function start({ wasm, data, initdb }: PostgresFiles): Promise<PGlite> {

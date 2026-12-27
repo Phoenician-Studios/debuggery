@@ -33,6 +33,6 @@ Answer out loud before you open this: **the city has ten million rides now, and 
 - The index works because the query compares the column itself with two moments. With `extract(month from started_at) = 6`, the database can't use it.
 - An index on `(started_at, station_id)` has both columns that the join needs. If the query then counts `ride.station_id` and not `ride.id`, the database may not have to read the table at all.
 
-New to this? Read [Query plans](/lessons/db-query-plans).
+The lesson [Query plans](/lessons/db-query-plans) shows how to read one.
 
 </details>

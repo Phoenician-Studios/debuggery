@@ -1,5 +1,5 @@
 import { Workspace } from '../workspace/Workspace.tsx';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { countSolve, countStart } from '../play-counts/countPlay.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
@@ -62,6 +62,8 @@ export function ProblemScreen({
   const controlStyle = useControlStyle();
   const [language] = useSavedLanguage(store);
   const [code, setCode] = useState(() => loadDraft(store, problem.id) ?? problem.starter);
+  /** What's in the editor right now. `code` is only up to date once React has drawn the page again. */
+  const latestCode = useRef(code);
   /** Counts the times the player started over, to give the editor a fresh copy. */
   const [restarts, setRestarts] = useState(0);
   const [failedRuns, setFailedRuns] = useState(0);
@@ -76,12 +78,13 @@ export function ProblemScreen({
   const next = whereToGo(problems, [...loadSolved(store), problem.id], problem.id);
 
   function edit(newCode: string) {
+    latestCode.current = newCode;
     setCode(newCode);
     saveDraft(store, problem.id, newCode);
   }
 
   async function runTests() {
-    if (!allPassed(await run(projectFor(problem, code)))) {
+    if (!allPassed(await run(projectFor(problem, latestCode.current)))) {
       setFailedRuns((count) => count + 1);
       return;
     }
