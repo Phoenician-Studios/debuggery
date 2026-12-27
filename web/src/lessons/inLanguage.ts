@@ -24,3 +24,11 @@ export function inOtherLanguages({ id, sharedText }: LessonSpec): LessonSpec[] {
 export function lessonIn(lesson: LessonSpec, language: LanguageId): LessonSpec | undefined {
   return [lesson, ...inOtherLanguages(lesson)].find(({ track }) => languageOf(track) === language);
 }
+
+/** Lessons to link to, each in the reader's language if it has that one. */
+export function inReadersLanguage(
+  lessons: readonly LessonSpec[],
+  language: LanguageId,
+): LessonSpec[] {
+  return lessons.map((lesson) => lessonIn(lesson, language) ?? lesson);
+}
