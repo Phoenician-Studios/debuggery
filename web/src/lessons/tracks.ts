@@ -391,8 +391,9 @@ const tracks: Readonly<Record<TrackId, Track>> = {
     ],
   },
   databases: {
-    name: 'Databases',
-    about: 'What PostgreSQL 19 does with your queries, and with two people at once.',
+    name: 'SQL and databases',
+    about:
+      'How to query data with PostgreSQL 19, keep it correct, and find out why a query is slow.',
     codeBlock: 'sql',
     language: 'sql',
     runsInBrowser: false,
