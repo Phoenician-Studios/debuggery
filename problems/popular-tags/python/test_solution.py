@@ -17,6 +17,8 @@ class PopularTagsTest(unittest.TestCase):
     def test_tags_used_equally_often_are_in_alphabetical_order(self):
         self.assertEqual(popular_tags(["vue", "css", "node"], 3), ["css", "node", "vue"])
         self.assertEqual(popular_tags(["Vue", "css"], 2), ["css", "Vue"])
+        tags = ["zebra", "éclair", "eggs"]
+        self.assertEqual(popular_tags(tags, 3), ["éclair", "eggs", "zebra"])
 
     def test_ties_are_settled_before_the_list_is_cut_to_the_limit(self):
         self.assertEqual(popular_tags(["vue", "node", "css", "node"], 2), ["node", "css"])

@@ -28,6 +28,9 @@ class SolutionTest {
                 List.of("css", "node", "vue"),
                 Solution.popularTags(List.of("vue", "css", "node"), 3));
         assertEquals(List.of("css", "Vue"), Solution.popularTags(List.of("Vue", "css"), 2));
+        assertEquals(
+                List.of("éclair", "eggs", "zebra"),
+                Solution.popularTags(List.of("zebra", "éclair", "eggs"), 3));
     }
 
     @Test
