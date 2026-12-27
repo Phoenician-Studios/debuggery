@@ -1,12 +1,29 @@
 {
   "id": "java-methods",
   "track": "java",
+  "sharedText": "functions",
   "order": 5,
   "stage": "the-basics",
   "buildsOn": ["java-variables"],
   "title": "Methods",
   "summary": "Parameters, return values, and what a method can change.",
-  "terms": ["static", "overloading", "pass by value", "parameters", "lambda", "varargs"],
+  "terms": [
+    "method",
+    "overloading",
+    "pass by value",
+    "parameters",
+    "arguments",
+    "signature",
+    "void",
+    "lambda",
+    "method reference",
+    "functional interface",
+    "varargs",
+    "callback",
+    "higher-order function",
+    "effectively final",
+    "pure function"
+  ],
   "minutes": 9,
   "concepts": ["functions"]
 }

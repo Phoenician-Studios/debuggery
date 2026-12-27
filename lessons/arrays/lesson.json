@@ -1,12 +1,29 @@
 {
   "id": "arrays",
   "track": "javascript",
+  "sharedText": "arrays",
   "order": 3,
   "stage": "the-basics",
   "buildsOn": ["variables"],
   "title": "Arrays",
   "summary": "Lists of values, and which methods change them.",
-  "terms": ["map", "filter", "reduce", "push", "slice", "off-by-one error"],
-  "minutes": 9,
+  "terms": [
+    "map",
+    "filter",
+    "reduce",
+    "push",
+    "slice",
+    "off-by-one error",
+    "index",
+    "find",
+    "spread",
+    "shallow copy",
+    "sort",
+    "toSorted",
+    "tuple",
+    "readonly",
+    "destructuring"
+  ],
+  "minutes": 10,
   "concepts": ["arrays"]
 }

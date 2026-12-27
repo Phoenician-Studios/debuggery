@@ -1,6 +1,7 @@
 {
   "id": "python-classes",
   "track": "python",
+  "sharedText": "classes",
   "order": 7,
   "stage": "the-basics",
   "buildsOn": ["python-functions"],
@@ -13,9 +14,17 @@
     "dataclass",
     "inheritance",
     "encapsulation",
+    "abstraction",
     "polymorphism",
-    "object-oriented programming"
+    "object-oriented programming",
+    "class attribute",
+    "staticmethod",
+    "name mangling",
+    "super",
+    "composition over inheritance",
+    "Protocol",
+    "__eq__"
   ],
-  "minutes": 8,
+  "minutes": 11,
   "concepts": ["classes"]
 }

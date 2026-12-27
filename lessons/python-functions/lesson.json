@@ -1,12 +1,27 @@
 {
   "id": "python-functions",
   "track": "python",
+  "sharedText": "functions",
   "order": 6,
   "stage": "the-basics",
   "buildsOn": ["python-variables", "python-lists"],
   "title": "Functions",
   "summary": "Arguments, defaults, and what a function can change.",
-  "terms": ["def", "lambda", "*args", "**kwargs", "keyword arguments", "default arguments"],
-  "minutes": 7,
+  "terms": [
+    "def",
+    "lambda",
+    "*args",
+    "**kwargs",
+    "keyword arguments",
+    "default arguments",
+    "mutable default argument",
+    "pass by assignment",
+    "callback",
+    "higher-order function",
+    "late binding",
+    "global",
+    "pure function"
+  ],
+  "minutes": 10,
   "concepts": ["functions"]
 }
