@@ -8,7 +8,7 @@ import { readSavedLanguage, saveLanguage } from '../languages/savedLanguage.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import type { LoadOtherSolution } from './loadOtherSolution.ts';
 import ProblemSection from './ProblemSection.tsx';
-import { OtherSolutionCode, TypeScriptSolution } from './SolutionCode.tsx';
+import { OtherSolutionCode, WrittenSolution } from './SolutionCode.tsx';
 // Loads every Problem first, so opening one doesn't wait.
 import '../test/problems.ts';
 
@@ -102,9 +102,9 @@ describe('the notes about one language', () => {
 
   it('are there for TypeScript as well', () => {
     render(
-      <TypeScriptSolution code="new Map();" notes="A `Map` keeps its order.">
+      <WrittenSolution code="new Map();" language="typescript" notes="A `Map` keeps its order.">
         <p>Count with a map.</p>
-      </TypeScriptSolution>,
+      </WrittenSolution>,
     );
     expect(headings()).toEqual(['In TypeScript']);
     expect(screen.getByText('Count with a map.')).toBeInTheDocument();
@@ -112,7 +112,11 @@ describe('the notes about one language', () => {
   });
 
   it('are left out when there’s nothing to say', () => {
-    render(<TypeScriptSolution code="new Map();">Count with a map.</TypeScriptSolution>);
+    render(
+      <WrittenSolution code="new Map();" language="typescript">
+        Count with a map.
+      </WrittenSolution>,
+    );
     expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
 });

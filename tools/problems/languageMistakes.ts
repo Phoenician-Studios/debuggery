@@ -1,18 +1,27 @@
 import { findLanguage } from '../../web/src/languages/languages.ts';
 import { otherLanguages, type OtherLanguage } from '../../web/src/problems/otherSolution.ts';
+import type { ProblemSpec } from '../../web/src/problems/problem.ts';
 
-/** A Problem has a solution in every language, or says why there's only one in TypeScript. */
+/**
+ * A Problem in TypeScript has a solution in every language, or says why there's only one. A Problem
+ * in SQL has only its own.
+ */
 export function languageMistakes(
+  { language, typeScriptOnly }: Pick<ProblemSpec, 'language' | 'typeScriptOnly'>,
   found: readonly OtherLanguage[],
-  typeScriptOnly: string | undefined,
 ): string[] {
-  const nameOf = (language: OtherLanguage) => findLanguage(language).name;
+  const nameOf = (other: OtherLanguage) => findLanguage(other).name;
   if (typeScriptOnly !== undefined) {
     return found.map(
-      (language) => `typeScriptOnly is there, and so is a solution in ${nameOf(language)}`,
+      (other) => `typeScriptOnly is there, and so is a solution in ${nameOf(other)}`,
+    );
+  }
+  if (language === 'sql') {
+    return found.map(
+      (other) => `it’s a Problem in SQL, and there’s a solution in ${nameOf(other)}`,
     );
   }
   return otherLanguages
-    .filter((language) => !found.includes(language))
-    .map((language) => `there’s no solution in ${nameOf(language)}`);
+    .filter((other) => !found.includes(other))
+    .map((other) => `there’s no solution in ${nameOf(other)}`);
 }

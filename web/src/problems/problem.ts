@@ -3,12 +3,15 @@ import { conceptIdSchema } from '../concepts/concepts.ts';
 import { difficultySchema } from '../difficulty/difficulty.ts';
 import { patternSchema } from '../patterns/pattern.ts';
 import type { Project } from '../runner/project.ts';
+import { queryPath, tablesPath } from '../runner/sql/paths.ts';
 import { filledText, slug } from '../schemas.ts';
 
 /** The settings of a coding problem: problems/<id>/problem.json. */
 export const problemSpecSchema = z.object({
   id: slug,
   title: filledText,
+  /** What the player writes. */
+  language: z._default(z.enum(['typescript', 'sql']), 'typescript'),
   difficulty: difficultySchema,
   concepts: z.array(conceptIdSchema).check(z.minLength(1)),
   /** What people call the idea. Shown with the solution, or once the player solved it. */
@@ -21,7 +24,7 @@ export const problemSpecSchema = z.object({
   hints: z.array(filledText).check(z.minLength(1)),
   /** A nudge for each test, by the test's name. Shown when that's the one to look at next. */
   testHints: z.record(filledText, filledText),
-  /** Believable wrong solutions in near-misses/<id>.ts that the tests have to catch. */
+  /** Believable wrong solutions, each a file in near-misses/, that the tests have to catch. */
   nearMisses: z.array(z.object({ id: filledText, why: filledText })).check(z.minLength(1)),
 });
 
@@ -31,6 +34,7 @@ export type ProblemSpec = z.infer<typeof problemSpecSchema>;
 export const problemSummarySchema = z.pick(problemSpecSchema, {
   id: true,
   title: true,
+  language: true,
   difficulty: true,
   concepts: true,
 });
@@ -57,6 +61,8 @@ export interface Problem extends ProblemSpec {
   typeScriptNotes?: string;
   visibleTest: string;
   hiddenTest: string;
+  /** The `create table` statements that a query is about. */
+  tables?: string;
 }
 
 export const solutionPath = 'solution.ts';
@@ -65,9 +71,22 @@ export const hiddenTestPath = 'hidden.test.ts';
 
 /** The player's code with both sets of tests, ready to run. */
 export function projectFor(
-  { visibleTest, hiddenTest }: Pick<Problem, 'visibleTest' | 'hiddenTest'>,
+  problem: Pick<Problem, 'language' | 'tables' | 'visibleTest' | 'hiddenTest'>,
   code: string,
 ): Project {
+  const { visibleTest, hiddenTest } = problem;
+  if (problem.language === 'sql') {
+    const entries = ['visible.test.sql', 'hidden.test.sql'] as const;
+    return {
+      files: {
+        [tablesPath]: problem.tables ?? '',
+        [queryPath]: code,
+        [entries[0]]: visibleTest,
+        [entries[1]]: hiddenTest,
+      },
+      entries,
+    };
+  }
   return {
     files: { [solutionPath]: code, [visibleTestPath]: visibleTest, [hiddenTestPath]: hiddenTest },
     entries: [visibleTestPath, hiddenTestPath],

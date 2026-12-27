@@ -1,0 +1,12 @@
+{
+  "id": "monoliths",
+  "track": "software-architecture",
+  "order": 2,
+  "stage": "one-application-or-many",
+  "buildsOn": ["coupling"],
+  "title": "Monoliths and modular monoliths",
+  "summary": "What you get from deploying everything as one unit, and how to keep its parts separate.",
+  "terms": ["modulith", "big ball of mud"],
+  "minutes": 9,
+  "concepts": ["architecture", "coupling"]
+}

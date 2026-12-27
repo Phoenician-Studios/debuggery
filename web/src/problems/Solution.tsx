@@ -9,7 +9,7 @@ import { splitApproach } from './lastQuestion.ts';
 import { LastQuestionText } from './LastQuestionText.tsx';
 import { hasOtherSolutions } from './loadOtherSolution.ts';
 import type { Problem } from './problem.ts';
-import { OtherSolutionCode, TypeScriptSolution } from './SolutionCode.tsx';
+import { OtherSolutionCode, WrittenSolution } from './SolutionCode.tsx';
 
 interface SolutionProps {
   problem: Problem;
@@ -47,7 +47,7 @@ function SolutionNotes({ problem, isSolved, store }: SolutionProps) {
       {!isSolved && problem.pattern && <PatternNote label="Pattern" pattern={problem.pattern} />}
       <h2>One way to write it</h2>
       {hasOthers && <LanguageSwitch language={language} onChange={chooseLanguage} />}
-      {!hasOthers && language !== 'typescript' && (
+      {!hasOthers && problem.language === 'typescript' && language !== 'typescript' && (
         <p>This problem only has a solution in TypeScript, because {problem.typeScriptOnly}.</p>
       )}
       {hasOthers && language !== 'typescript' ? (
@@ -55,9 +55,13 @@ function SolutionNotes({ problem, isSolved, store }: SolutionProps) {
           <Prose markdown={approach} />
         </OtherSolutionCode>
       ) : (
-        <TypeScriptSolution code={problem.solution} notes={problem.typeScriptNotes}>
+        <WrittenSolution
+          code={problem.solution}
+          language={problem.language}
+          notes={problem.typeScriptNotes}
+        >
           <Prose markdown={approach} />
-        </TypeScriptSolution>
+        </WrittenSolution>
       )}
       {!isSolved && question && <LastQuestionText question={question} />}
       <h3>Mistakes the hidden tests look for</h3>

@@ -5,13 +5,14 @@ import { incidents } from '../incidents/catalog.ts';
 import { lessons } from '../lessons/catalog.ts';
 import { allPassed } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
+import { runQueryInPlace } from '../runner/sql/runQueryInPlace.ts';
 import { complexityTitle, splitApproach } from './lastQuestion.ts';
 import { problems } from './catalog.ts';
 import { wholeProblems } from '../test/problems.ts';
 import { projectFor } from './problem.ts';
 
 /** Only the tests need these, so the site never downloads them. */
-const nearMissCode = import.meta.glob<string>('../../../problems/*/near-misses/*.ts', {
+const nearMissCode = import.meta.glob<string>('../../../problems/*/near-misses/*.{ts,sql}', {
   eager: true,
   query: '?raw',
   import: 'default',
@@ -29,22 +30,32 @@ describe('the coding problems in the browser runner', () => {
   it.each(wholeProblems.map((problem) => [problem.id, problem] as const))(
     'accepts the solution to %s and nothing else',
     async (id, problem) => {
-      const solved = await runInPlace(projectFor(problem, problem.solution));
+      const run = problem.language === 'sql' ? runQueryInPlace : runInPlace;
+      const solved = await run(projectFor(problem, problem.solution));
       expect(solved.tests.filter((test) => !test.passed)).toEqual([]);
       expect(allPassed(solved)).toBe(true);
       expect(Object.keys(problem.testHints).toSorted()).toEqual(
         solved.tests.map(({ name }) => name).toSorted(),
       );
 
-      expect(allPassed(await runInPlace(projectFor(problem, problem.starter)))).toBe(false);
+      expect(allPassed(await run(projectFor(problem, problem.starter)))).toBe(false);
       for (const nearMiss of problem.nearMisses) {
-        const code = nearMissCode[`../../../problems/${id}/near-misses/${nearMiss.id}.ts`];
-        const { tests } = await runInPlace(projectFor(problem, code ?? ''));
+        const file = `${nearMiss.id}.${problem.language === 'sql' ? 'sql' : 'ts'}`;
+        const code = nearMissCode[`../../../problems/${id}/near-misses/${file}`];
+        const { tests } = await run(projectFor(problem, code ?? ''));
         expect(tests.some((test) => !test.passed)).toBe(true);
       }
     },
     timeLimit,
   );
+});
+
+describe('a Problem in SQL', () => {
+  const inSql = wholeProblems.filter(({ language }) => language === 'sql');
+
+  it.each(inSql)('shows its tables in the statement of $id', ({ brief, tables }) => {
+    expect(brief).toContain(`\`\`\`sql\n${tables?.trimEnd()}\n\`\`\``);
+  });
 });
 
 describe('concepts', () => {

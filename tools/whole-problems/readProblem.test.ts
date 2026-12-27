@@ -33,4 +33,11 @@ describe('readProblem', () => {
     rmSync(path.join(folder, 'approach.md'));
     expect(() => readProblem(folder)).toThrow(/approach\.md/);
   });
+
+  it('reads a Problem in SQL, with the tables that the query is about', () => {
+    const problem = readProblem(path.join(import.meta.dirname, '../../problems/rides-in-june'));
+    expect(problem.tables).toContain('create table station');
+    expect(problem.starter).toContain('from station');
+    expect(problem.visibleTest).toContain('-- expect:');
+  });
 });
