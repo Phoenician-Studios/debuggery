@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
-import { test } from './site.ts';
+import { expectNoSidewaysScroll, test } from './site.ts';
 
 const problemId = 'mailing-batches';
 const solution = readFileSync(
@@ -58,3 +58,14 @@ test('has the solution on the page only once it’s opened', async ({ page }) =>
   await page.keyboard.press('Enter');
   await expect(answer).toHaveCount(0);
 });
+
+// From 375 px on, a name in code stays whole in a table, so that's where a wide table sticks out.
+for (const id of ['duplicate-contacts', 'search-as-you-type']) {
+  test(`has room for the table that explains ${id}, 375 px wide`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 667 });
+    await page.goto(`/problems/${id}`);
+    await page.getByText('Show a solution').click();
+    await expect(page.getByRole('table')).toBeVisible();
+    await expectNoSidewaysScroll(page);
+  });
+}
