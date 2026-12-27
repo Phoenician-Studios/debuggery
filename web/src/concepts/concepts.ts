@@ -139,6 +139,14 @@ const concepts = {
     name: 'Back-of-the-envelope estimation',
     about: 'Rough numbers for load and storage before building.',
   },
+  coupling: {
+    name: 'Coupling and cohesion',
+    about: 'What depends on what, and which code belongs together.',
+  },
+  architecture: {
+    name: 'Architecture styles',
+    about: 'How an application is divided into parts that are deployed together or apart.',
+  },
   monitoring: {
     name: 'Monitoring',
     about: 'Measuring a running system, and alerting when it fails.',

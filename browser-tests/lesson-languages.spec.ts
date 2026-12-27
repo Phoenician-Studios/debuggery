@@ -1,10 +1,12 @@
 import { expect, type Page } from '@playwright/test';
 import { expectNoAxeViolations, expectNoSidewaysScroll, test } from './site.ts';
-import { stylesAndFonts } from './takingOver.ts';
+import { holdScripts, layout, stylesAndFonts } from './takingOver.ts';
 
 const typescript = '/lessons/variables';
 const java = '/lessons/java-variables';
 const python = '/lessons/python-variables';
+/** One page for all three, where only the code of the examples changes. */
+const oneForAll = '/lessons/coupling';
 
 const language = (page: Page, name: string) =>
   page.getByRole('radio', { name: new RegExp(`^${name}`) });
@@ -90,6 +92,55 @@ test('still knows which lessons were read before they shared a page', async ({ p
   await expect(page.getByText('You’ve read this one.')).toBeVisible();
 });
 
+test('changes only the code when the text is the same in every language', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const release = await holdScripts(page);
+  await page.goto(oneForAll, { waitUntil: 'commit' });
+  await expect(page.getByRole('contentinfo')).toBeVisible();
+  await stylesAndFonts(page);
+  const before = await layout(page);
+  release();
+  await expect(language(page, 'TypeScript')).toBeChecked();
+  await expect(page.getByText('The editor is still loading')).toHaveCount(0);
+  expect(await layout(page)).toEqual(before);
+
+  for (const [name, code] of [
+    ['Java', 'record Rental'],
+    ['Python', '@dataclass'],
+    ['TypeScript', 'interface Rental'],
+  ] as const) {
+    await choose(page, name);
+    await expect(page.getByText(code)).toBeVisible();
+    await expect(page.getByText('Reminder: 300 euros')).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    await expectNoAxeViolations(page);
+  }
+});
+
+test('opens a lesson in the language that was used last', async ({ page }) => {
+  await page.goto(oneForAll);
+  await language(page, 'TypeScript').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(language(page, 'Java')).toBeFocused();
+  await expect(page).toHaveURL(new RegExp(`${oneForAll}#java$`));
+
+  await page.goto('/lessons/monoliths');
+  const release = await holdScripts(page);
+  await page.goto(oneForAll, { waitUntil: 'commit' });
+  await expect(page.getByRole('contentinfo')).toBeVisible();
+  await stylesAndFonts(page);
+  await page.getByRole('heading', { name: 'What belongs together' }).evaluate((heading) => {
+    scrollTo(0, scrollY + heading.getBoundingClientRect().top - 150);
+  });
+  const before = await topOf(page, 'What belongs together');
+  release();
+  await expect(language(page, 'Java')).toBeChecked();
+  await expect(page.getByText('record Rental')).toHaveCount(1);
+  await expect
+    .poll(async () => Math.abs((await topOf(page, 'What belongs together')) - before))
+    .toBeLessThan(2);
+});
+
 test.describe('with scripts blocked', () => {
   test.use({ javaScriptEnabled: false });
 
@@ -106,4 +157,10 @@ test.describe('with scripts blocked', () => {
       await expect(page.getByRole('radio')).toHaveCount(0);
     });
   }
+
+  test('shows a lesson for every language in TypeScript', async ({ page }) => {
+    await page.goto(`${oneForAll}#java`);
+    await expect(page.getByText('interface Rental')).toBeVisible();
+    await expect(page.getByRole('radio')).toHaveCount(0);
+  });
 });

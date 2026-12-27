@@ -240,6 +240,28 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       },
     ],
   },
+  'software-architecture': {
+    name: 'Software architecture',
+    about: 'How to divide an application into parts, and what each way of doing it costs.',
+    after: 'system-design',
+    codeBlock: 'ts',
+    language: 'typescript',
+    runsInBrowser: true,
+    stages: [
+      {
+        id: 'inside-one-application',
+        name: 'Inside one application',
+        goal: 'Say where one module ends and the next one begins, and why.',
+        depth: 'basics',
+      },
+      {
+        id: 'one-application-or-many',
+        name: 'One application or many',
+        goal: 'Choose between a monolith and microservices, and defend the choice.',
+        depth: 'everyday',
+      },
+    ],
+  },
   java: {
     name: 'Java',
     about: 'The language itself. Every example is a whole program for Java 27.',
