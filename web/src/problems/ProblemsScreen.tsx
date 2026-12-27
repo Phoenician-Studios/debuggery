@@ -24,8 +24,9 @@ export default function ProblemsScreen({ store }: { store: KeyValueStore }) {
         Problems
       </h1>
       <p>
-        Write a small function in TypeScript and run it against tests, some of which you can’t see.
-        If an idea is new to you, start with the <a href={trackHref('javascript')}>lessons</a>.
+        Write a small function in TypeScript, or a query in SQL, and run it against tests, some of
+        which you can’t see. If an idea is new to you, start with the{' '}
+        <a href={trackHref('javascript')}>lessons</a>.
       </p>
       {next && (
         <NextProblem problem={next} isStarted={isStarted(next)} isFirst={solved.length === 0} />
@@ -90,6 +91,7 @@ function ProblemGroup({ difficulty, members, solved, isStarted }: ProblemGroupPr
             <a className="practice-card" href={problemHref(problem.id)}>
               <span className="practice-card__title">{problem.title}</span>
               <span className="practice-card__meta">
+                {problem.language === 'sql' && 'SQL · '}
                 {describeConcepts(problem, solved.includes(problem.id))}
               </span>
               {solved.includes(problem.id) && <span className="practice-card__done">Solved</span>}

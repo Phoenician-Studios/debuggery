@@ -34,7 +34,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0028](0028-the-site-counts-plays.md)                         | The site counts how often things are started and solved                          | Accepted, reading replaced by 0055               |
 | [0029](0029-lessons-can-have-experiments.md)                  | A Lesson can have experiments that the reader changes                            | Accepted                                         |
 | [0030](0030-ordinary-names-first.md)                          | The site uses the names people use at work                                       | Accepted                                         |
-| [0031](0031-incidents-can-run-on-postgresql.md)               | An incident can run on PostgreSQL and show its query plans                       | Accepted                                         |
+| [0031](0031-incidents-can-run-on-postgresql.md)               | An incident can run on PostgreSQL and show its query plans                       | Accepted, PGlite on the site changed by 0070     |
 | [0032](0032-the-site-counts-crashes.md)                       | The site counts crashes in its own code                                          | Accepted, reading replaced by 0055               |
 | [0033](0033-solved-bugs-lead-to-lessons.md)                   | A solved bug leads to its lesson, and a lesson leads to a bug                    | Accepted, point 3 replaced by 0061               |
 | [0034](0034-interviews-are-compared-not-scored.md)            | A Practice interview is compared by the player, and never scored                 | Accepted                                         |
@@ -71,4 +71,5 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0067](0067-an-own-crowd-never-counts.md)                     | A lab can take a crowd of the player's own, which never counts                   | Accepted                                         |
 | [0068](0068-one-language-for-the-whole-site.md)               | One language for the whole site, and solutions in Java and Python                | Accepted                                         |
 | [0069](0069-a-lesson-can-change-only-its-code.md)             | A lesson can change only its code with the language                              | Accepted                                         |
+| [0070](0070-problems-in-sql-run-on-postgresql.md)             | A Problem can be in SQL, on PostgreSQL in the player's browser                   | Accepted                                         |
 | [0071](0071-values-sit-beside-the-code.md)                    | Values from the run sit beside the code                                          | Accepted                                         |

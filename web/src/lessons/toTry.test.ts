@@ -56,6 +56,7 @@ describe('problemsToTry', () => {
   const problem = (id: string, ...concepts: ProblemSummary['concepts']): ProblemSummary => ({
     id,
     title: id,
+    language: 'typescript',
     difficulty: 'easy',
     concepts,
   });

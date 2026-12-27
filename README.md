@@ -60,7 +60,7 @@ Levels are Stars, grouped into Constellations by the kind of problem, inside one
 
 ## Problems and Learn
 
-On the Problems page you write a function yourself, and it runs against its tests in your browser. Lessons explain the ideas. You can change and run the examples about JavaScript and TypeScript, debugging, math, system design and software architecture. The ones about HTML and CSS, Java, Python, Spring Boot, React, Angular and databases are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
+On the Problems page you write a function or a query yourself, and it runs against its tests in your browser. Lessons explain the ideas. You can change and run the examples about JavaScript and TypeScript, debugging, math, system design and software architecture. The ones about HTML and CSS, Java, Python, Spring Boot, React, Angular and databases are there to read ([ADR 0007](docs/adr/0007-other-languages-in-lessons-run-in-ci.md)). [ADR 0005](docs/adr/0005-player-code-runs-in-the-browser.md) explains how the code runs and what that asks of the site's security headers.
 
 While you type, `web/src/typecheck/` checks a Problem's code with TypeScript's own compiler, in a Worker that loads only when a Problem is open. `tools/typescript-libs/` packs the library declarations it needs, without their comments.
 
@@ -77,6 +77,19 @@ Each Problem lives in `problems/<id>/`:
 | `languages/<language>.md`           | What's only true in TypeScript, Java or Python. Shown under the solution in that language                                                  |
 
 The player writes TypeScript, and the solutions in Java and Python are there to compare with ([ADR 0068](docs/adr/0068-one-language-for-the-whole-site.md)). A Problem has both of them or neither, because some are about promises and timers in the browser. Write them the way a good developer in that language would, and give their tests the same names as the TypeScript ones. `pnpm solutions:check` runs them with the same versions of Java and Python as the lessons, or only one language with `pnpm solutions:check java`. `approach.md` is shown next to all three solutions, so what's only true in one language goes in `languages/`. Leave a file out if there's nothing to say. `no-repeats` is one of these.
+
+A Problem with `"language": "sql"` in its `problem.json` is a query for PostgreSQL ([ADR 0070](docs/adr/0070-problems-in-sql-run-on-postgresql.md)). Its files end in `.sql` instead of `.ts`, and `tables.sql` creates the tables. `brief.md` shows those tables as they are, and says which order the rows have to be in. A test has a name, the rows to insert and the result to expect, written the way `psql` prints a table:
+
+```sql
+-- test: counts 0 for a station without any rides
+insert into station values (1, 'Harbor');
+-- expect:
+--  name   | rides
+-- --------+-------
+--  Harbor | 0
+```
+
+The names of the columns don't count, and `3` equals `3.00`. Every test starts with empty tables, in UTC. `rides-in-june` is one of these. PostgreSQL itself comes from PGlite, and `tools/postgres/` puts its files on the site.
 
 Each Lesson lives in `lessons/<id>/`, as `lesson.json` and `lesson.md`. Every code block needs an `output` block after it with exactly what it prints. A `walkthrough` block with a name in it shows that drawing from `web/src/lessons/drawings/`, and an `experiment` block shows that Experiment from `web/src/experiments/` ([ADR 0029](docs/adr/0029-lessons-can-have-experiments.md)). The Lesson's `track` decides the language: `tsx` for React, `java` for Java and Spring Boot, `python` for Python, `sql` for databases, and `ts` for the rest. Link to another Lesson as `/lessons/<id>`, and to any other page with a slash in front, as in `/#/problems`, because `#/...` only works from the home page. A test checks both.
 
@@ -100,7 +113,7 @@ A Lesson's `stage` is one of its Track's Stages in `web/src/lessons/tracks.ts`, 
 
 If a Problem is about an algorithm, `approach.md` ends with a "Time and space complexity" section: the question, the question that often comes next, and the answers folded away. Check the answers against `solution.ts`, and say whether the result counts as space. Where complexity isn't what an interviewer asks about, as with most asynchronous code, the last section is "A follow-up question" instead: one question about this code that the text above it doesn't answer, with its points folded away.
 
-`pnpm problems:check` runs every Problem in Node and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven, and the Python ones need Python 3.15. The ones about HTML and CSS run in Chromium ([ADR 0039](docs/adr/0039-browser-lessons-run-in-chromium.md)), so get it once with `pnpm test:browser:setup`. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. You don't have to generate anything. A new Lesson folder is enough to put it on the site, and a new Problem also needs a place in `problems/order.json`, which lists them from gentle to hard. The build stops if one is missing.
+`pnpm problems:check` runs every Problem, in Node or on PGlite, and fails unless the solution passes and everything else doesn't. `pnpm lessons:check` type-checks and runs every example, or only one track's with `pnpm lessons:check react`. The Java and Spring Boot ones need JDK 27 and Maven, and the Python ones need Python 3.15. The ones about HTML and CSS run in Chromium ([ADR 0039](docs/adr/0039-browser-lessons-run-in-chromium.md)), so get it once with `pnpm test:browser:setup`. A Java example with a class whose name ends in `Test` runs as JUnit tests, and shows a line for each. The database ones need PostgreSQL 19: start one with `docker run --rm -p 5432:5432 -e POSTGRES_PASSWORD=postgres postgres:19`, or set `LESSONS_DATABASE_URL`. In a database example, a comment such as `-- Ana:` sends the statements below it on Ana's own connection. You don't have to generate anything. A new Lesson folder is enough to put it on the site, and a new Problem also needs a place in `problems/order.json`, which lists them from gentle to hard. The build stops if one is missing.
 
 The search on the Learn page looks through titles, summaries and `terms`. Titles name the topic, so list the other names people know it by there, such as `"@Transactional"`. A `topic.json` can have `terms` too.
 

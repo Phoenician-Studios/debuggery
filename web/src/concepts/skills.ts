@@ -71,6 +71,8 @@ const skillByConcept: Record<ConceptId, SkillId> = {
   persistence: 'databases',
   transactions: 'databases',
   queries: 'databases',
+  joins: 'databases',
+  aggregates: 'databases',
   retries: 'distributed',
   idempotency: 'distributed',
   'message-queues': 'distributed',
