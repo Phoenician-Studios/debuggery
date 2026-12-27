@@ -15,6 +15,8 @@ export const problemSpecSchema = z.object({
   pattern: z.optional(patternSchema),
   /** Other names the search in Learn finds it by. */
   terms: z.optional(z.array(filledText)),
+  /** Why there's no solution in Java and Python, to follow "because". */
+  typeScriptOnly: z.optional(filledText),
   /** Shown one at a time, from a nudge to nearly the answer. */
   hints: z.array(filledText).check(z.minLength(1)),
   /** A nudge for each test, by the test's name. Shown when that's the one to look at next. */

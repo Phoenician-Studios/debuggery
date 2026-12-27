@@ -49,12 +49,16 @@ describe('the solution to a Problem', () => {
     expect(await solution()).toHaveTextContent('export function longestWithoutRepeat(');
   });
 
-  it('says so when there’s only one in TypeScript', async () => {
+  it('says why there’s only one in TypeScript', async () => {
     const { container } = open('search-as-you-type', 'python');
     await openSolution();
     expect(await solution()).toHaveTextContent('export function debounce');
     expect(screen.queryByRole('radio')).not.toBeInTheDocument();
-    expect(screen.getByText('This problem only has a solution in TypeScript.')).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "This problem only has a solution in TypeScript, because it's about timers in the browser.",
+      ),
+    ).toBeInTheDocument();
     await expectNoAxeViolations(container);
   });
 

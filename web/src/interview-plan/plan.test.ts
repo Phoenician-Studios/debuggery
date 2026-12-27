@@ -226,7 +226,7 @@ describe('gapsFor', () => {
     expect(gapsFor('react')).toEqual([]);
     expect(gapsFor('angular')).toEqual([expect.stringMatching(/no bugs in Angular/)]);
     expect(gapsFor('typescript')).toEqual([]);
-    expect(gapsFor('java')).toEqual([expect.stringMatching(/solve them in Java/)]);
+    expect(gapsFor('java')).toEqual([expect.stringMatching(/also have a solution in Java/)]);
     expect(gapsFor('python')).toHaveLength(2);
   });
 });

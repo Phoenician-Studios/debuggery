@@ -18,6 +18,26 @@ export const differentTests: Readonly<Record<string, Partial<Record<OtherLanguag
           'setup that returns None still runs only once',
       },
     },
+    'fewest-stops': {
+      java: {
+        'gives null when the stations are not connected':
+          'gives an empty list when the stations are not connected',
+      },
+      python: {
+        'gives null when the stations are not connected':
+          'gives None when the stations are not connected',
+      },
+    },
+    'fewest-vouchers': {
+      java: {
+        "returns undefined when it can't be paid exactly":
+          "returns an empty Optional when it can't be paid exactly",
+      },
+      python: {
+        "returns undefined when it can't be paid exactly":
+          "returns None when it can't be paid exactly",
+      },
+    },
     'mailing-batches': {
       java: {
         'a size of zero or less throws a RangeError': 'a size of zero or less throws an exception',
@@ -28,6 +48,26 @@ export const differentTests: Readonly<Record<string, Partial<Record<OtherLanguag
         'a size of zero or less throws a RangeError': 'a size of zero or less raises an exception',
         "a size that isn't a whole number throws a RangeError":
           "a size that isn't a whole number raises an exception",
+      },
+    },
+    // Maps in Java and dictionaries in Python have no prototype.
+    'merge-settings': {
+      java: { "an uploaded file can't sneak in settings through __proto__": null },
+      python: { "an uploaded file can't sneak in settings through __proto__": null },
+    },
+    'next-departure': {
+      java: {
+        'returns undefined when no departure is left':
+          'returns an empty Optional when no departure is left',
+      },
+      python: {
+        'returns undefined when no departure is left': 'returns None when no departure is left',
+      },
+    },
+    'plan-the-work': {
+      python: {
+        'throws if two tasks wait for each other':
+          'raises an exception if two tasks wait for each other',
       },
     },
   };
