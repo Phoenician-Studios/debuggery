@@ -78,7 +78,7 @@ TypeError: can only concatenate str (not "int") to str
 
 Python is dynamically typed, so nothing goes wrong until the program reaches that line, which may be weeks after the release. The `try` is only there to show the message.
 
-Python is also **strongly typed**, which means that it doesn't convert values to make an operation work. JavaScript, which is weakly typed, would have converted the number to text and answered 411.
+Python is also **strongly typed**, which means that it doesn't convert a value to an unrelated type to make an operation work. It does convert between numbers, so `1 + 2.5` is 3.5, but it won't add a number to text. JavaScript, which is weakly typed, would have converted the number to text and answered 411.
 
 To find these mistakes before the program runs, add **type hints**, as in `def next_age(age: int) -> int:`. Python doesn't enforce them, but a type checker reports every call that passes text, usually while you're still typing.
 

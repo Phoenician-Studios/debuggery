@@ -47,16 +47,16 @@ function countDown(from: number): string {
 
 try {
   countDown(3);
-} catch (error) {
-  console.log(error instanceof RangeError);
+} catch {
+  console.log('Stack overflow');
 }
 ```
 
 ```output
-true
+Stack overflow
 ```
 
-A call that hasn't returned yet takes up space on the [call stack](/lessons/stacks), and that space is limited. When it's used up, JavaScript throws a `RangeError` with the message "Maximum call stack size exceeded". This is called a **stack overflow**.
+A call that hasn't returned yet takes up space on the [call stack](/lessons/stacks), and that space is limited. Using it up is called a **stack overflow**, and JavaScript throws an error. In Chrome, Safari and Node.js, that's a `RangeError` with the message "Maximum call stack size exceeded". In Firefox, it's an `InternalError` that says "too much recursion".
 
 It nearly always means that the base case is missing or never reached. Sometimes the data really is thousands of levels deep. Then use a loop, and keep the items that are still to do on a stack of your own, because an array has far more room than the call stack.
 

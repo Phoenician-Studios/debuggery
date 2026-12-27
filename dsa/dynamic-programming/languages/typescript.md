@@ -44,4 +44,4 @@ With fill: [ [ 9, 0 ], [ 9, 0 ] ]
 With Array.from: [ [ 9, 0 ], [ 0, 0 ] ]
 ```
 
-A recursion that goes about ten thousand calls deep throws a `RangeError`. For inputs that large, use a table.
+A recursion that goes about ten thousand calls deep can cause a stack overflow. For inputs that large, use a table.
