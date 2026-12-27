@@ -1,42 +1,148 @@
-> An **array** in Java is an object that holds a fixed number of values of one type. Its length is set when you create it and never changes. For a list that can grow and shrink, you use an **`ArrayList`**.
+## kinds
 
-In everyday Java code, you'll use an `ArrayList` far more often than an array. You still need to know both, because an `ArrayList` is built on an array and shares its costs, and because interview questions often hand you an `int[]`.
+Java has two. An **array** has a fixed length, which is set when you create it. An **`ArrayList`** can grow and shrink, and in everyday code you'll use it far more often. You still need to know both, because an `ArrayList` keeps its items in an array, and because interview questions often hand you an `int[]`.
 
-This program keeps the temperatures of three days in an array, corrects the second one, and reads some values back:
+## reading
 
 ```java
 void main() {
-    int[] degrees = {18, 21, 19};
-    degrees[1] = 22;
+    List<Integer> degrees = new ArrayList<>(List.of(18, 21, 19));
+    degrees.set(1, 22);
+    degrees.add(17);
 
-    IO.println(degrees[0]);
-    IO.println(degrees.length);
-    IO.println(Arrays.toString(degrees));
+    IO.println(degrees);
+    IO.println(degrees.getFirst() + " " + degrees.getLast() + " " + degrees.size());
 }
 ```
 
 ```output
-18
-3
-[18, 22, 19]
+[18, 22, 19, 17]
+18 17 4
 ```
 
-Positions start at 0, so the last item is at `length - 1`. If you print an array directly, you get something like `[I@5b480cf9`, which is the type and a hash code instead of the contents. `Arrays.toString` gives you the contents.
+`get(i)` reads the item at a position. If the position doesn't exist, it throws an `IndexOutOfBoundsException`, so a mistake shows up at once.
 
-## A new array starts with default values
+Declare the variable as `List`, which is the interface, and create an `ArrayList`. The rest of your code then doesn't depend on the kind of list, and you can change your mind in one place.
 
-`new int[3]` makes room for three values, and fills it with a default: 0 for numbers, `false` for `boolean`, and `null` for objects. An array of strings therefore starts out full of `null`, and calling a method on one of its items before you've filled it fails.
+With a list of numbers, be careful with `remove`. It takes either a position or an item, and for an `int`, Java picks the position. To remove the value 7, write `degrees.remove(Integer.valueOf(7))`.
 
-Java also checks every position that you use, and throws an exception if it's outside the array:
+## selecting
 
 ```java
 void main() {
-    int[] counts = new int[3];
-    String[] names = new String[2];
-    IO.println(Arrays.toString(counts) + " " + Arrays.toString(names));
+    List<Integer> degrees = List.of(18, 21, 19, 25);
+
+    List<Integer> warm = degrees.stream().filter(d -> d > 20).toList();
+    IO.println(warm);
+
+    List<Double> fahrenheit = degrees.stream().map(d -> d * 9 / 5.0 + 32).toList();
+    IO.println(fahrenheit);
+}
+```
+
+```output
+[21, 25]
+[64.4, 69.8, 66.2, 77.0]
+```
+
+A **stream** sends the items through one or more steps, and each step gets a function. `filter` keeps the items for which the function returns true, `map` changes every item, and `toList` collects the results in a new list. The lesson on [streams](/lessons/java-streams) covers the other steps.
+
+A loop that adds to a new `ArrayList` does the same, and it's just as good when a step gets complicated.
+
+## part
+
+```java
+void main() {
+    var week = List.of("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun");
+
+    IO.println(week.subList(0, 5));
+    IO.println(week.subList(5, week.size()));
+}
+```
+
+```output
+[Mon, Tue, Wed, Thu, Fri]
+[Sat, Sun]
+```
+
+`subList` returns a view of the original list and not a copy, so a change to one shows up in the other. If you need a list of its own, write `new ArrayList<>(week.subList(0, 5))`. For an array, `Arrays.copyOfRange` returns a copy of a part.
+
+## sharing
+
+```java
+void main() {
+    List<String> monday = new ArrayList<>(List.of("Ana", "Bo"));
+    List<String> tuesday = monday;
+    tuesday.add("Cy");
+    IO.println("Monday: " + monday);
+
+    List<String> wednesday = new ArrayList<>(monday);
+    wednesday.add("Di");
+    IO.println("Monday: " + monday);
+}
+```
+
+```output
+Monday: [Ana, Bo, Cy]
+Monday: [Ana, Bo, Cy]
+```
+
+`new ArrayList<>(monday)` creates a new list with the same items. Arrays behave the same way, and `clone()` copies one.
+
+## changing
+
+```java
+void main() {
+    var trees = new ArrayList<>(List.of("oak", "ash", "birch"));
+
+    List<String> sorted = trees.stream().sorted().toList();
+    IO.println(trees + " " + sorted);
+
+    trees.sort(null);
+    IO.println(trees);
+}
+```
+
+```output
+[oak, ash, birch] [ash, birch, oak]
+[ash, birch, oak]
+```
+
+`add`, `set`, `remove` and `sort` change the list. A stream never changes the list that it reads from, and collects its results in a new one. `sort(null)` uses the order that the items have by themselves, which is alphabetical here.
+
+Some lists can't change at all. `List.of` and a stream's `toList` return an **unmodifiable** list, and calling `add` on it throws an `UnsupportedOperationException`. To get a list that you can change, pass it to `new ArrayList<>(...)`.
+
+## comparing
+
+```java
+void main() {
+    List<Integer> first = new ArrayList<>(List.of(1, 2));
+    List<Integer> second = new ArrayList<>(List.of(1, 2));
+
+    IO.println(first == second);
+    IO.println(first.equals(second));
+}
+```
+
+```output
+false
+true
+```
+
+`==` answers the first question, and `equals` the second. Arrays are different: `equals` on an array does the same as `==`, so compare the contents with `Arrays.equals(first, second)`.
+
+## fixed
+
+```java
+void main() {
+    int[] visitors = new int[7];
+    visitors[0] = 5;
+
+    IO.println(Arrays.toString(visitors));
+    IO.println(visitors.length);
 
     try {
-        counts[3] = 1;
+        visitors[7] = 1;
     } catch (ArrayIndexOutOfBoundsException e) {
         IO.println(e.getMessage());
     }
@@ -44,111 +150,16 @@ void main() {
 ```
 
 ```output
-[0, 0, 0] [null, null]
-Index 3 out of bounds for length 3
+[5, 0, 0, 0, 0, 0, 0]
+7
+Index 7 out of bounds for length 7
 ```
+
+An array has as many places as you give it, and they start with a default value: 0 for numbers, `false` for `boolean`, and `null` for objects. An array of strings therefore starts out full of `null`. If you know the values, write them down, as in `int[] degrees = {18, 21, 19};`.
 
 The `try` is only there so that the example can print the message. In real code, this exception means that a calculation is wrong, so correct the position instead of catching the exception.
 
-## Two variables, one array
-
-An array is an object, so a variable holds a reference to it. When you assign one array variable to another, only the reference is copied, and both variables refer to the same array. A change that you make through one of them is visible through the other.
-
-A café plans its staff for the week this way, and Tuesday's plan starts from Monday's:
-
-```java
-void main() {
-    String[] monday = {"Ana", "Bo"};
-    String[] tuesday = monday;
-    tuesday[1] = "Cy";
-    IO.println(Arrays.toString(monday));
-
-    String[] wednesday = monday.clone();
-    wednesday[0] = "Di";
-    IO.println(Arrays.toString(monday));
-}
-```
-
-```output
-[Ana, Cy]
-[Ana, Cy]
-```
-
-Changing Tuesday changed Monday too, because there was only ever one array. For Wednesday the café used `clone()`, which makes a real copy, so Monday stayed as it was.
-
-Lists behave the same way, and `new ArrayList<>(names)` copies one. Both copies are **shallow**: they copy the references to the items, so if the items are objects that can change, the original and the copy still share them.
-
-## ArrayList
-
-An `ArrayList` keeps its items in an array of its own. When that array is full, it creates a larger one and copies everything over, so you can keep adding without thinking about the length.
-
-```java
-void main() {
-    List<String> trees = new ArrayList<>();
-    trees.add("oak");
-    trees.add("ash");
-    trees.add(1, "birch");
-
-    IO.println(trees);
-    IO.println(trees.get(0) + ", " + trees.size() + " in all");
-
-    trees.remove("ash");
-    IO.println(trees.contains("ash"));
-}
-```
-
-```output
-[oak, birch, ash]
-oak, 3 in all
-false
-```
-
-`add("ash")` puts an item at the end, which is fast. `add(1, "birch")` puts one in the middle, and every item after it has to move up a place, so it takes longer the longer the list is.
-
-Declare the variable as `List`, which is the interface, and create an `ArrayList`. The rest of your code then doesn't depend on the kind of list, and you can change your mind in one place.
-
-With a list of numbers, there's a trap in `remove`. It exists in two versions: one takes a position, and the other takes the item to remove. If you pass an `int`, Java picks the one that takes a position:
-
-```java
-void main() {
-    List<Integer> numbers = new ArrayList<>(List.of(5, 1, 7));
-    numbers.remove(1);
-    IO.println(numbers);
-
-    numbers.remove(Integer.valueOf(7));
-    IO.println(numbers);
-}
-```
-
-```output
-[5, 7]
-[5]
-```
-
-The first call removed the 1, because the 1 was at position 1. `numbers.remove(7)` would have thrown an `IndexOutOfBoundsException`, since there's no position 7. To remove a value, pass it as an object with `Integer.valueOf`.
-
-## Comparing
-
-`equals` on an array only checks whether it's the same array, just like `==`. To compare the contents, use `Arrays.equals`. A list compares its items by itself, which is one more reason to prefer lists:
-
-```java
-void main() {
-    int[] first = {1, 2};
-    int[] second = {1, 2};
-    IO.println(first.equals(second));
-    IO.println(Arrays.equals(first, second));
-
-    IO.println(List.of(1, 2).equals(List.of(1, 2)));
-}
-```
-
-```output
-false
-true
-true
-```
-
-## Which one to use
+If you print an array directly, you get something like `[I@5b480cf9`, which is its type and a hash code. `Arrays.toString` gives you the contents.
 
 | Difference   | Array                      | `ArrayList`                |
 | ------------ | -------------------------- | -------------------------- |
@@ -160,6 +171,20 @@ true
 
 The second row is why arrays are still used for large amounts of numbers. An `int[]` holds the numbers themselves, side by side. A `List<Integer>` holds references to `Integer` objects, which takes several times as much memory.
 
-`List.of("oak", "ash")` creates a list that can't change, and calling `add` on it throws an `UnsupportedOperationException`. To get one that you can change, pass it to `new ArrayList<>(...)`.
+## costs
 
-[Arrays in Java](/dsa/dynamic-array#java) shows how an array grows, and what each operation costs.
+So don't take items from the front of a long `ArrayList` in a loop. An `ArrayDeque` is made for that. If you often ask whether something is in the list, use a `HashSet`, which finds it without checking every item. [Collections](/lessons/java-collections) compares them all, and [Arrays in Java](/dsa/dynamic-array#java) shows how an `ArrayList` grows.
+
+## explaining
+
+Answer out loud before you open the points: **what's the difference between an array and an `ArrayList`, and when would you use each?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- An array has a fixed length. An `ArrayList` grows and shrinks, and keeps its items in an array of its own.
+- An array can hold primitives such as `int`. An `ArrayList` holds only objects, so numbers become `Integer` objects, which take more memory.
+- A list compares its contents with `equals`. For arrays, you need `Arrays.equals`.
+- Use an `ArrayList` for nearly everything, and an array for many numbers or when the length is known.
+
+</details>

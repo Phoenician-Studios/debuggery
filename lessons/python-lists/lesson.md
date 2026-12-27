@@ -1,61 +1,71 @@
-> A **list** is Python's array: an ordered collection that can grow, shrink and hold values of any type. A **tuple** is a sequence like it that can't be changed after it has been created.
+## kinds
 
-Most programs keep their data in lists, and reading and changing them is easy. The bugs come from something else: a list can have two names. When a function changes a list that it was given, the code that passed it sees the change as well.
+In Python it's the **list**, which can grow and shrink and hold values of any type. A **tuple** is similar, but it can't change after it has been created.
 
-A gardener keeps a list of trees to plant. The program adds two, and then takes two away:
+## reading
 
 ```python
-trees = ["oak", "ash"]
-trees.append("elm")
-trees.insert(1, "birch")
+degrees = [18, 21, 19]
+degrees[1] = 22
+degrees.append(17)
 
-print(trees)
-print(trees[0], trees[-1], len(trees))
-
-trees.remove("ash")
-last = trees.pop()
-print(trees, last)
+print(degrees)
+print(degrees[0], degrees[-1], len(degrees))
 ```
 
 ```output
-['oak', 'birch', 'ash', 'elm']
-oak elm 4
-['oak', 'birch'] elm
+[18, 22, 19, 17]
+18 17 4
 ```
 
-Positions start at 0, and `-1` is the last item. `append` adds an item at the end, and `insert` adds one at a position. `remove` looks for a value, while `pop` takes the last item and returns it.
+A negative position counts from the end, so `-1` is the last item. Reading a position that doesn't exist raises an `IndexError`, so a mistake shows up at once.
 
-Reading a position that doesn't exist raises an `IndexError`, so a wrong position shows up at once.
+`insert(1, x)` adds an item at a position. `remove(x)` looks for a value and removes the first match, while `pop()` removes the last item and returns it.
 
-## Slices and comprehensions
-
-A **slice** is a new list with a part of the old one. A **list comprehension** builds a new list by going through another one, and can change the items, leave some out, or both. This program looks at the temperatures of four days:
+## selecting
 
 ```python
 degrees = [18, 21, 19, 25]
-print(degrees[1:3])
-print(degrees[::-1])
 
 warm = [d for d in degrees if d > 20]
 fahrenheit = [d * 9 / 5 + 32 for d in degrees]
 print(warm)
 print(fahrenheit)
+
+print(sum(degrees), max(degrees))
+print(any(d > 24 for d in degrees), all(d > 24 for d in degrees))
 ```
 
 ```output
-[21, 19]
-[25, 19, 21, 18]
 [21, 25]
 [64.4, 69.8, 66.2, 77.0]
+83 25
+True False
 ```
 
-`degrees[1:3]` starts at position 1 and stops before position 3. The third number in a slice is the step, so `[::-1]` goes backward. A slice never raises an `IndexError`. If the list is too short, you get what there is, which might be an empty list.
+A **list comprehension** builds a new list by going through another one. Read it from the middle: for each `d` in `degrees`, if it's above 20, take `d`. When it no longer fits on one line, write a loop.
 
-Read a comprehension from the middle: for each `d` in `degrees`, if it's above 20, take `d`. When it no longer fits on one line, write a loop.
+`any` asks whether the condition is true for at least one item, and `all` asks whether it's true for all of them.
 
-## Two names, one list
+## part
 
-`=` never copies a list. It gives the same list another name. Here somebody plans the shifts in a shop, and starts Tuesday from Monday's list:
+```python
+week = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+print(week[0:5])
+print(week[5:])
+print(week[::-1])
+```
+
+```output
+['Mon', 'Tue', 'Wed', 'Thu', 'Fri']
+['Sat', 'Sun']
+['Sun', 'Sat', 'Fri', 'Thu', 'Wed', 'Tue', 'Mon']
+```
+
+A **slice** is a new list with a part of the old one. The third number is the step, so `[::-1]` goes backward. A slice never raises an `IndexError`. If the list is too short, you get what there is, which might be an empty list.
+
+## sharing
 
 ```python
 monday = ["Ana", "Bo"]
@@ -73,9 +83,7 @@ Monday: ['Ana', 'Bo', 'Cy']
 Monday: ['Ana', 'Bo', 'Cy']
 ```
 
-Cy should only work on Tuesday and is now on Monday's list too, because both names refer to the same list. `copy()` made a new one, so Di wasn't added to Monday.
-
-A copy like this is **shallow**: the new list holds the same items as the old one. If the items are lists themselves, both copies share them. `copy.deepcopy` copies those as well.
+`copy()` creates a new list with the same items, and `copy.deepcopy` copies the items as well.
 
 The same thing happens when you build a grid with `*`:
 
@@ -96,27 +104,43 @@ print(grid)
 
 `* 2` put the same row into the first grid twice, so changing one row changed both. The comprehension creates a new row each time.
 
-## Comparing
+## changing
 
-`==` compares two lists item by item, and `is` asks whether they're the same list:
+```python
+trees = ["oak", "ash", "birch"]
+
+print(sorted(trees), trees)
+trees.sort()
+print(trees)
+```
+
+```output
+['ash', 'birch', 'oak'] ['oak', 'ash', 'birch']
+['ash', 'birch', 'oak']
+```
+
+`sorted`, slices and comprehensions return a new list. `append`, `insert`, `remove`, `pop`, `sort` and `reverse` change the one that you have.
+
+`sort` returns `None`, to remind you that it changed the list itself. So `trees = trees.sort()` sorts your list and then throws it away.
+
+## comparing
 
 ```python
 first = [1, 2]
 second = [1, 2]
-print("first == second:", first == second)
+
 print("first is second:", first is second)
+print("first == second:", first == second)
 ```
 
 ```output
-first == second: True
 first is second: False
+first == second: True
 ```
 
-This is different in Java and JavaScript. There, `==` and `===` only tell you whether two arrays are the same object.
+`is` answers the first question. `==` answers the second one, by comparing the lists item by item.
 
-## Tuples
-
-Use a tuple for a few values that belong together, such as the two coordinates of a place on a map:
+## fixed
 
 ```python
 park = (3, 4)
@@ -138,17 +162,15 @@ City park
 TypeError: 'tuple' object does not support item assignment
 ```
 
-Assigning the parts of a tuple to several names, as in `x, y = park`, is called **unpacking**. Because a tuple can't change, it can be a key in a dictionary, and a list can't. That only works if everything in the tuple is hashable too. A list inside a tuple can still change, so such a tuple can't be a key either.
+Assigning the parts of a tuple to several names, as in `x, y = park`, is called **unpacking**. A tuple with one item needs a comma, as in `(3,)`, because `(3)` is just the number 3.
 
-A tuple with one item needs a comma, as in `(3,)`. Without it, `(3)` is just the number 3.
+Because a tuple can't change, it can be a key in a dictionary, and a list can't. That only works if everything in the tuple is hashable too. A list inside a tuple can still change, so such a tuple can't be a key either.
 
-## What it costs
+## costs
 
-Adding or removing at the end and reading by position take the same time however long the list is. `insert(0, …)` and `pop(0)` get slower as it grows, because Python has to move every other item. `in` gets slower too, because it looks at the items one by one.
+So don't take items from the front of a long list with `pop(0)` in a loop. A `collections.deque` is made for that. If you often ask whether something is in the list, use a [set](/lessons/python-dictionaries), which finds it without checking every item. [Arrays in Python](/dsa/dynamic-array#python) shows how a list grows.
 
-So use a `collections.deque` when you take items from the front, as in a queue, and a `set` when you often ask whether something is in there. [Arrays in Python](/dsa/dynamic-array#python) shows how a list grows.
-
-## Explain it
+## explaining
 
 Answer out loud before you open the points: **what's the difference between a list and a tuple?**
 

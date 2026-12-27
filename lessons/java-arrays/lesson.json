@@ -1,11 +1,25 @@
 {
   "id": "java-arrays",
   "track": "java",
+  "sharedText": "arrays",
   "order": 3,
   "stage": "the-basics",
   "title": "Arrays and ArrayList",
   "summary": "A fixed number of values, and the list you use when it has to grow.",
-  "terms": ["array", "List", "int[]"],
-  "minutes": 9,
+  "terms": [
+    "array",
+    "List",
+    "int[]",
+    "ArrayList",
+    "index",
+    "stream",
+    "subList",
+    "off-by-one error",
+    "shallow copy",
+    "unmodifiable list",
+    "List.of",
+    "IndexOutOfBoundsException"
+  ],
+  "minutes": 11,
   "concepts": ["arrays"]
 }

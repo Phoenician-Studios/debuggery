@@ -1,11 +1,26 @@
 {
   "id": "python-lists",
   "track": "python",
+  "sharedText": "arrays",
   "order": 3,
   "stage": "the-basics",
   "title": "Arrays: lists and tuples",
   "summary": "The array you use in Python, the kind that can’t change, and how copies go wrong.",
-  "terms": ["array", "list", "tuple", "slice", "list comprehension"],
-  "minutes": 7,
+  "terms": [
+    "array",
+    "list",
+    "tuple",
+    "slice",
+    "list comprehension",
+    "index",
+    "off-by-one error",
+    "shallow copy",
+    "deepcopy",
+    "sort",
+    "sorted",
+    "unpacking",
+    "IndexError"
+  ],
+  "minutes": 10,
   "concepts": ["arrays"]
 }
