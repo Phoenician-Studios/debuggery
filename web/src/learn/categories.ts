@@ -142,6 +142,7 @@ export const categories: readonly Category[] = [
   },
   trackCategory('databases', 'var(--evidence)'),
   trackCategory('system-design', 'var(--starlight)'),
+  trackCategory('software-architecture', 'var(--signal)'),
   trackCategory('math', 'var(--good)'),
 ];
 

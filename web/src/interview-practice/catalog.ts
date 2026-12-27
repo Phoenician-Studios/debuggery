@@ -25,6 +25,7 @@ const learnOrder: readonly QuestionSubject[] = [
   'spring',
   'databases',
   'system-design',
+  'software-architecture',
   'math',
 ];
 

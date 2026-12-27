@@ -1,0 +1,12 @@
+{
+  "id": "microservices",
+  "track": "software-architecture",
+  "order": 3,
+  "stage": "one-application-or-many",
+  "buildsOn": ["coupling", "monoliths"],
+  "title": "Microservices",
+  "summary": "When it pays to divide an application into services, and what every call over the network costs.",
+  "terms": ["microservice architecture", "distributed monolith"],
+  "minutes": 10,
+  "concepts": ["architecture", "coupling"]
+}
