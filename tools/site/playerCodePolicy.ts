@@ -4,14 +4,20 @@ const rulePath = '/assets/worker-*';
 /** The first line drops the policy every page has, which would stop players' code from running. */
 const policy = ['! Content-Security-Policy', "Content-Security-Policy: connect-src 'none'"];
 
+/** One Worker runs players' TypeScript, and the other one runs their SQL. */
+const workerCount = 2;
+
 /**
  * Finds out if a build would let players' code make requests as the site. The rule matches the
- * Worker's script by name, so renaming that script would quietly switch the protection off.
+ * Workers' scripts by name, so renaming one would quietly switch its protection off.
  */
 export function playerCodePolicyProblems(headers: string, assetNames: readonly string[]): string[] {
   const problems: string[] = [];
-  if (!assetNames.some((name) => /^worker-.+\.js$/.test(name))) {
-    problems.push(`No script matches ${rulePath}. Did the Runner's Worker change its name?`);
+  const scripts = assetNames.filter((name) => /^worker-.+\.js$/.test(name));
+  if (scripts.length !== workerCount) {
+    problems.push(
+      `${scripts.length} scripts match ${rulePath}, and it should be ${workerCount}. Did a Worker that runs players' code change its name?`,
+    );
   }
   if (linesUnder(rulePath, headers).join('\n') !== policy.join('\n')) {
     problems.push(

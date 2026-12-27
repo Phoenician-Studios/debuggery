@@ -34,8 +34,11 @@ describe('checking types', () => {
     expect(checkTypes(code)).toEqual([]);
   });
 
-  it.each(wholeProblems)('has no complaints about the code we give out for $id', (problem) => {
-    expect(checkTypes(problem.starter)).toEqual([]);
-    expect(checkTypes(problem.solution)).toEqual([]);
-  });
+  it.each(wholeProblems.filter(({ language }) => language === 'typescript'))(
+    'has no complaints about the code we give out for $id',
+    (problem) => {
+      expect(checkTypes(problem.starter)).toEqual([]);
+      expect(checkTypes(problem.solution)).toEqual([]);
+    },
+  );
 });

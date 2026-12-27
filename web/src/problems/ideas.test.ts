@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ConceptId } from '../concepts/concepts.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
 import { problems } from './catalog.ts';
-import { describeConcepts, lessonsBefore, lessonsBehind } from './ideas.ts';
+import { describeConcepts, lessonsBefore, lessonsBehind, trackFor } from './ideas.ts';
 
 const tagged = (...concepts: ConceptId[]) => ({ concepts });
 const lesson = (id: string, ...concepts: ConceptId[]) => ({ id, concepts });
@@ -53,10 +53,9 @@ describe('lessonsBehind', () => {
 });
 
 it('every Problem has a lesson to read, before or after solving it', () => {
-  const taught = lessonsIn('javascript');
-  const without = problems.filter(
-    (problem) =>
-      [...lessonsBefore(problem, taught), ...lessonsBehind(problem, taught)].length === 0,
-  );
+  const without = problems.filter((problem) => {
+    const taught = lessonsIn(trackFor(problem));
+    return [...lessonsBefore(problem, taught), ...lessonsBehind(problem, taught)].length === 0;
+  });
   expect(ids(without)).toEqual([]);
 });

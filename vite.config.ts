@@ -5,6 +5,7 @@ import { levelColors } from './tools/level-colors/vitePlugin.ts';
 import { interviewQuestions } from './tools/interview-questions/vitePlugin.ts';
 import { topicContent } from './tools/dsa/vitePlugin.ts';
 import { lessonParts } from './tools/lessons/vitePlugin.ts';
+import { postgresFiles } from './tools/postgres/vitePlugin.ts';
 import { progressCatalogFile } from './tools/progress-catalog/vitePlugin.ts';
 import { reviewColors } from './tools/review-colors/vitePlugin.ts';
 import {
@@ -26,6 +27,7 @@ export default defineConfig({
   plugins: [
     react(),
     libraries(),
+    postgresFiles(),
     levelColors(),
     topicContent(),
     lessonParts(),

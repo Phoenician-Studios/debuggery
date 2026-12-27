@@ -1,17 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { FakeWorker } from '../test/FakeWorker.ts';
 import type { Project } from './project.ts';
 import { runProject } from './runProject.ts';
 
 const project: Project = { files: { 'main.ts': '' }, entries: ['main.ts'] };
-
-/** Stands in for the Worker, so a test can decide what it says and when. */
-class FakeWorker extends EventTarget {
-  postMessage = vi.fn();
-  terminate = vi.fn();
-  say(data: unknown) {
-    this.dispatchEvent(new MessageEvent('message', { data }));
-  }
-}
 
 function start() {
   const worker = new FakeWorker();

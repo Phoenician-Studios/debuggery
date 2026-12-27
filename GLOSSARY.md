@@ -34,7 +34,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Crash**: our own code breaking in a visitor's browser. An error in code the player wrote isn't one. _Avoid:_ bug (that's in a Level), incident, exception.
 
-**Runner**: the part of the site that runs the player's code and its tests in their own browser.
+**Runner**: the part of the site that runs the player's code and its tests in their own browser. A query runs on PostgreSQL there ([0070](docs/adr/0070-problems-in-sql-run-on-postgresql.md)).
 
 **Concept**: an idea that Lessons, Problems, Levels and Incidents are tagged with, the main one first, such as Closures. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
 
@@ -126,7 +126,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 ## Problems and Lessons
 
-**Problem**: a function to write yourself in TypeScript, with a short brief, starter code and tests. Its solution can also be there in Java and Python, to read. Bug Hunt has Levels; the Problems page has Problems. _Avoid:_ challenge, kata, exercise.
+**Problem**: a function to write yourself in TypeScript, or a query in SQL, with a short brief, starter code and tests. The solution of a function can also be there in Java and Python, to read. Bug Hunt has Levels; the Problems page has Problems. _Avoid:_ challenge, kata, exercise.
 
 **Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
 
@@ -156,7 +156,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Language switch**: the bar on a lesson, a data structure page or a Problem's solution that changes the language of its code. It also changes the reader's language. _Avoid:_ tabs, slider.
 
-**Your language**: the setting for the language a reader wants to see, TypeScript, Java or Python, wherever there's a choice. In text about the site, it's the reader's language. A Problem is still written in TypeScript, and Bug Hunt doesn't follow it ([0068](docs/adr/0068-one-language-for-the-whole-site.md)). _Avoid:_ preferred language, default language.
+**Your language**: the setting for the language a reader wants to see, TypeScript, Java or Python, wherever there's a choice. In text about the site, it's the reader's language. A Problem is still written in TypeScript or SQL, and Bug Hunt doesn't follow it ([0068](docs/adr/0068-one-language-for-the-whole-site.md)). _Avoid:_ preferred language, default language.
 
 ## System design and interviews
 

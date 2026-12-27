@@ -1,4 +1,6 @@
 import { conceptName, type ConceptId } from '../concepts/concepts.ts';
+import type { TrackId } from '../lessons/trackIds.ts';
+import type { ProblemSummary } from './problem.ts';
 
 /** Concepts that give away how to solve a Problem. Spotting them is part of the practice. */
 const patterns: readonly ConceptId[] = ['stacks', 'recursion', 'sliding-window', 'graphs'];
@@ -7,6 +9,11 @@ const mostLessons = 2;
 
 interface Tagged {
   concepts: readonly ConceptId[];
+}
+
+/** The Track that teaches what a Problem practices. */
+export function trackFor({ language }: Pick<ProblemSummary, 'language'>): TrackId {
+  return language === 'sql' ? 'databases' : 'javascript';
 }
 
 /** What a Problem practices, in words. A pattern isn't named until the Problem is solved. */

@@ -1,0 +1,7 @@
+select station.name, count(ride.id) as rides
+from station
+left join ride on ride.station_id = station.id
+where ride.started_at >= '2026-06-01'
+  and ride.started_at < '2026-07-01'
+group by station.id
+order by rides, station.name;
