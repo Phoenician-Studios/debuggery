@@ -48,7 +48,7 @@ describe('Learn', () => {
       'Languages',
       'Data structures and algorithms',
       'Frameworks',
-      'Databases',
+      'SQL and databases',
       'System design',
       'Math',
     ]);
@@ -60,7 +60,7 @@ describe('Learn', () => {
     expect(hrefIn('Data structures and algorithms', 'Hash maps')).toBe('/dsa/hash-map');
     expect(hrefIn('Data structures and algorithms', 'Recursion')).toBe(lessonHref('recursion'));
     expect(hrefIn('Data structures and algorithms', 'Python')).toBe('/#/dsa/python');
-    expect(hrefIn('Databases', 'Finding rows fast Intermediate')).toBe(
+    expect(hrefIn('SQL and databases', 'Finding rows fast Intermediate')).toBe(
       trackHref('databases', 'finding-rows-fast'),
     );
   });
