@@ -67,26 +67,64 @@ describe('the solution to a Problem', () => {
 });
 
 describe('the page of a Problem', () => {
+  it.each([
+    ['java', '/lessons/java-arrays'],
+    ['python', '/lessons/python-lists'],
+    ['typescript', '/lessons/arrays'],
+  ] as const)('links to the lesson for somebody who reads %s', async (reader, address) => {
+    open('mailing-batches', reader);
+    expect(await screen.findByRole('link', { name: 'Arrays' })).toHaveAttribute('href', address);
+  });
+
   it('says which language you write in', async () => {
     open('no-repeats', 'java');
     expect(screen.getByText('Write your code in TypeScript, then run the tests.')).toBeVisible();
   });
 });
 
-describe('the solution in TypeScript', () => {
-  it('has notes when something is only true there', () => {
-    render(<TypeScriptSolution code="new Map();" notes="A `Map` keeps its order." />);
+describe('the notes about one language', () => {
+  const headings = () => screen.getAllByRole('heading').map(({ textContent }) => textContent);
+
+  it('come after what’s true in every language, and before the last question', async () => {
+    open('no-repeats', 'java');
+    await openSolution();
+    await solution();
+    expect(headings().slice(-3)).toEqual([
+      'In Java',
+      'Time and space complexity',
+      'Mistakes the hidden tests look for',
+    ]);
+  });
+
+  it('are there for TypeScript as well', () => {
+    render(
+      <TypeScriptSolution code="new Map();" notes="A `Map` keeps its order.">
+        <p>Count with a map.</p>
+      </TypeScriptSolution>,
+    );
+    expect(headings()).toEqual(['In TypeScript']);
+    expect(screen.getByText('Count with a map.')).toBeInTheDocument();
     expect(screen.getByText(/keeps its order\.$/)).toBeInTheDocument();
+  });
+
+  it('are left out when there’s nothing to say', () => {
+    render(<TypeScriptSolution code="new Map();">Count with a map.</TypeScriptSolution>);
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
 });
 
 describe('a solution on its way', () => {
   const show = (load: LoadOtherSolution) =>
-    render(<OtherSolutionCode problemId="no-repeats" language="java" load={load} />);
+    render(
+      <OtherSolutionCode problemId="no-repeats" language="java" load={load}>
+        <p>Keep a window over the list.</p>
+      </OtherSolutionCode>,
+    );
 
   it('says that it’s loading', () => {
     show(() => new Promise(() => undefined));
     expect(screen.getByRole('status')).toHaveTextContent('Loading the Java solution…');
+    expect(screen.getByText('Keep a window over the list.')).toBeInTheDocument();
   });
 
   it('says what to do when it doesn’t arrive', async () => {

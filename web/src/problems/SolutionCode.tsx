@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { ColoredLine } from '../code/coloredLine.ts';
 import { CodeViewer } from '../code/CodeViewer.tsx';
 import { colorCode } from '../editor/colorCode.ts';
-import { findLanguage } from '../languages/languages.ts';
+import { findLanguage, type LanguageId } from '../languages/languages.ts';
 import { Prose } from '../practice/Prose.tsx';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
 import { loadOtherSolution, type LoadOtherSolution } from './loadOtherSolution.ts';
@@ -12,13 +12,20 @@ interface TypeScriptSolutionProps {
   code: string;
   /** Markdown, for what's only true in TypeScript. */
   notes?: string | undefined;
+  /** What explains the solution in every language. */
+  children: ReactNode;
 }
 
-export function TypeScriptSolution({ code, notes }: TypeScriptSolutionProps) {
+export function TypeScriptSolution({ code, notes, children }: TypeScriptSolutionProps) {
   return (
     <>
       <ReferenceSolution lines={colorCode(code.trimEnd(), 'typescript')} />
-      {notes && <Prose markdown={notes} />}
+      {children}
+      {notes && (
+        <LanguageNotes language="typescript">
+          <Prose markdown={notes} />
+        </LanguageNotes>
+      )}
     </>
   );
 }
@@ -26,6 +33,8 @@ export function TypeScriptSolution({ code, notes }: TypeScriptSolutionProps) {
 interface OtherSolutionCodeProps {
   problemId: string;
   language: OtherLanguage;
+  /** What explains the solution in every language, so it's there before the code has arrived. */
+  children: ReactNode;
   /** Only tests need another way. */
   load?: LoadOtherSolution;
 }
@@ -34,6 +43,7 @@ interface OtherSolutionCodeProps {
 export function OtherSolutionCode({
   problemId,
   language,
+  children,
   load = loadOtherSolution,
 }: OtherSolutionCodeProps) {
   const [solution, setSolution] = useState<OtherSolution>();
@@ -50,20 +60,33 @@ export function OtherSolutionCode({
     };
   }, [problemId, language, load]);
 
-  if (!solution) {
-    const { name } = findLanguage(language);
-    return (
-      <p role="status">
-        {isMissing
-          ? `The ${name} solution didn’t load. Your code is saved, so check your connection and reload the page.`
-          : `Loading the ${name} solution…`}
-      </p>
-    );
-  }
+  const { name } = findLanguage(language);
   return (
     <>
-      <ReferenceSolution lines={solution.colored} />
-      {solution.notesHtml && <ProseHtml html={solution.notesHtml} />}
+      {solution ? (
+        <ReferenceSolution lines={solution.colored} />
+      ) : (
+        <p role="status">
+          {isMissing
+            ? `The ${name} solution didn’t load. Your code is saved, so check your connection and reload the page.`
+            : `Loading the ${name} solution…`}
+        </p>
+      )}
+      {children}
+      {solution?.notesHtml && (
+        <LanguageNotes language={language}>
+          <ProseHtml html={solution.notesHtml} />
+        </LanguageNotes>
+      )}
+    </>
+  );
+}
+
+function LanguageNotes({ language, children }: { language: LanguageId; children: ReactNode }) {
+  return (
+    <>
+      <h3>In {findLanguage(language).name}</h3>
+      {children}
     </>
   );
 }

@@ -19,6 +19,7 @@ import {
 } from '../../../web/src/problems/otherSolution.ts';
 import { versionMistakes } from '../../dsa/versionMistakes.ts';
 import { readProblemSpec } from '../verifyProblem.ts';
+import { differentTests } from './differentTests.ts';
 import { runTests, type SolutionFolder } from './runTests.ts';
 import { testMistakes } from './testMistakes.ts';
 
@@ -36,7 +37,11 @@ async function check(
     const mistakes = await Promise.all(
       folders.map(async ({ problemId }) => {
         const { testHints } = await readProblemSpec(join(problemsDir, problemId));
-        const found = testMistakes(Object.keys(testHints), printed.get(problemId) ?? '');
+        const found = testMistakes(
+          Object.keys(testHints),
+          printed.get(problemId) ?? '',
+          differentTests[problemId]?.[language],
+        );
         return found.map((mistake) => `${problemId}/${language}: ${mistake}`);
       }),
     );

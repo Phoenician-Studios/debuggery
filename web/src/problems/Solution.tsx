@@ -6,6 +6,7 @@ import { PatternNote } from '../patterns/PatternNote.tsx';
 import { Prose } from '../practice/Prose.tsx';
 import { useControlStyle } from '../useIsTakenOver.ts';
 import { splitApproach } from './lastQuestion.ts';
+import { LastQuestionText } from './LastQuestionText.tsx';
 import { hasOtherSolutions } from './loadOtherSolution.ts';
 import type { Problem } from './problem.ts';
 import { OtherSolutionCode, TypeScriptSolution } from './SolutionCode.tsx';
@@ -40,6 +41,7 @@ export function Solution(props: SolutionProps) {
 function SolutionNotes({ problem, isSolved, store }: SolutionProps) {
   const [language, chooseLanguage] = useSavedLanguage(store);
   const hasOthers = hasOtherSolutions(problem.id);
+  const { approach, question } = splitApproach(problem.approach);
   return (
     <>
       {!isSolved && problem.pattern && <PatternNote label="Pattern" pattern={problem.pattern} />}
@@ -49,11 +51,15 @@ function SolutionNotes({ problem, isSolved, store }: SolutionProps) {
         <p>This problem only has a solution in TypeScript.</p>
       )}
       {hasOthers && language !== 'typescript' ? (
-        <OtherSolutionCode key={language} problemId={problem.id} language={language} />
+        <OtherSolutionCode key={language} problemId={problem.id} language={language}>
+          <Prose markdown={approach} />
+        </OtherSolutionCode>
       ) : (
-        <TypeScriptSolution code={problem.solution} notes={problem.typeScriptNotes} />
+        <TypeScriptSolution code={problem.solution} notes={problem.typeScriptNotes}>
+          <Prose markdown={approach} />
+        </TypeScriptSolution>
       )}
-      <Prose markdown={isSolved ? splitApproach(problem.approach).approach : problem.approach} />
+      {!isSolved && question && <LastQuestionText question={question} />}
       <h3>Mistakes the hidden tests look for</h3>
       <ul>
         {problem.nearMisses.map(({ id, why }) => (

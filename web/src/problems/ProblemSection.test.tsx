@@ -191,7 +191,7 @@ describe('Problems', () => {
         <ProblemSection problemId={id} store={inMemoryStore()} startRun={startRun} />,
       );
       await screen.findByRole('textbox', { name: 'Your code' });
-      const solution = screen.getByText('Show a solution');
+      const solution = screen.getByText(/^Show a solution/);
       expect(screen.queryByText(title)).not.toBeInTheDocument();
       await userEvent.click(solution);
       expect((await screen.findByText(title)).closest('details')).toContainElement(solution);
@@ -297,7 +297,7 @@ describe('Problems', () => {
     expect(container).not.toHaveTextContent(patternName);
     expect(mistakes()).not.toBeInTheDocument();
 
-    await userEvent.click(screen.getByText('Show a solution'));
+    await userEvent.click(screen.getByText(/^Show a solution/));
     expect(await screen.findByRole('group', { name: 'Reference solution' })).toHaveTextContent(
       'finished ??=',
     );
@@ -305,7 +305,7 @@ describe('Problems', () => {
     expect(mistakes()).toBeInTheDocument();
     await expectNoAxeViolations(container);
 
-    await userEvent.click(screen.getByText('Show a solution'));
+    await userEvent.click(screen.getByText(/^Show a solution/));
     await waitFor(() => expect(mistakes()).not.toBeInTheDocument());
   });
 

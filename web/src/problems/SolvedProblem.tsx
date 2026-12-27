@@ -1,7 +1,7 @@
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { PatternNote } from '../patterns/PatternNote.tsx';
-import { Prose } from '../practice/Prose.tsx';
 import { splitApproach } from './lastQuestion.ts';
+import { LastQuestionText } from './LastQuestionText.tsx';
 import type { Problem } from './problem.ts';
 
 /** What to take away from a solved Problem, and what an interviewer asks once the code works. */
@@ -13,12 +13,7 @@ export function SolvedProblem({ problem }: { problem: Problem }) {
         Solved
       </PartHeading>
       {problem.pattern && <PatternNote label="Pattern" pattern={problem.pattern} />}
-      {question && (
-        <>
-          <h3>{question.title}</h3>
-          <Prose markdown={question.text} />
-        </>
-      )}
+      {question && <LastQuestionText question={question} />}
     </section>
   );
 }
