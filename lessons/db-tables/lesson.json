@@ -1,0 +1,24 @@
+{
+  "id": "db-tables",
+  "track": "databases",
+  "order": 6,
+  "stage": "rules-for-the-data",
+  "buildsOn": ["db-changing-rows"],
+  "title": "Tables and column types",
+  "summary": "How to choose a type for each column, and what goes wrong when everything is text.",
+  "terms": [
+    "CREATE TABLE",
+    "DDL",
+    "data types",
+    "numeric",
+    "timestamptz",
+    "varchar vs text",
+    "identity column",
+    "serial",
+    "UUID",
+    "NOT NULL",
+    "default value"
+  ],
+  "minutes": 9,
+  "concepts": ["queries", "validation"]
+}

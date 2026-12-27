@@ -422,14 +422,14 @@ const tracks: Readonly<Record<TrackId, Track>> = {
     stages: [
       {
         id: 'asking-for-rows',
-        name: 'Asking for rows',
-        goal: 'Write a query that filters, joins and groups, and say what NULL does to it.',
+        name: 'Reading and changing rows',
+        goal: 'Write a query that filters, joins and groups, and change only the rows you mean to.',
         depth: 'basics',
       },
       {
         id: 'rules-for-the-data',
         name: 'Rules for the data',
-        goal: 'Split data into tables, refuse what should never be saved, and never run input as SQL.',
+        goal: 'Design tables that refuse wrong data, save changes that belong together as one, and never run input as SQL.',
         depth: 'basics',
       },
       {
