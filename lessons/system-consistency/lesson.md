@@ -91,7 +91,7 @@ These three are easy to mix up:
 
 - The [CAP theorem](/lessons/system-network-split) is about the rare moment when servers can't reach each other, called a partition. You then have to give up either consistency or availability. The C stands for strong consistency.
 - **PACELC** adds what happens the rest of the time. If there's a partition (P), choose availability or consistency (A or C). Else (E), choose latency or consistency (L or C). You make the second choice on every request.
-- The C in [ACID](/lessons/db-constraints) means something else: a transaction leaves the data valid by your own rules, such as no gift without a giver. A database on a single server can promise that without ever thinking about copies.
+- The C in [ACID](/lessons/db-transactions) means something else: a transaction leaves the data valid by your own rules, such as no gift without a giver. A database on a single server can promise that without ever thinking about copies.
 
 ## Choosing for each read
 

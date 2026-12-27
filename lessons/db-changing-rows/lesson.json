@@ -1,0 +1,21 @@
+{
+  "id": "db-changing-rows",
+  "track": "databases",
+  "order": 5,
+  "stage": "asking-for-rows",
+  "buildsOn": ["db-select", "db-null"],
+  "title": "INSERT, UPDATE and DELETE",
+  "summary": "How to add, change and remove rows, and how to notice that you changed the wrong ones.",
+  "terms": [
+    "DML",
+    "CRUD",
+    "RETURNING",
+    "affected rows",
+    "TRUNCATE",
+    "DROP TABLE",
+    "soft delete",
+    "UPDATE without WHERE"
+  ],
+  "minutes": 7,
+  "concepts": ["queries"]
+}

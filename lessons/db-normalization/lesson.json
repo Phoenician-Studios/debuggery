@@ -1,7 +1,7 @@
 {
   "id": "db-normalization",
   "track": "databases",
-  "order": 6,
+  "order": 9,
   "stage": "rules-for-the-data",
   "buildsOn": ["db-joins", "db-constraints"],
   "title": "Normalization",

@@ -9,6 +9,8 @@ export const lessonSpecSchema = z.object({
   track: trackIdSchema,
   /** The text it shares with the same lesson in other languages: lessons/shared/<sharedText>.md. */
   sharedText: z.optional(slug),
+  /** Whether each example is in TypeScript, Java and Python, with one text for all three. */
+  inEveryLanguage: z.optional(z.boolean()),
   /** Where it comes in its track. Later lessons may lean on earlier ones. */
   order: positiveInt,
   /** The stage of the track it belongs to. */

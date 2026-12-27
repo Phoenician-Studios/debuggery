@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { browserStore, type ClearableStore } from '../bug-hunt/progress.ts';
+import type { LanguageId } from '../languages/languages.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { learnHref } from '../addresses/hrefs.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
@@ -9,6 +10,8 @@ import '../practice/practice.css';
 
 interface LessonSectionProps {
   lessonId: string;
+  /** The language that the address names, if any. */
+  language?: LanguageId | undefined;
   /** Where read lessons are kept. The browser's storage unless a test says so. */
   store?: ClearableStore;
   startRun?: StartRun;
@@ -17,6 +20,7 @@ interface LessonSectionProps {
 /** The page of one lesson. */
 export default function LessonSection({
   lessonId,
+  language,
   store: givenStore,
   startRun,
 }: LessonSectionProps) {
@@ -35,6 +39,7 @@ export default function LessonSection({
       // The languages of a lesson are one page, so changing the language doesn't open a new one.
       key={lesson.sharedText ?? lesson.id}
       lesson={lesson}
+      language={language}
       store={store}
       startRun={startRun}
     />
