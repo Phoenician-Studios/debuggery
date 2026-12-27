@@ -1,7 +1,7 @@
 {
   "id": "db-constraints",
   "track": "databases",
-  "order": 5,
+  "order": 8,
   "stage": "rules-for-the-data",
   "title": "Constraints",
   "summary": "Rules that hold even when two requests arrive together.",

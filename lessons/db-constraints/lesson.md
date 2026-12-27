@@ -78,7 +78,7 @@ Ben:
 
 Both looked, both saw that the name was free, and both inserted it. This is a **check-then-act** race condition: the check was right when it ran, and out of date a moment later. An `if` in your code can't close that gap, and neither can a lock in your code, because the other request may be running on a different server.
 
-A unique constraint can, because all of the requests go through the same database. This time, Ana works in a transaction, so nothing that she does is final until `commit`. Ben's insert has to wait for that, and only then gets its answer:
+A unique constraint can, because all of the requests go through the same database. This time, Ana works in a [transaction](/lessons/db-transactions), so nothing that she does is final until `commit`. Ben's insert has to wait for that, and only then gets its answer:
 
 ```sql
 create table account (nickname text unique);

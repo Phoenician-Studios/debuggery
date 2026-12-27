@@ -1,6 +1,6 @@
 > An **isolation level** is the setting that decides which changes by other transactions a transaction can see while it runs.
 
-A transaction groups several steps, so that they all happen or none do. It starts with `begin`. `commit` makes its changes final and shows them to everyone, and `rollback` throws them away. While it's running, other transactions are running too, and they may change the very rows that it's reading.
+A [transaction](/lessons/db-transactions) groups several steps, so that they all happen or none do. It starts with `begin`. `commit` makes its changes final and shows them to everyone, and `rollback` throws them away. While it's running, other transactions are running too, and they may change the very rows that it's reading.
 
 Full isolation would mean that each transaction behaves as if it ran alone. That costs speed, so databases let you choose how much of it you need. Most applications never change the default, and many developers don't know what it lets through. That matters as soon as a decision depends on data that somebody else can change.
 
