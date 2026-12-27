@@ -1,6 +1,7 @@
 {
   "id": "java-classes",
   "track": "java",
+  "sharedText": "classes",
   "order": 6,
   "stage": "the-basics",
   "buildsOn": ["java-methods"],
@@ -12,8 +13,17 @@
     "polymorphism",
     "abstraction",
     "interface",
-    "object-oriented programming"
+    "object-oriented programming",
+    "constructor",
+    "static",
+    "private",
+    "access modifier",
+    "dynamic dispatch",
+    "overriding",
+    "composition over inheritance",
+    "record",
+    "equals"
   ],
-  "minutes": 9,
+  "minutes": 11,
   "concepts": ["classes"]
 }

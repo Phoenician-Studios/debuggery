@@ -10,6 +10,7 @@ export const trackIds = [
   'debugging',
   'math',
   'system-design',
+  'software-architecture',
   'java',
   'python',
   'spring',

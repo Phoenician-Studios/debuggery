@@ -1,6 +1,7 @@
 {
   "id": "functions",
   "track": "javascript",
+  "sharedText": "functions",
   "order": 5,
   "stage": "the-basics",
   "buildsOn": ["variables", "arrays"],
@@ -13,8 +14,12 @@
     "default parameters",
     "hoisting",
     "rest parameters",
-    "map callback arguments"
+    "map callback arguments",
+    "pass by value",
+    "parameters",
+    "arguments",
+    "pure function"
   ],
-  "minutes": 9,
+  "minutes": 10,
   "concepts": ["functions"]
 }

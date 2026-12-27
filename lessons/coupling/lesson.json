@@ -1,0 +1,12 @@
+{
+  "id": "coupling",
+  "track": "software-architecture",
+  "order": 1,
+  "stage": "inside-one-application",
+  "inEveryLanguage": true,
+  "title": "Coupling and cohesion",
+  "summary": "Why one change breaks code that nobody touched, and how to decide where one module ends.",
+  "terms": ["information hiding", "change coupling", "modularity", "utils"],
+  "minutes": 9,
+  "concepts": ["coupling"]
+}

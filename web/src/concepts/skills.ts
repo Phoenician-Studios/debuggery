@@ -82,6 +82,8 @@ const skillByConcept: Record<ConceptId, SkillId> = {
   'rate-limiting': 'system-design',
   'load-balancing': 'system-design',
   estimating: 'system-design',
+  coupling: 'system-design',
+  architecture: 'system-design',
   'expected-value': 'system-design',
   resilience: 'reliability',
   monitoring: 'reliability',
