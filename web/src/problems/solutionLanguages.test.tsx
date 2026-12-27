@@ -66,6 +66,13 @@ describe('the solution to a Problem', () => {
   });
 });
 
+describe('the page of a Problem', () => {
+  it('says which language you write in', async () => {
+    open('no-repeats', 'java');
+    expect(screen.getByText('Write your code in TypeScript, then run the tests.')).toBeVisible();
+  });
+});
+
 describe('a solution on its way', () => {
   const show = (load: LoadOtherSolution) =>
     render(<OtherSolutionCode problemId="no-repeats" language="java" load={load} />);

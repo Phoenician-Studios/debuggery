@@ -103,8 +103,8 @@ export function ProblemScreen({
       }
     >
       <p className="problem__prompt">
-        <strong>Write your code here, then run the tests.</strong> Nothing is scored, so run them as
-        often as you like.
+        <strong>Write your code in TypeScript, then run the tests.</strong> Nothing is scored, so
+        run them as often as you like.
       </p>
       <noscript>
         <p>You need JavaScript to write and run code here.</p>
