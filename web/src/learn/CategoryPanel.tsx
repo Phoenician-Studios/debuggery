@@ -1,5 +1,5 @@
 import { topicsHref } from '../addresses/hrefs.ts';
-import { findLanguage, languageIds } from '../dsa/languages.ts';
+import { findLanguage, languageIds } from '../languages/languages.ts';
 import type { Category } from './categories.ts';
 import type { Depth } from './depth.ts';
 import { PageLinks } from './PageLinks.tsx';

@@ -2,7 +2,11 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { marked } from 'marked';
 import { colorCode } from '../../web/src/editor/colorCode.ts';
-import { findLanguage, forEachLanguage, type LanguageId } from '../../web/src/dsa/languages.ts';
+import {
+  findLanguage,
+  forEachLanguage,
+  type LanguageId,
+} from '../../web/src/languages/languages.ts';
 import {
   topicSpecSchema,
   type BuildContent,

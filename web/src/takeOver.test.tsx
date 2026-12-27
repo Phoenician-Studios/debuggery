@@ -13,7 +13,7 @@ import { firstDesign, type Design } from './blueprints/ticket-sale/design.ts';
 import type { Estimate } from './blueprints/ticket-sale/estimate.ts';
 import { ticketSaleFormat } from './blueprints/ticket-sale/sessionFormat.ts';
 import { levels } from './bug-hunt/catalog.ts';
-import { languageKey } from './dsa/savedLanguage.ts';
+import { languageKey } from './languages/savedLanguage.ts';
 import { saveCaseFile } from './incidents/caseFile.ts';
 import type { InvestigationAction } from './incidents/investigation.ts';
 import { loadIncident } from './incidents/loadIncident.ts';

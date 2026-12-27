@@ -18,12 +18,12 @@ import { CostTable } from './CostTable.tsx';
 import { drawings } from './drawings/drawings.ts';
 import { GrowthChart, growthChartTitle } from './growth/GrowthChart.tsx';
 import { LanguageExample } from './LanguageExample.tsx';
-import { findLanguage, type LanguageId } from './languages.ts';
-import { LanguageSwitch } from './LanguageSwitch.tsx';
+import { findLanguage, type LanguageId } from '../languages/languages.ts';
+import { LanguageSwitch } from '../languages/LanguageSwitch.tsx';
 import { subjectOf } from './subjects.ts';
 import type { TopicContent, TopicKind, TopicSpec } from './topic.ts';
 import { useKeepPlace } from './useKeepPlace.ts';
-import { useLanguageChoice } from './useLanguageChoice.ts';
+import { useLanguageChoice } from '../languages/useLanguageChoice.ts';
 
 interface TopicScreenProps {
   topic: TopicSpec;
