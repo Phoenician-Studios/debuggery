@@ -47,7 +47,7 @@ it.each([
 });
 
 it('has no switch on a lesson about one language', async () => {
-  await open('/lessons/java-arrays');
+  await open('/lessons/java-streams');
   expect(screen.queryByRole('radio')).not.toBeInTheDocument();
 });
 

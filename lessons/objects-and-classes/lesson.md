@@ -1,58 +1,4 @@
-> An **object** is a collection of named values, called properties. A **class** is a template for objects that share the same methods.
-
-In JavaScript, you can create an object by writing it down, without a class. That's different from languages such as Java, and it changes how people design programs. Most data travels as plain objects, and classes are kept for the cases that need them.
-
-This one describes a film. The example changes it, takes it apart, and makes a longer version of it:
-
-```ts
-const film = { title: 'Harbor', minutes: 96, tags: ['drama'] };
-
-film.minutes = 98;
-console.log(film.title, film['minutes']);
-
-const { title, ...rest } = film;
-console.log(title, rest);
-
-const longer = { ...film, minutes: 120 };
-console.log(film.minutes, longer.minutes);
-```
-
-```output
-Harbor 98
-Harbor { minutes: 98, tags: [ 'drama' ] }
-98 120
-```
-
-Taking properties out with `{ title }` is called **destructuring**. `{ ...film }` creates a new object with the same properties, and whatever you write after it replaces what was copied. The original film still has 98 minutes.
-
-## Describing the shape
-
-An **interface** lists the properties that an object must have. TypeScript only looks at the shape: any object with the right properties will do, wherever it came from. This is called **structural typing**. In this example, a place may or may not have an address:
-
-```ts
-interface Place {
-  name: string;
-  address?: { city: string };
-}
-
-const describe = (place: Place) => `${place.name}, ${place.address?.city ?? 'somewhere'}`;
-
-console.log(describe({ name: 'The Owl', address: { city: 'Porto' } }));
-console.log(describe({ name: 'Pop-up' }));
-```
-
-```output
-The Owl, Porto
-Pop-up, somewhere
-```
-
-The `?` in the interface makes a property optional. In the code, `?.` is **optional chaining**: if the value before it is `undefined` or `null`, the result is `undefined`, and nothing throws. `type Place = { ... }` works just as well here.
-
-There's one extra check. If you write an object right where it's needed, it may not have properties that the interface doesn't list. That catches typos, such as `adress`, which would otherwise be accepted in silence because the property is optional.
-
-## Classes
-
-A class keeps data together with the rules for changing it. If the balance of an account were a plain property, any code could set it to a negative number. Here, the only way to change it is `deposit`, which can refuse a bad amount:
+## account
 
 ```ts
 class Account {
@@ -68,15 +14,16 @@ class Account {
     this.#cents += amount;
   }
 
-  get summary() {
+  summary() {
     return `${this.owner} has ${this.#cents} cents`;
   }
 }
 
 const ana = new Account('Ana');
+const bo = new Account('Bo');
 ana.deposit(500);
-console.log(ana.summary);
-console.log(new Account('Bo').summary);
+console.log(ana.summary());
+console.log(bo.summary());
 ```
 
 ```output
@@ -84,15 +31,92 @@ Ana has 500 cents
 Bo has 0 cents
 ```
 
-`new` creates an object and runs the **constructor**. Each object has its own amount, so Ana's deposit doesn't affect Bo.
+`new` creates an object and runs the **constructor**, which sets it up. `this` is the object that the method was called on, and the data that it holds are its **properties**.
 
-Properties that start with `#` are private, and they can't be reached from outside the class. TypeScript also has the keyword `private`, but that's only checked before the code runs. `#` holds while it runs, too. A property marked `static` belongs to the class itself, and all of its objects share it.
+## private
 
-Two objects with the same properties aren't equal, because `===` is only true for the same object. A class can't change that in JavaScript, so compare the properties that matter.
+A property that starts with `#` is private, and code outside the class can't reach it. TypeScript also has the keyword `private`, but that's only checked before the code runs. `#` still holds while it runs.
 
-## Extending a class
+`readonly` lets other code read a property and not assign it. Like `private`, it's only checked by TypeScript.
 
-A class can take over the properties and methods of another with `extends`, and replace some of them. A rooster, for example, wakes you just as an alarm does, with a different sound:
+## static
+
+```ts
+class Route {
+  static readonly kmPerMile = 1.609344;
+  readonly miles: number;
+
+  constructor(miles: number) {
+    this.miles = miles;
+  }
+
+  kilometers() {
+    return Route.toKilometers(this.miles);
+  }
+
+  static toKilometers(miles: number) {
+    return miles * Route.kmPerMile;
+  }
+}
+
+console.log(new Route(50).kilometers());
+console.log(Route.toKilometers(10));
+```
+
+```output
+80.4672
+16.09344
+```
+
+You reach a `static` property or method through the class, as in `Route.toKilometers(10)`. Be careful with static properties that change. There's only one of each for the whole program, so one test or one request can affect another.
+
+## interfaces
+
+```ts
+interface Shape {
+  area(): number;
+}
+
+class Square implements Shape {
+  readonly side: number;
+
+  constructor(side: number) {
+    this.side = side;
+  }
+
+  area() {
+    return this.side ** 2;
+  }
+}
+
+class Circle implements Shape {
+  readonly radius: number;
+
+  constructor(radius: number) {
+    this.radius = radius;
+  }
+
+  area() {
+    return Math.PI * this.radius ** 2;
+  }
+}
+
+const shapes: Shape[] = [new Square(2), new Circle(1)];
+for (const shape of shapes) {
+  console.log(shape.area().toFixed(2));
+}
+```
+
+```output
+4.00
+3.14
+```
+
+An **interface** lists what an object must have. `implements` asks TypeScript to check that the class has all of that, and it's optional. Any object with the right properties and methods is a `Shape`, wherever it came from, which is called **structural typing**.
+
+An interface is gone when the code runs. A class is still there, so you can create objects from it and check them with `instanceof`. The name of a class also works as a type.
+
+## inheritance
 
 ```ts
 class Alarm {
@@ -110,39 +134,67 @@ class Rooster extends Alarm {
   }
 }
 
+console.log(new Alarm().ring());
 console.log(new Rooster().ring());
-console.log(new Rooster() instanceof Alarm);
 ```
 
 ```output
+beep beep
 cock-a-doodle-doo cock-a-doodle-doo
+```
+
+`override` makes TypeScript check that the parent has a method with that name. If a class with a parent has a constructor of its own, it has to call `super(...)` before it uses `this`.
+
+Behind the scenes, all objects of a class share one object that holds the methods, called the **prototype**. When you call a method, JavaScript looks for it on the object first, then on its prototype, and then on the prototype of that one.
+
+## data
+
+```ts
+interface Film {
+  title: string;
+  minutes: number;
+  director?: { name: string };
+}
+
+const film: Film = { title: 'Harbor', minutes: 96 };
+const longer = { ...film, minutes: 120 };
+console.log(film.minutes, longer.minutes);
+
+const { title } = longer;
+console.log(title, 'by', film.director?.name ?? 'somebody');
+```
+
+```output
+96 120
+Harbor by somebody
+```
+
+In JavaScript, you can create an object by writing it down, without a class. Most data travels this way, and many programs need few classes of their own.
+
+- `{ ...film, minutes: 120 }` creates a new object with the same properties, and replaces the one you write after it.
+- `{ title }` on the left side of `=` takes a property out, which is called **destructuring**.
+- The `?` in the interface makes a property optional. `?.` is **optional chaining**: if the value before it is `undefined` or `null`, the result is `undefined`, and nothing throws.
+
+If you write an object right where a `Film` is expected, TypeScript also rejects properties that the interface doesn't list. That catches typos such as `minuts`.
+
+## comparing
+
+```ts
+const film = { title: 'Harbor', minutes: 96 };
+const copy = { ...film };
+
+console.log(film === copy);
+console.log(film.title === copy.title && film.minutes === copy.minutes);
+```
+
+```output
+false
 true
 ```
 
-`ring` was inherited from `Alarm`, and it called the `sound` of `Rooster`.
+`===` is only true for the same object, and a class can't change that. To find out whether two objects have the same contents, compare the properties that matter.
 
-Behind the scenes, all objects of a class share one object that holds the methods, called the **prototype**. When you call a method, JavaScript looks for it on the object first, then on its prototype, and then on the prototype of that one. The method of `Rooster` was found first.
-
-## Do you need a class?
-
-Often you don't. Plain objects and functions cover most code. A class is a good choice when data and the rules for changing it belong together, as in `Account`, or when a framework asks for one.
-
-Keep `extends` for cases where one thing really is a kind of the other. If a class only needs another one's help, give it a property that holds it, which is called **composition**. It's easier to change later, because the two only share the methods that you call.
-
-## The four ideas of object-oriented programming
-
-Object-oriented programming is usually summed up in four terms, and the examples above show all of them:
-
-- **Encapsulation:** an object keeps its data private and controls how it changes, as `Account` does.
-- **Abstraction:** code depends on what something does and leaves out how, as `describe` does with a `Place`.
-- **Inheritance:** a class takes over the properties and methods of another, as `Rooster` does.
-- **Polymorphism:** the same call does different things, depending on the object, as `sound` does inside `ring`.
-
-## Interface or class?
-
-They look similar in the code, and they're used for different things. An interface only describes a shape for the type checker, and it's gone when the code runs. A class is still there while it runs, so you can create objects from it and check them with `instanceof`. A class also counts as a type, so you can use its name wherever a type goes.
-
-## Explain it
+## explaining
 
 Answer out loud before you open the points: **what's the difference between an interface and a class in TypeScript?**
 

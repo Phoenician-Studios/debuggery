@@ -1,8 +1,4 @@
-> A **class** is a blueprint for a kind of object: it says which data each object holds, in its **fields**, and what the object can do, in its **methods**. An **object** is one instance of a class, created with `new`.
-
-A class keeps data and the rules about that data in the same place. If the balance of an account is a plain number that any code can change, then every piece of that code has to remember that a deposit can't be negative. If the account is a class with a `deposit` method, the rule exists once, and nobody can get around it.
-
-That's what this class does:
+## account
 
 ```java
 class Account {
@@ -37,11 +33,9 @@ Ana has 500 cents
 Bo has 0 cents
 ```
 
-`Account(String owner)` is the **constructor**, which sets up a new object. `this` refers to the object that the code is running for, so `this.owner` is the field and `owner` is the parameter. Each object has its own `cents`, which is why Ana's deposit doesn't affect Bo.
+The data that an object holds is in its **fields**. `new` creates an object and runs the **constructor**, `Account(String owner)`, which sets it up. `this` refers to the object that the code is running for, so `this.owner` is the field and `owner` is the parameter.
 
-Two accounts with the same owner and amount aren't equal, unless the class says so by overriding `equals`. The lesson on [== and equals](/lessons/java-equality) shows how.
-
-## Who can see what
+## private
 
 An access modifier says which code can use a field, a method or a class:
 
@@ -52,13 +46,44 @@ An access modifier says which code can use a field, a method or a class:
 | `protected` | The same package, and classes that extend it |
 | `public`    | Everyone                                     |
 
-Make fields `private`, and give everything else the narrowest access that works. Whatever you make public, other people will use, and from then on you can't change it without breaking their code. Because `cents` is private, `deposit` is the only way to change it, and that method can refuse a bad amount.
+Make fields `private`, and give everything else the narrowest access that works. Whatever you make public, other people will use, and from then on you can't change it without breaking their code.
 
-## Interfaces
+## static
 
-An **interface** lists methods without saying how they work, and a class that `implements` it has to provide them. It lets you write code against what an object can do, so that the same code works with every class that can do it, including ones that somebody adds later. A class can implement as many interfaces as you like.
+```java
+class Route {
+    static final double KM_PER_MILE = 1.609344;
+    final double miles;
 
-In this example, `Square` and `Circle` work out their areas differently. (They're records, a short way to write a class that only holds data.)
+    Route(double miles) {
+        this.miles = miles;
+    }
+
+    double kilometers() {
+        return toKilometers(miles);
+    }
+
+    static double toKilometers(double miles) {
+        return miles * KM_PER_MILE;
+    }
+}
+
+void main() {
+    IO.println(new Route(50).kilometers());
+    IO.println(Route.toKilometers(10));
+}
+```
+
+```output
+80.4672
+16.09344
+```
+
+An ordinary method, also called an instance method, works on one object and can use its fields. A `static` method belongs to the class. It isn't called on an object, so there's no `this`, and it can't use an instance field unless it's given an object.
+
+`KM_PER_MILE` is harmless, since it never changes. Be careful with static fields that do. There's only one of each, shared by the whole program and all of its threads, so one test or one request can affect another.
+
+## interfaces
 
 ```java
 interface Shape {
@@ -90,13 +115,13 @@ void main() {
 3.14
 ```
 
-The loop only knows that it has a `Shape`. While the program runs, Java looks at the actual object and calls the `area` method of its class, which is called **dynamic dispatch**. If you add a `Triangle` tomorrow, the loop stays as it is.
+An **interface** lists methods without saying how they work, and a class that `implements` it has to provide them. `Square` and `Circle` are records, a short way to write a class that only holds data.
 
-An interface can also contain a `default` method, which has code in it, so that you can add a method later without breaking every class that implements the interface. What an interface can't have is fields that belong to an object.
+While the program runs, Java looks at the actual object and calls the `area` method of its class, which is called **dynamic dispatch**.
 
-## Extending a class
+A class can implement as many interfaces as you like. An interface can also contain a `default` method, which has code in it, so you can add a method later without breaking every class that implements the interface. What an interface can't have is fields that belong to an object.
 
-A class can also `extend` one other class. It inherits that class's fields and methods, and it can replace a method with its own version, which is called **overriding**. A rooster, for example, wakes you just as an alarm does, with a different sound:
+## inheritance
 
 ```java
 class Alarm {
@@ -117,29 +142,68 @@ class Rooster extends Alarm {
 }
 
 void main() {
-    Alarm alarm = new Rooster();
-    IO.println(alarm.ring());
+    IO.println(new Alarm().ring());
+    IO.println(new Rooster().ring());
 }
 ```
 
 ```output
+beep beep
 cock-a-doodle-doo cock-a-doodle-doo
 ```
 
-`ring` was inherited from `Alarm`, and it called the `sound` of `Rooster`, because dynamic dispatch works here too. `@Override` makes the compiler check that you're really replacing something. Without it, a typo in the name would silently create a new method.
+`@Override` makes the compiler check that you're really replacing something. Without it, a typo in the name would silently create a new method.
 
-Use `extends` sparingly. A child class depends on how its parent works inside, so a harmless-looking change to the parent can break every child. Extend only when the child really is a kind of the parent. If a class only needs another one's help, give it a field of that type and call its methods, which is known as **composition over inheritance**.
+A class can extend only one other class. Its constructor calls the parent's with `super(...)`, which you have to write yourself if the parent's constructor needs arguments.
 
-## The four ideas of object-oriented programming
+## data
 
-Interviewers often ask for these by name, and the examples above show all four:
+```java
+record Film(String title, int minutes) {}
 
-- **Encapsulation:** an object keeps its data private and controls how it changes, as `Account` does.
-- **Abstraction:** code depends on what something does and leaves out how, as the loop does with `Shape`.
-- **Inheritance:** a class takes over the fields and methods of another, as `Rooster` does.
-- **Polymorphism:** the same call does different things, depending on the object, as `shape.area()` does.
+void main() {
+    var film = new Film("Harbor", 96);
+    var longer = new Film(film.title(), 120);
 
-## Explain it
+    IO.println(film.minutes() + " " + longer.minutes());
+    IO.println(film);
+}
+```
+
+```output
+96 120
+Film[title=Harbor, minutes=96]
+```
+
+A **record** needs a single line. Java writes the constructor, a method that reads each field, and a readable way to print the object. The fields of a record are `final`, so for a different length you create a new film. [Records and sealed types](/lessons/java-records-and-sealed-types) has more on them.
+
+## comparing
+
+```java
+class Seat {
+    final int number;
+
+    Seat(int number) {
+        this.number = number;
+    }
+}
+
+record Film(String title, int minutes) {}
+
+void main() {
+    IO.println(new Seat(7).equals(new Seat(7)));
+    IO.println(new Film("Harbor", 96).equals(new Film("Harbor", 96)));
+}
+```
+
+```output
+false
+true
+```
+
+Two objects of an ordinary class are only equal if they're the same object, unless the class overrides `equals`. A record compares its fields without any work from you. The lesson on [== and equals](/lessons/java-equality) shows how to write `equals`, and why `hashCode` has to go with it.
+
+## explaining
 
 Answer out loud before you open the points: **what's the difference between an interface and a class you extend, and when would you use each?**
 
