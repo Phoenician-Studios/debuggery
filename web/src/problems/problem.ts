@@ -51,6 +51,8 @@ export interface Problem extends ProblemSpec {
   approach: string;
   starter: string;
   solution: string;
+  /** Markdown about the solution, for what's only true in TypeScript. */
+  typeScriptNotes?: string;
   visibleTest: string;
   hiddenTest: string;
 }

@@ -1,20 +1,10 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { findLanguage, type LanguageId } from '../../web/src/languages/languages.ts';
+import type { LanguageId } from '../../web/src/languages/languages.ts';
 import type { Example } from '../lessons/example.ts';
-import { exec } from '../levels/runners/exec.ts';
-import { checkers, versionCommands } from './checkers.ts';
-import { isRelease } from './version.ts';
-
-async function versionMistakes(language: LanguageId): Promise<string[]> {
-  const { name, version } = findLanguage(language);
-  const [command, ...args] = versionCommands[language];
-  const { output } = await exec(command, args, { cwd: process.cwd() });
-  return isRelease(output, version)
-    ? []
-    : [`The pages are written for ${name} ${version}, and this is:\n${output}`];
-}
+import { checkers } from './checkers.ts';
+import { versionMistakes } from './versionMistakes.ts';
 
 /** Runs examples in a language, on the version that the site names, and says which ones are wrong. */
 export async function checkInLanguage(

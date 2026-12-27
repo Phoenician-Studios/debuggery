@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { languageIds } from '../languages/languages.ts';
 import { required } from '../test/required.ts';
 import { findLesson, lessons } from './catalog.ts';
-import { lessonIn } from './inLanguage.ts';
+import { inReadersLanguage, lessonIn } from './inLanguage.ts';
 
 const lesson = (id: string) => required(findLesson(id), id);
 
@@ -27,5 +27,14 @@ describe('lessonIn', () => {
       const missing = languageIds.filter((language) => !lessonIn(each, language));
       expect(missing, each.id).toEqual([]);
     }
+  });
+});
+
+describe('inReadersLanguage', () => {
+  it.each([
+    ['goes to the reader’s language when a lesson has it', 'variables', 'java-variables'],
+    ['keeps a lesson about one language', 'closures', 'closures'],
+  ])('%s', (_, id, expected) => {
+    expect(inReadersLanguage(lesson(id), 'java').id).toBe(expected);
   });
 });

@@ -414,6 +414,12 @@
   border-top: 1px solid var(--line);
 }
 
+/* Only the code above the notes changes with the language, so the switch scrolls away with it. */
+.problem__extras .language-bar {
+  position: static;
+  margin-top: 0;
+}
+
 .problem__extras > * {
   min-width: 0;
 }

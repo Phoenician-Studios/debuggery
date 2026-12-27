@@ -1,4 +1,4 @@
-import { cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -19,6 +19,14 @@ describe('readProblem', () => {
     expect(problem.id).toBe('connect-once');
     expect(problem.starter).toContain('Not written yet');
     expect(problem.visibleTest).not.toBe(problem.hiddenTest);
+  });
+
+  it('adds what’s only true in TypeScript, if there’s something to say', () => {
+    rmSync(path.join(folder, 'languages'), { recursive: true, force: true });
+    expect(readProblem(folder).typeScriptNotes).toBeUndefined();
+    mkdirSync(path.join(folder, 'languages'));
+    writeFileSync(path.join(folder, 'languages/typescript.md'), 'A `Map` keeps its order.');
+    expect(readProblem(folder).typeScriptNotes).toBe('A `Map` keeps its order.');
   });
 
   it('stops when a file is missing', () => {

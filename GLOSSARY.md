@@ -126,7 +126,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 ## Problems and Lessons
 
-**Problem**: a function to write yourself, with a short brief, starter code and tests. Bug Hunt has Levels; the Problems page has Problems. _Avoid:_ challenge, kata, exercise.
+**Problem**: a function to write yourself in TypeScript, with a short brief, starter code and tests. Its solution can also be there in Java and Python, to read. Bug Hunt has Levels; the Problems page has Problems. _Avoid:_ challenge, kata, exercise.
 
 **Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
 
@@ -154,7 +154,9 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Build**: one way to make a data structure or write an algorithm yourself, such as a queue made of two stacks. Every data structure page has at least two.
 
-**Language switch**: the bar on a data structure page or a Lesson that changes the language of its code. The choice is saved for other pages. _Avoid:_ tabs, slider.
+**Language switch**: the bar on a lesson, a data structure page or a Problem's solution that changes the language of its code. It also changes the reader's language. _Avoid:_ tabs, slider.
+
+**Your language**: the setting for the language a reader wants to see, TypeScript, Java or Python, wherever there's a choice. In text about the site, it's the reader's language. A Problem is still written in TypeScript, and Bug Hunt doesn't follow it ([0068](docs/adr/0068-one-language-for-the-whole-site.md)). _Avoid:_ preferred language, default language.
 
 ## System design and interviews
 
