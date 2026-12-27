@@ -3,6 +3,7 @@ import {
   comparableRuns,
   comparedRun,
   isSolved,
+  lastOwnCrowd,
   mostRuns,
   newSession as sessionFrom,
   nextRush,
@@ -13,10 +14,13 @@ import {
 
 /** A lab as small as they come. */
 const firstDesign = { servers: 1, cache: 'none' };
-type Saved = Session<typeof firstDesign, never>;
-const newSession = sessionFrom(firstDesign);
+interface Crowd {
+  people: number;
+}
+type Saved = Session<typeof firstDesign, never, Crowd>;
+const newSession: Saved = sessionFrom(firstDesign);
 
-function after(session: Saved, rush: Rush, isMet: boolean): Saved {
+function after(session: Saved, rush: Rush<Crowd>, isMet: boolean): Saved {
   const { design, guess } = session;
   const result = { targets: [{ id: 'sells', isMet, actual: 0 }], answeredWithin: 0 };
   return play(session, { type: 'finish', run: { design, guess, rush, result } });
@@ -106,5 +110,47 @@ describe('a long list of runs', () => {
     expect(session.runs).toHaveLength(mostRuns);
     expect(session.runs.at(-1)).toMatchObject({ number: mostRuns + 1, rush: 'first' });
     expect(isSolved(session)).toBe(true);
+  });
+});
+
+describe('a crowd of the player’s own', () => {
+  const small = { ownCrowd: { people: 100 } };
+  const large = { ownCrowd: { people: 900 } };
+
+  it('is played instead of the set rushes until the player goes back', () => {
+    const passed = after(newSession, 'first', true);
+    const own = play(passed, { type: 'choose crowd', ownCrowd: small.ownCrowd });
+    expect(nextRush(own)).toEqual(small);
+    expect(nextRush(play(own, { type: 'choose crowd', ownCrowd: null }))).toBe('second');
+  });
+
+  it('never solves the lab, and never stands in for the first rush', () => {
+    const own = after(newSession, large, true);
+    expect(isSolved(own)).toBe(false);
+    expect(nextRush(own)).toBe('first');
+    expect(isSolved(after(after(own, 'first', true), large, true))).toBe(false);
+  });
+
+  it('leaves the second rush open for the design that passed the first', () => {
+    const passed = after(newSession, 'first', true);
+    expect(nextRush(after(passed, large, false))).toBe('second');
+    expect(nextRush(after(after(passed, 'second', false), large, true))).toBe('first');
+  });
+
+  it('is only compared with the very same crowd', () => {
+    let session = after(after(newSession, 'first', false), small, false);
+    expect(comparableRuns(session)).toEqual([]);
+    session = after(session, large, false);
+    expect(comparableRuns(session)).toEqual([]);
+    session = after(session, { ownCrowd: { people: 100 } }, true);
+    expect(comparableRuns(session).map(({ number }) => number)).toEqual([2]);
+    session = after(session, 'first', true);
+    expect(comparableRuns(session).map(({ number }) => number)).toEqual([1]);
+  });
+
+  it('is remembered from the last run that had one', () => {
+    expect(lastOwnCrowd(newSession)).toBeUndefined();
+    const session = after(after(after(newSession, small, true), large, true), 'first', true);
+    expect(lastOwnCrowd(session)).toEqual(large.ownCrowd);
   });
 });

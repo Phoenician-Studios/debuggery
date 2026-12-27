@@ -58,15 +58,26 @@ export interface LabTypes {
   design: object;
   estimate: object;
   report: Report;
+  /** The settings of the player's own crowd. `never` in a lab without them. */
+  crowd: object;
 }
 
 export type SampleOf<T extends LabTypes> = T['report']['samples'][number];
 
+/** What a lab needs to let the player make up a crowd. */
+export interface OwnCrowdSettings<Crowd> {
+  /** Where the settings start. */
+  first: Crowd;
+  /** The settings in one line, for telling runs apart. */
+  describe: (crowd: Crowd) => string;
+  Form: ComponentType<{ crowd: Crowd; onChange: (crowd: Crowd) => void }>;
+}
+
 /** Everything the page needs to know about one Blueprint. */
 export interface Lab<T extends LabTypes> {
   summary: BlueprintSummary;
-  format: SessionFormat<T['design'], T['estimate']>;
-  startRun: StartRun<T['design'], T['report']>;
+  format: SessionFormat<T['design'], T['estimate'], T['crowd']>;
+  startRun: StartRun<T['design'], T['report'], T['crowd']>;
   rushes: RushNames;
   promises: readonly PromiseWording[];
   numbers: readonly NumberWording[];
@@ -78,6 +89,8 @@ export interface Lab<T extends LabTypes> {
   clockTime: (seconds: number) => string;
   /** Every decision in one line, for telling runs apart. */
   describe: (design: T['design']) => string;
+  /** Left out when the lab only has its two set rushes. */
+  ownCrowd?: OwnCrowdSettings<T['crowd']>;
   /** What to read before the first run. */
   brief: { requirements: ReactNode; facts: ReactNode; calls: ReactNode; firstDesign: ReactNode };
   EstimateForm: ComponentType<{

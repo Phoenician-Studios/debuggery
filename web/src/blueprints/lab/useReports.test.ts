@@ -49,6 +49,25 @@ it('plays the same design again for another rush', async () => {
   expect(start).toHaveBeenCalledTimes(2);
 });
 
+it('plays every crowd of the player’s own once', async () => {
+  interface Crowd {
+    people: number;
+    seconds: number;
+  }
+  const start = vi.fn<StartRun<Design, Report, Crowd>>(() => ({
+    report: Promise.resolve(report),
+    stop: vi.fn(),
+  }));
+  const none: RunOrder<Design, Crowd>[] = [];
+  const { result } = renderHook(() => useReports(none, start));
+  const play = (ownCrowd: Crowd) => result.current.play({ ...order, rush: { ownCrowd } });
+  await play({ people: 100, seconds: 9 });
+  await play({ seconds: 9, people: 100 });
+  expect(start).toHaveBeenCalledOnce();
+  await play({ people: 101, seconds: 9 });
+  expect(start).toHaveBeenCalledTimes(2);
+});
+
 it('says when a rush failed, and only tries again when asked', async () => {
   const start = vi.fn(succeed).mockImplementationOnce(fail);
   const onScreen = [order];

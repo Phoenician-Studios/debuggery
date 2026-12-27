@@ -54,8 +54,10 @@ export class Seats {
 
   /** The seats anyone can still pick, best first. Never changes once handed out. */
   free(): readonly number[] {
-    this.#free ??= this.#holder.flatMap((_, seat) => (this.isFree(seat) ? [seat] : []));
-    return this.#free;
+    if (this.#free) return this.#free;
+    const free: number[] = [];
+    for (let seat = 0; seat < this.count; seat++) if (this.isFree(seat)) free.push(seat);
+    return (this.#free = free);
   }
 
   hold(seat: number, customer: number, now: number): void {

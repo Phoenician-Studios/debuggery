@@ -66,7 +66,15 @@ export function simulate(design: Design, evening: Evening): Outcome {
   const simulation = new Simulation();
   const log: LogEvent[] = [];
   const note: Note = (kind, customer, more) => {
-    log.push({ at: simulation.now, kind, customer: customer?.index ?? null, ...more });
+    // Always the same shape, because an evening makes hundreds of thousands and a spread is slow.
+    log.push({
+      at: simulation.now,
+      kind,
+      customer: customer?.index ?? null,
+      seat: more?.seat,
+      took: more?.took,
+      wasGone: more?.wasGone,
+    });
   };
   const seats = new Seats(seatCount);
   const servers = new WebServers(simulation, design.servers, note);

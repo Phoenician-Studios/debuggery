@@ -12,20 +12,23 @@ import { LateNextStep, useNextStepAhead } from '../../next-step/LateNextStep.tsx
 import { blueprints, pageKind } from '../catalog.ts';
 import { loadSolvedBlueprints, saveSolvedBlueprint } from '../solved.ts';
 import { Brief } from './Brief.tsx';
+import { CrowdPicker } from './CrowdPicker.tsx';
 import { Findings } from './Findings.tsx';
 import { GuessPicker } from './GuessPicker.tsx';
-import type { Lab, LabTypes, RushNames } from './lab.ts';
+import type { Lab, LabTypes } from './lab.ts';
 import { LateWalkthrough } from './LateWalkthrough.tsx';
 import { momentToOpenAt, sampleAt } from './moments.ts';
 import { Numbers } from './Numbers.tsx';
 import { ReplayCharts } from './ReplayCharts.tsx';
 import { RunList } from './RunList.tsx';
+import { resultHeading, runButton, whatNext } from './rushWording.ts';
 import { loadSession, saveSession } from './savedSession.ts';
 import {
   comparableRuns,
   comparedRun,
   isSameDesign,
   isSolved,
+  lastOwnCrowd,
   meetsTargets,
   newSession,
   nextRush,
@@ -47,6 +50,7 @@ interface LabPageProps<T extends LabTypes> {
 export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
   type Design = T['design'];
   type Estimate = T['estimate'];
+  type Crowd = T['crowd'];
   const { summary, format, rushes, clockTime } = lab;
   const { EstimateForm, DesignForm, EstimateCheck, SystemDiagram, Evidence, Walkthrough } = lab;
   const headingRef = usePageHeading(pageKind);
@@ -54,22 +58,24 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
   const isTakenOver = useIsTakenOver();
   const controlStyle = useControlStyle();
   const [saved, dispatch] = useReducer(
-    (current: Session<Design, Estimate>, action: SessionAction<Design, Estimate>) =>
+    (current: Session<Design, Estimate, Crowd>, action: SessionAction<Design, Estimate, Crowd>) =>
       play(current, action),
     store,
     (from) => loadSession(from, format),
   );
-  const session = isTakenOver ? saved : newSession(format.firstDesign);
+  const session: Session<Design, Estimate, Crowd> = isTakenOver
+    ? saved
+    : newSession(format.firstDesign);
   const [status, setStatus] = useState<'idle' | 'running' | 'failed'>('idle');
   /** Counts fresh starts, so a new one also empties the fields nobody has checked yet. */
   const [fresh, setFresh] = useState(0);
   const designRef = useRef<HTMLDivElement>(null);
   const resultsRef = useRef<HTMLHeadingElement>(null);
-  const { design, estimate, guess, runs } = session;
+  const { design, ownCrowd, estimate, guess, runs } = session;
   const latest = runs.at(-1);
   const compared = comparedRun(session);
   const onScreen = useMemo(() => [latest, compared].filter((run) => !!run), [latest, compared]);
-  const reports = useReports<Design, T['report']>(onScreen, lab.startRun);
+  const reports = useReports<Design, T['report'], Crowd>(onScreen, lab.startRun);
   const report = latest && reports.reportOf(latest);
   const comparedReport = compared && reports.reportOf(compared);
   const samples = report?.samples ?? [];
@@ -104,7 +110,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
       const { targets, answeredWithin } = await reports.play({ design, rush });
       setStatus('idle');
       finished.current = true;
-      const finish: SessionAction<Design, Estimate> = {
+      const finish: SessionAction<Design, Estimate, Crowd> = {
         type: 'finish',
         run: { design, rush, guess, result: { targets, answeredWithin } },
       };
@@ -126,7 +132,6 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
     timeRef.current?.focus();
   }
 
-  const runName = `Run the ${rush === 'second' ? rushes.second : rushes.any}`;
   const isStale = latest !== undefined && !isSameDesign(design, latest.design);
   const metCount = latest?.result.targets.filter(({ isMet }) => isMet).length ?? 0;
 
@@ -181,6 +186,23 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
               Put your design through the {rushes.any}. See what gives way first, repair it, and
               look at what the repair costs.
             </p>
+            {lab.ownCrowd && (
+              <CrowdPicker
+                rush={rushes.any}
+                isOwn={ownCrowd !== null}
+                onChoose={(isOwn) => {
+                  const crowd = lastOwnCrowd(session) ?? lab.ownCrowd?.first ?? null;
+                  dispatch({ type: 'choose crowd', ownCrowd: isOwn ? crowd : null });
+                }}
+              >
+                {ownCrowd && (
+                  <lab.ownCrowd.Form
+                    crowd={ownCrowd}
+                    onChange={(next) => dispatch({ type: 'choose crowd', ownCrowd: next })}
+                  />
+                )}
+              </CrowdPicker>
+            )}
             <GuessPicker
               weakSpots={lab.weakSpots}
               guess={guess}
@@ -195,16 +217,11 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
   const desk = latest ? (
     <section aria-labelledby="results-heading">
       <h2 id="results-heading" ref={resultsRef} tabIndex={-1}>
-        {latest.rush === 'second' ? `The ${rushes.second}` : `How the ${rushes.any} went`}:{' '}
-        {metCount} of {latest.result.targets.length} targets met
+        {resultHeading(latest.rush, rushes)}: {metCount} of {latest.result.targets.length} targets
+        met
       </h2>
       <p className="blueprint__next">
-        {whatNext({
-          isPassed: meetsTargets(latest),
-          isSecond: latest.rush === 'second',
-          isStale,
-          rushes,
-        })}
+        {whatNext({ rush: latest.rush, isPassed: meetsTargets(latest), isStale }, rushes)}
       </p>
       <TargetList promises={lab.promises} run={latest} compared={compared} />
       {report ? (
@@ -216,7 +233,8 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
             clockTime={clockTime}
             onShow={showMoment}
           />
-          {estimate && (
+          {/* The estimate is about the crowd in the brief. */}
+          {estimate && typeof latest.rush === 'string' && (
             <EstimateCheck estimate={estimate} design={latest.design} samples={report.samples} />
           )}
         </>
@@ -308,6 +326,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
               numbers={lab.numbers}
               rushes={rushes}
               describe={lab.describe}
+              describeCrowd={lab.ownCrowd?.describe}
               runs={runs}
               comparable={comparableRuns(session)}
               compared={compared}
@@ -340,7 +359,7 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
             : status === 'failed'
               ? 'The simulation didn’t start. Check your connection, then try again.'
               : latest
-                ? `${metCount} of ${latest.result.targets.length} targets met`
+                ? `${typeof latest.rush === 'object' ? 'Your own crowd: ' : ''}${metCount} of ${latest.result.targets.length} targets met`
                 : 'Not run yet'}
         </p>
         {latest && (
@@ -355,32 +374,11 @@ export function LabPage<T extends LabTypes>({ lab, store }: LabPageProps<T>) {
           aria-disabled={status === 'running'}
           onClick={() => void run()}
         >
-          {runName}
+          {runButton(rush, rushes)}
         </button>
       </div>
     </div>
   );
-}
-
-interface LastRunState {
-  isPassed: boolean;
-  isSecond: boolean;
-  isStale: boolean;
-  rushes: RushNames;
-}
-
-function whatNext({ isPassed, isSecond, isStale, rushes }: LastRunState): string {
-  if (isStale) return 'You’ve changed the design since. Run it again to see the difference.';
-  if (isPassed && isSecond) {
-    return `Your design survived the ${rushes.second} too. That’s the whole problem solved. Below the charts is how to think it through.`;
-  }
-  if (isPassed) {
-    return `Your design is ready for the ${rushes.second}. It’s busier, and something will stop working.`;
-  }
-  if (isSecond) {
-    return `The ${rushes.first} went fine, and this one didn’t. Find out what changed, then repair the design.`;
-  }
-  return 'Find out why in the replay, then change the design and run it again.';
 }
 
 /** Focus alone can leave something at the bottom of the screen, where only its first line shows. */

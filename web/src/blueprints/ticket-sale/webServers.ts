@@ -1,5 +1,6 @@
 import type { Simulation } from '../engine/simulation.ts';
 import { Station } from '../engine/station.ts';
+import { Timeouts } from '../engine/timeouts.ts';
 import type { Customer } from './evening.ts';
 import type { Note } from './log.ts';
 import { requestsPerServer, timings } from './timings.ts';
@@ -36,10 +37,12 @@ export class WebServers {
   readonly #simulation: Simulation;
   readonly #note: Note;
   readonly #servers: Server[];
+  readonly #patience: Timeouts;
 
   constructor(simulation: Simulation, count: number, note: Note) {
     this.#simulation = simulation;
     this.#note = note;
+    this.#patience = new Timeouts(simulation, timings.patience);
     this.#servers = Array.from({ length: count }, () => ({
       isUp: true,
       workers: new Station(simulation, requestsPerServer),
@@ -85,12 +88,8 @@ export class WebServers {
   ): void {
     const simulation = this.#simulation;
     const sentAt = simulation.now;
-    let isOver = false;
 
-    /** Only the first answer or failure counts. */
     const finish = (isAnswered: boolean, then: (took: number) => void) => {
-      if (isOver) return;
-      isOver = true;
       const took = simulation.now - sentAt;
       this.requests++;
       this.answerTimes.push(isAnswered ? took : timings.patience);
@@ -103,13 +102,15 @@ export class WebServers {
       simulation.after(0.05, () => finish(false, onFailure));
       return;
     }
-    simulation.after(timings.patience, () => finish(false, onFailure));
+    const patience = this.#patience.start(() => finish(false, onFailure));
     // The server doesn't know when someone has left, so it does the work either way.
     server.workers.enter(() =>
       simulation.after(timings.serverWork, () =>
         work(server, (answer) => {
           server.workers.leave();
           this.workedOn++;
+          if (patience.isOver) return;
+          patience.cancel();
           if (server.isUp) finish(true, (took) => onAnswer(answer, took));
           else finish(false, onFailure);
         }),
