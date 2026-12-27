@@ -92,7 +92,7 @@ billing/reminder.ts may not import rentals/table.ts
 
 You don't have to write such a check yourself. ESLint's `no-restricted-imports` rule can do it for TypeScript, ArchUnit or Spring Modulith for Java, and Import Linter for Python.
 
-None of them notices a query, though. If the billing module reads the table of the rentals with SQL, it depends on how rentals are stored, and there's no import to report. So each module also has **its own tables**, and the others ask the module instead of the database. If each module gets a schema and a database user of its own, the database enforces that too. In return, you give up some joins: a list of schools with unpaid invoices now needs one question to `billing` and one to `rentals`.
+None of them notices a query, though. If the billing module reads the table of the rentals with SQL, it depends on how rentals are stored, and there's no import to report. So each module also has **its own tables**, and the others ask the module instead of the database. A schema for each module keeps the tables apart, and one transaction can still cover several schemas. With a separate database user for each module, the database refuses such a query, but then each module normally has its own connection, and you lose the shared transaction. Either way, you give up some joins: a list of schools with unpaid invoices now needs one question to `billing` and one to `rentals`.
 
 ## When one unit isn't enough
 
@@ -110,7 +110,7 @@ If that doesn't help, [microservices](/lessons/microservices) may be worth what 
 ## Trade-offs
 
 - **How much structure you need yet.** A few thousand lines and one team don't need enforced interfaces. Folders that follow the business are enough, and you can add the check when the second team arrives.
-- **How sure you are of the boundaries.** In a monolith, you move a function to another module in one commit. Between two services, the same move changes two APIs and maybe two databases. That's the best argument for starting with a monolith, because you know the least about your boundaries at the beginning. Not everybody agrees: others say that an application which starts as one unit rarely gets the boundaries that it needs later.
+- **How sure you are of the boundaries.** In a monolith, you move a function to another module in one commit. Between two services, the same move changes two APIs and maybe two databases. You know the least about your boundaries at the beginning, so start a new product, or any application with a single team, as a monolith. Make it modular from the first boundary that you're sure of. Some architects advise against starting this way, because an application without boundaries rarely gets them later, and that's the reason not to put them off.
 - **One of everything.** All the modules share a language, a framework and a database, and an upgrade concerns every team.
 - **One failure for all.** Several copies help when a server breaks. They don't help against a bug that every copy has.
 
@@ -126,7 +126,7 @@ Answer out loud before you open the points: **what is a modular monolith, and wh
 - It's one application that's deployed as a single unit, divided into modules that only use each other's public interfaces.
 - You keep function calls, transactions and a single release, with no network between the parts.
 - The build has to check the boundaries. Each module also has its own tables, because a query goes around an interface as well.
-- A boundary is much easier to move than one between services, which helps while you're still finding out where it belongs.
+- A boundary between modules is much easier to move than one between services. That's why a new product or a single team should start with one application, and make it modular from the first boundary that's certain.
 - Everything is still released, scaled and stopped together. When that becomes the problem, a module with a clean interface can move into a service.
 
 </details>

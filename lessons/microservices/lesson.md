@@ -54,7 +54,7 @@ If the school doesn't need the result at once, a **message broker** loosens this
 damaged-cello
 ```
 
-The rentals service could still stop after it has saved the return and before it has sent the message. That's the case an outbox is for.
+The cost is a delay. Until the workshop has processed its copy, the two services disagree, because the rental has ended and no repair is booked yet. They agree again later, which is called [eventual consistency](/lessons/system-consistency). The rentals service could also stop after it has saved the return and before it has sent the message, which is the case that an outbox is for.
 
 **Do they have to change together?** This is called **design-time coupling**. Suppose the workshop wants to know how old an instrument is. If that takes a change in three services, which have to be released in the right order, no team can release anything alone. The network has only made this harder, because inside one application it would have been a single commit.
 
@@ -69,7 +69,7 @@ Services that can only be released together are often called a **distributed mon
 | One request goes through a long chain of services                       | Every service in the chain has to be up                           |
 | There's a service for the pages, one for the rules and one for the data | They were divided by technology, so every feature needs all three |
 
-The usual cause is a boundary in the wrong place. Services that keep changing together can be merged again, and nothing is lost, because they were never independent.
+The usual cause is a boundary in the wrong place. Services that keep changing together can be merged again. That takes work, because their databases have to be merged too, but no independence is lost, since they never had any.
 
 ## Where to divide
 
@@ -81,7 +81,7 @@ Each service is the only one that reads and writes its database. That makes some
 
 ## Trade-offs
 
-- **Whether you have the problem.** Microservices mostly solve a problem that large organizations have, which is that many teams wait for each other. A single team with eight services has all the costs and nobody to be independent of.
+- **Whether you have the problem.** Microservices mostly solve a problem that large organizations have, which is that many teams wait for each other. A single team with eight services pays nearly all the costs and gets little of the independence.
 - **What modules would already give you.** A [modular monolith](/lessons/monoliths) has the same boundaries without the network. If that's enough, it's the cheaper choice.
 - **What has to be there first.** You need automated deployments for every service, logs from all of them in one place, and an id that follows a request from service to service. Without those, finding a bug takes longer than the independent releases save.
 - **Whether you have to divide everything.** You can move out only the part that's different, such as one that needs far more computing power, and leave the rest as it is.
