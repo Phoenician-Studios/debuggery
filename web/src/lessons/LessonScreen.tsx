@@ -1,9 +1,11 @@
 import { useState, type ComponentType } from 'react';
 import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { Contents } from '../contents/Contents.tsx';
+import { useKeepPlace } from '../dsa/useKeepPlace.ts';
 import { findLanguage, type LanguageId } from '../languages/languages.ts';
 import { LanguageSwitch } from '../languages/LanguageSwitch.tsx';
 import { saveLanguage } from '../languages/savedLanguage.ts';
+import { useLanguageChoice } from '../languages/useLanguageChoice.ts';
 import { ExperimentSlot } from '../experiments/ExperimentSlot.tsx';
 import type { LoadedExperiments } from '../experiments/loadExperiments.ts';
 import { ExplainItAnswer } from '../interview-practice/ExplainItAnswer.tsx';
@@ -15,15 +17,13 @@ import type { StartRun } from '../runner/useProjectRunner.ts';
 import { StepPlayer } from '../steps/StepPlayer.tsx';
 import { findDesignStep } from '../system-design/designSteps.ts';
 import { findDrawing } from './drawings/drawings.ts';
-import { Example } from './Example.tsx';
 import { explainItTitle } from './explainItTitle.ts';
 import { languageOf, lessonIn } from './inLanguage.ts';
-import type { LessonPart } from './lesson.ts';
+import type { ExamplePart, LessonPart } from './lesson.ts';
 import { LessonEnd } from './LessonEnd.tsx';
+import { LessonExample } from './LessonExample.tsx';
 import { LessonPractice } from './LessonPractice.tsx';
 import type { LessonSpec } from './lessonSpec.ts';
-import { ChangedExample, ProjectExample } from './ProjectExample.tsx';
-import { ReadOnlyExample } from './ReadOnlyExample.tsx';
 import { TrackNav } from '../track-nav/TrackNav.tsx';
 import { lessonPages } from '../track-nav/trackPages.ts';
 import { useIsTakenOver } from '../useIsTakenOver.ts';
@@ -37,6 +37,8 @@ interface LessonScreenProps {
   chosen: LessonSpec;
   /** The lesson in a language that the reader chose, when its text didn't arrive. */
   missing: LessonSpec | undefined;
+  /** The one the address names, for a lesson with its examples in every language. */
+  language: LanguageId | undefined;
   store: ClearableStore;
   startRun?: StartRun | undefined;
   /** The ones that are here already. The rest download once the lesson is on the screen. */
@@ -46,19 +48,30 @@ interface LessonScreenProps {
 /** With fewer sections than this, a list of them is no help. */
 const fewestToList = 3;
 
-const exampleKinds: readonly LessonPart['kind'][] = ['example', 'project', 'change'];
+const exampleKinds: readonly LessonPart['kind'][] = [
+  'example',
+  'example-in-every-language',
+  'project',
+  'change',
+] satisfies ExamplePart['kind'][];
 
 export function LessonScreen({
   lesson,
   parts,
   chosen,
   missing,
+  language: namedLanguage,
   store,
   startRun,
   experiments = {},
 }: LessonScreenProps) {
   const track = findTrack(lesson.track);
-  const language = chosen.sharedText && languageOf(chosen.track);
+  // A lesson that's written once for each language, and then one where only the examples change.
+  const ownLanguage = chosen.sharedText && languageOf(chosen.track);
+  const [examplesIn, chooseExamples] = useLanguageChoice(store, namedLanguage, (to) =>
+    lessonHref(lesson.id, to),
+  );
+  const rememberPlace = useKeepPlace(examplesIn);
   const headingRef = usePageHeading(track.name);
   const isTakenOver = useIsTakenOver();
   const [savedReadIds, setReadIds] = useState(() => loadRead(store));
@@ -79,6 +92,11 @@ export function LessonScreen({
     const inOther = lessonIn(lesson, to);
     // Replaces the address, so Back leaves the page instead of going through every language.
     if (inOther) replaceAddress(lessonHref(inOther.id));
+  }
+
+  function changeExamples(to: LanguageId) {
+    rememberPlace();
+    chooseExamples(to);
   }
 
   return (
@@ -106,13 +124,14 @@ export function LessonScreen({
         )}
       </p>
 
-      {language && (
+      {ownLanguage && (
         <LanguageSwitch
-          language={language}
+          language={ownLanguage}
           onChange={changeLanguage}
           notice={missing ? <NotLoadedNotice lesson={missing} /> : null}
         />
       )}
+      {lesson.inEveryLanguage && <LanguageSwitch language={examplesIn} onChange={changeExamples} />}
       {sections.length >= fewestToList && <Contents sections={sections} />}
 
       {parts.map((part, index) =>
@@ -132,34 +151,13 @@ export function LessonScreen({
           <LessonDrawing key={keyOf(index)} name={part.name} />
         ) : part.kind === 'experiment' ? (
           <LessonExperiment key={keyOf(index)} name={part.name} ready={experiments[part.name]} />
-        ) : part.kind === 'project' ? (
-          <ProjectExample
-            key={keyOf(index)}
-            label={`Example ${exampleNumber(index)}`}
-            files={part.files}
-            output={part.output}
-          />
-        ) : part.kind === 'change' ? (
-          <ChangedExample
-            key={keyOf(index)}
-            label={`Example ${exampleNumber(index)}`}
-            diff={part.diff}
-            output={part.output}
-          />
-        ) : !track.runsInBrowser ? (
-          <ReadOnlyExample
-            key={keyOf(index)}
-            label={`Example ${exampleNumber(index)}`}
-            colored={part.colored}
-            output={part.output}
-          />
         ) : (
-          <Example
+          <LessonExample
             key={keyOf(index)}
             label={`Example ${exampleNumber(index)}`}
-            code={part.code}
-            colored={part.colored}
-            output={part.output}
+            part={part}
+            language={examplesIn}
+            runsInBrowser={track.runsInBrowser}
             startRun={startRun}
           />
         ),

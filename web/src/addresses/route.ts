@@ -29,7 +29,8 @@ export type Route =
   | { screen: 'interview'; interviewId: string }
   | { screen: 'learn' }
   | { screen: 'track'; track: TrackId; stage?: string | undefined }
-  | { screen: 'lesson'; lessonId: string }
+  /** The language is for a lesson that has its examples in every one. */
+  | { screen: 'lesson'; lessonId: string; language?: LanguageId | undefined }
   /** Without a language, topics open in the one the reader used last. */
   | { screen: 'topics'; subject: SubjectId; language?: LanguageId | undefined }
   | { screen: 'topic'; subject: SubjectId; topicId: string; language?: LanguageId | undefined }
@@ -74,6 +75,7 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/lessons/track/*', (track) => trackRoute(track)],
   ['/#/lessons/track/*/*', (track, stage) => trackRoute(track, stage)],
   ['/lessons/*', (lessonId) => ({ screen: 'lesson', lessonId })],
+  ['/lessons/*#*', (lessonId, language) => lessonRoute(lessonId, language)],
   ['/#/dsa', () => ({ screen: 'topics', subject: 'dsa' })],
   ['/#/dsa/*', (language) => topicsRoute('dsa', language)],
   ['/dsa/*', (id) => topicRoute('dsa', id)],
@@ -110,6 +112,11 @@ function questionRoute(kind: string, id: string, plan?: { isInPlan: true }): Rou
 function trackRoute(trackId: string, stage?: string): Route {
   const { data: track } = trackIdSchema.safeParse(trackId);
   return track ? { screen: 'track', track, stage } : lost;
+}
+
+function lessonRoute(lessonId: string, languageId: string): Route {
+  const { data: language } = languageIdSchema.safeParse(languageId);
+  return { screen: 'lesson', lessonId, language };
 }
 
 /** The list in a language. Its place in the address is where a topic used to be. */
@@ -185,13 +192,11 @@ export function addressOf(route: PageRoute): string {
     case 'track':
       return joined('/#/lessons/track', route.track, route.stage);
     case 'lesson':
-      return `/lessons/${route.lessonId}`;
+      return inLanguage(`/lessons/${route.lessonId}`, route.language);
     case 'topics':
       return joined('/#', route.subject, route.language);
-    case 'topic': {
-      const page = `/${route.subject}/${route.topicId}`;
-      return route.language ? `${page}#${route.language}` : page;
-    }
+    case 'topic':
+      return inLanguage(`/${route.subject}/${route.topicId}`, route.language);
     case 'feedback':
       return `${feedbackAddress}${route.page ?? ''}`;
     case 'admin-feedback':
@@ -224,6 +229,10 @@ export function movedTo(address: string): string | null {
 
 /** Whether the app opens an address by itself, without loading a page. */
 export const isBehindHash = (address: string) => address.startsWith('/#');
+
+function inLanguage(page: string, language: LanguageId | undefined): string {
+  return language ? `${page}#${language}` : page;
+}
 
 function joined(...steps: (string | undefined)[]): string {
   return steps.filter((step) => step !== undefined).join('/');

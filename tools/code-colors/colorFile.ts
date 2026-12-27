@@ -5,6 +5,7 @@ import type { CodeLanguage } from '../../web/src/editor/languages.ts';
 const languages: Record<string, CodeLanguage> = {
   java: 'java',
   js: 'typescript',
+  py: 'python',
   sql: 'sql',
   ts: 'typescript',
 };

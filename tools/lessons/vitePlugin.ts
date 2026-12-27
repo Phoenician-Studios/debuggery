@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { parseLesson, type LessonPart } from '../../web/src/lessons/lesson.ts';
-import { findTrack } from '../../web/src/lessons/tracks.ts';
 import { readLesson } from './readLesson.ts';
 
 const request = '/lesson.md?parts';
@@ -29,11 +28,11 @@ export function lessonParts(): Plugin {
     enforce: 'pre',
     load(id) {
       if (!id.endsWith(request)) return undefined;
-      const { lesson, text } = readLesson(id.slice(0, -request.length), (file) => {
+      const { text, format } = readLesson(id.slice(0, -request.length), (file) => {
         this.addWatchFile(file);
         return readFileSync(file, 'utf8');
       });
-      const parts = parseLesson(text, findTrack(lesson.track)).map(asShown);
+      const parts = parseLesson(text, format).map(asShown);
       return { code: `export default ${JSON.stringify(parts)};`, moduleType: 'js' };
     },
   };

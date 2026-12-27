@@ -70,6 +70,29 @@ test('opens in the language somebody chose last, and in the one an address names
   await expect(page).toHaveURL(/\/dsa\/queue$/);
 });
 
+test('keeps the section being read in its place when the page opens in another language', async ({
+  page,
+}) => {
+  await page.goto('/dsa/stack#java');
+  await language(page, 'TypeScript').check({ force: true });
+  await language(page, 'Java').check({ force: true });
+
+  const release = await holdScripts(page);
+  await page.goto('/dsa/queue', { waitUntil: 'commit' });
+  await expect(page.getByRole('contentinfo')).toBeVisible();
+  await stylesAndFonts(page);
+  const section = page.locator('#section-explain');
+  await section.evaluate((heading) => {
+    scrollTo(0, scrollY + heading.getBoundingClientRect().top - 150);
+  });
+  const topOf = async () => (await section.boundingBox())?.y ?? NaN;
+  const before = await topOf();
+
+  release();
+  await expect(language(page, 'Java')).toBeChecked();
+  await expect.poll(async () => Math.abs((await topOf()) - before)).toBeLessThan(2);
+});
+
 for (const [old, now, title] of [
   ['/#/dsa/hash-map', '/dsa/hash-map', 'Hash maps'],
   ['/#/dsa/hash-map/java', '/dsa/hash-map#java', 'Hash maps'],

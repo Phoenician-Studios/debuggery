@@ -62,6 +62,7 @@ afterEach(() => {
   window.localStorage.clear();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
+  vi.restoreAllMocks();
 });
 
 /** Takes the page over and gives what React had to correct, which should be nothing. */
@@ -131,6 +132,19 @@ it.each([
   expect(screen.getByRole('heading', { name: /^In Java/ })).toBeInTheDocument();
   expect(screen.getByRole('radio', { name: /^Java/ })).toBeChecked();
   expect(screen.getByRole('heading', { level: 1 })).toBe(heading);
+});
+
+it('keeps the section being read where it is when a topic opens in another language', async () => {
+  window.localStorage.setItem(languageKey, 'java');
+  await arriveAt('/dsa/stack');
+  window.scrollBy = vi.fn();
+  // The code above the last section is longer in Java than in TypeScript.
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+    const isJava = screen.queryByRole('heading', { name: /^In Java/ }) !== null;
+    return { top: this.id === 'section-explain' ? (isJava ? 340 : 100) : 0 } as DOMRect;
+  });
+  await open('/dsa/stack');
+  expect(window.scrollBy).toHaveBeenCalledExactlyOnceWith({ top: 240, behavior: 'instant' });
 });
 
 it('switches a topic to another language without leaving the page', async () => {

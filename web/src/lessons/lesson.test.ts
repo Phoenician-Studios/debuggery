@@ -131,6 +131,52 @@ describe('parseLesson', () => {
     ).toThrow(/doesn't fit one place in a.ts/);
   });
 
+  describe('of a lesson in every language', () => {
+    const format = { codeBlock: 'ts', language: 'typescript', inEveryLanguage: true } as const;
+    const typescript = "console.log('Hello');";
+    const java = 'void main() {\n    IO.println("Hello");\n}';
+    const python = 'print("Hello")';
+    const blocks = {
+      ts: `\`\`\`ts\n${typescript}\n\`\`\``,
+      java: `\`\`\`java\n${java}\n\`\`\``,
+      python: `\`\`\`python\n${python}\n\`\`\``,
+      output: '```output\nHello\n```',
+    };
+
+    it('keeps the three versions of an example together, with the output they share', () => {
+      const markdown = ['Before', blocks.ts, blocks.java, blocks.python, blocks.output, 'After'];
+      expect(parseLesson(markdown.join('\n\n'), format)).toEqual([
+        { kind: 'prose', html: '<p>Before</p>\n', sections: [] },
+        {
+          kind: 'example-in-every-language',
+          code: { typescript, java, python },
+          colored: {
+            typescript: colorCode(typescript, 'typescript'),
+            java: colorCode(java, 'java'),
+            python: colorCode(python, 'python'),
+          },
+          output: 'Hello',
+        },
+        { kind: 'prose', html: '<p>After</p>\n', sections: [] },
+      ]);
+    });
+
+    it.each([
+      ['misses a language', [blocks.ts, blocks.python, blocks.output]],
+      [
+        'has its languages in another order',
+        [blocks.java, blocks.ts, blocks.python, blocks.output],
+      ],
+      ['has no output', [blocks.ts, blocks.java, blocks.python, 'Text']],
+      ['ends too early', [blocks.ts]],
+      ['has an output for one language', [blocks.ts, blocks.output, blocks.java, blocks.python]],
+    ])('refuses an example that %s', (_name, markdown) => {
+      expect(() => parseLesson(markdown.join('\n\n'), format)).toThrow(
+        'needs a block for each language (ts, java, python) and then one output',
+      );
+    });
+  });
+
   it.each([
     ['without an output', '```ts\nlet a = 1;\n```\n\nText'],
     ['with a name and no output', '```ts a.ts\nlet a = 1;\n```\n\nText'],
@@ -139,6 +185,10 @@ describe('parseLesson', () => {
     ['with a change and no output', '```diff a.ts\n-let a = 1;\n+let a = 2;\n```'],
     ['in another language', '```js\nlet a = 1;\n```\n\n```output\n1\n```'],
     ['that is only an output', '```output\n1\n```'],
+    [
+      'in every language, in a lesson about one',
+      '```ts\n1;\n```\n\n```java\n1;\n```\n\n```python\n1\n```\n\n```output\n1\n```',
+    ],
   ])('refuses a code block %s', (_name, markdown) => {
     expect(() => parseLesson(markdown, { codeBlock: 'ts', language: 'typescript' })).toThrow(
       /with its output after it/,

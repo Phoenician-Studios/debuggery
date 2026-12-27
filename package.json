@@ -27,6 +27,7 @@
     "levels:record": "tsx tools/levels/record.ts",
     "levels:check": "tsx tools/levels/record.ts --check",
     "problems:check": "tsx tools/problems/check.ts",
+    "solutions:check": "tsx tools/problems/solutions/check.ts",
     "lessons:check": "tsx tools/lessons/check.ts",
     "dsa:check": "tsx tools/dsa/check.ts",
     "crashes:locate": "tsx tools/crashes/cli.ts",

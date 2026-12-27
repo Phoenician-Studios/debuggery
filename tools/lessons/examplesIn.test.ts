@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { examplesIn } from './examplesIn.ts';
+import type { LanguageId } from '../../web/src/languages/languages.ts';
+import { examplesIn, examplesInLanguage } from './examplesIn.ts';
 
 const react = { codeBlock: 'tsx', language: 'typescript' } as const;
 
@@ -43,5 +44,32 @@ describe('examplesIn', () => {
     const [, site] = examplesIn(markdown, 'keys', react);
     const names = site && 'files' in site ? site.files.map(({ name }) => name) : [];
     expect(names).toEqual(['Site.tsx', 'hidden.tsx', 'Page.tsx', 'api.ts']);
+  });
+});
+
+describe('examplesInLanguage', () => {
+  it('has one version of each example, all with the same name and output', () => {
+    const example = (ts: string, java: string, python: string, output: string) =>
+      [
+        `\`\`\`ts\n${ts}\n\`\`\``,
+        `\`\`\`java\n${java}\n\`\`\``,
+        `\`\`\`python\n${python}\n\`\`\``,
+        `\`\`\`output\n${output}\n\`\`\``,
+      ].join('\n\n');
+    const markdown = ['Text', example('a;', 'b;', 'c', '1'), example('d;', 'e;', 'f', '2')];
+    const inEvery = { codeBlock: 'ts', language: 'typescript', inEveryLanguage: true } as const;
+    const examples = (language: LanguageId) =>
+      examplesInLanguage(markdown.join('\n\n'), 'coupling', inEvery, language);
+
+    expect(examples('java')).toEqual([
+      { name: 'coupling-1', code: 'b;', output: '1' },
+      { name: 'coupling-2', code: 'e;', output: '2' },
+    ]);
+    expect(examples('python').map(({ code }) => code)).toEqual(['c', 'f']);
+  });
+
+  it('is empty for a lesson about one language', () => {
+    const markdown = '```tsx\n1;\n```\n\n```output\n1\n```';
+    expect(examplesInLanguage(markdown, 'keys', react, 'java')).toEqual([]);
   });
 });

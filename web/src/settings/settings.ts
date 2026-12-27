@@ -69,7 +69,7 @@ export const settingGroups: readonly { title: string; settings: readonly Setting
     ],
   },
   {
-    title: 'Learn',
+    title: 'Learn and Problems',
     settings: [
       setting({
         key: depthKey,
@@ -84,8 +84,9 @@ export const settingGroups: readonly { title: string; settings: readonly Setting
       }),
       setting({
         key: languageKey,
-        name: 'Language for data structures and algorithms',
-        about: 'The language of the code on those pages. You can switch on each page too.',
+        name: 'Your language',
+        about:
+          'For lessons, data structures and solutions to Problems, where there’s a choice. You can switch on each page too. To solve a Problem, you write your code in TypeScript.',
         choices: languageIds.map((id) => ({ value: id, name: findLanguage(id).name })),
         read: readSavedLanguage,
         save: saveLanguage,

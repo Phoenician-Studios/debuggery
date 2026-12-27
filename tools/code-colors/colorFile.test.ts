@@ -6,6 +6,7 @@ it.each([
   ['src/menu.js', 'const isOpen = true;', ['const', 'syntax-keyword']],
   ['src/menu.ts', 'const isOpen = true;', ['const', 'syntax-keyword']],
   ['migrations/1.sql', 'ALTER TABLE loans;', ['ALTER', 'syntax-keyword']],
+  ['tools/menu.py', 'def open_menu():', ['def', 'syntax-keyword']],
 ])('colors %s as its own language', (path, code, firstPiece) => {
   expect(colorFile(path, code)[0]?.[0]).toEqual(firstPiece);
 });

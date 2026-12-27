@@ -6,7 +6,10 @@ import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { CodeViewer } from '../code/CodeViewer.tsx';
 import { colorCode } from '../editor/colorCode.ts';
 import { EditorWhenLoaded } from '../editor/EditorWhenLoaded.tsx';
+import type { LanguageId } from '../languages/languages.ts';
+import { useSavedLanguage } from '../languages/useSavedLanguage.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
+import { inReadersLanguage } from '../lessons/inLanguage.ts';
 import { LessonLinks } from '../lessons/LessonLinks.tsx';
 import { NextStep } from '../next-step/NextStep.tsx';
 import { SaveInvitation } from '../next-step/SaveInvitation.tsx';
@@ -51,6 +54,7 @@ export function ProblemScreen({
   const headingRef = usePageHeading(pageKind);
   const isTakenOver = useIsTakenOver();
   const controlStyle = useControlStyle();
+  const [language] = useSavedLanguage(store);
   const [code, setCode] = useState(() => loadDraft(store, problem.id) ?? problem.starter);
   /** Counts the times the player started over, to give the editor a fresh copy. */
   const [restarts, setRestarts] = useState(0);
@@ -97,14 +101,14 @@ export function ProblemScreen({
             {` · ${describeConcepts(problem, everSolved)}`}
           </p>
           <Prose markdown={problem.brief} />
-          <LessonsBefore problem={problem} />
+          <LessonsBefore problem={problem} language={language} />
           <Hints hints={problem.hints} />
         </>
       }
     >
       <p className="problem__prompt">
-        <strong>Write your code here, then run the tests.</strong> Nothing is scored, so run them as
-        often as you like.
+        <strong>Write your code in TypeScript, then run the tests.</strong> Nothing is scored, so
+        run them as often as you like.
       </p>
       <noscript>
         <p>You need JavaScript to write and run code here.</p>
@@ -170,7 +174,9 @@ export function ProblemScreen({
           finished="That was the last one. You’ve solved every problem."
         >
           <LessonLinks
-            lessonIds={lessonsBehind(problem, lessonsIn('javascript')).map(({ id }) => id)}
+            lessonIds={lessonsBehind(problem, lessonsIn('javascript')).map(
+              (lesson) => inReadersLanguage(lesson, language).id,
+            )}
             store={store}
           />
           <SaveInvitation store={store} currentId={`problem:${problem.id}`} />
@@ -178,7 +184,7 @@ export function ProblemScreen({
       )}
       <div className="problem__extras">
         <VisibleTests code={problem.visibleTest} />
-        <Solution problem={problem} isSolved={everSolved} />
+        <Solution problem={problem} isSolved={everSolved} store={store} />
       </div>
     </Workspace>
   );
@@ -193,12 +199,12 @@ function VisibleTests({ code }: { code: string }) {
   );
 }
 
-function LessonsBefore({ problem }: { problem: Problem }) {
+function LessonsBefore({ problem, language }: { problem: Problem; language: LanguageId }) {
   const lessons = lessonsBefore(problem, lessonsIn('javascript'));
   if (lessons.length === 0) return null;
   return (
     <p>
-      New to this? Read <LessonNames lessons={lessons} />.
+      New to this? Read <LessonNames lessons={lessons} language={language} />.
     </p>
   );
 }

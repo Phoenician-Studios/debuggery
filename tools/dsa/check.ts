@@ -5,8 +5,7 @@
  *
  * It needs the versions the pages promise: see web/src/languages/languages.ts.
  */
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
   findLanguage,
@@ -15,10 +14,8 @@ import {
   type LanguageId,
 } from '../../web/src/languages/languages.ts';
 import type { Example } from '../lessons/example.ts';
-import { exec } from '../levels/runners/exec.ts';
-import { checkers, versionCommands } from './checkers.ts';
+import { checkInLanguage } from './checkInLanguage.ts';
 import { readTopicContent } from './readTopic.ts';
-import { isRelease } from './version.ts';
 
 const dsaDir = join(process.cwd(), 'dsa');
 
@@ -36,32 +33,12 @@ function examplesIn(topicId: string, language: LanguageId): Example[] {
   ];
 }
 
-async function versionMistakes(language: LanguageId): Promise<string[]> {
-  const { name, version } = findLanguage(language);
-  const [command, ...args] = versionCommands[language];
-  const { output } = await exec(command, args, { cwd: process.cwd() });
-  return isRelease(output, version)
-    ? []
-    : [`The pages are written for ${name} ${version}, and this is:\n${output}`];
-}
-
-async function check(language: LanguageId, examples: readonly Example[]): Promise<string[]> {
-  const wrongVersion = await versionMistakes(language);
-  if (wrongVersion.length > 0) return wrongVersion;
-  const scratchDir = await mkdtemp(join(tmpdir(), `debuggery-dsa-${language}-`));
-  try {
-    return await checkers[language](examples, scratchDir);
-  } finally {
-    await rm(scratchDir, { recursive: true, force: true });
-  }
-}
-
 async function main(wanted: readonly LanguageId[]): Promise<void> {
   const folders = await readdir(dsaDir, { withFileTypes: true });
   const topicIds = folders.filter((entry) => entry.isDirectory()).map(({ name }) => name);
   const checkLanguage = async (language: LanguageId) => {
     const examples = topicIds.flatMap((id) => examplesIn(id, language));
-    const mistakes = await check(language, examples);
+    const mistakes = await checkInLanguage(language, examples);
     if (mistakes.length > 0) {
       console.error(mistakes.join('\n'));
       process.exitCode = 1;

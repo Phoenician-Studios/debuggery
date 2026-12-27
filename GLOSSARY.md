@@ -126,11 +126,11 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 ## Problems and Lessons
 
-**Problem**: a function to write yourself, with a short brief, starter code and tests. Bug Hunt has Levels; the Problems page has Problems. _Avoid:_ challenge, kata, exercise.
+**Problem**: a function to write yourself in TypeScript, with a short brief, starter code and tests. Its solution can also be there in Java and Python, to read. Bug Hunt has Levels; the Problems page has Problems. _Avoid:_ challenge, kata, exercise.
 
 **Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
 
-**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the examples about JavaScript and TypeScript, debugging, math and system design. A Lesson never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). A Lesson is in one language, and the same Lesson in another language is a switch away when the two share a text. _Avoid:_ tutorial, course, post.
+**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the examples about JavaScript and TypeScript, debugging, math and system design. A Lesson never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). Most Lessons are in one language. When two share a text, the same Lesson in another language is a switch away, and in some only the examples change with the language ([0069](docs/adr/0069-a-lesson-can-change-only-its-code.md)). _Avoid:_ tutorial, course, post.
 
 **Shared text**: what a Lesson says that's true in TypeScript, Java and Python alike. It's written once, and each language adds its own parts ([0066](docs/adr/0066-languages-can-share-a-lesson.md)). _Avoid:_ template, common text.
 
@@ -148,13 +148,15 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Experiment**: a small model inside a Lesson. The reader changes a few settings and the result follows at once. _Avoid:_ simulation, demo, widget. A Blueprint is bigger: it has targets, and it can be solved.
 
-**Data structure page**: a page that explains one data structure or algorithm once and shows its code in TypeScript, Java or Python. In code it's a `Topic`. _Avoid:_ lesson (each language of a Lesson has its own page).
+**Data structure page**: a page that explains one data structure or algorithm once and shows its code in TypeScript, Java or Python. In code it's a `Topic`. _Avoid:_ lesson (that's about one idea, and has no costs or Builds).
 
 **Big O page**: a page about working out and comparing what code costs. It's a `Topic` of the kind `cost`, with examples where a data structure page has ways to build it. _Avoid:_ complexity page.
 
 **Build**: one way to make a data structure or write an algorithm yourself, such as a queue made of two stacks. Every data structure page has at least two.
 
-**Language switch**: the bar on a data structure page that changes the language of its code. _Avoid:_ tabs, slider.
+**Language switch**: the bar on a lesson, a data structure page or a Problem's solution that changes the language of its code. It also changes the reader's language. _Avoid:_ tabs, slider.
+
+**Your language**: the setting for the language a reader wants to see, TypeScript, Java or Python, wherever there's a choice. In text about the site, it's the reader's language. A Problem is still written in TypeScript, and Bug Hunt doesn't follow it ([0068](docs/adr/0068-one-language-for-the-whole-site.md)). _Avoid:_ preferred language, default language.
 
 ## System design and interviews
 

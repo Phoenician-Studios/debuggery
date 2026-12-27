@@ -1,16 +1,20 @@
 import { useState } from 'react';
-import { CodeViewer } from '../code/CodeViewer.tsx';
-import { colorCode } from '../editor/colorCode.ts';
+import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import { LanguageSwitch } from '../languages/LanguageSwitch.tsx';
+import { useSavedLanguage } from '../languages/useSavedLanguage.ts';
 import { PatternNote } from '../patterns/PatternNote.tsx';
 import { Prose } from '../practice/Prose.tsx';
 import { useControlStyle } from '../useIsTakenOver.ts';
 import { splitApproach } from './lastQuestion.ts';
+import { hasOtherSolutions } from './loadOtherSolution.ts';
 import type { Problem } from './problem.ts';
+import { OtherSolutionCode, TypeScriptSolution } from './SolutionCode.tsx';
 
 interface SolutionProps {
   problem: Problem;
   /** A solved Problem's page already names the pattern and asks the last question. */
   isSolved: boolean;
+  store: KeyValueStore;
 }
 
 /**
@@ -24,21 +28,31 @@ export function Solution(props: SolutionProps) {
       style={useControlStyle()}
       onToggle={({ currentTarget }) => setIsOpen(currentTarget.open)}
     >
-      <summary>Show a solution</summary>
+      <summary>
+        Show a solution
+        {hasOtherSolutions(props.problem.id) && ' in TypeScript, Java or Python'}
+      </summary>
       {isOpen && <SolutionNotes {...props} />}
     </details>
   );
 }
 
-function SolutionNotes({ problem, isSolved }: SolutionProps) {
+function SolutionNotes({ problem, isSolved, store }: SolutionProps) {
+  const [language, chooseLanguage] = useSavedLanguage(store);
+  const hasOthers = hasOtherSolutions(problem.id);
   return (
     <>
       {!isSolved && problem.pattern && <PatternNote label="Pattern" pattern={problem.pattern} />}
       <h2>One way to write it</h2>
-      <CodeViewer
-        label="Reference solution"
-        lines={colorCode(problem.solution.trimEnd(), 'typescript')}
-      />
+      {hasOthers && <LanguageSwitch language={language} onChange={chooseLanguage} />}
+      {!hasOthers && language !== 'typescript' && (
+        <p>This problem only has a solution in TypeScript.</p>
+      )}
+      {hasOthers && language !== 'typescript' ? (
+        <OtherSolutionCode key={language} problemId={problem.id} language={language} />
+      ) : (
+        <TypeScriptSolution code={problem.solution} notes={problem.typeScriptNotes} />
+      )}
       <Prose markdown={isSolved ? splitApproach(problem.approach).approach : problem.approach} />
       <h3>Mistakes the hidden tests look for</h3>
       <ul>

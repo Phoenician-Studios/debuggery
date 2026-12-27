@@ -24,3 +24,8 @@ export function inOtherLanguages({ id, sharedText }: LessonSpec): LessonSpec[] {
 export function lessonIn(lesson: LessonSpec, language: LanguageId): LessonSpec | undefined {
   return [lesson, ...inOtherLanguages(lesson)].find(({ track }) => languageOf(track) === language);
 }
+
+/** The lesson to link to: the one in the reader's language, or this one if it doesn't have that. */
+export function inReadersLanguage(lesson: LessonSpec, language: LanguageId): LessonSpec {
+  return lessonIn(lesson, language) ?? lesson;
+}

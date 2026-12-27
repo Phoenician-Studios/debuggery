@@ -1,11 +1,16 @@
-import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, writeFile } from 'node:fs/promises';
 import { delimiter, join } from 'node:path';
 import { exec, type ExecResult } from '../../levels/runners/exec.ts';
 import { difference, type Checker, type Example, type ProjectExample } from '../example.ts';
 import { mainClassOf, testClassesOf } from '../javaClasses.ts';
-
-const supportDir = join(process.cwd(), 'tools/lessons/support');
-const testRunner = join(supportDir, 'junit/RunTests.java');
+import {
+  librariesForTests,
+  librariesOf,
+  printedBy,
+  runJava,
+  supportDir,
+  testRunner,
+} from '../jvm.ts';
 
 type JavaExample = Example | ProjectExample;
 
@@ -40,7 +45,7 @@ export const checkJava: Checker<JavaExample> = async (examples, scratchDir) => {
     const testClasses = testClassesOf(codeOf(example));
     let run: ExecResult;
     if (testClasses.length > 0) {
-      testLibraries ??= await librariesOf(join(supportDir, 'java/pom.xml'), scratchDir);
+      testLibraries ??= await librariesForTests(scratchDir);
       const outDir = join(scratchDir, `${example.name}-classes`);
       run = await runJavaTests({ files, testClasses, outDir, libraries: testLibraries });
     } else {
@@ -114,19 +119,5 @@ function springArgs(example: JavaExample): string[] {
   return [inPackage(mainClass)];
 }
 
-/** Downloads what a Maven project depends on, and returns it as a classpath. */
-async function librariesOf(pom: string, scratchDir: string): Promise<string> {
-  const file = join(scratchDir, 'classpath.txt');
-  const args = ['-B', '-q', '-f', pom, 'dependency:build-classpath', `-Dmdep.outputFile=${file}`];
-  const run = await exec('mvn', args, { cwd: scratchDir });
-  if (run.code !== 0) throw new Error(`Maven can't get the libraries:\n${run.output}`);
-  return (await readFile(file, 'utf8')).trim();
-}
-
 /** `java-streams-1` can't name a class or a package, and `java_streams_1` can. */
 const identifierFor = ({ name }: JavaExample) => name.replaceAll('-', '_');
-
-const runJava = (args: string[], cwd: string) => exec('java', args, { cwd });
-
-/** Java announces options it found in the environment, which isn't the example's output. */
-const printedBy = ({ output }: ExecResult) => output.replace(/^Picked up _?JAVA_.*\n/gm, '');
