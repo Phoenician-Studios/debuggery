@@ -217,10 +217,28 @@ jobs:
           retention-days: 30
           overwrite: true
 
-  # Puts main on debuggery.io once everything above has passed, now or before on the same files.
-  release:
+  # Whether every check above has passed, now or before on the same files. A check that ran out of time
+  # counts as cancelled and not as failed, so this asks for a pass. tools/ci/mayRelease.ts has the rule.
+  ready:
     needs: [plan, web, browser, lessons, levels]
-    if: ${{ !cancelled() && !failure() && github.event_name == 'push' }}
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: node tools/ci/ready.ts
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+
+  # Puts main on debuggery.io. It has to ask for `ready` by name, because GitHub also skips a job when
+  # one further up was skipped, and a check that passed before is.
+  release:
+    needs: [ready]
+    if: ${{ !cancelled() && needs.ready.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Only main can use this environment, which holds the Cloudflare token.
