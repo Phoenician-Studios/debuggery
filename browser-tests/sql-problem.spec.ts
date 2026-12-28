@@ -57,7 +57,7 @@ test('opens the first failing test, and the next one with the keyboard', async (
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(address);
   await run(page, 'select name, 0 from station');
-  const messages = page.getByText(/^Expected:/);
+  const messages = page.locator('.compared-results');
   await expect(messages.first()).toBeVisible();
   await expect(messages.nth(1)).toBeHidden();
 
