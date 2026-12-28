@@ -57,7 +57,7 @@ test('opens the first failing test, and the next one with the keyboard', async (
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(address);
   await run(page, 'select name, 0 from station');
-  const messages = page.getByText(/^Expected:/);
+  const messages = page.locator('.compared-results');
   await expect(messages.first()).toBeVisible();
   await expect(messages.nth(1)).toBeHidden();
 
@@ -68,6 +68,13 @@ test('opens the first failing test, and the next one with the keyboard', async (
   await expect(messages.nth(2)).toBeHidden();
   await expectNoSidewaysScroll(page);
   await expectNoAxeViolations(page);
+});
+
+test('shows a space too many in a value', async ({ page }) => {
+  await page.goto(address);
+  await run(page, "select 'Old  Mill', 0");
+  const value = page.locator('.compared-results td', { hasText: 'Old' }).first();
+  expect(await value.innerText()).toContain('Old  Mill');
 });
 
 test('fits a phone that’s 320 px wide', async ({ page }) => {

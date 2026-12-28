@@ -46,6 +46,52 @@ describe('TestResults', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('shows the result of a query as tables, and says what is different', async () => {
+    const { container } = render(
+      <TestResults
+        tests={[
+          {
+            name: 'counts rides',
+            passed: false,
+            comparison: {
+              expected: {
+                columns: ['name', 'rides'],
+                rows: [{ values: ['Harbor', '1'], differs: [false, true] }],
+                rowsLeft: 0,
+              },
+              received: {
+                columns: ['name', 'count'],
+                rows: [{ values: ['Harbor', null], differs: [false, true] }],
+                rowsLeft: 1200,
+              },
+            },
+          },
+        ]}
+        hints={{}}
+      />,
+    );
+    const expected = within(screen.getByRole('table', { name: 'Expected' }));
+    expect(expected.getByRole('cell', { name: 'Harbor' })).toBeVisible();
+    expect(expected.getByRole('cell', { name: '1 (not in your result)' })).toBeVisible();
+
+    const received = within(screen.getByRole('table', { name: 'Your query returned' }));
+    expect(received.getByRole('columnheader', { name: 'count' })).toBeVisible();
+    expect(received.getByRole('cell', { name: 'null (wrong)' })).toBeVisible();
+    expect(screen.getByText('and 1,200 more rows')).toBeVisible();
+    await expectNoAxeViolations(container);
+  });
+
+  it('says so when a query returned no rows', () => {
+    const none = { columns: ['name'], rows: [], rowsLeft: 0 };
+    render(
+      <TestResults
+        tests={[{ name: 'a', passed: false, comparison: { expected: none, received: none } }]}
+        hints={{}}
+      />,
+    );
+    expect(screen.getAllByRole('cell', { name: 'No rows' })).toHaveLength(2);
+  });
+
   it('has nothing to open in a test without a message', () => {
     render(<TestResults tests={results(['adds'])} hints={{}} />);
     expect(screen.getByText('Fail')).toBeVisible();
