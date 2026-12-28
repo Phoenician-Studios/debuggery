@@ -70,6 +70,13 @@ test('opens the first failing test, and the next one with the keyboard', async (
   await expectNoAxeViolations(page);
 });
 
+test('shows a space too many in a value', async ({ page }) => {
+  await page.goto(address);
+  await run(page, "select 'Old  Mill', 0");
+  const value = page.locator('.compared-results td', { hasText: 'Old' }).first();
+  expect(await value.innerText()).toContain('Old  Mill');
+});
+
 test('fits a phone that’s 320 px wide', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(address);

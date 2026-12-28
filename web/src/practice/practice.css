@@ -426,6 +426,11 @@
   text-align: left;
 }
 
+/* A value can be wrong because of a space, so all of them show. */
+.compared-results__value {
+  white-space: pre-wrap;
+}
+
 .compared-results th {
   color: var(--ink-soft);
   font-weight: 400;
@@ -437,7 +442,7 @@
 }
 
 /* The line under the value says it without the color. */
-.compared-results [data-differs='true'] {
+.compared-results [data-differs='true'] .compared-results__value {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.25em;

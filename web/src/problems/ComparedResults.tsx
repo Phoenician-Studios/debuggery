@@ -43,7 +43,7 @@ function Rows({ title, kind, table: { columns, rows, rowsLeft }, mark }: RowsPro
             <tr key={row}>
               {values.map((value, column) => (
                 <td key={column} data-differs={differs[column]} data-empty={value === null}>
-                  {value ?? 'null'}
+                  <span className="compared-results__value">{value ?? 'null'}</span>
                   {differs[column] && (
                     <>
                       {' '}
