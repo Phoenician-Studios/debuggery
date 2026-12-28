@@ -1,8 +1,32 @@
 import { formatValue } from '../formatValue.ts';
+import type { TestResult, ValueComparison } from '../project.ts';
+import { compareValues } from './compareValues.ts';
 import { deepEqual } from './deepEqual.ts';
 
 export class AssertionError extends Error {
   override name = 'AssertionError';
+}
+
+/** Two values should have been equal. The message has both, as in Node. */
+class UnequalError extends AssertionError {
+  readonly comparison: ValueComparison;
+  readonly note: string | undefined;
+
+  constructor(actual: unknown, expected: unknown, note: string | undefined) {
+    const values = `Expected: ${formatValue(expected)}\nReceived: ${formatValue(actual)}`;
+    super(note ? `${note}\n${values}` : values);
+    this.comparison = compareValues(expected, actual);
+    this.note = note;
+  }
+}
+
+/** The values an error is about and the test's own message, if it's about two values. */
+export function comparisonIn(
+  error: unknown,
+): Pick<TestResult, 'message' | 'comparison'> | undefined {
+  if (!(error instanceof UnequalError)) return undefined;
+  const { comparison, note } = error;
+  return { comparison, ...(note && { message: note }) };
 }
 
 /** What a thrown error should look like, as in Node: a pattern, a class, a check or fields. */
@@ -16,8 +40,9 @@ function check(condition: boolean, message: string | undefined, explanation: str
   if (!condition) throw new AssertionError(message ? `${message}\n${explanation}` : explanation);
 }
 
-const sideBySide = (actual: unknown, expected: unknown) =>
-  `Expected: ${formatValue(expected)}\nReceived: ${formatValue(actual)}`;
+function checkEqual(isEqual: boolean, actual: unknown, expected: unknown, message?: string): void {
+  if (!isEqual) throw new UnequalError(actual, expected, message);
+}
 
 function ok(value: unknown, message?: string): void {
   check(Boolean(value), message, `Expected something truthy\nReceived: ${formatValue(value)}`);
@@ -25,13 +50,13 @@ function ok(value: unknown, message?: string): void {
 
 const comparisons = {
   equal(actual: unknown, expected: unknown, message?: string) {
-    check(Object.is(actual, expected), message, sideBySide(actual, expected));
+    checkEqual(Object.is(actual, expected), actual, expected, message);
   },
   notEqual(actual: unknown, expected: unknown, message?: string) {
     check(!Object.is(actual, expected), message, `Expected anything but ${formatValue(expected)}`);
   },
   deepEqual(actual: unknown, expected: unknown, message?: string) {
-    check(deepEqual(actual, expected), message, sideBySide(actual, expected));
+    checkEqual(deepEqual(actual, expected), actual, expected, message);
   },
   notDeepEqual(actual: unknown, expected: unknown, message?: string) {
     check(!deepEqual(actual, expected), message, `Expected anything but ${formatValue(expected)}`);
@@ -102,7 +127,8 @@ function checkError(
       const actual: unknown = Reflect.get(Object(error), key);
       const isMatch =
         value instanceof RegExp ? value.test(String(actual)) : deepEqual(actual, value);
-      check(isMatch, message, `The error's ${key} is different\n${sideBySide(actual, value)}`);
+      const note = `The error's ${key} is different`;
+      checkEqual(isMatch, actual, value, message ? `${message}\n${note}` : note);
     }
   }
 }
