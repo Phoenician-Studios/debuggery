@@ -63,20 +63,31 @@ describe('the workflow', () => {
   const needs = (job: string) =>
     /^ {4}needs: \[?([^\]\n]+)/m.exec(jobs.get(job) ?? '')?.[1]?.split(', ') ?? [];
 
-  it('asks every job before a release, and releases only on a yes', () => {
-    const checks = [...jobs.keys()].filter((job) => job !== 'ready' && job !== 'release');
+  it('releases only on a yes from `ready`, which asks every check', () => {
+    // The parts of the browser tests answer through `browser`.
+    const notAsked = ['browser-tests', 'ready', 'release'];
+    const checks = [...jobs.keys()].filter((job) => !notAsked.includes(job));
     expect(checks.length).toBeGreaterThan(4);
     expect(needs('ready').sort()).toEqual(checks.sort());
     expect(needs('release')).toEqual(['ready']);
     expect(jobs.get('release')).toContain("needs.ready.result == 'success'");
   });
 
-  it('skips a whole job only under the name that `plan` uses for its check', () => {
-    for (const [name, job] of jobs) {
-      const check = /^ {4}if: .*passed, '(\w+)'/m.exec(job)?.[1];
-      if (check === undefined) continue;
-      expect(check).toBe(name);
-      expect(checkIds).toContain(check);
+  it('skips a check only under the name that `plan` uses for it', () => {
+    for (const name of needs('ready')) {
+      const skippedAs = /^ {4}if: .*passed, '(\w+)'/m.exec(jobs.get(name) ?? '')?.[1];
+      if (skippedAs === undefined) continue;
+      expect(skippedAs).toBe(name);
+      expect(checkIds).toContain(skippedAs);
     }
+  });
+
+  it('remembers the browser tests only once every part has passed', () => {
+    const gate = jobs.get('browser') ?? '';
+    expect(needs('browser')).toContain('browser-tests');
+    expect(gate).toContain('PARTS: ${{ needs.browser-tests.result }}');
+    expect(gate.indexOf('test "$PARTS" = success')).toBeGreaterThan(0);
+    expect(gate.indexOf('test "$PARTS" = success')).toBeLessThan(gate.indexOf('upload-artifact'));
+    expect(jobs.get('browser-tests')).not.toContain('markers');
   });
 });

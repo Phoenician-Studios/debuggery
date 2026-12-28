@@ -5,6 +5,8 @@ test('changes a setting from the menu with the keyboard, and Learn follows it', 
   page,
 }) => {
   await page.goto('/#/learn');
+  // The page takes the focus once it's there, and a key pressed just before that would go to it.
+  await expect(page.getByRole('heading', { level: 1, name: 'Learn' })).toBeFocused();
   const menu = page.getByRole('navigation', { name: 'Main' });
   await menu.getByRole('button', { name: 'More' }).press('Enter');
   await menu.getByRole('link', { name: 'Settings' }).press('Enter');
