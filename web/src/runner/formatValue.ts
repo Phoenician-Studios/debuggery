@@ -40,8 +40,13 @@ const mark = (pieces: readonly Piece[]): Piece[] => [{ text: textOf(pieces), dif
 const textOf = (pieces: readonly Piece[]) => pieces.map(({ text }) => text).join('');
 
 function format(value: unknown, { difference, ...place }: Place): Piece[] {
-  if (typeof difference === 'string') return mark(format(value, place));
-  if (isContainer(value) && !place.parents.includes(value)) {
+  const isPrintedInside = isContainer(value) && !place.parents.includes(value);
+  // Differences between fields can only be marked where the fields are printed.
+  const canMarkInside = isPrintedInside && !(value instanceof Map || value instanceof Set);
+  if (difference && (typeof difference === 'string' || !canMarkInside)) {
+    return mark(format(value, place));
+  }
+  if (isPrintedInside) {
     return formatContainer(value, { ...place, difference });
   }
   return plain(formatLeaf(value, place));

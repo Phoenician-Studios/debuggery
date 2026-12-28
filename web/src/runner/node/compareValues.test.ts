@@ -64,6 +64,20 @@ describe('comparing two values that differ', () => {
       "*Map(1) { 'a' => 1 }*",
       "*Map(1) { 'a' => 2 }*",
     ],
+    [
+      'errors with fields of their own, which are not printed',
+      Object.assign(new Error('too big'), { status: 413 }),
+      Object.assign(new Error('too slow'), { status: 408 }),
+      '*Error: too big*',
+      '*Error: too slow*',
+    ],
+    [
+      'a Map with a field of its own',
+      Object.assign(new Map([['a', 1]]), { limit: 1 }),
+      Object.assign(new Map([['a', 1]]), { limit: 2 }),
+      "*Map(1) { 'a' => 1 }*",
+      "*Map(1) { 'a' => 1 }*",
+    ],
     ['dates', new Date(0), new Date(1), '*1970-01-01T00:00:00.000Z*', '*1970-01-01T00:00:00.001Z*'],
     [
       'what is too deep to print',
