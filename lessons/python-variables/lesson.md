@@ -36,7 +36,7 @@ Ana swam 500.0 meters
 <class 'str'> <class 'int'> <class 'float'> <class 'bool'>
 ```
 
-The types you'll use most are `str` for text, `int` for whole numbers, `float` for numbers with a fraction, and `bool` for `True` and `False`. `type` tells you which one a value has.
+The types you'll use most are `str` for text, `int` for integers, which are whole numbers, `float` for numbers with a fraction, and `bool` for `True` and `False`. `type` tells you which one a value has.
 
 Every value in Python is an object, numbers included, and a variable refers to one. Two variables can refer to the same object, so a change made through one of them is visible through the other.
 
@@ -98,7 +98,7 @@ print(2**100)
 1267650600228229401496703205376
 ```
 
-- `/` always gives a `float`, even when the result is a whole number.
+- `/` on two integers always gives a `float`, even when nothing is left over, so 6 / 2 is 3.0.
 - `//` is **floor division**, which rounds down. For a negative result, that's away from zero, so -7 // 2 is -4.
 - An `int` can get as large as your memory allows, so it never overflows.
 

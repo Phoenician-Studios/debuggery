@@ -46,7 +46,7 @@ An access modifier says which code can use a field, a method or a class:
 | `protected` | The same package, and classes that extend it |
 | `public`    | Everyone                                     |
 
-Make fields `private`, and give everything else the narrowest access that works. Whatever you make public, other people will use, and from then on you can't change it without breaking their code.
+Access without a keyword is called **package-private**. Make fields `private`, and give everything else the narrowest access that works. Whatever you make public, other people will use, and from then on you can't change it without breaking their code.
 
 ## static
 

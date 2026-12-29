@@ -58,7 +58,7 @@ void main() {
 Table 4: soup and bread
 ```
 
-Three dots after the last type are called **varargs**. Inside the method, the arguments arrive as an array.
+Three dots after the type of the last parameter are called **varargs**. Inside the method, the arguments arrive as an array.
 
 ## changing
 

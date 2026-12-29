@@ -40,7 +40,7 @@ checking
 
 ## Numbers
 
-Dividing two whole numbers discards the fraction in some languages and keeps it in others. Most decimal fractions also have no exact binary representation, so 0.1 + 0.2 isn't exactly 0.3, and these small errors add up. For that reason, store money in whole cents, or use a decimal type if your language has one.
+Dividing one integer by another, such as 7 by 2, discards the fraction in some languages and keeps it in others. Most decimal fractions also have no exact binary representation, so 0.1 + 0.2 isn't exactly 0.3, and these small errors add up. For that reason, store money in whole cents, or use a decimal type if your language has one.
 
 ```in-language
 numbers

@@ -118,8 +118,8 @@ trees = ["oak", "birch", "ash"]
 for tree in trees:
     print(tree)
 
-for position, tree in enumerate(trees):
-    print(position, tree)
+for index, tree in enumerate(trees):
+    print(index, tree)
 
 stock = 20
 days = 0
@@ -139,7 +139,7 @@ ash
 Empty after 4 days
 ```
 
-`enumerate` adds the position to each item, and `zip` goes through two lists together.
+`enumerate` adds the index to each item, and `zip` goes through two lists together.
 
 To count without a list, use `range`. `range(3)` gives 0, 1 and 2, because the end is never included, and `range(2, 10, 3)` gives 2, 5 and 8.
 
@@ -161,7 +161,7 @@ print([score for score in scores if score >= 5])
 [9, 7]
 ```
 
-The loop left a 4 behind, and Python raised no error. After 2 was removed, 4 moved to the first position. The loop went on with the second one, so it never looked at the 4.
+The loop left a 4 behind, and Python raised no error. After 2 was removed, 4 moved to index 0. The loop went on with index 1, so it never looked at the 4.
 
 The comprehension builds a new list with the items to keep, so there's nothing to skip.
 
@@ -171,7 +171,7 @@ The comprehension builds a new list with the items to keep, so there's nothing t
 <summary>What a good answer covers</summary>
 
 - Removing an item moves all of the later ones forward by one place.
-- The loop goes on to the next position, so it skips the item that has just moved into the current one.
+- The loop goes on to the next index, so it skips the item that has just moved into the current one.
 - Python raises no error for a list, so the mistake only shows in the result.
 - Build a new list with the items to keep, with a comprehension.
 

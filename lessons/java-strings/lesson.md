@@ -70,7 +70,7 @@ Dear Ana,
   see you at six.
 ```
 
-Each `%` marks the place of a value: `%s` for a string, `%d` for a whole number, and `%.1f` for a number with one digit after the point. The result depends on the computer's language settings, so a German one prints 14,3. If a program has to read the text, use `String.format(Locale.ROOT, ...)`.
+Each `%` starts a **format specifier**, which marks the place of a value: `%s` for a string, `%d` for an integer, and `%.1f` for a number with one digit after the point. The result depends on the computer's language settings, so a German one prints 14,3. If a program has to read the text, use `String.format(Locale.ROOT, ...)`.
 
 Text between three double quotes is a **text block**, which can go over several lines. The indentation that all of its lines share is left out, so you can indent it like the rest of your code.
 
@@ -118,7 +118,7 @@ void main() {
 [ana, Émile, Zoe]
 ```
 
-`sort(null)` uses the order that strings have by themselves. A `Collator` compares them by the rules of a language, which is English here.
+`sort(null)` uses the **natural ordering** of strings, which is the one described above. A `Collator` compares them by the rules of a language, which is English here.
 
 ## converting
 
@@ -139,7 +139,7 @@ void main() {
 For input string: "forty"
 ```
 
-`parseInt` throws a `NumberFormatException` for text that isn't a whole number, including an empty string or one with spaces around the number. If a person typed the text, expect that to happen, and catch the exception where you can ask them again.
+`parseInt` throws a `NumberFormatException` for text that isn't an integer, including an empty string or one with spaces around the number. If a person typed the text, expect that to happen, and catch the exception where you can ask them again.
 
 ## building
 
@@ -158,7 +158,7 @@ void main() {
 step 1, step 2, step 3, step 4, step 5
 ```
 
-A **`StringBuilder`** holds text that can change, so `append` adds to what's already there. `line += ...` would copy everything on every round. You won't notice it with 100 words. With 100,000 short ones, it takes several seconds, and a `StringBuilder` needs about a millisecond.
+A **`StringBuilder`** holds text that can change, so `append` adds to what's already there. `line += ...` would copy everything each time. You won't notice it with 100 words. With 100,000 short ones, it takes several seconds, and a `StringBuilder` needs about a millisecond.
 
 If you already have the pieces in a list, `String.join(", ", pieces)` does the same. For a few pieces on one line, use `+`. It's easier to read, and the compiler already makes it efficient.
 
@@ -190,7 +190,7 @@ To split a string into what people see as characters, use `BreakIterator.getChar
 
 - No method changes a string. `toUpperCase` and the others return a new one, so you have to store the result.
 - That makes strings safe to share between threads and to use as keys in a map.
-- Joining with `+=` in a loop copies all of the text so far on every round, which is O(n²) work.
+- Joining with `+=` in a loop copies all of the text so far each time, which is O(n²) work.
 - A `StringBuilder` can change, so it avoids those copies. For a few pieces on one line, `+` is fine.
 
 </details>
