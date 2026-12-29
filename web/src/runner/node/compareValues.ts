@@ -4,7 +4,7 @@ import { deepEqual } from './deepEqual.ts';
 
 /** Prints two values that aren't equal, with the parts that differ marked in both. */
 export function compareValues(expected: unknown, received: unknown): ValueComparison {
-  const differences = findDifferences(expected, received, 0);
+  const differences = differencesBetween(expected, received);
   return {
     kind: 'values',
     expected: formatWithMarks(expected, differences.expected),
@@ -18,6 +18,16 @@ interface Differences {
 }
 
 const everything: Differences = { expected: 'value', received: 'value' };
+
+/** A test that failed has to say so, even when its values can't be compared in detail. */
+function differencesBetween(expected: unknown, received: unknown): Differences {
+  try {
+    return findDifferences(expected, received, 0);
+  } catch {
+    // Too many levels for the call stack, or a getter that throws.
+    return everything;
+  }
+}
 
 function findDifferences(expected: unknown, received: unknown, level: number): Differences {
   // What's deeper isn't printed, so a mark there wouldn't show.

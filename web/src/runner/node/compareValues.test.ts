@@ -106,4 +106,14 @@ describe('comparing two values that differ', () => {
     };
     expect(compare(circular(1), circular(2))[0]).toMatch(/^\{ n: \*1\*, self: /);
   });
+
+  it('marks everything in values nested too deeply to compare', () => {
+    const nested = () => {
+      let value: object = {};
+      for (let depth = 0; depth < 50_000; depth += 1) value = { child: value };
+      return value;
+    };
+    const everything = '*{ child: { child: { child: [Object] } } }*';
+    expect(compare(nested(), nested())).toEqual([everything, everything]);
+  });
 });
