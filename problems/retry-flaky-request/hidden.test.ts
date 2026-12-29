@@ -43,5 +43,5 @@ test("there's no waiting after the last attempt", async () => {
   const { send } = failingRequest();
   const startedAt = performance.now();
   await assert.rejects(retry(send, { attempts: 1, delayMs: 400 }));
-  assert.ok(performance.now() - startedAt < 300, 'it should give up straight away');
+  assert.ok(performance.now() - startedAt < 300, 'it should give up right away');
 });

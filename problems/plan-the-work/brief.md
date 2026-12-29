@@ -1,4 +1,4 @@
-When you move house, some tasks have to wait for others: you can't load the van before the boxes are packed. Implement `planOrder`, which finds an order that works.
+When you move to a new home, some tasks have to wait for others: you can't load the van before the boxes are packed. Implement `planOrder`, which finds an order that works.
 
 - **Input:** `tasks`, each with a `name` and `after`, the names of the tasks that have to be done first.
 - **Output:** the names of all tasks, each one after everything that it waits for. If several orders work, you can return any of them.

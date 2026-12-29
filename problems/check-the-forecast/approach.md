@@ -1,6 +1,6 @@
 The function has to guarantee that the value it returns really is a `Forecast`, and that the error for any other data says which field is wrong.
 
-The solution uses **input validation**, which checks whether data meets a program's requirements before the program uses it. A **type assertion** such as `data as Forecast` can't replace it. An assertion tells the compiler which type a value has, and nothing is checked at run time. Wrong data would then cause an error later, in code that has nothing to do with it.
+The solution uses **input validation**, the practice of checking whether data meets a program's requirements before the program uses it. A **type assertion** such as `data as Forecast` can't replace it. An assertion tells the compiler which type a value has, and nothing is checked at run time. Wrong data would then cause an error later, in code that has nothing to do with it.
 
 The checks go from the outside to the inside, because a field can only be read once it's certain that the value around it is an object:
 
@@ -21,11 +21,11 @@ The first check that fails throws an error with the path of the field, such as `
 | `days[0].date` | a string  | correct                              |
 | `days[0].high` | a number  | it's a string, so an error is thrown |
 
-TypeScript works out a more specific type for a value from each of these checks, which is called **narrowing**. The new object in step 5 therefore has the type `Forecast` without an assertion.
+With each of these checks, TypeScript refines the type of a value to a more specific one, which is called **narrowing**. The new object in step 5 therefore has the type `Forecast` without an assertion.
 
 The checks use `typeof`, and not whether a value is truthy, because a high of 0 degrees is valid. For `null` and for arrays, `typeof` returns `'object'` too, so the check for an object has to exclude both.
 
-In production, a library such as Zod usually does this work. It checks data against a **schema**, a description of the fields and types that the data must have, and TypeScript derives the type from the same schema.
+In production, a library such as Zod often does this work. It checks data against a **schema**, a description of the fields and types that the data must have, and TypeScript derives the type from the same schema.
 
 ### A follow-up question
 

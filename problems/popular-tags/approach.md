@@ -1,6 +1,6 @@
 This problem is a version of **Top K Frequent Words**, a common interview question, with tags instead of words.
 
-The solution counts the tags with a **map**, and then sorts them by their counts. A map stores values under unique keys. With a hash table behind it, finding a key takes O(1) time on average. In this solution, the keys are the tags, and the values are their counts.
+The solution counts the tags with a **map**, and then sorts them by their counts. A map is a collection that stores values under unique keys. With a hash table behind it, finding a key takes O(1) time on average. In this solution, the keys are the tags, and the values are their counts.
 
 The algorithm works as follows:
 

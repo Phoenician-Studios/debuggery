@@ -15,4 +15,4 @@ buildThreads([
 // [{ id: 'a', replies: [{ id: 'b', replies: [] }] }]
 ```
 
-**Constraints:** There are up to 20,000 posts, and your solution has half a second for a list of that length. Every id is different, and replies never go round in a circle.
+**Constraints:** There are up to 20,000 posts, and your solution has half a second for a list of that length. Every id is different, and replies never go around in a circle.

@@ -1,1 +1,1 @@
-A `Map` keeps its keys in the order in which they were added, so the rows come out in the right order. A plain object doesn't always do that, because it lists keys that look like whole numbers first. It also inherits properties such as `constructor`, which a product could be called.
+A `Map` keeps its keys in the order in which they were added, so the rows come out in the right order. A plain object doesn't always do that, because it lists keys that look like integers first. It also inherits properties such as `constructor`, which a product could be called.

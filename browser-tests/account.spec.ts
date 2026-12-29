@@ -13,6 +13,7 @@ import {
   signIn,
 } from './localPlayers.ts';
 import { expectNoAxeViolations, expectNoSidewaysScroll, test as siteTest } from './site.ts';
+import { closedValues } from './values.ts';
 
 interface Fixtures {
   db: LocalDatabase;
@@ -50,10 +51,7 @@ async function solve(page: Page, { id, fault, fixes }: typeof level, probes = 0)
   await page.evaluate(() => localStorage.setItem('debuggery.bug-hunt.scored', 'yes'));
   await page.reload();
   for (let opened = 0; opened < probes; opened += 1) {
-    await page
-      .getByRole('button', { name: /Inspect:/ })
-      .first()
-      .click();
+    await (await closedValues(page)).first().click();
   }
   await page.getByRole('button', { name: new RegExp(`^Line ${fault.line}:`) }).click();
   await page.getByRole('button', { name: `Line ${fault.line} is the problem` }).click();

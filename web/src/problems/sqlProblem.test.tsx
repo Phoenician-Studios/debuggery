@@ -81,9 +81,10 @@ describe('a Problem in SQL', () => {
     await type(problem.solution.replace('count(ride.id)', 'count(*)'));
     await runTests();
     const failed = within(required((await screen.findAllByText('Fail'))[0]?.closest('li'), 'it'));
-    expect(
-      failed.getByText(/^Expected:[^]*Old Mill \| 0[^]*Received:[^]*Old Mill \| 1/),
-    ).toBeVisible();
+    const expected = within(failed.getByRole('table', { name: 'Expected' }));
+    expect(expected.getByRole('row', { name: 'Old Mill 0 (not in your result)' })).toBeVisible();
+    const received = within(failed.getByRole('table', { name: 'Your query returned' }));
+    expect(received.getByRole('row', { name: 'Old Mill 1 (wrong)' })).toBeVisible();
   });
 
   it('shows what PostgreSQL said about a mistake, with its line', async () => {

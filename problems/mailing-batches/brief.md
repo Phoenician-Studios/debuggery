@@ -2,7 +2,7 @@ An email service accepts a limited number of recipients per request, so a long m
 
 - **Input:** `items`, the list to split, and `size`, the most items that a batch can hold.
 - **Output:** the batches, with the items in their original order. Only the last batch can be smaller than `size`. An empty list gives `[]`.
-- If `size` isn't a whole number of 1 or more, throw a `RangeError`.
+- If `size` isn't a positive integer, throw a `RangeError`.
 - Don't change the list that you're given.
 
 ```ts

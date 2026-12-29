@@ -29,7 +29,7 @@ Bo has 0 cents
 
 The data that an object holds is in its **attributes**. Calling the class creates an object, and Python runs `__init__` to set it up.
 
-`self` is the object that the method was called on. Python passes it for you: `ana.deposit(500)` runs `Account.deposit(ana, 500)`. That's why every method has `self` as its first parameter.
+`self` is the object that the method was called on. Python passes it for you: `ana.deposit(500)` runs `Account.deposit(ana, 500)`. That's why an ordinary method, also called an **instance method**, has `self` as its first parameter.
 
 ## private
 
@@ -62,6 +62,8 @@ print(Route.to_kilometers(10))
 80.4672
 16.09344
 ```
+
+`@staticmethod` makes `to_kilometers` a **static method**. Python doesn't pass it an object, so it has no `self`, and you can call it on the class, as in `Route.to_kilometers(10)`.
 
 An attribute that you write directly in the class is a **class attribute**, and all objects share it. That's fine for a constant. For a list, it's a bug:
 

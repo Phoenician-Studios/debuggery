@@ -28,7 +28,7 @@ class ToBatchesTest(unittest.TestCase):
             with self.subTest(size=size), self.assertRaises(ValueError):
                 to_batches([1, 2], size)
 
-    def test_a_size_that_isnt_a_whole_number_raises_an_exception(self):
+    def test_a_size_that_isnt_an_integer_raises_an_exception(self):
         for size in (2.5, math.nan):
             with self.subTest(size=size), self.assertRaises(TypeError):
                 to_batches([1, 2, 3], size)

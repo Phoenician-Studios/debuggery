@@ -60,8 +60,10 @@ describe('LandingScreen', () => {
     expect(reply).toHaveTextContent('That line is fine. Every coffee adds one stamp.');
     expect(screen.queryByRole('button', { name: /^Line 2:/ })).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /See what happened/ }));
-    expect(screen.getByText('stamps = 10, isFree = false')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'See what happened on the tenth coffee' }));
+    const value = screen.getByRole('group', { name: 'On the tenth coffee' });
+    expect(value).toHaveTextContent('stamps = 10, isFree = false');
+    expect(value).toHaveFocus();
     await expectNoAxeViolations(container);
 
     await guessLine(user, line(3));

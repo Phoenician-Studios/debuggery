@@ -42,12 +42,12 @@ export const differentTests: Readonly<Record<string, Partial<Record<OtherLanguag
       java: {
         'a size of zero or less throws a RangeError': 'a size of zero or less throws an exception',
         // An `int` can't hold 2.5.
-        "a size that isn't a whole number throws a RangeError": null,
+        "a size that isn't an integer throws a RangeError": null,
       },
       python: {
         'a size of zero or less throws a RangeError': 'a size of zero or less raises an exception',
-        "a size that isn't a whole number throws a RangeError":
-          "a size that isn't a whole number raises an exception",
+        "a size that isn't an integer throws a RangeError":
+          "a size that isn't an integer raises an exception",
       },
     },
     // Maps in Java and dictionaries in Python have no prototype.

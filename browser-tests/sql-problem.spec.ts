@@ -53,6 +53,30 @@ test('downloads PostgreSQL with the first run, and runs queries on it', async ({
   expect(downloads).toHaveLength(3);
 });
 
+test('opens the first failing test, and the next one with the keyboard', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(address);
+  await run(page, 'select name, 0 from station');
+  const messages = page.locator('.compared-results');
+  await expect(messages.first()).toBeVisible();
+  await expect(messages.nth(1)).toBeHidden();
+
+  const second = page.locator('summary', { hasText: 'counts 0 for a station without any rides' });
+  await second.focus();
+  await page.keyboard.press('Enter');
+  await expect(messages.nth(1)).toBeVisible();
+  await expect(messages.nth(2)).toBeHidden();
+  await expectNoSidewaysScroll(page);
+  await expectNoAxeViolations(page);
+});
+
+test('shows a space too many in a value', async ({ page }) => {
+  await page.goto(address);
+  await run(page, "select 'Old  Mill', 0");
+  const value = page.locator('.compared-results td', { hasText: 'Old' }).first();
+  expect(await value.innerText()).toContain('Old  Mill');
+});
+
 test('fits a phone that’s 320 px wide', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto(address);

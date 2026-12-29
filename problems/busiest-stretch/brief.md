@@ -11,4 +11,4 @@ busiestStretch([5, 50, 70, 65, 200], 60); // 3
 
 The visits at 50, 65 and 70 fit into one stretch. A stretch that starts at 5 ends before 65.
 
-**Constraints:** There are up to 20,000 visits, and your solution has half a second for a list of that length. The library is open for 12 hours, so all times are whole numbers from 0 to 719. `minutes` is at least 1.
+**Constraints:** There are up to 20,000 visits, and your solution has half a second for a list of that length. The library is open for 12 hours, so all times are integers from 0 to 719. `minutes` is at least 1.

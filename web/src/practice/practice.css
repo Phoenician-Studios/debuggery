@@ -346,6 +346,118 @@
   color: var(--ink-soft);
 }
 
+/* The whole row opens the message, so it reaches over the li's padding and the verdict's room. */
+.test-results__failure > summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 1rem;
+  align-items: baseline;
+  margin: -0.5rem 0 -0.5rem calc(-1 * var(--verdict));
+  padding: 0.5rem 0.35rem 0.5rem var(--verdict);
+  cursor: pointer;
+}
+
+.test-results__failure > summary:hover {
+  background: var(--panel);
+}
+
+.test-results__failure[open] > summary {
+  margin-bottom: 0;
+}
+
+/* A chevron, which points up while the message is open. */
+.test-results__failure > summary::after {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: solid var(--ink-soft);
+  border-width: 0 2px 2px 0;
+  transform: translateY(-0.2rem) rotate(45deg);
+  content: '';
+}
+
+.test-results__failure[open] > summary::after {
+  transform: rotate(225deg);
+}
+
+.test-results__failure > p {
+  margin: 0.4rem 0 0;
+}
+
+/* Next to each other where both fit, and below each other where they don't. */
+.compared-results {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 1.25rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.compared-results__side {
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--code-bg);
+}
+
+.compared-results__side > p {
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  color: var(--ink-soft);
+  font-size: 0.875rem;
+}
+
+.compared-results__side > p:first-child {
+  background: var(--panel);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.compared-results table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.compared-results :is(th, td) {
+  padding: 0.4rem 0.9rem;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+/* A value can be wrong because of a space, so all of them show. */
+.compared-results__value {
+  white-space: pre-wrap;
+}
+
+.compared-results th {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.compared-results [data-empty='true'] {
+  color: var(--code-muted);
+  font-style: italic;
+}
+
+/* The line under the value says it without the color. */
+.compared-results [data-differs='true'] .compared-results__value {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+[data-kind='expected'] [data-differs='true'] {
+  background: var(--good-shade);
+  color: var(--good);
+}
+
+[data-kind='received'] [data-differs='true'] {
+  background: var(--bad-shade);
+  color: var(--bad);
+}
+
 .test-results__hint {
   margin: 0.4rem 0 0;
 }
@@ -555,6 +667,10 @@
 
 .prose table {
   border-collapse: collapse;
+}
+
+.prose pre + table {
+  margin: 1rem 0;
 }
 
 .prose :is(th, td):last-child {

@@ -11,7 +11,7 @@
   "hints": [
     "To place a task, first place everything it waits for. That's the same job again, on a smaller piece.",
     "Two tasks can wait for the same third one. Skip a task you've already placed.",
-    "To spot a circle, tell apart a task you've finished placing and one you're still in the middle of. Meeting the second kind again means you've gone round."
+    "To spot a circle, tell apart a task you've finished placing and one you're still in the middle of. Meeting the second kind again means you've gone around in a circle."
   ],
   "testHints": {
     "puts each task after the one it waits for": "Before you write a task down, write down everything it waits for.",

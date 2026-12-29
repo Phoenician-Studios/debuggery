@@ -8,4 +8,4 @@ fewestVouchers([5, 10, 20], 45); // 3: two of 20 and one of 5
 fewestVouchers([5, 10], 12); // undefined
 ```
 
-**Constraints:** `amount` is 0 to 10,000. There are up to 100 values, and each of them is a whole number of at least 1. They can be in any order.
+**Constraints:** `amount` is 0 to 10,000. There are up to 100 values, and each of them is a positive integer. They can be in any order.

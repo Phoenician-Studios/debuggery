@@ -29,7 +29,7 @@
     },
     {
       "id": "sorts-as-text",
-      "why": "without a comparator, `sort` compares numbers as text and puts 100 before 20"
+      "why": "without a comparator, `sort` compares numbers as strings and puts 100 before 20"
     },
     {
       "id": "includes-the-far-edge",
@@ -37,7 +37,7 @@
     },
     {
       "id": "counts-again-for-every-visit",
-      "why": "it goes through the whole list for every visit, so a long list takes seconds"
+      "why": "it goes through the whole list for every visit, so a long list takes too long"
     }
   ]
 }

@@ -10,7 +10,7 @@ const loop = [
   ['Airport', 'Harbor'],
 ] as const;
 
-test('prefers the shorter way round, even when it is listed last', () => {
+test('prefers the shorter way around, even when it is listed last', () => {
   assert.deepEqual(findRoute(loop, 'Harbor', 'Airport'), ['Harbor', 'Airport']);
   assert.deepEqual(findRoute(loop, 'Harbor', 'Park'), ['Harbor', 'Airport', 'Park']);
 });
@@ -23,6 +23,6 @@ test("when you're already there, the route is one station", () => {
   assert.deepEqual(findRoute(loop, 'Park', 'Park'), ['Park']);
 });
 
-test("a loop in the map doesn't keep it searching forever", () => {
+test("a circle in the map doesn't keep it searching forever", () => {
   assert.equal(findRoute(loop, 'Harbor', 'Stadium'), null);
 });

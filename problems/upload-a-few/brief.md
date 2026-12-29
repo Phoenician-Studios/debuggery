@@ -1,4 +1,4 @@
-Somebody uploads 200 holiday photos. Sending all of them at once would slow down their connection, and sending one at a time would take all evening. Implement `mapWithLimit`, which processes a list with a limited number of items at the same time.
+Somebody uploads 200 vacation photos. Sending all of them at once would slow down their connection, and sending one at a time would take all evening. Implement `mapWithLimit`, which processes a list with a limited number of items at the same time.
 
 - **Input:** `items`, the list, `limit`, how many can be under way at once, and `work`, an asynchronous function that processes one item.
 - **Output:** a promise for the results, in the order of the items, no matter which one finishes first.

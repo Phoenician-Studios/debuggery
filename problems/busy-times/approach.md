@@ -1,6 +1,6 @@
 This problem is a version of **Merge Intervals**, a common interview question.
 
-The standard solution sorts the meetings by their start and then merges them in a single pass. **Merging intervals** means replacing intervals that overlap with one that covers them all. Once they're sorted by start, each one only has to be compared with the last merged interval. In this solution, the intervals are the meetings, and the merged intervals are the blocks.
+The standard solution sorts the meetings by their start and then merges them in a single pass. **Merging intervals** is the operation of replacing intervals that overlap with one that covers them all. Once they're sorted by start, each one only has to be compared with the last merged interval. In this solution, the intervals are the meetings, and the merged intervals are the blocks.
 
 The algorithm works as follows:
 
@@ -27,7 +27,7 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 
 - **Time:** O(n log n), where n is the number of meetings. That's the sorting. The pass after it is O(n).
 - **Space:** O(n) for the sorted copy, even without counting the result, which can hold n blocks as well.
-- **The follow-up:** The pass is all that's left, so the time is O(n), and the extra space beside the result is O(1).
+- **The follow-up:** The pass is all that's left, so the time is O(n), and the extra space apart from the result is O(1).
 
 New to costs like these? [Start with Big O](/big-o/reading-big-o).
 

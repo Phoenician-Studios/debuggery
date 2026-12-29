@@ -204,7 +204,7 @@
 }
 
 [data-seat='held'] {
-  background: color-mix(in srgb, var(--probe-ink) 65%, var(--panel));
+  background: color-mix(in srgb, var(--clue) 65%, var(--panel));
 }
 
 [data-seat='sold'] {

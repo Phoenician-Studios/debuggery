@@ -11,14 +11,14 @@
   "hints": [
     "Keep a stretch that has no repeats, and add one song at a time to its end.",
     "When the next song is already in the stretch, you don't have to start over. Drop songs from the front until the earlier copy is gone.",
-    "A `Set` of the songs in the current stretch tells you straight away whether the next one repeats."
+    "A `Set` of the songs in the current stretch tells you right away whether the next one repeats."
   ],
   "testHints": {
     "counts the whole list when nothing repeats": "Let the stretch grow one song at a time and remember the longest you've seen.",
     "a song played twice in a row ends the stretch": "When the song you're adding is already in the stretch, something has to leave first.",
     "no songs gives zero": "What's the longest stretch before you've looked at anything?",
     "after a repeat, the stretch keeps the songs that came after the first copy": "You don't have to start from nothing after a repeat. Which songs can stay?",
-    "a copy from before the stretch no longer matters": "An earlier copy only counts if it's still inside the stretch. Can the start of your stretch move backwards?",
+    "a copy from before the stretch no longer matters": "An earlier copy only counts if it's still inside the stretch. Can the start of your stretch move backward?",
     "the longest stretch can be in the middle": "The answer is the longest you ever had, which may not be the one you end with.",
     "handles 10,000 songs in half a second": "Does your code look at the same songs again for every place where a stretch could start? When a song repeats, which of those places can you rule out?"
   },
@@ -29,7 +29,7 @@
     },
     {
       "id": "moves-the-start-back",
-      "why": "an old copy from before the stretch pulls its start backwards, over other repeats"
+      "why": "an old copy from before the stretch pulls its start backward, over other repeats"
     },
     {
       "id": "counts-different-songs",

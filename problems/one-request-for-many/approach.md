@@ -1,10 +1,10 @@
 The returned function has to guarantee that calls made without waiting in between share a request, that each id is in it only once, and that every caller gets the value for its own id.
 
-The solution uses **request batching**, which collects several small requests and sends them as one. It's a common way to solve the **N+1 problem**, which is running one query for a list and then another one for each of its N items. In this solution, a batch consists of a set of ids and a promise for the response.
+The solution uses **request batching**, a technique that collects several small requests and sends them as one. It's a common way to solve the **N+1 problem**, which is running one query for a list and then another one for each of its N items. In this solution, a batch consists of a set of ids and a promise for the response.
 
 On every call, the function does the following:
 
-1. If there's no open batch, create one, and schedule its request as a microtask. A **microtask** runs as soon as the current code has finished, before any timer or click.
+1. If there's no open batch, create one, and schedule its request as a microtask. A **microtask** is a short function that runs as soon as the current code has finished, before any timer or click.
 2. Add the id to the set of the batch. The set contains each id only once.
 3. Wait for the response of the batch, and return the value for the id. If the response doesn't contain it, reject with an error. If the whole request fails, every call that waits for it rejects.
 

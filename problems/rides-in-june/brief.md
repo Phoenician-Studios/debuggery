@@ -29,12 +29,12 @@ insert into ride values
   (2, 2, '2026-06-12 17:40'),
   (3, 1, '2026-06-12 18:05'),
   (4, 3, '2026-05-20 09:30');
-
---  name     | rides
--- ----------+-------
---  Old Mill | 0
---  Harbor   | 1
---  Museum   | 2
 ```
+
+| name     | rides |
+| -------- | ----- |
+| Old Mill | 0     |
+| Harbor   | 1     |
+| Museum   | 2     |
 
 The only ride from Old Mill was in May, so its number is 0. The names of your columns don't matter.

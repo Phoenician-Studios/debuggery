@@ -21,7 +21,7 @@ test('a size of zero or less throws a RangeError', () => {
   assert.throws(() => toBatches([1, 2], -1), RangeError);
 });
 
-test("a size that isn't a whole number throws a RangeError", () => {
+test("a size that isn't an integer throws a RangeError", () => {
   assert.throws(() => toBatches([1, 2, 3], 2.5), RangeError);
   assert.throws(() => toBatches([1, 2, 3], NaN), RangeError);
 });
