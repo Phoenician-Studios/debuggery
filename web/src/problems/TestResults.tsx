@@ -1,5 +1,6 @@
 import { Prose } from '../practice/Prose.tsx';
 import type { TestResult } from '../runner/project.ts';
+import { ComparedResults } from './ComparedResults.tsx';
 
 interface TestResultsProps {
   tests: readonly TestResult[];
@@ -7,25 +8,54 @@ interface TestResultsProps {
   hints: Readonly<Record<string, string>>;
 }
 
-/** How each test went. Only the first failure offers its hint, because that's the one to fix next. */
+/**
+ * How each test went. Only the first failure starts open and offers its hint, because that's the
+ * one to fix next.
+ */
 export function TestResults({ tests, hints }: TestResultsProps) {
   if (tests.length === 0) return null;
   const firstFailure = tests.find((test) => !test.passed);
-  const hint = firstFailure && hints[firstFailure.name];
   return (
     <ul className="test-results">
-      {tests.map(({ name, passed, message }) => (
-        <li key={name} data-passed={passed}>
-          <span className="test-results__verdict">{passed ? 'Pass' : 'Fail'}</span> {name}
-          {message && <pre>{message}</pre>}
-          {hint && name === firstFailure.name && (
-            <details className="test-results__hint">
-              <summary>Hint for this test</summary>
-              <Prose markdown={hint} />
-            </details>
-          )}
+      {tests.map((test) => (
+        <li key={test.name} data-passed={test.passed}>
+          <Result
+            test={test}
+            hint={test === firstFailure ? hints[test.name] : undefined}
+            startsOpen={test === firstFailure}
+          />
         </li>
       ))}
     </ul>
+  );
+}
+
+interface ResultProps {
+  test: TestResult;
+  hint: string | undefined;
+  startsOpen: boolean;
+}
+
+function Result({ test: { name, passed, message, comparison }, hint, startsOpen }: ResultProps) {
+  const verdict = (
+    <>
+      <span className="test-results__verdict">{passed ? 'Pass' : 'Fail'}</span> {name}
+    </>
+  );
+  if (!message && !comparison && !hint) return verdict;
+  return (
+    <details className="test-results__failure" open={startsOpen}>
+      <summary>
+        <span>{verdict}</span>
+      </summary>
+      {message && (comparison ? <p>{message}</p> : <pre>{message}</pre>)}
+      {comparison && <ComparedResults comparison={comparison} />}
+      {hint && (
+        <details className="test-results__hint">
+          <summary>Hint for this test</summary>
+          <Prose markdown={hint} />
+        </details>
+      )}
+    </details>
   );
 }

@@ -49,7 +49,9 @@ describe('LevelPage', () => {
     const { container } = renderLevel();
     await screen.findByText('Which line has the bug?');
     const currentStep = () => container.querySelector('[aria-current="step"]');
-    expect(currentStep()).toHaveTextContent(/^Find the line with the bug.*Inspect.*10 points/);
+    expect(currentStep()).toHaveTextContent(
+      /^Find the line with the bug.*inspect a value from when the code ran, for 10 points/,
+    );
     expect(screen.getByText(/A wrong line costs 15 points/)).toBeInTheDocument();
 
     const { line } = level.fault;

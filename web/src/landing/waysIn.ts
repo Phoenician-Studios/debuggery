@@ -41,7 +41,7 @@ export const waysIn: readonly WayIn[] = [
   },
   {
     ...problemList,
-    about: 'Write a function that passes its tests, in TypeScript.',
+    about: 'Write a function that passes its tests, in TypeScript, or a query in SQL.',
     amount: `${problems.length} problems`,
     example: 'Turn many lookups into one request',
   },

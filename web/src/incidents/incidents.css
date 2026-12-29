@@ -106,7 +106,7 @@
 
 .pins__source {
   align-self: center;
-  color: var(--probe-ink);
+  color: var(--clue);
   font-size: 0.9rem;
 }
 
@@ -200,7 +200,7 @@
 /* Evidence. The tabs, logs and tables are in evidence/evidence.css. */
 
 :is(.log-line, .data-table tr)[data-pinned='true'] {
-  background: var(--probe);
+  background: var(--clue-shade);
 }
 
 .query-plans > h3 {
@@ -351,8 +351,8 @@
 }
 
 .pin-button[aria-pressed='true'] {
-  border-color: var(--probe-ink);
-  background: var(--probe-ink);
+  border-color: var(--clue);
+  background: var(--clue);
   color: var(--on-light);
 }
 
@@ -497,7 +497,7 @@
 }
 
 .preventions li[data-worth='helps'] {
-  --side: var(--probe-ink);
+  --side: var(--clue);
 }
 
 .preventions p {

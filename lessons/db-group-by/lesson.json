@@ -8,5 +8,5 @@
   "summary": "How to count and add up rows, for each group separately.",
   "terms": ["aggregate function", "COUNT", "SUM", "AVG", "HAVING vs WHERE", "DISTINCT", "count(*)"],
   "minutes": 6,
-  "concepts": ["queries"]
+  "concepts": ["aggregates", "queries"]
 }

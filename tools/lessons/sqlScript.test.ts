@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatTable, readSteps } from './sqlScript.ts';
+import { readSteps } from './sqlScript.ts';
 
 describe('readSteps', () => {
   it('splits statements that span lines', () => {
@@ -27,22 +27,4 @@ describe('readSteps', () => {
       expect(() => readSteps(script)).toThrow(/semicolon|has to end/);
     },
   );
-});
-
-describe('formatTable', () => {
-  it('lines the columns up and shows a missing value', () => {
-    expect(
-      formatTable(
-        ['id', 'name'],
-        [
-          ['1', 'Ana'],
-          ['12', null],
-        ],
-      ),
-    ).toBe([' id | name', '----+------', ' 1  | Ana', ' 12 | null'].join('\n'));
-  });
-
-  it('shows the column names when there are no rows', () => {
-    expect(formatTable(['id'], [])).toBe(' id\n----');
-  });
 });

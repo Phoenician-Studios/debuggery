@@ -13,6 +13,7 @@ import {
 import { useEffect, useId, useRef } from 'react';
 import { FileTab } from '../code/FileTab.tsx';
 import { editorKeys } from './editorKeys.ts';
+import { languageSupport } from './languages.ts';
 import { markedLine, scrollToLine } from './markedLine.ts';
 import { editorTheme } from './theme.ts';
 import { wrappedLines } from './wrappedLines.ts';
@@ -28,6 +29,8 @@ export interface CodeEditorProps {
   label: string;
   /** Shown on the tab above the code. */
   fileName: string;
+  /** What the code is written in, for the colors. */
+  language?: 'typescript' | 'sql';
   /** The code to start with. Give the editor a new `key` to replace what's in it. */
   initialCode: string;
   onChange: (code: string) => void;
@@ -40,12 +43,13 @@ export interface CodeEditorProps {
 }
 
 /**
- * A TypeScript editor. It has no autocomplete, on purpose: this is practice for writing code
+ * An editor for TypeScript or SQL. It has no autocomplete, on purpose: this is practice for writing code
  * yourself. Tab indents, and Escape then Tab moves on, which the note underneath explains.
  */
 export function CodeEditor({
   label,
   fileName,
+  language = 'typescript',
   initialCode,
   onChange,
   onRun,
@@ -55,7 +59,7 @@ export function CodeEditor({
   const hostRef = useRef<HTMLDivElement>(null);
   const viewRef = useRef<EditorView | null>(null);
   const noteId = useId();
-  const initial = useRef({ code: initialCode, label, lineToMark });
+  const initial = useRef({ code: initialCode, label, language, lineToMark });
   const handlers = useRef({ onChange, onRun });
 
   useEffect(() => {
@@ -84,7 +88,9 @@ export function CodeEditor({
           bracketMatching(),
           indentOnInput(),
           indentUnit.of('  '),
-          javascript({ typescript: true }),
+          initial.current.language === 'sql'
+            ? languageSupport('sql')
+            : javascript({ typescript: true }),
           // A long line wraps rather than running off the side of a phone, out of sight.
           wrappedLines,
           initial.current.lineToMark ? markedLine(initial.current.lineToMark) : [],

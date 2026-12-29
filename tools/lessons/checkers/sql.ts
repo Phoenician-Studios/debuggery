@@ -1,7 +1,8 @@
 import { setTimeout as pause } from 'node:timers/promises';
 import pg from 'pg';
 import { difference, type Checker } from '../example.ts';
-import { formatTable, readSteps } from '../sqlScript.ts';
+import { formatTable } from '../../../web/src/runner/sql/resultTable.ts';
+import { readSteps } from '../sqlScript.ts';
 import { finishes } from '../waiting.ts';
 
 const serverUrl =

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { CodeFile } from '../bug-hunt/CodeFile.tsx';
 import { ConfirmLine } from '../bug-hunt/ConfirmLine.tsx';
 import type { LineRef } from '../bug-hunt/round.ts';
@@ -18,6 +19,7 @@ export function TryABug() {
   const [isFound, setIsFound] = useState(false);
   const selection = useLineSelection();
   const [isProbeOpen, setIsProbeOpen] = useState(false);
+  const valueRef = useRef<HTMLDivElement>(null);
   const foundRef = useRef<HTMLParagraphElement>(null);
   const latestWrong = wrongLines.at(-1);
 
@@ -37,10 +39,8 @@ export function TryABug() {
       <blockquote>{sampleBug.report}</blockquote>
       <CodeFile
         file={file}
-        probes={[]}
-        round={{ stage: isFound ? 'solved' : 'find-the-line', openedProbeIds: [], wrongLines }}
+        round={{ stage: isFound ? 'solved' : 'find-the-line', wrongLines }}
         fault={fault}
-        isScored={false}
         selection={selection}
       />
       {isFound ? (
@@ -66,19 +66,30 @@ export function TryABug() {
             {latestWrong && innocent[latestWrong.line]}
           </p>
           {isProbeOpen ? (
-            <p className="probe probe--open">
-              <span className="probe__label">🔍 On the tenth coffee</span>
-              <code>
+            <div
+              ref={valueRef}
+              className="try__value"
+              role="group"
+              aria-labelledby="try-value-label"
+              aria-describedby="try-value"
+              tabIndex={-1}
+            >
+              <span id="try-value-label">On the tenth coffee</span>
+              <code id="try-value">
                 stamps = {tenthStamp.stamps}, isFree = {String(tenthStamp.isFree)}
               </code>
-            </p>
+            </div>
           ) : (
             <button
               type="button"
-              className="probe probe--closed"
-              onClick={() => setIsProbeOpen(true)}
+              className="button button--quiet try__inspect"
+              onClick={() => {
+                flushSync(() => setIsProbeOpen(true));
+                // The button is gone, so focus goes to the value it opened.
+                valueRef.current?.focus({ preventScroll: true });
+              }}
             >
-              🔍 See what happened on the tenth coffee
+              See what happened on the tenth coffee
             </button>
           )}
         </>

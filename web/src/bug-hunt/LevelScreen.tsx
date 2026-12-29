@@ -1,24 +1,28 @@
 import { Fragment, useEffect, useId, useMemo, useReducer, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
-import type { LevelSummary, Recording } from '../levels/recording.ts';
+import type { LevelSummary, Probe, Recording } from '../levels/recording.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { Report } from '../parts/Report.tsx';
 import { trackHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { BuggyLine } from './BuggyLine.tsx';
-import { CodeFile } from './CodeFile.tsx';
+import { CodeFile, codeLineId } from './CodeFile.tsx';
 import { ConfirmLine } from './ConfirmLine.tsx';
 import { comfortAfter, describeLatest, isRight, isStuck } from './feedback.ts';
 import { FixChoices } from './FixChoices.tsx';
 import { FixPanel } from './FixPanel.tsx';
 import { FixTabPanel, FixTabs, type FixTab } from './FixTabs.tsx';
 import { shuffleFixes } from './fixOrder.ts';
+import { InspectMenu } from './InspectMenu.tsx';
 import { LevelSteps } from './LevelSteps.tsx';
+import { probeHitsId } from './ProbeHits.tsx';
 import {
   currentScore,
+  isSameLine,
   newRound,
   playMove,
   type RoundAction,
@@ -31,7 +35,11 @@ import { scoringRules } from './scoring.ts';
 import { useLessonLinksAhead } from '../lessons/LateLessonLinks.tsx';
 import { SolvedPanel } from './SolvedPanel.tsx';
 import { useLineSelection } from './useLineSelection.ts';
+import { usePointedProbe } from './usePointedProbe.ts';
+import { ValueAtLine } from './ValueAtLine.tsx';
+import { ValuesList } from './ValuesList.tsx';
 import { WriteFix } from './WriteFix.tsx';
+import { useHasDeskColumn } from '../workspace/useHasDeskColumn.ts';
 import { Workspace } from '../workspace/Workspace.tsx';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 
@@ -93,6 +101,8 @@ export function LevelScreen({
   // On a phone the pinned bar would cover the line being typed, with the keyboard taking the rest.
   const isWriting =
     round.stage === 'pick-the-fix' && level.project !== undefined && fixTab === 'write';
+  const hasDeskColumn = useHasDeskColumn();
+  const pointed = usePointedProbe();
   const headingRef = usePageHeading();
   useLessonLinksAhead();
 
@@ -102,19 +112,50 @@ export function LevelScreen({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round.stage]);
 
+  // Without room for a list beside the code, what the player opens goes at its line instead.
+  const opensInCode = isHunting && !hasDeskColumn;
+  const probesInCode = level.probes.filter(
+    ({ id }) => !isPlaying || (opensInCode && round.openedProbeIds.includes(id)),
+  );
+
+  function openProbe(probe: Probe) {
+    flushSync(() => {
+      dispatch({ type: 'open-probe', probeId: probe.id });
+      onAction();
+    });
+    // The button is gone, so focus goes to the value it opened.
+    const value = document.getElementById(probeHitsId(probe.id));
+    value?.focus({ preventScroll: true });
+    value?.scrollIntoView({ block: opensInCode ? 'center' : 'nearest' });
+    if (hasDeskColumn) {
+      document.getElementById(codeLineId(probe))?.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
   const codeFile = (file: Recording['files'][number]) => (
     <CodeFile
       key={file.path}
       file={file}
-      probes={level.probes.filter((probe) => probe.file === file.path)}
       round={round}
-      isScored={isScored}
       fault={level.fault}
       selection={selection}
-      onOpenProbe={(probeId) => {
-        dispatch({ type: 'open-probe', probeId });
-        onAction();
-      }}
+      pointedLine={hasDeskColumn && isPlaying ? pointed.probe : null}
+      aboveLine={(line) =>
+        probesInCode
+          .filter((probe) => isSameLine(probe, line))
+          .map((probe) => (
+            <ValueAtLine key={probe.id} probe={probe} code={file.lines[line.line - 1] ?? ''} />
+          ))
+      }
+    />
+  );
+  const values = (
+    <ValuesList
+      probes={level.probes}
+      openedProbeIds={round.openedProbeIds}
+      isScored={isScored}
+      pointed={pointed}
+      onOpen={openProbe}
     />
   );
   // A new element per move, so two wrong lines in a row are shown and announced twice.
@@ -244,6 +285,7 @@ export function LevelScreen({
               )}
             </FixPanel>
           )}
+          {hasDeskColumn && isPlaying && values}
         </>
       }
     >
@@ -267,6 +309,7 @@ export function LevelScreen({
           </Fragment>
         );
       })}
+      {!hasDeskColumn && round.stage === 'pick-the-fix' && values}
       {isHunting && (
         <ConfirmLine
           selection={selection}
@@ -276,8 +319,20 @@ export function LevelScreen({
               {message}
             </p>
           }
+          aside={
+            !hasDeskColumn && (
+              <InspectMenu
+                probes={level.probes}
+                openedProbeIds={round.openedProbeIds}
+                isScored={isScored}
+                onOpen={openProbe}
+              />
+            )
+          }
         >
-          Select a line. It only counts once you confirm it.
+          {hasDeskColumn
+            ? 'Select a line. It only counts once you confirm it.'
+            : 'Select a line, then confirm it.'}
         </ConfirmLine>
       )}
     </Workspace>

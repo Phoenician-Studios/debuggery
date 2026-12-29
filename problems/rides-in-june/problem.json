@@ -1,0 +1,56 @@
+{
+  "id": "rides-in-june",
+  "title": "Count the rides from every bike station",
+  "language": "sql",
+  "difficulty": "medium",
+  "concepts": ["joins", "aggregates"],
+  "pattern": {
+    "name": "Outer join",
+    "definition": "A join that also returns the rows without a match, with null in the columns of the other table."
+  },
+  "terms": ["left join", "left outer join", "count with zero"],
+  "hints": [
+    "Every station has to be in the result, so start with the stations. Which join keeps a row that has no match?",
+    "Where a `left join` finds no ride, the ride's columns are `null`. `count(*)` counts that row as well, and `count(ride.id)` doesn't.",
+    "The conditions in `where` apply after the join, so they remove a station that has no ride in June. In `on`, they only decide which rides match."
+  ],
+  "testHints": {
+    "counts the rides of each station in June": "Only the rides that started in June count. Which two moments does June lie between?",
+    "counts 0 for a station without any rides": "Is the station missing, or does it have a 1? In the first case, look at the join. In the second, look at what you count.",
+    "counts 0 for a station that only has rides in other months": "This station has rides, and none of them is in June. At which point does your query lose it?",
+    "counts a ride on the evening of 30 June, and none that starts at midnight or later": "Compared with a moment, `'2026-06-30'` means midnight, when that day has only started. How can you say “before July”?",
+    "leaves out June of another year": "Does your condition look at the year?",
+    "keeps two stations with the same name apart": "What do you group by? Two stations can share a name. What can't they share?",
+    "puts stations with the same number of rides in alphabetical order": "Without a second column in `order by`, rows with the same number come in any order."
+  },
+  "nearMisses": [
+    {
+      "id": "leaves-out-stations",
+      "why": "an inner join only returns stations that have a ride in June"
+    },
+    {
+      "id": "counts-the-empty-row",
+      "why": "`count(*)` counts the row that a left join adds for a station without rides, so it returns 1 and not 0"
+    },
+    {
+      "id": "filters-after-the-join",
+      "why": "with the dates in `where`, stations without a ride in June disappear after the join"
+    },
+    {
+      "id": "forgets-the-last-day",
+      "why": "`between '2026-06-01' and '2026-06-30'` ends at midnight, before the rides of 30 June"
+    },
+    {
+      "id": "counts-every-june",
+      "why": "`extract(month from ...)` is 6 in June of every year"
+    },
+    {
+      "id": "groups-by-name",
+      "why": "two stations with the same name become one group"
+    },
+    {
+      "id": "leaves-ties-alone",
+      "why": "stations with the same number of rides come in any order"
+    }
+  ]
+}

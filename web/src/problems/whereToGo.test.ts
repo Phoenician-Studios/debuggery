@@ -5,6 +5,7 @@ import { whereToGo } from './whereToGo.ts';
 const problems = ['a', 'b', 'c'].map((id): ProblemSummary => ({
   id,
   title: id,
+  language: 'typescript',
   difficulty: 'easy',
   concepts: [],
 }));

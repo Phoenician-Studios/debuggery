@@ -34,7 +34,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Crash**: our own code breaking in a visitor's browser. An error in code the player wrote isn't one. _Avoid:_ bug (that's in a Level), incident, exception.
 
-**Runner**: the part of the site that runs the player's code and its tests in their own browser.
+**Runner**: the part of the site that runs the player's code and its tests in their own browser. A query runs on PostgreSQL there ([0070](docs/adr/0070-problems-in-sql-run-on-postgresql.md)).
 
 **Concept**: an idea that Lessons, Problems, Levels and Incidents are tagged with, the main one first, such as Closures. _Avoid:_ topic (a Level's topics decide where its Star goes), tag.
 
@@ -54,7 +54,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Bug report**: what a user or teammate saw go wrong, written the way they would file it. It describes symptoms, never the cause. The list of Levels shows its first sentence alone, so that sentence says what goes wrong.
 
-**Probe**: a point in a Level's code where the player can look at what really happened, such as a variable's value or how many queries had run. Using one costs points in a scored round. On screen the button says _Inspect_, the word debuggers use. _Avoid:_ hint (a probe shows facts, not advice).
+**Probe**: a point in a Level's code where the player can look at what really happened, such as a variable's value or how many queries had run. Using one costs points in a scored round. On screen the button says _Inspect_, the word debuggers use, and the list of them beside the code is called _Values from the run_. _Avoid:_ hint (a probe shows facts, not advice).
 
 **Hit**: one time the program passed a Probe while it was recorded. A Probe can have zero, one or many Hits, each with a step number so their order is visible.
 
@@ -126,11 +126,11 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 ## Problems and Lessons
 
-**Problem**: a function to write yourself in TypeScript, with a short brief, starter code and tests. Its solution can also be there in Java and Python, to read. Bug Hunt has Levels; the Problems page has Problems. _Avoid:_ challenge, kata, exercise.
+**Problem**: a function to write yourself in TypeScript, or a query in SQL, with a short brief, starter code and tests. The solution of a function can also be there in Java and Python, to read. Bug Hunt has Levels; the Problems page has Problems. _Avoid:_ challenge, kata, exercise.
 
 **Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
 
-**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the examples about JavaScript and TypeScript, debugging, math and system design. A Lesson never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). Most Lessons are in one language. When two share a text, the same Lesson in another language is a switch away, and in some only the examples change with the language ([0069](docs/adr/0069-a-lesson-can-change-only-its-code.md)). _Avoid:_ tutorial, course, post.
+**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the examples about JavaScript and TypeScript, debugging, math, system design and software architecture. A Lesson never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). Most Lessons are in one language. When two share a text, the same Lesson in another language is a switch away, and in some only the examples change with the language ([0069](docs/adr/0069-a-lesson-can-change-only-its-code.md)). _Avoid:_ tutorial, course, post.
 
 **Shared text**: what a Lesson says that's true in TypeScript, Java and Python alike. It's written once, and each language adds its own parts ([0066](docs/adr/0066-languages-can-share-a-lesson.md)). _Avoid:_ template, common text.
 
@@ -156,7 +156,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Language switch**: the bar on a lesson, a data structure page or a Problem's solution that changes the language of its code. It also changes the reader's language. _Avoid:_ tabs, slider.
 
-**Your language**: the setting for the language a reader wants to see, TypeScript, Java or Python, wherever there's a choice. In text about the site, it's the reader's language. A Problem is still written in TypeScript, and Bug Hunt doesn't follow it ([0068](docs/adr/0068-one-language-for-the-whole-site.md)). _Avoid:_ preferred language, default language.
+**Your language**: the setting for the language a reader wants to see, TypeScript, Java or Python, wherever there's a choice. In text about the site, it's the reader's language. A Problem is still written in TypeScript or SQL, and Bug Hunt doesn't follow it ([0068](docs/adr/0068-one-language-for-the-whole-site.md)). _Avoid:_ preferred language, default language.
 
 ## System design and interviews
 
@@ -198,11 +198,21 @@ Ordinary software terms where the site once used two words for one thing, or whe
 
 **Producer and consumer**: the program that puts messages in a queue, and the one that processes them. A worker is a consumer that does the work in the background.
 
+**Message broker**: the program that runs message queues and delivers the messages, to one consumer or a copy to each of several. _Avoid:_ queue for the program itself.
+
 **Dead-letter queue**: where a message goes after it has failed too many times. With the hyphen, as AWS and Azure write it.
 
 **Cursor-based pagination**: loading a list in pages, where the server returns a marker with each page, the cursor, and the client sends it back to get the next one. With keyset pagination, the cursor holds the sort values of the last item. With offset pagination, the client says how many items to skip. _Avoid:_ cursor pagination, infinite scroll (that's what the screen does).
 
 **Stub, fake, mock and spy**: the kinds of test double. A stub returns fixed values, a fake works in a simple way, and a mock is checked for how it was called. A spy records its calls while the real function still runs. Mockito says mock for a stub as well, so make clear which one is meant.
+
+**Module**: a part of a program with a boundary around it, such as a class, a package or a whole service. What it lets the others use is its _interface_, or _public interface_ where the rest is enforced to be private. _Avoid:_ component (React and Angular have those).
+
+**Coupling and cohesion**: how much modules depend on each other, and how much the parts inside one belong together. Coupling is _loose_ or _tight_, and cohesion is _high_ or _low_. Between services there are two kinds. With _runtime coupling_ one needs the other to be running, and with _design-time coupling_ they have to change together. _Avoid:_ temporal coupling, because it has several meanings.
+
+**Monolith**: an application that's built and deployed as a single unit, however good or old its code is. A _modular monolith_ is one whose modules only use each other through their public interfaces. _Avoid:_ monolith for code that's hard to change.
+
+**Microservices**: an architectural style in which small services own their data and can be deployed independently. Services that can only be released together are a _distributed monolith_.
 
 **Back-of-the-envelope estimation**: working out rough numbers for load and storage before choosing a design. The Design step is called rough numbers. _Avoid:_ capacity estimation, except as another name to search for.
 
