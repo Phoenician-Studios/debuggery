@@ -165,7 +165,7 @@ For months, use `date_trunc('month', started_at at time zone 'America/Los_Angele
 
 ## Adding and subtracting time
 
-An **interval** is a length of time, such as `interval '1 month'`. You can add one to a date or a timestamp, and you get one when you subtract two timestamps. (Two values of the type `date` give you a whole number of days.) `where started_at >= now() - interval '7 days'` finds everything from the last seven days, up to this moment.
+An **interval** is a length of time, such as `interval '1 month'`. You can add one to a date or a timestamp, and you get one when you subtract two timestamps. (Two values of the type `date` give you a whole number of days.) `where started_at >= now() - interval '7 days' and started_at < now()` finds everything from the last seven days, up to this moment.
 
 Months have different lengths, though, and that makes them behave unlike numbers. A choir rents the large room every month, starting on January 31:
 
