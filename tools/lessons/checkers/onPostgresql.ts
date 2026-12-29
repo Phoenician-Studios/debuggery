@@ -64,12 +64,12 @@ const prepare: Record<LanguageId, (scratchDir: string) => Promise<Run>> = {
   },
 };
 
-/** The address as Java's driver wants it, with the user and the password at the end. */
-function jdbcUrlOf(databaseUrl: string): string {
-  const { host, pathname, username, password } = new URL(databaseUrl);
-  const user = new URLSearchParams({ user: decodeURIComponent(username) });
-  if (password) user.set('password', decodeURIComponent(password));
-  return `jdbc:postgresql://${host}${pathname}?${user.toString()}`;
+/** The address as Java's driver wants it, with the user and the password among the options. */
+export function jdbcUrlOf(databaseUrl: string): string {
+  const { host, pathname, username, password, searchParams } = new URL(databaseUrl);
+  searchParams.set('user', decodeURIComponent(username));
+  if (password) searchParams.set('password', decodeURIComponent(password));
+  return `jdbc:postgresql://${host}${pathname}?${searchParams.toString()}`;
 }
 
 /** Runs each example on a database of its own, which the SQL that it comes with has filled. */
