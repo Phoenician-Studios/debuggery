@@ -15,7 +15,7 @@ console.log(planned);
 [ 'Mon', 'Wed', 'Fri' ]
 ```
 
-There's only one array, and both names lead to it. Objects, Maps, Sets and dates all work this way. With numbers, strings and booleans you never notice it, because they can't be changed in place.
+There's only one array, and both names lead to it, which is called **aliasing**. Objects, Maps, Sets and dates all work this way. With numbers, strings and booleans you never notice it, because they can't be changed in place.
 
 ## The same happens with functions
 

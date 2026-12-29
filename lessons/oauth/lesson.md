@@ -90,7 +90,7 @@ Recognize the person by `iss` and `sub` together. Their email address isn't reli
 
 ## Explain it
 
-Answer out loud before you open the points: **what happens when you click “Sign in with” another service?**
+Answer out loud before you open the points: **what happens when you click "Sign in with" another service?**
 
 <details>
 <summary>What a good answer covers</summary>

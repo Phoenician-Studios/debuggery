@@ -51,4 +51,4 @@ When `Shed` arrives at depth 1, the loop pops `Tomatoes` and then `Beds`. `Garde
 
 ## What it costs
 
-`push` and `pop` work at the end of the array, and take about the same short time however long it is, which is O(1) on average. `shift` and `unshift` work at the front, and may have to move every other item. So keep the top of the stack at the end.
+`push` and `pop` work at the end of the array, and take about the same short time however long it is: `pop` is O(1), and `push` is O(1) [amortized](/dsa/dynamic-array), because the array has to grow now and then. `shift` and `unshift` work at the front, and may have to move every other item. So keep the top of the stack at the end.

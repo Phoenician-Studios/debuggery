@@ -19,7 +19,7 @@ console.log(tells.get('Cy'));
 [ 'Dee', 'Ana' ]
 ```
 
-These connections go one way. Ana tells Bo, and Bo doesn't tell Ana. That makes it a **directed** graph. In an **undirected** graph, every connection goes both ways, so you store it under both names.
+These edges go one way. Ana tells Bo, and Bo doesn't tell Ana. That makes it a **directed** graph. In an **undirected** graph, every edge goes both ways, so you store it under both names.
 
 ## Walking through it
 
@@ -50,7 +50,7 @@ console.log(toVisit);
 [ 'Ana', 'Bo', 'Cy', 'Dee' ]
 ```
 
-The loop also goes through the people who are added while it runs. The Set is what makes it stop. Cy tells Ana, and without the Set, the program would go round between the two forever. Eli isn't in the answer, because nobody tells Eli.
+The loop also goes through the people who are added while it runs. The Set is what makes it stop. Cy tells Ana, and without the Set, the program would go around between the two forever. Eli isn't in the answer, because nobody tells Eli.
 
 ## Near first, or deep first
 
@@ -86,7 +86,7 @@ Both ways visit each node and each edge once. For V nodes and E edges, that's O(
 
 A **cycle** is a path that leads back to where it started. If tasks depend on each other in a cycle, none of them can ever start, so tools that run tasks have to find it.
 
-Reaching a node twice doesn't prove that there's a cycle. Bo and Cy both tell Dee, and nothing goes round. In a directed graph, there's a cycle only if you come back to a node that you're _still in the middle of_. One Set of visited nodes can't tell you that. You also have to keep track of which nodes are on the path that you're following right now.
+Reaching a node twice doesn't prove that there's a cycle. Bo and Cy both tell Dee, and nothing goes around. In a directed graph, there's a cycle only if you come back to a node that you're _still in the middle of_. One Set of visited nodes can't tell you that. You also have to keep track of which nodes are on the path that you're following right now.
 
 ## Explain it
 

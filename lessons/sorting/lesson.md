@@ -1,6 +1,6 @@
 > A **comparator** is a function that tells `sort` which of two items comes first. It takes both items and returns a number.
 
-JavaScript lets you leave the comparator out. `sort` then turns every item into text and compares the text, which gives the right order for some lists and a wrong one for others. An interviewer who asks what `[10, 9, 1].sort()` returns wants to know whether you've been caught by it.
+JavaScript lets you leave the comparator out. `sort` then converts every item to a string and compares the strings, which gives the right order for some lists and a wrong one for others. An interviewer who asks what `[10, 9, 1].sort()` returns wants to know whether you've been caught by it.
 
 With a comparator, the sign of the number decides:
 
@@ -8,7 +8,7 @@ With a comparator, the sign of the number decides:
 - **Above zero:** `b` comes first.
 - **Zero:** they rank the same, and keep the order they had. A sort that does this is called **stable**, and JavaScript's has to be.
 
-For numbers, you only have to subtract. This program sorts the scores of a test upwards, downwards, and then without a comparator:
+For numbers, you only have to subtract. This program sorts the scores of a test in ascending order, in descending order, and then without a comparator:
 
 ```ts
 const scores = [82, 9, 100];
@@ -23,11 +23,11 @@ console.log(scores.toSorted());
 [ 100, 82, 9 ]
 ```
 
-The last line only looks as if it were sorted downwards. As text, `'100'` comes before `'82'` for the same reason that "apple" comes before "bat": the first character decides, and 1 comes before 8.
+The last line only looks as if it were sorted in descending order. As strings, `'100'` comes before `'82'` for the same reason that "apple" comes before "bat": the first character decides, and 1 comes before 8.
 
 ## Sorting text
 
-For text, sorting without a comparator goes by the code of each character, which puts the capital letters from A to Z before all the small ones. `localeCompare` orders words the way a reader expects:
+For text, sorting without a comparator goes by the code of each character, which puts the capital letters from A to Z before all the lowercase ones. `localeCompare` orders words the way a reader expects:
 
 ```ts
 const names = ['bo', 'Cy', 'ana'];
@@ -75,7 +75,7 @@ Answer out loud before you open the points: **what does `[10, 9, 1].sort()` retu
 <details>
 <summary>What a good answer covers</summary>
 
-- `[1, 10, 9]`. Without a comparator, `sort` turns every item into text and compares the text.
+- `[1, 10, 9]`. Without a comparator, `sort` converts every item to a string and compares the strings.
 - Pass a comparator, such as `(a, b) => a - b`. A negative result puts `a` first, a positive one puts `b` first, and 0 keeps their order.
 - Keeping the order of equal items is called being stable, and JavaScript's sort has to be.
 - `sort` changes the array itself. `toSorted` returns a sorted copy.

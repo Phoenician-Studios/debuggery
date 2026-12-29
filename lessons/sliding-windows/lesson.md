@@ -28,7 +28,7 @@ It does the same amount of work whether the window is three days long or three h
 
 ## When the length can change
 
-Other questions ask for the longest run that follows a rule. Then you keep two positions, `start` and `end`, which is a form of the **two pointers** technique. Move `end` forward one item at a time. Whenever the rule is broken, move `start` forward until it holds again.
+Other questions ask for the longest run that follows a rule. Then you keep two indexes, `start` and `end`, which is a form of the **two pointers** technique. Move `end` forward one item at a time. Whenever the rule is broken, move `start` forward until it holds again.
 
 How many chapters in a row can you read in 60 minutes, if you know how long each of them takes?
 
