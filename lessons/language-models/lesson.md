@@ -138,7 +138,7 @@ Response: Ten sounds lovely!
 Hour: ask the member again
 ```
 
-Many APIs can force a response to match a JSON schema, which is called **structured output**. That would have prevented the third response. It wouldn't have prevented the second, which is a perfectly good number for an hour when the telescope is closed. And no check can tell that the member said ten and the model responded with 21. For that, show the member what the application understood, and let them confirm it before you save anything.
+Many APIs can force a response to match a JSON schema, which is called **structured output**. A schema that asks for a number would have prevented the third response, but not the second, because 10 is a number too. A schema that lists the four allowed hours, with the keyword `enum`, prevents both. Your code still has to check what it gets, because the model can refuse, and a response can be cut off before it's complete. And neither a schema nor a check can tell that the member said ten and the model responded with 21. For that, show the member what the application understood, and let them confirm it before you save anything.
 
 ## When the call itself goes wrong
 

@@ -93,7 +93,7 @@ The two fields under `_meta` have to be in every request. They say which revisio
 
 The revision and the features are repeated each time because MCP is **stateless**: a server must not rely on anything that it learned from an earlier request. That makes a server easier to run. If there are three copies of it behind a [load balancer](/lessons/system-load-balancing), any of them can respond to any request.
 
-Some tasks do take several calls, such as a reservation that's held until the member confirms it. The first tool then returns an id for it, and the model passes that id to the next tool as an ordinary argument. An id is easy to guess or to copy, so the server has to check with every call that it belongs to the user who sends it.
+Some tasks do take several calls, such as a reservation that's held until the member confirms it. The first tool then returns an id for it, and the model passes that id to the next tool as an ordinary argument. An id can be guessed or copied, so the server has to check with every call that it belongs to the user who sends it.
 
 Many tutorials and servers still show how it worked before this revision. A connection used to start with an `initialize` request, and a server could keep a session for each client. If you see either of them, you're reading about 2025-11-25 or earlier.
 
