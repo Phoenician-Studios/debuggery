@@ -22,7 +22,7 @@ Bo follows: []
 People in the graph: 3
 ```
 
-Reading `graph["bo"]` added `bo` to the graph. If that happens during a loop over the graph, Python raises "dictionary changed size during iteration". Once the graph is built, read it with `graph.get(node, [])`.
+Reading `graph["bo"]` added `bo` to the graph. If that happens during a loop over the graph, Python raises a `RuntimeError` that says "dictionary changed size during iteration". Once the graph is built, read it with `graph.get(node, [])`.
 
 A search needs a queue and a set of the nodes that it has seen. Mark a node as seen when you add it to the queue. If you only mark it when you take it out, it can be in the queue several times:
 
@@ -48,7 +48,7 @@ print("Reached from a:", order)
 Reached from a: ['a', 'b', 'c', 'd']
 ```
 
-For "what has to happen first?", the standard library has `graphlib`, which does a topological sort. You say what each task waits for, and get an order that works. If tasks wait for each other in a circle, it raises a `CycleError`.
+For "what has to happen first?", the standard library has `graphlib`, which does a topological sort. You say what each task waits for, and get an order that works. If tasks wait for each other in a cycle, it raises a `CycleError`.
 
 ```python
 from graphlib import TopologicalSorter

@@ -10,7 +10,7 @@ class Graph {
         listOf(b).add(a);
     }
 
-    boolean isConnected(String a, String b) {
+    boolean hasEdge(String a, String b) {
         return listOf(a).contains(b);
     }
 
@@ -36,8 +36,8 @@ void main() {
     roads.connect("Clay", "Dunmore");
 
     IO.println("Next to Ashford: " + String.join(" ", roads.neighbors("Ashford")));
-    IO.println("Brook to Clay: " + roads.isConnected("Brook", "Clay"));
-    IO.println("Clay to Ashford: " + roads.isConnected("Clay", "Ashford"));
+    IO.println("Road between Brook and Clay: " + roads.hasEdge("Brook", "Clay"));
+    IO.println("Road between Clay and Ashford: " + roads.hasEdge("Clay", "Ashford"));
     var nextToElm = String.join(" ", roads.neighbors("Elm"));
     IO.println("Next to Elm: " + (nextToElm.isEmpty() ? "nothing" : nextToElm));
     IO.println("Entries stored: " + roads.entries());

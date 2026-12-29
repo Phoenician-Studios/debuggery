@@ -12,7 +12,7 @@ void main() {
     IO.println("Cutting: " + copied + " prices copied");
 
     int total = 0;
-    for (int position = 0; position < prices.length; position++) total += prices[position];
-    IO.println("Moving a position: 0 prices copied");
+    for (int index = 0; index < prices.length; index++) total += prices[index];
+    IO.println("Moving an index: 0 prices copied");
     IO.println("Same total: " + (cutTotal == total));
 }

@@ -16,7 +16,7 @@ console.log(byPriority.map((job) => job.name));
 [ 'page the doctor', 'send receipt', 'backup' ]
 ```
 
-When items keep arriving, don't sort again after every add. Each sort goes through the whole list, while a heap needs only O(log n) steps.
+When items keep arriving, don't sort again after every add. Each sort goes through the whole list, while an add to a heap needs only O(log n) steps.
 
 A heap is most useful if it takes a comparator, as `sort` does. The same class then works for any type of item, and a max-heap only needs a different function. This is the half that adds items. Taking the top works like `pop` in the first build, with the comparator instead of `<`:
 

@@ -5,13 +5,13 @@ for _ in range(items):
     steps += 1
 for _ in range(items):
     steps += 1
-print(f"After each other: {steps} steps")
+print(f"One after the other: {steps} steps")
 
 steps = 0
 for _ in range(items):
     for _ in range(items):
         steps += 1
-print(f"Inside each other: {steps} steps")
+print(f"One inside the other: {steps} steps")
 
 steps = 0
 for i in range(items):

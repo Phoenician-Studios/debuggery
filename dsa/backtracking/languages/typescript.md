@@ -1,4 +1,4 @@
-JavaScript has nothing built in for combinations, so you write the search yourself. The most common bug is to save the list without copying it. This function finds all pairs of three letters, first without a copy and then with one:
+JavaScript has nothing built in for combinations, so you write the search yourself. A common bug is to save the list without copying it. This function finds all pairs of three letters, first without a copy and then with one:
 
 ```ts
 function pairs(copy: boolean): string[][] {
@@ -30,20 +30,20 @@ With a copy: [ [ 'a', 'b' ], [ 'a', 'c' ], [ 'b', 'c' ] ]
 
 Without the copy, all three answers are the same array, and by the time you print it, every letter has been removed again.
 
-If you may not need every answer, write the search as a generator. It only runs until the caller stops asking. This one creates all arrangements of some letters, and the loop ends at the first one that starts with "b":
+If you may not need every answer, write the search as a generator. It only runs until the caller stops asking. This one creates all permutations of some letters, and the loop ends at the first one that starts with "b":
 
 ```ts
-function* arrangements(letters: string): Generator<string> {
+function* permutations(letters: string): Generator<string> {
   if (letters === '') yield '';
   for (const [i, letter] of [...letters].entries()) {
     const others = letters.slice(0, i) + letters.slice(i + 1);
-    for (const rest of arrangements(others)) yield letter + rest;
+    for (const rest of permutations(others)) yield letter + rest;
   }
 }
 
-for (const arrangement of arrangements('abc')) {
-  console.log(arrangement);
-  if (arrangement.startsWith('b')) break;
+for (const permutation of permutations('abc')) {
+  console.log(permutation);
+  if (permutation.startsWith('b')) break;
 }
 ```
 

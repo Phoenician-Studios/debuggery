@@ -40,6 +40,6 @@ Comparisons with a good hash: 0
 With the same hash, at least 4,950: True
 ```
 
-If every badge is compared once with each one before it, that's 4,950 comparisons. Python needs a few more, because it compares some of them twice.
+If every badge is compared once with each one before it, that's 4,950 comparisons. Python makes about a thousand more, because its search through the table reaches some badges twice.
 
 If you write `__hash__` yourself, return `hash((self.a, self.b))` with the same fields that `__eq__` compares.

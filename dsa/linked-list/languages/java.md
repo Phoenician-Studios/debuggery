@@ -1,4 +1,4 @@
-`java.util.LinkedList` has links in both directions. It's also a `List`, so it lets you call `get(500)`, and then it walks there one node at a time. A loop that calls `get(i)` for every position is O(n²). Use a for-each loop or an iterator instead.
+`java.util.LinkedList` has links in both directions. It's also a `List`, so it lets you call `get(500)`, and then it walks there one node at a time. A loop that calls `get(i)` for every index is O(n²). Use a for-each loop or an iterator instead.
 
 An iterator can also remove items on the way. It's already at the node, so removing it is O(1):
 
@@ -19,7 +19,7 @@ void main() {
 
 `LinkedList` is rarely the best choice. `ArrayDeque` is usually faster for stacks and queues, and `ArrayList` for nearly everything else.
 
-The linked list that's worth knowing is the one inside `LinkedHashMap`. It links the entries of a hash map in the order they were added, or, with `true` as the third argument, in the order they were last used. If you override `removeEldestEntry` as well, you have a cache that drops the entry nobody has used for the longest time:
+The linked list that's worth knowing is the one inside `LinkedHashMap`. It links the entries of a hash map in the order they were added, or, with `true` as the third argument, in the order they were last used. If you override `removeEldestEntry` as well, you have an LRU cache, which evicts the entry that was used least recently:
 
 ```java
 void main() {

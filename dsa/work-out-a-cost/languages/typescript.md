@@ -1,4 +1,4 @@
-In JavaScript, the loop that people overlook most often is the spread operator. `[...all, name]` copies everything that's already in the array, and in this example that happens for each of 100 names:
+In JavaScript, a loop that's easy to overlook is spread syntax. `[...all, name]` copies everything that's already in the array, and in this example that happens for each of 100 names:
 
 ```ts
 const names = Array.from({ length: 100 }, (_, i) => `name ${i}`);

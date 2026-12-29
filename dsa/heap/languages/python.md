@@ -35,7 +35,7 @@ print("Order:", [heapq.heappop(tickets)[2]["id"] for _ in range(3)])
 Order: ['b', 'a', 'c']
 ```
 
-For the k largest items, `nlargest` does everything in one call. For a max-heap, Python 3.14 added `heapify_max`, `heappush_max` and `heappop_max`. Older code adds negative numbers to a min-heap instead.
+For the k largest items, `nlargest` does everything in one call. For a max-heap, Python 3.14 added `heapify_max`, `heappush_max` and `heappop_max`. Older code stores the numbers negated in a min-heap instead.
 
 ```python
 import heapq

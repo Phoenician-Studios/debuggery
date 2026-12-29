@@ -5,7 +5,7 @@ import { findTopic } from '../catalog.ts';
 import { searchFor } from './binarySearch.ts';
 import { drawings } from './drawings.ts';
 import { fewestStamps } from './dynamicProgramming.ts';
-import { searchInRings } from './graphSearch.ts';
+import { searchLevelByLevel } from './graphSearch.ts';
 import { addToHeap } from './heap.ts';
 
 const textsInRow = ({ scene }: Step, row: number) =>
@@ -55,9 +55,9 @@ describe('addToHeap', () => {
   });
 });
 
-describe('searchInRings', () => {
+describe('searchLevelByLevel', () => {
   it('gives every town its number of roads from A', () => {
-    const { scene } = lastOf(searchInRings());
+    const { scene } = lastOf(searchLevelByLevel());
     expect(scene.tags?.map(({ at, text }) => `${at}${text}`)).toEqual([
       'A0',
       'B1',

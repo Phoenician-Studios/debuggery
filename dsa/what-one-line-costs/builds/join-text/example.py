@@ -1,4 +1,4 @@
-pieces = ["ten letter"] * 100
+pieces = ["tenletters"] * 100
 
 copied = 0
 text = ""

@@ -10,7 +10,7 @@ class Graph {
     this.#listOf(b).push(a);
   }
 
-  isConnected(a: string, b: string): boolean {
+  hasEdge(a: string, b: string): boolean {
     return this.#listOf(a).includes(b);
   }
 
@@ -35,7 +35,7 @@ roads.connect('Ashford', 'Clay');
 roads.connect('Clay', 'Dunmore');
 
 console.log(`Next to Ashford: ${roads.neighbors('Ashford').join(' ')}`);
-console.log(`Brook to Clay: ${roads.isConnected('Brook', 'Clay')}`);
-console.log(`Clay to Ashford: ${roads.isConnected('Clay', 'Ashford')}`);
+console.log(`Road between Brook and Clay: ${roads.hasEdge('Brook', 'Clay')}`);
+console.log(`Road between Clay and Ashford: ${roads.hasEdge('Clay', 'Ashford')}`);
 console.log(`Next to Elm: ${roads.neighbors('Elm').join(' ') || 'nothing'}`);
 console.log(`Entries stored: ${roads.entries}`);

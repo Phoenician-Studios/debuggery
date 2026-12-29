@@ -1,6 +1,6 @@
 In Python, `functools.cache` stores the answers for you. It remembers the result for each set of arguments, so the function looks like the plain recursion.
 
-This example finds the length of the **longest common subsequence** of two words, which is the largest number of letters that they share in the same order. The letters don't have to be next to each other:
+This example finds the length of the **longest common subsequence** of two words: the longest series of letters that appear in both, in the same order. The letters don't have to be next to each other:
 
 ```python
 from functools import cache
@@ -25,7 +25,7 @@ print("Letters shared by planets and plates:", longest_shared("planets", "plates
 Letters shared by planets and plates: 5
 ```
 
-The arguments have to work as the keys of a dictionary, so pass a tuple and not a list. Keep the cached function inside another one, as the example does, and its answers go away when the outer function returns. The cache of a function at the top of a file keeps them until the program ends.
+The arguments have to be hashable, as the keys of a dictionary are, so pass a tuple and not a list. Keep the cached function inside another one, as the example does, and its answers go away when the outer function returns. The cache of a function at the top of a file keeps them until the program ends.
 
 Python stops at about 1,000 nested calls, so working from the top down fails with a `RecursionError` for an input of 5,000. A table doesn't have that problem.
 

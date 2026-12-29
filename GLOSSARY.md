@@ -188,6 +188,16 @@ Ordinary software terms where the site once used two words for one thing, or whe
 
 **String**: a value that holds text, in every language the site teaches. A setting, a cell of a CSV file and a JSON key are strings. _Avoid:_ a text, a piece of text.
 
+**Index**: the number that selects an item in an array, a list or a string, counted from 0. It's the word in the documentation of all three languages, and in their errors (`IndexError`, `IndexOutOfBoundsException`). A cell of a grid or a place in a line of people still has a position. _Avoid:_ position, for an index.
+
+**Integer**: a number without a fractional part, such as -2, 0 or 7. A text for beginners may say once that it's a whole number. _Avoid:_ whole number, as the word a text keeps using.
+
+**Subtree**: a node of a tree together with everything below it. A node of a binary tree has a left subtree and a right subtree. _Avoid:_ branch, side.
+
+**Edge**: what joins two nodes of a graph. Two nodes that share an edge are neighbors. Two nodes are connected when there's a path between them, however long, so code that asks about a single edge is called `hasEdge`. _Avoid:_ connection, for an edge; connected, for neighbors.
+
+**Level**: the nodes that are the same number of steps away from the start of a breadth-first search, and the nodes at the same depth of a tree. _Avoid:_ ring.
+
 **Optimistic locking**: saving only if the record still has the version that was read, and refusing the save otherwise. Also called optimistic concurrency control. Say both the first time.
 
 **URL**: where something is on the web. _Avoid:_ address. That's fine for the browser's address bar, email and IP addresses.

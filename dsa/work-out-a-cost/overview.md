@@ -12,7 +12,7 @@ Interviewers usually ask for it as soon as your code works, and at work it's wha
 
 ## What matters most
 
-- **Look inside the calls.** `contains` on a list is a loop. If you call it in a loop of your own, you have O(n²), although there's only one `for` on the page.
+- **Look inside the calls.** Searching a list is a loop, whether the language calls it `includes`, `contains` or `in`. If you call it in a loop of your own, you have O(n²), although there's only one `for` in your code.
 - **A loop that halves its range is O(log n).** So is one that doubles a counter until it reaches n.
 - **Two pointers aren't two loops.** If both only move forward, they take at most 2n steps together, even when one `while` is inside another.
 - **Explain it while you go.** "I go through the orders once, and each lookup is constant, so it's linear in the number of orders" is a complete answer in an interview.

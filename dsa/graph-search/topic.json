@@ -15,7 +15,7 @@
     },
     {
       "letter": "E",
-      "meaning": "how many connections there are"
+      "meaning": "how many edges there are"
     }
   ],
   "builds": [
@@ -32,17 +32,17 @@
     {
       "operation": "Visit everything",
       "costs": ["O(V + E)", "O(V + E)"],
-      "why": "Each node is visited once, and its connections are read once."
+      "why": "Each node is visited once, and its edges are read once."
     },
     {
       "operation": "Extra memory",
       "costs": ["O(V)", "O(V)"],
-      "why": "Both remember what they've seen. Breadth first also stores the widest ring, and depth first the longest path."
+      "why": "Both remember what they've seen. Breadth first also stores the widest level, and depth first the longest path."
     },
     {
       "operation": "Find the path with the fewest steps",
       "costs": ["Yes", "No"],
-      "why": "Breadth first reaches near nodes before far ones. Depth first finds a path too, but it can be a long way round."
+      "why": "Breadth first reaches near nodes before far ones. Depth first finds a path too, but it can be a long way around."
     }
   ]
 }
