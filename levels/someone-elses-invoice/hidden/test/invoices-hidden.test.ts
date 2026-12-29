@@ -19,7 +19,7 @@ test('customers can still open their own invoice', () => {
   assert.deepEqual(open(rosa, '310'), { status: 200, invoice: bakeryInvoice });
 });
 
-test('a colleague who didn’t place the order can open it too', () => {
+test("a colleague who didn't place the order can open it too", () => {
   const colleague: Session = { userId: 'sam', accountId: 'bakery' };
   assert.deepEqual(open(colleague, '310'), { status: 200, invoice: bakeryInvoice });
 });
