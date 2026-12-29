@@ -146,6 +146,7 @@ const frontend: readonly Priority[] = [
   { item: 'problem:one-request-for-many' },
   { item: 'lesson:language-models' },
   { item: 'lesson:tool-use' },
+  { item: 'level:session-spread-first' },
 ];
 
 const backend: readonly Priority[] = [
@@ -328,6 +329,7 @@ const backend: readonly Priority[] = [
   { item: 'problem:fewest-vouchers' },
   { item: 'lesson:language-models' },
   { item: 'lesson:tool-use' },
+  { item: 'level:session-spread-first' },
   { item: 'lesson:mcp' },
 ];
 
@@ -505,6 +507,7 @@ const fullStack: readonly Priority[] = [
   { item: 'interview:chat-app' },
   { item: 'lesson:language-models' },
   { item: 'lesson:tool-use' },
+  { item: 'level:session-spread-first' },
   { item: 'lesson:mcp' },
 ];
 
