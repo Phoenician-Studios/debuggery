@@ -116,7 +116,7 @@
   "bestPractice": "In an LRU cache, every read and every write has to move the key to the newest end. With a Map, that means delete then set, and check with has, because a test of the value itself misses a stored undefined, 0 or empty string. Test the eviction order after a read, not only after writes.",
   "pattern": {
     "name": "LRU cache",
-    "definition": "A cache of limited size that removes the least recently used entry when it's full. This one didn't count a read as a use."
+    "definition": "A cache of limited size that evicts the least recently used entry when it's full. Reading an entry counts as using it."
   },
   "project": {
     "files": {
