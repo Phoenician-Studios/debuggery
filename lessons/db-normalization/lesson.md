@@ -51,7 +51,7 @@ In a good design, every other column depends on **the key, the whole key, and no
 
 You apply them in that order. If you move the day, the teacher and the phone to a table of courses, the design is in second normal form. The phone is still repeated for every course that Mr. Lund teaches, because it depends on the course only by way of the teacher, which is called a **transitive dependency**. For the third form, you move the phone to a table of teachers.
 
-There are stricter forms beyond these, starting with **Boyce-Codd normal form** (BCNF). In practice, when people call a design "normalized", they mean that it's in third normal form.
+There are stricter forms beyond these, starting with **Boyce-Codd normal form** (BCNF). In practice, when people call a design "normalized", they usually mean that it's in third normal form.
 
 ## The same data, split
 

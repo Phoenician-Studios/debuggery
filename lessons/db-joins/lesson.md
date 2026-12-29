@@ -1,6 +1,6 @@
 > A **join** combines rows of two tables into one result, matching them by a condition such as "the screening's `film_id` is the film's `id`".
 
-In a well-designed database, each fact is stored in one place. A film's title is in the `film` table, and a screening only refers to the film by its id. If the title has to be corrected, there's one row to change. In return, almost every useful question involves more than one table, so you'll write joins all the time.
+In a well-designed database, each fact is stored in one place. A film's title is in the `film` table, and a screening only refers to the film by its id, in a column that's called a **foreign key**. If the title has to be corrected, there's one row to change. In return, many useful questions involve more than one table, so you'll write joins all the time.
 
 A cinema wants a list of its screenings, with the title of the film, the hall and the number of tickets sold:
 
@@ -73,13 +73,13 @@ INSERT 3
 
 The second query is a pattern worth remembering. The left join keeps everything, and the condition then keeps only the rows whose screening is missing. This is called an **anti join**.
 
-These are all of the joins. In practice, you'll use the first two for nearly everything:
+These are the kinds of join. In practice, you'll use the first two far more than the others:
 
 | Join         | It keeps                                                        |
 | ------------ | --------------------------------------------------------------- |
 | `inner join` | Only pairs that match                                           |
 | `left join`  | Every row on the left, with or without a match                  |
-| `right join` | Every row on the right. Most people swap the tables instead     |
+| `right join` | Every row on the right. People often swap the tables instead    |
 | `full join`  | Every row of both                                               |
 | `cross join` | Every row on the left with every row on the right, no condition |
 

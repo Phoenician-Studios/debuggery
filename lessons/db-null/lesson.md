@@ -1,4 +1,4 @@
-> **`NULL`** marks a value that is missing or unknown. It's different from 0 and from an empty text, and if you compare anything with it, the result is neither true nor false, but `NULL`.
+> **`NULL`** marks a value that is missing or unknown. It's different from 0 and from an empty string, and if you compare anything with it, the result is neither true nor false, but `NULL`.
 
 Real data has gaps. A customer didn't give a phone number, a film hasn't been rated yet, a parcel hasn't arrived. `NULL` lets a table say so honestly, and it also causes some of the quietest bugs in SQL: the query runs, there's no error, and a few rows are missing from the result.
 
@@ -82,7 +82,7 @@ INSERT 2
 
 If a column always has a value, declare it `not null`. The database then refuses a row without one, and whoever reads the table knows what to expect.
 
-Where a value really can be missing, use `NULL`. Don't write 0, `-1` or an empty text in its place, because those look like real values and end up in an average. Aggregates such as `avg` and `sum` skip `NULL`, and only `count(*)` counts every row.
+Where a value really can be missing, use `NULL`. Don't write 0, `-1` or an empty string in its place, because those look like real values and end up in an average. Aggregates such as `avg` and `sum` skip `NULL`, and only `count(*)` counts every row.
 
 When you need a default as you read, write `coalesce(age_limit, 0)`. It returns the first of its arguments that isn't `NULL`.
 

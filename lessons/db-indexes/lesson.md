@@ -8,7 +8,7 @@ Without an index, a database finds a row the way you'd find a name in an unsorte
 
 `explain` shows how PostgreSQL plans to run a query. With `analyze`, it also runs the query and counts the rows. The other options in these examples hide the timings, which differ on every machine.
 
-This table holds 20,000 made-up readers of a library, and the query looks for one of them by email, first without an index and then with one. (`generate_series(1, 20000)` gives the numbers from 1 to 20,000, one on each row, and `||` joins text. `analyze reader` lets PostgreSQL collect statistics about the new table.)
+This table holds 20,000 made-up readers of a library, and the query looks for one of them by email, first without an index and then with one. (`generate_series(1, 20000)` gives the numbers from 1 to 20,000, one on each row, and `||` concatenates strings. `analyze reader` lets PostgreSQL collect statistics about the new table.)
 
 ```sql
 create table reader (id int primary key, email text, city text);
@@ -95,7 +95,7 @@ PostgreSQL has no clustered indexes in this sense. It keeps the rows in no parti
 - **It only helps when it's selective,** which means that it leaves a small share of the rows. For `where is_active = true`, when nearly every row is active, reading the whole table is quicker. PostgreSQL will do that and ignore your index.
 - **Creating one can stop your application.** The plain command blocks all writes to the table until it's finished. On a busy table, use `create index concurrently`.
 
-When you choose the columns, put the ones that you compare with `=` first, and the one that you use for a range or for sorting last. The database can then go to the matching entries and read them in order. If a query looks for one customer's orders by date, an index on `(customer_id, created_at)` fits. The other way round, it would have to go through the dates of every customer.
+When you choose the columns, put the ones that you compare with `=` first, and the one that you use for a range or for sorting last. The database can then go to the matching entries and read them in order. If a query looks for one customer's orders by date, an index on `(customer_id, created_at)` fits. The other way around, it would have to go through the dates of every customer.
 
 Then check with `explain` that the index is used, on a table with a realistic amount of data. The lesson on [query plans](/lessons/db-query-plans) shows how to read the answer.
 
@@ -108,7 +108,7 @@ Answer out loud before you open the points: **a query filters by `customer_id` a
 
 - One index on `(customer_id, created_at)`, with the column compared by `=` first.
 - The database goes to that customer's entries, and they're already sorted by date, so there's no sort step.
-- The other way round, it would have to walk through every customer's dates.
+- The other way around, it would have to walk through every customer's dates.
 - The cost is disk space and slower writes, because each insert and many updates have to change the index too.
 - Check with `explain` that it's used, on data the size of production's.
 

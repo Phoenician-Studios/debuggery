@@ -2,7 +2,7 @@
 
 Many questions compare a row with the rows around it. How much of the film's total did this screening sell? Which order was each customer's first? Did we sell more than yesterday? With `group by`, the individual rows are gone by the time you have the total. Without window functions, you'd have to join the table to a grouped version of itself.
 
-A cinema wants to see each screening next to the total of its film. The word `over` turns `sum` into a window function, and `partition by` says which rows belong together:
+A cinema wants to see each screening next to the total of its film. The word `over` makes `sum` a window function, and `partition by` says which rows belong together:
 
 ```sql
 create table screening (id int primary key, film text, hall text, sold int);
@@ -61,7 +61,7 @@ INSERT 5
  The Long Tide | Blue | 120
 ```
 
-You need the extra step, because window functions are worked out after `where`, so `where` can't use their result directly. The `id` at the end of the `order by` decides between two screenings that sold the same number.
+You need the extra step, because window functions are evaluated after `where`, so `where` can't use their result directly. The `id` at the end of the `order by` decides between two screenings that sold the same number.
 
 There are three functions that number rows, and they differ when two rows are equal. In this game, Ben and Cleo have the same score:
 
@@ -91,7 +91,7 @@ INSERT 4
 - `rank` gives equal rows the same number and then leaves a gap, as in sports: two second places, and no third.
 - `dense_rank` gives equal rows the same number and leaves no gap.
 
-When somebody asks for "the second highest score", ask what should happen if two players share first place. They usually mean `dense_rank`.
+When somebody asks for "the second highest score", ask what should happen if two players share first place. They often mean `dense_rank`.
 
 ## Compared with the row before
 
@@ -132,6 +132,6 @@ Answer out loud before you open the points: **what's the difference between a wi
 - `partition by` sets which rows are looked at together, and `order by` inside `over` sets their order.
 - Typical uses: the best rows of each group, running totals, and a comparison with the previous row.
 - `row_number`, `rank` and `dense_rank` differ in how they number equal rows.
-- They're worked out after `where`, so filtering on one takes a subquery or a CTE.
+- They're evaluated after `where`, so filtering on one takes a subquery or a CTE.
 
 </details>
