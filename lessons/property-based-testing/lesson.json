@@ -1,0 +1,19 @@
+{
+  "id": "property-based-testing",
+  "track": "debugging",
+  "order": 10,
+  "stage": "review-a-change",
+  "buildsOn": ["debug-regression-test", "ai-generated-code"],
+  "title": "Property-based testing",
+  "summary": "How to find the input that breaks the code when you can't think of one.",
+  "terms": [
+    "property-based testing",
+    "invariant",
+    "fuzzing",
+    "mutation testing",
+    "round trip",
+    "counterexample"
+  ],
+  "minutes": 8,
+  "concepts": ["testing", "code-review"]
+}
