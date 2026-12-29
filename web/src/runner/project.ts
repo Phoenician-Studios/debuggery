@@ -22,16 +22,31 @@ const comparedTableSchema = z.object({
   rowsLeft: z.number(),
 });
 
-/** The rows a query should have returned, and the ones it did. */
-const comparisonSchema = z.object({
-  expected: comparedTableSchema,
-  received: comparedTableSchema,
+/** Part of a printed value. */
+const pieceSchema = z.object({
+  text: z.string(),
+  /** Whether the other value has something else here, or nothing. */
+  differs: z.boolean(),
 });
+
+/** What a test expected, and what it got. */
+const comparisonSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('tables'),
+    expected: comparedTableSchema,
+    received: comparedTableSchema,
+  }),
+  z.object({
+    kind: z.literal('values'),
+    expected: z.array(pieceSchema),
+    received: z.array(pieceSchema),
+  }),
+]);
 
 export const testResultSchema = z.object({
   name: z.string(),
   passed: z.boolean(),
-  /** Why it failed. */
+  /** Why it failed, or what else there is to say about the comparison. */
   message: z.optional(z.string()),
   comparison: z.optional(comparisonSchema),
 });
@@ -53,6 +68,9 @@ export const runEventSchema = z.discriminatedUnion('kind', [
 export type TestResult = z.infer<typeof testResultSchema>;
 export type ComparedTable = z.infer<typeof comparedTableSchema>;
 export type Comparison = z.infer<typeof comparisonSchema>;
+export type TableComparison = Extract<Comparison, { kind: 'tables' }>;
+export type ValueComparison = Extract<Comparison, { kind: 'values' }>;
+export type Piece = z.infer<typeof pieceSchema>;
 export type Place = z.infer<typeof placeSchema>;
 export type RunEvent = z.infer<typeof runEventSchema>;
 

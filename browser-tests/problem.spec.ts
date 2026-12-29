@@ -1,10 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
-import { test } from './site.ts';
+import { expectNoAxeViolations, expectNoSidewaysScroll, test } from './site.ts';
 
 const problemId = 'mailing-batches';
 const solution = readFileSync(
   new URL(`../problems/${problemId}/solution.ts`, import.meta.url),
+  'utf8',
+);
+const mergedLists = readFileSync(
+  new URL('../problems/merge-settings/near-misses/merges-lists.ts', import.meta.url),
   'utf8',
 );
 
@@ -56,4 +60,18 @@ test('has the solution on the page only once it’s opened', async ({ page }) =>
   await expect(answer).toBeVisible();
   await page.keyboard.press('Enter');
   await expect(answer).toHaveCount(0);
+});
+
+test('marks what differs in a value, on a phone that’s 320 px wide', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/problems/merge-settings');
+  await page.getByRole('textbox', { name: 'Your code' }).press('ControlOrMeta+a');
+  await page.keyboard.insertText(mergedLists);
+  await page.getByRole('button', { name: 'Run the tests' }).click();
+  const marks = page.locator('.compared-values').first().locator('mark');
+  await expect(marks.first()).toBeVisible();
+  // The first item is right, and stays plain.
+  await expect(marks).toHaveText(["'italic'", "'link'"]);
+  await expectNoSidewaysScroll(page);
+  await expectNoAxeViolations(page);
 });

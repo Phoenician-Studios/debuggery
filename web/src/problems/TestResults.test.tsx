@@ -54,6 +54,7 @@ describe('TestResults', () => {
             name: 'counts rides',
             passed: false,
             comparison: {
+              kind: 'tables',
               expected: {
                 columns: ['name', 'rides'],
                 rows: [{ values: ['Harbor', '1'], differs: [false, true] }],
@@ -85,11 +86,47 @@ describe('TestResults', () => {
     const none = { columns: ['name'], rows: [], rowsLeft: 0 };
     render(
       <TestResults
-        tests={[{ name: 'a', passed: false, comparison: { expected: none, received: none } }]}
+        tests={[
+          {
+            name: 'a',
+            passed: false,
+            comparison: { kind: 'tables', expected: none, received: none },
+          },
+        ]}
         hints={{}}
       />,
     );
     expect(screen.getAllByRole('cell', { name: 'No rows' })).toHaveLength(2);
+  });
+
+  it('shows the values a test compared, with what differs marked', async () => {
+    const { container } = render(
+      <TestResults
+        tests={[
+          {
+            name: 'merges',
+            passed: false,
+            message: 'keeps the size',
+            comparison: {
+              kind: 'values',
+              expected: [
+                { text: '{ size: ', differs: false },
+                { text: '18', differs: true },
+                { text: ' }', differs: false },
+              ],
+              received: [{ text: '{}', differs: false }],
+            },
+          },
+        ]}
+        hints={{}}
+      />,
+    );
+    expect(screen.getByText('keeps the size')).toBeVisible();
+    const [expected, received] = screen.getAllByRole('definition');
+    expect(expected).toHaveTextContent('{ size: 18 }');
+    expect(received).toHaveTextContent('{}');
+    expect(screen.getAllByRole('mark').map((mark) => mark.textContent)).toEqual(['18']);
+    await expectNoAxeViolations(container);
   });
 
   it('has nothing to open in a test without a message', () => {

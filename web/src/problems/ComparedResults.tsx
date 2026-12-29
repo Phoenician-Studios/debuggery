@@ -1,11 +1,11 @@
 import { useId } from 'react';
-import type { ComparedTable, Comparison } from '../runner/project.ts';
+import type { ComparedTable, TableComparison } from '../runner/project.ts';
 
 /** The rows a query should have returned beside the ones it did, with the differences marked. */
 export function ComparedResults({
   comparison: { expected, received },
 }: {
-  comparison: Comparison;
+  comparison: TableComparison;
 }) {
   return (
     <div className="compared-results">

@@ -1,7 +1,7 @@
 import { describeError, placeOf } from './errorPlace.ts';
 import { formatLogLine } from './formatValue.ts';
 import { createModuleLoader } from './modules.ts';
-import { assert } from './node/assert.ts';
+import { assert, comparisonIn } from './node/assert.ts';
 import { createTestSuite } from './node/testSuite.ts';
 import type { Project, RunEvent } from './project.ts';
 import { ignoreStrayErrors, type StrayErrors } from './strayErrors.ts';
@@ -58,9 +58,12 @@ export async function execute(
     onStart: (name) => report({ kind: 'test-started', name }),
     onFinish: (test) => report({ kind: 'test-finished', test }),
     describeFailure: (error) => {
+      const comparison = comparisonIn(error);
+      if (comparison) return comparison;
       const place =
         error instanceof Error && error.name !== 'AssertionError' && placeOf(error, paths);
-      return place ? `${describeError(error)} (line ${place.line})` : describeError(error);
+      const message = describeError(error);
+      return { message: place ? `${message} (line ${place.line})` : message };
     },
   });
   report({ kind: 'finished' });

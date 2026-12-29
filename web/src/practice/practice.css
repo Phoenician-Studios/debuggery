@@ -441,19 +441,57 @@
   font-style: italic;
 }
 
+/* The values start at the same place, one above the other, so they can be read against each other. */
+.compared-values {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  font-family: var(--mono);
+  font-size: 0.875rem;
+  margin: 0.5rem 0 0.75rem;
+  background: var(--code-bg);
+}
+
+.compared-values > div {
+  display: grid;
+  gap: 0 0.75rem;
+  grid-template-columns: 5rem minmax(0, 1fr);
+  padding: 0.6rem 0.9rem;
+}
+
+.compared-values > div + div {
+  border-top: 1px solid var(--line);
+}
+
+.compared-values dt {
+  color: var(--ink-soft);
+}
+
+.compared-values dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@media (width < 30rem) {
+  .compared-values > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* The line under the value says it without the color. */
-.compared-results [data-differs='true'] .compared-results__value {
+.compared-results [data-differs='true'] .compared-results__value,
+.compared-values mark {
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.25em;
 }
 
-[data-kind='expected'] [data-differs='true'] {
+[data-kind='expected'] :is([data-differs='true'], mark) {
   background: var(--good-shade);
   color: var(--good);
 }
 
-[data-kind='received'] [data-differs='true'] {
+[data-kind='received'] :is([data-differs='true'], mark) {
   background: var(--bad-shade);
   color: var(--bad);
 }
