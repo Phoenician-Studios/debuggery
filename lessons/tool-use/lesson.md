@@ -62,7 +62,7 @@ Result: 9 PM and 11 PM
 Response: On January 15, the telescope is free at 9 PM and 11 PM.
 ```
 
-One question took two requests to the model. The second one contains the question, the tool call and the result, because a model [keeps nothing between requests](/lessons/language-models). A response can also ask for several calls at once, and then each of them needs a result.
+One question took two requests to the model. The second one contains the question, the tool call and the result, because a model [keeps nothing between requests](/lessons/language-models). A response can also ask for several calls at once. In a real API, each call has an id, and you send its result back with the same id, so that the model knows which result belongs to which call.
 
 The loop stops after five rounds. A model can ask for one tool after another without getting any closer to a response, and every round costs time and tokens, so the application has to set the limit.
 

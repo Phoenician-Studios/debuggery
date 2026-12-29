@@ -354,9 +354,15 @@
   }
 }
 
-/* The one that goes all the way across has room for its stages side by side. */
+/* One that goes all the way across has room for its stages side by side. */
 @media (min-width: 40rem) {
   .category[data-category='debugging'] .page-links li {
+    flex: 1 1 0;
+  }
+}
+
+@media (40rem <= width < 68rem) {
+  .category[data-category='ai-engineering'] .page-links li {
     flex: 1 1 0;
   }
 }

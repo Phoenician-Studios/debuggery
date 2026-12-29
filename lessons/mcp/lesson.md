@@ -66,26 +66,10 @@ const request: ToolsCall = {
     },
   },
 };
-console.log('Request:', JSON.stringify(request, null, 2));
 console.log('Response:', JSON.stringify(callTool(request), null, 2));
 ```
 
 ```output
-Request: {
-  "jsonrpc": "2.0",
-  "id": 2,
-  "method": "tools/call",
-  "params": {
-    "name": "find_free_hours",
-    "arguments": {
-      "night": "2027-01-15"
-    },
-    "_meta": {
-      "io.modelcontextprotocol/protocolVersion": "2026-07-28",
-      "io.modelcontextprotocol/clientCapabilities": {}
-    }
-  }
-}
 Response: {
   "jsonrpc": "2.0",
   "id": 2,
@@ -124,7 +108,7 @@ A server can be a small program on the user's computer or a service on the web. 
 | How it knows the user | Credentials from the environment             | Usually an access token from [OAuth](/lessons/oauth) |
 | What it's good for    | Files and programs on that computer          | A service that many people use                       |
 
-The observatory needs the second one, because the reservations are in its own database.
+The observatory needs the second one, because the reservations are in its own database. Over HTTP, the revision, the method and the name of the tool also have to be in the request's headers, and a server rejects a request whose headers and body don't match.
 
 With stdio, a server's standard output belongs to the protocol, and nothing except messages may be written to it. In Node.js, `console.log` writes to standard output, so a single line that you added for debugging can break the connection. Write logs to standard error instead, with `console.error`.
 
@@ -197,7 +181,9 @@ MCP settles how the messages look. It can't tell whether the tool behind them is
 
 **If you write a server,** treat every call as a request from a stranger. Validate the arguments, check whether this user may do this, and limit how many calls they can make. A server on the web must only accept access tokens that were issued for it, and must never pass one on to another service. Otherwise a token for something else would open yours as well.
 
-**If you add a server to your application,** you're running somebody else's code or sending your data to it. A local server can do whatever your own account on that computer can do. Even the description of a tool is text that the model reads, so a dishonest server can use it for [prompt injection](/lessons/tool-use). Only add servers that you trust. A host has to get the user's consent before it calls a tool, and it should show the arguments for anything sensitive.
+**If you add servers to your application,** you're running somebody else's code or sending your data to it. A local server can do whatever your own account on that computer can do. Only add servers that you trust, and give them read-only access unless they need more. A host has to get the user's consent before it calls a tool, and it should show the arguments for anything sensitive. If the description of a tool changes after the user has agreed to it, ask again, because it may do something else now.
+
+Servers in the same application can also affect each other. The description of a tool and the result of a call are both text that the model reads, so either can contain a [prompt injection](/lessons/tool-use). A forum post that one server finds can tell the model to get the member list from a second server and send it away with a third. The danger is greatest when one assistant can read private data, read text from strangers and send something out. If it needs all three, have the user confirm whatever is about to be sent.
 
 ## When you don't need it
 
@@ -218,7 +204,7 @@ Answer out loud before you open the points: **what problem does MCP solve, and w
 - The host is the AI application, and it has one client for each server. A server offers tools, resources and prompts.
 - The model doesn't speak MCP. The host describes the tools to it, and sends its tool calls to the server.
 - Messages are JSON-RPC, over standard input and output for a local server or over HTTP for a remote one. Since revision 2026-07-28, every request stands on its own.
-- The protocol doesn't make a tool safe. The server validates the input and checks permissions and tokens. The host asks the user, and only trusted servers should be added.
+- The protocol doesn't make a tool safe. The server validates the input and checks permissions and tokens. The host gets the user's consent, and treats descriptions and results as text that could contain a prompt injection.
 - For tools that only your own application uses, a function call is simpler.
 
 </details>

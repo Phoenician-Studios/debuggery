@@ -102,6 +102,8 @@ What to do about it depends on what the conversation is for:
 - **Keep the facts that matter somewhere else.** If the application saves that a member needs the elevator, it can send that with every request, however long the conversation gets.
 - **Search for what's needed.** When the source is a manual or years of messages, find the few passages that belong to the question and send only those. This is called **retrieval-augmented generation (RAG)**.
 
+Remember that everything in a request leaves your application, and usually goes to another company. Send only what the task needs, and ask for consent before you save or send something as personal as the wheelchair. Find out how long the provider keeps your requests, and whether it trains models on them.
+
 A model with a larger context window moves the limit, but you still pay for everything you send. Models also tend to get less accurate as the input grows, so a short request with the right facts usually works better than a long one with everything.
 
 ## Well written and wrong
@@ -151,7 +153,7 @@ Even when the text is fine, there's a request behind it that needs the same care
 
 The third one is easy to miss, because the HTTP status is a normal 200. A response that was cut off has to be treated as incomplete, above all when your code is going to parse it.
 
-The last one comes from how models work. They usually choose among several likely tokens instead of always taking the most likely one. In your own tests, [replace the model with a fake](/lessons/testing-fakes) and check what your code does with a good response, a wrong one and none at all. How good the real model's responses are is a separate question. You answer it by running many typical requests and measuring how often the result is acceptable, which is called an **evaluation**, or eval.
+The last one comes from how models work. They usually choose among several likely tokens instead of always taking the most likely one. Many APIs have a setting for this, called **temperature**. A low temperature makes the responses more alike, but it doesn't promise the same one every time, and some models don't accept the setting at all. In your own tests, [replace the model with a fake](/lessons/testing-fakes) and check what your code does with a good response, a wrong one and none at all. How good the real model's responses are is a separate question. You answer it by running many typical requests and measuring how often the result is acceptable, which is called an **evaluation**, or eval.
 
 **Try it:** in the second example, find the smallest limit that keeps the message about the wheelchair. Then change `newestThatFit` so that the first message always stays, whatever the limit is.
 
