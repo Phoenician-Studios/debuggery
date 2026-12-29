@@ -46,7 +46,7 @@ There are three situations, and each has its own loop:
 - **You need to count, or you need the index of an item.** Indexes start at 0, so the last one is one less than the length. Running one time too many or too few is known as an **off-by-one error**.
 - **You can't know beforehand how often it will run.** Repeat while a condition holds. Something inside the loop has to bring the end closer, or it never stops.
 
-This program goes through a list of trees in the first two ways. The third loop works out how many days a stock of 20 lasts, if 6 are used every day:
+This program goes through a list of trees in the first two ways. The third loop calculates how many days a stock of 20 lasts, if 6 are used every day:
 
 ```in-language
 loops
