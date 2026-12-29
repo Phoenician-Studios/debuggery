@@ -1,7 +1,7 @@
 {
   "id": "db-deadlocks",
   "track": "databases",
-  "order": 22,
+  "order": 24,
   "stage": "two-people-at-once",
   "buildsOn": ["db-lost-updates"],
   "title": "Deadlocks",
