@@ -43,7 +43,8 @@ async function inTransaction(work: (client: pg.PoolClient) => Promise<void>): Pr
     await work(client);
     await client.query('commit');
   } catch (error) {
-    await client.query('rollback');
+    // If the connection is gone, this fails too. The first error is the one to report.
+    await client.query('rollback').catch(() => {});
     throw error;
   } finally {
     client.release();
@@ -91,9 +92,18 @@ void inTransaction(DataSource pool, Work work) throws SQLException {
       work.run(connection);
       connection.commit();
     } catch (Exception e) {
-      connection.rollback();
+      rollBack(connection, e);
       throw e;
     }
+  }
+}
+
+void rollBack(Connection connection, Exception reason) {
+  try {
+    connection.rollback();
+  } catch (SQLException e) {
+    // The connection is gone. The first error is the one to report.
+    reason.addSuppressed(e);
   }
 }
 
@@ -176,15 +186,15 @@ Compare the three versions. Each of them has the same parts:
 - **One connection for the whole transaction.** It's borrowed at the start and given back at the end. In TypeScript, that means `client.query`, because `pool.query` may send each statement on a different connection.
 - **A commit as the last step,** after everything else has worked.
 - **A rollback for every error,** and not only for errors from the database. If the code itself has a bug after the first statement, half of the work mustn't stay either.
-- **The error goes on to the caller,** who knows what to tell the guest. A **SQLSTATE** is a code with five characters that says what kind of error it is, and it's safer to compare than the text of the message. `23514` is a violated `check`.
+- **The error goes on to the caller,** who knows what to tell the guest. If the connection is gone, the rollback fails as well, and the first error is still the one that explains what happened. A **SQLSTATE** is a code with five characters that says what kind of error it is, and it's safer to compare than the text of the message. `23514` is a violated `check`.
 
 Write that part once, and call it from everywhere. In Python, `psycopg` already has it: the `with` block commits at the end, and rolls back if an error leaves it. In Spring, it's [`@Transactional`](/lessons/spring-transactions), or a `TransactionTemplate` for a part of a method.
 
 ## Don't catch the error inside
 
-It's tempting to handle an error right where it happens, write it to the log and go on. Inside a transaction, that goes wrong silently. After an error, PostgreSQL only accepts the end of the transaction, and it turns the `commit` into a rollback. None of the three drivers reports that as an error, so your code goes on as if everything had been saved.
+It's tempting to handle an error right where it happens, write it to the log and go on. Inside a transaction, that goes wrong silently. After an error, PostgreSQL only accepts the end of the transaction, and it turns the `commit` into a rollback. None of the three drivers reports that as an error, so your code goes on as if everything had been saved. In MySQL, it goes wrong the other way: the `commit` saves everything except the statement that failed.
 
-Let the error leave the function, and catch it around the whole transaction, as the example does.
+Let the error leave the function, and catch it around the whole transaction, as the example does. If you expect an error, such as a row that's already there, avoid it in the SQL with `on conflict do nothing`, or set a `savepoint` before the statement and go back to it.
 
 ## Try again when the database says so
 
@@ -213,7 +223,7 @@ INSERT 2
  2
 ```
 
-At the level `serializable`, the database notices. In this program, Ben comes through the other door just after the count for Ana, and before she's in:
+At the level `serializable`, the database notices. In this program, Ben comes through the other door just after the count for Ana, and before she's in. That call to `letIn` borrows a connection of its own, as a second server would, so it's a separate transaction:
 
 ```ts
 import { setTimeout } from 'node:timers/promises';
@@ -236,7 +246,7 @@ async function inTransaction<Result>(
       await client.query('commit');
       return result;
     } catch (error) {
-      await client.query('rollback');
+      await client.query('rollback').catch(() => {});
       if (tries === maxTries || !canTryAgain(error)) throw error;
     } finally {
       client.release();
@@ -300,13 +310,22 @@ boolean canTryAgain(SQLException e) {
         connection.commit();
         return result;
       } catch (Exception e) {
-        connection.rollback();
+        rollBack(connection, e);
         throw e;
       }
     } catch (SQLException e) {
       if (tries == MAX_TRIES || !canTryAgain(e)) throw e;
     }
     Thread.sleep(ThreadLocalRandom.current().nextInt(100 * tries));
+  }
+}
+
+void rollBack(Connection connection, Exception reason) {
+  try {
+    connection.rollback();
+  } catch (SQLException e) {
+    // The connection is gone. The first error is the one to report.
+    reason.addSuppressed(e);
   }
 }
 
@@ -418,13 +437,19 @@ The other parts matter as well:
 - **After a short, random pause,** so that the same two don't meet again.
 - **At `serializable` everywhere.** The database only compares transactions that use this level. If the other door used the default, nobody would have noticed Ben.
 
+The doors could also wait for each other. If the sauna has a row in a table, every transaction can lock that row before it counts, as in [Lost updates](/lessons/db-lost-updates). That's often simpler when all of them compete for the same thing anyway.
+
 You need the loop for `serializable` and `repeatable read`, and for transactions that can get into a deadlock. `@Transactional` and `psycopg` don't try again unless you add it.
 
 ## What a second try repeats
 
 A rollback only undoes what happened in the database. If the function also sends an email or charges a card, the second try does it again, so call other services after the commit. When both have to happen, use an [outbox](/lessons/system-two-systems).
 
-There's one more case to know about. If the connection drops during the commit, your code gets an error, but the commit may have worked and only the answer was lost. You can't tell from the error. Before you try again, check whether the row is there, or give each request an id that the database accepts only once, which is called an [idempotency key](/lessons/system-idempotency).
+## When the connection drops
+
+If the connection is lost during the commit, your code gets an error, but the commit may have worked and only the answer didn't arrive. You can't tell from the error. Before you try again, check whether the row is there, or give each request an id that the database accepts only once, which is called an [idempotency key](/lessons/system-idempotency).
+
+In TypeScript, a lost connection can also end the whole process. `pg` reports it as an `error` event, and Node stops a program when nobody listens to one. `pool.on('error', log)` covers the connections that wait in the pool, and `pool.on('connect', (client) => client.on('error', log))` the ones that are in use.
 
 ## Explain it
 
