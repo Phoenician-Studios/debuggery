@@ -19,7 +19,7 @@
     {
       "file": "src/assistant.ts",
       "line": "const response = await callModel({ instructions, messages, tools });",
-      "reply": "The model asked for the wrong customer here, and it will again. It can only ask, though. Which code decides what it gets?"
+      "reply": "The model asked for the wrong customer here, and it can do so again. But it can only ask. Which code decides what it gets?"
     },
     {
       "file": "src/tools.ts",
@@ -58,10 +58,10 @@
       "correct": false
     }
   ],
-  "explanation": "The code does add the customer from the session, and then lets the model replace it. When an object literal sets the same property twice, the last value wins, and ...call.input comes last.\n\nThe first recorded value shows the model sending customer 88, because the question mentioned that number. The second shows customer 51 signed in, and the tool working for 88.\n\nThe instructions already said to keep other customers' information private. One more sentence makes the mistake less likely, but it can't rule it out.\n\nA schema tells the model what to send. Some providers can enforce it if you ask them to, but this application doesn't, and it never checks the input itself. A model that reads \"customer 88\" can still send the number, and the spread still lets it win. Looking the number up doesn't help either, because 88 is a real customer.",
+  "explanation": "The code does add the customer from the session, and then lets the model replace it. When an object literal sets the same property twice, the last value wins, and ...call.input comes last.\n\nThe first recorded value shows the model sending customer 88, because the question mentioned that number. The second shows customer 51 signed in, and the tool working for 88.\n\nThe instructions already said to keep other customers' information private. One more sentence makes the mistake less likely, but it can't rule it out.\n\nWithout the customer number in the schema, the front desk's assistant would stop working, because it uses the same tools. On the website the mistake would be less likely, but not ruled out. Some providers can enforce a schema if you ask them to, and this application doesn't, so a model that reads \"customer 88\" can still send the number.\n\nChecking that the number exists doesn't help either, because 88 is a real customer.",
   "pattern": {
     "name": "Authorization bypass through user-controlled key",
-    "definition": "Somebody gets access to another person's data by changing the value that says whose data it is. It's CWE-639 in the Common Weakness Enumeration."
+    "definition": "Somebody gets access to another person's data by changing the value that says whose data it is. It's CWE-639 in the Common Weakness Enumeration, and also known as an insecure direct object reference (IDOR)."
   },
-  "bestPractice": "Better still, keep the two apart. If a tool gets the session as an argument of its own, as in run(input, session), nothing in the input can replace it, whatever order somebody writes next year.\n\nTreat the input of a tool call like a request from a browser: check its shape, and check the permission in code. Test that with a stand-in for the model that sends the worst input you can think of, because the real model may behave well every time you try it.\n\nOWASP calls it excessive agency when a model can do more harm than it should. One of its recommendations is that a tool acts with the rights of the person it's working for."
+  "bestPractice": "Better still, keep the two apart. If a tool gets the session as an argument of its own, as in run(input, session), nothing in the input can replace it, whatever order the properties are in.\n\nTreat the input of a tool call like a request from a browser: check its shape, and check the permission in code. Test that with a stand-in for the model that sends the worst input you can think of, because the real model may behave well every time you try it.\n\nOWASP calls it excessive agency when an application lets unexpected or manipulated output from a model do damage. One of its recommendations is to run a tool with the rights of the user it's working for."
 }
