@@ -35,7 +35,7 @@ export async function respondTo(
   callModel: CallModel,
 ): Promise<string> {
   const messages: Message[] = [{ role: 'user', content: question }];
-  for (let round = 1; round <= 5; round += 1) {
+  for (let iteration = 1; iteration <= 5; iteration += 1) {
     const response = await callModel({ instructions, messages, tools });
     if (typeof response === 'string') return response;
     const result = runTool(response, session, units);
