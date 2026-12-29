@@ -21,7 +21,7 @@ public class ShopController {
     return prices.priceInCents(sku);
   }
 
-  /** Answers with the total in cents. */
+  /** Responds with the total in cents. */
   @PostMapping("/orders")
   public int order(@RequestParam String sku, @RequestParam int quantity) {
     Product product = catalog.find(sku);

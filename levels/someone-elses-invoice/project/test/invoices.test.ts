@@ -8,7 +8,7 @@ const invoices: Invoice[] = [
 ];
 
 test("changing the number in the link doesn't open another company's invoice", () => {
-  const answer = showInvoice(
+  const response = showInvoice(
     {
       session: { userId: 'theo', accountId: 'bike-shop' },
       params: { number: '2040' },
@@ -17,5 +17,5 @@ test("changing the number in the link doesn't open another company's invoice", (
     invoices,
   );
 
-  assert.notEqual(answer.status, 200);
+  assert.notEqual(response.status, 200);
 });

@@ -107,7 +107,7 @@
   "bestPractice": "When several requests for the same thing can be in flight, only apply a response if it's still the latest one: check it against the newest query or a request id, or cancel the old request with an AbortController. Debounce on top of that if you want fewer requests.",
   "pattern": {
     "name": "Race condition",
-    "definition": "The result can depend on the order in which overlapping operations finish."
+    "definition": "The result depends on the timing or order of operations that overlap, which the code doesn't control."
   },
   "project": {
     "files": {

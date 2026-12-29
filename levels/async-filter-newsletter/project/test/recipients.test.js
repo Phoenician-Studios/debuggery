@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { newsletterRecipients } from '../src/recipients.js';
 
-/** A fake mailing service that answers after a short delay, like a real API. */
+/** A fake mailing service that responds after a short delay, like a real API. */
 function mailingService(subscribedIds) {
   return (customerId) =>
     new Promise((resolve) => setTimeout(() => resolve(subscribedIds.includes(customerId)), 5));
