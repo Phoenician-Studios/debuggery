@@ -41,7 +41,7 @@ export const sorting: Walkthrough = {
   title: 'Merge sort with four numbers',
   steps: [
     {
-      says: 'We want these four numbers in order. The empty row is where the answer goes.',
+      says: 'We want these four numbers in order. The empty row is where the result goes.',
       scene: sceneAt({ left: [9, 4], right: [7, 2], isSplit: false }),
     },
     {
