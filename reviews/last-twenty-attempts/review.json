@@ -1,0 +1,85 @@
+{
+  "id": "last-twenty-attempts",
+  "title": "Keep a climber's last 20 attempts",
+  "stack": "TypeScript",
+  "language": "typescript",
+  "difficulty": "medium",
+  "concepts": ["code-review"],
+  "minutes": 10,
+  "summary": "Climbers can see whether they're getting further on a route than last time.",
+  "author": "Mirko",
+  "project": "An app for a climbing gym. It has a page for each route, and a route stays on the wall for about three months. A language model wrote this change for a real project. We made it shorter and gave it another story.",
+  "description": {
+    "intro": "Climbers want to know whether they're getting anywhere on a route. This keeps their attempts, and shows the latest beside an earlier one. Our coding assistant wrote it from the ticket. I've read it and tried it with a few attempts.",
+    "points": [
+      "The log keeps 20 attempts and drops the oldest, so it stays small on a phone.",
+      "The attempt that reached the top is never dropped, because the route counts as climbed for as long as it's in the log.",
+      "An attempt keeps its number when older ones are dropped.",
+      "Climbers can pick the attempt to compare with. Until they do, it's the one before."
+    ]
+  },
+  "takeaway": "When one author writes the code, the comment and the tests, all three rest on the same assumptions. That goes for a model as well. Here the assumption was that a climber reaches the top once, so nothing in the change disagreed with it. Compare the code with each promise in the description instead, and ask when the promise could break: with an empty list, with a full one, and when every item is alike.",
+  "lessons": ["code-review", "testing"],
+  "points": [
+    {
+      "id": "every-top-is-kept",
+      "kind": "correctness",
+      "severity": "blocking",
+      "title": "After 20 climbs to the top, new attempts disappear",
+      "lines": [
+        {
+          "file": "src/attemptLog.ts",
+          "code": "const oldest = attempts.find((attempt) => !attempt.reachedTop);"
+        },
+        {
+          "file": "src/attemptLog.ts",
+          "code": "return attempts.filter((attempt) => attempt !== oldest);"
+        },
+        {
+          "file": "src/attemptLog.ts",
+          "code": "/** Drops the oldest attempts, but never the one that reached the top. */"
+        },
+        {
+          "file": "src/attemptLog.ts",
+          "code": "function withinLimit(attempts: readonly Attempt[]): readonly Attempt[] {"
+        },
+        {
+          "file": "src/attemptLog.ts",
+          "code": "return { ...log, attempts: withinLimit([...log.attempts, attempt]) };"
+        }
+      ],
+      "anywhereIn": "test/attemptLog.test.ts",
+      "comment": "This keeps every attempt that reached the top, not only one. If somebody warms up on this route, the log can fill with 20 of those. Their next fall is then the only attempt that didn't reach the top, so it's dropped right after it's added. If they reach the top again, nothing is dropped, and the log grows past 20. Could we keep only the first one that reached the top? A test with 20 climbs to the top would cover it.",
+      "explanation": "The description and the comment both say \"the attempt that reached the top\", as if there could be only one. The code keeps all of them. With one, both come to the same thing, and that's the only case the pull request tests.\n\nThe model made this mistake itself, and another reviewer noticed it before the change was merged. The names are clear, the comments give reasons, and each rule has a test. None of that tells you whether the code is correct.\n\nAn input at the limit of what the code handles is called an edge case. For a list with a limit, try an empty one, a full one, and one where every item is alike.",
+      "failingTest": "somebody who has reached the top 20 times still sees their next attempt"
+    }
+  ],
+  "decoys": [
+    {
+      "id": "number-from-the-last",
+      "lines": [
+        {
+          "file": "src/attemptLog.ts",
+          "code": "const attempt = { ...action.attempt, number: (log.attempts.at(-1)?.number ?? 0) + 1 };"
+        }
+      ],
+      "reply": "The length of the list plus one would be simpler, and it would be wrong. Once older attempts are dropped, the length stays at 20 and every new attempt would be number 21. Counting on from the last one works, and an empty list starts at 1.",
+      "passingTest": "numbers go on after older attempts are dropped"
+    },
+    {
+      "id": "picked-and-dropped",
+      "lines": [
+        {
+          "file": "src/attemptLog.ts",
+          "code": "return earlier.find(({ number }) => number === comparedWith) ?? earlier.at(-1);"
+        },
+        {
+          "file": "src/attemptLog.ts",
+          "code": "return { ...log, comparedWith: action.with };"
+        }
+      ],
+      "reply": "The attempt that somebody picked can be dropped later, so it's right to ask what happens then. The search finds nothing, and the part after ?? falls back to the attempt before, which is what the page shows until somebody picks one.",
+      "passingTest": "an attempt that was picked and then dropped gives way to the one before"
+    }
+  ]
+}

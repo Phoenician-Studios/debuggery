@@ -1,0 +1,296 @@
+{
+  "id": "last-twenty-attempts",
+  "title": "Keep a climber's last 20 attempts",
+  "stack": "TypeScript",
+  "difficulty": "medium",
+  "concepts": [
+    "code-review"
+  ],
+  "minutes": 10,
+  "summary": "Climbers can see whether they're getting further on a route than last time.",
+  "author": "Mirko",
+  "project": "An app for a climbing gym. It has a page for each route, and a route stays on the wall for about three months. A language model wrote this change for a real project. We made it shorter and gave it another story.",
+  "description": {
+    "intro": "Climbers want to know whether they're getting anywhere on a route. This keeps their attempts, and shows the latest beside an earlier one. Our coding assistant wrote it from the ticket. I've read it and tried it with a few attempts.",
+    "points": [
+      "The log keeps 20 attempts and drops the oldest, so it stays small on a phone.",
+      "The attempt that reached the top is never dropped, because the route counts as climbed for as long as it's in the log.",
+      "An attempt keeps its number when older ones are dropped.",
+      "Climbers can pick the attempt to compare with. Until they do, it's the one before."
+    ]
+  },
+  "takeaway": "When one author writes the code, the comment and the tests, all three rest on the same assumptions. That goes for a model as well. Here the assumption was that a climber reaches the top once, so nothing in the change disagreed with it. Compare the code with each promise in the description instead, and ask when the promise could break: with an empty list, with a full one, and when every item is alike.",
+  "lessons": [
+    "code-review",
+    "testing"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "src/attemptLog.ts",
+      "lines": [
+        "+export interface Attempt {",
+        "+  /** Counts from 1, and stays the same when older attempts are dropped. */",
+        "+  number: number;",
+        "+  day: string;",
+        "+  /** How many holds they got to. */",
+        "+  holds: number;",
+        "+  reachedTop: boolean;",
+        "+}",
+        "+",
+        "+/** What a climber has tried on one route. */",
+        "+export interface AttemptLog {",
+        "+  /** The newest attempt is last. */",
+        "+  attempts: readonly Attempt[];",
+        "+  /** The number of the attempt to compare with. Null compares with the one before. */",
+        "+  comparedWith: number | null;",
+        "+}",
+        "+",
+        "+export type LogAction =",
+        "+  { type: 'add'; attempt: Omit<Attempt, 'number'> } | { type: 'compare'; with: number };",
+        "+",
+        "+export const newLog: AttemptLog = { attempts: [], comparedWith: null };",
+        "+",
+        "+/** Enough to look back on, without a list that never ends. */",
+        "+export const mostAttempts = 20;",
+        "+",
+        "+export function update(log: AttemptLog, action: LogAction): AttemptLog {",
+        "+  switch (action.type) {",
+        "+    case 'add': {",
+        "+      const attempt = { ...action.attempt, number: (log.attempts.at(-1)?.number ?? 0) + 1 };",
+        "+      return { ...log, attempts: withinLimit([...log.attempts, attempt]) };",
+        "+    }",
+        "+    case 'compare':",
+        "+      return { ...log, comparedWith: action.with };",
+        "+  }",
+        "+}",
+        "+",
+        "+/** Drops the oldest attempts, but never the one that reached the top. */",
+        "+function withinLimit(attempts: readonly Attempt[]): readonly Attempt[] {",
+        "+  if (attempts.length <= mostAttempts) return attempts;",
+        "+  const oldest = attempts.find((attempt) => !attempt.reachedTop);",
+        "+  return attempts.filter((attempt) => attempt !== oldest);",
+        "+}",
+        "+",
+        "+export function isClimbed({ attempts }: AttemptLog): boolean {",
+        "+  return attempts.some(({ reachedTop }) => reachedTop);",
+        "+}",
+        "+",
+        "+/** The attempt shown beside the latest: the one the climber picked, or else the one before. */",
+        "+export function comparedAttempt({ attempts, comparedWith }: AttemptLog): Attempt | undefined {",
+        "+  const earlier = attempts.slice(0, -1);",
+        "+  return earlier.find(({ number }) => number === comparedWith) ?? earlier.at(-1);",
+        "+}"
+      ]
+    },
+    {
+      "path": "src/attemptPage.ts",
+      "lines": [
+        "+import { comparedAttempt, isClimbed, type Attempt, type AttemptLog } from './attemptLog.ts';",
+        "+import { routeLine, type Route } from './route.ts';",
+        "+",
+        "+/** The page of a route: how it's going, the latest attempt, and the one beside it. */",
+        "+export function attemptPage(route: Route, log: AttemptLog): string[] {",
+        "+  const latest = log.attempts.at(-1);",
+        "+  const compared = comparedAttempt(log);",
+        "+  return [",
+        "+    `${routeLine(route)}${isClimbed(log) ? ', climbed' : ''}`,",
+        "+    ...(latest ? [`Latest: ${attemptLine(latest)}`] : ['No attempts yet']),",
+        "+    ...(compared ? [`Compared with: ${attemptLine(compared)}`] : []),",
+        "+  ];",
+        "+}",
+        "+",
+        "+function attemptLine({ number, day, holds, reachedTop }: Attempt): string {",
+        "+  return `#${number}, ${day}, ${reachedTop ? 'the top' : `hold ${holds}`}`;",
+        "+}"
+      ]
+    },
+    {
+      "path": "test/attemptLog.test.ts",
+      "lines": [
+        "+import assert from 'node:assert/strict';",
+        "+import { describe, test } from 'node:test';",
+        "+import {",
+        "+  comparedAttempt,",
+        "+  isClimbed,",
+        "+  mostAttempts,",
+        "+  newLog,",
+        "+  update,",
+        "+  type AttemptLog,",
+        "+} from '../src/attemptLog.ts';",
+        "+",
+        "+function after(log: AttemptLog, reachedTop: boolean): AttemptLog {",
+        "+  const attempt = { day: 'June 3', holds: reachedTop ? 14 : 9, reachedTop };",
+        "+  return update(log, { type: 'add', attempt });",
+        "+}",
+        "+",
+        "+test('a route is climbed by reaching the top, and stays climbed', () => {",
+        "+  assert.equal(isClimbed(after(newLog, false)), false);",
+        "+  const climbed = after(newLog, true);",
+        "+  assert.equal(isClimbed(climbed), true);",
+        "+  assert.equal(isClimbed(after(climbed, false)), true);",
+        "+});",
+        "+",
+        "+describe('comparing attempts', () => {",
+        "+  test('has nothing to compare a first attempt with', () => {",
+        "+    assert.equal(comparedAttempt(newLog), undefined);",
+        "+    assert.equal(comparedAttempt(after(newLog, true)), undefined);",
+        "+  });",
+        "+",
+        "+  test('compares with the attempt before, until the climber picks another', () => {",
+        "+    let log = newLog;",
+        "+    for (let i = 0; i < 3; i++) log = after(log, false);",
+        "+    assert.equal(comparedAttempt(log)?.number, 2);",
+        "+    log = update(log, { type: 'compare', with: 1 });",
+        "+    assert.equal(comparedAttempt(log)?.number, 1);",
+        "+    assert.equal(comparedAttempt(after(log, false))?.number, 1);",
+        "+  });",
+        "+});",
+        "+",
+        "+describe('a long list of attempts', () => {",
+        "+  test('drops the oldest and keeps the numbers', () => {",
+        "+    let log = newLog;",
+        "+    for (let i = 0; i < mostAttempts + 2; i++) log = after(log, false);",
+        "+    assert.equal(log.attempts.length, mostAttempts);",
+        "+    assert.equal(log.attempts[0]?.number, 3);",
+        "+    assert.equal(log.attempts.at(-1)?.number, mostAttempts + 2);",
+        "+  });",
+        "+",
+        "+  test('never drops the attempt that reached the top', () => {",
+        "+    let log = after(newLog, true);",
+        "+    for (let i = 0; i < mostAttempts + 2; i++) log = after(log, false);",
+        "+    assert.equal(log.attempts.length, mostAttempts);",
+        "+    assert.equal(isClimbed(log), true);",
+        "+  });",
+        "+});"
+      ]
+    },
+    {
+      "path": "test/attemptPage.test.ts",
+      "lines": [
+        "+import assert from 'node:assert/strict';",
+        "+import { test } from 'node:test';",
+        "+import { newLog, update } from '../src/attemptLog.ts';",
+        "+import { attemptPage } from '../src/attemptPage.ts';",
+        "+",
+        "+const route = { name: 'Blue Whale', holds: 14 };",
+        "+",
+        "+test('shows the latest attempt beside the one before', () => {",
+        "+  assert.deepEqual(attemptPage(route, newLog), ['Blue Whale, 14 holds', 'No attempts yet']);",
+        "+",
+        "+  const first = { day: 'June 3', holds: 9, reachedTop: false };",
+        "+  const second = { day: 'June 5', holds: 14, reachedTop: true };",
+        "+  const log = [first, second].reduce(",
+        "+    (before, attempt) => update(before, { type: 'add', attempt }),",
+        "+    newLog,",
+        "+  );",
+        "+  assert.deepEqual(attemptPage(route, log), [",
+        "+    'Blue Whale, 14 holds, climbed',",
+        "+    'Latest: #2, June 5, the top',",
+        "+    'Compared with: #1, June 3, hold 9',",
+        "+  ]);",
+        "+});"
+      ]
+    }
+  ],
+  "points": [
+    {
+      "id": "every-top-is-kept",
+      "kind": "correctness",
+      "severity": "blocking",
+      "title": "After 20 climbs to the top, new attempts disappear",
+      "comment": "This keeps every attempt that reached the top, not only one. If somebody warms up on this route, the log can fill with 20 of those. Their next fall is then the only attempt that didn't reach the top, so it's dropped right after it's added. If they reach the top again, nothing is dropped, and the log grows past 20. Could we keep only the first one that reached the top? A test with 20 climbs to the top would cover it.",
+      "explanation": "The description and the comment both say \"the attempt that reached the top\", as if there could be only one. The code keeps all of them. With one, both come to the same thing, and that's the only case the pull request tests.\n\nThe model made this mistake itself, and another reviewer noticed it before the change was merged. The names are clear, the comments give reasons, and each rule has a test. None of that tells you whether the code is correct.\n\nAn input at the limit of what the code handles is called an edge case. For a list with a limit, try an empty one, a full one, and one where every item is alike.",
+      "lines": [
+        {
+          "file": "src/attemptLog.ts",
+          "line": 40
+        },
+        {
+          "file": "src/attemptLog.ts",
+          "line": 41
+        },
+        {
+          "file": "src/attemptLog.ts",
+          "line": 37
+        },
+        {
+          "file": "src/attemptLog.ts",
+          "line": 38
+        },
+        {
+          "file": "src/attemptLog.ts",
+          "line": 30
+        }
+      ],
+      "anywhereIn": "test/attemptLog.test.ts",
+      "failingTest": "somebody who has reached the top 20 times still sees their next attempt"
+    }
+  ],
+  "decoys": [
+    {
+      "id": "number-from-the-last",
+      "lines": [
+        {
+          "file": "src/attemptLog.ts",
+          "line": 29
+        }
+      ],
+      "reply": "The length of the list plus one would be simpler, and it would be wrong. Once older attempts are dropped, the length stays at 20 and every new attempt would be number 21. Counting on from the last one works, and an empty list starts at 1."
+    },
+    {
+      "id": "picked-and-dropped",
+      "lines": [
+        {
+          "file": "src/attemptLog.ts",
+          "line": 51
+        },
+        {
+          "file": "src/attemptLog.ts",
+          "line": 33
+        }
+      ],
+      "reply": "The attempt that somebody picked can be dropped later, so it's right to ask what happens then. The search finds nothing, and the part after ?? falls back to the attempt before, which is what the page shows until somebody picks one."
+    }
+  ],
+  "improvements": [
+    {
+      "path": "src/attemptLog.ts",
+      "lines": [
+        "@@ -34,10 +34,11 @@ export function update(log: AttemptLog, action: LogAction): AttemptLog {",
+        "   }",
+        " }",
+        " ",
+        "-/** Drops the oldest attempts, but never the one that reached the top. */",
+        "+/** Drops the oldest attempt, but keeps the first one that reached the top. */",
+        " function withinLimit(attempts: readonly Attempt[]): readonly Attempt[] {",
+        "   if (attempts.length <= mostAttempts) return attempts;",
+        "-  const oldest = attempts.find((attempt) => !attempt.reachedTop);",
+        "+  const firstToTop = attempts.find(({ reachedTop }) => reachedTop);",
+        "+  const oldest = attempts.find((attempt) => attempt !== firstToTop);",
+        "   return attempts.filter((attempt) => attempt !== oldest);",
+        " }",
+        " "
+      ]
+    },
+    {
+      "path": "test/attemptLog.test.ts",
+      "lines": [
+        "@@ -52,4 +52,13 @@ describe('a long list of attempts', () => {",
+        "     assert.equal(log.attempts.length, mostAttempts);",
+        "     assert.equal(isClimbed(log), true);",
+        "   });",
+        "+",
+        "+  test('makes room for a new attempt when all the others reached the top', () => {",
+        "+    let log = newLog;",
+        "+    for (let i = 0; i < mostAttempts; i++) log = after(log, true);",
+        "+    log = after(log, false);",
+        "+    assert.equal(log.attempts.length, mostAttempts);",
+        "+    assert.equal(log.attempts[0]?.number, 1);",
+        "+    assert.equal(log.attempts.at(-1)?.number, mostAttempts + 1);",
+        "+  });",
+        " });"
+      ]
+    }
+  ]
+}
