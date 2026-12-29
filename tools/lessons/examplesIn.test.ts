@@ -68,6 +68,21 @@ describe('examplesInLanguage', () => {
     expect(examples('python').map(({ code }) => code)).toEqual(['c', 'f']);
   });
 
+  it('takes the output of its own language, when each version has one', () => {
+    const markdown = [
+      '```ts\na;\n```',
+      '```output\n1\n```',
+      '```java\nb;\n```',
+      '```output\n2\n```',
+      '```python\nc\n```',
+      '```output\n3\n```',
+    ].join('\n\n');
+    const inEvery = { codeBlock: 'ts', language: 'typescript', inEveryLanguage: true } as const;
+    expect(examplesInLanguage(markdown, 'orm', inEvery, 'java')).toEqual([
+      { name: 'orm-1', code: 'b;', output: '2' },
+    ]);
+  });
+
   describe('in a lesson about SQL', () => {
     const sql = { codeBlock: 'sql', language: 'sql', inEveryLanguage: true } as const;
     const query = (code: string) => `\`\`\`sql\n${code}\n\`\`\`\n\n\`\`\`output\nINSERT 1\n\`\`\``;

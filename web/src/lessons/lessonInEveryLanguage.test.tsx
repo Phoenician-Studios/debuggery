@@ -54,7 +54,7 @@ const parts: LessonPart[] = [
       java: colorCode(code.java, 'java'),
       python: colorCode(code.python, 'python'),
     },
-    output: 'hello',
+    output: { typescript: 'hello', java: 'hello', python: 'hello' },
   },
   { kind: 'prose', html: '<h2 id="section-goodbye">Goodbye</h2>', sections: [] },
 ];
@@ -126,6 +126,20 @@ it('switches every example to another language, and saves the choice', async () 
   cleanup();
   await open('/lessons/greetings');
   expect(language('Java')).toBeChecked();
+});
+
+it('shows what the version in the chosen language prints', async () => {
+  const output = { typescript: 'from Drizzle', java: 'from Hibernate', python: 'from SQLAlchemy' };
+  vi.mocked(loadLessonParts).mockResolvedValue(
+    parts.map((part) => (part.kind === 'example-in-every-language' ? { ...part, output } : part)),
+  );
+  const { container } = await open('/lessons/greetings');
+  expect(example('Example 1, in TypeScript').getByText('from Drizzle')).toBeInTheDocument();
+
+  await userEvent.click(language('Java'));
+  expect(example('Example 1, in Java').getByText('from Hibernate')).toBeInTheDocument();
+  expect(screen.queryByText('from Drizzle')).not.toBeInTheDocument();
+  await expectNoAxeViolations(container);
 });
 
 it("only shows code that needs a database, and says why it doesn't run here", async () => {

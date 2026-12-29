@@ -2,7 +2,7 @@ import pg from 'pg';
 
 /** The PostgreSQL server that the lessons' examples run on. */
 export const serverUrl =
-  process.env.LESSONS_DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5432/postgres';
+  process.env.LESSONS_DATABASE_URL ?? 'postgresql://postgres:postgres@localhost:5432/postgres';
 
 export async function connect(url: string): Promise<pg.Client> {
   const client = new pg.Client({
@@ -29,6 +29,8 @@ export async function inNewDatabase<Result>(
   await server.query(`drop database if exists ${database} with (force)`);
   await server.query(`create database ${database}`);
   const url = new URL(serverUrl);
+  // Some servers' addresses begin with the short form, postgres://, which SQLAlchemy refuses.
+  url.protocol = 'postgresql:';
   url.pathname = `/${database}`;
   try {
     return await run(url.href);

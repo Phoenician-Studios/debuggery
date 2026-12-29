@@ -67,7 +67,12 @@ export function examplesInLanguage(
       throw new Error(`${name} needs an example in SQL before it, to fill its database`);
     }
     const { code, output } = part;
-    examples.push({ name, code: code[language], output, ...(tables !== undefined && { tables }) });
+    examples.push({
+      name,
+      code: code[language],
+      output: output[language],
+      ...(tables !== undefined && { tables }),
+    });
   }
   return examples;
 }

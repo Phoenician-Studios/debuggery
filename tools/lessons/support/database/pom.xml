@@ -26,6 +26,10 @@
       <groupId>com.zaxxer</groupId>
       <artifactId>HikariCP</artifactId>
     </dependency>
+    <dependency>
+      <groupId>org.hibernate.orm</groupId>
+      <artifactId>hibernate-core</artifactId>
+    </dependency>
     <!-- Without a logger, the pool prints a warning about that. This one throws every message away. -->
     <dependency>
       <groupId>org.slf4j</groupId>

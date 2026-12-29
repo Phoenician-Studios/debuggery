@@ -45,7 +45,9 @@ const prepare: Record<LanguageId, (scratchDir: string) => Promise<Run>> = {
       const file = `${name.replaceAll('-', '_')}.java`;
       await writeFile(join(scratchDir, file), code);
       const env = { DATABASE_URL: jdbcUrlOf(databaseUrl) };
-      return runJava(['-cp', libraries, file], scratchDir, { env, timeLimit });
+      // Sends Hibernate's log to the logger that throws it away, like the pool's.
+      const quiet = '-Dorg.jboss.logging.provider=slf4j';
+      return runJava([quiet, '-cp', libraries, file], scratchDir, { env, timeLimit });
     };
   },
 

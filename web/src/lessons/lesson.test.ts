@@ -155,10 +155,43 @@ describe('parseLesson', () => {
             java: colorCode(java, 'java'),
             python: colorCode(python, 'python'),
           },
-          output: 'Hello',
+          output: { typescript: 'Hello', java: 'Hello', python: 'Hello' },
         },
         { kind: 'prose', html: '<p>After</p>\n', sections: [] },
       ]);
+    });
+
+    it('keeps the output of each version, when they print different things', () => {
+      const outputOf = (text: string) => `\`\`\`output\n${text}\n\`\`\``;
+      const markdown = [
+        blocks.ts,
+        outputOf('from TypeScript'),
+        blocks.java,
+        outputOf('from Java'),
+        blocks.python,
+        outputOf('from Python'),
+        'After',
+      ];
+      const [example, after] = parseLesson(markdown.join('\n\n'), format);
+      expect(example).toMatchObject({
+        code: { typescript, java, python },
+        output: { typescript: 'from TypeScript', java: 'from Java', python: 'from Python' },
+      });
+      expect(after).toMatchObject({ html: '<p>After</p>\n' });
+    });
+
+    it('refuses the same output after each version', () => {
+      const markdown = [
+        blocks.ts,
+        blocks.output,
+        blocks.java,
+        blocks.output,
+        blocks.python,
+        blocks.output,
+      ];
+      expect(() => parseLesson(markdown.join('\n\n'), format)).toThrow(
+        'All versions of this example print the same, so they need one output, after the last',
+      );
     });
 
     it("keeps an example in the track's own language apart from them", () => {
@@ -179,6 +212,10 @@ describe('parseLesson', () => {
       ['has no output', [blocks.ts, blocks.java, blocks.python, 'Text']],
       ['ends too early', [blocks.ts]],
       ['has an output for one language', [blocks.ts, blocks.output, blocks.java, blocks.python]],
+      [
+        'has an output for two languages',
+        [blocks.ts, blocks.output, blocks.java, blocks.output, blocks.python],
+      ],
     ])('refuses an example that %s', (_name, markdown) => {
       expect(() => parseLesson(markdown.join('\n\n'), format)).toThrow(
         'needs a block for each language (ts, java, python) and then one output',

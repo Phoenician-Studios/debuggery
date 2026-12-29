@@ -34,7 +34,7 @@ export function LessonExample({
       const version = {
         label: `${label}, in ${findLanguage(language).name}`,
         colored: part.colored[language],
-        output: part.output,
+        output: part.output[language],
       };
       return runsInBrowser ? (
         <LanguageExample
