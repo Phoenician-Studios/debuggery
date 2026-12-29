@@ -168,7 +168,9 @@ UPDATE 1
 
 PostgreSQL remembers the ids on the way to each row, here in a column called `path`. When it comes to an id that's already there, it marks the row and doesn't go on from it. Add `where not is_repeated` to leave that row out.
 
-If you know that the data can't be that deep, a condition such as `where team.steps < 50` in the second part also stops it, and works in databases that don't have `cycle`. The better protection is to refuse the change that would close the circle. A `check` can't do that, because it only sees one row. So your code has to follow the managers up from the new one before it saves, and make sure that it doesn't meet the employee on the way.
+You may read that `union` instead of `union all` is enough, because it drops rows that were already found. That only works if the repeated row is exactly the same. With a column like `steps`, which grows in every round, each row is new, and the query goes on forever.
+
+If you know that the data can't be that deep, a condition such as `where team.steps < 50` in the second part also stops it, and works in databases that don't have `cycle`. The better protection is to refuse the change that would close the circle. A `check` can't do that, because it only sees one row. So your code has to follow the managers up from the new one before it saves, and make sure that it doesn't meet the employee on the way. Two changes at the same moment can still close a circle together, so check and save in one transaction at the level `serializable`, as in [Transactions from code](/lessons/db-transactions-from-code).
 
 ## Explain it
 
