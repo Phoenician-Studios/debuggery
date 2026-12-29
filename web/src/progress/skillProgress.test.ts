@@ -4,7 +4,7 @@ import { lessons } from '../catalog/lessons.ts';
 import { levels } from '../catalog/levels.ts';
 import { reviews } from '../catalog/reviews.ts';
 import { skillOf, type SkillId } from '../concepts/skills.ts';
-import { markRead } from '../lessons/readLessons.ts';
+import { markRead } from '../lesson-links/readLessons.ts';
 import { inMemoryStore } from '../storage/store.ts';
 import { required } from '../test/required.ts';
 import { countSkills, isStarted, skillProgressOf, type SkillProgress } from './skillProgress.ts';

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { isSameLine, type LineRef } from './round.ts';
+import { isSameLine, type LineRef } from './line.ts';
 
 export interface SelectedLine extends LineRef {
   /** Whether it was selected without a mouse or a finger. */

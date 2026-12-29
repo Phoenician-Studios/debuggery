@@ -11,8 +11,8 @@ import {
 } from '../addresses/hrefs.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { incidents } from '../catalog/incidents.ts';
-import { SignalGlyph } from '../incidents/SignalGlyph.tsx';
-import { ViewSwitch } from '../level-list/ViewSwitch.tsx';
+import { SignalGlyph } from './SignalGlyph.tsx';
+import { ViewSwitch } from '../view-switch/ViewSwitch.tsx';
 import type { LevelSummary } from '../levels/recording.ts';
 import { progressIn } from './galaxyProgress.ts';
 import type { ChartedConstellation } from './chart.ts';

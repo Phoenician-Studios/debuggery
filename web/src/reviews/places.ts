@@ -1,5 +1,5 @@
-import type { LineRef } from '../bug-hunt/round.ts';
 import type { ReviewFile } from '../catalog/reviewRecording.ts';
+import type { LineRef } from '../line-hunt/line.ts';
 import { readRows } from './diffRows.ts';
 
 /** Where a comment is, the way the diff numbers it, such as "renewLoan.ts, line 37". */

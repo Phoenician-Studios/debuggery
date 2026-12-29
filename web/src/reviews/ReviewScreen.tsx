@@ -1,13 +1,13 @@
 import { useMemo, useState } from 'react';
-import { ScoredChoice } from '../bug-hunt/ScoredChoice.tsx';
-import { isSameLine, type LineRef } from '../bug-hunt/round.ts';
+import { ScoredChoice } from '../scored-rounds/ScoredChoice.tsx';
+import { isSameLine, type LineRef } from '../line-hunt/line.ts';
 import { loadBestScores, practicedScore } from '../best-scores/bestScores.ts';
 import type { ClearableStore } from '../storage/store.ts';
-import { useLineSelection } from '../bug-hunt/useLineSelection.ts';
+import { useLineSelection } from '../line-hunt/useLineSelection.ts';
 import { DiffView } from '../code/DiffView.tsx';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
-import { LateLessonLinks, useLessonLinksAhead } from '../lessons/LateLessonLinks.tsx';
+import { LateLessonLinks, useLessonLinksAhead } from '../lesson-links/LateLessonLinks.tsx';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { useIsTakenOver } from '../useIsTakenOver.ts';

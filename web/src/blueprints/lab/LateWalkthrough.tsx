@@ -1,5 +1,5 @@
 import { Suspense, type ComponentType } from 'react';
-import { FallbackBoundary } from '../../bug-hunt/FallbackBoundary.tsx';
+import { FallbackBoundary } from '../../practice/FallbackBoundary.tsx';
 
 /** What to learn from a solved lab. It downloads by then, so that opening the lab doesn't wait for it. */
 export function LateWalkthrough({ Walkthrough }: { Walkthrough: ComponentType }) {

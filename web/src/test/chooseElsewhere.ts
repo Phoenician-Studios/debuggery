@@ -1,5 +1,5 @@
 import { act } from '@testing-library/react';
-import { saveIsScored } from '../bug-hunt/scoredChoice.ts';
+import { saveIsScored } from '../scored-rounds/scoredChoice.ts';
 import type { KeyValueStore } from '../storage/store.ts';
 
 /** Chooses practice or a score in another tab, which this one hears of from the browser. */

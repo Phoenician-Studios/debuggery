@@ -14,7 +14,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { currentAddress, useAddress } from '../addresses/currentAddress.ts';
 import { routeAt } from '../addresses/route.ts';
-import { loadMarks } from '../interview-practice/selfMarks.ts';
+import { loadMarks } from '../explain-it/selfMarks.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { runInPlace } from '../runner/runInPlace.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';

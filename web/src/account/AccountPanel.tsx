@@ -1,7 +1,7 @@
 import { profileHref } from '../addresses/hrefs.ts';
-import type { Account } from '../progress-sync/useAccount.ts';
 import { saveStatusText } from './saveStatusText.ts';
 import { SignInButton } from './SignInButton.tsx';
+import type { Account } from './useAccount.ts';
 
 interface AccountPanelProps {
   account: Pick<Account, 'session' | 'saveStatus'>;

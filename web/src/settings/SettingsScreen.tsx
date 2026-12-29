@@ -1,6 +1,6 @@
 import type { ClearableStore } from '../storage/store.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import type { Account } from '../progress-sync/useAccount.ts';
+import type { Account } from '../account/useAccount.ts';
 import { AccountActions } from './AccountActions.tsx';
 import { ResetSection } from './ResetSection.tsx';
 import { SettingChoice } from './SettingChoice.tsx';

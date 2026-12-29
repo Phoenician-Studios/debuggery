@@ -1,4 +1,4 @@
-import { loadBestScores } from '../best-scores/bestScores.ts';
+import { loadBestScores } from './bestScores.ts';
 import type { KeyValueStore } from '../storage/store.ts';
 import { routeAt } from '../addresses/route.ts';
 

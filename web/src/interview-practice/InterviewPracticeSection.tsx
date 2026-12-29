@@ -15,7 +15,7 @@ import {
   saveMarks,
   withMark,
   type SelfMark,
-} from './selfMarks.ts';
+} from '../explain-it/selfMarks.ts';
 import '../practice/practice.css';
 import './interview-practice.css';
 

@@ -1,7 +1,7 @@
 import { blueprints } from '../catalog/blueprints.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { blueprintHref } from '../addresses/hrefs.ts';
-import '../lessons/lesson-links.css';
+import '../lesson-links/lesson-links.css';
 
 /** Leads from an incident to the lab where the player designs a system like it. */
 export function LabLink({ id }: { id: string }) {

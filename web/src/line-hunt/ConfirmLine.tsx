@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import type { LineRef } from './round.ts';
+import type { LineRef } from './line.ts';
 import type { LineSelection } from './useLineSelection.ts';
 
 interface ConfirmLineProps {

@@ -1,5 +1,4 @@
 import { z } from 'zod/mini';
-import type { Player } from '../account/session.ts';
 import type { KeyValueStore } from '../storage/store.ts';
 
 export const syncRecordKey = 'debuggery.sync';
@@ -30,7 +29,10 @@ export function loadSyncRecord(store: KeyValueStore): SyncRecord | null {
 }
 
 /** Which account a record is about. The same player can delete one and make another. */
-export type AccountRef = Pick<Player, 'id' | 'signedUpAt'>;
+export interface AccountRef {
+  id: number;
+  signedUpAt: string;
+}
 
 export function isSameRecord(a: SyncRecord | null, b: SyncRecord | null): boolean {
   if (!a || !b) return a === b;

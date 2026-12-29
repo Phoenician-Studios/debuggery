@@ -1,4 +1,4 @@
-import type { SelfMarks } from './selfMarks.ts';
+import type { SelfMarks } from '../explain-it/selfMarks.ts';
 import {
   questionId,
   type PracticeQuestion,

@@ -6,7 +6,7 @@ The map isn't part of it. Its code and styles download in the background once th
 
 A page in Bug Hunt has a budget too: the scripts a bug, an incident, a code review and a lab wait for before they show anything. `pnpm build` adds up a page's script and everything it imports, and leaves out what an `import()` fetches later. The budgets are `pageBudgetsKb` in `tools/site/pageScripts.ts`.
 
-If a change goes over, look first for something the page doesn't need yet and load it when it does. The links to lessons on a solved bug are an example: they bring the titles of every lesson, so they download while the player reads the bug (`web/src/lessons/LateLessonLinks.tsx`). The same goes for styles. The home page downloads all of `web/src/styles.css`, so that file is for what several pages share, and the rules for one page go in a stylesheet that its component imports. Raise a budget only when the page itself needs the extra, and say why in the pull request.
+If a change goes over, look first for something the page doesn't need yet and load it when it does. The links to lessons on a solved bug are an example: they bring the titles of every lesson, so they download while the player reads the bug (`web/src/lesson-links/LateLessonLinks.tsx`). The same goes for styles. The home page downloads all of `web/src/styles.css`, so that file is for what several pages share, and the rules for one page go in a stylesheet that its component imports. Raise a budget only when the page itself needs the extra, and say why in the pull request.
 
 Code that runs in the browser checks its data with `zod/mini`, which is 20 kB smaller than `zod`. Lint enforces that in `web/` and `shared/`. The checks that come up most are in `web/src/schemas.ts`.
 

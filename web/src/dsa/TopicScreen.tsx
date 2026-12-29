@@ -2,8 +2,8 @@ import type { ReactNode } from 'react';
 import type { ClearableStore } from '../storage/store.ts';
 import { Contents } from '../contents/Contents.tsx';
 import { sectionHeadingId } from '../contents/sections.ts';
-import { ExplainItAnswer } from '../interview-practice/ExplainItAnswer.tsx';
-import { explainItTitle } from '../lessons/explainItTitle.ts';
+import { ExplainItAnswer } from '../explain-it/ExplainItAnswer.tsx';
+import { explainItTitle } from '../explain-it/explainItTitle.ts';
 import { NextStep } from '../next-step/NextStep.tsx';
 import { problemHref, topicHref, topicsHref } from '../addresses/hrefs.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
@@ -17,14 +17,14 @@ import { topics } from '../catalog/topics.ts';
 import { CostTable } from './CostTable.tsx';
 import { drawings } from './drawings/drawings.ts';
 import { GrowthChart, growthChartTitle } from './growth/GrowthChart.tsx';
-import { LanguageExample } from './LanguageExample.tsx';
+import { LanguageExample } from '../lessons/LanguageExample.tsx';
 import { findLanguage, type LanguageId } from '../languages/languages.ts';
 import { LanguageSwitch } from '../language-switch/LanguageSwitch.tsx';
 import { subjectOf } from '../subjects/topicSubjects.ts';
 import type { TopicContent } from './topic.ts';
 import type { TopicSpec } from '../catalog/topicSpec.ts';
 import type { TopicKind } from '../subjects/topicSubjects.ts';
-import { useKeepPlace } from './useKeepPlace.ts';
+import { useKeepPlace } from '../contents/useKeepPlace.ts';
 import { useLanguageChoice } from '../language-switch/useLanguageChoice.ts';
 
 interface TopicScreenProps {

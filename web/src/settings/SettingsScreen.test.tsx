@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { saveLanguage } from '../languages/savedLanguage.ts';
-import { loadRead, markRead } from '../lessons/readLessons.ts';
+import { loadRead, markRead } from '../lesson-links/readLessons.ts';
 import { inMemoryStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { mira } from '../test/mira.ts';

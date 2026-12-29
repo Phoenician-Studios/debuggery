@@ -22,7 +22,7 @@ import { BugHuntHere } from '../test/BugHuntHere.tsx';
 import { recordings } from '../test/recordings.ts';
 import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { loadBestScores, persistBestScores } from '../best-scores/bestScores.ts';
-import { saveIsScored, scoredChoiceKey } from './scoredChoice.ts';
+import { saveIsScored, scoredChoiceKey } from '../scored-rounds/scoredChoice.ts';
 import { required } from '../test/required.ts';
 import { setWindowWidth } from '../test/windowWidth.ts';
 

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { isAnswered, markOf, type SelfMarks } from '../interview-practice/selfMarks.ts';
+import { isAnswered, markOf, type SelfMarks } from '../explain-it/selfMarks.ts';
 import { planQuestionHref } from '../addresses/hrefs.ts';
 import { daysAsText, type PlanChoice } from './choice.ts';
 import type { Finished } from './finished.ts';

@@ -8,7 +8,7 @@ import { chartedGalaxies } from '../galaxy/galaxies.ts';
 import { nextStop } from '../galaxy/nextStop.ts';
 import { interviews } from '../catalog/interviews.ts';
 import { whereYouStopped } from '../learn/whereYouStopped.ts';
-import { loadRead } from '../lessons/readLessons.ts';
+import { loadRead } from '../lesson-links/readLessons.ts';
 import { readPlayerProgress } from '../player-progress/playerProgress.ts';
 import { problems } from '../catalog/problems.ts';
 import { loadLastEdited, loadSolved } from '../problems/notebook.ts';

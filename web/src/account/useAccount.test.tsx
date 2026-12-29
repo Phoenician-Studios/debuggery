@@ -3,10 +3,15 @@ import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProgressUpdate } from '../../../shared/progress.ts';
 import { resetPlayerProgress } from '../player-progress/resetPlayerProgress.ts';
+import {
+  addProgress,
+  noProgress,
+  readProgress,
+  replaceProgress,
+} from '../progress-sync/browserProgress.ts';
+import { loadSyncRecord } from '../progress-sync/syncRecord.ts';
 import { inMemoryStore, type ClearableStore, type KeyValueStore } from '../storage/store.ts';
 import { mira } from '../test/mira.ts';
-import { addProgress, noProgress, readProgress, replaceProgress } from './browserProgress.ts';
-import { loadSyncRecord } from './syncRecord.ts';
 import { useAccount } from './useAccount.ts';
 
 const catalog = { levels: ['a', 'b'], galaxies: ['java'], problems: ['p'] };

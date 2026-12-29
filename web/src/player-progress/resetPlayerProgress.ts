@@ -1,4 +1,4 @@
-import { subjectsKey } from '../interview-practice/selfMarks.ts';
+import { subjectsKey } from '../explain-it/selfMarks.ts';
 import { declinedKey } from '../next-step/invitation.ts';
 import { countedKeys } from '../play-counts/countPlay.ts';
 import { syncRecordKey } from '../progress-sync/syncRecord.ts';

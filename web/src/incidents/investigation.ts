@@ -1,5 +1,5 @@
-import { isCause, isSameLine, type LineRef } from '../bug-hunt/round.ts';
 import type { IncidentRecording, Prevention } from '../catalog/incidentRecording.ts';
+import { isCause, isSameLine, type LineRef } from '../line-hunt/line.ts';
 import { scoreInvestigation } from './scoring.ts';
 
 /** The three questions an incident asks, in order, and then it's over. */

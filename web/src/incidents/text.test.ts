@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { LogLine } from '../catalog/incidentRecording.ts';
+import { fieldsText, filterLogs, isTrouble } from '../evidence/logLines.ts';
 import { describeLatest, isRight } from './feedback.ts';
 import type { Move } from './investigation.ts';
-import { fieldsText, filterLogs, isTrouble } from './logLines.ts';
 import { clockTime, dayAndTime, groupByDay, preciseTime, spansYears } from './moments.ts';
 import { buildShareText } from './shareText.ts';
 

@@ -12,7 +12,7 @@ import { ListNav } from '../list-nav/ListNav.tsx';
 import { findLevel, levels } from '../catalog/levels.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { LevelPage } from './LevelPage.tsx';
-import { levelsAround, type OpenedList } from './levelsAround.ts';
+import { levelsAround, type OpenedList } from '../level-list/levelsAround.ts';
 import { browserStore, type ClearableStore } from '../storage/store.ts';
 import {
   loadBestScores,
@@ -20,8 +20,8 @@ import {
   persistBestScores,
   withScore,
 } from '../best-scores/bestScores.ts';
-import { offersScore } from './scoredChoice.ts';
-import { useIsScored } from './useIsScored.ts';
+import { offersScore } from '../scored-rounds/scoredChoice.ts';
+import { useIsScored } from '../scored-rounds/useIsScored.ts';
 import { levelHref, levelListHref, universeHref } from '../addresses/hrefs.ts';
 import { placeOf } from '../addresses/place.ts';
 import type { Route } from '../addresses/route.ts';

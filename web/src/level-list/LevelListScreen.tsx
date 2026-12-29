@@ -9,14 +9,14 @@ import { suggestedLevel } from '../galaxy/suggestedLevel.ts';
 import { levels } from '../catalog/levels.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import { usePageTitle } from '../pageTitle.ts';
-import type { OpenedList } from '../bug-hunt/levelsAround.ts';
+import type { OpenedList } from './levelsAround.ts';
 import { FilterBar } from './FilterBar.tsx';
 import { filtersHref, isFiltered, noFilters } from './filters.ts';
 import { findLevels, type ListedLevel } from './findLevels.ts';
 import { LevelGroup } from './LevelGroup.tsx';
 import { LevelRow, levelRowId } from './LevelRow.tsx';
 import { useFilters } from './useFilters.ts';
-import { ViewSwitch } from './ViewSwitch.tsx';
+import { ViewSwitch } from '../view-switch/ViewSwitch.tsx';
 import '../practice/practice.css';
 import './level-list.css';
 

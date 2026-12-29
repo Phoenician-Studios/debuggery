@@ -15,7 +15,7 @@ import { loadIncident } from './loadIncident.ts';
 
 // The links to lessons load every lesson. That takes seconds on a busy machine, so no test pays for it.
 beforeAll(async () => {
-  await import('../lessons/LessonLinks.tsx');
+  await import('../lesson-links/LessonLinks.tsx');
 }, 30_000);
 
 afterEach(() => {
