@@ -1,6 +1,6 @@
 > A **large language model (LLM)** is a machine learning model that generates text by repeatedly estimating which token is likely to come next. A **token** is a word, a part of a word or a single character.
 
-To most applications, a language model is a service on the other side of a network. You send it text, and it responds with text. You don't have to know how it was trained to build something useful on it, in the same way that you can use a database without having written one.
+To many applications, a language model is a service on the other side of a network. You send it text, and it responds with text. You don't have to know how it was trained to build something useful on it, in the same way that you can use a database without having written one.
 
 It does behave unlike the other services you call. It keeps nothing between two requests, the length of the text decides what a request costs, and a response can be well written and wrong. An application has to be designed around all three.
 
@@ -60,7 +60,7 @@ This is also why long conversations get expensive. Assume that every question ha
 
 The **context window** is the largest number of tokens that a model can work with in one request. The instructions, the whole conversation and the response all have to fit in it. As a rule of thumb, a token of English text is about four characters. For an exact count, use the tokenizer or the counting endpoint of the model's provider, because models divide text in different ways.
 
-If the input is too long, the API usually rejects the request. If it only just fits, there may be no room left for a complete response. An application with long conversations therefore needs a rule for what to leave out, and the obvious one is to keep the newest messages:
+If the input is too long, many APIs reject the request. If it only just fits, there may be no room left for a complete response. An application with long conversations therefore needs a rule for what to leave out, and the obvious one is to keep the newest messages:
 
 ```ts
 const estimateTokens = (text: string) => Math.ceil(text.length / 4);
@@ -102,9 +102,9 @@ What to do about it depends on what the conversation is for:
 - **Keep the facts that matter somewhere else.** If the application saves that a member needs the elevator, it can send that with every request, however long the conversation gets.
 - **Search for what's needed.** When the source is a manual or years of messages, find the few passages that belong to the question and send only those. This is called **retrieval-augmented generation (RAG)**.
 
-Remember that everything in a request leaves your application, and usually goes to another company. Send only what the task needs, and ask for consent before you save or send something as personal as the wheelchair. Find out how long the provider keeps your requests, and whether it trains models on them.
+Remember that everything in a request leaves your application, and often goes to another company. Send only what the task needs, and ask for consent before you save or send something as personal as the wheelchair. Find out how long the provider keeps your requests, and whether it trains models on them.
 
-A model with a larger context window moves the limit, but you still pay for everything you send. Models also tend to get less accurate as the input grows, so a short request with the right facts usually works better than a long one with everything.
+A model with a larger context window moves the limit, but you still pay for everything you send. Models also tend to get less accurate as the input grows, so a short request with the right facts often works better than a long one with everything.
 
 ## Well written and wrong
 
@@ -144,16 +144,16 @@ Many APIs can force a response to match a JSON schema, which is called **structu
 
 Even when the text is fine, there's a request behind it that needs the same care as any other call over a network, and a little more:
 
-| What happens                                   | What to do                                                                   |
-| ---------------------------------------------- | ---------------------------------------------------------------------------- |
-| The response takes many seconds                | Show the text while it's being generated, which is called **streaming**      |
-| The service is overloaded, or you hit a limit  | [Retry with a growing delay](/lessons/system-retries), and give up in time   |
-| The response stops in the middle of a sentence | Read the reason for stopping that comes with it. It may have reached a limit |
-| The same request gets a different response     | Never compare a model's text with an exact sentence in a test                |
+| What happens                                           | What to do                                                                                               |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| The response takes many seconds                        | Show the text while it's being generated, which is called **streaming**                                  |
+| The service is overloaded, or you reach its rate limit | [Retry with a growing delay](/lessons/system-retries), and give up in time                               |
+| The response stops in the middle of a sentence         | Read the stop reason or finish reason that comes with it. It may have reached the limit on output tokens |
+| The same request gets a different response             | Never compare a model's text with an exact sentence in a test                                            |
 
 The third one is easy to miss, because the HTTP status is a normal 200. A response that was cut off has to be treated as incomplete, above all when your code is going to parse it.
 
-The last one comes from how models work. They usually choose among several likely tokens instead of always taking the most likely one. Many APIs have a setting for this, called **temperature**. A low temperature makes the responses more alike, but it doesn't promise the same one every time, and some models don't accept the setting at all. In your own tests, [replace the model with a fake](/lessons/testing-fakes) and check what your code does with a good response, a wrong one and none at all. How good the real model's responses are is a separate question. You answer it by running many typical requests and measuring how often the result is acceptable, which is called an **evaluation**, or eval.
+The last one comes from how models work. By default, they choose among several likely tokens instead of always taking the most likely one. Many APIs have a setting for this, called **temperature**. A low temperature makes the responses more alike, but it doesn't promise the same one every time, and some models don't accept the setting at all. In your own tests, [replace the model with a fake](/lessons/testing-fakes) and check what your code does with a good response, a wrong one and none at all. How good the real model's responses are is a separate question. You answer it by running many typical requests and measuring how often the result is acceptable, which is called an **evaluation**, or eval.
 
 **Try it:** in the second example, find the smallest limit that keeps the message about the wheelchair. Then change `newestThatFit` so that the first message always stays, whatever the limit is.
 
@@ -166,7 +166,7 @@ Answer out loud before you open the points: **a chat assistant forgets what some
 
 - A model keeps nothing between two requests. The application sends the conversation again each time.
 - The context window limits how many tokens fit in one request, including the response.
-- When the conversation gets too long, something is left out, usually the oldest messages. Neither the model nor the user is told.
+- When the conversation gets too long, something is left out, often the oldest messages. Neither the model nor the user is told.
 - You can summarize the older messages, save the important facts and send them every time, or search for the messages that belong to the question.
 - A larger context window helps up to a point. Every request costs more, and models tend to get less accurate with long input.
 

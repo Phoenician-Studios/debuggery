@@ -12,6 +12,7 @@
     "CTE",
     "EXISTS",
     "correlated subquery",
+    "scalar subquery",
     "derived table",
     "view",
     "materialized view"

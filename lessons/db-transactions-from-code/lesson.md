@@ -1,4 +1,4 @@
-> **Transaction demarcation** is how a program marks where a transaction begins and where it ends, with a commit or a rollback.
+> **Transaction demarcation** is the practice of marking in code where a transaction begins and where it ends, with a commit or a rollback.
 
 In SQL, a [transaction](/lessons/db-transactions) begins with `begin` and ends with `commit`. In a program, an error can leave the function anywhere between the two, so the code around the statements has to make sure that every way out ends the transaction.
 
@@ -183,16 +183,16 @@ With pass 2, the visit had already been inserted when the database refused the `
 
 Compare the three versions. Each of them has the same parts:
 
-- **One connection for the whole transaction.** It's borrowed at the start and given back at the end. In TypeScript, that means `client.query`, because `pool.query` may send each statement on a different connection.
+- **One connection for the whole transaction.** It's borrowed at the start and returned at the end. In TypeScript, that means `client.query`, because `pool.query` may send each statement on a different connection.
 - **A commit as the last step,** after everything else has worked.
-- **A rollback for every error,** and not only for errors from the database. If the code itself has a bug after the first statement, half of the work mustn't stay either.
-- **The error goes on to the caller,** who knows what to tell the guest. If the connection is gone, the rollback fails as well, and the first error is still the one that explains what happened. A **SQLSTATE** is a code with five characters that says what kind of error it is, and it's safer to compare than the text of the message. `23514` is a violated `check`.
+- **A rollback for every error,** and not only for errors from the database. If the code itself has a bug after the first statement, half of the work must not stay either.
+- **The error goes on to the caller,** who knows what to tell the guest. If the connection is gone, the rollback fails as well, and the first error is still the one that explains what happened. An **SQLSTATE** is a code with five characters that says what kind of error it is, and it's safer to compare than the text of the message. `23514` is a violated `check`.
 
 Write that part once, and call it from everywhere. In Python, `psycopg` already has it: the `with` block commits at the end, and rolls back if an error leaves it. In Spring, it's [`@Transactional`](/lessons/spring-transactions), or a `TransactionTemplate` for a part of a method.
 
 ## Don't catch the error inside
 
-It's tempting to handle an error right where it happens, write it to the log and go on. Inside a transaction, that goes wrong silently. After an error, PostgreSQL only accepts the end of the transaction, and it turns the `commit` into a rollback. None of the three drivers reports that as an error, so your code goes on as if everything had been saved. In MySQL, it goes wrong the other way: the `commit` saves everything except the statement that failed.
+It's tempting to handle an error right where it happens, write it to the log and go on. Inside a transaction, that goes wrong silently. After an error, PostgreSQL refuses every statement until the transaction ends or goes back to a savepoint, and it turns the `commit` into a rollback. None of the three drivers reports that as an error, so your code goes on as if everything had been saved. In MySQL, it goes wrong the other way: the `commit` saves everything except the statement that failed.
 
 Let the error leave the function, and catch it around the whole transaction, as the example does. If you expect an error, such as a row that's already there, avoid it in the SQL with `on conflict do nothing`, or set a `savepoint` before the statement and go back to it.
 
@@ -447,9 +447,9 @@ A rollback only undoes what happened in the database. If the function also sends
 
 ## When the connection drops
 
-If the connection is lost during the commit, your code gets an error, but the commit may have worked and only the answer didn't arrive. You can't tell from the error. Before you try again, check whether the row is there, or give each request an id that the database accepts only once, which is called an [idempotency key](/lessons/system-idempotency).
+If the connection is lost during the commit, your code gets an error, but the commit may have worked and only the response didn't arrive. You can't tell from the error. Before you try again, check whether the row is there, or give each request an id that the database accepts only once, which is called an [idempotency key](/lessons/system-idempotency).
 
-In TypeScript, a lost connection can also end the whole process. `pg` reports it as an `error` event, and Node stops a program when nobody listens to one. `pool.on('error', log)` covers the connections that wait in the pool, and `pool.on('connect', (client) => client.on('error', log))` the ones that are in use.
+In TypeScript, a lost connection can also end the whole process. `pg` reports it as an `error` event, and Node.js stops a program when nobody listens to one. `pool.on('error', log)` covers the connections that wait in the pool, and `pool.on('connect', (client) => client.on('error', log))` the ones that are in use.
 
 ## Explain it
 

@@ -158,7 +158,8 @@ const concepts = {
   },
   'tool-use': {
     name: 'Tool use',
-    about: 'A model asks for a function, and the application decides whether to run it.',
+    about:
+      'A model asks the application to call a function, and the application decides whether to run it.',
   },
   monitoring: {
     name: 'Monitoring',

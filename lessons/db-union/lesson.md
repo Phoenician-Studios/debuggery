@@ -1,4 +1,4 @@
-> **`UNION`** combines the rows of two queries into one result. `INTERSECT` keeps only the rows that both queries return, and `EXCEPT` keeps those that the first one returns and the second one doesn't.
+> **`UNION`** is an operation that combines the rows of two queries into one result. `INTERSECT` keeps only the rows that both queries return, and `EXCEPT` keeps those that the first one returns and the second one doesn't.
 
 They're called **set operations**. A [join](/lessons/db-joins) puts columns next to each other, so its rows get wider. A union puts rows below each other, so the result gets longer. You need one when the same kind of thing is stored in two places, such as orders from this year and an archive of the older ones.
 
@@ -33,7 +33,7 @@ INSERT 2
 
 Three rules apply to the two queries:
 
-- **They need the same number of columns,** with types that fit together.
+- **They need the same number of columns,** with compatible types.
 - **The columns are matched by their position,** and their names don't matter. If one query says `item, price` and the other one `price, item`, you get an error at best. When both columns have the same type, you get wrong data. The names in the result come from the first query.
 - **`order by` at the end sorts the whole result.** Without it, you can't rely on the rows of the first query coming first.
 
@@ -115,11 +115,11 @@ INSERT 2
  cleo@example.com
 ```
 
-All three remove duplicates, so Cleo is there only once, although she took two courses. The order matters for `except`: the other way round, it would return Ben.
+All three remove duplicates, so Cleo is there only once, although she took two courses. The order matters for `except`: the other way around, it would return Ben. Oracle's own word for `except` is `minus`.
 
 You can often write the last two with [`exists` and `not exists`](/lessons/db-subqueries) as well, and you have to when you also need columns that aren't part of the comparison, such as the name of the course. `intersect` and `except` always compare whole rows. They also treat two `null`s as the same value, which [`=` doesn't](/lessons/db-null).
 
-`except` is useful at work for another reason. When you've rewritten a slow query, you can check that it still returns the same rows. Put `except all` between the old query and the new one, and then try it the other way round. Both have to come back empty. Plain `except` isn't enough for that, because it doesn't notice when a row is there twice in only one of them.
+`except` is useful at work for another reason. When you've rewritten a slow query, you can check that it still returns the same rows. Put `except all` between the old query and the new one, and then try it the other way around. Both have to come back empty. Plain `except` isn't enough for that, because it doesn't notice when a row is there twice in only one of them.
 
 ## Explain it
 
