@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { FallbackBoundary } from '../bug-hunt/FallbackBoundary.tsx';
+import { FallbackBoundary } from '../practice/FallbackBoundary.tsx';
 import type { ResetProgressProps } from './ResetProgress.tsx';
 
 const ResetProgress = lazy(() => import('./ResetProgress.tsx'));

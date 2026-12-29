@@ -1,7 +1,7 @@
-import { LanguageExample } from '../dsa/LanguageExample.tsx';
 import { findLanguage, type LanguageId } from '../languages/languages.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { Example } from './Example.tsx';
+import { LanguageExample } from './LanguageExample.tsx';
 import type { ExamplePart } from './lesson.ts';
 import { ChangedExample, ProjectExample } from './ProjectExample.tsx';
 import { ReadOnlyExample } from './ReadOnlyExample.tsx';

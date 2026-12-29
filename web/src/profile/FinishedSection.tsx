@@ -2,7 +2,7 @@ import { saveStatusText } from '../account/saveStatusText.ts';
 import { progressHref } from '../addresses/hrefs.ts';
 import type { ClearableStore } from '../storage/store.ts';
 import { overviewOf } from '../progress/activities.ts';
-import type { SaveStatus } from '../progress-sync/useAccount.ts';
+import type { SaveStatus } from '../account/useAccount.ts';
 import { FinishedCard } from './FinishedCard.tsx';
 import { finishedRecordOf } from './finishedRecord.ts';
 

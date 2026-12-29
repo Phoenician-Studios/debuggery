@@ -7,7 +7,7 @@ import { lessons } from '../catalog/lessons.ts';
 import { levels } from '../catalog/levels.ts';
 import { problems } from '../catalog/problems.ts';
 import { reviews } from '../catalog/reviews.ts';
-import { markRead } from '../lessons/readLessons.ts';
+import { markRead } from '../lesson-links/readLessons.ts';
 import { saveDraft, saveSolved } from '../problems/notebook.ts';
 import { inMemoryStore } from '../storage/store.ts';
 import { required } from '../test/required.ts';

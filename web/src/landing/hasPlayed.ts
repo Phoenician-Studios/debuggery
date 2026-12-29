@@ -1,7 +1,7 @@
 import { loadBestScores } from '../best-scores/bestScores.ts';
+import { answeredIds, loadMarks } from '../explain-it/selfMarks.ts';
 import { loadChoice } from '../interview-plan/choice.ts';
-import { answeredIds, loadMarks } from '../interview-practice/selfMarks.ts';
-import { loadRead } from '../lessons/readLessons.ts';
+import { loadRead } from '../lesson-links/readLessons.ts';
 import { loadLastOpened } from '../player-progress/lastOpened.ts';
 import { loadSolved } from '../problems/notebook.ts';
 import type { ClearableStore } from '../storage/store.ts';

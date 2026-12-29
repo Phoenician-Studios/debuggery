@@ -10,8 +10,8 @@ import { trackHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { BuggyLine } from './BuggyLine.tsx';
-import { CodeFile, codeLineId } from './CodeFile.tsx';
-import { ConfirmLine } from './ConfirmLine.tsx';
+import { CodeFile, codeLineId } from '../line-hunt/CodeFile.tsx';
+import { ConfirmLine } from '../line-hunt/ConfirmLine.tsx';
 import { comfortAfter, describeLatest, isRight, isStuck } from './feedback.ts';
 import { FixChoices } from './FixChoices.tsx';
 import { FixPanel } from './FixPanel.tsx';
@@ -20,22 +20,15 @@ import { shuffleFixes } from './fixOrder.ts';
 import { InspectMenu } from './InspectMenu.tsx';
 import { LevelSteps } from './LevelSteps.tsx';
 import { probeHitsId } from './ProbeHits.tsx';
-import {
-  currentScore,
-  isSameLine,
-  newRound,
-  playMove,
-  type RoundAction,
-  type RoundStage,
-  type RoundState,
-} from './round.ts';
+import { currentScore, newRound, playMove, type RoundAction, type RoundState } from './round.ts';
+import { isSameLine, type RoundStage } from '../line-hunt/line.ts';
 import { practicedScore } from '../best-scores/bestScores.ts';
 import type { ClearableStore } from '../storage/store.ts';
-import { ScoredChoice } from './ScoredChoice.tsx';
+import { ScoredChoice } from '../scored-rounds/ScoredChoice.tsx';
 import { scoringRules } from './scoring.ts';
-import { useLessonLinksAhead } from '../lessons/LateLessonLinks.tsx';
+import { useLessonLinksAhead } from '../lesson-links/LateLessonLinks.tsx';
 import { SolvedPanel } from './SolvedPanel.tsx';
-import { useLineSelection } from './useLineSelection.ts';
+import { useLineSelection } from '../line-hunt/useLineSelection.ts';
 import { usePointedProbe } from './usePointedProbe.ts';
 import { ValueAtLine } from './ValueAtLine.tsx';
 import { ValuesList } from './ValuesList.tsx';
@@ -219,6 +212,7 @@ export function LevelScreen({
                 <ScoredChoice
                   isScored={isScored}
                   isSettled={round.moves.length > 0}
+                  about={`You start with ${scoringRules.startingScore} points. Inspecting a value or guessing wrong costs some.`}
                   onChange={(choice) => {
                     setIsScored(choice);
                     onScoredChange(choice);

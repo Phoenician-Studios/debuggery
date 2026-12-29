@@ -1,6 +1,6 @@
 import type { ColoredLine } from '../code/coloredLine.ts';
-import { Example } from '../lessons/Example.tsx';
-import { ReadOnlyExample } from '../lessons/ReadOnlyExample.tsx';
+import { Example } from './Example.tsx';
+import { ReadOnlyExample } from './ReadOnlyExample.tsx';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { LanguageId } from '../languages/languages.ts';
 

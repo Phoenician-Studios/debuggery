@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { CopyableText } from '../CopyableText.tsx';
 import type { NextStop } from '../galaxy/nextStop.ts';
 import { StarGlyph } from '../galaxy/StarGlyph.tsx';
-import { LateLessonLinks } from '../lessons/LateLessonLinks.tsx';
+import { LateLessonLinks } from '../lesson-links/LateLessonLinks.tsx';
 import type { LevelSummary, Recording } from '../levels/recording.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { Prose } from '../parts/Prose.tsx';

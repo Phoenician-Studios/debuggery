@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { levels } from '../catalog/levels.ts';
 import { inMemoryStore } from '../storage/store.ts';
 import { persistBestScores } from '../best-scores/bestScores.ts';
-import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
+import { loadMarks, saveMarks } from '../explain-it/selfMarks.ts';
 import { lessonHref } from '../addresses/hrefs.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
@@ -13,7 +13,7 @@ import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
 import { findLesson, lessonsIn } from '../catalog/lessons.ts';
 import LessonSection from './LessonSection.tsx';
-import { loadRead } from './readLessons.ts';
+import { loadRead } from '../lesson-links/readLessons.ts';
 import { trackIds } from '../subjects/trackIds.ts';
 import { findTrack } from '../subjects/tracks.ts';
 

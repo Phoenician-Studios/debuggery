@@ -4,7 +4,7 @@ import type {
   IncidentRecording,
   LogLine,
 } from '../catalog/incidentRecording.ts';
-import { fieldsText } from './logLines.ts';
+import { fieldsText } from '../evidence/logLines.ts';
 import { cellText } from './pins.ts';
 
 type EvidenceSources = Pick<IncidentRecording, 'logs' | 'tables' | 'plans' | 'deploys'>;

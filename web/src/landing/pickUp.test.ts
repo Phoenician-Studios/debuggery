@@ -10,7 +10,7 @@ import { firstLevelId, levels } from '../catalog/levels.ts';
 import { problems } from '../catalog/problems.ts';
 import { reviews } from '../catalog/reviews.ts';
 import { choiceAsText, firstChoice, saveChoice } from '../interview-plan/choice.ts';
-import { markRead } from '../lessons/readLessons.ts';
+import { markRead } from '../lesson-links/readLessons.ts';
 import { saveLastOpened } from '../player-progress/lastOpened.ts';
 import { saveDraft, saveSolved } from '../problems/notebook.ts';
 import { inMemoryStore } from '../storage/store.ts';

@@ -1,9 +1,9 @@
 import { lazy, Suspense } from 'react';
 import { CodeSnippet } from '../code/CodeSnippet.tsx';
 import type { Recording } from '../levels/recording.ts';
+import { FallbackBoundary } from '../practice/FallbackBoundary.tsx';
 import { BuggyLine } from './BuggyLine.tsx';
 import { changedLines, withoutSharedIndent } from './changedLines.ts';
-import { FallbackBoundary } from './FallbackBoundary.tsx';
 
 const ColoredSnippet = lazy(() => import('./ColoredSnippet.tsx'));
 

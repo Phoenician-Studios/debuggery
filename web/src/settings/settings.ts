@@ -1,12 +1,12 @@
 import { loadBestScores } from '../best-scores/bestScores.ts';
-import { loadIsScored, saveIsScored, scoredChoiceKey } from '../bug-hunt/scoredChoice.ts';
 import { findLanguage, languageIds } from '../languages/languages.ts';
 import { languageKey, readSavedLanguage, saveLanguage } from '../languages/savedLanguage.ts';
 import { depthKey, readChosenDepth, saveChosenDepth } from '../learn/chosenDepth.ts';
-import { lastViewKey, loadLastView, saveLastView } from '../level-list/lastView.ts';
+import { loadIsScored, saveIsScored, scoredChoiceKey } from '../scored-rounds/scoredChoice.ts';
 import type { KeyValueStore } from '../storage/store.ts';
 import { depths } from '../subjects/depth.ts';
 import { depthNames } from '../subjects/depthNames.ts';
+import { lastViewKey, loadLastView, saveLastView } from '../view-switch/lastView.ts';
 
 interface Choice<Value> {
   value: Value;

@@ -1,14 +1,14 @@
 import { useState, type ComponentType } from 'react';
 import type { ClearableStore } from '../storage/store.ts';
 import { Contents } from '../contents/Contents.tsx';
-import { useKeepPlace } from '../dsa/useKeepPlace.ts';
+import { useKeepPlace } from '../contents/useKeepPlace.ts';
 import { findLanguage, type LanguageId } from '../languages/languages.ts';
 import { LanguageSwitch } from '../language-switch/LanguageSwitch.tsx';
 import { saveLanguage } from '../languages/savedLanguage.ts';
 import { useLanguageChoice } from '../language-switch/useLanguageChoice.ts';
 import { ExperimentSlot } from '../experiments/ExperimentSlot.tsx';
 import type { LoadedExperiments } from '../experiments/loadExperiments.ts';
-import { ExplainItAnswer } from '../interview-practice/ExplainItAnswer.tsx';
+import { ExplainItAnswer } from '../explain-it/ExplainItAnswer.tsx';
 import { replaceAddress } from '../addresses/currentAddress.ts';
 import { lessonHref, trackHref } from '../addresses/hrefs.ts';
 import { ProseHtml } from '../practice/ProseHtml.tsx';
@@ -17,7 +17,7 @@ import type { StartRun } from '../runner/useProjectRunner.ts';
 import { StepPlayer } from '../steps/StepPlayer.tsx';
 import { findDesignStep } from '../system-design/designSteps.ts';
 import { findDrawing } from './drawings/drawings.ts';
-import { explainItTitle } from './explainItTitle.ts';
+import { explainItTitle } from '../explain-it/explainItTitle.ts';
 import { languageOf, lessonIn } from '../catalog/inLanguage.ts';
 import type { ExamplePart, LessonPart } from './lesson.ts';
 import { LessonEnd } from './LessonEnd.tsx';
@@ -27,7 +27,7 @@ import type { LessonSpec } from '../catalog/lessonSpec.ts';
 import { TrackNav } from '../track-nav/TrackNav.tsx';
 import { lessonPages } from '../track-nav/trackPages.ts';
 import { useIsTakenOver } from '../useIsTakenOver.ts';
-import { loadRead, markRead } from './readLessons.ts';
+import { loadRead, markRead } from '../lesson-links/readLessons.ts';
 import { findTrack } from '../subjects/tracks.ts';
 
 interface LessonScreenProps {

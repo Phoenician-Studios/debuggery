@@ -60,6 +60,7 @@ export const narrowChecks: Record<'problems' | 'lessons' | 'levels', NarrowCheck
       'web/src/contents/',
       'web/src/difficulty/',
       'web/src/dsa/',
+      'web/src/explain-it/',
       'web/src/languages/',
       'web/src/lessons/',
       'web/src/patterns/',

@@ -1,4 +1,4 @@
-import { isAnswered, type SelfMarks } from '../interview-practice/selfMarks.ts';
+import { isAnswered, type SelfMarks } from '../explain-it/selfMarks.ts';
 import type { JobId, PlanChoice, StackId } from './choice.ts';
 import type { Finished } from './finished.ts';
 import { minutesPerQuestion, planDays, type StudyDay } from './planDays.ts';

@@ -5,7 +5,7 @@ import type { ComponentProps } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../storage/store.ts';
 import { persistBestScores } from '../best-scores/bestScores.ts';
-import { markRead } from '../lessons/readLessons.ts';
+import { markRead } from '../lesson-links/readLessons.ts';
 import type { Session } from '../account/session.ts';
 import { SignInContext } from '../account/signInContext.ts';
 import { levelHref, problemHref, problemsHref, reviewsHref } from '../addresses/hrefs.ts';

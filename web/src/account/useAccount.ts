@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Profile } from '../../../shared/profile.ts';
+import { holdsProgress } from '../progress-sync/browserProgress.ts';
+import { progressApi, SignedOutError } from '../progress-sync/progressApi.ts';
+import { syncProgress } from '../progress-sync/syncProgress.ts';
+import { noteReset, updateSyncRecord, type SyncRecord } from '../progress-sync/syncRecord.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import {
   deleteAccount,
   fetchSession,
@@ -8,12 +13,7 @@ import {
   signOutEverywhere,
   type Player,
   type Session,
-} from '../account/session.ts';
-import type { KeyValueStore } from '../storage/store.ts';
-import { holdsProgress } from './browserProgress.ts';
-import { progressApi, SignedOutError } from './progressApi.ts';
-import { syncProgress } from './syncProgress.ts';
-import { noteReset, updateSyncRecord, type SyncRecord } from './syncRecord.ts';
+} from './session.ts';
 
 export type SaveStatus = 'saving' | 'saved' | 'waiting';
 

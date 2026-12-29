@@ -10,7 +10,7 @@ import type { LessonSpec } from '../catalog/lessonSpec.ts';
 import { bugsToTry, problemsToTry } from './toTry.ts';
 import { useIsTakenOver } from '../useIsTakenOver.ts';
 import { findTrack } from '../subjects/tracks.ts';
-import './lesson-links.css';
+import '../lesson-links/lesson-links.css';
 
 /** What a reader can try the lesson on: a few bugs of the same kind, and the Problems closest to it. */
 export function LessonPractice({ lesson, store }: { lesson: LessonSpec; store: KeyValueStore }) {

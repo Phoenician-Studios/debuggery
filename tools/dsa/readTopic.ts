@@ -9,8 +9,8 @@ import {
 } from '../../web/src/languages/languages.ts';
 import { topicSpecSchema, type TopicSpec } from '../../web/src/catalog/topicSpec.ts';
 import type { BuildContent, TopicContent } from '../../web/src/dsa/topic.ts';
-import { explainIt } from '../../web/src/lessons/explainIt.ts';
-import { explainItTitle } from '../../web/src/lessons/explainItTitle.ts';
+import { explainIt } from '../../web/src/explain-it/explainIt.ts';
+import { explainItTitle } from '../../web/src/explain-it/explainItTitle.ts';
 import { parseLesson, type TextPart } from '../../web/src/lessons/lesson.ts';
 
 const textOf = (...path: string[]) => readFileSync(join(...path), 'utf8').trimEnd();

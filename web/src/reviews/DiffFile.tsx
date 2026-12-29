@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { CodeText } from '../code/CodeText.tsx';
-import type { LineSelection } from '../bug-hunt/useLineSelection.ts';
+import type { LineSelection } from '../line-hunt/useLineSelection.ts';
 import { FileTab } from '../code/FileTab.tsx';
 import type { ColoredLine } from '../code/coloredLine.ts';
 import '../code/diff.css';

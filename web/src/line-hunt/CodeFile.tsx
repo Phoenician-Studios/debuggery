@@ -4,12 +4,12 @@ import type { ColoredLine } from '../code/coloredLine.ts';
 import { FileTab } from '../code/FileTab.tsx';
 import type { Recording } from '../levels/recording.ts';
 import { canBeCause } from './canBeCause.ts';
-import { isSameLine, type LineRef, type RoundState } from './round.ts';
+import { isSameLine, type LineRef, type RoundStage } from './line.ts';
 import type { LineSelection } from './useLineSelection.ts';
 
 interface CodeFileProps {
   file: Recording['files'][number];
-  round: Pick<RoundState, 'stage' | 'wrongLines'>;
+  round: { stage: RoundStage; wrongLines: readonly LineRef[] };
   fault: LineRef;
   selection: LineSelection;
   /** A line to mark because the player points at something that belongs to it. */

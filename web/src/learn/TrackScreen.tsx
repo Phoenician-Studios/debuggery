@@ -15,7 +15,7 @@ import { keptPosition } from '../keptPosition.ts';
 import { findLesson, lessonsIn } from '../catalog/lessons.ts';
 import { languageOf } from '../catalog/inLanguage.ts';
 import type { LessonSpec } from '../catalog/lessonSpec.ts';
-import { readingProgress } from '../lessons/readLessons.ts';
+import { readingProgress } from '../lesson-links/readLessons.ts';
 import type { TrackId } from '../subjects/trackIds.ts';
 import { findTrack } from '../subjects/tracks.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';

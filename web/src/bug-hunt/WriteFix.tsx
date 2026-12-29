@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type ComponentProps, type ReactNode } from 'react';
-import { FallbackBoundary } from './FallbackBoundary.tsx';
+import { FallbackBoundary } from '../practice/FallbackBoundary.tsx';
 
 // The editor and the Runner are big, and only JavaScript and TypeScript Levels need them.
 const WrittenFixEditor = lazy(() => import('./WrittenFixEditor.tsx'));

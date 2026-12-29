@@ -10,7 +10,7 @@ import type { LanguageId } from '../languages/languages.ts';
 import { useSavedLanguage } from '../languages/useSavedLanguage.ts';
 import { lessonsIn } from '../catalog/lessons.ts';
 import { inReadersLanguage } from '../catalog/inLanguage.ts';
-import { LessonLinks } from '../lessons/LessonLinks.tsx';
+import { LessonLinks } from '../lesson-links/LessonLinks.tsx';
 import { NextStep } from '../next-step/NextStep.tsx';
 import { SaveInvitation } from '../next-step/SaveInvitation.tsx';
 import { getsThePhrase } from '../miss/miss.ts';

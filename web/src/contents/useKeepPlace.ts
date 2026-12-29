@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { sectionHeadingId } from '../contents/sections.ts';
 import { useIsTakenOver } from '../useIsTakenOver.ts';
+import { sectionHeadingId } from './sections.ts';
 
 /** The last section that starts above this height on the screen: the one being read. */
 export function sectionBeingRead<T extends Pick<Element, 'getBoundingClientRect'>>(

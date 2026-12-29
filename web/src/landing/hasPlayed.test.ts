@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import { firstLevelId } from '../catalog/levels.ts';
+import { saveChosenSubjects } from '../explain-it/selfMarks.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
-import { saveChosenSubjects } from '../interview-practice/selfMarks.ts';
-import { markRead } from '../lessons/readLessons.ts';
+import { markRead } from '../lesson-links/readLessons.ts';
 import { saveLastOpened } from '../player-progress/lastOpened.ts';
 import { replaceSolved } from '../problems/notebook.ts';
 import { inMemoryStore } from '../storage/store.ts';

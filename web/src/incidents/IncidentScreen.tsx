@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
-import { useLessonLinksAhead } from '../lessons/LateLessonLinks.tsx';
+import { useLessonLinksAhead } from '../lesson-links/LateLessonLinks.tsx';
 import { MissPhrase } from '../miss/MissPhrase.tsx';
 import { getsThePhrase } from '../miss/miss.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';

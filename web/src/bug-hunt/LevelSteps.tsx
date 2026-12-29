@@ -1,5 +1,5 @@
+import type { RoundStage } from '../line-hunt/line.ts';
 import { StepList } from '../StepList.tsx';
-import type { RoundStage } from './round.ts';
 import { scoringRules } from './scoring.ts';
 
 interface LevelStepsProps {

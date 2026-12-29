@@ -1,5 +1,4 @@
 import { useId } from 'react';
-import { scoringRules } from './scoring.ts';
 
 interface ScoredChoiceProps {
   isScored: boolean;
@@ -7,16 +6,11 @@ interface ScoredChoiceProps {
   isSettled: boolean;
   onChange: (isScored: boolean) => void;
   /** How the score works. */
-  about?: string;
+  about: string;
 }
 
 /** Radio buttons to practice, or to play for a score. */
-export function ScoredChoice({
-  isScored,
-  isSettled,
-  onChange,
-  about = `You start with ${scoringRules.startingScore} points. Inspecting a value or guessing wrong costs some.`,
-}: ScoredChoiceProps) {
+export function ScoredChoice({ isScored, isSettled, onChange, about }: ScoredChoiceProps) {
   const id = useId();
   return (
     <fieldset

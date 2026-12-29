@@ -45,7 +45,7 @@ On a computer the header stays at the top of pages to read or browse. Anything e
 
 `web/src/workspace/Workspace.tsx` lays out whatever there is to solve: a brief, the work and a desk to answer at. Wide screens have them side by side, a laptop has the desk and the brief in one column, and a phone has them all in one. Nothing that appears on the desk can move the work, so put anything that comes and goes there.
 
-Above it, `web/src/list-nav/ListNav.tsx` has the way back to the list, Previous and Next, and a button that opens the whole list. Give it the list and the id of what's open. For a bug, `web/src/bug-hunt/levelsAround.ts` decides which list that is ([ADR 0045](docs/adr/0045-previous-and-next-follow-the-list.md)).
+Above it, `web/src/list-nav/ListNav.tsx` has the way back to the list, Previous and Next, and a button that opens the whole list. Give it the list and the id of what's open. For a bug, `web/src/level-list/levelsAround.ts` decides which list that is ([ADR 0045](docs/adr/0045-previous-and-next-follow-the-list.md)).
 
 ## The galaxy map
 

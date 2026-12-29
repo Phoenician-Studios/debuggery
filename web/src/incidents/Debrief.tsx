@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { incidentHref } from '../addresses/hrefs.ts';
 import { CopyableText } from '../CopyableText.tsx';
 import { DiffView } from '../code/DiffView.tsx';
-import { LateLessonLinks } from '../lessons/LateLessonLinks.tsx';
+import { LateLessonLinks } from '../lesson-links/LateLessonLinks.tsx';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { Prose } from '../parts/Prose.tsx';
 import { loadBestScores } from '../best-scores/bestScores.ts';

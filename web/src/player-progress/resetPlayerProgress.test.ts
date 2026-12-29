@@ -1,12 +1,12 @@
 import { expect, it } from 'vitest';
 import { inMemoryStore } from '../storage/store.ts';
-import { saveIsScored } from '../bug-hunt/scoredChoice.ts';
+import { saveIsScored } from '../scored-rounds/scoredChoice.ts';
 import { saveLanguage } from '../languages/savedLanguage.ts';
 import { persistTravelLog } from '../galaxy/travelLog.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
-import { saveChosenSubjects } from '../interview-practice/selfMarks.ts';
+import { saveChosenSubjects } from '../explain-it/selfMarks.ts';
 import { saveChosenDepth } from '../learn/chosenDepth.ts';
-import { saveLastView } from '../level-list/lastView.ts';
+import { saveLastView } from '../view-switch/lastView.ts';
 import { saveDeclined } from '../next-step/invitation.ts';
 import { countSolve } from '../play-counts/countPlay.ts';
 import { saveSyncRecord } from '../progress-sync/syncRecord.ts';

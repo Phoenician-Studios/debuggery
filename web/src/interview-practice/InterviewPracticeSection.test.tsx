@@ -11,7 +11,7 @@ import { required } from '../test/required.ts';
 import { questions } from '../catalog/questions.ts';
 import InterviewPracticeSection from './InterviewPracticeSection.tsx';
 import { questionId } from '../catalog/practiceQuestion.ts';
-import { loadMarks, saveChosenSubjects, saveMarks } from './selfMarks.ts';
+import { loadMarks, saveChosenSubjects, saveMarks } from '../explain-it/selfMarks.ts';
 
 const inPython = questions.filter(({ subject }) => subject === 'python');
 const question = required(inPython.at(0), 'a question about Python');

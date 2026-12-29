@@ -3,7 +3,7 @@ import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../storage/store.ts';
-import { markRead } from '../lessons/readLessons.ts';
+import { markRead } from '../lesson-links/readLessons.ts';
 import { lessonHref, problemHref, topicsHref, trackHref } from '../addresses/hrefs.ts';
 import { lessonsIn } from '../catalog/lessons.ts';
 import { trackIds } from '../subjects/trackIds.ts';

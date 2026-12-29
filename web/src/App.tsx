@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useReducer, useState, type JSX } from 'react';
 import { SignInProvider } from './account/SignInProvider.tsx';
 import { loadChoice } from './interview-plan/choice.ts';
-import { FallbackBoundary } from './bug-hunt/FallbackBoundary.tsx';
+import { FallbackBoundary } from './practice/FallbackBoundary.tsx';
 import { findLevel } from './catalog/levels.ts';
 import { browserStore, type ClearableStore } from './storage/store.ts';
 import { useAddress } from './addresses/currentAddress.ts';
@@ -10,7 +10,7 @@ import { placeOf } from './addresses/place.ts';
 import { movedTo, routeAt, type Route } from './addresses/route.ts';
 import { isAt, type BuiltPage } from './builtPage.ts';
 import { LandingScreen } from './landing/LandingScreen.tsx';
-import { loadLastView, saveLastView, viewOf, viewHrefs } from './level-list/lastView.ts';
+import { loadLastView, saveLastView, viewOf, viewHrefs } from './view-switch/lastView.ts';
 import { Loading, type LoadingProps } from './Loading.tsx';
 import { loadPageFile } from './loadPageFile.ts';
 import { PlainHeader } from './menu/PlainHeader.tsx';
@@ -20,7 +20,7 @@ import { LostScreen } from './LostScreen.tsx';
 import { MovedPage } from './MovedPage.tsx';
 import { openedAt, saveLastOpened } from './player-progress/lastOpened.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
-import { useAccount, type Account } from './progress-sync/useAccount.ts';
+import { useAccount, type Account } from './account/useAccount.ts';
 import { tellOthers, useSaved } from './storage/useSaved.ts';
 import { useIsTakenOver } from './useIsTakenOver.ts';
 

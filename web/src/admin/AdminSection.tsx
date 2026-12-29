@@ -1,6 +1,6 @@
+import type { Account } from '../account/useAccount.ts';
 import { Loading } from '../Loading.tsx';
 import { LostScreen } from '../LostScreen.tsx';
-import type { Account } from '../progress-sync/useAccount.ts';
 import { useLoaded } from '../useLoaded.ts';
 import { askIsAdmin } from './adminApi.ts';
 import type { AdminPage } from './AdminNav.tsx';
