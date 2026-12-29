@@ -36,79 +36,34 @@ console.log(`${broken} of ${lists.length} lists came back different`);
 
 An input that breaks a property is called a **counterexample**, and here are two that are easy to miss. A photo without labels comes back with one empty label, because splitting an empty string gives a list with an empty string in it. And a label that already contains `%2C`, perhaps because somebody copied it from a web address, comes back as a comma. The function escapes commas, but not its own escape code. If you replace both functions with `JSON.stringify` and `JSON.parse`, all 13 lists come back as they were.
 
-Small inputs are enough surprisingly often, and they have an advantage: the counterexample is small as well, so you can see at once what's wrong with it. Libraries take this further. **fast-check** for TypeScript, **Hypothesis** for Python and **jqwik** for Java generate hundreds of random inputs, and when one fails, they look for a smaller one that fails too. That's called **shrinking**.
+Small inputs are enough surprisingly often, and they have an advantage: the counterexample is small as well, so you can see at once what's wrong with it. Libraries take this further. **fast-check** for TypeScript, **Hypothesis** for Python and **jqwik** for Java generate a hundred or more random inputs, and when one fails, they look for a simpler one that fails too. That's called **shrinking**. Of the three, jqwik only gets fixes these days, and no new features.
 
 ## Where to find a property
 
 The hard part is thinking of a rule that doesn't repeat the code. If the test calculates the price in the same way as the function does, both make the same mistake. These questions help:
 
-| Question                                 | Example                                                                  |
-| ---------------------------------------- | ------------------------------------------------------------------------ |
-| Can you undo it?                         | Saving and loading gives back the same thing. This is a **round trip**.  |
-| What must never be lost or added?        | Sorting a list keeps every item, and the parts of a bill add up to it.   |
-| What must always be true?                | An account is never below zero. A rule like that is an **invariant**.    |
-| What happens if you do it twice?         | Removing duplicates from a list without duplicates changes nothing.      |
-| Is there a slow way that's surely right? | A fast search finds the same items as a loop that looks at each of them. |
+| Question                                 | Example                                                                   |
+| ---------------------------------------- | ------------------------------------------------------------------------- |
+| Can you undo it?                         | Saving and loading gives back the same thing. This is a **round trip**.   |
+| What must never be lost or added?        | Sorting a list keeps every item, and it doesn't add any.                  |
+| What must always be true?                | A prepaid card is never below zero. A rule like that is an **invariant**. |
+| What happens if you do it twice?         | Removing duplicates a second time changes nothing. It's **idempotent**.   |
+| Does the order matter?                   | Parcels have the same total weight in whatever order they arrive.         |
+| Is there a slow way that's surely right? | A fast search finds the same items as a loop that looks at each of them.  |
 
 Descriptions are a good place to look. Words such as "always", "never", "every" and "exactly" often announce a property, and so does a comment above a function.
 
-## When the timing decides
-
-Some mistakes don't depend on the input at all. They appear only if something else happens between two steps, so no list of inputs will find them. Look for every `await` between a check and the action that relies on it. Then write a [test double](/lessons/testing-fakes) that does the other thing at exactly that moment.
-
-A museum lends umbrellas on rainy days. There's one left, and while the first visitor's request waits for the count, a second visitor borrows it:
-
-```ts
-interface Stand {
-  count(): Promise<number>;
-  take(): Promise<void>;
-}
-
-async function borrow(stand: Stand): Promise<boolean> {
-  if ((await stand.count()) === 0) return false;
-  await stand.take();
-  return true;
-}
-
-class BusyStand implements Stand {
-  umbrellas = 1;
-  private isFirstCount = true;
-
-  async count(): Promise<number> {
-    const counted = this.umbrellas;
-    if (this.isFirstCount) {
-      this.isFirstCount = false;
-      await borrow(this);
-    }
-    return counted;
-  }
-
-  async take(): Promise<void> {
-    this.umbrellas--;
-  }
-}
-
-const stand = new BusyStand();
-console.log(await borrow(stand));
-console.log(stand.umbrellas);
-```
-
-```output
-true
--1
-```
-
-Both visitors were told that they got the umbrella. In production you might wait weeks to see this happen. With the double, it happens in every run, which also proves that the fix works once it's there.
+Some mistakes depend on the timing and not on the input: something else happens between a check and the action that relies on it. To show one of those, write a [test double](/lessons/testing-fakes) that does the other thing at exactly that moment.
 
 ## Turn the counterexample into a test
 
-A failing test ends the discussion about whether a problem is real. In your review, give the smallest input, what you got and what you expected: "For a photo without labels, `load(save([]))` returns one empty label. I'd expect none." Then suggest an ordinary test for that case, so that it stays covered as a [regression test](/lessons/debug-regression-test). Whether the project also keeps the property is up to the team.
+A failing test shows what the code does, so the discussion can move on to what it should do. In your review, give the smallest input, what you got and what you expected: "For a photo without labels, `load(save([]))` returns one empty label. I'd expect none." Then suggest an ordinary test for that case, so that it stays covered as a [regression test](/lessons/debug-regression-test). Whether the project also keeps the property is up to the team.
 
-You can also check the tests that are already there. **Mutation testing** makes small changes to the code, such as `>` instead of `>=`, and runs the tests for each one. If they still pass, nothing checks that line. Stryker for TypeScript and PIT for Java do this for a whole project, and in a review you can do it by hand for the one line that worries you, as described in [Unit tests](/lessons/testing).
+You can also check the tests that are already there. **Mutation testing** makes small changes to the code, such as `>` instead of `>=`, and runs the tests for each one. If they still pass, either nothing checks that behavior, or the change makes no difference, which is called an **equivalent mutant**. Stryker for TypeScript and PIT for Java do this for a whole project. In a review you can do it by hand for the one line that worries you, as described in [Unit tests](/lessons/testing).
 
 ## What it costs
 
-Properties take longer to think of than examples, and hundreds of inputs take longer to run than three. Random inputs can also fail on a build where nobody changed that code. That's a real bug that was there before, but it comes at a bad time, so the libraries print a seed that repeats the same run. And a property says less to a reader than an example does. Keep the examples that show how the function is meant to be used, and add a property where the rules are strict and the inputs are many: parsing, money, dates and anything that's saved and read back.
+Properties take longer to think of than examples, and a hundred inputs take longer to run than three. Random inputs can also fail on a build where nobody changed that code. If the property is right, the bug was there before, but it turns up at a bad time, so the libraries let you repeat a failing run. And a property tells a reader less than an example does. Keep the examples that show how the function is meant to be used, and add a property where the rules are strict and the inputs are many: parsing, money, dates and anything that's saved and read back.
 
 ## Explain it
 
@@ -120,8 +75,8 @@ Answer out loud before you open the points: **how would you test code when you c
 - Find a rule that holds for every input, such as "saving and loading gives back the same thing".
 - Generate many inputs, start with small ones, and look for a counterexample.
 - Libraries such as fast-check, Hypothesis and jqwik generate the inputs and shrink a failing one.
-- The rule mustn't repeat the code, or both make the same mistake.
-- If the problem depends on timing, no input finds it. Use a test double that does the other thing between the two steps.
+- The rule must not repeat the code, or both make the same mistake.
+- If the problem depends on timing, use a test double that does the other thing between the two steps.
 - Keep the counterexample as an ordinary regression test.
 
 </details>

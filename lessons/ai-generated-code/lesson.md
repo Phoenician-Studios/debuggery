@@ -11,11 +11,11 @@ In 2024, researchers sorted 333 pieces of generated Python code that had failed 
 - **Misinterpretation**, at about 21 percent. The code does something sensible, but not what the task asked for.
 - **Missing corner case**, at about 15 percent. The code works, except for an input that nobody considered. You'll also hear **edge case**.
 
-Another 10 percent or so used something that doesn't exist, such as a function that was never written. Those models are old now, so don't expect the same percentages from the one you use. The kinds of mistakes are still worth looking for, because the first two run without an error, and tests written together with the code can miss them.
+Another 10 percent or so used something that doesn't exist, such as a function that was never written. Those models are old now, so don't expect the same percentages from the one you use. The kinds of mistakes are still worth looking for, because the first two often run without an error, and tests written together with the code can miss them.
 
 ## Read the ticket before the code
 
-A hotel has to have its fire extinguishers inspected. The ticket says: "List every extinguisher that hasn't been inspected in the last 12 months, starting with the one that has waited longest." An assistant wrote this function:
+A hotel has to have its fire extinguishers inspected. The ticket says: "List every extinguisher that hasn't been inspected in the last 12 months, starting with the one that has waited longest." Suppose an assistant wrote this function:
 
 ```ts
 interface Extinguisher {
@@ -49,11 +49,11 @@ console.log(
 [ 'garage', 'kitchen' ]
 ```
 
-The comment gives a reason, and the pull request has a test called "skips extinguishers without an inspection on record", which passes. If you read only the change, everything agrees. Now read the ticket again. The extinguisher in the boiler room has never been inspected, so it hasn't been inspected in the last 12 months either. It belongs at the top of the list, and it's missing.
+The comment gives a reason, and the pull request has a test called "skips extinguishers without an inspection on record", which passes. If you read only the change, everything agrees. Now read the ticket again. There's no inspection of the boiler room on record, so nothing shows that its extinguisher was inspected in the last 12 months. It belongs in the list, and it's missing. Where in the list is a question for whoever wrote the ticket, because it doesn't say.
 
-The code, the comment and the test all come from the same reading of the ticket, so they can't contradict each other. That's why the order matters:
+The code, the comment and the test all come from the same reading of the ticket, so they can agree with each other and still be wrong. That's why the order matters:
 
-1. **Read the ticket, and write down what has to be true**, before you see how the code does it. Include the cases that it doesn't mention: nothing, one, the limit, and a value that's missing.
+1. **Read the ticket, and write down what has to be true**, before you see how the code does it. Include the cases that it doesn't mention: an empty list, a value that's missing, and the limit itself. Is an extinguisher due after exactly 12 months, or only after that?
 2. **Read the names of the tests** and compare them with your list, not with the code. A test that describes a decision nobody made is worth a question.
 3. **Then read the code**, starting where a mistake would cost the most.
 
@@ -65,7 +65,7 @@ If a test failed along the way, there are two ways to make it pass: fix the code
 
 A type checker finds a function that doesn't exist, as long as the project uses one. A package is different, because installing it is the step that makes it exist. When a model recommends a package that nobody has published, that's called **package hallucination**. If an attacker notices such a name and publishes a package under it, the next person who follows the recommendation installs the attacker's code. That attack is called **slopsquatting**.
 
-A study presented at the USENIX Security conference in 2025 tested 16 models. On average, at least 5.2 percent of the packages that the commercial ones recommended didn't exist, and 21.7 percent for the open-source ones. A smaller measurement with five newer models in 2026 found between 3.6 and 5 percent.
+A study presented at the USENIX Security conference in 2025 tested 16 models. On average, at least 5.2 percent of the packages that the commercial ones recommended didn't exist, and 21.7 percent for the open-source ones. A small measurement in 2026 found that newer models still do it.
 
 So look up every new dependency before you install it, and not only whether the name exists. Who publishes it, since when, and does it link to a repository with real activity? Then ask whether the project needs it at all, or already has something that does the job.
 
