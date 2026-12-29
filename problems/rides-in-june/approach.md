@@ -19,7 +19,7 @@ These are the rows of the example after the join, and what the count makes of th
 
 **Why the dates aren't in `where`:** The database applies `where` after the join. If the join only compares the stations, the row of Old Mill has its ride in May. `where` removes that row, because May isn't June, and Old Mill is missing from the result. A station that never had a ride is missing too. Its row has `null` as the date, and `null >= '2026-06-01'` isn't true.
 
-**Why June ends before 1 July:** Compared with a moment, `'2026-06-30'` is midnight at the start of that day. A range that ends there leaves out nearly every ride of 30 June. `started_at < '2026-07-01'` includes the whole day, and it works the same way for every month.
+**Why June ends before July 1:** Compared with a moment, `'2026-06-30'` is midnight at the start of that day. A range that ends there leaves out nearly every ride of June 30. `started_at < '2026-07-01'` includes the whole day, and it works the same way for every month.
 
 **Another correct answer:** Select the name, and count the rides of that station in a subquery with `count(*)`, which returns 0 when it finds none. PostgreSQL runs that subquery again for every station. That's fine for one station or a few. For all of them, prefer the join, because it can read the rides once. It also takes only one more expression to add a second number, such as the time of the last ride.
 

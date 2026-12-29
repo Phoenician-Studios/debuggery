@@ -44,7 +44,7 @@ Taken before the home page existed, when the site opened on the map. Compressed 
 | The same, with TypeScript you can change | 280 kB        |
 | A Problem                                | 348 kB        |
 
-- The editor is 148 kB. A lesson shows its text and colored code first and downloads the editor afterwards. On the phone described below, a lesson could be read after 2.1 seconds instead of 3.7, and its editor was ready after 3.5. The build parses and colors the code of every lesson and data structure page, so readers don't download the parsers.
+- The editor is 148 kB. A lesson shows its text and colored code first and downloads the editor afterward. On the phone described below, a lesson could be read after 2.1 seconds instead of 3.7, and its editor was ready after 3.5. The build parses and colors the code of every lesson and data structure page, so readers don't download the parsers.
 - Each Recording is its own file of 2 to 3 kB, downloaded when its Level opens. Its code is colored by the build, because the parsers that do it are 70 kB. Ten pretend Levels added 0.3 kB to the first load.
 - Each Problem is its own file too, 4 to 8 kB before compression, downloaded when it opens. Ten pretend Problems added nothing to the first load and 1.4 kB, uncompressed, to the list. The editor makes up most of the rest.
 - The first edit to a Problem downloads the type checker, another 1.1 MB.

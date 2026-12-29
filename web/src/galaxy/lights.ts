@@ -6,7 +6,7 @@ import { galaxies } from './galaxies.ts';
 import { parseColor } from './sky/particles.ts';
 import type { SkyLights } from './sky/skyRenderer.ts';
 
-/** Harder stars are bigger, so they stand out without their colour too. */
+/** Harder stars are bigger, so they stand out without their color too. */
 const magnitudes: Record<Difficulty, number> = { easy: 0.85, medium: 1.05, hard: 1.35 };
 
 const unbuilt = 0.75;

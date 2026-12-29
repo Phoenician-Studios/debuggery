@@ -237,7 +237,7 @@ describe('Problems', () => {
     await expectNoAxeViolations(container);
 
     await runTests();
-    expect(await screen.findByText("Your code didn't run.")).toBeInTheDocument();
+    expect(await screen.findByText('Your code didn’t run.')).toBeInTheDocument();
     expect(startTypeChecker).toHaveBeenCalledOnce();
     unmount();
     expect(stop).toHaveBeenCalled();

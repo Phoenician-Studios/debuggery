@@ -18,6 +18,6 @@ it('packs whole, finite particles, and fewer of them at lower detail', () => {
   });
 });
 
-it('reads hex colours', () => {
+it('reads hex colors', () => {
   expect(parseColor('#ff0033')).toEqual([1, 0, 0.2]);
 });

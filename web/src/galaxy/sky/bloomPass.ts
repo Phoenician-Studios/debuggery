@@ -48,7 +48,7 @@ uniform sampler2D scene, glow;
 uniform vec3 space;
 void main() {
   vec3 light = texture(scene, uv).rgb + texture(glow, uv).rgb * 0.34;
-  // Film-like: bright light keeps its colour and rolls off instead of clipping to white.
+  // Film-like: bright light keeps its color and rolls off instead of clipping to white.
   vec3 shown = 1.0 - exp(-light * 1.15);
   // The page's background is the darkest the sky gets, so the canvas has no visible edge.
   shown = space + shown * (1.0 - space);

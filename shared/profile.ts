@@ -18,7 +18,7 @@ export const avatarIds = [
 
 export type AvatarId = (typeof avatarIds)[number];
 
-/** For players who haven't picked one, or whose pick isn't in the set any more. */
+/** For players who haven't picked one, or whose pick isn't in the set anymore. */
 const defaultAvatar: AvatarId = 'planet';
 
 export const avatarOrDefault = (saved: string | null): AvatarId =>

@@ -381,7 +381,7 @@ const tracks: Readonly<Record<TrackId, Track>> = {
   },
   react: {
     name: 'React',
-    about: 'How React 19 decides what to draw, and when.',
+    about: 'How React 19 decides what to render, and when.',
     after: 'javascript',
     codeBlock: 'tsx',
     language: 'typescript',
@@ -436,7 +436,7 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       {
         id: 'when-it-surprises-you',
         name: 'When it surprises you',
-        goal: "Work out why a page doesn't update, or why Angular won't start.",
+        goal: 'Work out why a page doesn’t update, or why Angular won’t start.',
         depth: 'deep',
       },
     ],

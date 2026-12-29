@@ -188,7 +188,7 @@ export function GalaxyMap({
     drag.current = { isDown: true, hasMoved: true, x: event.clientX, y: event.clientY };
   }
 
-  /** Leans the camera slightly towards the pointer, which is what makes the depth visible. */
+  /** Leans the camera slightly toward the pointer, which is what makes the depth visible. */
   function lookTowards({ clientX, clientY, currentTarget }: PointerEvent<HTMLElement>) {
     const { left, top, width, height } = currentTarget.getBoundingClientRect();
     sceneRef.current?.lean((clientX - left) / width - 0.5, (clientY - top) / height - 0.5);

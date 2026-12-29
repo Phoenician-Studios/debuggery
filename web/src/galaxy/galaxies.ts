@@ -50,7 +50,7 @@ export interface ChartedGalaxy extends GalaxyBase {
   languages: readonly string[];
   /**
    * Most specific first, because a Level joins the first one that holds it. Players see them
-   * the other way round: the broadest group, which takes whatever is left, is where to start.
+   * the other way around: the broadest group, which takes whatever is left, is where to start.
    */
   constellations: readonly Constellation[];
 }

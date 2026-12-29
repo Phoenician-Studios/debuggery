@@ -38,7 +38,7 @@ export function AddShard() {
       details={`The new shard should hold ${count(evenShare)}, so about that many have to. The fullest shard ends up with ${count(Math.max(...after.map(usersIn)))}.`}
       picture={
         <BarList
-          caption="Users on each shard afterwards"
+          caption="Users on each shard afterward"
           parts={[
             { name: 'stayed', tone: 'plain' },
             { name: 'moved here', tone: 'bad' },

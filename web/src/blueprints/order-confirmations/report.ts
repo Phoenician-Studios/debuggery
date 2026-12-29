@@ -31,7 +31,7 @@ const lineFor: Record<EventKind, Pick<LogLine, 'level' | 'message'>> = {
   'job dropped': { level: 'warn', message: 'job failed, not tried again' },
   'email given up': { level: 'warn', message: 'confirmation failed, not tried again' },
   'job set aside': { level: 'warn', message: 'job moved to dead-letter queue' },
-  'job handed out again': { level: 'warn', message: 'no acknowledgement, job delivered again' },
+  'job handed out again': { level: 'warn', message: 'no acknowledgment, job delivered again' },
   'job lost in crash': { level: 'warn', message: 'worker stopped, its job was acknowledged' },
   'order found without email': { level: 'warn', message: 'order has no confirmation, job sent' },
   'mail slow': { level: 'warn', message: 'mail provider is slow' },

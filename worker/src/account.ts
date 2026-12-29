@@ -65,7 +65,7 @@ export function beginSignIn(provider: SignInProvider): Handler {
   };
 }
 
-/** Where the provider sends the player afterwards, whether or not they approved. */
+/** Where the provider sends the player afterward, whether or not they approved. */
 export function finishSignIn(provider: SignInProvider): Handler {
   return async (request, env) => {
     const params = new URL(request.url).searchParams;

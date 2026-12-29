@@ -11,7 +11,7 @@ import { parseColor, type Sky } from './particles.ts';
 /** The page's --space color, so the sky has no visible edge. */
 const spaceColor = parseColor('#0b0d17');
 
-/** Everything about the sky that depends on how far the player has got. */
+/** Everything about the sky that depends on how far the player has gotten. */
 export interface SkyLights {
   /** How brightly each galaxy burns, by id. 1 is a galaxy that's open but not started. */
   energy: Readonly<Record<string, number>>;

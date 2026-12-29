@@ -28,7 +28,7 @@ export type Work<T> = (server: Server, reply: (answer: T) => void) => void;
 /** The web servers, and the load balancer in front of them. */
 export class WebServers {
   requests = 0;
-  /** Requests a server finished, even when nobody was waiting for the answer any more. */
+  /** Requests a server finished, even when nobody was waiting for the answer anymore. */
   workedOn = 0;
   /** Requests that failed, or were too slow to feel right. */
   poorRequests = 0;
