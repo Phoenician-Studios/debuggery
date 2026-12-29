@@ -22,11 +22,11 @@ true
 
 If both strings had been literals in the code, `==` would have been true as well. Java keeps one copy of each literal in the **string pool** and reuses it, so a quick test with literals doesn't show the bug.
 
-When either side can be `null`, use `Objects.equals(a, b)`. It never throws, and two `null` values count as equal.
+When either side can be `null`, use `Objects.equals(a, b)`. It doesn't throw a `NullPointerException`, and two `null` values count as equal.
 
 ## Boxed numbers do it too
 
-An `Integer` is an object that holds an `int`, and Java converts between the two when it has to, which is called **autoboxing**. To save memory, boxing uses one shared copy of each `Integer` from -128 to 127. So `==` on two `Integer` variables gives the right answer until the numbers grow:
+An `Integer` is an object that holds an `int`. Java converts an `int` to an `Integer` when it has to, which is called **autoboxing**, and back again, which is called unboxing. To save memory, boxing uses one shared copy of each `Integer` from -128 to 127, known as the Integer cache. So `==` on two `Integer` variables gives the right answer until the numbers grow:
 
 ```java
 void main() {
@@ -68,7 +68,7 @@ class Seat {
     public boolean equals(Object other) {
         return other instanceof Seat seat && row.equals(seat.row) && number == seat.number;
     }
-    // No hashCode, so every Seat gets a different one.
+    // No hashCode, so two equal seats usually get different ones.
 }
 
 record Desk(String row, int number) {}

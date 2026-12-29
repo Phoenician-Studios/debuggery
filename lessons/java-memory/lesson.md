@@ -1,6 +1,6 @@
 > **Garbage collection** is how Java frees memory: it removes objects that the running program can no longer reach. A **memory leak** is an object the program is finished with that can still be reached, so it's never removed.
 
-Because Java frees memory by itself, it's tempting to believe that it can't leak. It can, and a leak takes days to show. The service runs fine after each release, needs a restart every few days, and finally stops with an `OutOfMemoryError` in a place that has nothing to do with the cause.
+Because Java frees memory by itself, it's tempting to believe that it can't leak. It can, and a leak can take days to show. The service runs fine after each release, needs a restart every few days, and finally stops with an `OutOfMemoryError` in a place that has nothing to do with the cause.
 
 To see how that happens, you need to know what the collector looks at.
 
@@ -10,13 +10,13 @@ Java keeps data in two places. Each thread has a **stack**, with the parameters 
 
 The collector starts from what's certainly in use, called the **GC roots**. These are mainly static fields and the local variables of running threads. It follows every reference from there, and removes whatever it can't reach. Two objects that only refer to each other are removed as well. What it can't know is whether you'll ever use an object again, and that's where leaks come from.
 
-Most objects are needed for a very short time, and the heap is organized around that. It's split into **generations**: new objects start in the young one, which is cleaned often and quickly, and those that survive a few rounds move to the old one. This is how **G1**, the default collector, works. (Before Java 27, the JVM chose the simpler Serial collector on small machines, which included many containers.)
+Most objects are needed for a very short time, and the heap is organized around that. It's split into **generations**: new objects start in the young one, which is cleaned often and quickly, and those that survive a few collections move to the old one. This is how **G1**, the default collector, works. (Before Java 27, the JVM chose the simpler Serial collector on small machines, which included many containers.)
 
 Parts of a collection pause every thread, which is called a **stop-the-world pause**. If a service responds slowly now and then for no visible reason, that's one thing to check. Calling `System.gc()` is only a request, so don't build on it.
 
 ## A collection that only grows
 
-This is the most common leak. A website keeps some data for every visitor in a map, and nobody ever removes it. The second map in this example does the same job with a limit of 50:
+This leak is a common one. A website keeps some data for every visitor in a map, and nobody ever removes it. The second map in this example does the same job with a limit of 50:
 
 ```java
 class Sessions {
@@ -47,13 +47,13 @@ void main() {
 50 kept with a limit
 ```
 
-The first map is static, so everything in it can be reached for as long as the program runs. Any collection that lives as long as the application needs a limit, or a time after which entries are removed. A field in a Spring bean counts too, since the bean lives that long as well. When several threads share the collection, use a cache library such as Caffeine, which handles both.
+The first map is static, so everything in it can be reached for as long as the program runs. Any collection that lives as long as the application needs a limit, or a time after which entries are removed. A field in a Spring bean counts too, since a bean lives that long by default. When several threads share the collection, use a cache library such as Caffeine, which is thread-safe and offers both.
 
 A listener that's registered and never removed is the same problem in disguise, because the object that it listens to keeps a list of its listeners.
 
 ## A key that changes
 
-A `HashMap` files an entry under its key's hash code. If the key changes afterwards, the map looks for it in the wrong place. In this example, a photo is stored under the tag "beach", and then somebody renames the tag to "sea":
+A `HashMap` files an entry under its key's hash code. If the key changes afterward, the map looks for it in the wrong place. In this example, a photo is stored under the tag "beach", and then somebody renames the tag to "sea":
 
 ```java
 class Tag {
@@ -92,7 +92,7 @@ null
 1
 ```
 
-The entry is still in the map, and neither name finds it, so you can't remove it by key any more. Use records, strings and other values that never change as keys.
+The entry is still in the map, and neither name finds it, so you can't remove it by key anymore. Use records, strings and other values that never change as keys.
 
 ## What a thread carries along
 
@@ -143,7 +143,7 @@ Answer out loud before you open the points: **Java has a garbage collector, so h
 
 - The collector removes what can't be reached from the GC roots. It can't tell whether you'll use an object again.
 - A leak is an object that's reachable and no longer needed.
-- Usual causes are static collections and caches without a limit, listeners that are never removed, and `ThreadLocal` values in a thread pool.
+- Common causes are static collections and caches without a limit, listeners that are never removed, and `ThreadLocal` values in a thread pool.
 - You find it by taking a heap dump and following the path from the largest objects to the GC roots.
 
 </details>

@@ -1,6 +1,6 @@
 > The **Java Collections Framework** is the set of interfaces and classes that Java provides for groups of objects. Interfaces such as `List`, `Set`, `Map` and `Deque` say what a collection can do, and classes such as `ArrayList` and `HashMap` decide how it does it and how fast.
 
-Choosing the right collection is one of the cheapest ways to make a program fast. To check whether a list contains a value, Java goes through it item by item, while a set finds the value directly. With ten items, nobody notices. When we looked up each of 100,000 order numbers this way, the set took about 10 milliseconds, and the list took almost half a minute.
+Choosing the right collection is one of the cheapest ways to make a program fast. To check whether a list contains a value, Java goes through it item by item, while a `HashSet` finds the value directly. With ten items, nobody notices. When we looked up each of 100,000 order numbers this way, the set took about 10 milliseconds, and the list took almost half a minute.
 
 Four questions settle most choices:
 
@@ -28,13 +28,13 @@ How a `HashMap` works is a common interview question, and it also explains why k
 
 The map is an array of **buckets**. The key's `hashCode` decides which bucket an entry goes into, and `equals` then finds the key among the entries in that bucket. If the entries are spread evenly, each bucket holds only one or two, so finding a key takes the same time in a large map as in a small one. A key must not change while it's in the map, because the map would then look in the wrong bucket.
 
-Two keys can land in the same bucket, which is called a **collision**. That happens even when their hash codes differ, because there are far fewer buckets than possible hash codes. To keep the buckets short, the map doubles its array when it's three quarters full, and spreads the entries out again. That fraction is its **load factor**.
+Two keys can land in the same bucket, which is called a **collision**. That happens even when their hash codes differ, because there are far fewer buckets than possible hash codes. To keep the buckets short, the map doubles its array when it's three quarters full, and spreads the entries out again, which is called rehashing. That fraction is its **load factor**.
 
-If many keys still end up in one bucket, the map turns that bucket into a small tree. Finding a key in it then takes O(log n) instead of O(n), provided that the keys are `Comparable`.
+If many keys still end up in one bucket, the map turns that bucket into a small tree. Finding a key in it then takes O(log n) instead of O(n), as long as the keys have different hash codes or are `Comparable`.
 
 ## Counting and grouping
 
-Two tasks come up again and again: counting how often each value appears, and grouping values by something they share. `Map` has a method for each, and together they replace most of the `if (map.containsKey(...))` code that people write. Here they count a list of words, and group the same words by length:
+Two tasks come up again and again: counting how often each value appears, and grouping values by something they share. `Map` has a method for each, and together they replace much of the `if (map.containsKey(...))` code that people write. Here they count a list of words, and group the same words by length:
 
 ```java
 void main() {
@@ -86,7 +86,7 @@ first
 
 The Java documentation recommends it over the older class `Stack`, and says that it's likely to be faster than a `LinkedList` when used as a queue. When there's nothing left, `poll` returns `null`, while `pop` throws an exception.
 
-Don't use `list.remove(0)` as a queue. An `ArrayList` has to move every remaining element down one place each time, which is O(n) for something that an `ArrayDeque` does in O(1).
+Don't use `list.remove(0)` as a queue. An `ArrayList` has to move every remaining item down by one each time, which is O(n) for something that an `ArrayDeque` does in O(1).
 
 ## Lists you can't change
 
@@ -140,9 +140,9 @@ the list changed during the loop
 [4, 7]
 ```
 
-Despite its name, a `ConcurrentModificationException` doesn't need a second thread. The `for` loop uses an **iterator**, which remembers how often the list had been changed when the loop began. When that number no longer matches, it throws. This behavior is called **fail-fast**, and it helps you to find a bug early, but it isn't a guarantee: if the removal happens to leave the loop at its end, nothing is thrown, and an element is skipped.
+Despite its name, a `ConcurrentModificationException` doesn't need a second thread. The `for` loop uses an **iterator**, which remembers how often the list had been changed when the loop began. When that number no longer matches, it throws. This behavior is called **fail-fast**, and it helps you to find a bug early, but it isn't a guarantee: if the removal happens to leave the loop at its end, nothing is thrown, and an item is skipped.
 
-`removeIf` says which elements should go and leaves the looping to the list. If you need the loop for other reasons, call `remove()` on the iterator itself.
+`removeIf` says which items should go and leaves the looping to the list. If you need the loop for other reasons, call `remove()` on the iterator itself.
 
 ## Explain it
 

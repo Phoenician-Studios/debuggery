@@ -42,7 +42,7 @@ Name: total
 
 ## When it runs
 
-The decorator itself runs once, when Python reads the `def`. For most functions, that's when their module is imported. Only the wrapper runs on every call. This matters when a decorator does something slow, because then the import is slow.
+The decorator itself runs once, when Python executes the `def`. For most functions, that's when their module is imported. Only the wrapper runs on every call. This matters when a decorator does something slow, because then the import is slow.
 
 It's also useful. Web frameworks have decorators such as `@app.get("/users")`, which don't change the function. They only note which function belongs to which path:
 
@@ -123,7 +123,7 @@ Attempt 1 failed
 Forecast: sunny
 ```
 
-After the last attempt, `raise` lets the error go on, so the caller finds out. In production, you'd also wait between the attempts, and longer each time, because a service in trouble doesn't recover while everyone keeps calling it. Only repeat a call that's safe to repeat, which is called **idempotent**. A payment that's sent twice may be charged twice.
+After the last attempt, `raise` lets the error go on, so the caller finds out. In production, you'd also wait between the attempts, and longer each time, because a service in trouble doesn't recover while everyone keeps calling it. That's called [backoff](/lessons/system-retries). Only repeat a call that's safe to repeat, which is called **idempotent**. A payment that's sent twice may be charged twice.
 
 A function can have several decorators. The one closest to it is applied first.
 
@@ -157,7 +157,7 @@ print(ways(80))
 
 Without the cache, the function would calculate the same results again and again, in about 76 quadrillion calls. With it, each number of steps is calculated once.
 
-The arguments have to be hashable, because the cache is a [dictionary](/lessons/python-dictionaries). It also never forgets anything, so in a program that runs for weeks it can fill the memory. `@lru_cache(maxsize=1000)` keeps only the last thousand results that were used.
+The arguments have to be hashable, because the cache is a [dictionary](/lessons/python-dictionaries). It also never forgets anything, so in a program that runs for weeks it can fill the memory. `@lru_cache(maxsize=1000)` keeps only the thousand results that were used most recently. LRU stands for "least recently used", which is the entry that it drops.
 
 ## Explain it
 
