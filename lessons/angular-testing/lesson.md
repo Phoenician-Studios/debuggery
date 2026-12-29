@@ -1,4 +1,4 @@
-> **`TestBed`** is Angular's tool for tests. It sets up a small application for each test, which injects services and puts components on a page.
+> **`TestBed`** is Angular's testing utility. It sets up a small application for each test, which injects services and puts components on a page.
 
 A component doesn't work alone. It asks Angular for its services, and Angular decides when the page is updated. Create one with `new` in a test, and you have a class without either of them. `TestBed` gives a component the surroundings it has in your application. It also lets you replace the parts that a test shouldn't use, such as the real server.
 

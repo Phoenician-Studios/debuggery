@@ -1,6 +1,6 @@
 > **Context** is React's way of giving a value to every component below a **provider**, without passing it through the props of all the components in between.
 
-Some values are needed nearly everywhere: the theme, the language, who is signed in. With props, each of them has to go through every layer of the page, also through components that have no use for it. That's called **prop drilling**, and it means that adding one value changes ten files.
+Some values are needed nearly everywhere: the theme, the language, who is signed in. With props, each of them has to go through every layer of the page, even through components that have no use for it. That's called **prop drilling**, and it means that adding one value can change ten files.
 
 Context has a cost that props don't have. When the value changes, every component that reads it re-renders, even one that's wrapped in `memo`. And "changes" is measured with `Object.is`, so a new object counts as a change, even with the same data in it.
 

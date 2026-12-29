@@ -81,7 +81,7 @@ In a test, you can hand the component another object under the same name, with a
 
 ## One for everyone, or one each
 
-One object for the whole application is right for a playlist, and wrong for data that belongs to one part of the page. In an app for holiday photos, every photo has a field for a comment, and a service keeps what somebody has written so far:
+One object for the whole application is right for a playlist, and wrong for data that belongs to one part of the page. In an app for vacation photos, every photo has a field for a comment, and a service keeps what somebody has written so far:
 
 ```ts comment-draft.ts
 import { Service, signal } from '@angular/core';
@@ -160,9 +160,9 @@ Type "What a view" into "Comment on Beach"
 
 The object is shared with the components inside that field, and Angular destroys it together with the field. To make sure that nobody uses the shared one by accident, mark the class `@Service({ autoProvided: false })`. Then it only exists where a provider lists it.
 
-When a class is injected, Angular first looks for a provider on the component that asked, then on its parents, and at last in the application. This is called **hierarchical dependency injection**. If it finds none, you get the error `No provider found for …`, and those are the places to check.
+When a class is injected, Angular first looks for a provider on the component that asked, then on its parents, and finally in the application. This is called **hierarchical dependency injection**. If it finds none, you get the error `No provider found for …`, and those are the places to check.
 
-If you know Spring, this is the same idea as its container, and a service for the whole application is a singleton, like most beans.
+If you know Spring, this is the same idea as its container, and a service for the whole application is a singleton, which is also the default for a Spring bean.
 
 ## Explain it
 

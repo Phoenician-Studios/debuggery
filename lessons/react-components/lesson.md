@@ -52,7 +52,7 @@ Open the page
 
 ## What JSX is
 
-The part that looks like HTML is **JSX**, a syntax extension for JavaScript. Browsers don't understand it, so a build tool turns every tag into a function call. The call returns a plain object, called a **React element**, which describes what you want to see:
+The part that looks like HTML is **JSX**, a syntax extension for JavaScript. Browsers don't understand it, so a build tool compiles every tag to a function call. The call returns a plain object, called a **React element**, which describes what you want to see:
 
 ```tsx
 const element = <h1 className="title">Departures</h1>;
@@ -70,7 +70,7 @@ Since JSX is JavaScript, a few rules follow:
 
 - **Curly braces hold an expression**, such as `{name}` or `{formatTime(date)}`. An `if` is a statement, so it can't go inside. React escapes the text you put there, so a name that contains `<script>` shows up as text and never runs.
 - **Attributes have JavaScript names.** It's `className` and `htmlFor`, because `class` and `for` are reserved words, and `onClick` with a capital letter.
-- **A component returns one element.** To return several side by side, wrap them in `<>…</>`, called a **fragment**, which adds nothing to the page.
+- **JSX has a single root element.** To return several elements side by side, wrap them in `<>…</>`, called a **fragment**, which adds nothing to the page.
 - **Capital letters matter.** `<Departure />` is your component, and `<departure />` would be an unknown HTML tag.
 
 ## From elements to the page
@@ -92,7 +92,7 @@ Answer out loud before you open the points: **what is JSX, and what happens to i
 <summary>What a good answer covers</summary>
 
 - A syntax extension that lets you write elements in JavaScript in a way that looks like HTML. Browsers don't understand it.
-- A build tool turns it into function calls that return React elements, which are plain objects.
+- A build tool compiles it to function calls that return React elements, which are plain objects.
 - React compares those with the previous ones and updates only the parts of the page that changed.
 - Expressions go in curly braces, and attributes use JavaScript names such as `className`.
 - Text in curly braces is escaped, so input that contains HTML shows up as text and doesn't run.

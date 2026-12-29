@@ -1,4 +1,4 @@
-> A **circular dependency** is when two or more services need each other, directly or through others, so none of them can be created first.
+> A **circular dependency** is a chain of dependencies that leads back to its start: two or more services need each other, directly or through others, so none of them can be created first.
 
 Nobody plans one. A service gets one more dependency for a good reason, and that dependency already needed the service, perhaps through two others. The error then appears in a part of the application that you didn't touch. It's also a sign that something is in the wrong place: services in a circle can't be understood, tested or reused without each other.
 
@@ -137,7 +137,7 @@ Click "Sign out"
   Gone: [Sign out]
 ```
 
-`Session` still needs `ActivityLog`, but not the other way round. The log no longer cares where the name comes from, so it's easier to test, and other parts of the application can use it before anyone has signed in.
+`Session` still needs `ActivityLog`, but not the other way around. The log no longer cares where the name comes from, so it's easier to test, and other parts of the application can use it before anyone has signed in.
 
 ## Move what both need into a third service
 

@@ -157,7 +157,7 @@ Wait 200 ms
     Until "2027-05-05"
 ```
 
-Nothing complains when the page opens. Clicking "Reserve" marks every field as **touched**, and `FieldErrors` shows a message only for a field that is. Leaving a field does the same for that one field, so people usually see one message at a time.
+Nothing complains when the page opens. Clicking "Reserve" marks every field as **touched**, and `FieldErrors` shows a message only for a field that is. Leaving a field does the same for that one field, so someone who fills in the form from top to bottom sees one message at a time.
 
 - **The action runs only when all rules are met.** The first click sent nothing.
 - **It doesn't run twice at once.** The third click came while the request was on its way, and was ignored.
@@ -177,7 +177,7 @@ It's tempting to disable "Reserve" until everything is filled in. Then someone w
 
 ## Forms in existing code
 
-Signal forms are ready for use since Angular 22, so most existing projects have one of the two older kinds. **Template-driven forms** use `ngModel` in the template. **Reactive forms** build a `FormGroup` in the class, and three things about them often cause bugs:
+Signal forms have been stable since Angular 22, so many existing projects have one of the two older kinds. **Template-driven forms** use `ngModel` in the template. **Reactive forms** build a `FormGroup` in the class, and three things about them often cause bugs:
 
 - `valueChanges` is an observable, so you have to unsubscribe from it.
 - `value` leaves out the fields that are disabled. `getRawValue()` includes them.

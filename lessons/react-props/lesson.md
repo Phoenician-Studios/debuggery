@@ -48,7 +48,7 @@ Open the page
     Drafts: 0 unread
 ```
 
-`{ name, unread = 0 }` takes the two values out of the props object, and `unread` gets a default for when the parent leaves it out. Text can be passed in quotes. Everything else goes in curly braces: `unread={3}`, `isOpen={true}`, `messages={list}`.
+`{ name, unread = 0 }` takes the two values out of the props object, and `unread` gets a default for when the parent leaves it out. A string can be passed in quotes. Everything else goes in curly braces: `unread={3}`, `isOpen={true}`, `messages={list}`.
 
 ## Data goes down, events go up
 
@@ -112,7 +112,7 @@ Props and state are easy to mix up, because both hold data that a component show
 | Can the component change it?  | No                       | Yes, with the setter     |
 | What happens when it changes? | The component re-renders | The component re-renders |
 
-A value that can be calculated from props needs neither. `Stay` works out the price while it renders, so the price can't get out of step with the nights.
+A value that can be calculated from props needs neither. `Stay` calculates the price while it renders, so the price can't get out of step with the nights.
 
 ## Children
 
