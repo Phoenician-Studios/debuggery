@@ -1,0 +1,15 @@
+.whole-path {
+  /* A line of its own, also beside other buttons. */
+  flex-basis: 100%;
+  margin: 0.25rem 0 0;
+}
+
+.whole-path a {
+  display: inline-block;
+  padding: 0.25rem 0;
+  color: var(--ink-soft);
+}
+
+.whole-path a:hover {
+  color: var(--ink);
+}

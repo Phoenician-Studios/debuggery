@@ -1,6 +1,6 @@
 # 0075: A Path goes across Tracks to one skill
 
-Status: Accepted (2026-12-29)
+Status: Accepted (2026-12-29), point 4 changed by [0076](0076-pages-follow-the-path-somebody-is-on.md)
 
 Adds to [0037](0037-lessons-have-pages-of-their-own.md) and [0061](0061-every-finished-page-has-a-next-step.md).
 

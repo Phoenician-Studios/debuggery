@@ -7,3 +7,7 @@
 .next-step > .button {
   margin-bottom: 1.25rem;
 }
+
+.next-step > .whole-path {
+  margin: -0.75rem 0 1.25rem;
+}

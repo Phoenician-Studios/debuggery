@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { incidentHref, interviewPlanHref, levelHref, progressHref } from '../addresses/hrefs.ts';
+import {
+  incidentHref,
+  interviewPlanHref,
+  lessonHref,
+  levelHref,
+  pathHref,
+  progressHref,
+} from '../addresses/hrefs.ts';
 import { levels } from '../catalog/levels.ts';
 import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { persistBestScores, practicedScore } from '../best-scores/bestScores.ts';
@@ -14,6 +21,8 @@ import { problems } from '../catalog/problems.ts';
 import { saveDraft, saveSolved } from '../problem-notebook/notebook.ts';
 import { reviews } from '../catalog/reviews.ts';
 import { required } from '../test/required.ts';
+import { saveCurrentPath } from '../paths/currentPath.ts';
+import { findPath } from '../paths/paths.ts';
 import { suggest } from './suggest.ts';
 
 const inList = { label: 'Next: something', href: '/#/something' };
@@ -107,5 +116,59 @@ describe('with an interview plan', () => {
       'an incident outside the plan',
     );
     expect(suggest(store, `incident:${other.id}`, inList)).toEqual(inList);
+  });
+});
+
+describe('on a Path', () => {
+  const wholePath = { label: 'See the whole path: On call', href: pathHref('on-call') };
+  const backToPath = { label: 'Back to your path: On call', href: pathHref('on-call') };
+
+  beforeEach(() => saveCurrentPath(store, 'on-call'));
+
+  it('goes on with the Path, and says where to see all of it', () => {
+    expect(suggest(store, 'lesson:debug-reproduce', inList)).toEqual({
+      label: 'Next on your path: Logging and breakpoints',
+      href: lessonHref('debug-look-inside'),
+      whole: wholePath,
+    });
+    expect(suggest(store, 'lesson:debug-look-inside', inList)).toEqual({
+      label: 'Next on your path: Half the vegetable boxes never got packed',
+      href: incidentHref('missing-boxes'),
+      whole: wholePath,
+    });
+  });
+
+  it('skips what’s done', () => {
+    markRead(store, 'debug-look-inside', true);
+    solve([{ id: 'missing-boxes' }]);
+    const { href } = suggest(store, 'lesson:debug-reproduce', inList);
+    expect(href).toBe(lessonHref('debug-narrow-down'));
+  });
+
+  it('leads back to the Path after a Lesson when what’s next to solve was further on', () => {
+    // Only the order of the Path makes sure that a Lesson doesn’t explain what follows it.
+    markRead(store, 'debug-look-inside', true);
+    expect(suggest(store, 'lesson:debug-reproduce', inList)).toEqual(backToPath);
+  });
+
+  it('leads back to the Path once the rest is done', () => {
+    const { pages } = required(findPath('on-call'), 'the Path');
+    solve(incidents);
+    for (const page of pages) markRead(store, page.replace('lesson:', ''), true);
+    expect(suggest(store, 'incident:frozen-bookings', inList)).toEqual(backToPath);
+  });
+
+  it('leaves pages alone that aren’t on it', () => {
+    expect(suggest(store, 'lesson:debug-read-errors', inList)).toEqual(inList);
+  });
+
+  it('comes before an interview plan', () => {
+    saveChoice(store, firstChoice);
+    expect(suggest(store, 'lesson:debug-reproduce', inList).whole).toEqual(wholePath);
+  });
+
+  it('is ignored once the site doesn’t have it anymore', () => {
+    saveCurrentPath(store, 'long-gone');
+    expect(suggest(store, 'lesson:debug-reproduce', inList)).toEqual(inList);
   });
 });

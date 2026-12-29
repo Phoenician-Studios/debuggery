@@ -6,15 +6,18 @@ import type { Finished } from '../study-pages/finished.ts';
 import { currentDay, gapsFor, planFor, practiceLeft, questionsToRepeat } from './plan.ts';
 import { minutesOfDay, minutesPerQuestion, type StudyDay, type Task } from './planDays.ts';
 import { PageList, type PageRow } from '../study-pages/PageList.tsx';
+import { whenFollowed } from '../study-pages/whenFollowed.ts';
 import type { PlanPage } from './planPages.ts';
 
 interface PlanDaysProps {
   choice: PlanChoice;
   finished: Finished;
+  /** Somebody opens one of the pages, here or in another tab. */
+  onFollow: () => void;
 }
 
 /** The plan itself, with the day that's next open and the others closed. */
-export function PlanDays({ choice, finished }: PlanDaysProps) {
+export function PlanDays({ choice, finished, onFollow }: PlanDaysProps) {
   const plan = planFor(choice);
   const current = currentDay(plan, finished);
   const { studyDays, hasReviewDay, isShort } = plan;
@@ -39,7 +42,7 @@ export function PlanDays({ choice, finished }: PlanDaysProps) {
           note={doneNote(day, finished)}
           isOpen={index === current}
         >
-          <StudyList day={day} finished={finished} />
+          <StudyList day={day} finished={finished} onFollow={onFollow} />
         </Day>
       ))}
       {hasReviewDay && (
@@ -49,6 +52,7 @@ export function PlanDays({ choice, finished }: PlanDaysProps) {
           marks={finished.marks}
           practice={practiceLeft(plan, finished)}
           isOpen={current === studyDays.length}
+          onFollow={onFollow}
         />
       )}
       {!hasReviewDay && current === studyDays.length && <p role="status">You’ve done all of it.</p>}
@@ -89,7 +93,13 @@ function Day({ number, minutes, note, isOpen, children }: DayProps) {
   );
 }
 
-function StudyList({ day, finished }: { day: StudyDay<PlanPage>; finished: Finished }) {
+interface StudyListProps {
+  day: StudyDay<PlanPage>;
+  finished: Finished;
+  onFollow: () => void;
+}
+
+function StudyList({ day, finished, onFollow }: StudyListProps) {
   const withQuestion = day.flatMap(({ item }) => (item.questionId ? [item] : []));
   const isOnlyReading = day.every(({ item }) => item.activity === 'read');
   return (
@@ -100,7 +110,7 @@ function StudyList({ day, finished }: { day: StudyDay<PlanPage>; finished: Finis
           loud before you open its points.
         </p>
       )}
-      <PageList rows={day.map((task) => rowFor(task, finished))} />
+      <PageList rows={day.map((task) => rowFor(task, finished))} onFollow={onFollow} />
       {withQuestion.length > 0 && (
         <>
           <h3>Then answer out loud, {minutesPerQuestion} minutes each</h3>
@@ -160,9 +170,10 @@ interface ReviewDayProps {
   marks: SelfMarks;
   practice: readonly PlanPage[];
   isOpen: boolean;
+  onFollow: () => void;
 }
 
-function ReviewDay({ number, questions, marks, practice, isOpen }: ReviewDayProps) {
+function ReviewDay({ number, questions, marks, practice, isOpen, onFollow }: ReviewDayProps) {
   return (
     <Day number={number} minutes={questions.length * minutesPerQuestion} isOpen={isOpen}>
       <p>
@@ -183,7 +194,9 @@ function ReviewDay({ number, questions, marks, practice, isOpen }: ReviewDayProp
           <ul className="plan-questions">
             {practice.map(({ id, title, href }) => (
               <li key={id}>
-                <a href={href}>{title}</a>
+                <a href={href} {...whenFollowed(onFollow)}>
+                  {title}
+                </a>
               </li>
             ))}
           </ul>

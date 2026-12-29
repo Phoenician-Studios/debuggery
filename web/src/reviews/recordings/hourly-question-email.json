@@ -185,11 +185,11 @@
         " /** What the app sends. */",
         " export interface SentQuestion {",
         "   text: string;",
-        "   /** When it was sent, in UTC, by the phone's clock. Without a connection it's delivered later. */",
+        "   /** When it was sent, by the phone's clock. Always in UTC, like 2027-02-01T10:05:00.000Z. */",
         "   sentAt: string;",
         " }",
         " ",
-        " /** Runs when a question arrives. */",
+        " /** Runs when a question arrives. A phone without a connection delivers it later. */",
         " export function receiveQuestion(site: Site, { text, sentAt }: SentQuestion): void {",
         "   site.questions.save({ id: randomUUID(), text, sentAt });",
         " }",
@@ -325,7 +325,7 @@
       "severity": "blocking",
       "title": "A question that arrives late is never announced",
       "comment": "sent_at is when somebody sent the question on their phone, and without a connection it can arrive hours later. Say one was sent at 10:05 on a train, and another at 10:20 with a connection. The next email counts the second one and moves announced_up_to to 10:20. When the first one arrives, sent_at > announced_up_to doesn't find it, so no email ever mentions it. Could each question remember whether an email has counted it, so that we mark them by id?",
-      "explanation": "The code remembers a point in time and looks only at what came after it. A value like that is called a cursor, or a high-water mark. It works if nothing can turn up behind it, and here something can, because questions don't arrive in the order they were sent.\n\nA phone with a fast clock does more damage. Its question moves the mark into the future, and until that time has passed, the office doesn't hear about any other question.\n\nThe model made this mistake itself, and another reviewer noticed it before the change was merged. In the real project the server set the time just before it saved the row, so only messages that overlapped within milliseconds could get lost. That would have happened rarely and been hard to explain. Our story makes the gap longer.\n\nAn id that counts up isn't a safe cursor everywhere either. PostgreSQL, for example, hands out the number before the transaction commits, so a lower number can appear after a higher one.",
+      "explanation": "The code remembers a point in time and looks only at what came after it. A value like that is called a cursor, or a high-water mark. It works if nothing can turn up behind it, and here something can, because questions don't arrive in the order they were sent.\n\nA phone with a fast clock does more damage. Its question moves the mark into the future, and until that time has passed, the office doesn't hear about any other question.\n\nThe model made this mistake itself, and an automated reviewer noticed it before the change was merged. In the real project the server set the time just before it saved the row, so only messages that overlapped within milliseconds could get lost. That would have happened rarely and been hard to explain. Our story makes the gap longer.\n\nAn id that counts up isn't a safe cursor everywhere either. PostgreSQL, for example, hands out the number before the transaction commits, so a lower number can appear after a higher one.",
       "lines": [
         {
           "file": "src/questionStore.ts",
@@ -377,7 +377,7 @@
         },
         {
           "file": "src/site.ts",
-          "line": 15
+          "line": 19
         }
       ],
       "failingTest": "every question is counted, in whatever order they arrive"
