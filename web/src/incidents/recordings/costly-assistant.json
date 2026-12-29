@@ -18,14 +18,14 @@
     "message": "The chat assistant on our website cost 22 dollars yesterday. It's been about 4 a day since we got it. It wasn't any busier than usual, so is somebody misusing it? If it goes on like this, we'll pay more than 600 dollars a month. Should we switch to a cheaper model?"
   },
   "guide": {
-    "logs": "What the assistant wrote down on Tuesday from 5 to 6:35 p.m., oldest first. Each response has a line with three numbers of tokens: input is what the model read, cached is the part of that at the lower price, and output is what it wrote. A token is a piece of text, about four characters long.",
+    "logs": "What the assistant wrote down on Tuesday from 5 to 6:35 p.m., oldest first. Each response has a line with three numbers of tokens: input is what the model read, cached is the part of that at the lower price, and output is what it wrote. A token is a piece of text, on average about four characters of English.",
     "filterExample": "C-4885, or started",
     "database": "The report that the office gets every morning. It starts and ends on a Wednesday, so you can compare the two."
   },
   "hints": [
-    "Compare the two Wednesdays in daily_usage, column by column. Most numbers are about the same. Which one isn't, and what does a token cost in each case?",
+    "Compare the two Wednesdays in daily_usage, column by column. Besides the cost, which number changed the most, and what does a token cost in each case?",
     "Follow the cached tokens through Tuesday evening. After deploy 96 there are 0 for one response. After which deploy does it stay at 0? Then read in src/provider.ts when a token counts as cached.",
-    "Open src/instructions.ts. A request only gets the lower price for as long as it's the same as an earlier one, from its first word on. What do these instructions start with?"
+    "Open src/instructions.ts. Only the start of a request gets the lower price: the part that's the same as in an earlier one, from the first word on. What do these instructions start with?"
   ],
   "fixes": [
     {
@@ -157,7 +157,7 @@
   ],
   "impact": "From Tuesday evening on, a response cost more than five times as much as before, about 4.5 cents instead of 0.8. That's 18 dollars too much on Wednesday alone. The people who used the chat didn't notice anything.",
   "explanation": "A model doesn't remember anything between two requests, so each request carries the instructions and the whole conversation. Prompt caching makes that cheaper: the provider keeps its work on a request for a while, and when another one starts with the same tokens, it doesn't have to process that part again. Here those tokens cost a tenth.\n\nThe part that has to be the same is called the prefix. It goes from the first token to the first difference, and everything after that is charged in full. Deploy 98 put the time on the first line, down to the millisecond. So no two requests started the same way, and the 8,000 tokens of handbook and timetable below it were new every time. The model read about as much as before, but those tokens cost ten times as much.\n\nDeploy 96 changed the instructions too, and it only made one response more expensive. The new text was the same for everybody, so the next request matched again.\n\nThat answers both of Ingrid's questions. Nobody was misusing the assistant, and a cheaper model wouldn't have fixed it.",
-  "bestPractice": "Put what stays the same first and what changes last: the instructions, then the conversation, then anything about this moment, such as the time. Add new messages at the end, and don't change the ones you already sent. Then read how your provider does it. Some only cache a request when you ask for it, and a request below a certain length isn't cached at all.\n\nA request that misses the cache works like any other, so no error tells you about it. Read the number of cached tokens that comes back with each response, and keep an eye on it like on any other cache. If a deploy makes it drop, rolling back is a good first step. Here it would have saved the money, but the assistant wouldn't have known the time, so it still needed the fix.",
+  "bestPractice": "Put what stays the same first and what changes last: the instructions, then the conversation, then anything about this moment, such as the time. Add new messages at the end, and don't change the ones you already sent. Then read how your provider does it. Some only cache a request when you ask for it, some charge extra for saving it, and one that's too short isn't cached at all.\n\nA request that misses the cache works like any other, so no error tells you about it. Read the number of cached tokens that comes back with each response, and watch it as you would the hit rate of any other cache. If a deploy makes it drop, rolling back is a good first step. Here it would have saved the money, but the assistant wouldn't have known the time, so it still needed the fix.",
   "timeline": [
     {
       "at": "2026-11-17T17:12:00Z",
@@ -185,7 +185,7 @@
     },
     {
       "at": "2026-11-18T12:53:30Z",
-      "text": "Wednesday has cost 10 dollars by now, more than twice as much as a whole day before."
+      "text": "Wednesday has cost 10 dollars by now, more than twice what a whole day used to cost."
     },
     {
       "at": "2026-11-19T08:20:00Z",
@@ -311,7 +311,7 @@
         "  maxOutputTokens: number;",
         "}",
         "",
-        "/** A token is a piece of text, about four characters long. The provider charges for each one. */",
+        "/** A token is a piece of text, on average about four characters of English. Each one costs money. */",
         "export interface Usage {",
         "  inputTokens: number;",
         "  /**",
@@ -405,7 +405,7 @@
     {
       "file": "src/modelSettings.ts",
       "line": 4,
-      "reply": "Responses did get longer, and output has the highest price. But do the math: Wednesday had about 17,000 more output tokens than the Wednesday before, and at 25 dollars a million that's 42 cents. The day cost 18 dollars more."
+      "reply": "Responses did get longer, and output has the highest price. But calculate what that costs: Wednesday had about 17,000 more output tokens than the Wednesday before, and at 25 dollars a million that's 42 cents. The day cost 18 dollars more."
     },
     {
       "file": "src/handbook.ts",

@@ -11,7 +11,7 @@ export interface ModelRequest {
   maxOutputTokens: number;
 }
 
-/** A token is a piece of text, about four characters long. The provider charges for each one. */
+/** A token is a piece of text, on average about four characters of English. Each one costs money. */
 export interface Usage {
   inputTokens: number;
   /**
