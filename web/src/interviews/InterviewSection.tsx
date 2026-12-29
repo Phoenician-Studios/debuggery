@@ -1,4 +1,4 @@
-import type { ClearableStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { interviewPracticeHref } from '../addresses/hrefs.ts';
 import { chatApp } from './chat-app/chatApp.ts';

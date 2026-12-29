@@ -2,8 +2,8 @@ import { use, useState } from 'react';
 import { FocusedStatus, type AccountMessage } from '../account/FocusedStatus.tsx';
 import { SignInButton } from '../account/SignInButton.tsx';
 import { SignInContext } from '../account/signInContext.ts';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import type { ItemId } from '../interview-plan/planItems.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { isTimeToInvite, saveDeclined } from './invitation.ts';
 import './next-step.css';
 

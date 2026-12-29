@@ -1,6 +1,6 @@
 import { blueprints } from '../blueprints/catalog.ts';
 import { levels } from '../bug-hunt/catalog.ts';
-import type { ClearableStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { blueprintHref, incidentsHref, problemHref, reviewsHref } from '../addresses/hrefs.ts';
 import { skillOf, skills, type SkillId } from '../concepts/skills.ts';
 import { incidents } from '../incidents/catalog.ts';

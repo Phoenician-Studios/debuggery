@@ -1,6 +1,6 @@
 import { depthNames } from '../learn/depthNames.ts';
 import { learnHref, topicHref, topicsHref } from '../addresses/hrefs.ts';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { topics } from './catalog.ts';
 import { findLanguage, type LanguageId } from '../languages/languages.ts';

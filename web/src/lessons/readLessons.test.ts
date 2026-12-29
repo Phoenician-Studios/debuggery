@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { lessonsIn } from './catalog.ts';
 import { loadRead, markRead, readingProgress } from './readLessons.ts';
 

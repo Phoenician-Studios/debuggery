@@ -1,4 +1,4 @@
-import type { ClearableStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { universeHref } from '../addresses/hrefs.ts';
 import { SectionIcon } from '../menu/SectionIcon.tsx';
 import { pickUpsFor, type PickUp } from './pickUp.ts';

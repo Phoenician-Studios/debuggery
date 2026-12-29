@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { choiceAsText, firstChoice, loadChoice, saveChoice, withJob } from './choice.ts';
 
 describe('the choice', () => {

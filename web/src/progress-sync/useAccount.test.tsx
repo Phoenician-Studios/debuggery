@@ -2,8 +2,8 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProgressUpdate } from '../../../shared/progress.ts';
-import { inMemoryStore, type ClearableStore, type KeyValueStore } from '../bug-hunt/progress.ts';
 import { resetPlayerProgress } from '../player-progress/resetPlayerProgress.ts';
+import { inMemoryStore, type ClearableStore, type KeyValueStore } from '../storage/store.ts';
 import { mira } from '../test/mira.ts';
 import { addProgress, noProgress, readProgress, replaceProgress } from './browserProgress.ts';
 import { loadSyncRecord } from './syncRecord.ts';

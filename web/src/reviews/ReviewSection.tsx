@@ -1,16 +1,12 @@
 import { useReducer, useState } from 'react';
 import { reviewHref, reviewsHref } from '../addresses/hrefs.ts';
-import {
-  browserStore,
-  loadBestScores,
-  saveBestScore,
-  type ClearableStore,
-} from '../bug-hunt/progress.ts';
+import { loadBestScores, saveBestScore } from '../best-scores/bestScores.ts';
 import { offersScore } from '../bug-hunt/scoredChoice.ts';
 import { useIsScored } from '../bug-hunt/useIsScored.ts';
 import { ListNav } from '../list-nav/ListNav.tsx';
 import { LostScreen } from '../LostScreen.tsx';
 import { countSolve, countStart } from '../play-counts/countPlay.ts';
+import { browserStore, type ClearableStore } from '../storage/store.ts';
 import { findReview, reviews } from './catalog.ts';
 import ReviewPage from './ReviewPage.tsx';
 

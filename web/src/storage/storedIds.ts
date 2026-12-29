@@ -1,5 +1,5 @@
 import { z } from 'zod/mini';
-import type { KeyValueStore } from './bug-hunt/progress.ts';
+import type { KeyValueStore } from './store.ts';
 
 const idsSchema = z.array(z.string());
 

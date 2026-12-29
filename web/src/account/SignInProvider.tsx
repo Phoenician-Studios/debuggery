@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { isUnsolvedLevel } from '../bug-hunt/isUnsolvedLevel.ts';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import type { Session } from './session.ts';
 import { isFailedSignIn } from './isFailedSignIn.ts';
 import { SignInContext } from './signInContext.ts';

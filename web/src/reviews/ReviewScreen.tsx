@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ScoredChoice } from '../bug-hunt/ScoredChoice.tsx';
 import { isSameLine, type LineRef } from '../bug-hunt/round.ts';
-import { loadBestScores, practicedScore, type ClearableStore } from '../bug-hunt/progress.ts';
+import { loadBestScores, practicedScore } from '../best-scores/bestScores.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { useLineSelection } from '../bug-hunt/useLineSelection.ts';
 import { DiffView } from '../code/DiffView.tsx';
 import { difficultyColors } from '../difficulty/difficulty.ts';

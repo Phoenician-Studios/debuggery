@@ -1,4 +1,4 @@
-import type { BestScores } from '../bug-hunt/progress.ts';
+import type { BestScores } from '../best-scores/bestScores.ts';
 import { relatedBy } from '../concepts/concepts.ts';
 import { skillOf } from '../concepts/skills.ts';
 import { noFilters, type LevelFilters } from '../level-list/filters.ts';

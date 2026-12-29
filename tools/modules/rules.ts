@@ -6,7 +6,7 @@ export type ImportRule = IRegularForbiddenRuleType & { name: string; comment: st
 /** The files in web/src that put the site together. They may import any folder. */
 const entry = String.raw`^web/src/(App|main|takeOver|openBuiltPage)\.tsx?$`;
 /** These import a folder from before there was a rule. They still have to move into one. */
-const notMovedYet = String.raw`^web/src/(LostScreen|MovedPage|builtPage|loadPageFile|storedIds)\.tsx?$`;
+const notMovedYet = String.raw`^web/src/(LostScreen|MovedPage|builtPage|loadPageFile)\.tsx?$`;
 
 export const rules: ImportRule[] = [
   {
@@ -79,7 +79,6 @@ export const tangledFolders: readonly string[] = [
   'list-nav',
   'menu',
   'next-step',
-  'play-counts',
   'player-progress',
   'practice',
   'problems',
@@ -89,5 +88,4 @@ export const tangledFolders: readonly string[] = [
   'settings',
   'system-design',
   'track-nav',
-  'workspace',
 ];

@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { Loading } from '../Loading.tsx';
+import type { ClearableStore } from '../storage/store.ts';
 import { useLoaded } from '../useLoaded.ts';
 import { emptyCaseFile, loadCaseFile, saveCaseFile } from './caseFile.ts';
 import { IncidentScreen, type IncidentScreenProps } from './IncidentScreen.tsx';

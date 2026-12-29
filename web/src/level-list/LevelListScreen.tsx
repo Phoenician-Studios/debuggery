@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import reports from 'virtual:level-reports';
-import type { BestScores } from '../bug-hunt/progress.ts';
+import type { BestScores } from '../best-scores/bestScores.ts';
 import { levelHref, reviewsHref } from '../addresses/hrefs.ts';
 import { difficulties } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';

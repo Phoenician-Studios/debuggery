@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { ClearableStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import type { ItemId } from '../interview-plan/planItems.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import type { Suggestion } from './suggestion.ts';

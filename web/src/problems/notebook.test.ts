@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore, type KeyValueStore } from '../storage/store.ts';
 import {
   draftedIds,
   loadDraft,

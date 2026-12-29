@@ -1,4 +1,4 @@
-import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { loadBestScores } from '../best-scores/bestScores.ts';
 import { loadIsScored, saveIsScored, scoredChoiceKey } from '../bug-hunt/scoredChoice.ts';
 import { findLanguage, languageIds } from '../languages/languages.ts';
 import { languageKey, readSavedLanguage, saveLanguage } from '../languages/savedLanguage.ts';
@@ -6,6 +6,7 @@ import { depthKey, readChosenDepth, saveChosenDepth } from '../learn/chosenDepth
 import { depths } from '../learn/depth.ts';
 import { depthNames } from '../learn/depthNames.ts';
 import { lastViewKey, loadLastView, saveLastView } from '../level-list/lastView.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 
 interface Choice<Value> {
   value: Value;

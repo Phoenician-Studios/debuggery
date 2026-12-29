@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore, type KeyValueStore } from '../storage/store.ts';
 import { interviewPlanHref, problemsHref, questionHref, reviewsHref } from '../addresses/hrefs.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { interviews } from '../interviews/catalog.ts';

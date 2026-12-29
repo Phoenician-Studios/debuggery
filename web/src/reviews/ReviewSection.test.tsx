@@ -2,13 +2,8 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  inMemoryStore,
-  loadBestScores,
-  persistBestScores,
-  practicedScore,
-  type ClearableStore,
-} from '../bug-hunt/progress.ts';
+import { loadBestScores, persistBestScores, practicedScore } from '../best-scores/bestScores.ts';
+import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { chooseElsewhere } from '../test/chooseElsewhere.ts';
 import { countedPlays } from '../test/countedPlays.ts';

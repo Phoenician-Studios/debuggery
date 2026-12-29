@@ -1,4 +1,4 @@
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { lessons } from '../lessons/catalog.ts';
 import type { LessonSpec } from '../lessons/lessonSpec.ts';
 import { findTrack } from '../lessons/tracks.ts';
@@ -6,7 +6,7 @@ import { interviewPracticeHref, lessonHref, problemsHref } from '../addresses/hr
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../problems/catalog.ts';
 import { loadSolved } from '../problems/notebook.ts';
-import { tellOthers, useSaved } from '../settings/useSaved.ts';
+import { tellOthers, useSaved } from '../storage/useSaved.ts';
 import { CategoryPanel } from './CategoryPanel.tsx';
 import { categories, searchedSubjects } from './categories.ts';
 import { readChosenDepth, saveChosenDepth } from './chosenDepth.ts';

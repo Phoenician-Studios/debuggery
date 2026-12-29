@@ -37,7 +37,7 @@ On a computer the header stays at the top of pages to read or browse. Anything e
 
 1. Give it a module next to the feature it's about, with its storage key, a function to read it and one to save it. `web/src/learn/chosenDepth.ts` is an example. The key starts with `debuggery.`.
 2. Add it to `web/src/settings/settings.ts` with a name, a sentence on what it changes, and its choices. The page shows it, and a reset leaves it alone.
-3. Read it in a component with `useSaved`, and call `tellOthers` after saving it anywhere but on the settings page. Then a change shows up everywhere at once, in other tabs too.
+3. Read it in a component with `useSaved` from `web/src/storage/`, and call `tellOthers` after saving it anywhere but on the settings page. Then a change shows up everywhere at once, in other tabs too.
 
 [ADR 0059](docs/adr/0059-settings-have-one-page.md) says what belongs there and why.
 

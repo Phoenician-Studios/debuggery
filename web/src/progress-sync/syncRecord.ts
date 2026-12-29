@@ -1,6 +1,6 @@
 import { z } from 'zod/mini';
 import type { Player } from '../account/session.ts';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 
 export const syncRecordKey = 'debuggery.sync';
 

@@ -6,7 +6,7 @@ import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
-import { inMemoryStore } from './progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { LevelScreen } from './LevelScreen.tsx';
 
 vi.mock('./WrittenFixEditor.tsx', () => ({

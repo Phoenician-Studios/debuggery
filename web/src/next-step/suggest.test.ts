@@ -1,12 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { incidentHref, interviewPlanHref, levelHref, progressHref } from '../addresses/hrefs.ts';
 import { levels } from '../bug-hunt/catalog.ts';
-import {
-  inMemoryStore,
-  persistBestScores,
-  practicedScore,
-  type ClearableStore,
-} from '../bug-hunt/progress.ts';
+import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
+import { persistBestScores, practicedScore } from '../best-scores/bestScores.ts';
 import { blueprints } from '../blueprints/catalog.ts';
 import { saveSolvedBlueprint } from '../blueprints/solved.ts';
 import { incidents } from '../incidents/catalog.ts';

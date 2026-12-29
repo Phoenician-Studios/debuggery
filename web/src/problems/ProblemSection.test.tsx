@@ -4,7 +4,7 @@ import { missPhrase } from '../miss/miss.ts';
 import userEvent from '@testing-library/user-event';
 import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { problems } from './catalog.ts';
 import { problemHref, problemsHref } from '../addresses/hrefs.ts';
 import type { RunResult } from '../runner/project.ts';

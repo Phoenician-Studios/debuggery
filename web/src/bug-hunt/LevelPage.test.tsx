@@ -7,7 +7,7 @@ import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
-import { inMemoryStore } from './progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { LevelPage } from './LevelPage.tsx';
 
 vi.mock('../levels/loadRecording.ts', { spy: true });

@@ -1,5 +1,5 @@
-import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { ModalDialog } from '../ModalDialog.tsx';
+import type { ClearableStore } from '../storage/store.ts';
 import { resetPlayerProgress } from './resetPlayerProgress.ts';
 
 interface ResetDialogProps {

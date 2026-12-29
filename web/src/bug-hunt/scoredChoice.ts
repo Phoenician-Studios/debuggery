@@ -1,4 +1,5 @@
-import { practicedScore, type BestScores, type KeyValueStore } from './progress.ts';
+import { practicedScore, type BestScores } from '../best-scores/bestScores.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 
 export const scoredChoiceKey = 'debuggery.bug-hunt.scored';
 

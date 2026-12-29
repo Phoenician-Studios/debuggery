@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { browserStore, type ClearableStore } from '../bug-hunt/progress.ts';
+import { browserStore, type ClearableStore } from '../storage/store.ts';
 import type { LanguageId } from '../languages/languages.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { learnHref } from '../addresses/hrefs.ts';

@@ -1,5 +1,5 @@
-import type { ClearableStore, KeyValueStore } from '../bug-hunt/progress.ts';
-import { loadIds, saveIds } from '../storedIds.ts';
+import type { ClearableStore, KeyValueStore } from '../storage/store.ts';
+import { loadIds, saveIds } from '../storage/storedIds.ts';
 
 export const solvedKey = 'debuggery.problems.solved';
 const lastEditedKey = 'debuggery.problems.lastEdited';

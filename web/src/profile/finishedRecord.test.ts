@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
+import { persistBestScores } from '../best-scores/bestScores.ts';
 import { blueprints } from '../blueprints/catalog.ts';
 import { saveSolvedBlueprint } from '../blueprints/solved.ts';
 import { levels } from '../bug-hunt/catalog.ts';
-import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { lessons } from '../lessons/catalog.ts';
 import { markRead } from '../lessons/readLessons.ts';
 import { problems } from '../problems/catalog.ts';
 import { saveDraft, saveSolved } from '../problems/notebook.ts';
 import { reviews } from '../reviews/catalog.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { required } from '../test/required.ts';
 import { finishedRecordOf } from './finishedRecord.ts';
 

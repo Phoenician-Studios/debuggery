@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from './store.ts';
 
 const listeners = new Set<() => void>();
 

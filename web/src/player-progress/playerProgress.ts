@@ -1,6 +1,6 @@
+import { loadBestScores } from '../best-scores/bestScores.ts';
 import { loadSolvedBlueprints } from '../blueprints/solved.ts';
 import { startedBlueprintIds } from '../blueprints/startedBlueprints.ts';
-import { loadBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
 import { startedIncidentIds } from '../incidents/caseFile.ts';
 import { loadChoice } from '../interview-plan/choice.ts';
 import { answeredIds, loadMarks } from '../interview-practice/selfMarks.ts';
@@ -8,6 +8,7 @@ import { finishedInterviewIds, startedInterviewIds } from '../interviews/answers
 import { loadRead } from '../lessons/readLessons.ts';
 import { draftedIds, loadSolved } from '../problems/notebook.ts';
 import { startedReviewIds } from '../reviews/savedReviews.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { loadLastOpened } from './lastOpened.ts';
 
 /** Everything on the site that a player can finish. */

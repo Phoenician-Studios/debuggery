@@ -3,7 +3,8 @@ import { cleanup, configure, render, screen, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { levels } from '../bug-hunt/catalog.ts';
-import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
+import { persistBestScores } from '../best-scores/bestScores.ts';
 import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
 import { lessonHref } from '../addresses/hrefs.ts';
 import { runInPlace } from '../runner/runInPlace.ts';

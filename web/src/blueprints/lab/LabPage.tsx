@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import type { ClearableStore } from '../../bug-hunt/progress.ts';
+import type { ClearableStore } from '../../storage/store.ts';
 import { countSolve, countStart } from '../../play-counts/countPlay.ts';
 import { PartHeading } from '../../parts/PartHeading.tsx';
 import { blueprintHref, labsHref } from '../../addresses/hrefs.ts';

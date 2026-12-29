@@ -9,7 +9,7 @@ import {
   type Player,
   type Session,
 } from '../account/session.ts';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { holdsProgress } from './browserProgress.ts';
 import { progressApi, SignedOutError } from './progressApi.ts';
 import { syncProgress } from './syncProgress.ts';

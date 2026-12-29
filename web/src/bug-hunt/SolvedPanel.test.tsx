@@ -6,7 +6,7 @@ import type { Recording } from '../levels/recording.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
-import { inMemoryStore } from './progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { faultLine } from './faultLine.ts';
 import { newRound, type RoundState } from './round.ts';
 import { SolvedPanel } from './SolvedPanel.tsx';

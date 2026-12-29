@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { loadDraft, saveDraft, startedReviewIds } from './savedReviews.ts';
 
 const review = { id: 'lamp', files: [{ path: 'a.ts', lines: ['+one'] }] };

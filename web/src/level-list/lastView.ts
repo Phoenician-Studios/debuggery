@@ -1,4 +1,4 @@
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { levelListHref, universeHref } from '../addresses/hrefs.ts';
 import type { Route } from '../addresses/route.ts';
 

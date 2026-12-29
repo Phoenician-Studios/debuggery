@@ -1,4 +1,4 @@
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { depths, type Depth } from './depth.ts';
 
 export const depthKey = 'debuggery.learn.depth';

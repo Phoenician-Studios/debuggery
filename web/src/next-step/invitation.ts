@@ -1,6 +1,6 @@
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
 import type { ItemId } from '../interview-plan/planItems.ts';
 import { readProgress } from '../progress-sync/browserProgress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 
 export const declinedKey = 'debuggery.sign-in-declined';
 

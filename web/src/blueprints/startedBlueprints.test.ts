@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { blueprints } from './catalog.ts';
 import { saveSession } from './lab/savedSession.ts';
 import { newSession, play } from './lab/session.ts';

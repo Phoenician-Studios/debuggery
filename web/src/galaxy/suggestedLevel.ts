@@ -1,5 +1,5 @@
+import type { BestScores } from '../best-scores/bestScores.ts';
 import { firstLevelId } from '../bug-hunt/catalog.ts';
-import type { BestScores } from '../bug-hunt/progress.ts';
 import { byDifficulty } from '../difficulty/difficulty.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import type { ChartedConstellation } from './chart.ts';

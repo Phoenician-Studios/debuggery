@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { loadChoice } from '../interview-plan/choice.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { interviewPlanHref, interviewPracticeHref, questionHref } from '../addresses/hrefs.ts';

@@ -6,7 +6,7 @@ import userEvent from '@testing-library/user-event';
 import type { ProgressUpdate } from '../../shared/progress.ts';
 import { firstChoice, saveChoice } from './interview-plan/choice.ts';
 import { recordings } from './test/recordings.ts';
-import { bestScoresKey, loadBestScores, persistBestScores } from './bug-hunt/progress.ts';
+import { bestScoresKey, loadBestScores, persistBestScores } from './best-scores/bestScores.ts';
 import { scoredChoiceKey } from './bug-hunt/scoredChoice.ts';
 import {
   settingsHref,

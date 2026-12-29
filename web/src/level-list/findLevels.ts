@@ -1,4 +1,4 @@
-import type { BestScores } from '../bug-hunt/progress.ts';
+import type { BestScores } from '../best-scores/bestScores.ts';
 import { skillOf } from '../concepts/skills.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import { distanceTo, wordsIn } from '../search/matchWords.ts';

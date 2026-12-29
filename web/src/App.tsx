@@ -3,7 +3,7 @@ import { SignInProvider } from './account/SignInProvider.tsx';
 import { loadChoice } from './interview-plan/choice.ts';
 import { FallbackBoundary } from './bug-hunt/FallbackBoundary.tsx';
 import { findLevel } from './bug-hunt/catalog.ts';
-import { browserStore, type ClearableStore } from './bug-hunt/progress.ts';
+import { browserStore, type ClearableStore } from './storage/store.ts';
 import { useAddress } from './addresses/currentAddress.ts';
 import { universeHref } from './addresses/hrefs.ts';
 import { placeOf } from './addresses/place.ts';
@@ -21,7 +21,7 @@ import { MovedPage } from './MovedPage.tsx';
 import { openedAt, saveLastOpened } from './player-progress/lastOpened.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { useAccount, type Account } from './progress-sync/useAccount.ts';
-import { tellOthers, useSaved } from './settings/useSaved.ts';
+import { tellOthers, useSaved } from './storage/useSaved.ts';
 import { useIsTakenOver } from './useIsTakenOver.ts';
 
 const loadBugHunt = () => import('./bug-hunt/BugHunt.tsx');
