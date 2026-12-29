@@ -93,6 +93,31 @@ export const paths: readonly Path[] = [
       'incident:vanishing-names',
     ],
   },
+  {
+    id: 'ai-and-mcp',
+    name: 'Building with AI and MCP',
+    promise:
+      'Call a language model from your code, give it tools, and control what it can do, what it sees and what it costs.',
+    pages: [
+      'lesson:language-models',
+      'lesson:json',
+      'problem:check-the-forecast',
+      'lesson:system-retries',
+      'problem:retry-flaky-request',
+      'problem:give-up-in-time',
+      'lesson:system-caching',
+      'lesson:testing-fakes',
+      'incident:costly-assistant',
+      'lesson:authentication',
+      'lesson:tool-use',
+      'level:someone-elses-invoice',
+      'level:session-spread-first',
+      'lesson:oauth',
+      'lesson:mcp',
+      'level:token-in-the-log',
+      'review:shifts-from-an-assistant',
+    ],
+  },
 ];
 
 export function findPath(id: string): Path | undefined {
