@@ -1,5 +1,6 @@
 import { levels } from '../bug-hunt/catalog.ts';
-import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { loadBestScores } from '../best-scores/bestScores.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { problemHref } from '../addresses/hrefs.ts';
 import { skills } from '../concepts/skills.ts';
 import { filtersHref, languages } from '../level-list/filters.ts';

@@ -2,7 +2,8 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore, persistBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
+import { persistBestScores } from '../best-scores/bestScores.ts';
 import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
 import { loadRead, markRead } from '../lessons/readLessons.ts';
 import { lessonHref, planQuestionHref } from '../addresses/hrefs.ts';

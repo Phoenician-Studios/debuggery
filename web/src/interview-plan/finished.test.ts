@@ -1,10 +1,11 @@
 import { expect, it } from 'vitest';
+import { persistBestScores } from '../best-scores/bestScores.ts';
 import { saveSolvedBlueprint } from '../blueprints/solved.ts';
-import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { saveMarks } from '../interview-practice/selfMarks.ts';
 import { saveAnswers } from '../interviews/answers.ts';
 import { markRead } from '../lessons/readLessons.ts';
 import { saveSolved } from '../problems/notebook.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { finishedIn } from './finished.ts';
 import type { ItemId } from './planItems.ts';
 

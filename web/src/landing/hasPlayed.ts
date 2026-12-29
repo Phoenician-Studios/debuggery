@@ -1,9 +1,10 @@
-import { loadBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
+import { loadBestScores } from '../best-scores/bestScores.ts';
 import { loadChoice } from '../interview-plan/choice.ts';
 import { answeredIds, loadMarks } from '../interview-practice/selfMarks.ts';
 import { loadRead } from '../lessons/readLessons.ts';
 import { loadLastOpened } from '../player-progress/lastOpened.ts';
 import { loadSolved } from '../problems/notebook.ts';
+import type { ClearableStore } from '../storage/store.ts';
 
 /** What the saved work of an incident, a review, a problem, a lab and an interview starts with. */
 const workKeys = [

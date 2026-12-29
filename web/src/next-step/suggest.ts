@@ -1,4 +1,4 @@
-import type { ClearableStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { interviewPlanHref, levelHref, progressHref } from '../addresses/hrefs.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { loadChoice } from '../interview-plan/choice.ts';

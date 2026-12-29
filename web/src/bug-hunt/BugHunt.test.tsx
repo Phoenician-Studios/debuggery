@@ -20,12 +20,8 @@ import { guessLine } from '../test/guessLine.ts';
 import { openInspectMenu } from '../test/inspectMenu.ts';
 import { BugHuntHere } from '../test/BugHuntHere.tsx';
 import { recordings } from '../test/recordings.ts';
-import {
-  inMemoryStore,
-  loadBestScores,
-  persistBestScores,
-  type ClearableStore,
-} from './progress.ts';
+import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
+import { loadBestScores, persistBestScores } from '../best-scores/bestScores.ts';
 import { saveIsScored, scoredChoiceKey } from './scoredChoice.ts';
 import { required } from '../test/required.ts';
 import { setWindowWidth } from '../test/windowWidth.ts';

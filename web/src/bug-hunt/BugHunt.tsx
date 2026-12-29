@@ -13,14 +13,13 @@ import { findLevel, levels } from './catalog.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { LevelPage } from './LevelPage.tsx';
 import { levelsAround, type OpenedList } from './levelsAround.ts';
+import { browserStore, type ClearableStore } from '../storage/store.ts';
 import {
-  browserStore,
   loadBestScores,
   mergeBestScores,
   persistBestScores,
   withScore,
-  type ClearableStore,
-} from './progress.ts';
+} from '../best-scores/bestScores.ts';
 import { offersScore } from './scoredChoice.ts';
 import { useIsScored } from './useIsScored.ts';
 import { levelHref, levelListHref, universeHref } from '../addresses/hrefs.ts';

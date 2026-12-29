@@ -2,9 +2,9 @@
 import { cleanup, configure, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
 import type { LanguageId } from '../languages/languages.ts';
 import { readSavedLanguage, saveLanguage } from '../languages/savedLanguage.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import type { LoadOtherSolution } from './loadOtherSolution.ts';
 import ProblemSection from './ProblemSection.tsx';

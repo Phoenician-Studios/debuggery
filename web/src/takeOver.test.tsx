@@ -6,7 +6,7 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { currentAddress } from './addresses/currentAddress.ts';
 import { App } from './App.tsx';
-import { persistBestScores, practicedScore } from './bug-hunt/progress.ts';
+import { persistBestScores, practicedScore } from './best-scores/bestScores.ts';
 import { loadSession, saveSession } from './blueprints/lab/savedSession.ts';
 import type { Session } from './blueprints/lab/session.ts';
 import { firstDesign, type Design } from './blueprints/ticket-sale/design.ts';

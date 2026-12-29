@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inMemoryStore } from '../../bug-hunt/progress.ts';
+import { inMemoryStore } from '../../storage/store.ts';
 import { ticketSaleFormat as format } from '../ticket-sale/sessionFormat.ts';
 import type { Estimate } from '../ticket-sale/estimate.ts';
 import { crowdLimits, firstCrowd, type OwnCrowd } from '../ticket-sale/ownCrowd.ts';

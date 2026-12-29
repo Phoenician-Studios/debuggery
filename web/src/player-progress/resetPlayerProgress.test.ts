@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { saveIsScored } from '../bug-hunt/scoredChoice.ts';
 import { saveLanguage } from '../languages/savedLanguage.ts';
 import { persistTravelLog } from '../galaxy/travelLog.ts';

@@ -1,4 +1,4 @@
-import type { ClearableStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { lessonHref } from '../addresses/hrefs.ts';
 import { useSuggestion } from '../next-step/useSuggestion.ts';
 import { useControlStyle } from '../useIsTakenOver.ts';

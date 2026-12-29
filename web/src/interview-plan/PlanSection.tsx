@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
-import type { ClearableStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { interviewPracticeHref } from '../addresses/hrefs.ts';
 import { choiceAsText, firstChoice, loadChoice, saveChoice, type PlanChoice } from './choice.ts';

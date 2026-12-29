@@ -1,4 +1,4 @@
-import type { BestScores } from '../bug-hunt/progress.ts';
+import type { BestScores } from '../best-scores/bestScores.ts';
 
 const few = 4;
 

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, type MouseEvent, type PointerEvent } from 'react';
-import type { BestScores } from '../bug-hunt/progress.ts';
+import type { BestScores } from '../best-scores/bestScores.ts';
 import { galaxyHref, incidentHref, levelHref } from '../addresses/hrefs.ts';
 import { difficultyColors } from '../difficulty/difficulty.ts';
 import { incidents } from '../incidents/catalog.ts';

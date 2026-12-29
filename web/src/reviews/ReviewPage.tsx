@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { Loading } from '../Loading.tsx';
+import type { ClearableStore } from '../storage/store.ts';
 import { useLoaded } from '../useLoaded.ts';
 import { hasStarted, newDraft } from './draft.ts';
 import { loadedReview, loadReview } from './loadReview.ts';

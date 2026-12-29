@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from 'react';
 import { topicHref, topicsHref } from '../addresses/hrefs.ts';
 import type { Route } from '../addresses/route.ts';
-import { browserStore, type ClearableStore } from '../bug-hunt/progress.ts';
+import { browserStore, type ClearableStore } from '../storage/store.ts';
 import { Loading } from '../Loading.tsx';
 import { loadPageFile } from '../loadPageFile.ts';
 import { LostScreen } from '../LostScreen.tsx';

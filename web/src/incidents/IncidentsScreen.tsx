@@ -1,4 +1,5 @@
-import { loadBestScores, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { loadBestScores } from '../best-scores/bestScores.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { incidentHref } from '../addresses/hrefs.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';

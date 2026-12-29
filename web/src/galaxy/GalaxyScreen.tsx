@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { BestScores, ClearableStore } from '../bug-hunt/progress.ts';
+import type { BestScores } from '../best-scores/bestScores.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { openAddress } from '../addresses/currentAddress.ts';
 import { levelHref, universeHref } from '../addresses/hrefs.ts';
 import type { LevelSummary } from '../levels/recording.ts';

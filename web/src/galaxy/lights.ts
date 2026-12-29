@@ -1,4 +1,4 @@
-import type { BestScores } from '../bug-hunt/progress.ts';
+import type { BestScores } from '../best-scores/bestScores.ts';
 import { difficultyColors, type Difficulty } from '../difficulty/difficulty.ts';
 import { progressIn } from './galaxyProgress.ts';
 import type { ChartedConstellation } from './chart.ts';

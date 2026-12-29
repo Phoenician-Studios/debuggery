@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { FocusedStatus, type AccountMessage } from '../account/FocusedStatus.tsx';
-import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { readPlayerProgress } from '../player-progress/playerProgress.ts';
 import { ResetDialog } from '../player-progress/ResetDialog.tsx';
+import type { ClearableStore } from '../storage/store.ts';
 
 const resetDone: AccountMessage = { text: 'Your progress is reset. Your settings are the same.' };
 

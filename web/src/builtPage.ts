@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { Route } from './addresses/route.ts';
-import type { ClearableStore } from './bug-hunt/progress.ts';
+import type { ClearableStore } from './storage/store.ts';
 
 /** A page that the build has already written into the HTML. */
 export interface BuiltPage {

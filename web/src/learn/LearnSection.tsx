@@ -1,4 +1,4 @@
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import type { TrackId } from '../lessons/trackIds.ts';
 import { loadRead } from '../lessons/readLessons.ts';
 import { LearnScreen } from './LearnScreen.tsx';

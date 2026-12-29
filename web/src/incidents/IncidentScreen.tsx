@@ -8,7 +8,7 @@ import { PartHeading } from '../parts/PartHeading.tsx';
 import { Report } from '../parts/Report.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { hashString, seededRandom } from '../random.ts';
-import type { ClearableStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { hasStarted, type CaseFile } from './caseFile.ts';
 import { pageKind } from './catalog.ts';
 import { ChoiceList } from './ChoiceList.tsx';

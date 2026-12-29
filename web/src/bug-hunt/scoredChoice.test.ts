@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { inMemoryStore } from './progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { loadIsScored, offersScore, saveIsScored, scoredChoiceKey } from './scoredChoice.ts';
 
 it('offers a score once something is solved, or to somebody who chose it', () => {

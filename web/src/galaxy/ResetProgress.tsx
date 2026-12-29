@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { readPlayerProgress } from '../player-progress/playerProgress.ts';
 import { ResetDialog } from '../player-progress/ResetDialog.tsx';
+import type { ClearableStore } from '../storage/store.ts';
 
 export interface ResetProgressProps {
   store: ClearableStore;

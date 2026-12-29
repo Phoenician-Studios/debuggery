@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { isAnswered, loadMarks, markOf, saveMarks, withMark } from './selfMarks.ts';
 
 const noMarks = { had: [], again: [] };

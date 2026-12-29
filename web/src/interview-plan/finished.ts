@@ -1,6 +1,6 @@
-import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { loadMarks, type SelfMarks } from '../interview-practice/selfMarks.ts';
 import { readPlayerProgress } from '../player-progress/playerProgress.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import type { PageKind, PlanPage } from './planItems.ts';
 
 /** What this browser already knows about the pages in a plan. The plan saves nothing about them. */

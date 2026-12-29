@@ -1,5 +1,6 @@
 import { levels } from '../bug-hunt/catalog.ts';
-import { loadBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
+import { loadBestScores } from '../best-scores/bestScores.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { interviewHref, interviewPracticeHref } from '../addresses/hrefs.ts';
 import type { Difficulty } from '../difficulty/difficulty.ts';
 import { chartGalaxies } from '../galaxy/chart.ts';

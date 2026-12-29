@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { inMemoryStore, type ClearableStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { progressHref } from '../addresses/hrefs.ts';
 import { loadChoice } from '../interview-plan/choice.ts';
 import type { ItemId } from '../interview-plan/planItems.ts';

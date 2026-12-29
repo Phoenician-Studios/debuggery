@@ -1,5 +1,5 @@
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { loadIds, saveIds } from '../storedIds.ts';
+import type { KeyValueStore } from '../storage/store.ts';
+import { loadIds, saveIds } from '../storage/storedIds.ts';
 
 /** How somebody's own answers went, by question id. The latest one is last. */
 export interface SelfMarks {

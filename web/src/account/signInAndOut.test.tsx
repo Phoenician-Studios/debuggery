@@ -13,7 +13,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Progress, ProgressCatalog } from '../../../shared/progress.ts';
 import { App } from '../App.tsx';
 import { levels } from '../bug-hunt/catalog.ts';
-import { persistBestScores } from '../bug-hunt/progress.ts';
+import { persistBestScores } from '../best-scores/bestScores.ts';
 import { currentAddress } from '../addresses/currentAddress.ts';
 import {
   profileHref,

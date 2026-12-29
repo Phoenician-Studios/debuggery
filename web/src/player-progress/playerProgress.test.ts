@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { markRead } from '../lessons/readLessons.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { oneOfEach } from '../test/oneOfEach.ts';
 import { saveLastOpened } from './lastOpened.ts';
 import { readPlayerProgress, type ItemKind } from './playerProgress.ts';

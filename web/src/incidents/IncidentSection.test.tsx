@@ -2,7 +2,8 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore, loadBestScores } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
+import { loadBestScores } from '../best-scores/bestScores.ts';
 import { levelHref } from '../addresses/hrefs.ts';
 import { levels } from '../bug-hunt/catalog.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';

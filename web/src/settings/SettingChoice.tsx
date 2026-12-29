@@ -1,7 +1,7 @@
 import { useId } from 'react';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
+import { tellOthers, useSaved } from '../storage/useSaved.ts';
 import type { Setting } from './settings.ts';
-import { tellOthers, useSaved } from './useSaved.ts';
 
 interface SettingChoiceProps {
   setting: Setting;

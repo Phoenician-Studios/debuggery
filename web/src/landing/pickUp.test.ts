@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
 import { incidentHref, interviewHref, interviewPlanHref, levelHref } from '../addresses/hrefs.ts';
+import { persistBestScores } from '../best-scores/bestScores.ts';
 import { blueprints } from '../blueprints/catalog.ts';
 import { saveSolvedBlueprint } from '../blueprints/solved.ts';
 import { firstLevelId, levels } from '../bug-hunt/catalog.ts';
-import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
 import { incidents } from '../incidents/catalog.ts';
 import { choiceAsText, firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { interviews } from '../interviews/catalog.ts';
@@ -13,6 +13,7 @@ import { saveLastOpened } from '../player-progress/lastOpened.ts';
 import { problems } from '../problems/catalog.ts';
 import { saveDraft, saveSolved } from '../problems/notebook.ts';
 import { reviews } from '../reviews/catalog.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { required } from '../test/required.ts';
 import { pickUpsFor } from './pickUp.ts';
 

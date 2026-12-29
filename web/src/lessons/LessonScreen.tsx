@@ -1,5 +1,5 @@
 import { useState, type ComponentType } from 'react';
-import type { ClearableStore } from '../bug-hunt/progress.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { Contents } from '../contents/Contents.tsx';
 import { useKeepPlace } from '../dsa/useKeepPlace.ts';
 import { findLanguage, type LanguageId } from '../languages/languages.ts';

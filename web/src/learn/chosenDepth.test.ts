@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { readChosenDepth, saveChosenDepth } from './chosenDepth.ts';
 import { depths } from './depth.ts';
 

@@ -1,4 +1,5 @@
-import { resultText, type BestScores, type ClearableStore } from '../bug-hunt/progress.ts';
+import { resultText, type BestScores } from '../best-scores/bestScores.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import {
   feedbackHref,
   galaxyHref,

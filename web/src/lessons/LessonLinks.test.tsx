@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';

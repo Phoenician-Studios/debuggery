@@ -29,7 +29,8 @@ import {
   type RoundStage,
   type RoundState,
 } from './round.ts';
-import { practicedScore, type ClearableStore } from './progress.ts';
+import { practicedScore } from '../best-scores/bestScores.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import { ScoredChoice } from './ScoredChoice.tsx';
 import { scoringRules } from './scoring.ts';
 import { useLessonLinksAhead } from '../lessons/LateLessonLinks.tsx';

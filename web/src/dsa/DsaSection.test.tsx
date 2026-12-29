@@ -11,7 +11,7 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore, type ClearableStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { currentAddress, useAddress } from '../addresses/currentAddress.ts';
 import { routeAt } from '../addresses/route.ts';
 import { loadMarks } from '../interview-practice/selfMarks.ts';

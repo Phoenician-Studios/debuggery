@@ -1,5 +1,5 @@
 import { z } from 'zod/mini';
-import type { KeyValueStore } from '../../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../../storage/store.ts';
 import { highestEstimate } from './estimates.ts';
 import { newSession, nothing, type Session } from './session.ts';
 

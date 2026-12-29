@@ -4,8 +4,7 @@ import {
   loadBestScores,
   mergeBestScores,
   persistBestScores,
-  type KeyValueStore,
-} from '../bug-hunt/progress.ts';
+} from '../best-scores/bestScores.ts';
 import {
   loadTravelLog,
   persistTravelLog,
@@ -13,6 +12,7 @@ import {
   withUnlocked,
 } from '../galaxy/travelLog.ts';
 import { loadSolved, replaceSolved, solvedKey } from '../problems/notebook.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 
 const progressKeys = [bestScoresKey, travelLogKey, solvedKey];
 
