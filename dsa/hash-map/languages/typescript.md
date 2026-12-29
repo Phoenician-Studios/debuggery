@@ -18,7 +18,7 @@ Salt: undefined
 Is there rice? true
 ```
 
-A plain object works too when you know the keys in advance. For keys that come from data, use `Map`. An object converts every key to a string, lists keys that are non-negative integers first whatever order you added them in, and already has inherited properties such as `constructor`.
+A plain object works too when you know the keys in advance. For keys that come from data, use `Map`. An object converts every key except a symbol to a string, lists keys that are non-negative integers first whatever order you added them in, and already has inherited properties such as `constructor`.
 
 When the keys are objects, `Map` and `Set` compare them by identity, so they don't find another object with the same content. You can't give them a hash function of your own either. Build a string key from the parts instead:
 
