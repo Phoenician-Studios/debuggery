@@ -52,19 +52,3 @@ export const rules: ImportRule[] = [
     to: { circular: true, viaOnly: { dependencyTypesNot: ['type-only'] } },
   },
 ];
-
-/**
- * Folders in web/src that import each other in a circle from before there was a rule. The list only
- * gets shorter: a folder that's out of every circle has to come off it.
- */
-export const tangledFolders: readonly string[] = [
-  'blueprints',
-  'incidents',
-  'interview-plan',
-  'interviews',
-  'next-step',
-  'player-progress',
-  'problems',
-  'progress',
-  'reviews',
-];

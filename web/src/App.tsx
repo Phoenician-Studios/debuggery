@@ -18,10 +18,12 @@ import { SiteFooter } from './menu/SiteFooter.tsx';
 import { SiteHeader } from './menu/SiteHeader.tsx';
 import { LostScreen } from './LostScreen.tsx';
 import { MovedPage } from './MovedPage.tsx';
+import { SuggesterContext } from './next-step/suggesterContext.ts';
 import { openedAt, saveLastOpened } from './player-progress/lastOpened.ts';
 import { LoadBoundary } from './practice/LoadBoundary.tsx';
 import { useAccount, type Account } from './account/useAccount.ts';
 import { tellOthers, useSaved } from './storage/useSaved.ts';
+import { suggester } from './suggestions/suggester.ts';
 import { useIsTakenOver } from './useIsTakenOver.ts';
 
 const loadBugHunt = () => import('./bug-hunt/BugHunt.tsx');
@@ -143,15 +145,22 @@ function Site({ address, builtPage }: { address: string; builtPage: BuiltPage | 
         />
       </FallbackBoundary>
       <main>
-        <LoadBoundary page={address}>
-          <Suspense fallback={<Loading {...loadingAt(route)} />}>
-            {builtPage && isAt(builtPage, address) ? (
-              builtPage.render({ store, route, onProgress: account.save })
-            ) : (
-              <Page route={route} address={address} store={store} account={{ ...account, reset }} />
-            )}
-          </Suspense>
-        </LoadBoundary>
+        <SuggesterContext value={suggester}>
+          <LoadBoundary page={address}>
+            <Suspense fallback={<Loading {...loadingAt(route)} />}>
+              {builtPage && isAt(builtPage, address) ? (
+                builtPage.render({ store, route, onProgress: account.save })
+              ) : (
+                <Page
+                  route={route}
+                  address={address}
+                  store={store}
+                  account={{ ...account, reset }}
+                />
+              )}
+            </Suspense>
+          </LoadBoundary>
+        </SuggesterContext>
       </main>
       <FallbackBoundary fallback={null}>
         <SiteFooter address={address} bugHuntHref={bugHuntHref} hasPlan={hasPlan} />

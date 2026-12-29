@@ -1,8 +1,8 @@
 import type { BuiltPage } from '../builtPage.ts';
+import type { Suggester } from '../next-step/suggesterContext.ts';
 import { loadExperiments } from '../experiments/loadExperiments.ts';
 import { lessonHref } from '../addresses/hrefs.ts';
 import { findLesson } from '../catalog/lessons.ts';
-import { loadSuggest } from '../next-step/loadSuggest.ts';
 import { experimentsIn } from './lesson.ts';
 import { inOtherLanguages } from '../catalog/inLanguage.ts';
 import { lessonAfter } from './lessonAfter.ts';
@@ -11,7 +11,10 @@ import { loadLessonParts } from './loadLessonParts.ts';
 import '../practice/practice.css';
 
 /** Gets a lesson ready to draw at once, for the build to write and for the browser to take over. */
-export async function openBuiltLesson(lessonId: string): Promise<BuiltPage> {
+export async function openBuiltLesson(
+  lessonId: string,
+  loadSuggest: Suggester['load'],
+): Promise<BuiltPage> {
   const lesson = findLesson(lessonId);
   if (!lesson) throw new Error(`There’s no lesson called ${lessonId}`);
   const parts = await loadLessonParts(lesson);

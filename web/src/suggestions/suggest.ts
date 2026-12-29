@@ -7,20 +7,15 @@ import { planFor } from '../interview-plan/plan.ts';
 import { findPage } from '../interview-plan/planItems.ts';
 import type { ItemId } from '../catalog/itemId.ts';
 import { overviewOf } from '../progress/activities.ts';
-import { nextInList } from './nextInList.ts';
-import type { Suggestion } from './suggestion.ts';
+import { nextInList } from '../next-step/nextInList.ts';
+import type { Suggest, Suggestion } from '../next-step/suggestion.ts';
 
 /**
  * What to do after this page. Somebody working through an interview plan goes on with that. Anyone
  * else gets the next one in the same list, and something elsewhere on the site after the last one.
  */
-export function suggest(
-  store: ClearableStore,
-  currentId: ItemId,
-  inList: Suggestion | undefined,
-): Suggestion {
-  return inPlan(store, currentId) ?? inList ?? elsewhere(store, currentId);
-}
+export const suggest: Suggest = (store, currentId, inList) =>
+  inPlan(store, currentId) ?? inList ?? elsewhere(store, currentId);
 
 /** Undefined without a plan, and on a page the plan doesn't have. */
 function inPlan(store: ClearableStore, currentId: ItemId): Suggestion | undefined {

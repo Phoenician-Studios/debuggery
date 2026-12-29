@@ -9,15 +9,15 @@ afterEach(async () => {
   for (const project of projects.splice(0)) await rm(project, { recursive: true });
 });
 
-/** The problems in a small project with these files, by path. The folders in `tangled` are let off. */
-async function problemsIn(files: Record<string, string>, tangled: string[] = []) {
+/** The problems in a small project with these files, by path. */
+async function problemsIn(files: Record<string, string>) {
   const project = await mkdtemp(join(tmpdir(), 'debuggery-modules-'));
   projects.push(project);
   for (const [path, code] of Object.entries(files)) {
     await mkdir(join(project, dirname(path)), { recursive: true });
     await writeFile(join(project, path), code);
   }
-  return importProblems(project, tangled);
+  return importProblems(project);
 }
 
 describe('the site, the API, the shared code and the tools', () => {
@@ -136,16 +136,6 @@ describe('folders that import each other', () => {
         'These folders import each other: blueprints → lessons → experiments → blueprints',
       ),
     ]);
-  });
-
-  it('are let off while all of them are on the list', async () => {
-    expect(await problemsIn(circle, ['learn', 'lessons', 'reviews'])).toEqual([]);
-    expect(await problemsIn(circle, ['learn', 'lessons'])).toHaveLength(1);
-  });
-
-  it('have to come off the list once they’re out of the circle', async () => {
-    const problems = await problemsIn(circle, ['dsa', 'learn', 'lessons', 'reviews']);
-    expect(problems).toEqual([expect.stringMatching(/^dsa is in no circle any more/)]);
   });
 });
 
