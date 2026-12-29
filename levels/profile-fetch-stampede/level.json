@@ -25,13 +25,13 @@
   "fixes": [
     {
       "id": "cache-the-promise",
-      "summary": "Store the request's promise in the cache straight away, and remove it if the request fails.",
+      "summary": "Store the request's promise in the cache right away, and remove it if the request fails.",
       "snippet": "const request = this.fetchProfile(id);\nthis.profiles.set(id, request);\nrequest.catch(() => this.profiles.delete(id));\nreturn request;",
       "correct": true
     },
     {
       "id": "cache-the-promise-forever",
-      "summary": "Store the request's promise in the cache straight away, so later callers wait on the same request.",
+      "summary": "Store the request's promise in the cache right away, so later callers wait on the same request.",
       "snippet": "const request = this.fetchProfile(id);\nthis.profiles.set(id, request);\nreturn request;",
       "correct": false
     },
