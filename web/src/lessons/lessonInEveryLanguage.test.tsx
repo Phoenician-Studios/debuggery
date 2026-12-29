@@ -128,6 +128,19 @@ it('switches every example to another language, and saves the choice', async () 
   expect(language('Java')).toBeChecked();
 });
 
+it("only shows code that needs a database, and says why it doesn't run here", async () => {
+  vi.mocked(findLesson).mockReturnValue({
+    ...lesson,
+    track: 'databases',
+    stage: 'asking-for-rows',
+  });
+  const { container } = await open('/lessons/greetings');
+  expect(example('Example 1, in TypeScript').getByRole('group')).toHaveTextContent('console.log');
+  expect(screen.queryByRole('button', { name: 'Run it' })).not.toBeInTheDocument();
+  expect(screen.getByText(/needs a database/)).toBeInTheDocument();
+  await expectNoAxeViolations(container);
+});
+
 it('opens in the language its address names, whatever the reader chose last', async () => {
   saveLanguage(window.localStorage, 'java');
   await open('/lessons/greetings#python');

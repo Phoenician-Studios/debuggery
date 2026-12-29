@@ -3,6 +3,8 @@ export interface Example {
   name: string;
   code: string;
   output: string;
+  /** The SQL that fills a database for it, when it runs on one. */
+  tables?: string;
 }
 
 /** An example in several files, which the tracks that CI runs can have. */

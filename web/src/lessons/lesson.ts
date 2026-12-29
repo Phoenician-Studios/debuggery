@@ -124,6 +124,9 @@ function projectOf(blocks: readonly NamedBlock[], output: string): ProjectPart {
   return { kind: 'project', files, output, ...(hidden.length > 0 && { hidden }) };
 }
 
+const isInTheSwitch = (codeBlock: string) =>
+  languageIds.some((id) => findLanguage(id).codeBlock === codeBlock);
+
 /** The example that starts here: a block for each language, in the order of the switch. */
 function exampleInEveryLanguage(tokens: readonly Token[], start: number): ExampleInEveryLanguage {
   const textAt = (offset: number, mark: string) => {
@@ -189,7 +192,8 @@ function proseOf(tokens: Token[]): TextPart {
  * after it changes one of its files, with `@@` for the lines between two places, and has the output
  * of the changed example under it.
  * In a lesson with its examples in every language, each example is a block for every one of them and
- * then the one output they share.
+ * then the one output they share. If the track's own language isn't one of them, as with SQL, an
+ * example can also be in that alone.
  * A `walkthrough` block holds the name of a drawing, and an `experiment` block that of an experiment.
  */
 export function parseLesson(markdown: string, format: ExampleFormat): LessonPart[] {
@@ -215,7 +219,7 @@ export function parseLesson(markdown: string, format: ExampleFormat): LessonPart
       parts.push({ kind: named, name: (token as Tokens.Code).text });
       continue;
     }
-    if (format.inEveryLanguage) {
+    if (format.inEveryLanguage && (isInTheSwitch(codeBlock) || !isCode(token, codeBlock))) {
       endProse();
       parts.push(exampleInEveryLanguage(tokens, index));
       index += languageIds.length;

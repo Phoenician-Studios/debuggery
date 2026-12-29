@@ -46,20 +46,30 @@ function withFilesFrom(
   return all;
 }
 
-/** One language's version of each example, in a lesson that has them in every language. */
+/**
+ * One language's version of each example, in a lesson that has them in every language. In a lesson
+ * about SQL, each comes with the last SQL before it, which fills the database that it runs on.
+ */
 export function examplesInLanguage(
   markdown: string,
   lessonId: string,
   format: ExampleFormat,
   language: LanguageId,
 ): Example[] {
-  return parseLesson(markdown, format)
-    .filter((part) => part.kind === 'example-in-every-language')
-    .map(({ code, output }, index) => ({
-      name: `${lessonId}-${index + 1}`,
-      code: code[language],
-      output,
-    }));
+  const needsTables = format.language === 'sql';
+  const examples: Example[] = [];
+  let tables: string | undefined;
+  for (const part of parseLesson(markdown, format)) {
+    if (part.kind === 'example' && needsTables) tables = part.code;
+    if (part.kind !== 'example-in-every-language') continue;
+    const name = `${lessonId}-${examples.length + 1}`;
+    if (needsTables && tables === undefined) {
+      throw new Error(`${name} needs an example in SQL before it, to fill its database`);
+    }
+    const { code, output } = part;
+    examples.push({ name, code: code[language], output, ...(tables !== undefined && { tables }) });
+  }
+  return examples;
 }
 
 /** The examples of a lesson in its track's language, in the form that the checkers run. */
