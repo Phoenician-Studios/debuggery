@@ -27,7 +27,7 @@ The sizes are rough, and differ between browsers. A cookie without `Max-Age` or 
 
 ## Only text
 
-`localStorage` and `sessionStorage` turn every value into a string. A wildlife park has an audio guide on its site, which remembers the volume and whether the sound is off:
+`localStorage` and `sessionStorage` convert every value to a string. A wildlife park has an audio guide on its site, which remembers the volume and whether the sound is off:
 
 ```ts
 localStorage.setItem('volume', String(7));
@@ -113,7 +113,7 @@ Draft: Dear Ms. Oduya
 Photo: null
 ```
 
-What was stored before is still there. Decide what the page does without storage. Usually it keeps working, and only forgets the setting.
+What was stored before is still there. Decide what the page does without storage. Often it can keep working, and only forget the setting.
 
 Both kinds are also **synchronous**: no other code of the page runs until they're done. That's fine for a few settings. With megabytes, the page stops responding, and that's another reason to put photos in IndexedDB.
 
@@ -154,7 +154,7 @@ When a tab calls `localStorage.clear()`, the key in the event is `null`, so a li
 
 ## IndexedDB
 
-IndexedDB is a database in the browser, with transactions and indexes. It stores a **structured clone** of each object: a deep copy in which dates, maps and files keep their type. Its API is older than promises, so most teams use a small library around it. The function `done` does the same job here. The park's app saves a visit with its date and a photo, so that visitors can look at it without a connection:
+IndexedDB is a database in the browser, with transactions and indexes. It stores a **structured clone** of each object: a deep copy in which dates, maps and files keep their type. Its API is older than promises, so many teams use a small library around it. The function `done` does the same job here. The park's app saves a visit with its date and a photo, so that visitors can look at it without a connection:
 
 ```ts
 function done<Result>(request: IDBRequest<Result>): Promise<Result> {

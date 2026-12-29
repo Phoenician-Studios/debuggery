@@ -3,7 +3,7 @@
 Visitors notice every delay on that path, and the same steps run again whenever the page changes. When a page feels slow, the first question is which step takes the time, because each one has other causes and other solutions.
 
 1. **Parse.** The HTML becomes a tree of elements, the DOM. The CSS becomes a tree of rules, the CSSOM.
-2. **Style.** The browser works out which rules apply to each element. The result is the **render tree**, which holds only what is shown, so nothing with `display: none`.
+2. **Style.** The browser determines which rules apply to each element. The result is the **render tree**, which holds only what is shown, so nothing with `display: none`.
 3. **Layout**, also called reflow. It calculates the size and place of every box.
 4. **Paint.** It fills in the text, colors, borders and shadows.
 5. **Composite.** It puts the painted layers on top of each other.
@@ -122,7 +122,7 @@ Call showButtons()
   Buttons: 100
 ```
 
-Every button that appears changes the page, and the next card asks for a height. So the browser calculates the layout again for each card. Doing this in a loop is called **layout thrashing**. Ask all the questions first, and make the changes afterwards:
+Every button that appears changes the page, and the next card asks for a height. So the browser calculates the layout again for each card. Doing this in a loop is called **layout thrashing**. Ask all the questions first, and make the changes afterward:
 
 ```diff animals.ts
  export function showButtons() {
