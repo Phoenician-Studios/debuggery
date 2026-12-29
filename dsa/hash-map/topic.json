@@ -26,7 +26,7 @@
     {
       "operation": "The same, in the worst case",
       "costs": ["O(n)", "O(n)"],
-      "why": "If every key ends up in the same place, you have to search all of them, as in a list."
+      "why": "If the hashes of all keys select the same slot, you have to search all of them, as in a list."
     },
     {
       "operation": "Find a key by its value",

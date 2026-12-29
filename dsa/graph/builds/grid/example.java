@@ -14,7 +14,7 @@ class Graph {
         cells[numberOf(b)][numberOf(a)] = true;
     }
 
-    boolean isConnected(String a, String b) {
+    boolean hasEdge(String a, String b) {
         return cells[numberOf(a)][numberOf(b)];
     }
 
@@ -48,7 +48,7 @@ void main() {
     roads.connect("Clay", "Dunmore");
 
     IO.println("Next to Ashford: " + String.join(" ", roads.neighbors("Ashford")));
-    IO.println("Brook to Clay: " + roads.isConnected("Brook", "Clay"));
-    IO.println("Clay to Ashford: " + roads.isConnected("Clay", "Ashford"));
+    IO.println("Road between Brook and Clay: " + roads.hasEdge("Brook", "Clay"));
+    IO.println("Road between Clay and Ashford: " + roads.hasEdge("Clay", "Ashford"));
     IO.println("The grid:\n" + roads);
 }

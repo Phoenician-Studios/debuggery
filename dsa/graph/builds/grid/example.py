@@ -11,7 +11,7 @@ class Graph:
         self._cells[row][column] = True
         self._cells[column][row] = True
 
-    def is_connected(self, a: str, b: str) -> bool:
+    def has_edge(self, a: str, b: str) -> bool:
         return self._cells[self._numbers[a]][self._numbers[b]]
 
     def neighbors(self, node: str) -> list[str]:
@@ -28,6 +28,6 @@ roads.connect("Ashford", "Clay")
 roads.connect("Clay", "Dunmore")
 
 print("Next to Ashford:", *roads.neighbors("Ashford"))
-print(f"Brook to Clay: {str(roads.is_connected('Brook', 'Clay')).lower()}")
-print(f"Clay to Ashford: {str(roads.is_connected('Clay', 'Ashford')).lower()}")
+print(f"Road between Brook and Clay: {str(roads.has_edge('Brook', 'Clay')).lower()}")
+print(f"Road between Clay and Ashford: {str(roads.has_edge('Clay', 'Ashford')).lower()}")
 print(f"The grid:\n{roads}")

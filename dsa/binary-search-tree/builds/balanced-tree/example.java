@@ -13,7 +13,7 @@ int heightOf(Node node) {
     return node == null ? 0 : node.height;
 }
 
-int leanOf(Node node) {
+int balanceFactorOf(Node node) {
     return heightOf(node.left) - heightOf(node.right);
 }
 
@@ -40,12 +40,12 @@ Node rotateLeft(Node parent) {
 }
 
 Node balance(Node node) {
-    if (leanOf(node) > 1) {
-        if (leanOf(node.left) < 0) node.left = rotateLeft(node.left);
+    if (balanceFactorOf(node) > 1) {
+        if (balanceFactorOf(node.left) < 0) node.left = rotateLeft(node.left);
         return rotateRight(node);
     }
-    if (leanOf(node) < -1) {
-        if (leanOf(node.right) > 0) node.right = rotateRight(node.right);
+    if (balanceFactorOf(node) < -1) {
+        if (balanceFactorOf(node.right) > 0) node.right = rotateRight(node.right);
         return rotateLeft(node);
     }
     return node;

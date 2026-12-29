@@ -6,16 +6,16 @@ names.append("Dee")
 names.insert(0, "Ana")
 print(names)
 print("Last:", names[-1])
-print("Positions 1 and 2:", names[1:3])
+print("Indexes 1 and 2:", names[1:3])
 ```
 
 ```output
 ['Ana', 'Bo', 'Cy', 'Dee']
 Last: Dee
-Positions 1 and 2: ['Bo', 'Cy']
+Indexes 1 and 2: ['Bo', 'Cy']
 ```
 
-`append` and `pop()` are fast. `insert(0, x)` and `pop(0)` move every other item, so use `collections.deque` when you need the front. A slice is always a copy, and it costs as much as it is long.
+`append` and `pop()` are fast. `insert(0, x)` and `pop(0)` move every other item, so use `collections.deque` when you need the front. A slice of a list is always a copy, and it costs as much as it is long.
 
 Because a list holds references, multiplying it repeats the same object. The first grid here has the same row three times, so a change in one row shows up in all of them. The second one creates a new row each time:
 
