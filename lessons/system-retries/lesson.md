@@ -1,4 +1,4 @@
-> A **timeout** is a limit on how long a caller waits for a response. A **retry** sends a request again after it failed.
+> A **timeout** is a limit on how long a caller waits for a response. A **retry** is another attempt at a request that failed.
 
 Every call over a network can fail, or take far longer than usual. If your service sets sensible limits, a short problem elsewhere goes unnoticed. Without them, one slow dependency can take your whole service down. Retries help with the first kind of problem and make the second one worse, so the two have to be designed together.
 
@@ -69,7 +69,7 @@ The visitor sees: Error: Too busy
 Calls to the database: 27
 ```
 
-The database was too busy, and the retries gave it 27 times the work. This is called a **retry storm**, and it can keep a system down long after the original problem is gone. So retry in one place only, usually in the service that made the failed call, and let the others pass the error on. In this example, that makes 3 calls instead of 27.
+The database was too busy, and the retries gave it 27 times the work. This is called a **retry storm**, and it can keep a system down long after the original problem is gone. So retry in one place only, preferably in the service that made the failed call, and let the others pass the error on. In this example, that makes 3 calls instead of 27.
 
 Compare the two yourself. Start with every service retrying, and see how the number changes when you add a service or an attempt:
 

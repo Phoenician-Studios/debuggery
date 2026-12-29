@@ -2,7 +2,7 @@
 
 A site for birdwatchers shows you what the people you follow have seen, with the newest first. It started with one query that finds the people you follow, gets their posts and sorts them by time. With a thousand members, that was fast. Now some people follow 500 others, and it takes three seconds to open their feed.
 
-Somebody has to collect those posts. You choose when that happens, and it's the central decision in the design of any feed:
+Somebody has to collect those posts. You choose when that happens, and it's the central decision in the design of a feed:
 
 - **Fan-out on read**, also called the pull model, saves a post once and collects the feed when somebody opens it.
 - **Fan-out on write**, also called the push model, copies the post into the feed of every follower right away. Opening the feed is then a single lookup.
@@ -82,7 +82,7 @@ Fan-out on write
   Lookups: 5,000,000 per day
 ```
 
-People open feeds far more often than they post, so fan-out on write needs 40 times fewer operations here. It also moves the work to a moment when nobody is waiting. The post is saved, the author gets a response, and a [message queue](/lessons/system-queues) gives the copying to workers.
+People open feeds far more often than they post, so fan-out on read needs 40 times as many operations here. Fan-out on write also moves the work to a moment when nobody is waiting. The post is saved, the author gets a response, and a [message queue](/lessons/system-queues) gives the copying to workers.
 
 In return, a post is in some feeds and not yet in others for a moment. And you now have a second copy of the data, which has to change when somebody deletes a post or stops following. It helps to store only the ids of the posts in a feed, and to look the posts up when it's opened. A deleted post is then simply not found.
 
@@ -121,8 +121,8 @@ People read a feed one page at a time, and new posts arrive while they do. If th
 
 - **Whether you need it yet.** While people follow a few dozen others, one query with a good index is enough. Fan-out on write adds a queue, workers and a second copy of the data.
 - **People who don't come back.** Copying posts into feeds that nobody opens is wasted work. Leave out the people who haven't been there for months, and collect their feed on read when they return.
-- **How long a feed is.** Few people scroll past a few hundred posts. Keep that many ids for each person, and collect older posts on read.
-- **What the author sees.** Authors look at their feed right after posting, when the workers may not have finished. Add their own newest posts when the feed is opened. It's the same promise as [read-your-writes](/lessons/system-replicas) with replicas.
+- **How long a feed is.** You don't have to prepare a whole feed. Keep a few hundred ids for each person, and collect older posts on read.
+- **What the author sees.** An author who opens the feed right after posting may not find the post there, because the workers haven't finished. Add the author's own newest posts when the feed is opened. It's the same promise as [read-your-writes](/lessons/system-replicas) with replicas.
 - **What you monitor.** Measure the time between a post and its arrival in the last follower's feed. When it grows, the workers are falling behind.
 
 **Try it:** in the second example, how many posts a day would it take before fan-out on read needs fewer operations? Is that a site you can imagine?
@@ -134,10 +134,10 @@ Answer out loud before you open the points: **when would you fan out on write, a
 <details>
 <summary>What a good answer covers</summary>
 
-- On write copies each post to every follower's feed. Reading is one lookup, and posting costs as much as there are followers.
-- On read saves the post once. Posting is cheap, and reading costs as much as there are people you follow.
-- Most products read far more than they write, which favors on write.
+- Fan-out on write copies each post to every follower's feed. Reading is one lookup, and each post costs one copy for every follower.
+- Fan-out on read saves the post once. Posting is cheap, and reading costs one lookup for every person you follow.
+- Many products read far more than they write, which favors fan-out on write.
 - Accounts with very many followers break it, so their posts are added on read. That's the hybrid.
-- On write is eventually consistent: a post takes a moment to arrive everywhere.
+- Fan-out on write is eventually consistent: a post takes a moment to arrive everywhere.
 
 </details>

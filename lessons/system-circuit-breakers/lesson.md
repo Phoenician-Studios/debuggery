@@ -135,7 +135,7 @@ This pattern is called a **bulkhead**, after the walls in a ship that keep one l
 ## Trade-offs
 
 - **What counts as a failure.** Timeouts and responses with a status in the 500s do. A 404 is a normal response: that hotel has no weather station nearby. If you count those, a few such hotels switch off the weather for everybody.
-- **A number in a row, or a share.** At a thousand calls a second, three failures in a row happen by chance now and then. Services with a lot of traffic usually open the breaker at a share, such as half of the last hundred calls.
+- **A number in a row, or a share.** At a thousand calls a second, three failures in a row happen by chance now and then. Services with a lot of traffic often open the breaker at a share, such as half of the last hundred calls.
 - **One breaker for each service.** If the weather and the maps share one, a problem with the weather takes away the maps as well.
 - **One call as a test.** When the pause is over, let a single request through. If all of them go at once, the service may go down again while it's recovering.
 - **Tell somebody.** An open breaker hides the problem so well that nobody may report it. Log each time it opens, and send an alert when it stays open.

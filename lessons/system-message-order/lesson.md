@@ -102,7 +102,7 @@ Partition 1
   Chat 3: Happy birthday!
 ```
 
-Every chat is always in the same partition. Chats 1 and 3 share one, which is fine. Kafka uses the word partition, and other queues have message groups, which work in much the same way.
+Every chat is always in the same partition. Chats 1 and 3 share one, which is fine. Kafka uses the word partition, and the FIFO queues of Amazon SQS have message groups, which work in much the same way.
 
 When a message in a partition fails, you have two choices. You can hold up everything behind it until it works, or put it aside and give up the order for that chat. Decide which one it is before it happens.
 

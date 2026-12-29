@@ -60,9 +60,9 @@ for (const [left, right] of [
 5 copies: the side with 3 continues, the side with 2 stops
 ```
 
-With two copies, every partition stops both sides, so the second copy doesn't help you to keep selling. With four, an even split does the same, and you're no better off than with three. That's why such systems usually have three or five copies. Tools such as etcd and ZooKeeper work like this.
+With two copies, every partition stops both sides, so the second copy doesn't help you to keep selling. With four, an even split does the same, and you're no better off than with three. That's why such systems run an odd number of copies, often three or five. Tools such as etcd and ZooKeeper work like this.
 
-The side that stops still has customers, and they get an error. And every change has to reach other data centers before it's confirmed, which takes time on all the days when no cable is cut.
+The side that stops still has customers, and they get an error. And every change has to reach more than half of the copies before it's confirmed, which takes time on all the days when no cable is cut.
 
 ## Continue, and merge later
 
@@ -92,7 +92,7 @@ Keeping the items of both is better here, and it has a problem too. If the perso
 ## Trade-offs
 
 - **Choose for each feature.** The list of classes can be a minute old. The last place can't be sold twice. Both are in the same app, and they can behave differently.
-- **What a mistake costs.** Ask the people who run the school, because it's their decision. They may prefer to sell a place twice now and then, and offer somebody a free class, to turning everybody away for an hour. Airlines overbook their flights on purpose.
+- **What a mistake costs.** Ask the people who run the school, because it's their decision. They may prefer selling a place twice now and then, and offering somebody a free class, to turning everybody away for an hour. Airlines overbook their flights on purpose.
 - **How long you wait.** A slow network looks the same as a broken one. You only know that no response came in time. If you wait too briefly, you see partitions that aren't there. If you wait too long, people are stuck in the meantime.
 - **What you tell people.** "We've received your request and will confirm it by email" is honest, and it lets you continue without a promise that you may have to break.
 - **Whether you've practiced it.** Block the traffic between two copies in a test system and see what happens. Pay attention to the moment when they can reach each other again, because that's when the copies have to agree.

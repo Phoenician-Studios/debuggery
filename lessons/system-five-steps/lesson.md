@@ -1,6 +1,6 @@
 > **System design** is the process of deciding which parts a system has, how they work together and what each choice costs, so that the system does what's required of it.
 
-In an interview, it starts with a sentence such as "Design a site for a network of garden weather stations", and you have about an hour. At work, it starts with a request that isn't much more precise. Most people begin by drawing boxes. Then somebody asks what the site shows when a station loses its connection, and the drawing has no answer, because nobody asked what the site has to promise.
+In an interview, it starts with a sentence such as "Design a site for a network of garden weather stations", and you have about an hour. At work, it starts with a request that isn't much more precise. Many people begin by drawing boxes. Then somebody asks what the site shows when a station loses its connection, and the drawing has no answer, because nobody asked what the site has to promise.
 
 Working in a fixed order prevents that, because each step gives the next one what it needs:
 
@@ -144,7 +144,7 @@ Keep the newest: -2 degrees
 
 The first way shows 4 degrees while the garden freezes, and `receive` in step 3 works like that. Comparing the times fixes it.
 
-Next, look for the **bottleneck**, which is the part that reaches its limit first. When a phone company has an outage, 500 stations may come back at once, each with an hour of readings. That's 30,000 readings within a few seconds, for a server that usually gets 33 a second. There are several ways to deal with that, and each has a **trade-off**:
+Next, look for the **bottleneck**, which is the part that reaches its limit first. When a phone company has an outage, 500 stations may come back at once, each with an hour of readings. That's 30,000 readings within a few seconds, for a server that normally gets 33 a second. There are several ways to deal with that, and each has a **trade-off**:
 
 - **Put a queue in front of the server.** The readings wait there until the server gets to them, so it survives. The map is out of date until the queue is empty.
 - **Let the stations send the newest reading first, and the older ones slowly.** The map is right at once. You have to update the software on every station.
