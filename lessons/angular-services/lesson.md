@@ -81,7 +81,7 @@ In a test, you can hand the component another object under the same name, with a
 
 ## One for everyone, or one each
 
-One object for the whole application is right for a playlist, and wrong for data that belongs to one part of the page. In an app for holiday photos, every photo has a field for a comment, and a service keeps what somebody has written so far:
+One object for the whole application is right for a playlist, and wrong for data that belongs to one part of the page. In an app for vacation photos, every photo has a field for a comment, and a service keeps what somebody has written so far:
 
 ```ts comment-draft.ts
 import { Service, signal } from '@angular/core';
