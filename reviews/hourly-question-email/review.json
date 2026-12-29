@@ -1,0 +1,139 @@
+{
+  "id": "hourly-question-email",
+  "title": "Email the office about new questions",
+  "stack": "TypeScript, SQLite",
+  "language": "typescript",
+  "difficulty": "hard",
+  "concepts": ["concurrency", "queries"],
+  "minutes": 15,
+  "summary": "The office of a music school hears about new questions without having to look for them.",
+  "author": "Ines",
+  "project": "The website of a music school. Parents and students ask questions through a form, and the office reads and answers them on a page of its own. A language model wrote this change for a real project. We made it shorter and gave it another story.",
+  "description": {
+    "intro": "Questions waited until somebody in the office thought of looking. Now the site looks for new ones once an hour, and sends the office an email if there are any. Our coding assistant wrote it from the ticket, and I've read it.",
+    "points": [
+      "New means that no earlier email has counted the question, and that the office hasn't answered it yet.",
+      "The email says how many there are, with a link to the page. What people write stays on the site.",
+      "If the email can't be sent, the next hour tries again.",
+      "Without an address nothing is sent, so the test site stays quiet."
+    ]
+  },
+  "takeaway": "When code remembers how far it has read, ask whether something can still turn up behind that point. A time says when something was sent, and not when it was saved. Between the two, another part of the program can run. Tests that do one thing after another never show a mistake like this, so look for the places where the code waits, and imagine the rest of the program running there.",
+  "lessons": ["code-review", "testing-fakes"],
+  "points": [
+    {
+      "id": "saved-behind-the-cursor",
+      "kind": "correctness",
+      "severity": "blocking",
+      "title": "A question that's saved late is never announced",
+      "lines": [
+        {
+          "file": "src/questionStore.ts",
+          "code": "AND sent_at > COALESCE((SELECT announced_up_to FROM office_notice), '')`,"
+        },
+        {
+          "file": "src/questionStore.ts",
+          "code": "`SELECT COUNT(*) AS count, MAX(sent_at) AS newestSentAt FROM questions"
+        },
+        {
+          "file": "src/questionStore.ts",
+          "code": "findNew(): NewQuestions | null {"
+        },
+        {
+          "file": "src/questionStore.ts",
+          "code": "markAnnounced({ newestSentAt }: NewQuestions): void {"
+        },
+        {
+          "file": "src/questionStore.ts",
+          "code": "`INSERT INTO office_notice (id, announced_up_to) VALUES (1, ?)"
+        },
+        {
+          "file": "src/questionStore.ts",
+          "code": ".run(newestSentAt);"
+        },
+        {
+          "file": "src/questionStore.ts",
+          "code": "/** When the last of them was sent. */"
+        },
+        {
+          "file": "src/questionStore.ts",
+          "code": "newestSentAt: string;"
+        },
+        {
+          "file": "migrations/002-office-notice.sql",
+          "code": "announced_up_to TEXT NOT NULL"
+        },
+        {
+          "file": "migrations/002-office-notice.sql",
+          "code": "-- One row, with when the newest question was sent that an email has told the office about."
+        },
+        {
+          "file": "src/site.ts",
+          "code": "const question = { id: randomUUID(), text, sentAt: now.toISOString() };"
+        },
+        {
+          "file": "src/site.ts",
+          "code": "if (await site.spamFilter.isSpam(text)) return;"
+        },
+        {
+          "file": "src/site.ts",
+          "code": "site.questions.save(question);"
+        }
+      ],
+      "comment": "sentAt is set before the spam check, and the question is saved after it. Say that check takes three seconds. Meanwhile somebody else's question is sent a second later and saved first, and then this runs. The email counts that one, and announced_up_to moves past the question that's still being checked. Once it's saved, sent_at > announced_up_to never finds it, so no email ever mentions it. Could each question remember whether an email has counted it, and could we mark them by id?",
+      "explanation": "The code remembers a point in time and looks only at what came after it. A value like that is called a cursor, or a high-water mark. It works if nothing can turn up behind it, and here something can, because the questions aren't saved in the order they were sent. The result depends on the timing, so it's a race condition.\n\nA question that arrives while the email is being sent isn't a problem. It has a later time, so the next email counts it. Only an earlier time is lost.\n\nThe model made this mistake itself, and another reviewer noticed it before the change was merged. In the real project the gap was only as long as it takes to save a row, so it would have happened rarely and been hard to explain. We added the spam check, which makes the gap longer.\n\nAn id that counts up isn't a safe cursor everywhere either. PostgreSQL, for example, hands out the number before the transaction commits, so a lower number can appear after a higher one.",
+      "failingTest": "an email counts a question that took longer to check for spam than a later one"
+    }
+  ],
+  "decoys": [
+    {
+      "id": "marked-after-sending",
+      "lines": [
+        {
+          "file": "src/officeNotice.ts",
+          "code": "questions.markAnnounced(found);"
+        },
+        {
+          "file": "src/officeNotice.ts",
+          "code": "// Afterwards, so that an email that fails is tried again with the next one."
+        }
+      ],
+      "reply": "If the site stops between these two steps, the office gets a second email about the same questions. The other order would lose them if the email failed. One of the two can always happen, and here an extra email is the smaller problem.",
+      "passingTest": "questions are counted again after an email that failed"
+    },
+    {
+      "id": "message-left-out",
+      "lines": [
+        {
+          "file": "src/officeNotice.ts",
+          "code": "if (problem) throw new Error(`The email wasn't sent: ${problem}`);"
+        },
+        {
+          "file": "src/officeNotice.ts",
+          "code": "const problem = await mailer.send(email).then(() => null, codeOf);"
+        },
+        {
+          "file": "src/officeNotice.ts",
+          "code": "return 'code' in error ? String(error.code) : error.name;"
+        }
+      ],
+      "reply": "Throwing away an error message usually makes a failure harder to understand. Here it's deliberate: the message can hold the office's address, which would then be in the logs. The code is still there, and it says why the email was refused.",
+      "passingTest": "a refused email says why, without the address"
+    },
+    {
+      "id": "max-of-nothing",
+      "lines": [
+        {
+          "file": "src/questionStore.ts",
+          "code": "return row.newestSentAt ? { count: row.count, newestSentAt: row.newestSentAt } : null;"
+        },
+        {
+          "file": "src/questionStore.ts",
+          "code": ".get() as { count: number; newestSentAt: string | null };"
+        }
+      ],
+      "reply": "A query with COUNT or MAX and no GROUP BY always returns one row, even when nothing matches. COUNT is then 0 and MAX is NULL, so checking for NULL is the right way to tell that there's nothing new.",
+      "passingTest": "no email goes out while every question has been counted"
+    }
+  ]
+}
