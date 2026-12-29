@@ -105,7 +105,7 @@ This also solves the problem of a [join that multiplies rows](/lessons/db-joins)
 
 A CTE exists only for the statement that it belongs to, and nothing is stored. If a step is expensive and you need its result more than once, a temporary table keeps the rows until your connection ends.
 
-People sometimes avoid CTEs because they've heard that they're slow. In PostgreSQL, the reason is gone since version 12: a CTE that's used once becomes part of the main query when it's planned. One that's used several times is evaluated once and kept.
+People sometimes avoid CTEs because they've heard that they're slow. In PostgreSQL, the reason is gone since version 12: a CTE that's used once becomes part of the main query when it's planned. The exceptions are a CTE that's recursive, one that changes rows, and one that calls a volatile function, which can return a different result on every call, as `random()` does. A CTE that's used several times is evaluated once and kept.
 
 CTEs can do one thing that an ordinary subquery can't. With `with recursive`, a CTE can refer to itself, which lets you [follow a tree of unknown depth](/lessons/db-self-joins), such as folders inside folders, or an employee's managers up to the top.
 
