@@ -48,6 +48,7 @@ const checkers: Record<TrackId, Checker<AnyExample>> = {
   math: oneFile(checkJavaScript),
   'system-design': oneFile(checkJavaScript),
   'software-architecture': oneFile(checkJavaScript),
+  'ai-engineering': oneFile(checkJavaScript),
   java: checkJava,
   python: oneFile(checkPython),
   spring: checkSpring,

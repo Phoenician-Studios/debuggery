@@ -152,6 +152,14 @@ const concepts = {
     name: 'Architecture styles',
     about: 'How an application is divided into parts that are deployed together or apart.',
   },
+  'language-models': {
+    name: 'Language models',
+    about: 'Models that generate text, and the requests an application sends them.',
+  },
+  'tool-use': {
+    name: 'Tool use',
+    about: 'A model asks for a function, and the application decides whether to run it.',
+  },
   monitoring: {
     name: 'Monitoring',
     about: 'Measuring a running system, and alerting when it fails.',

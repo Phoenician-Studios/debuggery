@@ -144,6 +144,7 @@ export const categories: readonly Category[] = [
   trackCategory('system-design', 'var(--starlight)'),
   trackCategory('software-architecture', 'var(--signal)'),
   trackCategory('math', 'var(--good)'),
+  trackCategory('ai-engineering', 'var(--accent)'),
 ];
 
 /** Every subject once, for the search. */

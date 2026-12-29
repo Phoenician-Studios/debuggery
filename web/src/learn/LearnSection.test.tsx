@@ -52,6 +52,7 @@ describe('Learn', () => {
       'System design',
       'Software architecture',
       'Math',
+      'AI engineering',
     ]);
     const hrefIn = (category: string, link: string) =>
       within(screen.getByRole('region', { name: category }))

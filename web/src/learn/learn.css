@@ -190,6 +190,11 @@
   [data-category='dsa'] {
     grid-row: span 2;
   }
+
+  /* The last one would be alone in its row. */
+  [data-category='ai-engineering'] {
+    grid-column: 1 / -1;
+  }
 }
 
 /* What the site is about across the top, then the two that hold the most, then the smaller ones. */
@@ -199,7 +204,7 @@
   }
 
   .category {
-    grid-column: span 3;
+    grid-column: span 4;
   }
 
   [data-category='debugging'] {
