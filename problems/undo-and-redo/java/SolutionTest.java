@@ -41,7 +41,7 @@ class SolutionTest {
     }
 
     @Test
-    void anEmptyTextAnd0AreStatesLikeAnyOther() {
+    void anEmptyStringAnd0AreStatesLikeAnyOther() {
         var text = new Solution.History<>("", 10);
         text.change("Hi");
         text.undo();

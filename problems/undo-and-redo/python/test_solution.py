@@ -35,7 +35,7 @@ class HistoryTest(unittest.TestCase):
         history.undo()
         self.assertEqual(history.current, "a")
 
-    def test_an_empty_text_and_0_are_states_like_any_other(self):
+    def test_an_empty_string_and_0_are_states_like_any_other(self):
         text = History("", 10)
         text.change("Hi")
         text.undo()
