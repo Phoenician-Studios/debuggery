@@ -108,7 +108,7 @@ A model with a larger context window moves the limit, but you still pay for ever
 
 A model produces text that's likely, and a likely sentence isn't always a true one. When a model states something false or made up as if it were a fact, that's called a **hallucination**. You can't recognize one by its style, because it was generated in the same way as every correct sentence around it.
 
-The first defense is to send the facts along with the question. In the first example, the opening hours were in the instructions, so the model had something to go by. Without them, a real model might have made up an hour that sounds right for a telescope. Basing a response on facts that you provide is called **grounding**. It makes mistakes less frequent, and it doesn't rule them out.
+The first defense is to send the facts along with the question. In the first example, the opening hours were in the instructions, so the model had something to go by. Without them, a real model might have made up an hour that sounds right for a telescope. Connecting a response to a source that can be checked, such as your own opening hours, is called **grounding**. It makes mistakes less frequent, and it doesn't rule them out.
 
 The second is to let ordinary code check whatever it can. When a member writes "Thursday, around ten would be great", the application asks the model for the hour as a number from 0 to 23. The response is still only text, so the application checks it before it does anything else:
 
