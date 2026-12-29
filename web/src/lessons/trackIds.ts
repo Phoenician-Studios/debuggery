@@ -11,6 +11,7 @@ export const trackIds = [
   'math',
   'system-design',
   'software-architecture',
+  'ai-engineering',
   'java',
   'python',
   'spring',

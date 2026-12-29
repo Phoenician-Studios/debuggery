@@ -27,6 +27,7 @@ const learnOrder: readonly QuestionSubject[] = [
   'system-design',
   'software-architecture',
   'math',
+  'ai-engineering',
 ];
 
 /** The subjects that have questions. */

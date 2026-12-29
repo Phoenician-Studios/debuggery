@@ -262,6 +262,35 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       },
     ],
   },
+  'ai-engineering': {
+    name: 'AI engineering',
+    about:
+      'How to build on a language model: what you send, what it may do, and what can go wrong.',
+    after: 'javascript',
+    codeBlock: 'ts',
+    language: 'typescript',
+    runsInBrowser: true,
+    stages: [
+      {
+        id: 'calling-a-model',
+        name: 'Calling a model',
+        goal: 'Say what a model receives with each request, and check what comes back.',
+        depth: 'basics',
+      },
+      {
+        id: 'giving-it-tools',
+        name: 'Giving it tools',
+        goal: 'Let a model use your code without letting it decide who may do what.',
+        depth: 'everyday',
+      },
+      {
+        id: 'sharing-tools',
+        name: 'Sharing tools',
+        goal: 'Say what MCP standardizes, and what a server still has to do itself.',
+        depth: 'deep',
+      },
+    ],
+  },
   java: {
     name: 'Java',
     about: 'The language itself. Every example is a whole program for Java 27.',

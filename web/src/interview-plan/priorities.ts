@@ -144,6 +144,8 @@ const frontend: readonly Priority[] = [
   { item: 'level:lru-cache-read' },
   { item: 'problem:merge-settings' },
   { item: 'problem:one-request-for-many' },
+  { item: 'lesson:language-models' },
+  { item: 'lesson:tool-use' },
 ];
 
 const backend: readonly Priority[] = [
@@ -317,6 +319,9 @@ const backend: readonly Priority[] = [
   { item: 'problem:busiest-stretch' },
   { item: 'topic:dynamic-programming' },
   { item: 'problem:fewest-vouchers' },
+  { item: 'lesson:language-models' },
+  { item: 'lesson:tool-use' },
+  { item: 'lesson:mcp' },
 ];
 
 const fullStack: readonly Priority[] = [
@@ -485,6 +490,9 @@ const fullStack: readonly Priority[] = [
   { item: 'lesson:oauth' },
   { item: 'lesson:system-real-time' },
   { item: 'interview:chat-app' },
+  { item: 'lesson:language-models' },
+  { item: 'lesson:tool-use' },
+  { item: 'lesson:mcp' },
 ];
 
 const priorities: Readonly<Record<JobId, readonly Priority[]>> = { frontend, backend, fullStack };

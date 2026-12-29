@@ -1,0 +1,23 @@
+{
+  "id": "mcp",
+  "track": "ai-engineering",
+  "order": 3,
+  "stage": "sharing-tools",
+  "buildsOn": ["tool-use"],
+  "title": "The Model Context Protocol (MCP)",
+  "summary": "How one server can offer its tools to many AI applications, and what the protocol leaves to you.",
+  "terms": [
+    "MCP",
+    "MCP server",
+    "MCP client",
+    "MCP host",
+    "JSON-RPC",
+    "tools/call",
+    "resources",
+    "stdio",
+    "Streamable HTTP",
+    "integration"
+  ],
+  "minutes": 12,
+  "concepts": ["tool-use", "http-apis", "security"]
+}

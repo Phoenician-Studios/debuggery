@@ -59,6 +59,8 @@ const skillByConcept: Record<ConceptId, SkillId> = {
   validation: 'backend',
   configuration: 'backend',
   proxies: 'backend',
+  'language-models': 'backend',
+  'tool-use': 'backend',
   state: 'frontend',
   effects: 'frontend',
   accessibility: 'frontend',

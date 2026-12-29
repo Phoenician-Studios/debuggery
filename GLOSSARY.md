@@ -130,7 +130,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Near-miss**: a believable wrong solution to a Problem, kept in the repo to prove that the tests catch it.
 
-**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the examples about JavaScript and TypeScript, debugging, math, system design and software architecture. A Lesson never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). Most Lessons are in one language. When two share a text, the same Lesson in another language is a switch away, and in some only the examples change with the language ([0069](docs/adr/0069-a-lesson-can-change-only-its-code.md)). _Avoid:_ tutorial, course, post.
+**Lesson**: a short read about one idea, with examples that show what they print. The player can change and run the examples about JavaScript and TypeScript, debugging, math, system design, software architecture and AI engineering. A Lesson never uses or names a Level, though it can lead to one that it explains ([0033](docs/adr/0033-solved-bugs-lead-to-lessons.md)). Most Lessons are in one language. When two share a text, the same Lesson in another language is a switch away, and in some only the examples change with the language ([0069](docs/adr/0069-a-lesson-can-change-only-its-code.md)). _Avoid:_ tutorial, course, post.
 
 **Shared text**: what a Lesson says that's true in TypeScript, Java and Python alike. It's written once, and each language adds its own parts ([0066](docs/adr/0066-languages-can-share-a-lesson.md)). _Avoid:_ template, common text.
 
@@ -217,3 +217,19 @@ Ordinary software terms where the site once used two words for one thing, or whe
 **Back-of-the-envelope estimation**: working out rough numbers for load and storage before choosing a design. The Design step is called rough numbers. _Avoid:_ capacity estimation, except as another name to search for.
 
 **Hash map**: the data structure that finds a value by its key. A lesson on a language or a database may use that one's own name, such as `HashMap`, `dict` or hash join. Say once that it's also called a hash table.
+
+**Language model**: a machine learning model that generates text by estimating which token is likely to come next. The first time, write _large language model (LLM)_. A model _responds_, like any other service. _Avoid:_ AI for the model itself, bot, brain, and words that give it a mind, such as think or know better.
+
+**Token**: the piece of text a language model works with: a word, a part of one or a single character. An access token is something else, so write _access token_ in full wherever both could be meant.
+
+**Context window**: the largest number of tokens a language model can work with in one request, with the response included. _Avoid:_ memory, because the model keeps nothing between requests.
+
+**Hallucination**: a false or made-up statement that a language model presents as a fact. _Avoid:_ lie, bug.
+
+**Tool use**: a language model responds with a request to call a function, and the application decides whether to run it. The request is a _tool call_. _Function calling_ is the other common name, so mention it once.
+
+**Agent**: an application in which a language model chooses the next step in a loop. It says nothing about how much the agent may do.
+
+**Prompt injection**: input that makes a language model behave in a way its developer didn't intend, whether a user writes it or the model reads it somewhere. _Avoid:_ jailbreak, which is only one kind.
+
+**Model Context Protocol (MCP)**: the open protocol that connects AI applications to external tools and data. The _host_ is the AI application, a _client_ is the part of it that communicates with one server, and a _server_ offers tools, resources and prompts. Its versions are _revisions_, named by date. Say which one a text describes.
