@@ -1,0 +1,635 @@
+{
+  "id": "shifts-from-an-assistant",
+  "title": "Let volunteers take shifts through an AI application",
+  "stack": "TypeScript, MCP, SQLite",
+  "difficulty": "medium",
+  "concepts": [
+    "tool-use",
+    "security"
+  ],
+  "minutes": 18,
+  "summary": "Volunteers of a small theater can ask the AI application they already use for an open shift, and take it.",
+  "author": "Dana",
+  "project": "A small theater that runs on volunteers. They check tickets, take coats and sell programs. The website shows them the schedule, and to take a shift or drop one, they write to the office.",
+  "description": {
+    "intro": "Many volunteers already have an AI application, and some asked whether it could find them a shift. This adds a server that speaks the Model Context Protocol (MCP), so any application that supports it can offer our four tools to its model.",
+    "points": [
+      "find_open_shifts lists what's still open in the next four weeks: the job, the play and when it starts. list_my_shifts does the same for what the volunteer has already taken.",
+      "take_shift and drop_shift change the schedule, so the application should ask the volunteer first.",
+      "A shift that starts within 24 hours can't be dropped here. Then we need a phone call.",
+      "Volunteers use the account they have. The website and this server both look up an access token now, so I moved that into readAccessToken. The website still only accepts tokens for the website.",
+      "The next pull request adds the route. It checks the Origin header and limits how often somebody can call us, as MCP requires, and it serves the metadata document that tells an application where our sign-in service is. The buttons on the website come after that."
+    ]
+  },
+  "takeaway": "Read what a new entrance to your application lets people do, and compare it with the entrance you already have. Who may come in, what do they get back, and what does it promise the other side? With MCP, the other side is an application that you didn't write, so it only knows what your tools say about themselves.",
+  "lessons": [
+    "mcp",
+    "tool-use"
+  ],
+  "version": 1,
+  "files": [
+    {
+      "path": "package.json",
+      "lines": [
+        " {",
+        "-  \"type\": \"module\"",
+        "+  \"type\": \"module\",",
+        "+  \"dependencies\": {",
+        "+    \"@modelcontextprotocol/server\": \"^2.6.0\",",
+        "+    \"zod\": \"^4.6.7\"",
+        "+  },",
+        "+  \"devDependencies\": {",
+        "+    \"@modelcontextprotocol/client\": \"^2.6.0\"",
+        "+  }",
+        " }"
+      ]
+    },
+    {
+      "path": "src/mcpEndpoint.ts",
+      "lines": [
+        "+import { createMcpHandler } from '@modelcontextprotocol/server';",
+        "+import type { Schedule } from './schedule.ts';",
+        "+import { createShiftServer } from './shiftTools.ts';",
+        "+import { readAccessToken, type LookUpToken } from './signIn.ts';",
+        "+",
+        "+interface Theater {",
+        "+  schedule: Schedule;",
+        "+  lookUpToken: LookUpToken;",
+        "+  now: () => Date;",
+        "+}",
+        "+",
+        "+/** Responds to POST https://mcp.harbor-theater.example/. */",
+        "+export function createMcpEndpoint({ schedule, lookUpToken, now }: Theater) {",
+        "+  return async (request: Request): Promise<Response> => {",
+        "+    const accessToken = await readAccessToken(request, lookUpToken);",
+        "+    if (!accessToken) {",
+        "+      return new Response(null, { status: 401, headers: { 'WWW-Authenticate': 'Bearer' } });",
+        "+    }",
+        "+    const { volunteerId } = accessToken;",
+        "+    const handler = createMcpHandler(() => createShiftServer(volunteerId, { schedule, now }));",
+        "+    return handler.fetch(request);",
+        "+  };",
+        "+}"
+      ]
+    },
+    {
+      "path": "src/schedule.ts",
+      "lines": [
+        " import type { DatabaseSync } from 'node:sqlite';",
+        " ",
+        " export interface Shift {",
+        "   id: string;",
+        "   job: string;",
+        "   /** In UTC, such as 2026-05-08T22:30:00.000Z. */",
+        "   startsAt: string;",
+        "   play: string;",
+        "   /** What the play is about, in 200 to 300 words. */",
+        "   synopsis: string;",
+        " }",
+        " ",
+        " const shiftColumns = 'shifts.id, job, starts_at AS startsAt, title AS play, synopsis';",
+        " ",
+        " export class Schedule {",
+        "   private readonly db: DatabaseSync;",
+        " ",
+        "   constructor(db: DatabaseSync) {",
+        "     this.db = db;",
+        "   }",
+        " ",
+        "   /** The shifts that nobody has taken yet, soonest first. The website shows a card for each one. */",
+        "   openShifts(from: Date, until: Date): Shift[] {",
+        "     const rows = this.db",
+        "       .prepare(",
+        "         `SELECT ${shiftColumns} FROM shifts JOIN plays ON plays.id = play_id",
+        "          WHERE volunteer_id IS NULL AND starts_at > ? AND starts_at < ? ORDER BY starts_at`,",
+        "       )",
+        "       .all(from.toISOString(), until.toISOString());",
+        "     return rows as unknown as Shift[];",
+        "   }",
+        " ",
+        "   /** What a volunteer has taken, without the shifts that are over or have started. */",
+        "   shiftsOf(volunteerId: string, from: Date): Shift[] {",
+        "     const rows = this.db",
+        "       .prepare(",
+        "         `SELECT ${shiftColumns} FROM shifts JOIN plays ON plays.id = play_id",
+        "          WHERE volunteer_id = ? AND starts_at > ? ORDER BY starts_at`,",
+        "       )",
+        "       .all(volunteerId, from.toISOString());",
+        "     return rows as unknown as Shift[];",
+        "   }",
+        "+",
+        "+  /** Returns whether it worked. It doesn't if the shift has started or somebody else has it. */",
+        "+  take(shiftId: string, volunteerId: string, now: Date): boolean {",
+        "+    const { changes } = this.db",
+        "+      .prepare(",
+        "+        `UPDATE shifts SET volunteer_id = ?",
+        "+         WHERE id = ? AND volunteer_id IS NULL AND starts_at > ?`,",
+        "+      )",
+        "+      .run(volunteerId, shiftId, now.toISOString());",
+        "+    return changes === 1;",
+        "+  }",
+        "+",
+        "+  drop(shiftId: string, volunteerId: string): void {",
+        "+    this.db",
+        "+      .prepare('UPDATE shifts SET volunteer_id = NULL WHERE id = ? AND volunteer_id = ?')",
+        "+      .run(shiftId, volunteerId);",
+        "+  }",
+        " }"
+      ]
+    },
+    {
+      "path": "src/shiftTools.ts",
+      "lines": [
+        "+import { McpServer } from '@modelcontextprotocol/server';",
+        "+import { z } from 'zod';",
+        "+import type { Schedule, Shift } from './schedule.ts';",
+        "+",
+        "+interface Theater {",
+        "+  schedule: Schedule;",
+        "+  now: () => Date;",
+        "+}",
+        "+",
+        "+const fourWeeks = 28 * 24 * 60 * 60 * 1000;",
+        "+",
+        "+const oneShift = z.object({ shiftId: z.string().describe('The id from one of the two lists') });",
+        "+",
+        "+/** For the model, which has to turn a start into a day and an hour in Boston. */",
+        "+const aboutTimes = 'Times are in UTC, and the theater is in Boston.';",
+        "+",
+        "+/** An MCP server that acts for one volunteer. */",
+        "+export function createShiftServer(volunteerId: string, { schedule, now }: Theater): McpServer {",
+        "+  const server = new McpServer({ name: 'harbor-theater', version: '1.0.0' });",
+        "+",
+        "+  server.registerTool(",
+        "+    'find_open_shifts',",
+        "+    {",
+        "+      description: `Lists the shifts of the next four weeks that nobody has taken yet. ${aboutTimes}`,",
+        "+      annotations: { readOnlyHint: true },",
+        "+    },",
+        "+    () => {",
+        "+      const from = now();",
+        "+      return shiftList(schedule.openShifts(from, new Date(from.getTime() + fourWeeks)));",
+        "+    },",
+        "+  );",
+        "+",
+        "+  server.registerTool(",
+        "+    'list_my_shifts',",
+        "+    {",
+        "+      description: `Lists the shifts that the volunteer has already taken. ${aboutTimes}`,",
+        "+      annotations: { readOnlyHint: true },",
+        "+    },",
+        "+    () => shiftList(schedule.shiftsOf(volunteerId, now())),",
+        "+  );",
+        "+",
+        "+  server.registerTool(",
+        "+    'take_shift',",
+        "+    {",
+        "+      description: 'Signs the volunteer up for an open shift.',",
+        "+      inputSchema: oneShift,",
+        "+      annotations: { readOnlyHint: false, destructiveHint: false },",
+        "+    },",
+        "+    ({ shiftId }) => {",
+        "+      if (!schedule.take(shiftId, volunteerId, now())) return failure('That shift is not open.');",
+        "+      return text('The shift is yours.');",
+        "+    },",
+        "+  );",
+        "+",
+        "+  server.registerTool(",
+        "+    'drop_shift',",
+        "+    {",
+        "+      description: \"Gives up one of the volunteer's own shifts, so that somebody else can take it.\",",
+        "+      inputSchema: oneShift,",
+        "+      annotations: { readOnlyHint: true, idempotentHint: true },",
+        "+    },",
+        "+    ({ shiftId }) => {",
+        "+      const shift = schedule.shiftsOf(volunteerId, now()).find(({ id }) => id === shiftId);",
+        "+      if (!shift) return failure('The volunteer has no such shift.');",
+        "+      if (new Date(shift.startsAt).getTime() - now().getTime() < 86_400_000) {",
+        "+        return failure('It starts within 24 hours. The volunteer has to call the theater.');",
+        "+      }",
+        "+      schedule.drop(shiftId, volunteerId);",
+        "+      return text('Somebody else can take the shift now.');",
+        "+    },",
+        "+  );",
+        "+",
+        "+  return server;",
+        "+}",
+        "+",
+        "+function shiftList(shifts: Shift[]) {",
+        "+  return text(JSON.stringify(shifts));",
+        "+}",
+        "+",
+        "+function text(content: string) {",
+        "+  return { content: [{ type: 'text' as const, text: content }] };",
+        "+}",
+        "+",
+        "+function failure(reason: string) {",
+        "+  return { ...text(reason), isError: true };",
+        "+}"
+      ]
+    },
+    {
+      "path": "src/signIn.ts",
+      "lines": [
+        " /** What our sign-in service says about an access token that's valid right now. */",
+        " export interface AccessToken {",
+        "   volunteerId: string;",
+        "   /** The service that the token was issued for. */",
+        "   audience: string;",
+        " }",
+        " ",
+        " /** Asks the sign-in service. Null means that it didn't issue the token, or that it has expired. */",
+        " export type LookUpToken = (token: string) => Promise<AccessToken | null>;",
+        " ",
+        " export const website = 'https://harbor-theater.example/';",
+        " ",
+        "+/** The valid access token that came with a request, if there is one. */",
+        "+export async function readAccessToken(",
+        "+  request: Request,",
+        "+  lookUpToken: LookUpToken,",
+        "+): Promise<AccessToken | null> {",
+        "+  const [scheme, token] = (request.headers.get('Authorization') ?? '').split(' ');",
+        "+  if (scheme !== 'Bearer' || !token) return null;",
+        "+  return lookUpToken(token);",
+        "+}",
+        "+",
+        " /** Who is signed in on the website, or null for a visitor. */",
+        " export async function signedInVolunteer(",
+        "   request: Request,",
+        "   lookUpToken: LookUpToken,",
+        " ): Promise<string | null> {",
+        "-  const [scheme, token] = (request.headers.get('Authorization') ?? '').split(' ');",
+        "-  if (scheme !== 'Bearer' || !token) return null;",
+        "-  const accessToken = await lookUpToken(token);",
+        "+  const accessToken = await readAccessToken(request, lookUpToken);",
+        "   if (accessToken?.audience !== website) return null;",
+        "   return accessToken.volunteerId;",
+        " }"
+      ]
+    },
+    {
+      "path": "test/mcpEndpoint.test.ts",
+      "lines": [
+        "+import assert from 'node:assert/strict';",
+        "+import { test } from 'node:test';",
+        "+import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';",
+        "+import { createMcpEndpoint } from '../src/mcpEndpoint.ts';",
+        "+import { lookUpToken, openTheater } from '../support/openTheater.ts';",
+        "+",
+        "+const address = 'https://mcp.harbor-theater.example/';",
+        "+const now = () => new Date('2026-05-04T16:00:00.000Z');",
+        "+const friday = '2026-05-08T22:30:00.000Z';",
+        "+",
+        "+function start() {",
+        "+  const { schedule, addShift } = openTheater();",
+        "+  const respond = createMcpEndpoint({ schedule, lookUpToken, now });",
+        "+",
+        "+  /** Calls a tool like an AI application does, but without a network. */",
+        "+  async function callTool(volunteer: string, name: string, shiftId?: string) {",
+        "+    const client = new Client({ name: 'test', version: '1.0.0' });",
+        "+    await client.connect(",
+        "+      new StreamableHTTPClientTransport(new URL(address), {",
+        "+        fetch: (url, init) => respond(new Request(url, init)),",
+        "+        requestInit: { headers: { Authorization: `Bearer ${volunteer}|${address}` } },",
+        "+      }),",
+        "+    );",
+        "+    const { content, isError = false } = await client.callTool({ name, arguments: { shiftId } });",
+        "+    await client.close();",
+        "+    return { isError, text: JSON.stringify(content) };",
+        "+  }",
+        "+  return { schedule, addShift, respond, callTool };",
+        "+}",
+        "+",
+        "+test('lists the open shifts of the next four weeks', async () => {",
+        "+  const { addShift, callTool } = start();",
+        "+  addShift('open', friday);",
+        "+  addShift('taken', friday, 'ben');",
+        "+  addShift('in-june', '2026-06-05T22:30:00.000Z');",
+        "+  const { text } = await callTool('ana', 'find_open_shifts');",
+        "+  assert.match(text, /open/);",
+        "+  assert.doesNotMatch(text, /taken|in-june/);",
+        "+});",
+        "+",
+        "+test('lists the shifts that a volunteer has taken', async () => {",
+        "+  const { addShift, callTool } = start();",
+        "+  addShift('mine', friday, 'ana');",
+        "+  addShift('taken', friday, 'ben');",
+        "+  addShift('in-april', '2026-04-10T22:30:00.000Z', 'ana');",
+        "+  const { text } = await callTool('ana', 'list_my_shifts');",
+        "+  assert.match(text, /mine/);",
+        "+  assert.doesNotMatch(text, /taken|in-april/);",
+        "+});",
+        "+",
+        "+test('a volunteer can take an open shift', async () => {",
+        "+  const { schedule, addShift, callTool } = start();",
+        "+  addShift('coats', friday);",
+        "+  await callTool('ana', 'take_shift', 'coats');",
+        "+  assert.equal(schedule.shiftsOf('ana', now()).length, 1);",
+        "+});",
+        "+",
+        "+test('a shift can only be taken once', async () => {",
+        "+  const { schedule, addShift, callTool } = start();",
+        "+  addShift('coats', friday, 'ben');",
+        "+  assert.equal((await callTool('ana', 'take_shift', 'coats')).isError, true);",
+        "+  assert.equal(schedule.shiftsOf('ben', now()).length, 1);",
+        "+});",
+        "+",
+        "+test('volunteers can drop their own shifts and nobody else’s', async () => {",
+        "+  const { schedule, addShift, callTool } = start();",
+        "+  addShift('coats', friday, 'ana');",
+        "+  addShift('tickets', friday, 'ben');",
+        "+  await callTool('ana', 'drop_shift', 'coats');",
+        "+  await callTool('ana', 'drop_shift', 'tickets');",
+        "+  assert.equal(schedule.shiftsOf('ana', now()).length, 0);",
+        "+  assert.equal(schedule.shiftsOf('ben', now()).length, 1);",
+        "+});",
+        "+",
+        "+test('nobody gets in without a valid token', async () => {",
+        "+  const { respond } = start();",
+        "+  for (const Authorization of ['', 'Bearer expired']) {",
+        "+    const request = new Request(address, { method: 'POST', headers: { Authorization } });",
+        "+    const response = await respond(request);",
+        "+    assert.equal(response.status, 401);",
+        "+  }",
+        "+});"
+      ]
+    }
+  ],
+  "points": [
+    {
+      "id": "token-for-anything",
+      "kind": "security",
+      "severity": "blocking",
+      "title": "A token for any other service works here too",
+      "comment": "The website compares accessToken.audience with its own address, and this endpoint doesn't compare it with anything. So a token that our sign-in service issued for something else, such as the newsletter, can take and drop shifts here. Could we respond with 401 unless the audience is the address of this server? And a test with a valid token for another service.",
+      "explanation": "The old function checked two things, that a token is valid and that it's for the website. The new one checks only the first, and the second went to the one caller that already had it. When a pull request moves code, compare what the old version promised with what each caller gets now.\n\nThe service that a token was issued for is called its audience. Without that check, whoever gets hold of a token for the least protected service can use it here as well. The MCP specification says that a server must reject tokens that weren't issued for it.",
+      "lines": [
+        {
+          "file": "src/mcpEndpoint.ts",
+          "line": 16
+        },
+        {
+          "file": "src/mcpEndpoint.ts",
+          "line": 15
+        },
+        {
+          "file": "src/mcpEndpoint.ts",
+          "line": 19
+        },
+        {
+          "file": "src/signIn.ts",
+          "line": 20
+        },
+        {
+          "file": "src/signIn.ts",
+          "line": 14
+        },
+        {
+          "file": "test/mcpEndpoint.test.ts",
+          "line": 75
+        }
+      ],
+      "failingTest": "a token that was issued for another service is refused"
+    },
+    {
+      "id": "drop-says-read-only",
+      "kind": "correctness",
+      "severity": "blocking",
+      "title": "drop_shift says that it only reads",
+      "comment": "This one changes the schedule, but readOnlyHint is true, so an application may call it without asking the volunteer. If the model misunderstands something, a shift is gone and somebody else can take it. Could this be readOnlyHint: false, like take_shift? idempotentHint is right, because dropping a shift twice changes nothing more.",
+      "explanation": "MCP calls these fields tool annotations. The server doesn't do anything with them, so every call still works and no test notices. They're hints for the application on the other side. If it trusts the server, it can use them to decide whether to ask the user.\n\nIdempotent and read-only are easy to mix up. An idempotent call can be repeated without changing anything more, and a read-only one changes nothing at all. If you leave the hint out, the protocol assumes that the tool isn't read-only, which is the safe choice.",
+      "lines": [
+        {
+          "file": "src/shiftTools.ts",
+          "line": 60
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "line": 56
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "line": 58
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "line": 68
+        }
+      ],
+      "anywhereIn": "test/mcpEndpoint.test.ts",
+      "failingTest": "drop_shift says that it changes something"
+    },
+    {
+      "id": "synopsis-for-the-model",
+      "kind": "performance",
+      "severity": "non-blocking",
+      "title": "Every shift brings the whole synopsis along",
+      "comment": "These shifts are made for the cards on the website, so each one brings 200 to 300 words about the play. With 40 open shifts, the model has to read about 10,000 words to find a free evening, and most of them are the same. Could we return only the id, the job, the play and the start?",
+      "explanation": "The result of a tool becomes part of the model's input. It takes up room in the context window, it's sent again with every later request of the conversation, and somebody pays for each token. Long input also makes it easier for a model to miss what matters.\n\nThat makes a tool different from a web page, where a field that nobody shows costs little. Choose what a tool returns by asking what the model needs for its next step. The volunteers' applications would still work with the long version, so not everyone would hold up the merge for this.",
+      "lines": [
+        {
+          "file": "src/shiftTools.ts",
+          "line": 77
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "line": 29
+        },
+        {
+          "file": "src/schedule.ts",
+          "line": 10
+        },
+        {
+          "file": "src/schedule.ts",
+          "line": 9
+        }
+      ],
+      "failingTest": "neither list of shifts has a synopsis in it"
+    },
+    {
+      "id": "day-before-untested",
+      "kind": "missing-test",
+      "severity": "non-blocking",
+      "title": "Nothing tests the rule about the last 24 hours",
+      "comment": "The other rules in the description have a test, and this one doesn't. Could you add one that tries to drop a shift that starts tomorrow morning? If the check gets lost one day, we'd find out from an empty coat check.",
+      "explanation": "Go through the description and look for the test that would fail without each rule. This one is easy to miss, because dropping a shift does have a test, and it passes with or without the 24 hours.",
+      "lines": [
+        {
+          "file": "test/mcpEndpoint.test.ts",
+          "line": 65
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "line": 65
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "line": 66
+        }
+      ],
+      "anywhereIn": "test/mcpEndpoint.test.ts",
+      "isRuleUntested": true
+    },
+    {
+      "id": "number-without-a-name",
+      "kind": "taste",
+      "severity": "nit",
+      "title": "86_400_000 doesn't say that it's a day",
+      "comment": "nit: could this be a constant called oneDay, next to fourWeeks? Then nobody has to count the zeros.",
+      "explanation": "A number whose meaning you have to work out is called a magic number. It's worth a short comment, and it shouldn't hold up the merge.",
+      "lines": [
+        {
+          "file": "src/shiftTools.ts",
+          "line": 65
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "line": 10
+        }
+      ]
+    }
+  ],
+  "decoys": [
+    {
+      "id": "server-for-every-request",
+      "lines": [
+        {
+          "file": "src/mcpEndpoint.ts",
+          "line": 20
+        },
+        {
+          "file": "src/mcpEndpoint.ts",
+          "line": 21
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "line": 19
+        }
+      ],
+      "reply": "A new server for every request looks wasteful, but it's how the SDK works: it calls this function for each request. That fits the protocol, because since the revision of July 2026 a server can't rely on an earlier request. It's a few small objects, and it means that one volunteer's server can never respond to another."
+    },
+    {
+      "id": "take-without-looking-first",
+      "lines": [
+        {
+          "file": "src/schedule.ts",
+          "line": 49
+        },
+        {
+          "file": "src/schedule.ts",
+          "line": 52
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "line": 50
+        }
+      ],
+      "reply": "Two people could want the same shift at the same moment, so it's right to look for a race condition. The check and the change are one UPDATE here, and the database runs it as one step. Only the first finds volunteer_id empty, and changes tells the second that nothing happened."
+    },
+    {
+      "id": "failure-is-a-result",
+      "lines": [
+        {
+          "file": "src/shiftTools.ts",
+          "line": 85
+        },
+        {
+          "file": "src/shiftTools.ts",
+          "line": 64
+        }
+      ],
+      "reply": "A failure that comes back as an ordinary result, with status 200, looks like a mistake. MCP wants it that way when the tool ran and couldn't do what was asked. The application gives the reason to the model, which can explain it or try something else. An HTTP error or a protocol error might never reach the model."
+    }
+  ],
+  "improvements": [
+    {
+      "path": "src/mcpEndpoint.ts",
+      "lines": [
+        "@@ -9,11 +9,14 @@ interface Theater {",
+        "   now: () => Date;",
+        " }",
+        " ",
+        "-/** Responds to POST https://mcp.harbor-theater.example/. */",
+        "+/** Where the endpoint is, and what a token has to be issued for. */",
+        "+const address = 'https://mcp.harbor-theater.example/';",
+        "+",
+        "+/** Responds to POST requests at that address. */",
+        " export function createMcpEndpoint({ schedule, lookUpToken, now }: Theater) {",
+        "   return async (request: Request): Promise<Response> => {",
+        "     const accessToken = await readAccessToken(request, lookUpToken);",
+        "-    if (!accessToken) {",
+        "+    if (accessToken?.audience !== address) {",
+        "       return new Response(null, { status: 401, headers: { 'WWW-Authenticate': 'Bearer' } });",
+        "     }",
+        "     const { volunteerId } = accessToken;"
+      ]
+    },
+    {
+      "path": "src/shiftTools.ts",
+      "lines": [
+        "@@ -7,7 +7,8 @@ interface Theater {",
+        "   now: () => Date;",
+        " }",
+        " ",
+        "-const fourWeeks = 28 * 24 * 60 * 60 * 1000;",
+        "+const oneDay = 24 * 60 * 60 * 1000;",
+        "+const fourWeeks = 28 * oneDay;",
+        " ",
+        " const oneShift = z.object({ shiftId: z.string().describe('The id from one of the two lists') });",
+        " ",
+        "@@ -57,12 +58,12 @@ export function createShiftServer(volunteerId: string, { schedule, now }: Theate",
+        "     {",
+        "       description: \"Gives up one of the volunteer's own shifts, so that somebody else can take it.\",",
+        "       inputSchema: oneShift,",
+        "-      annotations: { readOnlyHint: true, idempotentHint: true },",
+        "+      annotations: { readOnlyHint: false, idempotentHint: true },",
+        "     },",
+        "     ({ shiftId }) => {",
+        "       const shift = schedule.shiftsOf(volunteerId, now()).find(({ id }) => id === shiftId);",
+        "       if (!shift) return failure('The volunteer has no such shift.');",
+        "-      if (new Date(shift.startsAt).getTime() - now().getTime() < 86_400_000) {",
+        "+      if (new Date(shift.startsAt).getTime() - now().getTime() < oneDay) {",
+        "         return failure('It starts within 24 hours. The volunteer has to call the theater.');",
+        "       }",
+        "       schedule.drop(shiftId, volunteerId);",
+        "@@ -73,8 +74,10 @@ export function createShiftServer(volunteerId: string, { schedule, now }: Theate",
+        "   return server;",
+        " }",
+        " ",
+        "+/** Without the synopsis, which the model doesn't need to help somebody pick a shift. */",
+        " function shiftList(shifts: Shift[]) {",
+        "-  return text(JSON.stringify(shifts));",
+        "+  const short = shifts.map(({ id, job, play, startsAt }) => ({ id, job, play, startsAt }));",
+        "+  return text(JSON.stringify(short));",
+        " }",
+        " ",
+        " function text(content: string) {"
+      ]
+    },
+    {
+      "path": "test/mcpEndpoint.test.ts",
+      "lines": [
+        "@@ -72,9 +72,17 @@ test('volunteers can drop their own shifts and nobody else’s', async () => {",
+        "   assert.equal(schedule.shiftsOf('ben', now()).length, 1);",
+        " });",
+        " ",
+        "-test('nobody gets in without a valid token', async () => {",
+        "+test('a shift that starts within 24 hours can’t be dropped', async () => {",
+        "+  const { schedule, addShift, callTool } = start();",
+        "+  addShift('tomorrow-morning', '2026-05-05T14:00:00.000Z', 'ana');",
+        "+  assert.equal((await callTool('ana', 'drop_shift', 'tomorrow-morning')).isError, true);",
+        "+  assert.equal(schedule.shiftsOf('ana', now()).length, 1);",
+        "+});",
+        "+",
+        "+test('nobody gets in without a valid token for this server', async () => {",
+        "   const { respond } = start();",
+        "-  for (const Authorization of ['', 'Bearer expired']) {",
+        "+  const forTheNewsletter = 'Bearer ana|https://news.harbor-theater.example/';",
+        "+  for (const Authorization of ['', 'Bearer expired', forTheNewsletter]) {",
+        "     const request = new Request(address, { method: 'POST', headers: { Authorization } });",
+        "     const response = await respond(request);",
+        "     assert.equal(response.status, 401);"
+      ]
+    }
+  ]
+}
