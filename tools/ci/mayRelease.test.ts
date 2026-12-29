@@ -64,8 +64,8 @@ describe('the workflow', () => {
     /^ {4}needs: \[?([^\]\n]+)/m.exec(jobs.get(job) ?? '')?.[1]?.split(', ') ?? [];
 
   it('releases only on a yes from `ready`, which asks every check', () => {
-    // The parts of the browser tests answer through `browser`.
-    const notAsked = ['browser-tests', 'ready', 'release'];
+    // `browser` answers for its parts, and `browser-tests` only repeats it.
+    const notAsked = ['browser-part', 'browser-tests', 'ready', 'release'];
     const checks = [...jobs.keys()].filter((job) => !notAsked.includes(job));
     expect(checks.length).toBeGreaterThan(4);
     expect(needs('ready').sort()).toEqual(checks.sort());
@@ -84,10 +84,21 @@ describe('the workflow', () => {
 
   it('remembers the browser tests only once every part has passed', () => {
     const gate = jobs.get('browser') ?? '';
-    expect(needs('browser')).toContain('browser-tests');
-    expect(gate).toContain('PARTS: ${{ needs.browser-tests.result }}');
+    expect(needs('browser')).toContain('browser-part');
+    expect(gate).toContain('PARTS: ${{ needs.browser-part.result }}');
     expect(gate.indexOf('test "$PARTS" = success')).toBeGreaterThan(0);
     expect(gate.indexOf('test "$PARTS" = success')).toBeLessThan(gate.indexOf('upload-artifact'));
-    expect(jobs.get('browser-tests')).not.toContain('markers');
+    expect(jobs.get('browser-part')).not.toContain('markers');
+  });
+
+  it('has the check `browser-tests` that main asks for, which passes only when `browser` did', () => {
+    const check = jobs.get('browser-tests') ?? '';
+    // GitHub adds a number to the name of a job with a matrix, and then nothing has this name.
+    expect(check).not.toContain('matrix');
+    expect(needs('browser-tests')).toEqual(['plan', 'browser']);
+    // A skipped check counts as passed, so it also has to run when the parts were cancelled.
+    expect(check).toMatch(/^ {4}if: \$\{\{ always\(\) && /m);
+    expect(check).toContain('BROWSER: ${{ needs.browser.result }}');
+    expect(check).toContain('run: test "$BROWSER" = success');
   });
 });
