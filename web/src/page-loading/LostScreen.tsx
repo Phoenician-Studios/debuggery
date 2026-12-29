@@ -1,5 +1,5 @@
-import { homeHref } from './addresses/hrefs.ts';
-import { usePageHeading } from './practice/usePageHeading.ts';
+import { homeHref } from '../addresses/hrefs.ts';
+import { usePageHeading } from '../practice/usePageHeading.ts';
 
 interface LostScreenProps {
   /** What was looked for, such as "There’s no problem called “sort-it”." */

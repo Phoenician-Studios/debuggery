@@ -6,6 +6,7 @@ import type { Recording } from '../levels/recording.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
+import { SuggesterForTest } from '../test/SuggesterForTest.tsx';
 import { inMemoryStore } from '../storage/store.ts';
 import { faultLine } from './faultLine.ts';
 import { newRound, type RoundState } from './round.ts';
@@ -32,6 +33,7 @@ const renderPanel = (round: RoundState = cleanRound, shown: Recording = level) =
       store={inMemoryStore()}
       onScoredChange={() => undefined}
     />,
+    { wrapper: SuggesterForTest },
   );
 
 afterEach(() => {

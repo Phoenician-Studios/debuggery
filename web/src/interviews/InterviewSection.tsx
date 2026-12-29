@@ -1,5 +1,5 @@
 import type { ClearableStore } from '../storage/store.ts';
-import { LostScreen } from '../LostScreen.tsx';
+import { LostScreen } from '../page-loading/LostScreen.tsx';
 import { interviewPracticeHref } from '../addresses/hrefs.ts';
 import { chatApp } from './chat-app/chatApp.ts';
 import { InterviewScreen } from './InterviewScreen.tsx';

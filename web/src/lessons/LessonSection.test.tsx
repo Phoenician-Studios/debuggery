@@ -11,6 +11,7 @@ import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
+import { SuggesterForTest } from '../test/SuggesterForTest.tsx';
 import { findLesson, lessonsIn } from '../catalog/lessons.ts';
 import LessonSection from './LessonSection.tsx';
 import { loadRead } from '../lesson-links/readLessons.ts';
@@ -67,7 +68,7 @@ describe('Lessons', () => {
   ] as const)('leads on from the last lesson about %s', async (track, name) => {
     const last = required(lessonsIn(track).at(-1), 'a lesson');
     const store = inMemoryStore();
-    render(<LessonSection lessonId={last.id} store={store} />);
+    render(<LessonSection lessonId={last.id} store={store} />, { wrapper: SuggesterForTest });
     expect(await screen.findByText(/^That was the last lesson in /)).toBeInTheDocument();
     const next = await screen.findByRole('link', { name });
     expect(screen.queryByRole('link', { name: /^Next lesson: / })).not.toBeInTheDocument();

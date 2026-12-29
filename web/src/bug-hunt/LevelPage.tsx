@@ -3,7 +3,7 @@ import { loadedRecording, loadRecording } from '../levels/loadRecording.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import { LoadingLevel } from './LoadingLevel.tsx';
 import { LevelScreen, type LevelScreenProps } from './LevelScreen.tsx';
-import { loadPageFile } from '../loadPageFile.ts';
+import { loadPageFile } from '../page-loading/loadPageFile.ts';
 import { useLoaded } from '../useLoaded.ts';
 
 type LevelPageProps = Omit<LevelScreenProps, 'level'> & { level: LevelSummary };

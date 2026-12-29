@@ -1,4 +1,4 @@
-import type { BuiltPage } from '../builtPage.ts';
+import type { BuiltPage } from '../page-loading/builtPage.ts';
 import type { Suggester } from '../next-step/suggesterContext.ts';
 import { loadExperiments } from '../experiments/loadExperiments.ts';
 import { lessonHref } from '../addresses/hrefs.ts';

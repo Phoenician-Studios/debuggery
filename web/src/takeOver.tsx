@@ -1,8 +1,8 @@
 import { StrictMode } from 'react';
 import { hydrateRoot, type HydrationOptions, type Root } from 'react-dom/client';
 import { App } from './App.tsx';
-import { loadPageFile } from './loadPageFile.ts';
 import { openBuiltPage } from './openBuiltPage.ts';
+import { loadPageFile } from './page-loading/loadPageFile.ts';
 
 /**
  * Brings a page that the build wrote to life. The text is there from the start, so it stays if the

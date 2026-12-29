@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { createElement, StrictMode } from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer } from 'vite';
-import type { BuiltPage } from '../../web/src/builtPage.ts';
+import type { BuiltPage } from '../../web/src/page-loading/builtPage.ts';
 import { answersOn } from './answers.ts';
 import { incidentPages } from './incidentPages.ts';
 import { labPages } from './labPages.ts';
@@ -40,8 +40,9 @@ const vite = await createServer({
 try {
   const load = <T>(file: string) => vite.ssrLoadModule(file) as Promise<T>;
   const { App } = await load<typeof import('../../web/src/App.tsx')>('/src/App.tsx');
-  const { LostScreen } =
-    await load<typeof import('../../web/src/LostScreen.tsx')>('/src/LostScreen.tsx');
+  const { LostScreen } = await load<typeof import('../../web/src/page-loading/LostScreen.tsx')>(
+    '/src/page-loading/LostScreen.tsx',
+  );
   const { openBuiltPage } =
     await load<typeof import('../../web/src/openBuiltPage.ts')>('/src/openBuiltPage.ts');
   const { fullTitle } =

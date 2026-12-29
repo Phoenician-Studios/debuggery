@@ -26,10 +26,10 @@ In a loop, no folder can be understood, tested or moved without the others, and 
    - Below them are the features, such as `bug-hunt` and `incidents`.
    - What two features need goes in a folder below both, named after what it holds, such as `code` or `difficulty`. There is no `shared` or `common` folder, because everything would fit in it.
    - The files that sit in `web/src` itself are at the bottom. Any folder may import them, and they import none.
-3. **When a lower folder needs something from a higher one, it's handed over**, as a prop, a child or an argument, by the code that knows both.
+3. **When a lower folder needs something from a higher one, it's handed over**, as a prop, a child or an argument, by the code that knows both. When many components would only pass it on, it's a React context: one typed value with one hook or component that reads it, provided in `App.tsx`. `SuggesterContext`, which finds the next step after a page, is one. A context that several features read or add to would only hide the loop.
 4. **Two files never import each other in a loop**, because one of them then runs before the other is ready. A loop that's only for types is fine, because types are gone when the code runs. Between folders types do count: a folder that needs another one's types still changes when they do.
 5. **`pnpm lint` checks all of this** with [dependency-cruiser](https://github.com/sverweij/dependency-cruiser). The rules are in `tools/modules/rules.ts`, each with its reason, which is printed when it's broken. Tests may import whatever they check.
-6. **The 32 folders are on a list that only gets shorter.** They're let off for now. No other folder can join a loop, and a folder that has left it must come off the list, so it can't slip back. Five files in `web/src` itself still import a folder, and are let off the same way until they've moved into one.
+6. **Nothing is let off.** The 32 folders started on a list that could only get shorter, so that the check could begin before they were apart. The last one came off it with DEB-406, and the list is gone.
 
 We considered splitting the site into packages. A package can't import one that it doesn't list, but that adds 50 manifests and a build order to one site that's released as a whole, and it wouldn't have untangled anything.
 
@@ -41,5 +41,5 @@ ESLint's own `no-restricted-imports` could guard the four areas. It looks at one
 
 - A new folder is free of loops from its first commit, and lint names the imports that would tie it into one.
 - Code that two features share has to be moved down before the second one uses it. That's a little more work than importing it from where it is.
-- While the list isn't empty, folders on it can still grow closer to each other.
+- A page that's shown without `App.tsx`, as in a component test, goes by its own list for the next step. `App.nextStep.test.tsx` opens pages through the app, so it fails when nothing provides the context.
 - Lint takes about three seconds longer.

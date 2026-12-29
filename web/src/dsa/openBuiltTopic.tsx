@@ -1,5 +1,5 @@
 import { topicHref } from '../addresses/hrefs.ts';
-import type { BuiltPage } from '../builtPage.ts';
+import type { BuiltPage } from '../page-loading/builtPage.ts';
 import type { Suggester } from '../next-step/suggesterContext.ts';
 import { findTopic, topics } from '../catalog/topics.ts';
 import { loadTopicContent } from './loadTopicContent.ts';

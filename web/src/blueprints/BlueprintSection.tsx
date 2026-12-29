@@ -1,5 +1,5 @@
 import type { ClearableStore } from '../storage/store.ts';
-import { LostScreen } from '../LostScreen.tsx';
+import { LostScreen } from '../page-loading/LostScreen.tsx';
 import { labsHref } from '../addresses/hrefs.ts';
 import { orderConfirmations, shortLinks, ticketSale } from '../catalog/blueprints.ts';
 import { LabPage } from './lab/LabPage.tsx';

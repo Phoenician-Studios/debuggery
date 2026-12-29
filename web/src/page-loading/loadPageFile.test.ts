@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { NotLoaded } from '../notLoaded.ts';
 import { loadPageFile, type PageHost } from './loadPageFile.ts';
-import { NotLoaded } from './notLoaded.ts';
 
 function createHost(overrides: Partial<Omit<PageHost, 'reload'>> = {}) {
   const stored = new Map<string, string>();

@@ -1,5 +1,5 @@
 import { routeAt } from './addresses/route.ts';
-import type { BuiltPage } from './builtPage.ts';
+import type { BuiltPage } from './page-loading/builtPage.ts';
 import { suggester } from './suggestions/suggester.ts';
 
 /** Gets a page ready to draw at once, for the build to write and for the browser to take over. */

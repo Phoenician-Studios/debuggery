@@ -20,6 +20,7 @@ import { runInPlace } from '../runner/runInPlace.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { topicHref } from '../addresses/hrefs.ts';
 import { required } from '../test/required.ts';
+import { SuggesterForTest } from '../test/SuggesterForTest.tsx';
 import { topics } from '../catalog/topics.ts';
 import DsaSection from './DsaSection.tsx';
 
@@ -48,7 +49,7 @@ const goStraightTo = (address: string) => window.history.replaceState(null, '', 
 /** Opens an address and gives its page a chance to load. */
 function open(address: string, store = inMemoryStore()) {
   goStraightTo(address);
-  return act(async () => render(<Section store={store} />));
+  return act(async () => render(<Section store={store} />, { wrapper: SuggesterForTest }));
 }
 
 const chooseLanguage = (name: RegExp) => userEvent.click(screen.getByRole('radio', { name }));
