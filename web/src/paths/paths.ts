@@ -118,6 +118,31 @@ export const paths: readonly Path[] = [
       'review:shifts-from-an-assistant',
     ],
   },
+  {
+    id: 'ai-generated-code',
+    name: 'Reviewing AI-generated code',
+    promise:
+      'Find what’s wrong with a change that a model wrote, and prove it with a test. In the last two code reviews, a model really wrote it.',
+    pages: [
+      'lesson:testing',
+      'level:free-shipping-zero',
+      'level:refund-switch-default',
+      'lesson:code-review',
+      'review:split-a-bill',
+      'level:cart-count-as-cast',
+      'lesson:ai-generated-code',
+      'level:unawaited-try-fallback',
+      'level:someone-elses-invoice',
+      'lesson:testing-fakes',
+      'review:renew-a-loan',
+      'lesson:debug-regression-test',
+      'level:renewal-date-overflow',
+      'lesson:property-based-testing',
+      'level:memoize-object-key',
+      'review:last-twenty-attempts',
+      'review:hourly-question-email',
+    ],
+  },
 ];
 
 export function findPath(id: string): Path | undefined {
