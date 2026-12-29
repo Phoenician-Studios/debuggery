@@ -1,0 +1,204 @@
+{
+  "id": "share-an-album",
+  "title": "Let members share photos with a link",
+  "stack": "TypeScript, SQLite",
+  "language": "typescript",
+  "difficulty": "hard",
+  "concepts": ["security", "http-apis"],
+  "minutes": 20,
+  "summary": "Members of a photo album app can show a few photos to people who don't have an account.",
+  "author": "Idris",
+  "project": "A small app where members keep photo albums. Until now, only the owner of an album could see it. Its pages are HTML that the server puts together.",
+  "description": {
+    "intro": "Members ask for a way to show a few photos to family without making everyone sign up. This lets them pick photos and get a link.",
+    "points": [
+      "Everyone who has the link can see the chosen photos and the album's title, without an account. They never see the other photos.",
+      "Only the owner of an album can share it or turn off its links. Everyone else gets the same answer as for an album that doesn't exist.",
+      "A link works until it's turned off.",
+      "The shared page has no captions under the photos. They're the alternative text instead, for people who use a screen reader.",
+      "escapeText moved to a file of its own, because two pages use it now.",
+      "The routes, the buttons and a list of an album's links come in the next pull request. The routes check that every number is a whole number and that 1 to 100 photos were picked. The one that sends a shared photo will look up the link and ask chosenPhotosIn too."
+    ]
+  },
+  "points": [
+    {
+      "id": "any-link",
+      "kind": "security",
+      "severity": "blocking",
+      "title": "The owner of any album can turn off everyone's links",
+      "lines": [
+        {
+          "file": "src/shareLinks.ts",
+          "code": "store.removeLink(request.linkId);"
+        },
+        {
+          "file": "src/albumStore.ts",
+          "code": "removeLink(id: number): void {"
+        },
+        {
+          "file": "src/albumStore.ts",
+          "code": "this.db.prepare('DELETE FROM share_links WHERE id = ?').run(id);"
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "code": "export function turnOffLink(request: TurnOffRequest, store: AlbumStore) {"
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "code": "linkId: number;"
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "code": "/** Answers DELETE /albums/:albumId/links/:linkId. */"
+        }
+      ],
+      "comment": "We check that the album belongs to the member, but then delete the link by its number alone. If I send my own album's number with somebody else's link number, the check passes and their link is gone. The numbers count up from 1, so I could go through all of them. Could removeLink take the album's number too, delete only where both match, and tell us whether it deleted anything? If it didn't, the answer should be the 404.",
+      "explanation": "There is a check, and it's correct, but it's about the album, while the change is to the link. Nothing makes sure that the two belong together. This is Broken Object Level Authorization: the server doesn't check whether this person may touch this particular object. It's number 1 on OWASP's 2023 list of API risks, and many people know it as IDOR, for insecure direct object reference. When a request has two ids, ask of each one what ties it to the person who's signed in.\n\nLink numbers that are hard to guess would make this harder to abuse, but they wouldn't replace the check.",
+      "failingTest": "a member can't turn off a link to somebody else's album through an album of their own"
+    },
+    {
+      "id": "quote-in-a-caption",
+      "kind": "security",
+      "severity": "blocking",
+      "title": "A quote in a caption can add code to the page",
+      "lines": [
+        {
+          "file": "src/sharedPage.ts",
+          "code": "({ id, caption }) => `<img src=\"/shared/${token}/photos/${id}\" alt=\"${escapeText(caption)}\">`,"
+        },
+        {
+          "file": "src/html.ts",
+          "code": "return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');"
+        },
+        {
+          "file": "src/html.ts",
+          "code": "/** Makes text safe to put between two tags. */"
+        },
+        {
+          "file": "src/html.ts",
+          "code": "export function escapeText(text: string): string {"
+        },
+        {
+          "file": "src/sharedPage.ts",
+          "code": "import { escapeText } from './html.ts';"
+        }
+      ],
+      "comment": "escapeText leaves quotes alone, which is fine between two tags. Here the caption is inside alt=\"...\", so a quote in it ends the attribute, and the rest becomes new attributes. A caption like \" onload=\"alert(1) runs as code for everyone who opens the link. Could we escape quotes as well when text goes into an attribute? A test with a quote in the caption would show it.",
+      "explanation": "This is stored cross-site scripting, or stored XSS: one person saves the text, and it runs in other people's browsers. If one of them is signed in to the app, it can do what they can do there.\n\nWhat has to be escaped depends on where the text goes, which is called context-aware output encoding: HTML encoding between two tags, and attribute encoding inside a quoted attribute. The function was safe where it came from, and its comment still says where that is. The test with a script tag passes, because it tries the one trick that this function was written for. Many template engines and frameworks, React included, escape text in both places on their own.",
+      "failingTest": "a quote in a caption can't add an attribute to the photo"
+    },
+    {
+      "id": "only-the-owner-tested",
+      "kind": "missing-test",
+      "severity": "non-blocking",
+      "title": "No test asks as somebody who isn't the owner",
+      "lines": [
+        {
+          "file": "src/shareLinks.ts",
+          "code": "return album?.memberId === memberId ? album : undefined;"
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "code": "function findOwnAlbum({ albumId, memberId }: OwnerRequest, store: AlbumStore) {"
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "code": "if (!album) return { status: 404, body: { reason: 'not-found' } };",
+          "isRepeated": true
+        }
+      ],
+      "anywhereIn": "test/shareLinks.test.ts",
+      "comment": "Every request in these tests comes from Ona, who owns the album. Could you add one where another member tries to share it, and one where they try to turn off its link? If the check in findOwnAlbum gets lost, all of these tests still pass.",
+      "explanation": "Tests about permissions need somebody who isn't allowed. With only the owner in them, they show that the feature works, and not that it's closed to everyone else. A test that checks that something is refused is called a negative test. The second one you ask for, with the other member's own album in the request, would also have found that they can turn off somebody else's link.",
+      "untestedRule": "owner-rule"
+    },
+    {
+      "id": "same-answer-twice",
+      "kind": "taste",
+      "severity": "nit",
+      "title": "The same 404 is written out twice",
+      "lines": [
+        {
+          "file": "src/shareLinks.ts",
+          "code": "if (!album) return { status: 404, body: { reason: 'not-found' } };",
+          "isRepeated": true
+        }
+      ],
+      "comment": "nit: this answer has to be the same everywhere, so could it be a constant called notFound?",
+      "explanation": "Two copies aren't a problem yet. It's worth a nit here because the description wants these answers to be the same, and one constant keeps them that way."
+    }
+  ],
+  "decoys": [
+    {
+      "id": "query-from-parts",
+      "lines": [
+        {
+          "file": "src/albumStore.ts",
+          "code": "WHERE album_id = ? AND id IN (${marks}) ORDER BY taken_on, id`,"
+        },
+        {
+          "file": "src/albumStore.ts",
+          "code": "const marks = photoIds.map(() => '?').join(', ');"
+        },
+        {
+          "file": "src/albumStore.ts",
+          "code": ".all(albumId, ...photoIds);"
+        }
+      ],
+      "reply": "Putting a query together from pieces is how SQL injection usually starts, so it's right to stop here. The only thing that goes into this text is a row of question marks, one for each photo. The photo numbers themselves are passed separately, as values. SQLite has no single placeholder for a whole list, so this is a common way to write IN.",
+      "passingTest": "any number of chosen photos goes into the query as values"
+    },
+    {
+      "id": "photos-of-others",
+      "lines": [
+        {
+          "file": "src/shareLinks.ts",
+          "code": "const linkId = store.addLink(album.id, token, request.photoIds);"
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "code": "photoIds: number[];"
+        },
+        {
+          "file": "src/albumStore.ts",
+          "code": "photoIds: number[];"
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "code": "const photos = store.chosenPhotosIn(album.id, link.photoIds);"
+        },
+        {
+          "file": "src/albumStore.ts",
+          "code": "chosenPhotosIn(albumId: number, photoIds: number[]): Photo[] {"
+        }
+      ],
+      "reply": "It's a good question: nothing checks these numbers when the link is made, so a member can save the number of somebody else's photo. But chosenPhotosIn only returns photos of the shared album, so that photo never shows up. Checking when it's read also covers a photo that is moved or deleted later. An error when the link is made would be friendlier, but nothing leaks without it.",
+      "passingTest": "a photo from somebody else's album never shows up behind a link"
+    },
+    {
+      "id": "no-account-needed",
+      "lines": [
+        {
+          "file": "src/shareLinks.ts",
+          "code": "export function openLink(token: string, store: AlbumStore) {"
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "code": "/** Answers GET /shared/:token. */"
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "code": "const token = randomBytes(16).toString('base64url');"
+        },
+        {
+          "file": "src/shareLinks.ts",
+          "code": "const link = store.findLink(token);"
+        }
+      ],
+      "reply": "This is the one page that nobody has to sign in for, and the description says that's what it's for. The link itself is the key. It has 128 random bits from randomBytes, which is made for secrets, so trying out links leads nowhere. Math.random would have been a real problem here. Storing only a hash of the token would be a fair extra, so that somebody who reads the database can't open the links.",
+      "passingTest": "a link has 128 random bits, and one that nobody made opens nothing"
+    }
+  ],
+  "takeaway": "For security, seeing that there is some protection isn't enough. Ask what exactly it protects, and compare that with what the code changes or shows. Both serious problems here have protection right next to them: one looks at the album and not at the link, and one is made for a different place in the page.",
+  "lessons": ["browser-xss", "testing"]
+}

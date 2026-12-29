@@ -1,0 +1,12 @@
+CREATE TABLE albums (
+  id INTEGER PRIMARY KEY,
+  member_id TEXT NOT NULL,
+  title TEXT NOT NULL
+);
+
+CREATE TABLE photos (
+  id INTEGER PRIMARY KEY,
+  album_id INTEGER NOT NULL REFERENCES albums (id) ON DELETE CASCADE,
+  caption TEXT NOT NULL,
+  taken_on TEXT NOT NULL
+);
