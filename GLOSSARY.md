@@ -138,7 +138,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Track**: the Lessons or other pages about one subject, such as Java or data structures, in the order to read them. On the Learn page, call it a subject. _Avoid:_ category, course, module.
 
-**Path**: pages from any Track, and things to solve, in the order that teaches one thing people do at work, such as being on call. It ends in an incident, a code review or a lab. A Track stays in one subject, and an Interview plan follows a date ([0075](docs/adr/0075-a-path-goes-across-tracks-to-one-skill.md)). _Avoid:_ course, roadmap, career path (it promises no job).
+**Path**: pages from any Track, and things to solve, in the order that teaches one thing people do at work, such as being on call. It ends in an incident, a code review or a lab. A Track stays in one subject, and an Interview plan follows a date ([0075](docs/adr/0075-a-path-goes-across-tracks-to-one-skill.md)). Somebody is "on" the Path they last followed a page from, and its pages lead to each other ([0076](docs/adr/0076-pages-follow-the-path-somebody-is-on.md)). _Avoid:_ course, roadmap, career path (it promises no job).
 
 **Category**: a group of Tracks on the Learn page, such as Languages or Frameworks. _Avoid:_ section, topic.
 

@@ -26,9 +26,9 @@ function storeWith(...solved: string[]) {
   return store;
 }
 
-function suggesterWith({ hasPlan = false, found = elsewhere }): Suggester {
+function suggesterWith({ hasOwnOrder = false, found = elsewhere as Suggestion }): Suggester {
   return {
-    hasPlan: () => hasPlan,
+    hasOwnOrder: () => hasOwnOrder,
     load: () => Promise.resolve(() => found),
     soFar: () => undefined,
   };
@@ -103,10 +103,21 @@ describe('the next step', () => {
   });
 
   it('asks further for somebody with an interview plan, and keeps the list until then', async () => {
-    openIn(suggesterWith({ hasPlan: true, found: inPlan }), inList);
+    openIn(suggesterWith({ hasOwnOrder: true, found: inPlan }), inList);
     expect(screen.getByRole('link', { name: /^Next incident/ })).toBeInTheDocument();
     expect(await screen.findByRole('link', { name: /^Next in your plan/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /^Next incident/ })).not.toBeInTheDocument();
+  });
+
+  it('has a link to the whole Path under it for somebody on one', async () => {
+    const whole = { label: 'See the whole path: On call', href: '/paths/on-call' };
+    const found = { label: 'Next on your path: Joins', href: '/lessons/db-joins', whole };
+    const { container } = openIn(suggesterWith({ hasOwnOrder: true, found }), inList);
+    const next = await screen.findByRole('link', { name: 'Next on your path: Joins →' });
+    const link = screen.getByRole('link', { name: whole.label });
+    expect(link).toHaveAttribute('href', whole.href);
+    expect(next.compareDocumentPosition(link)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+    await expectNoAxeViolations(container);
   });
 
   it('is in a page that the build writes, as somebody new would see it', () => {

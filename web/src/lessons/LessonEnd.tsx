@@ -1,6 +1,7 @@
 import type { ClearableStore } from '../storage/store.ts';
 import { lessonHref } from '../addresses/hrefs.ts';
 import { useSuggestion } from '../next-step/useSuggestion.ts';
+import { WholePathLink } from '../next-step/WholePathLink.tsx';
 import { useControlStyle } from '../useIsTakenOver.ts';
 import { lessonAfter } from './lessonAfter.ts';
 import type { LessonSpec } from '../catalog/lessonSpec.ts';
@@ -49,6 +50,7 @@ export function LessonEnd({ lesson, store, readIds, onMark }: LessonEndProps) {
       <span role="status" className="lesson__read">
         {isRead && 'You’ve read this one.'}
       </span>
+      <WholePathLink suggestion={suggestion} />
     </div>
   );
 }

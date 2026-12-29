@@ -5,6 +5,8 @@ import type { ClearableStore } from '../storage/store.ts';
 export interface Suggestion {
   label: string;
   href: string;
+  /** Where to see all of what this goes on with, for somebody on a Path. */
+  whole?: Omit<Suggestion, 'whole'>;
 }
 
 /** Finds what to do after a page. `inList` is the next one in the page's own list, if there is one. */

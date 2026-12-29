@@ -3,6 +3,7 @@ import { inMemoryStore } from '../storage/store.ts';
 import { saveIsScored } from '../scored-rounds/scoredChoice.ts';
 import { saveLanguage } from '../languages/savedLanguage.ts';
 import { persistTravelLog } from '../progress-sync/travelLog.ts';
+import { saveCurrentPath } from '../paths/currentPath.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { saveChosenSubjects } from '../explain-it/selfMarks.ts';
 import { saveChosenDepth } from '../learn/chosenDepth.ts';
@@ -44,6 +45,7 @@ it('deletes everything but settings and bookkeeping', () => {
   }
   saveChoice(store, firstChoice);
   saveLastOpened(store, { kind: 'level', id: 'pagination-gap' });
+  saveCurrentPath(store, 'on-call');
   persistTravelLog(store, { unlockedIds: ['java'] });
   // Left behind by a Problem that isn't on the site anymore, and by a feature that isn't either.
   store.setItem('debuggery.problems.draft.long-gone', 'code');

@@ -4,8 +4,8 @@ import type { Suggest } from './suggestion.ts';
 
 /** Finds the next step when the list a page is in can't say it. That takes knowing the whole site. */
 export interface Suggester {
-  /** Whether there's an interview plan, which can lead somewhere else than the list. */
-  hasPlan: (store: ClearableStore) => boolean;
+  /** Whether somebody is on a Path or has an interview plan, which can lead elsewhere than the list. */
+  hasOwnOrder: (store: ClearableStore) => boolean;
   /** Downloads what finds it, which takes the titles of everything on the site. */
   load: () => Promise<Suggest>;
   /** What `load` brought, if it's here already. */
