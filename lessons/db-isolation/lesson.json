@@ -1,7 +1,7 @@
 {
   "id": "db-isolation",
   "track": "databases",
-  "order": 20,
+  "order": 21,
   "stage": "two-people-at-once",
   "buildsOn": ["db-transactions", "db-lost-updates"],
   "title": "Isolation levels",
