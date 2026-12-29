@@ -1,4 +1,4 @@
-import { reviewRecordingSchema, type ReviewRecording } from './recording.ts';
+import { reviewRecordingSchema, type ReviewRecording } from '../catalog/reviewRecording.ts';
 
 const recordingFiles = import.meta.glob<unknown>('./recordings/*.json', { import: 'default' });
 const loaded = new Map<string, ReviewRecording>();

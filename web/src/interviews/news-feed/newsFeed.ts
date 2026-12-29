@@ -1,5 +1,5 @@
-import { orderConfirmations } from '../../blueprints/catalog.ts';
-import { newsFeedSummary } from '../catalog.ts';
+import { orderConfirmations } from '../../catalog/blueprints.ts';
+import { newsFeedSummary } from '../../catalog/interviews.ts';
 import type { Interview } from '../interview.ts';
 import { lab, lesson } from '../practiceLinks.ts';
 

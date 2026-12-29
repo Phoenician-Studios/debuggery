@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react';
 import { nameOf, type Player } from '../account/session.ts';
-import { firstLevelId, levels } from '../bug-hunt/catalog.ts';
+import { firstLevelId, levels } from '../catalog/levels.ts';
 import { loadBestScores } from '../best-scores/bestScores.ts';
 import type { ClearableStore } from '../storage/store.ts';
 import { levelHref, progressHref } from '../addresses/hrefs.ts';

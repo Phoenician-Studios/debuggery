@@ -1,4 +1,4 @@
-import type { LogLine } from '../../incidents/recording.ts';
+import type { LogLine } from '../../catalog/incidentRecording.ts';
 import type { Report, Table } from '../lab/report.ts';
 import type { Design } from './design.ts';
 import type { Evening } from './evening.ts';

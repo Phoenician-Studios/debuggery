@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
+import { lessonsIn } from '../catalog/lessons.ts';
 import type { TrackId } from '../subjects/trackIds.ts';
 import { required } from '../test/required.ts';
-import { lessonsIn } from './catalog.ts';
 import { lessonAfter } from './lessonAfter.ts';
 
 const last = (track: TrackId) => required(lessonsIn(track).at(-1), 'a lesson');

@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { lessonSpecSchema, type LessonSpec } from '../../web/src/catalog/lessonSpec.ts';
 import type { ExampleFormat } from '../../web/src/lessons/lesson.ts';
-import { lessonSpecSchema, type LessonSpec } from '../../web/src/lessons/lessonSpec.ts';
-import { findTrack } from '../../web/src/lessons/tracks.ts';
+import { findTrack } from '../../web/src/subjects/tracks.ts';
 import { textInLanguage } from './textInLanguage.ts';
 
 interface LessonSource {

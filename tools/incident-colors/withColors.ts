@@ -1,4 +1,4 @@
-import type { IncidentRecording } from '../../web/src/incidents/recording.ts';
+import type { IncidentRecording } from '../../web/src/catalog/incidentRecording.ts';
 import { colorFile } from '../code-colors/colorFile.ts';
 
 /**

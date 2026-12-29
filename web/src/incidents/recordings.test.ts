@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { difficulties } from '../difficulty/difficulty.ts';
-import { blueprints } from '../blueprints/catalog.ts';
-import { findLesson } from '../lessons/catalog.ts';
+import { blueprints } from '../catalog/blueprints.ts';
+import { findLesson } from '../catalog/lessons.ts';
 import { required } from '../test/required.ts';
-import { incidents } from './catalog.ts';
+import { incidents } from '../catalog/incidents.ts';
 import { loadIncident } from './loadIncident.ts';
 import { logPin, planPin, rowPin } from './pins.ts';
 

@@ -7,7 +7,7 @@ import { NextStep } from '../next-step/NextStep.tsx';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { finishedInterviewIds, toPractice, type Answers, type PracticeTopic } from './answers.ts';
 import { answersAsText } from './answersAsText.ts';
-import { interviews } from './catalog.ts';
+import { interviews } from '../catalog/interviews.ts';
 import type { Interview } from './interview.ts';
 
 interface InterviewEndProps {

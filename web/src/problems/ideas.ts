@@ -1,6 +1,6 @@
+import type { ProblemSummary } from '../catalog/problemSpec.ts';
 import { conceptName, type ConceptId } from '../concepts/concepts.ts';
 import type { TrackId } from '../subjects/trackIds.ts';
-import type { ProblemSummary } from './problem.ts';
 
 /** Concepts that give away how to solve a Problem. Spotting them is part of the practice. */
 const patterns: readonly ConceptId[] = ['stacks', 'recursion', 'sliding-window', 'graphs'];

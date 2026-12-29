@@ -1,6 +1,6 @@
 import type { LanguageId } from '../languages/languages.ts';
 import type { TrackId } from '../subjects/trackIds.ts';
-import { lessons } from './catalog.ts';
+import { lessons } from './lessons.ts';
 import type { LessonSpec } from './lessonSpec.ts';
 
 /** The tracks that teach a language, with the one their data structures are shown in. */

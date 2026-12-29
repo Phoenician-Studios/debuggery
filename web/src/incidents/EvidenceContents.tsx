@@ -1,4 +1,4 @@
-import type { IncidentRecording } from './recording.ts';
+import type { IncidentRecording } from '../catalog/incidentRecording.ts';
 
 /** Which evidence there is, for a page that the app hasn't opened yet. */
 export function EvidenceContents({ incident }: { incident: IncidentRecording }) {

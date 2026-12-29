@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { topics } from '../dsa/catalog.ts';
-import { lessonsIn } from '../lessons/catalog.ts';
+import { lessonsIn } from '../catalog/lessons.ts';
+import { topics } from '../catalog/topics.ts';
 import { subjects } from '../subjects/topicSubjects.ts';
 import { trackIds } from '../subjects/trackIds.ts';
 import { lessonPages, pageCount, topicPages } from './trackPages.ts';

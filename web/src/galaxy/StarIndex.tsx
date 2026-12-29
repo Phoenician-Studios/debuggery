@@ -10,7 +10,7 @@ import {
   universeHref,
 } from '../addresses/hrefs.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
-import { incidents } from '../incidents/catalog.ts';
+import { incidents } from '../catalog/incidents.ts';
 import { SignalGlyph } from '../incidents/SignalGlyph.tsx';
 import { ViewSwitch } from '../level-list/ViewSwitch.tsx';
 import type { LevelSummary } from '../levels/recording.ts';

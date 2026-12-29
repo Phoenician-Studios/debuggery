@@ -1,8 +1,8 @@
+import type { LogLine } from '../catalog/incidentRecording.ts';
 import type { Following } from './following.ts';
 import { fieldsText } from './logLines.ts';
 import { preciseTime } from './moments.ts';
 import { NamedText } from './NamedText.tsx';
-import type { LogLine } from './recording.ts';
 
 interface LogLineTextProps {
   line: LogLine;

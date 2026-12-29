@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { ticketSale } from '../blueprints/catalog.ts';
+import { ticketSale } from '../catalog/blueprints.ts';
 import {
   blueprintHref,
   interviewHref,
@@ -10,20 +10,20 @@ import {
   trackHref,
 } from '../addresses/hrefs.ts';
 import { findLanguage, type LanguageId } from '../languages/languages.ts';
-import { newsFeedSummary } from '../interviews/catalog.ts';
+import { newsFeedSummary } from '../catalog/interviews.ts';
 import { keptPosition } from '../keptPosition.ts';
-import { findLesson, lessonsIn } from '../lessons/catalog.ts';
-import { languageOf } from '../lessons/inLanguage.ts';
-import type { LessonSpec } from '../lessons/lessonSpec.ts';
+import { findLesson, lessonsIn } from '../catalog/lessons.ts';
+import { languageOf } from '../catalog/inLanguage.ts';
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
 import { readingProgress } from '../lessons/readLessons.ts';
 import type { TrackId } from '../subjects/trackIds.ts';
-import { findTrack } from '../lessons/tracks.ts';
+import { findTrack } from '../subjects/tracks.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { DesignSteps } from '../system-design/DesignSteps.tsx';
 import { depthNames } from '../subjects/depthNames.ts';
 import { PageLinks } from './PageLinks.tsx';
 import { topicGroups } from './topicLinks.ts';
-import { byStage, readingTime, type StageLessons } from './stages.ts';
+import { byStage, readingTime, type StageLessons } from '../catalog/stages.ts';
 
 interface TrackScreenProps {
   track: TrackId;

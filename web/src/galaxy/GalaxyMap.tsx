@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type MouseEvent, type PointerEvent } from '
 import type { BestScores } from '../best-scores/bestScores.ts';
 import { galaxyHref, incidentHref, levelHref } from '../addresses/hrefs.ts';
 import { difficultyColors } from '../difficulty/difficulty.ts';
-import { incidents } from '../incidents/catalog.ts';
+import { incidents } from '../catalog/incidents.ts';
 import { SignalGlyph } from '../incidents/SignalGlyph.tsx';
 import type { LevelSummary } from '../levels/recording.ts';
 import { project, type Lens, type ScreenPoint } from './camera.ts';

@@ -4,7 +4,7 @@ import type { LanguageId } from '../languages/languages.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { learnHref } from '../addresses/hrefs.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
-import { findLesson } from './catalog.ts';
+import { findLesson } from '../catalog/lessons.ts';
 import { LessonPage } from './LessonPage.tsx';
 import '../practice/practice.css';
 

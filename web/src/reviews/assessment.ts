@@ -1,6 +1,6 @@
 import { isSameLine, type LineRef } from '../bug-hunt/round.ts';
+import type { Decoy, ReviewPoint, ReviewRecording } from '../catalog/reviewRecording.ts';
 import type { Decision, Draft, PlayerComment } from './draft.ts';
-import type { Decoy, ReviewPoint, ReviewRecording } from './recording.ts';
 
 export interface AssessedPoint {
   point: ReviewPoint;

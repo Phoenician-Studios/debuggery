@@ -111,7 +111,7 @@ Write a Lesson the way an experienced colleague would explain the subject to ano
 
 To check a rewrite, put it beside the old text and name what is wrong with each. Then read it as someone who has to explain the idea in an interview, add what's missing, and cut whatever they could do without. If a sentence is hard to say out loud, use code, a table or a list instead.
 
-A Lesson's `stage` is one of its Track's Stages in `web/src/lessons/tracks.ts`, and each Stage has a `depth`. Lessons go from the basics to the deep parts and never back. If one uses an idea from another Lesson, list it in `buildsOn`. The tests refuse a Lesson that builds on a later one. A System design Lesson also has a `designStep`, from 1 to 5: the step of a design it helps with most.
+A Lesson's `stage` is one of its Track's Stages in `web/src/subjects/tracks.ts`, and each Stage has a `depth`. Lessons go from the basics to the deep parts and never back. If one uses an idea from another Lesson, list it in `buildsOn`. The tests refuse a Lesson that builds on a later one. A System design Lesson also has a `designStep`, from 1 to 5: the step of a design it helps with most.
 
 If a Problem is about an algorithm, `approach.md` ends with a "Time and space complexity" section: the question, the question that often comes next, and the answers folded away. Check the answers against `solution.ts`, and say whether the result counts as space. Where complexity isn't what an interviewer asks about, as with most asynchronous code, the last section is "A follow-up question" instead: one question about this code that the text above it doesn't answer, with its points folded away.
 
@@ -180,7 +180,7 @@ The other pages are behind `#/`. `web/public/_redirects` leads plain addresses s
 | `web/`    | The site                               | `shared`        |
 | `tools/`  | Builds the site and checks the content | `web`, `shared` |
 
-Inside `web/src`, each feature has a folder, and folders never import each other in a loop. What two features need goes in a folder below both, named after what it holds. `pnpm modules:check` names the imports that break this and says why. The folders that were already in a loop are on a list in `tools/modules/rules.ts`, which only gets shorter. [ADR 0072](docs/adr/0072-folders-import-each-other-one-way.md) has the reasons.
+Inside `web/src`, each feature has a folder, and folders never import each other in a loop. What two features need goes in a folder below both, named after what it holds. `catalog`, for example, has the list of everything on the site, so a Lesson can name a Problem without importing the feature that shows it. `pnpm modules:check` names the imports that break this and says why. The folders that were already in a loop are on a list in `tools/modules/rules.ts`, which only gets shorter. [ADR 0072](docs/adr/0072-folders-import-each-other-one-way.md) has the reasons.
 
 ## Browser tests
 

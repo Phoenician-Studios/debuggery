@@ -3,12 +3,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   hiddenTestPath,
-  problemSpecSchema,
   projectFor,
   solutionPath,
   visibleTestPath,
-  type ProblemSpec,
 } from '../../web/src/problems/problem.ts';
+import { problemSpecSchema, type ProblemSpec } from '../../web/src/catalog/problemSpec.ts';
 import { allPassed } from '../../web/src/runner/project.ts';
 import { runQueryInPlace } from '../../web/src/runner/sql/runQueryInPlace.ts';
 import { readProblem } from '../whole-problems/readProblem.ts';

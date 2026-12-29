@@ -1,6 +1,6 @@
 import summaries from 'virtual:incident-summaries';
 import { byDifficulty } from '../difficulty/difficulty.ts';
-import type { IncidentSummary } from './recording.ts';
+import type { IncidentSummary } from './incidentRecording.ts';
 
 /** Every recorded incident, easiest first. `loadIncident` gets the rest of one. */
 export const incidents: readonly IncidentSummary[] = summaries.toSorted(byDifficulty);

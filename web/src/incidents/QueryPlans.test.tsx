@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { expectNoAxeViolations } from '../test/axe.ts';
-import type { QueryPlan } from './recording.ts';
+import type { QueryPlan } from '../catalog/incidentRecording.ts';
 import { QueryPlans } from './QueryPlans.tsx';
 
 afterEach(cleanup);

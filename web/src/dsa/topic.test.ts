@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { levels } from '../bug-hunt/catalog.ts';
-import { findLesson } from '../lessons/catalog.ts';
+import { levels } from '../catalog/levels.ts';
+import { findLesson } from '../catalog/lessons.ts';
 import { opensWithDefinition } from '../lessons/definition.ts';
-import { findProblem } from '../problems/catalog.ts';
+import { findProblem } from '../catalog/problems.ts';
 import { getsNoEasier } from '../subjects/depth.ts';
-import { loadTopicContent, topics } from './catalog.ts';
+import { loadTopicContent } from './loadTopicContent.ts';
+import { topics } from '../catalog/topics.ts';
 import { subjects } from '../subjects/topicSubjects.ts';
-import { topicSpecSchema } from './topic.ts';
+import { topicSpecSchema } from '../catalog/topicSpec.ts';
 
 const spec = {
   id: 'pile',

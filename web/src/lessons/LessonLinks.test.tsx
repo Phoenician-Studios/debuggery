@@ -5,7 +5,7 @@ import { inMemoryStore } from '../storage/store.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
-import { findLesson } from './catalog.ts';
+import { findLesson } from '../catalog/lessons.ts';
 import { LessonLinks } from './LessonLinks.tsx';
 import { markRead } from './readLessons.ts';
 

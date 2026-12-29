@@ -9,7 +9,7 @@ import {
   type Evidence,
   type FixTest,
   type IncidentRecording,
-} from '../../web/src/incidents/recording.ts';
+} from '../../web/src/catalog/incidentRecording.ts';
 import { locateAcceptedLine, locateLead } from '../leads.ts';
 import { copyTree, listFiles } from '../levels/files.ts';
 import { parseSource, stripMarkers } from '../levels/markers.ts';

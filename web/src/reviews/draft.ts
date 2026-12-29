@@ -1,5 +1,5 @@
 import { isSameLine, type LineRef } from '../bug-hunt/round.ts';
-import type { CommentKind } from './recording.ts';
+import type { CommentKind } from '../catalog/reviewRecording.ts';
 
 export type Decision = 'approve' | 'request-changes';
 

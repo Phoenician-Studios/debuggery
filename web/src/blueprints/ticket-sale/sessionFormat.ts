@@ -1,5 +1,5 @@
 import { z } from 'zod/mini';
-import { ticketSale } from '../catalog.ts';
+import { ticketSale } from '../../catalog/blueprints.ts';
 import { estimatedNumber, within, type SessionFormat } from '../lab/savedSession.ts';
 import { firstDesign, limits, type Design } from './design.ts';
 import type { Estimate } from './estimate.ts';

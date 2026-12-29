@@ -17,8 +17,8 @@ import {
   languageIds,
   type LanguageId,
 } from '../../web/src/languages/languages.ts';
-import { findTrack } from '../../web/src/lessons/tracks.ts';
 import { trackIds, trackIdSchema, type TrackId } from '../../web/src/subjects/trackIds.ts';
+import { findTrack } from '../../web/src/subjects/tracks.ts';
 import { checkInLanguage } from '../dsa/checkInLanguage.ts';
 import { checkBrowser } from './checkers/browser.ts';
 import { checkJava, checkSpring } from './checkers/java.ts';

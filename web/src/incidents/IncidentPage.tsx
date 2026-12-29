@@ -1,11 +1,11 @@
 import { useState } from 'react';
+import type { IncidentRecording } from '../catalog/incidentRecording.ts';
 import { Loading } from '../Loading.tsx';
 import type { ClearableStore } from '../storage/store.ts';
 import { useLoaded } from '../useLoaded.ts';
 import { emptyCaseFile, loadCaseFile, saveCaseFile } from './caseFile.ts';
 import { IncidentScreen, type IncidentScreenProps } from './IncidentScreen.tsx';
 import { loadedIncident, loadIncident } from './loadIncident.ts';
-import type { IncidentRecording } from './recording.ts';
 
 type PassedOn = Omit<IncidentScreenProps, 'incident' | 'caseFile' | 'onChange' | 'onStartOver'>;
 

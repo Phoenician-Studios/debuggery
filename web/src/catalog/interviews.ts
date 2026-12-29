@@ -1,4 +1,10 @@
-import type { InterviewSummary } from './interview.ts';
+/** What a list needs to know about a System design interview. */
+export interface InterviewSummary {
+  id: string;
+  title: string;
+  /** What the interviewer asks for, in one or two sentences. */
+  question: string;
+}
 
 export const newsFeedSummary: InterviewSummary = {
   id: 'news-feed',

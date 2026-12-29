@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useReducer, useState, type JSX } from 'react
 import { SignInProvider } from './account/SignInProvider.tsx';
 import { loadChoice } from './interview-plan/choice.ts';
 import { FallbackBoundary } from './bug-hunt/FallbackBoundary.tsx';
-import { findLevel } from './bug-hunt/catalog.ts';
+import { findLevel } from './catalog/levels.ts';
 import { browserStore, type ClearableStore } from './storage/store.ts';
 import { useAddress } from './addresses/currentAddress.ts';
 import { universeHref } from './addresses/hrefs.ts';

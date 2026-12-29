@@ -3,7 +3,7 @@ import type { KeyValueStore } from '../storage/store.ts';
 import { incidentHref } from '../addresses/hrefs.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import { incidents } from './catalog.ts';
+import { incidents } from '../catalog/incidents.ts';
 import { SignalGlyph } from './SignalGlyph.tsx';
 import '../practice/practice.css';
 import './incident-list.css';

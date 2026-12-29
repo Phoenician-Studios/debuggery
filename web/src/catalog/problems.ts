@@ -1,6 +1,6 @@
 import summaries from 'virtual:problem-summaries';
 import { byDifficulty } from '../difficulty/difficulty.ts';
-import type { ProblemSummary } from './problem.ts';
+import type { ProblemSummary } from './problemSpec.ts';
 
 /**
  * Every coding problem, easiest first. Within a difficulty they follow `problems/order.json`.

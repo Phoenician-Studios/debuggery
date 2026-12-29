@@ -1,4 +1,4 @@
-import type { ProblemSummary } from './problem.ts';
+import type { ProblemSummary } from '../catalog/problemSpec.ts';
 
 /**
  * The problem to offer next: the one the player last worked on, or the first unsolved one after

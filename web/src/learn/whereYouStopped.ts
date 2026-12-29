@@ -1,5 +1,5 @@
-import { findLesson, lessonsIn } from '../lessons/catalog.ts';
-import type { LessonSpec } from '../lessons/lessonSpec.ts';
+import { findLesson, lessonsIn } from '../catalog/lessons.ts';
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
 import { readingProgress } from '../lessons/readLessons.ts';
 
 /**

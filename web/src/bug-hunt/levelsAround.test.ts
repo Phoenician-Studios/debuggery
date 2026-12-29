@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { chartGalaxies } from '../galaxy/chart.ts';
 import { chartedGalaxies } from '../galaxy/galaxies.ts';
 import { required } from '../test/required.ts';
-import { levels } from './catalog.ts';
+import { levels } from '../catalog/levels.ts';
 import { levelsAround } from './levelsAround.ts';
 import { galaxyHref, levelListHref, universeHref } from '../addresses/hrefs.ts';
 

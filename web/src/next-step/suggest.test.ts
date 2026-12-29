@@ -1,18 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { incidentHref, interviewPlanHref, levelHref, progressHref } from '../addresses/hrefs.ts';
-import { levels } from '../bug-hunt/catalog.ts';
+import { levels } from '../catalog/levels.ts';
 import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { persistBestScores, practicedScore } from '../best-scores/bestScores.ts';
-import { blueprints } from '../blueprints/catalog.ts';
+import { blueprints } from '../catalog/blueprints.ts';
 import { saveSolvedBlueprint } from '../blueprints/solved.ts';
-import { incidents } from '../incidents/catalog.ts';
+import { incidents } from '../catalog/incidents.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { planFor } from '../interview-plan/plan.ts';
-import { lessons } from '../lessons/catalog.ts';
+import { lessons } from '../catalog/lessons.ts';
 import { markRead } from '../lessons/readLessons.ts';
-import { problems } from '../problems/catalog.ts';
+import { problems } from '../catalog/problems.ts';
 import { saveDraft, saveSolved } from '../problems/notebook.ts';
-import { reviews } from '../reviews/catalog.ts';
+import { reviews } from '../catalog/reviews.ts';
 import { required } from '../test/required.ts';
 import { suggest } from './suggest.ts';
 

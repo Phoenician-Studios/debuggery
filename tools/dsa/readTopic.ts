@@ -7,12 +7,8 @@ import {
   forEachLanguage,
   type LanguageId,
 } from '../../web/src/languages/languages.ts';
-import {
-  topicSpecSchema,
-  type BuildContent,
-  type TopicContent,
-  type TopicSpec,
-} from '../../web/src/dsa/topic.ts';
+import { topicSpecSchema, type TopicSpec } from '../../web/src/catalog/topicSpec.ts';
+import type { BuildContent, TopicContent } from '../../web/src/dsa/topic.ts';
 import { explainIt } from '../../web/src/lessons/explainIt.ts';
 import { explainItTitle } from '../../web/src/lessons/explainItTitle.ts';
 import { parseLesson, type TextPart } from '../../web/src/lessons/lesson.ts';

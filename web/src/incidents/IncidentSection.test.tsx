@@ -5,7 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../storage/store.ts';
 import { loadBestScores } from '../best-scores/bestScores.ts';
 import { levelHref } from '../addresses/hrefs.ts';
-import { levels } from '../bug-hunt/catalog.ts';
+import { levels } from '../catalog/levels.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { guessLine } from '../test/guessLine.ts';
 import { countedPlays } from '../test/countedPlays.ts';

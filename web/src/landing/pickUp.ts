@@ -1,7 +1,7 @@
 import type { ClearableStore } from '../storage/store.ts';
 import { interviewHref, interviewPlanHref } from '../addresses/hrefs.ts';
 import { choiceAsText, loadChoice } from '../interview-plan/choice.ts';
-import { interviews } from '../interviews/catalog.ts';
+import { interviews } from '../catalog/interviews.ts';
 import type { IconId } from '../menu/SectionIcon.tsx';
 import { loadLastOpened } from '../player-progress/lastOpened.ts';
 import { readPlayerProgress } from '../player-progress/playerProgress.ts';

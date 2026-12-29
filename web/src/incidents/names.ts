@@ -1,6 +1,11 @@
+import type {
+  Deploy,
+  EvidenceTable,
+  IncidentRecording,
+  LogLine,
+} from '../catalog/incidentRecording.ts';
 import { fieldsText } from './logLines.ts';
 import { cellText } from './pins.ts';
-import type { Deploy, EvidenceTable, IncidentRecording, LogLine } from './recording.ts';
 
 type EvidenceSources = Pick<IncidentRecording, 'logs' | 'tables' | 'plans' | 'deploys'>;
 

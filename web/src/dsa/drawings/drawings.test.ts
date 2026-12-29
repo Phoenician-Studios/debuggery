@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { findTopic } from '../../catalog/topics.ts';
 import type { Step } from '../../steps/scene.ts';
 import { expectGoodWalkthrough } from '../../test/walkthroughs.ts';
-import { findTopic } from '../catalog.ts';
 import { searchFor } from './binarySearch.ts';
 import { drawings } from './drawings.ts';
 import { fewestStamps } from './dynamicProgramming.ts';

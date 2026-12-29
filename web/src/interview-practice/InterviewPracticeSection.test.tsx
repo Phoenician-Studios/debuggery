@@ -5,12 +5,12 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { inMemoryStore, type KeyValueStore } from '../storage/store.ts';
 import { interviewPlanHref, problemsHref, questionHref, reviewsHref } from '../addresses/hrefs.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
-import { interviews } from '../interviews/catalog.ts';
+import { interviews } from '../catalog/interviews.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
-import { questions } from './catalog.ts';
+import { questions } from '../catalog/questions.ts';
 import InterviewPracticeSection from './InterviewPracticeSection.tsx';
-import { questionId } from './question.ts';
+import { questionId } from '../catalog/practiceQuestion.ts';
 import { loadMarks, saveChosenSubjects, saveMarks } from './selfMarks.ts';
 
 const inPython = questions.filter(({ subject }) => subject === 'python');

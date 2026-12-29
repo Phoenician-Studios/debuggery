@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+import type { IncidentRecording } from '../catalog/incidentRecording.ts';
 import { inMemoryStore } from '../storage/store.ts';
 import {
   emptyCaseFile,
@@ -9,7 +10,6 @@ import {
   type CaseFile,
 } from './caseFile.ts';
 import { loadIncident } from './loadIncident.ts';
-import type { IncidentRecording } from './recording.ts';
 
 const incident = await loadIncident('charged-twice');
 const other = await loadIncident('missing-boxes');

@@ -1,4 +1,4 @@
-import { newsFeedSummary } from '../../interviews/catalog.ts';
+import { newsFeedSummary } from '../../catalog/interviews.ts';
 import { PartHeading } from '../../parts/PartHeading.tsx';
 import { interviewHref, lessonHref } from '../../addresses/hrefs.ts';
 

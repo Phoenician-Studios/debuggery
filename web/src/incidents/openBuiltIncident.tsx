@@ -1,6 +1,6 @@
 import { incidentHref } from '../addresses/hrefs.ts';
 import type { BuiltPage } from '../builtPage.ts';
-import { findIncident } from './catalog.ts';
+import { findIncident } from '../catalog/incidents.ts';
 import IncidentSection from './IncidentSection.tsx';
 import { loadIncident } from './loadIncident.ts';
 

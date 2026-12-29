@@ -1,5 +1,5 @@
-import type { LessonSpec } from '../lessons/lessonSpec.ts';
-import type { Stage } from '../lessons/tracks.ts';
+import type { Stage } from '../subjects/tracks.ts';
+import type { LessonSpec } from './lessonSpec.ts';
 
 export interface StageLessons {
   stage: Stage;

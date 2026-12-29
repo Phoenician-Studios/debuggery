@@ -3,7 +3,7 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 import { App } from '../App.tsx';
-import { levels } from '../bug-hunt/catalog.ts';
+import { levels } from '../catalog/levels.ts';
 import { persistBestScores } from '../best-scores/bestScores.ts';
 import { currentAddress } from '../addresses/currentAddress.ts';
 import { levelHref, levelListHref, universeHref } from '../addresses/hrefs.ts';

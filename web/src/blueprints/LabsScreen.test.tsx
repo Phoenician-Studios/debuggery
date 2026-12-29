@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../storage/store.ts';
 import { blueprintHref, interviewPracticeHref } from '../addresses/hrefs.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
-import { blueprints, shortLinks } from './catalog.ts';
+import { blueprints, shortLinks } from '../catalog/blueprints.ts';
 import LabsScreen from './LabsScreen.tsx';
 import { saveSolvedBlueprint } from './solved.ts';
 

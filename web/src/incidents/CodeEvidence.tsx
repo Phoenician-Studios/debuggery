@@ -3,8 +3,8 @@ import { CodeFile } from '../bug-hunt/CodeFile.tsx';
 import { ConfirmLine } from '../bug-hunt/ConfirmLine.tsx';
 import type { LineRef } from '../bug-hunt/round.ts';
 import { useLineSelection } from '../bug-hunt/useLineSelection.ts';
+import type { IncidentRecording } from '../catalog/incidentRecording.ts';
 import type { Investigation } from './investigation.ts';
-import type { IncidentRecording } from './recording.ts';
 
 interface CodeEvidenceProps {
   incident: Pick<IncidentRecording, 'files' | 'fault'>;

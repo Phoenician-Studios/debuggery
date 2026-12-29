@@ -6,7 +6,7 @@ import { difficulties } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { ChartedConstellation } from '../galaxy/chart.ts';
 import { suggestedLevel } from '../galaxy/suggestedLevel.ts';
-import { levels } from '../bug-hunt/catalog.ts';
+import { levels } from '../catalog/levels.ts';
 import type { LevelSummary } from '../levels/recording.ts';
 import { usePageTitle } from '../pageTitle.ts';
 import type { OpenedList } from '../bug-hunt/levelsAround.ts';

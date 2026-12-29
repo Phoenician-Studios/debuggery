@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { languageIds } from '../languages/languages.ts';
 import { required } from '../test/required.ts';
-import { findLesson, lessons } from './catalog.ts';
 import { inReadersLanguage, lessonIn } from './inLanguage.ts';
+import { findLesson, lessons } from './lessons.ts';
 
 const lesson = (id: string) => required(findLesson(id), id);
 

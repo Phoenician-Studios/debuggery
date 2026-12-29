@@ -8,7 +8,7 @@ import '../code/diff.css';
 import { useControlStyle } from '../useIsTakenOver.ts';
 import { foldUnchanged, readRows, type DiffRow } from './diffRows.ts';
 import { lineElementId } from './places.ts';
-import type { ReviewFile } from './recording.ts';
+import type { ReviewFile } from '../catalog/reviewRecording.ts';
 
 interface DiffFileProps {
   file: ReviewFile;

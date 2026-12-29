@@ -1,8 +1,8 @@
 import { css } from '@codemirror/lang-css';
 import { html } from '@codemirror/lang-html';
-import { colorCode, colorWith } from '../code/colorCode.ts';
-import type { ColoredLine } from '../code/coloredLine.ts';
-import type { CodeLanguage } from '../code/languages.ts';
+import { colorCode, colorWith } from './colorCode.ts';
+import type { ColoredLine } from './coloredLine.ts';
+import type { CodeLanguage } from './languages.ts';
 
 /** Only for the build. In `languages.ts`, players would download these with the code editor. */
 const pageLanguages = { html, css };

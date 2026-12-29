@@ -5,19 +5,19 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { currentAddress } from '../addresses/currentAddress.ts';
 import { App } from '../App.tsx';
+import { findLesson } from '../catalog/lessons.ts';
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
 import { colorCode } from '../code/colorCode.ts';
 import { saveLanguage } from '../languages/savedLanguage.ts';
 import { openBuiltPage } from '../openBuiltPage.ts';
 import { runInPlace } from '../runner/runInPlace.ts';
 import { inMemoryStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
-import { findLesson } from './catalog.ts';
 import type { LessonPart } from './lesson.ts';
 import { LessonPage } from './LessonPage.tsx';
-import type { LessonSpec } from './lessonSpec.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
 
-vi.mock('./catalog.ts', { spy: true });
+vi.mock('../catalog/lessons.ts', { spy: true });
 vi.mock('./loadLessonParts.ts', { spy: true });
 
 // These render the real editor, which a busy machine takes a while to load.

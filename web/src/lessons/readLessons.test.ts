@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import { lessonsIn } from '../catalog/lessons.ts';
 import { inMemoryStore } from '../storage/store.ts';
-import { lessonsIn } from './catalog.ts';
 import { loadRead, markRead, readingProgress } from './readLessons.ts';
 
 describe('marking lessons as read', () => {

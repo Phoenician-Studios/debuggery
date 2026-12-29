@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { levels } from '../bug-hunt/catalog.ts';
+import { lessons, lessonsIn } from '../catalog/lessons.ts';
+import { levels } from '../catalog/levels.ts';
 import { colorCode } from '../code/colorCode.ts';
+import { colorFile } from '../code/colorFile.ts';
 import { getsNoEasier } from '../subjects/depth.ts';
 import { trackIds } from '../subjects/trackIds.ts';
-import { lessons, lessonsIn } from './catalog.ts';
-import { colorFile } from './colorFile.ts';
+import { findTrack } from '../subjects/tracks.ts';
 import { opensWithDefinition } from './definition.ts';
 import { experimentsIn, parseLesson } from './lesson.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
-import { findTrack } from './tracks.ts';
 
 it('names the experiments in a lesson', () => {
   const experiment = { kind: 'experiment', name: 'retry-storm' } as const;

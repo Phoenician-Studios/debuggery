@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
-import { problems } from '../problems/catalog.ts';
-import { firstLevelId, levels } from './catalog.ts';
+import { firstLevelId, levels } from './levels.ts';
+import { problems } from './problems.ts';
 
 it('opens the list of Levels with the one newcomers are sent to', () => {
   expect(levels[0]?.id).toBe(firstLevelId);

@@ -1,10 +1,10 @@
 import type { BestScores } from '../best-scores/bestScores.ts';
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
+import type { ProblemSummary } from '../catalog/problemSpec.ts';
 import { relatedBy } from '../concepts/concepts.ts';
 import { skillOf } from '../concepts/skills.ts';
 import { noFilters, type LevelFilters } from '../level-list/filters.ts';
 import type { LevelSummary } from '../levels/recording.ts';
-import type { ProblemSummary } from '../problems/problem.ts';
-import type { LessonSpec } from './lessonSpec.ts';
 
 const mostProblems = 3;
 

@@ -1,10 +1,10 @@
 import type { BuiltPage } from '../builtPage.ts';
 import { loadExperiments } from '../experiments/loadExperiments.ts';
 import { lessonHref } from '../addresses/hrefs.ts';
-import { findLesson } from './catalog.ts';
+import { findLesson } from '../catalog/lessons.ts';
 import { loadSuggest } from '../next-step/loadSuggest.ts';
 import { experimentsIn } from './lesson.ts';
-import { inOtherLanguages } from './inLanguage.ts';
+import { inOtherLanguages } from '../catalog/inLanguage.ts';
 import { lessonAfter } from './lessonAfter.ts';
 import { LessonPage } from './LessonPage.tsx';
 import { loadLessonParts } from './loadLessonParts.ts';

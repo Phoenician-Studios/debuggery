@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { EditorView } from '@codemirror/view';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../storage/store.ts';
-import { problems } from './catalog.ts';
+import { problems } from '../catalog/problems.ts';
 import { problemHref, problemsHref } from '../addresses/hrefs.ts';
 import type { RunResult } from '../runner/project.ts';
 import { runInPlace } from '../runner/runInPlace.ts';

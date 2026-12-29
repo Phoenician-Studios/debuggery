@@ -17,7 +17,7 @@ import { nextInList } from '../next-step/nextInList.ts';
 import { NextStep } from '../next-step/NextStep.tsx';
 import { SaveInvitation } from '../next-step/SaveInvitation.tsx';
 import { assess } from './assessment.ts';
-import { pageKindOf, reviews } from './catalog.ts';
+import { pageKindOf, reviews } from '../catalog/reviews.ts';
 import { CommentForm } from './CommentForm.tsx';
 import { DecoyComment, ReviewerComment, YourComment } from './Comments.tsx';
 import { DiffFile } from './DiffFile.tsx';
@@ -31,7 +31,7 @@ import {
   type Draft,
 } from './draft.ts';
 import { FinishReview } from './FinishReview.tsx';
-import type { ReviewRecording } from './recording.ts';
+import type { ReviewRecording } from '../catalog/reviewRecording.ts';
 import { answerTo, isRightComment } from './results.ts';
 import { ReviewResults } from './ReviewResults.tsx';
 import { scoreReview } from './scoring.ts';

@@ -1,5 +1,5 @@
 import { lazy } from 'react';
-import { shortLinks } from '../catalog.ts';
+import { shortLinks } from '../../catalog/blueprints.ts';
 import { count } from '../lab/format.ts';
 import type { Lab } from '../lab/lab.ts';
 import { requestsIn, responseTime } from '../lab/measurements.ts';
