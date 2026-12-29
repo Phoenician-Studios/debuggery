@@ -35,7 +35,7 @@
         },
         {
           "file": "src/main/java/com/example/noodlebar/KitchenService.java",
-          "code": "/** Counts one portion less when a dish is ordered. Says no if there's none left. */"
+          "code": "/** Counts one portion less when a dish is ordered. Returns false if there's none left. */"
         },
         {
           "file": "src/main/java/com/example/noodlebar/MenuService.java",
@@ -74,7 +74,7 @@
           "code": "@EnableCaching"
         }
       ],
-      "comment": "The language comes straight from the address and becomes the key in the cache. For a language we don't have, the menu is in English, and it's kept once more under that name. Nothing limits how many there can be, so a script that tries names could fill the memory. Could we turn a language we don't know into \"en\" before we ask for the menu?",
+      "comment": "The language comes straight from the URL and becomes the key in the cache. For a language we don't have, the menu is in English, and it's kept once more under that name. Nothing limits how many there can be, so a script that tries names could fill the memory. Could we turn a language we don't know into \"en\" before we ask for the menu?",
       "explanation": "What a method gets as arguments becomes the key, so whoever picks the arguments decides how many entries there are. Spring's built-in cache is a map in memory with no size limit, and this one has no expiry time either. Ask two things about every cache: who chooses the keys, and what makes it smaller again. Each of these copies is small and the next change in the kitchen clears them all, so not everyone would hold up the merge for this.",
       "failingTest": "made-up languages don't each keep a copy of the menu in memory"
     },
@@ -98,7 +98,7 @@
         }
       ],
       "comment": "Clearing the cache can miss a copy that's about to be stored. A guest's request reads the menu, the kitchen changes a price and clears the cache, and then the first request stores the old menu. With no expiry time it stays until the next change. Could copies also expire after a minute? Then a mistake like this fixes itself.",
-      "explanation": "This is a race condition: what happens depends on which of two things finishes first. @Cacheable and @CacheEvict don't prevent it. The moment is short and it will be rare, so it wouldn't hold up the merge alone. An expiry time, also called a time to live or TTL, limits how long any mistake in a cache can last. Spring's built-in cache can't have one. That takes a library such as Caffeine, which can limit the size as well.",
+      "explanation": "This is a race condition: the result depends on which of two overlapping operations finishes first. @Cacheable and @CacheEvict don't prevent it. The moment is short and it will be rare, so it wouldn't hold up the merge alone. An expiry time, also called a time to live or TTL, limits how long any mistake in a cache can last. Spring's built-in cache can't have one. That takes a library such as Caffeine, which can limit the size as well.",
       "failingTest": "an old menu that's stored just after the cache was cleared goes away by itself"
     },
     {
