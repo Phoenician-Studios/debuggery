@@ -1,19 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import type { QuestionStore } from './questionStore.ts';
 
-export interface SpamFilter {
-  /** Asks another company's service, which can take a few seconds. */
-  isSpam(text: string): Promise<boolean>;
-}
-
 export interface Site {
   questions: QuestionStore;
-  spamFilter: SpamFilter;
 }
 
-/** Runs when somebody sends the form. */
-export async function receiveQuestion(site: Site, text: string, now: Date): Promise<void> {
-  const question = { id: randomUUID(), text, sentAt: now.toISOString() };
-  if (await site.spamFilter.isSpam(text)) return;
-  site.questions.save(question);
+/** What the app sends. */
+export interface SentQuestion {
+  text: string;
+  /** When it was sent, in UTC, by the phone's clock. Without a connection it's delivered later. */
+  sentAt: string;
+}
+
+/** Runs when a question arrives. */
+export function receiveQuestion(site: Site, { text, sentAt }: SentQuestion): void {
+  site.questions.save({ id: randomUUID(), text, sentAt });
 }

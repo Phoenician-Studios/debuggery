@@ -44,7 +44,7 @@ export class QuestionStore {
 
   /**
    * Remembers that an email has counted these. It goes by id and not by time, because a question
-   * that was sent before the others can still be saved after them.
+   * that was sent before the others can still arrive after them.
    */
   markAnnounced(ids: readonly string[]): void {
     this.db

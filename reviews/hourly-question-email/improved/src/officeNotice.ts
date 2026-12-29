@@ -39,7 +39,7 @@ export async function sendOfficeNotice(office: Office): Promise<NoticeResult> {
   return { newQuestions, isSent: true };
 }
 
-const noticeText = `Somebody used the form on our website. You can read what they wrote here:
+const noticeText = `People have asked something in the app. You can read their questions here:
 https://music.example/office/questions
 
 You get at most one of these emails an hour, and none when nothing new arrives.
@@ -48,7 +48,7 @@ You get at most one of these emails an hour, and none when nothing new arrives.
 async function deliver(mailer: Mailer, email: Email): Promise<void> {
   const problem = await mailer.send(email).then(() => null, codeOf);
   // The email service's own message can hold the address, so only its code goes any further.
-  if (problem) throw new Error(`The email wasn't sent: ${problem}`);
+  if (problem !== null) throw new Error(`The email wasn't sent: ${problem}`);
 }
 
 function codeOf(error: unknown): string {

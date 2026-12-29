@@ -3,12 +3,11 @@ import { test } from 'node:test';
 import { receiveQuestion } from '../src/site.ts';
 import { openStore } from '../support/openStore.ts';
 
-test('keeps a question for the office, and drops spam', async () => {
+test('keeps a question for the office until it has an answer', () => {
   const questions = openStore();
-  const spamFilter = { isSpam: async (text: string) => text.includes('casino') };
-  const site = { questions, spamFilter, mailer: { send: async () => {} } };
-  await receiveQuestion(site, 'Do you teach the cello?', new Date('2027-02-01T10:05:00Z'));
-  await receiveQuestion(site, 'Best casino in town', new Date('2027-02-01T10:06:00Z'));
+  const sentAt = '2027-02-01T10:05:00.000Z';
+  const site = { questions, mailer: { send: async () => {} } };
+  receiveQuestion(site, { text: 'Do you teach the cello?', sentAt });
 
   const open = questions.listOpen();
   assert.deepEqual(

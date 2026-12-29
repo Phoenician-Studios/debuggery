@@ -3,29 +3,29 @@
   "title": "Email the office about new questions",
   "stack": "TypeScript, SQLite",
   "language": "typescript",
-  "difficulty": "hard",
-  "concepts": ["concurrency", "queries"],
-  "minutes": 15,
+  "difficulty": "medium",
+  "concepts": ["queries", "dates"],
+  "minutes": 12,
   "summary": "The office of a music school hears about new questions without having to look for them.",
   "author": "Ines",
-  "project": "The website of a music school. Parents and students ask questions through a form, and the office reads and answers them on a page of its own. A language model wrote this change for a real project. We made it shorter and gave it another story.",
+  "project": "The app of a music school. Parents and students ask questions in it, and the office reads and answers them on a page of its own. A language model wrote this change for a real project. We made it shorter and gave it another story.",
   "description": {
-    "intro": "Questions waited until somebody in the office thought of looking. Now the site looks for new ones once an hour, and sends the office an email if there are any. Our coding assistant wrote it from the ticket, and I've read it.",
+    "intro": "Questions waited until somebody in the office thought of looking. Now we look for new ones once an hour, and send the office an email if there are any. I gave the ticket to our coding assistant, went through what it wrote and ran the tests.",
     "points": [
       "New means that no earlier email has counted the question, and that the office hasn't answered it yet.",
-      "The email says how many there are, with a link to the page. What people write stays on the site.",
+      "The email says how many there are, with a link to the page. It never contains what people wrote.",
       "If the email can't be sent, the next hour tries again.",
-      "Without an address nothing is sent, so the test site stays quiet."
+      "Without an address no email is sent, so our test system stays quiet."
     ]
   },
-  "takeaway": "When code remembers how far it has read, ask whether something can still turn up behind that point. A time says when something was sent, and not when it was saved. Between the two, another part of the program can run. Tests that do one thing after another never show a mistake like this, so look for the places where the code waits, and imagine the rest of the program running there.",
+  "takeaway": "When code remembers how far it has read, ask whether something can still turn up behind that point. A time says when something was sent, and not when it arrived. Every test in this change delivers its questions in order, so none of them could notice. When things can arrive in another order, try one.",
   "lessons": ["code-review", "testing-fakes"],
   "points": [
     {
-      "id": "saved-behind-the-cursor",
+      "id": "arrives-behind-the-cursor",
       "kind": "correctness",
       "severity": "blocking",
-      "title": "A question that's saved late is never announced",
+      "title": "A question that arrives late is never announced",
       "lines": [
         {
           "file": "src/questionStore.ts",
@@ -69,20 +69,20 @@
         },
         {
           "file": "src/site.ts",
-          "code": "const question = { id: randomUUID(), text, sentAt: now.toISOString() };"
+          "code": "site.questions.save({ id: randomUUID(), text, sentAt });"
         },
         {
           "file": "src/site.ts",
-          "code": "if (await site.spamFilter.isSpam(text)) return;"
+          "code": "sentAt: string;"
         },
         {
           "file": "src/site.ts",
-          "code": "site.questions.save(question);"
+          "code": "/** When it was sent, in UTC, by the phone's clock. Without a connection it's delivered later. */"
         }
       ],
-      "comment": "sentAt is set before the spam check, and the question is saved after it. Say that check takes three seconds. Meanwhile somebody else's question is sent a second later and saved first, and then this runs. The email counts that one, and announced_up_to moves past the question that's still being checked. Once it's saved, sent_at > announced_up_to never finds it, so no email ever mentions it. Could each question remember whether an email has counted it, and could we mark them by id?",
-      "explanation": "The code remembers a point in time and looks only at what came after it. A value like that is called a cursor, or a high-water mark. It works if nothing can turn up behind it, and here something can, because the questions aren't saved in the order they were sent. The result depends on the timing, so it's a race condition.\n\nA question that arrives while the email is being sent isn't a problem. It has a later time, so the next email counts it. Only an earlier time is lost.\n\nThe model made this mistake itself, and another reviewer noticed it before the change was merged. In the real project the gap was only as long as it takes to save a row, so it would have happened rarely and been hard to explain. We added the spam check, which makes the gap longer.\n\nAn id that counts up isn't a safe cursor everywhere either. PostgreSQL, for example, hands out the number before the transaction commits, so a lower number can appear after a higher one.",
-      "failingTest": "an email counts a question that took longer to check for spam than a later one"
+      "comment": "sent_at is when somebody sent the question on their phone, and without a connection it can arrive hours later. Say one was sent at 10:05 on a train, and another at 10:20 with a connection. The next email counts the second one and moves announced_up_to to 10:20. When the first one arrives, sent_at > announced_up_to doesn't find it, so no email ever mentions it. Could each question remember whether an email has counted it, so that we mark them by id?",
+      "explanation": "The code remembers a point in time and looks only at what came after it. A value like that is called a cursor, or a high-water mark. It works if nothing can turn up behind it, and here something can, because questions don't arrive in the order they were sent.\n\nA phone with a fast clock does more damage. Its question moves the mark into the future, and until that time has passed, the office doesn't hear about any other question.\n\nThe model made this mistake itself, and another reviewer noticed it before the change was merged. In the real project the server set the time just before it saved the row, so only messages that overlapped within milliseconds could get lost. That would have happened rarely and been hard to explain. Our story makes the gap longer.\n\nAn id that counts up isn't a safe cursor everywhere either. PostgreSQL, for example, hands out the number before the transaction commits, so a lower number can appear after a higher one.",
+      "failingTest": "every question is counted, in whatever order they arrive"
     }
   ],
   "decoys": [
@@ -106,7 +106,7 @@
       "lines": [
         {
           "file": "src/officeNotice.ts",
-          "code": "if (problem) throw new Error(`The email wasn't sent: ${problem}`);"
+          "code": "if (problem !== null) throw new Error(`The email wasn't sent: ${problem}`);"
         },
         {
           "file": "src/officeNotice.ts",

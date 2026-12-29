@@ -15,7 +15,7 @@
       "The log keeps 20 attempts and drops the oldest, so it stays small on a phone.",
       "The attempt that reached the top is never dropped, because the route counts as climbed for as long as it's in the log.",
       "An attempt keeps its number when older ones are dropped.",
-      "Climbers can pick the attempt to compare with. Until they do, it's the one before."
+      "Climbers can pick the attempt to compare with. Until they do, or once that attempt has been dropped, it's the one before."
     ]
   },
   "takeaway": "When one author writes the code, the comment and the tests, all three rest on the same assumptions. That goes for a model as well. Here the assumption was that a climber reaches the top once, so nothing in the change disagreed with it. Compare the code with each promise in the description instead, and ask when the promise could break: with an empty list, with a full one, and when every item is alike.",
@@ -49,7 +49,7 @@
         }
       ],
       "anywhereIn": "test/attemptLog.test.ts",
-      "comment": "This keeps every attempt that reached the top, not only one. If somebody warms up on this route, the log can fill with 20 of those. Their next fall is then the only attempt that didn't reach the top, so it's dropped right after it's added. If they reach the top again, nothing is dropped, and the log grows past 20. Could we keep only the first one that reached the top? A test with 20 climbs to the top would cover it.",
+      "comment": "This keeps every attempt that reached the top, not only one. If somebody warms up on this route, the log can fill with 20 of those. Their next fall is then the only attempt that didn't reach the top, so it's dropped right after it's added, and the page still shows the one before as the latest. If they reach the top again, nothing is dropped, and the log grows past 20. Could we keep only the first one that reached the top? A test with 20 climbs to the top would cover it.",
       "explanation": "The description and the comment both say \"the attempt that reached the top\", as if there could be only one. The code keeps all of them. With one, both come to the same thing, and that's the only case the pull request tests.\n\nThe model made this mistake itself, and another reviewer noticed it before the change was merged. The names are clear, the comments give reasons, and each rule has a test. None of that tells you whether the code is correct.\n\nAn input at the limit of what the code handles is called an edge case. For a list with a limit, try an empty one, a full one, and one where every item is alike.",
       "failingTest": "somebody who has reached the top 20 times still sees their next attempt"
     }
@@ -78,7 +78,7 @@
           "code": "return { ...log, comparedWith: action.with };"
         }
       ],
-      "reply": "The attempt that somebody picked can be dropped later, so it's right to ask what happens then. The search finds nothing, and the part after ?? falls back to the attempt before, which is what the page shows until somebody picks one.",
+      "reply": "A climber can pick an attempt that's dropped later, so it's right to ask what happens then. The search finds nothing, and the part after ?? goes back to the attempt before, as the description says. The page shows the number of the attempt, so nobody mistakes one for the other. Whether a picked attempt should be kept as well is a good question for the team, but it isn't a bug.",
       "passingTest": "an attempt that was picked and then dropped gives way to the one before"
     }
   ]

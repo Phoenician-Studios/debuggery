@@ -35,6 +35,12 @@ describe('comparing attempts', () => {
     assert.equal(comparedAttempt(log)?.number, 1);
     assert.equal(comparedAttempt(after(log, false))?.number, 1);
   });
+
+  test('goes back to the attempt before once the picked one is dropped', () => {
+    let log = update(after(newLog, false), { type: 'compare', with: 1 });
+    for (let i = 0; i < mostAttempts; i++) log = after(log, false);
+    assert.equal(comparedAttempt(log)?.number, mostAttempts);
+  });
 });
 
 describe('a long list of attempts', () => {
