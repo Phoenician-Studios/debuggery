@@ -6,7 +6,7 @@ export function unitCostCents(bom: BomLine[]): number {
 }
 
 /**
- * The wholesale price that gives the merch team their target margin.
+ * The wholesale price that gives the merchandising team their target margin.
  * targetMargin is a fraction: 0.6 means 60% of the price is profit.
  */
 export function wholesalePriceCents(unitCost: number, targetMargin: number): number {

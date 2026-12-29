@@ -10,7 +10,7 @@ export interface BomLine {
 /** Units to buy in each size, such as { S: 40, M: 80, L: 60 }. */
 export type SizeRun = Record<string, number>;
 
-export interface Colourway {
+export interface Colorway {
   code: string;
   name: string;
   status: 'active' | 'dropped';
@@ -23,7 +23,7 @@ export interface Style {
   season: string;
   status: StyleStatus;
   bom: BomLine[];
-  colourways: Colourway[];
+  colorways: Colorway[];
   /** Set on a style that was carried over from an earlier season. */
   carriedOverFrom?: string;
 }
