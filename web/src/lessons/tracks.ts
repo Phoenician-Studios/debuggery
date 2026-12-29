@@ -445,6 +445,12 @@ const tracks: Readonly<Record<TrackId, Track>> = {
         depth: 'everyday',
       },
       {
+        id: 'sql-from-your-code',
+        name: 'SQL from your code',
+        goal: 'Send a query from TypeScript, Java or Python, and know what comes back.',
+        depth: 'everyday',
+      },
+      {
         id: 'two-people-at-once',
         name: 'Two people at once',
         goal: 'Say what goes wrong when two people change the same row, and prevent it.',
