@@ -62,30 +62,30 @@ It nearly always means that the base case is missing or never reached. Sometimes
 
 ## Values of any shape
 
-JSON can hold lists and objects inside each other in any mix. To go through all of it, check what you have, handle the simple values directly, and call the function again for the rest. This one counts the texts in a recipe:
+JSON can hold arrays and objects inside each other in any mix. To go through all of it, check what you have, handle the simple values directly, and call the function again for the rest. This one counts the strings in a recipe:
 
 ```ts
-function countTexts(value: unknown): number {
+function countStrings(value: unknown): number {
   if (typeof value === 'string') return 1;
   if (typeof value !== 'object' || value === null) return 0;
   let count = 0;
-  for (const inner of Object.values(value)) count += countTexts(inner);
+  for (const inner of Object.values(value)) count += countStrings(inner);
   return count;
 }
 
 const recipe = JSON.parse('{ "title": "Soup", "steps": ["Chop", "Boil"], "photo": null }');
-console.log(countTexts(recipe));
+console.log(countStrings(recipe));
 ```
 
 ```output
 3
 ```
 
-`typeof null` is `'object'`, which is why `null` needs a check of its own. Without it, `Object.values(null)` would throw. `Object.values` works on lists too, so one loop covers both.
+`typeof null` is `'object'`, which is why `null` needs a check of its own. Without it, `Object.values(null)` would throw. `Object.values` works on arrays too, so one loop covers both.
 
 ## From a list to a tree
 
-Databases and APIs usually send a tree as a flat list, in which each item has the id of its parent. Your code then has to build the tree.
+Databases and APIs often send a tree as a flat list, in which each item has the id of its parent. Your code then has to build the tree.
 
 Go through the list twice. First create every node and store it in a Map, and then connect each one to its parent. Here, a company sends its departments:
 

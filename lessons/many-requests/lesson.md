@@ -1,4 +1,4 @@
-> **Concurrency** is having several operations in progress at the same time. A **concurrency limit** caps how many, so that a large batch of requests doesn't overwhelm the server that has to handle them.
+> **Concurrency** is the ability of a program to have several operations in progress at the same time. A **concurrency limit** is the maximum number that may be in progress at once, so that a large batch of requests doesn't overwhelm the server that has to handle them.
 
 `Promise.all` starts everything at once, and that's fine for three requests. With three thousand, the server may refuse most of them, and a single failure makes you lose all the results. This lesson covers what you need in between: keeping the results that arrived, limiting how many requests run at a time, and giving up on one that takes too long.
 

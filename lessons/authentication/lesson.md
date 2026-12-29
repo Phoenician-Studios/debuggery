@@ -48,7 +48,7 @@ The example uses PBKDF2 because every browser has it. In a real project, use a l
 A good hash protects people after the table has been stolen. The sign-in page needs protection of its own:
 
 - Limit how often somebody can try, for each account and for each IP address.
-- Offer a second factor, such as a code from an app.
+- Offer a second factor, such as a code from an app. This is called multi-factor authentication.
 - Best of all, offer **passkeys**. The person's device signs a challenge, so there's no password to guess, steal or type into a fake page.
 
 ## Staying signed in

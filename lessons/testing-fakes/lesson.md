@@ -2,7 +2,7 @@
 
 Some code is difficult to test because of what it depends on. It asks for the time, picks something at random, or sends a request. A test of such code can pass in the morning and fail in the evening, or fail because a server on another continent is down. People soon stop trusting a test like that, and then it's useless.
 
-The solution is to let the caller pass those things in, which is called **dependency injection**. This shop is open from 8 to 18 o'clock. The first function looks at the clock itself, and the second one is given a time:
+The solution is to let the caller pass those things in, which is called **dependency injection**. This shop is open from 8 a.m. to 6 p.m. The first function looks at the clock itself, and the second one is given a time:
 
 ```ts
 function isOpenNow(): boolean {
@@ -136,7 +136,7 @@ Sometimes the code looks at the clock itself, and you can't change it. Test runn
 
 - `vi.useFakeTimers()` gives you a clock that stands still. `vi.setSystemTime(...)` sets it, and `vi.advanceTimersByTime(5000)` moves it forward by five seconds without waiting. Use it for anything with `setTimeout`.
 - **Mock Service Worker** intercepts requests on their way out and responds to them, so your code calls `fetch` as it always does.
-- `vi.mock('./mailer')` replaces a whole file. Use it last, because the test then depends on where the code is stored.
+- `vi.mock('./mailer')` replaces a whole module. Use it last, because the test then depends on where the code is stored.
 
 Put everything back after each test, or the next one runs with your clock.
 
