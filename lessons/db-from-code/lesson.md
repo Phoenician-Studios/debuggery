@@ -1,4 +1,4 @@
-> A **database driver** is a library that sends SQL from a program to a database, and turns the rows that come back into values of the program's language.
+> A **database driver** is a library that sends SQL from a program to a database, and converts the rows that come back into values of the program's language.
 
 Frameworks and ORMs use a driver too, even when they write the SQL for you. When one of them surprises you, the reason is often a level below, in the connection, the parameters or the types. Once you've used a driver directly, you know where to look.
 
@@ -28,7 +28,7 @@ INSERT 4
  4    | 12.5
 ```
 
-The program below runs the same query for any meadow. It uses PostgreSQL's best-known driver in each language, which is `pg` (node-postgres) in TypeScript, the JDBC driver in Java, and `psycopg` 3 in Python. (Its older version, `psycopg2`, is still in use and works differently in a few places. It puts the values into the SQL itself, for example, before it sends anything.)
+The program below runs the same query for any meadow. It uses a widely used PostgreSQL driver in each language, which is `pg` (node-postgres) in TypeScript, PostgreSQL's JDBC driver in Java, and `psycopg` 3 in Python. (Its older version, `psycopg2`, is still in use and works differently in a few places. For example, it quotes the values and puts them into the SQL itself before it sends anything.)
 
 ```ts
 import pg from 'pg';
@@ -125,10 +125,10 @@ Hive 4: 12.5 kg
 
 Switch to the other languages as well, even if you only work in one. The SQL is almost the same in all three, and so are the four steps around it:
 
-1. **Get a connection.** Opening one takes time, so the program keeps a few of them open in a **connection pool**, and borrows one for each query. Create the pool once, when the program starts. A new pool for every request opens even more connections than no pool at all. (The Spring Track has a lesson on [how many connections it needs](/lessons/spring-connection-pools), and the calculation is the same in every language.)
+1. **Get a connection.** Opening one takes time, so the program keeps a few of them open in a **connection pool**, and borrows one for each query. Create the pool once, when the program starts. A new pool for every request can open even more connections than no pool at all. (The Spring Track has a lesson on [how many connections it needs](/lessons/spring-connection-pools), and the calculation is the same in every language.)
 2. **Send the query and the value.** The SQL has a placeholder where the meadow belongs.
-3. **Turn each row into an object,** with a name and a type for each column.
-4. **Give the connection back,** also after an error. The `try (...)` in Java and the `with` in Python do that at the end of the block, and in TypeScript, `pool.query` does it by itself. If code borrows a connection and never returns it, that's a **connection leak**. After enough of them, the pool is empty and the whole application waits.
+3. **Convert each row into an object,** with a name and a type for each column.
+4. **Return the connection,** also after an error. The `try (...)` in Java and the `with` in Python do that at the end of the block, and in TypeScript, `pool.query` does it by itself. If code borrows a connection and never returns it, that's a **connection leak**. After enough of them, the pool is empty and the whole application waits.
 
 The address of the database, with its password, comes from an environment variable. That keeps it out of the code, and lets the same program use another database in tests.
 
@@ -136,13 +136,13 @@ The address of the database, with its password, comes from an environment variab
 
 The placeholder is `$1`, `?` or `%s`, depending on the driver. The value next to it travels to the database separately, and that's what [prevents SQL injection](/lessons/db-sql-injection). It also saves you from formatting dates and doubling quotes by yourself. In Python, `%s` looks like the formatting of strings, but it isn't. If you put the value into the text with `%` or an f-string, the protection is gone.
 
-One placeholder stands for exactly one value. That makes a list of values awkward, because `where meadow in ($1)` compares each meadow with the list as a whole. PostgreSQL has a type for lists, the **array**, so you can send all of them as one value and compare with `= any(...)`. Here, a member ticks the meadows for a report. To keep the code short, the versions in Java and Python open a single connection from now on, which is fine for a script.
+One placeholder stands for exactly one value. That makes a list of values awkward, because `where meadow in ($1)` compares each meadow with the list as a whole. PostgreSQL has a type for lists, the **array**, so you can send all of them as one value and compare with `= any(...)`. Here, a member selects the meadows for a report. To keep the code short, the versions in Java and Python open a single connection from now on, which is fine for a script.
 
 ```ts
 import pg from 'pg';
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL });
-const ticked = ['Hilltop', 'Old Orchard'];
+const selected = ['Hilltop', 'Old Orchard'];
 
 const { rows } = await pool.query<{ meadow: string; kilos: string }>(
   `select meadow, sum(kilos) as kilos
@@ -150,7 +150,7 @@ const { rows } = await pool.query<{ meadow: string; kilos: string }>(
    where meadow = any($1)
    group by meadow
    order by meadow`,
-  [ticked],
+  [selected],
 );
 for (const { meadow, kilos } of rows) console.log(`${meadow}: ${kilos} kg`);
 await pool.end();
@@ -161,7 +161,7 @@ import java.sql.DriverManager;
 import java.sql.SQLException;
 
 void main() throws SQLException {
-  String[] ticked = {"Hilltop", "Old Orchard"};
+  String[] selected = {"Hilltop", "Old Orchard"};
   var sql =
       """
       select meadow, sum(kilos) as kilos
@@ -172,7 +172,7 @@ void main() throws SQLException {
       """;
   try (var connection = DriverManager.getConnection(System.getenv("DATABASE_URL"));
       var statement = connection.prepareStatement(sql)) {
-    statement.setArray(1, connection.createArrayOf("text", ticked));
+    statement.setArray(1, connection.createArrayOf("text", selected));
     try (var rows = statement.executeQuery()) {
       while (rows.next()) {
         IO.println(rows.getString("meadow") + ": " + rows.getBigDecimal("kilos") + " kg");
@@ -187,7 +187,7 @@ import os
 
 import psycopg
 
-ticked = ["Hilltop", "Old Orchard"]
+selected = ["Hilltop", "Old Orchard"]
 sql = """
     select meadow, sum(kilos) as kilos
     from harvest
@@ -197,7 +197,7 @@ sql = """
 """
 
 with psycopg.connect(os.environ["DATABASE_URL"]) as connection:
-    for meadow, kilos in connection.execute(sql, [ticked]):
+    for meadow, kilos in connection.execute(sql, [selected]):
         print(f"{meadow}: {kilos} kg")
 ```
 
@@ -212,18 +212,18 @@ The database adds up the kilos here, so two rows arrive and not every harvest. I
 
 ## What the values turn into
 
-A column has a type in the database, and the driver picks one in your language. Text and small numbers arrive as you'd expect. These cause bugs:
+A column has a type in the database, and the driver converts each value to a type of your language. Text and small numbers arrive as you'd expect. These cause bugs:
 
-- **In JavaScript, `numeric` and `bigint` arrive as text.** A `number` can't hold all of their values exactly, so `pg` doesn't convert them. `count(*)` is a `bigint` and `sum` of a `numeric` is a `numeric`, so with a total of 12.5, `total + 1` is `'12.51'`. If you know that the numbers are small, convert them with `Number(...)`, or in the query with `count(*)::int`. For money, keep the text or use a library for decimals.
+- **In JavaScript, `numeric` and `bigint` arrive as strings.** A `number` can't hold all of their values exactly, so `pg` doesn't convert them. `count(*)` is a `bigint` and `sum` of a `numeric` is a `numeric`, so with a total of 12.5, `total + 1` is `'12.51'`. If you know that the numbers are small, convert them with `Number(...)`, or in the query with `count(*)::int`. For money, keep the string or use a library for decimals.
 - **In Python, `numeric` arrives as a `Decimal`,** which is exact and doesn't mix with `float`. `kilos * 1.2` raises a `TypeError`, and `kilos * Decimal("1.2")` works. Java has `BigDecimal` for the same purpose, and there you calculate with its methods.
-- **In Java, a missing number can turn into 0.** An `int` can't be `null`, so `getInt` returns 0 for it. `getObject("hive", Integer.class)` returns `null`.
+- **In Java, a number that's `null` can arrive as 0.** An `int` can't be `null`, so `getInt` returns 0 for it. `getObject("hive", Integer.class)` returns `null`.
 - **In JavaScript, a `date` can move to the day before.** `pg` makes it midnight in the time zone of the computer, and as soon as it's shown in UTC, that can be yesterday. Ask for the text with `picked_on::text`, because a day [isn't a moment](/lessons/dates).
 
-In TypeScript, the type in `query<Harvest>` is only a claim. Nothing checks it when the program runs. If you write `kilos: number` there, the code compiles, and `kilos` is still text.
+In TypeScript, the type in `query<Harvest>` is only a claim. Nothing checks it when the program runs. If you write `kilos: number` there, the code compiles, and `kilos` is still a string.
 
 ## Find out what changed
 
-An `insert`, `update` or `delete` goes through the same steps, and there are no rows to read unless you ask for them. Two questions come up every time: which id did the new row get, and did the change find its row? `returning` answers the first, and the driver's count of changed rows the second:
+An `insert`, `update` or `delete` goes through the same steps, and there are no rows to read unless you ask for them. Two questions come up again and again: which id did the new row get, and did the change find its row? `returning` answers the first, and the driver's count of changed rows the second:
 
 ```ts
 import pg from 'pg';
@@ -327,9 +327,9 @@ Harvest 5: 1 row changed
 Harvest 99: 0 rows changed
 ```
 
-There's no harvest 99. The update ran without an error, and it changed nothing, because no row matched its `where`. A program that ignores the count would tell the member that the weight is corrected. In a web API, 0 rows usually means `404 Not Found`. More than one row, when you look for an id, means that the `where` is wrong.
+There's no harvest 99. The update ran without an error, and it changed nothing, because no row matched its `where`. A program that ignores the count would tell the member that the weight is corrected. In a web API, 0 rows often means `404 Not Found`. More than one row, when you look for an id, means that the `where` is wrong.
 
-The versions also differ in when the change is saved. `pg` and JDBC save each statement by itself, unless you start a transaction. `psycopg` starts one with the first statement, and the `with` block saves it at the end. If you open a connection there without `with` and never call `commit`, nothing is saved. What belongs together in one is explained in [Transactions](/lessons/db-transactions).
+The versions also differ in when the change is saved. `pg` and JDBC save each statement by itself, which is called **autocommit**, unless you start a transaction. `psycopg` starts one with the first statement, and the `with` block saves it at the end. If you open a connection there without `with` and never call `commit`, nothing is saved. What belongs together in one is explained in [Transactions](/lessons/db-transactions).
 
 ## Explain it
 
@@ -341,7 +341,7 @@ Answer out loud before you open the points: **your code runs a query for a custo
 - A database driver sends the SQL, over a connection that's borrowed from a pool.
 - The SQL has placeholders, and the values travel separately, which prevents SQL injection.
 - The database filters, sorts and adds up, so only the result comes back.
-- The driver turns the values into types of the language. Know the exceptions, such as `numeric` and `bigint`, which are text in JavaScript.
+- The driver converts the values to types of the language. Know the exceptions, such as `numeric` and `bigint`, which are strings in JavaScript.
 - The connection goes back to the pool, also after an error. Otherwise it leaks, and the pool runs empty.
 
 </details>

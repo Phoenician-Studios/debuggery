@@ -12,7 +12,7 @@ The protocol's versions are called revisions, and each has a date for a name. Th
 
 | Part       | What it is                                                        | In this example                      |
 | ---------- | ----------------------------------------------------------------- | ------------------------------------ |
-| **Host**   | The AI application, which also talks to the model                 | The application on a member's laptop |
+| **Host**   | The AI application, which also calls the model                    | The application on a member's laptop |
 | **Client** | The part of the host that communicates with one particular server | One for each server the member added |
 | **Server** | A program that offers tools and data                              | The one that the observatory wrote   |
 
@@ -101,12 +101,12 @@ Many tutorials and servers still show how it worked before this revision. A conn
 
 A server can be a small program on the user's computer or a service on the web. The messages are the same, and only the way they travel is different, which is called the **transport**:
 
-| Transport             | stdio                                        | Streamable HTTP                                      |
-| --------------------- | -------------------------------------------- | ---------------------------------------------------- |
-| Where it runs         | On the user's computer. The client starts it | Anywhere, as a web service                           |
-| How messages travel   | Standard input and output, one per line      | An HTTP POST for each request                        |
-| How it knows the user | Credentials from the environment             | Usually an access token from [OAuth](/lessons/oauth) |
-| What it's good for    | Files and programs on that computer          | A service that many people use                       |
+| Transport             | stdio                                        | Streamable HTTP                                    |
+| --------------------- | -------------------------------------------- | -------------------------------------------------- |
+| Where it runs         | On the user's computer. The client starts it | Anywhere, as a web service                         |
+| How messages travel   | Standard input and output, one per line      | An HTTP POST for each request                      |
+| How it knows the user | Credentials from the environment             | Often an access token from [OAuth](/lessons/oauth) |
+| What it's good for    | Files and programs on that computer          | A service that many people use                     |
 
 The observatory needs the second one, because the reservations are in its own database. Over HTTP, the revision, the method and the name of the tool also have to be in the request's headers, and a server rejects a request whose headers and body don't match.
 
@@ -171,7 +171,7 @@ Night in the past: {
 }
 ```
 
-The first is a **protocol error**, with `error` in place of `result`. It means that the request itself was wrong, and there's usually little that the model could do about it.
+The first is a **protocol error**, with `error` in place of `result`. It means that the request itself was wrong, and a model is less likely to be able to fix that.
 
 The second is a **tool execution error**, which is a normal result with `isError` set to `true`. The host should give it to the model, which can read that January 2026 is over and try again with the right year. If a server reports a mistake like this one as a protocol error, the model may never learn what it did wrong.
 
@@ -179,7 +179,7 @@ The second is a **tool execution error**, which is a normal result with `isError
 
 MCP settles how the messages look. It can't tell whether the tool behind them is safe, so both sides have work left.
 
-**If you write a server,** treat every call as a request from a stranger. Validate the arguments, check whether this user may do this, and limit how many calls they can make. A server on the web must only accept access tokens that were issued for it, and must never pass one on to another service. Otherwise a token for something else would open yours as well.
+**If you write a server,** treat every call as a request from a stranger. Validate the arguments, check whether this user may do this, and [limit how many calls](/lessons/system-rate-limits) they can make. A server on the web must only accept access tokens that were issued for it, and must never pass one on to another service. Otherwise a token for something else would open yours as well.
 
 **If you add servers to your application,** you're running somebody else's code or sending your data to it. A local server can do whatever your own account on that computer can do. Only add servers that you trust, and give them read-only access unless they need more. A host has to get the user's consent before it calls a tool, and it should show the arguments for anything sensitive. If the description of a tool changes after the user has agreed to it, ask again, because it may do something else now.
 
@@ -189,7 +189,7 @@ Servers in the same application can also affect each other. The description of a
 
 If your own application is the only one that uses your tools, call the functions directly, as the observatory's website does. An MCP server in between would be one more program to deploy, secure and monitor, and it would do the same thing.
 
-It pays off when applications that you didn't write should be able to use what you offer. The server is then usually a thin layer over the API that you already have, with the same checks behind it.
+It pays off when applications that you didn't write should be able to use what you offer. The server is then often a thin layer over the API that you already have, with the same checks behind it.
 
 **Try it:** in the last example, call `find_free_hours` with `Friday` as the night. What will the model tell the member, and what should the server have responded?
 

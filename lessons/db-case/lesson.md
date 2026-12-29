@@ -37,11 +37,11 @@ The order of the conditions matters. 31 days is more than 30 and also more than 
 
 `else` covers everything that no condition matched. Without it, those rows get `null`. It's tempting to write `else 'on time'` here and save a condition, but then the light without a date would count as on time, because comparing `null` with a number [is never true](/lessons/db-null). Write a condition for each category that you know, and leave `else` for what you didn't expect.
 
-All the results of a `case` need one common type. A column can't hold a number in one row and `'unknown'` in the next, unless you turn the number into text with `days::text`.
+All the results of a `case` need one common type. A column can't hold a number in one row and `'unknown'` in the next, unless you convert the number to text with `days::text`.
 
 ## Several totals in one query
 
-The city now asks for one line for each district: how many lights were reported, how many of them are still broken, and how many of those are late. With a `where` for each number, that takes three queries. **`FILTER`** gives an aggregate a condition of its own, so a single query can return all three, which is called **conditional aggregation**. For a repaired light, `days` is how long the repair took:
+The city now asks for one line for each district: how many lights were reported, how many of them are still broken, and how many of those are late. With a `where` for each number, that takes three queries. The **`FILTER`** clause gives an aggregate a condition of its own, so a single query can return all three, which is called **conditional aggregation**. For a repaired light, `days` is how long the repair took:
 
 ```sql
 create table streetlight (id int primary key, district text, days int, status text);
@@ -71,7 +71,7 @@ INSERT 6
  West     | 1        | 0      | 0
 ```
 
-Each `filter` only decides which rows its own aggregate sees. A `where` at the end of the query would remove rows from all three totals. With `where status = 'broken'`, West wouldn't be in the report at all, although a 0 is what the city wants to read there.
+Each `filter` only decides which rows its own aggregate sees. A `where` for the whole query would remove rows from all three totals. With `where status = 'broken'`, West wouldn't be in the report at all, although a 0 is what the city wants to read there.
 
 With a `filter` for each status, you'd get a column for each status. Turning values from the rows into columns like this is called a **pivot**.
 
@@ -100,7 +100,7 @@ INSERT 3
 
 ## Percentages
 
-The next question is what share of the broken lights is late. There are two traps in dividing one total by the other. The first is that PostgreSQL drops the decimals when it divides two whole numbers:
+The next question is what share of the broken lights is late. There are two traps in dividing one total by the other. The first is that PostgreSQL drops the decimals when it divides two integers:
 
 ```sql
 select 2 / 3 as whole, 100 * 2 / 3 as still_whole, round(100.0 * 2 / 3, 1) as percent;
@@ -134,11 +134,11 @@ ERROR: division by zero
  West     | null
 ```
 
-Dividing by `null` gives `null`, and that's true about West: without broken lights, there's no share to calculate. In the report itself, the two aggregates take the place of `late` and `broken`, and the second one becomes `nullif(count(*) filter (where status = 'broken'), 0)`.
+Dividing by `null` gives `null`, and that's the right answer for West: without broken lights, there's no share to calculate. In the report itself, the two aggregates take the place of `late` and `broken`, and the second one becomes `nullif(count(*) filter (where status = 'broken'), 0)`.
 
 ## An order of your own
 
-`order by` sorts text by the alphabet, and that puts "low" between "high" and "normal". A `case` can turn each word into a number to sort by:
+`order by` sorts text by the alphabet, and that puts "low" between "high" and "normal". A `case` can give each word a number to sort by:
 
 ```sql
 create table streetlight (id int primary key, priority text);
@@ -158,7 +158,7 @@ INSERT 3
  1  | low
 ```
 
-This is the short form, which compares one value with several others. It compares them with `=`, so `when null` never matches. If a value can be missing, use the longer form and write `when priority is null`.
+This is the simple form of `case`, which compares one value with several others. It compares them with `=`, so `when null` never matches. If a value can be missing, use the form from the first example, which the SQL standard calls a searched `case`, and write `when priority is null`.
 
 If you need the same `case` in a second query, think about a table instead, with a row for each priority and its rank. The queries [join](/lessons/db-joins) it. When the city adds "urgent", you insert a row, and you don't have to find every query that has the list in it.
 

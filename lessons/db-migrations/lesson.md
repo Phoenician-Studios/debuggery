@@ -2,7 +2,7 @@
 
 The scripts live in the repository, next to the code that needs them. That's how the database on your laptop, the one for the tests and the one in production all get the same tables, and why a change to a table is reviewed like any other code. Flyway and Liquibase run the scripts in Java, Alembic in Python, and Prisma Migrate or Drizzle Kit in TypeScript. They keep a list in the database of the ones that have already run, so don't edit a script after that. Write a new one.
 
-On your laptop, nearly every migration works. In production, the table may have millions of rows, and the application is using it while you change it. Two things can go wrong there: the change makes everybody wait, or the code that's running no longer fits the table.
+On your laptop, a migration is over in a moment, because the table is small and nothing else is using it. In production, the table may have millions of rows, and the application is using it while you change it. Two things can go wrong there: the change makes everybody wait, or the code that's running no longer fits the table.
 
 ## A short change can block everybody
 
@@ -51,24 +51,24 @@ Start your migrations with `set lock_timeout = '2s'`. A migration that doesn't g
 
 ## What happens while the table is locked
 
-Once the migration has the lock, the question is how much work it does before it lets go:
+Once the migration has the lock, the question is how much work it does before it releases the lock:
 
 - **It only changes the description of the table.** Adding a column, renaming one and dropping one take a moment, however many rows there are. A new column can also have a default, as long as it's the same for every row.
 - **It reads every row.** `set not null` and a new `check` or foreign key do that, because the rows that are already there have to follow the rule too.
 - **It writes every row again.** That's the case for most changes of a column's type, and for a new column whose default differs from row to row, such as `uuidv7()`.
 
-With a `lock_timeout`, the first kind is no problem for the database. The other two can take minutes on a large table, and all that time, people can't write to it, and usually can't read it either. This is PostgreSQL's list. Other databases have their own, so look a change up before you run it.
+With a `lock_timeout`, the first kind is no problem for the database. The other two can take minutes on a large table, and all that time, people can't write to it. Except with a new foreign key, they can't read it either. This is PostgreSQL's list. Other databases have their own, so look a change up before you run it.
 
 ## Do the slow part without blocking anybody
 
-For an index and for a new rule, PostgreSQL can do the slow part while everybody goes on working.
+For an index and for a new [constraint](/lessons/db-constraints), PostgreSQL can do the slow part while everybody goes on working.
 
 **`create index concurrently`** builds an [index](/lessons/db-indexes) without stopping people from writing to the table. It differs from other migrations in two ways, so give it a script of its own:
 
-- **It can't run inside a transaction.** Most migration tools start one for every script, so tell yours to run this one without.
+- **It can't run inside a transaction.** Many migration tools start one for every script, so tell yours to run this one without.
 - **It shouldn't have a `lock_timeout`.** It waits for transactions that are already running, but people can read and write in the meantime. A timeout would only stop it halfway, and leave an index behind that's marked as invalid. So set it to 0 here. If the build fails for another reason, drop the invalid index before you try again.
 
-**A new rule** takes two steps. The marathon now wants a phone number from every runner, and Ben signed up without one:
+**A new constraint** takes two steps. The marathon now wants a phone number from every runner, and Ben signed up without one:
 
 ```sql
 create table runner (
@@ -95,13 +95,13 @@ UPDATE 1
 ALTER
 ```
 
-With `not valid`, the rule applies to every row that's added or changed from now on, and PostgreSQL doesn't check the others yet, so it's quick. That's why Cleo was refused. `validate constraint` then reads the whole table, but with a weaker lock, so people can keep reading and writing. It failed because of Ben, and passed once he had a number.
+With `not valid`, the constraint applies to every row that's added or changed from now on, and PostgreSQL doesn't check the others yet, so it's quick. That's why Cleo was refused. `validate constraint` then reads the whole table, but with a weaker lock, so people can keep reading and writing. It failed because of Ben, and passed once he had a number.
 
 This also works for a `check` and for a foreign key. For `not null`, it needs PostgreSQL 18 or later. Before that, people used `check (phone is not null)`.
 
 ## Old and new code run at the same time
 
-A release puts the new version of the code on the servers one after another, so that the site stays up. For a few minutes, some run the new version and some still run the old one, and all of them use the same database. And if the new version turns out to be broken, you go back to the old one, but the table stays changed. So a migration has to work with the code before it and with the code after it.
+A release often puts the new version of the code on the servers one after another, so that the site stays up. That's called a **rolling deployment**. For a few minutes, some run the new version and some still run the old one, and all of them use the same database. And if the new version turns out to be broken, you go back to the old one, but the table stays changed. So a migration has to work with the code before it and with the code after it.
 
 Renaming a column doesn't. The database is done in a moment, and the old code fails right away:
 
@@ -173,7 +173,7 @@ UPDATE 1
 
 In production, a small program sends the `update` in a loop, with a thousand ids or so at a time and each one in a transaction of its own. `is distinct from` compares two values and also works with [`null`](/lessons/db-null). It finds the rows without a copy, and those where an old server changed only `phone` during the release.
 
-That's a lot of work for a better name, and often it isn't worth it. The code can use the new name while the column keeps the old one. But the same steps also change a column's type, split a column in two, or move it to another table, and there you usually have no choice.
+That's a lot of work for a better name, and often it isn't worth it. The code can use the new name while the column keeps the old one. But the same steps also change a column's type, split a column in two, or move it to another table, and there you often have no choice.
 
 Dropping a column that nobody needs takes two releases as well. An [ORM](/lessons/db-orms) names every column that it knows in its queries, so the old code fails even if it never looks at the value. Remove the column from the code first, and drop it after that release.
 

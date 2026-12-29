@@ -1,4 +1,4 @@
-> A **half-open range** includes its start and leaves out its end, such as every moment from the start of May 1 up to, but not including, the start of June 1. It's the reliable way to select a day, a month or a year in SQL.
+> A **half-open range** is a range that includes its start and leaves out its end, such as every moment from the start of May 1 up to, but not including, the start of June 1. It's the reliable way to select a day, a month or a year in SQL.
 
 Questions about time come in two kinds: which rows belong to a period, and how much happened on each day of it. A small mistake in either one doesn't cause an error. The numbers are only a little too low, or land on the wrong day, and somebody notices when the report doesn't match the payments.
 
@@ -39,7 +39,7 @@ The first query loses the last evening of the month. A date without a time means
 
 Two repairs come to mind, and neither one is right. `between` includes both of its ends, so with `'2026-06-01'` it would also return a rental that starts at midnight on June 1, and that one would be in the report for June as well. With `'2026-05-31 23:59:59'`, it would miss a rental in the last second, because a `timestamptz` is stored to the microsecond.
 
-A half-open range has neither problem. Each period ends exactly where the next one starts, so every row is in one of them, and you don't need to know how many days the month has. For a column of the type `date`, `between` works too, because a day has no hours to lose.
+A half-open range has neither problem. Each period ends exactly where the next one starts, so every row is in exactly one of them, and you don't need to know how many days the month has. For a column of the type `date`, `between` works too, because a day has no hours to lose.
 
 You could also compare the month itself, with `date_trunc('month', started_at) = '2026-05-01'`. That finds the same rows, but it has to calculate the month of every row first and [can't use an index](/lessons/db-indexes) on `started_at`. Leave the column as it is, and put the calculation on the other side.
 
@@ -79,7 +79,7 @@ INSERT 4
  3  | 2026-06-01 01:30:00+00
 ```
 
-The last evening is missing again. At half past six in Portland, it's already June in UTC. On a developer's laptop in Portland, where the connection usually has the local time zone, the same query is right.
+The last evening is missing again. At half past six in Portland, it's already June in UTC. On a developer's laptop in Portland, where the connection often has the local time zone, the same query is right.
 
 `at time zone` in the second query says which midnight you mean. It works in both directions:
 
@@ -90,7 +90,7 @@ Use the name of the zone, and not an offset such as `-07`. Portland is seven hou
 
 ## Totals for each day
 
-To count the rentals of each day, turn each moment into a day and group by it. The conversion to local time has to come first:
+To count the rentals of each day, convert each moment to a date and group by it. The conversion to local time has to come first:
 
 ```sql
 set time zone 'UTC';
@@ -161,11 +161,11 @@ Count a column of the joined table here, not `count(*)`. May 30 still has one ro
 
 MySQL doesn't have `generate_series`. A **calendar table**, with one row for each day of the coming years, does the same job in any database.
 
-For months, use `date_trunc('month', started_at at time zone 'America/Los_Angeles')::date`. It returns the first day of the month, so May 2025 and May 2026 stay apart. `extract(month from ...)` returns 5 for both, and adds them together.
+For months, use `date_trunc('month', started_at at time zone 'America/Los_Angeles')::date`. It returns the first day of the month, so May 2025 and May 2026 stay apart. `extract(month from ...)` returns 5 for both, so a `group by` on it adds them together.
 
 ## Adding and subtracting time
 
-An **interval** is a length of time, such as `interval '1 month'`. You can add one to a date or a timestamp, and you get one when you subtract two timestamps. (Two values of the type `date` give you a whole number of days.) `where started_at >= now() - interval '7 days' and started_at < now()` finds everything from the last seven days, up to this moment.
+An **interval** is a length of time, such as `interval '1 month'`. You can add one to a date or a timestamp, and you get one when you subtract two timestamps. (Subtracting two values of the type `date` gives you an integer, the number of days.) `where started_at >= now() - interval '7 days' and started_at < now()` finds everything from the last seven days, up to this moment.
 
 Months have different lengths, though, and that makes them behave unlike numbers. A choir rents the large room every month, starting on January 31:
 
@@ -184,7 +184,7 @@ select
 
 February has no 31st, so PostgreSQL takes its last day. If you add the next month to that result, the choir has moved to the 28th for good. Calculate each date from the first one instead.
 
-Rooms are paid for by the minute, so the bar has to turn the length of each rental into a number:
+Rooms are paid for by the minute, so the bar has to convert the length of each rental to a number of minutes:
 
 ```sql
 create table rental (room text, started_at timestamptz, ended_at timestamptz);

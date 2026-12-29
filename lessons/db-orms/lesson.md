@@ -1,10 +1,10 @@
 > An **ORM** (object-relational mapper) is a library that maps the rows of a table to objects in a program, and writes the SQL that loads and saves them.
 
-Without one, every query needs a few lines that [turn its rows into objects](/lessons/db-from-code), and in a large application most of those lines look the same. With an ORM, you describe each table once, and work with objects from then on.
+Without one, every query needs a few lines that [convert its rows into objects](/lessons/db-from-code), and in a large application many of those lines look the same. With an ORM, you describe each table once, and work with objects from then on.
 
-In return, you no longer see the SQL. Most trouble with an ORM starts there, from a page that sends hundreds of queries to a change that's never saved. So before anything else, learn how to make it show you what it sends.
+In return, you no longer see the SQL. Much of the trouble with an ORM starts there, from a page that sends hundreds of queries to a change that's never saved. So before anything else, learn how to make it show you what it sends.
 
-This page uses Drizzle in TypeScript, Hibernate in Java and SQLAlchemy in Python. An astronomy club writes down what its two telescopes looked at, and for how long:
+This lesson uses Drizzle in TypeScript, Hibernate in Java and SQLAlchemy in Python. An astronomy club writes down what its two telescopes looked at, and for how long:
 
 ```sql
 create table telescope (
@@ -408,7 +408,7 @@ Juno: 67%
 Iris: 33%
 ```
 
-The limit of 30 minutes is still a parameter. In Drizzle, that's easy to misread, because `${shortest}` looks like text that's put into a string. The `sql` in front of the template turns it into a parameter. Without it, you'd have an opening for [SQL injection](/lessons/db-sql-injection).
+The limit of 30 minutes is still a parameter. In Drizzle, that's easy to misread, because `${shortest}` looks like a value that's put into a string. `sql` is a tag in front of the template literal, and it makes the value a parameter. Without the tag, you'd have an opening for [SQL injection](/lessons/db-sql-injection).
 
 There's one trap when you mix the two. If your own SQL changes rows that Hibernate or SQLAlchemy has already loaded, the objects keep the old values. Loading them again with a query doesn't help, because you get the same objects back, unchanged. Send your SQL first, or call `refresh` on the object.
 
@@ -422,7 +422,7 @@ Answer out loud before you open the points: **what does an ORM do for you, what 
 - It maps rows to objects, and writes the SQL that loads and saves them.
 - Some track the objects that they've loaded and save every change at the commit, such as Hibernate and SQLAlchemy. Others only write when you tell them to, such as Drizzle and Prisma.
 - If you add to a number in the program and save the result, another person's change can get lost. Let the database add, or use a version column.
-- The common problem is N+1: one query for a list, and one more for each item in it. You find it in the log of the SQL, and load the related rows together instead.
+- A common problem is N+1: one query for a list, and one more for each item in it. You find it in the log of the SQL, and load the related rows together instead.
 - Write the SQL yourself for reports, for changes to many rows, and for queries that the ORM makes harder to read. The values stay parameters.
 
 </details>
