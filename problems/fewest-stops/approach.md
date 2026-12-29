@@ -1,6 +1,6 @@
 This problem asks for the **shortest path in an unweighted graph**, which is a common interview question. A graph is a set of nodes and the edges that connect them, and in an unweighted one, every edge counts the same. Here, the nodes are the stations, and the edges are the connections.
 
-The optimal solution uses **breadth-first search** (BFS). It visits a graph in order of distance from the start: everything one edge away, then everything two edges away. The first path that it finds to a node has the fewest edges.
+The optimal solution uses **breadth-first search** (BFS), an algorithm that visits a graph in order of distance from the start: everything one edge away, then everything two edges away. The first path that it finds to a node has the fewest edges.
 
 The algorithm works as follows:
 
@@ -33,7 +33,7 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 
 - **Time:** O(V + E) on average, for V stations and E connections. Each connection is stored in both directions, and each station is visited at most once.
 - **Space:** O(V + E). The lists of neighbors take most of it. The search only adds O(V) for the queue and the previous stations, and the result is at most V stations.
-- **The follow-up:** Search from both ends, one ring at a time in turn, and stop when the two meet. This is called bidirectional search. The worst case is the same, but two small circles usually cover far fewer stations than a large one.
+- **The follow-up:** Search from both ends, one level at a time in turn, and stop when the two meet. This is called bidirectional search. The worst case is the same, but two small circles usually cover far fewer stations than a large one.
 
 New to costs like these? [Start with Big O](/big-o/reading-big-o).
 

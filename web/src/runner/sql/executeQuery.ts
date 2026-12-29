@@ -1,5 +1,5 @@
 import type { PGlite } from '@electric-sql/pglite';
-import type { Place, Project, RunEvent } from '../project.ts';
+import type { Place, Project, RunEvent, TestResult } from '../project.ts';
 import { queryPath, tablesPath } from './paths.ts';
 import { readQueryTests } from './queryTests.ts';
 import type { ResultTable } from './resultTable.ts';
@@ -44,11 +44,8 @@ export async function executeQuery(
   )) {
     report({ kind: 'test-started', name });
     await prepare(setup);
-    const message = await failureOf(query, expected, database);
-    report({
-      kind: 'test-finished',
-      test: message === undefined ? { name, passed: true } : { name, passed: false, message },
-    });
+    const failure = await failureOf(query, expected, database);
+    report({ kind: 'test-finished', test: { name, passed: !failure, ...failure } });
   }
   report({ kind: 'finished' });
 }
@@ -82,11 +79,15 @@ const positionOf = (error: unknown) =>
     ? Number(error.position)
     : undefined;
 
-async function failureOf(query: string, expected: string, database: Database) {
+async function failureOf(
+  query: string,
+  expected: string,
+  database: Database,
+): Promise<Pick<TestResult, 'message' | 'comparison'> | undefined> {
   try {
     return wrongResult(expected, await resultOf(query, database));
   } catch (error) {
-    return messageOf(error);
+    return { message: messageOf(error) };
   }
 }
 

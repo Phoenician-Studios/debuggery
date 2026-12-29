@@ -180,7 +180,9 @@ SITE_URL=https://debuggery.io pnpm test:browser
 
 `account.spec.ts` checks that a signed-in player's progress, name and avatar reach the database and their other browsers. It makes up a player in the local database and gives the browser a session, so it needs no GitHub or Google app and is skipped when `SITE_URL` is set. Signing in through GitHub and Google is covered by the API's tests, with their answers made up. `sign-in.spec.ts` checks the way back after a sign-in that failed. On a deployed site it answers in GitHub's place, so no test ever signs in there. `admin.spec.ts` opens admin with a made-up player. `playwright.config.ts` starts the API with that player on the list of admins, so the test needs that server and not one of your own that's still running.
 
-dev.debuggery.io asks for a Cloudflare sign-in, so the tests can't open it. A failure leaves a screenshot and a trace in `test-results/`. In CI they're in the `playwright-report` artifact of the run.
+dev.debuggery.io asks for a Cloudflare sign-in, so the tests can't open it. A failure leaves a screenshot and a trace in `test-results/`. In CI they're in the artifacts of the run whose names start with `playwright-report`.
+
+CI splits the tests over two machines, each with a limit of ten minutes. The `browser` check passes only when both parts have. When the parts get close to the limit, add a number to `part` in `.github/workflows/ci.yml`.
 
 ## Keeping dependencies current
 
@@ -265,7 +267,7 @@ A System design interview is an open design question that the player answers in 
 The pages are static files, served as Cloudflare Workers static assets, which cost nothing. Everything that merges to `main` goes to both sites:
 
 - **Dev**, at [dev.debuggery.io](https://dev.debuggery.io), is built by Cloudflare as soon as something merges.
-- **Production**, at [debuggery.io](https://debuggery.io), is released by the `release` job in `.github/workflows/ci.yml`, once every check has passed. A merge that fails a check doesn't reach players, and the next one that passes releases everything since.
+- **Production**, at [debuggery.io](https://debuggery.io), is released by the `release` job in `.github/workflows/ci.yml`, once every check has passed. A check that ran out of time hasn't passed. The `ready` job before it says which check is in the way. A merge that fails a check doesn't reach players, and the next one that passes releases everything since.
 
 `main` is protected: every change needs a pull request with `web`, `lessons` and `levels` passing. A release also needs `browser`. [0065](docs/adr/0065-main-releases-itself.md) explains why.
 

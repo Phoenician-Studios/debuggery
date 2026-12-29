@@ -1,6 +1,6 @@
-The result is a **pivot table**. A pivot table turns the values of one column into columns of their own, and combines the rows behind each cell into one value, such as their sum. Here, the months become the columns.
+The result is a **pivot table**. A pivot table is a table that turns the values of one column into columns of their own and combines the rows behind each cell into one value, such as their sum. Here, the months become the columns.
 
-The solution uses a **nested map**. A map stores values under unique keys. With a hash table behind it, finding a key takes O(1) time on average. In a nested map, the values are maps themselves. In this solution, the outer map has an inner map for each product, and the inner map has the sum for each month.
+The solution uses a **nested map**. A map is a collection that stores values under unique keys. With a hash table behind it, finding a key takes O(1) time on average. In a nested map, the values are maps themselves. In this solution, the outer map has an inner map for each product, and the inner map has the sum for each month.
 
 The algorithm works as follows:
 
@@ -8,7 +8,7 @@ The algorithm works as follows:
 2. For each sale, add its amount to the sum for its product and its month. A sum that isn't in the map yet starts at 0.
 3. For each product, create a row with one amount for each of the sorted months. If the product has no sum for a month, the amount is 0.
 
-All the months have to be known before the first row is created, because every row needs the same months in the same order. In the example, the first sale is from February, and January only appears in the second one. Months such as `2027-01` can be sorted as text, because the year comes first and all of them have the same length.
+All the months have to be known before the first row is created, because every row needs the same months in the same order. In the example, the first sale is from February, and January only appears in the second one. Months such as `2027-01` can be sorted as strings, because the year comes first and all of them have the same length.
 
 The rows follow the order in which the products first appear, so the outer map has to keep its keys in the order in which they were added.
 

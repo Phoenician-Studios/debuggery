@@ -95,10 +95,14 @@ jobs:
           retention-days: 30
           overwrite: true
 
-  # Not one of the checks a merge needs yet. The ruleset on GitHub decides that.
-  browser:
+  # One part of the browser tests on each machine. For another part, add a number to the list.
+  browser-tests:
     needs: plan
     if: ${{ !cancelled() && !contains(needs.plan.outputs.passed, 'browser') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -112,22 +116,38 @@ jobs:
       - run: pnpm build
       - run: pnpm test:browser:setup
       - name: Play the built site in a real browser
-        run: pnpm test:browser
+        run: pnpm test:browser --shard=${{ matrix.part }}/${{ strategy.job-total }}
+      - name: Keep the screenshots and traces of what failed
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report-${{ matrix.part }}
+          path: playwright-report/
+          retention-days: 7
+
+  # Passes when every part did. Not one of the checks a merge needs yet: the ruleset on GitHub decides
+  # that, and this is the name to add there.
+  browser:
+    needs: [plan, browser-tests]
+    if: ${{ !cancelled() && !contains(needs.plan.outputs.passed, 'browser') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that every part passed
+        run: |
+          echo "The parts together: $PARTS"
+          test "$PARTS" = success
+          echo passed > passed.txt
+        env:
+          PARTS: ${{ needs.browser-tests.result }}
       - name: Remember that these files passed
         continue-on-error: true
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ fromJSON(needs.plan.outputs.markers || '{}').browser || 'passed-unknown' }}
-          path: package.json
+          path: passed.txt
           retention-days: 30
           overwrite: true
-      - name: Keep the screenshots and traces of what failed
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 7
 
   lessons:
     needs: plan
@@ -217,10 +237,28 @@ jobs:
           retention-days: 30
           overwrite: true
 
-  # Puts main on debuggery.io once everything above has passed, now or before on the same files.
-  release:
+  # Whether every check above has passed, now or before on the same files. A check that ran out of time
+  # counts as cancelled and not as failed, so this asks for a pass. tools/ci/mayRelease.ts has the rule.
+  ready:
     needs: [plan, web, browser, lessons, levels]
-    if: ${{ !cancelled() && !failure() && github.event_name == 'push' }}
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: node tools/ci/ready.ts
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+
+  # Puts main on debuggery.io. It has to ask for `ready` by name, because GitHub also skips a job when
+  # one further up was skipped, and a check that passed before is.
+  release:
+    needs: [ready]
+    if: ${{ !cancelled() && needs.ready.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Only main can use this environment, which holds the Cloudflare token.

@@ -1,6 +1,6 @@
 This problem is a version of **LRU Cache**, a common interview question. LRU stands for least recently used. An LRU cache has a limited size, and when it's full, it evicts the entry that was used least recently. To **evict** an entry is to remove it to make room.
 
-The optimal solution uses a **map that keeps its entries in order**. A map stores values under unique keys. With a hash table behind it, finding a key takes O(1) time on average. In this solution, the entries are in the order of their last use, so the least recently used one is always first.
+The optimal solution uses a **map that keeps its entries in order**. A map is a collection that stores values under unique keys. With a hash table behind it, finding a key takes O(1) time on average. In this solution, the entries are in the order of their last use, so the least recently used one is always first.
 
 The two methods work as follows:
 

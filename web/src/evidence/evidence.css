@@ -154,8 +154,8 @@
 }
 
 .log-line[data-level='warn'] .log-line__level {
-  background: var(--probe);
-  color: var(--probe-ink);
+  background: var(--clue-shade);
+  color: var(--clue);
 }
 
 .log-line[data-level='error'] .log-line__level {

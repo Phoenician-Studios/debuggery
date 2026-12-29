@@ -21,14 +21,14 @@ A set stores the songs in the window, so checking whether a song is already in i
 
 ### Time and space complexity
 
-Answer out loud before you open this: **what's the time and space complexity?** Then what an interviewer often asks next: **what changes if you store positions, so that the start can jump?**
+Answer out loud before you open this: **what's the time and space complexity?** Then what an interviewer often asks next: **what changes if you store indexes, so that the start can jump?**
 
 <details>
 <summary>What a good answer covers</summary>
 
 - **Time:** O(n) on average, where n is the number of songs. Each song enters the window once and leaves it at most once, although there's a loop inside a loop.
 - **Space:** O(k), where k is the length of the longest stretch without a repeat, because the set never contains more than the window. If no song repeats, that's O(n). The result is one number.
-- **The follow-up:** Store the last position of each song in a map, and move the start directly behind it. The time is still O(n), with one step for each song. The space grows to one entry for each different song, because songs that have left the window stay in the map. For the same reason, check that the start never moves backwards: in `A B B A`, the first `A` is no longer in the window when the second one comes.
+- **The follow-up:** Store the last index of each song in a map, and move the start directly behind it. The time is still O(n), with one step for each song. The space grows to one entry for each different song, because songs that have left the window stay in the map. For the same reason, check that the start never moves backward: in `A B B A`, the first `A` is no longer in the window when the second one comes.
 
 New to costs like these? [Start with Big O](/big-o/reading-big-o).
 

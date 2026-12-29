@@ -72,3 +72,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0068](0068-one-language-for-the-whole-site.md)               | One language for the whole site, and solutions in Java and Python                | Accepted                                         |
 | [0069](0069-a-lesson-can-change-only-its-code.md)             | A lesson can change only its code with the language                              | Accepted                                         |
 | [0070](0070-problems-in-sql-run-on-postgresql.md)             | A Problem can be in SQL, on PostgreSQL in the player's browser                   | Accepted                                         |
+| [0071](0071-values-sit-beside-the-code.md)                    | Values from the run sit beside the code                                          | Accepted                                         |

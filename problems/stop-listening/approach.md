@@ -2,7 +2,7 @@ This problem is a version of **Event Emitter**, a common interview question.
 
 The announcer has to guarantee that an announcement reaches everybody who was listening when it started, even if listeners are added or removed while it's going out.
 
-The solution uses the **observer pattern**, which lets objects subscribe to another object that notifies all of them when something happens. In this solution, the listeners subscribe to the announcer. Their list is treated as **immutable**, which means that it's never changed after it was created. Adding or removing a listener creates a new list, which replaces the old one.
+The solution uses the **observer pattern**, a design pattern that lets objects subscribe to another object that notifies all of them when something happens. In this solution, the listeners subscribe to the announcer. Their list is treated as **immutable**, which means that it's never changed after it was created. Adding or removing a listener creates a new list, which replaces the old one.
 
 The two methods work as follows:
 
@@ -13,11 +13,11 @@ The entry is needed because the same function can be added twice. The function a
 
 Suppose that a banner, a sound and a log are listening, and the banner removes itself when it's called:
 
-| Call | If the list were changed                  | With a new list |
-| ---- | ----------------------------------------- | --------------- |
-| 1    | banner, and the sound moves to position 1 | banner          |
-| 2    | position 2, which is now the log          | sound           |
-| 3    |                                           | log             |
+| Call | If the list were changed               | With a new list |
+| ---- | -------------------------------------- | --------------- |
+| 1    | banner, and the sound moves to index 0 | banner          |
+| 2    | index 1, which is now the log          | sound           |
+| 3    |                                        | log             |
 
 If the list were changed in place, the sound would never get the announcement.
 

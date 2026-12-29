@@ -27,6 +27,7 @@ if (typeof window !== 'undefined') {
   Element.prototype.scrollIntoView = vi.fn();
   Range.prototype.getClientRects = () => document.createElement('div').getClientRects();
   HTMLCanvasElement.prototype.getContext = () => null;
+  HTMLElement.prototype.hidePopover ??= () => undefined;
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
     this.open = true;
   };

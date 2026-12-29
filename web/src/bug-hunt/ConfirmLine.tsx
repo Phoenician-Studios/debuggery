@@ -7,6 +7,8 @@ interface ConfirmLineProps {
   onConfirm: (line: LineRef) => void;
   /** What came of the latest move. It stays above the buttons while the next line is picked. */
   reply?: ReactNode;
+  /** What else the player can do while no line is selected. */
+  aside?: ReactNode;
   /** What to do while no line is selected. */
   children: ReactNode;
 }
@@ -15,7 +17,7 @@ interface ConfirmLineProps {
  * Asks whether the selected line is the problem. It's always there while the player is hunting, so
  * selecting a line moves nothing, and it stays in view under code that's longer than the screen.
  */
-export function ConfirmLine({ selection, onConfirm, reply, children }: ConfirmLineProps) {
+export function ConfirmLine({ selection, onConfirm, reply, aside, children }: ConfirmLineProps) {
   const { selected, cancel, reset } = selection;
   const barRef = useRef<HTMLDivElement>(null);
   const confirmRef = useRef<HTMLButtonElement>(null);
@@ -56,7 +58,10 @@ export function ConfirmLine({ selection, onConfirm, reply, children }: ConfirmLi
           </button>
         </>
       ) : (
-        <p>{children}</p>
+        <>
+          <p>{children}</p>
+          {aside}
+        </>
       )}
     </div>
   );

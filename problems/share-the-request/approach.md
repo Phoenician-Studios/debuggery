@@ -1,6 +1,6 @@
 The returned function has to guarantee that there's never more than one request in flight for the same key, and that every caller gets the result of that request. A request is **in flight** from the moment it's sent until its response arrives.
 
-The solution uses **request deduplication**, which lets callers who ask for the same thing at the same time share one request. A map stores the promise of each request in flight under its key. Storing the user instead wouldn't help, because all the callers ask before the user has arrived. The promise exists from the start, and any number of callers can wait for it.
+The solution uses **request deduplication**, a technique that lets callers who ask for the same thing at the same time share one request. A map stores the promise of each request in flight under its key. Storing the user instead wouldn't help, because all the callers ask before the user has arrived. The promise exists from the start, and any number of callers can wait for it.
 
 On every call, the returned function does the following:
 

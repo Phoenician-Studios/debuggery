@@ -24,7 +24,7 @@
   "nearMisses": [
     {
       "id": "one-request-each",
-      "why": "every lookup sends its own request, which is the problem we started with"
+      "why": "every lookup still sends its own request"
     },
     {
       "id": "sends-an-id-twice",
