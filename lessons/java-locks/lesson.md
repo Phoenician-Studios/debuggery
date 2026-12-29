@@ -4,7 +4,7 @@ Classes such as `AtomicInteger` make a single operation safe. Many rules cover m
 
 Locks have a cost. Threads that wait do nothing, and if two of them wait for each other, they wait forever. So the goal is to hold as few locks as you can, for as short a time as you can.
 
-Every object in Java can be used as a lock. A `synchronized` method takes the lock of the object that it's called on, and gives it back when it ends. This wallet exchanges 10 coins for a note, and 500 tasks try to do that at the same time:
+Every object in Java has a lock of its own, called its **monitor**. A `synchronized` method takes the monitor of the object that it's called on, and releases it when it ends. This wallet exchanges 10 coins for a note, and 500 tasks try to do that at the same time:
 
 ```java
 class Wallet {
@@ -48,7 +48,7 @@ When a thread needs two locks, the order in which it takes them matters. Picture
 
 A deadlock is hard to notice, because nothing fails. There's no exception and no line in the log. Requests simply never get a response.
 
-In real code, it only happens when the timing is just wrong. The next example forces it, and uses two classes to do that. A `CountDownLatch` makes a thread wait at `await()` until others have called `countDown()` often enough, so both threads have their first lock before either tries the second. A `ReentrantLock` is a lock that you take and give back yourself, and its `tryLock()` returns `false` when somebody else has it, instead of waiting:
+In real code, it only happens when the timing is just wrong. The next example forces it, and uses two classes to do that. A `CountDownLatch` makes a thread wait at `await()` until others have called `countDown()` often enough, so both threads have their first lock before either tries the second. A `ReentrantLock` is a lock that you take and release yourself, and its `tryLock()` returns `false` when somebody else has it, instead of waiting. Reentrant means that a thread that already holds the lock can take it again, which is true of `synchronized` as well:
 
 ```java
 void main() throws Exception {
@@ -90,7 +90,7 @@ Ben got both: false
 
 With `synchronized` or `lock()`, both threads would have waited forever.
 
-The usual cure is an order that everyone follows. This program moves money between two accounts in both directions, and always locks the account with the lower id first. Then the threads can't end up waiting for each other in a circle:
+The usual cure is **lock ordering**, an order that every thread follows. This program moves money between two accounts in both directions, and always locks the account with the lower id first. Then the threads can't end up waiting for each other in a circle:
 
 ```java
 record Account(int id, AtomicInteger cents) {}
@@ -123,14 +123,14 @@ void main() {
 4000 6000
 ```
 
-Each of the 1,000 rounds moved 3 cents one way and 2 back, and nothing was lost.
+Each of the 1,000 iterations moved 3 cents one way and 2 back, and nothing was lost.
 
 ## Working with locks
 
 - **Hold a lock for as short a time as you can.** Never call a slow service, or code that you didn't write, while you hold one. Everybody else waits for it too, and unknown code might take a lock of its own.
-- **Always `unlock()` in a `finally` block.** If an exception skips it, the lock is never given back. `synchronized` does this for you, so prefer it unless you need `tryLock`.
+- **Always `unlock()` in a `finally` block.** If an exception skips it, the lock is never released. `synchronized` does this for you, so prefer it unless you need what only a `Lock` offers, such as `tryLock`.
 - **A lock works in one process.** If your application runs on three servers, there are three locks, and they don't know about each other. A rule about shared data belongs in the database.
-- **When something hangs, run `jstack <pid>`.** It prints what each thread is waiting for, and names a deadlock when it finds one.
+- **When something hangs, run `jstack <pid>`.** It prints a **thread dump**, which shows what each thread is doing and which lock it's waiting for, and it names a deadlock when it finds one.
 
 ## Explain it
 
