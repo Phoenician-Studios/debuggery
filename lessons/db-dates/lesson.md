@@ -125,7 +125,7 @@ INSERT 3
 
 The first result has the right numbers on the wrong days. The second one is right, but May 30 isn't in it. Nobody rented a room that evening, so there's no row to group, and a chart made from this result would draw a line straight from the 29th to the 31st.
 
-If you want a 0 for that day, start from a list of all days. `generate_series` creates one that includes both of its ends, and a `left join` keeps the days without a rental:
+If you want a 0 for that day, start from a list of all days. `generate_series` creates one that includes both of its ends. Each day is then a half-open range of its own, from one midnight in Portland to the next, and a `left join` keeps the days without a rental:
 
 ```sql
 set time zone 'UTC';
@@ -139,7 +139,8 @@ insert into rental values
 select day::date, count(rental.id) as rentals
 from generate_series(timestamp '2026-05-29', timestamp '2026-05-31', interval '1 day') as day
 left join rental
-  on (rental.started_at at time zone 'America/Los_Angeles')::date = day::date
+  on rental.started_at >= day at time zone 'America/Los_Angeles'
+  and rental.started_at < (day + interval '1 day') at time zone 'America/Los_Angeles'
 group by day
 order by day;
 ```
@@ -153,6 +154,8 @@ INSERT 3
  2026-05-30 | 0
  2026-05-31 | 1
 ```
+
+The `rental` table is only compared by its plain column, so an index on `started_at` can find the rentals of each day.
 
 Count a column of the joined table here, not `count(*)`. May 30 still has one row in the result of the join, with `null` in place of a rental, and `count(*)` would count it.
 
@@ -213,8 +216,8 @@ Answer out loud before you open the points: **a shop in Portland wants its numbe
 
 - The range is half-open: from the start of May 1, and before the start of June 1. `between` with May 31 loses the last day.
 - Midnight is midnight in Portland. Say so with `at time zone`, because the connection is often in UTC.
-- Convert each moment to local time first, then to a date, and group by that.
-- Days without orders are missing from the groups. Start from `generate_series`, and add the orders with a `left join`.
-- Compare the plain column with the two ends of the range, so that an index on it can be used.
+- If you group the orders by day, convert each moment to local time first, and then to a date.
+- Days without orders are missing from those groups. Start from `generate_series` instead, and add the orders of each day with a `left join`.
+- Compare the plain column with the two ends of a range, so that an index on it can be used.
 
 </details>

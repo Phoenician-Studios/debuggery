@@ -134,7 +134,7 @@ ERROR: division by zero
  West     | null
 ```
 
-Dividing by `null` gives `null`, and that's true about West: without broken lights, there's no share to calculate. In the report itself, `late` and `broken` are the two aggregates, and `nullif` goes around the second one.
+Dividing by `null` gives `null`, and that's true about West: without broken lights, there's no share to calculate. In the report itself, the two aggregates take the place of `late` and `broken`, and the second one becomes `nullif(count(*) filter (where status = 'broken'), 0)`.
 
 ## An order of your own
 
@@ -164,7 +164,7 @@ If you need the same `case` in a second query, think about a table instead, with
 
 ## Explain it
 
-Answer out loud before you open the points: **a report needs all orders, the open ones and the late ones, for each region. How would you get that with a single query?**
+Answer out loud before you open the points: **for each region, a report needs the number of orders, how many of them are open, and what percentage of the open ones is late. How would you get that with a single query?**
 
 <details>
 <summary>What a good answer covers</summary>
