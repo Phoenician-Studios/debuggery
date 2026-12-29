@@ -59,7 +59,7 @@ export function DesignForm({ design, onChange }: DesignFormProps) {
 
       <Decision
         name="When a worker acknowledges a job"
-        about="Then the queue deletes it. A job without an acknowledgement goes to another worker."
+        about="Then the queue deletes it. A job without an acknowledgment goes to another worker."
       >
         <Choices
           name="acknowledge"

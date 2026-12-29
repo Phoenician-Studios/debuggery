@@ -151,7 +151,7 @@ export const newsFeed: Interview = {
         {
           question: 'What happens to my feed when I unfollow someone?',
           answer:
-            'When the feed is opened, leave out posts by people I don’t follow any more. Removing them from the prepared feed can happen later.',
+            'When the feed is opened, leave out posts by people I don’t follow anymore. Removing them from the prepared feed can happen later.',
         },
         {
           question:
@@ -217,7 +217,7 @@ export const newsFeed: Interview = {
         },
         {
           id: 'own-posts',
-          text: 'Authors don’t see their own post, because the workers haven’t got to it or a replica is behind.',
+          text: 'Authors don’t see their own post, because the workers haven’t gotten to it or a replica is behind.',
           why: 'Add someone’s own newest posts when they open their feed, read from the primary. This is read-your-writes consistency.',
           practice: replicas,
         },
@@ -236,7 +236,7 @@ export const newsFeed: Interview = {
         {
           id: 'watch',
           text: 'Watch how long it takes until a post has reached its last follower, and how old the oldest job in the queue is.',
-          why: 'Both usually grow before anyone complains. The servers and the database can look healthy all the while.',
+          why: 'Both often grow before anyone complains. The servers and the database can look healthy all the while.',
           practice: monitoring,
         },
       ],
