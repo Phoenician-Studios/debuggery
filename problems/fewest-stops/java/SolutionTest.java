@@ -31,7 +31,7 @@ class SolutionTest {
     }
 
     @Test
-    void prefersTheShorterWayRoundEvenWhenItIsListedLast() {
+    void prefersTheShorterWayAroundEvenWhenItIsListedLast() {
         assertEquals(List.of("Harbor", "Airport"), Solution.findRoute(LOOP, "Harbor", "Airport"));
         assertEquals(
                 List.of("Harbor", "Airport", "Park"), Solution.findRoute(LOOP, "Harbor", "Park"));
@@ -49,7 +49,7 @@ class SolutionTest {
     }
 
     @Test
-    void aLoopInTheMapDoesntKeepItSearchingForever() {
+    void aCircleInTheMapDoesntKeepItSearchingForever() {
         assertEquals(List.of(), Solution.findRoute(LOOP, "Harbor", "Stadium"));
     }
 }

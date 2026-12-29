@@ -21,7 +21,7 @@ class FindRouteTest(unittest.TestCase):
         connections = [("Harbor", "Market"), ("Airport", "Stadium")]
         self.assertIsNone(find_route(connections, "Harbor", "Airport"))
 
-    def test_prefers_the_shorter_way_round_even_when_it_is_listed_last(self):
+    def test_prefers_the_shorter_way_around_even_when_it_is_listed_last(self):
         self.assertEqual(find_route(LOOP, "Harbor", "Airport"), ["Harbor", "Airport"])
         self.assertEqual(find_route(LOOP, "Harbor", "Park"), ["Harbor", "Airport", "Park"])
 
@@ -32,5 +32,5 @@ class FindRouteTest(unittest.TestCase):
     def test_when_youre_already_there_the_route_is_one_station(self):
         self.assertEqual(find_route(LOOP, "Park", "Park"), ["Park"])
 
-    def test_a_loop_in_the_map_doesnt_keep_it_searching_forever(self):
+    def test_a_circle_in_the_map_doesnt_keep_it_searching_forever(self):
         self.assertIsNone(find_route(LOOP, "Harbor", "Stadium"))
