@@ -87,12 +87,18 @@ describe('the page of a Path', () => {
     },
   );
 
-  it('is also the one they’re on when they open a page in another tab', async () => {
-    open();
-    const link = screen.getByRole('link', { name: 'Reproducing a bug' });
-    await userEvent.pointer({ keys: '[MouseMiddle]', target: link });
-    expect(loadCurrentPath(store)).toBe('on-call');
-  });
+  it.each([
+    ['middle button', '[MouseMiddle]'],
+    ['menu of the right one', '[MouseRight]'],
+  ])(
+    'is also the one they’re on when they open a page in another tab with the %s',
+    async (_, keys) => {
+      open();
+      const link = screen.getByRole('link', { name: 'Reproducing a bug' });
+      await userEvent.pointer({ keys, target: link });
+      expect(loadCurrentPath(store)).toBe('on-call');
+    },
+  );
 
   it('notices what was finished in another tab, and before coming back to the page', () => {
     open();

@@ -4,6 +4,7 @@ import type { ClearableStore } from '../storage/store.ts';
 import { PageList } from '../study-pages/PageList.tsx';
 import type { StudyPage } from '../study-pages/studyPages.ts';
 import { useDoneIds } from '../study-pages/useDoneIds.ts';
+import { whenFollowed } from '../study-pages/whenFollowed.ts';
 import { saveCurrentPath } from './currentPath.ts';
 import { howFar, progressOn } from './pathProgress.ts';
 import type { Path } from './paths.ts';
@@ -29,7 +30,7 @@ export function PathScreen({ path, store }: { path: Path; store: ClearableStore 
       <p className="path__size">{howFar(progress)}</p>
       <p className="path__next">
         {next ? (
-          <a className="button" href={next.href} onClick={follow} onAuxClick={follow}>
+          <a className="button" href={next.href} {...whenFollowed(follow)}>
             {doneCount > 0 ? 'Continue' : 'Start'} with {next.title}&nbsp;→
           </a>
         ) : (

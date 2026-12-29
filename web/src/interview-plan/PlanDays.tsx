@@ -6,6 +6,7 @@ import type { Finished } from '../study-pages/finished.ts';
 import { currentDay, gapsFor, planFor, practiceLeft, questionsToRepeat } from './plan.ts';
 import { minutesOfDay, minutesPerQuestion, type StudyDay, type Task } from './planDays.ts';
 import { PageList, type PageRow } from '../study-pages/PageList.tsx';
+import { whenFollowed } from '../study-pages/whenFollowed.ts';
 import type { PlanPage } from './planPages.ts';
 
 interface PlanDaysProps {
@@ -193,7 +194,7 @@ function ReviewDay({ number, questions, marks, practice, isOpen, onFollow }: Rev
           <ul className="plan-questions">
             {practice.map(({ id, title, href }) => (
               <li key={id}>
-                <a href={href} onClick={onFollow} onAuxClick={onFollow}>
+                <a href={href} {...whenFollowed(onFollow)}>
                   {title}
                 </a>
               </li>

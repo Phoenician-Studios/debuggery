@@ -1,4 +1,5 @@
 import type { StudyPage } from './studyPages.ts';
+import { whenFollowed } from './whenFollowed.ts';
 import './page-list.css';
 
 export interface PageRow {
@@ -23,7 +24,7 @@ export function PageList({ rows, onFollow }: PageListProps) {
       {rows.map(({ page, action = page.action, time, isDone }) => (
         <li key={page.id} data-done={isDone}>
           <span className="page-list__action">{action}</span>
-          <a href={page.href} onClick={onFollow} onAuxClick={onFollow}>
+          <a href={page.href} {...whenFollowed(onFollow)}>
             {page.title}
           </a>
           <span className="page-list__note">{isDone ? 'Done' : time}</span>
