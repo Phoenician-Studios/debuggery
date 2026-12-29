@@ -1,4 +1,4 @@
-> **Generics** let a class or method work with many types while the compiler still checks each use. The type is left open as a **type parameter**, such as the `E` in `List<E>`, and whoever uses it fills it in.
+> **Generics** are a language feature that lets a class or method work with many types while the compiler still checks each use. The type is left open as a **type parameter**, such as the `E` in `List<E>`, and whoever uses it fills it in.
 
 Before generics, a list in Java held plain objects. You could put anything into it, and you had to cast whatever you took out. If somebody had added the wrong thing, you found out when the program ran, often far from the line that added it. With `List<String>`, that line doesn't compile.
 

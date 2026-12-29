@@ -1,4 +1,4 @@
-> **Garbage collection** is how Java frees memory: it removes objects that the running program can no longer reach. A **memory leak** is an object the program is finished with that can still be reached, so it's never removed.
+> **Garbage collection** is the automatic process that frees memory in Java: it removes objects that the running program can no longer reach. A **memory leak** is an object the program is finished with that can still be reached, so it's never removed.
 
 Because Java frees memory by itself, it's tempting to believe that it can't leak. It can, and a leak can take days to show. The service runs fine after each release, needs a restart every few days, and finally stops with an `OutOfMemoryError` in a place that has nothing to do with the cause.
 

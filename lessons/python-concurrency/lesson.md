@@ -1,4 +1,4 @@
-> **Concurrency** is having several tasks in progress during the same period. Python has three usual ways to do it: **threads** share the memory of one process, **processes** each have their own, and **asyncio** runs many tasks on a single thread.
+> **Concurrency** is the ability of a program to have several tasks in progress during the same period. Python has three common ways to do it: **threads** share the memory of one process, **processes** each have their own, and **asyncio** runs many tasks on a single thread.
 
 Choosing the wrong one costs you the whole benefit. Threads don't make a calculation faster in standard Python, and a single blocking call can stop an asyncio server for everyone.
 
