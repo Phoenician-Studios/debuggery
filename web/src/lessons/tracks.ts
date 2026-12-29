@@ -453,7 +453,7 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       {
         id: 'two-people-at-once',
         name: 'Two people at once',
-        goal: 'Say what goes wrong when two people change the same row, and prevent it.',
+        goal: 'Say what goes wrong when two people change the same row, prevent it, and change a table that is in use.',
         depth: 'deep',
       },
     ],

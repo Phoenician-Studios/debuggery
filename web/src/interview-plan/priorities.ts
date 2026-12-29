@@ -266,6 +266,7 @@ const backend: readonly Priority[] = [
   { item: 'lesson:db-from-code' },
   { item: 'lesson:db-transactions-from-code' },
   { item: 'lesson:db-orms' },
+  { item: 'lesson:db-migrations', only: ['java', 'typescript'] },
   { item: 'level:token-in-the-log' },
   { item: 'topic:binary-search' },
   { item: 'problem:next-departure' },
@@ -319,6 +320,7 @@ const backend: readonly Priority[] = [
   { item: 'problem:upload-a-few', only: ['typescript'] },
   { item: 'problem:busiest-stretch' },
   { item: 'topic:dynamic-programming' },
+  { item: 'lesson:db-migrations', only: ['python'] },
   { item: 'problem:fewest-vouchers' },
 ];
 
@@ -478,6 +480,7 @@ const fullStack: readonly Priority[] = [
   { item: 'lesson:generics', only: ['typescript'] },
   { item: 'level:shared-default-settings' },
   { item: 'problem:unsaved-changes' },
+  { item: 'lesson:db-migrations' },
   { item: 'problem:stop-listening' },
   { item: 'lesson:system-two-systems' },
   { item: 'lab:order-confirmations' },

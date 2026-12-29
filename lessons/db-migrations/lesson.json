@@ -1,0 +1,26 @@
+{
+  "id": "db-migrations",
+  "track": "databases",
+  "order": 23,
+  "stage": "two-people-at-once",
+  "buildsOn": ["db-tables", "db-transactions"],
+  "title": "Schema migrations",
+  "summary": "Changing a table while the application is using it.",
+  "terms": [
+    "schema migration",
+    "database migration",
+    "alter table",
+    "expand and contract",
+    "parallel change",
+    "backfill",
+    "zero-downtime migration",
+    "lock timeout",
+    "create index concurrently",
+    "not valid",
+    "Flyway",
+    "Liquibase",
+    "Alembic"
+  ],
+  "minutes": 9,
+  "concepts": ["locks", "persistence"]
+}
