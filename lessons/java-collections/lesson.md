@@ -155,6 +155,6 @@ Answer out loud before you open the points: **what happens inside a `HashMap` wh
 - `equals` finds the right key among the entries in that bucket.
 - That's O(1) on average. Collisions make it slower, and a crowded bucket becomes a tree, so the worst case is O(log n) for keys that are `Comparable`.
 - The map grows at its load factor, to keep the buckets short.
-- Keys need `equals` and `hashCode` that agree, and mustn't change while they're in the map.
+- Keys need `equals` and `hashCode` that agree, and must not change while they're in the map.
 
 </details>
