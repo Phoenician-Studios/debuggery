@@ -74,3 +74,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0070](0070-problems-in-sql-run-on-postgresql.md)             | A Problem can be in SQL, on PostgreSQL in the player's browser                   | Accepted                                         |
 | [0071](0071-values-sit-beside-the-code.md)                    | Values from the run sit beside the code                                          | Accepted                                         |
 | [0073](0073-lessons-can-query-postgresql-from-code.md)        | Lessons can query PostgreSQL from code in every language                         | Accepted                                         |
+| [0072](0072-folders-import-each-other-one-way.md)             | Folders import each other one way, and lint checks it                            | Accepted                                         |
