@@ -8,7 +8,7 @@ interface Purchase extends Basket {
   provider: Behavior[];
 }
 
-const answers = (answersAfterMs: number): Behavior => ({ answersAfterMs });
+const respondsAfter = (respondsAfterMs: number): Behavior => ({ respondsAfterMs });
 
 const purchases: Purchase[] = [
   {
@@ -16,14 +16,14 @@ const purchases: Purchase[] = [
     customer: 'Ines',
     item: 'Boston fern',
     totalCents: 2400,
-    provider: [answers(310)],
+    provider: [respondsAfter(310)],
   },
   {
     secondsAfterStart: 95,
     customer: 'Tomas',
     item: 'Snake plant',
     totalCents: 3100,
-    provider: [answers(420)],
+    provider: [respondsAfter(420)],
   },
   {
     secondsAfterStart: 171,
@@ -37,77 +37,77 @@ const purchases: Purchase[] = [
     customer: 'Adaeze',
     item: 'Terracotta pot',
     totalCents: 1250,
-    provider: [answers(380)],
+    provider: [respondsAfter(380)],
   },
   {
     secondsAfterStart: 260,
     customer: 'Jonah',
     item: 'Peace lily',
     totalCents: 1900,
-    provider: [{ loses: 'request' }, answers(450)],
+    provider: [{ loses: 'request' }, respondsAfter(450)],
   },
   {
     secondsAfterStart: 402,
     customer: 'Mei',
     item: 'Monstera',
     totalCents: 4600,
-    provider: [answers(1720)],
+    provider: [respondsAfter(1720)],
   },
   {
     secondsAfterStart: 451,
     customer: 'Priya',
     item: 'Fiddle-leaf fig',
     totalCents: 6200,
-    provider: [answers(2640), answers(790)],
+    provider: [respondsAfter(2640), respondsAfter(790)],
   },
   {
     secondsAfterStart: 498,
     customer: 'Oskar',
     item: 'Watering can',
     totalCents: 2800,
-    provider: [answers(1890)],
+    provider: [respondsAfter(1890)],
   },
   {
     secondsAfterStart: 533,
     customer: 'Lucia',
     item: 'Olive tree',
     totalCents: 8900,
-    provider: [answers(3120), answers(1480)],
+    provider: [respondsAfter(3120), respondsAfter(1480)],
   },
   {
     secondsAfterStart: 590,
     customer: 'Sam',
     item: 'Seed tray',
     totalCents: 900,
-    provider: [answers(1130)],
+    provider: [respondsAfter(1130)],
   },
   {
     secondsAfterStart: 655,
     customer: 'Sam',
     item: 'Seed tray',
     totalCents: 900,
-    provider: [answers(980)],
+    provider: [respondsAfter(980)],
   },
   {
     secondsAfterStart: 702,
     customer: 'Femi',
     item: 'Bird of paradise',
     totalCents: 7400,
-    provider: [answers(2210), answers(1650)],
+    provider: [respondsAfter(2210), respondsAfter(1650)],
   },
   {
     secondsAfterStart: 811,
     customer: 'Hana',
     item: 'Aloe vera',
     totalCents: 1500,
-    provider: [answers(640)],
+    provider: [respondsAfter(640)],
   },
   {
     secondsAfterStart: 905,
     customer: 'Noor',
     item: 'String of pearls',
     totalCents: 2100,
-    provider: [answers(370)],
+    provider: [respondsAfter(370)],
   },
 ];
 

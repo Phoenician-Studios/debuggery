@@ -1,6 +1,6 @@
 {
   "id": "members-only-pool",
-  "title": "Nobody can book a lane since two o'clock",
+  "title": "The site says members only, but that switch is off",
   "language": "javascript",
   "stack": "Node, JavaScript",
   "difficulty": "easy",
@@ -13,7 +13,7 @@
     "message": "People keep calling because they can't book a lane. The website tells them it's members only. That's a switch we have for swim meets, and the last one was on November 28. It worked fine that day, and it's been off ever since. This morning everyone could still book. Can you see what's going on?"
   },
   "guide": {
-    "logs": "What the booking site wrote down today, oldest first. Every try to book is a request with a number, such as R-801, and member says whether that person has a membership card.",
+    "logs": "What the booking site wrote down today, oldest first. Every attempt to book is a request with a number, such as R-801, and member says whether that person has a membership card.",
     "filterExample": "refused, or server",
     "database": "The bookings that were saved today."
   },
@@ -31,12 +31,12 @@
     {
       "file": "src/members.js",
       "line": "return this.cardNumbers.has(cardNumber);",
-      "reply": "This was changed today as well, but it went live at 11:30, and people without a card could still book until two. It answers correctly: they aren't members. Who decides that they have to be?"
+      "reply": "This was changed today as well, but it went live at 11:30, and people without a card could still book until two. What it returns is correct: they aren't members. Who decides that they have to be?"
     },
     {
       "file": "src/settings.js",
       "line": "return parseEnv(readFileSync(file, 'utf8'));",
-      "reply": "This reads the file as it should. It's worth knowing what comes out, though: every setting is a piece of text, also the ones that look like a number or like true and false."
+      "reply": "This reads the file as it should. It's worth knowing what comes out, though: every setting is a string, even the ones that look like a number or like true and false."
     }
   ],
   "deploys": [
@@ -62,7 +62,7 @@
   "hints": [
     "Find the first refused booking in the logs. What happened just before it?",
     "Open deploy 62. It adds one line to the settings. Then find where src/bookingDesk.js uses that setting.",
-    "Settings are text. In JavaScript, conditions with && or if treat every text as true, unless it's empty. What does that make of the text \"false\"?"
+    "Every setting is a string. In JavaScript, && and if treat every string as true unless it's empty. What does that make of the string \"false\"?"
   ],
   "fixes": [
     {
@@ -70,7 +70,7 @@
       "summary": "Accept only true or false at startup, and treat a missing setting as off.",
       "snippet": "const value = settings[name] ?? 'false';\nif (value !== 'true' && value !== 'false') {\n  throw new Error(`${name} has to be true or false`);\n}\nreturn value === 'true';",
       "correct": true,
-      "result": "The text becomes a real true or false in one place, and the rest of the code can trust it. If somebody types \"no\" or \"flase\", the server says so when it starts, not when a customer calls."
+      "result": "The string becomes a boolean in one place, and the rest of the code can trust it. If somebody types \"no\" or \"flase\", the server says so when it starts, not when a customer calls."
     },
     {
       "id": "remove-the-line",
@@ -81,17 +81,17 @@
     },
     {
       "id": "anything-but-false",
-      "summary": "Turn members only on for anything except the text false.",
+      "summary": "Turn members only on for anything except the string \"false\".",
       "snippet": "const isTurnedAway =\n  this.settings.MEMBERS_ONLY !== 'false' && !isMember;",
       "correct": false,
-      "result": "It would work today. But a missing setting isn't the text \"false\" either, so the site would refuse everyone without a card on any server where the setting is missing. That's how it was here until two o'clock."
+      "result": "It would work today. But a missing setting isn't the string \"false\" either, so the site would refuse everyone without a card on any server where the setting is missing. That's how it was here until two o'clock."
     },
     {
       "id": "make-it-a-boolean",
-      "summary": "Turn the setting into a real true or false with Boolean().",
+      "summary": "Convert the setting to a boolean with Boolean().",
       "snippet": "const isTurnedAway =\n  Boolean(this.settings.MEMBERS_ONLY) && !isMember;",
       "correct": false,
-      "result": "Boolean() follows the same rule as &&: any text that isn't empty becomes true. Boolean(\"false\") is true, so nothing would change."
+      "result": "Boolean() follows the same rule as &&: any string that isn't empty becomes true. Boolean(\"false\") is true, so nothing would change."
     }
   ],
   "preventions": [
@@ -120,9 +120,9 @@
       "tradeoff": "It costs nothing and it would have worked today. But everyone has to remember it, and writing false is what anyone would try first."
     }
   ],
-  "impact": "Five people without a card were turned away in less than an hour. Members didn't notice anything.",
-  "explanation": "Settings that come from a file are always text. So are environment variables, the settings a program gets from the system that starts it. The code uses this one in a condition, MEMBERS_ONLY && !isMember, and there JavaScript has to decide whether the text counts as true or false. A value that counts as true in a condition is called truthy. Every text is truthy, except an empty one, so \"false\" is too. Turning a value into another type like this, without being asked, is called type coercion.\n\nUntil two o'clock the setting was missing. Then its value is undefined, which counts as false, and everyone could book. At the swim meet it was \"true\", and that worked as well. The first time anyone wrote \"false\" was today.",
-  "bestPractice": "Turn settings into the kind of value you need in one place, when the program starts, and stop with a clear message if one makes no sense. Stopping early like that is called failing fast.\n\nA setting that turns a part of the site on or off is called a feature flag. Test both sides of it, and also what happens when it's missing.",
+  "impact": "Five bookings without a card were refused in less than an hour. Members didn't notice anything.",
+  "explanation": "Settings that come from a file are always strings, JavaScript's type for text. So are environment variables, the settings that a program gets from the system that starts it. The code uses this one in a condition, MEMBERS_ONLY && !isMember, and there JavaScript has to decide whether the string counts as true or false. A value that counts as true in a condition is called truthy. Every string is truthy except the empty one, so \"false\" is too. Converting a value to another type like this, without being asked, is called type coercion.\n\nUntil two o'clock the setting was missing. A missing setting is undefined. That value is falsy, which means that it counts as false in a condition, so everyone could book. At the swim meet it was \"true\", and that worked as well. The first time anyone wrote \"false\" was today.",
+  "bestPractice": "Convert settings to the type you need in one place, when the program starts, and stop with a clear message if one makes no sense. Stopping early like that is called failing fast.\n\nA setting that turns a part of the site on or off is called a feature flag. Test it both on and off, and also what happens when it's missing.",
   "timeline": [
     {
       "at": "2026-12-08T11:30:05Z",
@@ -134,7 +134,7 @@
     },
     {
       "at": "2026-12-08T14:06:12Z",
-      "text": "R-805 is the first person without a card to be refused."
+      "text": "The first booking without a card is refused. It's R-805."
     },
     {
       "at": "2026-12-08T15:00:00Z",

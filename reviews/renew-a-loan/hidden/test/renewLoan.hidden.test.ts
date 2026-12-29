@@ -29,7 +29,7 @@ test('a loan that is due in five days gets 14 days on top of those five', () => 
   assert.equal(store.find('loan-1')?.dueOn, '2026-03-29');
 });
 
-test('the answer about a waiting list has no names and no phone numbers', () => {
+test('the response about a waiting list has no names and no phone numbers', () => {
   const answer = JSON.stringify(lend({ isWanted: true }).renew());
   assert.match(answer, /others-waiting/);
   assert.doesNotMatch(answer, /Ines|555-0142/);
@@ -53,7 +53,7 @@ test('a due date made up by the page changes nothing', () => {
   assert.equal(store.find('loan-1')?.dueOn, today);
 });
 
-test("somebody else's loan and a loan that doesn't exist get the same answer", () => {
+test("somebody else's loan and a loan that doesn't exist get the same response", () => {
   const { renew } = lend();
   assert.deepEqual(renew({ memberId: 'leo' }), renew({ loanId: 'loan-9' }));
 });

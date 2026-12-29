@@ -118,7 +118,7 @@
       "id": "years-of-data-test",
       "summary": "Add a test with a year and a half of sessions that checks how many blocks the Today page reads.",
       "worth": "best",
-      "tradeoff": "The tests only ever had a handful of sessions, and with those every query is quick. Counting blocks gives the same answer on every computer, which timing doesn't. It takes some work to make the data, but any other page can use it too."
+      "tradeoff": "The tests only ever had a handful of sessions, and with those every query is quick. Counting blocks gives the same number on every computer, which timing doesn't. It takes some work to make the data, but any other page can use it too."
     },
     {
       "id": "slow-query-alert",
@@ -141,7 +141,7 @@
   ],
   "impact": "At four of the five sites the Today page took between 1.4 and 1.9 seconds, every time it loaded. At Elm Road that's 47 times as long as in June 2023.",
   "explanation": "The index is a composite index: it's sorted by site, and by start time within each site. But the Today page didn't compare the start time itself. It turned it into a date first, with a cast (started_at::date), and the index doesn't hold that date. PostgreSQL could use the index to find the site, but not the day.\n\nSo it read every session Elm Road ever had, 85,880 of them, to show 20. The plan says so in two lines. An index condition (Index Cond) decides which part of the index is read, and so which rows are fetched from the table. A filter (Filter) is checked on each row after it has been fetched, and throws away the ones that don't match.\n\nThat's why the page got slower as the history grew, and why the busiest site was quick: Airport has only been open for five weeks. No deploy did this. The query was written this way from the start, and with a few weeks of data nobody could tell.",
-  "bestPractice": "Compare the column itself with a start and an end, and leave out the end: at or after today, and before tomorrow. A condition that can use an index this way is called sargable, short for \"search argument able\". Putting the column inside a cast or a function usually takes that away.\n\nIf you really have to search by a calculated value, you can put an index on the expression. Here that would be (site_id, (started_at::date)). It works because the column is a timestamp. For a timestamptz PostgreSQL refuses, because the date depends on the time zone.\n\nTo check a query, run it with explain (analyze, buffers) on as much data as the real table has, and look for a large number after Rows Removed by Filter.",
+  "bestPractice": "Compare the column itself with a start and an end, and exclude the end: at or after the start of today, and before the start of tomorrow. A range like that is called half-open. A condition that can use an index this way is called sargable, short for \"search argument able\". Putting the column inside a cast or a function usually takes that away.\n\nIf you really have to search by a calculated value, you can put an index on the expression. Here that would be (site_id, (started_at::date)). It works because the column is a timestamp. For a timestamptz PostgreSQL refuses, because the date depends on the time zone.\n\nTo check a query, run it with explain (analyze, buffers) on as much data as the real table has, and look for a large number after Rows Removed by Filter.",
   "timeline": [
     {
       "at": "2023-01-09T00:00:00Z",
@@ -319,7 +319,7 @@
         "/** The tax office can ask about any session this far back. */",
         "export const keepYears = 10;",
         "",
-        "/** Deletes the sessions nobody has to keep any more. Runs every night. */",
+        "/** Deletes the sessions nobody has to keep anymore. Runs every night. */",
         "export async function cleanUp(db: Database, log: Log, today: string): Promise<void> {",
         "  const deleted = await db.query(",
         "    `delete from charging_sessions",
@@ -485,7 +485,7 @@
       "message": "page shown",
       "fields": {
         "page": "Today",
-        "site": "Harbour",
+        "site": "Harbor",
         "cars": 37,
         "ms": 1737
       }
@@ -559,7 +559,7 @@
         ],
         [
           3,
-          "Harbour",
+          "Harbor",
           "2024-06-03",
           101237
         ],
@@ -684,7 +684,7 @@
             "+/** The tax office can ask about any session this far back. */",
             "+export const keepYears = 10;",
             " ",
-            " /** Deletes the sessions nobody has to keep any more. Runs every night. */",
+            " /** Deletes the sessions nobody has to keep anymore. Runs every night. */",
             " export async function cleanUp(db: Database, log: Log, today: string): Promise<void> {"
           ]
         }

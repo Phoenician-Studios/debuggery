@@ -46,7 +46,7 @@
     {
       "file": "src/coupons.js",
       "line": 7,
-      "reply": "This is the right way to ask. But the same coupon gets a different answer each time, so something changes between two calls. What is it?"
+      "reply": "This is the right way to ask. But the same coupon gets a different result each time, so something changes between two calls. What is it?"
     }
   ],
   "probes": [
@@ -107,7 +107,7 @@
   "bestPractice": "Use the g flag only when you want every match in one string, with matchAll or replaceAll. A pattern kept in a module-level constant is shared state, and with g or y it carries lastIndex from one call to the next. To check whether a whole string matches, use ^ and $ with no g flag.",
   "pattern": {
     "name": "Stateful regular expression",
-    "definition": "A pattern with the g or y flag remembers where its last match ended, so the same call can give different answers."
+    "definition": "A pattern with the g or y flag remembers where its last match ended, so the same call can give different results."
   },
   "project": {
     "files": {

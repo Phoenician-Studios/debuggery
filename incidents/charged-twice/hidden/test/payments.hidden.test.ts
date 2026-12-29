@@ -14,13 +14,13 @@ async function buyOrchid(...behaviors: Behavior[]) {
   return shop;
 }
 
-test("a slow answer doesn't lead to a second charge", async () => {
-  const { provider } = await buyOrchid({ answersAfterMs: 2_700 }, { answersAfterMs: 600 });
+test("a slow response doesn't lead to a second charge", async () => {
+  const { provider } = await buyOrchid({ respondsAfterMs: 2_700 }, { respondsAfterMs: 600 });
   assert.equal(provider.charges.length, 1);
 });
 
-test("when the answer gets lost, the customer isn't charged again", async () => {
-  const { provider, orders } = await buyOrchid({ loses: 'answer' });
+test("when the response gets lost, the customer isn't charged again", async () => {
+  const { provider, orders } = await buyOrchid({ loses: 'response' });
   assert.equal(provider.charges.length, 1);
   assert.equal(orders.get('F-2040').status, 'paid');
 });

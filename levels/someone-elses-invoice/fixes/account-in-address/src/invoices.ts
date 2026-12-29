@@ -19,7 +19,7 @@ export interface Request {
   query: Record<string, string | undefined>;
 }
 
-export type Answer = { status: 200; invoice: Invoice } | { status: 401 | 404 };
+export type Response = { status: 200; invoice: Invoice } | { status: 401 | 404 };
 
 /** GET /invoices: everything sent to the company you work for. */
 export function listInvoices(session: Session, invoices: Invoice[]): Invoice[] {
@@ -30,7 +30,7 @@ export function listInvoices(session: Session, invoices: Invoice[]): Invoice[] {
  * GET /invoices/:number: one of the invoices from that list. Every colleague can open it.
  * Any other number gets a 404, so nobody can find out which ones exist.
  */
-export function showInvoice(request: Request, invoices: Invoice[]): Answer {
+export function showInvoice(request: Request, invoices: Invoice[]): Response {
   const { session, params, query } = request;
   if (!session) return { status: 401 };
 

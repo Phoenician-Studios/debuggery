@@ -15,7 +15,7 @@ export class Catalog {
     return this.styles.find((style) => style.id === id);
   }
 
-  /** Every style from A to Z, for the catalogue page. */
+  /** Every style from A to Z, for the catalog page. */
   list(): Style[] {
     return this.styles.sort((a, b) => a.name.localeCompare(b.name));
   }

@@ -31,7 +31,7 @@ public class KitchenService {
     db.sql("update dishes set price_cents = ? where id = ?").params(priceCents, dishId).update();
   }
 
-  /** Counts one portion less when a dish is ordered. Says no if there's none left. */
+  /** Counts one portion less when a dish is ordered. Returns false if there's none left. */
   @CacheEvict(cacheNames = MenuService.CACHE, allEntries = true)
   public boolean takePortion(int dishId) {
     return db.sql("update dishes set portions = portions - 1 where id = ? and portions > 0")

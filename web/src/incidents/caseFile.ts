@@ -44,8 +44,7 @@ export function loadCaseFile(store: KeyValueStore, incident: IncidentRecording):
   const saved = savedSchema.safeParse(loadAll(store)[incident.id]);
   if (!saved.success) return emptyCaseFile;
   const { fingerprint, actions, notes } = saved.data;
-  const current = recoloredFingerprints.get(fingerprint) ?? fingerprint;
-  if (current !== fingerprintOf(incident)) return emptyCaseFile;
+  if (fingerprint !== fingerprintOf(incident)) return emptyCaseFile;
   return { actions, notes };
 }
 
@@ -66,23 +65,6 @@ export function startedIncidentIds(store: KeyValueStore): string[] {
     return saved.success && hasStarted(saved.data) ? [id] : [];
   });
 }
-
-/**
- * Fingerprints used to count the colors too. These are the ones that debuggery.io saved, each with
- * what it is without the colors. A line stops matching once its incident changes. DEB-339 removes
- * them all, from 2027-01-26.
- */
-const recoloredFingerprints: ReadonlyMap<number, number> = new Map([
-  [2975143337, 2093795396], // charged-twice
-  [2529080300, 2405943008], // empty-gift-card
-  [1906245293, 4270785720], // frozen-bookings
-  [1386135691, 2416161758], // full-shelves
-  [230174692, 2530127172], // left-the-team
-  [3417434760, 3570703037], // members-only-pool
-  [2785191824, 788702824], // missing-boxes
-  [1320709674, 3002708290], // slow-today
-  [3687533836, 1307385214], // vanishing-names
-]);
 
 const fingerprints = new WeakMap<IncidentRecording, number>();
 

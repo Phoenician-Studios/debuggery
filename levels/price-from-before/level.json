@@ -53,7 +53,7 @@
       "correct": false
     }
   ],
-  "explanation": "useState uses its argument once, when the component first appears. When the desk opens another repair, React finds a PriceForm in the same place as before, so it keeps that component and its state and only passes new props. The title and the work come from the props and change. The price is a copy in the state, and stays at 140. When every repair had its own page, each one started a new form, so nobody noticed. With the repair's id as key, React treats each repair's form as a different component and starts it with that repair's price. A function in useState also runs only the first time. An effect on repair.price misses two repairs with the same price: what was typed for one stays in the box for the next.",
+  "explanation": "useState reads its argument only on the initial render, when the component mounts. When the desk opens another repair, React finds a PriceForm in the same place as before, so it keeps that component and its state and only passes new props. The title and the work come from the props and change. The price is a copy in the state, and stays at 140. When every repair had its own page, each one started a new form, so nobody noticed. With the repair's id as key, React treats each repair's form as a different component and starts it with that repair's price. An initializer function passed to useState also runs only on the initial render. An effect on repair.price misses two repairs with the same price: what was typed for one stays in the box for the next.",
   "pattern": {
     "name": "Mirroring props in state",
     "definition": "Copying a prop into state, where the copy no longer follows the prop."

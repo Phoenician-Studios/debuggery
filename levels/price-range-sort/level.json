@@ -37,10 +37,10 @@
       "correct": false
     }
   ],
-  "explanation": "With no arguments, sort turns every item into a string and puts them in dictionary order. As text, \"2500\" comes before \"450\" because 2 comes before 4, so the sorted list is 150, 2500, 450, 999, and 999 ends up last, looking like the highest price. The list recorded after sorting shows that order. Categories where every price has the same number of digits happen to sort correctly, which is why only some pages are wrong. Converting to numbers first doesn't help, because sort turns them back into strings. toSorted uses the same default.",
+  "explanation": "Without a compare function, sort converts every item to a string and orders the strings by their UTF-16 code units. For digits, that's the order of a dictionary. As text, \"2500\" comes before \"450\" because 2 comes before 4, so the sorted list is 150, 2500, 450, 999, and 999 ends up last, looking like the highest price. The list recorded after sorting shows that order. Categories where every price has the same number of digits happen to sort correctly, which is why only some pages are wrong. Converting to numbers first doesn't help, because sort turns them back into strings. toSorted uses the same default.",
   "pattern": {
     "name": "Lexicographic order",
-    "definition": "Comparing values as text, character by character, the way words are ordered in a dictionary. It puts 10 before 9."
+    "definition": "The order of words in a dictionary: two values are compared character by character, and the first difference decides. As text, 10 comes before 9."
   },
-  "bestPractice": "Give sort a compare function whenever the items aren't strings: (a, b) => a - b for numbers, a.localeCompare(b) for text. For a lowest and highest value, Math.min(...prices) and Math.max(...prices) skip the sort."
+  "bestPractice": "Give sort a compare function: (a, b) => a - b for numbers, and (a, b) => a.localeCompare(b) for text that people read, because the default order puts \"Zebra\" before \"apple\". For a lowest and highest value, Math.min(...prices) and Math.max(...prices) skip the sort."
 }

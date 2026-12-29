@@ -30,7 +30,7 @@ test('a payment is tried again when the request gets lost', async () => {
   assert.equal(provider.charges.length, 1);
 });
 
-test('an order waits for someone to look when no try gets an answer', async () => {
+test('an order waits for someone to look when no try gets a response', async () => {
   const { checkout, orders, clock, provider } = openTestShop();
   provider.plan('Ines', { loses: 'request' }, { loses: 'request' }, { loses: 'request' });
   void checkout.pay(fern);

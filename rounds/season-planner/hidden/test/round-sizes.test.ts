@@ -10,7 +10,7 @@ function fleeceWithCharcoal(): Style {
     season: 'AW27',
     status: 'approved',
     bom: [{ materialId: 'MAT-POLAR-300', quantity: 2, unitCostCents: 1000 }],
-    colourways: [
+    colorways: [
       { code: 'MOSS', name: 'Moss', status: 'active', sizeRun: { S: 4, M: 6 } },
       { code: 'CHAR', name: 'Charcoal', status: 'active', sizeRun: {} },
     ],
@@ -25,10 +25,10 @@ test('a single size still totals correctly', () => {
   assert.equal(totalUnits({ ONE: 7 }), 7);
 });
 
-test('the buy summary loads with a colourway that has no sizes yet', () => {
+test('the buy summary loads with a colorway that has no sizes yet', () => {
   const summary = buySummary([fleeceWithCharcoal()]);
   assert.deepEqual(
-    summary.lines.map((line) => [line.colourway, line.units]),
+    summary.lines.map((line) => [line.colorway, line.units]),
     [
       ['MOSS', 10],
       ['CHAR', 0],

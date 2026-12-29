@@ -27,7 +27,7 @@
     {
       "file": "src/main/java/com/example/tennis/BookingDesk.java",
       "line": "return bookings.stream().filter(booking -> booking.id() == bookingId).findFirst().orElseThrow();",
-      "reply": "Both ids are of type long here, a plain number, so this comparison is fine. Is that true for every comparison in this class?"
+      "reply": "Both ids have the primitive type long here, so == compares their values. Is that true for every comparison in this class?"
     }
   ],
   "fixes": [
@@ -56,10 +56,10 @@
       "correct": false
     }
   ],
-  "explanation": "memberId is a Long with a capital L, which is an object that holds a number. Between two objects, == asks whether they are the same object, not whether they hold the same number. The recorded values are 1042 and 1042, and isTheirs is still false.\n\nIt worked in the office because Java keeps one shared object for each number from -128 to 127. Numbers 12 and 97 are in that range, so both sides were the same object. From 128 on, each conversion usually makes a new one.\n\nLong.valueOf does the same conversion again, so it changes nothing. Two texts are objects as well, and == compares them the same way. Without the check, the member can cancel her booking, and so can anyone who sends its number to the server.",
+  "explanation": "memberId is a Long with a capital L, which is an object that holds a number. Between two objects, == asks whether they are the same object, not whether they hold the same number. The recorded values are 1042 and 1042, and isTheirs is still false.\n\nIt worked in the office because Java keeps one shared object for each number from -128 to 127. Numbers 12 and 97 are in that range, so both sides were the same object. From 128 on, each conversion usually makes a new one.\n\nLong.valueOf does the same conversion again, so it changes nothing. Strings are objects as well, and == compares them the same way. Without the check, the member can cancel her booking, and so can anyone who sends its number to the server.",
   "pattern": {
     "name": "Comparison of object references instead of object contents",
-    "definition": "The code asks whether two variables lead to the same object, when it should ask whether the two objects hold the same value."
+    "definition": "The code asks whether two variables lead to the same object, when it should ask whether the two objects hold the same value. It's CWE-595 in the Common Weakness Enumeration."
   },
   "bestPractice": "Compare objects with equals(), and keep == for primitives such as long and int, and for enums. If either side can be null, use Objects.equals(a, b).\n\nWhere a number is always there, declare it as long and not as Long. Then == compares the values, and nobody has to think about it. Test with realistic numbers too: small ones hide this bug."
 }

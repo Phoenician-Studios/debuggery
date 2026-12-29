@@ -24,7 +24,7 @@
   },
   "hints": [
     "Start with Oolong. Take its orders off Monday's count and compare that with boxes_now. How many boxes are missing, and is there an order for exactly that many?",
-    "Follow that order through the logs. Then follow T-508, which came in the same moment and was given out twice as well. Its tea, Sencha, has a right count. How far had the worker got with each of them when it stopped?",
+    "Follow that order through the logs. Then follow T-508, which came in at the same moment and was given out twice as well. Its tea, Sencha, has the right count. How far had the worker gotten with each of them when it stopped?",
     "Open src/worker.ts and go through the steps for one order. Suppose the worker stops while it makes the labels, and a new one starts again from the top. Which step should not happen a second time?"
   ],
   "fixes": [
@@ -172,8 +172,8 @@
     }
   ],
   "impact": "The website counted 88 boxes too few. It called three teas sold out while 38 boxes of them were on the shelf.",
-  "explanation": "For each order the worker lowers the stock, makes the labels and then confirms the message, which is called an acknowledgement. If it stops before that, the queue can't know how far it got, so it gives the message out again. That's a redelivery.\n\nMost queues work this way, and it's called at-least-once delivery: no message is lost, but some arrive twice. The next worker started from the top and lowered the stock a second time. That happened to four orders.\n\nThe orders behind them in line were redelivered too. The worker hadn't started on those, so they were counted once.\n\nIf you noticed the memory, you were right. Deploy 317 keeps every label sheet and never lets go, which is a memory leak. It's a second bug, and it stopped the worker three times on Wednesday. But Tuesday's stop was an ordinary deploy, and the stock was wrong after that one too.",
-  "bestPractice": "With at-least-once delivery, every step has to be safe to run again. A worker like that is called an idempotent consumer. Making the labels already is safe, because a second sheet replaces the first. Taking 16 off a number isn't.\n\nFor a step like that, save the order's number in the same transaction as the change, in a column with a unique constraint, and let the database refuse the second one. If you look first and save later, two workers can both look before either has saved.",
+  "explanation": "For each order the worker lowers the stock, makes the labels and then confirms the message, which is called an acknowledgment. If it stops before that, the queue can't know how far it got, so it gives the message out again. That's a redelivery.\n\nMost queues work this way, and it's called at-least-once delivery: no message is lost, but some arrive twice. The next worker started from the top and lowered the stock a second time. That happened to four orders.\n\nThe orders behind them in line were redelivered too. The worker hadn't started on those, so they were counted once.\n\nIf you noticed the memory, you were right. Deploy 317 keeps every label sheet and never lets go, which is a memory leak. It's a second bug, and it stopped the worker three times on Wednesday. But Tuesday's stop was an ordinary deploy, and the stock was wrong after that one too.",
+  "bestPractice": "With at-least-once delivery, every step has to be safe to run again. A worker like that is called an idempotent consumer. Making the labels is already safe, because a second sheet replaces the first. Taking 16 off a number isn't.\n\nFor a step like that, save the order's number in the same transaction as the change, in a column with a unique constraint, and let the database refuse the second one. If you look first and save later, two workers can both look before either has saved.",
   "timeline": [
     {
       "at": "2026-12-08T07:50:00Z",
