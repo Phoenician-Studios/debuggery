@@ -42,5 +42,5 @@
     "name": "Lexicographic order",
     "definition": "The order of words in a dictionary: two values are compared character by character, and the first difference decides. As text, 10 comes before 9."
   },
-  "bestPractice": "Give sort a compare function: (a, b) => a - b for numbers, and (a, b) => a.localeCompare(b) for text that people read, because the default puts every capital letter before every lowercase one. For a lowest and highest value, Math.min(...prices) and Math.max(...prices) skip the sort."
+  "bestPractice": "Give sort a compare function: (a, b) => a - b for numbers, and (a, b) => a.localeCompare(b) for text that people read, because the default order puts \"Zebra\" before \"apple\". For a lowest and highest value, Math.min(...prices) and Math.max(...prices) skip the sort."
 }
