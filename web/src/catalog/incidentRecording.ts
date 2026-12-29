@@ -85,7 +85,7 @@ export const incidentTextShape = z.object({
   explanation: filledText,
   bestPractice: filledText,
   timeline: z.array(z.object({ at: momentSchema, text: filledText })).check(z.minLength(1)),
-  /** Lessons to read afterwards. */
+  /** Lessons to read afterward. */
   lessons: z.array(slug),
   /** A lab where the player designs the kind of system this happened in. */
   lab: z.optional(slug),

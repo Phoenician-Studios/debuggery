@@ -12,7 +12,7 @@ export interface ProjectExample {
   name: string;
   files: readonly { name: string; code: string }[];
   output: string;
-  /** Whether the lesson changes it afterwards, so it may show how not to do it. */
+  /** Whether the lesson changes it afterward, so it may show how not to do it. */
   isCorrected: boolean;
 }
 

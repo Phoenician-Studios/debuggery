@@ -444,7 +444,7 @@ When it fails:
 
 1. In Cloudflare, open Workers & Pages, then the site's Worker, then Deployments. On the version before the broken one, choose the three dots, then Rollback. Check the two version ids and confirm. The old build is live within seconds.
 2. Load the site. The script name in the page's source should have changed, and `/api/health` should answer.
-3. Revert the change on `main` straight away. Until that merges, the next merge brings the problem back.
+3. Revert the change on `main` right away. Until that merges, the next merge brings the problem back.
 
 To undo the rollback itself, choose Promote version on the newer one.
 
@@ -474,7 +474,7 @@ Two marker comments in `project/` sources are stripped before anyone sees the co
 
 A Level can also list `leads` in `level.json`: wrong lines that a good engineer might suspect, each with a reply. A lead costs less than another wrong line. The reply says what the line does and why it isn't the bug, and never points at the faulty one. `line` is the code on that line, and recording fails if it isn't there exactly once.
 
-Some bugs are on more than one line, such as a sum of decimals and the comparison that trusts it. List the code of those other lines in `acceptedLines`, and picking one counts as finding the bug. For a line in another file, write `{ "file": …, "line": … }`. The marked line is still the one the page shows afterwards.
+Some bugs are on more than one line, such as a sum of decimals and the comparison that trusts it. List the code of those other lines in `acceptedLines`, and picking one counts as finding the bug. For a line in another file, write `{ "file": …, "line": … }`. The marked line is still the one the page shows afterward.
 
 `pnpm levels:record` copies each Level to a temporary folder and runs its real tests (`node --test`, `mvn test` or `python3 -m unittest`). It fails unless the Visible tests fail on the buggy code, the correct Fix option passes the Visible and Hidden tests, and every other Fix option still fails. Then it runs the code once more with the Probes switched on and writes `web/src/levels/recordings/<id>.json`, the only thing the site reads. The map gets each Level's title and topics from the build, and the rest downloads when the Level opens.
 

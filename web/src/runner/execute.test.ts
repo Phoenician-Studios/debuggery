@@ -152,7 +152,7 @@ describe('running a project', () => {
     expect(logs).toEqual(['pouring', 'water ready']);
   });
 
-  it('waits for an interval until it is cleared, and never for a cancelled timer', async () => {
+  it('waits for an interval until it is cleared, and never for a canceled timer', async () => {
     const { logs } = await run(`
       let count = 0;
       const ticking = setInterval((word: string) => {

@@ -9,7 +9,7 @@ import { finishes } from '../waiting.ts';
 /** The latest stable PostgreSQL. CI starts the same one. */
 const wantedVersion = 19;
 
-/** Runs each example in a new database, which is removed afterwards. */
+/** Runs each example in a new database, which is removed afterward. */
 export const checkSql: Checker = async (examples) => {
   const server = await connect(serverUrl);
   try {

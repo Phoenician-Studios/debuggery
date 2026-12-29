@@ -2,13 +2,13 @@ import { hashString, seededRandom } from '../../random.ts';
 import type { Galaxy } from '../galaxies.ts';
 import type { Vec3 } from '../vec3.ts';
 
-/** Numbers stored per particle: position (3), size, colour (3), opacity, twinkle phase. */
+/** Numbers stored per particle: position (3), size, color (3), opacity, twinkle phase. */
 export const floatsPerParticle = 9;
 
 /** Where a spiral's arms begin, as a share of its radius. The gas painted under them agrees. */
 export const innerReach = 0.06;
 
-/** One galaxy's particles, placed around its own centre so the whole thing can turn. */
+/** One galaxy's particles, placed around its own center so the whole thing can turn. */
 export interface GalaxyParticles {
   galaxy: Galaxy;
   stars: Float32Array;
@@ -162,7 +162,7 @@ function pack(particles: readonly Particle[]): Float32Array {
   return packed;
 }
 
-/** Reads a #rrggbb colour as three numbers from 0 to 1. */
+/** Reads a #rrggbb color as three numbers from 0 to 1. */
 export function parseColor(hex: string): Vec3 {
   const value = Number.parseInt(hex.slice(1), 16);
   return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
@@ -172,7 +172,7 @@ function blend(a: Vec3, b: Vec3, t: number): Vec3 {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 }
 
-/** Normally distributed, centred on 0 (Box–Muller). */
+/** Normally distributed, centered on 0 (Box–Muller). */
 function gaussian(random: Random): number {
   return Math.sqrt(-2 * Math.log(1 - random())) * Math.cos(2 * Math.PI * random());
 }

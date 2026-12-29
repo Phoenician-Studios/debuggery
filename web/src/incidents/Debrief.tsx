@@ -34,7 +34,7 @@ interface DebriefProps {
   isNew: boolean;
 }
 
-/** What a team would write down afterwards: what happened, the fix, and what to change. */
+/** What a team would write down afterward: what happened, the fix, and what to change. */
 export function Debrief({ incident, investigation, notes, store, isNew }: DebriefProps) {
   const { moves, preventionId } = investigation;
   const score = currentScore(investigation);
