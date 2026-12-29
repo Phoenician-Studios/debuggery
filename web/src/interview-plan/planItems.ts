@@ -1,5 +1,5 @@
-import { blueprints } from '../blueprints/catalog.ts';
-import { levels } from '../bug-hunt/catalog.ts';
+import { blueprints } from '../catalog/blueprints.ts';
+import { levels } from '../catalog/levels.ts';
 import {
   blueprintHref,
   incidentHref,
@@ -11,14 +11,14 @@ import {
   topicHref,
 } from '../addresses/hrefs.ts';
 import type { Difficulty } from '../difficulty/difficulty.ts';
-import { topics } from '../dsa/catalog.ts';
-import { incidents } from '../incidents/catalog.ts';
-import { questions } from '../interview-practice/catalog.ts';
-import { questionId } from '../interview-practice/question.ts';
-import { interviews } from '../interviews/catalog.ts';
-import { lessons } from '../lessons/catalog.ts';
-import { problems } from '../problems/catalog.ts';
-import { reviews } from '../reviews/catalog.ts';
+import { topics } from '../catalog/topics.ts';
+import { incidents } from '../catalog/incidents.ts';
+import { questions } from '../catalog/questions.ts';
+import { questionId } from '../catalog/practiceQuestion.ts';
+import { interviews } from '../catalog/interviews.ts';
+import { lessons } from '../catalog/lessons.ts';
+import { problems } from '../catalog/problems.ts';
+import { reviews } from '../catalog/reviews.ts';
 import type { PlanItem } from './planDays.ts';
 
 const kinds = {

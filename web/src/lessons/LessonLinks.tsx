@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { browserStore, type KeyValueStore } from '../storage/store.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { lessonHref } from '../addresses/hrefs.ts';
-import { findLesson } from './catalog.ts';
+import { findLesson } from '../catalog/lessons.ts';
 import { loadRead } from './readLessons.ts';
-import { findTrack } from './tracks.ts';
+import { findTrack } from '../subjects/tracks.ts';
 import './lesson-links.css';
 
 interface LessonLinksProps {

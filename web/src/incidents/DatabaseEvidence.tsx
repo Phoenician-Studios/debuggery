@@ -1,10 +1,10 @@
+import type { EvidenceTable } from '../catalog/incidentRecording.ts';
 import { WideTable } from '../evidence/WideTable.tsx';
 import type { Following } from './following.ts';
 import { NamedText } from './NamedText.tsx';
 import { rowMentions } from './names.ts';
 import { PinButton } from './PinButton.tsx';
 import { cellText, rowPin, type PinBoard } from './pins.ts';
-import type { EvidenceTable } from './recording.ts';
 
 interface DatabaseEvidenceProps {
   about: string;

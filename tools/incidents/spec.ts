@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'zod';
 import { acceptedLineSchema, leadSpecSchema } from '../leads.ts';
-import { incidentTextShape } from '../../web/src/incidents/recording.ts';
+import { incidentTextShape } from '../../web/src/catalog/incidentRecording.ts';
 
 const allUnique = (values: readonly string[]) => new Set(values).size === values.length;
 

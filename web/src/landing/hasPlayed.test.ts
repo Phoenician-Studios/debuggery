@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { firstLevelId } from '../bug-hunt/catalog.ts';
+import { firstLevelId } from '../catalog/levels.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { saveChosenSubjects } from '../interview-practice/selfMarks.ts';
 import { markRead } from '../lessons/readLessons.ts';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { lessonsIn } from '../catalog/lessons.ts';
+import { problems } from '../catalog/problems.ts';
 import type { ConceptId } from '../concepts/concepts.ts';
-import { lessonsIn } from '../lessons/catalog.ts';
-import { problems } from './catalog.ts';
 import { describeConcepts, lessonsBefore, lessonsBehind, trackFor } from './ideas.ts';
 
 const tagged = (...concepts: ConceptId[]) => ({ concepts });

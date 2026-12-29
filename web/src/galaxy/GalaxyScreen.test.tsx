@@ -7,7 +7,7 @@ import { inMemoryStore } from '../storage/store.ts';
 import { persistBestScores } from '../best-scores/bestScores.ts';
 import { currentAddress } from '../addresses/currentAddress.ts';
 import { galaxyHref, incidentHref, levelHref, universeHref } from '../addresses/hrefs.ts';
-import { incidents } from '../incidents/catalog.ts';
+import { incidents } from '../catalog/incidents.ts';
 import { loadSolved, saveSolved } from '../problems/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';

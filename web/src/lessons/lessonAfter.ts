@@ -1,7 +1,7 @@
+import { lessonsIn } from '../catalog/lessons.ts';
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
 import { trackIds } from '../subjects/trackIds.ts';
-import { lessonsIn } from './catalog.ts';
-import type { LessonSpec } from './lessonSpec.ts';
-import { findTrack } from './tracks.ts';
+import { findTrack } from '../subjects/tracks.ts';
 
 /**
  * The lesson to go on with: the next one in the track, and after the last one the first unread

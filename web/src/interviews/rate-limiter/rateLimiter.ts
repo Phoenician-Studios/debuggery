@@ -1,4 +1,4 @@
-import { rateLimiterSummary } from '../catalog.ts';
+import { rateLimiterSummary } from '../../catalog/interviews.ts';
 import type { Interview } from '../interview.ts';
 import { lesson } from '../practiceLinks.ts';
 

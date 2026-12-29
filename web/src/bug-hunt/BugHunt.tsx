@@ -9,7 +9,7 @@ import { Starlight } from '../galaxy/Starlight.tsx';
 import { loadPageFile } from '../loadPageFile.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { ListNav } from '../list-nav/ListNav.tsx';
-import { findLevel, levels } from './catalog.ts';
+import { findLevel, levels } from '../catalog/levels.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { LevelPage } from './LevelPage.tsx';
 import { levelsAround, type OpenedList } from './levelsAround.ts';

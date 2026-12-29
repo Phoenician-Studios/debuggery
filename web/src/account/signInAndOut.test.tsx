@@ -12,7 +12,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Progress, ProgressCatalog } from '../../../shared/progress.ts';
 import { App } from '../App.tsx';
-import { levels } from '../bug-hunt/catalog.ts';
+import { levels } from '../catalog/levels.ts';
 import { persistBestScores } from '../best-scores/bestScores.ts';
 import { currentAddress } from '../addresses/currentAddress.ts';
 import {
@@ -29,10 +29,10 @@ import {
   reviewsHref,
   settingsHref,
 } from '../addresses/hrefs.ts';
-import { incidents } from '../incidents/catalog.ts';
-import { problems } from '../problems/catalog.ts';
+import { incidents } from '../catalog/incidents.ts';
+import { problems } from '../catalog/problems.ts';
 import { noProgress } from '../progress-sync/browserProgress.ts';
-import { reviews } from '../reviews/catalog.ts';
+import { reviews } from '../catalog/reviews.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
 import { mira } from '../test/mira.ts';

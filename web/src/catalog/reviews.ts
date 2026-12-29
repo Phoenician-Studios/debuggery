@@ -1,6 +1,6 @@
 import summaries from 'virtual:review-summaries';
 import { byDifficulty } from '../difficulty/difficulty.ts';
-import type { ReviewRecording, ReviewSummary } from './recording.ts';
+import type { ReviewRecording, ReviewSummary } from './reviewRecording.ts';
 
 /** Every recorded code review, easiest first. `loadReview` gets the rest of one. */
 export const reviews: readonly ReviewSummary[] = summaries.toSorted(byDifficulty);

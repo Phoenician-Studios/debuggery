@@ -1,7 +1,7 @@
+import type { PageLanguage } from '../code/colorFile.ts';
 import type { CodeLanguage } from '../code/languages.ts';
-import type { Depth } from '../subjects/depth.ts';
-import type { TrackId } from '../subjects/trackIds.ts';
-import type { PageLanguage } from './colorFile.ts';
+import type { Depth } from './depth.ts';
+import type { TrackId } from './trackIds.ts';
 
 /** A step in a track that gets harder as it goes. */
 export interface Stage {

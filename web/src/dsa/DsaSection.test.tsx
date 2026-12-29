@@ -20,7 +20,7 @@ import { runInPlace } from '../runner/runInPlace.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { topicHref } from '../addresses/hrefs.ts';
 import { required } from '../test/required.ts';
-import { topics } from './catalog.ts';
+import { topics } from '../catalog/topics.ts';
 import DsaSection from './DsaSection.tsx';
 
 // The page loads the editor and draws several of them, which takes a busy machine a while.

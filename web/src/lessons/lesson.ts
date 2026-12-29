@@ -11,7 +11,7 @@ import {
 import { colorCode } from '../code/colorCode.ts';
 import type { CodeLanguage } from '../code/languages.ts';
 import { changeFile } from './changeFile.ts';
-import { colorFile, type PageLanguage } from './colorFile.ts';
+import { colorFile, type PageLanguage } from '../code/colorFile.ts';
 
 export type TextPart =
   /** `sections` are the second-level headings in the text. */

@@ -1,15 +1,15 @@
-import { levels } from '../bug-hunt/catalog.ts';
+import { levels } from '../catalog/levels.ts';
 import { loadBestScores } from '../best-scores/bestScores.ts';
 import type { KeyValueStore } from '../storage/store.ts';
 import { problemHref } from '../addresses/hrefs.ts';
 import { skills } from '../concepts/skills.ts';
 import { filtersHref, languages } from '../level-list/filters.ts';
-import { problems } from '../problems/catalog.ts';
+import { problems } from '../catalog/problems.ts';
 import { loadSolved } from '../problems/notebook.ts';
-import type { LessonSpec } from './lessonSpec.ts';
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
 import { bugsToTry, problemsToTry } from './toTry.ts';
 import { useIsTakenOver } from '../useIsTakenOver.ts';
-import { findTrack } from './tracks.ts';
+import { findTrack } from '../subjects/tracks.ts';
 import './lesson-links.css';
 
 /** What a reader can try the lesson on: a few bugs of the same kind, and the Problems closest to it. */

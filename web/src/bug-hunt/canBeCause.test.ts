@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { incidents } from '../incidents/catalog.ts';
+import { incidents } from '../catalog/incidents.ts';
+import { levels } from '../catalog/levels.ts';
 import { loadIncident } from '../incidents/loadIncident.ts';
 import { loadRecording } from '../levels/loadRecording.ts';
 import { canBeCause } from './canBeCause.ts';
-import { levels } from './catalog.ts';
 
 it.each(['const total = 0;', '} else {', '  @Transactional', 'a.b(); // adds it', '0,'])(
   'offers %s',

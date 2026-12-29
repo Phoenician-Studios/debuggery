@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { interviewPlanHref, levelHref, progressHref, universeHref } from '../addresses/hrefs.ts';
 import { persistBestScores } from '../best-scores/bestScores.ts';
-import { firstLevelId, levels } from '../bug-hunt/catalog.ts';
+import { firstLevelId, levels } from '../catalog/levels.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { menuSections, practiceSections } from '../menu/sections.ts';
 import { saveLastOpened } from '../player-progress/lastOpened.ts';

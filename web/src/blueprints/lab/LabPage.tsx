@@ -9,7 +9,7 @@ import { useControlStyle, useIsTakenOver } from '../../useIsTakenOver.ts';
 import { Workspace } from '../../workspace/Workspace.tsx';
 import { nextInList } from '../../next-step/nextInList.ts';
 import { LateNextStep, useNextStepAhead } from '../../next-step/LateNextStep.tsx';
-import { blueprints, pageKind } from '../catalog.ts';
+import { blueprints, pageKind } from '../../catalog/blueprints.ts';
 import { loadSolvedBlueprints, saveSolvedBlueprint } from '../solved.ts';
 import { Brief } from './Brief.tsx';
 import { CrowdPicker } from './CrowdPicker.tsx';

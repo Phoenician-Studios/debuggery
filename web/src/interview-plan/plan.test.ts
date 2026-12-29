@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { ConceptId } from '../concepts/concepts.ts';
-import { levels } from '../bug-hunt/catalog.ts';
+import { levels } from '../catalog/levels.ts';
 import { minutesOf } from '../interviews/interview.ts';
 import { chatApp } from '../interviews/chat-app/chatApp.ts';
 import { newsFeed } from '../interviews/news-feed/newsFeed.ts';
 import { rateLimiter } from '../interviews/rate-limiter/rateLimiter.ts';
-import { lessons } from '../lessons/catalog.ts';
-import { problems } from '../problems/catalog.ts';
-import { topics } from '../dsa/catalog.ts';
+import { lessons } from '../catalog/lessons.ts';
+import { problems } from '../catalog/problems.ts';
+import { topics } from '../catalog/topics.ts';
 import { dailyMinutes, dayCounts, firstChoice, jobs, type PlanChoice } from './choice.ts';
 import type { Finished } from './finished.ts';
 import { currentDay, gapsFor, pagesFor, planFor, practiceLeft, questionsToRepeat } from './plan.ts';

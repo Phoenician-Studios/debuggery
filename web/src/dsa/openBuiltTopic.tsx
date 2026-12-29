@@ -1,7 +1,8 @@
 import { topicHref } from '../addresses/hrefs.ts';
 import type { BuiltPage } from '../builtPage.ts';
 import { loadSuggest } from '../next-step/loadSuggest.ts';
-import { findTopic, loadTopicContent, topics } from './catalog.ts';
+import { findTopic, topics } from '../catalog/topics.ts';
+import { loadTopicContent } from './loadTopicContent.ts';
 import TopicScreen from './TopicScreen.tsx';
 import '../practice/practice.css';
 import './dsa.css';

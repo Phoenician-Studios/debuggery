@@ -8,8 +8,8 @@ import type { LoadModule, SitePage } from './sitePage.ts';
 
 /** A page for every Problem, with only what somebody may read before solving it. */
 export async function problemPages(load: LoadModule): Promise<SitePage[]> {
-  const { pageKindOf, problems } = await load<typeof import('../../web/src/problems/catalog.ts')>(
-    '/src/problems/catalog.ts',
+  const { pageKindOf, problems } = await load<typeof import('../../web/src/catalog/problems.ts')>(
+    '/src/catalog/problems.ts',
   );
   const { problemHref } =
     await load<typeof import('../../web/src/addresses/hrefs.ts')>('/src/addresses/hrefs.ts');

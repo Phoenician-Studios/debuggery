@@ -3,8 +3,8 @@ import { lessonHref } from '../addresses/hrefs.ts';
 import { useSuggestion } from '../next-step/useSuggestion.ts';
 import { useControlStyle } from '../useIsTakenOver.ts';
 import { lessonAfter } from './lessonAfter.ts';
-import type { LessonSpec } from './lessonSpec.ts';
-import { findTrack } from './tracks.ts';
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
+import { findTrack } from '../subjects/tracks.ts';
 
 interface LessonEndProps {
   lesson: LessonSpec;

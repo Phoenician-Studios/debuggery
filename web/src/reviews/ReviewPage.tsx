@@ -1,10 +1,10 @@
 import { useState } from 'react';
+import type { ReviewRecording } from '../catalog/reviewRecording.ts';
 import { Loading } from '../Loading.tsx';
 import type { ClearableStore } from '../storage/store.ts';
 import { useLoaded } from '../useLoaded.ts';
 import { hasStarted, newDraft } from './draft.ts';
 import { loadedReview, loadReview } from './loadReview.ts';
-import type { ReviewRecording } from './recording.ts';
 import { ReviewScreen, type ReviewScreenProps } from './ReviewScreen.tsx';
 import { loadDraft, saveDraft } from './savedReviews.ts';
 

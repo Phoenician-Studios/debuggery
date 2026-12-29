@@ -3,10 +3,10 @@ import { difficulties, type Difficulty } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { problemHref, trackHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import { problems } from './catalog.ts';
+import { problems } from '../catalog/problems.ts';
 import { describeConcepts } from './ideas.ts';
 import { loadDraft, loadLastEdited, loadSolved } from './notebook.ts';
-import type { ProblemSummary } from './problem.ts';
+import type { ProblemSummary } from '../catalog/problemSpec.ts';
 import { whereToGo } from './whereToGo.ts';
 import '../practice/practice.css';
 

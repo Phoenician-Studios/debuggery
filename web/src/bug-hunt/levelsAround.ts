@@ -1,7 +1,7 @@
 import type { ChartedConstellation } from '../galaxy/chart.ts';
 import type { ItemList } from '../list-nav/itemList.ts';
 import type { LevelSummary } from '../levels/recording.ts';
-import { levels } from './catalog.ts';
+import { levels } from '../catalog/levels.ts';
 import { galaxyHref, universeHref } from '../addresses/hrefs.ts';
 
 /**

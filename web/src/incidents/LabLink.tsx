@@ -1,4 +1,4 @@
-import { blueprints } from '../blueprints/catalog.ts';
+import { blueprints } from '../catalog/blueprints.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import { blueprintHref } from '../addresses/hrefs.ts';
 import '../lessons/lesson-links.css';

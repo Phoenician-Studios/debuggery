@@ -1,15 +1,15 @@
-import { topics } from '../dsa/catalog.ts';
+import { topics } from '../catalog/topics.ts';
 import { lessonHref, topicHref, topicsHref, trackHref } from '../addresses/hrefs.ts';
 import type { LanguageId } from '../languages/languages.ts';
-import type { TopicSpec } from '../dsa/topic.ts';
-import { lessonsIn } from '../lessons/catalog.ts';
+import type { TopicSpec } from '../catalog/topicSpec.ts';
+import { lessonsIn } from '../catalog/lessons.ts';
 import { conceptName } from '../concepts/concepts.ts';
-import { languageOf } from '../lessons/inLanguage.ts';
+import { languageOf } from '../catalog/inLanguage.ts';
 import type { TrackId } from '../subjects/trackIds.ts';
-import { findTrack } from '../lessons/tracks.ts';
+import { findTrack } from '../subjects/tracks.ts';
 import type { Depth } from '../subjects/depth.ts';
 import { depthNames } from '../subjects/depthNames.ts';
-import { byStage } from './stages.ts';
+import { byStage } from '../catalog/stages.ts';
 import { topicGroups, type LinkGroup } from './topicLinks.ts';
 
 /** A lesson or another page, as the Learn page lists it. */

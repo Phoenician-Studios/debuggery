@@ -1,5 +1,5 @@
 import type { Plugin } from 'vite';
-import { incidentRecordingSchema } from '../../web/src/incidents/recording.ts';
+import { incidentRecordingSchema } from '../../web/src/catalog/incidentRecording.ts';
 import { withColors } from './withColors.ts';
 
 const recordingFile = /\/web\/src\/incidents\/recordings\/[a-z0-9-]+\.json$/;

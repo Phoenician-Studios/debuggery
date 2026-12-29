@@ -78,6 +78,4 @@ export const tangledFolders: readonly string[] = [
   'progress-sync',
   'reviews',
   'settings',
-  'system-design',
-  'track-nav',
 ];

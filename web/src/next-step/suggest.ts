@@ -1,6 +1,6 @@
 import type { ClearableStore } from '../storage/store.ts';
 import { interviewPlanHref, levelHref, progressHref } from '../addresses/hrefs.ts';
-import { levels } from '../bug-hunt/catalog.ts';
+import { levels } from '../catalog/levels.ts';
 import { loadChoice } from '../interview-plan/choice.ts';
 import { finishedIn } from '../interview-plan/finished.ts';
 import { planFor } from '../interview-plan/plan.ts';

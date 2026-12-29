@@ -18,17 +18,17 @@ import { StepPlayer } from '../steps/StepPlayer.tsx';
 import { findDesignStep } from '../system-design/designSteps.ts';
 import { findDrawing } from './drawings/drawings.ts';
 import { explainItTitle } from './explainItTitle.ts';
-import { languageOf, lessonIn } from './inLanguage.ts';
+import { languageOf, lessonIn } from '../catalog/inLanguage.ts';
 import type { ExamplePart, LessonPart } from './lesson.ts';
 import { LessonEnd } from './LessonEnd.tsx';
 import { LessonExample } from './LessonExample.tsx';
 import { LessonPractice } from './LessonPractice.tsx';
-import type { LessonSpec } from './lessonSpec.ts';
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
 import { TrackNav } from '../track-nav/TrackNav.tsx';
 import { lessonPages } from '../track-nav/trackPages.ts';
 import { useIsTakenOver } from '../useIsTakenOver.ts';
 import { loadRead, markRead } from './readLessons.ts';
-import { findTrack } from './tracks.ts';
+import { findTrack } from '../subjects/tracks.ts';
 
 interface LessonScreenProps {
   lesson: LessonSpec;

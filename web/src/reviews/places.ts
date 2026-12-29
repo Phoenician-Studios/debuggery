@@ -1,6 +1,6 @@
 import type { LineRef } from '../bug-hunt/round.ts';
+import type { ReviewFile } from '../catalog/reviewRecording.ts';
 import { readRows } from './diffRows.ts';
-import type { ReviewFile } from './recording.ts';
 
 /** Where a comment is, the way the diff numbers it, such as "renewLoan.ts, line 37". */
 export function placeName(files: readonly ReviewFile[], { file, line }: LineRef): string {

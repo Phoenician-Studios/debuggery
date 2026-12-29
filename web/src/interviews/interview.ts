@@ -1,3 +1,4 @@
+import type { InterviewSummary } from '../catalog/interviews.ts';
 import type { StepNumber } from '../system-design/StepSection.tsx';
 
 /** Where a player can learn or practice something. */
@@ -28,14 +29,6 @@ export interface InterviewStep {
   /** Another choice that would also be good, and what it costs. */
   alternative?: string;
   followUps: readonly FollowUp[];
-}
-
-/** What a list needs to know about a System design interview. */
-export interface InterviewSummary {
-  id: string;
-  title: string;
-  /** What the interviewer asks for, in one or two sentences. */
-  question: string;
 }
 
 /** An open design question, answered in the player's own words. */

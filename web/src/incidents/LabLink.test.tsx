@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { orderConfirmations } from '../blueprints/catalog.ts';
+import { orderConfirmations } from '../catalog/blueprints.ts';
 import { blueprintHref } from '../addresses/hrefs.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { LabLink } from './LabLink.tsx';

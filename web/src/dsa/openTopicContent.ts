@@ -1,5 +1,5 @@
 import { loadPageFile } from '../loadPageFile.ts';
-import { loadTopicContent } from './catalog.ts';
+import { loadTopicContent } from './loadTopicContent.ts';
 import type { TopicContent } from './topic.ts';
 
 const opened = new Map<string, Promise<TopicContent>>();

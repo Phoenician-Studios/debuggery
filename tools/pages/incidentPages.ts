@@ -1,5 +1,5 @@
+import type { IncidentRecording } from '../../web/src/catalog/incidentRecording.ts';
 import { conceptName } from '../../web/src/concepts/concepts.ts';
-import type { IncidentRecording } from '../../web/src/incidents/recording.ts';
 import type { Answers } from './answers.ts';
 import { neededWords } from './neededWords.ts';
 import { openingOf } from './page.ts';
@@ -9,8 +9,8 @@ const descriptionLength = 160;
 
 /** A page for every incident, with its alert and which evidence there is. */
 export async function incidentPages(load: LoadModule): Promise<SitePage[]> {
-  const { incidents, pageKind } = await load<typeof import('../../web/src/incidents/catalog.ts')>(
-    '/src/incidents/catalog.ts',
+  const { incidents, pageKind } = await load<typeof import('../../web/src/catalog/incidents.ts')>(
+    '/src/catalog/incidents.ts',
   );
   const { loadIncident } = await load<typeof import('../../web/src/incidents/loadIncident.ts')>(
     '/src/incidents/loadIncident.ts',

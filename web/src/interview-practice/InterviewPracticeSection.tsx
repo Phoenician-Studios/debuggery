@@ -3,10 +3,10 @@ import type { KeyValueStore } from '../storage/store.ts';
 import { loadChoice } from '../interview-plan/choice.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { interviewPlanHref, interviewPracticeHref, questionHref } from '../addresses/hrefs.ts';
-import { findQuestion, questions, subjects } from './catalog.ts';
+import { findQuestion, questions, subjects } from '../catalog/questions.ts';
 import { InterviewPracticeScreen } from './InterviewPracticeScreen.tsx';
 import { nextQuestion, questionsAbout } from './practiceOrder.ts';
-import { questionId, type QuestionSubject } from './question.ts';
+import { questionId, type QuestionSubject } from '../catalog/practiceQuestion.ts';
 import { QuestionScreen } from './QuestionScreen.tsx';
 import {
   loadChosenSubjects,

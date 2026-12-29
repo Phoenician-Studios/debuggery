@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react';
-import type { BlueprintSummary } from '../catalog.ts';
+import type { BlueprintSummary } from '../../catalog/blueprints.ts';
 import type { Point } from './LineChart.tsx';
 import type { Report } from './report.ts';
 import type { SessionFormat } from './savedSession.ts';

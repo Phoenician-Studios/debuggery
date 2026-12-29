@@ -1,4 +1,4 @@
-import type { LogLine } from './recording.ts';
+import type { LogLine } from '../catalog/incidentRecording.ts';
 
 /** A log line's fields the way they're shown, such as `order=F-2041 attempt=1`. */
 export function fieldsText({ fields }: Pick<LogLine, 'fields'>): string {

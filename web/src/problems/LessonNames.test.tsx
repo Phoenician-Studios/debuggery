@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { findLesson } from '../lessons/catalog.ts';
+import { findLesson } from '../catalog/lessons.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
 import { LessonNames } from './LessonNames.tsx';

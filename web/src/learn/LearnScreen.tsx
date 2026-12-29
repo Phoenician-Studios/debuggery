@@ -1,10 +1,10 @@
 import type { KeyValueStore } from '../storage/store.ts';
-import { lessons } from '../lessons/catalog.ts';
-import type { LessonSpec } from '../lessons/lessonSpec.ts';
-import { findTrack } from '../lessons/tracks.ts';
+import { lessons } from '../catalog/lessons.ts';
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
+import { findTrack } from '../subjects/tracks.ts';
 import { interviewPracticeHref, lessonHref, problemsHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import { problems } from '../problems/catalog.ts';
+import { problems } from '../catalog/problems.ts';
 import { loadSolved } from '../problems/notebook.ts';
 import { tellOthers, useSaved } from '../storage/useSaved.ts';
 import { CategoryPanel } from './CategoryPanel.tsx';

@@ -1,5 +1,9 @@
 import type { SelfMarks } from './selfMarks.ts';
-import { questionId, type PracticeQuestion, type QuestionSubject } from './question.ts';
+import {
+  questionId,
+  type PracticeQuestion,
+  type QuestionSubject,
+} from '../catalog/practiceQuestion.ts';
 
 /** The questions about the chosen subjects. Choosing none means all of them. */
 export function questionsAbout(

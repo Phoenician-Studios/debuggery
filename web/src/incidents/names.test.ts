@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import type { Deploy, EvidenceTable, LogLine } from '../catalog/incidentRecording.ts';
 import { buildTrail, countMentions, findNames, mentions, splitAtNames } from './names.ts';
-import type { Deploy, EvidenceTable, LogLine } from './recording.ts';
 
 const log = (time: string, message: string, fields: LogLine['fields']): LogLine => ({
   at: `2026-11-12T${time}Z`,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { LessonSpec } from '../lessons/lessonSpec.ts';
-import type { Stage } from '../lessons/tracks.ts';
+import type { Stage } from '../subjects/tracks.ts';
+import type { LessonSpec } from './lessonSpec.ts';
 import { byStage, readingTime } from './stages.ts';
 
 const lesson = (id: string, minutes: number, stage = 'basics'): LessonSpec => ({

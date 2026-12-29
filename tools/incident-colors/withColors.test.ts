@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+import { incidentRecordingSchema } from '../../web/src/catalog/incidentRecording.ts';
 import type { ColoredLine } from '../../web/src/code/coloredLine.ts';
-import { incidentRecordingSchema } from '../../web/src/incidents/recording.ts';
 import { withColors } from './withColors.ts';
 
 const recordingsDir = new URL('../../web/src/incidents/recordings/', import.meta.url);

@@ -10,11 +10,11 @@ import type { ClearableStore } from '../storage/store.ts';
 import { nextInList } from '../next-step/nextInList.ts';
 import { NextStep } from '../next-step/NextStep.tsx';
 import { SaveInvitation } from '../next-step/SaveInvitation.tsx';
-import { incidents } from './catalog.ts';
+import { incidents } from '../catalog/incidents.ts';
 import { LabLink } from './LabLink.tsx';
 import { currentScore, type Investigation } from './investigation.ts';
 import { clockTime, groupByDay } from './moments.ts';
-import type { IncidentRecording, Prevention } from './recording.ts';
+import type { IncidentRecording, Prevention } from '../catalog/incidentRecording.ts';
 import { buildShareText, resultLine } from './shareText.ts';
 
 const verdicts: Record<Prevention['worth'], string> = {

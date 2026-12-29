@@ -1,7 +1,7 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import type { KeyValueStore } from '../storage/store.ts';
 import { interviewPracticeHref } from '../addresses/hrefs.ts';
-import { questionId, type PracticeQuestion } from './question.ts';
+import { questionId, type PracticeQuestion } from '../catalog/practiceQuestion.ts';
 import { loadMarks, markOf, saveMarks, withMark, type SelfMark } from './selfMarks.ts';
 
 interface ExplainItAnswerProps {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import type { CommentKind } from '../catalog/reviewRecording.ts';
 import { assess, rightDecisionFor } from './assessment.ts';
 import type { PlayerComment } from './draft.ts';
-import type { CommentKind } from './recording.ts';
 import { sampleReview } from './sampleReview.ts';
 
 const on = (line: number, kind: CommentKind, file = 'src/lamp.ts'): PlayerComment => ({

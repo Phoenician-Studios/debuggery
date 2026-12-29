@@ -2,7 +2,7 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { lessons } from '../lessons/catalog.ts';
+import { lessons } from '../catalog/lessons.ts';
 import { loadLessonParts } from '../lessons/loadLessonParts.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';

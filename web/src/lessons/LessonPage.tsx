@@ -1,10 +1,10 @@
+import type { LessonSpec } from '../catalog/lessonSpec.ts';
 import type { LoadedExperiments } from '../experiments/loadExperiments.ts';
 import type { LanguageId } from '../languages/languages.ts';
 import { Loading } from '../Loading.tsx';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { ClearableStore } from '../storage/store.ts';
 import { LessonScreen } from './LessonScreen.tsx';
-import type { LessonSpec } from './lessonSpec.ts';
 import { useLessonText, type LessonText } from './useLessonText.ts';
 
 interface LessonPageProps {

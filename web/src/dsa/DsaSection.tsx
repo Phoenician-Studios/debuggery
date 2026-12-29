@@ -7,7 +7,7 @@ import { loadPageFile } from '../loadPageFile.ts';
 import { LostScreen } from '../LostScreen.tsx';
 import { MovedPage } from '../MovedPage.tsx';
 import type { StartRun } from '../runner/useProjectRunner.ts';
-import { findTopic } from './catalog.ts';
+import { findTopic } from '../catalog/topics.ts';
 import type { LoadContent } from './openTopicContent.ts';
 import { subjectOf, subjects } from '../subjects/topicSubjects.ts';
 import { TopicsScreen } from './TopicsScreen.tsx';

@@ -1,6 +1,6 @@
 import questions from 'virtual:interview-questions';
-import { findTrack } from '../lessons/tracks.ts';
-import { questionId, type PracticeQuestion, type QuestionSubject } from './question.ts';
+import { findTrack } from '../subjects/tracks.ts';
+import { questionId, type PracticeQuestion, type QuestionSubject } from './practiceQuestion.ts';
 
 export { questions };
 

@@ -1,8 +1,8 @@
 import { z } from 'zod/mini';
+import type { IncidentRecording } from '../catalog/incidentRecording.ts';
 import { hashString } from '../random.ts';
 import type { KeyValueStore } from '../storage/store.ts';
 import type { InvestigationAction } from './investigation.ts';
-import type { IncidentRecording } from './recording.ts';
 
 const storageKey = 'debuggery.incidents.investigations';
 
