@@ -5,7 +5,7 @@
   "stage": "giving-it-tools",
   "buildsOn": ["language-models"],
   "title": "Tool use",
-  "summary": "How a model asks for a function, and why your code decides whether it runs.",
+  "summary": "How a model asks your code to call a function, and why your code decides whether it runs.",
   "terms": [
     "function calling",
     "tool calling",
