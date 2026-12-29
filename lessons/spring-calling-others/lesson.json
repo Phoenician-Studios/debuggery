@@ -5,7 +5,7 @@
   "stage": "behind-the-annotations",
   "buildsOn": ["spring-rest", "spring-proxies"],
   "title": "Timeouts when calling another service",
-  "summary": "Set a time limit, try again with care, and stay up when it is down.",
+  "summary": "Set a time limit, retry with care, and stay up when the other service is down.",
   "minutes": 7,
   "concepts": ["http-apis", "resilience"]
 }

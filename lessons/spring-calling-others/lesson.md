@@ -1,6 +1,6 @@
 > A **timeout** is a limit on how long a call may take before the caller gives up. Every call to another service needs one, because a thread that waits for a response can't do anything else.
 
-A slow service often does more harm than one that's down. If it's down, your call usually fails at once, and the thread is free again. If it's slow, more and more of your threads wait for it, until your application is slow as well, including the parts that don't use that service. A client without a limit can wait for minutes.
+A slow service often does more harm than one that's down. If it's down, your call often fails at once, and the thread is free again. If it's slow, more and more of your threads wait for it, until your application is slow as well, including the parts that don't use that service. A client without a limit can wait for minutes.
 
 ## Set a limit
 
@@ -209,11 +209,11 @@ Call: rates.find("ABC")
 The rate for the euro arrived with the third request. The one for `ABC` wasn't repeated, because a bad request fails in the same way every time. Retry only what may succeed later, which is what `includes` lists here: a 503 (the server is too busy), a 429 (you're asking too often), and a connection that was cut or timed out.
 
 - **Make each pause longer and slightly random.** That's what `multiplier` and `jitter` do. Without them, all your servers try again at the same moment, and overload the other service just as it recovers.
-- **Retry only what's safe to do twice.** A timeout doesn't tell you whether the work was done. Reading again does no harm. Before you repeat a payment, make sure that the other side recognizes the repeat, usually by an id that you send with it.
+- **Retry only what's safe to do twice.** A timeout doesn't tell you whether the work was done. Reading again does no harm. Before you repeat a payment, make sure that the other side recognizes the repeat, for example by an [idempotency key](/lessons/system-idempotency) that you send with it.
 - **Retry in one place.** If three layers each try three times, one click becomes 27 calls.
 
 `@Retryable` works through a [proxy](/lessons/spring-proxies), so a call from inside the same class isn't repeated.
 
 ## Call before the transaction starts
 
-Inside a transaction, you'd hold a database connection for as long as the other service takes, including every retry. Make the call first, and save the result afterwards. The lesson on [connection pools](/lessons/spring-connection-pools) shows what happens otherwise.
+Inside a transaction, you'd hold a database connection for as long as the other service takes, including every retry. Make the call first, and save the result afterward. The lesson on [connection pools](/lessons/spring-connection-pools) shows what happens otherwise.

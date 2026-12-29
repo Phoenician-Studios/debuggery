@@ -2,13 +2,13 @@
 
 You need both, and each covers something that the other doesn't. An API can check every password correctly and still show one customer the data of another, because it never asked whether that customer was allowed to see it.
 
-Spring Security handles authentication, and the rules that depend only on the URL. Rules that depend on your data, such as who owns a record, are still up to you, and those are the ones that are most often missing.
+Spring Security handles authentication, and the rules that depend only on the URL. Rules that depend on your data, such as who owns a record, are still up to you, and those are the ones that are often missing.
 
 ## Rules for each endpoint
 
 Spring Security puts a **filter chain** in front of your controllers. Each filter sees a request before they do, and can refuse it. One of them finds out who is asking, and the result is called the **principal**. The rules are read from top to bottom, and the first one that matches decides.
 
-The website of a library has three pages. The opening hours are public, the loans require a login, and the fines are only for the keeper. These are the rules, and the response that each page gives to a visitor who isn't signed in, to a reader and to the keeper:
+The website of a library has three pages. The opening hours are public, the loans are for anyone who is signed in, and the fines are only for the keeper. These are the rules, and the response that each page gives to a visitor who isn't signed in, to a reader and to the keeper:
 
 ```java SecurityConfig.java
 import static org.springframework.security.config.Customizer.withDefaults;
@@ -91,13 +91,13 @@ The visitor gets a 401 for the loans and the fines. The reader is signed in, but
 
 End your rules with `anyRequest().authenticated()` or `denyAll()`. If someone adds an endpoint and forgets to write a rule for it, it's closed, and they notice at once. If the last rule were `permitAll()`, it would be open, and probably nobody would notice.
 
-In your own project, add `spring-boot-starter-security`. From then on, every endpoint requires a login until you say otherwise. Never store a password, only its hash. `PasswordEncoderFactories.createDelegatingPasswordEncoder()` uses bcrypt, which is slow on purpose and adds a random salt to each password, so stolen hashes are hard to turn back into passwords. Or let people sign in with an account that they have elsewhere, through `oauth2Login()`. The lesson on [OAuth 2.0 and OpenID Connect](/lessons/oauth) explains how that works.
+In your own project, add `spring-boot-starter-security`. From then on, every endpoint requires authentication until you say otherwise. Never store a password, only its hash. `PasswordEncoderFactories.createDelegatingPasswordEncoder()` uses bcrypt, which is slow on purpose and adds a random salt to each password, so stolen hashes are hard to turn back into passwords. Or let people sign in with an account that they have elsewhere, through `oauth2Login()`. The lesson on [OAuth 2.0 and OpenID Connect](/lessons/oauth) explains how that works.
 
 ## Check who owns the data
 
-A reader who is signed in asks for `/loans/41`, but loan 41 belongs to someone else. The rules above let the request through, because the reader has logged in, and a filter can't know who borrowed what. Only your code knows that.
+A reader who is signed in asks for `/loans/41`, but loan 41 belongs to someone else. The rules above let the request through, because the reader has signed in, and a filter can't know who borrowed what. Only your code knows that.
 
-If this check is missing, it's called **broken object level authorization**, or an insecure direct object reference (IDOR). It comes first in OWASP's list of the ten most important API security risks, and exploiting it takes no skill: you change the number in the URL.
+If this check is missing, it's called **broken object level authorization**, or an insecure direct object reference (IDOR). It's the first entry in the OWASP API Security Top 10, and exploiting it takes no skill: you change the number in the URL.
 
 In this repository, `findById` has the problem, and `findByIdFor` doesn't, because the owner is part of the query:
 
@@ -162,11 +162,11 @@ Call: loans.findByIdFor(40, "reader")
   Returned: Optional[Emma]
 ```
 
-With the owner in the query, nobody can load the loan first and forget to check it afterwards. Take the owner from the session, with `@AuthenticationPrincipal` or a `Principal` parameter. The request itself can't be trusted for this, because anyone can write any name in it. Respond with a 404 for someone else's loan, so that you don't even confirm that it exists.
+With the owner in the query, nobody can load the loan first and forget to check it afterward. Take the owner from the principal, with `@AuthenticationPrincipal` or a `Principal` parameter. The request itself can't be trusted for this, because anyone can write any name in it. Respond with a 404 for someone else's loan, so that you don't even confirm that it exists.
 
 ## Staying signed in
 
-After the login, each request has to show who it comes from. There are two common ways to do that:
+After someone has signed in, each of their requests has to show who it comes from. There are two common ways to do that:
 
 - **A session.** The server remembers the user, and gives the browser a cookie with a random id. To sign someone out, the server forgets the session.
 - **A token,** often a JWT. The client sends signed data that says who it is, and the server doesn't need to remember anything. It checks the signature, and then the claims inside: that the token hasn't expired (`exp`), that the right server issued it (`iss`), and that it's meant for this API (`aud`). The signature alone isn't enough, because an expired token has a valid one too.
@@ -175,7 +175,7 @@ The advantage of a token is also its weakness. Since the server remembers nothin
 
 ## Protect cookies against CSRF
 
-A browser adds your cookie to the requests to your site, and that can include one that another website triggered. An attack that uses this is called **cross-site request forgery**, or CSRF. To prevent it, Spring Security refuses a `POST` without a secret token that only your own pages contain.
+A browser adds your cookie to the requests to your site, and that can include one that another website triggered. An attack that uses this is called **cross-site request forgery**, or CSRF. To prevent it, Spring Security refuses a request that changes something, such as a `POST`, unless it carries a secret token that only your own pages contain.
 
 Marking the cookie `SameSite` stops the browser from sending it with most of these requests. It's a good addition, and it doesn't replace the token, because it has gaps.
 

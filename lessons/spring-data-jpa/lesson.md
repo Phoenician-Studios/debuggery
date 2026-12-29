@@ -2,7 +2,7 @@
 
 Without JPA, every query needs code that fills in the parameters, reads the columns and builds the objects. JPA does that for you, and it also writes changed objects back to the database.
 
-In return, SQL gets sent at moments that you can't see in the code. Most of the trouble people have with JPA, from a change that's never saved to a page that sends hundreds of queries, comes from not knowing when that happens.
+In return, SQL gets sent at moments that you can't see in the code. Much of the trouble people have with JPA, from a change that's never saved to a page that sends hundreds of queries, comes from not knowing when that happens.
 
 ## Entities and repositories
 
@@ -91,7 +91,7 @@ Call: plants.longestWait()
 
 Spring derives the query from the name `findByWaterEveryDaysLessThanOrderByName`. It checks the name at startup, so a typo stops the application from starting instead of failing later. When a name becomes too long to read, write the query yourself with `@Query`. The language is called JPQL. It looks like SQL, but it refers to classes and fields instead of tables and columns.
 
-JPA creates the object with the empty constructor and sets the fields afterwards. That's why an entity can't be a record: a record is final, and its fields can't be reassigned.
+JPA creates the object with the no-argument constructor and sets the fields afterward. That's why an entity can't be a record: a record is final, and its fields can't be reassigned.
 
 ## The persistence context
 
@@ -216,7 +216,7 @@ Lazy loading is also the reason why a loop can send one query for every item. [T
 
 - **Read the SQL while you develop.** `spring.jpa.show-sql=true` prints it, so that you notice a query you didn't expect.
 - **Return a record from your API, and never the entity.** Otherwise every new column appears in your JSON, and a caller may be able to change columns that you didn't mean to expose.
-- **Load one page at a time.** `findAll(PageRequest.of(0, 20))` works on every repository. A list without a limit is fast with 50 rows, and gets slower with every row you add.
+- **Load one page at a time.** `findAll(PageRequest.of(0, 20))` works on every `JpaRepository`. A list without a limit is fast with 50 rows, and gets slower with every row you add.
 - **Let a tool such as Flyway change the tables in production,** using scripts that you can review. Letting JPA create them is fine for tests, and for examples like these.
 
 ## Explain it

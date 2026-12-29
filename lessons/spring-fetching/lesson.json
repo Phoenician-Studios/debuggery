@@ -5,7 +5,7 @@
   "stage": "ready-for-users",
   "buildsOn": ["spring-data-jpa"],
   "title": "The N+1 query problem",
-  "summary": "One page, a hundred questions to the database.",
+  "summary": "Why a page sends one query for every row it shows, and how to load them together.",
   "terms": ["N+1", "join fetch"],
   "minutes": 7,
   "concepts": ["persistence", "queries"]
