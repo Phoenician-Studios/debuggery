@@ -9,6 +9,6 @@ Answer out loud before you open the points: **adding to a dynamic array is O(1) 
 - Average is about all the inputs that could come. A lookup in a hash map is O(1) on average, and with unlucky keys it's O(n).
 - So bad luck, or somebody who chooses the input, can break an average. Neither can break an amortized cost.
 - With both, a single operation can still be slow. That matters when every request has to be fast.
-- The worst case is the most that one operation can take. It's what people mean when they only say O(n).
+- The worst case is the most that one operation can take. It's usually what people mean when they only say O(n).
 
 </details>

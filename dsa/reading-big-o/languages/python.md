@@ -1,4 +1,4 @@
-In Python, many steps are hidden in built-in functions. `sum`, `max`, `in` and slices all go through the items, although there's no `for` on the page. `any` does too, and it stops as soon as it has the answer:
+In Python, many steps are hidden in built-ins. `sum`, `max`, a slice, and `in` on a list all go through the items, although there's no `for` in your code. `any` does too, and it stops as soon as it has the answer:
 
 ```python
 looked_at = []

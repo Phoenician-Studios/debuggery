@@ -11,6 +11,6 @@ while (rest.length > 0) {
 console.log(`Cutting: ${copied} prices copied`);
 
 let total = 0;
-for (let position = 0; position < prices.length; position += 1) total += prices[position];
-console.log('Moving a position: 0 prices copied');
+for (let index = 0; index < prices.length; index += 1) total += prices[index];
+console.log('Moving an index: 0 prices copied');
 console.log(`Same total: ${cutTotal === total}`);

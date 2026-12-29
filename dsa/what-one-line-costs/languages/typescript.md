@@ -9,7 +9,7 @@
 | `map.get`, `map.set`, `set.has`, `set.add`         | O(1) on average       |
 | `Object.keys`, `structuredClone`, `JSON.stringify` | O(size of the object) |
 
-`+=` on a string is usually fine in a loop. JavaScript engines remember the pieces, and only join them when they need the whole string.
+`+=` on a string is usually fine in a loop. JavaScript engines keep the pieces in a tree called a rope, and only copy them into one string when something needs its characters.
 
 `shift` is fast on a short array and slow on a long one, so you may not notice the problem until there's a lot of data.
 

@@ -1,4 +1,4 @@
-Whole numbers in Python have no upper limit, so a count that doubles stays exact however large it gets:
+Integers in Python have no upper limit, so a count that doubles stays exact however large it gets:
 
 ```python
 print("2**64:", 2**64)

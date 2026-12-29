@@ -10,7 +10,7 @@ while rest:
 print(f"Cutting: {copied} prices copied")
 
 total = 0
-for position in range(len(prices)):
-    total += prices[position]
-print("Moving a position: 0 prices copied")
+for index in range(len(prices)):
+    total += prices[index]
+print("Moving an index: 0 prices copied")
 print(f"Same total: {str(cut_total == total).lower()}")

@@ -1,4 +1,4 @@
-In JavaScript, whole numbers are exact up to 2⁵³, which is about 9 quadrillion. A count that doubles reaches that after 53 steps, and from there on adding 1 can have no effect. You don't get an error, only a wrong number:
+In JavaScript, integers are exact up to 2⁵³, which is about 9 quadrillion. A count that doubles reaches that after 53 steps, and from there on adding 1 can have no effect. You don't get an error, only a wrong number:
 
 ```ts
 console.log('2 ** 53:', 2 ** 53);
