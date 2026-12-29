@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { KeyValueStore } from '../storage/store.ts';
 import { loadChoice } from '../interview-plan/choice.ts';
-import { LostScreen } from '../LostScreen.tsx';
+import { LostScreen } from '../page-loading/LostScreen.tsx';
 import { interviewPlanHref, interviewPracticeHref, questionHref } from '../addresses/hrefs.ts';
 import { findQuestion, questions, subjects } from '../catalog/questions.ts';
 import { InterviewPracticeScreen } from './InterviewPracticeScreen.tsx';

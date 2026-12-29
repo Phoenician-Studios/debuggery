@@ -67,7 +67,7 @@ Statuses: To Do > In Progress > In Review > Done.
 **Layout**
 
 - Group code by feature (`web/src/bug-hunt/`, `tools/levels/`), not by kind of file. What two features need goes in a folder of its own, named after what it holds, never in a `shared` or `common` one.
-- Folders in `web/src` never import each other in a loop, and the site, the API, `shared/` and the tools only depend on each other one way ([0072](docs/adr/0072-folders-import-each-other-one-way.md)). `pnpm lint` checks it. Never add a folder to the list in `tools/modules/rules.ts`: move what's shared down, or hand it over as a prop.
+- Folders in `web/src` never import each other in a loop, and the site, the API, `shared/` and the tools only depend on each other one way ([0072](docs/adr/0072-folders-import-each-other-one-way.md)). `pnpm lint` checks it. Move what's shared down, or hand it over as a prop.
 - Keep logic out of React components. Rules, scoring and parsing are plain functions with unit tests; components wire them to the screen.
 - One module, one job.
 

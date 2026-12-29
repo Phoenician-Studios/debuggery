@@ -1,4 +1,4 @@
-import { loadPageFile } from '../loadPageFile.ts';
+import { loadPageFile } from '../page-loading/loadPageFile.ts';
 import { loadTopicContent } from './loadTopicContent.ts';
 import type { TopicContent } from './topic.ts';
 

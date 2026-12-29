@@ -180,7 +180,7 @@ The other pages are behind `#/`. `web/public/_redirects` leads plain addresses s
 | `web/`    | The site                               | `shared`        |
 | `tools/`  | Builds the site and checks the content | `web`, `shared` |
 
-Inside `web/src`, each feature has a folder, and folders never import each other in a loop. What two features need goes in a folder below both, named after what it holds. `catalog`, for example, has the list of everything on the site, so a Lesson can name a Problem without importing the feature that shows it. `pnpm modules:check` names the imports that break this and says why. The folders that were already in a loop are on a list in `tools/modules/rules.ts`, which only gets shorter. [ADR 0072](docs/adr/0072-folders-import-each-other-one-way.md) has the reasons.
+Inside `web/src`, each feature has a folder, and folders never import each other in a loop. What two features need goes in a folder below both, named after what it holds. `catalog`, for example, has the list of everything on the site, so a Lesson can name a Problem without importing the feature that shows it. `pnpm modules:check` names the imports that break this and says why. When a folder needs something from one above it, such as what finds the next step after a page, `App.tsx` hands it over. [ADR 0072](docs/adr/0072-folders-import-each-other-one-way.md) has the reasons.
 
 ## Browser tests
 

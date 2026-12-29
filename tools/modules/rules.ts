@@ -5,8 +5,6 @@ export type ImportRule = IRegularForbiddenRuleType & { name: string; comment: st
 
 /** The files in web/src that put the site together. They may import any folder. */
 const entry = String.raw`^web/src/(App|main|takeOver|openBuiltPage)\.tsx?$`;
-/** These import a folder from before there was a rule. They still have to move into one. */
-const notMovedYet = String.raw`^web/src/(LostScreen|MovedPage|builtPage|loadPageFile)\.tsx?$`;
 
 export const rules: ImportRule[] = [
   {
@@ -36,7 +34,7 @@ export const rules: ImportRule[] = [
   {
     name: 'outside-every-folder',
     comment: 'Every folder may import this file, so it can’t import one. Move it into a folder.',
-    from: { path: '^web/src/[^/]+$', pathNot: [entry, notMovedYet] },
+    from: { path: '^web/src/[^/]+$', pathNot: entry },
     to: { path: '^web/src/[^/]+/' },
   },
   {
@@ -51,20 +49,4 @@ export const rules: ImportRule[] = [
     from: {},
     to: { circular: true, viaOnly: { dependencyTypesNot: ['type-only'] } },
   },
-];
-
-/**
- * Folders in web/src that import each other in a circle from before there was a rule. The list only
- * gets shorter: a folder that's out of every circle has to come off it.
- */
-export const tangledFolders: readonly string[] = [
-  'blueprints',
-  'incidents',
-  'interview-plan',
-  'interviews',
-  'next-step',
-  'player-progress',
-  'problems',
-  'progress',
-  'reviews',
 ];

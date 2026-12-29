@@ -3,8 +3,8 @@ import { replaceAddress } from '../addresses/currentAddress.ts';
 import { lessonHref } from '../addresses/hrefs.ts';
 import type { LessonSpec } from '../catalog/lessonSpec.ts';
 import { useKeepPlace } from '../contents/useKeepPlace.ts';
-import { loadPageFile } from '../loadPageFile.ts';
 import { NotLoaded } from '../notLoaded.ts';
+import { loadPageFile } from '../page-loading/loadPageFile.ts';
 import type { LessonPart } from './lesson.ts';
 import { loadLessonParts } from './loadLessonParts.ts';
 

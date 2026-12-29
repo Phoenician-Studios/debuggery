@@ -1,6 +1,6 @@
 import { reviewHref } from '../addresses/hrefs.ts';
-import type { BuiltPage } from '../builtPage.ts';
 import { findReview } from '../catalog/reviews.ts';
+import type { BuiltPage } from '../page-loading/builtPage.ts';
 import { loadReview } from './loadReview.ts';
 import ReviewSection from './ReviewSection.tsx';
 

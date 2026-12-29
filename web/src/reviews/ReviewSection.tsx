@@ -3,7 +3,7 @@ import { reviewHref, reviewsHref } from '../addresses/hrefs.ts';
 import { loadBestScores, saveBestScore } from '../best-scores/bestScores.ts';
 import { findReview, reviews } from '../catalog/reviews.ts';
 import { ListNav } from '../list-nav/ListNav.tsx';
-import { LostScreen } from '../LostScreen.tsx';
+import { LostScreen } from '../page-loading/LostScreen.tsx';
 import { countSolve, countStart } from '../play-counts/countPlay.ts';
 import { offersScore } from '../scored-rounds/scoredChoice.ts';
 import { useIsScored } from '../scored-rounds/useIsScored.ts';
