@@ -14,13 +14,10 @@ import type { Difficulty } from '../difficulty/difficulty.ts';
 import { topics } from '../catalog/topics.ts';
 import type { ItemId, PageKind } from '../catalog/itemId.ts';
 import { incidents } from '../catalog/incidents.ts';
-import { questions } from '../catalog/questions.ts';
-import { questionId } from '../catalog/practiceQuestion.ts';
 import { interviews } from '../catalog/interviews.ts';
 import { lessons } from '../catalog/lessons.ts';
 import { problems } from '../catalog/problems.ts';
 import { reviews } from '../catalog/reviews.ts';
-import type { PlanItem } from './planDays.ts';
 
 const kinds = {
   lesson: { action: 'Read', activity: 'read' },
@@ -31,14 +28,16 @@ const kinds = {
   problem: { action: 'Code', activity: 'practice' },
   lab: { action: 'Design', activity: 'practice' },
   interview: { action: 'Design out loud', activity: 'practice' },
-} as const satisfies Record<PageKind, Pick<PlanPage, 'action' | 'activity'>>;
+} as const satisfies Record<PageKind, Pick<StudyPage, 'action' | 'activity'>>;
 
-/** A page of the site, as a plan shows it. */
-export interface PlanPage extends PlanItem {
+/** A page of the site, as a list of what to do next shows it. */
+export interface StudyPage {
   id: ItemId;
+  activity: 'read' | 'practice';
   /** What somebody does there, in a word or two. */
   action: string;
   title: string;
+  minutes: number;
   href: string;
 }
 
@@ -47,8 +46,6 @@ const minutesToSolve: Readonly<Record<Difficulty, number>> = { easy: 15, medium:
 
 /** A whole System design interview. */
 export const interviewMinutes = 45;
-
-const questionIds: ReadonlySet<string> = new Set(questions.map(questionId));
 
 interface Page {
   id: string;
@@ -60,18 +57,14 @@ function pagesOf<Each extends Page>(
   kind: PageKind,
   pages: readonly Each[],
   hrefOf: (page: Each) => string,
-): PlanPage[] {
-  return pages.map((page) => {
-    const question = `${kind}/${page.id}`;
-    return {
-      ...kinds[kind],
-      id: `${kind}:${page.id}`,
-      title: page.title,
-      minutes: page.minutes,
-      href: hrefOf(page),
-      ...(questionIds.has(question) && { questionId: question }),
-    };
-  });
+): StudyPage[] {
+  return pages.map((page) => ({
+    ...kinds[kind],
+    id: `${kind}:${page.id}`,
+    title: page.title,
+    minutes: page.minutes,
+    href: hrefOf(page),
+  }));
 }
 
 const timedProblems = problems.map((problem) => ({
@@ -80,7 +73,7 @@ const timedProblems = problems.map((problem) => ({
 }));
 const timedInterviews = interviews.map((each) => ({ ...each, minutes: interviewMinutes }));
 
-const pages: ReadonlyMap<string, PlanPage> = new Map(
+const pages: ReadonlyMap<string, StudyPage> = new Map(
   [
     ...pagesOf('lesson', lessons, ({ id }) => lessonHref(id)),
     ...pagesOf('topic', topics, (topic) => topicHref(topic)),
@@ -93,6 +86,6 @@ const pages: ReadonlyMap<string, PlanPage> = new Map(
   ].map((page) => [page.id, page]),
 );
 
-export function findPage(id: ItemId): PlanPage | undefined {
+export function findPage(id: ItemId): StudyPage | undefined {
   return pages.get(id);
 }

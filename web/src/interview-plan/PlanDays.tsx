@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import { isAnswered, markOf, type SelfMarks } from '../explain-it/selfMarks.ts';
 import { planQuestionHref } from '../addresses/hrefs.ts';
 import { daysAsText, type PlanChoice } from './choice.ts';
-import type { Finished } from './finished.ts';
+import type { Finished } from '../study-pages/finished.ts';
 import { currentDay, gapsFor, planFor, practiceLeft, questionsToRepeat } from './plan.ts';
 import { minutesOfDay, minutesPerQuestion, type StudyDay, type Task } from './planDays.ts';
-import type { PlanPage } from './planItems.ts';
+import { PageList, type PageRow } from '../study-pages/PageList.tsx';
+import type { PlanPage } from './planPages.ts';
 
 interface PlanDaysProps {
   choice: PlanChoice;
@@ -99,11 +100,7 @@ function StudyList({ day, finished }: { day: StudyDay<PlanPage>; finished: Finis
           loud before you open its points.
         </p>
       )}
-      <ol className="plan-list">
-        {day.map((task) => (
-          <TaskRow key={task.item.id} task={task} isDone={finished.isDone(task.item)} />
-        ))}
-      </ol>
+      <PageList rows={day.map((task) => rowFor(task, finished))} />
       {withQuestion.length > 0 && (
         <>
           <h3>Then answer out loud, {minutesPerQuestion} minutes each</h3>
@@ -114,17 +111,14 @@ function StudyList({ day, finished }: { day: StudyDay<PlanPage>; finished: Finis
   );
 }
 
-function TaskRow({ task, isDone }: { task: Task<PlanPage>; isDone: boolean }) {
+function rowFor(task: Task<PlanPage>, { isDone }: Finished): PageRow {
   const { item, minutes, isContinued, isFinished } = task;
-  return (
-    <li data-done={isDone}>
-      <span className="plan-list__action">{isContinued ? 'Continue' : item.action}</span>
-      <a href={item.href}>{item.title}</a>
-      <span className="plan-list__note">
-        {isDone ? 'Done' : `${minutes} min${isFinished ? '' : ', the rest tomorrow'}`}
-      </span>
-    </li>
-  );
+  return {
+    page: item,
+    action: isContinued ? 'Continue' : undefined,
+    time: `${minutes} min${isFinished ? '' : ', the rest tomorrow'}`,
+    isDone: isDone(item),
+  };
 }
 
 interface QuestionListProps {
