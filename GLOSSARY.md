@@ -180,9 +180,15 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 ## Words we teach
 
-Ordinary software terms where the site once used two words for one thing, or where the exact word matters. We use the one in the official documentation, so that a reader can repeat a sentence from the site in an interview or at work. American spelling throughout: canceled, color, behavior.
+Ordinary software terms where the site once used two words for one thing, or where the exact word matters. We use the one in the official documentation, so that a reader can repeat a sentence from the site in an interview or at work. American spelling throughout: canceled, color, behavior, acknowledgment, afterward, gotten, and anymore as one word.
 
 **Response**: what a server sends back for a request. It _responds with_ or _returns_ a status. This is the word in the HTTP standard. People, interviewers and database queries have answers. _Avoid:_ answer, reply.
+
+**Result**: what a function or a method returns, and what a cache keeps of it. _Avoid:_ answer.
+
+**String**: a value that holds text, in every language the site teaches. A setting, a cell of a CSV file and a JSON key are strings. _Avoid:_ a text, a piece of text.
+
+**Optimistic locking**: saving only if the record still has the version that was read, and refusing the save otherwise. Also called optimistic concurrency control. Say both the first time.
 
 **URL**: where something is on the web. _Avoid:_ address. That's fine for the browser's address bar, email and IP addresses.
 
