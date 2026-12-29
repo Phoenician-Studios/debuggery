@@ -146,6 +146,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Install                            | `pnpm install`                                                  |
 | Dev server                         | `pnpm dev`                                                      |
 | Typecheck, lint, format, tests     | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` |
+| Check which way folders import     | `pnpm modules:check`, part of `pnpm lint`, see below            |
 | Play the built site in a browser   | `pnpm test:browser`, see below                                  |
 | Build the static site              | `pnpm build` (output in `dist/`)                                |
 | Try the built site with its API    | `pnpm build`, then `pnpm preview:api`                           |
@@ -167,6 +168,17 @@ The build stops when a page about something to solve gives its answer away. For 
 The other pages are behind `#/`. `web/public/_redirects` leads plain addresses such as `/problems` to them, so add a line there for a new section. Any other address answers 404 with `404.html`, which the same build step writes ([ADR 0046](docs/adr/0046-plain-addresses-and-real-404s.md)).
 
 `pnpm build` fails when the home page's download goes over its budget. [docs/performance.md](docs/performance.md) has the numbers.
+
+## Where code goes
+
+| Folder    | What it is                             | May import      |
+| --------- | -------------------------------------- | --------------- |
+| `shared/` | What the site and the API agree on     | nothing here    |
+| `worker/` | The API                                | `shared`        |
+| `web/`    | The site                               | `shared`        |
+| `tools/`  | Builds the site and checks the content | `web`, `shared` |
+
+Inside `web/src`, each feature has a folder, and folders never import each other in a loop. What two features need goes in a folder below both, named after what it holds. `pnpm modules:check` names the imports that break this and says why. The folders that were already in a loop are on a list in `tools/modules/rules.ts`, which only gets shorter. [ADR 0072](docs/adr/0072-folders-import-each-other-one-way.md) has the reasons.
 
 ## Browser tests
 
