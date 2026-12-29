@@ -135,7 +135,7 @@ Call: report.together()
 
 The first method sent one query for the choirs, and one more for each of the four. The second method needed only one, because `join fetch` in `findAllWithSingers` loads the choirs and their singers together.
 
-With four choirs, nobody notices the difference. With 400 choirs, and a database that's a millisecond or two away, the first method takes most of a second. To find such a page in your own application, count or log the queries of a single request.
+With four choirs, nobody notices the difference. With 400 choirs, and a database that's a millisecond or two away, the first method spends between 0.4 and 0.8 seconds waiting for it. To find such a page in your own application, count or log the queries of a single request.
 
 ## Choose a fix
 
@@ -157,7 +157,7 @@ Answer out loud before you open the points: **what is the N+1 query problem, and
 <details>
 <summary>What a good answer covers</summary>
 
-- One query loads a list, and then one more runs for each item, usually because of lazy loading.
+- One query loads a list, and then one more runs for each item, often because of lazy loading.
 - It's fast with a little test data and slow in production, and no single query looks slow.
 - You find it by counting or logging the queries of one request.
 - Fix it with `join fetch` or an entity graph, by loading in batches, or with a query that returns only what the page needs.

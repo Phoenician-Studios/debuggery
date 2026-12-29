@@ -2,7 +2,7 @@
 
 Both come from a library called Reactor. WebFlux, Spring's non-blocking web framework, is built on them. Your methods return a description of how to get the result, and Spring runs it when it needs the result, so no thread has to wait in the meantime.
 
-Code like this looks like a row of ordinary method calls, but it runs later than it appears to, and sometimes more than once. Once you read it as a description of work, most of its behavior makes sense.
+Code like this looks like a row of ordinary method calls, but it runs later than it appears to, and sometimes more than once. Once you read it as a description of work, much of its behavior makes sense.
 
 ## A description of work
 

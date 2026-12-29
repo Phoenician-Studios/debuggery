@@ -2,7 +2,7 @@
 
 The more of the application a test starts, the more it can prove, and the longer it takes. If every test starts everything, the suite soon takes so long that people run it less often. If no test starts Spring, nobody notices a wrong URL or a broken query until the application runs.
 
-Most of your rules don't need Spring at all. When a service gets what it needs through its constructor, a test can call `new PriceService(...)` and finish in a millisecond. Start Spring when you want to check the part that Spring does: URLs, JSON, validation and queries.
+Many of your rules don't need Spring at all. When a service gets what it needs through its constructor, a test can call `new PriceService(...)` and finish in a millisecond. Start Spring when you want to check the part that Spring does: URLs, JSON, validation and queries.
 
 ## Test a controller
 
@@ -201,8 +201,8 @@ Testcontainers solves this by starting the real database in Docker for the test.
 
 ## Keep the tests fast
 
-Starting Spring takes seconds, so Spring keeps a started application and uses it again for every test class with the same setup. A different set of `@MockitoBean` fields, properties or profiles is a new setup, and starts another application. So does `@DirtiesContext`.
+Starting Spring takes seconds, so Spring keeps a started application in its **context cache**, and uses it again for every test class with the same setup. A different set of `@MockitoBean` fields, properties or profiles is a new setup, and starts another application. So does `@DirtiesContext`.
 
-If your tests have become slow, count how often the startup message appears in the output. A shared base class with one setup can often reduce that from forty to three.
+If your tests have become slow, count how often the startup message appears in the output. A shared base class with one setup can often reduce that to a few.
 
 A good mix has many plain tests for the rules, some slices for controllers and queries, and a few tests with everything running.
