@@ -186,7 +186,7 @@ With content coupling, any change inside the other module can break yours. With 
 
 Cohesion asks a similar question about the inside of a module. `Rental` is cohesive, because everything in it is about the terms of a rental, and changes when those terms change.
 
-The opposite is the file called `helpers` or `utils` that most projects have at some point. It holds the tax rate, a function that formats dates and another one that checks email addresses. They have nothing in common except that nobody knew where else to put them. Every other module depends on that file, so whoever changes it has to consider all of them.
+The opposite is the file called `helpers` or `utils` that many projects have at some point. It holds the tax rate, a function that formats dates and another one that checks email addresses. They have nothing in common except that nobody knew where else to put them. Every other module depends on that file, so whoever changes it has to consider all of them.
 
 To find out how cohesive a module is, ask which requests would make you open it. If changes to the prices and changes to the layout of a letter both do, the module has two jobs. Keep the code together that changes for the same reason, and keep the rest apart.
 

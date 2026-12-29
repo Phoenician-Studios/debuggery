@@ -1,8 +1,8 @@
-> **Monitoring** means measuring whether a system does what people need from it. A **service level objective** (SLO) is the target that you set for that, such as "99.9% of sign-ins succeed".
+> **Monitoring** is the practice of measuring whether a system does what people need from it. A **service level objective** (SLO) is the target that you set for that, such as "99.9% of sign-ins succeed".
 
-For forty minutes, nobody could sign in to an app for learning languages. Everything on the team's dashboard was green. All the servers were running, and they weren't busy. They weren't busy because nobody could get in. The team found out from an angry message by a teacher.
+For forty minutes, nobody could sign in to an app for learning languages. Everything on the team's dashboard was green. All the servers were running, and they weren't busy. They weren't busy because nobody could get in. The team found out from a teacher's angry message.
 
-The dashboard answered the question "are the servers running?" The question that matters is "do people get what they came for?" This lesson shows how to measure that, how to decide what's good enough, and when to wake somebody up.
+The dashboard answered the question "Are the servers running?" The question that matters is "Do people get what they came for?" This lesson shows how to measure that, how to decide what's good enough, and when to wake somebody up.
 
 ## Measure what people notice
 

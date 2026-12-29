@@ -1,6 +1,6 @@
-> A **floating-point number** is how computers usually store fractions: with a fixed number of binary digits. Many decimals, such as 0.1, don't fit exactly and are rounded to the nearest number that does.
+> A **floating-point number** is a number stored in binary as a fixed number of digits and an exponent, which says where the point goes. Many decimals, such as 0.1, don't fit exactly and are rounded to the nearest number that does.
 
-You usually meet this in a test that adds 0.1 and 0.2, expects 0.3 and fails. Nothing is wrong with your code or with the language. The rounding is so small that it stays invisible in most programs, and then it turns up in a comparison, in a loop or on an invoice that's off by a cent.
+Many people first meet this in a test that adds 0.1 and 0.2, expects 0.3 and fails. Nothing is wrong with your code or with the language. The rounding is so small that it stays invisible in most programs, and then it turns up in a comparison, in a loop or on an invoice that's off by a cent.
 
 ## Why 0.1 isn't exactly 0.1
 
@@ -24,7 +24,7 @@ The third line shows more of what's really stored for 0.1, which is the closest 
 
 ## Small errors add up
 
-A progress bar should move from 0 to 1 in ten steps. The first version adds 0.1 each time, and the second counts in whole numbers and divides at the end:
+A progress bar should move from 0 to 1 in ten steps. The first version adds 0.1 each time, and the second counts in integers and divides at the end:
 
 ```ts
 let steps = 0;
@@ -62,7 +62,7 @@ Test libraries have this built in. In Vitest and Jest, it's `toBeCloseTo`.
 
 ## Money
 
-Money has to be exact, so count it in the smallest unit. $10.00 becomes 1000 cents, and whole numbers add up exactly.
+Money has to be exact, so count it in the smallest unit. $10.00 becomes 1000 cents, and integers add up exactly.
 
 Division can still leave something over. Three people can't share 1000 cents evenly, and if you round each share down, a cent disappears. The remainder tells you how many cents are left, and you give them out one at a time:
 
@@ -88,9 +88,9 @@ Total: 1000
 
 In a database, use an integer or a `DECIMAL` column for money. In Java, use `BigDecimal`, or a `long` that counts cents.
 
-## Large whole numbers
+## Large integers
 
-A JavaScript number has the same 64-bit format even when it's a whole number, so those have a limit too. Past `Number.MAX_SAFE_INTEGER`, some whole numbers can't be stored any more:
+A JavaScript number has the same 64-bit format even when it's an integer, so those have a limit too. Past `Number.MAX_SAFE_INTEGER`, some integers can't be stored anymore:
 
 ```ts
 const limit = Number.MAX_SAFE_INTEGER;
@@ -104,7 +104,7 @@ Limit: 9007199254740991
 limit + 1 and limit + 2 are equal: true
 ```
 
-Two different ids can become equal that way, and a customer would see somebody else's order. That's why many APIs send long ids as text.
+Two different ids can become equal that way, and a customer would see somebody else's order. That's why many APIs send long ids as strings.
 
 **Try it:** split 1000 cents between 7 people. Before you run it, work out how many of them pay the extra cent.
 
