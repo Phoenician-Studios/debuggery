@@ -54,11 +54,11 @@ describe('SolvedPanel', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('names the kind of bug, or lists the topics when it has no name', async () => {
+  it('names the term to know, or lists the topics when the Level has none', async () => {
     const definition = 'A boundary is one too high or one too low.';
     const named = { ...level, pattern: { name: 'Off-by-one error', definition } };
     const { container } = renderPanel(cleanRound, named);
-    expect(screen.getByText('Kind of bug: Off-by-one error.')).toBeInTheDocument();
+    expect(screen.getByText('Term to know: Off-by-one error.')).toBeInTheDocument();
     expect(screen.getByText(definition)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Topics' })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
@@ -67,7 +67,7 @@ describe('SolvedPanel', () => {
     renderPanel(cleanRound, { ...level, pattern: undefined });
     expect(screen.getByRole('heading', { name: 'Topics' })).toBeInTheDocument();
     expect(screen.getByText(level.topics.join(', '))).toBeInTheDocument();
-    expect(screen.queryByText(/^Kind of bug/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Term to know/)).not.toBeInTheDocument();
   });
 
   it('leads somewhere else after the last bug', async () => {

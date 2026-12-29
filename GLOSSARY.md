@@ -40,7 +40,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Skill**: one of the areas an engineer gets better at, such as Databases. Every Concept belongs to one, and an item trains the Skill of its first Concept. _Avoid:_ category, competency.
 
-**Pattern**: what people call the idea behind a Problem or the kind of bug in a Level, such as Debouncing or Off-by-one error, with a one-sentence definition. Only names from official docs, a textbook or a catalog such as CWE. The player sees it after solving or giving up. After a Level, the label is _Kind of bug_. _Avoid:_ Concept (that's what an item is tagged with), topic.
+**Pattern**: what people call the idea behind a Problem, or the bug in a Level or the idea behind it, such as Debouncing, Off-by-one error or LRU cache, with a one-sentence definition. Only names from official docs, a textbook or a catalog such as CWE. The player sees it after solving or giving up. After a Problem, the label is _Pattern_. After a Level, it's _Term to know_, because a name such as LRU cache isn't a kind of bug. _Avoid:_ Concept (that's what an item is tagged with), topic.
 
 ## Bug Hunt
 
