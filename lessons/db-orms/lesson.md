@@ -147,7 +147,7 @@ UPDATE observation SET minutes=%(minutes)s::INTEGER WHERE observation.id = %(obs
 
 All of that SQL comes from the description of the table and a condition. The values are parameters, as they should be. Look at the other two languages as well, because the libraries don't write the same SQL.
 
-To see it in your own project, set `logger: true` in Drizzle, `echo=True` in SQLAlchemy, or `logging.level.org.hibernate.SQL=debug` in Spring Boot. Leave it on while you develop, and read it whenever you've written a new query.
+To see it in your own project, set `logger: true` in Drizzle, `echo=True` in SQLAlchemy, or `logging.level.org.hibernate.SQL=debug` in Spring Boot. Leave it on while you develop, and read it whenever you've written a new query. In production it's better off, because it slows a busy application down and can write personal data to your logs. Drizzle and SQLAlchemy print the values of the parameters too.
 
 ## Who saves a change
 
@@ -156,7 +156,9 @@ The program in TypeScript has a line that saves the change. The ones in Java and
 - **Hibernate and SQLAlchemy keep track of the objects that they've loaded.** At the latest when the transaction commits, they send an `update` for each one that has changed. This is called a **unit of work**. You can't forget to save, but you can also save something that you only wanted to change for the page.
 - **Drizzle and Prisma don't.** They return plain objects, and nothing is written until you call `update`.
 
-The `update` itself differs too. Hibernate sets every column of the row, also the ones that didn't change, unless the class has `@DynamicUpdate`. If two people edit different columns of the same row at the same time, the second one writes the old value back over the first one's change. [Lost updates](/lessons/db-lost-updates) shows what to do about it.
+All three programs share a problem, though. They read 20, add 5 themselves, and send 25. If somebody else adds 10 minutes in between, those are gone. That's a **lost update**, and an ORM doesn't prevent it unless you ask. When you only add to a number, let the database do it with `set minutes = minutes + 5`, which each of these libraries can send. For other changes, use a version column. [Lost updates](/lessons/db-lost-updates) explains both.
+
+With Hibernate, it can even happen when two people edit different columns. It sets every column of the row, also the ones that didn't change, so the second person's `update` writes an old value back over the first one's change. With `@DynamicUpdate` on the class, it only sets the columns that did change.
 
 ## Count the queries
 
@@ -315,11 +317,13 @@ There are two telescopes and three queries: one for the list, and one more for e
 
 In TypeScript, you can see it in the code, because there's a query inside the loop. In Java and Python, there isn't. The query is sent when the loop touches `telescope.observations`, which is called **lazy loading**. That's why it's easier to find in the log than in the code.
 
-All of them can load both at once, if you ask for it:
+Lazy loading also needs an open session. If you return a telescope from the code that loaded it, and touch its observations after the session has closed, you get an error: `LazyInitializationException` in Hibernate, and `DetachedInstanceError` in SQLAlchemy. The fix is the same as for the extra queries, which is to load what you need at the start.
+
+If you ask for it, all of them can load the telescopes with their observations in one or two queries:
 
 - **Drizzle:** a `leftJoin`, or `with` in its relational queries. In Prisma, it's `include`.
 - **Hibernate:** `join fetch` in the query.
-- **SQLAlchemy:** `selectinload` in the query's `options`.
+- **SQLAlchemy:** `selectinload` in the query's `options`, which sends a second query for the observations of up to 500 telescopes at a time.
 
 [The N+1 query problem](/lessons/spring-fetching) compares the ways to do that. Its code is in Java, but the reasoning is the same for every ORM.
 
@@ -406,7 +410,7 @@ Iris: 33%
 
 The limit of 30 minutes is still a parameter. In Drizzle, that's easy to misread, because `${shortest}` looks like text that's put into a string. The `sql` in front of the template turns it into a parameter. Without it, you'd have an opening for [SQL injection](/lessons/db-sql-injection).
 
-There's one trap when you mix the two. If your own SQL changes rows that Hibernate or SQLAlchemy has already loaded, the objects keep the old values. Send your SQL first, or load them again.
+There's one trap when you mix the two. If your own SQL changes rows that Hibernate or SQLAlchemy has already loaded, the objects keep the old values. Loading them again with a query doesn't help, because you get the same objects back, unchanged. Send your SQL first, or call `refresh` on the object.
 
 ## Explain it
 
@@ -417,6 +421,7 @@ Answer out loud before you open the points: **what does an ORM do for you, what 
 
 - It maps rows to objects, and writes the SQL that loads and saves them.
 - Some track the objects that they've loaded and save every change at the commit, such as Hibernate and SQLAlchemy. Others only write when you tell them to, such as Drizzle and Prisma.
+- If you add to a number in the program and save the result, another person's change can get lost. Let the database add, or use a version column.
 - The common problem is N+1: one query for a list, and one more for each item in it. You find it in the log of the SQL, and load the related rows together instead.
 - Write the SQL yourself for reports, for changes to many rows, and for queries that the ORM makes harder to read. The values stay parameters.
 
