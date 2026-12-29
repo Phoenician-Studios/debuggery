@@ -4,7 +4,7 @@
   "order": 9,
   "stage": "review-a-change",
   "buildsOn": ["code-review"],
-  "title": "Reviewing AI-generated code",
+  "title": "What to check in AI-generated code",
   "summary": "Which mistakes to look for first when a language model wrote the change.",
   "terms": [
     "AI-generated code",
