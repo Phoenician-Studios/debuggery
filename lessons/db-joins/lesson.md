@@ -1,4 +1,4 @@
-> A **join** combines rows of two tables into one result, matching them by a condition such as "the screening's `film_id` is the film's `id`".
+> A **join** is an operation that combines rows of two tables into one result, matching them by a condition such as "the screening's `film_id` is the film's `id`".
 
 In a well-designed database, each fact is stored in one place. A film's title is in the `film` table, and a screening only refers to the film by its id, in a column that's called a **foreign key**. If the title has to be corrected, there's one row to change. In return, many useful questions involve more than one table, so you'll write joins all the time.
 

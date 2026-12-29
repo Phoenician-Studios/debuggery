@@ -1,4 +1,4 @@
-> A column's **data type** decides which values it can hold and what the database can do with them, such as adding up numbers or comparing dates. You choose one for each column when you define a table with **`CREATE TABLE`**.
+> A column's **data type** is the set of values that it can hold, together with what the database can do with them, such as adding up numbers or comparing dates. You choose one for each column when you define a table with **`CREATE TABLE`**.
 
 A table often outlives the code that was written for it. You can rewrite a function in an afternoon, but when you change the type of a column, PostgreSQL normally writes the whole table again, and nobody can read or change it in the meantime. With millions of rows, that takes a while, so the types deserve some thought at the start.
 

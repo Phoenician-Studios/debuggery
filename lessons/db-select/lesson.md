@@ -1,8 +1,8 @@
-> A **relational database** keeps data in tables, made of rows and columns. **`SELECT`** is the SQL statement that reads from them, and its result is a table as well.
+> A **relational database** is a database that keeps data in tables, made of rows and columns. **`SELECT`** is the SQL statement that reads from them, and its result is a table as well.
 
 Many applications keep their data in a relational database, and SQL is how you talk to it. You'll need it well beyond the code that you write: to check whether a customer's order was really saved, to find the row that a bug report is about, or to answer a question from a colleague in marketing.
 
-SQL is **declarative**, which means that you describe the rows you want, and the database works out how to find them. That makes simple queries easy to read, and it hides a few surprises. This lesson covers the ones that people run into first.
+SQL is **declarative**, which means that you describe the rows you want, and the database determines how to find them. That makes simple queries easy to read, and it hides a few surprises. This lesson covers the ones that people run into first.
 
 A film festival keeps its films in a table with a title, a country and a length. The query asks for the films shorter than two hours, with the longest first:
 

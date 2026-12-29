@@ -74,7 +74,7 @@ export const lostUpdate: Walkthrough = {
       }),
     },
     {
-      says: 'Ana takes one jar and works out 9. Only Ana’s copy has changed so far.',
+      says: 'Ana takes one jar and calculates 9. Only Ana’s copy has changed so far.',
       scene: sceneAt({ jars: 10, copies: { Ana: 9, Ben: 10 }, changed: 'Ana' }),
     },
     {
@@ -87,7 +87,7 @@ export const lostUpdate: Walkthrough = {
       }),
     },
     {
-      says: 'Ben still works with the old 10. Three jars less makes 7.',
+      says: 'Ben still works with the old 10. Taking three jars away makes 7.',
       scene: sceneAt({ jars: 9, copies: { Ana: 9, Ben: 7 }, changed: 'Ben' }),
     },
     {

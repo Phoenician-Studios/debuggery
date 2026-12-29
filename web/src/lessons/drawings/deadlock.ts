@@ -66,7 +66,7 @@ export const deadlock: Walkthrough = {
       ),
     },
     {
-      says: 'The database notices the circle and ends one of the two. Here it’s Ben, whose changes are undone.',
+      says: 'The database notices that the two wait for each other and ends one of the two transactions. Here it’s Ben’s, and its changes are undone.',
       scene: sceneOf([has('Ana', 'Seat 1'), waits('Ana', 'Seat 2')], {
         Ana: 'current',
         Ben: 'faded',

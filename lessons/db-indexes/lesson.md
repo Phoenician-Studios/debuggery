@@ -81,7 +81,7 @@ INSERT 30000
 
 The first query needed no sorting, because the index already holds each museum's days in order. It didn't even read the table, because every column that it asks for is in the index. An index like that is called a **covering index** for the query. (PostgreSQL still has to look at the table for rows that changed since `vacuum` last went over them. It runs by itself every now and then.)
 
-The second query is about the same column, and it can't use the index. The index is sorted by `museum`, not by `museum + 0`, and the database doesn't work out that the two have the same order. Nobody writes `+ 0`, of course, but the same happens with `lower(email) = ...` and `cast(created_at as date) = ...`. Compare the plain column with a value or a range, or create an index on the expression itself.
+The second query is about the same column, and it can't use the index. The index is sorted by `museum`, not by `museum + 0`, and the database doesn't recognize that the two have the same order. Nobody writes `+ 0`, of course, but the same happens with `lower(email) = ...` and `cast(created_at as date) = ...`. Compare the plain column with a value or a range, or create an index on the expression itself.
 
 ## Clustered and nonclustered
 

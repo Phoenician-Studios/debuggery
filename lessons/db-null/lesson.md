@@ -1,4 +1,4 @@
-> **`NULL`** marks a value that is missing or unknown. It's different from 0 and from an empty string, and if you compare anything with it, the result is neither true nor false, but `NULL`.
+> **`NULL`** is the marker that SQL uses for a value that is missing or unknown. It's different from 0 and from an empty string, and if you compare anything with it, the result is neither true nor false, but `NULL`.
 
 Real data has gaps. A customer didn't give a phone number, a film hasn't been rated yet, a parcel hasn't arrived. `NULL` lets a table say so honestly, and it also causes some of the quietest bugs in SQL: the query runs, there's no error, and a few rows are missing from the result.
 
