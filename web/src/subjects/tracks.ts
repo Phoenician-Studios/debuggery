@@ -163,7 +163,7 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       {
         id: 'review-a-change',
         name: 'Review a change',
-        goal: 'Read a colleague’s pull request, and say what has to change before it’s merged.',
+        goal: 'Read a pull request, prove what’s wrong with it, and say what has to change before it’s merged.',
         depth: 'everyday',
       },
     ],

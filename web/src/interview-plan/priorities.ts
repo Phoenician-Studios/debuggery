@@ -147,6 +147,8 @@ const frontend: readonly Priority[] = [
   { item: 'lesson:language-models' },
   { item: 'lesson:tool-use' },
   { item: 'level:session-spread-first' },
+  { item: 'lesson:ai-generated-code' },
+  { item: 'review:last-twenty-attempts' },
 ];
 
 const backend: readonly Priority[] = [
@@ -333,6 +335,8 @@ const backend: readonly Priority[] = [
   { item: 'lesson:mcp' },
   { item: 'review:shifts-from-an-assistant' },
   { item: 'incident:costly-assistant' },
+  { item: 'lesson:ai-generated-code' },
+  { item: 'lesson:property-based-testing' },
   { item: 'review:last-twenty-attempts' },
   { item: 'review:hourly-question-email' },
 ];
@@ -515,6 +519,8 @@ const fullStack: readonly Priority[] = [
   { item: 'lesson:mcp' },
   { item: 'review:shifts-from-an-assistant' },
   { item: 'incident:costly-assistant' },
+  { item: 'lesson:ai-generated-code' },
+  { item: 'lesson:property-based-testing' },
   { item: 'review:last-twenty-attempts' },
   { item: 'review:hourly-question-email' },
 ];
