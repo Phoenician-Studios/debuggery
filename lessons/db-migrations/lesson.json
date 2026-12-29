@@ -21,6 +21,6 @@
     "Liquibase",
     "Alembic"
   ],
-  "minutes": 9,
+  "minutes": 10,
   "concepts": ["locks", "persistence"]
 }

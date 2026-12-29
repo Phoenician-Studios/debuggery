@@ -63,7 +63,10 @@ With a `lock_timeout`, the first kind is no problem for the database. The other 
 
 For an index and for a new rule, PostgreSQL can do the slow part while everybody goes on working.
 
-**`create index concurrently`** builds an [index](/lessons/db-indexes) without stopping people from writing to the table. It takes longer, and it can't run inside a transaction. Most migration tools start a transaction for every script, so give it a script of its own, and tell the tool to run that one without. If it fails, it can leave an index behind that's marked as invalid. Drop that before you try again.
+**`create index concurrently`** builds an [index](/lessons/db-indexes) without stopping people from writing to the table. It differs from other migrations in two ways, so give it a script of its own:
+
+- **It can't run inside a transaction.** Most migration tools start one for every script, so tell yours to run this one without.
+- **It shouldn't have a `lock_timeout`.** It waits for transactions that are already running, but people can read and write in the meantime. A timeout would only stop it halfway, and leave an index behind that's marked as invalid. So set it to 0 here. If the build fails for another reason, drop the invalid index before you try again.
 
 **A new rule** takes two steps. The marathon now wants a phone number from every runner, and Ben signed up without one:
 
@@ -98,7 +101,7 @@ This also works for a `check` and for a foreign key. For `not null`, it needs Po
 
 ## Old and new code run at the same time
 
-A release doesn't replace every server in the same second. For a few minutes, some run the new version and some still run the old one, and all of them use the same database. And if the new version turns out to be broken, you go back to the old one, but the table stays changed. So a migration has to work with the code before it and with the code after it.
+A release puts the new version of the code on the servers one after another, so that the site stays up. For a few minutes, some run the new version and some still run the old one, and all of them use the same database. And if the new version turns out to be broken, you go back to the old one, but the table stays changed. So a migration has to work with the code before it and with the code after it.
 
 Renaming a column doesn't. The database is done in a moment, and the old code fails right away:
 
@@ -130,13 +133,15 @@ NewServer:
 
 If you release the code first, the new servers fail instead, until the migration has run. Neither order works, so you need more than one release. This is called **expand and contract**, or parallel change:
 
-1. **Expand.** Add the column `emergency_phone` and keep `phone`. The old code doesn't fill in the new column, so it has to accept `null` or have a default.
+1. **Expand.** Add the column `emergency_phone` and keep `phone`. The old code doesn't fill in the new column, so for now, it has to accept `null`.
 2. **Write to both.** Release code that writes to both columns and still reads the old one.
-3. **Copy the old values** into the new column.
+3. **Copy the old values** into the new column. Now that every row has one, make it `not null`, in the two steps from the last section.
 4. **Read the new column.** Release code that does, and still writes to both, so that you can go back.
-5. **Contract.** Release code that doesn't use `phone` any more. Once you're sure that you won't go back, drop the column.
+5. **Contract.** Remove the `not null` from `phone`, and then release code that doesn't use that column anymore. Once you're sure that you won't go back, drop it.
 
-Step 3 is called a **backfill**. A single `update` would keep every row that it changes locked until it has done them all, so go through the ids and copy a few at a time:
+It's easy to forget the first half of step 5. The code in that release no longer fills in `phone`, so if the column is still `not null`, every new sign-up fails. `alter table runner alter column phone drop not null` prevents that, and it only takes a moment.
+
+Copying the old values in step 3 is called a **backfill**. A single `update` would keep every row that it changes locked until it has done them all, so go through the ids and copy a few at a time:
 
 ```sql
 create table runner (
@@ -182,8 +187,8 @@ Answer out loud before you open the points: **how do you rename a column that a 
 - Ask whether it's worth it, because the code can use a new name without a change to the table.
 - Not in one step. During a release, the old and the new code run at the same time, and you may have to go back.
 - Expand and contract: add the new column, write to both, copy the old values, read the new one, and drop the old one in the end.
+- Look after `not null` at both ends. The new column can only get it after the copy, and the old one has to lose it before the code stops writing to it.
 - Copy the values in small batches, so that no row stays locked for long.
 - Set a `lock_timeout` for every `alter table`. While it waits for its lock, everybody who comes later waits behind it.
-- For other changes, know whether PostgreSQL has to read or rewrite the whole table. Build an index with `concurrently`, and add a rule with `not valid` before you validate it.
 
 </details>
