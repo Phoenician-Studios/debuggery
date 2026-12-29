@@ -1,4 +1,4 @@
-The optimal solution uses a **map**. A map stores values under unique keys. With a hash table behind it, finding a key takes O(1) time on average. In this solution, the keys are the ids, and the values are the posts. The map finds the parent of a reply, which is the post that it answers.
+The optimal solution uses a **map**. A map is a collection that stores values under unique keys. With a hash table behind it, finding a key takes O(1) time on average. In this solution, the keys are the ids, and the values are the posts. The map finds the parent of a reply, which is the post that it answers.
 
 The algorithm goes through the posts twice:
 
@@ -24,7 +24,7 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 <summary>What a good answer covers</summary>
 
 - **Time:** O(n) on average, where n is the number of posts. Both passes go through the list once, and finding a parent in the map is O(1) on average.
-- **Space:** O(n). The result holds a copy of every post, and the map takes another O(n) beside it.
+- **Space:** O(n). The result holds a copy of every post, and the map takes another O(n).
 - **The follow-up:** One pass is enough then. When the loop comes to a reply, its parent is already in the map, unless it was deleted. The time and the space stay O(n).
 
 New to costs like these? [Start with Big O](/big-o/reading-big-o).

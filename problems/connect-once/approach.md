@@ -1,6 +1,6 @@
 The returned function has to guarantee that `setup` never runs again after it has succeeded, and that every call returns the result of that run.
 
-The solution uses **lazy initialization**, which means that a value is only created when it's first used. The value is kept in a **closure**, which is a function together with the variables of the scope it was created in. The function can still use them after the code around it has finished. In this solution, one of these variables holds a record of the finished run.
+The solution uses **lazy initialization**, the technique of creating a value only when it's first used. The value is kept in a **closure**, which is a function together with the variables of the scope it was created in. The function can still use them after the code around it has finished. In this solution, one of these variables holds a record of the finished run.
 
 Each time the returned function is called, it does the following:
 

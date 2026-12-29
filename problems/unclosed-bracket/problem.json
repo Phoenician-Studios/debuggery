@@ -5,18 +5,18 @@
   "concepts": ["stacks"],
   "pattern": {
     "name": "Stack",
-    "definition": "A collection where the last item added is the first one removed, known as LIFO (last in, first out). This is a version of the interview problem \"valid parentheses\"."
+    "definition": "A collection where the last item added is the first one removed, known as LIFO (last in, first out)."
   },
   "terms": ["valid parentheses", "balanced brackets"],
   "hints": [
     "The bracket that closes next has to match the one opened most recently. An array with `push` and `pop` keeps track of that.",
-    "You need to report a position, so store where each bracket was opened along with which one it was.",
+    "You need to report an index, so store where each bracket was opened along with which one it was.",
     "When the text ends, anything still in the stack was never closed. The first one left is the earliest."
   ],
   "testHints": {
     "returns null when every bracket matches": "When you reach a closing bracket, which open one does it have to match?",
-    "points at a closing bracket of the wrong kind": "Return the position of the closing bracket that didn't fit, as soon as you meet it.",
-    "points at a bracket that is never closed": "You've reached the end and something is still open. Did you keep its position as well as its kind?",
+    "points at a closing bracket of the wrong kind": "Return the index of the closing bracket that didn't fit, as soon as you meet it.",
+    "points at a bracket that is never closed": "You've reached the end and something is still open. Did you keep its index as well as its kind?",
     "text without brackets is fine, and so is no text": "What do you return when you never met a bracket?",
     "a closing bracket with nothing open is the problem": "There's nothing to compare it with. What does `pop` give you on an empty array?",
     "pairs that overlap are caught where they cross": "Counting how many are open isn't enough. The order they were opened in matters too.",

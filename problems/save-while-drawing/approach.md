@@ -2,7 +2,7 @@ This problem is a version of **Throttle**, a common interview question.
 
 The returned function has to guarantee that `run` is called at most once every `everyMs` milliseconds, and that the most recent call is never lost.
 
-The solution uses **throttling**, which makes sure that a function runs at most once in a given time, however often it's called. A run at the start of the period is on the **leading edge**, and one at its end is on the **trailing edge**. This solution uses both, so the first stroke is saved right away and the last one is saved too.
+The solution uses **throttling**, a technique that makes sure that a function runs at most once in a given time, however often it's called. A run at the start of the period is on the **leading edge**, and one at its end is on the **trailing edge**. This solution uses both, so the first stroke is saved right away and the last one is saved too.
 
 It stores two things: whether there's a pause at the moment, and the arguments of the call that's waiting, if there is one.
 
@@ -27,7 +27,7 @@ If the strokes in the example come 200 ms apart, this is what happens:
 | 400 ms   | the house  | replaces the circle                       |
 | 1,000 ms |            | the house uploads, and a new pause starts |
 
-**How it differs from debouncing:** **Debouncing** waits until the calls have stopped for a given time, and then runs the function once. If somebody draws for ten minutes without a break, a debounced function saves nothing in that time, and a throttled one saves every second.
+**How it differs from debouncing:** **Debouncing** is a technique that waits until the calls have stopped for a given time, and then runs the function once. If somebody draws for ten minutes without a break, a debounced function saves nothing in that time, and a throttled one saves every second.
 
 ### A follow-up question
 

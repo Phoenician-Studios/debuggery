@@ -1,6 +1,6 @@
 The function has to guarantee that it never makes more than the given number of attempts, that each wait is twice as long as the one before, and that the caller gets the error of the last attempt if all of them fail.
 
-The solution uses **exponential backoff**, which multiplies the wait after each failed attempt, usually by two. An overloaded service gets more time to recover that way.
+The solution uses **exponential backoff**, a technique that multiplies the wait after each failed attempt, for example by two. An overloaded service gets more time to recover that way.
 
 The algorithm works as follows:
 
@@ -20,7 +20,7 @@ With three attempts and a first wait of 200 ms, this is what happens if every at
 
 Step 1 is written as `return await send()`, and the `await` is necessary. Without it, the function would leave the `try` block before the request has finished, so the `catch` block would never get the error, and there would be no second attempt.
 
-In production, most clients also add **jitter**, which is a random change to each wait, so that many clients don't all try again at the same moment.
+In production, many clients also add **jitter**, a random change to each wait, so that they don't all try again at the same moment.
 
 ### A follow-up question
 

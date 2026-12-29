@@ -1,6 +1,6 @@
 This problem is a version of **Course Schedule II**, a common interview question, with tasks instead of courses.
 
-The optimal solution uses a **topological sort**. A topological sort puts the nodes of a directed graph in an order in which every edge points from an earlier node to a later one. It exists only if the graph has no **cycle**, which is a path that leads back to the node where it started. In this solution, the nodes are the tasks, and an edge points from each task to every task that has to wait for it.
+The optimal solution uses a **topological sort**. A topological sort is an ordering of the nodes of a directed graph in which every edge points from an earlier node to a later one. It exists only if the graph has no **cycle**, which is a path that leads back to the node where it started. In this solution, the nodes are the tasks, and an edge points from each task to every task that has to wait for it.
 
 The sort uses a **depth-first search** (DFS), which follows one path to its end before it goes back and tries another. The algorithm goes through the list and places each task with these steps:
 
@@ -25,7 +25,7 @@ In the example, the first task in the list is `load van`:
 
 The other tasks in the list have been placed by then, so they're skipped.
 
-**Why it's faster than brute force:** The brute-force solution tries every possible order until one works, and n tasks have up to n! orders. The depth-first search follows each task and each dependency once, so it takes O(V + E) time on average, for V tasks and E dependencies.
+**Why it's faster than brute force:** The brute-force solution tries every possible order until one works, and n tasks can be put in n! orders. The depth-first search follows each task and each dependency once, so it takes O(V + E) time on average, for V tasks and E dependencies.
 
 ### Time and space complexity
 

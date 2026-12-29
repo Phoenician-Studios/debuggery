@@ -5,7 +5,7 @@
   "concepts": ["narrowing"],
   "pattern": {
     "name": "Discriminated union",
-    "definition": "A union type whose members share a field with a different literal value in each, so checking that field narrows the type."
+    "definition": "A union type whose members share a property with a different literal value in each, so checking that property narrows the type."
   },
   "terms": ["tagged union", "exhaustiveness check"],
   "hints": [

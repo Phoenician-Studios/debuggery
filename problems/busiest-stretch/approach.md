@@ -8,7 +8,7 @@ The algorithm sorts a copy of the list, so that the visits of a stretch are next
 
 A stretch of 60 minutes that starts at 5 ends before 65. So a visit is too early if it's 60 minutes or more before the new one.
 
-The window itself isn't stored. The algorithm only keeps the positions of its start and its end in the sorted list, and calculates the number of visits from them.
+The window itself isn't stored. The algorithm only keeps the indexes of its start and its end in the sorted list, and calculates the number of visits from them.
 
 | Visit | Removed    | Window     | Largest |
 | ----- | ---------- | ---------- | ------- |
@@ -29,7 +29,7 @@ Answer out loud before you open this: **what's the time and space complexity?** 
 
 - **Time:** O(n log n), where n is the number of visits. That's the sorting. After it, both ends of the window only move forward, so together they take at most 2n steps.
 - **Space:** O(n) for the sorted copy. The result is one number.
-- **The follow-up:** Yes. Count the visits for each minute in an array, and then move a window with the length of the stretch over these counts. With d minutes in the day, that takes O(n + d) time and O(d) space. It only works because the times come from a small range of whole numbers.
+- **The follow-up:** Yes. Count the visits for each minute in an array, and then move a window with the length of the stretch over these counts. With d minutes in the day, that takes O(n + d) time and O(d) space. It only works because the times come from a small range of integers.
 
 New to costs like these? [Start with Big O](/big-o/reading-big-o).
 

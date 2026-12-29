@@ -2,7 +2,7 @@ This problem is a version of **Debounce**, a common interview question.
 
 The returned function has to guarantee that `run` is only called once `waitMs` milliseconds have passed without another call, and that it gets the arguments of the most recent call.
 
-This is called **debouncing**. It waits until the calls have stopped for a given time, and then runs the function once. The solution uses a timer for the wait, and keeps it in a **closure**. A closure is a function together with the variables of the scope it was created in. In this solution, the variable for the timer belongs to `debounce`, and the returned function can still read and change it.
+This is called **debouncing**, a technique that waits until the calls have stopped for a given time, and then runs the function once. The solution uses a timer for the wait, and keeps it in a **closure**. A closure is a function together with the variables of the scope it was created in. In this solution, the variable for the timer belongs to `debounce`, and the returned function can still read and change it.
 
 On every call, the returned function does the following:
 
@@ -19,11 +19,11 @@ If the second call in the example comes after 100 ms, this is what happens:
 | 100 ms | `search('debug')` | the first is canceled, the new one expires at 400 ms |
 | 400 ms | the timer expires | `fetchResults` is called with `'debug'`              |
 
-**How it differs from throttling:** **Throttling** makes sure that a function runs at most once in a given time, however often it's called. A throttled function keeps running while the calls continue, which suits scrolling. A debounced one waits until they stop, which suits a search box.
+**How it differs from throttling:** **Throttling** is a technique that makes sure that a function runs at most once in a given time, however often it's called. A throttled function keeps running while the calls continue, which suits scrolling. A debounced one waits until they stop, which suits a search box.
 
 ### A follow-up question
 
-Answer out loud before you open the points: **the search box is debounced, and sometimes it still shows results for an older text. Why?**
+Answer out loud before you open the points: **the search box is debounced, and sometimes it still shows results for an older search. Why?**
 
 <details>
 <summary>What a good answer covers</summary>

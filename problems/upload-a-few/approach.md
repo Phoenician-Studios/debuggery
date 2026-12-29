@@ -7,14 +7,14 @@ The solution uses a **worker pool**, which is a fixed number of workers that eac
 The algorithm starts `limit` workers, or fewer if there are fewer items. Each worker does the following:
 
 1. If there are no items left, or if another worker has failed, stop.
-2. Take the next item, and increase the shared counter that holds its position.
-3. Process the item, and store the result at the same position in the list of results.
+2. Take the next item, and increase the shared counter that holds its index.
+3. Process the item, and store the result at the same index in the list of results.
 4. If that fails, set a shared flag, so that the other workers stop, and throw the error.
 5. Continue with step 1.
 
 `Promise.all` waits for all the workers. It rejects as soon as one of them fails, but it doesn't stop the others, and that's why they need the flag.
 
-Two workers never take the same item. JavaScript only continues with another asynchronous function when the current one reaches an `await`, and there's none between reading the counter and increasing it. Because each result is stored at the position of its item, the results are in the right order, no matter which item is finished first.
+Two workers never take the same item. JavaScript only continues with another asynchronous function when the current one reaches an `await`, and there's none between reading the counter and increasing it. Because each result is stored at the index of its item, the results are in the right order, no matter which item is finished first.
 
 With a limit of 2 and a slow first photo, the workers share the photos like this:
 
