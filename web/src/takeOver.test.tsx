@@ -118,6 +118,16 @@ it.each([
   expect(await open(address)).toEqual([]);
 });
 
+it('opens a path with nothing done, and then where this player is', async () => {
+  markRead(window.localStorage, 'debug-reproduce', true);
+  await arriveAt('/paths/on-call');
+  expect(screen.getByRole('link', { name: /^Start with Reproducing a bug/ })).toBeInTheDocument();
+
+  expect(await open('/paths/on-call')).toEqual([]);
+  expect(screen.getByText(/^1 of 20 done/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /^Continue with Logging/ })).toBeInTheDocument();
+});
+
 it.each([
   ['the reader chose last', '/dsa/stack', 'java'],
   ['the address names', '/dsa/stack#java', 'python'],

@@ -4,7 +4,7 @@ import type { ClearableStore } from '../storage/store.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { interviewPracticeHref } from '../addresses/hrefs.ts';
 import { choiceAsText, firstChoice, loadChoice, saveChoice, type PlanChoice } from './choice.ts';
-import { finishedIn } from './finished.ts';
+import { finishedIn } from '../study-pages/finished.ts';
 import { PlanDays } from './PlanDays.tsx';
 import { PlanForm } from './PlanForm.tsx';
 import { RemovePlan } from './RemovePlan.tsx';

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { ConceptId } from '../concepts/concepts.ts';
-import { levels } from '../catalog/levels.ts';
 import { minutesOf } from '../interviews/interview.ts';
 import { chatApp } from '../interviews/chat-app/chatApp.ts';
 import { newsFeed } from '../interviews/news-feed/newsFeed.ts';
@@ -8,11 +7,13 @@ import { rateLimiter } from '../interviews/rate-limiter/rateLimiter.ts';
 import { lessons } from '../catalog/lessons.ts';
 import { problems } from '../catalog/problems.ts';
 import { topics } from '../catalog/topics.ts';
+import { neededLessons } from '../test/neededLessons.ts';
 import { dailyMinutes, dayCounts, firstChoice, jobs, type PlanChoice } from './choice.ts';
-import type { Finished } from './finished.ts';
+import type { Finished } from '../study-pages/finished.ts';
 import { currentDay, gapsFor, pagesFor, planFor, practiceLeft, questionsToRepeat } from './plan.ts';
 import { minutesOfDay } from './planDays.ts';
-import { interviewMinutes, type PlanPage } from './planItems.ts';
+import { interviewMinutes } from '../study-pages/studyPages.ts';
+import type { PlanPage } from './planPages.ts';
 
 const lists = jobs.flatMap(({ id: job, stacks }) =>
   stacks.map(({ id: stack }) => ({ job, stack, name: `${job}, ${stack}` })),
@@ -25,22 +26,6 @@ const choices = lists.flatMap(({ job, stack, name }) =>
     })),
   ),
 );
-
-const lessonIds = (ids: readonly string[]) => ids.map((id) => `lesson:${id}`);
-// The lists the site shows leave the lessons of these out.
-const specs = import.meta.glob<{ lessons?: string[] }>(
-  ['../../../incidents/*/incident.json', '../../../reviews/*/review.json'],
-  { eager: true, import: 'default' },
-);
-/** What has to come before a page, if the plan has it. */
-const needs: Readonly<Record<string, readonly string[]>> = Object.fromEntries([
-  ...lessons.map(({ id, buildsOn }) => [`lesson:${id}`, lessonIds(buildsOn)]),
-  ...levels.map(({ id, lessons: ids }) => [`level:${id}`, lessonIds(ids)]),
-  ...Object.entries(specs).map(([path, { lessons: ids = [] }]) => {
-    const [, kind, id] = /(incident|review)s\/([a-z0-9-]+)\//.exec(path) ?? [];
-    return [`${kind}:${id}`, lessonIds(ids)];
-  }),
-]);
 
 /** The Problems that a page prepares for: a lesson by its Concepts, a topic by its own list. */
 const preparesFor: Readonly<Record<string, readonly string[]>> = Object.fromEntries([
@@ -67,7 +52,9 @@ describe.each(lists)('the list for $name', ({ job, stack }) => {
 
   it('puts everything after what it builds on', () => {
     const tooEarly = ids.flatMap((id, index) =>
-      (needs[id] ?? []).filter((need) => ids.indexOf(need) > index).map((need) => [id, need]),
+      neededLessons(id)
+        .filter((need) => ids.indexOf(need) > index)
+        .map((need) => [id, need]),
     );
     expect(tooEarly).toEqual([]);
   });

@@ -14,6 +14,10 @@ export async function openBuiltPage(address: string): Promise<BuiltPage> {
       const { openBuiltTopic } = await import('./dsa/openBuiltTopic.tsx');
       return openBuiltTopic(route.topicId, suggester.load);
     }
+    case 'path': {
+      const { openBuiltPath } = await import('./paths/openBuiltPath.tsx');
+      return openBuiltPath(route.pathId);
+    }
     case 'incident': {
       const { openBuiltIncident } = await import('./incidents/openBuiltIncident.tsx');
       return openBuiltIncident(route.incidentId);

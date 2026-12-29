@@ -17,6 +17,7 @@ import { labPages } from './labPages.ts';
 import { lessonPages } from './lessonPages.ts';
 import { filesFor, manifestSchema } from './manifest.ts';
 import { writeLostPage, writePage, writeSitemap } from './page.ts';
+import { pathPages } from './pathPages.ts';
 import { problemPages } from './problemPages.ts';
 import { reviewPages } from './reviewPages.ts';
 import { topicPages } from './topicPages.ts';
@@ -54,6 +55,7 @@ try {
   const pages = [
     ...(await lessonPages(load, manifest)),
     ...(await topicPages(load)),
+    ...(await pathPages(load)),
     ...(await incidentPages(load)),
     ...(await reviewPages(load)),
     ...(await labPages(load)),

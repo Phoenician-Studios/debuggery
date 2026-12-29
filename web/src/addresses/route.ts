@@ -29,6 +29,7 @@ export type Route =
   | { screen: 'interview'; interviewId: string }
   | { screen: 'learn' }
   | { screen: 'track'; track: TrackId; stage?: string | undefined }
+  | { screen: 'path'; pathId: string }
   /** The language is for a lesson that has its examples in every one. */
   | { screen: 'lesson'; lessonId: string; language?: LanguageId | undefined }
   /** Without a language, topics open in the one the reader used last. */
@@ -76,6 +77,7 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/lessons/track/*/*', (track, stage) => trackRoute(track, stage)],
   ['/lessons/*', (lessonId) => ({ screen: 'lesson', lessonId })],
   ['/lessons/*#*', (lessonId, language) => lessonRoute(lessonId, language)],
+  ['/paths/*', (pathId) => ({ screen: 'path', pathId })],
   ['/#/dsa', () => ({ screen: 'topics', subject: 'dsa' })],
   ['/#/dsa/*', (language) => topicsRoute('dsa', language)],
   ['/dsa/*', (id) => topicRoute('dsa', id)],
@@ -89,6 +91,11 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/settings', () => ({ screen: 'settings' })],
   ['/#/privacy', () => ({ screen: 'privacy' })],
   [feedbackAddress, () => ({ screen: 'feedback', page: null })],
+
+  // Never linked to. Someone can cut the address of a Path short, and it's what feedback about one
+  // makes of its address.
+  ['/#/paths', () => ({ screen: 'learn' })],
+  ['/#/paths/*', (pathId) => ({ screen: 'path', pathId })],
 
   // Pages that have moved. Links to where they were are still around.
   ['/#/lessons', () => ({ screen: 'learn' })],
@@ -191,6 +198,8 @@ export function addressOf(route: PageRoute): string {
       return `/#/interviews/${route.interviewId}`;
     case 'track':
       return joined('/#/lessons/track', route.track, route.stage);
+    case 'path':
+      return `/paths/${route.pathId}`;
     case 'lesson':
       return inLanguage(`/lessons/${route.lessonId}`, route.language);
     case 'topics':

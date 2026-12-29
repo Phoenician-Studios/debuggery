@@ -2,11 +2,11 @@ import type { PageKind } from '../catalog/itemId.ts';
 import { loadMarks, type SelfMarks } from '../explain-it/selfMarks.ts';
 import { readPlayerProgress } from '../player-progress/playerProgress.ts';
 import type { ClearableStore } from '../storage/store.ts';
-import type { PlanPage } from './planItems.ts';
+import type { StudyPage } from './studyPages.ts';
 
-/** What this browser already knows about the pages in a plan. The plan saves nothing about them. */
+/** What this browser already knows about the pages. A list of them saves nothing of its own. */
 export interface Finished {
-  isDone: (page: Pick<PlanPage, 'id'>) => boolean;
+  isDone: (page: Pick<StudyPage, 'id'>) => boolean;
   marks: SelfMarks;
 }
 

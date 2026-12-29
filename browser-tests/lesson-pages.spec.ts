@@ -181,6 +181,7 @@ test('tells search engines about every page with an address of its own', async (
   const urls = [...sitemap.matchAll(/<loc>(.+?)<\/loc>/g)].map(([, url = '']) => url);
   expect(urls).toContain(`https://debuggery.io${lesson}`);
   expect(urls).toContain('https://debuggery.io/dsa/hash-map');
+  expect(urls).toContain('https://debuggery.io/paths/on-call');
   expect(urls).toContain('https://debuggery.io/big-o/memory');
   expect(urls).toContain('https://debuggery.io/problems/connect-once');
   expect(urls).toContain('https://debuggery.io/incidents/charged-twice');

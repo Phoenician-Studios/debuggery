@@ -138,6 +138,8 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Track**: the Lessons or other pages about one subject, such as Java or data structures, in the order to read them. On the Learn page, call it a subject. _Avoid:_ category, course, module.
 
+**Path**: pages from any Track, and things to solve, in the order that teaches one thing people do at work, such as being on call. It ends in an incident, a code review or a lab. A Track stays in one subject, and an Interview plan follows a date ([0075](docs/adr/0075-a-path-goes-across-tracks-to-one-skill.md)). _Avoid:_ course, roadmap, career path (it promises no job).
+
 **Category**: a group of Tracks on the Learn page, such as Languages or Frameworks. _Avoid:_ section, topic.
 
 **Stage**: a step in a Track, with a line on what the reader can do after it. Every Lesson belongs to one. Nothing is locked. _Avoid:_ level, chapter, unit.
@@ -176,7 +178,7 @@ The words we use in code, copy, tickets and pull requests. Each entry lists word
 
 **Interview practice**: the page with every "Explain it" question, asked one at a time, the System design interviews, and links to the Problems and Code reviews. The menu calls it _Interviews_, which fits on a phone. _Avoid:_ flashcards, quiz.
 
-**Interview plan**: what to do each day until an interview, made from the kind of job, the language or framework, the days left and the time a day. _Avoid:_ course, schedule (it has no dates), study path (that's a Track).
+**Interview plan**: what to do each day until an interview, made from the kind of job, the language or framework, the days left and the time a day. _Avoid:_ course, schedule (it has no dates), path (that's for a skill, whenever somebody has time).
 
 ## Words we teach
 

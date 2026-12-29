@@ -76,3 +76,4 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0072](0072-folders-import-each-other-one-way.md)             | Folders import each other one way, and lint checks it                            | Accepted                                         |
 | [0073](0073-lessons-can-query-postgresql-from-code.md)        | Lessons can query PostgreSQL from code in every language                         | Accepted                                         |
 | [0074](0074-versions-can-print-different-things.md)           | The versions of an example can print different things                            | Accepted                                         |
+| [0075](0075-a-path-goes-across-tracks-to-one-skill.md)        | A Path goes across Tracks to one skill                                           | Accepted                                         |

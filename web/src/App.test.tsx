@@ -327,6 +327,7 @@ describe('App', () => {
 
   it.each([
     ['/lessons/generics', 'Generics', 'JavaScript and TypeScript'],
+    ['/paths/on-call', 'On call', 'Learning path'],
     ['/problems/mailing-batches', 'Split a mailing into batches', 'TypeScript problem'],
     ['/incidents/charged-twice', 'A customer gets charged twice', 'Production incident'],
     ['/reviews/renew-a-loan', 'Let members renew a loan online', 'TypeScript code review'],

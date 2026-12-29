@@ -1,0 +1,44 @@
+.page-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The title gets a row of its own on a phone. */
+.page-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 1rem;
+  align-items: baseline;
+  padding-block: 0.6rem;
+}
+
+.page-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.page-list a {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  padding-block: 0.2rem;
+}
+
+.page-list__action,
+.page-list__note {
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.page-list [data-done='true'] .page-list__note {
+  color: var(--good);
+}
+
+@media (min-width: 40rem) {
+  .page-list li {
+    grid-template-columns: 8rem 1fr auto;
+  }
+
+  .page-list a {
+    grid-area: auto;
+  }
+}

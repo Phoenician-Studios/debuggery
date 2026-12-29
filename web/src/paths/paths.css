@@ -1,0 +1,93 @@
+.path {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem var(--edge) 4rem;
+}
+
+.path__promise {
+  font-size: 1.1rem;
+}
+
+.path__size {
+  color: var(--ink-soft);
+}
+
+.path .page-list {
+  margin-top: 1.5rem;
+}
+
+/* Room for a title of two lines, so the pages hold still when the app sees which one is next. */
+@media (width < 40rem) {
+  .path__next {
+    min-height: calc(2lh + 1.4rem + 2px);
+  }
+}
+
+.path-list p {
+  margin: 0.25rem 0 0;
+  color: var(--ink-soft);
+}
+
+.path-list ul {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.path-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.path-link {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.75rem 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.path-link__name {
+  font-size: 1.1rem;
+  font-weight: 650;
+}
+
+.path-link:hover .path-link__name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.path-link__meta {
+  color: var(--ink-soft);
+}
+
+.path-link__meta[data-started='true'] {
+  color: var(--good);
+}
+
+/* With room for three beside each other, each of them is a panel. */
+@media (min-width: 60rem) {
+  .path-list ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    margin-top: 0.75rem;
+  }
+
+  .path-list li + li {
+    border: 0;
+  }
+
+  .path-link {
+    grid-template-rows: auto 1fr auto;
+    height: 100%;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    background: var(--panel);
+  }
+
+  .path-link:hover {
+    border-color: var(--ink-soft);
+    background: var(--panel-raised);
+  }
+}

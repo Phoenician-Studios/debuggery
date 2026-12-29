@@ -172,6 +172,10 @@
   color: var(--ink-soft);
 }
 
+.learn .path-list {
+  margin: 1.5rem 0 2.5rem;
+}
+
 .categories {
   display: grid;
   gap: 1rem;

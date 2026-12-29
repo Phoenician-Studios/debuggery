@@ -61,6 +61,10 @@ export function trackHref(track: TrackId, stage?: string): string {
   return addressOf({ screen: 'track', track, stage });
 }
 
+export function pathHref(pathId: string): string {
+  return addressOf({ screen: 'path', pathId });
+}
+
 export function topicsHref(subject: SubjectId, language?: LanguageId): string {
   return addressOf({ screen: 'topics', subject, language });
 }
