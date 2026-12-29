@@ -79,7 +79,7 @@ export function SolvedPanel({
       </PartHeading>
       <Prose>{level.bestPractice}</Prose>
       {level.pattern ? (
-        <PatternNote label="Kind of bug" pattern={level.pattern} />
+        <PatternNote label="Term to know" pattern={level.pattern} />
       ) : (
         <>
           <h3>Topics</h3>
