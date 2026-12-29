@@ -1,6 +1,6 @@
 > A **percentile** is the value that a given share of the measurements don't go above. If the 95th percentile of a page's load time (p95) is 2 seconds, 95% of the requests took 2 seconds or less.
 
-Teams measure response times to find out how their users experience the product, and the first number that most people reach for is the average. An average can look fine while some of your users wait for seconds. Percentiles show both the usual case and the bad one, which is why monitoring tools and service agreements use them.
+Teams measure response times to find out how their users experience the product, and the first number that many people reach for is the average. An average can look fine while some of your users wait for seconds. Percentiles show both the usual case and the bad one, which is why monitoring tools and service agreements use them.
 
 ## What an average hides
 

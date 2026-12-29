@@ -1,6 +1,6 @@
 > A **key exchange** is a protocol that two computers use to agree on a shared secret over a connection that others can read. Each of them keeps a private number and sends a value calculated from it, and both can combine the two into the same key.
 
-Almost every HTTPS connection starts with one, and so do SSH and most messaging apps. Your laptop is on the Wi-Fi of a café, for example, and you open a website for the first time. The two need a key to encrypt what they send, and they've never met. Everything they say to agree on that key goes through the café's network, where somebody else can read it. If they sent the key itself, the encryption would be worthless.
+Almost every HTTPS connection starts with one, and so do SSH and messaging apps such as Signal. Your laptop is on the Wi-Fi of a café, for example, and you open a website for the first time. The two need a key to encrypt what they send, and they've never met. Everything they say to agree on that key goes through the café's network, where somebody else can read it. If they sent the key itself, the encryption would be worthless.
 
 You'll hardly ever write this code yourself. Knowing how it works helps when you configure a server, read a security report, or have to explain what happens when somebody opens a website.
 
@@ -109,7 +109,7 @@ What Bo sends: 47
 A power with 31 digits: 763497494183106049
 ```
 
-The `n` marks a `bigint`, which is a whole number without a size limit. The first line is the number that Bo sent before. The second took about 100 rounds, for a power that a simple loop couldn't reach in billions of years.
+The `n` marks a `bigint`, which is an integer without a size limit. The first line is the number that Bo sent before. The second took about 100 iterations, for a power that a simple loop couldn't reach in billions of years.
 
 ## What this doesn't solve
 
