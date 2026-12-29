@@ -32,8 +32,8 @@
     },
     {
       "operation": "Take one step",
-      "costs": ["O(1)", "O(n), or O(1) with a position"],
-      "why": "The second makes a shorter list for each call. Passing a position avoids that."
+      "costs": ["O(1)", "O(n), or O(1) with an index"],
+      "why": "The second makes a shorter list for each call. Passing an index avoids that."
     },
     {
       "operation": "Hand over one answer",
@@ -42,7 +42,7 @@
     },
     {
       "operation": "Extra memory, without the answers",
-      "costs": ["O(n)", "O(n²), or O(n) with a position"],
+      "costs": ["O(n)", "O(n²), or O(n) with an index"],
       "why": "The calls go at most n levels deep, and the second keeps a list at each one."
     }
   ]

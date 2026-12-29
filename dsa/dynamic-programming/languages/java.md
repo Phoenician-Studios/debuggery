@@ -1,4 +1,4 @@
-In Java, `computeIfAbsent` looks like the right method for storing answers, but it doesn't work with recursion on a `HashMap`. The inner calls change the map while the outer one is still using it, and Java throws an exception. This example counts the ways to climb a staircase if you can take one or two steps at a time:
+In Java, `computeIfAbsent` looks like the right method for storing answers, but it doesn't work with recursion on a `HashMap`. The inner calls change the map while the outer one is still using it, and Java throws a `ConcurrentModificationException`. This example counts the ways to climb a staircase if you can take one or two steps at a time:
 
 ```java
 final Map<Integer, Long> known = new HashMap<>();

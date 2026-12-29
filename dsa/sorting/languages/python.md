@@ -1,9 +1,9 @@
-`sorted` returns a new list. `list.sort` changes the list and returns `None`, so `items = items.sort()` loses your list. Both are stable, and they use a form of merge sort that takes advantage of parts that are already in order.
+`sorted` returns a new list. `list.sort` changes the list and returns `None`, so `items = items.sort()` loses your list. Both are stable, and they use Timsort, a form of merge sort that takes advantage of parts that are already in order.
 
 You pass a `key`, which is a function that returns the value to sort by. It's called once for each item. To decide ties with a second rule, return a tuple:
 
 ```python
-people = [("Emma", "Oslo", 31), ("Zoe", "Lima", 24), ("Ali", "Oslo", 40)]
+people = [("Emma", "Oslo", 40), ("Zoe", "Lima", 24), ("Ali", "Oslo", 31)]
 
 
 def names(key):
@@ -16,10 +16,10 @@ print("City, then oldest:", names(lambda person: (person[1], -person[2])))
 
 ```output
 City, then name: ['Zoe', 'Ali', 'Emma']
-City, then oldest: ['Zoe', 'Ali', 'Emma']
+City, then oldest: ['Zoe', 'Emma', 'Ali']
 ```
 
-The second key makes the age negative, so the oldest person in each city comes first. That doesn't work with text. Sort twice instead, and start with the rule that only decides ties. The second sort keeps the result of the first one for equal cities, because it's stable, even with `reverse=True`:
+The second key makes the age negative, so the oldest person in each city comes first. That doesn't work with strings. Sort twice instead, and start with the rule that only decides ties. The second sort keeps the result of the first one for equal cities, because it's stable, even with `reverse=True`:
 
 ```python
 people = [("Emma", "Oslo"), ("Zoe", "Lima"), ("Ali", "Oslo")]

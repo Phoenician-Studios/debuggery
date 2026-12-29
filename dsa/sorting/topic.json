@@ -36,7 +36,7 @@
     {
       "operation": "Usual time",
       "costs": ["O(n log n)", "O(n log n)", "O(n + k)"],
-      "why": "The first two compare items and cut the list into halves. Counting never compares."
+      "why": "The first two compare items and keep splitting the list in two. Counting never compares."
     },
     {
       "operation": "Worst time",
