@@ -148,6 +148,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Install                            | `pnpm install`                                                  |
 | Dev server                         | `pnpm dev`                                                      |
 | Typecheck, lint, format, tests     | `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, `pnpm test` |
+| Check which way folders import     | `pnpm modules:check`, part of `pnpm lint`, see below            |
 | Play the built site in a browser   | `pnpm test:browser`, see below                                  |
 | Build the static site              | `pnpm build` (output in `dist/`)                                |
 | Try the built site with its API    | `pnpm build`, then `pnpm preview:api`                           |
@@ -169,6 +170,17 @@ The build stops when a page about something to solve gives its answer away. For 
 The other pages are behind `#/`. `web/public/_redirects` leads plain addresses such as `/problems` to them, so add a line there for a new section. Any other address answers 404 with `404.html`, which the same build step writes ([ADR 0046](docs/adr/0046-plain-addresses-and-real-404s.md)).
 
 `pnpm build` fails when the home page's download goes over its budget. [docs/performance.md](docs/performance.md) has the numbers.
+
+## Where code goes
+
+| Folder    | What it is                             | May import      |
+| --------- | -------------------------------------- | --------------- |
+| `shared/` | What the site and the API agree on     | nothing here    |
+| `worker/` | The API                                | `shared`        |
+| `web/`    | The site                               | `shared`        |
+| `tools/`  | Builds the site and checks the content | `web`, `shared` |
+
+Inside `web/src`, each feature has a folder, and folders never import each other in a loop. What two features need goes in a folder below both, named after what it holds. `pnpm modules:check` names the imports that break this and says why. The folders that were already in a loop are on a list in `tools/modules/rules.ts`, which only gets shorter. [ADR 0072](docs/adr/0072-folders-import-each-other-one-way.md) has the reasons.
 
 ## Browser tests
 
@@ -271,7 +283,7 @@ The pages are static files, served as Cloudflare Workers static assets, which co
 - **Dev**, at [dev.debuggery.io](https://dev.debuggery.io), is built by Cloudflare as soon as something merges.
 - **Production**, at [debuggery.io](https://debuggery.io), is released by the `release` job in `.github/workflows/ci.yml`, once every check has passed. A check that ran out of time hasn't passed. The `ready` job before it says which check is in the way. A merge that fails a check doesn't reach players, and the next one that passes releases everything since.
 
-`main` is protected: every change needs a pull request with `web`, `lessons` and `levels` passing. A release also needs `browser`. [0065](docs/adr/0065-main-releases-itself.md) explains why.
+`main` is protected: every change needs a pull request with `web`, `lessons`, `levels` and `browser` passing. The ruleset also asks for `browser-tests`, which repeats what `browser` said. [0065](docs/adr/0065-main-releases-itself.md) explains why.
 
 Each site also has a small API under `/api`, with a D1 database of its own, for saving players' progress. Only `/api` runs code, and it's on the free plan too. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs, and [0043](docs/adr/0043-players-can-sign-in-with-google.md) adds Google. The browser always keeps its own copy of the progress, and the two are brought together when the game opens, when something is solved and when the connection comes back (`web/src/progress-sync/`). The API only accepts ids it finds in `progress-catalog.json`, which `pnpm build` writes, so a new Level or Problem needs no extra step.
 
