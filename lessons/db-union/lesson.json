@@ -1,0 +1,12 @@
+{
+  "id": "db-union",
+  "track": "databases",
+  "order": 14,
+  "stage": "harder-questions",
+  "buildsOn": ["db-joins", "db-subqueries"],
+  "title": "UNION, INTERSECT and EXCEPT",
+  "summary": "Putting the rows of two queries into one result, or finding where they differ.",
+  "terms": ["UNION ALL", "set operations", "set operators", "MINUS", "duplicates"],
+  "minutes": 6,
+  "concepts": ["queries"]
+}

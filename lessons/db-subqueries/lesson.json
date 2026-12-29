@@ -12,8 +12,10 @@
     "CTE",
     "EXISTS",
     "correlated subquery",
-    "derived table"
+    "derived table",
+    "view",
+    "materialized view"
   ],
-  "minutes": 6,
+  "minutes": 8,
   "concepts": ["queries"]
 }

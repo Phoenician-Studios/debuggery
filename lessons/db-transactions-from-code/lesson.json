@@ -1,7 +1,7 @@
 {
   "id": "db-transactions-from-code",
   "track": "databases",
-  "order": 18,
+  "order": 20,
   "stage": "sql-from-your-code",
   "inEveryLanguage": true,
   "buildsOn": ["db-transactions", "db-from-code"],

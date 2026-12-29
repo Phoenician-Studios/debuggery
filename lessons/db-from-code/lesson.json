@@ -1,7 +1,7 @@
 {
   "id": "db-from-code",
   "track": "databases",
-  "order": 17,
+  "order": 19,
   "stage": "sql-from-your-code",
   "inEveryLanguage": true,
   "buildsOn": ["db-group-by", "db-changing-rows", "db-sql-injection"],

@@ -1,7 +1,7 @@
 {
   "id": "db-migrations",
   "track": "databases",
-  "order": 23,
+  "order": 25,
   "stage": "two-people-at-once",
   "buildsOn": ["db-tables", "db-transactions"],
   "title": "Schema migrations",

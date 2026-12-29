@@ -103,11 +103,53 @@ INSERT 3
 
 This also solves the problem of a [join that multiplies rows](/lessons/db-joins): add up each table in a CTE of its own, and join the totals.
 
-A CTE exists only for the statement that it belongs to, and nothing is stored. If several queries need the same step, create a **view**, which is a query that the database saves under a name. If a step is expensive and you need its result more than once, a temporary table keeps the rows until your connection ends.
+A CTE exists only for the statement that it belongs to, and nothing is stored. If a step is expensive and you need its result more than once, a temporary table keeps the rows until your connection ends.
 
 People sometimes avoid CTEs because they've heard that they're slow. In PostgreSQL, that's no longer true for most of them. Since version 12, a CTE that's used once becomes part of the main query when it's planned. One that's used several times is worked out once and kept.
 
-CTEs can do one thing that an ordinary subquery can't. With `with recursive`, a CTE can refer to itself, which lets you follow a tree of unknown depth, such as folders inside folders, or an employee's managers up to the top.
+CTEs can do one thing that an ordinary subquery can't. With `with recursive`, a CTE can refer to itself, which lets you [follow a tree of unknown depth](/lessons/db-self-joins), such as folders inside folders, or an employee's managers up to the top.
+
+## Save a query as a view
+
+A **view** is a query that the database saves under a name. You use it like a table. The cinema needs the tickets for each film in several places, so it saves that step. The same question is asked twice here, before and after a new screening:
+
+```sql
+create table film (id int primary key, title text);
+create table screening (id int primary key, film_id int references film, hall text, sold int);
+insert into film values (1, 'Salt Road'), (2, 'The Long Tide'), (3, 'Night Ferry');
+insert into screening values
+  (10, 1, 'Blue', 80),
+  (11, 1, 'Red', 45),
+  (12, 2, 'Blue', 90);
+
+create view film_tickets as
+select film.id, film.title, coalesce(sum(screening.sold), 0) as total
+from film
+left join screening on screening.film_id = film.id
+group by film.id;
+
+select title, total from film_tickets where total > 100 order by title;
+
+insert into screening values (13, 3, 'Red', 110);
+select title, total from film_tickets where total > 100 order by title;
+```
+
+```output
+INSERT 3
+INSERT 3
+ title     | total
+-----------+-------
+ Salt Road | 125
+INSERT 1
+ title       | total
+-------------+-------
+ Night Ferry | 110
+ Salt Road   | 125
+```
+
+A view doesn't store any rows. The database runs its query each time, so the new screening counts right away. For the same reason, a view doesn't make a slow query any faster.
+
+A **materialized view** does store the rows. It's quick to read, and it shows the data as it was at the last `refresh materialized view`. That's fine for a report that can be an hour old, and wrong for the number of seats that are left.
 
 ## Which one to use
 
@@ -115,6 +157,7 @@ CTEs can do one thing that an ordinary subquery can't. With `with recursive`, a 
 - **To know whether there's a match,** use `exists` or `not exists`.
 - **To show columns from both tables,** use a join.
 - **For several steps,** use a CTE for each.
+- **For a step that many queries need,** use a view.
 
 ## Explain it
 
@@ -127,6 +170,6 @@ Answer out loud before you open the points: **what is a CTE, and when would you 
 - It splits a long query into steps that can be read from top to bottom, and checked one by one.
 - It can be used more than once in the statement.
 - With `with recursive`, it can follow a tree, such as folders inside folders.
-- It isn't a table: nothing is stored after the statement. For that there are views and temporary tables.
+- Nothing is stored after the statement. To use the same step in several queries, save it as a view.
 
 </details>

@@ -1,7 +1,7 @@
 {
   "id": "db-query-plans",
   "track": "databases",
-  "order": 16,
+  "order": 18,
   "stage": "finding-rows-fast",
   "buildsOn": ["db-indexes"],
   "title": "Query plans",
