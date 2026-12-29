@@ -31,7 +31,7 @@ Ana has 500 cents
 Bo has 0 cents
 ```
 
-`new` creates an object and runs the **constructor**, which sets it up. `this` is the object that the method was called on, and the data that it holds are its **properties**.
+`new` creates an object and runs the **constructor**, which sets it up. `this` is the object that the method was called on, and the data that it holds is in its **properties**.
 
 ## private
 

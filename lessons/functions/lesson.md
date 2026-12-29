@@ -12,7 +12,7 @@ console.log(withTip(4000, 15));
 4600
 ```
 
-The type after the parentheses is what the function returns. A function without a `return` gives back `undefined`.
+The type after the parentheses is what the function returns. A function without a `return` returns `undefined`.
 
 ## optional
 
@@ -46,7 +46,7 @@ console.log(order(4, 'soup', 'bread'));
 Table 4: soup and bread
 ```
 
-A parameter with three dots is a **rest parameter**, and it collects the remaining arguments in an array. In a call, the dots do the opposite: `order(4, ...dishes)` passes the items of an array as separate arguments.
+A parameter with three dots is a **rest parameter**, and it collects the remaining arguments in an array. In a call, the dots are **spread syntax** and do the opposite: `order(4, ...dishes)` passes the items of an array as separate arguments.
 
 ## changing
 
@@ -94,7 +94,7 @@ Round 2
 
 Pass `shout`, not `shout()`. With the parentheses, you call the function yourself, and pass on what it returned.
 
-You also have to know which arguments your function will get. `map` calls it with three: the item, its position and the whole array. If your function has a second parameter, it receives the position, whether that makes sense there or not:
+You also have to know which arguments your function will get. `map` calls it with three: the item, its index and the whole array. If your function has a second parameter, it receives the index, whether that makes sense there or not:
 
 ```ts
 function shout(word: string, marks = 3): string {
@@ -110,7 +110,7 @@ console.log(['stop', 'look', 'listen'].map((word) => shout(word)));
 [ 'STOP!!!', 'LOOK!!!', 'LISTEN!!!' ]
 ```
 
-The first line used the positions 0, 1 and 2 as the number of exclamation marks. TypeScript didn't object, because a position is a number too. Pass somebody else's function directly only if you know all of its parameters. Otherwise, wrap it in an arrow function, as the second line does.
+The first line used the indexes 0, 1 and 2 as the number of exclamation marks. TypeScript didn't object, because an index is a number too. Pass somebody else's function directly only if you know all of its parameters. Otherwise, wrap it in an arrow function, as the second line does.
 
 ## outside
 

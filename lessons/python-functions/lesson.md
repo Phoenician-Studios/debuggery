@@ -14,7 +14,7 @@ print(with_tip(4000, percent=15))
 4600
 ```
 
-You can pass an argument by position or by name. Use the name when the value alone doesn't say what it means, as with the 15 here.
+You can pass an argument by position or by name. One that's passed by name is called a **keyword argument**. Use the name when the value alone doesn't say what it means, as with the 15 here.
 
 A function without a `return` returns `None`.
 
@@ -182,7 +182,7 @@ print([click() for click in buttons])
 ['S', 'M', 'L']
 ```
 
-The first three functions share one variable, `size`. By the time somebody calls them, the loop is done, and `size` is "L". In the second attempt, `size=size` stores the value as a default. Here it helps that a default is evaluated when the function is created, because each function gets the size of its own round.
+The first three functions share one variable, `size`. By the time somebody calls them, the loop is done, and `size` is "L". In the second attempt, `size=size` stores the value as a default. Here it helps that a default is evaluated when the function is created, because each function gets the size of its own iteration.
 
 ## explaining
 
