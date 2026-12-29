@@ -1,0 +1,23 @@
+{
+  "id": "db-case",
+  "track": "databases",
+  "order": 11,
+  "stage": "harder-questions",
+  "buildsOn": ["db-group-by", "db-null"],
+  "title": "CASE and conditional totals",
+  "summary": "How to sort rows into categories, and get several totals from one query.",
+  "terms": [
+    "CASE WHEN",
+    "IF ELSE",
+    "FILTER",
+    "conditional aggregation",
+    "SUM CASE",
+    "pivot",
+    "percentage",
+    "integer division",
+    "NULLIF",
+    "custom sort order"
+  ],
+  "minutes": 7,
+  "concepts": ["queries", "aggregates"]
+}

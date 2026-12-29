@@ -435,7 +435,7 @@ const tracks: Readonly<Record<TrackId, Track>> = {
       {
         id: 'harder-questions',
         name: 'Harder questions',
-        goal: 'Answer a question in several steps, and rank or compare rows.',
+        goal: 'Report by category, day or rank, and answer a question in several steps.',
         depth: 'everyday',
       },
       {
