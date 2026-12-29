@@ -27,7 +27,10 @@ export default function PrivacyScreen() {
         name there, any name and avatar you choose here, and your progress. You can delete it all in{' '}
         <a href={settingsHref}>Settings</a>.
       </p>
-      <p>Feedback is anonymous.</p>
+      <p>
+        Feedback is anonymous. A support ticket isn’t, because it has the email address we answer
+        at. We delete it 90 days after the last message.
+      </p>
       <p>We don’t sell anything about you.</p>
 
       <details className="privacy__details">

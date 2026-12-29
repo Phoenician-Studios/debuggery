@@ -1,6 +1,6 @@
-import { adminFeedbackHref, adminHref } from '../addresses/hrefs.ts';
+import { adminFeedbackHref, adminHref, adminSupportHref } from '../addresses/hrefs.ts';
 
-export type AdminPage = 'totals' | 'feedback';
+export type AdminPage = 'totals' | 'feedback' | 'support';
 
 /** Moves between the pages of admin. */
 export function AdminNav({ page }: { page: AdminPage }) {
@@ -11,6 +11,9 @@ export function AdminNav({ page }: { page: AdminPage }) {
       </a>
       <a href={adminFeedbackHref} aria-current={page === 'feedback' ? 'page' : undefined}>
         Feedback
+      </a>
+      <a href={adminSupportHref} aria-current={page === 'support' ? 'page' : undefined}>
+        Support
       </a>
     </nav>
   );

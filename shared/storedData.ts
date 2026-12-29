@@ -65,6 +65,18 @@ export const feedbackColumns = [
   'feedback.is_announced',
 ] as const;
 
+/** What the database keeps when a player sends a support ticket. The privacy page has a part on it. */
+export const supportTicketColumns = [
+  'support_tickets.number',
+  'support_tickets.email',
+  'support_tickets.message',
+  'support_tickets.page',
+  'support_tickets.state',
+  'support_tickets.sent_at',
+  'support_tickets.last_message_at',
+  'support_tickets.is_announced',
+] as const;
+
 /**
  * The daily totals of what gets started and solved. None of it is about a person, so the privacy
  * page explains it in a sentence instead of a list.

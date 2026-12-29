@@ -4,6 +4,11 @@ import { languageIdSchema, type LanguageId } from '../languages/languages.ts';
 import type { SubjectId } from '../dsa/subjects.ts';
 import { trackIdSchema, type TrackId } from '../lessons/trackIds.ts';
 
+/** The forms for writing to us. Their addresses can end with the page somebody came from. */
+const formScreens = ['feedback', 'support'] as const;
+
+type FormScreen = (typeof formScreens)[number];
+
 /** What an address leads to, with the ids that say which one. */
 export type Route =
   | { screen: 'home' }
@@ -14,6 +19,8 @@ export type Route =
   | { screen: 'admin' }
   /** The messages visitors sent. The form they wrote them in is `feedback`. */
   | { screen: 'admin-feedback' }
+  /** The support tickets players sent, from the form at `support`. */
+  | { screen: 'admin-support' }
   | { screen: 'incidents' }
   | { screen: 'incident'; incidentId: string }
   | { screen: 'reviews' }
@@ -39,14 +46,13 @@ export type Route =
   | { screen: 'settings' }
   | { screen: 'privacy' }
   /** The page is the one the visitor came from. */
-  | { screen: 'feedback'; page: string | null }
+  | { screen: FormScreen; page: string | null }
   | { screen: 'lost' };
 
 /** A route that leads somewhere, so there's an address to link to. */
 export type PageRoute = Exclude<Route, { screen: 'lost' }>;
 
 const lost: Route = { screen: 'lost' };
-const feedbackAddress = '/#/feedback';
 
 /** Every address the site has or had, with a star where an id goes. The first that fits counts. */
 const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] = [
@@ -58,6 +64,7 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/bugs', () => ({ screen: 'list' })],
   ['/#/admin', () => ({ screen: 'admin' })],
   ['/#/admin/feedback', () => ({ screen: 'admin-feedback' })],
+  ['/#/admin/support', () => ({ screen: 'admin-support' })],
   ['/#/incidents', () => ({ screen: 'incidents' })],
   ['/incidents/*', (incidentId) => ({ screen: 'incident', incidentId })],
   ['/#/reviews', () => ({ screen: 'reviews' })],
@@ -88,7 +95,8 @@ const addresses: readonly [shape: string, route: (...ids: string[]) => Route][] 
   ['/#/profile', () => ({ screen: 'profile' })],
   ['/#/settings', () => ({ screen: 'settings' })],
   ['/#/privacy', () => ({ screen: 'privacy' })],
-  [feedbackAddress, () => ({ screen: 'feedback', page: null })],
+  ['/#/feedback', () => ({ screen: 'feedback', page: null })],
+  ['/#/support', () => ({ screen: 'support', page: null })],
 
   // Pages that have moved. Links to where they were are still around.
   ['/#/lessons', () => ({ screen: 'learn' })],
@@ -151,9 +159,10 @@ function idsIn(address: string, shape: string): string[] | null {
 export function routeAt(address: string): Route {
   // Only the list of bugs has a question mark in its address, for its filters.
   const path = address.startsWith('/#/bugs?') ? '/#/bugs' : address;
-  if (path.startsWith(`${feedbackAddress}/`)) {
-    const { data: page } = sitePageSchema.safeParse(path.slice(feedbackAddress.length));
-    return { screen: 'feedback', page: page ?? null };
+  const form = formScreens.find((screen) => path.startsWith(`/#/${screen}/`));
+  if (form) {
+    const { data: page } = sitePageSchema.safeParse(path.slice(`/#/${form}`.length));
+    return { screen: form, page: page ?? null };
   }
   for (const [shape, route] of addresses) {
     const ids = idsIn(path, shape);
@@ -198,9 +207,12 @@ export function addressOf(route: PageRoute): string {
     case 'topic':
       return inLanguage(`/${route.subject}/${route.topicId}`, route.language);
     case 'feedback':
-      return `${feedbackAddress}${route.page ?? ''}`;
+    case 'support':
+      return `/#/${route.screen}${route.page ?? ''}`;
     case 'admin-feedback':
       return '/#/admin/feedback';
+    case 'admin-support':
+      return '/#/admin/support';
     case 'admin':
     case 'incidents':
     case 'reviews':

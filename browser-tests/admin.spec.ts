@@ -84,3 +84,44 @@ test('shows an admin a message, and hides it once it’s been handled', async ({
   await db('DELETE FROM feedback WHERE id = ?', id);
   await removePlayer(db, adminId);
 });
+
+test('gets a ticket from someone without an account to an admin', async ({ page, baseURL }, {
+  project,
+}) => {
+  const db = await openLocalDatabase(baseURL ?? '');
+  const adminId = localAdminId(project.name);
+  const email = `test-${project.name}@example.com`;
+  await removePlayer(db, adminId);
+  await addPlayer(db, adminId);
+
+  // Each project sends one ticket, because one address can only send two a minute.
+  await page.goto('/#/privacy');
+  await page.getByText('All the details').click();
+  await page.getByRole('link', { name: 'Send us a support ticket' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Support' })).toBeFocused();
+  await expectNoSidewaysScroll(page);
+  await expectNoAxeViolations(page);
+  await page.getByLabel('Your email address').fill(email);
+  await page.getByLabel('How can we help?').fill('My progress is gone.');
+  await page.getByRole('button', { name: 'Send ticket' }).click();
+
+  await expect(page.getByRole('heading', { name: 'We’ve got your ticket' })).toBeFocused();
+  const number = await page.getByText(/^[0-9A-Z]{4}-[0-9A-Z]{4}$/).innerText();
+  await expectNoSidewaysScroll(page);
+  await expectNoAxeViolations(page);
+
+  await signIn(page.context(), db, adminId);
+  await page.goto('/#/admin/support');
+  await page.reload();
+  const ticket = page.getByRole('article').filter({ hasText: number });
+  await expect(ticket).toContainText(email);
+  await expect(ticket).toContainText('My progress is gone.');
+  await expectNoSidewaysScroll(page);
+  await expectNoAxeViolations(page);
+
+  await ticket.getByRole('button', { name: 'Mark as closed' }).click();
+  await expect(ticket).toBeHidden();
+
+  await db('DELETE FROM support_tickets WHERE email = ?', email);
+  await removePlayer(db, adminId);
+});

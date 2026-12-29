@@ -1,5 +1,6 @@
 import { collectsCrashes } from '../../../shared/crashSwitch.ts';
 import { storedData } from '../../../shared/storedData.ts';
+import { privacyHref, supportHref } from '../addresses/hrefs.ts';
 
 /** Everything the site collects or keeps. Whatever the summary above it leaves out has to be here. */
 export function PrivacyDetails() {
@@ -50,8 +51,9 @@ export function PrivacyDetails() {
       </dl>
       <p>
         We only ask GitHub for your public profile, and Google for your basic one. If Google doesn’t
-        give us a first name, we keep the name it does give. We don’t store your email address, your
-        photo, your IP address, any code, notes or answers you write or which lessons you’ve read.
+        give us a first name, we keep the name it does give. We don’t store that account’s email
+        address, your photo, your IP address, any code, notes or answers you write or which lessons
+        you’ve read.
       </p>
       <p>
         One cookie keeps you signed in for up to 30 days after you last played. Another lasts up to
@@ -68,12 +70,23 @@ export function PrivacyDetails() {
         task list in Jira, which Atlassian runs, where it can stay longer.
       </p>
 
+      <h2>Support tickets</h2>
+      <p>
+        When you send a support ticket, we keep your email address, what you write, when you sent
+        it, the page you were on unless you take it off, the ticket’s number and whether it’s been
+        answered. We delete all of it 90 days after the last message.
+      </p>
+      <p>
+        We only use the address to answer you. Only the people who run Debuggery read support
+        tickets, and we don’t copy them anywhere else. We don’t save whether you were signed in.
+      </p>
+
       <h2>Who else sees it</h2>
       <p>
-        We don’t sell or share your account or your progress. Cloudflare runs the site and the
-        database for us, so your requests pass through its servers, and GitHub or Google knows that
-        you signed in here. Our own logs say which part of the site was used and whether it worked,
-        but not by whom.
+        We don’t sell or share your account, your progress or your support tickets. Cloudflare runs
+        the site and the database for us, so your requests pass through its servers, and GitHub or
+        Google knows that you signed in here. Our own logs say which part of the site was used and
+        whether it worked, but not by whom.
       </p>
       <p>
         Deleted data stays in the database’s backups for up to seven days. After that it’s gone.
@@ -81,9 +94,8 @@ export function PrivacyDetails() {
 
       <h2>Questions</h2>
       <p>
-        Ask in{' '}
-        <a href="https://github.com/Phoenician-Studios/debuggery/issues">an issue on GitHub</a>.
-        Issues are public, so leave out anything private.
+        <a href={supportHref(privacyHref)}>Send us a support ticket</a>. You don’t need an account
+        for that.
       </p>
     </>
   );

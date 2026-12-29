@@ -66,6 +66,7 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0061](0061-every-finished-page-has-a-next-step.md)           | Every finished page has a next step                                              | Accepted                                         |
 | [0062](0062-the-home-page-has-one-first-step.md)              | The home page has one first step                                                 | Accepted                                         |
 | [0063](0063-a-profile-shows-what-a-player-has-done.md)        | A profile shows who the player is and what they have done                        | Accepted                                         |
+| [0064](0064-players-can-send-support-tickets.md)              | Players can send support tickets, with an address to answer                      | Accepted                                         |
 | [0065](0065-main-releases-itself.md)                          | `main` releases itself, and a check runs once for the same files                 | Accepted                                         |
 | [0066](0066-languages-can-share-a-lesson.md)                  | Languages can share a lesson                                                     | Accepted                                         |
 | [0067](0067-an-own-crowd-never-counts.md)                     | A lab can take a crowd of the player's own, which never counts                   | Accepted                                         |

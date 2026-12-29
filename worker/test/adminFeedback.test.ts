@@ -1,30 +1,14 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { feedbackListSchema, maxFeedbackShown } from '../../shared/adminFeedback.ts';
-import worker from '../src/index.ts';
 import { saveFeedback } from '../src/feedbackStore.ts';
-import { startSession } from '../src/sessions.ts';
-
-const site = 'https://debuggery.test';
-const adminId = 5550142;
+import { askAsAdmin } from './askAsAdmin.ts';
 
 const send = (message: string, sentAt: string) =>
   saveFeedback(env.DB, { kind: 'bug', message, page: '/problems/chunk' }, new Date(sentAt));
 
-async function ask(path: string, options: { method?: string; body?: string } = {}) {
-  const admin = { provider: 'github', id: adminId, username: 'mira-dev' } as const;
-  const token = await startSession(env.DB, admin, new Date());
-  return worker.fetch(
-    new Request(`${site}${path}`, {
-      ...options,
-      headers: { Cookie: `__Host-session=${token}`, Origin: site },
-    }),
-    { ...env, ADMINS: `github:${adminId}` },
-  );
-}
-
 async function readFeedback() {
-  const response = await ask('/api/admin/feedback');
+  const response = await askAsAdmin('/api/admin/feedback');
   expect(response.status).toBe(200);
   return feedbackListSchema.parse(await response.json()).messages;
 }
@@ -83,7 +67,7 @@ describe('GET /api/admin/feedback', () => {
 
 describe('POST /api/admin/feedback/handled', () => {
   const mark = (body: unknown) =>
-    ask('/api/admin/feedback/handled', { method: 'POST', body: JSON.stringify(body) });
+    askAsAdmin('/api/admin/feedback/handled', { method: 'POST', body: JSON.stringify(body) });
 
   it('marks a message as handled, and unmarks it', async () => {
     await send('First', '2026-12-02T10:00:00.000Z');

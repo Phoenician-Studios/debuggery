@@ -28,6 +28,8 @@ export const privacyHref = addressOf({ screen: 'privacy' });
 export const adminHref = addressOf({ screen: 'admin' });
 /** The messages visitors sent, for an admin to read. */
 export const adminFeedbackHref = addressOf({ screen: 'admin-feedback' });
+/** The support tickets, for an admin to answer. */
+export const adminSupportHref = addressOf({ screen: 'admin-support' });
 
 export function galaxyHref(galaxyId: string): string {
   return addressOf({ screen: 'map', galaxyId });
@@ -86,8 +88,18 @@ export function interviewHref(interviewId: string): string {
 
 /** The feedback form's address, which carries the page someone is coming from. */
 export function feedbackHref(fromAddress = ''): string {
-  if (routeAt(fromAddress).screen === 'feedback') return fromAddress;
-  return addressOf({ screen: 'feedback', page: pageAt(fromAddress) });
+  return addressOf({ screen: 'feedback', page: pageToWriteAbout(fromAddress) });
+}
+
+/** The support form's address, which does the same. */
+export function supportHref(fromAddress = ''): string {
+  return addressOf({ screen: 'support', page: pageToWriteAbout(fromAddress) });
+}
+
+/** Going from one form to the other keeps the page that the first one was about. */
+function pageToWriteAbout(address: string): string | null {
+  const route = routeAt(address);
+  return 'page' in route ? route.page : pageAt(address);
 }
 
 /** A page that a message or a crash came from, such as `/learn/java`, where it's found today. */

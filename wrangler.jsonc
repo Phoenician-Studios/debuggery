@@ -27,6 +27,7 @@
     { "name": "FEEDBACK_LIMIT", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
     { "name": "PLAYS_LIMIT", "namespace_id": "1003", "simple": { "limit": 20, "period": 60 } },
     { "name": "CRASHES_LIMIT", "namespace_id": "1005", "simple": { "limit": 10, "period": 60 } },
+    { "name": "SUPPORT_LIMIT", "namespace_id": "1007", "simple": { "limit": 2, "period": 60 } },
   ],
   // Tells the owner about new messages. The address is the secret NOTICE_ADDRESS, not in this file.
   "send_email": [{ "name": "EMAIL" }],
@@ -58,6 +59,11 @@
           "name": "CRASHES_LIMIT",
           "namespace_id": "1006",
           "simple": { "limit": 10, "period": 60 },
+        },
+        {
+          "name": "SUPPORT_LIMIT",
+          "namespace_id": "1008",
+          "simple": { "limit": 2, "period": 60 },
         },
       ],
       // Dev has no NOTICE_ADDRESS, so it never sends one.

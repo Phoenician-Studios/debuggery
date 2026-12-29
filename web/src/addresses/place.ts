@@ -19,6 +19,7 @@ const places: Readonly<Record<Route['screen'], Place>> = {
   level: { section: 'bug-hunt', loading: { shape: 'workspace' } },
   admin: { section: null, loading: { shape: 'article' } },
   'admin-feedback': { section: null, loading: { shape: 'article' } },
+  'admin-support': { section: null, loading: { shape: 'article' } },
   reviews: { section: 'reviews', loading: { shape: 'rows', title: 'Code review' } },
   review: { section: 'reviews', loading: { shape: 'workspace' } },
   incidents: { section: 'incidents', loading: { shape: 'rows', title: 'Incidents' } },
@@ -54,6 +55,7 @@ const places: Readonly<Record<Route['screen'], Place>> = {
     loading: { shape: 'article', title: 'Privacy', back: { name: 'Home', href: homeHref } },
   },
   feedback: { section: null, loading: { shape: 'article' } },
+  support: { section: null, loading: { shape: 'article' } },
   lost: { section: null, loading: { shape: 'article' } },
 };
 

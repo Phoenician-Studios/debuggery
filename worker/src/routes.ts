@@ -11,6 +11,7 @@ import {
 } from './account.ts';
 import { openAdmin, showTotals } from './admin.ts';
 import { setHandled, showFeedback } from './adminFeedback.ts';
+import { setTicketState, showTickets } from './adminSupportTickets.ts';
 import { countCrash } from './crashes.ts';
 import type { Env } from './env.ts';
 import { receiveFeedback } from './feedback.ts';
@@ -18,6 +19,7 @@ import { health } from './health.ts';
 import { countPlay } from './plays.ts';
 import { changeProfile } from './profile.ts';
 import { clearProgress, syncProgress } from './progress.ts';
+import { receiveTicket } from './supportTickets.ts';
 
 export type Handler = (request: Request, env: Env) => Promise<Response>;
 
@@ -44,12 +46,15 @@ export const routes: Route[] = [
   { method: 'POST', path: '/api/progress', handle: syncProgress },
   { method: 'POST', path: '/api/progress/reset', handle: clearProgress },
   { method: 'POST', path: '/api/feedback', handle: receiveFeedback },
+  { method: 'POST', path: '/api/support-tickets', handle: receiveTicket },
   { method: 'POST', path: '/api/plays', handle: countPlay },
   ...(collectsCrashes ? [{ method: 'POST', path: '/api/crashes', handle: countCrash }] : []),
   { method: 'GET', path: '/api/admin', handle: openAdmin },
   { method: 'GET', path: '/api/admin/totals', handle: showTotals },
   { method: 'GET', path: '/api/admin/feedback', handle: showFeedback },
   { method: 'POST', path: '/api/admin/feedback/handled', handle: setHandled },
+  { method: 'GET', path: '/api/admin/support-tickets', handle: showTickets },
+  { method: 'POST', path: '/api/admin/support-tickets/state', handle: setTicketState },
 ];
 
 export type Match =

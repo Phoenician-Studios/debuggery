@@ -1,15 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  feedbackKinds,
-  feedbackSchema,
-  maxFeedbackLength,
-  type FeedbackKind,
-} from '../../../shared/feedback.ts';
-import { homeHref, pageHref, privacyHref } from '../addresses/hrefs.ts';
-import { usePageHeading } from '../practice/usePageHeading.ts';
+import { useRef, useState } from 'react';
+import { feedbackKinds, feedbackSchema, type FeedbackKind } from '../../../shared/feedback.ts';
+import { maxMessageLength } from '../../../shared/visitorMessage.ts';
+import { privacyHref, supportHref } from '../addresses/hrefs.ts';
+import { AboutPage } from '../message-form/AboutPage.tsx';
+import { FormPage } from '../message-form/FormPage.tsx';
+import { SentHeading } from '../message-form/SentHeading.tsx';
 import { sendFeedback, type SendOutcome } from './feedbackApi.ts';
 import { kindNames } from './kindNames.ts';
-import './feedback.css';
 
 const problemText: Record<Exclude<SendOutcome, 'sent'> | 'empty', string> = {
   empty: 'Write a few words first.',
@@ -24,22 +21,15 @@ interface FeedbackScreenProps {
 
 /** A short form for telling us what's broken or what's missing. */
 export default function FeedbackScreen({ page }: FeedbackScreenProps) {
-  const headingRef = usePageHeading();
   const [isSent, setIsSent] = useState(false);
   return (
-    <article className="feedback-page">
-      <a className="back-link" href={page ? pageHref(page) : homeHref}>
-        ← {page ? 'Back to where you were' : 'Home'}
-      </a>
-      <h1 ref={headingRef} tabIndex={-1}>
-        Feedback
-      </h1>
+    <FormPage title="Feedback" page={page}>
       {isSent ? (
         <Thanks onAnother={() => setIsSent(false)} />
       ) : (
         <FeedbackForm page={page} onSent={() => setIsSent(true)} />
       )}
-    </article>
+    </FormPage>
   );
 }
 
@@ -77,8 +67,11 @@ function FeedbackForm({ page, onSent }: FeedbackScreenProps & { onSent: () => vo
         void handleSend();
       }}
     >
-      <p>Tell us what’s broken, confusing or missing. We read all of it.</p>
-      <fieldset className="feedback-page__kinds">
+      <p>
+        Tell us what’s broken, confusing or missing. We read all of it, but we can’t write back. If
+        you need an answer, <a href={supportHref(page ?? '')}>send a support ticket</a>.
+      </p>
+      <fieldset className="message-form__kinds">
         <legend>What is it?</legend>
         {feedbackKinds.map((id) => (
           <label key={id}>
@@ -95,46 +88,36 @@ function FeedbackForm({ page, onSent }: FeedbackScreenProps & { onSent: () => vo
         ))}
       </fieldset>
 
-      <label className="feedback-page__label" htmlFor="feedback-message">
+      <label className="message-form__label" htmlFor="feedback-message">
         Your message
       </label>
       <textarea
         id="feedback-message"
         ref={messageRef}
         value={message}
-        maxLength={maxFeedbackLength}
+        maxLength={maxMessageLength}
         required
         readOnly={isSending}
         aria-describedby="feedback-note"
         onChange={(event) => setMessage(event.target.value)}
       />
-      <p id="feedback-note" className="feedback-page__note">
-        We don’t ask who you are, so we can’t write back. Leave out anything private.{' '}
+      <p id="feedback-note" className="message-form__note">
+        We don’t ask who you are. Leave out anything private.{' '}
         <a href={privacyHref}>What we store</a>
       </p>
 
       {aboutPage && (
-        <p className="feedback-page__about">
-          <span>
-            About the page <code>{aboutPage}</code>
-          </span>
-          <button
-            type="button"
-            className="text-button"
-            aria-disabled={isSending}
-            onClick={() => {
-              if (isSending) return;
-              setAboutPage(null);
-              // This button is about to go, so the focus needs somewhere to be.
-              messageRef.current?.focus();
-            }}
-          >
-            Leave the page out
-          </button>
-        </p>
+        <AboutPage
+          page={aboutPage}
+          isSending={isSending}
+          onLeaveOut={() => {
+            setAboutPage(null);
+            messageRef.current?.focus();
+          }}
+        />
       )}
 
-      <p className="feedback-page__problem" role="alert">
+      <p className="message-form__problem" role="alert">
         {problem}
       </p>
       <button type="submit" className="button" aria-disabled={isSending}>
@@ -145,13 +128,9 @@ function FeedbackForm({ page, onSent }: FeedbackScreenProps & { onSent: () => vo
 }
 
 function Thanks({ onAnother }: { onAnother: () => void }) {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => headingRef.current?.focus(), []);
   return (
     <>
-      <h2 ref={headingRef} tabIndex={-1}>
-        Thanks, we’ve got it
-      </h2>
+      <SentHeading>Thanks, we’ve got it</SentHeading>
       <p>If it’s something we can fix or build, it goes on our list.</p>
       <button type="button" className="button button--quiet" onClick={onAnother}>
         Send something else

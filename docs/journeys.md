@@ -47,4 +47,4 @@ _Still missing:_ nothing.
 
 ## Getting stuck
 
-It can happen on any of these. **More** in the menu has Feedback, and will have Support for somebody who needs an answer (DEB-364) and Settings (DEB-359).
+It can happen on any of these. **More** in the menu has Support for somebody who needs an answer, and Feedback for somebody who doesn't. It will have Settings too (DEB-359).

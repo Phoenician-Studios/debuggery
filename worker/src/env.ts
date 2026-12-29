@@ -23,4 +23,6 @@ export interface Env {
   PLAYS_LIMIT: RateLimit;
   /** Slows down one address that keeps reporting crashes. */
   CRASHES_LIMIT: RateLimit;
+  /** Slows down one address that keeps sending support tickets. */
+  SUPPORT_LIMIT: RateLimit;
 }
