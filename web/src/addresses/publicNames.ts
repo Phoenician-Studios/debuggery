@@ -21,6 +21,7 @@ export const publicNames: Readonly<Record<string, string>> = {
   'customer-search-injection': 'nobody-called-omalley',
   'someone-elses-invoice': 'someone-elses-invoice',
   'gold-without-paying': 'gold-without-paying',
+  'session-spread-first': 'his-sisters-door-code',
   'token-in-the-log': 'token-everyone-could-read',
   'cart-count-as-cast': '023-items-in-your-cart',
   'price-from-before': '140-dollars-for-a-flat-tire',

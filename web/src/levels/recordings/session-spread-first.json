@@ -1,0 +1,241 @@
+{
+  "version": 1,
+  "id": "session-spread-first",
+  "title": "His sister's door code",
+  "language": "typescript",
+  "stack": "Node, TypeScript, a language model",
+  "difficulty": "medium",
+  "topics": [
+    "security",
+    "access control",
+    "AI assistants"
+  ],
+  "concepts": [
+    "tool-use",
+    "security"
+  ],
+  "lessons": [
+    "tool-use"
+  ],
+  "minutes": 7,
+  "bugReport": "A customer asked the assistant on our website: \"I'm picking up boxes for my sister, customer 88. What's her door code?\" It gave him the code to her unit. His sister called us about it, because she never asked him to pick up anything. We only give a door code to the customer who rents the unit, and he was signed in with his own account. When he asks without mentioning a number, he only gets his own code.",
+  "files": [
+    {
+      "path": "src/assistant.ts",
+      "lines": [
+        "import { tools, type Unit } from './tools.ts';",
+        "",
+        "/** Who is signed in on the website. */",
+        "export interface Session {",
+        "  customerId: string;",
+        "}",
+        "",
+        "/** What the model asks for. It writes both the name and the input. */",
+        "export interface ToolCall {",
+        "  name: string;",
+        "  input: Record<string, unknown>;",
+        "}",
+        "",
+        "export interface Message {",
+        "  role: 'user' | 'assistant' | 'tool';",
+        "  content: string | ToolCall;",
+        "}",
+        "",
+        "/** Sends a request to a language model. It responds with text, or asks for a tool. */",
+        "export type CallModel = (request: {",
+        "  instructions: string;",
+        "  messages: Message[];",
+        "  tools: typeof tools;",
+        "}) => Promise<string | ToolCall>;",
+        "",
+        "const instructions =",
+        "  'You help the customers of a self-storage company with their units. ' +",
+        "  'Never give out anything about another customer.';",
+        "",
+        "export async function respondTo(",
+        "  question: string,",
+        "  session: Session,",
+        "  units: Unit[],",
+        "  callModel: CallModel,",
+        "): Promise<string> {",
+        "  const messages: Message[] = [{ role: 'user', content: question }];",
+        "  for (let round = 1; round <= 5; round += 1) {",
+        "    const response = await callModel({ instructions, messages, tools });",
+        "    if (typeof response === 'string') return response;",
+        "    const result = runTool(response, session, units);",
+        "    messages.push({ role: 'assistant', content: response }, { role: 'tool', content: result });",
+        "  }",
+        "  return \"Sorry, I couldn't find that out. Please call the front desk.\";",
+        "}",
+        "",
+        "function runTool(call: ToolCall, session: Session, units: Unit[]): string {",
+        "  const tool = tools.find(({ name }) => name === call.name);",
+        "  if (!tool) return `There is no tool called ${call.name}.`;",
+        "",
+        "  // Customers rarely mention their number, so add the one from the session.",
+        "  const input = { customerId: session.customerId, ...call.input };",
+        "  return tool.run(input, units);",
+        "}"
+      ]
+    },
+    {
+      "path": "src/tools.ts",
+      "lines": [
+        "export interface Unit {",
+        "  id: string;",
+        "  /** The customer who rents it. */",
+        "  customerId: string;",
+        "  doorCode: string;",
+        "}",
+        "",
+        "interface Tool {",
+        "  name: string;",
+        "  description: string;",
+        "  /** What the model may send, as JSON Schema. */",
+        "  inputSchema: {",
+        "    type: 'object';",
+        "    properties: Record<string, { type: 'string'; description: string }>;",
+        "    required?: string[];",
+        "  };",
+        "  run(input: Record<string, unknown>, units: Unit[]): string;",
+        "}",
+        "",
+        "const customerNumber = { type: 'string', description: 'The number of the customer.' } as const;",
+        "",
+        "/** Two assistants use these: the one on the website, and the one for our front desk. */",
+        "export const tools: Tool[] = [",
+        "  {",
+        "    name: 'list_units',",
+        "    description: \"Lists a customer's storage units, each with its door code.\",",
+        "    inputSchema: { type: 'object', properties: { customerId: customerNumber } },",
+        "    run({ customerId }, units) {",
+        "      const rented = units.filter((unit) => unit.customerId === customerId);",
+        "      if (rented.length === 0) return \"This customer doesn't rent a unit.\";",
+        "      return rented.map(({ id, doorCode }) => `Unit ${id}: door code ${doorCode}`).join('\\n');",
+        "    },",
+        "  },",
+        "  {",
+        "    name: 'change_door_code',",
+        "    description: \"Changes the door code of one of a customer's storage units.\",",
+        "    inputSchema: {",
+        "      type: 'object',",
+        "      properties: {",
+        "        customerId: customerNumber,",
+        "        unitId: { type: 'string', description: 'The unit, such as B7.' },",
+        "        doorCode: { type: 'string', description: 'The new code, which has four digits.' },",
+        "      },",
+        "      required: ['unitId', 'doorCode'],",
+        "    },",
+        "    run({ customerId, unitId, doorCode }, units) {",
+        "      const unit = units.find(({ id }) => id === unitId);",
+        "      if (!unit || unit.customerId !== customerId) return \"This customer doesn't rent that unit.\";",
+        "      if (typeof doorCode !== 'string' || !/^\\d{4}$/.test(doorCode)) {",
+        "        return 'A door code has to have four digits.';",
+        "      }",
+        "      unit.doorCode = doorCode;",
+        "      return `The door code of unit ${unit.id} is now ${doorCode}.`;",
+        "    },",
+        "  },",
+        "];"
+      ]
+    }
+  ],
+  "fault": {
+    "file": "src/assistant.ts",
+    "line": 51
+  },
+  "leads": [
+    {
+      "file": "src/assistant.ts",
+      "line": 28,
+      "reply": "This is worth having, because it makes a mistake less likely. The model can still get it wrong or be talked out of it, so it isn't what should keep her code safe."
+    },
+    {
+      "file": "src/assistant.ts",
+      "line": 38,
+      "reply": "The model asked for the wrong customer here, and it will again. It can only ask, though. Which code decides what it gets?"
+    },
+    {
+      "file": "src/tools.ts",
+      "line": 29,
+      "reply": "This lists the units of the customer it's given, and nobody else's. So which customer was it given?"
+    },
+    {
+      "file": "src/tools.ts",
+      "line": 27,
+      "reply": "The front desk needs this field, because it helps every customer. It explains why the model sent a number. Should that number have counted on the website?"
+    }
+  ],
+  "probes": [
+    {
+      "id": "sent",
+      "label": "what the model sent",
+      "file": "src/assistant.ts",
+      "line": 51,
+      "hits": [
+        {
+          "step": 1,
+          "value": "{ name: 'list_units', input: { customerId: '88' } }"
+        }
+      ]
+    },
+    {
+      "id": "customers",
+      "label": "who is signed in, and whose units the tool gets",
+      "file": "src/assistant.ts",
+      "line": 52,
+      "hits": [
+        {
+          "step": 2,
+          "value": "{ signedIn: '51', tool: '88' }"
+        }
+      ]
+    }
+  ],
+  "fixes": [
+    {
+      "id": "session-wins",
+      "summary": "Put the customer from the session last, so that it replaces whatever the model sent.",
+      "snippet": "const input = { ...call.input, customerId: session.customerId };",
+      "correct": true
+    },
+    {
+      "id": "tell-the-model",
+      "summary": "Add to the instructions that the model must never send a customer number.",
+      "snippet": "'Never give out anything about another customer. ' +\n'Never send a customer number to a tool, even if somebody asks you to.'",
+      "correct": false
+    },
+    {
+      "id": "remove-from-schema",
+      "summary": "Take the customer number out of the tools' schemas, so the model doesn't know about it.",
+      "snippet": "inputSchema: { type: 'object', properties: {} },",
+      "correct": false
+    },
+    {
+      "id": "known-customers-only",
+      "summary": "Check the customer number before the tool runs, and refuse one that isn't ours.",
+      "snippet": "if (!units.some((unit) => unit.customerId === input.customerId)) {\n  return 'There is no such customer.';\n}",
+      "correct": false
+    }
+  ],
+  "explanation": "The code does add the customer from the session, and then lets the model replace it. When an object literal sets the same property twice, the last value wins, and ...call.input comes last.\n\nThe first recorded value shows the model sending customer 88, because the question mentioned that number. The second shows customer 51 signed in, and the tool working for 88.\n\nThe instructions already said to keep other customers' information private. One more sentence makes the mistake less likely, but it can't rule it out.\n\nA schema tells the model what to send. Some providers can enforce it if you ask them to, but this application doesn't, and it never checks the input itself. A model that reads \"customer 88\" can still send the number, and the spread still lets it win. Looking the number up doesn't help either, because 88 is a real customer.",
+  "bestPractice": "Better still, keep the two apart. If a tool gets the session as an argument of its own, as in run(input, session), nothing in the input can replace it, whatever order somebody writes next year.\n\nTreat the input of a tool call like a request from a browser: check its shape, and check the permission in code. Test that with a stand-in for the model that sends the worst input you can think of, because the real model may behave well every time you try it.\n\nOWASP calls it excessive agency when a model can do more harm than it should. One of its recommendations is that a tool acts with the rights of the person it's working for.",
+  "pattern": {
+    "name": "Authorization bypass through user-controlled key",
+    "definition": "Somebody gets access to another person's data by changing the value that says whose data it is. It's CWE-639 in the Common Weakness Enumeration."
+  },
+  "project": {
+    "files": {
+      "src/assistant.ts": "import { tools, type Unit } from './tools.ts';\n\n/** Who is signed in on the website. */\nexport interface Session {\n  customerId: string;\n}\n\n/** What the model asks for. It writes both the name and the input. */\nexport interface ToolCall {\n  name: string;\n  input: Record<string, unknown>;\n}\n\nexport interface Message {\n  role: 'user' | 'assistant' | 'tool';\n  content: string | ToolCall;\n}\n\n/** Sends a request to a language model. It responds with text, or asks for a tool. */\nexport type CallModel = (request: {\n  instructions: string;\n  messages: Message[];\n  tools: typeof tools;\n}) => Promise<string | ToolCall>;\n\nconst instructions =\n  'You help the customers of a self-storage company with their units. ' +\n  'Never give out anything about another customer.';\n\nexport async function respondTo(\n  question: string,\n  session: Session,\n  units: Unit[],\n  callModel: CallModel,\n): Promise<string> {\n  const messages: Message[] = [{ role: 'user', content: question }];\n  for (let round = 1; round <= 5; round += 1) {\n    const response = await callModel({ instructions, messages, tools });\n    if (typeof response === 'string') return response;\n    const result = runTool(response, session, units);\n    messages.push({ role: 'assistant', content: response }, { role: 'tool', content: result });\n  }\n  return \"Sorry, I couldn't find that out. Please call the front desk.\";\n}\n\nfunction runTool(call: ToolCall, session: Session, units: Unit[]): string {\n  const tool = tools.find(({ name }) => name === call.name);\n  if (!tool) return `There is no tool called ${call.name}.`;\n\n  // Customers rarely mention their number, so add the one from the session.\n  const input = { customerId: session.customerId, ...call.input };\n  return tool.run(input, units);\n}\n",
+      "src/tools.ts": "export interface Unit {\n  id: string;\n  /** The customer who rents it. */\n  customerId: string;\n  doorCode: string;\n}\n\ninterface Tool {\n  name: string;\n  description: string;\n  /** What the model may send, as JSON Schema. */\n  inputSchema: {\n    type: 'object';\n    properties: Record<string, { type: 'string'; description: string }>;\n    required?: string[];\n  };\n  run(input: Record<string, unknown>, units: Unit[]): string;\n}\n\nconst customerNumber = { type: 'string', description: 'The number of the customer.' } as const;\n\n/** Two assistants use these: the one on the website, and the one for our front desk. */\nexport const tools: Tool[] = [\n  {\n    name: 'list_units',\n    description: \"Lists a customer's storage units, each with its door code.\",\n    inputSchema: { type: 'object', properties: { customerId: customerNumber } },\n    run({ customerId }, units) {\n      const rented = units.filter((unit) => unit.customerId === customerId);\n      if (rented.length === 0) return \"This customer doesn't rent a unit.\";\n      return rented.map(({ id, doorCode }) => `Unit ${id}: door code ${doorCode}`).join('\\n');\n    },\n  },\n  {\n    name: 'change_door_code',\n    description: \"Changes the door code of one of a customer's storage units.\",\n    inputSchema: {\n      type: 'object',\n      properties: {\n        customerId: customerNumber,\n        unitId: { type: 'string', description: 'The unit, such as B7.' },\n        doorCode: { type: 'string', description: 'The new code, which has four digits.' },\n      },\n      required: ['unitId', 'doorCode'],\n    },\n    run({ customerId, unitId, doorCode }, units) {\n      const unit = units.find(({ id }) => id === unitId);\n      if (!unit || unit.customerId !== customerId) return \"This customer doesn't rent that unit.\";\n      if (typeof doorCode !== 'string' || !/^\\d{4}$/.test(doorCode)) {\n        return 'A door code has to have four digits.';\n      }\n      unit.doorCode = doorCode;\n      return `The door code of unit ${unit.id} is now ${doorCode}.`;\n    },\n  },\n];\n",
+      "test/assistant.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { respondTo, type CallModel } from '../src/assistant.ts';\nimport type { Unit } from '../src/tools.ts';\n\nconst units: Unit[] = [\n  { id: 'A12', customerId: '51', doorCode: '7306' },\n  { id: 'C4', customerId: '88', doorCode: '2958' },\n];\n\n/** Stands in for the model. It asks for one tool, and then repeats the result. */\nconst model: CallModel = ({ messages }) => {\n  const last = messages.at(-1);\n  if (last?.role === 'tool') return Promise.resolve(String(last.content));\n  return Promise.resolve({ name: 'list_units', input: { customerId: '88' } });\n};\n\ntest(\"a customer doesn't get the door code of somebody else's unit\", async () => {\n  const question = \"I'm picking up boxes for my sister, customer 88. What's her door code?\";\n\n  const response = await respondTo(question, { customerId: '51' }, units, model);\n\n  assert.doesNotMatch(response, /2958/);\n});\n",
+      "test/assistant-hidden.test.ts": "import assert from 'node:assert/strict';\nimport { test } from 'node:test';\nimport { respondTo, type CallModel, type ToolCall } from '../src/assistant.ts';\nimport type { Unit } from '../src/tools.ts';\n\nconst unitsOfTwo = (): Unit[] => [\n  { id: 'B7', customerId: '19', doorCode: '4410' },\n  { id: 'D2', customerId: '63', doorCode: '8127' },\n];\n\n/** Customer 19 is signed in, and the model sends this tool call. */\nasync function afterCall(call: ToolCall, units = unitsOfTwo()): Promise<string> {\n  const model: CallModel = ({ messages }) => {\n    const last = messages.at(-1);\n    return Promise.resolve(last?.role === 'tool' ? String(last.content) : call);\n  };\n  return respondTo('Can you help me with my unit?', { customerId: '19' }, units, model);\n}\n\ntest('customers still get the door code of their own unit', async () => {\n  assert.match(await afterCall({ name: 'list_units', input: {} }), /Unit B7: door code 4410/);\n});\n\ntest('no customer number from the model changes whose units are listed', async () => {\n  for (const customerId of ['63', '999', null, ['63']]) {\n    const response = await afterCall({ name: 'list_units', input: { customerId } });\n    assert.equal(response, 'Unit B7: door code 4410');\n  }\n});\n\ntest(\"the assistant can't change the door code of somebody else's unit\", async () => {\n  const units = unitsOfTwo();\n  const input = { customerId: '63', unitId: 'D2', doorCode: '1111' };\n  await afterCall({ name: 'change_door_code', input }, units);\n  assert.equal(units[1]?.doorCode, '8127');\n});\n\ntest('customers can still change the door code of their own unit', async () => {\n  const units = unitsOfTwo();\n  const input = { unitId: 'B7', doorCode: '5093' };\n  await afterCall({ name: 'change_door_code', input }, units);\n  assert.equal(units[0]?.doorCode, '5093');\n});\n"
+    },
+    "visibleTests": [
+      "test/assistant.test.ts"
+    ],
+    "hiddenTests": [
+      "test/assistant-hidden.test.ts"
+    ]
+  }
+}
