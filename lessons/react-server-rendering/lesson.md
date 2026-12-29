@@ -2,7 +2,7 @@
 
 A React app without a server sends a nearly empty page and a script. The browser downloads the script, runs it, loads the data, and only then has something to show. That's **client-side rendering** (CSR), and on a slow phone it can mean several seconds of white screen.
 
-Rendering on the server shows the content sooner, but it brings a new problem. The same component now runs in two places that know different things, and both have to come to the same result. Most bugs in this area are cases where they don't.
+Rendering on the server shows the content sooner, but it brings a new problem. The same component now runs in two places that know different things, and both have to come to the same result. Many bugs in this area are cases where they don't.
 
 ## From HTML to a page that works
 
@@ -44,7 +44,7 @@ The HTML has no trace of `onClick`, because a function can't be sent as HTML. Th
 
 So there's a moment when the page looks ready and isn't. The more JavaScript the page needs, the longer that moment lasts, because all of it has to be downloaded and run first. Effects never run on the server, only in the browser after hydration.
 
-A framework such as Next.js usually does both halves for you. Without one, the server calls a function such as `renderToPipeableStream`, and the browser calls `hydrateRoot`.
+A framework such as Next.js does both halves for you. Without one, the server calls a function such as `renderToPipeableStream`, and the browser calls `hydrateRoot`.
 
 ## Both sides have to agree
 
@@ -97,7 +97,7 @@ Hydrate the page
   Page: (no change)
 ```
 
-These are the usual causes of a mismatch:
+These are common causes of a mismatch:
 
 - The current time, a random number, or a date in the visitor's time zone or language.
 - A check such as `typeof window !== 'undefined'` in the code that renders.
@@ -106,7 +106,7 @@ These are the usual causes of a mismatch:
 
 When the server can't know the answer, there are other ways:
 
-- **Render the same thing first and change it afterwards**, in an effect or with `useSyncExternalStore`, which takes a separate value for the server. The visitor may see the change.
+- **Render the same thing first and change it afterward**, in an effect or with `useSyncExternalStore`, which takes a separate value for the server. The visitor may see the change.
 - **Accept the difference** for one text that always differs, such as a time. With `suppressHydrationWarning`, React keeps the server's text and doesn't warn.
 - **Leave a part out on the server**, such as a map. React 19.3 has `use(browser())` for that. The server then sends the fallback of the nearest `Suspense`.
 
@@ -120,7 +120,7 @@ A mismatch in an attribute, such as a class, isn't repaired. React keeps the ser
 | Server-side rendering            | For each request   | A server that works on every visit     |
 | **Static site generation** (SSG) | Once, in the build | A change needs a new build             |
 
-Client-side rendering suits tools behind a sign-in, where people stay for a while. Server-side rendering suits pages that differ for each visitor. Static generation suits articles and documentation, and it's the fastest of the three, because a CDN can send the finished page from a place nearby.
+Client-side rendering suits tools behind a sign-in, where people stay for a while. Server-side rendering suits pages that differ for each visitor. Static generation suits articles and documentation, and it's usually the fastest of the three, because a CDN can send the finished page from a place nearby.
 
 Frameworks mix these ways. Next.js can create a static page again after a set time, which it calls **incremental static regeneration**. With **streaming**, the server doesn't wait for the slowest part either. It sends the page with the fallback of each `Suspense`, and the rest as soon as it's ready.
 
@@ -149,7 +149,7 @@ Answer out loud before you open the points: **what is hydration, and what causes
 - Hydration runs the components in the browser, keeps the existing elements, and attaches the event handlers and the state.
 - The first render in the browser has to match the server's HTML.
 - It doesn't when it depends on the time, on a random number, or on something only the browser knows.
-- Give the server what it needs, for example in a cookie, or render the same thing first and change it afterwards.
+- Give the server what it needs, for example in a cookie, or render the same thing first and change it afterward.
 - The cost is JavaScript for the whole page. Server Components send only their result.
 
 </details>

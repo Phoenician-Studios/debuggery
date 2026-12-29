@@ -79,7 +79,7 @@ Click "Español"
 
 React calls the arrow function on each click, and only then does it call `onPick`, with the language of that button.
 
-React also passes an event object to every handler. `event.preventDefault()` stops what the browser would do by itself, such as loading a new page when a form is sent. `event.stopPropagation()` keeps the event from reaching the handlers of the elements around it.
+React also passes an event object to every handler. `event.preventDefault()` stops what the browser would do by itself, such as loading a new page when a form is submitted. `event.stopPropagation()` keeps the event from reaching the handlers of the elements around it.
 
 ## Three ways to choose
 

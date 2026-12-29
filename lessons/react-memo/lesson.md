@@ -171,14 +171,14 @@ Click "5 kWh"
   Page: [2 kWh] [5 kWh] [3 kWh] Note for 1:00 ""
 ```
 
-Typing doesn't render the chart any more. It only renders when someone picks another hour, because that changes the state of the page. The [key](/lessons/react-keys) then gives the new hour an empty field, which `pickHour` did before.
+Typing doesn't render the chart anymore. It only renders when someone picks another hour, because that changes the state of the page. The [key](/lessons/react-keys) then gives the new hour an empty field, which `pickHour` did before.
 
 When the component with the state goes around the slow one, such as a panel that opens and closes, pass the slow one in as `children`: `<Panel><SlowChart … /></Panel>`. The panel gets the same `children` as before when its own state changes, so React doesn't re-render them.
 
 ## Before you optimize
 
 1. **Measure first**, with the Profiler in React's developer tools. It shows which components render and how long each one takes, and that's often not the one you suspected.
-2. **Check whether the project uses the React Compiler.** It adds memoization when the code is built, so most hand-written `memo`, `useMemo` and `useCallback` become unnecessary.
+2. **Check whether the project uses the React Compiler.** It adds memoization when the code is built, so hand-written `memo`, `useMemo` and `useCallback` are rarely needed.
 3. **Render less.** For a very long list, only render the rows that are visible. `memo` doesn't help when 10,000 rows are created for the first time.
 
 Memoization isn't free. React keeps the old result in memory and compares the inputs on every render, and the next person has to read the extra code. With a prop that changes every time anyway, you pay for it and get nothing.

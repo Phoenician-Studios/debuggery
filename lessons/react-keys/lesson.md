@@ -2,7 +2,7 @@
 
 When a component re-renders, React compares the new elements with the previous ones and updates only what's different on the page. That comparison is called **reconciliation**. In a list, it can't tell a new first item from an old one that has changed, so it asks you for a `key` on every element that you create in a `map`.
 
-The position in the array looks like a handy key, because `map` already gives it to you. It works until an item is added at the top, removed or moved. From then on, the text on the page is still right, which is why the mistake gets through a review. What's wrong is everything React keeps for an item, such as the words someone typed into it.
+The index in the array looks like a handy key, because `map` already gives it to you. It works until an item is added at the top, removed or moved. From then on, the text on the page is still right, which is why the mistake gets through a review. What's wrong is everything React keeps for an item, such as the words someone typed into it.
 
 A support team answers its customers from an inbox. Every ticket has a field for the reply, and `fetchTickets` asks the server for the open tickets, with the newest first.
 
@@ -100,7 +100,7 @@ Click "Refresh"
 A key has to be unique in its list and stay the same for as long as the item exists.
 
 - **An id from the data** does both, and it's the best choice. When an item is created in the browser, give it an id at that moment, for example with `crypto.randomUUID()`, and keep it with the item.
-- **The index** is fine for a list that never changes or only grows at the end, because each position then always belongs to the same item.
+- **The index** is fine for a list that never changes or only grows at the end, because each index then always belongs to the same item.
 - **`Math.random()`** while rendering is the worst choice. Every row gets a new key on every render, so React removes all of them and builds them again, and whoever is typing loses the text and the focus.
 
 ## A key can also reset a component

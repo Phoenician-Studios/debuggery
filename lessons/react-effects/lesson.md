@@ -265,7 +265,7 @@ Wait 200 ms
   Page: (no change)
 ```
 
-Every run of the effect has an `isCurrent` of its own, so the cleanup function only switches off the request that belongs to it. Because the order is stored with its city, the page never shows the previous city under the next order while it waits. In a real project, a library such as TanStack Query usually does this for you, and handles errors, retries and caching as well.
+Every run of the effect has an `isCurrent` of its own, so the cleanup function only switches off the request that belongs to it. Because the order is stored with its city, the page never shows the previous city under the next order while it waits. In a real project, a library such as TanStack Query often does this for you, and handles errors, retries and caching as well.
 
 ## When you don't need an effect
 
@@ -284,6 +284,6 @@ Answer out loud before you open the points: **when does an effect run, and what 
 - The cleanup runs before the effect runs again and when the component unmounts.
 - It stops what the effect started: a timer, a subscription, a request whose response is no longer wanted.
 - A missing dependency leaves the effect with a value from an old render.
-- Values that can be worked out while rendering, and answers to a click, don't need an effect.
+- Values that can be calculated while rendering, and answers to a click, don't need an effect.
 
 </details>
