@@ -1,13 +1,13 @@
 import { expect, it } from 'vitest';
 import { persistBestScores } from '../best-scores/bestScores.ts';
 import { saveSolvedBlueprint } from '../blueprints/solved.ts';
+import type { ItemId } from '../catalog/itemId.ts';
 import { saveMarks } from '../explain-it/selfMarks.ts';
 import { saveAnswers } from '../interviews/answers.ts';
 import { markRead } from '../lesson-links/readLessons.ts';
-import { saveSolved } from '../problems/notebook.ts';
+import { saveSolved } from '../problem-notebook/notebook.ts';
 import { inMemoryStore } from '../storage/store.ts';
 import { finishedIn } from './finished.ts';
-import type { ItemId } from './planItems.ts';
 
 it('reads what’s done from where each kind of page keeps it', () => {
   const store = inMemoryStore();

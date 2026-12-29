@@ -11,7 +11,7 @@ import { saveMarks } from '../explain-it/selfMarks.ts';
 import { noAnswers, saveAnswers } from '../interviews/answers.ts';
 import { stepNumbers } from '../interviews/interview.ts';
 import { markRead } from '../lesson-links/readLessons.ts';
-import { saveDraft, saveSolved } from '../problems/notebook.ts';
+import { saveDraft, saveSolved } from '../problem-notebook/notebook.ts';
 import { reviews } from '../catalog/reviews.ts';
 import { newDraft } from '../reviews/draft.ts';
 import { loadReview } from '../reviews/loadReview.ts';

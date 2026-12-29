@@ -10,7 +10,7 @@ A list of what to delete also fails without a sign. The site says that the progr
 
 ## Decision
 
-1. A reset deletes every key that starts with `debuggery.`, except the ones on a short list in `web/src/player-progress/resetPlayerProgress.ts`.
+1. A reset deletes every key that starts with `debuggery.`, except the ones on a short list in `web/src/settings/resetPlayerProgress.ts`.
 2. Two kinds of keys are on the list:
    - **Settings**, such as the language of the data structure pages or the width of a column. They say how somebody likes the site and nothing about what they've done.
    - **Bookkeeping**, which has to survive for the reset itself to hold. The sync record says that the player's account hasn't heard about the reset yet. Without it, the account would bring everything back at the next sync. The lists of counted plays keep a browser from counting the same solve twice.

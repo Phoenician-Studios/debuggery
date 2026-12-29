@@ -12,6 +12,7 @@ import {
 } from '../addresses/hrefs.ts';
 import type { Difficulty } from '../difficulty/difficulty.ts';
 import { topics } from '../catalog/topics.ts';
+import type { ItemId, PageKind } from '../catalog/itemId.ts';
 import { incidents } from '../catalog/incidents.ts';
 import { questions } from '../catalog/questions.ts';
 import { questionId } from '../catalog/practiceQuestion.ts';
@@ -30,12 +31,7 @@ const kinds = {
   problem: { action: 'Code', activity: 'practice' },
   lab: { action: 'Design', activity: 'practice' },
   interview: { action: 'Design out loud', activity: 'practice' },
-} as const;
-
-export type PageKind = keyof typeof kinds;
-
-/** Each kind of page has its own ids, so both count, as in "lesson:closures". */
-export type ItemId = `${PageKind}:${string}`;
+} as const satisfies Record<PageKind, Pick<PlanPage, 'action' | 'activity'>>;
 
 /** A page of the site, as a plan shows it. */
 export interface PlanPage extends PlanItem {

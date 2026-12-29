@@ -1,10 +1,10 @@
+import { declinedKey } from '../account/invitation.ts';
 import { subjectsKey } from '../explain-it/selfMarks.ts';
-import { declinedKey } from '../next-step/invitation.ts';
 import { countedKeys } from '../play-counts/countPlay.ts';
 import { syncRecordKey } from '../progress-sync/syncRecord.ts';
-import { settings } from '../settings/settings.ts';
 import type { ClearableStore } from '../storage/store.ts';
 import { briefWidthKey } from '../workspace/briefWidth.ts';
+import { settings } from './settings.ts';
 
 /** What every key of ours starts with. Anything else on this address isn't ours to delete. */
 const ownPrefix = 'debuggery.';

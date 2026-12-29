@@ -10,7 +10,7 @@ import { lessons } from '../catalog/lessons.ts';
 import { levels } from '../catalog/levels.ts';
 import { problems } from '../catalog/problems.ts';
 import { markRead } from '../lesson-links/readLessons.ts';
-import { saveDraft, saveSolved } from '../problems/notebook.ts';
+import { saveDraft, saveSolved } from '../problem-notebook/notebook.ts';
 import { inMemoryStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { mira } from '../test/mira.ts';

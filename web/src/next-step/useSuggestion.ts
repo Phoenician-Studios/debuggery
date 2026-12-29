@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { progressHref } from '../addresses/hrefs.ts';
 import { loadChoice } from '../interview-plan/choice.ts';
-import type { ItemId } from '../interview-plan/planItems.ts';
+import type { ItemId } from '../catalog/itemId.ts';
 import { useIsTakenOver } from '../useIsTakenOver.ts';
 import { loadSuggest, suggestSoFar } from './loadSuggest.ts';
 import type { Suggestion } from './suggestion.ts';

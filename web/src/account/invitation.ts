@@ -1,4 +1,4 @@
-import type { ItemId } from '../interview-plan/planItems.ts';
+import type { ItemId } from '../catalog/itemId.ts';
 import { readProgress } from '../progress-sync/browserProgress.ts';
 import type { KeyValueStore } from '../storage/store.ts';
 

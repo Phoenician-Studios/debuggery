@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { ClearableStore } from '../storage/store.ts';
-import type { ItemId } from '../interview-plan/planItems.ts';
+import type { ItemId } from '../catalog/itemId.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import type { Suggestion } from './suggestion.ts';
 import { useSuggestion } from './useSuggestion.ts';

@@ -2,19 +2,19 @@ import { expect, it } from 'vitest';
 import { inMemoryStore } from '../storage/store.ts';
 import { saveIsScored } from '../scored-rounds/scoredChoice.ts';
 import { saveLanguage } from '../languages/savedLanguage.ts';
-import { persistTravelLog } from '../galaxy/travelLog.ts';
+import { persistTravelLog } from '../progress-sync/travelLog.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { saveChosenSubjects } from '../explain-it/selfMarks.ts';
 import { saveChosenDepth } from '../learn/chosenDepth.ts';
 import { saveLastView } from '../view-switch/lastView.ts';
-import { saveDeclined } from '../next-step/invitation.ts';
+import { saveDeclined } from '../account/invitation.ts';
 import { countSolve } from '../play-counts/countPlay.ts';
 import { saveSyncRecord } from '../progress-sync/syncRecord.ts';
 import { countedPlays } from '../test/countedPlays.ts';
 import { oneOfEach } from '../test/oneOfEach.ts';
 import { saveBriefWidth } from '../workspace/briefWidth.ts';
-import { saveLastOpened } from './lastOpened.ts';
-import { readPlayerProgress } from './playerProgress.ts';
+import { saveLastOpened } from '../player-progress/lastOpened.ts';
+import { hasSomethingToReset } from './hasSomethingToReset.ts';
 import { resetPlayerProgress } from './resetPlayerProgress.ts';
 
 it('deletes everything but settings and bookkeeping', () => {
@@ -51,7 +51,7 @@ it('deletes everything but settings and bookkeeping', () => {
 
   resetPlayerProgress(store);
   expect(everythingIn(store)).toEqual(kept);
-  expect(readPlayerProgress(store).hasSomethingToReset).toBe(false);
+  expect(hasSomethingToReset(store)).toBe(false);
 });
 
 const everythingIn = (store: ReturnType<typeof inMemoryStore>) =>

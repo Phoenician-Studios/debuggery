@@ -12,7 +12,7 @@ import { runInPlace } from '../runner/runInPlace.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { TypeChecker } from '../typecheck/startTypeChecker.ts';
 import { complexityTitle, followUpTitle } from './lastQuestion.ts';
-import { saveDraft, saveSolved } from './notebook.ts';
+import { saveDraft, saveSolved } from '../problem-notebook/notebook.ts';
 import ProblemsScreen from './ProblemsScreen.tsx';
 import { countedPlays } from '../test/countedPlays.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';

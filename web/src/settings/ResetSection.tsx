@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { FocusedStatus, type AccountMessage } from '../account/FocusedStatus.tsx';
-import { readPlayerProgress } from '../player-progress/playerProgress.ts';
-import { ResetDialog } from '../player-progress/ResetDialog.tsx';
 import type { ClearableStore } from '../storage/store.ts';
+import { hasSomethingToReset } from './hasSomethingToReset.ts';
+import { ResetDialog } from './ResetDialog.tsx';
 
 const resetDone: AccountMessage = { text: 'Your progress is reset. Your settings are the same.' };
 
@@ -17,7 +17,6 @@ interface ResetSectionProps {
 export function ResetSection({ store, isSignedIn, onReset }: ResetSectionProps) {
   const [isConfirming, setIsConfirming] = useState(false);
   const [message, setMessage] = useState<AccountMessage | null>(null);
-  const { hasSomethingToReset } = readPlayerProgress(store);
 
   function handleReset() {
     setIsConfirming(false);
@@ -41,7 +40,7 @@ export function ResetSection({ store, isSignedIn, onReset }: ResetSectionProps) 
           {isSignedIn && ', and the progress in your account'}. Your settings stay. You can’t undo
           it.
         </p>
-        {hasSomethingToReset ? (
+        {hasSomethingToReset(store) ? (
           <button
             type="button"
             className="button button--danger"

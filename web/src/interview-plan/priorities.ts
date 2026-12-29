@@ -1,5 +1,5 @@
+import type { ItemId } from '../catalog/itemId.ts';
 import type { JobId, StackId } from './choice.ts';
-import type { ItemId } from './planItems.ts';
 
 interface Priority {
   item: ItemId;

@@ -5,7 +5,7 @@ import { findTrack } from '../subjects/tracks.ts';
 import { interviewPracticeHref, lessonHref, problemsHref } from '../addresses/hrefs.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
 import { problems } from '../catalog/problems.ts';
-import { loadSolved } from '../problems/notebook.ts';
+import { loadSolved } from '../problem-notebook/notebook.ts';
 import { tellOthers, useSaved } from '../storage/useSaved.ts';
 import { CategoryPanel } from './CategoryPanel.tsx';
 import { categories, searchedSubjects } from './categories.ts';

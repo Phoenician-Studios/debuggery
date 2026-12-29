@@ -3,7 +3,7 @@ import { answeredIds, loadMarks } from '../explain-it/selfMarks.ts';
 import { loadChoice } from '../interview-plan/choice.ts';
 import { loadRead } from '../lesson-links/readLessons.ts';
 import { loadLastOpened } from '../player-progress/lastOpened.ts';
-import { loadSolved } from '../problems/notebook.ts';
+import { loadSolved } from '../problem-notebook/notebook.ts';
 import type { ClearableStore } from '../storage/store.ts';
 
 /** What the saved work of an incident, a review, a problem, a lab and an interview starts with. */
