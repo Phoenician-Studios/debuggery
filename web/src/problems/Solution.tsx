@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LanguageSwitch } from '../languages/LanguageSwitch.tsx';
+import { LanguageSwitch } from '../language-switch/LanguageSwitch.tsx';
 import { useSavedLanguage } from '../languages/useSavedLanguage.ts';
 import { PatternNote } from '../patterns/PatternNote.tsx';
 import { Prose } from '../practice/Prose.tsx';

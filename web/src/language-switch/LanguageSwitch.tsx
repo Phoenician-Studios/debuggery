@@ -1,6 +1,6 @@
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { useControlStyle } from '../useIsTakenOver.ts';
-import { findLanguage, languageIds, type LanguageId } from './languages.ts';
+import { findLanguage, languageIds, type LanguageId } from '../languages/languages.ts';
 import './language-switch.css';
 
 interface LanguageSwitchProps {

@@ -1,6 +1,6 @@
-import type { Simulation } from '../engine/simulation.ts';
-import { Station } from '../engine/station.ts';
-import { Timeouts } from '../engine/timeouts.ts';
+import type { Simulation } from '../../simulation/simulation.ts';
+import { Station } from '../../simulation/station.ts';
+import { Timeouts } from '../../simulation/timeouts.ts';
 import type { Customer } from './evening.ts';
 import type { Note } from './log.ts';
 import { requestsPerServer, timings } from './timings.ts';

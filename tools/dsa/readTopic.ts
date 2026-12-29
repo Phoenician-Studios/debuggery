@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { marked } from 'marked';
-import { colorCode } from '../../web/src/editor/colorCode.ts';
+import { colorCode } from '../../web/src/code/colorCode.ts';
 import {
   findLanguage,
   forEachLanguage,

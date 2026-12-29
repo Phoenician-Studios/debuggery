@@ -6,7 +6,7 @@ import { inMemoryStore } from '../storage/store.ts';
 import { markRead } from '../lessons/readLessons.ts';
 import { lessonHref, problemHref, topicsHref, trackHref } from '../addresses/hrefs.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
-import { trackIds } from '../lessons/trackIds.ts';
+import { trackIds } from '../subjects/trackIds.ts';
 import { findTrack } from '../lessons/tracks.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';

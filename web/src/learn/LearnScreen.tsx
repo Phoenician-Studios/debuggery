@@ -10,7 +10,7 @@ import { tellOthers, useSaved } from '../storage/useSaved.ts';
 import { CategoryPanel } from './CategoryPanel.tsx';
 import { categories, searchedSubjects } from './categories.ts';
 import { readChosenDepth, saveChosenDepth } from './chosenDepth.ts';
-import type { Depth } from './depth.ts';
+import type { Depth } from '../subjects/depth.ts';
 import { DepthChoice } from './DepthChoice.tsx';
 import { findPages } from './findPages.ts';
 import { findProblems } from './findProblems.ts';

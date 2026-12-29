@@ -25,6 +25,6 @@ Blueprints are listed on the Problems page, above the coding Problems. The menu 
 ## Consequences
 
 - A simulation leaves things out. Each Blueprint says what its own one ignores, and its numbers are made up at a realistic size.
-- The simulation engine in `web/src/blueprints/engine/` can be reused, but each Blueprint needs its own model, tuned until more than one design works. That's more work than writing a Lesson.
+- The simulation engine in `web/src/simulation/` can be reused, but each Blueprint needs its own model, tuned until more than one design works. That's more work than writing a Lesson.
 - Solved Blueprints are remembered in the browser only. Saving them to an account needs a change to the API.
 - The tabs and the styles for logs and tables moved out of the Incident folder, because both use them now.

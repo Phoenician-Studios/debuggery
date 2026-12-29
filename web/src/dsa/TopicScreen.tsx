@@ -19,11 +19,12 @@ import { drawings } from './drawings/drawings.ts';
 import { GrowthChart, growthChartTitle } from './growth/GrowthChart.tsx';
 import { LanguageExample } from './LanguageExample.tsx';
 import { findLanguage, type LanguageId } from '../languages/languages.ts';
-import { LanguageSwitch } from '../languages/LanguageSwitch.tsx';
-import { subjectOf } from './subjects.ts';
-import type { TopicContent, TopicKind, TopicSpec } from './topic.ts';
+import { LanguageSwitch } from '../language-switch/LanguageSwitch.tsx';
+import { subjectOf } from '../subjects/topicSubjects.ts';
+import type { TopicContent, TopicSpec } from './topic.ts';
+import type { TopicKind } from '../subjects/topicSubjects.ts';
 import { useKeepPlace } from './useKeepPlace.ts';
-import { useLanguageChoice } from '../languages/useLanguageChoice.ts';
+import { useLanguageChoice } from '../language-switch/useLanguageChoice.ts';
 
 interface TopicScreenProps {
   topic: TopicSpec;

@@ -12,8 +12,8 @@ import {
 } from '@codemirror/view';
 import { useEffect, useId, useRef } from 'react';
 import { FileTab } from '../code/FileTab.tsx';
+import { languageSupport } from '../code/languages.ts';
 import { editorKeys } from './editorKeys.ts';
-import { languageSupport } from './languages.ts';
 import { markedLine, scrollToLine } from './markedLine.ts';
 import { editorTheme } from './theme.ts';
 import { wrappedLines } from './wrappedLines.ts';

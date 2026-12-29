@@ -266,7 +266,7 @@ Each one lives in `reviews/<id>/`. Every folder holds only the files it changes,
 
 A Blueprint is a system design problem you can run. The player starts from a weak design, changes it, and a simulation plays a busy evening, morning or afternoon against it in their browser. There are three: a ticket sale at `/labs/ticket-sale`, a link shortener at `/labs/short-links` and order confirmations at `/labs/order-confirmations`. `#/labs` leads to all of them. [ADR 0016](docs/adr/0016-blueprints-play-a-design-in-the-browser.md) explains the format.
 
-The shared simulation is in `web/src/blueprints/engine/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. The page every Blueprint shares is in `web/src/blueprints/lab/`: the steps, the replay, the charts and the list of runs. Each Blueprint has a folder of its own with its model, targets and wording, and describes itself to that page with a `Lab` (see `ticketSaleLab.ts`). `designs.test.ts` there proves that the first design fails, that different good designs pass both rushes, and that each weak choice misses the target it should. Run it after changing any number in the model, and raise `modelVersion` in its `sessionFormat.ts` if designs now get other results ([ADR 0024](docs/adr/0024-a-lab-keeps-every-run-as-a-design.md)). Add a new Blueprint to `catalog.ts` and to `labs.ts`, which the build writes its page from ([ADR 0050](docs/adr/0050-labs-have-pages.md)).
+The shared simulation is in `web/src/simulation/`: a clock that runs events in order, and a station that works on a few things at once while the rest wait. The page every Blueprint shares is in `web/src/blueprints/lab/`: the steps, the replay, the charts and the list of runs. Each Blueprint has a folder of its own with its model, targets and wording, and describes itself to that page with a `Lab` (see `ticketSaleLab.ts`). `designs.test.ts` there proves that the first design fails, that different good designs pass both rushes, and that each weak choice misses the target it should. Run it after changing any number in the model, and raise `modelVersion` in its `sessionFormat.ts` if designs now get other results ([ADR 0024](docs/adr/0024-a-lab-keeps-every-run-as-a-design.md)). Add a new Blueprint to `catalog.ts` and to `labs.ts`, which the build writes its page from ([ADR 0050](docs/adr/0050-labs-have-pages.md)).
 
 ## Interview practice
 
@@ -368,7 +368,7 @@ Files in `/assets` have a hash in their name, but browsers still ask whether the
 
 The form at `#/feedback` saves each message in the site's own database for 90 days. [0025](docs/adr/0025-visitors-can-send-feedback.md) covers what's kept and the limits. Admins read them at `#/admin/feedback`, mark what's been handled and copy one as a draft for a ticket ([0056](docs/adr/0056-admins-read-feedback-on-the-site.md)).
 
-A page such as `/bug-hunt/every-other-coupon` has the bug's public name. `web/src/bug-hunt/publicNames.ts` says which Level that is.
+A page such as `/bug-hunt/every-other-coupon` has the bug's public name. `web/src/addresses/publicNames.ts` says which Level that is.
 
 A message worth acting on becomes a ticket with the label `visitor-feedback`. Write the ticket in your own words and quote only what's needed.
 
@@ -478,7 +478,7 @@ Some bugs are on more than one line, such as a sum of decimals and the compariso
 
 Give a new Level a place in `levels/order.json` too. Within a difficulty, the gentlest comes first, on the map and in lists.
 
-It also needs a public name in `web/src/bug-hunt/publicNames.ts`, which goes in its address. Say what somebody noticed, never the cause, because people see the address before the bug ([ADR 0051](docs/adr/0051-a-bugs-address-says-what-was-noticed.md)).
+It also needs a public name in `web/src/addresses/publicNames.ts`, which goes in its address. Say what somebody noticed, never the cause, because people see the address before the bug ([ADR 0051](docs/adr/0051-a-bugs-address-says-what-was-noticed.md)).
 
 TypeScript Levels run on the same Node runner: Node 22.18+ strips the types and runs `.ts` files directly, with no build step. So a TypeScript Level must use only syntax that can be erased (no `enum`, `namespace` or constructor parameter properties). Imports name the `.ts` file, and the project ships a `tsconfig.json` with `erasableSyntaxOnly` on, so editors and `tsc` hold it to the same rule. The recorder doesn't type-check yet, so run `npx tsc -p levels/<id>/project` before recording.
 

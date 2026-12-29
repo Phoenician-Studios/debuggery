@@ -1,4 +1,6 @@
-import type { TopicKind } from './topic.ts';
+export const topicKinds = ['cost', 'structure', 'algorithm'] as const;
+
+export type TopicKind = (typeof topicKinds)[number];
 
 export type SubjectId = 'big-o' | 'dsa';
 

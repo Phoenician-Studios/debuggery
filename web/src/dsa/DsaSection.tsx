@@ -9,7 +9,7 @@ import { MovedPage } from '../MovedPage.tsx';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import { findTopic } from './catalog.ts';
 import type { LoadContent } from './openTopicContent.ts';
-import { subjectOf, subjects } from './subjects.ts';
+import { subjectOf, subjects } from '../subjects/topicSubjects.ts';
 import { TopicsScreen } from './TopicsScreen.tsx';
 import '../practice/practice.css';
 import './dsa.css';

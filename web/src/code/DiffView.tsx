@@ -1,4 +1,4 @@
-import { CodeText } from '../bug-hunt/CodeText.tsx';
+import { CodeText } from './CodeText.tsx';
 import './diff.css';
 import type { FileDiff } from './fileDiff.ts';
 import { FileTab } from './FileTab.tsx';

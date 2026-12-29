@@ -5,7 +5,7 @@ import { renderToString } from 'react-dom/server';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { currentAddress } from '../addresses/currentAddress.ts';
 import { App } from '../App.tsx';
-import { colorCode } from '../editor/colorCode.ts';
+import { colorCode } from '../code/colorCode.ts';
 import { saveLanguage } from '../languages/savedLanguage.ts';
 import { openBuiltPage } from '../openBuiltPage.ts';
 import { runInPlace } from '../runner/runInPlace.ts';

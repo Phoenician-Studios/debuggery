@@ -1,6 +1,6 @@
+import { trackIds } from '../subjects/trackIds.ts';
 import { lessonsIn } from './catalog.ts';
 import type { LessonSpec } from './lessonSpec.ts';
-import { trackIds } from './trackIds.ts';
 import { findTrack } from './tracks.ts';
 
 /**

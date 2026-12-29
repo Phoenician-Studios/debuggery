@@ -1,5 +1,5 @@
-import type { ColoredLine } from '../code/coloredLine.ts';
 import { CodeText } from './CodeText.tsx';
+import type { ColoredLine } from './coloredLine.ts';
 
 interface CodeSnippetProps {
   code: string;

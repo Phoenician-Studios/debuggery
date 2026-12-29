@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { colorCode } from '../editor/colorCode.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { CodeViewer } from './CodeViewer.tsx';
+import { colorCode } from './colorCode.ts';
 
 afterEach(cleanup);
 

@@ -14,7 +14,7 @@ import { required } from '../test/required.ts';
 import { findLesson, lessonsIn } from './catalog.ts';
 import LessonSection from './LessonSection.tsx';
 import { loadRead } from './readLessons.ts';
-import { trackIds } from './trackIds.ts';
+import { trackIds } from '../subjects/trackIds.ts';
 import { findTrack } from './tracks.ts';
 
 // These render the real editor, which a busy machine takes a while to load.

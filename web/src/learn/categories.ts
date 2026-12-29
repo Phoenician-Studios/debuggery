@@ -5,10 +5,10 @@ import type { TopicSpec } from '../dsa/topic.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
 import { conceptName } from '../concepts/concepts.ts';
 import { languageOf } from '../lessons/inLanguage.ts';
-import type { TrackId } from '../lessons/trackIds.ts';
+import type { TrackId } from '../subjects/trackIds.ts';
 import { findTrack } from '../lessons/tracks.ts';
-import type { Depth } from './depth.ts';
-import { depthNames } from './depthNames.ts';
+import type { Depth } from '../subjects/depth.ts';
+import { depthNames } from '../subjects/depthNames.ts';
 import { byStage } from './stages.ts';
 import { topicGroups, type LinkGroup } from './topicLinks.ts';
 

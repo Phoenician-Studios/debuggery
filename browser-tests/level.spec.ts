@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { levelIdOf } from '../web/src/bug-hunt/publicNames.ts';
+import { levelIdOf } from '../web/src/addresses/publicNames.ts';
 import { readRecording } from './levels.ts';
 import { expectNoAxeViolations, test } from './site.ts';
 import { closedValues } from './values.ts';

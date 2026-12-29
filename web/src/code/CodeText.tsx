@@ -1,6 +1,6 @@
-import { ColoredText } from '../code/ColoredText.tsx';
-import type { ColoredLine } from '../code/coloredLine.ts';
-import { hangOf } from '../code/hang.ts';
+import { ColoredText } from './ColoredText.tsx';
+import type { ColoredLine } from './coloredLine.ts';
+import { hangOf } from './hang.ts';
 
 interface CodeTextProps {
   text: string;

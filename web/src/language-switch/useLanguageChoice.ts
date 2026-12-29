@@ -1,7 +1,7 @@
 import { replaceAddress } from '../addresses/currentAddress.ts';
+import type { LanguageId } from '../languages/languages.ts';
+import { useSavedLanguage } from '../languages/useSavedLanguage.ts';
 import type { KeyValueStore } from '../storage/store.ts';
-import type { LanguageId } from './languages.ts';
-import { useSavedLanguage } from './useSavedLanguage.ts';
 
 /** The language of a page, and how to change it. The one its address names comes first. */
 export function useLanguageChoice(

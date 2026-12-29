@@ -4,7 +4,7 @@ import type { ClearableStore } from '../storage/store.ts';
 import { countSolve, countStart } from '../play-counts/countPlay.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import { CodeViewer } from '../code/CodeViewer.tsx';
-import { colorCode } from '../editor/colorCode.ts';
+import { colorCode } from '../code/colorCode.ts';
 import { EditorWhenLoaded } from '../editor/EditorWhenLoaded.tsx';
 import type { LanguageId } from '../languages/languages.ts';
 import { useSavedLanguage } from '../languages/useSavedLanguage.ts';

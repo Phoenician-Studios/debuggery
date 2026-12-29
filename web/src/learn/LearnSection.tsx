@@ -1,5 +1,5 @@
 import type { KeyValueStore } from '../storage/store.ts';
-import type { TrackId } from '../lessons/trackIds.ts';
+import type { TrackId } from '../subjects/trackIds.ts';
 import { loadRead } from '../lessons/readLessons.ts';
 import { LearnScreen } from './LearnScreen.tsx';
 import { TrackScreen } from './TrackScreen.tsx';

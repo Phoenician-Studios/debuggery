@@ -1,5 +1,5 @@
-import { percentile } from '../engine/percentile.ts';
-import { Simulation } from '../engine/simulation.ts';
+import { percentile } from '../../simulation/percentile.ts';
+import { Simulation } from '../../simulation/simulation.ts';
 import { BoxOffice } from './boxOffice.ts';
 import { databaseQueries, type Design } from './design.ts';
 import { customersOf, seatCount, type Customer, type Evening } from './evening.ts';

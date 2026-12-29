@@ -3,9 +3,9 @@ import { levels } from '../bug-hunt/catalog.ts';
 import { findLesson } from '../lessons/catalog.ts';
 import { opensWithDefinition } from '../lessons/definition.ts';
 import { findProblem } from '../problems/catalog.ts';
-import { getsNoEasier } from '../learn/depth.ts';
+import { getsNoEasier } from '../subjects/depth.ts';
 import { loadTopicContent, topics } from './catalog.ts';
-import { subjects } from './subjects.ts';
+import { subjects } from '../subjects/topicSubjects.ts';
 import { topicSpecSchema } from './topic.ts';
 
 const spec = {
