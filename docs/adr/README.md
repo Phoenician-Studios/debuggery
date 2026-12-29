@@ -73,5 +73,6 @@ Decisions that shape the product. Never edit an accepted record to change its me
 | [0069](0069-a-lesson-can-change-only-its-code.md)             | A lesson can change only its code with the language                              | Accepted, changed in part by 0073 and 0074       |
 | [0070](0070-problems-in-sql-run-on-postgresql.md)             | A Problem can be in SQL, on PostgreSQL in the player's browser                   | Accepted                                         |
 | [0071](0071-values-sit-beside-the-code.md)                    | Values from the run sit beside the code                                          | Accepted                                         |
+| [0072](0072-folders-import-each-other-one-way.md)             | Folders import each other one way, and lint checks it                            | Accepted                                         |
 | [0073](0073-lessons-can-query-postgresql-from-code.md)        | Lessons can query PostgreSQL from code in every language                         | Accepted                                         |
 | [0074](0074-versions-can-print-different-things.md)           | The versions of an example can print different things                            | Accepted                                         |
