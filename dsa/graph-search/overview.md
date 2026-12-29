@@ -5,7 +5,7 @@ Both start at one node and follow the edges until they've visited everything tha
 ## When to use which
 
 - **Breadth first:** to find the fewest steps, moves or clicks in an unweighted graph, where every step costs the same.
-- **Depth first:** to find a cycle, or to work out what has to come before what.
+- **Depth first:** to find a cycle, or to determine what has to come before what.
 - **Either one:** to find out whether something can be reached at all, or how many separate groups there are. That includes grids and mazes, where each square is a node and the squares next to it are its neighbors.
 - **Neither:** when the steps have different costs. The page on [shortest paths](/dsa/shortest-path) covers that.
 
