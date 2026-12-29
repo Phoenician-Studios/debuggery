@@ -1,4 +1,4 @@
-> A **stack trace** is a record of the function calls that were in progress when an error was thrown, with the file and line number of each one.
+> A **stack trace** is a record of the function calls that were in progress when an error occurred, with the file and line number of each one.
 
 A stack trace is often the most precise evidence you have about a failure. It names the line that failed and the calls that led there, so you can open the right file immediately instead of searching the codebase for it. In a real application, however, it's often dozens of lines long, and most of them belong to frameworks and libraries that you didn't write. You need to know which parts to look at first.
 
@@ -53,12 +53,12 @@ printLabels
 
 The type and the message tell you that the program tried to read `city` from a value that was `undefined`. The trace adds that this happened in `cityOf`, which was called by `labelFor`, which was called by `printLabels`.
 
-Each entry in a trace is called a **stack frame**, and a complete one includes the location. In Chrome and Node, a frame looks like `at cityOf (labels.ts:7:26)`, which gives the file, the line and the column. Firefox and Safari use a different format for the trace, and other words for the message.
+Those three calls were on the **call stack**, which is where a program keeps track of the calls that haven't returned yet. Each call has a **stack frame** there, and each entry in a trace describes one frame. A complete entry includes the location: in Chrome and Node.js, it looks like `at cityOf (labels.ts:7:26)`, which gives the file, the line and the column. Firefox and Safari use a different format for the trace, and other words for the message.
 
 ## Find the line to open
 
 1. **Read the type and the message.** They're easy to skip when a wall of text appears, and sometimes they contain the whole answer.
-2. **Find the most recent call in your own code.** Library frames above it usually belong to a function that received a value it couldn't handle, so the mistake is more likely to be in your call than in the library.
+2. **Find the most recent call in your own code.** Any library frames that are more recent usually belong to a function that received a value it couldn't handle, so the mistake is more likely to be in your call than in the library.
 3. **Open that line,** and work out which value on it matches the message.
 4. **If the line looks correct, move on to its caller,** and check what it passed in.
 
@@ -74,7 +74,7 @@ A stack trace shows where the program noticed the problem, but the mistake itsel
 - `printLabels` could receive only the members who have one.
 - The sign-up form could require an address, so that a member without one is never saved.
 
-The trace can't tell you which of them is right, because that depends on the requirements: is a member allowed to have no address? The code does contain a clue, though. The `!` after `address` tells TypeScript that the value is always present, and that turned off the check that would have caught this mistake before the program ran.
+The trace can't tell you which of them is right, because that depends on the requirements: is a member allowed to have no address? The code does contain a clue, though. The `!` after `address` is a non-null assertion. It tells TypeScript that the value is never `null` or `undefined`, and that turned off the check that would have caught this mistake before the program ran.
 
 So start at the line in the trace, and follow the incorrect value back through the calls until you find where it first went wrong.
 

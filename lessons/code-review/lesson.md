@@ -30,8 +30,8 @@ Nothing looks wrong with the code until you compare it with the description. Aft
 
 ## What to look for
 
-- **Correctness:** Does it do what the description says, also for an empty input, for a single item, at the limits, and when two people do it at the same time?
-- **Security:** Who is allowed to do this, and does the code check it? Where does text from outside end up?
+- **Correctness:** Does it do what the description says, including for an empty input, for a single item, at the limits, and when two people do it at the same time?
+- **Security:** Who is allowed to do this, and does the code check it? Where does untrusted input, such as text that a user typed, end up?
 - **Tests:** Would one of them fail if this line were wrong?
 - **Failures:** What happens when the database or another service doesn't respond?
 - **Clarity:** Could someone else change this code later without asking the author?
@@ -62,7 +62,7 @@ The first one tells the author only that you're unhappy. The second describes wh
 
 **Approve** a change once it improves the code, even if it isn't perfect. If only small comments are left, approve it and trust the author to handle them. Many reviewers write **LGTM** when they do, which stands for "looks good to me". **Request changes** when at least one comment is blocking.
 
-Don't approve a change that you don't understand. If it's too large to follow, ask the author to split it. Try to respond within one working day as well, because the author often can't continue until you do.
+Don't approve a change that you don't understand. If it's too large to follow, ask the author to split it. Try to respond within one business day as well, because the author often can't continue until you do.
 
 ## Explain it
 

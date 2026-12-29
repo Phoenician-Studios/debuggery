@@ -15,7 +15,7 @@ Two hypotheses account for this, because each of them divides the total of 9 sta
 | It divides by one too many            | 9 / 3 = 3   |
 | An empty rating is counted as 0 stars | 9 / 2 = 4.5 |
 
-Write the predictions down before you run the test, so that you can't adjust them to fit the result afterwards.
+Write the predictions down before you run the test, so that you can't adjust them to fit the result afterward.
 
 ```ts
 type Rating = number | null;
