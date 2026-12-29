@@ -3,6 +3,7 @@ import { renderToString } from 'react-dom/server';
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { SaveInvitation } from '../account/SaveInvitation.tsx';
 import { SignInContext } from '../account/signInContext.ts';
 import { persistBestScores, practicedScore } from '../best-scores/bestScores.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
@@ -10,7 +11,6 @@ import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { loadSuggest } from './loadSuggest.ts';
 import { NextStep } from './NextStep.tsx';
-import { SaveInvitation } from './SaveInvitation.tsx';
 
 // It loads the titles of everything on the site, which takes seconds on a busy machine.
 beforeAll(async () => {

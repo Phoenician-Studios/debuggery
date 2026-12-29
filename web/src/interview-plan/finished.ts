@@ -1,7 +1,8 @@
+import type { PageKind } from '../catalog/itemId.ts';
 import { loadMarks, type SelfMarks } from '../explain-it/selfMarks.ts';
 import { readPlayerProgress } from '../player-progress/playerProgress.ts';
 import type { ClearableStore } from '../storage/store.ts';
-import type { PageKind, PlanPage } from './planItems.ts';
+import type { PlanPage } from './planItems.ts';
 
 /** What this browser already knows about the pages in a plan. The plan saves nothing about them. */
 export interface Finished {

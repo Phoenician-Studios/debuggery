@@ -11,7 +11,7 @@ import {
   trackHref,
   universeHref,
 } from '../addresses/hrefs.ts';
-import { saveSolved } from '../problems/notebook.ts';
+import { saveSolved } from '../problem-notebook/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { chooseElsewhere } from '../test/chooseElsewhere.ts';
 import { countedPlays } from '../test/countedPlays.ts';
@@ -547,7 +547,7 @@ describe('Bug Hunt', () => {
     const store = inMemoryStore();
     const { rerender } = render(<BugHuntHere store={store} storeVersion={0} />);
     // The reset is downloaded after the map, so give it the time to arrive and stay hidden.
-    await act(async () => void (await import('../galaxy/ResetProgress.tsx')));
+    await act(async () => void (await import('./ResetProgress.tsx')));
     expect(screen.queryByRole('button', { name: 'Reset my progress' })).not.toBeInTheDocument();
 
     saveSolved(store, 'first-to-last');

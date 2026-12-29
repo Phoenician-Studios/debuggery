@@ -11,6 +11,7 @@ import { LoadBoundary } from '../practice/LoadBoundary.tsx';
 import { ListNav } from '../list-nav/ListNav.tsx';
 import { findLevel, levels } from '../catalog/levels.ts';
 import { LostScreen } from '../LostScreen.tsx';
+import { LateResetProgress } from './LateResetProgress.tsx';
 import { LevelPage } from './LevelPage.tsx';
 import { levelsAround, type OpenedList } from '../level-list/levelsAround.ts';
 import { browserStore, type ClearableStore } from '../storage/store.ts';
@@ -119,8 +120,7 @@ export function BugHunt({
         newlyLitLevelId={newlyLitLevelId}
         onIgnite={() => setNewlyLitLevelId(undefined)}
         onLand={setLandedLevelId}
-        store={store}
-        onReset={showReset}
+        reset={<LateResetProgress store={store} onReset={showReset} />}
       />
     );
   }

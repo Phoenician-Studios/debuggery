@@ -58,20 +58,13 @@ export const rules: ImportRule[] = [
  * gets shorter: a folder that's out of every circle has to come off it.
  */
 export const tangledFolders: readonly string[] = [
-  'account',
   'blueprints',
-  'galaxy',
   'incidents',
   'interview-plan',
   'interviews',
-  'learn',
-  'level-list',
-  'menu',
   'next-step',
   'player-progress',
   'problems',
   'progress',
-  'progress-sync',
   'reviews',
-  'settings',
 ];

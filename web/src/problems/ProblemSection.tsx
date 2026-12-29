@@ -6,7 +6,7 @@ import { problemHref, problemsHref } from '../addresses/hrefs.ts';
 import type { StartRun } from '../runner/useProjectRunner.ts';
 import type { StartTypeChecker } from '../typecheck/useTypeErrors.ts';
 import { findProblem, problems } from '../catalog/problems.ts';
-import { loadSolved } from './notebook.ts';
+import { loadSolved } from '../problem-notebook/notebook.ts';
 import { ProblemPage } from './ProblemPage.tsx';
 import '../practice/practice.css';
 

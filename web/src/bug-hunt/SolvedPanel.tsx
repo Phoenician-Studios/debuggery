@@ -9,7 +9,7 @@ import { Prose } from '../parts/Prose.tsx';
 import { PatternNote } from '../patterns/PatternNote.tsx';
 import { BugAndFix } from './BugAndFix.tsx';
 import type { ClearableStore } from '../storage/store.ts';
-import { SaveInvitation } from '../next-step/SaveInvitation.tsx';
+import { SaveInvitation } from '../account/SaveInvitation.tsx';
 import type { Suggestion } from '../next-step/suggestion.ts';
 import { useSuggestion } from '../next-step/useSuggestion.ts';
 import { costsOf, currentScore, type RoundState } from './round.ts';

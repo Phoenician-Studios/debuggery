@@ -15,7 +15,7 @@ import { Workspace } from '../workspace/Workspace.tsx';
 import { reviewHref } from '../addresses/hrefs.ts';
 import { nextInList } from '../next-step/nextInList.ts';
 import { NextStep } from '../next-step/NextStep.tsx';
-import { SaveInvitation } from '../next-step/SaveInvitation.tsx';
+import { SaveInvitation } from '../account/SaveInvitation.tsx';
 import { assess } from './assessment.ts';
 import { pageKindOf, reviews } from '../catalog/reviews.ts';
 import { CommentForm } from './CommentForm.tsx';

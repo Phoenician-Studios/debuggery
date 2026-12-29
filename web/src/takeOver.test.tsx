@@ -22,7 +22,7 @@ import { saveChoice } from './interview-plan/choice.ts';
 import { lastViewKey } from './view-switch/lastView.ts';
 import { loadRead, markRead } from './lesson-links/readLessons.ts';
 import { openBuiltPage } from './openBuiltPage.ts';
-import { saveDraft as saveCode, saveSolved } from './problems/notebook.ts';
+import { saveDraft as saveCode, saveSolved } from './problem-notebook/notebook.ts';
 import { newDraft, withComment, withDecision } from './reviews/draft.ts';
 import { loadReview } from './reviews/loadReview.ts';
 import { saveDraft } from './reviews/savedReviews.ts';

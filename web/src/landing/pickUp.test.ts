@@ -12,7 +12,7 @@ import { reviews } from '../catalog/reviews.ts';
 import { choiceAsText, firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { markRead } from '../lesson-links/readLessons.ts';
 import { saveLastOpened } from '../player-progress/lastOpened.ts';
-import { saveDraft, saveSolved } from '../problems/notebook.ts';
+import { saveDraft, saveSolved } from '../problem-notebook/notebook.ts';
 import { inMemoryStore } from '../storage/store.ts';
 import { required } from '../test/required.ts';
 import { pickUpsFor } from './pickUp.ts';

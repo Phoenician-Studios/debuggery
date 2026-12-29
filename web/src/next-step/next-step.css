@@ -7,27 +7,3 @@
 .next-step > .button {
   margin-bottom: 1.25rem;
 }
-
-.save-invitation {
-  max-width: 68ch;
-  margin-top: 1.5rem;
-  padding: 1rem 1.25rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-card);
-}
-
-.save-invitation p {
-  margin: 0 0 0.75rem;
-}
-
-.save-invitation__choices {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.25rem;
-}
-
-.save-invitation__declined {
-  margin-top: 1.5rem;
-  color: var(--ink-soft);
-}

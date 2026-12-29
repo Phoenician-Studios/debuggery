@@ -15,7 +15,7 @@ import { levels } from '../catalog/levels.ts';
 import { incidents } from '../catalog/incidents.ts';
 import { lessons } from '../catalog/lessons.ts';
 import { problems } from '../catalog/problems.ts';
-import { saveDraft, saveSolved } from '../problems/notebook.ts';
+import { saveDraft, saveSolved } from '../problem-notebook/notebook.ts';
 import { reviews } from '../catalog/reviews.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { mira } from '../test/mira.ts';

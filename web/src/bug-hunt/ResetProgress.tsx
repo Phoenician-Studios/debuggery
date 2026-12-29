@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { readPlayerProgress } from '../player-progress/playerProgress.ts';
-import { ResetDialog } from '../player-progress/ResetDialog.tsx';
+import { hasSomethingToReset } from '../settings/hasSomethingToReset.ts';
+import { ResetDialog } from '../settings/ResetDialog.tsx';
 import type { ClearableStore } from '../storage/store.ts';
 
 export interface ResetProgressProps {
@@ -26,7 +26,7 @@ export default function ResetProgress({ store, onReset }: ResetProgressProps) {
       </p>
     );
   }
-  if (!readPlayerProgress(store).hasSomethingToReset) return null;
+  if (!hasSomethingToReset(store)) return null;
 
   return (
     <div className="star-index__reset">

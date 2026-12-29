@@ -30,7 +30,7 @@ import { placeOf } from './addresses/place.ts';
 import { routeAt } from './addresses/route.ts';
 import { Loading } from './Loading.tsx';
 import { problems } from './catalog/problems.ts';
-import { saveDraft } from './problems/notebook.ts';
+import { saveDraft } from './problem-notebook/notebook.ts';
 import { noProgress } from './progress-sync/browserProgress.ts';
 import { App } from './App.tsx';
 import { expectNoAxeViolations } from './test/axe.ts';

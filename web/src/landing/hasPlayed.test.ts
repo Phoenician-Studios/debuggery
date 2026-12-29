@@ -4,7 +4,7 @@ import { saveChosenSubjects } from '../explain-it/selfMarks.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
 import { markRead } from '../lesson-links/readLessons.ts';
 import { saveLastOpened } from '../player-progress/lastOpened.ts';
-import { replaceSolved } from '../problems/notebook.ts';
+import { replaceSolved } from '../problem-notebook/notebook.ts';
 import { inMemoryStore } from '../storage/store.ts';
 import { oneOfEach } from '../test/oneOfEach.ts';
 import { hasPlayed } from './hasPlayed.ts';

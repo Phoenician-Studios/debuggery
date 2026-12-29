@@ -9,7 +9,7 @@ import { loadBestScores } from '../best-scores/bestScores.ts';
 import type { ClearableStore } from '../storage/store.ts';
 import { nextInList } from '../next-step/nextInList.ts';
 import { NextStep } from '../next-step/NextStep.tsx';
-import { SaveInvitation } from '../next-step/SaveInvitation.tsx';
+import { SaveInvitation } from '../account/SaveInvitation.tsx';
 import { incidents } from '../catalog/incidents.ts';
 import { LabLink } from './LabLink.tsx';
 import { currentScore, type Investigation } from './investigation.ts';

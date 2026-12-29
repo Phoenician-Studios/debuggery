@@ -5,7 +5,7 @@ import { problemHref } from '../addresses/hrefs.ts';
 import { skills } from '../concepts/skills.ts';
 import { filtersHref, languages } from '../level-list/filters.ts';
 import { problems } from '../catalog/problems.ts';
-import { loadSolved } from '../problems/notebook.ts';
+import { loadSolved } from '../problem-notebook/notebook.ts';
 import type { LessonSpec } from '../catalog/lessonSpec.ts';
 import { bugsToTry, problemsToTry } from './toTry.ts';
 import { useIsTakenOver } from '../useIsTakenOver.ts';

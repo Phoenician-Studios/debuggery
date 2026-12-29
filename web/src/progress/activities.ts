@@ -11,7 +11,7 @@ import { whereYouStopped } from '../learn/whereYouStopped.ts';
 import { loadRead } from '../lesson-links/readLessons.ts';
 import { readPlayerProgress } from '../player-progress/playerProgress.ts';
 import { problems } from '../catalog/problems.ts';
-import { loadLastEdited, loadSolved } from '../problems/notebook.ts';
+import { loadLastEdited, loadSolved } from '../problem-notebook/notebook.ts';
 import { whereToGo } from '../problems/whereToGo.ts';
 import {
   bugHunt,

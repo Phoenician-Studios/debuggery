@@ -17,7 +17,7 @@ import { stepNumbers } from '../interviews/interview.ts';
 import { lessons } from '../catalog/lessons.ts';
 import { markRead } from '../lesson-links/readLessons.ts';
 import { problems } from '../catalog/problems.ts';
-import { saveDraft, saveSolved } from '../problems/notebook.ts';
+import { saveDraft, saveSolved } from '../problem-notebook/notebook.ts';
 import { reviews } from '../catalog/reviews.ts';
 import { newDraft } from '../reviews/draft.ts';
 import { loadReview } from '../reviews/loadReview.ts';
