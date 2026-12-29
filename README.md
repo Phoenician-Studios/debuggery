@@ -281,7 +281,7 @@ The pages are static files, served as Cloudflare Workers static assets, which co
 - **Dev**, at [dev.debuggery.io](https://dev.debuggery.io), is built by Cloudflare as soon as something merges.
 - **Production**, at [debuggery.io](https://debuggery.io), is released by the `release` job in `.github/workflows/ci.yml`, once every check has passed. A check that ran out of time hasn't passed. The `ready` job before it says which check is in the way. A merge that fails a check doesn't reach players, and the next one that passes releases everything since.
 
-`main` is protected: every change needs a pull request with `web`, `lessons` and `levels` passing. A release also needs `browser`. [0065](docs/adr/0065-main-releases-itself.md) explains why.
+`main` is protected: every change needs a pull request with `web`, `lessons`, `levels` and `browser` passing. The ruleset also asks for `browser-tests`, which repeats what `browser` said. [0065](docs/adr/0065-main-releases-itself.md) explains why.
 
 Each site also has a small API under `/api`, with a D1 database of its own, for saving players' progress. Only `/api` runs code, and it's on the free plan too. [0006](docs/adr/0006-players-save-progress-with-github.md) covers what it stores and what it costs, and [0043](docs/adr/0043-players-can-sign-in-with-google.md) adds Google. The browser always keeps its own copy of the progress, and the two are brought together when the game opens, when something is solved and when the connection comes back (`web/src/progress-sync/`). The API only accepts ids it finds in `progress-catalog.json`, which `pnpm build` writes, so a new Level or Problem needs no extra step.
 
