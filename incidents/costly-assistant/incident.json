@@ -1,0 +1,189 @@
+{
+  "id": "costly-assistant",
+  "title": "The chat assistant suddenly costs five times as much",
+  "language": "typescript",
+  "stack": "Node, TypeScript, SQLite, a language model",
+  "difficulty": "medium",
+  "topics": ["prompt caching", "the cost of a language model"],
+  "concepts": ["language-models", "caching"],
+  "minutes": 15,
+  "alert": {
+    "from": "Ingrid, ferry office",
+    "at": "2026-11-19T08:20:00Z",
+    "message": "The chat assistant on our website cost 22 dollars yesterday. It's been about 4 a day since we got it. It wasn't any busier than usual, so is somebody misusing it? If it goes on like this, we'll pay more than 600 dollars a month. Should we switch to a cheaper model?"
+  },
+  "guide": {
+    "logs": "What the assistant wrote down on Tuesday from 5 to 6:35 p.m., oldest first. Each response has a line with three numbers of tokens: input is what the model read, cached is the part of that at the lower price, and output is what it wrote. A token is a piece of text, about four characters long.",
+    "filterExample": "C-4885, or started",
+    "database": "The report that the office gets every morning. It starts and ends on a Wednesday, so you can compare the two."
+  },
+  "show": [
+    "src/assistant.ts",
+    "src/handbook.ts",
+    "src/instructions.ts",
+    "src/modelSettings.ts",
+    "src/provider.ts",
+    "src/timetable.ts",
+    "src/usageReport.ts"
+  ],
+  "tables": {
+    "daily_usage": "What the assistant cost each day, with the tokens in millions. The provider, the company that runs the model, charges 5 dollars for a million input tokens, 50 cents for a million cached ones, and 25 dollars for a million output tokens. The four deploys went out on the evening of November 17."
+  },
+  "leads": [
+    {
+      "file": "src/modelSettings.ts",
+      "line": "maxOutputTokens: 400,",
+      "reply": "Responses did get longer, and output has the highest price. But do the math: Wednesday had about 17,000 more output tokens than the Wednesday before, and at 25 dollars a million that's 42 cents. The day cost 18 dollars more."
+    },
+    {
+      "file": "src/handbook.ts",
+      "line": "Dogs travel free on every ferry. On the open deck they need a leash. In the lounge they have to be in a",
+      "reply": "Good thinking, because this did change what every request starts with. Look at the logs right after deploy 96, though. One response had no cached tokens, and the next one had 7,936 again. That's one expensive response, not a day of them."
+    },
+    {
+      "file": "src/instructions.ts",
+      "line": "winterTimetable(),",
+      "reply": "The timetable is long, about 7,800 tokens, and it goes along with every question. That was true last week too, and a day cost 4 dollars. What did those tokens cost then, and what do they cost now?"
+    },
+    {
+      "file": "src/assistant.ts",
+      "line": "messages: conversations.messagesOf(conversation),",
+      "reply": "Every request carries the whole conversation, because the model doesn't remember anything between two requests. It's worth a look. But it added up to 4.08 million input tokens on Wednesday and 3.96 million the week before, so the conversations aren't what changed."
+    },
+    {
+      "file": "src/assistant.ts",
+      "line": "instructions: writeInstructions(now()),",
+      "reply": "Very close. This hands over the time, and it's new since deploy 98. Now look at what the instructions do with it."
+    },
+    {
+      "file": "src/usageReport.ts",
+      "line": "const prices = { input: 5, cachedInput: 0.5, output: 25 };",
+      "reply": "The report is right, and the prices didn't change. But keep them in mind: an input token costs ten times as much when it isn't cached. Which column of daily_usage does that point you to?"
+    }
+  ],
+  "deploys": [
+    {
+      "id": "96",
+      "title": "Tell the assistant about dogs",
+      "author": "Oskar",
+      "at": "2026-11-17T17:12:00Z"
+    },
+    {
+      "id": "97",
+      "title": "Stop cutting off long responses",
+      "author": "Lina",
+      "at": "2026-11-17T17:31:00Z"
+    },
+    {
+      "id": "98",
+      "title": "Let the assistant say which ferry is next",
+      "author": "Oskar",
+      "at": "2026-11-17T17:54:00Z"
+    },
+    {
+      "id": "99",
+      "title": "Make the chat button easier to find",
+      "author": "Lina",
+      "at": "2026-11-17T18:20:00Z"
+    }
+  ],
+  "hints": [
+    "Compare the two Wednesdays in daily_usage, column by column. Most numbers are about the same. Which one isn't, and what does a token cost in each case?",
+    "Follow the cached tokens through Tuesday evening. After deploy 96 there are 0 for one response. After which deploy does it stay at 0? Then read in src/provider.ts when a token counts as cached.",
+    "Open src/instructions.ts. A request only gets the lower price for as long as it's the same as an earlier one, from its first word on. What do these instructions start with?"
+  ],
+  "fixes": [
+    {
+      "id": "time-with-the-question",
+      "summary": "Take the time out of the instructions, and save it at the end of each question.",
+      "snippet": "const sent = `Sent at ${now().toISOString()}.`;\nconversations.add(conversation, {\n  role: 'user',\n  content: `${question}\\n\\n${sent}`,\n});",
+      "correct": true,
+      "result": "The instructions are the same in every request again, so they cost a tenth. Wednesday would have cost $4.84, and the model still knows what time it is. The instructions still say that all times are in UTC. Each time is saved with its question, so the earlier part of a conversation doesn't change either. If the website ever shows an old conversation, it has to leave that line out."
+    },
+    {
+      "id": "round-to-the-minute",
+      "summary": "Keep the time on the first line, but round it down to the minute.",
+      "snippet": "`It is ${now.toISOString().slice(0, 16)}Z. All of our times are in UTC.`,",
+      "correct": false,
+      "result": "Two requests would only start the same way if they came in the same minute. On Wednesday, three out of four responses were the first of their minute, so the day would still have cost $18.00."
+    },
+    {
+      "id": "shorter-responses",
+      "summary": "Go back to 120 output tokens, since those cost the most.",
+      "snippet": "maxOutputTokens: 120,",
+      "correct": false,
+      "result": "An output token costs the most, but there aren't many of them: $1.67 of Wednesday's $22.05. The day would still have cost $21.52, and long responses would stop in the middle of a sentence again."
+    },
+    {
+      "id": "recent-messages",
+      "summary": "Send only the last three messages instead of the whole conversation.",
+      "snippet": "messages: conversations\n  .messagesOf(conversation)\n  .slice(-3),",
+      "correct": false,
+      "result": "The conversation is a small part of the input. The instructions are about 8,000 of the 8,300 tokens in an average request, so the day would still have cost $21.75. And the model would forget what people told it at the start."
+    }
+  ],
+  "preventions": [
+    {
+      "id": "same-start-test",
+      "summary": "Add a test that two people's requests, a minute apart, start with the same text.",
+      "worth": "best",
+      "tradeoff": "It takes a few lines, costs nothing to run, and fails before a deploy instead of after one. It also catches the next thing that somebody puts at the top, such as the visitor's name. But it only checks what our code sends, so it wouldn't notice a change at the provider."
+    },
+    {
+      "id": "cached-share-alert",
+      "summary": "Send an alert when less than half of an hour's input tokens were cached.",
+      "worth": "helps",
+      "tradeoff": "In the week before, no hour was below 75 percent, so this would have told us on Tuesday evening, for about 2 dollars instead of 22. It also notices causes that nobody thought of, so it goes well with the test. But the change is already live by then, and somebody has to be there to act. It should also skip an hour with only a few requests, because those can miss the cache on their own."
+    },
+    {
+      "id": "daily-limit",
+      "summary": "Set a limit of 10 dollars a day at the provider.",
+      "worth": "weak",
+      "tradeoff": "The bill could never surprise us this much again. But on Wednesday the assistant would have stopped before 1 p.m., and nobody would have known why. A limit is a good last resort. It turns an expensive day into an outage, and it doesn't find the cause."
+    },
+    {
+      "id": "cheaper-model",
+      "summary": "Switch to a model that costs half as much.",
+      "worth": "weak",
+      "tradeoff": "Wednesday would have cost 11 dollars, which is still almost three times what a day used to cost. We'd have to test whether a cheaper model responds as well, and the next change to the first line would do the same thing again."
+    }
+  ],
+  "impact": "From Tuesday evening on, a response cost more than five times as much as before, about 4.5 cents instead of 0.8. That's 18 dollars too much on Wednesday alone. The people who used the chat didn't notice anything.",
+  "explanation": "A model doesn't remember anything between two requests, so each request carries the instructions and the whole conversation. Prompt caching makes that cheaper: the provider keeps its work on a request for a while, and when another one starts with the same tokens, it doesn't have to process that part again. Here those tokens cost a tenth.\n\nThe part that has to be the same is called the prefix. It goes from the first token to the first difference, and everything after that is charged in full. Deploy 98 put the time on the first line, down to the millisecond. So no two requests started the same way, and the 8,000 tokens of handbook and timetable below it were new every time. The model read about as much as before, but those tokens cost ten times as much.\n\nDeploy 96 changed the instructions too, and it only made one response more expensive. The new text was the same for everybody, so the next request matched again.\n\nThat answers both of Ingrid's questions. Nobody was misusing the assistant, and a cheaper model wouldn't have fixed it.",
+  "bestPractice": "Put what stays the same first and what changes last: the instructions, then the conversation, then anything about this moment, such as the time. Add new messages at the end, and don't change the ones you already sent. Then read how your provider does it. Some only cache a request when you ask for it, and a request below a certain length isn't cached at all.\n\nA request that misses the cache works like any other, so no error tells you about it. Read the number of cached tokens that comes back with each response, and keep an eye on it like on any other cache. If a deploy makes it drop, rolling back is a good first step. Here it would have saved the money, but the assistant wouldn't have known the time, so it still needed the fix.",
+  "timeline": [
+    {
+      "at": "2026-11-17T17:12:00Z",
+      "text": "Deploy 96 adds a paragraph about dogs. The next response has no cached tokens, and the one after it does."
+    },
+    {
+      "at": "2026-11-17T17:31:00Z",
+      "text": "Deploy 97 lets responses be longer. The start of a request stays the same, and so does the number of cached tokens."
+    },
+    {
+      "at": "2026-11-17T17:54:00Z",
+      "text": "Deploy 98 puts the time on the first line of the instructions."
+    },
+    {
+      "at": "2026-11-17T18:03:11Z",
+      "text": "The first response since then has no cached tokens. That could be a coincidence, because the one before it was almost 14 minutes earlier and the cache lasts ten."
+    },
+    {
+      "at": "2026-11-17T18:04:43Z",
+      "text": "The next one comes a minute and a half later and has no cached tokens either. From here on, no response has any."
+    },
+    {
+      "at": "2026-11-17T18:20:00Z",
+      "text": "Deploy 99 changes the chat button. It has nothing to do with the cost."
+    },
+    {
+      "at": "2026-11-18T12:53:30Z",
+      "text": "Wednesday has cost 10 dollars by now, more than twice as much as a whole day before."
+    },
+    {
+      "at": "2026-11-19T08:20:00Z",
+      "text": "Ingrid sees the morning report, and asks about a cheaper model."
+    }
+  ],
+  "lessons": ["language-models", "system-caching"]
+}
