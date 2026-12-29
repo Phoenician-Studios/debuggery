@@ -41,7 +41,9 @@ interface Session {
 
 /** Sends the statements one at a time and returns what each connection saw, in order. */
 export async function runScript(script: string, url: string): Promise<string> {
-  const observer = await connect(url);
+  // Not in the example's database. There, a query of its own could keep `vacuum` from marking rows
+  // as visible to everybody, and PostgreSQL would plan the example's queries differently.
+  const observer = await connect(serverUrl);
   const sessions = new Map<string | undefined, Session>();
   const waiting = new Set<string | undefined>();
   const lines: string[] = [];
