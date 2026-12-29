@@ -1,10 +1,10 @@
 import { lessonHref, topicHref, topicsHref, trackHref } from '../addresses/hrefs.ts';
 import { topics } from '../dsa/catalog.ts';
 import type { LanguageId } from '../languages/languages.ts';
-import type { TopicSubject } from '../dsa/subjects.ts';
+import type { TopicSubject } from '../subjects/topicSubjects.ts';
 import { byStage } from '../learn/stages.ts';
 import { lessonsIn } from '../lessons/catalog.ts';
-import type { TrackId } from '../lessons/trackIds.ts';
+import type { TrackId } from '../subjects/trackIds.ts';
 import { findTrack } from '../lessons/tracks.ts';
 
 interface TrackPage {

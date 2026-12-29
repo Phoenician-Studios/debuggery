@@ -1,4 +1,4 @@
-import type { Depth } from './depth.ts';
+import type { Depth } from '../subjects/depth.ts';
 import type { Category, Subject, SubjectPage } from './categories.ts';
 
 export interface StartingPoint {

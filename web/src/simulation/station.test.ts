@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { seededRandom } from '../../random.ts';
+import { seededRandom } from '../random.ts';
 import { Simulation } from './simulation.ts';
 import { Station } from './station.ts';
 

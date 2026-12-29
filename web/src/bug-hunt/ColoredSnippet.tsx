@@ -1,5 +1,5 @@
-import { colorCode } from '../editor/colorCode.ts';
-import { CodeSnippet } from './CodeSnippet.tsx';
+import { CodeSnippet } from '../code/CodeSnippet.tsx';
+import { colorCode } from '../code/colorCode.ts';
 
 /**
  * Colors code the player wrote, which CI never saw. It needs the editor's parser, so it's

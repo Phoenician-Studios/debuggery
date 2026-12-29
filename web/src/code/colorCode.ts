@@ -1,6 +1,6 @@
 import type { LanguageSupport } from '@codemirror/language';
 import { highlightCode, tagHighlighter } from '@lezer/highlight';
-import type { ColoredLine } from '../code/coloredLine.ts';
+import type { ColoredLine } from './coloredLine.ts';
 import { languageSupport, type CodeLanguage } from './languages.ts';
 import { syntaxClasses } from './syntaxClasses.ts';
 

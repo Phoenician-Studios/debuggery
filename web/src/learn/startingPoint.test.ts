@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Depth } from './depth.ts';
+import type { Depth } from '../subjects/depth.ts';
 import type { Subject, SubjectPage } from './categories.ts';
 import { sortForDepth, startingPoint } from './startingPoint.ts';
 

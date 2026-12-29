@@ -1,7 +1,7 @@
 import type { LanguageId } from '../languages/languages.ts';
+import type { TrackId } from '../subjects/trackIds.ts';
 import { lessons } from './catalog.ts';
 import type { LessonSpec } from './lessonSpec.ts';
-import type { TrackId } from './trackIds.ts';
 
 /** The tracks that teach a language, with the one their data structures are shown in. */
 const trackLanguages: Partial<Record<TrackId, LanguageId>> = {

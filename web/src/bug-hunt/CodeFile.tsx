@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
+import { CodeText } from '../code/CodeText.tsx';
 import type { ColoredLine } from '../code/coloredLine.ts';
 import { FileTab } from '../code/FileTab.tsx';
 import type { Recording } from '../levels/recording.ts';
 import { canBeCause } from './canBeCause.ts';
-import { CodeText } from './CodeText.tsx';
 import { isSameLine, type LineRef, type RoundState } from './round.ts';
 import type { LineSelection } from './useLineSelection.ts';
 

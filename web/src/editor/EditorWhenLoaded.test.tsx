@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { act, cleanup, configure, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
+import { colorCode } from '../code/colorCode.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
-import { colorCode } from './colorCode.ts';
 import { EditorWhenLoaded } from './EditorWhenLoaded.tsx';
 
 configure({ asyncUtilTimeout: 5_000 });

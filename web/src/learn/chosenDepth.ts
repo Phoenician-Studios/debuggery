@@ -1,5 +1,5 @@
 import type { KeyValueStore } from '../storage/store.ts';
-import { depths, type Depth } from './depth.ts';
+import { depths, type Depth } from '../subjects/depth.ts';
 
 export const depthKey = 'debuggery.learn.depth';
 

@@ -1,6 +1,6 @@
 import { HighlightStyle, syntaxHighlighting } from '@codemirror/language';
 import { EditorView } from '@codemirror/view';
-import { syntaxClasses } from './syntaxClasses.ts';
+import { syntaxClasses } from '../code/syntaxClasses.ts';
 
 const surface = EditorView.theme(
   {

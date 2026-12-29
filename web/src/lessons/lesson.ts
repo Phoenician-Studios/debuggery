@@ -8,8 +8,8 @@ import {
   languageIds,
   type LanguageId,
 } from '../languages/languages.ts';
-import { colorCode } from '../editor/colorCode.ts';
-import type { CodeLanguage } from '../editor/languages.ts';
+import { colorCode } from '../code/colorCode.ts';
+import type { CodeLanguage } from '../code/languages.ts';
 import { changeFile } from './changeFile.ts';
 import { colorFile, type PageLanguage } from './colorFile.ts';
 

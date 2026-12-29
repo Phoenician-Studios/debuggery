@@ -1,8 +1,8 @@
 import { sitePageSchema } from '../../../shared/sitePage.ts';
-import { levelIdOf, publicNameOf } from '../bug-hunt/publicNames.ts';
+import { levelIdOf, publicNameOf } from './publicNames.ts';
 import { languageIdSchema, type LanguageId } from '../languages/languages.ts';
-import type { SubjectId } from '../dsa/subjects.ts';
-import { trackIdSchema, type TrackId } from '../lessons/trackIds.ts';
+import type { SubjectId } from '../subjects/topicSubjects.ts';
+import { trackIdSchema, type TrackId } from '../subjects/trackIds.ts';
 
 /** What an address leads to, with the ids that say which one. */
 export type Route =

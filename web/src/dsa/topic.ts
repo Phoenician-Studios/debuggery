@@ -2,14 +2,15 @@ import { z } from 'zod/mini';
 import type { ColoredLine } from '../code/coloredLine.ts';
 import type { TextPart } from '../lessons/lesson.ts';
 import type { LanguageId } from '../languages/languages.ts';
-import { depths } from '../learn/depth.ts';
+import { depths } from '../subjects/depth.ts';
+import { topicKinds } from '../subjects/topicSubjects.ts';
 import { filledText, positiveInt, slug } from '../schemas.ts';
 
 /** The settings of a topic: dsa/<id>/topic.json. The list page needs nothing else. */
 export const topicSpecSchema = z
   .object({
     id: slug,
-    kind: z._default(z.enum(['cost', 'structure', 'algorithm']), 'structure'),
+    kind: z._default(z.enum(topicKinds), 'structure'),
     /** Where it comes in the list. */
     order: positiveInt,
     depth: z.enum(depths),
@@ -56,7 +57,6 @@ export const topicSpecSchema = z
   );
 
 export type TopicSpec = z.infer<typeof topicSpecSchema>;
-export type TopicKind = TopicSpec['kind'];
 
 export interface BuildContent {
   id: string;

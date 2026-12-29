@@ -1,6 +1,6 @@
+import { colorCode } from '../../web/src/code/colorCode.ts';
 import type { ColoredLine } from '../../web/src/code/coloredLine.ts';
-import { colorCode } from '../../web/src/editor/colorCode.ts';
-import type { CodeLanguage } from '../../web/src/editor/languages.ts';
+import type { CodeLanguage } from '../../web/src/code/languages.ts';
 
 const languages: Record<string, CodeLanguage> = {
   java: 'java',
