@@ -4,7 +4,7 @@
   "stack": "TypeScript",
   "difficulty": "medium",
   "concepts": [
-    "code-review"
+    "arrays"
   ],
   "minutes": 10,
   "summary": "Climbers can see whether they're getting further on a route than last time.",
@@ -206,7 +206,7 @@
       "severity": "blocking",
       "title": "After 20 climbs to the top, new attempts disappear",
       "comment": "This keeps every attempt that reached the top, not only one. If somebody warms up on this route, the log can fill with 20 of those. Their next fall is then the only attempt that didn't reach the top, so it's dropped right after it's added, and the page still shows the one before as the latest. If they reach the top again, nothing is dropped, and the log grows past 20. Could we keep only the first one that reached the top? A test with 20 climbs to the top would cover it.",
-      "explanation": "The description and the comment both say \"the attempt that reached the top\", as if there could be only one. The code keeps all of them. With one, both come to the same thing, and that's the only case the pull request tests.\n\nThe model made this mistake itself, and another reviewer noticed it before the change was merged. The names are clear, the comments give reasons, and each rule has a test. None of that tells you whether the code is correct.\n\nAn input at the limit of what the code handles is called an edge case. For a list with a limit, try an empty one, a full one, and one where every item is alike.",
+      "explanation": "The description and the comment both say \"the attempt that reached the top\", as if there could be only one. The code keeps all of them. With one, both come to the same thing, and that's the only case the pull request tests.\n\nThe model made this mistake itself, and an automated reviewer noticed it before the change was merged. The names are clear, the comments give reasons, and each rule has a test. None of that tells you whether the code is correct.\n\nAn input at the limit of what the code handles is called an edge case. For a list with a limit, try an empty one, a full one, and one where every item is alike.",
       "lines": [
         {
           "file": "src/attemptLog.ts",
