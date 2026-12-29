@@ -58,7 +58,7 @@
       "summary": "Undo deploy 142, so answers are remembered for 5 minutes again.",
       "snippet": "rememberMs = 5 * 60_000",
       "correct": false,
-      "result": "The gap gets shorter, but it's still there. Whoever leaves can still open the team's other folders for five minutes, as Petra did in October. Five minutes is enough to download a folder.",
+      "result": "The gap gets shorter, but it's still there. Whoever leaves can still open the team's other folders for up to five minutes, as Petra did in October. Five minutes is enough to download a folder.",
       "tests": [
         {
           "name": "somebody who leaves a team can no longer open any of its folders",
