@@ -28,7 +28,7 @@ INSERT 4
  4    | 12.5
 ```
 
-The program below runs the same query for any meadow. It uses PostgreSQL's best-known driver in each language, which is `pg` (node-postgres) in TypeScript, the JDBC driver in Java, and `psycopg` in Python:
+The program below runs the same query for any meadow. It uses PostgreSQL's best-known driver in each language, which is `pg` (node-postgres) in TypeScript, the JDBC driver in Java, and `psycopg` 3 in Python. (Its older version, `psycopg2`, is still in use and works differently in a few places. It puts the values into the SQL itself, for example, before it sends anything.)
 
 ```ts
 import pg from 'pg';
@@ -125,7 +125,7 @@ Hive 4: 12.5 kg
 
 Switch to the other languages as well, even if you only work in one. The SQL is almost the same in all three, and so are the four steps around it:
 
-1. **Get a connection.** Opening one takes time, so the program keeps a few of them open in a [connection pool](/lessons/spring-connection-pools), and borrows one for each query.
+1. **Get a connection.** Opening one takes time, so the program keeps a few of them open in a **connection pool**, and borrows one for each query. Create the pool once, when the program starts. A new pool for every request opens even more connections than no pool at all. (The Spring Track has a lesson on [how many connections it needs](/lessons/spring-connection-pools), and the calculation is the same in every language.)
 2. **Send the query and the value.** The SQL has a placeholder where the meadow belongs.
 3. **Turn each row into an object,** with a name and a type for each column.
 4. **Give the connection back,** also after an error. The `try (...)` in Java and the `with` in Python do that at the end of the block, and in TypeScript, `pool.query` does it by itself. If code borrows a connection and never returns it, that's a **connection leak**. After enough of them, the pool is empty and the whole application waits.
@@ -212,9 +212,10 @@ The database adds up the kilos here, so two rows arrive and not every harvest. I
 
 ## What the values turn into
 
-A column has a type in the database, and the driver picks one in your language. Text and small numbers arrive as you'd expect. These three cause bugs:
+A column has a type in the database, and the driver picks one in your language. Text and small numbers arrive as you'd expect. These cause bugs:
 
-- **In JavaScript, `numeric` and `bigint` arrive as text.** A `number` can't hold all of their values exactly, so `pg` doesn't convert them. `count(*)` is a `bigint` and `sum` of a `numeric` is a `numeric`, so with a total of 12.5, `total + 1` is `'12.51'`. If you know that the numbers are small, convert them with `Number(...)`, or in the query with `count(*)::int`. For money, keep the text or use a library for decimals. Java and Python have a type for exact decimals, and the drivers use it.
+- **In JavaScript, `numeric` and `bigint` arrive as text.** A `number` can't hold all of their values exactly, so `pg` doesn't convert them. `count(*)` is a `bigint` and `sum` of a `numeric` is a `numeric`, so with a total of 12.5, `total + 1` is `'12.51'`. If you know that the numbers are small, convert them with `Number(...)`, or in the query with `count(*)::int`. For money, keep the text or use a library for decimals.
+- **In Python, `numeric` arrives as a `Decimal`,** which is exact and doesn't mix with `float`. `kilos * 1.2` raises a `TypeError`, and `kilos * Decimal("1.2")` works. Java has `BigDecimal` for the same purpose, and there you calculate with its methods.
 - **In Java, a missing number can turn into 0.** An `int` can't be `null`, so `getInt` returns 0 for it. `getObject("hive", Integer.class)` returns `null`.
 - **In JavaScript, a `date` can move to the day before.** `pg` makes it midnight in the time zone of the computer, and as soon as it's shown in UTC, that can be yesterday. Ask for the text with `picked_on::text`, because a day [isn't a moment](/lessons/dates).
 
