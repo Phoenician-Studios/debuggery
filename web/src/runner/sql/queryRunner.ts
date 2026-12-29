@@ -72,4 +72,4 @@ export function createQueryRunner({ createWorker, downloadPostgres }: QueryRunne
   };
 }
 
-const downloadFailed = "PostgreSQL didn't download. Check your connection, then try again.";
+const downloadFailed = 'PostgreSQL didn’t download. Check your connection, then try again.';

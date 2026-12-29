@@ -93,7 +93,7 @@ describe('running queries', () => {
     const { workers, start } = setUp(downloadPostgres);
     expect((await (await start()).result).outcome).toEqual({
       kind: 'crashed',
-      message: "PostgreSQL didn't download. Check your connection, then try again.",
+      message: 'PostgreSQL didn’t download. Check your connection, then try again.',
     });
     await start();
     expect(workers.at(-1)?.postMessage).toHaveBeenLastCalledWith({ project, postgres });
