@@ -102,6 +102,36 @@ describe('SolvedPanel', () => {
     await expectNoAxeViolations(container);
   }, 30_000);
 
+  it.each([
+    ['async-foreach-total', 'stale-search-results'],
+    ['stale-search-results', undefined],
+  ])(
+    'offers a score after %s only for the bug the Path has next',
+    async (id, nextId) => {
+      const store = inMemoryStore();
+      saveCurrentPath(store, 'race-conditions');
+      render(
+        <SolvedPanel
+          isScored={false}
+          isFirstBug={false}
+          level={required(
+            recordings.find((each) => each.id === id),
+            'a Level on the Path',
+          )}
+          round={cleanRound}
+          next={{ kind: 'star', level }}
+          store={store}
+          onScoredChange={() => undefined}
+        />,
+        { wrapper: SuggesterForTest },
+      );
+      await screen.findByRole('link', { name: /^Next on your path: / }, { timeout: 20_000 });
+      const scored = screen.queryByRole('link', { name: 'Or play the next one for a score' });
+      expect(scored?.getAttribute('href')).toBe(nextId && levelHref(nextId));
+    },
+    30_000,
+  );
+
   it('has a way to say something is wrong with the Level', () => {
     renderPanel();
     expect(screen.getByRole('link', { name: 'Something wrong with this one?' })).toHaveAttribute(

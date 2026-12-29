@@ -17,6 +17,7 @@ import { costsOf, currentScore, type RoundState } from './round.ts';
 import { chargesFor, scoringRules, type RoundCosts } from './scoring.ts';
 import { buildShareText, resultLine } from './shareText.ts';
 import { feedbackHref, galaxyHref, levelHref } from '../addresses/hrefs.ts';
+import { routeAt } from '../addresses/route.ts';
 
 interface SolvedPanelProps {
   level: Recording;
@@ -40,6 +41,8 @@ export function SolvedPanel({
 }: SolvedPanelProps) {
   const { moves } = round;
   const score = currentScore(round);
+  const suggestion = useSuggestion(store, `level:${level.id}`, inBugHunt(next));
+  const nextBugHref = nextBugAfter(next, suggestion);
   const levelUrl = new URL(levelHref(level.id), window.location.href).href;
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -88,15 +91,15 @@ export function SolvedPanel({
         </>
       )}
 
-      <NextStopLink next={next} levelId={level.id} store={store} />
+      <NextStopLink next={next} suggestion={suggestion} />
       {isFirstBug && next && (
         <p className="solved__new">
           From now on you can also play for a score. You start with {scoringRules.startingScore}{' '}
           points, and a wrong guess costs some.
         </p>
       )}
-      {!isScored && next && (
-        <a className="solved__aside" href={hrefOf(next)} onClick={() => onScoredChange(true)}>
+      {!isScored && nextBugHref && (
+        <a className="solved__aside" href={nextBugHref} onClick={() => onScoredChange(true)}>
           Or play the next one for a score
         </a>
       )}
@@ -117,7 +120,15 @@ export function SolvedPanel({
   );
 }
 
-const hrefOf = ({ level }: NextStop<LevelSummary>) => levelHref(level.id);
+/** Undefined when a Path or an interview plan goes on with something else than a bug. */
+function nextBugAfter(
+  next: NextStop<LevelSummary> | null,
+  suggestion: Suggestion | undefined,
+): string | undefined {
+  if (suggestion && routeAt(suggestion.href).screen === 'level') return suggestion.href;
+  const goesOnInBugHunt = suggestion?.href === inBugHunt(next)?.href;
+  return next && goesOnInBugHunt ? levelHref(next.level.id) : undefined;
+}
 
 /** Where the points went. */
 function Charges({ costs }: { costs: RoundCosts }) {
@@ -135,12 +146,10 @@ function Charges({ costs }: { costs: RoundCosts }) {
 
 interface NextStopLinkProps {
   next: NextStop<LevelSummary> | null;
-  levelId: string;
-  store: ClearableStore;
+  suggestion: Suggestion | undefined;
 }
 
-function NextStopLink({ next, levelId, store }: NextStopLinkProps) {
-  const suggestion = useSuggestion(store, `level:${levelId}`, inBugHunt(next));
+function NextStopLink({ next, suggestion }: NextStopLinkProps) {
   return (
     <>
       {next?.kind !== 'star' && (
