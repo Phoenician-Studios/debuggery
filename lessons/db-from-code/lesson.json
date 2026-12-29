@@ -1,0 +1,26 @@
+{
+  "id": "db-from-code",
+  "track": "databases",
+  "order": 17,
+  "stage": "sql-from-your-code",
+  "inEveryLanguage": true,
+  "buildsOn": ["db-group-by", "db-changing-rows", "db-sql-injection"],
+  "title": "Running a query from code",
+  "summary": "How a program sends SQL and reads the rows, in TypeScript, Java and Python.",
+  "terms": [
+    "database driver",
+    "JDBC",
+    "node-postgres",
+    "psycopg",
+    "PreparedStatement",
+    "query parameters",
+    "placeholder",
+    "IN list",
+    "ANY",
+    "connection leak",
+    "result set",
+    "rowCount"
+  ],
+  "minutes": 10,
+  "concepts": ["queries", "persistence"]
+}
