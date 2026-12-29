@@ -23,6 +23,7 @@ import { checkInLanguage } from '../dsa/checkInLanguage.ts';
 import { checkBrowser } from './checkers/browser.ts';
 import { checkJava, checkSpring } from './checkers/java.ts';
 import { checkJavaScript } from './checkers/javascript.ts';
+import { checkOnPostgresql } from './checkers/onPostgresql.ts';
 import { checkPython } from './checkers/python.ts';
 import { checkAngular, checkReact } from './checkers/rendered.ts';
 import { checkSql } from './checkers/sql.ts';
@@ -87,8 +88,10 @@ async function checkTrack(track: TrackId, examples: readonly AnyExample[]): Prom
 }
 
 /** The versions in one language, which run on the release that the site names for it. */
-async function checkVersions(language: LanguageId, versions: readonly Example[]) {
-  return versions.length > 0 ? checkInLanguage(language, versions) : [];
+async function checkVersions(track: TrackId, language: LanguageId, versions: readonly Example[]) {
+  if (versions.length === 0) return [];
+  const check = track === 'databases' ? checkOnPostgresql(language) : undefined;
+  return checkInLanguage(language, versions, check);
 }
 
 async function main(wanted: readonly TrackId[]): Promise<void> {
@@ -100,7 +103,7 @@ async function main(wanted: readonly TrackId[]): Promise<void> {
     const versions = forEachLanguage((id) => inTrack.flatMap((lesson) => lesson.versions[id]));
     const checks = [
       checkTrack(track, examples),
-      ...languageIds.map((id) => checkVersions(id, versions[id])),
+      ...languageIds.map((id) => checkVersions(track, id, versions[id])),
     ];
     const mistakes = (await Promise.all(checks)).flat();
     if (mistakes.length > 0) {

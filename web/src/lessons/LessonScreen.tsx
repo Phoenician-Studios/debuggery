@@ -132,6 +132,11 @@ export function LessonScreen({
         />
       )}
       {lesson.inEveryLanguage && <LanguageSwitch language={examplesIn} onChange={changeExamples} />}
+      {lesson.inEveryLanguage && !track.runsInBrowser && (
+        <p className="practice-card__meta">
+          This code needs a database, so you can read it here and not run it.
+        </p>
+      )}
       {sections.length >= fewestToList && <Contents sections={sections} />}
 
       {parts.map((part, index) =>

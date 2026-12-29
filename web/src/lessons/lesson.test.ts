@@ -161,6 +161,15 @@ describe('parseLesson', () => {
       ]);
     });
 
+    it("keeps an example in the track's own language apart from them", () => {
+      const sql = { codeBlock: 'sql', language: 'sql', inEveryLanguage: true } as const;
+      const query = '```sql\nselect 1 as one;\n```\n\n```output\n one\n-----\n 1\n```';
+      const markdown = [query, blocks.ts, blocks.java, blocks.python, blocks.output];
+      const parts = parseLesson(markdown.join('\n\n'), sql);
+      expect(parts.map(({ kind }) => kind)).toEqual(['example', 'example-in-every-language']);
+      expect(parts[0]).toMatchObject({ code: 'select 1 as one;', output: ' one\n-----\n 1' });
+    });
+
     it.each([
       ['misses a language', [blocks.ts, blocks.python, blocks.output]],
       [
