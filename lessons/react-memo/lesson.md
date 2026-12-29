@@ -1,4 +1,4 @@
-> **Memoization** means keeping the result of earlier work and reusing it while the inputs stay the same. In React, `memo` does this for a component, `useMemo` for a value and `useCallback` for a function.
+> **Memoization** is the technique of keeping the result of earlier work and reusing it while the inputs stay the same. In React, `memo` does this for a component, `useMemo` for a value and `useCallback` for a function.
 
 When a component's state changes, React re-renders that component, and then every component inside it, whether their props changed or not. Most of the time that's fine. Calling a function is cheap, and React only touches the page where the result is different.
 

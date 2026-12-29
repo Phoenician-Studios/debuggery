@@ -1,4 +1,4 @@
-> **Server-side rendering** (SSR) means that a server creates a page's HTML, so that the browser can show it before any JavaScript has run. **Hydration** is the step after that: React runs in the browser and attaches itself to the elements that are already there.
+> **Server-side rendering** (SSR) is the technique in which a server creates a page's HTML, so that the browser can show it before any JavaScript has run. **Hydration** is the step after that: React runs in the browser and attaches itself to the elements that are already there.
 
 A React app without a server sends a nearly empty page and a script. The browser downloads the script, runs it, loads the data, and only then has something to show. That's **client-side rendering** (CSR), and on a slow phone it can mean several seconds of white screen.
 

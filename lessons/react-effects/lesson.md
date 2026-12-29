@@ -1,6 +1,6 @@
 > An **effect** is code that React runs after it has updated the page, to keep something outside React in sync with the component, such as a timer, a subscription or a request to a server.
 
-A component's function should only work out what the page looks like. React may call it many times, so opening a connection in there would open one on every render. `useEffect` is the place for that code. It also has to say how to undo what it started, because a page that never closes its connections keeps receiving updates for things that nobody is looking at.
+A component's function should only calculate what the page looks like. React may call it many times, so opening a connection in there would open one on every render. `useEffect` is the place for that code. It also has to say how to undo what it started, because a page that never closes its connections keeps receiving updates for things that nobody is looking at.
 
 An online editor shows who else has a document open. While someone looks at a document, the page holds a connection for it. `connect` opens the connection and returns a function that closes it.
 

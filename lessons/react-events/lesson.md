@@ -1,4 +1,4 @@
-> An **event handler** is a function that you pass to an element, such as `onClick={save}`, and that React calls when the event happens. **Conditional rendering** means that a component returns different elements depending on its data.
+> An **event handler** is a function that you pass to an element, such as `onClick={save}`, and that React calls when the event happens. **Conditional rendering** is the technique in which a component returns different elements depending on its data.
 
 The two belong together. A handler rarely changes the page itself. It changes the component's state, and when React calls the component again, the component returns something else.
 
