@@ -87,6 +87,15 @@
         addEventListener('error', onMissing, true);
       })();
 
+      // Chrome gives up on the fade when a page takes seconds to arrive, and shows it without one. It
+      // reports that as an error nobody caught, but nothing went wrong.
+      addEventListener('unhandledrejection', (event) => {
+        const { reason } = event;
+        if (reason instanceof DOMException && reason.message.startsWith('Transition was ')) {
+          event.preventDefault();
+        }
+      });
+
       // How wide this browser left the column with what there is to solve. The build can't know that,
       // so without this the text would move when the app arrives. Workspace.tsx takes it from there.
       try {
