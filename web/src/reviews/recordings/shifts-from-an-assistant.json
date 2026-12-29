@@ -21,7 +21,7 @@
       "The next pull request adds the route. It checks the Origin header and limits how often somebody can call us, as MCP requires, and it serves the metadata document that tells an application where our sign-in service is. The buttons on the website come after that."
     ]
   },
-  "takeaway": "Read what a new entrance to your application lets people do, and compare it with the entrance you already have. Who may come in, what do they get back, and what does it promise the other side? With MCP, the other side is an application that you didn't write, so it only knows what your tools say about themselves.",
+  "takeaway": "Read what a new entry point into your application lets people do, and compare it with the one you already have. Who gets in, what do they get back, and what does it promise the other side? With MCP, the other side is an application that you didn't write, so it only knows what your tools say about themselves.",
   "lessons": [
     "mcp",
     "tool-use"
@@ -58,16 +58,22 @@
         "+  now: () => Date;",
         "+}",
         "+",
-        "+/** Responds to POST https://mcp.harbor-theater.example/. */",
+        "+/** Responds to POST requests at https://mcp.harbor-theater.example. */",
         "+export function createMcpEndpoint({ schedule, lookUpToken, now }: Theater) {",
+        "+  const handler = createMcpHandler(({ authInfo }) => {",
+        "+    const volunteerId = authInfo?.extra?.volunteerId;",
+        "+    if (typeof volunteerId !== 'string') throw new Error('No volunteer is signed in');",
+        "+    return createShiftServer(volunteerId, { schedule, now });",
+        "+  });",
+        "+",
         "+  return async (request: Request): Promise<Response> => {",
         "+    const accessToken = await readAccessToken(request, lookUpToken);",
         "+    if (!accessToken) {",
         "+      return new Response(null, { status: 401, headers: { 'WWW-Authenticate': 'Bearer' } });",
         "+    }",
-        "+    const { volunteerId } = accessToken;",
-        "+    const handler = createMcpHandler(() => createShiftServer(volunteerId, { schedule, now }));",
-        "+    return handler.fetch(request);",
+        "+    const { token, clientId, volunteerId } = accessToken;",
+        "+    const authInfo = { token, clientId, scopes: [], extra: { volunteerId } };",
+        "+    return handler.fetch(request, { authInfo });",
         "+  };",
         "+}"
       ]
@@ -233,6 +239,9 @@
       "lines": [
         " /** What our sign-in service says about an access token that's valid right now. */",
         " export interface AccessToken {",
+        "   token: string;",
+        "   /** The website or application that asked for it. */",
+        "   clientId: string;",
         "   volunteerId: string;",
         "   /** The service that the token was issued for. */",
         "   audience: string;",
@@ -241,7 +250,7 @@
         " /** Asks the sign-in service. Null means that it didn't issue the token, or that it has expired. */",
         " export type LookUpToken = (token: string) => Promise<AccessToken | null>;",
         " ",
-        " export const website = 'https://harbor-theater.example/';",
+        " export const website = 'https://harbor-theater.example';",
         " ",
         "+/** The valid access token that came with a request, if there is one. */",
         "+export async function readAccessToken(",
@@ -276,7 +285,7 @@
         "+import { createMcpEndpoint } from '../src/mcpEndpoint.ts';",
         "+import { lookUpToken, openTheater } from '../support/openTheater.ts';",
         "+",
-        "+const address = 'https://mcp.harbor-theater.example/';",
+        "+const address = 'https://mcp.harbor-theater.example';",
         "+const now = () => new Date('2026-05-04T16:00:00.000Z');",
         "+const friday = '2026-05-08T22:30:00.000Z';",
         "+",
@@ -334,7 +343,7 @@
         "+  assert.equal(schedule.shiftsOf('ben', now()).length, 1);",
         "+});",
         "+",
-        "+test('volunteers can drop their own shifts and nobody else’s', async () => {",
+        "+test(\"volunteers can drop their own shifts and nobody else's\", async () => {",
         "+  const { schedule, addShift, callTool } = start();",
         "+  addShift('coats', friday, 'ana');",
         "+  addShift('tickets', friday, 'ben');",
@@ -362,27 +371,27 @@
       "severity": "blocking",
       "title": "A token for any other service works here too",
       "comment": "The website compares accessToken.audience with its own address, and this endpoint doesn't compare it with anything. So a token that our sign-in service issued for something else, such as the newsletter, can take and drop shifts here. Could we respond with 401 unless the audience is the address of this server? And a test with a valid token for another service.",
-      "explanation": "The old function checked two things, that a token is valid and that it's for the website. The new one checks only the first, and the second went to the one caller that already had it. When a pull request moves code, compare what the old version promised with what each caller gets now.\n\nThe service that a token was issued for is called its audience. Without that check, whoever gets hold of a token for the least protected service can use it here as well. The MCP specification says that a server must reject tokens that weren't issued for it.",
+      "explanation": "The old function checked two things, that a token is valid and that it's for the website. The new one checks only the first. The second stayed behind in the website's function, so the new caller never got it. When a pull request moves code, compare what the old version promised with what each caller gets now.\n\nThe service that a token was issued for is called its audience. Without that check, whoever gets hold of a token for the least protected service can use it here as well. The MCP specification says that a server must reject tokens that weren't issued for it.",
       "lines": [
         {
           "file": "src/mcpEndpoint.ts",
-          "line": 16
+          "line": 22
         },
         {
           "file": "src/mcpEndpoint.ts",
-          "line": 15
+          "line": 21
         },
         {
           "file": "src/mcpEndpoint.ts",
-          "line": 19
+          "line": 25
         },
         {
           "file": "src/signIn.ts",
-          "line": 20
+          "line": 23
         },
         {
           "file": "src/signIn.ts",
-          "line": 14
+          "line": 17
         },
         {
           "file": "test/mcpEndpoint.test.ts",
@@ -397,7 +406,7 @@
       "severity": "blocking",
       "title": "drop_shift says that it only reads",
       "comment": "This one changes the schedule, but readOnlyHint is true, so an application may call it without asking the volunteer. If the model misunderstands something, a shift is gone and somebody else can take it. Could this be readOnlyHint: false, like take_shift? idempotentHint is right, because dropping a shift twice changes nothing more.",
-      "explanation": "MCP calls these fields tool annotations. The server doesn't do anything with them, so every call still works and no test notices. They're hints for the application on the other side. If it trusts the server, it can use them to decide whether to ask the user.\n\nIdempotent and read-only are easy to mix up. An idempotent call can be repeated without changing anything more, and a read-only one changes nothing at all. If you leave the hint out, the protocol assumes that the tool isn't read-only, which is the safe choice.",
+      "explanation": "MCP calls these properties tool annotations. The server doesn't do anything with them, so every call still works and no test notices. They're hints for the application on the other side. If it trusts the server, it can use them to decide whether to ask the user.\n\nIdempotent and read-only are easy to mix up. An idempotent call can be repeated without changing anything more, and a read-only one changes nothing at all. If you leave the hint out, the protocol assumes that the tool isn't read-only, which is the safe choice.",
       "lines": [
         {
           "file": "src/shiftTools.ts",
@@ -495,18 +504,18 @@
       "lines": [
         {
           "file": "src/mcpEndpoint.ts",
-          "line": 20
+          "line": 14
         },
         {
           "file": "src/mcpEndpoint.ts",
-          "line": 21
+          "line": 17
         },
         {
           "file": "src/shiftTools.ts",
           "line": 19
         }
       ],
-      "reply": "A new server for every request looks wasteful, but it's how the SDK works: it calls this function for each request. That fits the protocol, because since the revision of July 2026 a server can't rely on an earlier request. It's a few small objects, and it means that one volunteer's server can never respond to another."
+      "reply": "A new server for every request looks wasteful, but it's how the SDK works: there's one handler, and it calls this function for each request. That fits the protocol. Since revision 2026-07-28, MCP is stateless, so a server can't rely on anything from an earlier request. It's a few small objects, and it means that one volunteer's server can never respond to another."
     },
     {
       "id": "take-without-looking-first",
@@ -524,7 +533,7 @@
           "line": 50
         }
       ],
-      "reply": "Two people could want the same shift at the same moment, so it's right to look for a race condition. The check and the change are one UPDATE here, and the database runs it as one step. Only the first finds volunteer_id empty, and changes tells the second that nothing happened."
+      "reply": "Two people could want the same shift at the same moment, so it's right to look for a race condition. The check and the change are one UPDATE here, and the database runs it as one step. Only the first finds volunteer_id NULL, and changes tells the second that nothing happened."
     },
     {
       "id": "failure-is-a-result",
@@ -545,23 +554,27 @@
     {
       "path": "src/mcpEndpoint.ts",
       "lines": [
-        "@@ -9,11 +9,14 @@ interface Theater {",
+        "@@ -9,7 +9,10 @@ interface Theater {",
         "   now: () => Date;",
         " }",
         " ",
-        "-/** Responds to POST https://mcp.harbor-theater.example/. */",
+        "-/** Responds to POST requests at https://mcp.harbor-theater.example. */",
         "+/** Where the endpoint is, and what a token has to be issued for. */",
-        "+const address = 'https://mcp.harbor-theater.example/';",
+        "+const address = 'https://mcp.harbor-theater.example';",
         "+",
         "+/** Responds to POST requests at that address. */",
         " export function createMcpEndpoint({ schedule, lookUpToken, now }: Theater) {",
+        "   const handler = createMcpHandler(({ authInfo }) => {",
+        "     const volunteerId = authInfo?.extra?.volunteerId;",
+        "@@ -19,7 +22,7 @@ export function createMcpEndpoint({ schedule, lookUpToken, now }: Theater) {",
+        " ",
         "   return async (request: Request): Promise<Response> => {",
         "     const accessToken = await readAccessToken(request, lookUpToken);",
         "-    if (!accessToken) {",
         "+    if (accessToken?.audience !== address) {",
         "       return new Response(null, { status: 401, headers: { 'WWW-Authenticate': 'Bearer' } });",
         "     }",
-        "     const { volunteerId } = accessToken;"
+        "     const { token, clientId, volunteerId } = accessToken;"
       ]
     },
     {
@@ -609,12 +622,12 @@
     {
       "path": "test/mcpEndpoint.test.ts",
       "lines": [
-        "@@ -72,9 +72,17 @@ test('volunteers can drop their own shifts and nobody else’s', async () => {",
+        "@@ -72,9 +72,17 @@ test(\"volunteers can drop their own shifts and nobody else's\", async () => {",
         "   assert.equal(schedule.shiftsOf('ben', now()).length, 1);",
         " });",
         " ",
         "-test('nobody gets in without a valid token', async () => {",
-        "+test('a shift that starts within 24 hours can’t be dropped', async () => {",
+        "+test(\"a shift that starts within 24 hours can't be dropped\", async () => {",
         "+  const { schedule, addShift, callTool } = start();",
         "+  addShift('tomorrow-morning', '2026-05-05T14:00:00.000Z', 'ana');",
         "+  assert.equal((await callTool('ana', 'drop_shift', 'tomorrow-morning')).isError, true);",
@@ -624,7 +637,7 @@
         "+test('nobody gets in without a valid token for this server', async () => {",
         "   const { respond } = start();",
         "-  for (const Authorization of ['', 'Bearer expired']) {",
-        "+  const forTheNewsletter = 'Bearer ana|https://news.harbor-theater.example/';",
+        "+  const forTheNewsletter = 'Bearer ana|https://news.harbor-theater.example';",
         "+  for (const Authorization of ['', 'Bearer expired', forTheNewsletter]) {",
         "     const request = new Request(address, { method: 'POST', headers: { Authorization } });",
         "     const response = await respond(request);",

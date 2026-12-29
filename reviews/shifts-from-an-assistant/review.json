@@ -36,7 +36,7 @@
         },
         {
           "file": "src/mcpEndpoint.ts",
-          "code": "const { volunteerId } = accessToken;"
+          "code": "const { token, clientId, volunteerId } = accessToken;"
         },
         {
           "file": "src/signIn.ts",
@@ -52,7 +52,7 @@
         }
       ],
       "comment": "The website compares accessToken.audience with its own address, and this endpoint doesn't compare it with anything. So a token that our sign-in service issued for something else, such as the newsletter, can take and drop shifts here. Could we respond with 401 unless the audience is the address of this server? And a test with a valid token for another service.",
-      "explanation": "The old function checked two things, that a token is valid and that it's for the website. The new one checks only the first, and the second went to the one caller that already had it. When a pull request moves code, compare what the old version promised with what each caller gets now.\n\nThe service that a token was issued for is called its audience. Without that check, whoever gets hold of a token for the least protected service can use it here as well. The MCP specification says that a server must reject tokens that weren't issued for it.",
+      "explanation": "The old function checked two things, that a token is valid and that it's for the website. The new one checks only the first. The second stayed behind in the website's function, so the new caller never got it. When a pull request moves code, compare what the old version promised with what each caller gets now.\n\nThe service that a token was issued for is called its audience. Without that check, whoever gets hold of a token for the least protected service can use it here as well. The MCP specification says that a server must reject tokens that weren't issued for it.",
       "failingTest": "a token that was issued for another service is refused"
     },
     {
@@ -80,7 +80,7 @@
       ],
       "anywhereIn": "test/mcpEndpoint.test.ts",
       "comment": "This one changes the schedule, but readOnlyHint is true, so an application may call it without asking the volunteer. If the model misunderstands something, a shift is gone and somebody else can take it. Could this be readOnlyHint: false, like take_shift? idempotentHint is right, because dropping a shift twice changes nothing more.",
-      "explanation": "MCP calls these fields tool annotations. The server doesn't do anything with them, so every call still works and no test notices. They're hints for the application on the other side. If it trusts the server, it can use them to decide whether to ask the user.\n\nIdempotent and read-only are easy to mix up. An idempotent call can be repeated without changing anything more, and a read-only one changes nothing at all. If you leave the hint out, the protocol assumes that the tool isn't read-only, which is the safe choice.",
+      "explanation": "MCP calls these properties tool annotations. The server doesn't do anything with them, so every call still works and no test notices. They're hints for the application on the other side. If it trusts the server, it can use them to decide whether to ask the user.\n\nIdempotent and read-only are easy to mix up. An idempotent call can be repeated without changing anything more, and a read-only one changes nothing at all. If you leave the hint out, the protocol assumes that the tool isn't read-only, which is the safe choice.",
       "failingTest": "drop_shift says that it changes something"
     },
     {
@@ -118,7 +118,7 @@
       "lines": [
         {
           "file": "test/mcpEndpoint.test.ts",
-          "code": "test('volunteers can drop their own shifts and nobody else’s', async () => {"
+          "code": "test(\"volunteers can drop their own shifts and nobody else's\", async () => {"
         },
         {
           "file": "src/shiftTools.ts",
@@ -159,18 +159,18 @@
       "lines": [
         {
           "file": "src/mcpEndpoint.ts",
-          "code": "const handler = createMcpHandler(() => createShiftServer(volunteerId, { schedule, now }));"
+          "code": "const handler = createMcpHandler(({ authInfo }) => {"
         },
         {
           "file": "src/mcpEndpoint.ts",
-          "code": "return handler.fetch(request);"
+          "code": "return createShiftServer(volunteerId, { schedule, now });"
         },
         {
           "file": "src/shiftTools.ts",
           "code": "const server = new McpServer({ name: 'harbor-theater', version: '1.0.0' });"
         }
       ],
-      "reply": "A new server for every request looks wasteful, but it's how the SDK works: it calls this function for each request. That fits the protocol, because since the revision of July 2026 a server can't rely on an earlier request. It's a few small objects, and it means that one volunteer's server can never respond to another.",
+      "reply": "A new server for every request looks wasteful, but it's how the SDK works: there's one handler, and it calls this function for each request. That fits the protocol. Since revision 2026-07-28, MCP is stateless, so a server can't rely on anything from an earlier request. It's a few small objects, and it means that one volunteer's server can never respond to another.",
       "passingTest": "two volunteers who call one after the other each act for themselves"
     },
     {
@@ -189,7 +189,7 @@
           "code": "if (!schedule.take(shiftId, volunteerId, now())) return failure('That shift is not open.');"
         }
       ],
-      "reply": "Two people could want the same shift at the same moment, so it's right to look for a race condition. The check and the change are one UPDATE here, and the database runs it as one step. Only the first finds volunteer_id empty, and changes tells the second that nothing happened.",
+      "reply": "Two people could want the same shift at the same moment, so it's right to look for a race condition. The check and the change are one UPDATE here, and the database runs it as one step. Only the first finds volunteer_id NULL, and changes tells the second that nothing happened.",
       "passingTest": "when two volunteers want the same shift, only one of them gets it"
     },
     {
@@ -205,9 +205,9 @@
         }
       ],
       "reply": "A failure that comes back as an ordinary result, with status 200, looks like a mistake. MCP wants it that way when the tool ran and couldn't do what was asked. The application gives the reason to the model, which can explain it or try something else. An HTTP error or a protocol error might never reach the model.",
-      "passingTest": "the model gets the reason when a shift can’t be dropped"
+      "passingTest": "the model gets the reason when a shift can't be dropped"
     }
   ],
-  "takeaway": "Read what a new entrance to your application lets people do, and compare it with the entrance you already have. Who may come in, what do they get back, and what does it promise the other side? With MCP, the other side is an application that you didn't write, so it only knows what your tools say about themselves.",
+  "takeaway": "Read what a new entry point into your application lets people do, and compare it with the one you already have. Who gets in, what do they get back, and what does it promise the other side? With MCP, the other side is an application that you didn't write, so it only knows what your tools say about themselves.",
   "lessons": ["mcp", "tool-use"]
 }

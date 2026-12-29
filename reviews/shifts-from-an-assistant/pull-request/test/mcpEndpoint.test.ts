@@ -4,7 +4,7 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import { createMcpEndpoint } from '../src/mcpEndpoint.ts';
 import { lookUpToken, openTheater } from '../support/openTheater.ts';
 
-const address = 'https://mcp.harbor-theater.example/';
+const address = 'https://mcp.harbor-theater.example';
 const now = () => new Date('2026-05-04T16:00:00.000Z');
 const friday = '2026-05-08T22:30:00.000Z';
 
@@ -62,7 +62,7 @@ test('a shift can only be taken once', async () => {
   assert.equal(schedule.shiftsOf('ben', now()).length, 1);
 });
 
-test('volunteers can drop their own shifts and nobody else’s', async () => {
+test("volunteers can drop their own shifts and nobody else's", async () => {
   const { schedule, addShift, callTool } = start();
   addShift('coats', friday, 'ana');
   addShift('tickets', friday, 'ben');

@@ -24,5 +24,7 @@ export function openTheater() {
 /** Stands in for the sign-in service. The token is a name, and "ana|x" is Ana's token for service x. */
 export const lookUpToken: LookUpToken = (token) => {
   const [volunteerId = '', audience = website] = token.split('|');
-  return Promise.resolve(volunteerId === 'expired' ? null : { volunteerId, audience });
+  return Promise.resolve(
+    volunteerId === 'expired' ? null : { token, clientId: 'test', volunteerId, audience },
+  );
 };

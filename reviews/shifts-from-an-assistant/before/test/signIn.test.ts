@@ -14,7 +14,7 @@ test('treats everybody else as a visitor', async () => {
   assert.equal(await visit({}), null);
   assert.equal(await visit({ Authorization: 'Bearer expired' }), null);
   assert.equal(
-    await visit({ Authorization: 'Bearer ana|https://news.harbor-theater.example/' }),
+    await visit({ Authorization: 'Bearer ana|https://news.harbor-theater.example' }),
     null,
   );
 });

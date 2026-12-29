@@ -4,7 +4,7 @@ import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/cli
 import { createMcpEndpoint } from '../src/mcpEndpoint.ts';
 import { lookUpToken, openTheater } from '../support/openTheater.ts';
 
-const address = 'https://mcp.harbor-theater.example/';
+const address = 'https://mcp.harbor-theater.example';
 const now = () => new Date('2026-07-06T15:00:00.000Z');
 const nextWeek = '2026-07-14T22:30:00.000Z';
 
@@ -26,7 +26,7 @@ function start() {
 
 test('a token that was issued for another service is refused', async () => {
   const { respond } = start();
-  const headers = { Authorization: 'Bearer mira|https://news.harbor-theater.example/' };
+  const headers = { Authorization: 'Bearer mira|https://news.harbor-theater.example' };
   const response = await respond(new Request(address, { method: 'POST', headers }));
   assert.equal(response.status, 401);
 });
@@ -57,7 +57,7 @@ test('neither list of shifts has a synopsis in it', async () => {
   }
 });
 
-test('a shift that starts tomorrow morning can’t be dropped', async () => {
+test("a shift that starts tomorrow morning can't be dropped", async () => {
   const { schedule, addShift, connect } = start();
   addShift('soon', '2026-07-07T14:00:00.000Z', 'mira');
   const client = await connect();
@@ -98,7 +98,7 @@ test('when two volunteers want the same shift, only one of them gets it', async 
   );
 });
 
-test('the model gets the reason when a shift can’t be dropped', async () => {
+test("the model gets the reason when a shift can't be dropped", async () => {
   const { connect } = start();
   const client = await connect();
   const result = await client.callTool({ name: 'drop_shift', arguments: { shiftId: 'nothing' } });
