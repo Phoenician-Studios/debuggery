@@ -53,6 +53,7 @@ const InterviewPlanSection = lazy(() =>
 const LessonSection = lazy(() =>
   loadPageFile('lesson', () => import('./lessons/LessonSection.tsx')),
 );
+const PathSection = lazy(() => loadPageFile('path', () => import('./paths/PathSection.tsx')));
 const ProblemsScreen = lazy(() =>
   loadPageFile('problems', () => import('./problems/ProblemsScreen.tsx')),
 );
@@ -221,6 +222,8 @@ function Page({ route, address, store, account }: PageProps): JSX.Element {
       return <LearnSection store={store} />;
     case 'track':
       return <LearnSection store={store} track={route.track} stage={route.stage} />;
+    case 'path':
+      return <PathSection pathId={route.pathId} store={store} />;
     case 'lesson':
       return <LessonSection lessonId={route.lessonId} language={route.language} store={store} />;
     case 'topics':

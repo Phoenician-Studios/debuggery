@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { inMemoryStore } from '../storage/store.ts';
 import { markRead } from '../lesson-links/readLessons.ts';
-import { lessonHref, problemHref, topicsHref, trackHref } from '../addresses/hrefs.ts';
+import { lessonHref, pathHref, problemHref, topicsHref, trackHref } from '../addresses/hrefs.ts';
 import { lessonsIn } from '../catalog/lessons.ts';
 import { trackIds } from '../subjects/trackIds.ts';
 import { findTrack } from '../subjects/tracks.ts';
@@ -39,11 +39,24 @@ describe('Learn', () => {
     await expectNoAxeViolations(container);
   });
 
+  it('has the Paths above the categories, whatever somebody looks up', async () => {
+    const store = inMemoryStore();
+    markRead(store, 'debug-reproduce', true);
+    render(<LearnSection store={store} />);
+    const onCall = () =>
+      within(screen.getByRole('region', { name: 'Paths' })).getAllByRole('link')[0];
+    expect(onCall()).toHaveAttribute('href', pathHref('on-call'));
+    expect(onCall()).toHaveTextContent(/1 of 20 done/);
+    await userEvent.type(screen.getByRole('searchbox'), 'closures');
+    expect(onCall()).toBeInTheDocument();
+  });
+
   it('lists the categories, with the parts of each one a click away', async () => {
     const store = inMemoryStore();
     render(<LearnSection store={store} />);
     const names = screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent);
     expect(names).toEqual([
+      'Paths',
       'Debugging and code review',
       'Languages',
       'Data structures and algorithms',

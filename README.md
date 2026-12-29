@@ -119,6 +119,8 @@ If a Problem is about an algorithm, `approach.md` ends with a "Time and space co
 
 The search on the Learn page looks through titles, summaries and `terms`. Titles name the topic, so list the other names people know it by there, such as `"@Transactional"`. A `topic.json` can have `terms` too.
 
+A Path takes pages from several Tracks and sections to teach one thing people do at work, such as being on call. The Paths are lists in `web/src/paths/paths.ts`, and the site finds the titles and times by itself. When you add a Lesson or something to solve, look at whether it belongs on one. `paths.test.ts` holds each of them to the rules in [ADR 0075](docs/adr/0075-a-path-goes-across-tracks-to-one-skill.md).
+
 ## Data structures and algorithms
 
 Each page at `/dsa/<id>` explains one data structure or algorithm, shows how to write it in more than one way, and can switch between TypeScript, Java and Python. [ADR 0010](docs/adr/0010-one-page-per-structure-three-languages.md) explains the choices behind it. The pages about Big O at `/big-o/<id>` use the same format, and come first in the list. The language goes after a `#`, as in `/dsa/stack#java`.
@@ -163,7 +165,7 @@ Needs Node 22.18+ and pnpm (`corepack enable`).
 | Record or check every incident     | `pnpm incidents:record`, `pnpm incidents:check`                 |
 | Record or check every code review  | `pnpm reviews:record`, `pnpm reviews:check`                     |
 
-`pnpm build` also writes a page for each Lesson at `/lessons/<id>`, for each data structure and algorithm at `/dsa/<id>`, for each topic about Big O at `/big-o/<id>`, for each incident at `/incidents/<id>`, for each code review at `/reviews/<id>`, for each lab at `/labs/<id>`, and for each Problem at `/problems/<id>`, with a sitemap that lists them (`tools/pages/`). Search engines and people without scripts get the text from there, and the app takes over once it has loaded ([ADR 0037](docs/adr/0037-lessons-have-pages-of-their-own.md), [0047](docs/adr/0047-one-module-for-addresses-and-pages-for-topics.md)). `pnpm dev` doesn't write them, so try those pages with `pnpm preview:api`.
+`pnpm build` also writes a page for each Lesson at `/lessons/<id>`, for each data structure and algorithm at `/dsa/<id>`, for each topic about Big O at `/big-o/<id>`, for each Path at `/paths/<id>`, for each incident at `/incidents/<id>`, for each code review at `/reviews/<id>`, for each lab at `/labs/<id>`, and for each Problem at `/problems/<id>`, with a sitemap that lists them (`tools/pages/`). Search engines and people without scripts get the text from there, and the app takes over once it has loaded ([ADR 0037](docs/adr/0037-lessons-have-pages-of-their-own.md), [0047](docs/adr/0047-one-module-for-addresses-and-pages-for-topics.md)). `pnpm dev` doesn't write them, so try those pages with `pnpm preview:api`.
 
 The build stops when a page about something to solve gives its answer away. For a Problem that's the name of its pattern, a search term, or anything from its solutions, the approach or the hints. `incidentPages.ts`, `reviewPages.ts` and `labPages.ts` list what it is for the others. If a page can't do without a word, such as the name of the function to write, allow it for that address in `tools/pages/neededWords.ts` (ADRs [0048](docs/adr/0048-a-problems-page-starts-with-the-task.md), [0049](docs/adr/0049-incidents-and-code-reviews-have-pages.md) and [0050](docs/adr/0050-labs-have-pages.md)).
 

@@ -1,4 +1,4 @@
-import type { KeyValueStore } from '../storage/store.ts';
+import type { ClearableStore } from '../storage/store.ts';
 import type { TrackId } from '../subjects/trackIds.ts';
 import { loadRead } from '../lesson-links/readLessons.ts';
 import { LearnScreen } from './LearnScreen.tsx';
@@ -10,7 +10,7 @@ interface LearnSectionProps {
   track?: TrackId | undefined;
   /** The stage of that subject to open at. */
   stage?: string | undefined;
-  store: KeyValueStore;
+  store: ClearableStore;
 }
 
 /** The Learn page, or one subject's. Lessons open in LessonSection. */

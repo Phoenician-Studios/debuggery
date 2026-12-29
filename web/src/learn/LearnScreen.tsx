@@ -1,4 +1,5 @@
-import type { KeyValueStore } from '../storage/store.ts';
+import { PathList } from '../paths/PathList.tsx';
+import type { ClearableStore } from '../storage/store.ts';
 import { lessons } from '../catalog/lessons.ts';
 import type { LessonSpec } from '../catalog/lessonSpec.ts';
 import { findTrack } from '../subjects/tracks.ts';
@@ -20,10 +21,10 @@ import { whereYouStopped } from './whereYouStopped.ts';
 
 interface LearnScreenProps {
   readIds: readonly string[];
-  store: KeyValueStore;
+  store: ClearableStore;
 }
 
-/** Everything there is to read: where to begin, a search, and one panel for each category. */
+/** Everything there is to read: where to begin, a search, the Paths, and a panel per category. */
 export function LearnScreen({ readIds, store }: LearnScreenProps) {
   const headingRef = usePageHeading();
   const [search, setSearch] = useSearch();
@@ -55,6 +56,7 @@ export function LearnScreen({ readIds, store }: LearnScreenProps) {
         />
         <DepthChoice depth={depth} onChange={chooseDepth} />
       </div>
+      <PathList store={store} />
       <div className="categories">
         {categories.map((category) => (
           <CategoryPanel key={category.id} category={category} depth={depth} readIds={readIds} />

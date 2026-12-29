@@ -3,13 +3,18 @@ import type { KeyValueStore } from './store.ts';
 
 const listeners = new Set<() => void>();
 
-/** Calls back after `tellOthers`, and when another tab has saved something. */
+/**
+ * Calls back after `tellOthers`, and when another tab has saved something. The Back button can bring
+ * a page back as it was left, and it hears nothing while it's away, so then it looks again too.
+ */
 function subscribe(onChange: () => void): () => void {
   listeners.add(onChange);
   window.addEventListener('storage', onChange);
+  window.addEventListener('pageshow', onChange);
   return () => {
     listeners.delete(onChange);
     window.removeEventListener('storage', onChange);
+    window.removeEventListener('pageshow', onChange);
   };
 }
 
