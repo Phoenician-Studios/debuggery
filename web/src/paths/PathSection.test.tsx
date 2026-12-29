@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { act, cleanup, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { incidentHref, learnHref, lessonHref } from '../addresses/hrefs.ts';
 import { persistBestScores } from '../best-scores/bestScores.ts';
@@ -8,6 +9,7 @@ import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
 import type { PageKind } from '../catalog/itemId.ts';
+import { loadCurrentPath } from './currentPath.ts';
 import { findPath } from './paths.ts';
 import PathSection from './PathSection.tsx';
 
@@ -73,6 +75,23 @@ describe('the page of a Path', () => {
       learnHref,
     );
     await expectNoAxeViolations(container);
+  });
+
+  it.each([/^Start with/, 'Reproducing a bug', 'Half the vegetable boxes never got packed'])(
+    'is the Path somebody is on once they follow “%s”',
+    async (name) => {
+      open();
+      expect(loadCurrentPath(store)).toBeNull();
+      await userEvent.click(screen.getByRole('link', { name }));
+      expect(loadCurrentPath(store)).toBe('on-call');
+    },
+  );
+
+  it('is also the one they’re on when they open a page in another tab', async () => {
+    open();
+    const link = screen.getByRole('link', { name: 'Reproducing a bug' });
+    await userEvent.pointer({ keys: '[MouseMiddle]', target: link });
+    expect(loadCurrentPath(store)).toBe('on-call');
   });
 
   it('notices what was finished in another tab, and before coming back to the page', () => {

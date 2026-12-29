@@ -4,6 +4,7 @@ import type { ItemId } from '../catalog/itemId.ts';
 import { PartHeading } from '../parts/PartHeading.tsx';
 import type { Suggestion } from './suggestion.ts';
 import { useSuggestion } from './useSuggestion.ts';
+import { WholePathLink } from './WholePathLink.tsx';
 import './next-step.css';
 
 interface NextStepProps {
@@ -32,6 +33,7 @@ export function NextStep({ store, currentId, inList, finished, children }: NextS
           {suggestion.label} →
         </a>
       )}
+      <WholePathLink suggestion={suggestion} />
       {children}
     </section>
   );

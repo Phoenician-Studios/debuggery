@@ -12,6 +12,7 @@ import type { ClearableStore } from '../storage/store.ts';
 import { SaveInvitation } from '../account/SaveInvitation.tsx';
 import type { Suggestion } from '../next-step/suggestion.ts';
 import { useSuggestion } from '../next-step/useSuggestion.ts';
+import { WholePathLink } from '../next-step/WholePathLink.tsx';
 import { costsOf, currentScore, type RoundState } from './round.ts';
 import { chargesFor, scoringRules, type RoundCosts } from './scoring.ts';
 import { buildShareText, resultLine } from './shareText.ts';
@@ -152,6 +153,7 @@ function NextStopLink({ next, levelId, store }: NextStopLinkProps) {
           </a>
         </div>
       )}
+      <WholePathLink suggestion={suggestion} />
     </>
   );
 }

@@ -7,8 +7,9 @@ export function PrivacyDetails() {
     <>
       <h2>Without an account</h2>
       <p>
-        Your scores, solved problems, code, notes, lab runs, interview plan and answers, and the
-        lessons you’ve read stay in your browser. We don’t set any cookies.
+        Your scores, solved problems, code, notes, lab runs, interview plan and answers, the
+        learning path you’re on, and the lessons you’ve read stay in your browser. We don’t set any
+        cookies.
       </p>
 
       <h2>What we count</h2>

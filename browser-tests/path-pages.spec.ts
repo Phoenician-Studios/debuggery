@@ -55,6 +55,24 @@ test('goes from Learn through a path with the keyboard, and remembers what’s d
   await expect(page.getByRole('link', { name: /^On call.*1 of 20 done/ })).toBeVisible();
 });
 
+for (const width of [390, 1280]) {
+  test(`leads from page to page of the path, ${width} px wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(path);
+    await goOn(page, 'Reproducing a bug').click();
+    await expect(page).toHaveURL(/\/lessons\/debug-reproduce$/);
+    const next = page.getByRole('link', { name: /^Next on your path: / });
+    await next.press('Enter');
+    await expect(page).toHaveURL(/\/lessons\/debug-look-inside$/);
+    await expect(next).toHaveText(/Half the vegetable boxes never got packed/);
+    await expectNoSidewaysScroll(page);
+    await expectNoAxeViolations(page);
+
+    await page.getByRole('link', { name: 'See the whole path: On call' }).press('Enter');
+    await expect(page.getByText(/^1 of 20 done/)).toBeVisible();
+  });
+}
+
 test.describe('with scripts blocked', () => {
   test.use({ javaScriptEnabled: false });
 

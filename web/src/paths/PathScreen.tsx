@@ -4,6 +4,7 @@ import type { ClearableStore } from '../storage/store.ts';
 import { PageList } from '../study-pages/PageList.tsx';
 import type { StudyPage } from '../study-pages/studyPages.ts';
 import { useDoneIds } from '../study-pages/useDoneIds.ts';
+import { saveCurrentPath } from './currentPath.ts';
 import { howFar, progressOn } from './pathProgress.ts';
 import type { Path } from './paths.ts';
 import './paths.css';
@@ -15,6 +16,7 @@ export function PathScreen({ path, store }: { path: Path; store: ClearableStore 
   const isDone = ({ id }: Pick<StudyPage, 'id'>) => doneIds.includes(id);
   const progress = progressOn(path, isDone);
   const { pages, doneCount, next } = progress;
+  const follow = () => saveCurrentPath(store, path.id);
   return (
     <div className="path">
       <a className="back-link" href={learnHref}>
@@ -27,7 +29,7 @@ export function PathScreen({ path, store }: { path: Path; store: ClearableStore 
       <p className="path__size">{howFar(progress)}</p>
       <p className="path__next">
         {next ? (
-          <a className="button" href={next.href}>
+          <a className="button" href={next.href} onClick={follow} onAuxClick={follow}>
             {doneCount > 0 ? 'Continue' : 'Start'} with {next.title}&nbsp;→
           </a>
         ) : (
@@ -42,6 +44,7 @@ export function PathScreen({ path, store }: { path: Path; store: ClearableStore 
           time: `${page.minutes} min`,
           isDone: isDone(page),
         }))}
+        onFollow={follow}
       />
     </div>
   );

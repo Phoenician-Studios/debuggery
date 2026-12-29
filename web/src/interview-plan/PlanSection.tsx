@@ -5,6 +5,7 @@ import { usePageHeading } from '../practice/usePageHeading.ts';
 import { interviewPracticeHref } from '../addresses/hrefs.ts';
 import { choiceAsText, firstChoice, loadChoice, saveChoice, type PlanChoice } from './choice.ts';
 import { finishedIn } from '../study-pages/finished.ts';
+import { saveCurrentPath } from '../paths/currentPath.ts';
 import { PlanDays } from './PlanDays.tsx';
 import { PlanForm } from './PlanForm.tsx';
 import { RemovePlan } from './RemovePlan.tsx';
@@ -46,7 +47,11 @@ export default function PlanSection({ store }: { store: ClearableStore }) {
               Change
             </button>
           </p>
-          <PlanDays choice={choice} finished={finishedIn(store)} />
+          <PlanDays
+            choice={choice}
+            finished={finishedIn(store)}
+            onFollow={() => saveCurrentPath(store, null)}
+          />
           <RemovePlan onRemove={() => change(null)} />
         </>
       )}
