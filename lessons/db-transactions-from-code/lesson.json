@@ -1,0 +1,25 @@
+{
+  "id": "db-transactions-from-code",
+  "track": "databases",
+  "order": 18,
+  "stage": "sql-from-your-code",
+  "inEveryLanguage": true,
+  "buildsOn": ["db-transactions", "db-from-code"],
+  "title": "Transactions from code",
+  "summary": "Commit, roll back on every error, and run it again after a serialization failure.",
+  "terms": [
+    "transaction demarcation",
+    "transaction boundary",
+    "rollback",
+    "setAutoCommit",
+    "SQLSTATE",
+    "serialization failure",
+    "40001",
+    "40P01",
+    "retry",
+    "retry loop",
+    "TransactionTemplate"
+  ],
+  "minutes": 10,
+  "concepts": ["transactions", "exceptions", "retries"]
+}
