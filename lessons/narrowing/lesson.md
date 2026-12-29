@@ -1,4 +1,4 @@
-> **Narrowing** is how TypeScript works out a more specific type for a value from a check in your code, such as `typeof value === 'string'`.
+> **Narrowing** is the process by which TypeScript refines a value's type to a more specific one, from a check in your code, such as `typeof value === 'string'`.
 
 Many values can be one of several things. A name may be missing, a request may have failed, an event may be a click or a key press. TypeScript writes that as a **union**, such as `string | null`, and only lets you do what's safe for every member of it. To do more, you first check which one you have, and TypeScript follows your checks line by line.
 

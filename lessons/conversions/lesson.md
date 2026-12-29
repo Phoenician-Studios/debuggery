@@ -1,4 +1,4 @@
-> **Type conversion** turns a value of one type into another, such as the string `'42'` into the number 42. When you ask for it, it's **explicit**. When JavaScript does it on its own, it's **implicit**, and that's called **coercion**.
+> **Type conversion** is the creation of a value of one type from a value of another, such as the number 42 from the string `'42'`. When you ask for it, it's **explicit**. When JavaScript does it on its own, it's **implicit**, and that's called **coercion**.
 
 You can't avoid conversions, because everything that comes from outside is text: what people type into a form, the parameters in a URL, a line in a file. If you don't convert that text yourself, JavaScript does it for you sooner or later, and it never asks whether the result makes sense.
 

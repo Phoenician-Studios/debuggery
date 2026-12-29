@@ -1,4 +1,4 @@
-> **Generics** let a function or a type work with many types without losing track of which one it was given. The type is left open as a **type parameter**, such as the `T` in `Array<T>`, and filled in at each use.
+> **Generics** are a language feature that lets a function or a type work with many types without losing track of which one it was given. The type is left open as a **type parameter**, such as the `T` in `Array<T>`, and filled in at each use.
 
 You use generics long before you write any, because arrays, Maps and promises are all generic. You need one of your own when a function works for every type, and the caller should still know which type comes back.
 
