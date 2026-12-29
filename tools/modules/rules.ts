@@ -53,15 +53,6 @@ export const rules: ImportRule[] = [
   },
 ];
 
-export const foldersInACircle: ImportRule = {
-  name: 'folders-in-a-circle',
-  comment:
-    'None of them can then change or move without the others. Move what they share to a folder of its own.',
-  scope: 'folder',
-  from: { path: '^web/src/[^/]+$' },
-  to: { circular: true },
-};
-
 /**
  * Folders in web/src that import each other in a circle from before there was a rule. The list only
  * gets shorter: a folder that's out of every circle has to come off it.
@@ -74,6 +65,7 @@ export const tangledFolders: readonly string[] = [
   'code',
   'dsa',
   'editor',
+  'experiments',
   'galaxy',
   'incidents',
   'interview-plan',

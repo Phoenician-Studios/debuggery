@@ -12,9 +12,9 @@ export async function importProblems(
   project: string,
   tangled: readonly string[],
 ): Promise<string[]> {
-  const { summary } = await readImports(project, rules);
+  const { modules, summary } = await readImports(project, rules);
   const problems = summary.violations.map(describeProblem);
-  return [...new Set(problems), ...(await folderProblems(project, tangled))];
+  return [...new Set(problems), ...folderProblems(modules, tangled)];
 }
 
 function describeProblem({ from, to, cycle, rule }: IViolation): string {

@@ -123,6 +123,21 @@ describe('folders that import each other', () => {
     ]);
   });
 
+  it('are refused when the import leads to a folder inside another', async () => {
+    const problems = await problemsIn({
+      'web/src/lessons/LessonPage.tsx': `import '../experiments/loadExperiments.ts';`,
+      'web/src/experiments/loadExperiments.ts': `import './retry-storm/storm.ts';`,
+      'web/src/experiments/retry-storm/storm.ts': `import '../../blueprints/engine/station.ts';`,
+      'web/src/blueprints/engine/station.ts': '',
+      'web/src/blueprints/lab/LabPage.tsx': `import '../../lessons/LessonPage.tsx';`,
+    });
+    expect(problems).toEqual([
+      expect.stringContaining(
+        'These folders import each other: blueprints → lessons → experiments → blueprints',
+      ),
+    ]);
+  });
+
   it('are let off while all of them are on the list', async () => {
     expect(await problemsIn(circle, ['learn', 'lessons', 'reviews'])).toEqual([]);
     expect(await problemsIn(circle, ['learn', 'lessons'])).toHaveLength(1);
