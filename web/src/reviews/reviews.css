@@ -231,6 +231,22 @@
   font-weight: 650;
 }
 
+/* Leaves room for the line that the comment is about. */
+.review-comment[data-from='reviewer'] {
+  scroll-margin-top: 5rem;
+}
+
+.comment-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.comment-steps .button {
+  text-align: left;
+}
+
 /* The end */
 
 .review .finish-review ul + p {
@@ -264,8 +280,9 @@
   font-size: 1rem;
 }
 
-/* Keeps the card's edge in view when the results get focus. */
-.review-results .part-heading {
+/* Keeps the edges of the results and of the changes in view when they get focus. */
+.review-results .part-heading,
+#review-changes {
   scroll-margin-top: 2rem;
 }
 

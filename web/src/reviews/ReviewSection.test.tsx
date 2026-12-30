@@ -12,6 +12,8 @@ import ReviewSection from './ReviewSection.tsx';
 const loan = { id: 'renew-a-loan', title: 'Let members renew a loan online' };
 /** The one with nothing that has to change. */
 const bill = { id: 'split-a-bill', title: 'Split a bill evenly' };
+/** The one with two problems on the same line. */
+const menu = { id: 'cache-the-menu', title: 'Keep the menu in memory' };
 /** The line behind each of its problems, and one that only looks wrong. */
 const lines = {
   dueDate: /^Added line 37: const dueOn = addDays/,
@@ -175,11 +177,50 @@ describe('a code review', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('leads from each problem in the results to its line', async () => {
+  it('leads from each problem in the results to its comment', async () => {
     const { user } = await openReview();
     await user.click(button('Approve'));
     await user.click(button('The two weeks start today, not on the due date'));
-    expect(document.activeElement).toHaveTextContent('const dueOn = addDays(today, loanDays);');
+    expect(document.activeElement).toHaveTextContent(/^A senior reviewer.*This counts from today/);
+  });
+
+  it('tells two comments on the same line apart', async () => {
+    const { user } = await openReview(undefined, menu);
+    await user.click(button('Approve'));
+    await user.click(button('An old menu can be stored after the cache was cleared'));
+    expect(document.activeElement).toHaveTextContent(/^A senior reviewer.*Clearing the cache/);
+    await user.click(button('The name of the cache is written out four times'));
+    expect(document.activeElement).toHaveTextContent(/^A senior reviewer · Taste/);
+  });
+
+  it('leads from comment to comment, on to what the author changed, and back', async () => {
+    const { user, container } = await openReview();
+    await user.click(button('Approve'));
+    const results = screen.getByRole('heading', { name: 'There were 3 problems to find' });
+    await user.click(button('The two weeks start today, not on the due date'));
+    /** The links under a comment are for the one that has the focus. */
+    const follow = async (name: string) => {
+      const comment = document.activeElement as HTMLElement;
+      await user.click(within(comment).getByRole('button', { name }));
+    };
+
+    await follow('Back to the results');
+    expect(results).toHaveFocus();
+
+    await user.click(button('The two weeks start today, not on the due date'));
+    await follow("Next: The response contains everyone's name and phone number");
+    expect(document.activeElement).toHaveTextContent(/^A senior reviewer · Security/);
+    await follow('Next: Nothing tests the rule about the waiting list');
+    expect(document.activeElement).toHaveTextContent(/^A senior reviewer · Missing test/);
+    await follow("Next: d and n don't say what they are");
+    expect(document.activeElement).toHaveTextContent(/^A senior reviewer · Taste/);
+
+    const changes = screen.getByText('What Noor changed after the review', { selector: 'summary' });
+    expect(changes.closest('details')).not.toHaveAttribute('open');
+    await follow('What Noor changed after the review');
+    expect(changes).toHaveFocus();
+    expect(changes.closest('details')).toHaveAttribute('open');
+    await expectNoAxeViolations(container);
   });
 
   it('disagrees with approving it, and saves no score in practice', async () => {

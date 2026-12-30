@@ -15,3 +15,11 @@ export function placeName(files: readonly ReviewFile[], { file, line }: LineRef)
 export function lineElementId({ file, line }: LineRef): string {
   return `diff-${file.replaceAll(/[^a-zA-Z0-9]+/g, '-')}-${line}`;
 }
+
+/** The id of the reviewer's comment about a problem. Two of them can be under the same line. */
+export function commentElementId(pointId: string): string {
+  return `comment-${pointId}`;
+}
+
+export const resultsElementId = 'review-results';
+export const changesElementId = 'review-changes';
