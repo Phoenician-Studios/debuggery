@@ -4,7 +4,7 @@ export interface PaymentProvider {
    * Charges the customer's card.
    *
    * The provider remembers each idempotency key for 24 hours. Requests with the same key
-   * count as one charge, and they all get that charge's answer.
+   * count as one charge, and they all get that charge's response.
    */
   charge(request: ChargeRequest): Promise<Charge>;
 

@@ -36,7 +36,7 @@ const maxPixelRatio = 1.75;
 const flightShutter = 1.6;
 const idleFrameGap = 1000 / 30;
 const zoomRange = { min: 5, max: 140 };
-/** How far the camera leans towards the pointer, in radians, and how quickly it follows. */
+/** How far the camera leans toward the pointer, in radians, and how quickly it follows. */
 const leanReach = 0.07;
 const leanPace = 0.07;
 
@@ -148,7 +148,7 @@ export class GalaxyScene {
     });
   }
 
-  /** Leans towards a spot on the map, given as -0.5 to 0.5 from its middle. */
+  /** Leans toward a spot on the map, given as -0.5 to 0.5 from its middle. */
   lean(x: number, y: number) {
     if (this.#hasMotion) this.#leanTarget = { yaw: -x * leanReach, pitch: y * leanReach };
   }

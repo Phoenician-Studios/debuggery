@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { blueprints, shortLinks, ticketSale } from '../catalog/blueprints.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import BlueprintSection from './BlueprintSection.tsx';
-import { blueprints, shortLinks, ticketSale } from './catalog.ts';
 import { labs } from './labs.ts';
 
 afterEach(cleanup);

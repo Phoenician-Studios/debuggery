@@ -8,6 +8,7 @@ const settings = {
   stage: 'where-to-start',
   title: 'Coupling',
   summary: 'How much one part depends on another.',
+  terms: ['cohesion'],
   minutes: 5,
   concepts: ['classes'],
 };
@@ -25,4 +26,8 @@ it('has the examples of any other lesson in the language of its track', () => {
   const { format } = readLesson('lessons/coupling', read({ ...settings, track: 'java' }));
   expect(format).toMatchObject({ codeBlock: 'java', language: 'java' });
   expect(format.inEveryLanguage).toBeFalsy();
+});
+
+it.each([undefined, []])('refuses a lesson without search terms: %j', (terms) => {
+  expect(() => readLesson('lessons/coupling', read({ ...settings, terms }))).toThrow(/terms/);
 });

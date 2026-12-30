@@ -1,8 +1,8 @@
-> **Monitoring** means measuring whether a system does what people need from it. A **service level objective** (SLO) is the target that you set for that, such as "99.9% of sign-ins succeed".
+> **Monitoring** is the practice of measuring whether a system does what people need from it. A **service level objective** (SLO) is the target that you set for that, such as "99.9% of sign-ins succeed".
 
-For forty minutes, nobody could sign in to an app for learning languages. Everything on the team's dashboard was green. All the servers were running, and they weren't busy. They weren't busy because nobody could get in. The team found out from an angry message by a teacher.
+For forty minutes, nobody could sign in to an app for learning languages. Everything on the team's dashboard was green. All the servers were running, and they weren't busy. They weren't busy because nobody could get in. The team found out from a teacher's angry message.
 
-The dashboard answered the question "are the servers running?" The question that matters is "do people get what they came for?" This lesson shows how to measure that, how to decide what's good enough, and when to wake somebody up.
+The dashboard answered the question "Are the servers running?" The question that matters is "Do people get what they came for?" This lesson shows how to measure that, how to decide what's good enough, and when to wake somebody up.
 
 ## Measure what people notice
 
@@ -82,6 +82,8 @@ The budget turns an argument about risk into a calculation. While there's plenty
 
 Each additional nine leaves a tenth of the budget. At 99.9%, a service can be down for 43 minutes in a month. At 99.99%, it's 4 minutes, which is less than a person needs to wake up and open a laptop. So don't promise more than people need, or more than the services that you depend on promise you.
 
+If you make a promise to customers, it goes into a **service level agreement** (SLA). That's a contract that says what happens if you miss a target, such as a refund. Set your own SLO higher than the one in the contract, so that you find out about a problem before it costs you money.
+
 ## When to wake somebody up
 
 These are the failures among every 1,000 requests, minute by minute. Something breaks in minute 8. The example compares two rules for an alert:
@@ -120,3 +122,18 @@ It misses a small problem that lasts, though. If half a percent of the requests 
 - **What you keep.** Detailed logs cost money and can leak. Keep them for days, and keep the totals for years. Never log passwords, or what people wrote.
 
 **Try it:** add a minute with 40 failures between the quiet ones. Does the second rule wake somebody up, and do you think it should?
+
+## Explain it
+
+Answer out loud before you open the points: **what's the difference between an SLI, an SLO and an SLA, and what is an error budget for?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- An SLI is a measurement of what people notice, such as the share of sign-ins that work and take no more than a second.
+- An SLO is the target for it, such as 99.9% in a month.
+- An SLA is a contract with your customers that says what happens if you miss a target. Set your own SLO higher, so that you notice first.
+- The error budget is what the SLO allows to fail. While there's plenty left, you can release a risky change. When it's running out, you fix what's failing first.
+- It's also a good reason for an alert: wake somebody up when the budget is being used up quickly, and not when a processor is busy.
+
+</details>

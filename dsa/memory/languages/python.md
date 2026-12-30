@@ -17,7 +17,7 @@ except RecursionError as error:
 100,000 calls deep: RecursionError
 ```
 
-To go through many items without storing them all, use a generator. Square brackets build the whole list, and parentheses create a generator, which returns one item at a time. For a sum, that's all you need:
+To go through many items without storing them all, use a generator. Square brackets build the whole list. The same expression in parentheses is a generator expression, which produces one item at a time. For a sum, that's all you need:
 
 ```python
 import sys
@@ -37,4 +37,4 @@ Sum: 333328333350000
 Sum again: 0
 ```
 
-The last line shows the catch. You can go through a generator only once, and after that it's empty.
+The last line shows the catch. You can go through a generator only once. After that it's exhausted, and produces nothing more.

@@ -220,7 +220,7 @@ False
 True
 ```
 
-Two objects of an ordinary class are only equal if they're the same object, unless the class defines `__eq__`. A dataclass gets an `__eq__` that compares all of its attributes.
+Two objects of an ordinary class are only equal if they're the same object, unless the class defines `__eq__`. A dataclass gets an `__eq__` that compares the fields, which are the attributes that the class declares, and only if both objects are of that same class.
 
 ## explaining
 

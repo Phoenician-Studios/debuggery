@@ -127,7 +127,7 @@ ash
 Empty after 4 days
 ```
 
-The first one is the **enhanced for** loop, also called for-each. In the second one, write `i < trees.size()` and not `i <= trees.size()`. With `<=`, the last round asks for a position that doesn't exist, and `get` throws an `IndexOutOfBoundsException`.
+The first one is the **enhanced for** loop, also called for-each. In the second one, write `i < trees.size()` and not `i <= trees.size()`. With `<=`, the last iteration asks for an index that doesn't exist, and `get` throws an `IndexOutOfBoundsException`.
 
 ## removing
 
@@ -162,7 +162,7 @@ After 2 was removed, the loop noticed that the list had changed and threw a `Con
 <details>
 <summary>What a good answer covers</summary>
 
-- Removing an item moves all of the later ones forward by one place, and the loop loses its position.
+- Removing an item moves all of the later ones forward by one place, and the loop loses its place.
 - An enhanced for loop usually throws a `ConcurrentModificationException`, but that isn't guaranteed.
 - A loop with a counter reports nothing, and skips the item after the one that you removed.
 - Use `removeIf`, or collect the items to keep in a new list.

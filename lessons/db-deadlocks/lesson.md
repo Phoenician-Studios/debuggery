@@ -1,6 +1,6 @@
 > A **deadlock** is a situation in which two or more transactions each hold a lock that another one needs, so none of them can go on.
 
-You don't have to write any locks yourself to get one. A transaction keeps every row that it has changed locked until it ends, so any two features that update the same rows can run into each other. It usually starts when traffic grows, with an error in the log that nobody can repeat.
+You don't have to write any locks yourself to get one. A transaction keeps every row that it has changed locked until it ends, so any two features that update the same rows can run into each other. It often starts when traffic grows, with an error in the log that nobody can reproduce.
 
 Two transactions are enough, if they want the same two rows in opposite order:
 

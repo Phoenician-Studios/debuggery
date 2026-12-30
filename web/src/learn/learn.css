@@ -172,6 +172,10 @@
   color: var(--ink-soft);
 }
 
+.learn .path-list {
+  margin: 1.5rem 0 2.5rem;
+}
+
 .categories {
   display: grid;
   gap: 1rem;
@@ -190,6 +194,11 @@
   [data-category='dsa'] {
     grid-row: span 2;
   }
+
+  /* The last one would be alone in its row. */
+  [data-category='ai-engineering'] {
+    grid-column: 1 / -1;
+  }
 }
 
 /* What the site is about across the top, then the two that hold the most, then the smaller ones. */
@@ -199,7 +208,7 @@
   }
 
   .category {
-    grid-column: span 3;
+    grid-column: span 4;
   }
 
   [data-category='debugging'] {
@@ -349,9 +358,15 @@
   }
 }
 
-/* The one that goes all the way across has room for its stages side by side. */
+/* One that goes all the way across has room for its stages side by side. */
 @media (min-width: 40rem) {
   .category[data-category='debugging'] .page-links li {
+    flex: 1 1 0;
+  }
+}
+
+@media (40rem <= width < 68rem) {
+  .category[data-category='ai-engineering'] .page-links li {
     flex: 1 1 0;
   }
 }

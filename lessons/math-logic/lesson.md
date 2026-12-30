@@ -108,6 +108,6 @@ for (const flags of [2, 3, 10]) {
 10 flags: 1024 cases
 ```
 
-That's a good reason not to describe one thing with several flags. A request with `isLoading`, `hasFailed` and `isDone` has eight combinations, and most of them make no sense, such as loading and done at the same time. A single `status` that is `'loading'`, `'failed'` or `'done'` has three, and the impossible ones can't occur.
+That's a good reason not to describe one thing with several flags. A request with `isLoading`, `hasFailed` and `isDone` has eight combinations, and several of them make no sense, such as loading and done at the same time. A single `status` that is `'loading'`, `'failed'` or `'done'` has three, and the impossible ones can't occur.
 
 **Try it:** in the first example, change the rule to "has a title or an author". What's the opposite now?

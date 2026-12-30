@@ -1,5 +1,5 @@
 Next to Ashford: Brook Clay
-Brook to Clay: false
-Clay to Ashford: true
+Road between Brook and Clay: false
+Road between Clay and Ashford: true
 Next to Elm: nothing
 Entries stored: 6

@@ -35,7 +35,7 @@
     },
     {
       "id": "fetch-mode-join",
-      "summary": "Tell Hibernate to fetch the lines with a SQL join.",
+      "summary": "Tell Hibernate to fetch the lines with an SQL join.",
       "snippet": "@Fetch(FetchMode.JOIN)\n@OneToMany(mappedBy = \"order\", cascade = CascadeType.ALL)\nprivate List<OrderLine> lines = new ArrayList<>();",
       "correct": false
     },

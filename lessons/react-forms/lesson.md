@@ -2,7 +2,7 @@
 
 Sending a form takes a moment, and that moment is where forms go wrong. People click twice, the server turns the values down, or the connection drops, and whatever they typed is gone. A good form says what's happening, sends one request, and keeps the text when there's a problem.
 
-The browser already remembers what's typed, so most forms don't need state for every field. What you do need is the result of the last submission and whether another one is in progress, and `useActionState` keeps track of both.
+The browser already remembers what's typed, so many forms don't need state for every field. What you do need is the result of the last submission and whether another one is in progress, and `useActionState` keeps track of both.
 
 In a chat app, a team chooses a name for its workspace, and every name can be used once. The action gets the previous state and the form, and returns the next state. `reserveName` asks the server for the name and returns `false` when it's taken:
 
@@ -99,7 +99,7 @@ Checks in the browser, such as `required`, save people a trip to the server. The
 
 ## Controlled and uncontrolled inputs
 
-In the example, the browser keeps the value of the field, and the code reads it when the form is sent. That's an **uncontrolled** input.
+In the example, the browser keeps the value of the field, and the code reads it when the form is submitted. That's an **uncontrolled** input.
 
 In a **controlled** input, the value comes from state, and `onChange` updates it with every key:
 

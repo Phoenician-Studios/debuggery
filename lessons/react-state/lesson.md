@@ -2,7 +2,7 @@
 
 An ordinary variable can't do this. React calls the component's function again for every render, so a variable inside it starts from the beginning each time, and React wouldn't know that it had changed.
 
-What makes state hard is that setting it doesn't change anything in the code that's running. Each render works with the values it was given, like a snapshot, and the new value only exists in the next one. Most surprises with state come from code that reads an old snapshot.
+What makes state hard is that setting it doesn't change anything in the code that's running. Each render works with the values it was given, like a snapshot, and the new value only exists in the next one. Many surprises with state come from code that reads an old snapshot.
 
 This button counts the likes of a photo and logs what it sees along the way:
 
@@ -165,7 +165,7 @@ Click "Add Harbor"
   Page: (no change)
 ```
 
-Harbor is in the array, but the page doesn't show it. It would appear as soon as something else makes `Route` render, which is why a bug like this seems to come and go. The spread syntax makes a new array, and so do `map` and `filter`:
+Harbor is in the array, but the page doesn't show it. It would appear as soon as something else makes `Route` render, which is why a bug like this seems to come and go. Spread syntax makes a new array, and so do `map` and `filter`:
 
 ```diff Route.tsx
 -    stops.push('Harbor');

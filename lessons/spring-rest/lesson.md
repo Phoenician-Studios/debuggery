@@ -136,7 +136,7 @@ The last request searches for trails of up to 5 km and finds none. Its response 
 
 ## Choose the status code
 
-Clients use the status code to decide what to do next, so an error that arrives with status 200 is easily treated as a success. These are the codes that you'll need most:
+Clients use the status code to decide what to do next, so an error that arrives with status 200 is easily treated as a success. These are codes that you'll often need:
 
 | Code | Name                  | Meaning                                                |
 | ---- | --------------------- | ------------------------------------------------------ |

@@ -21,7 +21,7 @@ Hit rate 95%: 6.9 ms
 Hit rate 99%: 3.0 ms
 ```
 
-The step from 90% to 95% takes the average from 11.8 ms to 6.9 ms. It halves the misses, and the misses account for nearly all of the time. So look at a hit rate from the other side: 95% to 99% sounds like a small improvement, and it removes four out of five misses.
+The step from 90% to 95% takes the average from 11.8 ms to 6.9 ms. It halves the misses, and the misses account for most of the time. So look at a hit rate from the other side: 95% to 99% sounds like a small improvement, and it removes four out of five misses.
 
 ## How many attempts it takes
 

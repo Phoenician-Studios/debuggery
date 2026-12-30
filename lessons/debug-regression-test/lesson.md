@@ -92,7 +92,7 @@ Answer out loud before you open the points: **tell me about a difficult bug that
 - Say how you reproduced it, or what you did when you couldn't.
 - Go through your hypotheses: what each one predicted, and how you ruled it out. This is the part that shows how you reason.
 - Name the cause and the fix, and how you confirmed that it was the cause.
-- End with what changed afterwards, such as a test, an alert or a check in code review.
+- End with what changed afterward, such as a test, an alert or a check in code review.
 - Be clear about what you did yourself, and keep it to two or three minutes.
 
 </details>

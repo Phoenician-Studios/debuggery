@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { CodeSnippet } from '../bug-hunt/CodeSnippet.tsx';
+import { CodeSnippet } from '../code/CodeSnippet.tsx';
 import type { ColoredLine } from '../code/coloredLine.ts';
 
 export interface Choice {

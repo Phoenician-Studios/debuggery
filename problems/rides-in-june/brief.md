@@ -1,4 +1,4 @@
-A city rents out bikes, and wants to know which stations are hardly used. Write a query that returns the name of every station and the number of rides that started there in June 2026.
+A city rents out bikes and wants to know which stations are hardly used. Write a query that returns the name of every station and the number of rides that started there in June 2026.
 
 ```sql
 create table station (

@@ -1,4 +1,3 @@
-import type { ClearableStore } from '../bug-hunt/progress.ts';
 import { readPlayerProgress } from '../player-progress/playerProgress.ts';
 import {
   bugHunt,
@@ -10,6 +9,7 @@ import {
   type Section,
 } from '../progress/sections.ts';
 import { countOf, sharesOf, type Count, type Share } from '../progress/shares.ts';
+import type { ClearableStore } from '../storage/store.ts';
 
 export interface FinishedKind extends Count, Pick<Section, 'title' | 'href' | 'plural' | 'icon'> {
   /** What a finished one is called, as in "2 of 9 solved". */

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
 import { LoadBoundary } from '../practice/LoadBoundary.tsx';
+import { inMemoryStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { ProblemPage } from './ProblemPage.tsx';
 

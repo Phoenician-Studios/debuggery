@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
+import { findLesson } from '../catalog/lessons.ts';
+import { reviews } from '../catalog/reviews.ts';
 import { difficulties } from '../difficulty/difficulty.ts';
-import { findLesson } from '../lessons/catalog.ts';
-import { reviews } from './catalog.ts';
 import { loadReview } from './loadReview.ts';
 
 it('lists the easiest reviews first', () => {

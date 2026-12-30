@@ -1,5 +1,5 @@
 import { useEffect, useId, useState, type Ref } from 'react';
-import { SignalGlyph } from '../incidents/SignalGlyph.tsx';
+import { SignalGlyph } from './SignalGlyph.tsx';
 import { StarGlyph } from './StarGlyph.tsx';
 
 interface MapControlsProps {

@@ -1,7 +1,7 @@
 import type { Pattern } from './pattern.ts';
 
 interface PatternNoteProps {
-  /** What kind of name it is, such as "Kind of bug". */
+  /** What the name is shown as: "Pattern" after a Problem, "Term to know" after a Level. */
   label: string;
   pattern: Pattern;
 }

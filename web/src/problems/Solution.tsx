@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { LanguageSwitch } from '../languages/LanguageSwitch.tsx';
+import { LanguageSwitch } from '../language-switch/LanguageSwitch.tsx';
 import { useSavedLanguage } from '../languages/useSavedLanguage.ts';
 import { PatternNote } from '../patterns/PatternNote.tsx';
 import { Prose } from '../practice/Prose.tsx';
+import type { KeyValueStore } from '../storage/store.ts';
 import { useControlStyle } from '../useIsTakenOver.ts';
 import { splitApproach } from './lastQuestion.ts';
 import { LastQuestionText } from './LastQuestionText.tsx';

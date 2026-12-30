@@ -1,4 +1,4 @@
-import type { FixTest } from '../../web/src/incidents/recording.ts';
+import type { FixTest } from '../../web/src/catalog/incidentRecording.ts';
 import { exec, type ExecResult } from '../levels/runners/exec.ts';
 import { runMavenTests } from '../levels/runners/maven.ts';
 import { nodeTestResults, reportingEnv } from './nodeTestResults.ts';

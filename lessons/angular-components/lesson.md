@@ -4,7 +4,7 @@ Inputs and outputs are the only things that a parent and a child have to know ab
 
 What takes some practice is deciding who owns a value. A child may read an input, but it can't change it. When something should change, the child asks, and the parent decides.
 
-A recipe site lets its readers choose for how many people they cook. The picker has the buttons, and the recipe works out the amount of flour:
+A recipe site lets its readers choose for how many people they cook. The picker has the buttons, and the recipe calculates the amount of flour:
 
 ```ts servings-picker.ts
 import { Component, input, output } from '@angular/core';
@@ -124,7 +124,7 @@ Click "Luna is back"
   Page: All the dogs have been out
 ```
 
-`track` tells Angular which item is which when the list changes, like `key` in React. Use an id from the data. If you track `$index`, the position in the list, then removing the first row makes Angular reuse its elements for the next item, and whatever somebody typed into that row ends up next to the wrong one.
+`track` tells Angular which item is which when the list changes, like `key` in React. Use an id from the data. If you track `$index`, the item's index in the list, then removing the first row makes Angular reuse its elements for the next item, and whatever somebody typed into that row ends up next to the wrong one.
 
 `@empty` shows something when the list has no items. Without it, people see a blank space and wonder whether the page is broken.
 
@@ -137,3 +137,18 @@ A card or a dialog has a frame that's always the same, and content that's always
 - **Don't call a slow method in a template.** Angular runs it every time it checks the component. A `computed` keeps its result.
 - **Don't read an input in the constructor.** Angular sets the inputs after it has created the component, so a required one throws an error there. Read it in a `computed`, in an `effect` or in `ngOnInit`.
 - **Keep requests and business rules out of components.** They're easier to test and to share in a [service](/lessons/angular-services).
+
+## Explain it
+
+Answer out loud before you open the points: **how do a parent and a child component exchange data in Angular?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- The parent passes a value down through an input. The child can read it, but not change it.
+- The child sends an event up through an output, and the parent decides what happens.
+- In the parent's template, square brackets set an input, which is property binding. Parentheses listen to an output, which is event binding.
+- When a child exists to change a value, such as a date picker, `model()` is an input and an output in one. The parent uses two-way binding, `[(date)]`.
+- The child doesn't know where the value comes from, so you can use it on another page and test it alone.
+
+</details>

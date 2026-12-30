@@ -1,4 +1,4 @@
-Java has nothing built in for combinations, so you write the search yourself. The most common bug is to save the list without copying it. This method finds all pairs of three letters, first without a copy and then with one:
+Java has nothing built in for combinations, so you write the search yourself. A common bug is to save the list without copying it. This method finds all pairs of three letters, first without a copy and then with one:
 
 ```java
 void choose(int start, List<String> chosen, List<List<String>> answers, boolean copy) {
@@ -32,21 +32,21 @@ With a copy: [[a, b], [a, c], [b, c]]
 
 Without the copy, all three answers are the same list, and by the time you print it, every letter has been removed again.
 
-To undo a choice, use `removeLast`. In a list of numbers, `remove(x)` is easy to get wrong: with an `int` it removes the item at that position, and with an `Integer` the item that has that value.
+To undo a choice, use `removeLast`. In a list of numbers, `remove(x)` is easy to get wrong: with an `int` it removes the item at that index, and with an `Integer` the item that has that value.
 
 ```java
 void main() {
     var chosen = new ArrayList<>(List.of(5, 1, 9));
     chosen.remove(1);
-    IO.println("Without position 1: " + chosen);
+    IO.println("Without index 1: " + chosen);
     chosen.remove(Integer.valueOf(9));
     IO.println("Without the value 9: " + chosen);
 }
 ```
 
 ```output
-Without position 1: [5, 9]
+Without index 1: [5, 9]
 Without the value 9: [5]
 ```
 
-When you build words, use a single `StringBuilder` instead of the list. `setLength(length - 1)` removes the last letter.
+When you build words, use a single `StringBuilder` instead of the list. `builder.setLength(builder.length() - 1)` removes the last letter.

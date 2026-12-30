@@ -6,23 +6,23 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { currentAddress } from './addresses/currentAddress.ts';
 import { App } from './App.tsx';
-import { persistBestScores, practicedScore } from './bug-hunt/progress.ts';
+import { persistBestScores, practicedScore } from './best-scores/bestScores.ts';
 import { loadSession, saveSession } from './blueprints/lab/savedSession.ts';
 import type { Session } from './blueprints/lab/session.ts';
 import { firstDesign, type Design } from './blueprints/ticket-sale/design.ts';
 import type { Estimate } from './blueprints/ticket-sale/estimate.ts';
 import { ticketSaleFormat } from './blueprints/ticket-sale/sessionFormat.ts';
-import { levels } from './bug-hunt/catalog.ts';
+import { levels } from './catalog/levels.ts';
 import { languageKey } from './languages/savedLanguage.ts';
 import { saveCaseFile } from './incidents/caseFile.ts';
 import type { InvestigationAction } from './incidents/investigation.ts';
 import { loadIncident } from './incidents/loadIncident.ts';
-import type { IncidentRecording } from './incidents/recording.ts';
+import type { IncidentRecording } from './catalog/incidentRecording.ts';
 import { saveChoice } from './interview-plan/choice.ts';
-import { lastViewKey } from './level-list/lastView.ts';
-import { loadRead, markRead } from './lessons/readLessons.ts';
+import { lastViewKey } from './view-switch/lastView.ts';
+import { loadRead, markRead } from './lesson-links/readLessons.ts';
 import { openBuiltPage } from './openBuiltPage.ts';
-import { saveDraft as saveCode, saveSolved } from './problems/notebook.ts';
+import { saveDraft as saveCode, saveSolved } from './problem-notebook/notebook.ts';
 import { newDraft, withComment, withDecision } from './reviews/draft.ts';
 import { loadReview } from './reviews/loadReview.ts';
 import { saveDraft } from './reviews/savedReviews.ts';
@@ -116,6 +116,16 @@ it.each([
   await arriveAt(address);
   expect(screen.queryByText('Loading an experiment…')).not.toBeInTheDocument();
   expect(await open(address)).toEqual([]);
+});
+
+it('opens a path with nothing done, and then where this player is', async () => {
+  markRead(window.localStorage, 'debug-reproduce', true);
+  await arriveAt('/paths/on-call');
+  expect(screen.getByRole('link', { name: /^Start with Reproducing a bug/ })).toBeInTheDocument();
+
+  expect(await open('/paths/on-call')).toEqual([]);
+  expect(screen.getByText(/^1 of 20 done/)).toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /^Continue with Logging/ })).toBeInTheDocument();
 });
 
 it.each([

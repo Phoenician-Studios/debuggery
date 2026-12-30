@@ -1,5 +1,5 @@
 import type { AdminTotals } from '../../../shared/adminTotals.ts';
-import { levels } from '../bug-hunt/catalog.ts';
+import { levels } from '../catalog/levels.ts';
 import { chartGalaxies } from '../galaxy/chart.ts';
 import { chartedGalaxies } from '../galaxy/galaxies.ts';
 import { SmoothnessTest } from '../galaxy/SmoothnessTest.tsx';

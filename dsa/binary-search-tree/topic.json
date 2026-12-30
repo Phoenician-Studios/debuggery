@@ -31,7 +31,7 @@
     {
       "operation": "Go through everything in order",
       "costs": ["O(n)", "O(n)"],
-      "why": "Left side, then the node, then the right side."
+      "why": "Left subtree, then the node, then the right subtree."
     }
   ]
 }

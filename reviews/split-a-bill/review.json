@@ -75,7 +75,7 @@
           "code": "return `$${(cents / 100).toFixed(2)}`;"
         }
       ],
-      "reply": "Dollars kept as a floating-point number are a good reason to stop, because most amounts with cents can't be stored exactly and the errors add up. Here all the counting is done in whole cents. This result is only rounded to two digits and shown, and nothing is calculated with it.",
+      "reply": "Dollars kept as a floating-point number are a good reason to stop, because most amounts with cents can't be stored exactly and the errors can add up. Here all the counting is done in whole cents. This result is only rounded to two digits and shown, and nothing is calculated with it.",
       "passingTest": "every amount is shown to the exact cent"
     }
   ]

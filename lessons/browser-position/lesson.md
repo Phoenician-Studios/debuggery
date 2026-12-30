@@ -44,11 +44,11 @@ Open the page
   Width of the dot: 12 pixels
 ```
 
-| Value            | On a line with others | Width by itself      | `width` and `height`                   |
-| ---------------- | --------------------- | -------------------- | -------------------------------------- |
-| **inline**       | Yes                   | Its content          | Ignored, except on images and the like |
-| **inline-block** | Yes                   | Its content          | Used                                   |
-| **block**        | No                    | All that's available | Used                                   |
+| Value            | On a line with others | Width by itself      | `width` and `height`                                |
+| ---------------- | --------------------- | -------------------- | --------------------------------------------------- |
+| **inline**       | Yes                   | Its content          | Ignored, except on replaced elements such as images |
+| **inline-block** | Yes                   | Its content          | Used                                                |
+| **block**        | No                    | All that's available | Used                                                |
 
 To hide an element, you have three properties to choose from, and they differ in who can still reach it. `display: none` takes it out of the layout and hides it from screen readers as well. `visibility: hidden` also hides it from everyone, but keeps its space empty. `opacity: 0` only makes it invisible: people can still click it, move the focus to it, and hear it read aloud.
 
@@ -56,14 +56,14 @@ To hide an element, you have three properties to choose from, and they differ in
 
 Every element starts as `static`, which means that it's where the layout puts it. The other values use `top`, `right`, `bottom` and `left`, and each measures them from something else:
 
-| Value        | Measured from                                                                  | Keeps its space |
-| ------------ | ------------------------------------------------------------------------------ | --------------- |
-| **relative** | Its own normal place                                                           | Yes             |
-| **absolute** | The closest parent that is positioned, or else the first screenful of the page | No              |
-| **fixed**    | The window, so it stays there when you scroll                                  | No              |
-| **sticky**   | The edge of the closest parent that scrolls, once it gets there                | Yes             |
+| Value        | Measured from                                                                    | Keeps its space |
+| ------------ | -------------------------------------------------------------------------------- | --------------- |
+| **relative** | Its own normal place                                                             | Yes             |
+| **absolute** | The closest ancestor that is positioned, or else the first screenful of the page | No              |
+| **fixed**    | The window, so it stays there when you scroll                                    | No              |
+| **sticky**   | The edge of the closest ancestor that scrolls, once it gets there                | Yes             |
 
-**Positioned** means any value except `static`. The park shows each animal on a card, and a new one gets a badge in the corner of its card:
+**Positioned** means any value except `static`, and an **ancestor** is the element's parent, that parent's parent, and so on. The park shows each animal on a card, and a new one gets a badge in the corner of its card:
 
 ```html animals.html
 <article class="card">
@@ -100,7 +100,7 @@ Open the page
   Badge: 0 pixels from the left, 0 pixels from the top
 ```
 
-The badge is in the corner of the page, because no parent of it is positioned. What an element is measured from is called its **containing block**, and `position: relative` makes the card the one for its badge:
+The badge is in the corner of the page, because none of its ancestors is positioned. What an element is measured from is called its **containing block**, and `position: relative` makes the card the one for its badge:
 
 ```diff animals.css
  .card {
@@ -121,8 +121,8 @@ If an `absolute` element has none of the four distances, it stays where it would
 
 Two more things can change what a position is measured from, and both tend to appear long after the CSS was written:
 
-- A parent with a `transform` or a `filter` becomes the containing block of the `absolute` and `fixed` elements inside it. A fixed header in such a parent scrolls away with the page.
-- `sticky` only works inside the closest parent that scrolls, and any parent with `overflow: hidden` counts as one. If you only want to cut off what sticks out, `overflow: clip` does that without this effect. A sticky element also never leaves its own parent, so it scrolls away when the parent ends.
+- An ancestor with a `transform` or a `filter` becomes the containing block of the `absolute` and `fixed` elements inside it. A fixed header inside such an element scrolls away with the page.
+- `sticky` only works inside the closest ancestor that scrolls, and any ancestor with `overflow: hidden` counts as one. If you only want to cut off what sticks out, `overflow: clip` does that without this effect. A sticky element also never leaves its own parent, so it scrolls away when the parent ends.
 
 ## Centering
 
@@ -164,7 +164,7 @@ Open the page in a window 600 pixels wide
   Message: 200 pixels from the left, 150 pixels from the top
 ```
 
-There are 200 pixels on both sides of the message, and 150 above and below it. In a flexbox, `justify-content` works along the direction of the items, and `align-items` works across it. With `flex-direction: column`, the two change places on the screen, which is why centering sometimes seems to work in the wrong direction.
+There are 200 pixels on both sides of the message, and 150 above and below it. In a flex container, `justify-content` works along the direction of the items, which is called the **main axis**, and `align-items` works across it, on the **cross axis**. With `flex-direction: column`, the two change places on the screen, which is why centering sometimes seems to work in the wrong direction.
 
 A grid needs one property for both directions:
 
@@ -197,8 +197,8 @@ Answer out loud before you open the points: **what are the values of `position`,
 
 - `static` is the default: the element is where the layout puts it, and `top` or `left` do nothing.
 - `relative` moves it from its normal place, and its space stays reserved. It's also what a child with `absolute` is measured from.
-- `absolute` leaves the layout, and is measured from the closest positioned parent, its containing block.
-- `fixed` is measured from the window, unless a parent has a `transform` or a `filter`.
-- `sticky` scrolls normally until it's at its distance from the edge of the parent that scrolls. It stays there while its own parent is visible.
+- `absolute` leaves the layout, and is measured from the closest positioned ancestor, its containing block.
+- `fixed` is measured from the window, unless an ancestor has a `transform` or a `filter`.
+- `sticky` scrolls normally until it's at its distance from the edge of the ancestor that scrolls. It stays there while its own parent is visible.
 
 </details>

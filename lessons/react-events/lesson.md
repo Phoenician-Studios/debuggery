@@ -1,4 +1,4 @@
-> An **event handler** is a function that you pass to an element, such as `onClick={save}`, and that React calls when the event happens. **Conditional rendering** means that a component returns different elements depending on its data.
+> An **event handler** is a function that you pass to an element, such as `onClick={save}`, and that React calls when the event happens. **Conditional rendering** is the technique in which a component returns different elements depending on its data.
 
 The two belong together. A handler rarely changes the page itself. It changes the component's state, and when React calls the component again, the component returns something else.
 
@@ -79,7 +79,7 @@ Click "Español"
 
 React calls the arrow function on each click, and only then does it call `onPick`, with the language of that button.
 
-React also passes an event object to every handler. `event.preventDefault()` stops what the browser would do by itself, such as loading a new page when a form is sent. `event.stopPropagation()` keeps the event from reaching the handlers of the elements around it.
+React also passes an event object to every handler. `event.preventDefault()` stops what the browser would do by itself, such as loading a new page when a form is submitted. `event.stopPropagation()` keeps the event from reaching the handlers of the elements around it.
 
 ## Three ways to choose
 

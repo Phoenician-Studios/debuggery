@@ -2,7 +2,7 @@
 
 A [transaction](/lessons/db-transactions) groups several steps, so that they all happen or none do. It starts with `begin`. `commit` makes its changes final and shows them to everyone, and `rollback` throws them away. While it's running, other transactions are running too, and they may change the very rows that it's reading.
 
-Full isolation would mean that each transaction behaves as if it ran alone. That costs speed, so databases let you choose how much of it you need. Most applications never change the default, and many developers don't know what it lets through. That matters as soon as a decision depends on data that somebody else can change.
+Full isolation would mean that each transaction behaves as if it ran alone. That costs speed, so databases let you choose how much of it you need. Many applications never change the default, and many developers don't know what it lets through. That matters as soon as a decision depends on data that somebody else can change.
 
 The levels are defined by what can go wrong:
 
@@ -143,7 +143,7 @@ Ben:
 
 Now nobody is on duty. Each of them changed a different row, so neither update was refused. This is a serialization anomaly known as **write skew**: two transactions read the same data, and each writes something that makes the other's decision wrong.
 
-`serializable` prevents it. It guarantees a result that you could also have got by running the transactions one after the other. PostgreSQL does that without any extra waiting. (Two updates of the same row still wait for each other, as they do at every level.) It watches what the transactions read and write, and stops one of them when the result could go wrong.
+`serializable` prevents it. It guarantees a result that you could also have gotten by running the transactions one after the other. PostgreSQL does that without any extra waiting. (Two updates of the same row still wait for each other, as they do at every level.) It watches what the transactions read and write, and stops one of them when the result could go wrong.
 
 ```sql
 create table lifeguard (name text primary key, on_duty boolean);
@@ -192,7 +192,7 @@ Ben's transaction failed. When it runs again, it sees that he's the only one lef
 
 A higher level takes work in your code. With PostgreSQL's `repeatable read` and `serializable`, you have to be ready to run a transaction again when it's refused. With `read committed`, you have to prevent [lost updates](/lessons/db-lost-updates) yourself.
 
-Most applications stay on the default, and protect the few places that matter with a constraint, a single `update` or `for update`. Use `serializable` when a rule covers several rows and you can't write it as a constraint, as with the lifeguards.
+Many applications stay on the default, and protect the few places that matter with a constraint, a single `update` or `for update`. Use `serializable` when a rule covers several rows and you can't write it as a constraint, as with the lifeguards.
 
 Before you rely on a level, look up how your database implements it, because the names are standard and the behavior isn't. MySQL, for example, starts at its own version of `repeatable read`. It doesn't refuse an update to a row that has changed since the snapshot, so a lost update can get through.
 

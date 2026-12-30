@@ -1,4 +1,4 @@
-import type { ComparedTable, Comparison } from '../project.ts';
+import type { ComparedTable, TableComparison } from '../project.ts';
 import { readTable, type ResultTable } from './resultTable.ts';
 import { asKey, markDifferences, type Marks, type Row } from './rowMarks.ts';
 
@@ -8,7 +8,7 @@ const maxRows = 20;
 interface WrongResult {
   /** What the marks in the tables can't say. */
   message?: string;
-  comparison: Comparison;
+  comparison: TableComparison;
 }
 
 /** Says what's wrong with the result of a query, or nothing when it's the expected one. */
@@ -18,7 +18,7 @@ export function wrongResult(expected: string, received: ResultTable): WrongResul
   if (wanted.columns.length !== returned) {
     return {
       message: `Your query returns ${returned} ${returned === 1 ? 'column' : 'columns'}. The test expects ${wanted.columns.length}.`,
-      comparison: { expected: withMarks(wanted), received: withMarks(received) },
+      comparison: { kind: 'tables', expected: withMarks(wanted), received: withMarks(received) },
     };
   }
 
@@ -29,13 +29,14 @@ export function wrongResult(expected: string, received: ResultTable): WrongResul
   if (isSame(wantedRows.map(asKey).toSorted(), receivedRows.map(asKey).toSorted())) {
     return {
       message: 'These are the right rows, in the wrong order.',
-      comparison: { expected: withMarks(wanted), received: withMarks(received) },
+      comparison: { kind: 'tables', expected: withMarks(wanted), received: withMarks(received) },
     };
   }
 
   const marks = markDifferences(wantedRows, receivedRows, maxRows);
   return {
     comparison: {
+      kind: 'tables',
       expected: withMarks(wanted, marks.wanted),
       received: withMarks(received, marks.received),
     },

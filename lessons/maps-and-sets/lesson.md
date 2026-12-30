@@ -23,7 +23,7 @@ Map(2) { 'home' => 2, 'blog' => 1 }
 
 Adding "home" a second time changed nothing, because a Set holds each value once. In the loop, `visits.get(page)` is `undefined` for a page that isn't there yet, and `?? 0` turns that into a starting count. You'll write that line often.
 
-A Map and a Set both remember the order in which things were added, so a loop over one gives you the first item first.
+A Map and a Set both keep their **insertion order**, so a loop over one gives you the entries in the order in which they were added.
 
 ## Why not use an object?
 
@@ -44,7 +44,7 @@ undefined function
 undefined
 ```
 
-Second, an object turns every key into a string, so `1` and `'1'` are the same key. A Map keeps them apart, and it also accepts an object as a key:
+Second, an object converts every key except a symbol to a string, so `1` and `'1'` are the same key. A Map keeps them apart, and it also accepts an object as a key:
 
 ```ts
 const seats = new Map<number | string, string>();
@@ -77,7 +77,7 @@ false
 true
 ```
 
-When you need to look something up by its contents, build a string from the parts that matter, and use that as the key. Choose a separator that can't appear in the parts themselves, so that two different cells never give the same text.
+When you need to look something up by its contents, build a string from the parts that matter, and use that as the key. Choose a separator that can't appear in the parts themselves, so that two different cells never give the same string.
 
 ## Explain it
 
@@ -89,7 +89,7 @@ Answer out loud before you open the points: **when do you use a `Map`, and when 
 - A `Map` for a collection whose keys come from data. It takes any type as a key and knows its `size`.
 - An object for a fixed set of known properties, such as a user with a name and an email.
 - An object inherits from `Object.prototype`, so names such as `constructor` seem to be there already.
-- An object turns its keys into strings, so `1` and `'1'` are the same.
+- An object converts its keys to strings, apart from symbols, so `1` and `'1'` are the same.
 - A `Map` compares objects by identity. Two that look the same are two keys.
 
 </details>

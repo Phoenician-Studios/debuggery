@@ -1,0 +1,29 @@
+{
+  "id": "db-orms",
+  "track": "databases",
+  "order": 21,
+  "stage": "sql-from-your-code",
+  "inEveryLanguage": true,
+  "buildsOn": ["db-from-code", "db-transactions-from-code"],
+  "title": "ORMs and the SQL they send",
+  "summary": "What Hibernate, SQLAlchemy and Drizzle write for you, how to see it, and when to write it yourself.",
+  "terms": [
+    "ORM",
+    "object-relational mapping",
+    "object-relational mapper",
+    "Hibernate",
+    "JPA",
+    "SQLAlchemy",
+    "Drizzle",
+    "Prisma",
+    "unit of work",
+    "dirty checking",
+    "lazy loading",
+    "eager loading",
+    "N+1 query problem",
+    "native query",
+    "show_sql"
+  ],
+  "minutes": 11,
+  "concepts": ["queries", "persistence"]
+}

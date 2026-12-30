@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 
 const nextLab = { label: 'Next lab: Short links', href: '/labs/short-links' };

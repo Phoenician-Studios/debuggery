@@ -68,6 +68,55 @@ describe('examplesInLanguage', () => {
     expect(examples('python').map(({ code }) => code)).toEqual(['c', 'f']);
   });
 
+  it('takes the output of its own language, when each version has one', () => {
+    const markdown = [
+      '```ts\na;\n```',
+      '```output\n1\n```',
+      '```java\nb;\n```',
+      '```output\n2\n```',
+      '```python\nc\n```',
+      '```output\n3\n```',
+    ].join('\n\n');
+    const inEvery = { codeBlock: 'ts', language: 'typescript', inEveryLanguage: true } as const;
+    expect(examplesInLanguage(markdown, 'orm', inEvery, 'java')).toEqual([
+      { name: 'orm-1', code: 'b;', output: '2' },
+    ]);
+  });
+
+  describe('in a lesson about SQL', () => {
+    const sql = { codeBlock: 'sql', language: 'sql', inEveryLanguage: true } as const;
+    const query = (code: string) => `\`\`\`sql\n${code}\n\`\`\`\n\n\`\`\`output\nINSERT 1\n\`\`\``;
+    const versions = [
+      '```ts\na;\n```',
+      '```java\nb;\n```',
+      '```python\nc\n```',
+      '```output\n1\n```',
+    ].join('\n\n');
+
+    it('gives each version the tables of the last SQL before it', () => {
+      const markdown = [
+        query('one;'),
+        versions,
+        query('two;'),
+        query('three;'),
+        versions,
+        versions,
+      ];
+      const examples = examplesInLanguage(markdown.join('\n\n'), 'db-code', sql, 'python');
+      expect(examples).toEqual([
+        { name: 'db-code-1', code: 'c', output: '1', tables: 'one;' },
+        { name: 'db-code-2', code: 'c', output: '1', tables: 'three;' },
+        { name: 'db-code-3', code: 'c', output: '1', tables: 'three;' },
+      ]);
+    });
+
+    it('refuses a version without any SQL before it', () => {
+      expect(() => examplesInLanguage(versions, 'db-code', sql, 'python')).toThrow(
+        'db-code-1 needs an example in SQL before it, to fill its database',
+      );
+    });
+  });
+
   it('is empty for a lesson about one language', () => {
     const markdown = '```tsx\n1;\n```\n\n```output\n1\n```';
     expect(examplesInLanguage(markdown, 'keys', react, 'java')).toEqual([]);

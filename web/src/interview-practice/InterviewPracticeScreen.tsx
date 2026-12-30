@@ -1,8 +1,8 @@
 import { interviewHref, interviewPlanHref, problemsHref, reviewsHref } from '../addresses/hrefs.ts';
+import { interviews } from '../catalog/interviews.ts';
+import type { QuestionSubject } from '../catalog/practiceQuestion.ts';
 import { choiceAsText, type PlanChoice } from '../interview-plan/choice.ts';
-import { interviews } from '../interviews/catalog.ts';
 import { usePageHeading } from '../practice/usePageHeading.ts';
-import type { QuestionSubject } from './question.ts';
 import { SubjectChoice } from './SubjectChoice.tsx';
 
 interface InterviewPracticeScreenProps {

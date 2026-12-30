@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { ColoredLine } from '../code/coloredLine.ts';
 import { CodeViewer } from '../code/CodeViewer.tsx';
-import { colorCode } from '../editor/colorCode.ts';
+import { colorCode } from '../code/colorCode.ts';
 import { findLanguage, type LanguageId } from '../languages/languages.ts';
 import { Prose } from '../practice/Prose.tsx';
 import { ProseHtml } from '../practice/ProseHtml.tsx';

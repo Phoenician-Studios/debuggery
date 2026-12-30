@@ -4,7 +4,7 @@ When a setting is part of the code, changing it means building and releasing the
 
 ## Where a setting comes from
 
-Spring Boot reads settings from several sources. If two of them contain the same setting, the more specific one wins. These are the sources you'll meet most, from weakest to strongest:
+Spring Boot reads settings from several sources. If two of them contain the same setting, the one with the higher **precedence** wins. These are four common sources, from the lowest precedence to the highest:
 
 1. `application.properties` or `application.yaml` inside the application
 2. the file for the active profile, such as `application-prod.yaml`

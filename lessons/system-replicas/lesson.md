@@ -1,4 +1,4 @@
-> **Replication** means keeping copies of a database on several servers. In the usual setup, one server takes all the writes. It's called the **primary**, and it passes them on to the others, which are called **replicas**.
+> **Replication** is the process of keeping copies of a database on several servers. In a common setup, one server takes all the writes. It's called the **primary**, and it passes them on to the others, which are called **replicas**.
 
 Replicas solve two problems. They answer reads, so the primary has less to do, and one of them can take over when the primary fails. Both have a catch that comes from the same fact: a change takes a moment to reach the copies. During that moment, a reader can see old data, and a crash can lose new data.
 
@@ -29,11 +29,11 @@ On the replica: Road trip
 On the replica, a moment later: Summer 2026
 ```
 
-The delay is called **replication lag**. It's usually a few milliseconds, so you won't notice it on your laptop. While the database is busy with a large import, it can grow to minutes.
+The delay is called **replication lag**. It's typically less than a second, so you can use the site for a long time without noticing it. While the database is busy with a large import, it can grow to minutes.
 
 ## Seeing your own changes
 
-Most people can't tell that the name of a playlist is a second old. The person who has just changed it can. So the promise to keep is that people always see their own changes, which is called **read-your-writes consistency**.
+Other people can't tell that the name of a playlist is a second old. The person who has just changed it can. So the promise to keep is that people always see their own changes, which is called **read-your-writes consistency**.
 
 One way is to remember how many changes the primary had when somebody last saved something. A replica that has at least as many is safe for that person. If it doesn't, ask the primary:
 
@@ -92,7 +92,7 @@ Lost: [ 'order 4', 'order 5' ]
 
 Two customers have a confirmation for an order that doesn't exist. This can happen with **asynchronous replication**, where the primary confirms a change before the replicas have it.
 
-With **synchronous replication**, the primary waits until a replica has the change, and confirms it only then. Every write then takes as long as the way to the replica and back. If that replica is down, nothing can be saved. A common compromise is to run several replicas and wait for any one of them. One of them can then be down or slow without stopping anything, and there's always a second copy.
+With **synchronous replication**, the primary waits until a replica has the change, and confirms it only then. Every write then has to wait for the round trip to the replica. If that replica is down, nothing can be saved. A common compromise is to run several replicas and wait for any one of them. One of them can then be down or slow without stopping anything, and there's always a second copy.
 
 ## Trade-offs
 

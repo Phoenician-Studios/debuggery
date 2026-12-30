@@ -1,4 +1,4 @@
-> A **remainder** is what's left over when you divide one whole number by another. Most languages calculate it with the `%` operator, which is often called **modulo**.
+> A **remainder** is the amount that's left over when you divide one integer by another. Many languages calculate it with the `%` operator, which is often called **modulo**.
 
 Remainders turn up wherever something repeats or gets divided into groups: the seconds of a time, the next slide in a slideshow, the server that keeps a customer's data. The calculation itself is simple. The bugs come from negative numbers, and from what happens when the number you divide by changes.
 
@@ -25,43 +25,43 @@ Length: 1:02:05
 
 ## Wrapping around
 
-A remainder is always smaller than the number you divided by. For any `n` that isn't negative, `n % 3` can only be 0, 1 or 2, and those are the positions in a list of three. A slideshow can therefore count upward forever and still get a valid position:
+A remainder is always smaller than the number you divided by. For any `n` that isn't negative, `n % 3` can only be 0, 1 or 2, and those are the indexes of a list of three. A slideshow can therefore count upward forever and still get a valid index:
 
 ```ts
 const slides = ['Beach', 'Forest', 'City'];
 
 for (let step = 0; step < 5; step += 1) {
-  const position = step % slides.length;
-  console.log(`Step ${step}: position ${position}, ${slides[position]}`);
+  const index = step % slides.length;
+  console.log(`Step ${step}: index ${index}, ${slides[index]}`);
 }
 ```
 
 ```output
-Step 0: position 0, Beach
-Step 1: position 1, Forest
-Step 2: position 2, City
-Step 3: position 0, Beach
-Step 4: position 1, Forest
+Step 0: index 0, Beach
+Step 1: index 1, Forest
+Step 2: index 2, City
+Step 3: index 0, Beach
+Step 4: index 1, Forest
 ```
 
 Clocks work the same way. Five hours after 22:00 is `(22 + 5) % 24`, which is 3.
 
 ## Negative numbers
 
-The slideshow also has a button that goes back. In JavaScript, the result of `%` takes the sign of the number on the left, so one step back from the first slide gives -1, and there's no slide at that position. Adding the length and taking the remainder again brings the result back into range:
+The slideshow also has a button that goes back. In JavaScript, the result of `%` takes the sign of the number on the left, so one step back from the first slide gives -1, and there's no slide at that index. Adding the length and taking the remainder again brings the result back into range:
 
 ```ts
 const slides = ['Beach', 'Forest', 'City'];
 const wrap = (index: number, length: number) => ((index % length) + length) % length;
 
 const previous = 0 - 1;
-console.log(`With %: position ${previous % slides.length}, ${slides[previous % slides.length]}`);
-console.log(`With wrap: position ${wrap(previous, 3)}, ${slides[wrap(previous, 3)]}`);
+console.log(`With %: index ${previous % slides.length}, ${slides[previous % slides.length]}`);
+console.log(`With wrap: index ${wrap(previous, 3)}, ${slides[wrap(previous, 3)]}`);
 ```
 
 ```output
-With %: position -1, undefined
-With wrap: position 2, City
+With %: index -1, undefined
+With wrap: index 2, City
 ```
 
 Languages differ here. Java's `%` behaves like JavaScript's, and `Math.floorMod` does the wrapping for you. In Python, `-1 % 3` is already 2. Check this whenever you move such code from one language to another.
@@ -89,6 +89,6 @@ On the first of three servers: 400
 On another server once there are four: 900
 ```
 
-Three out of four customers move, although the new server only needs a quarter of them. Their data has to be copied, or their cache starts empty. **Consistent hashing** is the usual solution, because adding a server then moves only the share that the new server takes on. [Splitting data](/lessons/system-splitting-data) explains how it works.
+Three out of four customers move, although the new server only needs a quarter of them. Their data has to be copied, or their cache starts empty. **Consistent hashing** is a common solution, because adding a server then moves only the share that the new server takes on. [Splitting data](/lessons/system-splitting-data) explains how it works.
 
 **Try it:** change the last example to go from 3 servers to 6. How many customers move, and why is it fewer?

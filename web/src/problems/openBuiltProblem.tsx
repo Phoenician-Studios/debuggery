@@ -1,6 +1,6 @@
 import { problemHref } from '../addresses/hrefs.ts';
-import type { BuiltPage } from '../builtPage.ts';
-import { findProblem } from './catalog.ts';
+import { findProblem } from '../catalog/problems.ts';
+import type { BuiltPage } from '../page-loading/builtPage.ts';
 import { loadProblem } from './loadProblem.ts';
 import ProblemSection from './ProblemSection.tsx';
 

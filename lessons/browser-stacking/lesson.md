@@ -1,6 +1,6 @@
 > A **stacking context** is a group of elements that the browser layers among themselves and then places on the page as one. A `z-index` is only compared with others in the same stacking context.
 
-When two elements overlap, `z-index` decides which one is in front. It works on elements with a `position` other than `static`, and on the items of a flexbox or grid. Without it, elements with a `position` cover those without one, and otherwise the element that comes later in the HTML is in front.
+When two elements overlap, `z-index` decides which one is in front. It works on elements with a `position` other than `static`, and on flex and grid items. Without it, elements with a `position` cover those without one, and otherwise the element that comes later in the HTML is in front.
 
 ## When 9999 isn't enough
 
@@ -77,7 +77,7 @@ Open the page
 
 ## What starts a stacking context
 
-An element with a `z-index` starts one if it also has a `position` other than `static`, or if it's an item of a flexbox or grid. Several other properties do it too:
+An element with a `z-index` starts one if it also has a `position` other than `static`, or if it's a flex or grid item. Several other properties do it too:
 
 - `position: fixed` and `position: sticky`
 - `opacity` below 1
@@ -86,17 +86,17 @@ An element with a `z-index` starts one if it also has a `position` other than `s
 - `will-change` for one of those properties
 - `isolation: isolate`, which exists for this purpose and has no other effect
 
-Most of these get added for an effect or an animation, by somebody who isn't thinking about layers. A card that moves up a little under the mouse gets a `transform`, for example, and a menu inside the card then opens behind the next one.
+These often get added for an effect or an animation, by somebody who isn't thinking about layers. A card that moves up a little under the mouse gets a `transform`, for example, and a menu inside the card then opens behind the next one.
 
 ## Getting an element to the front
 
-Start at the element that's hidden, go up through its parents, and look for the one that starts a stacking context. In Microsoft Edge, the developer tools have a **3D View** whose Z-index tab can show only the stacking contexts of a page. You then have three choices:
+Start at the element that's hidden, go up through its ancestors, which are its parent, that parent's parent and so on, and look for the one that starts a stacking context. In Microsoft Edge, the developer tools have a **3D View** whose Z-index tab can show only the stacking contexts of a page. You then have three choices:
 
-- **Raise that parent**, if all of it may be in front. That's what the header needed.
+- **Raise that ancestor**, if all of it may be in front. That's what the header needed.
 - **Move the element out of it**, for example to the end of `<body>`. In React, `createPortal` does that.
 - **Use the top layer.** The browser draws a `<dialog>` opened with `showModal()`, and an open element with the `popover` attribute, above the rest of the page, whatever `z-index` that has.
 
-An element that's cut off instead of covered has another cause, which is `overflow` on one of its parents. Raising a parent doesn't help there, but the other two choices do.
+An element that's cut off instead of covered has another cause, which is `overflow` on one of its ancestors. Raising an ancestor doesn't help there, but the other two choices do.
 
 In a component of your own, `isolation: isolate` on the outer element keeps the numbers inside it from competing with those of the page around it.
 
@@ -108,9 +108,9 @@ Answer out loud before you open the points: **why can an element with `z-index: 
 <summary>What a good answer covers</summary>
 
 - A `z-index` is only compared inside its own stacking context.
-- If a parent starts one that is further back, everything in it stays there, whatever its number.
+- If an ancestor starts one that is further back, everything in it stays there, whatever its number.
 - A `z-index` on a positioned element or on a flex or grid item starts one, and so do `opacity`, `transform`, `filter` and `position: fixed`.
-- The solution is to raise that parent, or to move the element out of it. A higher number on the element doesn't help.
+- The solution is to raise that ancestor, or to move the element out of it. A higher number on the element doesn't help.
 - A modal `<dialog>` and open popovers are in the top layer, above every `z-index`.
 
 </details>

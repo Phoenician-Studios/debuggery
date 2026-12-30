@@ -58,7 +58,7 @@ class ChainedMap<V> {
     }
 
     private List<Entry<V>> bucketFor(String key) {
-        // An int can be negative, and a slot number can't.
+        // An int can be negative, and the index of a slot can't.
         return buckets.get(Integer.remainderUnsigned(hash(key), buckets.size()));
     }
 

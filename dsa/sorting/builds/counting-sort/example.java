@@ -7,10 +7,10 @@ int[] countEach(int[] ratings, int highest) {
 int[] countingSort(int[] ratings, int highest) {
     var counts = countEach(ratings, highest);
     var sorted = new int[ratings.length];
-    int position = 0;
+    int filled = 0;
     for (int index = 0; index < highest; index++) {
-        Arrays.fill(sorted, position, position + counts[index], index + 1);
-        position += counts[index];
+        Arrays.fill(sorted, filled, filled + counts[index], index + 1);
+        filled += counts[index];
     }
     return sorted;
 }

@@ -1,5 +1,5 @@
-import type { BlueprintSummary } from '../blueprints/catalog.ts';
-import { findLesson } from '../lessons/catalog.ts';
+import type { BlueprintSummary } from '../catalog/blueprints.ts';
+import { findLesson } from '../catalog/lessons.ts';
 import { blueprintHref, lessonHref } from '../addresses/hrefs.ts';
 import type { PracticeLink } from './interview.ts';
 

@@ -5,7 +5,7 @@ import { App } from './App.tsx';
 import { learnHref, progressHref } from './addresses/hrefs.ts';
 import { SiteFooter } from './menu/SiteFooter.tsx';
 import { SiteHeader } from './menu/SiteHeader.tsx';
-import { useAccount } from './progress-sync/useAccount.ts';
+import { useAccount } from './account/useAccount.ts';
 import { expectNoAxeViolations } from './test/axe.ts';
 import { goTo } from './test/goTo.ts';
 
@@ -15,7 +15,7 @@ configure({ asyncUtilTimeout: 5_000 });
 // Real, until a test breaks one of them.
 vi.mock('./menu/SiteHeader.tsx', { spy: true });
 vi.mock('./menu/SiteFooter.tsx', { spy: true });
-vi.mock('./progress-sync/useAccount.ts', { spy: true });
+vi.mock('./account/useAccount.ts', { spy: true });
 
 const breaks = () => {
   throw new Error('Broken on purpose');

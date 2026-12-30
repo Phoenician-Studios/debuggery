@@ -1,4 +1,4 @@
-> A **rate limit** is a maximum number of requests that a caller may send in a period of time. Requests above it are refused, usually with the status 429 Too Many Requests.
+> A **rate limit** is a maximum number of requests that a caller may send in a period of time. An HTTP API refuses the requests above it with the status 429 Too Many Requests.
 
 One customer's script has a bug and asks your API for the same report hundreds of times a second. Nothing crashes, but the pages of all the other customers get slow, although they did nothing wrong. With a limit for each caller, the script is refused after its share, and nobody else notices. Refusing a request takes far less work than handling it.
 
@@ -6,7 +6,7 @@ The difficult parts are choosing how to count, and counting correctly once there
 
 ## The token bucket
 
-Most APIs use a **token bucket**. Imagine that every caller has a bucket that holds ten tokens and gets two new ones every second. Each request takes a token. When the bucket is empty, the request is refused. You don't need a timer to fill it, because you can calculate how many tokens have arrived since the last request:
+Many APIs use a **token bucket**. Imagine that every caller has a bucket that holds ten tokens and gets two new ones every second. Each request takes a token. When the bucket is empty, the request is refused. You don't need a timer to fill it, because you can calculate how many tokens have arrived since the last request:
 
 ```ts
 let now = 0; // seconds
@@ -52,7 +52,7 @@ A caller sends two bursts in this experiment. Move the second one closer to the 
 rate-limits
 ```
 
-A token bucket limits the average, and a single minute can go above it. A caller who empties the bucket still gets the tokens that arrive afterwards, so one minute can contain the size of the bucket plus a minute of refills. If that's too much for you, make the bucket smaller.
+A token bucket limits the average, and a single minute can go above it. A caller who empties the bucket still gets the tokens that arrive afterward, so one minute can contain the size of the bucket plus a minute of refills. If that's too much for you, make the bucket smaller.
 
 ## More than one server
 
@@ -101,6 +101,6 @@ So a server also needs a limit of its own, for the number of requests that it wo
 - **What happens when the shared count isn't available.** If you let everybody through, the site stays up without protection. If you refuse everybody, it's protected and down. For reports, let them through. For attempts to guess a password, don't.
 - **Whether all requests cost the same.** A search through ten years of data takes more work than looking up a name. Let expensive requests take several tokens.
 - **What you tell the caller.** Send a `Retry-After` header with the 429. A client that knows when to come back can wait, and one that doesn't keeps trying.
-- **When to switch it on.** Start by logging what the limit would have refused for a week. You may find a good customer among them.
+- **When to switch it on.** For the first week, only log what the limit would have refused. You may find a good customer among them.
 
 **Try it:** let the bucket hold 3 tokens, and refill it with 10 a second. Which callers would like that better, and which wouldn't?

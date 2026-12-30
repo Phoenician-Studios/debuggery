@@ -109,7 +109,7 @@ If that doesn't help, [microservices](/lessons/microservices) may be worth what 
 
 ## Trade-offs
 
-- **How much structure you need yet.** A few thousand lines and one team don't need enforced interfaces. Folders that follow the business are enough, and you can add the check when the second team arrives.
+- **How much structure you need for now.** A few thousand lines and one team don't need enforced interfaces. Folders that follow the business are enough, and you can add the check when the second team arrives.
 - **How sure you are of the boundaries.** In a monolith, you move a function to another module in one commit. Between two services, the same move changes two APIs and maybe two databases. You know the least about your boundaries at the beginning, so start a new product, or any application with a single team, as a monolith. Make it modular from the first boundary that you're sure of. Some architects advise against starting this way, because an application without boundaries rarely gets them later, and that's the reason not to put them off.
 - **One of everything.** All the modules share a language, a framework and a database, and an upgrade concerns every team.
 - **One failure for all.** Several copies help when a server breaks. They don't help against a bug that every copy has.

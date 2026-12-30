@@ -9,7 +9,7 @@ function fleece(): NewStyle {
     season: 'AW27',
     status: 'approved',
     bom: [{ materialId: 'MAT-POLAR-300', quantity: 1.5, unitCostCents: 1000 }],
-    colourways: [
+    colorways: [
       { code: 'MOSS', name: 'Moss', status: 'active', sizeRun: { S: 40, M: 80 } },
       { code: 'RUST', name: 'Rust', status: 'dropped', sizeRun: { S: 10 } },
       { code: 'INK', name: 'Ink', status: 'active', sizeRun: { M: 25 } },
@@ -36,7 +36,7 @@ test('the carried-over style is a new draft in the new season', () => {
   assert.deepEqual(copy.bom, original.bom);
 });
 
-test('it is added to the catalogue', () => {
+test('it is added to the catalog', () => {
   const { catalog, copy } = setUp();
   assert.equal(catalog.get(copy.id), copy);
   assert.deepEqual(
@@ -46,10 +46,10 @@ test('it is added to the catalogue', () => {
   assert.equal(catalog.recentlyAdded(1)[0]?.id, copy.id);
 });
 
-test('dropped colourways stay behind', () => {
+test('dropped colorways stay behind', () => {
   const { copy } = setUp();
   assert.deepEqual(
-    copy.colourways.map((colourway) => colourway.code),
+    copy.colorways.map((colorway) => colorway.code),
     ['MOSS', 'INK'],
   );
 });
@@ -57,9 +57,9 @@ test('dropped colourways stay behind', () => {
 test('editing the new style never changes the original', () => {
   const { original, snapshot, copy } = setUp();
   copy.name = 'Ridge Fleece II';
-  copy.colourways[0].sizeRun.S = 999;
-  copy.colourways[0].name = 'Forest';
-  copy.colourways.push({ code: 'SNOW', name: 'Snow', status: 'active', sizeRun: {} });
+  copy.colorways[0].sizeRun.S = 999;
+  copy.colorways[0].name = 'Forest';
+  copy.colorways.push({ code: 'SNOW', name: 'Snow', status: 'active', sizeRun: {} });
   copy.bom[0].unitCostCents = 1;
   copy.bom.push({ materialId: 'MAT-HOOD', quantity: 1, unitCostCents: 300 });
   assert.deepEqual(original, snapshot);

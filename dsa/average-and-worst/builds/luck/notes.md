@@ -1,4 +1,4 @@
-To find one of 100 lockers, this function looks at them one after the other. How many steps that takes depends on where the locker is:
+To find one of 100 lockers, this function looks at them one after the other, which is called a linear search. How many steps that takes depends on where the locker is:
 
 - **Best case:** it's the first one. That's O(1), and it's hardly ever worth mentioning.
 - **Worst case:** it's the last one, or it isn't there. That's O(n).

@@ -1,10 +1,10 @@
-> A **thread** is an independent path of execution inside a program, and all threads share the same objects. A **race condition** is a bug in which the result depends on which thread gets there first, because they use the same data without coordinating and at least one of them changes it.
+> A **thread** is an independent path of execution inside a program, and all threads share the same objects. A **race condition** is a bug in which the result depends on the order in which the threads' steps happen to run, because they use the same data without coordinating and at least one of them changes it.
 
 Even if you never start a thread yourself, your code probably runs on several. A web server handles many requests at the same time, and may run the same method on the same object for two of them at once. Code that's correct for one visitor can then lose an order when two arrive together.
 
 These bugs are hard to find, because they depend on timing. A test can pass a thousand times, and the code can still fail under real load. Since you can't rely on testing here, you need to recognize the code that's at risk.
 
-Every thread has a **stack** of its own, where its local variables live. Objects live on the **heap**, which all threads share. So a local variable is safe, and a field may not be.
+Every thread has a **stack** of its own, where its local variables live. Objects live on the **heap**, which all threads share. So a local variable is safe, because only its own thread can see it. A field isn't, once two threads can reach the object that it belongs to.
 
 Java has two kinds of thread:
 
@@ -48,7 +48,7 @@ void main() throws InterruptedException {
 
 Two additions, and the count went up by only one.
 
-The classes in `java.util.concurrent` do the reading, changing and writing as one atomic step. Here, 1,000 tasks on 8 threads count the visits to a website, in total and for each page, and none of them gets lost:
+`AtomicInteger` and `ConcurrentHashMap`, from the `java.util.concurrent` packages, have methods that do the reading, changing and writing as one atomic step. Here, 1,000 tasks on 8 threads count the visits to a website, in total and for each page, and none of them gets lost:
 
 ```java
 void main() {
@@ -85,7 +85,7 @@ When one thread changes a field, another thread isn't guaranteed to see the new 
 
 **Happens-before** is the rule that says when you may rely on seeing a change. If one action happens before another, the second sees everything that the first one did. These are the cases to remember:
 
-- Giving back a lock happens before the next time a thread takes that same lock.
+- Releasing a lock happens before the next time a thread takes that same lock.
 - A write to a `volatile` field happens before every later read of it.
 - `thread.start()` happens before anything that the thread does.
 - Everything that a thread does happens before another thread returns from `join()` on it.
@@ -149,7 +149,7 @@ sunny, quiet roads
 
 A **thread-safe** class works correctly however many threads use it. There are three ways to get there, and the first two are easier to get right, because they leave you nothing to protect:
 
-- Keep the data in local variables, so that only one thread has it.
+- Keep the data in local variables, so that only one thread has it. This is called thread confinement.
 - Make the object immutable, so that there's nothing to change.
 - Protect every access with a lock or an atomic class.
 

@@ -1,4 +1,4 @@
-import type { BestScores } from '../bug-hunt/progress.ts';
+import type { BestScores } from '../best-scores/bestScores.ts';
 import { tallyByDifficulty } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { LevelSummary } from '../levels/recording.ts';

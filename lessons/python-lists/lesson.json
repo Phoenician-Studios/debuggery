@@ -5,7 +5,7 @@
   "order": 3,
   "stage": "the-basics",
   "title": "Arrays: lists and tuples",
-  "summary": "The array you use in Python, the kind that can’t change, and how copies go wrong.",
+  "summary": "The array you use in Python, the kind that can't change, and how copies go wrong.",
   "terms": [
     "array",
     "list",

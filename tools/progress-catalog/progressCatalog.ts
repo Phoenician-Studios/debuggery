@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import type { PlayCatalog } from '../../shared/plays.ts';
 import type { ProgressCatalog } from '../../shared/progress.ts';
-import { blueprints } from '../../web/src/blueprints/catalog.ts';
+import { blueprints } from '../../web/src/catalog/blueprints.ts';
 import { chartedGalaxies } from '../../web/src/galaxy/galaxies.ts';
 
 /**

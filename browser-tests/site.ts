@@ -29,7 +29,7 @@ async function finishAnimations(): Promise<void> {
   const ending = document
     .getAnimations()
     .filter(({ effect }) => effect?.getComputedTiming().endTime !== Infinity);
-  // One that's cancelled, because its element went away, rejects.
+  // One that's canceled, because its element went away, rejects.
   await Promise.allSettled(ending.map(({ finished }) => finished));
 }
 

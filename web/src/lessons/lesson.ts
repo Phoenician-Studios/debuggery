@@ -8,10 +8,10 @@ import {
   languageIds,
   type LanguageId,
 } from '../languages/languages.ts';
-import { colorCode } from '../editor/colorCode.ts';
-import type { CodeLanguage } from '../editor/languages.ts';
+import { colorCode } from '../code/colorCode.ts';
+import type { CodeLanguage } from '../code/languages.ts';
 import { changeFile } from './changeFile.ts';
-import { colorFile, type PageLanguage } from './colorFile.ts';
+import { colorFile, type PageLanguage } from '../code/colorFile.ts';
 
 export type TextPart =
   /** `sections` are the second-level headings in the text. */
@@ -63,12 +63,12 @@ export interface ChangePart {
   project?: SourceFile[];
 }
 
-/** The same example in each language. All of them print the same output. */
+/** The same example in each language, with what each version prints. */
 export interface ExampleInEveryLanguage {
   kind: 'example-in-every-language';
   code: Record<LanguageId, string>;
   colored: Record<LanguageId, ColoredLine[]>;
-  output: string;
+  output: Record<LanguageId, string>;
 }
 
 export type LessonPart = TextPart | ExampleInEveryLanguage | ProjectPart | ChangePart | NamedPart;
@@ -124,22 +124,46 @@ function projectOf(blocks: readonly NamedBlock[], output: string): ProjectPart {
   return { kind: 'project', files, output, ...(hidden.length > 0 && { hidden }) };
 }
 
-/** The example that starts here: a block for each language, in the order of the switch. */
-function exampleInEveryLanguage(tokens: readonly Token[], start: number): ExampleInEveryLanguage {
+const isInTheSwitch = (codeBlock: string) =>
+  languageIds.some((id) => findLanguage(id).codeBlock === codeBlock);
+
+/**
+ * The example that starts here: a block for each language, in the order of the switch. The versions
+ * share the output after the last one, or each has its own.
+ */
+function exampleInEveryLanguage(
+  tokens: readonly Token[],
+  start: number,
+): { part: ExampleInEveryLanguage; blockCount: number } {
   const textAt = (offset: number, mark: string) => {
     const token = tokens[start + offset];
     if (isCode(token, mark)) return token.text;
     const marks = languageIds.map((id) => findLanguage(id).codeBlock).join(', ');
     throw new Error(
-      `Every example needs a block for each language (${marks}) and then one output. This one doesn't have them:\n${tokens[start]?.raw}`,
+      `Every example needs a block for each language (${marks}) and then one output, or an output after each. This one doesn't have them:\n${tokens[start]?.raw}`,
     );
   };
-  const code = forEachLanguage((id) => textAt(languageIds.indexOf(id), findLanguage(id).codeBlock));
+  const hasOwnOutputs = isCode(tokens[start + 1], 'output');
+  const blocksPerVersion = hasOwnOutputs ? 2 : 1;
+  const offsetOf = (id: LanguageId) => languageIds.indexOf(id) * blocksPerVersion;
+
+  const code = forEachLanguage((id) => textAt(offsetOf(id), findLanguage(id).codeBlock));
+  const output = forEachLanguage((id) =>
+    textAt(hasOwnOutputs ? offsetOf(id) + 1 : languageIds.length, 'output'),
+  );
+  if (hasOwnOutputs && new Set(Object.values(output)).size === 1) {
+    throw new Error(
+      `All versions of this example print the same, so they need one output, after the last:\n${tokens[start]?.raw}`,
+    );
+  }
   return {
-    kind: 'example-in-every-language',
-    code,
-    colored: forEachLanguage((id) => colorCode(code[id], id)),
-    output: textAt(languageIds.length, 'output'),
+    part: {
+      kind: 'example-in-every-language',
+      code,
+      colored: forEachLanguage((id) => colorCode(code[id], id)),
+      output,
+    },
+    blockCount: hasOwnOutputs ? 2 * languageIds.length : languageIds.length + 1,
   };
 }
 
@@ -189,7 +213,8 @@ function proseOf(tokens: Token[]): TextPart {
  * after it changes one of its files, with `@@` for the lines between two places, and has the output
  * of the changed example under it.
  * In a lesson with its examples in every language, each example is a block for every one of them and
- * then the one output they share.
+ * then the one output they share, or an output after each. If the track's own language isn't one of them, as with SQL, an
+ * example can also be in that alone.
  * A `walkthrough` block holds the name of a drawing, and an `experiment` block that of an experiment.
  */
 export function parseLesson(markdown: string, format: ExampleFormat): LessonPart[] {
@@ -215,10 +240,11 @@ export function parseLesson(markdown: string, format: ExampleFormat): LessonPart
       parts.push({ kind: named, name: (token as Tokens.Code).text });
       continue;
     }
-    if (format.inEveryLanguage) {
+    if (format.inEveryLanguage && (isInTheSwitch(codeBlock) || !isCode(token, codeBlock))) {
       endProse();
-      parts.push(exampleInEveryLanguage(tokens, index));
-      index += languageIds.length;
+      const { part, blockCount } = exampleInEveryLanguage(tokens, index);
+      parts.push(part);
+      index += blockCount - 1;
       continue;
     }
     const blocks = namedBlocksFrom(tokens, index, format);

@@ -4,7 +4,7 @@ import { FocusedStatus } from '../account/FocusedStatus.tsx';
 import { nameOf } from '../account/session.ts';
 import { SignInButton } from '../account/SignInButton.tsx';
 import { signOutOutcome, useAccountRequest } from '../account/useAccountRequest.ts';
-import type { Account } from '../progress-sync/useAccount.ts';
+import type { Account } from '../account/useAccount.ts';
 import { profileHref, progressHref, settingsHref } from '../addresses/hrefs.ts';
 
 const menuId = 'account-menu';

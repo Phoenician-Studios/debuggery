@@ -2,16 +2,16 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore, type KeyValueStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore, type KeyValueStore } from '../storage/store.ts';
 import { interviewPlanHref, problemsHref, questionHref, reviewsHref } from '../addresses/hrefs.ts';
 import { firstChoice, saveChoice } from '../interview-plan/choice.ts';
-import { interviews } from '../interviews/catalog.ts';
+import { interviews } from '../catalog/interviews.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { required } from '../test/required.ts';
-import { questions } from './catalog.ts';
+import { questions } from '../catalog/questions.ts';
 import InterviewPracticeSection from './InterviewPracticeSection.tsx';
-import { questionId } from './question.ts';
-import { loadMarks, saveChosenSubjects, saveMarks } from './selfMarks.ts';
+import { questionId } from '../catalog/practiceQuestion.ts';
+import { loadMarks, saveChosenSubjects, saveMarks } from '../explain-it/selfMarks.ts';
 
 const inPython = questions.filter(({ subject }) => subject === 'python');
 const question = required(inPython.at(0), 'a question about Python');

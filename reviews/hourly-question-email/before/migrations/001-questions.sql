@@ -1,0 +1,6 @@
+CREATE TABLE questions (
+  id TEXT PRIMARY KEY,
+  text TEXT NOT NULL,
+  sent_at TEXT NOT NULL,
+  is_answered INTEGER NOT NULL DEFAULT 0
+) STRICT;

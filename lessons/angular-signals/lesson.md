@@ -41,9 +41,9 @@ Click "Add a ticket"
   Page: Tickets: 2, price: €24
 ```
 
-You read a signal by calling it, as in `count()`. A `signal` is changed with `set`, or with `update` when the new value depends on the old one. A `computed` can't be set. It works out its value from the signals it reads, and Angular finds out which ones those are by running it.
+You read a signal by calling it, as in `count()`. A `signal` is changed with `set`, or with `update` when the new value depends on the old one. A `computed` can't be set. It calculates its value from the signals it reads, and Angular finds out which ones those are by running it.
 
-Reading a signal in the template is enough for the page to follow it. Angular used to rely on a library called Zone.js instead, which reported that something might have happened, and then checked the components. New projects leave it out, and this is called **zoneless** change detection. A plain field that changes after a request or a timer doesn't update the page any more, and a signal does.
+Reading a signal in the template is enough for the page to follow it. Angular used to rely on a library called Zone.js instead, which reported that something might have happened, and then checked the components. New projects leave it out, and this is called **zoneless** change detection. A plain field that changes after a request or a timer doesn't update the page anymore, but a signal does.
 
 ## When a computed runs
 
@@ -123,7 +123,7 @@ Click "Add Ben"
     Bus seats: 1
 ```
 
-Ben is on the list, and there's no seat for him. The click made Angular draw this component again, so the first line shows the changed array. `seats` still has its old result, because for the signal nothing has changed. Put a new array into it instead:
+Ben is on the list, and there's no seat for him. The click made Angular check this component again, so the first line shows the changed array. `seats` still has its old result, because for the signal nothing has changed. Put a new array into it instead:
 
 ```diff trip-list.ts
 -    this.names().push('Ben');
@@ -146,7 +146,7 @@ A type such as `signal<readonly string[]>(['Ana'])` helps, because TypeScript th
 
 ## An effect is for the world outside
 
-`effect` runs a function, and runs it again when a signal that it read has changed. Use it for things that Angular doesn't draw, such as saving to `localStorage`, drawing on a canvas or sending a log.
+`effect` runs a function, and runs it again when a signal that it read has changed. Use it for things that Angular doesn't render, such as saving to `localStorage`, drawing on a canvas or sending a log.
 
 If you're about to set another signal in an effect, you probably want a `computed`. An effect runs later, so for a moment the two values don't fit together, and a chain of effects that set signals is hard to follow. When a value is derived but people can also change it, such as a selection that resets when the list changes, use `linkedSignal`.
 

@@ -7,8 +7,8 @@ import type { LoadModule, SitePage } from './sitePage.ts';
 
 /** A page for every lab, with what the system has to do and what the team built. */
 export async function labPages(load: LoadModule): Promise<SitePage[]> {
-  const { pageKind } = await load<typeof import('../../web/src/blueprints/catalog.ts')>(
-    '/src/blueprints/catalog.ts',
+  const { pageKind } = await load<typeof import('../../web/src/catalog/blueprints.ts')>(
+    '/src/catalog/blueprints.ts',
   );
   const { labs } =
     await load<typeof import('../../web/src/blueprints/labs.ts')>('/src/blueprints/labs.ts');

@@ -22,7 +22,7 @@ Combinations tried: 31
 
 It tries all 31 combinations, even the ones where two items already cost too much. A search of your own can leave those out.
 
-When you write one, the most common bug is to save the list without copying it. This function finds all pairs of three letters, first without a copy and then with one:
+When you write one, a common bug is to save the list without copying it. This function finds all pairs of three letters, first without a copy and then with one:
 
 ```python
 def pairs(copy):

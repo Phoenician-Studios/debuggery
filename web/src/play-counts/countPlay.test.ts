@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { countedPlays } from '../test/countedPlays.ts';
 import { countSolve, countStart } from './countPlay.ts';
 

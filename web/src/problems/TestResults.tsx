@@ -1,6 +1,7 @@
 import { Prose } from '../practice/Prose.tsx';
 import type { TestResult } from '../runner/project.ts';
 import { ComparedResults } from './ComparedResults.tsx';
+import { ComparedValues } from './ComparedValues.tsx';
 
 interface TestResultsProps {
   tests: readonly TestResult[];
@@ -49,7 +50,8 @@ function Result({ test: { name, passed, message, comparison }, hint, startsOpen 
         <span>{verdict}</span>
       </summary>
       {message && (comparison ? <p>{message}</p> : <pre>{message}</pre>)}
-      {comparison && <ComparedResults comparison={comparison} />}
+      {comparison?.kind === 'tables' && <ComparedResults comparison={comparison} />}
+      {comparison?.kind === 'values' && <ComparedValues comparison={comparison} />}
       {hint && (
         <details className="test-results__hint">
           <summary>Hint for this test</summary>

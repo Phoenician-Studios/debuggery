@@ -23,7 +23,7 @@ Next job: backup
 Largest number: 9
 ```
 
-Only `poll` returns the items in order. If you print a `PriorityQueue` or loop over it, you get them in the order of the array inside.
+Taking the items out one at a time, as `poll` does, is the only way to get them in order. If you print a `PriorityQueue` or loop over it, you get them in the order of the array inside.
 
 This method finds the k largest numbers with a heap that holds at most k + 1 of them. After each add, it removes the smallest one again:
 

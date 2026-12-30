@@ -129,7 +129,7 @@ describe('GalaxyScene', () => {
     });
   });
 
-  it('leans towards the pointer, but not with motion off', () => {
+  it('leans toward the pointer, but not with motion off', () => {
     for (const hasMotion of [true, false]) {
       const { scene, eyeX } = openScene(hasMotion);
       vi.advanceTimersByTime(100);

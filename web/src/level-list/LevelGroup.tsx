@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import type { BestScores } from '../bug-hunt/progress.ts';
+import type { BestScores } from '../best-scores/bestScores.ts';
 import { difficultyColors, type Difficulty } from '../difficulty/difficulty.ts';
 import { DifficultyLabel } from '../difficulty/DifficultyLabel.tsx';
 import type { ListedLevel } from './findLevels.ts';

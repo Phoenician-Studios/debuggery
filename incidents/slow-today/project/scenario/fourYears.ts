@@ -15,9 +15,9 @@ const oldMill: NewSite = {
   carsPerDay: 80,
   chargers: 6,
 };
-const harbour: NewSite = {
+const harbor: NewSite = {
   id: 3,
-  name: 'Harbour',
+  name: 'Harbor',
   openedOn: '2024-06-03',
   carsPerDay: 110,
   chargers: 8,
@@ -36,7 +36,7 @@ export const airport: NewSite = {
   carsPerDay: 240,
   chargers: 16,
 };
-const sites = [elmRoad, oldMill, harbour, stationSquare, airport];
+const sites = [elmRoad, oldMill, harbor, stationSquare, airport];
 
 /** The mornings on which somebody timed the Today page. */
 const timedDays = [
@@ -104,7 +104,7 @@ export async function runFourYears() {
   await clock.moveTo('2026-12-10T08:04:30Z');
   await pages.month(airport);
   await clock.moveTo('2026-12-10T08:05:02Z');
-  await pages.today(harbour);
+  await pages.today(harbor);
   await clock.moveTo('2026-12-10T08:05:47Z');
   await pages.today(airport);
   await clock.moveTo('2026-12-10T08:06:15Z');

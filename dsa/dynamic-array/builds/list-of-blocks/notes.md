@@ -1,4 +1,4 @@
-Instead of moving to a larger block, this version adds another block of the same size. Item `i` is in block `i / size`, at slot `i % size`. Reading an item now takes two steps, which is still O(1).
+Instead of moving to a larger block, this version adds another block of the same size. Item `i` is in block `i / size`, rounded down, at slot `i % size`. Reading an item now takes two steps, which is still O(1).
 
 The items never move when the array grows, so no add has to copy all of them. The outer list of blocks does have to grow, but it holds only one entry for each block, so there's far less to copy.
 

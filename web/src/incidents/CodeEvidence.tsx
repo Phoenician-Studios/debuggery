@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { CodeFile } from '../bug-hunt/CodeFile.tsx';
-import { ConfirmLine } from '../bug-hunt/ConfirmLine.tsx';
-import type { LineRef } from '../bug-hunt/round.ts';
-import { useLineSelection } from '../bug-hunt/useLineSelection.ts';
+import type { IncidentRecording } from '../catalog/incidentRecording.ts';
+import { CodeFile } from '../line-hunt/CodeFile.tsx';
+import { ConfirmLine } from '../line-hunt/ConfirmLine.tsx';
+import type { LineRef } from '../line-hunt/line.ts';
+import { useLineSelection } from '../line-hunt/useLineSelection.ts';
 import type { Investigation } from './investigation.ts';
-import type { IncidentRecording } from './recording.ts';
 
 interface CodeEvidenceProps {
   incident: Pick<IncidentRecording, 'files' | 'fault'>;

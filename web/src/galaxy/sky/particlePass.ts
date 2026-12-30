@@ -152,7 +152,7 @@ function createLayer(gl: WebGL2RenderingContext, data: Float32Array): ParticleLa
   const bytesPerFloat = 4;
   const stride = floatsPerParticle * bytesPerFloat;
   let start = 0;
-  // Matches the order `pack` writes: position, size, colour with opacity, twinkle phase.
+  // Matches the order `pack` writes: position, size, color with opacity, twinkle phase.
   [3, 1, 4, 1].forEach((floats, location) => {
     gl.enableVertexAttribArray(location);
     gl.vertexAttribPointer(location, floats, gl.FLOAT, false, stride, start * bytesPerFloat);

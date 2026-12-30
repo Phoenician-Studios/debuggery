@@ -16,7 +16,7 @@ class Ticket:
 
 
 def add_dish(ticket: Ticket, dish: str, notes: list[str] = []) -> None:
-    """Adds a dish to the ticket, with its notes in brackets."""
+    """Adds a dish to the ticket, with its notes in parentheses."""
     notes.clear()
     if dish in SIDES:
         notes.append(f"with {SIDES[dish]}")

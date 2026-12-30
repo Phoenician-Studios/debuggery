@@ -2,13 +2,8 @@
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import {
-  inMemoryStore,
-  loadBestScores,
-  persistBestScores,
-  practicedScore,
-  type ClearableStore,
-} from '../bug-hunt/progress.ts';
+import { loadBestScores, persistBestScores, practicedScore } from '../best-scores/bestScores.ts';
+import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { chooseElsewhere } from '../test/chooseElsewhere.ts';
 import { countedPlays } from '../test/countedPlays.ts';
@@ -33,7 +28,7 @@ Element.prototype.scrollIntoView = vi.fn();
 
 // The links to lessons load every lesson. That takes seconds on a busy machine, so no test pays for it.
 beforeAll(async () => {
-  await import('../lessons/LessonLinks.tsx');
+  await import('../lesson-links/LessonLinks.tsx');
 }, 30_000);
 
 afterEach(() => {

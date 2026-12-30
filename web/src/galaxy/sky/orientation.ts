@@ -9,7 +9,7 @@ const spinRate = 0.012;
 
 /** A galaxy's lean and how far it has turned after this many seconds. */
 export function orientationAt(galaxy: Pick<Galaxy, 'tilt'>, seconds: number): Orientation {
-  // Trailing arms: the spiral winds outwards against the way it turns.
+  // Trailing arms: the spiral winds outward against the way it turns.
   const turn = -seconds * spinRate;
   const [sin, cos] = [Math.sin(turn), Math.cos(turn)];
   return [

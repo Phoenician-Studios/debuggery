@@ -4,7 +4,7 @@ import { Catalog } from '../src/catalog.ts';
 import type { NewStyle } from '../src/types.ts';
 
 function style(name: string): NewStyle {
-  return { name, season: 'AW27', status: 'draft', bom: [], colourways: [] };
+  return { name, season: 'AW27', status: 'draft', bom: [], colorways: [] };
 }
 
 function catalogWith(...names: string[]): Catalog {
@@ -13,7 +13,7 @@ function catalogWith(...names: string[]): Catalog {
   return catalog;
 }
 
-test('opening the catalogue page does not change Recently added', () => {
+test('opening the catalog page does not change Recently added', () => {
   const catalog = catalogWith('Wool Scarf', 'Beanie', 'Mitts');
   catalog.list();
   assert.deepEqual(
@@ -22,7 +22,7 @@ test('opening the catalogue page does not change Recently added', () => {
   );
 });
 
-test('styles added after the catalogue page was opened show up first', () => {
+test('styles added after the catalog page was opened show up first', () => {
   const catalog = catalogWith('Zip Hoodie', 'Apron');
   catalog.list();
   catalog.add(style('Mac'));
@@ -32,7 +32,7 @@ test('styles added after the catalogue page was opened show up first', () => {
   );
 });
 
-test('the catalogue page is still A to Z, every time', () => {
+test('the catalog page is still A to Z, every time', () => {
   const catalog = catalogWith('Parka', 'Gilet', 'Tote');
   catalog.list();
   catalog.add(style('Bucket Hat'));
@@ -42,7 +42,7 @@ test('the catalogue page is still A to Z, every time', () => {
   );
 });
 
-test('changing the list the catalogue page got does not change the catalogue', () => {
+test('changing the list the catalog page got does not change the catalog', () => {
   const catalog = catalogWith('Parka', 'Gilet');
   catalog.list().pop();
   assert.equal(catalog.list().length, 2);

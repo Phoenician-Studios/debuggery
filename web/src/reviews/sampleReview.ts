@@ -1,4 +1,4 @@
-import type { ReviewPoint, ReviewRecording } from './recording.ts';
+import type { ReviewPoint, ReviewRecording } from '../catalog/reviewRecording.ts';
 
 const file = 'src/lamp.ts';
 

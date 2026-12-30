@@ -1,10 +1,10 @@
-> **Type conversion** turns a value of one type into another, such as the string `'42'` into the number 42. When you ask for it, it's **explicit**. When JavaScript does it on its own, it's **implicit**, and that's called **coercion**.
+> **Type conversion** is the creation of a value of one type from a value of another, such as the number 42 from the string `'42'`. When you ask for it, it's **explicit**. When JavaScript does it on its own, it's **implicit**, and that's called **coercion**.
 
 You can't avoid conversions, because everything that comes from outside is text: what people type into a form, the parameters in a URL, a line in a file. If you don't convert that text yourself, JavaScript does it for you sooner or later, and it never asks whether the result makes sense.
 
 ## Convert on purpose
 
-There are two common ways to turn text into a number, and they disagree about text that isn't quite a number:
+There are two common ways to convert text to a number, and they disagree about text that isn't quite a number:
 
 ```ts
 for (const text of ['42', ' 42 ', '4.5', '12px', '']) {
@@ -22,13 +22,13 @@ console.log(Number(null), Number(undefined), Number(true));
 0 NaN 1
 ```
 
-`Number` wants the whole text to be a number, and returns `NaN`, "not a number", if it isn't. Be careful with an empty text, though, because it becomes 0. `parseInt` reads digits from the start and stops at the first character that it can't use, so `12px` is 12. It also drops everything after the decimal point.
+`Number` wants the whole string to be a number, and returns `NaN`, "not a number", if it isn't. Be careful with an empty string, though, because it becomes 0. `parseInt` reads digits from the start and stops at the first character that it can't use, so `12px` is 12. It also drops everything after the decimal point.
 
-Use `Number` when the text should be a number and nothing else, and check the result with `Number.isNaN`. Use `parseInt` when you expect something after the number, such as a unit. Its second argument is the base, and 10 stands for ordinary decimal numbers.
+Use `Number` when the text should be a number and nothing else, and check the result with `Number.isNaN`. Use `parseInt` when you expect something after the number, such as a unit. Its second argument is the base, also called the radix, and 10 stands for ordinary decimal numbers.
 
 For the other directions, there's `String(value)` and `Boolean(value)`.
 
-In TypeScript, `value as number` converts nothing. It only tells the compiler what to believe, and it's gone when the program runs.
+In TypeScript, `value as number` is a type assertion, and it converts nothing. It only tells the compiler what to believe, and it's gone when the program runs.
 
 ## Coercion in arithmetic
 
@@ -50,11 +50,11 @@ console.log(typed > 10, typed > '10');
 false true
 ```
 
-`+` has two meanings, adding numbers and joining text, and joining wins as soon as one side is a string. The other arithmetic operators only work with numbers, so they convert the text.
+`+` has two meanings, adding numbers and concatenating strings, and concatenation wins as soon as one side is a string. The other arithmetic operators only work with numbers, so they convert the string.
 
 `<` and `>` convert to numbers unless both sides are strings. That's why the two results on the last line differ. Two strings are compared character by character, and `'5'` comes after `'1'`.
 
-Other languages chose differently. Python refuses `'5' + 1` with a `TypeError`. Java joins them as text, like JavaScript, and refuses `"5" - 1`.
+Other languages chose differently. Python refuses `'5' + 1` with a `TypeError`. Java concatenates them, like JavaScript, and refuses `"5" - 1`.
 
 ## Coercion in conditions
 
@@ -77,9 +77,9 @@ falsy:  [ 0, '', null, undefined, NaN, false ]
 truthy: [ '0', 'false', [], {} ]
 ```
 
-Look at the empty array and the text `'false'`. An object is always truthy, and an array is one. A string is only falsy when it's empty, whatever it says. The complete list of falsy values is `false`, `0`, `-0`, `0n`, `''`, `null`, `undefined` and `NaN`. (Browsers have one odd exception, `document.all`, which you'll never need.)
+Look at the empty array and the string `'false'`. An object is always truthy, and an array is one. A string is only falsy when it's empty, whatever it says. The complete list of falsy values is `false`, `0`, `-0`, `0n`, `''`, `null`, `undefined` and `NaN`. (Browsers have one odd exception, `document.all`, which you'll never need.)
 
-So `if (count)` doesn't ask whether there is a count, because it also turns down a count of 0. When 0 or an empty text is a real answer, say what you mean: `if (count !== undefined)`.
+So `if (count)` doesn't ask whether there is a count, because it also turns down a count of 0. When 0 or an empty string is a real answer, say what you mean: `if (count !== undefined)`.
 
 ## == and ===
 
@@ -118,7 +118,7 @@ Answer out loud before you open the points: **what is type coercion, and what's 
 <summary>What a good answer covers</summary>
 
 - Coercion is a conversion that the language does by itself, when an operator gets a type it can't use.
-- `+` with a string joins text. The other arithmetic operators convert to numbers.
+- `+` with a string concatenates. The other arithmetic operators convert to numbers.
 - `===` compares without converting. `==` converts first, so `0 == ''` is true.
 - An `if` converts to a boolean. `0`, an empty string, `null`, `undefined` and `NaN` are falsy. An empty array is truthy.
 - Convert explicitly where data comes in, and check the result, so nothing has to be coerced later.

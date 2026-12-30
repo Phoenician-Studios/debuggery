@@ -1,17 +1,13 @@
 import { useState } from 'react';
 import { incidentHref, incidentsHref, levelHref } from '../addresses/hrefs.ts';
-import { levels } from '../bug-hunt/catalog.ts';
-import {
-  browserStore,
-  loadBestScores,
-  saveBestScore,
-  type ClearableStore,
-} from '../bug-hunt/progress.ts';
+import { loadBestScores, saveBestScore } from '../best-scores/bestScores.ts';
+import { findIncident, incidents } from '../catalog/incidents.ts';
+import { levels } from '../catalog/levels.ts';
 import { ListNav } from '../list-nav/ListNav.tsx';
-import { LostScreen } from '../LostScreen.tsx';
+import { LostScreen } from '../page-loading/LostScreen.tsx';
 import { countSolve, countStart } from '../play-counts/countPlay.ts';
+import { browserStore, type ClearableStore } from '../storage/store.ts';
 import { useIsTakenOver } from '../useIsTakenOver.ts';
-import { findIncident, incidents } from './catalog.ts';
 import IncidentPage from './IncidentPage.tsx';
 
 interface IncidentSectionProps {

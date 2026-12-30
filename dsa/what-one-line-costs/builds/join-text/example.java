@@ -1,5 +1,5 @@
 void main() {
-    var pieces = Collections.nCopies(100, "ten letter");
+    var pieces = Collections.nCopies(100, "tenletters");
 
     int copied = 0;
     var text = "";

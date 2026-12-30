@@ -1,6 +1,6 @@
 > A **stream** is a sequence of values that goes through a pipeline of operations, such as `filter` and `map`, and ends in one that produces a result. It doesn't store the values or change the collection they came from, and nothing runs until that last operation asks for a result.
 
-Much of the code in an application takes a list, keeps some of the items, changes them and collects the rest. With a loop, the reader has to work out what it does from the variables that it updates. A stream names each step, so you can read what happens from top to bottom.
+Much of the code in an application takes a list, keeps some of the items, changes those and collects the results. With a loop, the reader has to work out what it does from the variables that it updates. A stream names each step, so you can read what happens from top to bottom.
 
 A pipeline has three parts:
 
@@ -42,7 +42,7 @@ void main() {
 {crime=2, travel=2}
 ```
 
-`groupingBy` takes up to three arguments: what to group by, which map to create, and what to do with each group. If you leave out the last two, you get a `HashMap` with a list of books for each genre.
+`groupingBy` takes up to three arguments: what to group by, which map to create, and what to do with each group. If you leave out the last two, you get a map with a list of books for each genre. Nothing is promised about that map's order, which is why the example asks for a `TreeMap`.
 
 ## Streams are lazy
 
@@ -96,7 +96,7 @@ void main() {
 [3, 5, 3]
 ```
 
-Both print the same here, and the difference shows with `parallelStream()`, which splits the work over several threads. Then the first version is a race condition: values can get lost, and the order can change. The second stays correct, and it's shorter as well.
+Both print the same here, and the difference shows with `parallelStream()`, which splits the work over several threads. Then the first version has a race condition, because several threads add to the same list at once: values can get lost, and the order can change. The second stays correct, and it's shorter as well.
 
 The list from `toList()` can't be changed, so `add` and `remove` throw an `UnsupportedOperationException`. When you need one that can, use `collect(Collectors.toCollection(ArrayList::new))`.
 
@@ -120,13 +120,13 @@ LIZ
 no nickname
 ```
 
-`orElse` says what to use when it's empty. Java works out that argument first, even when it isn't needed, so if the other value has to be loaded or created, use `orElseGet`. It takes a function, and calls it only when the `Optional` is empty.
+`orElse` says what to use when it's empty. Java evaluates that argument first, even when it isn't needed, so if the other value has to be loaded or created, use `orElseGet`. It takes a function, and calls it only when the `Optional` is empty.
 
 If a missing value really is an error, use `orElseThrow`. Avoid `get()`, which does the same, but whose name doesn't warn anybody that it can throw. `Optional` is meant for return values. As a field or a parameter, it can be `null` itself, so there would be two ways to say "nothing".
 
 ## When a loop is better
 
-Use a loop when a step has to change something outside the stream, when you need the position of each item, or when a checked exception is involved. A long pipeline that needs a comment to explain it is often clearer as a loop, too.
+Use a loop when a step has to change something outside the stream, when you need the index of each item, or when a checked exception is involved. A long pipeline that needs a comment to explain it is often clearer as a loop, too.
 
 Speed is rarely a reason to choose one over the other. A stream over n items with `filter` and `map` is O(n), just as the loop is.
 

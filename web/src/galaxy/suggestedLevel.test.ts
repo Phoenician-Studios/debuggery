@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { firstLevelId, levels } from '../bug-hunt/catalog.ts';
+import { firstLevelId, levels } from '../catalog/levels.ts';
 import { chartGalaxies } from './chart.ts';
 import { chartedGalaxies } from './galaxies.ts';
 import { suggestedLevel } from './suggestedLevel.ts';

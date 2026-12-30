@@ -18,11 +18,11 @@ A line from a file with the names of three trees is enough to show the operation
 operations
 ```
 
-Positions start at 0. When you take out a part of a string, you say where it starts and where it stops, and the character at the second position isn't included. That's why the length of the part is simply the end minus the start, which is 9 − 4 here.
+Each character has an **index**, which is its position in the string, counted from 0. A part of a string is called a **substring**. To take one out, you say at which index it starts and at which it stops, and the character at the second index isn't included. That's why the length of the substring is simply the end minus the start, which is 9 − 4 here.
 
 ## Formatting
 
-A sentence that alternates between text and values is hard to read when you join it with `+`. Each language has a way to write it as one string, with every value in its place. You can also choose how a number looks, such as how many digits follow the decimal point:
+Joining strings with `+` is called **concatenation**. A sentence that alternates between text and values is hard to read when you write it that way. Each language also has a way to write it as one string, with every value in its place. You can also choose how a number looks, such as how many digits follow the decimal point:
 
 ```in-language
 formatting
@@ -54,7 +54,7 @@ converting
 
 ## Building a long string
 
-Because a string can't change, adding a piece to it means creating a new string. If a loop copies all of the text so far on every round, building a string from n pieces takes O(n²) work. Collect the pieces first and join them once, which takes O(n):
+Because a string can't change, adding a piece to it means creating a new string. If a loop copies all of the text so far each time it adds a piece, building a string from n pieces takes O(n²) work. Collect the pieces first and join them once, which takes O(n):
 
 ```in-language
 building
@@ -62,13 +62,13 @@ building
 
 ## Length and characters
 
-The length of a string isn't always the number of characters that a person sees. An emoji can take up several positions, and so can a flag:
+The length of a string isn't always the number of characters that a person sees. Unicode gives every letter and symbol a number, called its **code point**, and a string's length counts code points or the units that store them. An emoji can therefore count as several, and so can a flag:
 
 ```in-language
 length
 ```
 
-This matters when you limit the length of a text. If you cut a message at a fixed position, you can cut an emoji or a flag in half, and the reader sees something else.
+This matters when you limit the length of a message. If you cut it at a fixed index, you can cut an emoji or a flag in half, and the reader sees something else.
 
 ## Explain it
 

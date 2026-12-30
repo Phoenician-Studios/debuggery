@@ -2,4 +2,4 @@ The Bellman-Ford algorithm goes through every road, improves the distances where
 
 The example calculates how much battery an electric car uses. The road from the hill down to the valley charges the battery, so its cost is -4. That makes the way over the hill cheaper than the flat road.
 
-If another round after those still finds something cheaper, there's a loop that you could drive forever and gain each time. Then there is no cheapest path, and the function throws an error that says so.
+If another round after those still finds something cheaper, there's a loop that you could drive forever and gain each time, called a negative cycle. Then there is no cheapest path, and the function throws an error that says so.

@@ -21,7 +21,7 @@ Sorted by name: {Ana=1, Bo=2}
 
 A `HashMap` promises nothing about its order. `LinkedHashMap` keeps the order in which entries were added, and `TreeMap` sorts them by key.
 
-Your own class works as a key only if it has both `equals` and `hashCode`, and the two agree. A record has both. A plain class without them compares by identity, so two objects with the same content are different keys:
+Your own class works as a key only if it overrides both `equals` and `hashCode`, and the two agree: objects that are equal have the same hash code. A record gets both from the compiler. A plain class inherits them from `Object`, which compares by identity, so two objects with the same content are different keys:
 
 ```java
 record Cell(int row, int column) {}

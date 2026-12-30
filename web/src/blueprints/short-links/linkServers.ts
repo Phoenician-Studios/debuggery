@@ -1,5 +1,5 @@
-import type { Simulation } from '../engine/simulation.ts';
-import { Station } from '../engine/station.ts';
+import type { Simulation } from '../../simulation/simulation.ts';
+import { Station } from '../../simulation/station.ts';
 import { requestsPerServer, timings } from './timings.ts';
 
 /** A server turns people away when this many are already waiting for it. */

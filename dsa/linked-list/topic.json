@@ -30,10 +30,10 @@
     {
       "operation": "Remove a node you already have",
       "costs": ["O(n)", "O(1)"],
-      "why": "The link in the node before it has to change, and only a link backwards takes you there directly."
+      "why": "The link in the node before it has to change, and only a link backward takes you there directly."
     },
     {
-      "operation": "Read by position, or find a value",
+      "operation": "Read by index, or find a value",
       "costs": ["O(n)", "O(n)"],
       "why": "You follow links from one end until you get there."
     }

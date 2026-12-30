@@ -23,6 +23,7 @@ it.each<[address: string, section: Place['section'], shape: Place['loading']['sh
   ['/#/learn', 'learn', 'panels'],
   ['/#/lessons/track/java', 'learn', 'article'],
   ['/lessons/closures', 'learn', 'article'],
+  ['/paths/on-call', 'learn', 'article'],
   ['/#/dsa', 'learn', 'article'],
   ['/dsa/hash-map', 'learn', 'article'],
   ['/#/problems', 'problems', 'cards'],

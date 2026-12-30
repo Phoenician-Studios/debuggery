@@ -1,10 +1,10 @@
-import { blueprints } from '../blueprints/catalog.ts';
-import { levels } from '../bug-hunt/catalog.ts';
-import { incidents } from '../incidents/catalog.ts';
+import { blueprints } from '../catalog/blueprints.ts';
+import { incidents } from '../catalog/incidents.ts';
+import { levels } from '../catalog/levels.ts';
+import { problems } from '../catalog/problems.ts';
+import { reviews } from '../catalog/reviews.ts';
 import type { IconId } from '../menu/SectionIcon.tsx';
 import { menuSections, practiceSections } from '../menu/sections.ts';
-import { problems } from '../problems/catalog.ts';
-import { reviews } from '../reviews/catalog.ts';
 
 export interface WayIn {
   id: IconId;

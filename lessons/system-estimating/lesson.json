@@ -6,7 +6,7 @@
   "designStep": 2,
   "buildsOn": ["system-five-steps", "system-splitting-data"],
   "title": "Back-of-the-envelope estimation",
-  "summary": "Working out how big a system has to be, before you argue about how to build it.",
+  "summary": "Estimating how big a system has to be, before you argue about how to build it.",
   "terms": [
     "capacity estimation",
     "capacity planning",

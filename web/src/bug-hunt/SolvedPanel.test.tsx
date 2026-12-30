@@ -6,7 +6,10 @@ import type { Recording } from '../levels/recording.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { recordings } from '../test/recordings.ts';
 import { required } from '../test/required.ts';
-import { inMemoryStore } from './progress.ts';
+import { SuggesterForTest } from '../test/SuggesterForTest.tsx';
+import { levelHref, pathHref } from '../addresses/hrefs.ts';
+import { saveCurrentPath } from '../paths/currentPath.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { faultLine } from './faultLine.ts';
 import { newRound, type RoundState } from './round.ts';
 import { SolvedPanel } from './SolvedPanel.tsx';
@@ -21,7 +24,11 @@ const cleanRound: RoundState = {
   moves: ['right-line', 'right-fix'],
 };
 
-const renderPanel = (round: RoundState = cleanRound, shown: Recording = level) =>
+const renderPanel = (
+  round: RoundState = cleanRound,
+  shown: Recording = level,
+  store = inMemoryStore(),
+) =>
   render(
     <SolvedPanel
       isScored
@@ -29,9 +36,10 @@ const renderPanel = (round: RoundState = cleanRound, shown: Recording = level) =
       level={shown}
       round={round}
       next={null}
-      store={inMemoryStore()}
+      store={store}
       onScoredChange={() => undefined}
     />,
+    { wrapper: SuggesterForTest },
   );
 
 afterEach(() => {
@@ -52,11 +60,11 @@ describe('SolvedPanel', () => {
     await expectNoAxeViolations(container);
   });
 
-  it('names the kind of bug, or lists the topics when it has no name', async () => {
+  it('names the term to know, or lists the topics when the Level has none', async () => {
     const definition = 'A boundary is one too high or one too low.';
     const named = { ...level, pattern: { name: 'Off-by-one error', definition } };
     const { container } = renderPanel(cleanRound, named);
-    expect(screen.getByText('Kind of bug: Off-by-one error.')).toBeInTheDocument();
+    expect(screen.getByText('Term to know: Off-by-one error.')).toBeInTheDocument();
     expect(screen.getByText(definition)).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Topics' })).not.toBeInTheDocument();
     await expectNoAxeViolations(container);
@@ -65,7 +73,7 @@ describe('SolvedPanel', () => {
     renderPanel(cleanRound, { ...level, pattern: undefined });
     expect(screen.getByRole('heading', { name: 'Topics' })).toBeInTheDocument();
     expect(screen.getByText(level.topics.join(', '))).toBeInTheDocument();
-    expect(screen.queryByText(/^Kind of bug/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Term to know/)).not.toBeInTheDocument();
   });
 
   it('leads somewhere else after the last bug', async () => {
@@ -75,6 +83,54 @@ describe('SolvedPanel', () => {
       await screen.findByRole('link', { name: /^Next in / }, { timeout: 20_000 }),
     ).toBeInTheDocument();
   }, 30_000);
+
+  it('goes on with the Path somebody is on, with a link to all of it', async () => {
+    const onPath = required(
+      recordings.find(({ id }) => id === 'async-foreach-total'),
+      'a Level on the Path',
+    );
+    const store = inMemoryStore();
+    saveCurrentPath(store, 'race-conditions');
+    const { container } = renderPanel(cleanRound, onPath, store);
+    expect(
+      await screen.findByRole('link', { name: /^Next on your path: / }, { timeout: 20_000 }),
+    ).toHaveAttribute('href', levelHref('stale-search-results'));
+    expect(screen.getByRole('link', { name: /^See the whole path: / })).toHaveAttribute(
+      'href',
+      pathHref('race-conditions'),
+    );
+    await expectNoAxeViolations(container);
+  }, 30_000);
+
+  it.each([
+    ['async-foreach-total', 'stale-search-results'],
+    ['stale-search-results', undefined],
+  ])(
+    'offers a score after %s only for the bug the Path has next',
+    async (id, nextId) => {
+      const store = inMemoryStore();
+      saveCurrentPath(store, 'race-conditions');
+      render(
+        <SolvedPanel
+          isScored={false}
+          isFirstBug={false}
+          level={required(
+            recordings.find((each) => each.id === id),
+            'a Level on the Path',
+          )}
+          round={cleanRound}
+          next={{ kind: 'star', level }}
+          store={store}
+          onScoredChange={() => undefined}
+        />,
+        { wrapper: SuggesterForTest },
+      );
+      await screen.findByRole('link', { name: /^Next on your path: / }, { timeout: 20_000 });
+      const scored = screen.queryByRole('link', { name: 'Or play the next one for a score' });
+      expect(scored?.getAttribute('href')).toBe(nextId && levelHref(nextId));
+    },
+    30_000,
+  );
 
   it('has a way to say something is wrong with the Level', () => {
     renderPanel();

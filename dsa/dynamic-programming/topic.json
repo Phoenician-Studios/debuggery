@@ -46,7 +46,7 @@
       "why": "Plain recursion calculates the same amounts over and over again. A table always stores them."
     },
     {
-      "operation": "Amounts it works out",
+      "operation": "Amounts it calculates",
       "costs": ["Only the ones it needs", "All of them up to n"],
       "why": "Recursion starts from the question. A table can't know which amounts will matter."
     },

@@ -1,0 +1,23 @@
+{
+  "id": "language-models",
+  "track": "ai-engineering",
+  "order": 1,
+  "stage": "calling-a-model",
+  "title": "Calling a language model",
+  "summary": "What a model receives with each request, why it forgets, and how to handle a wrong response.",
+  "terms": [
+    "LLM",
+    "large language model",
+    "token",
+    "context window",
+    "prompt",
+    "system prompt",
+    "hallucination",
+    "grounding",
+    "structured output",
+    "streaming",
+    "chatbot"
+  ],
+  "minutes": 11,
+  "concepts": ["language-models", "http-apis", "validation"]
+}

@@ -4,7 +4,7 @@ A podcast directory opens its data to other apps. Within a month, an app shows s
 
 ## Resources and methods
 
-Most web APIs are built around **resources**, which are the things that people ask for. The URL names the resource, and the [HTTP method](/lessons/http) says what to do with it. This style is called **REST**:
+Many web APIs are built around **resources**, which are the things that callers ask for, such as a show or an episode. The URL names the resource, and the [HTTP method](/lessons/http) says what to do with it. This style is called **REST**:
 
 - `GET /shows/12/episodes` returns the episodes of a show.
 - `GET /episodes/88` returns one episode.
@@ -40,7 +40,7 @@ Next page, skipping 3: [ 4, 3, 2 ]
 Next page, after episode 4: [ 3, 2, 1 ]
 ```
 
-The new episode moved all the others down by one, so with an offset, episode 4 comes twice. If an episode had been deleted instead, the reader would have missed one. A cursor isn't affected by either. It's also faster far down the list, because most databases read all the rows that an offset skips.
+The new episode moved all the others down by one, so with an offset, episode 4 comes twice. If an episode had been deleted instead, the reader would have missed one. A cursor isn't affected by either. It's also faster far down the list, because a database such as PostgreSQL still reads all the rows that an offset skips.
 
 In return, you can't jump to page 40. That's fine for a list that people scroll through. For a small table with page numbers, use the offset.
 
@@ -70,11 +70,11 @@ After 08:00: [ 1 ]
 After 08:00 and episode 3: [ 2, 1 ]
 ```
 
-With the time alone, episode 2 is lost. So sort by something unique as well, such as the id, and put both in the cursor. Send the cursor as a single piece of text that callers pass back without looking inside. You can then change what's in it later.
+With the time alone, episode 2 is lost. So sort by something unique as well, such as the id, and put both in the cursor. Send the cursor as a single string that callers pass back without looking inside. You can then change what's in it later.
 
 ## Repeated requests
 
-A caller that gets no response will try again. For `GET`, that does no harm. `PUT` and `DELETE` are [idempotent](/lessons/system-idempotency) by definition, which means that two requests have the same effect as one. `POST` isn't, so a gift could be charged twice. Let the caller send an **idempotency key**, which is a random text that it creates once for each gift. When the same key arrives again, return the first response.
+A caller that gets no response will try again. For `GET`, that does no harm. `PUT` and `DELETE` are [idempotent](/lessons/system-idempotency) by definition, which means that two requests have the same effect as one. `POST` isn't, so a gift could be charged twice. Let the caller send an **idempotency key**, which is a random string that it creates once for each gift. When the same key arrives again, return the first response.
 
 ## Errors
 
@@ -128,7 +128,7 @@ Once others use your API, you can't see their code. These changes are safe, as l
 - a new field in a response
 - a new field in a request, if it's optional
 
-These break callers: removing or renaming a field, requiring a new one, and changing a type, such as from a number to a text.
+These break callers: removing or renaming a field, requiring a new one, and changing a type, such as from a number to a string.
 
 To rename a field, send both names for a while, tell people about it, and watch who still uses the old one. If that isn't possible, add a new **version**, such as `/v2/`, and keep the first one running until the callers have moved. You have to maintain every version for as long as it's used, so make this the last resort.
 

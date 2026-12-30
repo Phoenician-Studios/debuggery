@@ -1,5 +1,5 @@
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
-import { tellOthers, useSaved } from '../settings/useSaved.ts';
+import type { KeyValueStore } from '../storage/store.ts';
+import { tellOthers, useSaved } from '../storage/useSaved.ts';
 import { useIsTakenOver } from '../useIsTakenOver.ts';
 import { defaultLanguage, type LanguageId } from './languages.ts';
 import { readSavedLanguage, saveLanguage } from './savedLanguage.ts';

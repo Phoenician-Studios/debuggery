@@ -4,13 +4,13 @@ void main() {
     int steps = 0;
     for (int i = 0; i < items; i++) steps++;
     for (int i = 0; i < items; i++) steps++;
-    IO.println("After each other: " + steps + " steps");
+    IO.println("One after the other: " + steps + " steps");
 
     steps = 0;
     for (int i = 0; i < items; i++) {
         for (int j = 0; j < items; j++) steps++;
     }
-    IO.println("Inside each other: " + steps + " steps");
+    IO.println("One inside the other: " + steps + " steps");
 
     steps = 0;
     for (int i = 0; i < items; i++) {

@@ -1,4 +1,4 @@
-import type { TopicSpec } from './topic.ts';
+import type { TopicSpec } from '../catalog/topicSpec.ts';
 
 /** What each operation costs, with a column for each way to build the structure. */
 export function CostTable({ topic }: { topic: TopicSpec }) {

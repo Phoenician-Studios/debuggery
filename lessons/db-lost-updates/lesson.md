@@ -45,7 +45,7 @@ Six jars should be left, and the shelf says seven. Each statement did what it wa
 
 Many people expect a transaction to prevent this. Putting `begin` and `commit` around each person's steps wouldn't change anything here. A transaction makes your own steps succeed or fail together. By default, it doesn't stop others from working in between.
 
-There are three usual ways to prevent a lost update.
+There are three common ways to prevent a lost update.
 
 ## 1. Let the database do the arithmetic
 
@@ -81,7 +81,7 @@ Ben:
 
 An update locks the rows that it changes until its transaction ends. That's why Ben had to wait, which the output shows as `(waiting)`. When it was his turn, PostgreSQL read the row again and took three from nine.
 
-It also checked `jars >= 3` again. If too few jars had been left, he would have got `UPDATE 0`, so always look at that number. It's how your code finds out that nothing was changed.
+It also checked `jars >= 3` again. If too few jars had been left, he would have gotten `UPDATE 0`, so always look at that number. It's how your code finds out that nothing was changed.
 
 ## 2. Lock the row while you decide
 
@@ -148,7 +148,7 @@ Ana: UPDATE 1
 Ben: UPDATE 0
 ```
 
-Ben changed no rows. Your code sees the 0, and can tell him that somebody edited the page in the meantime. This is called **optimistic locking**, because it assumes that conflicts are rare, and checks only when it saves. It's what `@Version` does in JPA, the Java standard for working with databases.
+Ben changed no rows. Your code sees the 0, and can tell him that somebody edited the page in the meantime. This is called **optimistic locking**, because it assumes that conflicts are rare, and checks only when it saves. It's what `@Version` does in JPA, Java's standard API for mapping objects to tables.
 
 You can try all three on the same two people:
 

@@ -18,9 +18,9 @@
   ],
   "costs": [
     {
-      "operation": "Read or replace by position",
+      "operation": "Read or replace by index",
       "costs": ["O(1)", "O(1)"],
-      "why": "The address is calculated from the position, so there's nothing to search."
+      "why": "The address is calculated from the index, so there's nothing to search."
     },
     {
       "operation": "Add at the end",
@@ -30,7 +30,7 @@
     {
       "operation": "Insert or remove in the middle",
       "costs": ["O(n)", "O(n)"],
-      "why": "Everything after that position moves by one slot."
+      "why": "Everything after that index moves by one slot."
     },
     {
       "operation": "Find a value",

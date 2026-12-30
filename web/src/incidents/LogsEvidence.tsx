@@ -1,12 +1,12 @@
 import { useId, useState } from 'react';
 import type { Following } from './following.ts';
 import { LogLineText } from './LogLineText.tsx';
-import { filterLogs, isTrouble } from './logLines.ts';
+import { filterLogs, isTrouble } from '../evidence/logLines.ts';
 import { groupByDay } from './moments.ts';
 import { logMentions } from './names.ts';
 import { PinButton } from './PinButton.tsx';
 import { logPin, type PinBoard } from './pins.ts';
-import type { EvidenceGuide, LogLine } from './recording.ts';
+import type { EvidenceGuide, LogLine } from '../catalog/incidentRecording.ts';
 
 interface LogsEvidenceProps {
   guide: EvidenceGuide;

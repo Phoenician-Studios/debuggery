@@ -1,6 +1,6 @@
-In TypeScript, store the answers in a `Map`. When an answer depends on two things, join them into one text key. An array or an object doesn't work as the key, because a `Map` doesn't find another one with the same content.
+In TypeScript, store the answers in a `Map`. When an answer depends on two things, join them into one string key. An array or an object doesn't work as the key, because a `Map` doesn't find another one with the same content.
 
-This example finds the length of the **longest common subsequence** of two words, which is the largest number of letters that they share in the same order. The letters don't have to be next to each other:
+This example finds the length of the **longest common subsequence** of two words: the longest series of letters that appear in both, in the same order. The letters don't have to be next to each other:
 
 ```ts
 function longestShared(a: string, b: string): number {

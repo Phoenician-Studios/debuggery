@@ -15,7 +15,7 @@ export class Catalog {
     return this.styles.find((style) => style.id === id);
   }
 
-  /** Every style from A to Z, for the catalogue page. */
+  /** Every style from A to Z, for the catalog page. */
   list(): Style[] {
     return [...this.styles].sort((a, b) => a.name.localeCompare(b.name));
   }
@@ -31,7 +31,7 @@ export class Catalog {
 
   /**
    * Copies a style into a new season so the team can start from last year's work.
-   * Dropped colourways stay behind, and the copy shares nothing with the original.
+   * Dropped colorways stay behind, and the copy shares nothing with the original.
    */
   carryOver(styleId: string, season: string): Style {
     const original = this.get(styleId);
@@ -43,7 +43,7 @@ export class Catalog {
       ...original,
       season,
       status: 'draft',
-      colourways: original.colourways.filter((colourway) => colourway.status !== 'dropped'),
+      colorways: original.colorways.filter((colorway) => colorway.status !== 'dropped'),
       carriedOverFrom: original.id,
     });
   }

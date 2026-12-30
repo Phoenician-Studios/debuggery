@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { inMemoryStore } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { loadSolvedBlueprints, saveSolvedBlueprint } from './solved.ts';
 
 it('remembers each solved Blueprint once', () => {

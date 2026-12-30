@@ -1,4 +1,4 @@
-import type { Simulation } from '../engine/simulation.ts';
+import type { Simulation } from '../../simulation/simulation.ts';
 import type { Customer } from './evening.ts';
 
 /** Keeps everyone in the order they came, and lets them in at a steady pace. */

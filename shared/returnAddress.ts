@@ -9,6 +9,6 @@ export const returnAddressSchema = z
   .check(
     z.maxLength(200),
     z.regex(
-      /^\/(?:(?:incidents|reviews|labs|problems)\/[a-z0-9-]+|(?:lessons|dsa|big-o)\/[a-z0-9-]+(?:#[a-z]+)?|#\/[\w\-./?=&+%*]*)?$/,
+      /^\/(?:(?:incidents|reviews|labs|problems|paths)\/[a-z0-9-]+|(?:lessons|dsa|big-o)\/[a-z0-9-]+(?:#[a-z]+)?|#\/[\w\-./?=&+%*]*)?$/,
     ),
   );

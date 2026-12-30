@@ -1,0 +1,24 @@
+{
+  "id": "db-dates",
+  "track": "databases",
+  "order": 12,
+  "stage": "harder-questions",
+  "buildsOn": ["db-tables", "db-group-by", "db-joins"],
+  "title": "Dates and times in queries",
+  "summary": "How to select a month without losing its last day, and count what happened on each day.",
+  "terms": [
+    "date range",
+    "BETWEEN",
+    "date_trunc",
+    "interval",
+    "AT TIME ZONE",
+    "time zones",
+    "generate_series",
+    "group by day",
+    "group by month",
+    "extract",
+    "last 7 days"
+  ],
+  "minutes": 9,
+  "concepts": ["queries"]
+}

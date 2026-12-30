@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
+import type { CommentKind } from '../catalog/reviewRecording.ts';
 import { assess } from './assessment.ts';
 import type { PlayerComment } from './draft.ts';
-import type { CommentKind } from './recording.ts';
 import { answerTo, describeDecision, describeFound, isRightComment } from './results.ts';
 import { sampleReview } from './sampleReview.ts';
 

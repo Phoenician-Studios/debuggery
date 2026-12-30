@@ -1,4 +1,4 @@
-> **Subscribing** is what starts the work that a `Mono` or a `Flux` describes. A step that nobody subscribes to never runs, and that's the most common mistake in reactive code.
+> **Subscribing** to a `Mono` or a `Flux` is the call that starts the work it describes. A step that nobody subscribes to never runs, and that's a common mistake in reactive code.
 
 Such a step doesn't fail either. There's no exception and nothing in the log. The code looks right and returns a result, but part of the work is missing. The other mistakes in this lesson are quiet in a similar way, because values, empty results and errors travel along the chain, where ordinary Java habits don't catch them.
 

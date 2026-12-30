@@ -135,7 +135,7 @@ Start with the developer tools of the browser. They show every rule that matches
 - **Put a library or a reset in a layer,** so that one class of yours is enough.
 - **Use `:where()` for defaults.** Whatever you put inside it counts as (0, 0, 0). `:is()`, `:not()` and `:has()` count as the most specific selector inside them.
 
-Two details explain results that seem to break these rules. With `!important`, the layers work the other way round: an important rule in the first layer wins over the later ones, and over those outside a layer. And while an animation runs, its values win over all normal rules, inline styles included, but lose to `!important`.
+Two details explain results that seem to break these rules. With `!important`, the layers work the other way around: an important rule in the first layer wins over the later ones, and over those outside a layer. And while an animation runs, its values win over all normal rules, inline styles included, but lose to `!important`.
 
 ## Explain it
 

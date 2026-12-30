@@ -1,7 +1,7 @@
 {
   "id": "db-subqueries",
   "track": "databases",
-  "order": 11,
+  "order": 13,
   "stage": "harder-questions",
   "buildsOn": ["db-joins", "db-group-by"],
   "title": "Subqueries and CTEs",
@@ -12,8 +12,11 @@
     "CTE",
     "EXISTS",
     "correlated subquery",
-    "derived table"
+    "scalar subquery",
+    "derived table",
+    "view",
+    "materialized view"
   ],
-  "minutes": 6,
+  "minutes": 8,
   "concepts": ["queries"]
 }

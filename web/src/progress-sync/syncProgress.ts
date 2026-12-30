@@ -1,4 +1,4 @@
-import type { KeyValueStore } from '../bug-hunt/progress.ts';
+import type { KeyValueStore } from '../storage/store.ts';
 import { addProgress, onlyKnown, readProgress, replaceProgress } from './browserProgress.ts';
 import type { ProgressApi } from './progressApi.ts';
 import { isSameRecord, loadSyncRecord, saveSyncRecord, type AccountRef } from './syncRecord.ts';

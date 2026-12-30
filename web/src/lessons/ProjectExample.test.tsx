@@ -2,7 +2,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
-import { colorCode } from '../editor/colorCode.ts';
+import { colorCode } from '../code/colorCode.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { ChangedExample, ProjectExample } from './ProjectExample.tsx';
 

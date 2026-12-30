@@ -1,4 +1,4 @@
-> A **`Date`** in JavaScript is an object that stores a single moment, as the number of milliseconds since January 1, 1970 in **UTC**. It holds no time zone. A zone is only used when the moment is turned into a day and a time, or the other way round.
+> A **`Date`** in JavaScript is an object that stores a single moment, as the number of milliseconds since the start of January 1, 1970 in **UTC**, which is known as the Unix epoch. It holds no time zone. A zone is only used when the moment is converted to a day and a time, or the other way around.
 
 Date bugs often reach production, because they depend on where and when the code runs. On your own computer, everything is in one time zone, and in the middle of the month most calculations are right. A customer on the other side of the world, or the last day of August, is another matter.
 
@@ -27,7 +27,7 @@ Tuesday 10:00 PM
 Wednesday 11:00 AM
 ```
 
-The `Z` at the end of the text means UTC. If you leave out `timeZone`, you get the zone of the computer that runs the code. That's why a date can be wrong for some customers, or only on the server, and right on your machine. When the zone matters, always pass it.
+The `Z` at the end of the string means UTC. If you leave out `timeZone`, you get the zone of the computer that runs the code. That's why a date can be wrong for some customers, or only on the server, and right on your machine. When the zone matters, always pass it.
 
 ## A day isn't a moment
 
@@ -53,8 +53,8 @@ A date with a time and no `Z`, such as `'2026-08-20T00:00'`, is read differently
 
 So decide first which kind of date you have, because each one is stored in its own way:
 
-- **Something that happened**, such as an order or a login, is a moment. Store it in UTC, and use the reader's zone only to show it.
-- **A day**, such as a birthday or a holiday, has no zone. Keep the text `'2026-08-20'`, or use a type made for days, and don't convert it.
+- **Something that happened**, such as an order or a sign-in, is a moment. Store it in UTC, and use the reader's zone only to show it.
+- **A day**, such as a birthday or a holiday, has no zone. Keep the string `'2026-08-20'`, or use a type made for days, and don't convert it.
 - **Something planned for later**, such as a dentist's appointment, needs the local time and the name of the zone. Governments change the rules for their clocks, and nine o'clock should stay nine o'clock.
 
 ## Adding a month
@@ -123,7 +123,7 @@ Tests should therefore cover a zone behind UTC, one ahead of it, the end of a mo
 
 `Temporal` is JavaScript's replacement for `Date`, with a separate type for each of these ideas. `Temporal.Instant` is a moment, `Temporal.PlainDate` is a day, and `Temporal.ZonedDateTime` is a moment in a named zone. `Temporal.PlainDate.from('2026-08-31').add({ months: 1 })` gives you September 30.
 
-Node has it from version 26. Check that the browsers you support have it too. Until they do, use a library such as date-fns or Luxon.
+Node.js has it from version 26. Check that the browsers you support have it too. Until they do, use a library such as date-fns or Luxon.
 
 ## Explain it
 

@@ -6,6 +6,15 @@
   "buildsOn": ["spring-rest", "spring-data-jpa", "spring-transactions"],
   "title": "Testing a Spring application",
   "summary": "How much of Spring to start, and what a tidy test database hides.",
+  "terms": [
+    "@SpringBootTest",
+    "@WebMvcTest",
+    "@MockitoBean",
+    "test slice",
+    "context cache",
+    "Testcontainers",
+    "MockMvc"
+  ],
   "minutes": 9,
   "concepts": ["testing", "persistence", "http-apis"]
 }

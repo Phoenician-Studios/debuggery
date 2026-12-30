@@ -1,4 +1,4 @@
-import { rateLimiterSummary } from '../catalog.ts';
+import { rateLimiterSummary } from '../../catalog/interviews.ts';
 import type { Interview } from '../interview.ts';
 import { lesson } from '../practiceLinks.ts';
 
@@ -233,7 +233,7 @@ export const rateLimiter: Interview = {
         {
           question: 'We now run in three regions. Is the limit still 600?',
           answer:
-            'Not exactly. One count for the whole world would add an ocean to many requests, so I’d give each region its own store and a share of the limit, most of it in the customer’s home region. If the shares add up to 600, the total holds, but a customer who moves to another region is refused too early. If each region allows more, the total can go over. If billing needs the exact number, count it afterwards from the logs.',
+            'Not exactly. One count for the whole world would add an ocean to many requests, so I’d give each region its own store and a share of the limit, most of it in the customer’s home region. If the shares add up to 600, the total holds, but a customer who moves to another region is refused too early. If each region allows more, the total can go over. If billing needs the exact number, count it afterward from the logs.',
         },
       ],
     },

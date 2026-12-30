@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { Simulation } from '../engine/simulation.ts';
+import { Simulation } from '../../simulation/simulation.ts';
 import type { MissRule } from './design.ts';
 import { LinkDatabase } from './linkDatabase.ts';
 

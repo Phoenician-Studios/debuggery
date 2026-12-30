@@ -13,7 +13,7 @@ def height_of(node: Node | None) -> int:
     return node.height if node else 0
 
 
-def lean_of(node: Node) -> int:
+def balance_factor_of(node: Node) -> int:
     return height_of(node.left) - height_of(node.right)
 
 
@@ -38,12 +38,12 @@ def rotate_left(parent: Node) -> Node:
 
 
 def balance(node: Node) -> Node:
-    if lean_of(node) > 1:
-        if lean_of(node.left) < 0:
+    if balance_factor_of(node) > 1:
+        if balance_factor_of(node.left) < 0:
             node.left = rotate_left(node.left)
         return rotate_right(node)
-    if lean_of(node) < -1:
-        if lean_of(node.right) > 0:
+    if balance_factor_of(node) < -1:
+        if balance_factor_of(node.right) > 0:
             node.right = rotate_right(node.right)
         return rotate_left(node)
     return node

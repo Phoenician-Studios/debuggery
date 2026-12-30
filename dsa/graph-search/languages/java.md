@@ -19,7 +19,7 @@ As an array: false
 As a record: true
 ```
 
-To know how many steps you've taken, handle one ring at a time. Read the size of the queue before the inner loop starts, because the queue grows during the loop:
+To know how many steps you've taken, handle one level at a time. Read the size of the queue before the inner loop starts, because the queue grows during the loop:
 
 ```java
 void main() {

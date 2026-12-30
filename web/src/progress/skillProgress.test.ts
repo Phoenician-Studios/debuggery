@@ -1,10 +1,11 @@
 import { expect, it } from 'vitest';
-import { levels } from '../bug-hunt/catalog.ts';
-import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
+import { persistBestScores } from '../best-scores/bestScores.ts';
+import { lessons } from '../catalog/lessons.ts';
+import { levels } from '../catalog/levels.ts';
+import { reviews } from '../catalog/reviews.ts';
 import { skillOf, type SkillId } from '../concepts/skills.ts';
-import { lessons } from '../lessons/catalog.ts';
-import { markRead } from '../lessons/readLessons.ts';
-import { reviews } from '../reviews/catalog.ts';
+import { markRead } from '../lesson-links/readLessons.ts';
+import { inMemoryStore } from '../storage/store.ts';
 import { required } from '../test/required.ts';
 import { countSkills, isStarted, skillProgressOf, type SkillProgress } from './skillProgress.ts';
 

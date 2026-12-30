@@ -1,4 +1,4 @@
-> **JUnit** is the testing framework that nearly every Java project uses. A test is a method marked `@Test`, which passes if it ends normally and fails if it throws.
+> **JUnit** is a widely used testing framework for Java. A test is a method marked `@Test`, which passes if it ends normally and fails if it throws.
 
 Tests let you change code that you didn't write, or wrote a year ago, and know within seconds whether it still does what it should. That only works if you can trust them. If a test passes while the code is broken, or fails now and then for no clear reason, people soon ignore it.
 

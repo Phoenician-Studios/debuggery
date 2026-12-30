@@ -11,7 +11,7 @@ import {
   trackHref,
   universeHref,
 } from '../addresses/hrefs.ts';
-import { saveSolved } from '../problems/notebook.ts';
+import { saveSolved } from '../problem-notebook/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { chooseElsewhere } from '../test/chooseElsewhere.ts';
 import { countedPlays } from '../test/countedPlays.ts';
@@ -20,13 +20,9 @@ import { guessLine } from '../test/guessLine.ts';
 import { openInspectMenu } from '../test/inspectMenu.ts';
 import { BugHuntHere } from '../test/BugHuntHere.tsx';
 import { recordings } from '../test/recordings.ts';
-import {
-  inMemoryStore,
-  loadBestScores,
-  persistBestScores,
-  type ClearableStore,
-} from './progress.ts';
-import { saveIsScored, scoredChoiceKey } from './scoredChoice.ts';
+import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
+import { loadBestScores, persistBestScores } from '../best-scores/bestScores.ts';
+import { saveIsScored, scoredChoiceKey } from '../scored-rounds/scoredChoice.ts';
 import { required } from '../test/required.ts';
 import { setWindowWidth } from '../test/windowWidth.ts';
 
@@ -383,15 +379,15 @@ describe('Bug Hunt', () => {
     expect(screen.getByRole('radio', { name: 'For a score' })).toBeChecked();
   });
 
-  it('names the topics and the kind of bug only once it is found, because they hint at it', async () => {
+  it('names the topics and the term to know only once the bug is found, because they hint at it', async () => {
     const user = userEvent.setup();
     render(<BugHuntHere store={inMemoryStore()} />);
     goTo(levelHref(level.id));
-    const { name } = required(level.pattern, 'the kind of bug');
+    const { name } = required(level.pattern, 'the Pattern');
     expect(screen.queryByText(new RegExp(level.topics.join(', '), 'i'))).not.toBeInTheDocument();
     expect(screen.queryByText(new RegExp(name, 'i'))).not.toBeInTheDocument();
     await solveCleanly(level, user);
-    expect(screen.getByText(`Kind of bug: ${name}.`)).toBeInTheDocument();
+    expect(screen.getByText(`Term to know: ${name}.`)).toBeInTheDocument();
   });
 
   it('follows a choice made elsewhere until the first move', async () => {
@@ -551,7 +547,7 @@ describe('Bug Hunt', () => {
     const store = inMemoryStore();
     const { rerender } = render(<BugHuntHere store={store} storeVersion={0} />);
     // The reset is downloaded after the map, so give it the time to arrive and stay hidden.
-    await act(async () => void (await import('../galaxy/ResetProgress.tsx')));
+    await act(async () => void (await import('./ResetProgress.tsx')));
     expect(screen.queryByRole('button', { name: 'Reset my progress' })).not.toBeInTheDocument();
 
     saveSolved(store, 'first-to-last');

@@ -3,11 +3,12 @@ import { cleanup, render, screen, waitFor, within } from '@testing-library/react
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BugHuntHere } from '../test/BugHuntHere.tsx';
-import { inMemoryStore, persistBestScores } from '../bug-hunt/progress.ts';
+import { inMemoryStore } from '../storage/store.ts';
+import { persistBestScores } from '../best-scores/bestScores.ts';
 import { currentAddress } from '../addresses/currentAddress.ts';
 import { galaxyHref, incidentHref, levelHref, universeHref } from '../addresses/hrefs.ts';
-import { incidents } from '../incidents/catalog.ts';
-import { loadSolved, saveSolved } from '../problems/notebook.ts';
+import { incidents } from '../catalog/incidents.ts';
+import { loadSolved, saveSolved } from '../problem-notebook/notebook.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
 import { goTo } from '../test/goTo.ts';
 import { guessLine } from '../test/guessLine.ts';

@@ -1,7 +1,7 @@
 import { seededRandom } from '../../random.ts';
-import { percentile } from '../engine/percentile.ts';
-import { Simulation } from '../engine/simulation.ts';
-import { Station } from '../engine/station.ts';
+import { percentile } from '../../simulation/percentile.ts';
+import { Simulation } from '../../simulation/simulation.ts';
+import { Station } from '../../simulation/station.ts';
 import { afternoonMinutes, type Afternoon } from './afternoon.ts';
 import type { Design } from './design.ts';
 import { JobQueue, newJob, type Job } from './jobQueue.ts';

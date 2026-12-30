@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { difficulties } from '../difficulty/difficulty.ts';
-import { blueprints } from '../blueprints/catalog.ts';
-import { findLesson } from '../lessons/catalog.ts';
+import { blueprints } from '../catalog/blueprints.ts';
+import { findLesson } from '../catalog/lessons.ts';
 import { required } from '../test/required.ts';
-import { incidents } from './catalog.ts';
+import { incidents } from '../catalog/incidents.ts';
 import { loadIncident } from './loadIncident.ts';
 import { logPin, planPin, rowPin } from './pins.ts';
 
@@ -118,14 +118,14 @@ describe('the numbers in an impact', () => {
     );
     const cents = forNothing.reduce((sum, { amount_cents }) => sum + Number(amount_cents), 0);
     expect(new Set(forNothing.map(({ card }) => card)).size).toBe(3);
-    expect(impact).toContain(`Three customers paid ${cents / 100} dollars`);
+    expect(impact).toContain(`Three customers paid a total of ${cents / 100} dollars`);
   });
 
-  it('has how many people the pool turned away', async () => {
+  it('has how many bookings the pool refused', async () => {
     const { impact, logs } = await loadIncident('members-only-pool');
     const refused = logs.filter(({ message }) => message === 'booking refused');
     expect(refused).toHaveLength(5);
     expect(refused.every(({ fields }) => fields.member === 'no')).toBe(true);
-    expect(impact).toMatch(/^Five people without a card/);
+    expect(impact).toMatch(/^Five bookings without a card/);
   });
 });

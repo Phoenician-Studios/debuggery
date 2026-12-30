@@ -1,4 +1,4 @@
-> A **collision** happens when two different items get the same id, code or hash. The **birthday problem** shows that this becomes likely long before you run out of values, because every pair of items is another chance for it.
+> A **collision** is the situation in which two different items get the same id, code or hash. The **birthday problem** shows that this becomes likely long before you run out of values, because every pair of items is another chance for it.
 
 A service for short links gives each link a random code of 6 letters and digits. There are more than two billion codes, so a collision sounds like a problem for much later. It's likely to happen before you reach 60,000 links. If the code doesn't expect it, the second link replaces the first, and the visitors of one customer end up on the page of another.
 
@@ -26,7 +26,7 @@ for (const people of [10, 23, 50]) {
 50 people: 97%
 ```
 
-Twenty-three people are enough. Most guesses are far higher, because people think about somebody sharing their own birthday. Here any two people can match, and 23 people make 253 pairs.
+Twenty-three people are enough. Many people guess far higher, because they think about somebody sharing their own birthday. Here any two people can match, and 23 people make 253 pairs.
 
 ## Short links
 

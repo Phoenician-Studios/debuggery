@@ -79,7 +79,7 @@ Nothing in the tests mentions `items` or `setText`. You could move the state to 
 
 After a request, the page changes at a moment that the test can't know. Waiting a fixed time makes a test either slow or unreliable. `findBy` looks again and again until the element appears, for up to a second.
 
-The start page of a town shows the latest headline. Loading it can end in three ways, and each one deserves a test:
+The home page of a town shows the latest headline. Loading it can end in three ways, and each one deserves a test:
 
 ```tsx News.tsx
 import { useEffect, useState } from 'react';

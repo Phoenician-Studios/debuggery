@@ -2,7 +2,7 @@
 
 An auction site shows the highest bid for each painting. In the last minute, somebody bids $900 while your page still says $700. You offer $750, and lose the painting to a bid that you never saw.
 
-The reason is how HTTP works: the client sends a request, and the server responds. The server knows about the new bid, and it has no way to tell you until you ask. There are several ways around that. Opening a connection is the easy part of all of them. Most of the work is in what happens when the connection breaks, and when there's more than one server.
+The reason is how HTTP works: the client sends a request, and the server responds. The server knows about the new bid, and it has no way to tell you until you ask. There are several ways around that. Opening a connection is the easy part of all of them. Much of the work is in what happens when the connection breaks, and when there's more than one server.
 
 ## Asking again and again
 
@@ -133,7 +133,7 @@ Server 1 publishes the bid to all servers:
   Server 2 tells Mia
 ```
 
-In the first case, Mia never hears about the bid. The part that passes a message on to every server is called **publish/subscribe**, or pub/sub. Redis offers it, and so do most message brokers.
+In the first case, Mia never hears about the bid. This pattern, in which a sender publishes a message and everyone who has subscribed receives it, is called **publish/subscribe**, or pub/sub. Redis offers it, and so do many message brokers.
 
 When a message is for one person, you can also keep a table that says which server they're connected to, and send the message only there. That saves work when there are many servers. The table is wrong for a moment whenever somebody reconnects, so the client still needs a way to ask for what it missed.
 
@@ -143,8 +143,8 @@ When a message is for one person, you can also keep a table that says which serv
 - **Who sends.** If the client only listens, use SSE. If it sends all the time, use WebSockets.
 - **How many connections stay open.** One server can hold tens of thousands of quiet ones, and each of them takes memory. Let the load balancer choose the server with the fewest open connections, because with round robin a server that has just restarted stays almost empty.
 - **What a release does.** Everybody on that server loses the connection at the same moment, and reconnects at the same moment. Restart a few servers at a time, and let the clients wait for a random time first, as with [retries](/lessons/system-retries).
-- **Who may listen.** Check who's asking when the connection opens. For WebSockets, check the `Origin` header as well. Another site can open a connection to your server, and the browser may send your visitor's cookies along, which is called **cross-site WebSocket hijacking**. `EventSource` can't send an `Authorization` header, so SSE usually relies on a cookie.
-- **How many tabs people open.** Over HTTP/1.1, a browser opens at most six connections to a site, for all tabs together. With SSE, the seventh tab waits until another one closes. HTTP/2 allows far more, usually 100.
+- **Who may listen.** Check who's asking when the connection opens. For WebSockets, check the `Origin` header as well. Another site can open a connection to your server, and the browser may send your visitor's cookies along, which is called **cross-site WebSocket hijacking**. `EventSource` can't send an `Authorization` header, so SSE often relies on a cookie.
+- **How many tabs people open.** Over HTTP/1.1, a browser opens at most six connections to a site, for all tabs together. With SSE, the seventh tab waits until another one closes. Over HTTP/2, all tabs share one connection, which can carry far more streams. The server sets the limit, and the standard recommends at least 100.
 
 **Try it:** in the second example, remove the first line of `receive`, and call `missed.forEach(receive)` twice. What does the page show now?
 
@@ -155,7 +155,7 @@ Answer out loud before you open the points: **a page has to show changes as they
 <details>
 <summary>What a good answer covers</summary>
 
-- Start with how late a change may be, and who sends. Polling is fine when late is fine.
+- Start with how late a change may be, and who sends. Polling is enough when a delay is acceptable.
 - SSE goes one way over ordinary HTTP, and the browser reconnects by itself.
 - WebSockets go both ways, and reconnecting and catching up are your job.
 - Long polling works everywhere, at the cost of a request for each message.

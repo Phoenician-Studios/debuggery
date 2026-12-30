@@ -2,12 +2,12 @@
 
 Many operations consist of several changes that only make sense together. When a game moves points from one player to another, it takes them from the first and gives them to the second. If it fails between the two steps, the points are gone. A transaction prevents that. At the end it saves all of its changes, which is called a **commit**, or it undoes all of them, which is called a **rollback**.
 
-In Spring, one annotation is enough to start a transaction. What people get wrong is when it rolls back, because there are failures after which Spring commits anyway.
+In Spring, one annotation is enough to start a transaction. What people often get wrong is when it rolls back, because there are failures after which Spring commits anyway.
 
 The guarantees that a transaction gives are known as **ACID**, and [Transactions in SQL](/lessons/db-transactions) shows them at work:
 
 - **Atomicity:** all of its changes happen, or none do.
-- **Consistency:** it takes the database from one valid state to another, so constraints hold afterwards.
+- **Consistency:** it takes the database from one valid state to another, so constraints hold afterward.
 - **Isolation:** transactions that run at the same time don't see each other's unfinished work. How strictly depends on a setting, the [isolation level](/lessons/db-isolation).
 - **Durability:** once it's committed, a change survives a crash.
 

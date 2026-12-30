@@ -1,6 +1,6 @@
+import type { ProblemSpec } from '../../web/src/catalog/problemSpec.ts';
 import { findLanguage } from '../../web/src/languages/languages.ts';
 import { otherLanguages, type OtherLanguage } from '../../web/src/problems/otherSolution.ts';
-import type { ProblemSpec } from '../../web/src/problems/problem.ts';
 
 /**
  * A Problem in TypeScript has a solution in every language, or says why there's only one. A Problem

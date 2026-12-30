@@ -1,6 +1,6 @@
 > A **logarithm** is the power you have to raise a base to in order to get a number: log₂ 8 is 3, because 2³ is 8. With base 2, it also tells you how many times you can halve the number before you get to 1.
 
-Logarithms appear wherever each step rules out a fixed share of what's left, as in a binary search, a search tree or a database index. The `log n` in O(log n) is one of them, and it's the reason that these stay fast when the data grows. Most engineers know that O(log n) is good. Being able to say that it means 20 steps for a million items is more useful, because you can compare that with the time you have.
+Logarithms appear wherever each step rules out a fixed share of what's left, as in a binary search, a search tree or a database index. The `log n` in O(log n) is one of them, and it's the reason that these stay fast when the data grows. Many engineers know that O(log n) is good. Being able to say that it means 20 steps for a million items is more useful, because you can compare that with the time you have.
 
 ## Counting halvings
 

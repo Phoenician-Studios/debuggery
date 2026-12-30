@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { ProblemSummary } from './problem.ts';
+import type { ProblemSummary } from '../catalog/problemSpec.ts';
 import { whereToGo } from './whereToGo.ts';
 
 const problems = ['a', 'b', 'c'].map((id): ProblemSummary => ({

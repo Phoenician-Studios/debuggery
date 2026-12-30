@@ -101,7 +101,7 @@ function updateInPlace(shelf: Shelf, who: Person) {
   shelf.saves.push({ who, copy: shelf.jars });
   shelf.jars -= wanted[who];
   setProgress(shelf, who, { phase: 'done' });
-  note(shelf, who, `sends “take ${wanted[who]}”, and the database works out ${shelf.jars}`);
+  note(shelf, who, `sends “take ${wanted[who]}”, and the database calculates ${shelf.jars}`);
 }
 
 function save(shelf: Shelf, protection: Protection, who: Person) {

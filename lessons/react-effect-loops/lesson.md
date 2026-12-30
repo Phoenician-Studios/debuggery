@@ -2,7 +2,7 @@
 
 The page itself often looks right, so a loop like this can get through a review. You see it in the network tab, where the same request appears again and again. With many visitors, the server gets thousands of requests that nobody needs.
 
-The usual cause is an object, an array or a function among the dependencies. It holds the same data in every render, but it's created again each time. React compares every dependency with its previous value using `Object.is`, and two objects are never the same one, whatever is in them.
+A common cause is an object, an array or a function among the dependencies. It holds the same data in every render, but it's created again each time. React compares every dependency with its previous value using `Object.is`, and two objects are never the same one, whatever is in them.
 
 A hotel shows the rooms that are free in a city. `fetchRooms` asks the server for them, which takes 100 ms:
 
@@ -135,3 +135,18 @@ Sometimes an effect needs the latest value of something, and shouldn't run again
 `useEffectEvent`, new in React 19.2, is made for this. It takes the part of the code that only reads, and returns a function that always sees the latest values. Call that function inside the effect, and leave it out of the array.
 
 Don't solve it by deleting a value from the array or by switching off the lint rule. You'd trade a loop that you can see for a stale closure, which is an effect that quietly works with an old value.
+
+## Explain it
+
+Answer out loud before you open the points: **what makes an effect run in an endless loop, and how do you fix it?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- The effect sets state, and that causes a render in which one of its own dependencies has changed. So the effect runs again.
+- The dependency is often an object, an array or a function that's created in every render. React compares with `Object.is`, so a new object counts as a change, whatever is in it.
+- Create the object inside the effect, and depend on the strings and numbers that it's made from. If several places need it, keep the same one with `useMemo` or `useCallback`.
+- If the effect depends on the state that it sets, pass an updater function to the setter. Then it doesn't have to read the state.
+- Don't leave out a dependency or switch off the lint rule. That gives you a stale closure.
+
+</details>

@@ -53,7 +53,7 @@ export const hashMap: Walkthrough = {
   steps: [
     { says: 'A hash map with four empty slots. We want to add tea.', scene: sceneWith([]) },
     {
-      says: `Turn the key into a number, its hash. For tea that’s ${hash('tea')}. Divide by the four slots and the remainder is ${slotOf('tea')}, so tea belongs in slot ${slotOf('tea')}.`,
+      says: `Calculate a number from the key, its hash. For tea that’s ${hash('tea')}. Divide by the four slots and the remainder is ${slotOf('tea')}, so tea belongs in slot ${slotOf('tea')}.`,
       scene: sceneWith([], slotLook('tea', 'current')),
     },
     { says: 'Put it there.', scene: sceneWith(['tea'], { tea: 'changed' }) },

@@ -39,7 +39,7 @@ The requests of `HttpClient` are cold, so two subscribers mean two requests. Whe
 
 ## Suggestions while someone types
 
-A delivery form suggests streets while the sender types. That takes three decisions, and interviewers like the question because people often forget the last one: wait until the typing has stopped, skip a text that you've just asked for, and drop the old request when a new one starts. In RxJS, each of them is an operator:
+A delivery form suggests streets while the sender types. That takes three decisions, and interviewers like the question because people often forget the last one: wait until the typing has stopped, skip a value that's the same as the last one, and drop the old request when a new one starts. In RxJS, each of them is an operator:
 
 ```ts street-field.ts
 import { Component, inject } from '@angular/core';

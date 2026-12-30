@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { trackIds } from '../lessons/trackIds.ts';
+import { trackIds } from '../subjects/trackIds.ts';
 import { feedbackHref, topicHref, topicsHref, trackHref } from './hrefs.ts';
 import { routeAt } from './route.ts';
 

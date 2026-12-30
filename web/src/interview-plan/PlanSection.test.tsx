@@ -2,11 +2,14 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { inMemoryStore, persistBestScores, type ClearableStore } from '../bug-hunt/progress.ts';
-import { loadMarks, saveMarks } from '../interview-practice/selfMarks.ts';
-import { loadRead, markRead } from '../lessons/readLessons.ts';
+import { inMemoryStore, type ClearableStore } from '../storage/store.ts';
+import { persistBestScores } from '../best-scores/bestScores.ts';
+import { loadMarks, saveMarks } from '../explain-it/selfMarks.ts';
+import { loadRead, markRead } from '../lesson-links/readLessons.ts';
 import { lessonHref, planQuestionHref } from '../addresses/hrefs.ts';
+import { loadCurrentPath, saveCurrentPath } from '../paths/currentPath.ts';
 import { expectNoAxeViolations } from '../test/axe.ts';
+import { required } from '../test/required.ts';
 import { firstChoice, loadChoice, saveChoice, type PlanChoice } from './choice.ts';
 import PlanSection from './PlanSection.tsx';
 import { prioritiesFor } from './priorities.ts';
@@ -93,6 +96,19 @@ describe('a plan', () => {
     expect(openDays()).toEqual([2]);
     expect(within(day(1)).getByText(/5 of 5 done/)).toBeInTheDocument();
     await expectNoAxeViolations(container);
+  });
+
+  it('comes before a Path again once somebody follows a page from it', async () => {
+    for (const heading of [/^Day 1/, /^Time left\?/]) {
+      saveCurrentPath(store, 'on-call');
+      openPlan();
+      const list = screen.getByRole('heading', { name: heading }).closest('details');
+      const pages = within(required(list, 'the day')).getAllByRole('link');
+      const page = heading.test('Day 1') ? pages[0] : pages.at(-1);
+      await userEvent.click(required(page, 'a page'));
+      expect(loadCurrentPath(store)).toBeNull();
+      cleanup();
+    }
   });
 
   it('says when something goes on the next day', () => {

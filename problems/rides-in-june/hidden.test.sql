@@ -10,7 +10,7 @@ insert into ride values
 --  Old Mill | 0
 --  Harbor   | 1
 
--- test: counts a ride on the evening of 30 June, and none that starts at midnight or later
+-- test: counts a ride on the evening of June 30, and none that starts at midnight or later
 insert into station values (1, 'Harbor');
 insert into ride values
   (1, 1, '2026-06-01 00:00'),

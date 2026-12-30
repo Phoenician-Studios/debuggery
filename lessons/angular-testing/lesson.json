@@ -6,6 +6,7 @@
   "buildsOn": ["angular-components", "angular-services", "angular-loading-data"],
   "title": "Testing Angular components and services",
   "summary": "A page to click on, responses that you supply, and waiting for signals.",
+  "terms": ["TestBed", "fixture", "whenStable", "provideHttpClientTesting", "component harness"],
   "minutes": 7,
   "concepts": ["testing", "components", "http-apis"]
 }
