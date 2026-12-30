@@ -136,3 +136,18 @@ A real saga also has to survive a restart, so it saves its progress after each s
 - **What people see in between.** Show "We're confirming your trip" until every step is done. If you show it as booked and the hotel then refuses, people think that you canceled their trip.
 
 **Try it:** in the second example, let `emailService` forget which messages it has handled. What does the reader get now, and is that better than no email at all?
+
+## Explain it
+
+Answer out loud before you open the points: **your service saves an order in its database, and then sends a message about it to another service. What can go wrong, and how do you prevent it?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- This is a dual write. If the server stops between the two steps, the order is saved and the message is never sent.
+- Sending the message first only changes the mistake: then there can be a message about an order that doesn't exist.
+- With the outbox pattern, you save the message in a table of the same database, in the same transaction as the order. A separate program reads the table and sends the messages.
+- That program can crash after sending and send the message again, so the receiver has to be idempotent.
+- If the other service can refuse, you need a saga, in which every step has a compensating action that undoes it.
+
+</details>

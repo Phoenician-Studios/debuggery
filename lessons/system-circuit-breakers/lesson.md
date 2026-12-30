@@ -141,3 +141,18 @@ This pattern is called a **bulkhead**, after the walls in a ship that keep one l
 - **Tell somebody.** An open breaker hides the problem so well that nobody may report it. Log each time it opens, and send an alert when it stays open.
 
 **Try it:** change the pause to 5 seconds, and then to 60. How many visitors wait for a timeout, and when does the weather come back?
+
+## Explain it
+
+Answer out loud before you open the points: **what is a circuit breaker, and what does it do that a timeout doesn't?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- A timeout limits how long a single call can take. A circuit breaker remembers how the last calls went, and stops calling a service that keeps failing.
+- Closed means that calls go through. Open means that they fail immediately. Half-open means that one call goes through as a test.
+- Nobody has to wait for a call that's going to fail, and the service gets fewer requests while it recovers.
+- Decide what to show instead, such as the last known value and how old it is. Not every feature has a fallback.
+- The cost is that you notice late when the service is back. A shorter pause notices sooner, and lets more people wait for a call that fails.
+
+</details>

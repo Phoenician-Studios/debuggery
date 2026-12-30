@@ -109,3 +109,18 @@ A read from an SSD takes about a thousand times as long as one from memory. A pa
 - **When to stop estimating.** An estimate helps you begin. Once the system runs, measure the real numbers and see which assumption was wrong.
 
 **Try it:** the club also wants videos of 20 seconds, at 40 MB each, and one in ten uploads will be one. Which of the three results changes the design?
+
+## Explain it
+
+Answer out loud before you open the points: **roughly how much traffic and storage does an app for sharing pictures need?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- Say your assumptions out loud: how many people use it in a day, how many pictures each of them looks at and adds, and how large a picture is.
+- For the traffic, divide the views in a day by 100,000 seconds. Then multiply by the peak, such as five times the average.
+- For the storage, multiply the new pictures in a day by their size and by 365. Calculate the text separately, because it's thousands of times smaller.
+- Check the bandwidth as well, which is the views per second times the size of a picture. It can reach its limit long before the number of requests does.
+- End with what the numbers mean for the design, such as object storage, smaller versions and a CDN. Being right within a factor of ten is often enough.
+
+</details>

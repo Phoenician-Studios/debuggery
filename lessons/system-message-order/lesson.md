@@ -124,3 +124,18 @@ There's no third way to deliver a message between two machines. Some products pr
 - **Whether to send the value at all.** A message can also just say that the thermostat has changed, and the receiver then reads the current value. It may arrive late, twice or out of order, and the result is still right. That costs one more request each time.
 
 **Try it:** in the second example, change the messages to "2 degrees warmer" and "4 degrees warmer", and add them up. What goes wrong when one of them is ignored?
+
+## Explain it
+
+Answer out loud before you open the points: **how do you make sure that messages are processed in the right order?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- First ask which messages need an order. Usually it's only those about the same thing, such as one chat.
+- Two workers can overtake each other, and a retry can change the order even with a single worker.
+- Split the queue into partitions, and choose the partition by a key, such as the id of the chat. Each partition has one worker and keeps its order.
+- If a message contains the whole new value, give each change a version, and ignore every message that isn't newer. That takes care of duplicates too.
+- Decide what happens when a message fails: hold up everything behind it, or put it aside and give up the order.
+
+</details>
