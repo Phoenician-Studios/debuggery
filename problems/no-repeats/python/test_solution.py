@@ -1,3 +1,4 @@
+import time
 import unittest
 
 from solution import longest_without_repeat
@@ -21,3 +22,9 @@ class LongestWithoutRepeatTest(unittest.TestCase):
 
     def test_the_longest_stretch_can_be_in_the_middle(self):
         self.assertEqual(longest_without_repeat(["A", "A", "B", "C", "D", "D", "A"]), 4)
+
+    def test_handles_10000_songs_in_half_a_second(self):
+        songs = [f"Song {i % 5_000}" for i in range(10_000)]
+        start = time.perf_counter()
+        self.assertEqual(longest_without_repeat(songs), 5_000)
+        self.assertLess(time.perf_counter() - start, 0.5)

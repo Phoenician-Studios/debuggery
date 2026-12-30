@@ -1,0 +1,1 @@
+`toSorted` returns a new array, while `sort` would change the one that was passed in. It still contains the original meetings, so each block starts as a copy, `{ ...meeting }`. Otherwise, moving the end of a block would change the meeting itself.

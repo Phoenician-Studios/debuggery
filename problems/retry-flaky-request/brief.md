@@ -1,11 +1,13 @@
-A weather service drops a request now and then, and asking again usually works. Write `retry`, which calls an async function until it succeeds or runs out of attempts.
+Now and then, a weather service doesn't respond, and asking again usually works. Implement `retry`, which calls an asynchronous function until it succeeds or until there are no attempts left.
 
-- `attempts` is the total number of tries, including the first. It's at least 1.
-- Wait `delayMs` before the second try, and double the wait before each one after that.
-- Return the result as soon as one try succeeds.
-- If every try fails, reject with the error from the last one, without waiting any longer.
+- **Input:** `send`, the function to call, and two options: `attempts`, how many times to call it in total, including the first time, and `delayMs`, how long to wait before the second attempt.
+- **Output:** a promise for the result of the first attempt that succeeds.
+- Double the wait before each further attempt.
+- If every attempt fails, reject with the error of the last one. Don't wait after that one.
 
 ```ts
 const forecast = await retry(() => fetchForecast('Dallas'), { attempts: 3, delayMs: 200 });
 // tries right away, then after 200 ms, then after another 400 ms
 ```
+
+**Constraints:** `attempts` is at least 1.

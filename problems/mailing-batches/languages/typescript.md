@@ -1,0 +1,1 @@
+`slice(start, end)` copies the items from `start` up to, but not including, `end`. If `end` is past the end of the array, it stops at the last item, so the last batch doesn't need any extra code. `splice` has a similar name, but it removes the items from the original array.

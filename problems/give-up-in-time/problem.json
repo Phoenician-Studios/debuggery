@@ -15,11 +15,11 @@
   ],
   "testHints": {
     "returns the result of work that finishes in time": "The work and the clock start together. Which one do you listen to?",
-    "gives up when the time runs out": "Something has to fail after `limitMs`, even if the work never says a word.",
+    "gives up when the time runs out": "Something has to fail after `limitMs`, even if the work never finishes.",
     "tells the work to stop": "The caller has stopped waiting. How does the work find out?",
     "work that is done in time is never aborted": "The timer doesn't know that the work has finished. Who tells it?",
     "work that fails in time keeps its own error": "There are two reasons to fail here. Does your code mix them up?",
-    "the time limit is the reason, even if the work complains about being stopped": "Work that listens to the signal fails the moment you abort it. Which of the two errors comes first?"
+    "the time limit is the reason, even if the work fails when it's aborted": "Work that listens to the signal fails the moment you abort it. Which of the two errors comes first?"
   },
   "nearMisses": [
     {
@@ -32,11 +32,11 @@
     },
     {
       "id": "blames-the-clock",
-      "why": "every failure is reported as a time-out, even when the work had its own reason"
+      "why": "every failure is reported as a timeout, even when the work had its own reason"
     },
     {
       "id": "aborts-before-it-explains",
-      "why": "the work's complaint about being stopped arrives first and hides the real reason"
+      "why": "the work's own error about being aborted arrives first and hides the real reason"
     }
   ]
 }

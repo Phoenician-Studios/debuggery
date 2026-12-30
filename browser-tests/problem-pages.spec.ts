@@ -5,7 +5,7 @@ import { holdScripts, layout, stylesAndFonts } from './takingOver.ts';
 const problem = '/problems/connect-once';
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Your code' });
-const statement = (page: Page) => page.getByText(/ask for the database connection/);
+const statement = (page: Page) => page.getByText(/need the database connection/);
 const selected = (page: Page) => page.evaluate(() => String(getSelection()));
 
 for (const width of [320, 1280]) {

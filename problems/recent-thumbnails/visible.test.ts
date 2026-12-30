@@ -9,7 +9,7 @@ test('gives back what you stored', () => {
   assert.equal(cache.get('forest'), undefined);
 });
 
-test('drops the oldest when it runs out of room', () => {
+test('evicts the value that has gone unused the longest', () => {
   const cache = new RecentCache<string>(2);
   cache.set('beach', 'blue');
   cache.set('forest', 'green');

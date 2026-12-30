@@ -1,9 +1,14 @@
-A blog's sidebar shows its most used tags. Write `popularTags`, which takes the tags of every post in one flat list and returns the `limit` most common, most used first.
+The sidebar of a blog shows the tags that its posts use most. Implement `popularTags`, which finds them.
 
-- When two tags are used equally often, put them in alphabetical order.
-- If there are fewer tags than `limit`, return them all.
-- Readers type the tags themselves, so a tag can be any string. Count them as they're written: `CSS` and `css` are two tags.
+- **Input:** `tags`, a list with the tags of all posts, and `limit`, the most tags to return.
+- **Output:** the most common tags without repeats, the most used one first. If there are fewer than `limit`, return all of them.
+- Tags that are used equally often are in alphabetical order.
+- People type the tags in themselves, so a tag can be any string. `CSS` and `css` are two different tags. If two tags only differ in capital letters and are used equally often, either one can come first.
 
 ```ts
 popularTags(['css', 'node', 'css', 'git'], 2); // ['css', 'git']
 ```
+
+`css` is used twice. `git` and `node` are both used once, and `git` comes first in the alphabet.
+
+**Constraints:** There are up to 1,000 tags, and `limit` is at least 1.

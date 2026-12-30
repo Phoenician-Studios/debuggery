@@ -1,9 +1,11 @@
-A text editor needs undo and redo. Write `createHistory`, which starts with a first state and keeps track of the changes.
+A text editor lets people undo their changes and redo them. Implement `createHistory`, which takes the `first` state and returns an object with four methods.
 
-- `undo` goes back one step, and `redo` goes forward again.
-- When there's nothing to undo or redo, they do nothing.
-- A new change after an undo throws away what could have been redone.
-- Keep at most `limit` steps to undo. When there are more, forget the oldest.
+- `current()` returns the current state.
+- `change(state)` replaces the current state with a new one. Whatever was undone before can't be redone anymore.
+- `undo()` goes back one change.
+- `redo()` goes forward again by one change that was undone.
+
+`undo` and `redo` do nothing when there's nothing to undo or redo. The history only keeps the last `limit` changes, so `undo` can't go back further than that.
 
 ```ts
 const history = createHistory('', 100);
@@ -11,4 +13,8 @@ history.change('H');
 history.change('Hi');
 history.undo();
 history.current(); // 'H'
+history.redo();
+history.current(); // 'Hi'
 ```
+
+**Constraints:** `limit` is 1 to 1,000. A state can be any value, including an empty string and 0.

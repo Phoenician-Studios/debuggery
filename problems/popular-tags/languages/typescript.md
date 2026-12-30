@@ -1,0 +1,1 @@
+The counts are in a `Map` and not in a plain object, because a tag can be any string. A plain object inherits properties such as `constructor`. For a tag with that name, `counts['constructor']` would return a function before any tag has been counted.

@@ -42,7 +42,7 @@ test('work that fails in time keeps its own error', async () => {
   assert.equal(signal?.aborted, false);
 });
 
-test('the time limit is the reason, even if the work complains about being stopped', async () => {
+test("the time limit is the reason, even if the work fails when it's aborted", async () => {
   const work = (signal: AbortSignal) =>
     new Promise<string>((resolve, reject) => {
       signal.addEventListener('abort', () => reject(new Error('This operation was aborted')));

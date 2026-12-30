@@ -1,9 +1,10 @@
-A note-taking app has default settings, and people can upload a JSON file with only the ones they want to change. Write `mergeSettings`, which returns the defaults with those changes applied.
+A note-taking app has default settings, and people can upload a JSON file with only the ones that they want to change. Implement `mergeSettings`, which returns the defaults with those changes.
 
-- Settings can be grouped, and groups can hold other groups. Changing one setting in a group keeps the others.
-- Anything that isn't a group replaces the old value completely. That includes lists and `null`.
-- Return a new object. Neither input may change, now or when someone edits the result later.
-- The file comes from outside, so it can hold any key JSON allows. It must not be able to sneak in a setting through `__proto__`.
+- **Input:** `defaults` and `changes`, two objects. A setting can be a group, which is an object with settings of its own, and groups can contain other groups.
+- **Output:** a new object with all settings. If a group is in both, the settings that `changes` doesn't mention stay as they are.
+- Anything that isn't a group replaces the old value completely, including a list and `null`.
+- Don't change the inputs, and don't share any objects or lists between them and the result.
+- The uploaded file can contain any key, including `__proto__`. Ignore that one in every group, because it could change what an object inherits.
 
 ```ts
 mergeSettings(
@@ -12,3 +13,7 @@ mergeSettings(
 );
 // { theme: 'light', editor: { fontSize: 18, wrap: true } }
 ```
+
+Only `fontSize` changes. `wrap` is in the same group and keeps its value.
+
+**Constraints:** Both objects only contain what JSON allows, and groups are nested up to 100 levels deep.

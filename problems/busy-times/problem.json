@@ -5,7 +5,7 @@
   "concepts": ["sorting", "references"],
   "pattern": {
     "name": "Merging intervals",
-    "definition": "Sorting ranges by their start and joining each one with the previous range if they overlap."
+    "definition": "Replacing ranges that overlap with one that covers them all. Once they're sorted by start, each one only has to be compared with the last merged range."
   },
   "terms": ["merge intervals", "overlapping intervals"],
   "hints": [
@@ -19,7 +19,7 @@
     "an empty calendar has no busy times": "Do you read the first meeting before checking that there is one?",
     "meetings that touch become one block": "One ends at the very moment the next begins. Look at whether your comparison includes that moment.",
     "a short meeting inside a long one doesn't shorten the block": "The meeting that starts later doesn't always end later. Which of the two ends should the block keep?",
-    "early and late times sort as numbers": "Without a comparator, `sort` compares values as text, and as text 1000 comes before 900.",
+    "early and late times sort as numbers": "Without a comparator, `sort` compares values as strings, and as strings, 1000 comes before 900.",
     "the meetings passed in are left as they were": "Two things can change here: the order of the list, and a meeting you stretch. Make copies of both."
   },
   "nearMisses": [

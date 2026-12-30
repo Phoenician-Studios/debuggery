@@ -5,7 +5,7 @@
   "concepts": ["recursion", "caching"],
   "pattern": {
     "name": "Dynamic programming",
-    "definition": "Solving a problem from the saved answers to smaller, overlapping versions of it. This one is known as the coin change problem."
+    "definition": "Solving a problem by combining the answers to smaller versions of it, and storing each answer because the same smaller versions come up again and again."
   },
   "terms": ["coin change"],
   "hints": [

@@ -48,3 +48,11 @@ test('finds a circle that starts further along', () => {
 test('names a task that is waited for and not on the list', () => {
   assert.throws(() => planOrder([{ name: 'load van', after: ['rent van'] }]), /rent van/);
 });
+
+test('handles a chain of 1,000 tasks', () => {
+  const tasks = Array.from({ length: 1_000 }, (_, i) => ({
+    name: `task ${i}`,
+    after: i < 999 ? [`task ${i + 1}`] : [],
+  }));
+  assert.deepEqual(planOrder(tasks), tasks.map(({ name }) => name).reverse());
+});

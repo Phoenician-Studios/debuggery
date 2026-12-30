@@ -10,22 +10,22 @@
   "terms": ["top k frequent elements", "frequency count"],
   "hints": [
     "Count first, then sort the counts. They're two separate steps.",
-    "People can type anything as a tag. Which container is safe with a key like `constructor`?",
+    "People can type anything as a tag. Which collection is safe with a key like `constructor`?",
     "A comparator can fall back to a second rule when the first one is a tie: `b.count - a.count || ...`"
   ],
   "testHints": {
-    "puts the most used tag first": "Count every tag, then sort by the count. Which way round does your comparator go?",
+    "puts the most used tag first": "Count every tag, then sort by the count. Which way around does your comparator go?",
     "returns every tag when there are fewer than the limit": "Asking for more than there is should be fine. Do you loop up to the limit, or up to the end?",
     "no tags gives an empty list": "Do you use the first tag before checking that there is one?",
     "tags used equally often are in alphabetical order": "When two counts are equal, your comparator needs a second question to ask.",
     "ties are settled before the list is cut to the limit": "Sort completely first, then cut. In which order do you do them?",
     "a tag can share its name with something built into JavaScript": "On a plain object, `counts['constructor']` finds something before you've counted anything. What holds keys without that?",
-    "counts of ten and more still sort as numbers": "As text, 10 comes before 9. Is something turning your counts into text?"
+    "counts of ten and more still sort as numbers": "As strings, 10 comes before 9. Is something converting your counts to strings?"
   },
   "nearMisses": [
     {
       "id": "counts-in-an-object",
-      "why": "a plain object already has a `constructor`, so that tag's count starts out wrong"
+      "why": "a plain object inherits a `constructor`, so that tag's count starts out wrong"
     },
     {
       "id": "leaves-ties-alone",

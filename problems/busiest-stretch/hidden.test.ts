@@ -24,3 +24,11 @@ test('the list you pass in stays as it was', () => {
   busiestStretch(visits, 60);
   assert.deepEqual(visits, [90, 10, 50]);
 });
+
+test('handles 20,000 visits in half a second', () => {
+  const visits = Array.from({ length: 20_000 }, (_, i) => (i * 7) % 720);
+  const start = performance.now();
+  assert.equal(busiestStretch(visits, 60), 1_672);
+  const took = Math.round(performance.now() - start);
+  assert.ok(took < 500, `took ${took} ms`);
+});

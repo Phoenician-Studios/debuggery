@@ -23,7 +23,7 @@ test('a new change throws away what could be redone', () => {
   assert.equal(history.current(), 'a');
 });
 
-test('an empty text and 0 are states like any other', () => {
+test('an empty string and 0 are states like any other', () => {
   const text = createHistory('', 10);
   text.change('Hi');
   text.undo();
