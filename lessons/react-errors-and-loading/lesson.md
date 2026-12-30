@@ -152,3 +152,18 @@ If the promise is rejected, `use` throws its error, and the boundary shows its o
 ## Decide what each part shows
 
 For every part of a page that loads something, there are three more situations besides the one in the design: it's still loading, it failed, or there's nothing in it. The empty one is easy to forget, because developers usually test with data. "No reviews yet" tells people something, and an empty white space makes them wonder whether the page is broken.
+
+## Explain it
+
+Answer out loud before you open the points: **what is an error boundary, and which errors doesn't it catch?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- It's a component that shows a fallback when a component below it throws an error while rendering. Without one, React removes the whole page.
+- It also catches errors from effects.
+- It doesn't catch an error in a click handler, in a timer or in a promise that nobody waits for. Catch those yourself, and show the problem through state.
+- It has to be a class, with `getDerivedStateFromError` for the fallback and `componentDidCatch` for the report. Many projects use the package `react-error-boundary`.
+- Put one around the whole application, and one around each part that the page can do without.
+
+</details>

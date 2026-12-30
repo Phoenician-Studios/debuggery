@@ -177,10 +177,30 @@ It's tempting to disable "Reserve" until everything is filled in. Then someone w
 
 ## Forms in existing code
 
-Signal forms have been stable since Angular 22, so many existing projects have one of the two older kinds. **Template-driven forms** use `ngModel` in the template. **Reactive forms** build a `FormGroup` in the class, and three things about them often cause bugs:
+Signal forms have been stable since Angular 22, so many existing projects have one of the two older kinds:
+
+- **Template-driven forms** use `ngModel` in the template, and Angular creates the form from it. That's enough for a small form.
+- **Reactive forms** build a `FormGroup` in the class. The validators are functions, so you can test the rules without a page.
+
+Three things about reactive forms often cause bugs:
 
 - `valueChanges` is an observable, so you have to unsubscribe from it.
 - `value` leaves out the fields that are disabled. `getRawValue()` includes them.
 - `reset()` sets fields to `null`, unless they were made with `nonNullable`.
 
 Whichever kind you use, the server has to check everything again, because anybody can send it a request without using your page.
+
+## Explain it
+
+Answer out loud before you open the points: **what's the difference between template-driven, reactive and signal forms?**
+
+<details>
+<summary>What a good answer covers</summary>
+
+- With template-driven forms, you put `ngModel` in the template, and Angular creates the form from it. That's enough for a small form.
+- With reactive forms, you build a `FormGroup` in the class. The validators are functions, so you can test the rules without a page.
+- With signal forms, the data is in a signal of your own, and `form` adds the rules and the state of each field. They've been stable since Angular 22.
+- In all three, show an error once the person has been to the field, and not before they've typed anything.
+- The server has to check everything again, whichever kind you use.
+
+</details>
