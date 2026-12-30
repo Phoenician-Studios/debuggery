@@ -48,7 +48,7 @@ function SolutionNotes({ problem, isSolved, store }: SolutionProps) {
       <h2>One way to write it</h2>
       {hasOthers && <LanguageSwitch language={language} onChange={chooseLanguage} />}
       {!hasOthers && problem.language === 'typescript' && language !== 'typescript' && (
-        <p>This problem only has a solution in TypeScript.</p>
+        <p>This problem only has a solution in TypeScript, because {problem.typeScriptOnly}.</p>
       )}
       {hasOthers && language !== 'typescript' ? (
         <OtherSolutionCode key={language} problemId={problem.id} language={language}>

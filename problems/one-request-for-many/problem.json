@@ -8,6 +8,7 @@
     "definition": "Collecting several small requests made close together and sending them as one."
   },
   "terms": ["DataLoader", "N+1"],
+  "typeScriptOnly": "it's about promises",
   "hints": [
     "The first call can't send the request yet, because more calls may follow right behind it. Collect ids first and send them a moment later.",
     "`Promise.resolve().then(...)` runs its function once the code that's running now has finished. That's a good moment to send.",

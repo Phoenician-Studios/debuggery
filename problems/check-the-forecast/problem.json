@@ -8,6 +8,7 @@
     "definition": "Checking whether data meets the program's requirements where it comes in, before anything relies on it."
   },
   "terms": ["runtime validation", "type guard", "unknown"],
+  "typeScriptOnly": "it's about values of the type unknown",
   "hints": [
     "`unknown` lets you do nothing until you've checked what it is. That's the point of it. Start from the outside and work your way in.",
     "`typeof null` is 'object', and so is `typeof []`.",

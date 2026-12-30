@@ -8,6 +8,7 @@
     "definition": "Comparing two values by their contents, nested ones included, instead of by reference."
   },
   "terms": ["deep equal", "isEqual"],
+  "typeScriptOnly": "Java and Python can already compare maps and lists by their contents",
   "hints": [
     "`===` on two objects asks whether they're the same object. You want to know whether they say the same thing.",
     "Two objects are the same when every key has the same value on both sides. Checking a value inside an object is the same job again.",

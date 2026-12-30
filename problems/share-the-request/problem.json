@@ -8,6 +8,7 @@
     "definition": "Letting callers who ask for the same thing at the same time share one request. Also called request coalescing."
   },
   "terms": ["request coalescing", "singleflight", "in-flight requests"],
+  "typeScriptOnly": "it's about promises",
   "hints": [
     "What can you hand to the second caller while the first is still waiting? You don't have the result yet, but you do have something.",
     "Keep the promise of each request that's under way, by its key.",

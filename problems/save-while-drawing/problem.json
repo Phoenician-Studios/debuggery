@@ -8,6 +8,7 @@
     "definition": "Running a function at most once per period, however often it's called."
   },
   "terms": ["throttle", "leading and trailing edge"],
+  "typeScriptOnly": "it's about timers in the browser",
   "hints": [
     "You need to remember two things between calls: whether you're in a pause, and the latest call that came in during it.",
     "A call outside a pause runs right away and starts one. A call during a pause only replaces the one that's waiting.",
